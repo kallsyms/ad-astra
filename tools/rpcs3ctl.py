@@ -12,9 +12,11 @@ from __future__ import annotations
 import argparse
 import ctypes
 import datetime as dt
+import ipaddress
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import signal
 import socket
@@ -34,6 +36,20 @@ SCREENSHOT_DIR = STATE_DIR / "screenshots"
 DEFAULT_RPCS3_BIN = Path("/Applications/RPCS3.app/Contents/MacOS/rpcs3")
 DEFAULT_IPC_PORT = 28012
 DEFAULT_DESTINY_GAME_ID = "NPUB31202"
+DNS_QUERY_RE = re.compile(r"DnsHook: DNS query for (?P<host>\S+)")
+DNS_SOLVE_RE = re.compile(r"DnsHook: Solving (?P<host>\S+) to (?P<ip>\d+(?:\.\d+){3})")
+CONNECT_RE = re.compile(r"\[Native\] Attempting to connect on (?P<address>.+):(?P<port>\d+)")
+NET_KEYS = {
+    "Bind address",
+    "Clans Enabled",
+    "DNS address",
+    "IP address",
+    "IP swap list",
+    "Internet enabled",
+    "PSN Country",
+    "PSN status",
+    "UPNP Enabled",
+}
 
 
 def rpcs3_config_dir() -> Path:
@@ -44,8 +60,205 @@ def rpcs3_config_dir() -> Path:
     return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "rpcs3"
 
 
+def rpcs3_config_path() -> Path:
+    return rpcs3_config_dir() / "config.yml"
+
+
+def rpcs3_cache_dir() -> Path:
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Caches/rpcs3"
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "rpcs3"
+    return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "rpcs3"
+
+
+def rpcs3_runtime_log_path() -> Path:
+    return rpcs3_cache_dir() / "RPCS3.log"
+
+
 def print_json(data: Any) -> None:
     print(json.dumps(data, indent=2, sort_keys=True))
+
+
+def validate_ipv4(value: str) -> str:
+    try:
+        return str(ipaddress.IPv4Address(value))
+    except ipaddress.AddressValueError as exc:
+        raise ValueError(f"expected IPv4 address, got {value!r}") from exc
+
+
+def quote_yaml_scalar(value: str) -> str:
+    if value == "":
+        return '""'
+    if any(char in value for char in ":#{}[],&*?!|>'\"%@`") or value.strip() != value:
+        return json.dumps(value)
+    return value
+
+
+def unquote_yaml_scalar(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] == '"':
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return value[1:-1]
+    return value
+
+
+def load_rpcs3_config_lines() -> list[str]:
+    path = rpcs3_config_path()
+    if not path.exists():
+        raise FileNotFoundError(f"RPCS3 config not found: {path}")
+    return path.read_text(encoding="utf-8").splitlines()
+
+
+def net_block_bounds(lines: list[str]) -> tuple[int, int]:
+    start = next((index for index, line in enumerate(lines) if line == "Net:"), None)
+    if start is None:
+        return len(lines), len(lines)
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        line = lines[index]
+        if line and not line.startswith(" ") and line.endswith(":"):
+            end = index
+            break
+    return start, end
+
+
+def read_net_config() -> dict[str, str]:
+    lines = load_rpcs3_config_lines()
+    start, end = net_block_bounds(lines)
+    if start == len(lines):
+        return {}
+
+    values: dict[str, str] = {}
+    for line in lines[start + 1 : end]:
+        if not line.startswith("  ") or ":" not in line:
+            continue
+        key, value = line.strip().split(":", 1)
+        if key in NET_KEYS:
+            values[key] = unquote_yaml_scalar(value)
+    return values
+
+
+def write_net_config(updates: dict[str, str]) -> None:
+    lines = load_rpcs3_config_lines()
+    start, end = net_block_bounds(lines)
+    if start == len(lines):
+        lines.extend(["Net:"])
+        start = len(lines) - 1
+        end = len(lines)
+
+    net_lines = lines[start + 1 : end]
+    seen: set[str] = set()
+    rewritten: list[str] = []
+    for line in net_lines:
+        stripped = line.strip()
+        if line.startswith("  ") and ":" in stripped:
+            key = stripped.split(":", 1)[0]
+            if key in updates:
+                rewritten.append(f"  {key}: {quote_yaml_scalar(updates[key])}")
+                seen.add(key)
+                continue
+        rewritten.append(line)
+
+    insertions = [f"  {key}: {quote_yaml_scalar(updates[key])}" for key in sorted(updates) if key not in seen]
+    lines[start + 1 : end] = rewritten + insertions
+    rpcs3_config_path().write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def parse_swap_list(value: str) -> list[dict[str, str]]:
+    swaps: list[dict[str, str]] = []
+    for item in value.split("&&"):
+        item = item.strip()
+        if not item:
+            continue
+        if "=" not in item:
+            swaps.append({"pattern": item, "ip": "", "error": "missing ="})
+            continue
+        pattern, ip = item.split("=", 1)
+        swaps.append({"pattern": pattern, "ip": ip})
+    return swaps
+
+
+def format_swap_list(swaps: list[dict[str, str]]) -> str:
+    return "&&".join(f"{swap['pattern']}={swap['ip']}" for swap in swaps)
+
+
+def normalize_swap_entry(entry: str) -> dict[str, str]:
+    if "=" not in entry:
+        raise ValueError(f"swap entry must be HOST_PATTERN=IPv4, got {entry!r}")
+    pattern, ip = entry.split("=", 1)
+    pattern = pattern.strip()
+    ip = validate_ipv4(ip.strip())
+    if not pattern:
+        raise ValueError("swap host pattern cannot be empty")
+    return {"pattern": pattern, "ip": ip}
+
+
+def summarize_keyed_events(events: list[dict[str, Any]], key_fields: tuple[str, ...]) -> list[dict[str, Any]]:
+    summary: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for event in events:
+        key = tuple(event[field] for field in key_fields)
+        item = summary.get(key)
+        if item is None:
+            item = {field: event[field] for field in key_fields}
+            item["count"] = 0
+            item["first_line"] = event["line"]
+            summary[key] = item
+        item["count"] += 1
+        item["last_line"] = event["line"]
+    return sorted(summary.values(), key=lambda item: (item["first_line"], item.get("host", ""), item.get("address", "")))
+
+
+def read_log_lines(path: Path, tail_lines: int | None = None) -> tuple[int, list[str]]:
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if tail_lines is None or tail_lines <= 0 or tail_lines >= len(lines):
+        return 1, lines
+    first_line = len(lines) - tail_lines + 1
+    return first_line, lines[-tail_lines:]
+
+
+def parse_rpcs3_network_log(path: Path, tail_lines: int | None = None, include_events: bool = False) -> dict[str, Any]:
+    first_line, lines = read_log_lines(path, tail_lines)
+    dns_queries: list[dict[str, Any]] = []
+    dns_answers: list[dict[str, Any]] = []
+    connects: list[dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
+
+    for offset, line in enumerate(lines):
+        line_no = first_line + offset
+        if match := DNS_QUERY_RE.search(line):
+            event = {"type": "dns_query", "line": line_no, "host": match.group("host")}
+            dns_queries.append(event)
+            events.append(event)
+            continue
+        if match := DNS_SOLVE_RE.search(line):
+            event = {"type": "dns_answer", "line": line_no, "host": match.group("host"), "ip": match.group("ip")}
+            dns_answers.append(event)
+            events.append(event)
+            continue
+        if match := CONNECT_RE.search(line):
+            event = {
+                "type": "connect",
+                "line": line_no,
+                "address": match.group("address").strip(),
+                "port": int(match.group("port")),
+            }
+            connects.append(event)
+            events.append(event)
+
+    result = {
+        "log": str(path),
+        "line_start": first_line,
+        "line_end": first_line + len(lines) - 1 if lines else 0,
+        "dns_queries": summarize_keyed_events(dns_queries, ("host",)),
+        "dns_answers": summarize_keyed_events(dns_answers, ("host", "ip")),
+        "connects": summarize_keyed_events(connects, ("address", "port")),
+    }
+    if include_events:
+        result["events"] = events
+    return result
 
 
 def ensure_state_dir() -> None:
@@ -454,6 +667,59 @@ def cmd_enable_ipc(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_network(args: argparse.Namespace) -> int:
+    current = read_net_config()
+    updates: dict[str, str] = {}
+
+    if args.dns is not None:
+        updates["DNS address"] = validate_ipv4(args.dns)
+    if args.bind_address is not None:
+        updates["Bind address"] = validate_ipv4(args.bind_address)
+    if args.ip_address is not None:
+        updates["IP address"] = validate_ipv4(args.ip_address)
+    if args.internet is not None:
+        updates["Internet enabled"] = args.internet
+    if args.psn is not None:
+        updates["PSN status"] = args.psn
+    if args.swap_list is not None:
+        swaps = [normalize_swap_entry(item) for item in args.swap_list.split("&&") if item.strip()]
+        updates["IP swap list"] = format_swap_list(swaps)
+
+    if args.clear_swaps:
+        updates["IP swap list"] = ""
+
+    if args.add_swap:
+        swaps = [] if args.clear_swaps else parse_swap_list(current.get("IP swap list", ""))
+        by_pattern = {swap["pattern"].lower(): swap for swap in swaps if "error" not in swap}
+        for raw_entry in args.add_swap:
+            entry = normalize_swap_entry(raw_entry)
+            by_pattern[entry["pattern"].lower()] = entry
+        updates["IP swap list"] = format_swap_list(list(by_pattern.values()))
+
+    if updates:
+        if find_rpcs3_pids():
+            print("warning: RPCS3 is running; restart it for network config changes to take effect.", file=sys.stderr)
+        write_net_config(updates)
+        current = read_net_config()
+
+    print_json(
+        {
+            "config": str(rpcs3_config_path()),
+            "net": current,
+            "ip_swaps": parse_swap_list(current.get("IP swap list", "")),
+        }
+    )
+    return 0
+
+
+def cmd_dns_log(args: argparse.Namespace) -> int:
+    log_path = Path(args.log) if args.log else rpcs3_runtime_log_path()
+    if not log_path.exists():
+        raise FileNotFoundError(f"RPCS3 log not found: {log_path}")
+    print_json(parse_rpcs3_network_log(log_path, tail_lines=args.tail_lines, include_events=args.events))
+    return 0
+
+
 def cmd_start(args: argparse.Namespace) -> int:
     ensure_state_dir()
     rpcs3_bin = Path(args.rpcs3 or os.environ.get("RPCS3_BIN", DEFAULT_RPCS3_BIN))
@@ -697,6 +963,23 @@ def build_parser() -> argparse.ArgumentParser:
     enable_ipc.add_argument("--port", type=int, default=DEFAULT_IPC_PORT)
     enable_ipc.add_argument("--print-only", action="store_true")
     enable_ipc.set_defaults(func=cmd_enable_ipc)
+
+    network = sub.add_parser("network", help="Show or update RPCS3 network redirection settings.")
+    network.add_argument("--dns", help="Set RPCS3 DNS address.")
+    network.add_argument("--bind-address", help="Set RPCS3 bind address.")
+    network.add_argument("--ip-address", help="Set emulated PS3 IP address override.")
+    network.add_argument("--internet", choices=["Connected", "Disconnected"], help="Set internet status.")
+    network.add_argument("--psn", choices=["RPCN", "Simulated", "Disconnected"], help="Set PSN status.")
+    network.add_argument("--swap-list", help="Replace IP swap list, formatted as 'host=ip&&*.domain=ip'.")
+    network.add_argument("--add-swap", action="append", help="Add or replace one host pattern mapping, formatted as 'host=ip'.")
+    network.add_argument("--clear-swaps", action="store_true", help="Clear existing IP/Host switches before applying additions.")
+    network.set_defaults(func=cmd_network)
+
+    dns_log = sub.add_parser("dns-log", help="Extract DNS queries and connect targets from the RPCS3 runtime log.")
+    dns_log.add_argument("--log", help=f"RPCS3 log path; default {rpcs3_runtime_log_path()}.")
+    dns_log.add_argument("--tail-lines", type=int, help="Only inspect the last N log lines.")
+    dns_log.add_argument("--events", action="store_true", help="Include chronological parsed events.")
+    dns_log.set_defaults(func=cmd_dns_log)
 
     start = sub.add_parser("start", help="Start RPCS3 and boot Destiny.")
     start.add_argument("--rpcs3", help="Path to RPCS3 binary.")

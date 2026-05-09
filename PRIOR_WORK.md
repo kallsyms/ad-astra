@@ -4,3 +4,6 @@
     * The main dev of V4NGUARD. Some of their repos may be related to RE or emulation of D1
 * https://github.com/clienthax/Ps3GhidraScripts
     * Scripts to help loading of PS3 binaries into Ghidra
+* https://raw.githubusercontent.com/auroramod/iw7-mod/af441698f45c6766d523f4d4be567bf4c1c2f205/src/client/game/demonware/servers/auth3_server.cpp
+    * example demonware server (destiny throws error cattle if it gets a bad response from the mocked "partner service" server)
+* https://raw.githubusercontent.com/0xLogic/OpenIW8/6c01a9548e4d5f7e1185369a62846f2c6f8304ba/workspace/iw8/code_source/libs/demonwareclient/bdlobbyconnection/bdlobbyconnection.cpp

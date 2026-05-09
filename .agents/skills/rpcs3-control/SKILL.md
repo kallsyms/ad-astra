@@ -1,6 +1,6 @@
 ---
 name: rpcs3-control
-description: Control and inspect RPCS3 for this Destiny 1 private-server repo using tools/rpcs3ctl.py. Use when Codex needs to start or stop RPCS3, boot Destiny, check emulator/game status through PINE IPC, capture screenshots, send simple keyboard-mapped controller inputs, run .d1script input scripts, or diagnose the local RPCS3 automation setup.
+description: Control, inspect, and configure RPCS3 for this Destiny 1 private-server repo using tools/rpcs3ctl.py. Use when Codex needs to start or stop RPCS3, boot Destiny, check emulator/game status through PINE IPC, capture screenshots, send simple keyboard-mapped controller inputs, run .d1script input scripts, configure RPCS3 network DNS/IP-host redirection, or diagnose the local RPCS3 automation setup.
 ---
 
 # RPCS3 Control
@@ -25,8 +25,12 @@ Use `rpcs3ctl.py` wrappers for:
 - Screenshots.
 - macOS keyboard event injection against RPCS3's default keyboard pad mapping.
 - Line-oriented input scripts.
+- RPCS3 network config fields used for DNS/IP-host redirection.
+- RPCS3 runtime log parsing for DNS queries and outbound connect targets.
 
 Do not assume RPCS3 has native controller-script/TAS playback. As of this repo's tool design, `recording.yml` is video/audio recording config and RSX capture replay is graphics replay, not controller input replay.
+
+Do not assume RPCS3 has a general HTTP or SOCKS proxy option. Use its `Net: IP swap list` DNS hook for hostname redirection. Direct IP connections still need OS-level packet redirection or a game/client patch.
 
 ## First Checks
 
@@ -74,6 +78,54 @@ python3 tools/rpcs3ctl.py stop
 ```
 
 Use `stop --all` only when the user explicitly wants every detected RPCS3 process stopped.
+
+## Network Redirection
+
+Show RPCS3 network settings:
+
+```sh
+python3 tools/rpcs3ctl.py network
+```
+
+Inspect DNS queries and connect targets from the RPCS3 runtime log:
+
+```sh
+python3 tools/rpcs3ctl.py dns-log
+python3 tools/rpcs3ctl.py dns-log --tail-lines 20000 --events
+```
+
+Use DNS query hostnames as candidates for `--add-swap`. Use connect targets to spot direct IP traffic or the IP chosen after DNS resolution. Read `notes/network-observations.md` for the current Destiny host/domain findings before changing redirects.
+
+Add one DNS/IP-host switch:
+
+```sh
+python3 tools/rpcs3ctl.py network --add-swap "*.deadorbit.net=127.0.0.1"
+```
+
+Replace all mappings:
+
+```sh
+python3 tools/rpcs3ctl.py network --swap-list "host1.example=127.0.0.1&&*.example.net=127.0.0.1"
+```
+
+Set DNS or PSN/internet status when needed:
+
+```sh
+python3 tools/rpcs3ctl.py network --dns 127.0.0.1 --internet Connected --psn RPCN
+```
+
+Restart RPCS3 after changing network config. RPCS3 parses IP/Host switches at game startup, and the DNS hook matches host patterns case-insensitively with `*` wildcards.
+
+## Client Patches
+
+Use `tools/patch_eboot.py` when Destiny needs low local UDP binds moved off privileged ports:
+
+```sh
+python3 tools/patch_eboot.py
+python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1patch.elf"
+```
+
+The helper writes a patched copy named `EBOOT.d1patch.elf` by default and leaves `EBOOT.BIN` plus the original decrypted `EBOOT.elf` alone. The default ports are UDP `10001` for the Demonware game socket and UDP `10002` for the later voice-adjacent socket. Read `notes/client-patches.md` for the current addresses and verification status before changing the patch.
 
 ## Inspect PINE
 

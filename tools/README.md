@@ -10,6 +10,8 @@ RPCS3 has a real IPC layer, PINE, but it is not a full remote-control API. PINE 
 - There is at least one PCSX2 MCP/debugger project, but it targets a modified PCSX2 client and the PS2 debugger surface, not RPCS3.
 - RPCS3's source and config tree show video/audio recording and RSX capture replay, not native input movie/TAS recording or input script playback.
 - RPCS3 can boot from the CLI with options such as `--no-gui`, `--headless`, `--fullscreen`, `--input-config`, `--savestate`, and game id boot targets.
+- RPCS3 does not expose a general proxy setting. For server redirection, use `Net -> IP swap list` / IP-Host switches. RPCS3's DNS hook answers matching hostname lookups with configured IPv4 addresses before packets leave the emulator.
+- Current Destiny network observations live in `notes/network-observations.md`.
 
 ## Setup
 
@@ -42,6 +44,42 @@ python3 tools/rpcs3ctl.py status
 python3 tools/rpcs3ctl.py pine title
 python3 tools/rpcs3ctl.py pine id
 ```
+
+Show RPCS3 network redirection settings:
+
+```sh
+python3 tools/rpcs3ctl.py network
+```
+
+Inspect DNS queries and outbound connect targets from RPCS3's runtime log:
+
+```sh
+python3 tools/rpcs3ctl.py dns-log
+python3 tools/rpcs3ctl.py dns-log --tail-lines 20000 --events
+```
+
+Route game hostnames to a local server:
+
+```sh
+python3 tools/rpcs3ctl.py network --add-swap "*.deadorbit.net=127.0.0.1"
+```
+
+Multiple mappings are separated internally with `&&`:
+
+```sh
+python3 tools/rpcs3ctl.py network --swap-list "host1.example=127.0.0.1&&*.example.net=127.0.0.1"
+```
+
+Restart RPCS3 after changing network settings. The mapping affects DNS lookups only; direct IP connections need OS-level packet redirection or a game/client patch.
+
+Create a patched decrypted EBOOT copy that avoids the macOS privileged low UDP binds:
+
+```sh
+python3 tools/patch_eboot.py
+python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1patch.elf"
+```
+
+The default patch changes the Demonware game-socket local bind request to UDP `10001` and the later voice-adjacent local bind request to UDP `10002`. See `notes/client-patches.md` before changing ports or patching in place.
 
 Stop the tracked RPCS3 process:
 

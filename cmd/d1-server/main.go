@@ -16,11 +16,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 
+	"github.com/kallsyms/d1-server/internal/bap"
 	d1http "github.com/kallsyms/d1-server/internal/http"
 	"github.com/kallsyms/d1-server/internal/lobby"
 	"github.com/kallsyms/d1-server/internal/manifest"
@@ -40,7 +42,19 @@ func main() {
 		disableSTUN    = flag.Bool("no-stun", false, "disable the STUN UDP listener")
 		lobbyTCPAddrs  = flag.String("lobby-tcp", "", "comma-separated Demonware lobby TCP listen addresses")
 		lobbyAckMode   = flag.String("lobby-ack-mode", "", "Demonware lobby header ack mode: default framed 210 ack, or raw for diagnostics")
+		lobbyReadyID   = flag.Uint64("lobby-ready-id", 1, "Demonware encrypted lobby ready/session id sent after auth_done")
+		lobbyPostAuth  = flag.String("lobby-post-auth-records", "", "comma-separated experimental post-auth encrypted 210 records as type:hex, for example 3:0800000000")
+		lobbyPushMode  = flag.String("lobby-push-mode", "", "experimental post-auth Demonware lobby push mode")
+		lobbyPushHex   = flag.String("lobby-push-hex", "", "experimental raw hex post-auth Demonware lobby push payload; overrides -lobby-push-mode")
 		disableLobby   = flag.Bool("no-lobby", false, "disable the Demonware lobby TCP listener")
+		bapTCPAddrs    = flag.String("bap-tcp", "127.0.0.1:10000", "comma-separated BAP TCP listen addresses")
+		bapAdvertise   = flag.String("bap-advertise", "", "BAP endpoint advertised in SignOn as ip:port; defaults to the first -bap-tcp address")
+		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode: 12d-zero, 12d-empty, bootstrap-zero, direct-12d-zero, direct-12d-mode4, direct-12d-empty, direct-1b-profile, direct-9-min, direct-9-account, direct-profile-account, direct-7b-empty-list, direct-7b-one-zero, direct-7b-one-account, direct-bootstrap-valid, direct-raw-auth-trampoline, direct-bootstrap-min, direct-bootstrap-zero, or hex")
+		bapPushHex     = flag.String("bap-push-hex", "", "hex payload for -bap-push-mode hex; currently sends application push id 0x12d")
+		bapPushTrigger = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat or first-keepalive")
+		bapPushDelay   = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
+		bapPushCadence = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst or per-trigger")
+		disableBAP     = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
 		logBodies      = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
 		siloID         = flag.Uint64("silo-id", 1, "mock SignOn silo id")
 		contentVersion = flag.String("content-version", "d1-local", "mock SignOn content version")
@@ -57,6 +71,20 @@ func main() {
 		logger.Error("invalid session blob", "err", err)
 		os.Exit(2)
 	}
+	postAuthRecords, err := lobby.ParsePostAuthRecords(*lobbyPostAuth)
+	if err != nil {
+		logger.Error("invalid lobby post-auth records", "err", err)
+		os.Exit(2)
+	}
+	bapIP, bapPort, err := advertisedBAPEndpoint(*bapAdvertise, *bapTCPAddrs)
+	if err != nil {
+		logger.Error("invalid BAP endpoint", "err", err)
+		os.Exit(2)
+	}
+	if *disableBAP {
+		bapIP = nil
+		bapPort = 0
+	}
 
 	handler := d1http.New(d1http.Config{
 		LogBodies: *logBodies,
@@ -65,6 +93,9 @@ func main() {
 			ContentVersion: *contentVersion,
 			SessionBlob:    sessionBlob,
 			RefreshSeconds: uint64((4 * time.Hour).Seconds()),
+			BAPIP:          bapIP,
+			BAPPort:        bapPort,
+			DisableBAP:     *disableBAP,
 		},
 		ContentManifest: manifest.Options{
 			PackageDir: *packageDir,
@@ -162,8 +193,38 @@ func main() {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				if err := (&lobby.Server{Addr: addr, AckMode: *lobbyAckMode}).ListenAndServe(ctx); err != nil {
+				if err := (&lobby.Server{
+					Addr:            addr,
+					AckMode:         *lobbyAckMode,
+					PostAuthRecords: postAuthRecords,
+					PushMode:        *lobbyPushMode,
+					PushHex:         *lobbyPushHex,
+					ReadyID:         *lobbyReadyID,
+				}).ListenAndServe(ctx); err != nil {
 					errs <- fmt.Errorf("lobby listener %s: %w", addr, err)
+				}
+			}()
+		}
+	}
+
+	if !*disableBAP {
+		for _, addr := range strings.Split(*bapTCPAddrs, ",") {
+			addr = strings.TrimSpace(addr)
+			if addr == "" {
+				continue
+			}
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if err := (&bap.Server{
+					Addr:        addr,
+					PushMode:    *bapPushMode,
+					PushHex:     *bapPushHex,
+					PushTrigger: *bapPushTrigger,
+					PushDelay:   *bapPushDelay,
+					PushCadence: *bapPushCadence,
+				}).ListenAndServe(ctx); err != nil {
+					errs <- fmt.Errorf("bap listener %s: %w", addr, err)
 				}
 			}()
 		}
@@ -191,6 +252,43 @@ func defaultPackageDir() string {
 		return ""
 	}
 	return home + "/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/packages"
+}
+
+func advertisedBAPEndpoint(advertise, listenAddrs string) (net.IP, uint16, error) {
+	endpoint := strings.TrimSpace(advertise)
+	if endpoint == "" {
+		for _, addr := range strings.Split(listenAddrs, ",") {
+			addr = strings.TrimSpace(addr)
+			if addr != "" {
+				endpoint = addr
+				break
+			}
+		}
+	}
+	if endpoint == "" {
+		return nil, 0, nil
+	}
+
+	host, portText, err := net.SplitHostPort(endpoint)
+	if err != nil {
+		return nil, 0, err
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" || host == "[::]" {
+		host = "127.0.0.1"
+	}
+	if strings.EqualFold(host, "localhost") {
+		host = "127.0.0.1"
+	}
+
+	ip := net.ParseIP(host).To4()
+	if ip == nil {
+		return nil, 0, fmt.Errorf("BAP advertised host %q is not an IPv4 address", host)
+	}
+	port, err := strconv.ParseUint(portText, 10, 16)
+	if err != nil {
+		return nil, 0, err
+	}
+	return ip, uint16(port), nil
 }
 
 func loadOrGenerateCertificate(certFile, keyFile string) (tls.Certificate, error) {

@@ -48,6 +48,31 @@ Implemented routes:
 - Demonware `*/auth/*` returns a structurally valid bdAuth JSON response with deterministic fake tickets.
 - STUN binding requests receive a minimal RFC 5389 XOR-MAPPED-ADDRESS response.
 - Demonware NAT type discovery packets receive a local `bdNATTypeDiscoveryPacketReply`-style response. Test `0x03` replies are sent from an ephemeral UDP source port because the client expects the second NAT test response from the same IP but not the primary port.
+- Demonware NAT traversal keepalives that start with `0e 02 00` are logged and swallowed with no response. They are background NAT traversal traffic, not the current character-list blocker.
+- Demonware lobby TCP currently handles the 210 header/client-auth/auth-done handshake and keeps idle connections open for a long timeout. It does not yet implement higher-level BAP/account/character service frames.
+- Demonware lobby 210 record helpers now exist in `internal/demonware/record.go`.
+  Server-to-client records use the post-auth server HMAC/AES keys, AES-CBC with
+  the 16-byte IV in the record header, and an 8-byte truncated HMAC-SHA1 over
+  the frame excluding the HMAC trailer. Client-to-server records are decoded and
+  logged by `internal/lobby/server.go` once the lobby auth handshake derives
+  matching keys. The logger extracts the inner message type and, for normal task
+  payloads, the raw service id plus typed task id.
 - `motd`, `version`, `manifest`, `content`, `ticket_drop`, and unknown paths return non-404 discovery stubs and log the request.
 
 Every unexpected request is logged with host, path, query, content type, and a small body hex dump. Keep those logs as the source of truth for the next route to implement.
+
+## Current Runtime Command
+
+The current local run command uses privileged HTTP/HTTPS ports plus the split-loopback NAT layout:
+
+```sh
+sudo go run ./cmd/d1-server \
+  -http 127.0.0.1:80 \
+  -https 127.0.0.1:443 \
+  -cert .d1/certs/d1-local.crt \
+  -key .d1/certs/d1-local.key \
+  -stun 127.0.0.2:3478,127.0.0.2:3074 \
+  -lobby-tcp 127.0.0.1:3074
+```
+
+As of the latest clean run, this server gets the client through SignOn, Demonware bdAuth, lobby auth, and `/m`. The next visible blocker is missing post-auth account/profile/selected-character state. Watch the lobby logs for `demonware lobby 210 record`; if none appear after auth, the client is probably waiting for server-originated account/profile push data rather than issuing a normal encrypted task request first.

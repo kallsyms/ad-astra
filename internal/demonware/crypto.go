@@ -12,11 +12,12 @@ var FixedSessionKey = [24]byte{
 }
 
 type Keys struct {
-	ClientVerify [8]byte
-	ResponseID   [8]byte
-	HMACKey      [20]byte
-	DecryptKey   [16]byte
-	EncryptKey   [16]byte
+	ClientVerify  [8]byte
+	ResponseID    [8]byte
+	ClientHMACKey [20]byte
+	HMACKey       [20]byte
+	DecryptKey    [16]byte
+	EncryptKey    [16]byte
 }
 
 func DeriveKeys(sessionKey [24]byte, transcript []byte) Keys {
@@ -38,6 +39,7 @@ func deriveKeysFromPRK(prk []byte) Keys {
 	var keys Keys
 	copy(keys.ClientVerify[:], clientChallenge[:8])
 	copy(keys.ResponseID[:], clientChallenge[8:16])
+	copy(keys.ClientHMACKey[:], data[0:20])
 	copy(keys.HMACKey[:], data[20:40])
 	copy(keys.DecryptKey[:], data[40:56])
 	copy(keys.EncryptKey[:], data[56:72])

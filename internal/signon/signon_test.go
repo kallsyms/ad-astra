@@ -1,6 +1,7 @@
 package signon
 
 import (
+	"net"
 	"testing"
 
 	"github.com/kallsyms/d1-server/internal/wire"
@@ -12,6 +13,8 @@ func TestSuccessResponseShape(t *testing.T) {
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("authority"),
 		RefreshSeconds: 99,
+		BAPIP:          net.IPv4(127, 0, 0, 1),
+		BAPPort:        10000,
 	})
 
 	root, err := wire.Parse(resp)
@@ -33,6 +36,8 @@ func TestSuccessResponseShape(t *testing.T) {
 	assertBytesField(t, success[1], 2)
 	assertBytesField(t, success[2], 3)
 	assertBytesEqual(t, success[3], 4, []byte("authority"))
+	assertVarint(t, success[5], 6, 0x0100007f)
+	assertVarint(t, success[6], 7, 10000)
 	assertVarint(t, success[7], 11, 99)
 }
 

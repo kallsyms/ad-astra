@@ -9,6 +9,8 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/d1-server/internal/demonware"
@@ -17,8 +19,18 @@ import (
 const idleTimeout = 30 * time.Minute
 
 type Server struct {
-	Addr    string
-	AckMode string
+	Addr            string
+	AckMode         string
+	PostAuthRecords []PostAuthRecord
+	PushHex         string
+	PushMode        string
+	ReadyID         uint64
+}
+
+type PostAuthRecord struct {
+	MessageType byte
+	Payload     []byte
+	Name        string
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -48,11 +60,11 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
-		go handleConnection(ctx, conn, s.AckMode)
+		go handleConnection(ctx, conn, s.AckMode, s.PushMode, s.PushHex, s.PostAuthRecords, s.ReadyID)
 	}
 }
 
-func handleConnection(ctx context.Context, conn net.Conn, ackMode string) {
+func handleConnection(ctx context.Context, conn net.Conn, ackMode, pushMode, pushHex string, postAuthRecords []PostAuthRecord, readyID uint64) {
 	defer conn.Close()
 	remote := conn.RemoteAddr().String()
 	local := conn.LocalAddr().String()
@@ -63,6 +75,10 @@ func handleConnection(ctx context.Context, conn net.Conn, ackMode string) {
 	transcript := make([]byte, 0, 256)
 	var clientHeaderPacket []byte
 	var serverAckPacket []byte
+	var sessionKeys demonware.Keys
+	haveSession := false
+	recvCounter := uint32(1)
+	sendCounter := uint32(1)
 	for {
 		_ = conn.SetReadDeadline(time.Now().Add(idleTimeout))
 		n, err := conn.Read(buf)
@@ -131,12 +147,148 @@ func handleConnection(ctx context.Context, conn net.Conn, ackMode string) {
 					)
 					return
 				}
+				sessionKeys = keys
+				haveSession = true
+				recvCounter = 1
+				sendCounter = 1
 				slog.Info("demonware lobby auth_done",
 					"local", local,
 					"remote", remote,
 					"len", len(reply),
 					"hex", hex.EncodeToString(reply),
 				)
+				if readyID == 0 {
+					readyID = 1
+				}
+				payload := lobbyReadyPayload(readyID)
+				record, err := demonware.BuildServerRecord210(sessionKeys, sendCounter, 0x04, payload)
+				if err != nil {
+					slog.Warn("demonware lobby ready build failed",
+						"local", local,
+						"remote", remote,
+						"counter", sendCounter,
+						"err", err,
+					)
+				} else if _, err := conn.Write(record); err != nil {
+					slog.Warn("demonware lobby ready write failed",
+						"local", local,
+						"remote", remote,
+						"counter", sendCounter,
+						"err", err,
+					)
+					return
+				} else {
+					slog.Info("demonware lobby ready",
+						"local", local,
+						"remote", remote,
+						"counter", sendCounter,
+						"ready_id", readyID,
+						"payload_len", len(payload),
+						"payload_hex", hex.EncodeToString(payload),
+						"record_len", len(record),
+					)
+					sendCounter++
+				}
+				for _, spec := range postAuthRecords {
+					record, err := demonware.BuildServerRecord210(sessionKeys, sendCounter, spec.MessageType, spec.Payload)
+					if err != nil {
+						slog.Warn("demonware lobby post-auth record build failed",
+							"local", local,
+							"remote", remote,
+							"name", spec.Name,
+							"message_type", fmt.Sprintf("0x%02x", spec.MessageType),
+							"counter", sendCounter,
+							"err", err,
+						)
+						continue
+					}
+					if _, err := conn.Write(record); err != nil {
+						slog.Warn("demonware lobby post-auth record write failed",
+							"local", local,
+							"remote", remote,
+							"name", spec.Name,
+							"message_type", fmt.Sprintf("0x%02x", spec.MessageType),
+							"counter", sendCounter,
+							"err", err,
+						)
+						return
+					}
+					slog.Info("demonware lobby post-auth record",
+						"local", local,
+						"remote", remote,
+						"name", spec.Name,
+						"message_type", fmt.Sprintf("0x%02x", spec.MessageType),
+						"counter", sendCounter,
+						"payload_len", len(spec.Payload),
+						"payload_hex", hex.EncodeToString(spec.Payload),
+						"record_len", len(record),
+					)
+					sendCounter++
+				}
+				if payload, name, ok, err := postAuthPushPayload(pushMode, pushHex); err != nil {
+					slog.Warn("demonware lobby post-auth push skipped",
+						"local", local,
+						"remote", remote,
+						"err", err,
+					)
+				} else if ok {
+					record, err := demonware.BuildServerRecord210(sessionKeys, sendCounter, 0x02, payload)
+					if err != nil {
+						slog.Warn("demonware lobby post-auth push build failed",
+							"local", local,
+							"remote", remote,
+							"mode", name,
+							"err", err,
+						)
+					} else if _, err := conn.Write(record); err != nil {
+						slog.Warn("demonware lobby post-auth push write failed",
+							"local", local,
+							"remote", remote,
+							"mode", name,
+							"counter", sendCounter,
+							"err", err,
+						)
+						return
+					} else {
+						slog.Info("demonware lobby post-auth push",
+							"local", local,
+							"remote", remote,
+							"mode", name,
+							"counter", sendCounter,
+							"payload_len", len(payload),
+							"payload_hex", hex.EncodeToString(payload),
+							"record_len", len(record),
+						)
+						sendCounter++
+					}
+				}
+			} else if haveSession && looksLikeRecord210(packet) {
+				record, err := demonware.ParseClientRecord210(sessionKeys, recvCounter, packet)
+				if err != nil {
+					slog.Warn("demonware lobby 210 record decode failed",
+						"local", local,
+						"remote", remote,
+						"counter", recvCounter,
+						"err", err,
+					)
+				} else {
+					attrs := []any{
+						"local", local,
+						"remote", remote,
+						"counter", record.Counter,
+						"message_type", fmt.Sprintf("0x%02x", record.MessageType),
+						"payload_len", len(record.Payload),
+						"payload_head", hex.EncodeToString(safeSlice(record.Payload, 0, min(len(record.Payload), 64))),
+					}
+					if serviceID, taskID, ok := taskHeader(record.Payload); ok {
+						attrs = append(attrs,
+							"service_id", serviceID,
+							"task_id", taskID,
+						)
+					}
+					slog.Info("demonware lobby 210 record", attrs...)
+					recvCounter++
+				}
 			}
 		}
 		if err != nil {
@@ -176,6 +328,84 @@ func looksLikeClientAuth(packet []byte) bool {
 		binary.LittleEndian.Uint32(packet[0:4]) > 0 &&
 		packet[4] == 0xab &&
 		packet[5] == 0x82
+}
+
+func looksLikeRecord210(packet []byte) bool {
+	return len(packet) >= 6 &&
+		binary.LittleEndian.Uint32(packet[0:4]) == uint32(len(packet)-4) &&
+		packet[4] == 0xab &&
+		packet[5] == 0x85
+}
+
+func taskHeader(payload []byte) (byte, byte, bool) {
+	if len(payload) < 3 || payload[1] != 0x03 {
+		return 0, 0, false
+	}
+	return payload[0], payload[2], true
+}
+
+func lobbyReadyPayload(readyID uint64) []byte {
+	buf := demonware.NewByteBuffer()
+	buf.UInt64(readyID)
+	return buf.Bytes()
+}
+
+func ParsePostAuthRecords(spec string) ([]PostAuthRecord, error) {
+	spec = strings.TrimSpace(spec)
+	if spec == "" {
+		return nil, nil
+	}
+
+	parts := strings.Split(spec, ",")
+	records := make([]PostAuthRecord, 0, len(parts))
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		typeText, payloadHex, ok := strings.Cut(part, ":")
+		if !ok {
+			return nil, fmt.Errorf("post-auth record %q must be type:hex", part)
+		}
+		typeValue, err := strconv.ParseUint(strings.TrimSpace(typeText), 0, 8)
+		if err != nil {
+			return nil, fmt.Errorf("post-auth record %q has invalid type: %w", part, err)
+		}
+		payloadHex = strings.TrimSpace(payloadHex)
+		payload, err := hex.DecodeString(payloadHex)
+		if err != nil {
+			return nil, fmt.Errorf("post-auth record %q has invalid payload hex: %w", part, err)
+		}
+		records = append(records, PostAuthRecord{
+			MessageType: byte(typeValue),
+			Payload:     payload,
+			Name:        fmt.Sprintf("type-0x%02x", typeValue),
+		})
+	}
+	return records, nil
+}
+
+func postAuthPushPayload(mode, rawHex string) ([]byte, string, bool, error) {
+	if rawHex != "" {
+		payload, err := hex.DecodeString(rawHex)
+		if err != nil {
+			return nil, "hex", false, err
+		}
+		return payload, "hex", true, nil
+	}
+
+	switch mode {
+	case "", "none":
+		return nil, "", false, nil
+	case "event-ab-empty":
+		return demonware.BuildLobbyPushPayload(0xab, nil), mode, true, nil
+	case "event-1d-zero-u64":
+		buf := demonware.NewByteBuffer()
+		buf.UInt64(0)
+		return demonware.BuildLobbyPushPayload(0x1d, buf.Bytes()), mode, true, nil
+	default:
+		return nil, mode, false, fmt.Errorf("unknown lobby post-auth push mode %q", mode)
+	}
 }
 
 func deriveMatchingKeys(

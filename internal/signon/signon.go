@@ -1,8 +1,11 @@
 package signon
 
 import (
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"math/bits"
+	"net"
 	"strings"
 
 	"github.com/kallsyms/d1-server/internal/wire"
@@ -13,6 +16,9 @@ type Options struct {
 	ContentVersion string
 	SessionBlob    []byte
 	RefreshSeconds uint64
+	BAPIP          net.IP
+	BAPPort        uint16
+	DisableBAP     bool
 }
 
 func SuccessResponse(opts Options) []byte {
@@ -31,6 +37,12 @@ func SuccessResponse(opts Options) []byte {
 	if len(opts.SessionBlob) > 0x200 {
 		opts.SessionBlob = opts.SessionBlob[:0x200]
 	}
+	if !opts.DisableBAP && opts.BAPIP == nil {
+		opts.BAPIP = net.IPv4(127, 0, 0, 1)
+	}
+	if !opts.DisableBAP && opts.BAPPort == 0 {
+		opts.BAPPort = 10000
+	}
 
 	success := wire.NewEncoder()
 	success.Bytes(1, fixedBytes("d1-local-token-a", 0x10))
@@ -38,8 +50,13 @@ func SuccessResponse(opts Options) []byte {
 	success.Bytes(3, fixedBytes("d1-local-token-c", 0x10))
 	success.Bytes(4, opts.SessionBlob)
 	success.Varint(5, 0)
-	success.Varint(6, 0)
-	success.Varint(7, 0)
+	if opts.DisableBAP {
+		success.Varint(6, 0)
+		success.Varint(7, 0)
+	} else {
+		success.Varint(6, uint64(signOnIPv4(opts.BAPIP)))
+		success.Varint(7, uint64(opts.BAPPort))
+	}
 	success.Varint(11, opts.RefreshSeconds)
 
 	root := wire.NewEncoder()
@@ -48,6 +65,17 @@ func SuccessResponse(opts Options) []byte {
 	root.Varint(5, opts.SiloID)
 	root.Bytes(6, []byte(opts.ContentVersion))
 	return root.BytesValue()
+}
+
+func signOnIPv4(ip net.IP) uint32 {
+	ip4 := ip.To4()
+	if ip4 == nil {
+		ip4 = net.IPv4(127, 0, 0, 1).To4()
+	}
+
+	// The PS3 client byte-swaps success.field6 before storing the BAP address.
+	// Emit the inverse value so the stored endpoint remains normal network order.
+	return bits.ReverseBytes32(binary.BigEndian.Uint32(ip4))
 }
 
 func SessionBlobFromHexOrDefault(raw string) ([]byte, error) {

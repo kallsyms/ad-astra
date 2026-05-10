@@ -19,12 +19,14 @@ import (
 const idleTimeout = 30 * time.Minute
 
 type Server struct {
-	Addr            string
-	AckMode         string
-	PostAuthRecords []PostAuthRecord
-	PushHex         string
-	PushMode        string
-	ReadyID         uint64
+	Addr                             string
+	AckMode                          string
+	PostAuthRecords                  []PostAuthRecord
+	PushHex                          string
+	PushMode                         string
+	ReadyID                          uint64
+	HoldCharacterListTask            bool
+	CharacterListTaskCompletionLimit int
 }
 
 type PostAuthRecord struct {
@@ -60,11 +62,11 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
-		go handleConnection(ctx, conn, s.AckMode, s.PushMode, s.PushHex, s.PostAuthRecords, s.ReadyID)
+		go handleConnection(ctx, conn, s.AckMode, s.PushMode, s.PushHex, s.PostAuthRecords, s.ReadyID, s.HoldCharacterListTask, s.CharacterListTaskCompletionLimit)
 	}
 }
 
-func handleConnection(ctx context.Context, conn net.Conn, ackMode, pushMode, pushHex string, postAuthRecords []PostAuthRecord, readyID uint64) {
+func handleConnection(ctx context.Context, conn net.Conn, ackMode, pushMode, pushHex string, postAuthRecords []PostAuthRecord, readyID uint64, holdCharacterListTask bool, characterListTaskCompletionLimit int) {
 	defer conn.Close()
 	remote := conn.RemoteAddr().String()
 	local := conn.LocalAddr().String()
@@ -79,17 +81,22 @@ func handleConnection(ctx context.Context, conn net.Conn, ackMode, pushMode, pus
 	haveSession := false
 	recvCounter := uint32(1)
 	sendCounter := uint32(1)
+	nextTransactionID := uint64(1)
+	characterListTaskCompletions := 0
+	heldCharacterListTasks := 0
 	for {
 		_ = conn.SetReadDeadline(time.Now().Add(idleTimeout))
 		n, err := conn.Read(buf)
 		if n > 0 {
 			packet := append([]byte(nil), buf[:n]...)
-			slog.Info("demonware lobby packet",
-				"local", local,
-				"remote", remote,
-				"len", len(packet),
-				"hex", hex.EncodeToString(packet),
-			)
+			if !(haveSession && looksLikeRecord210(packet)) {
+				slog.Info("demonware lobby packet",
+					"local", local,
+					"remote", remote,
+					"len", len(packet),
+					"hex", hex.EncodeToString(packet),
+				)
+			}
 			if !sentHeaderAck && looksLikeClientHeader(packet) {
 				clientHeaderPacket = append([]byte(nil), packet...)
 				transcript = append(transcript, packet[8:]...)
@@ -284,9 +291,78 @@ func handleConnection(ctx context.Context, conn net.Conn, ackMode, pushMode, pus
 						attrs = append(attrs,
 							"service_id", serviceID,
 							"task_id", taskID,
+							"payload_hex", hex.EncodeToString(record.Payload),
 						)
 					}
-					slog.Info("demonware lobby 210 record", attrs...)
+					holding := false
+					logHeldTask := true
+					if serviceID, taskID, ok := taskHeader(record.Payload); ok {
+						holding = holdOpenServiceTask(serviceID, taskID, holdCharacterListTask, characterListTaskCompletions, characterListTaskCompletionLimit)
+						if holding && isCharacterListServiceTask(serviceID, taskID) {
+							heldCharacterListTasks++
+							logHeldTask = shouldLogHeldCharacterListTask(heldCharacterListTasks)
+						}
+					}
+					if logHeldTask {
+						slog.Info("demonware lobby 210 record", attrs...)
+					}
+					if serviceID, taskID, ok := taskHeader(record.Payload); ok {
+						if holding {
+							if logHeldTask {
+								slog.Info("demonware lobby service task held open",
+									"local", local,
+									"remote", remote,
+									"service_id", serviceID,
+									"task_id", taskID,
+									"character_list_completions", characterListTaskCompletions,
+									"character_list_completion_limit", characterListTaskCompletionLimit,
+									"held_character_list_tasks", heldCharacterListTasks,
+								)
+							}
+						} else {
+							resultCount, resultBody := serviceTaskResult(serviceID, taskID)
+							payload := taskCompletionPayloadWithBody(nextTransactionID, resultCount, resultBody)
+							nextTransactionID++
+							reply, err := demonware.BuildServerRecord210(sessionKeys, sendCounter, 0x05, payload)
+							if err != nil {
+								slog.Warn("demonware lobby task completion build failed",
+									"local", local,
+									"remote", remote,
+									"counter", sendCounter,
+									"service_id", serviceID,
+									"task_id", taskID,
+									"err", err,
+								)
+							} else if _, err := conn.Write(reply); err != nil {
+								slog.Warn("demonware lobby task completion write failed",
+									"local", local,
+									"remote", remote,
+									"counter", sendCounter,
+									"service_id", serviceID,
+									"task_id", taskID,
+									"err", err,
+								)
+								return
+							} else {
+								slog.Info("demonware lobby task completion",
+									"local", local,
+									"remote", remote,
+									"counter", sendCounter,
+									"transaction_id", nextTransactionID-1,
+									"service_id", serviceID,
+									"task_id", taskID,
+									"result_count", resultCount,
+									"payload_len", len(payload),
+									"payload_hex", hex.EncodeToString(payload),
+									"record_len", len(reply),
+								)
+								sendCounter++
+								if isCharacterListServiceTask(serviceID, taskID) {
+									characterListTaskCompletions++
+								}
+							}
+						}
+					}
 					recvCounter++
 				}
 			}
@@ -347,6 +423,51 @@ func taskHeader(payload []byte) (byte, byte, bool) {
 func lobbyReadyPayload(readyID uint64) []byte {
 	buf := demonware.NewByteBuffer()
 	buf.UInt64(readyID)
+	return buf.Bytes()
+}
+
+func taskCompletionPayload(transactionID uint64, resultCount uint32) []byte {
+	return taskCompletionPayloadWithBody(transactionID, resultCount, nil)
+}
+
+func taskCompletionPayloadWithBody(transactionID uint64, resultCount uint32, resultBody []byte) []byte {
+	buf := make([]byte, 8, 13)
+	binary.LittleEndian.PutUint64(buf[:8], transactionID)
+	header := demonware.NewByteBuffer()
+	header.UInt32(resultCount)
+	out := append(buf, header.Bytes()...)
+	return append(out, resultBody...)
+}
+
+func holdOpenServiceTask(serviceID, taskID byte, holdCharacterListTask bool, characterListTaskCompletions, characterListTaskCompletionLimit int) bool {
+	if !isCharacterListServiceTask(serviceID, taskID) {
+		return false
+	}
+	if holdCharacterListTask {
+		return true
+	}
+	return characterListTaskCompletionLimit >= 0 && characterListTaskCompletions >= characterListTaskCompletionLimit
+}
+
+func isCharacterListServiceTask(serviceID, taskID byte) bool {
+	return serviceID == 0x8a && taskID == 9
+}
+
+func shouldLogHeldCharacterListTask(count int) bool {
+	return count <= 5 || count%1000 == 0
+}
+
+func serviceTaskResult(serviceID, taskID byte) (uint32, []byte) {
+	if serviceID == 0x8a && taskID == 1 {
+		return 1, task1ProfileResultPayload()
+	}
+	return 0, nil
+}
+
+func task1ProfileResultPayload() []byte {
+	buf := demonware.NewByteBuffer()
+	buf.UInt32(0)
+	buf.Blob([]byte{0, 0, 0, 0, 0, 0, 0, 1})
 	return buf.Bytes()
 }
 

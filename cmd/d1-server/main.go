@@ -46,10 +46,12 @@ func main() {
 		lobbyPostAuth  = flag.String("lobby-post-auth-records", "", "comma-separated experimental post-auth encrypted 210 records as type:hex, for example 3:0800000000")
 		lobbyPushMode  = flag.String("lobby-push-mode", "", "experimental post-auth Demonware lobby push mode")
 		lobbyPushHex   = flag.String("lobby-push-hex", "", "experimental raw hex post-auth Demonware lobby push payload; overrides -lobby-push-mode")
+		lobbyHoldChar  = flag.Bool("lobby-hold-character-list-task", true, "hold Demonware service 0x8a task 9 open for character-list diagnostics")
+		lobbyCharLimit = flag.Int("lobby-character-list-task-completion-limit", -1, "maximum number of Demonware service 0x8a task 9 completions per lobby connection before holding later requests open; -1 is unlimited")
 		disableLobby   = flag.Bool("no-lobby", false, "disable the Demonware lobby TCP listener")
 		bapTCPAddrs    = flag.String("bap-tcp", "127.0.0.1:10000", "comma-separated BAP TCP listen addresses")
 		bapAdvertise   = flag.String("bap-advertise", "", "BAP endpoint advertised in SignOn as ip:port; defaults to the first -bap-tcp address")
-		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode: 12d-zero, 12d-empty, bootstrap-zero, direct-12d-zero, direct-12d-mode4, direct-12d-empty, direct-1b-profile, direct-9-min, direct-9-account, direct-profile-account, direct-7b-empty-list, direct-7b-one-zero, direct-7b-one-account, direct-bootstrap-valid, direct-raw-auth-trampoline, direct-bootstrap-min, direct-bootstrap-zero, or hex")
+		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode: 12d-zero, direct-12d-mode4, direct-1b-profile, direct-9-account, direct-2c-type4-bind, direct-7b-type4-snapshot, direct-bootstrap-valid, direct-bootstrap-valid-2c4-7b4-14-zero, direct-bootstrap-valid-14bind-7b4, direct-bootstrap-valid-14bind-7b4-childraw, direct-bootstrap-valid-14bind-7b4-childkey, direct-bootstrap-valid-14bind-7b4-childkey-nopres, direct-bootstrap-valid-14bind-7b4-childkey-delta, direct-bootstrap-valid-14bind-7b4-childschema, direct-bootstrap-valid-14bind-7b4-childschema-delta, direct-bootstrap-valid-14bind-7b4-childschema-full-delta, direct-raw-auth-trampoline, direct-bootstrap-min, direct-bootstrap-zero, or hex")
 		bapPushHex     = flag.String("bap-push-hex", "", "hex payload for -bap-push-mode hex; currently sends application push id 0x12d")
 		bapPushTrigger = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat or first-keepalive")
 		bapPushDelay   = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
@@ -194,12 +196,14 @@ func main() {
 			go func() {
 				defer wg.Done()
 				if err := (&lobby.Server{
-					Addr:            addr,
-					AckMode:         *lobbyAckMode,
-					PostAuthRecords: postAuthRecords,
-					PushMode:        *lobbyPushMode,
-					PushHex:         *lobbyPushHex,
-					ReadyID:         *lobbyReadyID,
+					Addr:                             addr,
+					AckMode:                          *lobbyAckMode,
+					PostAuthRecords:                  postAuthRecords,
+					PushMode:                         *lobbyPushMode,
+					PushHex:                          *lobbyPushHex,
+					ReadyID:                          *lobbyReadyID,
+					HoldCharacterListTask:            *lobbyHoldChar,
+					CharacterListTaskCompletionLimit: *lobbyCharLimit,
 				}).ListenAndServe(ctx); err != nil {
 					errs <- fmt.Errorf("lobby listener %s: %w", addr, err)
 				}

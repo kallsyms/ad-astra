@@ -8,12 +8,15 @@ import (
 func TestByteBufferEncodesTypedValues(t *testing.T) {
 	buf := NewByteBuffer()
 	buf.UByte(0xab)
+	buf.Int32(-2)
 	buf.UInt32(0x11223344)
 	buf.UInt64(0x1122334455667788)
+	buf.Float32(1.5)
+	buf.String("d1")
 	buf.Blob([]byte{0xaa, 0xbb})
 
 	got := hex.EncodeToString(buf.Bytes())
-	want := "03ab08443322110a88776655443322111302000000aabb"
+	want := "03ab07feffffff08443322110a88776655443322110d0000c03f10643100130802000000aabb"
 	if got != want {
 		t.Fatalf("bytebuffer = %s, want %s", got, want)
 	}

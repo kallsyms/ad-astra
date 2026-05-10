@@ -447,6 +447,8 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 		return []appPush{{bapID: 0x12d, payload: make([]byte, 0x80)}}, nil
 	case "direct-12d-mode4":
 		return []appPush{{bapID: 0x12d, payload: mode4ActivityPayload()}}, nil
+	case "direct-12d-mode16":
+		return []appPush{{bapID: 0x12d, payload: mode16ActivityPayload()}}, nil
 	case "direct-12d-empty":
 		return []appPush{{bapID: 0x12d}}, nil
 	case "direct-1b-profile":
@@ -459,6 +461,8 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 		return []appPush{{bapID: 0x14, payload: compactNinePayload(0, 0)}}, nil
 	case "direct-14-minus1":
 		return []appPush{{bapID: 0x14, payload: compactNinePayload(0, 0xffffffff)}}, nil
+	case "direct-2c-type4-bind":
+		return []appPush{{bapID: 0x11, appID: 0x2c, payload: parentBindPayload(4, 1, 2), appWrapper: true}}, nil
 	case "direct-64-account":
 		return []appPush{{bapID: 0x64, payload: selectedAccountPayloadWithIDs()}}, nil
 	case "direct-7c-zero":
@@ -473,29 +477,142 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	case "direct-7b-empty-list":
 		return []appPush{{bapID: 0x7b, payload: emptyListPayload()}}, nil
 	case "direct-7b-one-zero":
-		return []appPush{{bapID: 0x7b, payload: oneRecordListPayload(false)}}, nil
+		return []appPush{{bapID: 0x7b, payload: oneRecordListPayload(false, 0)}}, nil
 	case "direct-7b-one-account":
-		return []appPush{{bapID: 0x7b, payload: oneRecordListPayload(true)}}, nil
+		return []appPush{{bapID: 0x7b, payload: oneRecordListPayload(true, 0)}}, nil
+	case "direct-7b-one-account-flag1":
+		return []appPush{{bapID: 0x7b, payload: oneRecordListPayload(true, 1)}}, nil
+	case "direct-7b-type4-snapshot":
+		return []appPush{{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)}}, nil
 	case "direct-bootstrap-valid":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
 			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x7b, payload: oneRecordListPayload(true)},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 		}, nil
 	case "direct-bootstrap-valid-14-zero":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
 			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x7b, payload: oneRecordListPayload(true)},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		}, nil
+	case "direct-bootstrap-valid16-14-zero":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
+			{bapID: 0x12d, payload: mode16ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		}, nil
+	case "direct-bootstrap-valid-14-zero-12d16":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x12d, payload: mode16ActivityPayload()},
+		}, nil
+	case "direct-bootstrap-valid-12d4-14-zero-12d16":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x12d, payload: mode16ActivityPayload()},
+		}, nil
+	case "direct-bootstrap-valid-2c4-7b4-14-zero":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x11, appID: 0x2c, payload: parentBindPayload(4, 1, 2), appWrapper: true},
+			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childraw":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2RawChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childkey":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2MinimalKeyChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childkey-nopres":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2NoPresenceKeyChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childkey-delta":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2MinimalKeyChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childschema":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2SchemaKeyChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childschema-delta":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2SchemaKeyChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid-14bind-7b4-childschema-full-delta":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x12d, payload: mode4ActivityPayload()},
+			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
+			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
+		}, nil
+	case "direct-bootstrap-valid16-flag7b-14-zero":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 1)},
+			{bapID: 0x12d, payload: mode16ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 		}, nil
 	case "direct-bootstrap-valid-14-minus1":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
 			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x7b, payload: oneRecordListPayload(true)},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0xffffffff)},
 		}, nil
@@ -506,13 +623,19 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 			{bapID: 0x14, payload: raw1DTrampolinePayload(0, 0, 0)},
 			{bapID: 0x12d, payload: raw1ETrampolinePayload(0, 0, 0)},
 		}, nil
+	case "direct-raw-auth-combined14":
+		return []appPush{
+			{bapID: 0x1b, payload: profileBufferPayload()},
+			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+			{bapID: 0x14, payload: raw1DTrampolinePayload(0, 0, 0)},
+		}, nil
 	case "direct-bootstrap-extended":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
 			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
 			{bapID: 0x64, payload: selectedAccountPayloadWithIDs()},
 			{bapID: 0x7c, payload: compactRecordPayload(true)},
-			{bapID: 0x7b, payload: oneRecordListPayload(true)},
+			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 		}, nil
@@ -585,6 +708,14 @@ func compactNinePayload(kind byte, value uint32) []byte {
 	return payload
 }
 
+func parentBindPayload(parentType byte, parentKey uint64, stateArg byte) []byte {
+	payload := make([]byte, 0x11)
+	payload[0] = parentType
+	binary.BigEndian.PutUint64(payload[8:16], parentKey)
+	payload[0x10] = stateArg
+	return payload
+}
+
 func compactRecordPayload(accountIDs bool) []byte {
 	payload := make([]byte, 0x0e)
 	if accountIDs {
@@ -598,20 +729,198 @@ func emptyListPayload() []byte {
 	return make([]byte, 4)
 }
 
-func oneRecordListPayload(accountIDs bool) []byte {
+func oneRecordListPayload(accountIDs bool, flags byte) []byte {
 	payload := make([]byte, 25)
 	binary.BigEndian.PutUint32(payload[0:4], 1)
 	if accountIDs {
 		binary.BigEndian.PutUint32(payload[4:8], 1)
 		binary.BigEndian.PutUint64(payload[8:16], 1)
 	}
+	payload[20] = flags
 	return payload
+}
+
+func parentSnapshotPayload(parentType uint32, parentKey uint64, sequence uint32, flags byte) []byte {
+	payload := make([]byte, 25)
+	binary.BigEndian.PutUint32(payload[0:4], 1)
+	binary.BigEndian.PutUint32(payload[4:8], parentType)
+	binary.BigEndian.PutUint64(payload[8:16], parentKey)
+	binary.BigEndian.PutUint32(payload[16:20], sequence)
+	payload[20] = flags
+	return payload
+}
+
+type childRecord struct {
+	childType uint32
+	childKey  uint64
+	body      []byte
+}
+
+// Runtime lookup in 0x0041b928 compares the child header against the resolved
+// schema object token, not the nested row schema checksum at 0x00f89c68+4.
+const type4Class2ChildHeaderToken = 0x264e4bef
+
+func parentSnapshotWithChildrenPayload(parentType uint32, parentKey uint64, sequence uint32, flags byte, children []childRecord) []byte {
+	payloadLen := 25
+	for _, child := range children {
+		payloadLen += 16 + len(child.body)
+	}
+	payload := make([]byte, payloadLen)
+	binary.BigEndian.PutUint32(payload[0:4], 1)
+	binary.BigEndian.PutUint32(payload[4:8], parentType)
+	binary.BigEndian.PutUint64(payload[8:16], parentKey)
+	binary.BigEndian.PutUint32(payload[16:20], sequence)
+	payload[20] = flags
+	binary.BigEndian.PutUint32(payload[21:25], uint32(len(children)))
+
+	offset := 25
+	for _, child := range children {
+		binary.BigEndian.PutUint32(payload[offset:offset+4], child.childType)
+		binary.BigEndian.PutUint64(payload[offset+4:offset+12], child.childKey)
+		binary.BigEndian.PutUint32(payload[offset+12:offset+16], uint32(len(child.body)))
+		copy(payload[offset+16:], child.body)
+		offset += 16 + len(child.body)
+	}
+	return payload
+}
+
+func type4Class2RawChildRecord() childRecord {
+	body := make([]byte, 0x78)
+	binary.BigEndian.PutUint64(body[0:8], 1)
+	binary.BigEndian.PutUint16(body[0x10:0x12], 1)
+	binary.BigEndian.PutUint16(body[0x18:0x1a], 1)
+	binary.BigEndian.PutUint16(body[0x28:0x2a], 1)
+	binary.BigEndian.PutUint32(body[0x30:0x34], 1)
+	return childRecord{
+		childType: 0x80801732,
+		childKey:  1,
+		body:      body,
+	}
+}
+
+func type4Class2MinimalKeyChildRecord() childRecord {
+	return childRecord{
+		childType: 0x80801732,
+		childKey:  1,
+		body:      []byte{0x80, 0, 0, 0, 0, 0, 0, 0, 0x80},
+	}
+}
+
+func type4Class2SchemaKeyChildRecord() childRecord {
+	return childRecord{
+		childType: type4Class2ChildHeaderToken,
+		childKey:  1,
+		body:      []byte{0x80, 0, 0, 0, 0, 0, 0, 0, 0x80},
+	}
+}
+
+func type4Class2FullChildRecord() childRecord {
+	return childRecord{
+		childType: type4Class2ChildHeaderToken,
+		childKey:  1,
+		body:      type4Class2FullBody(),
+	}
+}
+
+func type4Class2FullBody() []byte {
+	var bits msbBitWriter
+
+	// type4/class2 field 0: u64 key at row+0x00.
+	bits.writeBit(true)
+	bits.writeUint(1, 64)
+
+	// field 1: nested 0x80801920 at row+0x08.
+	bits.writeBit(true)
+	bits.writeUint(1, 64) // nested field 0: u64
+	bits.writeUint(2, 2)  // nested field 1: stored halfword 1, bias 1, width 2
+
+	// field 2: nested 0x80801711 at row+0x18.
+	bits.writeBit(true)
+	bits.writeBit(true)
+	bits.writeUint(0x80000001, 32)
+	bits.writeBit(true)
+	bits.writeUint(0x80000001, 32)
+	bits.writeBit(true)
+	bits.writeUint(0x8001, 16)
+
+	// field 3: biased 16-bit scalar at row+0x24.
+	bits.writeBit(true)
+	bits.writeUint(0x8001, 16)
+
+	// field 4: nested 0x80801846 at row+0x28. Most nested fields are still
+	// unknown, so only the scalar-like fields are populated for this trial.
+	bits.writeBit(true)
+	bits.writeBit(false)
+	bits.writeBit(false)
+	bits.writeBit(true)
+	bits.writeUint(0x8001, 16)
+	bits.writeBit(false)
+	bits.writeBit(false)
+	bits.writeBit(true)
+	bits.writeUint(1, 8)
+
+	return bits.bytes()
+}
+
+type msbBitWriter struct {
+	data []byte
+	nbit int
+}
+
+func (w *msbBitWriter) writeBit(value bool) {
+	if w.nbit%8 == 0 {
+		w.data = append(w.data, 0)
+	}
+	if value {
+		w.data[len(w.data)-1] |= 1 << (7 - uint(w.nbit%8))
+	}
+	w.nbit++
+}
+
+func (w *msbBitWriter) writeUint(value uint64, width int) {
+	if width < 0 || width > 64 {
+		panic("bap: invalid bit width")
+	}
+	for i := width - 1; i >= 0; i-- {
+		w.writeBit(value&(uint64(1)<<uint(i)) != 0)
+	}
+}
+
+func (w *msbBitWriter) bytes() []byte {
+	return append([]byte(nil), w.data...)
+}
+
+func type4Class2NoPresenceKeyChildRecord() childRecord {
+	body := make([]byte, 8)
+	binary.BigEndian.PutUint64(body, 1)
+	return childRecord{
+		childType: 0x80801732,
+		childKey:  1,
+		body:      body,
+	}
 }
 
 func mode4ActivityPayload() []byte {
 	payload := make([]byte, 0x74)
 	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
 	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 4)
+	return payload
+}
+
+func mode16ActivityPayload() []byte {
+	payload := make([]byte, 0x80)
+	copy(payload[0:0x10], []byte("d1-local-12d-key"))
+	binary.BigEndian.PutUint64(payload[0x10:0x18], 1)
+	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
+	copy(payload[0x1a:0x3e], []byte("d1-local-selected-activity-key-0001"))
+	binary.BigEndian.PutUint64(payload[0x50:0x58], 1)
+	binary.BigEndian.PutUint64(payload[0x58:0x60], 1)
+	binary.BigEndian.PutUint16(payload[0x68:0x6a], 0)
+	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 0x10)
+	binary.BigEndian.PutUint16(payload[0x6c:0x6e], 1)
+	binary.BigEndian.PutUint16(payload[0x6e:0x70], 0)
+	binary.BigEndian.PutUint32(payload[0x78:0x7c], 1)
+	binary.BigEndian.PutUint32(payload[0x7c:0x80], 1)
 	return payload
 }
 

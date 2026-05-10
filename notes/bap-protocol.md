@@ -26,6 +26,44 @@ The later boot stages need raw registered messages `0x1d` and `0x1e`, plus
 selected character/activity data, before the character-list path can become
 valid.
 
+## Character-List Lobby Tasks
+
+The black-spinner character-list path also uses Demonware lobby service `0x8a`,
+but current evidence says those tasks are downstream checks of local profile
+state, not the primary source of character data.
+
+Task `0x8a/1` starts from:
+
+```text
+FUN_00bb8e68 -> FUN_00a26de4(..., slot+0x5a0, slot+0x868)
+             -> FUN_00a35d0c(task, slot+0x868, 1)
+```
+
+Its response output object is the small 0x0c-byte object at `slot+0x868`, which
+deserializes one 8-byte blob. In a Demonware type-5 completion payload, the
+first typed UInt32 is a result count. A zero result count makes the client skip
+output-object deserialization.
+
+Task `0x8a/9` is emitted by the character-list UI/status helper after local
+entry data exists. `_opd_FUN_003292f4` copies six qwords from the render-list
+entry, but the task object serializer sends only:
+
+```text
+FUN_00a21964(buffer, object+0x08)  # UInt64 handle, copied from the sixth qword
+FUN_00a21a24(buffer, object+0x10)  # timestamp/int from FUN_0088a70c()
+```
+
+Task `0x8a/9` has no known output deserializer attached in this path, so the
+server currently returns an empty-result completion. Changing the task-9 handle
+from zero to one proves the local entry writer affects the request, but does not
+by itself make the character list visible.
+
+With the stage-35 final handoff restored after UI/render registration, the same
+task `0x8a/9` request is reissued continuously with handle `6`. This suggests
+the task is part of a downstream character-list/status loop after local record
+creation, while the remaining blocker is probably the stage-35 handoff consumer
+or the richer profile/activity state that should stop the loop.
+
 ## BAP Push Handler
 
 `0x0051bdf4` is the live network push handler. ABI:
@@ -142,6 +180,110 @@ direct-7b-one-zero:
 direct-7b-one-account:
 00000001000000010000000000000001000000000000000000
 ```
+
+For type4/class2 children, the child header token is `0x264e4bef`. The
+descriptor handle/checksum `0x80801732` is used to resolve the schema object,
+but sending it as the child header makes `0x0041b928` return `-1`. The current
+minimal accepted child row is:
+
+```text
+parent record:
+  record_id    = 4
+  record_key   = 1
+  sequence     = 1 for the child delta trial
+  flags        = 0 for delta, 1 for snapshot/promotion
+  child_count  = 1
+
+child record:
+  child_type   = 0x264e4bef
+  child_key    = 1
+  child_len    = 9
+  child_body   = 80 00 00 00 00 00 00 00 80
+```
+
+Runtime markers showed this reaches the schema decoder and writes row0 key `1`
+at the corrected type4/class2 row base:
+
+```text
+table = *(u32*)0x019068c4
+desc  = table + 0x2a4e0
+rows  = table + 0x2298 + *(u32*)(desc + 0x00)
+```
+
+The decoded type4/class2 schema root is a five-field row with stride `0x78`:
+
+```text
+schema root 0x00f89c68, token 0x80801732
+
+field 0: off 0x00, type 6/u64, present, bits 64, bias 0
+field 1: off 0x08, type 1/nested 0x80801920, present
+field 2: off 0x18, type 1/nested 0x80801711, present
+field 3: off 0x24, type 4/s16-ish, present, bits 16, bias 0x8000
+field 4: off 0x28, type 1/nested 0x80801846, present
+```
+
+The bitstream is sequential. For each present-gated field, emit a one-bit
+presence flag; if set, emit that field's scalar bits or recursively emit the
+nested schema. The field descriptor bit offsets are for the client's internal
+presence mask, not absolute wire positions.
+
+Nested schemas used by the current trial:
+
+```text
+0x80801920 @ 0x01061a34, stride 0x10
+  field 0: off 0x00, type 6/u64, no presence, bits 64, bias 0
+  field 1: off 0x08, type 3/u8-ish, no presence, bits 2, bias 1
+
+0x80801711 @ 0x00fdf980, stride 0x0c
+  field 0: off 0x00, type 5/u32, present, bits 32, bias 0x80000000
+  field 1: off 0x04, type 5/u32, present, bits 32, bias 0x80000000
+  field 2: off 0x08, type 4/s16-ish, present, bits 16, bias 0x8000
+
+0x80801846 @ 0x01034680, stride 0x50
+  field 0: off 0x00, type 1/nested 0x8080176b, present
+  field 1: off 0x10, type 1/nested 0x80804629, present
+  field 2: off 0x20, type 4/s16-ish, present, bits 16, bias 0x8000
+  field 3: off 0x22, type 1/nested 0x808043c6, present
+  field 4: off 0x46, type 1/nested 0x8080405e, present
+  field 5: off 0x4e, type 7/u8-ish, present, bits 8, bias 0
+```
+
+Server mode `direct-bootstrap-valid-14bind-7b4-childschema-full-delta` encodes
+all known scalar-friendly fields with value `1` and omits the still-unknown
+nested leaves under `0x80801846`. Runtime accepted the row and produced:
+
+```text
+row0:
+00000000 00000001 00000000 00000001
+01000000 00000000 00000001 00000001
+00010000 00010000 00000000 00000000
+...
+```
+
+This is progress over the minimal key row, but it still leaves the game in the
+black-screen stage loop rather than character select.
+
+Later stage-35 diagnostics showed the scalar type4/class2 row is not enough to
+populate the character-list render object. The render helper expects profile
+slot 1's `profile+0x10` object to have selected/list fields and a list bitmask:
+
+```text
+profile+0x18 != -1
+profile+0x20 != -1
+profile+0x5d14 == profile+0x20
+profile+0x10+0x1cf4 has at least one bit set
+profile+0x10+0x1cf8 + index*0xe0 contains the rendered entry
+```
+
+`--patch-stage35-render-seed-list` can synthesize these fields and make the
+stage-35 render helper return `1`, but the real server-side fix likely needs a
+BAP/profile-list payload that reaches the client helpers around `0x00802650`
+and `0x00805288`, which populate slot/list records from structured profile
+data. Later trials with the forced mode-7 frontend attach gates present showed
+`DAT_01a04c8b` set, mode `7`, and `FUN_00819534()` returning true while the
+screen still stayed on the black spinner. Treat frontend attach as necessary
+but not sufficient; stage 35 still does not hand off to a visible character
+list after render/task completion.
 
 `0x12d` is a compact/parser-specific mode payload. The current parser-valid
 mode-4 trial payload is 0x74 bytes, all zero except:
@@ -631,6 +773,24 @@ FUN_003174c8(0) + 0x7f8 -> FUN_00eb1cc8() -> lhz +0
 0x0032995c..64 require lookup result != -1
 ```
 
+The live active stage-35 tick first uses the profile selected-data wrapper,
+not the `0x00329908` sibling state machine:
+
+```text
+0x00329170 FUN_003174c8(0)
+0x00329178 wrapper + 0x7f8       // profile+0x6ba8 selected-data wrapper
+0x0032917c FUN_00eb1cc8(wrapper) // returns wrapper+0xd8 if wrapper+0xd0 valid
+0x00329188 selected id
+0x00329194 selected variant
+0x003291a4 FUN_0041eec8(global_selected, packed_id_variant, 1)
+0x003291ac FUN_00322fb8(selected_data)
+0x003291b0 FUN_00320358(0, 0x1a, 5)
+```
+
+The latest diagnostic proof seeded both selected wrappers and a type4/class2
+row successfully, but the game still looped on the black loading screen. Treat
+wrapper validity as necessary but not sufficient.
+
 ## Demonware 210 Is Not The BAP Transport
 
 Encrypted Demonware 210 type-2 records route to `0x00a33b50`, the bdLobby outer
@@ -649,6 +809,150 @@ raw-message ids above. Static tracing found no path from `0x00a33b50` to:
 
 The earlier `0xab` experiment was therefore the wrong layer: `0xab` is the BAP
 handler/registration id returned by `0x0041a078`, not a bdLobby outer event id.
+
+## Demonware Lobby Service 0x8a Task 9
+
+The character-list UI path issues a bdLobby service task through
+`FUN_007bb6b4`. The observed decrypted request payload is:
+
+```text
+8a0309100008091759300a000000000000000009000000000000000000
+```
+
+Current field interpretation:
+
+```text
+service id      0x8a
+task id         9
+list key        0x30591709
+object fields   zero-ish placeholder payload
+```
+
+Generic pending-task completions use encrypted 210 message type `0x05`, not a
+typed 210 message type `0x01` service reply. The accepted empty completion
+payload is:
+
+```text
+u64le(transaction_id) || 08 <u32le result_count>
+
+0100000000000000 0800000000  // tx=1, result_count=0
+```
+
+The Go server's generic path now sends this type-5 completion. Service `0x8a`
+task `9` is configurable with `-lobby-hold-character-list-task`. Completing it
+with an empty result is accepted by the task object (`status=2`, result `0`),
+but `FUN_007baee4` then frees the task wrapper and clears `DAT_019d75c8`; the
+stage-35 render/list helper returns result `2` and the screen remains on the
+black spinner. Holding it open keeps `DAT_019d75c8=1` and render result `1`,
+but also leaves the UI waiting. The same behavior holds after the synthetic
+`FUN_007fd628` writer path is forced past its final lookup miss and task `9`
+uses handle `6`. The remaining blocker is the account/profile list data or
+stage-35 handoff state that should make the render/list entry meaningful, not
+just the 210 task completion envelope itself.
+
+Service `0x8a` task `1` is reachable once the slot table target id is `0`
+(the active Demonware account index). Task `1` uses the staging object at
+`slot+0x5a0`; its serialized object body uses typed signed int32 (`0x07`),
+float32 (`0x0d`), string (`0x10`), and blob (`0x13`) fields. Task `9` is
+different: `FUN_00a27ca4` starts the pending task but does not attach an output
+deserializer with `FUN_00a35d0c`, so the client appears to treat task `9` as a
+status confirmation for data already copied out of the local render-list entry.
+
+An echo-style trial for task `1` returned a type-5 completion with result code
+`0` plus the serialized request body after the leading
+`8a 03 01 10 00` fields. The task completed at the wire level but did not
+populate the slot staging object or character-list state. Treat task `1` as a
+profile-slot service call with a non-echo response schema still unknown; it is
+not currently evidence that task `9` expects a rich response body.
+
+Static tracing later identified the small task-1 output object:
+
+```text
+FUN_00bb8e68 -> FUN_00a26de4(..., slot+0x5a0, slot+0x868)
+             -> FUN_00a35d0c(task, slot+0x868, 1)
+```
+
+`slot+0x868` is a 0x0c-byte result object that consumes exactly one 8-byte
+blob. The current server response is:
+
+```text
+u64le(tx)
+08 01000000              # result_count = 1
+08 00000000              # secondary u32
+13 08 08000000 <8 bytes> # blob result object
+```
+
+This response is accepted at the task layer, but it has not made the character
+list render. Keep task `0x8a/9` as an empty result completion unless a real
+client output object is found; no task-9 output deserializer is currently known.
+
+Task `0x8a/9` request serialization is narrower than the render entry itself.
+The render descriptor copies six qwords from each local entry, but
+`FUN_007bb6b4` stores only:
+
+```text
+object+0x08 = FUN_00113204(six_qword_stack)  # qword at stack+0x28
+object+0x10 = timestamp/int from FUN_0088a70c()
+```
+
+The per-entry serializer then emits:
+
+```text
+0a <u64>  # selected item/list handle
+09 <i64>  # timestamp/check value
+```
+
+Forcing the synthetic entry qwords from zero to one changed the live request to:
+
+```text
+8a0309100008091759300a010000000000000009000000000000000000
+```
+
+The UI still remained at the black loading spinner, so the remaining issue is
+local render/frontend state or upstream BAP/profile data, not a missing
+multi-qword task-9 response body.
+
+The later natural-writer trial, where the client itself called
+`FUN_007fd628 -> FUN_00805288` for a synthetic record, changed the same task to
+handle `6`:
+
+```text
+8a0309100008091759300a060000000000000009000000000000000000
+```
+
+The server still completed task `0x8a/9` with the accepted empty type-5 result,
+and the screen stayed on the black spinner. This strengthens the current model:
+task `9` is keyed by a local render/list handle, while the actual visible
+character-list transition depends on later local state or on richer upstream
+profile/list data rather than on a task-9 response body.
+
+Retesting the same path with BAP pushes sent on `post-nat` instead of
+`first-keepalive` matters. In one `d1param39sync` run the client stopped before
+the first `0xfa` keepalive, so the server never sent any configured pushes when
+`-bap-push-trigger first-keepalive` was used. With:
+
+```text
+-bap-push-trigger post-nat
+-bap-push-cadence burst
+```
+
+the server sent the current six-push sequence immediately after the `0x12e` NAT
+report:
+
+```text
+0x1b profile buffer
+0x09 selected account
+0x12d activity/status
+0x14 compact auth/profile bind
+0x7b parent snapshot
+0x7b child schema full delta
+```
+
+The client accepted enough of this to reach the natural task `0x8a/9` request
+with handle `6` and the active character-list render markers, but it still
+parked in stage 24's param-39 UI mask wait. This makes the remaining blocker
+more likely to be frontend/content mask state, or a richer local profile/list
+record consumed by that frontend path, rather than BAP push timing alone.
 
 ## Open Questions
 

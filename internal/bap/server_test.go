@@ -102,7 +102,7 @@ func TestEncryptedAppPushShape(t *testing.T) {
 }
 
 func TestParserValidPayloadShapes(t *testing.T) {
-	list := oneRecordListPayload(true)
+	list := oneRecordListPayload(true, 0)
 	if len(list) != 25 {
 		t.Fatalf("0x7b one-record payload length = %#x, want 0x19", len(list))
 	}
@@ -115,8 +115,15 @@ func TestParserValidPayloadShapes(t *testing.T) {
 	if got := binary.BigEndian.Uint64(list[8:16]); got != 1 {
 		t.Fatalf("0x7b record key = %d, want 1", got)
 	}
+	if got := list[20]; got != 0 {
+		t.Fatalf("0x7b default record flags = %#x, want 0", got)
+	}
 	if got := binary.BigEndian.Uint32(list[21:25]); got != 0 {
 		t.Fatalf("0x7b child count = %d, want 0", got)
+	}
+	flagged := oneRecordListPayload(true, 1)
+	if got := flagged[20]; got != 1 {
+		t.Fatalf("0x7b flagged record flags = %#x, want bit 0 set", got)
 	}
 
 	compact := compactRecordPayload(true)
@@ -138,6 +145,34 @@ func TestParserValidPayloadShapes(t *testing.T) {
 		t.Fatalf("compact nine payload value = %#x, want 0xffffffff", got)
 	}
 
+	bind := parentBindPayload(4, 1, 2)
+	if len(bind) != 0x11 {
+		t.Fatalf("parent bind payload length = %#x, want 0x11", len(bind))
+	}
+	if bind[0] != 4 {
+		t.Fatalf("parent bind type = %#x, want 4", bind[0])
+	}
+	if got := binary.BigEndian.Uint64(bind[8:16]); got != 1 {
+		t.Fatalf("parent bind key = %#x, want 1", got)
+	}
+	if bind[0x10] != 2 {
+		t.Fatalf("parent bind state arg = %#x, want 2", bind[0x10])
+	}
+
+	snapshot := parentSnapshotPayload(4, 1, 0, 1)
+	if len(snapshot) != 25 {
+		t.Fatalf("parent snapshot payload length = %#x, want 25", len(snapshot))
+	}
+	if got := binary.BigEndian.Uint32(snapshot[4:8]); got != 4 {
+		t.Fatalf("parent snapshot type = %#x, want 4", got)
+	}
+	if got := binary.BigEndian.Uint64(snapshot[8:16]); got != 1 {
+		t.Fatalf("parent snapshot key = %#x, want 1", got)
+	}
+	if snapshot[20] != 1 {
+		t.Fatalf("parent snapshot flags = %#x, want 1", snapshot[20])
+	}
+
 	mode4 := mode4ActivityPayload()
 	if len(mode4) != 0x74 {
 		t.Fatalf("0x12d mode-4 payload length = %#x, want 0x74", len(mode4))
@@ -148,6 +183,23 @@ func TestParserValidPayloadShapes(t *testing.T) {
 	if got := binary.BigEndian.Uint16(mode4[0x6a:0x6c]); got != 4 {
 		t.Fatalf("0x12d mode field = %#x, want 4", got)
 	}
+
+	mode16 := mode16ActivityPayload()
+	if len(mode16) != 0x80 {
+		t.Fatalf("0x12d mode-16 payload length = %#x, want 0x80", len(mode16))
+	}
+	if got := binary.BigEndian.Uint16(mode16[0x18:0x1a]); got != 0x24 {
+		t.Fatalf("0x12d mode-16 field at 0x18 = %#x, want 0x24", got)
+	}
+	if got := binary.BigEndian.Uint16(mode16[0x6a:0x6c]); got != 0x10 {
+		t.Fatalf("0x12d mode-16 mode field = %#x, want 0x10", got)
+	}
+	if got := binary.BigEndian.Uint16(mode16[0x6c:0x6e]); got != 1 {
+		t.Fatalf("0x12d mode-16 selected id = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(mode16[0x7c:0x80]); got != 1 {
+		t.Fatalf("0x12d mode-16 record key = %#x, want 1", got)
+	}
 }
 
 func TestBuildBootstrapWith14Modes(t *testing.T) {
@@ -157,6 +209,7 @@ func TestBuildBootstrapWith14Modes(t *testing.T) {
 	}{
 		{mode: "direct-bootstrap-valid-14-zero", want: 0},
 		{mode: "direct-bootstrap-valid-14-minus1", want: 0xffffffff},
+		{mode: "direct-bootstrap-valid16-14-zero", want: 0},
 	}
 
 	for _, tt := range tests {
@@ -174,6 +227,218 @@ func TestBuildBootstrapWith14Modes(t *testing.T) {
 		if got := binary.BigEndian.Uint32(last.payload[1:5]); got != tt.want {
 			t.Fatalf("%s 0x14 value = %#x, want %#x", tt.mode, got, tt.want)
 		}
+	}
+
+	pushes, err := buildPushes("direct-bootstrap-valid-14-zero-12d16", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 build failed: %v", err)
+	}
+	if len(pushes) != 5 {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 push count = %d, want 5", len(pushes))
+	}
+	if got := pushes[3].bapID; got != 0x14 {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 fourth push id = %#x, want 0x14", got)
+	}
+	if got := binary.BigEndian.Uint32(pushes[3].payload[1:5]); got != 0 {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 0x14 value = %#x, want 0", got)
+	}
+	if got := pushes[4].bapID; got != 0x12d {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 final push id = %#x, want 0x12d", got)
+	}
+	if len(pushes[4].payload) != 0x80 {
+		t.Fatalf("direct-bootstrap-valid-14-zero-12d16 0x12d payload len = %#x, want 0x80", len(pushes[4].payload))
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-12d4-14-zero-12d16", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 build failed: %v", err)
+	}
+	if len(pushes) != 6 {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 push count = %d, want 6", len(pushes))
+	}
+	if got := pushes[3].bapID; got != 0x12d {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 fourth push id = %#x, want 0x12d", got)
+	}
+	if len(pushes[3].payload) != 0x74 {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 mode4 payload len = %#x, want 0x74", len(pushes[3].payload))
+	}
+	if got := pushes[4].bapID; got != 0x14 {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 fifth push id = %#x, want 0x14", got)
+	}
+	if got := pushes[5].bapID; got != 0x12d {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 sixth push id = %#x, want 0x12d", got)
+	}
+	if len(pushes[5].payload) != 0x80 {
+		t.Fatalf("direct-bootstrap-valid-12d4-14-zero-12d16 mode16 payload len = %#x, want 0x80", len(pushes[5].payload))
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-2c4-7b4-14-zero", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero build failed: %v", err)
+	}
+	if len(pushes) != 6 {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero push count = %d, want 6", len(pushes))
+	}
+	if got := pushes[2].bapID; got != 0x11 {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero third push BAP id = %#x, want 0x11", got)
+	}
+	if got := pushes[2].appID; got != 0x2c {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero third push app id = %#x, want 0x2c", got)
+	}
+	if !pushes[2].appWrapper {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero third push should use app wrapper")
+	}
+	if got := pushes[3].bapID; got != 0x7b {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero fourth push id = %#x, want 0x7b", got)
+	}
+	if got := pushes[5].bapID; got != 0x14 {
+		t.Fatalf("direct-bootstrap-valid-2c4-7b4-14-zero final push id = %#x, want 0x14", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 build failed: %v", err)
+	}
+	if len(pushes) != 5 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 push count = %d, want 5", len(pushes))
+	}
+	if got := pushes[3].bapID; got != 0x14 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 fourth push id = %#x, want 0x14", got)
+	}
+	if got := pushes[4].bapID; got != 0x7b {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 final push id = %#x, want 0x7b", got)
+	}
+	if got := binary.BigEndian.Uint32(pushes[4].payload[0:4]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 0x7b record count = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(pushes[4].payload[4:8]); got != 4 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4 0x7b parent type = %#x, want 4", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childraw", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw build failed: %v", err)
+	}
+	if len(pushes) != 5 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw push count = %d, want 5", len(pushes))
+	}
+	childPayload := pushes[4].payload
+	if got := binary.BigEndian.Uint32(childPayload[21:25]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw child count = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[25:29]); got != 0x80801732 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw child type = %#x, want 0x80801732", got)
+	}
+	if got := binary.BigEndian.Uint64(childPayload[29:37]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw child key = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[37:41]); got != 0x78 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childraw child body len = %#x, want 0x78", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childkey", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey build failed: %v", err)
+	}
+	if len(pushes) != 5 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey push count = %d, want 5", len(pushes))
+	}
+	childPayload = pushes[4].payload
+	if got := binary.BigEndian.Uint32(childPayload[21:25]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey child count = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[25:29]); got != 0x80801732 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey child type = %#x, want 0x80801732", got)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[37:41]); got != 9 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey child body len = %#x, want 9", got)
+	}
+	if got := hex.EncodeToString(childPayload[41:50]); got != "800000000000000080" {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey child body = %s, want minimal key bitstream", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childkey-nopres", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-nopres build failed: %v", err)
+	}
+	childPayload = pushes[4].payload
+	if got := binary.BigEndian.Uint32(childPayload[37:41]); got != 8 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-nopres child body len = %#x, want 8", got)
+	}
+	if got := hex.EncodeToString(childPayload[41:49]); got != "0000000000000001" {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-nopres child body = %s, want raw key body", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childkey-delta", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta build failed: %v", err)
+	}
+	if len(pushes) != 6 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta push count = %d, want 6", len(pushes))
+	}
+	if got := pushes[4].bapID; got != 0x7b {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta promotion push id = %#x, want 0x7b", got)
+	}
+	if got := pushes[4].payload[20]; got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta promotion flags = %#x, want 1", got)
+	}
+	childPayload = pushes[5].payload
+	if got := binary.BigEndian.Uint32(childPayload[16:20]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta child sequence = %#x, want 1", got)
+	}
+	if got := childPayload[20]; got != 0 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta child flags = %#x, want 0", got)
+	}
+	if got := hex.EncodeToString(childPayload[41:50]); got != "800000000000000080" {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childkey-delta child body = %s, want minimal key bitstream", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childschema", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema build failed: %v", err)
+	}
+	if len(pushes) != 5 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema push count = %d, want 5", len(pushes))
+	}
+	childPayload = pushes[4].payload
+	if got := binary.BigEndian.Uint32(childPayload[25:29]); got != type4Class2ChildHeaderToken {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema child type = %#x, want %#x", got, type4Class2ChildHeaderToken)
+	}
+	if got := hex.EncodeToString(childPayload[41:50]); got != "800000000000000080" {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema child body = %s, want minimal key bitstream", got)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childschema-delta", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-delta build failed: %v", err)
+	}
+	if len(pushes) != 6 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-delta push count = %d, want 6", len(pushes))
+	}
+	childPayload = pushes[5].payload
+	if got := binary.BigEndian.Uint32(childPayload[16:20]); got != 1 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-delta child sequence = %#x, want 1", got)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[25:29]); got != type4Class2ChildHeaderToken {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-delta child type = %#x, want %#x", got, type4Class2ChildHeaderToken)
+	}
+
+	pushes, err = buildPushes("direct-bootstrap-valid-14bind-7b4-childschema-full-delta", "")
+	if err != nil {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-full-delta build failed: %v", err)
+	}
+	if len(pushes) != 6 {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-full-delta push count = %d, want 6", len(pushes))
+	}
+	childPayload = pushes[5].payload
+	if got := binary.BigEndian.Uint32(childPayload[25:29]); got != type4Class2ChildHeaderToken {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-full-delta child type = %#x, want %#x", got, type4Class2ChildHeaderToken)
+	}
+	if got := binary.BigEndian.Uint32(childPayload[37:41]); got != uint32(len(type4Class2FullBody())) {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-full-delta child body len = %#x, want full body len", got)
+	}
+	if got := hex.EncodeToString(childPayload[41:74]); got != "8000000000000000c0000000000000006e00000007000000038001c000cc000901" {
+		t.Fatalf("direct-bootstrap-valid-14bind-7b4-childschema-full-delta child body = %s, want full schema trial body", got)
 	}
 }
 
@@ -202,6 +467,22 @@ func TestBuildRawAuthTrampolineMode(t *testing.T) {
 	}
 	if got := string(pushes[3].payload[0x10:0x18]); got != "d1local0" {
 		t.Fatalf("raw 0x1e token = %q, want d1local0", got)
+	}
+}
+
+func TestBuildRawAuthCombined14Mode(t *testing.T) {
+	pushes, err := buildPushes("direct-raw-auth-combined14", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pushes) != 3 {
+		t.Fatalf("push count = %d, want 3", len(pushes))
+	}
+	if got := pushes[2].bapID; got != 0x14 {
+		t.Fatalf("third push id = %#x, want 0x14", got)
+	}
+	if got := hex.EncodeToString(pushes[2].payload[:3]); got != "000000" {
+		t.Fatalf("raw 0x1d selector bytes = %s, want 000000", got)
 	}
 }
 

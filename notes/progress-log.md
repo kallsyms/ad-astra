@@ -4110,3 +4110,2516 @@ points:
 
 A useful patch would write a small stage marker to unused diagnostic memory
 around `0x01a72b60` at each branch/store, then continue original control flow.
+
+## 2026-05-09 20:20 PDT - Profile binding is stable, but stage 35 still stalls
+
+The raw auth/profile-bind path is now stable with the relocated preserved-`0x14`
+patch instead of clobbering the real `0x12d` handler. The current good trial
+used:
+
+```text
+EBOOT.d1rawauth10.elf
+server mode: direct-bootstrap-valid-14-zero
+trigger: first keepalive
+cadence: per-trigger
+```
+
+The server sent direct BAP pushes in this order:
+
+```text
+0x1b, 0x09, 0x7b, 0x12d, 0x14
+```
+
+Runtime state after the pushes:
+
+```text
+BAP +0x10f0 = 7
+BAP +0x17dc = 0
+BAP +0x1230 = 1
+BAP +0x1384 = 0
+account_mgr+0x8e0 = 0x00fd0000
+profile0+0x63b0 = 0x012c39a0
+profile0+0x6ba8 = 0x012c3ae0
+```
+
+So the BAP connection stayed alive and the account manager now has a valid live
+profile handle. This is a real improvement over the old `0x12d`/`0x14`
+trampoline trials that produced BAP error `0x1f` and left
+`account_mgr+0x8e0 = -1`.
+
+The game still does not reach character selection. Screenshot:
+
+```text
+.d1/screenshots/rpcs3-20260509-202004.png
+```
+
+shows the black loading screen with the small bottom-right spinner. Runtime
+stage state:
+
+```text
+manager = 0x4074b6a0
+cur = 0x23
+next = 0x23
+param = 0xffffffff
+s35_obj = 0x018ec600
+s35+0x30 = 0x01000000
+s35+0x31 = 0
+s35+0x32 = 0
+s35+0x34 = 0
+s35+0x38 = 0xffffffff
+s35+0x3c = 0xffffffff
+s35+0x40 = 0
+s35+0x44 = 0
+s35+0x48 = 0
+s35+0x4c = 0x01725360
+s35+0x58/0x60/0x68 = 0
+s35+0x70 = 0x012b8090
+s35+0x7c = 0x003fffff
+s35+0x80 = 0x01000000
+all 8 profile/character slot entries remain idle
+```
+
+The latest EBOOT includes these stage-side bypasses:
+
+```text
+--patch-profile-wrapper-ready
+--patch-stage35-early-profile-gate
+--patch-stage35-force-activity26
+```
+
+Verified live code bytes:
+
+```text
+0x00317544 = 0x4800002c
+0x00329028 = 0x60000000
+0x00329160 = 0x48000050
+0x0051cbe0 = 0x48a10624
+0x00f2d204 = 0x7c0802a6
+```
+
+Those bypasses did not move the stage manager past `0x23`. The next useful
+step is instrumentation, not more blind branch forcing. Instrument the active
+stage-35 tick (`0x00328f64` path) to record which branch/call blocks run and the
+return values around:
+
+```text
+0x00329020 / 0x00329028  FUN_003170e8 profile gate
+0x00329158 / 0x00329160  FUN_003055a8 activity gate
+0x00329164 / 0x0032916c  FUN_00305608 gate
+0x00329170..0x00329184  FUN_003174c8 + FUN_00eb1cc8 selected data path
+0x003291b0              FUN_00320358(0, 0x1a, 5)
+0x00329200..0x00329210  transition to stage 0x18
+```
+
+The likely remaining gap is semantic payload content in `0x7b`/`0x12d`
+(selected character, activity, or investment/profile records). The current
+payloads are parser-valid shells, but the client state that stage 35 consumes
+is still empty.
+
+## 2026-05-09 20:37 PDT - Stage-35 marker proof narrows missing profile/activity state
+
+Added a diagnostic patch flag:
+
+```text
+--patch-stage35-flow-markers
+```
+
+It patches the active stage-35 tick and a cave at `0x00f2d240`, writing marker
+words at `0x01a72b80`:
+
+```text
++0x00 last marker
++0x04 FUN_003170e8(0) return
++0x08 FUN_003055a8 return
++0x0c FUN_00305608 return
++0x10 FUN_003174c8(0) wrapper pointer
++0x14 FUN_00eb1cc8(profile_wrapper+0x7f8) return
++0x18 activity setter block reached
++0x1c stage-24 handoff block reached
+```
+
+Generated:
+
+```text
+EBOOT.d1stage35probe.elf
+source: EBOOT.d1rawauth8.elf
+flags: --patch-profile-wrapper-ready --patch-stage35-flow-markers
+```
+
+Runtime with the usual server mode (`direct-bootstrap-valid-14-zero`) reached
+the same black loading spinner. Marker results:
+
+```text
+last marker = 0x3506
+FUN_003170e8(0) = 0
+FUN_003055a8 = 0
+FUN_00305608 = 0
+FUN_003174c8(0) = 0x405d0fb0
+FUN_00eb1cc8(0x405d17a8) = 0
+activity setter block reached = 0x3506
+stage-24 handoff marker not reached
+```
+
+Static check of `FUN_00eb1cc8` showed why the selected-data pointer is zero:
+
+```text
+FUN_00eb1cc8(arg):
+    if FUN_0080f2f8(arg) != 0:
+        return arg + 0xd8
+    return 0
+
+FUN_0080f2f8(arg):
+    return *(u8 *)(arg + 0xd0) & 1
+```
+
+Here `arg = profile_wrapper + 0x7f8 = 0x405d17a8`, so the selected-data valid
+flag is at `0x405d1878`; it was `0`. A live PINE write setting
+`0x405d1878 = 1` made the marker record `FUN_00eb1cc8(...) = 0x405d1880`, but
+stage 35 still did not hand off because the activity setter itself had another
+profile-ready dependency.
+
+Added another diagnostic patch flag:
+
+```text
+--patch-activity-setter-profile-gate
+0x00320380 4182001c -> 60000000
+```
+
+This lets `FUN_00320358(slot,state,param)` attempt its wrapper write even when
+`FUN_003170e8(slot)` returns false. Generated:
+
+```text
+EBOOT.d1stage35setter.elf
+source: EBOOT.d1rawauth10.elf
+flags:
+  --patch-profile-wrapper-ready
+  --patch-activity-setter-profile-gate
+  --patch-stage35-early-profile-gate
+  --patch-stage35-force-activity26
+```
+
+That patch alone still did not make the setter write. Static inspection of
+`FUN_008129f0`, `FUN_00812af4`, and `FUN_00812b38` showed the wrapper activity
+state layout:
+
+```text
+wrapper+0xd0 bit 0  valid flag checked by FUN_0080f2f8(wrapper)
+wrapper+0xd4        current activity/state returned by FUN_00812af4
+wrapper+0xd8        current activity param returned by FUN_00812b38
+wrapper+0xdc        valid/count byte; readers require it to be > 0
+wrapper+0xe0/e4/e8  alternate pending activity triplet
+```
+
+The setter first calls `FUN_0080f304(wrapper)`, which requires
+`*(wrapper+0xc)+0x7eb8` (the owning profile state) to be `6..9`. In this run:
+
+```text
+profile = 0x405cac00
+profile+0x7eb8 = 0
+wrapper = profile+0x63b0 = 0x405d0fb0
+wrapper+0xd0 = 0
+wrapper+0xd4/d8/dc = 0/0/0
+```
+
+Live PINE proof:
+
+```text
+write8  0x405d1080 0x01        # wrapper+0xd0 valid flag
+write32 0x405d2ab8 0x00000006  # profile+0x7eb8 ready state
+```
+
+After those writes, the patched setter ran:
+
+```text
+profile+0x7eb8 = 6
+wrapper+0xd0 = 1
+wrapper+0xd4 = 0x1a
+wrapper+0xd8 = 5
+wrapper+0xdc = 1
+transition helper = 0x00329214 / stage 0x18 / param 5
+```
+
+So the stage-35 blocker is now understood more concretely: the server/client
+payload sequence must populate the profile ready state and wrapper validity so
+the selected activity/character wrapper looks ready. The current `0x7b`/`0x12d`
+payload shells bind the account handle but leave:
+
+```text
+profile+0x7eb8 = 0
+wrapper+0xd0 = 0
+selected-data-subobject+0xd0 = 0
+```
+
+The live proof advanced to stage 24 with param `5`, but the screen remained
+black. Stage 24 fields at that point:
+
+```text
+stage24 = 0x018eb030
++0x48c = 1
++0x490 = 0xffffffff
++0x494 = 5
++0x498 = 0xffffffff
++0x49c = 0xffffffff
+```
+
+Next concrete work:
+
+1. Identify which BAP record normally writes `profile+0x7eb8`, `wrapper+0xd0`,
+   and `selected-data-subobject+0xd0`.
+2. Replace the live proof writes with either a targeted diagnostic patch in the
+   raw-auth/profile-bind cave or, preferably, a better `0x7b`/`0x12d` server
+   payload.
+3. Once stage 24 receives a sane `+0x498` target again, retry the guarded
+   `--patch-stage24-ui-wait` path to see whether it proceeds toward the
+   character list.
+
+## 2026-05-09 20:48 PDT - Ready-helper proof reaches stage 27, not character select
+
+Added a broad diagnostic patch flag:
+
+```text
+--patch-profile-ready-helpers
+```
+
+It stubs these helpers to `li r3,1; blr`:
+
+```text
+0x003170e8  FUN_003170e8(slot profile ready)
+0x0080f2f8  wrapper valid-flag check
+0x0080f304  wrapper owner profile-state ready check
+0x0080f470  alternate wrapper ready check
+```
+
+Generated:
+
+```text
+EBOOT.d1readyproof.elf
+source: EBOOT.d1rawauth10.elf
+flags:
+  --patch-profile-wrapper-ready
+  --patch-profile-ready-helpers
+  --patch-activity-setter-profile-gate
+  --patch-stage35-early-profile-gate
+  --patch-stage35-force-activity26
+  --patch-stage24-ui-wait
+```
+
+Runtime result:
+
+```text
+SignOn, bdAuth, lobby auth, BAP handshake all succeeded
+BAP direct pushes sent: 0x1b, 0x09, 0x7b, 0x12d, 0x14
+screen: black
+manager current stage = 0x1b (decimal 27)
+manager requested stage = 0x1b
+manager param = 0
+transition helper marker = 0x003360ac / stage 0x1b / param 0
+stage27 object = 0x018eb848
+```
+
+Live code bytes confirmed the downstream proof patches were present:
+
+```text
+0x00333410 = 0x60000000  (--patch-stage27-mask-wait)
+0x00333420 = 0x48000010  (--patch-stage27-mask-wait)
+0x00334b14 = 0x4800001c  (--patch-stage28-final-gate)
+0x00332f40 = 0x4800023c  (--patch-stage29-force-stage30)
+0x00336328 = 0x38600003  (--patch-stage30-force-stage31-on-account-miss)
+0x00333d14 = 0x48000064  (--patch-stage32-force-after-update)
+```
+
+Stage 27 remained parked:
+
+```text
+stage27+0x30 = 0
+stage27+0xd8 = 0
+selected stage27/vtable-adjacent fields sampled:
+  +0xd8 = 0
+  +0xdc = 2
+  +0xe0 = 0x012b8918
+```
+
+This proves that satisfying the profile/wrapper readiness predicates and the
+stage-35 activity setter is enough to leave stage 35 and pass the guarded
+stage-24 handoff, but still not enough to render character select. The next
+blocker is again in the stage-27 path, under a much more synthetic profile-ready
+environment. Next RE step should map the active stage-27 tick that owns object
+`0x018eb848` and explain why the existing `0x00333410/0x00333420` patch pair
+does not advance this particular state-27 instance.
+
+## 2026-05-09 21:16 PDT - Stage 27 and Stage 34 bypasses expose a stage 24/35 loop
+
+Added a narrow stage-27 diagnostic patch:
+
+```text
+--patch-stage27-ready-handoff
+0x00333450 40820010 -> 48000010
+```
+
+This targets the post-mask `FUN_00318ed8(1,7)` gate in the active stage-27 tick.
+The old ready-helper proof was parked with `stage27+0xdc = 2`; forcing this
+branch made the manager reach decimal stage `34`:
+
+```text
+EBOOT.d1readyproof2.elf
+manager current = 0x22
+manager requested = 0x22
+manager param = 0
+transition marker = 0x0032820c / stage 0x22 / param 0
+screen = black
+```
+
+Stage 34 did not hand off reliably under the interpreter. Its tick at
+`0x00329660` seeds/decrements `stage34+0x30`, and the live counter cycled instead
+of reaching the existing `FUN_00320ba8(0x23)` call. A live code write failed
+because executable memory is read-only through PINE, so I added:
+
+```text
+--patch-stage34-timer-handoff
+0x003296b8 41810014 -> 48000044
+```
+
+Generated:
+
+```text
+EBOOT.d1readyproof3.elf
+source: EBOOT.d1readyproof2.elf
+```
+
+That patch reached stage 35 immediately, but the existing stage-35 diagnostic
+patch `--patch-stage35-force-activity26` drove the active tick through
+`FUN_00320358(0, 0x1a, 5)`. Runtime then looped:
+
+```text
+stage35 -> stage24(param 5) -> stage25 -> stage27 -> stage28 -> stage29
+       -> stage30 -> stage31 -> stage32 -> stage33 -> stage34 -> stage35
+```
+
+The screenshot stayed black with the lower-right loading mark:
+
+```text
+.d1/screenshots/rpcs3-20260509-210640.png
+```
+
+I then added a retargeting diagnostic:
+
+```text
+--patch-stage35-force-activity26-state-only
+0x00329160 48000050 -> 48000064
+```
+
+Generated:
+
+```text
+EBOOT.d1readyproof4.elf
+source: EBOOT.d1readyproof3.elf
+```
+
+This routes the already-forced stage-35 branch to the nearby state-only
+`FUN_003203a8(0, 0x1a)` block instead of the param-5 setter. The loop changed to
+stage-24 param `0`, but it still did not reach character select:
+
+```text
+stage35 marker = 0x00329214 / stage 0x18 / param 0
+screen = black
+.d1/screenshots/rpcs3-20260509-211315.png
+```
+
+A live data proof then set the two known profile objects into a ready-looking
+state:
+
+```text
+slot0 profile = 0x405cac00
+slot1 profile = 0x405dc538
+
+write32 slot0+0x7eb8 = 6
+write8  slot0 wrapper+0xd0 = 1
+write8  slot0 selected+0xd0 = 1
+write32 slot1+0x7eb8 = 6
+write8  slot1 wrapper+0xd0 = 1
+write8  slot1 selected+0xd0 = 1
+```
+
+That collapsed the loop into a stage-24 wait:
+
+```text
+manager current = 0x18
+manager requested = 0x18
+manager param = 0
+stage24+0x488 byte = 0x06
+stage24+0x48c = 1
+stage24+0x498 = -1
+stage24+0x49c = -1
+stage24+0x470 = stage24+0x480 = 0
+screen = black with no spinner
+.d1/screenshots/rpcs3-20260509-211509.png
+```
+
+Trying to live-poke `stage24+0x488 = 0`, `stage24+0x498 = 0x19`, and
+`stage24+0x49c = 0` was immediately overwritten back to `0x06/-1/-1`. So the
+current blocker is not a stale field; the stage-24/stage-35 handoff is still
+semantically invalid. The most likely missing server-side data remains real
+slot/profile/character population, not just readiness bits.
+
+## 2026-05-09 21:33 PDT - Stage-24 param-0 wait flags bypass proves the next blocker is semantic data
+
+Added a narrow stage-24 constructor-table diagnostic patch:
+
+```text
+--patch-stage24-param0-clear-wait-flags
+0x011eb540 003300d8 -> 003300f0
+```
+
+This retargets the stage-24 param-0 constructor table entry from the block that
+sets `stage24+0x488 |= 4|2` to the next block, so the normal stage-24 tick can
+compute its own transition target instead of being held in the wait-flag drain.
+
+Generated:
+
+```text
+EBOOT.d1readyproof5.elf
+source: EBOOT.d1readyproof4.elf
+```
+
+Runtime with the usual server mode (`direct-bootstrap-valid-14-zero`,
+`per-trigger`) reached a stable loop, not character select:
+
+```text
+stage24 param 0:
+  stage24+0x488 = 0
+  stage24+0x498 = 0x19
+  transition marker = 0x00330c70 / stage 0x19 / param 0
+
+loop:
+  stage24 -> stage25 -> stage27 -> stage28 -> stage29 -> stage30
+       -> stage31 -> stage32 -> stage33 -> stage34 -> stage35 -> stage24
+```
+
+The screenshot stayed black:
+
+```text
+.d1/screenshots/rpcs3-20260509-212735.png
+```
+
+Profile/account state after all five per-trigger BAP pushes:
+
+```text
+account_mgr+0x8a0 = 0
+account_mgr+0x8e0 = 0xffffffff
+slot0 profile+0x7eb8 = 0
+slot0 wrapper valid/state/param = 1 / 0x1a / 0
+slot0 selected-data valid = 0
+slot1 profile+0x7eb8 = 0
+slot1 wrapper valid/state/param = 1 / 0x23 / 0
+slot1 selected-data valid = 0
+```
+
+Rerunning the same EBOOT with `-bap-push-cadence burst` sent all five pushes on
+the first keepalive. I initially sampled the wrong structure here:
+`DAT_018ea68c` is the profile/global table, while the account manager used by
+the raw profile-bind path is published at `DAT_018ea5fc`.
+
+Added profile-bind markers:
+
+```text
+--patch-profile-bind-markers
+0x00305128, 0x0030513c, 0x0030515c, 0x00305190, 0x00305298
+marker base: 0x01a72ba0
+```
+
+Generated:
+
+```text
+EBOOT.d1bindprobe2.elf
+source: EBOOT.d1readyproof5.elf
+```
+
+Runtime with burst pushes showed `FUN_003050dc` succeeds:
+
+```text
+DAT_018ea5fc account_mgr = 0x4074a930
+DAT_018ea68c profile_global = 0x405cabf0
+
+marker = 5
+private handle = 0x00fd0000
+profile object = 0x43c61c00
+current handle = 0x00fce000
+success store value = 0x00fd0000
+success store record pointer = 0x4074a930
+
+account_mgr+0x8e0 = 0x00fd0000
+account_mgr+0x8e4 = 0
+```
+
+So the preserved BAP `0x14` path is still producing the live profile handle in
+the current proof build. The earlier `0xffffffff` reading was from
+`profile_global+0x8e0`, not the account manager.
+
+The still-missing state after the successful profile bind:
+
+```text
+profile0+0x7eb8 = 0
+profile0 wrapper valid/state/param = 1 / 0x1a / 0
+profile0 selected-data valid = 0
+```
+
+Live-writing both known profile slots into a ready-looking state after the
+burst run, and also trying `account_mgr+0x8a0 = 6`, did not change the loop.
+The account manager word was quickly restored to `0x21`, and the stage cycle
+continued:
+
+```text
+write32 slot0+0x7eb8 = 6
+write8  slot0 wrapper+0xd0 = 1
+write8  slot0 selected+0xd0 = 1
+write32 slot1+0x7eb8 = 6
+write8  slot1 wrapper+0xd0 = 1
+write8  slot1 selected+0xd0 = 1
+```
+
+The client kept cycling through the same stage sequence, with stage 24 still
+computing `0x19/0` correctly.
+
+Current conclusion:
+
+- `--patch-stage24-param0-clear-wait-flags` is a good diagnostic split: it
+  proves the previous stage-24 wait was not the only blocker.
+- The profile bind itself is not the blocker: `account_mgr+0x8e0` is valid.
+- Even forced profile-ready bits are not enough; the missing data is likely a
+  coherent selected character/investment record consumed by the stage-35/24
+  loop, especially the `profile_wrapper+0x7f8` selected-data subobject and the
+  investment lookup reached from the selected halfword.
+
+## 2026-05-09 22:26 PDT - Profile update helper and selected tuple proof
+
+Added diagnostic BAP `0x14` variants:
+
+```text
+--patch-bap14-profile-update
+--patch-bap14-profile-update-secondary
+--patch-bap14-seed-selected-tuple
+--patch-profile-update-markers
+```
+
+The first profile-update patch extends the preserved-auth BAP `0x14` cave and
+calls `0x00813d04(profile_global+0x10,0,0,0,0)` after the raw `0x1d`/`0x1e`
+profile bind. Runtime result:
+
+```text
+profile0+0x7eb8 = 9
+profile0 wrapper = valid, state 0x1a, param 0
+profile0 selected-data valid = 0
+screen = black
+```
+
+`--patch-profile-update-markers` showed why only slot 0 updated at first:
+
+```text
+r28 profile arg                 = 0x405cac00
+computed active/selected profile = 0x405ede70
+profile_global                  = 0x405cabf0
+```
+
+Calling `0x00813d04` for both `profile_global+0x10` and
+`profile_global+0x23280` set both profiles to state `9`, but both selected-data
+wrappers still had `valid = 0`. Static follow-up identified the source tuple
+that `0x00317db8` expects on the live profile object:
+
+```text
+live_profile_obj+0x6910  u16 selected id, must not be 0xffff
+live_profile_obj+0x6912  u8 selected variant
+live_profile_obj+0x6918  u64 value A
+live_profile_obj+0x6920  u64 value B
+live_profile_obj+0x6928  u32 index/param
+```
+
+Seeding the profile wrapper itself was ineffective. Seeding the observed live
+profile object at `0x43c61c00+0x6910`, then calling `0x00813d04` for the active
+and slot-0 profiles, produced the first fully valid selected wrappers:
+
+```text
+live tuple id/variant = 0001 / 0
+profile0+0x7eb8 = 9, selected valid = 1, selected id = 0001
+active profile+0x7eb8 = 9, selected valid = 1, selected id = 0001
+```
+
+The run still did not reach character select. Stage 25 requested decimal stage
+27 through the normal transition helper:
+
+```text
+transition helper marker = 0x003360ac / stage 0x1b / param 0
+stage25+0x48 = 1
+stage25+0x58 = 1
+```
+
+but the game then crashed to the RPCS3 overlay:
+
+```text
+.d1/screenshots/rpcs3-20260509-222051.png
+```
+
+Static check of `FUN_003204a8` confirms the helper stores the requested stage
+in manager `+0x128` and param in `+0x12c`, so the next bad state is probably
+when the manager consumes the stage-27 transition with synthetic profile data.
+The remaining server-side work is still to replace these local tuple/profile
+proof patches with real BAP `0x7b`/`0x12d` payloads that create coherent
+selected character/investment state.
+
+## 2026-05-09 22:55 PDT - BAP 0x7b/0x12d payload trials
+
+Static follow-up on the two most likely state payloads produced these parser
+layouts.
+
+BAP `0x7b` is a parent/child record-list payload. The top-level layout is:
+
+```text
++0x00 u32be record_count
+record:
+  +0x00 u32be parent type/id
+  +0x04 u64be parent key
+  +0x0c s32be sequence/index
+  +0x10 u8 flags
+  +0x11 u32be child_count
+  +0x15 child records...
+child:
+  +0x00 u32be child type/hash
+  +0x04 u64be child key/instance
+  +0x0c u32be child_payload_len
+  +0x10 child_payload bytes
+```
+
+`0x0041b75c` looks up the parent in the table returned by `0x0041a0d0()`.
+It matches the low byte of the parent type against entry `+0x40` and the
+parent key against entry `+0x58`. If the entry is already state `3`, a packet
+without flags bit 0 is only accepted when the sequence is the previous
+sequence plus one. If the entry is state `2`, flags bit 0 is required to move
+it to state `3`.
+
+BAP `0x12d` has two accepted modes:
+
+```text
+mode 4  length 0x74, raw +0x6a == 4
+mode 16 length 0x80, raw +0x6a == 0x10
+raw +0x18 must be 0x24 in both modes
+raw +0x1a is a 0x24-byte key later matched by 0x0079c0d0
+```
+
+The mode-16 form carries a richer tuple at raw `+0x6c`, but sending a synthetic
+mode-16 packet too early is not safe.
+
+Runtime trials after adding explicit server push modes:
+
+- `0x7b` with flags bit 0 set, parent id/key `1`, and no children crashes or
+  poisons the client before the BAP `0x14` profile update path runs.
+- `0x12d` mode 16 before BAP `0x14` also crashes before profile state is
+  updated.
+- Sending BAP `0x14` before the older mode-4 `0x12d` packet crashes with
+  profile state still zero.
+- Sending the older mode-4 `0x12d` packet before BAP `0x14`, then trying to
+  send mode 16 later, still paused/crashed before the synthetic profile update
+  was observed in the last run.
+
+Conclusion: the no-op parser-valid packets are enough to reach the diagnostic
+profile tuple proof, but they do not create real investment/selected-character
+records. The next useful probe is to discover the live `0x0041a0d0` table
+entries and identify the parent type/key and child body that stage 35 expects,
+rather than guessing `0x7b` parent ids.
+
+## 2026-05-09 22:52 PDT - Stable bootstrap crash before profile tuple update
+
+Retried `EBOOT.d1seedabs.elf` with the previously best server mode:
+
+```text
+-bap-push-mode direct-bootstrap-valid-14-zero
+-bap-push-trigger first-keepalive
+-bap-push-cadence burst
+```
+
+After pressing Cross from the title screen, the server completed SignOn,
+bdAuth, lobby auth, BAP handshake, and sent:
+
+```text
+0x1b, 0x09, 0x7b(flags 0), 0x12d(mode 4), 0x14
+```
+
+This run paused/crashed before the BAP `0x14` profile-update cave was observed:
+
+```text
+RPCS3 overlay: "The PS3 application has likely crashed"
+.d1/screenshots/rpcs3-20260509-225204.png
+RPCS3 log: Segfault executing location 0 at 0
+manager = 0x4074b6a0
+current stage = 0x19
+requested stage = 0x1b
+param = 0
+slot0 profile state = 0
+active profile state = 0
+slot0 selected-data valid = 0
+```
+
+The BAP `0x7b` table pointer was live:
+
+```text
+DAT_019068c4 = 0x700c7400
+```
+
+The sampled table only showed template-like entries at that moment, mostly
+type `2`, key `0`, state `0`, sequence `-1`, plus one type `1` entry. No
+entry had state `2`/`3` or a nonzero key before the crash. This means the
+earlier successful selected-tuple proof is timing/build-sensitive, and the
+current payload work should avoid relying on the BAP `0x14` cave firing after
+arbitrary synthetic pushes.
+
+## 2026-05-09 23:15 PDT - BAP 0x14 cave fixed; next blocker is investment data
+
+The selected-tuple BAP `0x14` cave had two diagnostic bugs:
+
+- The first version called `0x00813d04` with `r3` still pointing at the raw
+  live profile object, which can crash at a null PC before slot profile state is
+  updated.
+- The next version seeded a hard-coded raw object address (`0x43c61c00`).
+  That happened to be right in some runs, but it is not a safe invariant.
+
+Updated `tools/patch_eboot.py` so `--patch-bap14-seed-selected-tuple` now:
+
+```text
+1. runs raw 0x1d / raw 0x1e binding as before
+2. loads account_mgr = *(u32*)0x018ea5fc
+3. loads handle = account_mgr+0x8e0
+4. calls 0x001c4994(handle) to resolve the live profile object
+5. seeds live_profile+0x6910/0x6912/0x6918/0x6920/0x6928
+6. calls 0x00813d04(profile_global+0x23280)
+7. calls 0x00813d04(profile_global+0x10)
+8. resumes the original BAP 0x14 body
+```
+
+Generated two intermediate EBOOTs from the old `EBOOT.d1seedabs.elf` lineage:
+
+```text
+EBOOT.d1seedfix.elf  - fixed the wrong 0x00813d04 argument
+EBOOT.d1seeddyn.elf  - resolves the raw live profile object dynamically
+```
+
+Runtime with `EBOOT.d1seeddyn.elf` and the stable burst server mode no longer
+crashes. It consistently produces:
+
+```text
+account_mgr+0x8e0 = 0x00fd0000
+resolved live profile object = 0x43c61c00
+live tuple at +0x6910 = id 1, variant 0, values 1/1, index 1
+slot0 profile state = 9
+active profile state = 9
+slot0 selected-data valid = 0
+active selected-data valid = 0
+```
+
+The raw tuple is present, but `0x00317db8` still does not leave the selected
+wrappers valid. A live proof then wrote the same tuple directly into both
+selected wrapper buffers:
+
+```text
+slot0 selected wrapper  = 0x405d17a8
+active selected wrapper = 0x405f4a18
+
++0xd0 valid = 1
++0xd8 u16 selected id = 1
++0xda u8 variant = 0
++0xe0 u64 value A = 1
++0xe8 u64 value B = 1
++0xf0 u32 index = 1
+```
+
+That moved the bootflow past the immediate selected-wrapper gap:
+
+```text
+stage24 -> stage25 -> stage27 -> stage28 -> stage29 -> stage30
+```
+
+but it looped back to stage 24 instead of rendering character select. The
+screen stayed black with the loading mark:
+
+```text
+.d1/screenshots/rpcs3-20260509-231250.png
+.d1/screenshots/rpcs3-20260509-231344.png
+```
+
+This proves selected wrapper state is necessary but not sufficient. The next
+missing piece is the real investment/selected-character record consumed by
+stage 35:
+
+```text
+selected halfword -> FUN_002885b0(...)
+record pointer -> record+0x28
+FUN_001f3a90(..., &record+0x28) must return != -1
+```
+
+Static 0x7b/table findings:
+
+```text
+DAT_019068c4 is a 157-entry parent-slot table.
+slot(i) = table + 0x40 + i*0x38
+
+i 0x00..0x13  type 0
+i 0x14        type 1
+i 0x15..0x97  type 2
+i 0x98        type 3
+i 0x99        type 4
+i 0x9a        type 5
+i 0x9b        type 6
+i 0x9c        type 7
+```
+
+The raw handler at `0x0041c554`, registered as raw id `0x2c`, binds a parent
+slot before `0x7b` updates can work:
+
+```text
+payload +0x00 s8  parent type
+payload +0x08 u64 parent key
+payload +0x10 s8  state arg
+
+state arg 2 or -1 puts the slot into state 2.
+```
+
+Then BAP `0x7b` can promote that `(type,key)` slot with `flags bit0` and apply
+child bodies. For the stage-35 path, the strongest current candidate is
+parent type `4`, child class `2`, because type4/class2 rows are stride `0x78`
+and contain fields used by `0x0041d138` and the selected/investment path.
+
+Open protocol work:
+
+- Server now has experimental push modes for the next table-state probe:
+  `direct-2c-type4-bind`, `direct-7b-type4-snapshot`, and
+  `direct-bootstrap-valid-2c4-7b4-14-zero`.
+- Runtime trial with raw `0x2c` as a direct BAP id did not mutate the type-4
+  table slot: key stayed `0`, state stayed `0`, sequence stayed `-1`.
+- Runtime trial with the adjusted app-wrapper form also did not mutate the
+  type-4 table slot. The server sent `bap_id=0x11`, `app_id=0x2c`,
+  `seq=3`, `payload_len=17`, but the type-4 slot still read back key `0`,
+  state `0`, and sequence `-1`. This means the current app-wrapper shape is
+  not reaching the raw `0x0041c554` handler either. Do static inspection of
+  the inbound raw/app dispatch path before more network-format trials.
+- Added a diagnostic client patch,
+  `--patch-bap14-seed-selected-tuple-type4-bind`, which extends the working
+  BAP `0x14` cave and calls the real raw `0x2c` parent bind handler
+  `0x0041c554` with payload `{type=4, key=1, state_arg=2}`. Generated:
+
+```text
+EBOOT.d1seedbind4.elf
+```
+
+- Runtime with `EBOOT.d1seedbind4.elf` plus server mode
+  `direct-bootstrap-valid-14bind-7b4` proved the bind/update path:
+
+```text
+type4 slot before/after post-0x14 0x7b:
+  key      = 1
+  state    = 3
+  sequence = 0
+
+bootflow:
+  stage 0x1d/0x1e -> 0x21/0x22 -> 0x1d/0x1e
+```
+
+The client now accepts the parent type-4 snapshot once the raw bind handler has
+run, but still loops because the type4/class2 child row is absent. The next
+probe should send a type4/class2 child record. Runtime descriptor bytes show
+the likely child checksum/type for this row class is `0x80801732`, with row
+count `0x180` and row stride `0x78`.
+- Added server mode `direct-bootstrap-valid-14bind-7b4-childraw`, which sends
+  one type4/class2 child with child type/checksum `0x80801732`, child key `1`,
+  and a raw `0x78`-byte memory-row-shaped body whose first qword is key `1`.
+  Runtime result:
+
+```text
+parent type4 slot:
+  key      = 1
+  state    = 3
+  sequence = 0
+
+type4/class2 rows at table + 0x1cc60:
+  row0 key = 0
+  row1 key = 0
+  row2 key = 0
+  row3 key = 0
+```
+
+So the child header is plausible enough for the parent snapshot to remain
+valid, but the body is not a raw row dump. The decoder path must be fed the
+schema/bitstream format consumed by `0x001c9fe8` / `0x0025e25c`, or we need a
+client-side diagnostic patch that seeds the row after parent bind.
+- Resolve the runtime child type/checksum for type4/class2 from
+  `DAT_019068c4 + 0x2a4ec` using the same handle logic as `0x0041b928`.
+- Encode a valid type4/class2 child body; a raw 0x78 row is probably not enough,
+  because `0x0041b9ec` decodes the child body through schema code rather than
+  memcpying it.
+
+## 2026-05-10 00:25 PDT - Type4/Class2 Child Delta Still Not Populating
+
+Important correction: the type4/class2 row base is not simply
+`table + row_offset`. The descriptor offset is relative to `table + 0x2298`:
+
+```text
+table = *(u32*)0x019068c4
+desc  = table + (4 << 6) + (2 << 4) + 0x2a3c0
+      = table + 0x2a4e0
+rows  = table + 0x2298 + *(u32*)(desc + 0x00)
+```
+
+For the latest live runs this was:
+
+```text
+table    = 0x700c7400
+desc     = 0x700f18e0
+offset   = 0x1cc60
+row base = 0x700e62f8
+stride   = 0x78
+count    = 0x180
+schema/checksum candidate = 0x80801732
+```
+
+The current server modes tested the minimal schema-encoded child body for field
+0, not a raw row dump:
+
+```text
+child type = 0x80801732
+child key  = 1
+body bits  = present bit 1, then u64 value 1, MSB-first
+body hex   = 80 00 00 00 00 00 00 00 80
+```
+
+Results:
+
+- `direct-bootstrap-valid-14bind-7b4-childkey`: parent type4 slot reached
+  key `1`, state `3`, sequence `0`, but row0 at the corrected row base stayed
+  zero.
+- `direct-bootstrap-valid-14bind-7b4-childkey-nopres`: raw big-endian u64 body
+  also left row0 zero.
+- `direct-bootstrap-valid-14bind-7b4-childkey-delta`: sent a parent snapshot
+  first (`flags=1`, `seq=0`, no children), then a child delta
+  (`flags=0`, `seq=1`). The parent slot sequence advanced to `1`, proving the
+  delta parent was accepted, but row0 still stayed zero.
+
+The delta result rules out the simple stale-sequence theory. The current likely
+failure points are:
+
+```text
+0x0051c7ec / 0x0051c6ac child pass not running
+0x0041b928 child class lookup returning -1
+0x0041b9ec row allocation/fill failing before decode
+0x001c9fe8 decode succeeds but row key check fails, causing error code 5
+```
+
+Useful next diagnostic: find the error object returned by
+`_opd_FUN_001c81b0(&DAT_018da724)`. The child path writes the first nonzero
+error through `0x0028d4c0(obj, code)`:
+
+```text
+3 = child class/schema lookup failed
+4 = row allocation/range failed
+5 = decoded row key did not match child key
+```
+
+If that object is hard to resolve statically, add a file-level marker patch
+around the child path instead of relying on live PINE code writes. Good marker
+sites are `0x0051c7d4`, `0x0041bac8`, `0x0041bc80`, `0x0041bc8c`, and
+`0x0041bc98`.
+
+Process hygiene note: the long-running Go server session and RPCS3 run were
+stopped after this trial, and the old subagents were closed so future runs do
+not inherit unnecessary background work.
+
+## 2026-05-10 00:40 PDT - Corrected Type4/Class2 Child Header Populates Row0
+
+The previous child type guess `0x80801732` was the nested row/schema checksum,
+not the BAP `0x7b` child header token used by `0x0041b928`. Resolving the
+type4/class2 descriptor handle with the same registry logic used by the client
+showed:
+
+```text
+class 2 descriptor handle = 0x80801732
+resolved schema object    = 0x00f89c08
+schema object + 0x04      = 0x264e4bef
+```
+
+Added `--patch-bap7b-child-markers`, which preserves the child replay path and
+writes diagnostics at `0x01a72bc0`:
+
+```text
+0x7b01 = child replay call reached
+0x7b02 = class lookup reached
+0x7b03 = schema decode reached
+0x7b04 = decoded row key loaded before compare
+0x7b05 = decoded row key mismatch/error-5 path reached
++0x04  = class lookup result
++0x08  = decoded row key low word
+```
+
+With the old child header `0x80801732`, the delta payload failed in the lookup:
+
+```text
+mark   = 0x00007b02
+lookup = 0xffffffff
+rowkey = 0
+```
+
+With the corrected child header `0x264e4bef`, server mode
+`direct-bootstrap-valid-14bind-7b4-childschema-delta` reached decode and
+populated the corrected type4/class2 row base:
+
+```text
+mark        = 0x00007b04
+lookup      = 0x00000002
+rowkey      = 0x00000001
+parent seq  = 1
+row0 qword  = 0x0000000000000001
+```
+
+This proves the current child payload is a syntactically valid minimal
+schema-encoded row. The game still did not reach character select. After the
+row populated, the visible gap was selected profile/character state:
+
+```text
+slot0 profile state      = 9
+slot0 wrapper valid      = 1
+slot0 selected valid     = 0
+active profile state     = 9
+active wrapper valid     = 0
+active selected valid    = 0
+account_mgr+0x8a0        = 0x21
+```
+
+Next focus: inspect the type4/class2 schema fields and encode more than just
+field 0/key, or identify the BAP/raw message that fills the selected tuple and
+active profile wrapper naturally.
+
+## 2026-05-10 00:55 PDT - Full Type4/Class2 Scalar Trial Still Loops
+
+Static schema inspection decoded the type4/class2 row enough to build a fuller
+child bitstream. The row root is `0x00f89c68`, token `0x80801732`, stride
+`0x78`, with five top-level fields:
+
+```text
+field 0: row+0x00, u64 key
+field 1: row+0x08, nested 0x80801920
+field 2: row+0x18, nested 0x80801711
+field 3: row+0x24, biased 16-bit scalar
+field 4: row+0x28, nested 0x80801846
+```
+
+The nested schemas found so far:
+
+```text
+0x80801920 @ 0x01061a34, stride 0x10:
+  u64 at +0x00, 2-bit biased scalar at +0x08
+
+0x80801711 @ 0x00fdf980, stride 0x0c:
+  two biased u32 fields and one biased 16-bit scalar
+
+0x80801846 @ 0x01034680, stride 0x50:
+  several nested leaves, plus scalar-friendly fields at +0x20 and +0x4e
+```
+
+Added server mode
+`direct-bootstrap-valid-14bind-7b4-childschema-full-delta`. It emits the
+correct child header `0x264e4bef`, sets known scalar-friendly values to `1`,
+and omits the still-unknown nested leaves under `0x80801846`. Body hex:
+
+```text
+8000000000000000c0000000000000006e00000007000000038001c000cc000901
+```
+
+Runtime result with `EBOOT.d1seedbind4probe2.elf`:
+
+```text
+mark   = 0x00007b04
+lookup = 0x00000002
+rowkey = 0x00000001
+seq    = 0x00000001
+
+row0:
+00000000 00000001 00000000 00000001
+01000000 00000000 00000001 00000001
+00010000 00010000 00000000 00000000
+00000000 ffff0000 ffffffff ffffffff
+ffffffff ffffff00 00010000 00000000
+...
+```
+
+So the fuller sequential bitstream is accepted and writes more than the key.
+The game still did not reach character select; screenshot
+`.d1/screenshots/rpcs3-20260510-005026.png` was black. The bootflow kept
+cycling through manager stages `0x18` through `0x23`.
+
+Account/profile state after the row update:
+
+```text
+account_mgr = 0x4074a930
+account_mgr+0x8a0 = 0x21
+account_mgr+0x8e0 = 0x00fd0000
+profile_global = 0x405cabf0
+slot0 profile state = 9
+active profile state = 9
+```
+
+The next blocker is no longer "can the client decode type4/class2 children";
+it is the semantic selected-character/investment state consumed by stage 35.
+The next concrete RE target is the object returned by
+`FUN_002885b0(investment_mgr, selected_id)`, especially the record pointer that
+stage 35 reads at `out+4` and the `record+0x28` value passed to
+`FUN_001f3a90`.
+
+## 2026-05-10 01:00 PDT - Stage35 Selected-Lookup Marker Did Not Fire
+
+Added `--patch-stage35-selected-lookup-markers`, which patches:
+
+```text
+0x00329918  selected-data pointer / selected halfword
+0x0032993c  FUN_002885b0 output object and record pointer
+0x00329950  record+0x28 value before FUN_001f3a90
+0x0032995c  FUN_001f3a90 lookup result
+marker base 0x01a72be0, cave 0x00f2d2e4
+```
+
+Generated:
+
+```text
+EBOOT.d1seedbind4s35lookup.elf
+```
+
+Runtime with the same server mode
+`direct-bootstrap-valid-14bind-7b4-childschema-full-delta` did not hit these
+markers before shutdown. The marker region stayed at its initial random bytes
+while the manager kept cycling through stages `0x18..0x23`.
+
+Live stage object snapshot from that run:
+
+```text
+stage 0x23 object = 0x018ec600
+stage 0x23 vtable = 0x012b8028
+stage 0x23 +0x30 bytes = 01 00 00 00
+stage 0x23 +0x38 = 0xffffffff
+```
+
+The selected lookup probe may be too far downstream for the current path. The
+next probe should instrument the state-35 active tick around `0x0032989c` and
+`0x00329904` to determine why it branches away from the state-1 selected lookup
+block at `0x00329908`. In particular, confirm what value the PPU sees from
+`lwz r3,0x30(r31)` and whether the state byte/word layout is being initialized
+inconsistently by the current diagnostic path.
+
+## 2026-05-10 01:08 PDT - Stage35 Byte-State Patch Reaches Black-Screen BAP Loop
+
+Added `--patch-stage35-byte-state` after noticing the live stage-35 object had:
+
+```text
+stage 0x23 object = 0x018ec600
+stage 0x23 +0x30 bytes = 01 00 00 00
+```
+
+Static code at the active tick loaded this field with `lwz r3,0x30(r31)`, which
+would see `0x01000000` on PS3 big-endian memory while the state comparisons are
+against small constants `1`, `2`, and `3`. The diagnostic patch changes the
+stage-35 local state load/store sites to byte operations:
+
+```text
+0x0032989c  lwz -> lbz
+0x003298f4  stw -> stb
+0x003299a4  stw -> stb
+0x00329b2c  stw -> stb
+```
+
+Generated `EBOOT.d1seedbind4s35byte.elf` with both byte-state and selected
+lookup markers. Runtime behavior:
+
+```text
+screenshot before Cross: .d1/screenshots/rpcs3-20260510-010405.png
+screenshot after Cross:  .d1/screenshots/rpcs3-20260510-010528.png
+
+selected-lookup marker base 0x01a72be0 stayed random:
+98d220bc efd5102a 71b18589 06b6b51f 9fbfe4a5 e8b8d433 7807c9a2
+
+old stage-object address probe:
+st8=0x01
+st32=0x01000000
+```
+
+The game accepted Cross and reached black-screen network/BAP startup. The server
+handled SignOn, Demonware auth/lobby, BAP handshake, and sent the current
+`direct-bootstrap-valid-14bind-7b4-childschema-full-delta` push sequence. The
+BAP connection then stayed in keepalive/push cadence until the client closed
+after about 86 seconds:
+
+```text
+01:04:23 BAP client connected
+01:04:28 full bootstrap push seq=1
+01:04:33 keepalive delta seq=2
+01:04:38 type4/class2 childschema-full delta seq=3
+...
+01:05:49 Demonware lobby closed
+01:05:49 BAP client disconnected
+```
+
+This confirms the title-screen input path and initial network flow still work
+with the byte-state patch, but the selected-character lookup block at
+`0x00329908` still was not reached. Next diagnostic step: instrument earlier in
+the live stage-35 tick, especially the branch decisions immediately around
+`0x0032989c..0x00329908`, and locate the current live stage object each tick
+instead of assuming `0x018ec600` remains the active object after boot advances.
+
+## 2026-05-10 01:24 PDT - Selected Wrapper Validity Is Not Sufficient
+
+Static correction: `0x00329908` is a sibling/nested selected-investment state
+machine, not the first path the active stage-35 tick depends on. The live
+stage-35 tick at `0x00328f64` reads selected data through:
+
+```text
+0x00329170  FUN_003174c8(0)
+0x00329178  wrapper + 0x7f8
+0x0032917c  FUN_00eb1cc8(selected_wrapper)
+0x00329188  lhz selected id
+0x00329194  lbz selected variant
+0x003291a4  FUN_0041eec8(global_selected, packed_id_variant, 1)
+0x003291ac  FUN_00322fb8(selected_data)
+0x003291b0  FUN_00320358(0, 0x1a, 5)
+```
+
+`FUN_00eb1cc8(x)` returns `x + 0xd8` only if `x + 0xd0` has valid bit 0 set.
+For the profile object this selected wrapper is at `profile + 0x6ba8`.
+
+Added diagnostic patch flag:
+
+```text
+--patch-bap14-seed-selected-wrapper-type4-bind
+```
+
+Generated:
+
+```text
+EBOOT.d1seedwrap4.elf
+source: EBOOT.d1seedbind4.elf
+```
+
+This extends the BAP `0x14` selected-tuple/type4-bind cave to also seed both
+slot-0 and active selected-data wrappers:
+
+```text
+profile+0x7eb8 = 9
+profile+0x6c78 = 1       selected-wrapper valid flag
+profile+0x6c80 = 0x0001  selected id
+profile+0x6c82 = 0       selected variant
+profile+0x6c88 = 1       selected value A
+profile+0x6c90 = 1       selected value B
+profile+0x6c98 = 1       selected index/param
+```
+
+Runtime with server mode
+`direct-bootstrap-valid-14bind-7b4-childschema-full-delta`:
+
+```text
+slot0 profile state/selected = 9 / valid=1 id=1 variant=0
+active profile state/selected = 9 / valid=1 id=1 variant=0
+slot0 activity wrapper = valid=1 state=0x1a param=0
+type4/class2 row0 = 0x0000000000000001 after the 0x7b child delta
+screenshot = .d1/screenshots/rpcs3-20260510-012014.png
+```
+
+The game still remained on a black screen and continued the late bootflow loop.
+The BAP keepalive continued until the client disconnected after about three
+minutes. A narrow live proof also forced the active activity wrapper to:
+
+```text
+active profile+0x6480 = 1
+active profile+0x6484 = 0x1a
+active profile+0x6488 = 0
+active profile+0x648c = 1
+```
+
+That did not change the screen or break the loop. Current conclusion: the
+remaining blocker is not just profile readiness, selected-wrapper validity, or
+the minimal/full scalar type4/class2 row. The next useful probe is to identify
+the stage in the late loop that transitions back toward stage `0x18` and the
+specific semantic record it tests there, likely another investment/activity
+record or a richer type4/class2 nested field under `0x80801846`.
+
+## 2026-05-10 02:15 PDT - Stage35 Force Path Is an Activity-Launch Loop
+
+Added targeted stage-35 and stage-24 diagnostics:
+
+```text
+--patch-stage35-force-stage24-param5
+0x00329204 60640000 -> 38800005
+
+--patch-stage35-force-selected-block
+0x00329160 48000064 -> 48000010 in the current derived build
+
+--patch-stage24-param5-clear-wait-flags
+0x011eb554 003300d8 -> 003300f0
+
+--patch-stage35-restore-activity-gate
+0x00329160 48000064 -> 41820070
+```
+
+The selected-block run proved the block at `0x00329170..0x003291bc` executes
+and is able to populate selected state:
+
+```text
+slot0 activity wrapper = valid=1 state=0x1a param=5
+global_selected        = id 1 / variant 0-ish, no longer the invalid ffffff pattern
+transition marker      = 0x00329214 / stage 0x18 / param 5
+```
+
+With `--patch-stage24-param5-clear-wait-flags`, stage 24 no longer parks on
+param `5`. It computes `stage24+0x498 = 0x19` and transitions to stage 25 with
+param `5`:
+
+```text
+cur=0x18 cpar=5 req=0x19 rpar=5 marker=0x00330c70/0x19/5
+```
+
+That produced a stable loop:
+
+```text
+0x18 -> 0x19 -> 0x1b -> 0x1c -> 0x1d -> 0x1e
+     -> 0x1f -> 0x20 -> 0x21 -> 0x22 -> 0x23 -> 0x18
+```
+
+Static confirmation: the selected block explicitly calls
+`FUN_00320358(0, 0x1a, 5)`, and the normal stage-35 handoff at
+`0x003291d0..0x00329210` requests stage `0x18` only when
+`FUN_00320438(0) == 0x1a`. So forcing the selected block is an activity-launch
+path, not the character-list path.
+
+Restoring the original stage-35 branch changes behavior materially. With the
+same seeded profile/selected-wrapper data and no stage-35 force, the client
+parks at manager stage `0x23` instead of looping:
+
+```text
+current stage = 0x23
+requested     = 0x23
+slot0 state   = 9
+slot1 state   = 0
+slot2 state   = 9
+screenshot    = .d1/screenshots/rpcs3-20260510-015928.png
+```
+
+The stage-35 object vtable confirms the relevant descriptors:
+
+```text
+stage35 object = 0x018ec600
+vtable         = 0x012b8028
+descriptor 0x01725358 -> code 0x00328f64
+descriptor 0x01725350 -> code 0x00328d50, env/next 0x00328f64
+```
+
+The parked path calls `0x00328e10` from `0x00328f64`. Its first hard gates are:
+
+```text
+0x00328e30 FUN_00318480()
+0x00328e38 bne return if busy/nonzero
+0x00328e3c FUN_00315450(1)        ; slot-1 profile
+0x00328e48 lwz profile1+0x7eb8
+0x00328e50 bne return unless state == 6
+```
+
+Important profile indexing correction:
+
+```text
+profile_global = *(u32*)0x018ea68c = 0x405cabf0
+slot0 profile  = profile_global + 0x10               = 0x405cac00
+slot1 profile  = profile_global + 0x11938 + 0x10     = 0x405dc538
+slot2 profile  = profile_global + 0x23270 + 0x10     = 0x405ede70
+```
+
+The current `--patch-bap14-seed-selected-wrapper-type4-bind` seeds slot 0 and
+slot 2, not slot 1. Live writes of slot-1 `profile+0x7eb8 = 6`, then mirroring
+slot-0 selected-wrapper data into slot 1, did not render the character list.
+
+Two disposable probes also failed to advance beyond the parked black screen:
+
+```text
+--patch-stage35-profile-update-gates
+0x00328e38 -> nop
+0x00328e50 -> nop
+
+--patch-stage35-profile-update-force-final
+0x00328e38 -> nop
+0x00328e50 -> b 0x00328f48
+```
+
+The second probe should force `FUN_007f7d7c(profile1, -1, 2, 1)` after resolving
+slot-1 profile. It still parked at stage `0x23`, even after slot-1 state and
+selected-wrapper live writes:
+
+```text
+screenshot = .d1/screenshots/rpcs3-20260510-021259.png
+```
+
+Conclusion: the next missing server-side data is deeper than profile
+`+0x7eb8`, selected-wrapper validity, or the type4/class2 scalar row. The next
+best target is to instrument `FUN_00317288(1)` and the stage-35 render/update
+path at `0x003292f4`, especially the helpers `0x004cb108`, `0x007fb700`,
+`0x001c9290`, `0x00805008`, `0x00804fbc`, and the list copy/sort block at
+`0x00329424..0x00329510`.
+
+## 2026-05-10 03:05 PDT - Stage35 Profile Update Reaches Final Call, Render Still Not Entered
+
+Added reusable marker/bypass support in `tools/patch_eboot.py` and ran a series
+of EBOOTs derived from `EBOOT.d1seedwrap4restore.elf`.
+
+Key new patch flags:
+
+```text
+--patch-bap14-seed-all-selected-wrapper-type4-bind
+--patch-stage35-render-markers
+--patch-stage35-update-markers
+--patch-stage35-profile-update-busy-gate
+--patch-profile-list-helper-markers
+--patch-profile-list-helper-first-validator-gate
+--patch-profile-list-helper-second-validator-gate
+--patch-stage35-late-update-markers
+```
+
+Findings:
+
+```text
+Render/list marker base  = 0x01a72c20
+Update marker base       = 0x01a72c80
+FUN_00317288 marker base = 0x01a72cc0
+Late update marker base  = 0x01a72ce0
+```
+
+1. With only render markers, `FUN_00317288(1)` was called before slot-1 BAP
+   data landed and returned `0`; the render entry at `0x003292f4` did not run.
+2. The new all-slot BAP `0x14` cave does execute. After the BAP push, profile
+   states become:
+
+```text
+slot0 profile+0x7eb8 = 9
+slot1 profile+0x7eb8 = 6
+slot2 profile+0x7eb8 = 9
+```
+
+3. Stage35 profile update is normally stuck at `FUN_00318480() != 0`:
+
+```text
+update markers: tag=0x3582, FUN_003170e8(1)=1, FUN_00318480()=1
+```
+
+4. Bypassing only the busy branch at `0x00328e38` is better than bypassing both
+   busy and state. It lets the helper wait at the slot-1 state gate until the
+   BAP seed sets slot1 state `6`.
+5. After the state gate, `FUN_00317288(1)` and `FUN_00317288(0)` still returned
+   `0` until both validator branches inside `FUN_00317288` were bypassed:
+
+```text
+FUN_004cb108(profile) = 0
+FUN_007fb700(profile) = 0
+FUN_001c9290(slot0 profile) = 0x405cac10
+FUN_001c9290(slot1 profile) = 0x405dc548
+```
+
+6. With busy-gate bypass plus both `FUN_00317288` validator branches bypassed,
+   the late stage35 profile update path reaches the final call:
+
+```text
+late tag                   = 0x3593
+FUN_003174c8(0) wrapper    = 0x405d0fb0
+slot1 object before loop   = 0x405dc548
+final-call profile1 (r29)  = 0x405dc538
+final-call r28             = 0x405d17a8
+final-call slot0 object    = 0x405cac10
+screenshot                 = .d1/screenshots/rpcs3-20260510-030331.png
+```
+
+So the path reaches `FUN_007f7d7c(profile1, -1, 2, 1)`, but the screen remains
+black with the spinner and the actual character-list render entry at
+`0x003292f4` still does not fire (`render tag` remains `0x3530`, never
+`0x3531`). The next blocker is after `FUN_007f7d7c`, not before the profile
+update helper.
+
+Next target:
+
+```text
+Instrument or decompile FUN_007f7d7c and the descriptor/state transition after
+stage35 update state 1. Determine what state/event should switch stage35 from
+the update descriptor (`0x00328f64` -> `0x00328e10`) into the render/list
+descriptor (`0x003292f4`).
+```
+
+## 2026-05-10 03:30 PDT - Active Stage35 Reaches UI Registration, Final-Ready Gate Is Not Enough
+
+Added two more diagnostic flags:
+
+```text
+--patch-stage35-active-post-update-markers
+--patch-stage35-final-ready-gate
+```
+
+Important generation detail: these trials must be derived from
+`EBOOT.d1seedwrap4restore.elf`. Generating from the clean `EBOOT.elf` omits the
+earlier stage-progression patches and falls back to the termite/config-file
+error before BAP. The active-post marker cave reuses the old BAP `0x14` cave at
+`0x00f2d204`; this is safe only after `--patch-bap14-seed-all-selected-wrapper-type4-bind`
+redirects the BAP `0x14` trampoline to the newer cave at `0x0120ed90`.
+
+Runtime with `EBOOT.d1seedallbothpost3.elf`:
+
+```text
+active tag                         = 0x35a9
+stage35 object                     = 0x018ec600
+stage35 state word                 = 0x01000000
+FUN_003170e8(0)                    = 1
+FUN_00323714()                     = 0
+stage35 +0x31 flag                 = 0
+FUN_003055a8()                     = 0
+FUN_00320438(0)                    = -1
+UI/render registration reached     = 0x018ec600
+FUN_00819534()                     = 0
+render descriptor entered          = no, tag stayed 0x3530
+```
+
+`FUN_00819534()` decompiles to a simple global flag check:
+
+```text
+return DAT_01a04c88 != 0 && DAT_01a04c8b != 0
+```
+
+Forced `0x0032929c` from `beq 0x003292c0` to `nop` in
+`EBOOT.d1seedallbothfinalgate.elf`. This forced the existing
+`FUN_00320358(0, 0x1a, 0x39)` / `FUN_003204a8(0x18, 0x39, 0)` path far enough
+that `FUN_00320438(0)` returned `0x1a`, but the screen stayed black and the
+character-list render descriptor still never entered. The next blocker is not
+only the `FUN_00819534()` gate; the client is missing the state/UI conditions
+that make the stage-35 object switch into or get called through its render/list
+descriptor (`0x003292f4`).
+
+## 2026-05-10 04:10 PDT - Render Descriptor Can Succeed; Frontend Attach Still Missing
+
+Static and runtime work narrowed the parked stage-35 path further:
+
+```text
+FUN_003055d8() returns FUN_00b26d88() == 7
+FUN_003055a8() returns FUN_00b26d88() == 8
+```
+
+In the active stage-35 tick, the false `FUN_003055d8()` branch skips arming the
+render/list descriptor bit. Runtime before the patch showed:
+
+```text
+stage35+0x4c = 0x01725360
+*(0x01725360) = 0x003292f4
+stage35 pending/completed/busy masks = 0
+render marker tag = 0x3530 only
+```
+
+Added `--patch-stage35-render-mode-ready` to force `FUN_003055d8()` true. That
+made the render/list descriptor enter. The first real render pass showed
+`profile1+0x10` as the render object, but `object+0x08 == -1`, so the helper
+returned false. Relevant render object fields:
+
+```text
+object = profile1 + 0x10 = 0x405dc548
+object+0x08  = profile+0x18  ; selected/list slot id, must not be -1
+object+0x10  = profile+0x20  ; selected/list index, must not be -1
+object+0x5d04 = profile+0x5d14; must equal object+0x10
+object+0x1cf4               ; render-list bitmask for up to 20 entries
+object+0x1cf8 + index*0xe0  ; render-list entries
+```
+
+Added `--patch-stage35-render-seed-list`, which seeds those fields after
+`FUN_00317288(1)` returns and clears the descriptor busy/completed masks for
+the in-flight render pass. Clean run with
+`EBOOT.d1seedallbothrenderseed2.elf` reached:
+
+```text
+manager cur=0x23
+render tag=0x353c
+render final result=1
+selected/list slot id=1
+activity-ready result=1
+first list index=0
+frontend DAT_01a04c8b=0
+active final-ready result=0
+screenshot=.d1/screenshots/rpcs3-20260510-040814.png
+```
+
+So the stage-35 render/list helper can be made to accept a minimal synthetic
+list, but the screen remains black with spinner because `FUN_00819534()` still
+fails on `DAT_01a04c8b`.
+
+Live writes confirmed that forcing `DAT_01a04c8b=1` is not the character-list
+solution. It makes active stage 35 continue into the existing
+`FUN_00320358(0,0x1a,0x39)` / late bootflow loop:
+
+```text
+cur=0x18 -> 0x19 -> 0x1b -> ... -> 0x23 -> 0x18
+```
+
+`FUN_00818bb0` appears to be the normal frontend attach/update routine:
+
+```text
+0x00818ca4 stores DAT_01a04c8b = 1 for mode 5
+0x00818cac stores DAT_01a04c98 = 5
+0x00818ccc calls FUN_0082c37c
+
+0x00818d3c stores DAT_01a04c8b = 1 for mode 7
+0x00818d44 stores DAT_01a04c98 = 7
+0x00818d64 calls FUN_0082c37c
+```
+
+The mode-5 path requires `DAT_01a04c89 != 0` and a UI singleton field at `+4`
+to be nonzero; simply live-writing `DAT_01a04c89=1` while parked/looping did
+not make the attach path fire. The next target is to identify the server or
+profile-list record that normally drives `FUN_00818bb0` into mode 5 or 7,
+rather than forcing `DAT_01a04c8b` directly.
+
+Follow-up RE confirms `DAT_01a04c8b` is owned by the frontend attach tick
+`FUN_00818bb0`, called from the main UI frame path at `0x002ff044`. The real
+writers are:
+
+```text
+0x00818ca4 mode 5: DAT_01a04c8b = 1
+0x00818cac mode 5: DAT_01a04c98 = 5
+0x00818cc8 mode 5: DAT_01a04c90 = frontend resource/context
+0x00818ccc mode 5: FUN_0082c37c(frontend_mgr)
+
+0x00818d3c mode 7: DAT_01a04c8b = 1
+0x00818d44 mode 7: DAT_01a04c98 = 7
+0x00818d60 mode 7: DAT_01a04c90 = frontend resource/context
+0x00818d64 mode 7: FUN_0082c37c(frontend_mgr)
+```
+
+The mode-7 attach path is now the cleaner target:
+
+```text
+DAT_01a04c88 = 1
+DAT_01a04c8b = 0
+FUN_0066c1fc() = 1
+frontend_mgr+0x04 == 1
+frontend_mgr+0x44 != 0
+```
+
+`FUN_0066c1fc()` depends on session/network global `0x0197ede0`. Forcing only
+the byte skipped `FUN_0082c37c`, so the next diagnostic should either patch a
+full synthetic mode-7 attach or identify the BAP/profile/activity record that
+populates `frontend_mgr+0x44`.
+
+## 2026-05-10 05:05 PDT - Service 0x8a/9 Must Not Get Empty Success
+
+The first render-seed cave kept rearming the stage-35 descriptor masks every
+frame. That made the client emit Demonware lobby service `0x8a`, task `9`
+continuously:
+
+```text
+8a0309100008091759300a000000000000000009000000000000000000
+```
+
+Static tracing identifies this as `FUN_007bb6b4`, with
+`FUN_007baee4` owning `DAT_019d75c8`, `DAT_019d75cc`, and `DAT_019d75d0`.
+While the task object's status method returns `1`, `DAT_019d75c8` remains
+nonzero. Once the task completes or fails, the wrapper is freed and
+`DAT_019d75c8` is cleared.
+
+The Go lobby now replies to generic service tasks with a typed no-error service
+reply, but deliberately holds service `0x8a` task `9` open until the proper
+result object schema is known. This run used `EBOOT.d1uidataonly.elf`, whose
+stage-35 render/list cave seeds only data fields and does not rearm descriptor
+masks. Runtime result:
+
+```text
+cur=0x23 next=0x23
+masks=1/1/0
+render tag=0x353c
+render final result=1
+ui tag=0x7b64
+DAT_019d75c8=1
+DAT_019d75d0=0x423eb2e0
+screenshot=.d1/screenshots/rpcs3-20260510-050044.png
+```
+
+This confirms the old empty success response was wrong for service `0x8a/9`:
+it made the UI task complete and cleared `DAT_019d75c8`, which drove the render
+helper to result `2`. Holding the task open keeps the client in the in-progress
+UI state and the render helper returns `1`, but the screen still remains on the
+black spinner. The next blocker is the real task-9 response payload or the
+client-side object fields that response populates.
+
+## 2026-05-10 05:15 PDT - Correct Type-5 Task Completion Still Needs Real List Data
+
+The previous "empty success" conclusion mixed two effects: the server was using
+a typed 210 message type `0x01` payload for generic service replies, while the
+client's pending-task completion path is encrypted 210 message type `0x05`.
+The Go lobby server now uses the correct generic task completion envelope:
+
+```text
+message type = 0x05
+payload      = u64le(transaction_id) || 08 <u32le result_count>
+empty result = 0100000000000000 0800000000
+```
+
+Added `-lobby-hold-character-list-task` so service `0x8a` task `9` can be
+held open or completed without editing code.
+
+Runtime with `-lobby-hold-character-list-task=false` and
+`EBOOT.d1uidataonly.elf`:
+
+```text
+task completion payload = 0100000000000000 0800000000
+task object status/result = 2 / 0
+cur=0x23 next=0x23
+masks=1/1/1
+render tag=0x3530
+render final result=2
+ui tag=0x7b64
+DAT_019d75c8=0
+screenshot=.d1/screenshots/rpcs3-20260510-051215.png
+```
+
+So the corrected type-5 completion is accepted cleanly, but it still collapses
+the descriptor to the black-spinner state because the synthetic render/list
+entry has no meaningful account/profile/list data. Holding the task open is
+useful only as a diagnostic to keep `render final result=1`; it is not the
+character-list solution.
+
+## 2026-05-10 05:28 PDT - Slot Target 0 Triggers Service 0x8a/1
+
+The profile/account slot table behind `*(0x01a83e7c)` is tied to Demonware
+account indices, not the stage-35 profile-slot index. Runtime inspection showed
+the active connected account state at index `0`:
+
+```text
+DAT_01907090 = 0x40594b80
+FUN_0042c6c8(0) -> 0x40594b84
+conn+0x3c4 -> 0x423ed3d0
+session+0xc8 = 2
+session+0x1d4 = 3
+```
+
+Writing slot target id `1` left the updater idle. Writing target id `0` to
+`slot+0x08` immediately changed `slot+0x00` to `0` and caused the client to
+send service `0x8a`, task `1`:
+
+```text
+payload_head =
+8a0301100013080000000008000000000800000000130860010000130850000000...
+```
+
+The empty type-5 completion is accepted for task `1`, but it only completes the
+profile-slot update with the staging object's default data.
+
+Static inspection of the task-1 staging object at `slot+0x5a0`:
+
+```text
+vtable                 = 0x012bcbd0
+serialize fields blob = 0x0051d254
+deserialize fields    = 0x0051d93c
+size/helper           = 0x0051e284 / 0x0051e28c
+```
+
+The serializer/deserializer use Demonware typed byte-buffer fields beyond the
+ones originally implemented locally:
+
+```text
+0x07 signed int32
+0x0d float32
+0x10 null-terminated string
+0x13 blob with typed u32 length
+```
+
+I added those writers to `internal/demonware/bytebuffer.go` and added full
+decrypted `payload_hex` logging for service tasks so the next restart captures
+complete task `0x8a/1` and `0x8a/9` request bodies.
+
+Task `0x8a/9` appears to be status-only from the client side:
+
+```text
+FUN_007bb6b4 -> FUN_00a27ca4(...)
+FUN_00a27ca4 starts task 0x8a/9 but does not call FUN_00a35d0c
+```
+
+That means task `9` has no obvious output object attached to parse a result
+body into. The data used by task `9` is copied from the local render-list entry
+before the task is sent. A live attempt to seed entry key/data qwords and rearm
+the stage-35 descriptor still produced the same zero-ish task-9 request after a
+reconnect:
+
+```text
+8a0309100008091759300a000000000000000009000000000000000000
+```
+
+So the remaining blocker is still the real local profile/render-list data
+producer, likely the BAP/raw profile objects feeding `FUN_007fd628` and
+`FUN_00805288`, not a task-9 response payload alone.
+
+## 2026-05-10 05:35 PDT - Echoing Service 0x8a/1 Profile Body Does Not Populate Character List
+
+With full decrypted service-task logging enabled, service `0x8a` task `1`
+emits a typed byte-buffer object after the leading service/task/string fields:
+
+```text
+0x00 8a03011000        service 0x8a, task 1, empty string
++0x05 130800000000      blob length 8
++...                    repeated int32/float/string/blob fields
+```
+
+The Go lobby server can now run with `-lobby-echo-profile-task=true`, which
+returns a type-5 task-completion payload containing result code `0` followed by
+the request object's body:
+
+```text
+0100000000000000 0800000000 <echoed profile object bytes>
+```
+
+The client accepted the encrypted 210/type-5 reply at the wire/task layer, but
+the live slot staging fields remained default-like:
+
+```text
+slot=0x405a9c40
++0x000=0x00000000 +0x004=0xffffffff +0x008=0x00000000
++0x5a0=0x012bcbd0 +0x5a4=0x01010101
++0x6ac=0 +0x6bc=0 +0x70c=0 +0x790=0
++0x874=0xffffffff +0x878=0
+```
+
+The screen stayed on the black spinner:
+
+```text
+screenshot=.d1/screenshots/rpcs3-20260510-053217.png
+render marker tag=0x3530
+render final result=0x2
+```
+
+This strongly suggests task `0x8a/1` is not a simple echo/update object and is
+not the missing character-list response. The next useful client-side experiment
+is to force the normal render-list entry writer `FUN_00805288`, because task
+`0x8a/9` copies its request payload out of that local entry before sending.
+
+## 2026-05-10 06:08 PDT - Task 0x8a/1 Schema And Forced Render-Entry Trial
+
+Static tracing corrected the task `0x8a/1` response shape. The first typed
+UInt32 in a type-5 completion payload is a `result_count`; a value of `0`
+makes the client skip output-object deserialization. The output object for
+task `1` is not the large staging object at `slot+0x5a0`. The start path is:
+
+```text
+FUN_00bb8e68 -> FUN_00a26de4(..., slot+0x5a0, slot+0x868)
+             -> FUN_00a35d0c(task, slot+0x868, 1)
+```
+
+`slot+0x868` is a 0x0c-byte object that deserializes one 8-byte blob:
+
+```text
+u64le(tx) || 08 01000000 || 08 00000000 || 13 08 08000000 <8 bytes>
+```
+
+The server now sends a stable nonzero blob for task `0x8a/1`, and task `0x8a/9`
+still completes with result count `0` because it has no attached output
+deserializer.
+
+The forced render-entry patch was split into a separate cave to avoid
+overlapping the stage-35 update marker cave:
+
+```text
+0x0120ef2c: all-slot BAP 0x14 cave return branch
+0x01270d04: forced render-entry cave
+target     : *(u32*)0x018ea68c + 0x11958
+writer     : FUN_00805288(object, 1, 0, key, six_qword_data, 1, 1, 0)
+```
+
+The first version targeted `+0x11948`, but runtime showed
+`FUN_00317288(1)` returns `*(0x018ea68c)+0x11958`. After correcting that, the
+cave executed and populated the expected object:
+
+```text
+marker 0x01a72de0 = 0x7f53
+marker 0x01a72de4 = 0
+object+0x1cf0     = 1
+object+0x1cf4     = 1
+object+0x1cfc     = 01020304
+object+0x1d00     = 05060708
+```
+
+The stage-35 data-only seed cave later overwrote the synthetic item qwords.
+`--patch-stage35-render-seed-nonzero-qwords` changes those stores from `r11=0`
+to `r10=1`; the patched file contains:
+
+```text
+0x01213548..0x0121355c = f95f1d40 f95f1d48 f95f1d50 f95f1d58 f95f1d60 f95f1d68
+```
+
+With that patch, the task `0x8a/9` request changed from the all-zero object
+field to a nonzero value:
+
+```text
+before: 8a0309100008091759300a000000000000000009000000000000000000
+after : 8a0309100008091759300a010000000000000009000000000000000000
+```
+
+The screen still stayed on the black spinner:
+
+```text
+screenshot=.d1/screenshots/rpcs3-20260510-060427.png
+```
+
+One easy trap: reading `object+0x1d40` with `read32` returns the high word of a
+big-endian 64-bit value. A qword value of `1` therefore appears as high word
+`0`; the task payload is better evidence that the low word is nonzero.
+
+Additional static tracing explains why only one `0x0a` UInt64 appeared in the
+task `0x8a/9` request. `_opd_FUN_003292f4` copies six qwords from
+`entry+0x48..0x70` to a stack array, but `FUN_007bb6b4` wraps each entry in a
+small object whose serializer is:
+
+```text
+FUN_00a21964(buffer, object+0x08)  // qword from stack+0x28, the sixth copied qword
+FUN_00a21a24(buffer, object+0x10)  // timestamp/int from FUN_0088a70c()
+```
+
+So task `0x8a/9` is a status/check request keyed by a derived list item handle
+and timestamp. The remaining blocker is not making all six qwords appear in the
+task request; it is making the local render/frontend state accept the entry and
+transition from the black loading spinner to a visible list.
+
+## 2026-05-10 06:40 PDT - Natural Render-Record Writer Trial Reaches Return Code 6
+
+The next diagnostic tried to stop hand-building only the final render-list entry
+and instead call the natural character-record writer path:
+
+```text
+BAP 0x14 all-slot seed cave
+  -> synthetic 0xa30-byte character record
+  -> FUN_007fd628(0, record, record, 0)
+  -> expected normal path calls FUN_00805288(...)
+```
+
+One false start placed executable cave code at `0x01706060`. RPCS3 crashed with
+an illegal opcode at `0x01706078`. `objdump -p` showed the executable LOAD
+segment ends at virtual address `0x01706078`, so caves after that point must be
+data-only. The fixed split uses:
+
+```text
+0x01270d04  executable code cave
+0x0178a3b0  synthetic character-record data
+```
+
+With that split the cave executes, but `FUN_007fd628` returns `6` before the
+expected entry qwords are populated:
+
+```text
+0x01a72de0 = 0x7f53
+0x01a72de4 = 0x00000006
+```
+
+The task `0x8a/9` request therefore remains the previous single-handle request:
+
+```text
+8a0309100008091759300a000000000000000009000000000000000000
+```
+
+Static tracing of `FUN_007fd188`, the validator called at the start of
+`FUN_007fd628`, shows several ways to return `6`. Known gates include:
+
+```text
+profile object +0x7eb8 must be one of 6, 7, 8, 9
+FUN_0080f2f8(object+0x64a0) must be true for record+0xa11 != 3
+for record+0xa11 == 0 and positive capacity:
+  (object+0x6576 & 0x1f) must be zero
+  object+0x6572/object+0x6573 must be high enough for the requested count
+  object+0x6574 or object+0x6575 must show usable capacity
+```
+
+The cave currently seeds `object+0x6570=1`, `+0x6572=3`, `+0x6574=1`, and
+`+0x6576=0` before calling `FUN_007fd628`, and runtime reads confirm those
+bytes changed:
+
+```text
+object+0x6570..0x6577 = 01 2b 03 68 01 00 00 02
+```
+
+That still returns `6`, so the next useful step is to instrument
+`FUN_007fd188` branch decisions directly instead of adding broader bypasses.
+The most likely unknowns are whether the call is validating a different profile
+object than the cave seeded, whether `object+0x7eb8` is wrong at that moment, or
+whether the synthetic record shape trips a later return-6 path.
+
+For this trial, `--patch-stage35-render-seed-preserve-qwords` was added to NOP
+the six qword stores in the stage-35 data-only seed cave. That preserves qwords
+written by the natural writer instead of replacing them with zero or one.
+
+## 2026-05-10 07:00 PDT - Natural Render Writer Produces Task-9 Handle 6
+
+`--patch-fun-007fd188-markers` was added to split the return-code-6 cases in
+`FUN_007fd188`. The first marked run showed reason `0x7601`: the forced
+render-record cave was calling `FUN_007fd628` with `r3=0`, so the validator saw
+a null profile/context pointer and failed the state check.
+
+Static tracing clarified that `FUN_00c85d88` is a save-register prologue helper,
+not a context getter. `FUN_007fd628` uses its incoming `r3` as the owner/context
+object, then derives the render/list object as `context+0x10`. Passing
+`*(DAT_018ea68c)+0x11958` therefore made the function treat the render object as
+the context and crash once `context+0x7eb8` was forced to state `9`. The cave now
+passes `*(DAT_018ea68c)+0x11948`, so `context+0x10` is the observed render/list
+object at `+0x11958`.
+
+The static synthetic record blob at `0x0178a3b0` was also not stable. At runtime,
+fields such as `record+0x3c` were overwritten by unrelated string/package data,
+and `FUN_007fd628` returned `0x15`. The cave now builds the minimal 0xa30-byte
+record into scratch RAM at `0x01a73000` immediately before the call.
+
+With those corrections, the cave reaches the after-call marker and
+`FUN_007fd628` returns `0x0c` instead of `6`:
+
+```text
+0x01a72de0 = 0x00007f53
+0x01a72de4 = 0x0000000c
+```
+
+The `FUN_007fd188` return-6 marker base `0x01a72e20` did not contain a `0x760*`
+tag during this run, so the validator no longer appears to be the immediate
+failure. The BSS record looked sane through PINE:
+
+```text
+0x01a73000:
+00000000 00000001 00000001 01020304
+05060708 00000000 00000000 00000000
+...
+00000000 00000001 00000001 00000000
+```
+
+The render/list object at `*(DAT_018ea68c)+0x11958` also showed an entry with the
+synthetic key/data, and the next task `0x8a/9` request changed to a nonzero
+handle:
+
+```text
+8a0309100008091759300a060000000000000009000000000000000000
+```
+
+The screenshot after this run was still the black loading screen with the
+lower-right activity mark:
+
+```text
+screenshot=.d1/screenshots/rpcs3-20260510-070224.png
+```
+
+The next blocker is therefore the later `FUN_007fd628` return path that produces
+`0x0c`, or the frontend state that should consume the entry after the local
+writer produces handle `6`. Instrumenting the `0x0c` return path is the next
+highest-signal client-side step.
+
+## 2026-05-10 07:17 PDT - Return-0x0c Split: Table Key Collides Early
+
+Static tracing of the natural caller at `0x007b550c` showed the real call shape
+for `FUN_007fd628`:
+
+```text
+r3 = profile/context object
+r4 = selected_record + 0x20
+r5 = selected_record
+r6 = *(selected_record + 0xc18)
+```
+
+The synthetic render-record cave was adjusted to match this shape by passing
+`record+0x20` as `param_2` and `record` as `param_3`. It also tried to satisfy
+the final lookup helper's special key path by setting `record+0x12 = 0xfffe`,
+`record+0 = 0`, and copying the runtime table key from `DAT_018d95e8+0x18`
+into `record+0x2c`.
+
+That still produced the same visible result:
+
+```text
+after-call marker: 0x01a72de0 = 0x00007f53
+return code:       0x01a72de4 = 0x0000000c
+task 0x8a/9:       ... 0a0600000000000000 ...
+screenshot:        .d1/screenshots/rpcs3-20260510-071236.png
+```
+
+`--patch-fun-00804bcc-markers` was then added at `0x00804d80`, the final
+`FUN_00804bcc` return site, to capture the computed lookup key and active slot
+state at `0x01a72e80`. In the marker run, `0x01a72e80` did **not** contain tag
+`0x84bc`, even though `FUN_007fd628` still returned `0x0c`:
+
+```text
+0x01a72de0 = 0x00007f53
+0x01a72de4 = 0x0000000c
+0x01a72e80 = random-looking data, not 0x000084bc
+```
+
+This splits the `0x0c` cases: with the table-derived key variant, the function
+does not reach the final `FUN_00804bcc` lookup. The earlier duplicate check is
+the active branch:
+
+```text
+lVar4 = FUN_00804a78(context+0x10, param2+0x0c)
+if lVar4 != -1:
+    local_c0 = 0x0c
+```
+
+So the table-derived key collides with an existing list slot. The prior
+unique-key variant avoided this early duplicate and likely hit the later final
+lookup miss instead. The next useful experiment is either:
+
+```text
+1. restore the unique raw key path and use the FUN_00804bcc marker/patch there
+2. instrument FUN_00804a78 directly to identify the colliding slot/key
+3. add a diagnostic-only bypass for the duplicate branch to see the next local
+   gate after the synthetic writer succeeds
+```
+
+## 2026-05-10 07:30 PDT - Final-Lookup Bypass Lets Writer Continue, But Frontend Still Waits
+
+Added `--patch-fun-007fd628-final-lookup-bypass` for the unique-key synthetic
+record path. This patch intercepts the later `FUN_00804bcc` miss in
+`FUN_007fd628`: when the final lookup would set local error `0x0c`, it records a
+marker at `0x01a72f20`, reuses the slot index just written, and jumps back to the
+original success path.
+
+Runtime with the bypass plus stage-35/UI markers:
+
+```text
+task 0x8a/9 request:
+8a0309100008091759300a060000000000000009000000000000000000
+
+task 0x8a/9 empty completion:
+01000000000000000800000000
+
+stage35 marker 0x01a72c20:
+0000353c 405dc548 405dc538 405dc548 00000001 00000001 00000000 12b7e950
+00000001 019ba530 00000000 ffffffff 423ec580 00000000 00000002 405dc548
+
+ui marker 0x01a72d80:
+00007b64 30591709 00000001 d0113260 00000001 00000000 00000000 00000000
+d0113190 423ec580 00000001 423ec580
+
+writer after-call marker:
+00007f53 00008b70 9c0906a9 eb0e363f
+
+final-lookup bypass marker:
+00007f0c 00000001 00000002 405dc548 01a73000 00000000 00000000 00000000
+
+screenshot:
+.d1/screenshots/rpcs3-20260510-072947.png
+```
+
+Interpretation:
+
+- The writer no longer returns local error `0x0c`; the after-call marker recorded
+  `0x8b70` instead.
+- The bypass fired for render/list object `0x405dc548`, synthetic record
+  `0x01a73000`, and slot index `1`.
+- The character-list UI builder reached its final marker `0x7b64`, with key
+  `0x30591709`, count `1`, and stored task/object pointer `0x423ec580`.
+- The stage-35 render/list descriptor reached final marker `0x353c`, but final
+  result was `2` after the accepted empty task completion.
+- The screen still stayed on the black loading spinner with the lower-right
+  activity mark.
+
+Conclusion: the current synthetic local entry is now accepted far enough to
+create the service `0x8a/9` task object and run the render descriptor to
+completion. The remaining blocker is not just the `FUN_007fd628` local error.
+It is either the real result/side effect expected after the character-list task,
+or a frontend/session state that should attach the visible character-list UI
+after the local task object completes.
+
+The next useful experiments are:
+
+```text
+1. rerun this exact build with -lobby-hold-character-list-task=true now that the
+   writer bypass is active, to split "task completed too empty" from "task
+   pending forever"
+2. instrument FUN_007bb894 / FUN_007baee4 around DAT_019d75c8 and the result-2
+   path, since this is now the render descriptor's final state after task 9
+3. instrument or force the frontend attach path from FUN_00818bb0, because the
+   local list/task path is now present but the visible UI still does not attach
+```
+
+## 2026-05-10 07:35 PDT - Holding Task 9 With Writer Bypass Still Waits
+
+Reran `EBOOT.d1funmark.elf` with the same final-lookup bypass and
+`-lobby-hold-character-list-task=true`.
+
+The client emitted the same service `0x8a` task `9` request with handle `6`, and
+the server held it open:
+
+```text
+8a0309100008091759300a060000000000000009000000000000000000
+```
+
+Markers while the task was still pending:
+
+```text
+stage35 marker 0x01a72c20:
+0000353c 405dc548 405dc538 405dc548 00000001 00000001 00000000 12b7e950
+00000001 019ba530 00000000 ffffffff 423eb2e0 00000001 00000001 405dc548
+
+ui marker 0x01a72d80:
+00007b64 30591709 00000001 d0113260 00000001 00000000 00000000 00000000
+d0113190 423eb2e0 00000001 423eb2e0
+
+writer after-call marker:
+00007f53 00008b70 9c0906a9 eb0e363f
+
+final-lookup bypass marker:
+00007f0c 00000001 00000004 405dc548 01a73000 00000000 00000000 00000000
+
+screenshot:
+.d1/screenshots/rpcs3-20260510-073455.png
+```
+
+Compared with the empty-completion run, holding the task keeps the descriptor in
+the expected in-progress state:
+
+```text
+render pending-result marker = 1
+render final result          = 1
+ui task object               = 0x423eb2e0
+```
+
+The screen still stayed on the black spinner. This splits the blocker: the
+client is not merely losing the UI because the empty task-9 completion arrives
+too early. With the local entry accepted and task 9 pending, the visible
+frontend still does not attach.
+
+Next focus: `FUN_00818bb0` / frontend attach state, or the upstream profile/UI
+record that should make that attach path run naturally.
+
+## 2026-05-10 07:41 PDT - Active Stage35 Says Frontend Ready, Still No Visible List
+
+`EBOOT.d1funmark.elf` already contains both the mode-7 frontend attach gate
+bypasses and `--patch-stage35-active-post-update-markers`; attempting to apply
+those flags on top of it reported every patch as already present.
+
+Reran with `-lobby-hold-character-list-task=false` and read the active
+stage-35 marker block that was missed in the previous run:
+
+```text
+task 0x8a/9 completion:
+01000000000000000800000000
+
+stage35 render marker 0x01a72c20:
+0000353c 405dc548 405dc538 405dc548 00000001 00000001 00000000 12b7e950
+00000001 019ba530 00000000 ffffffff 423eb2e0 00000000 00000002 405dc548
+
+stage35 active marker 0x01a72d20:
+000035a9 018ec600 01000000 00000001 00000000 6e6b06e7 fed41b76 00000000
+ffffffff 00000000 f9b9df6f ffffffff 00000000 018ec600 00000001 a1d1937e
+
+frontend globals 0x01a04c88:
+01000001 00000000 00000000 00000ad4 00000007 00000000 00000000 00000000
+
+bootflow manager:
+mgr=0x4074b6a0 cur=0x23 next=0x00 param=0xffffffff
+
+screenshot:
+.d1/screenshots/rpcs3-20260510-074115.png
+```
+
+Marker interpretation:
+
+- Stage 35 reaches the active render/UI registration marker `0x35a9`.
+- The active final-ready result at `0x01a72d58` is `1`, so
+  `FUN_00819534()` is satisfied in this build.
+- The frontend globals show attached/enabled bytes at `0x01a04c88` and
+  `0x01a04c8b`, and mode `7` at `0x01a04c98`.
+- The render descriptor still ends at result `2` after task-9 completion.
+- The bootflow manager remains parked at stage `0x23`.
+
+Conclusion: the current blocker is no longer the simple frontend attach gate.
+The client has a local character-list task, render descriptor completion, and
+forced mode-7 frontend readiness, but the visible character-list UI does not
+appear. The next target should be either:
+
+```text
+1. the stage-35 state/descriptor owner after render result 2, to learn why
+   manager stage 0x23 does not hand off
+2. the task-9 completion semantics, despite the lack of a known output object
+3. richer synthetic character/profile record contents consumed by the frontend
+   after FUN_007fd628/FUN_00805288
+```
+
+## 2026-05-10 07:53 PDT - Restoring Final Handoff Moves Manager, But Loops Task 9
+
+Static RE of the active stage-35 owner clarified that render descriptor result
+`2` is not itself a bootflow transition. The descriptor scheduler only marks
+the bit at `stage35+0x68` done. The actual handoff is the final block in the
+active stage-35 tick:
+
+```text
+0x00329294  bl FUN_00819534
+0x00329298  cmpwi r3,0
+0x0032929c  beq 0x003292c0
+0x003292a0  li r3,0
+0x003292a4  li r4,0x1a
+0x003292a8  li r5,0x39
+0x003292ac  bl FUN_00320358
+0x003292b0  li r3,0x18
+0x003292b4  li r4,0x39
+0x003292b8  li r5,0
+0x003292bc  bl FUN_003204a8
+```
+
+`EBOOT.d1funmark.elf` still had `--patch-stage35-suppress-final-handoff`
+applied at `0x0032929c`, which explains why the previous run was parked at
+manager stage `0x23` even though `FUN_00819534()` returned `1`.
+
+Added `--patch-stage35-restore-final-handoff` to `tools/patch_eboot.py` and
+generated `EBOOT.d1handoff.elf` from the current funmark build. This restores
+`0x0032929c` from unconditional branch `48000024` back to the original
+conditional `41820024`.
+
+Runtime result:
+
+```text
+task 0x8a/9 request, repeated continuously:
+8a0309100008091759300a060000000000000009000000000000000000
+
+stage35 render marker 0x01a72c20:
+0000353c 405dc548 405dc538 405dc548 00000001 00000001 00000000 12b7e950
+00000001 019ba530 00000000 ffffffff 423ec950 fbd44c65 00000001 405dc548
+
+stage35 active marker 0x01a72d20:
+000035a9 018ec600 01000000 00000001 00000000 6e6b06e7 fed41b76 00000000
+ffffffff 00000000 f9b9df6f 0000001a 00000000 018ec600 00000001 a1d1937e
+
+ui marker 0x01a72d80:
+00007b64 30591709 00000001 d0113260 00000001 00000000 00000000 00000000
+d0113190 423ec950 00000001 423ec950
+
+writer after-call marker:
+00007f53 00008b70 9c0906a9 eb0e363f
+
+final-lookup bypass marker:
+00007f0c 00000001 00000004 405dc548 01a73000 00000000 00000000 00000000
+
+bootflow manager:
+mgr=0x4074b6a0 cur=0x19 next=0x00 param=0xffffffff
+
+screenshot:
+.d1/screenshots/rpcs3-20260510-075030.png
+```
+
+Interpretation:
+
+- Restoring the handoff is real progress: manager current stage changes from
+  `0x23` to `0x19`.
+- The restored path also reintroduces an activity/stage loop that continuously
+  emits the same `0x8a/9` character-list task with handle `6`.
+- The active marker's activity result field changed to `0x1a`, so
+  `FUN_00320438(0)` now sees the requested activity state after the handoff.
+- The next highest-signal probe is around the final handoff calls themselves,
+  especially whether `FUN_003204a8(0x18,0x39,0)` stores manager
+  `+0x128=0x18` and `+0x12c=0x39` before the manager consumes or clears it.
+
+Next focus: use `--patch-transition-helper-probe` or add a narrower stage-35
+handoff marker around `0x003292ac`/`0x003292bc`, then decide whether the next
+blocker is the handoff store or the stage-24/stage-25 consumer.
+
+## 2026-05-10 08:58 PDT - Param-39 Stage24 Wait Is Real; First-Keepalive Trigger Was Too Late
+
+Generated and tested several derived handoff builds from `EBOOT.d1handoffmark.elf`:
+
+```text
+EBOOT.d1park35.elf
+  --patch-stage35-suppress-activity-handoff
+  --patch-stage35-final-activity-only
+
+EBOOT.d1singlehandoff.elf
+  --patch-stage35-suppress-activity-handoff
+
+EBOOT.d1stage24wait.elf
+  --patch-stage24-restore-ui-mask-wait
+
+EBOOT.d1stage24orig.elf
+  --patch-stage24-restore-ui-wait
+
+EBOOT.d1param39wait.elf
+  --patch-stage24-param39-mask-wait
+
+EBOOT.d1param39sync.elf
+  --patch-stage24-param39-mask-wait
+  --patch-stage24-restore-ui-sync
+```
+
+The important split is:
+
+- `d1singlehandoff` lets the final `FUN_003204a8(0x18,0x39,0)` handoff run and
+  immediately loops through stage 24/35, reissuing service `0x8a` task `9`.
+- `d1param39wait` and `d1param39sync` stop the task-9 flood by restoring the
+  original stage-24 UI mask wait only when `stage24+0x494 == 0x39`.
+- `d1park35` proves the final activity setter alone is not enough to show the
+  list; suppressing the final manager handoff parks after the render path.
+
+One false lead: the first `d1param39sync` trial used:
+
+```text
+-bap-push-trigger first-keepalive
+-bap-push-cadence per-trigger
+```
+
+That run never reached BAP keepalive `0xfa`; it only reached `0x79` and `0x12e`,
+so no synthetic profile/character pushes were sent. Retesting with:
+
+```text
+-bap-push-trigger post-nat
+-bap-push-cadence burst
+```
+
+sent all six current synthetic BAP pushes immediately after the `0x12e` NAT
+report and still parked at the same stage-24 param-39 mask wait:
+
+```text
+stage35 render marker:
+0000353c 405dc548 405dc538 405dc548 00000001 00000001 00000000 12b7e950
+00000001 019ba530 00000000 ffffffff 423eb2e0 fbd44c65 00000001 405dc548
+
+stage35 active marker:
+000035a9 ... ffffffff ... ffffffff ... 018ec600 00000001 ...
+
+manager:
+cur=0x18 current_param=0x39 req=0x18 req_param=0x39
+
+stage24:
++0x494=0x39 +0x498=0x19 +0x49c=0
++0x470/+0x474 desired = 00001800 6c7de7ef
++0x480/+0x484 current = 00001000 047da587
+```
+
+So the corrected BAP trigger gets the client to the natural character-list
+render/task path, but the UI mask still does not settle. A live proof copied
+`stage24+0x470/+0x474` to `+0x480/+0x484`; the values stayed matched in memory,
+but the manager did not consume a new request. Writing manager `+0x128/+0x12c`
+directly to `0x19/0x39` also did not advance in that parked run. Treat this
+PINE proof as inconclusive for the code path; file-level instruction patches
+remain more reliable than late data writes.
+
+Retesting `d1singlehandoff` under the corrected post-NAT/burst server confirmed
+that forcing stage 24 through the param-39 wait is too broad:
+
+```text
+first task 0x8a/9 completed normally
+subsequent task 0x8a/9 requests held after completion limit 1
+held counts: 1000, 2000...
+RPCS3 paused on PPU trap
+screen: "The PS3 application has likely crashed"
+
+transition marker:
+0x01a72b40 = 00329704 00000023 00000000 ...
+
+manager:
+cur=0x23 req=0x23 req_param=0
+```
+
+`0x00329704` is the epilogue after the stage-34 timer handoff block calls
+`FUN_00320ba8(0x23)`. The trap itself logged at `0x00a1dd58`. This looks like
+the forced stage24 path amplifying an invalid activity/list loop rather than a
+valid route to character select.
+
+Next focus:
+
+```text
+1. keep post-nat/burst for BAP trials; first-keepalive can be too late
+2. do not force param-39 stage24 through globally
+3. instrument the UI mask producer around 0x00d26a40 / stage24+0x470..0x484,
+   or identify which frontend/content bits map to desired mask 0x1800:6c7de7ef
+4. continue treating task 0x8a/9 as status-only unless a task-9 output object
+   is found
+```

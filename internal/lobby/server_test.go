@@ -59,6 +59,93 @@ func TestLobbyReadyPayload(t *testing.T) {
 	}
 }
 
+func TestTaskCompletionPayloadEmptyResultSet(t *testing.T) {
+	got := taskCompletionPayload(1, 0)
+	want := []byte{
+		1, 0, 0, 0, 0, 0, 0, 0,
+		0x08, 0, 0, 0, 0,
+	}
+	if string(got) != string(want) {
+		t.Fatalf("taskCompletionPayload = %x, want %x", got, want)
+	}
+}
+
+func TestTaskCompletionPayloadWithResultCount(t *testing.T) {
+	got := taskCompletionPayload(2, 3)
+	want := []byte{
+		2, 0, 0, 0, 0, 0, 0, 0,
+		0x08, 3, 0, 0, 0,
+	}
+	if string(got) != string(want) {
+		t.Fatalf("taskCompletionPayload = %x, want %x", got, want)
+	}
+}
+
+func TestTaskCompletionPayloadWithBody(t *testing.T) {
+	got := taskCompletionPayloadWithBody(2, 0, []byte{0xaa, 0xbb})
+	want := []byte{
+		2, 0, 0, 0, 0, 0, 0, 0,
+		0x08, 0, 0, 0, 0,
+		0xaa, 0xbb,
+	}
+	if string(got) != string(want) {
+		t.Fatalf("taskCompletionPayloadWithBody = %x, want %x", got, want)
+	}
+}
+
+func TestHoldOpenServiceTask(t *testing.T) {
+	if !holdOpenServiceTask(0x8a, 9, true, 0, -1) {
+		t.Fatal("expected service 0x8a task 9 to be held open")
+	}
+	if holdOpenServiceTask(0x8a, 8, true, 0, -1) || holdOpenServiceTask(0x04, 9, true, 0, -1) {
+		t.Fatal("only service 0x8a task 9 should be held open")
+	}
+	if holdOpenServiceTask(0x8a, 9, false, 0, -1) {
+		t.Fatal("character-list hold flag should disable the hold-open behavior")
+	}
+	if holdOpenServiceTask(0x8a, 9, false, 0, 1) {
+		t.Fatal("completion limit should allow the first character-list task through")
+	}
+	if !holdOpenServiceTask(0x8a, 9, false, 1, 1) {
+		t.Fatal("completion limit should hold subsequent character-list tasks")
+	}
+}
+
+func TestShouldLogHeldCharacterListTask(t *testing.T) {
+	for _, count := range []int{1, 2, 3, 4, 5, 1000, 2000} {
+		if !shouldLogHeldCharacterListTask(count) {
+			t.Fatalf("count %d should be logged", count)
+		}
+	}
+	for _, count := range []int{6, 999, 1001} {
+		if shouldLogHeldCharacterListTask(count) {
+			t.Fatalf("count %d should be suppressed", count)
+		}
+	}
+}
+
+func TestServiceTaskResultTask1(t *testing.T) {
+	count, body := serviceTaskResult(0x8a, 1)
+	if count != 1 {
+		t.Fatalf("result count = %d, want 1", count)
+	}
+	want := []byte{
+		0x08, 0, 0, 0, 0,
+		0x13, 0x08, 8, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 1,
+	}
+	if string(body) != string(want) {
+		t.Fatalf("serviceTaskResult body = %x, want %x", body, want)
+	}
+}
+
+func TestServiceTaskResultDefaultEmpty(t *testing.T) {
+	count, body := serviceTaskResult(0x8a, 9)
+	if count != 0 || body != nil {
+		t.Fatalf("serviceTaskResult = (%d, %x), want empty result set", count, body)
+	}
+}
+
 func TestParsePostAuthRecords(t *testing.T) {
 	got, err := ParsePostAuthRecords("3:0801000000, 0x05:0000000000000001")
 	if err != nil {

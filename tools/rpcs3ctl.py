@@ -738,8 +738,11 @@ def cmd_start(args: argparse.Namespace) -> int:
         cmd.append("--no-gui")
     if args.fullscreen:
         cmd.append("--fullscreen")
-    if args.input_config:
-        cmd.extend(["--input-config", args.input_config])
+    input_config = args.input_config
+    if input_config is None and not args.gui and not args.headless:
+        input_config = "Default"
+    if input_config:
+        cmd.extend(["--input-config", input_config])
     if args.user_id:
         cmd.extend(["--user-id", args.user_id])
     for extra in args.extra_arg or []:
@@ -988,7 +991,10 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("--gui", action="store_true", help="Show the full RPCS3 game list UI.")
     start.add_argument("--headless", action="store_true", help="Use RPCS3 headless mode.")
     start.add_argument("--fullscreen", action="store_true")
-    start.add_argument("--input-config", help="RPCS3 input config profile name for --no-gui.")
+    start.add_argument(
+        "--input-config",
+        help="RPCS3 input config profile name for --no-gui; defaults to Default for no-GUI starts.",
+    )
     start.add_argument("--user-id", help="RPCS3 user id.")
     start.add_argument("--extra-arg", action="append", help="Additional raw RPCS3 CLI argument.")
     start.add_argument("--log", help=f"Log path; default {LOG_FILE}.")

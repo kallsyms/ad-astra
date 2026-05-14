@@ -83,141 +83,240 @@ Verification:
 - Booting `EBOOT.d1patch.elf` logs two Demonware binds to `127.0.0.1:10001`.
 - The later voice-adjacent bind logs `127.0.0.1:10002` and no longer fails with `SYS_NET_EACCES` before `cellVoiceInit`.
 
-## Current Login Diagnostic Patches
+## Current Clean Bootflow Baseline
 
-The private-server bring-up currently uses additional diagnostic patches to get past local TLS/auth/content checks and into the post-manifest bootflow:
+The clean private-server baseline should use only structural patches that make
+local infrastructure possible, not patches that force bootflow stages to
+succeed:
 
 ```sh
 python3 tools/patch_eboot.py \
   --ca-cert .d1/certs/d1-local.crt \
   --patch-demonware-auth \
   --patch-content-manifest-signature \
-  --patch-content-checks \
-  --patch-disc-read-dialog \
-  --patch-content-package-gate \
-  --patch-content-load-errors \
-  --patch-netctl-state \
-  --patch-bap-resource-waits \
-  --keep-bap-substate-workflow
+  --patch-content-manifest-defaults
 ```
 
-The BAP-related patches are diagnostic, not final protocol work:
+Current rationale:
 
-| VA | Original | Patched | Purpose |
-| --- | --- | --- | --- |
-| `0x0032a918` | `3860000c` | `3860000d` | after starting BAP async slot 3, advance to substate `0x0d` instead of waiting at `0x0c` |
-| `0x004b2168` | `38600005` | `38600000` | treat missing optional BAP resource lookup as idle/success-ish state `0` instead of failure `5` |
-| `0x004b2174` | `38600004` | `38600000` | treat optional BAP resource scheduling failure as state `0` instead of failure `4` |
-| `0x0032ac40` | `40820018` | `60000000` | while stage-18 aux state is `2`, skip the `connection_state != 3` timeout branch |
-| `0x0032ab8c` | `41820010` | `4182013c` | optional direct transition to stage 19; current trials usually pass `--keep-bap-substate-workflow` to leave this original so the BAP aux setup runs |
-| `0x0032abec` | `4082001c` | `4800001c` | skip the first direct BAP setup cleanup with error `0xa0` and continue into aux/timer setup |
-| `0x0032acb4` | `38600018` | `48000014` | skip the second direct BAP timeout cleanup with error `0xa0` and jump to the original success transition |
-| `0x0032acc8` | `38600013` | `38600014` | optional `--patch-bap-to-profile-setup`: skip the BAP child/readiness stage and transition to manager decimal stage `20`; the name is historical and should not be read as the real profile-setup function name |
-| `0x0032c9c8` | `41820010` | `60000000` | in the BAP global tick, ignore the branch from completed-but-failed BAP sign-in to cleanup and fall through to the original success transition |
-| `0x0032cf78` | `41820164` | `48000164` | in the BAP child tick, force the original success path instead of waiting for child aux state `3` |
-| `0x0032ca70` | `41820010` | `60000000` | in stage 19, ignore the branch from completed-but-failed investment sign-in to cleanup and fall through to the original success transition |
-| `0x00327e38` | `38600018` | `48000014` | optional `--patch-bap-task-error-cleanup`: skip direct stage-18 cleanup from the BAP task-error aggregator and continue scanning task bits |
-| `0x0032cdfc` | `4bec78fd` | `48000048` | optional `--patch-bap-child-state5-advance`: force stage-19 substate `5` to advance to substate `6` |
-| `0x0032cf24` | `4bec77d5` | `48000010` | optional `--patch-bap-child-state6-advance`: force stage-19 substate `6` to advance to substate `7` |
-| `0x00b0d33c` | `7c0802a6 48178a7d` | `38600001 4e800020` | optional `--patch-bap-hmac-verify`: diagnostic only; force the BAP encrypted-session record HMAC/SHA256 verifier to return success so failure `0x25` can be split between signature mismatch and decrypt/plaintext validation |
-| `0x007c7778` | `480d3c05` | `38600000` | optional `--patch-bap-preserve-failed-record`: diagnostic only; skip the failed-record zeroing call in `0x007c7660` while still returning failure, so `entry+0x1035` can be inspected after error `0x25` |
-| `0x0032bbe0` | `4182000c` | `4800000c` | optional `--patch-stage8-error7-gate`: ignore the stage-8 local predicate that maps to stage-24 error `0x7c` |
-| `0x0032e6ec` | `38600001` | `38600002` | optional `--patch-post-bap-ui-waits`: in stage 20, skip local wait substate `1` |
-| `0x0032e710` | `38600003` | `38600004` | optional `--patch-post-bap-ui-waits`: in stage 20, skip local wait substate `3` |
-| `0x0032e738` | `38600005` | `38600006` | optional `--patch-post-bap-ui-waits`: in stage 20, skip local wait substate `5` |
-| `0x0032f788` | `408200d8` | `60000000` | optional `--patch-stage22-readiness`: continue into the stage-22 local state machine while the external gate is busy |
-| `0x0032f830` | `40820030` | `60000000` | optional `--patch-stage22-readiness`: treat stage-22 readiness code `6` as satisfied |
-| `0x0032f854` | `4082000c` | `60000000` | optional `--patch-stage22-readiness`: fall through to the original stage-23 transition regardless of final status `5/6` |
-| `0x00330c3c` | `489f5e05` | `60000000` | optional `--patch-stage24-ui-wait`: skip the stage-24 UI mask update/synchronizer call |
-| `0x00330c4c` | `41820010` | `48000010` | optional `--patch-stage24-ui-wait`: force stage 24 through the original `state+0x498` transition path instead of waiting for UI masks to match |
-| `0x00330c64` | `7c6307b4` | `2c030004` | optional `--patch-stage24-ui-wait`: compare the forced stage-24 transition target with `4` before calling the transition helper |
-| `0x00330c68` | `7c8407b4` | `40810010` | optional `--patch-stage24-ui-wait`: skip the forced transition helper call when `state24+0x498 <= 4` to avoid returning to title |
-| `0x00330c4c` + cave `0x012724e0` | `48000010` | branch to param-gated trampoline | optional `--patch-stage24-param39-mask-wait`: keep the forced stage-24 transition for most params, but restore the original `ld 0x480/0x470; cmpd; beq` mask wait when constructor/current param is `0x39`; latest corrected BAP-trigger run still parked here with desired `00001800 6c7de7ef` and current `00001000 047da587` |
-| `0x00330c3c`, `0x00330c64`, `0x00330c68` | stage24 forced-wait edits | original call/sign-extends | optional `--patch-stage24-restore-ui-sync`: restore the UI mask updater call and original sign extensions while leaving the current mask-branch patch in place; latest param-39 run showed this changes current-mask bits but does not satisfy the wait |
-| `0x00330c4c` / `0x00330c3c..0x00330c68` | forced-wait edits | original bytes | optional `--patch-stage24-restore-ui-mask-wait` / `--patch-stage24-restore-ui-wait`: derived-build diagnostics that undo the broad stage24 UI wait force either partially or fully |
-| `0x011eb540` | `003300d8` | `003300f0` | optional `--patch-stage24-param0-clear-wait-flags`: retarget the stage-24 param-0 constructor table entry so it skips the block that sets wait flags `4|2`, while leaving the normal target computation path intact |
-| `0x011eb554` | `003300d8` | `003300f0` | optional `--patch-stage24-param5-clear-wait-flags`: same constructor-table retarget for stage-24 parameter `5`; latest runtime proved this turns stage 24 param `5` into target stage `0x19`/param `5` instead of parking |
-| `0x003360a0` | `3860001a` | `3860001b` | optional `--patch-stage25-skip-stage26`: change stage-25's successful handoff target from decimal stage `26` to decimal stage `27` |
-| `0x003360a0` | `3860001b` | `3860001a` | optional `--patch-stage25-restore-stage26`: undo the stage-25 skip in derived diagnostic builds so stage 26 can run again after profile/selected-data state has been populated |
-| `0x003355bc` | `40820828` | `60000000` | optional `--patch-stage26-profile-gate`: continue past stage-26's early profile/global busy branch |
-| `0x00333410` | `489f3f39` | `60000000` | optional `--patch-stage27-mask-wait`: skip stage-27 current-mask recomputation |
-| `0x00333420` | `41820010` | `48000010` | optional `--patch-stage27-mask-wait`: force stage 27 through its existing transition path |
-| `0x00333450` | `40820010` | `48000010` | optional `--patch-stage27-ready-handoff`: force stage 27 past the post-mask `FUN_00318ed8(1,7)` gate that parks local state `2` |
-| `0x00334b14` | `41820014` | `4800001c` | optional `--patch-stage28-final-gate`: force stage 28 past its final state-`0x23` gate into decimal stage `29` |
-| `0x00332f40` | `41820034` | `48000034` | optional `--patch-stage29-async-wait`: continue past stage-29's local async/UI wait instead of staying in local state `2` |
-| `0x00332f40` | `41820034` | `4800023c` | optional `--patch-stage29-force-stage30`: skip directly to stage-29's `FUN_00320ba8(0x1e)` call; mutually exclusive with `--patch-stage29-async-wait` |
-| `0x00336600` | `41860010` | `48000010` | optional `--patch-stage30-suppress-error-loop`: keep stage 30 ticking instead of immediately looping back to stage 24 with error `0x36` |
-| `0x00336328` | `3ba00001 807f0030 2c030001` | `38600003 907f0030 480002b4` | optional `--patch-stage30-force-stage31-on-account-miss`: when stage 30's initial account-string lookup falls into the shared failure block, set local state `3` and jump to the existing final check so the original stage-31 transition fires |
-| `0x00333d14` | `4182001c` | `48000084` | optional `--patch-stage32-force-stage33`: bypass stage-32's first local activity-state gate and jump to the existing decimal stage-33 transition block; latest runtime trial black-screened and made PINE unresponsive, likely because this skips stage-32 finalization |
-| `0x00333d14` | `4182001c` | `48000064` | optional `--patch-stage32-force-success-wait`: bypass stage-32's first local activity-state cleanup but keep the original `0x00333d78` updater/wait block before the stage-33 transition |
-| `0x00333d14`, `0x00333d94` | `4182001c`, `40820010` | `48000064`, `60000000` | optional `--patch-stage32-force-after-update`: keep the stage-32 updater/finalization helper, then force the existing stage-33 transition after one helper pass |
-| `0x003348a8` | `38600000` | `48000288` | optional `--patch-stage33-force-stage29`: branch early in a stage-33-related tick to its existing decimal stage-29 transition block at `0x00334b30`; latest runtime showed this is not the live object at manager stage `0x21`, so prefer `--patch-stage33-async-wait` |
-| `0x00328200` | `4082000c` | `60000000` | optional `--patch-stage33-async-wait`: force the live manager stage-33 object's async/progress wait through to its existing decimal stage-34 transition |
-| `0x003296b8` | `41810014` | `48000044` | optional `--patch-stage34-timer-handoff`: skip stage 34's countdown/readiness wait and jump to its existing decimal stage-35 transition |
-| `0x00317544` | `80857eb8` | `4800002c` | optional `--patch-profile-wrapper-ready`: make `FUN_003174c8` return `profile+0x63b0` even while `profile+0x7eb8` is still `0`; useful only as a diagnostic bypass |
-| `0x003170e8`, `0x0080f2f8`, `0x0080f304`, `0x0080f470` | function starts | `38600001 4e800020` | optional `--patch-profile-ready-helpers`: force the profile/wrapper readiness helpers to return true; broad diagnostic substitute for the profile/activity state that server payloads should populate |
-| `0x00320380` | `4182001c` | `60000000` | optional `--patch-activity-setter-profile-gate`: let `FUN_00320358(slot,state,param)` call the wrapper activity setter even when `FUN_003170e8(slot)` says the profile is not ready |
-| `0x00329908` | `38600000` | `48000218` | optional `--patch-stage35-force-state3-setup`: skip stage-35's state-1 slot/account lookup and branch to its existing state-3 setup block at `0x00329b20`; diagnostic only, because it bypasses the likely account/character record dependency |
-| `0x003291f8` | `4082001c` | `60000000` | optional `--patch-stage35-force-stage24-handoff`: in the active stage-35 tick, bypass the `FUN_00320438(0) == 0x1a` wait and fall through to the existing stage-24 handoff |
-| `0x00329160` | `41820070` | `48000050` | optional `--patch-stage35-force-activity26`: route the active stage-35 not-ready branch to its existing `FUN_00320358(0, 0x1a, 5)` activity setter before the handoff checks |
-| `0x00329160` | `41820070`, `48000050`, or `48000064` | `48000010` | optional `--patch-stage35-force-selected-block`: route the active stage-35 not-ready branch through the selected-wrapper/global-selected block before the `FUN_00320358(0,0x1a,5)` activity setter; proved `global_selected` can be populated, but it also forces the activity-launch loop |
-| `0x00329160` | `48000050` | `48000064` | optional `--patch-stage35-force-activity26-state-only`: retarget an already-applied stage-35 activity-26 patch from `FUN_00320358(0,0x1a,5)` to the nearby state-only `FUN_003203a8(0,0x1a)` path |
-| `0x00329160` | `48000064`, `48000050`, or `48000010` | `41820070` | optional `--patch-stage35-restore-activity-gate`: restore the original stage-35 activity-ready branch after force-activity trials; latest runtime parks at stage `0x23` instead of looping through stage 24 |
-| `0x00329204` | `60640000` | `38800005` | optional `--patch-stage35-force-stage24-param5`: force the stage-35 handoff to stage 24 to carry parameter `5` |
-| `0x003254ec` | function prologue | `li r4,1; sth r4,0(r3); blr` | optional `--patch-stage35-current-selection-id1`: force the current-selection helper to return selected id `1`; by itself this did not populate `global_selected` while the state-only stage-35 force was active |
-| `0x003055d8` | function prologue | `li r3,1; blr` | optional `--patch-stage35-render-mode-ready`: force `FUN_003055d8()` true so active stage 35 arms the render/list descriptor bit; runtime then enters the character-list render descriptor |
-| `0x00329318` + cave `0x01213500` | `3b80ffff` | seed cave | optional `--patch-stage35-render-seed-list`: after `FUN_00317288(1)` returns, seed the returned `profile1+0x10` render object with a synthetic selected slot/list entry and clear stage-35 descriptor busy/completed bits; runtime makes the render helper return `1`, but frontend attach still remains false |
-| `0x00305608` | function prologue | `li r3,1; blr` | optional `--patch-stage35-activity-detail-ready`: force the selected/activity detail predicate true; by itself this did not populate `global_selected` while the state-only stage-35 force was active |
-| `0x00328e38`, `0x00328e50` | `40820124`, `4082010c` | `60000000`, `60000000` | optional `--patch-stage35-profile-update-gates`: bypass early busy/state exits in the stage-35 profile update helper at `0x00328e10`; latest runtime still parked at stage `0x23` |
-| `0x00328e38`, `0x00328e50` | `40820124`, `4082010c` | `60000000`, `480000f8` | optional `--patch-stage35-profile-update-force-final`: force the helper to call `FUN_007f7d7c(profile1, -1, 2, 1)`; latest runtime still parked at stage `0x23`, even after live-seeding slot-1 state/selected wrapper |
-| stage-35 active tick + cave `0x00f2d240` | several branches/calls | marker trampoline | optional `--patch-stage35-flow-markers`: write stage-35 gate returns and wrapper pointers at `0x01a72b80`; requires `--patch-profile-wrapper-ready` and is mutually exclusive with the stage-35 force flags |
-| `0x00329918`, `0x0032993c`, `0x00329950`, `0x0032995c` + cave `0x00f2d2e4` | stage-35 selected lookup path | marker trampolines | optional `--patch-stage35-selected-lookup-markers`: record selected-data pointer, selected halfword, `FUN_002885b0` output, `record+0x28`, and `FUN_001f3a90` result at `0x01a72be0`; mutually exclusive with `--patch-bap7b-child-markers` because they share the same cave |
-| `0x0032989c`, `0x003298f4`, `0x003299a4`, `0x00329b2c` | stage-35 local state load/store | `lwz/stw` -> `lbz/stb` | optional `--patch-stage35-byte-state`: diagnostic for the stage-35 state field at object `+0x30`, which was observed as bytes `01 00 00 00` while the tick compared the loaded value with constants `1/2/3`; latest runtime reached black-screen BAP startup but still did not hit the selected-lookup marker block |
-| `0x00305128`, `0x0030513c`, `0x0030515c`, `0x00305190`, `0x00305298` + cave `0x00f2d240` | profile-bind branches/store | marker trampoline | optional `--patch-profile-bind-markers`: preserve `FUN_003050dc` branch/store behavior while recording profile-bind progress at `0x01a72ba0`; mutually exclusive with `--patch-stage35-flow-markers` because they use the same cave |
-| `0x0051cbe0` + cave `0x00f2d204` | BAP `0x14` handler/cave | preserved-auth cave plus `0x00813d04(profile0)` | optional `--patch-bap14-profile-update`: after the raw auth/profile-bind proof, call the client profile update helper for the slot-0 profile; sets `profile0+0x7eb8` to `9` but does not populate selected-character data by itself |
-| `0x0051cbe0` + cave `0x00f2d204` | BAP `0x14` handler/cave | preserved-auth cave plus two `0x00813d04` calls | optional `--patch-bap14-profile-update-secondary`: call `0x00813d04` for both `profile_global+0x10` and `profile_global+0x23280`; both profiles reach state `9`, but selected data remains invalid unless the live selected tuple exists |
-| `0x0051cbe0` + cave `0x00f2d204` | BAP `0x14` handler/cave | preserved-auth cave, selected-tuple seed, profile updates | optional `--patch-bap14-seed-selected-tuple`: diagnostic only; resolves the live profile object from `account_mgr+0x8e0` with `0x001c4994`, seeds `live_profile+0x6910` with selected id/values `1`, then runs profile updates for active and slot-0 profiles |
-| `0x0051cbe0` + cave `0x00f2d204` | BAP `0x14` handler/cave | selected-tuple seed plus raw `0x2c` type4 bind | optional `--patch-bap14-seed-selected-tuple-type4-bind`: extends the selected-tuple seed cave by calling `0x0041c554` with `{type=4,key=1,state_arg=2}`; runtime with `direct-bootstrap-valid-14bind-7b4` proved parent type4 reaches key `1`, state `3`, sequence `0` after the follow-up `0x7b` snapshot |
-| `0x0051cbe0` + cave `0x00f2d204..0x00f2d354` | BAP `0x14` handler/cave | selected-tuple seed, selected-wrapper seed, raw `0x2c` type4 bind | optional `--patch-bap14-seed-selected-wrapper-type4-bind`: extends the type4-bind diagnostic by directly marking slot-0 and active `profile+0x6ba8` selected-data wrappers valid with selected id `1`; overlaps the stage-35/BAP7B marker cave at `0x00f2d2e4`, so do not combine with those marker flags; latest runtime still black-screen looped |
-| `0x0051cbe0` + cave `0x0120ed90..0x0120ef44` | BAP `0x14` handler/cave | all-slot selected-tuple/wrapper seed, raw `0x2c` type4 bind | optional `--patch-bap14-seed-all-selected-wrapper-type4-bind`: seeds slot 0, slot 1, and slot 2 selected tuple/wrapper state after BAP auth; slot 1 is forced to state `6` while slots 0/2 are state `9`; latest runtime reached the final stage-35 profile update call but still did not enter the character-list render descriptor |
-| `0x0120ef2c` + cave `0x01270d04` | all-slot BAP `0x14` cave return branch | forced render-entry tail cave | optional `--patch-bap14-seed-all-selected-wrapper-type4-bind-render-entry`: preserves the known-good all-slot selected-wrapper/type4-bind cave, then diverts its return through a diagnostic call to `FUN_00805288(*(0x018ea68c)+0x11958, 1, 0, key, data, 1, 1, 0)` before resuming BAP `0x14`; runtime marker `0x01a72de0=0x7f53` confirms the call runs |
-| `0x0120ef2c` + code cave `0x01270d04` + scratch record `0x01a73000` | all-slot BAP `0x14` cave return branch | synthetic character-record writer cave | optional `--patch-bap14-seed-all-selected-wrapper-type4-bind-render-record`: preserves the all-slot seed cave, builds a synthetic selected-record-shaped blob in scratch RAM, seeds minimal profile capacity-wrapper bytes, and calls `FUN_007fd628(*(DAT_018ea68c)+0x11948, record+0x20, record, 0)`; latest runtime made task `0x8a/9` send handle `6` but `FUN_007fd628` returned `0x0c` and the UI stayed on the black spinner; the table-derived key variant collides in the early `FUN_00804a78` duplicate check |
-| `0x007fd204`, `0x007fd548`, `0x007fd574`, `0x007fd5b8`, `0x007fd5e4`, `0x007fd618` + cave `0x01271510` | `li r21,6` return setup sites in `FUN_007fd188` | branch to marker slots, then preserve return `6` | optional `--patch-fun-007fd188-markers`: records return-code-6 reason tags `0x7601..0x7606` plus live registers at `0x01a72e20`; latest runtime used this to find the bad `r3=0` context, and no `0x760*` tag appeared after switching the render-record cave to context `+0x11948` |
-| `0x00804d80` + cave `0x01271690` | final return-value move in `FUN_00804bcc` | branch to return-state marker, then preserve the returned slot index | optional `--patch-fun-00804bcc-markers`: records tag `0x84bc`, returned slot index, render/list pointer, active count/mask, computed lookup key, and slot-0 key at `0x01a72e80`; latest table-key render-record run did not hit this marker, proving that run's `FUN_007fd628` return `0x0c` came from the earlier `FUN_00804a78` duplicate-key branch instead of the final `FUN_00804bcc` miss |
-| `0x007fdc70` + cave `0x0127235c` | final lookup miss in `FUN_007fd628` | record marker and reuse the slot just written | optional `--patch-fun-007fd628-final-lookup-bypass`: diagnostic-only bypass for the unique-key synthetic record path; records tag `0x7f0c` at `0x01a72f20`, then makes the final lookup miss continue through the original success path. Latest runtime moved the after-call marker from return `0x0c` to `0x8b70`, created/stored one character-list UI task object, but still stayed on the black spinner |
-| `0x00317e2c`, `0x00317eb4` + caves `0x00f2d260`, `0x00f2d280` | profile update helper branches | marker trampolines | optional `--patch-profile-update-markers`: records `FUN_00317db8`/profile-update helper pointers and state-gate returns at `0x01a72ba0..0x01a72bbc`; mutually exclusive with the BAP `0x14` profile-update cave variants |
-| `0x003292f4` sites + cave `0x0120ebf0..0x0120ed90` | stage-35 character-list render descriptor | marker trampolines | optional `--patch-stage35-render-markers`: records whether the render/list descriptor is entered and captures list/render pointers at `0x01a72c20`; with `--patch-stage35-render-mode-ready` and `--patch-stage35-render-seed-list`, marker tag reaches `0x353c` and final result reaches `1` |
-| `0x00328e28`, `0x00328e34`, `0x00328e4c`, `0x00328e5c`, `0x00328e68` + cave `0x0120ef44..0x0120efe4` | stage-35 profile update helper | marker trampolines | optional `--patch-stage35-update-markers`: records the early readiness gates, slot-1 profile state, and `FUN_00317288(1/0)` results at `0x01a72c80`; latest runtime showed the normal path is blocked by `FUN_00318480()!=0`, then by slot-1 state until the all-slot BAP seed applies |
-| `0x00328e38` | `40820124` | `60000000` | optional `--patch-stage35-profile-update-busy-gate`: bypass only the `FUN_00318480()` busy exit in `0x00328e10`; this is narrower than `--patch-stage35-profile-update-gates` and preserves the real slot-1 state gate |
-| `0x00317344`, `0x00317354`, `0x00317364` + cave `0x012133f0` | `FUN_00317288` profile/list object helper | marker trampolines | optional `--patch-profile-list-helper-markers`: records the `FUN_004cb108`, `FUN_007fb700`, and `FUN_001c9290` results at `0x01a72cc0`; latest runtime proved the first two validators return `0` with synthetic profile data |
-| `0x00317348` | `41820020` | `60000000` | optional `--patch-profile-list-helper-first-validator-gate`: bypass the first `FUN_00317288` validator branch after `FUN_004cb108(profile)`; diagnostic only |
-| `0x00317358` | `41820010` | `60000000` | optional `--patch-profile-list-helper-second-validator-gate`: bypass the second `FUN_00317288` validator branch after `FUN_007fb700(profile)`; with both validator bypasses, `FUN_00317288(0/1)` returns object pointers but the screen still remains black/spinner |
-| `0x00328e74`, `0x00328e88`, `0x00328f48` + cave `0x012127f0` | late stage-35 profile update helper | marker trampolines | optional `--patch-stage35-late-update-markers`: records `FUN_003174c8(0)`, slot-1 object pointer before the matching loop, and the final `FUN_007f7d7c(profile1,-1,2,1)` call inputs at `0x01a72ce0`; latest runtime reached tag `0x3593`, confirming the final call fires |
-| `0x0032901c`, `0x00329024`, `0x00329030`, `0x00329040`, `0x003290cc`, `0x00329120`, `0x0032915c`, `0x00329168`, `0x003291d8`, `0x00329288`, `0x00329298` + cave `0x00f2d204` | active stage-35 post-update tick | marker trampolines | optional `--patch-stage35-active-post-update-markers`: records active stage-35 gates at `0x01a72d20`; use on EBOOTs where the old BAP `0x14` cave is no longer referenced after all-slot seeding. Latest `EBOOT.d1funmark.elf` runtime reached UI/render registration and recorded `FUN_00819534()=1`, but the visible UI still stayed on the black spinner |
-| `0x0032929c` | `41820024` | `60000000` | optional `--patch-stage35-final-ready-gate`: force the existing activity-`0x39`/stage-24 handoff setter path after UI/render registration even when `FUN_00819534()` is false; latest runtime set slot-0 activity to `0x1a` but still did not enter the character-list render descriptor |
-| `0x0051c7d4`, `0x0041bac8`, `0x0041bc80`, `0x0041bc8c`, `0x0041bc98` + cave `0x00f2d2e4` | BAP `0x7b` child replay/decode path | marker trampolines | optional `--patch-bap7b-child-markers`: records child replay progress at `0x01a72bc0`; latest runtime showed child header `0x80801732` fails class lookup, while `0x264e4bef` reaches schema decode and writes type4/class2 row0 key `1` |
-| `0x00320ba8` | function body | marker tail-call | optional `--patch-transition-probe`: record success-transition LR/stage at `0x01a72b20` and tail-call the original transition helper |
-| `0x00320bd0` | function body | marker tail-call | optional `--patch-cleanup-probe`: record cleanup LR/state/error at `0x01a72b00` and tail-call the original transition helper |
-| `0x003204a8` + `0x00320ba8` | helper/trampoline | marker trampoline | optional `--patch-transition-helper-probe`: record every transition-helper LR/stage/error at `0x01a72b40`; replaces the transition/cleanup wrapper probes |
-| `0x008bcf80` | `80810070` | `38800003` | force the caller's `cellNetCtlGetState` result to `CELL_NET_CTL_STATE_IPObtained` |
-| `0x00818d3c`, `0x00818d44`, `0x00818d60`, `0x00818d64` | frontend attach mode-7 path | branch/call-preserving cave | optional `--patch-frontend-mode7-attach-gates`: diagnostic frontend attach bypass for the parked character-list path; sets the mode-7 attach side effects including `DAT_01a04c98=7` and calls `FUN_0082c37c`. Latest runtime confirmed mode `7` and attached bytes are set, so this is no longer the sole blocker |
-| `0x0032929c` | final-ready handoff branch | suppress handoff | optional `--patch-stage35-suppress-final-handoff`: keep the client parked in stage 35 after UI/render registration instead of handing back into the activity/stage-24 loop |
-| `0x0032929c` | `48000024` | `41820024` | optional `--patch-stage35-restore-final-handoff`: restore an already-suppressed stage-35 final handoff branch in derived diagnostic builds; latest runtime moved the manager from stage `0x23` to `0x19` but reintroduced a continuous task `0x8a/9` loop |
-| `0x003291f8` | `4082001c` or forced handoff edit | `4800001c` | optional `--patch-stage35-suppress-activity-handoff`: skip the earlier active-stage35 activity handoff once slot-0 activity is already `0x1a`; useful for isolating the final `0x39` handoff |
-| `0x003292b0` | `38600018` | branch to `0x003292c0` | optional `--patch-stage35-final-activity-only`: let the final `FUN_00320358(0,0x1a,0x39)` activity setter run but skip its manager `FUN_003204a8(0x18,0x39,0)` handoff; latest run stopped the task-9 flood but did not show the character list |
-| character-list UI global reads | original key source | fixed key | optional `--patch-character-list-ui-key`: force the UI character-list task key to the observed `0x30591709` while reverse-engineering service `0x8a/9` |
-| character-list UI task path | no markers | marker writes | optional `--patch-character-list-ui-markers`: records the UI task key, task object, and `DAT_019d75c8/d0` state at `0x01a72d80` |
-| `0x00329318` + cave `0x01213500` | `3b80ffff` | data-only seed cave | optional `--patch-stage35-render-seed-list-data-only`: seeds the same synthetic selected slot/list entry as `--patch-stage35-render-seed-list`, but does not rearm descriptor pending/completed/busy masks; latest run avoids the service `0x8a/9` flood and proves holding that task open keeps `DAT_019d75c8=1` and render result `1` while the screen still waits on the spinner |
-| `0x01213548..0x0121355c` | `f97f1d40 ... f97f1d68` | `f95f1d40 ... f95f1d68` | optional `--patch-stage35-render-seed-nonzero-qwords`: changes the existing stage-35 data-only seed cave item-data qword stores from zero register `r11` to one register `r10`; latest request changed task `0x8a/9` from `0a0000000000000000` to `0a0100000000000000`, but still remained on the black spinner |
-| `0x01213548..0x0121355c` | `f97f1d40 ... f97f1d68` or `f95f1d40 ... f95f1d68` | `60000000 ... 60000000` | optional `--patch-stage35-render-seed-preserve-qwords`: NOPs the six stage-35 data-only seed qword stores so qwords written by `FUN_007fd628`/`FUN_00805288` are not overwritten by the diagnostic seed cave; latest natural-writer trial preserved handle `6` in task `0x8a/9` |
+- `--ca-cert` makes the redirected local HTTPS server trusted by the client.
+- `--patch-demonware-auth` bypasses/satisfies the local bdAuth ticket validation
+  checks that cannot be completed with real Sony/Demonware material.
+- `--patch-content-manifest-signature` accepts the local raw content manifest
+  envelope.
+- `--patch-content-manifest-defaults` seeds the engine-config default manifest
+  URL and token slots so the client naturally requests
+  `https://www1.signon.deadorbit.net/m` without runtime memory writes.
+- `--local-https-port 8443` is optional for no-sudo iterations. It patches
+  SignOn, bdAuth, and the seeded `/m` URL to use unprivileged HTTPS port 8443.
+  The SignOn and `/m` patches add `:<port>` to their URL strings while
+  preserving the original hostnames. bdAuth already passes its port separately
+  to the request builder, so the patch changes only the `li r7,443` immediate
+  at `0x0042cc08`; do not put `:<port>` in the Demonware auth host strings.
 
-Latest runtime check confirmed those patched instructions are visible through PINE memory reads. File-level EBOOT patching is preferred for instructions; live PINE writes are useful for data/config toggles but can miss code that has already executed or been translated.
+The current generated clean test EBOOT is
+`EBOOT.d1stage8config.elf`. It clears SignOn, bdAuth, lobby auth, `/m`, and
+stage 17 package registration with server data. It reaches the BAP/investment
+region and then fails through cleanup; that remaining blocker should be fixed
+by implementing the BAP/account/profile protocol, not by enabling the
+diagnostic stage-skip patches below.
 
-Executable cave caution: the decrypted EBOOT's executable LOAD segment ends at
-virtual address `0x01706078`. Code caves beyond that point can crash under
-RPCS3 with an illegal opcode even if the file contains bytes there. Keep new
-executable trampolines in known executable slack such as `0x01270d04`, and use
-later RW space such as `0x0178a3b0` only for synthetic data blobs.
+## Diagnostic Marker Patches
+
+Older bring-up work used many optional force, marker, and probe patches to skip
+or observe bootflow stages. Force/skip patches should stay archived. Small
+marker-only patches are back in scope because RPCS3's macOS GDB stub has been
+too brittle for live breakpoint work.
+
+Current policy:
+
+- Keep file-level patches limited to the clean baseline above.
+- Add diagnostic patches only when they preserve the original behavior and
+  write markers to a known memory window.
+- Do not reintroduce bootflow force/skip patches as part of server progress.
+- Treat older force-patch findings in `notes/progress-log.md` and
+  `notes/bap-protocol.md` as historical evidence, not as commands to rerun.
+
+The old executable-cave warning still matters for interpreting historical
+results: the decrypted EBOOT's executable LOAD segment ends at virtual address
+`0x01706078`, so prior code caves beyond that point could crash under RPCS3
+even if bytes were present in the file.
+
+The active diagnostic marker patch is:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1bap0bsecondary.elf" \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults \
+  --patch-bap0b-secondary-markers
+```
+
+It writes BAP `0x0b` primary-row retirement and secondary-queue markers to
+`0x01a72f60` while preserving the original instructions via trampolines.
+Decode the marker window with:
+
+```sh
+python3 tools/read_bap0b_markers.py
+python3 tools/read_bap0b_markers.py --watch 0.5
+```
+
+Runtime caveat: the current marker sites are intentionally broad. The first
+restored-marker run showed a primary-row retire/mirror marker before the server
+had sent generated BAP id `0x0b`, so the retire marker can be unrelated queue
+traffic. The next refinement should add row identity fields or predicate on the
+generated row before treating these markers as BAP `0x0b` evidence.
+
+2026-05-10 update: row identity and parser-wrapper markers are now included.
+The active marker patch also records:
+
+```text
+0x00418914  primary retire row pointer and row words +0/+4/+8
+0x0041502c  BAP parser-table lookup index/base/result/LR
+0x00418cf4  primary drain parser slot-0 target/row/return
+0x00418b58  primary retire epilogue saved caller LR
+0x007c4950  caller state after primary retire
+0x007c4aa0  caller cleanup entry
+0x007c4b94  caller epilogue
+0x007c4e24  outer caller virtual target/return
+0x007c4e94  outer caller epilogue
+0x007c53c8  high caller state after outer BAP pump
+0x007c53d8  high caller call/return for 0x007c42c0
+0x007c5580  high caller epilogue
+0x007c5e2c  state-machine tick epilogue
+0x0041831c  generated-completion call target 0
+0x0041837c  generated-completion schema decode call target
+0x004183b4  generated-completion handler target
+0x0041844c  generated selected callback target
+0x00418480  generated fallback callback target
+0x0041a00c  BAP 0x0b parser-wrapper entry
+0x0041a038  BAP 0x0b parser-wrapper return
+```
+
+The dispatcher/parser cave is separate from the secondary-queue cave:
+
+```text
+0x01271510  secondary-queue marker cave, 0x250 bytes
+0x0120ebf0  generated-dispatch/parser/caller marker cave, 0x400 bytes
+0x012133f0  outer/high-caller marker cave, 0x300 bytes
+```
+
+All caves dry-run against zero bytes in the clean EBOOT. The generated
+`id0b-token1f7-msg0-handle1-term` response still causes the null-PC fault, but
+the new markers show the fault happens before `0x0041a00c` or `0x004182c8`.
+The primary retire row captured in the marker window is the outgoing client
+`0x0a` request row, not proof that the generated `0x0b` response queued.
+
+2026-05-11 update: the parser-table lookup marker hit for id `0x0b`:
+
+```text
+parser_lookup_shifted_index = 0x2c
+parser_lookup_table_base    = 0x0175fba8
+parser_lookup_result        = 0x01906794
+parser_lookup_lr            = 0x00418ce4
+```
+
+The table entry and slot-0 OPD are non-null; slot `+0` reaches code
+`0x000614a0`, while the currently marked `0x0041a00c` wrapper is behind a
+different vtable slot. Keep this as a diagnostic/discoverability patch only.
+The later 2026-05-11 post-retire marker run recorded normal returns through
+`0x00418cf4`, `0x007c47d8`, `0x007c4c7c`, `0x007c5318`, and the
+`0x007c5cf4` state-machine tick. The current crash boundary is after return
+address `0x00414a70`.
+
+## BAP 0x0b Queue Correction
+
+Older pause handoff from the now-removed broad BAP `0x0b` marker patch:
+
+```text
+historical/ambiguous proof:
+  generated id0b-token1f7-msg0-handle1-term response parses, enqueues,
+  drains from the primary queue, and mirrors into the secondary queue.
+
+still not solved:
+  queued completion 0x004182c8 and investment promotion 0x00295794 are not
+  reached, and the latest runtime pauses with a null-PC PPU fault.
+
+corrected secondary targets:
+  0x004192c8  real queue processing/cleanup entry
+  0x00419544  secondary-row class/message id load
+  0x00419550  class handler lookup result
+  0x00419590  callback target before bctrl
+  0x00419598  callback return value
+```
+
+This older interpretation is superseded by the row-identity/parser-marker run
+above. Do not treat the generated `0x0b` response as proven parsed until the
+parser-wrapper or response-path markers fire for that row. Older notes that
+point the next marker work at `0x00418d80` or `0x0041912c -> 0x008248cc` should
+also be treated as superseded. The parser table lookup itself has now been
+checked and is non-null for id `0x0b`; `0x00418cf4` and the next two caller
+returns are also no longer the direct null target. The high caller and
+state-machine tick returns are also clean. The next marker target is the
+caller loop around `0x00414a70`.
+
+2026-05-11 later update: the marker-only patch now also records the
+`0x00414940` loop and its caller epilogue. The loop exits normally and returns
+to `0x0079740c`; stage 19 still remains at local state `+0x30=7` and
+`+0x34=2`. Because the latest tick wrapper calls `0x007c5cf4` from inside the
+cave, `state_machine_epilogue_saved_lr` may show the cave return address
+`0x0121374c`; use the `bootflow_caller_epilogue_saved_lr` field for the real
+outer boundary. The current marker set is still observational only and does
+not prove the server response is semantically valid.
+
+2026-05-11 scheduler update: the same marker flag now also records the first
+scheduler callbacks reached after the bootflow caller returns to `0x0079740c`:
+
+```text
+0x0010ba08  scheduler optional/global callback marker
+0x0010ba70  scheduler event callback marker
+0x001220e0  first inner callback inside scheduler event callback 0x00122090
+```
+
+Latest runtime values:
+
+```text
+scheduler_global_target = 0x00693a6c
+scheduler_event_target  = 0x00122090
+scheduler_inner_target  = 0x002fef8c
+scheduler_inner_ret     = 1
+```
+
+These are still diagnostic/discoverability markers only. They rule out a null
+target for the first scheduler event callback and its first inner callback, but
+they do not advance stage 19 or force any character-list state.
+
+2026-05-11 follow-up: `--patch-bap0b-secondary-markers` now also records later
+state inside `0x00122090`:
+
+```text
+0x001220e8  post-inner state marker before `lwz r3,8(r30)`
+0x0012210c  completion block entry marker before `lwz r4,0x10(r29)`
+0x00122174  completion queue lookup wrapper around `bl 0x00121e40`
+```
+
+Runtime with `id0b-token1f7-msg0-handle1-term` showed those markers can fire,
+but the final crash boundary is still the inner scheduler callback:
+
+```text
+last_tag                = 0x0bf2
+scheduler_inner_target = 0x002fef8c
+scheduler_lookup_ret   = 0
+```
+
+`0x00121e40` disassembles as a ring/queue pop helper. A zero return follows the
+normal `beq 0x00122100` exit, so this should not be treated as the null-PC
+source. The next temporary diagnostic patch should add step markers inside
+`0x002fef8c` or wrap its direct subcalls.
+
+The optional `--patch-scheduler-inner-markers` attempt wraps many direct calls
+inside `0x002fef8c`. It is currently too broad for normal bootflow work. A
+first version using cave `0x01706080` executed zeroes at runtime; a retargeted
+version using `0x0127xxxx` loaded code correctly but paused before SignOn with
+SPU STOP `0x8c`. Do not use this option for baseline trials. Future work should
+replace it with a much narrower marker at one or two specific call sites.
 
 ## Type4/Class2 Runtime Addressing
 
@@ -240,3 +339,540 @@ produces object `0x00f89c08`, whose token at `+0x04` is `0x264e4bef`. Use that
 token for type4/class2 child records. With a minimal schema bitstream for key
 `1`, runtime markers reached schema decode and row0 became
 `0x0000000000000001`.
+
+2026-05-11: The latest narrow scheduler diagnostic moved the crash boundary inside `0x0079666c`. With `EBOOT.d179666csteps2.elf`, the client reached `last_tag=0x0c1a` at `0x0079671c` and then null-PC crashed before `0x00796798`. This means the crash is inside the large init direct-call group beginning at `0x00796724`, after the first init call returned. The broad cave range `0x01272c00+` caused an SPU illegal-instruction pause before SignOn; keep diagnostics on the known-good `0x01270d10`/`0x01272430` caves and make such probes mutually exclusive.
+
+2026-05-11 correction: marker-free `EBOOT.d1serverbase.elf` with only necessary server patches no longer null-PC crashes. It reaches the same SignOn/bdAuth/lobby/manifest/BAP flow, sends generated encrypted BAP `0x0b`, then the client closes BAP/lobby and displays in-game `centipede`. Treat null-PC boundaries from scheduler marker EBOOTs as diagnostic side effects unless reproduced by the marker-free baseline.
+
+## 2026-05-11 Stage19 Argument Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap0b-stage19-arg-markers`, which wraps two suspected stage19 generated-completion sites and writes labels consumed by `tools/read_bap0b_markers.py`:
+
+```text
+0x00bb8aac -> 0x0028d1d0
+0x00bb8b04 -> 0x00295794
+marker cave: 0x01271510
+```
+
+The flag is mutually exclusive with `--patch-bap0b-secondary-markers` and `--patch-scheduler-79666c-bulk-call-markers` because they reuse the same BAP marker cave. Runtime result: the marker did not fire in a clean centipede run after generated `0x0b`, so keep it as a negative diagnostic and do not treat it as evidence that the live path reaches `0x00bb8a40`.
+
+## 2026-05-11 BAP Dispatch Marker Flag
+
+`tools/patch_eboot.py` now also has `--patch-bap0b-dispatch-markers`, a
+narrower marker set using cave `0x0120ebf0`. It records entry/call targets for
+the generated-completion dispatcher at `0x004182c8` and the BAP `0x0b`
+parser-wrapper at `0x0041a00c`.
+
+Build command:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1bap0bdispatch.elf" \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults \
+  --patch-bap0b-dispatch-markers
+```
+
+It is mutually exclusive with `--patch-bap0b-secondary-markers` and
+`--patch-scheduler-79666c-bulk-call-markers`.
+
+Runtime result: the diagnostic reached the same clean `centipede` screen after
+the server sent generated encrypted BAP id `0x0b`, but `last_tag` stayed zero.
+None of the `0x0041a00c` or `0x004182c8` markers fired. Treat this as evidence
+that the current response does not reach the generated-completion consumer. Do
+not jump all the way back to socket/decrypt: older ingress markers showed
+`0x004181cc` could parse/apply this frame. The next patch should instrument the
+handoff from `0x004181cc`/`0x00417740` event apply into the later queued
+consumer/scheduler path.
+
+## 2026-05-11 BAP Ingress Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap0b-ingress-markers`, using cave
+`0x01271510`, for the inbound response parser/event-apply boundary:
+
+```text
+0x004181cc  entry
+0x004181e8  manager-state gate
+0x00418270  parser return / consumed length
+0x004182b4  event-apply call to 0x00417740
+```
+
+It can be combined with `--patch-bap0b-dispatch-markers`, and is mutually
+exclusive with the broad secondary/bulk/stage19 cave users.
+
+Runtime with combined ingress+dispatch markers reached `centipede` and ended at
+`last_tag=0x0b13`. The response parsed (`ret=1`, consumed `0x40`) and
+event-applied (`apply_ret=0x43db1500`), but `0x004182c8`/`0x0041a00c` markers
+remained zero. This makes the next patch target `0x00417740` internals and queue
+eligibility predicates.
+
+## 2026-05-11 BAP Event-Apply Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-event-apply-markers`, using cave
+`0x012133f0`, for the internal queue-admission path in `0x00417740`:
+
+```text
+0x004179dc  validator result and queue counters
+0x00417a18  parser-manager commit gate before queue allocation
+0x00417a68  queue row allocation result
+0x00417aa8  queue row insert, row pointer, slot index, count/cursor
+0x00417ef0  final parser-manager callback result, if reached
+```
+
+It can be combined with `--patch-bap0b-ingress-markers` and
+`--patch-bap0b-dispatch-markers`. It is mutually exclusive with broad marker
+sets that reuse the outer-caller cave.
+
+Runtime artifact:
+
+```text
+EBOOT:      EBOOT.d1bapapply.elf
+server log: .d1/runlogs/server-bapapply-20260511-032502.log
+screenshot: .d1/screenshots/rpcs3-20260511-032652.png
+```
+
+Result: the generated encrypted BAP id `0x0b` response still reached visible
+`centipede`, but the marker window ended at `last_tag=0x0b24`. The response was
+accepted further than the previous boundary:
+
+```text
+response_parser_ret             = 1
+response_consumed_len           = 0x40
+apply_validator_ret             = 1
+apply_queue_capacity_at_validation = 0x800
+apply_alloc_ret                 = 0x43db1500
+apply_row_ptr                   = 0x43db1500
+apply_process_count             = 1
+apply_loop_type                 = 1
+apply_loop_index                = 0
+```
+
+All generated-dispatch markers stayed zero. Current corrected boundary: the
+server's generated `0x0b` is structurally parsed and inserted into the
+`0x00417740` queue, but that queued row is not drained into `0x004182c8` before
+the client closes BAP/lobby. The next diagnostic target is the drain/readiness
+path around `0x004185b8` and `0x0041865c`, plus server response ordering and
+semantic fields. Do not treat this as a socket/decrypt failure.
+
+## 2026-05-11 BAP Secondary Router Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-secondary-router-markers`, using
+the generated-dispatch cave at `0x0120ebf0`, for the narrow secondary queue
+processor path:
+
+```text
+0x00419ddc  outer router entry after prologue
+0x00419de4  first router gate return
+0x00419df0  second router gate return
+0x00419dfc  route to 0x00418530
+0x00419e20  route to 0x0041849c
+0x004192d8  secondary queue processor entry after prologue
+0x00419510  secondary queue count check
+0x00419544  secondary row before handler lookup
+0x00419550  handler lookup result
+0x00419590  callback target before bdnzctrl
+0x00419598  callback return
+```
+
+This flag is mutually exclusive with `--patch-bap0b-dispatch-markers`,
+`--patch-bap0b-secondary-markers`, and the scheduler bulk-call marker set
+because they share the same cave.
+
+Runtime artifact:
+
+```text
+EBOOT:      EBOOT.d1router.elf
+server log: .d1/runlogs/server-router-20260511-035124.log
+screenshot: .d1/screenshots/rpcs3-20260511-035335.png
+```
+
+Result: the generated response reaches the secondary queue processor. Handler
+lookup returns `0x0190ad84`, callback target is `0x0007de30`, and callback
+return is `0`, after which the client shows `centipede`. This supersedes the
+older "not drained" interpretation: the row drains, but the table-index-1
+handler rejects or declines it.
+
+## 2026-05-11 Type-0x11 Insert/Gate Marker Refinement
+
+`--patch-bap-sim-event-markers` was narrowed after the first type-`0x11`
+copy-gate run produced contradictory adjacent-marker evidence. It now patches
+only `0x00824b84` for the insert-return/gate check, replays both original
+instructions in one cave:
+
+```text
+0x00824b84  lwz r4,0x118(r1)
+0x00824b88  cmpwi r4,0
+```
+
+and returns to the original `bne` at `0x00824b8c`. The separate `0x00824b88`
+marker is retired.
+
+Read these labels with `tools/read_bap0b_markers.py` after the next run:
+
+```text
+sim_serialize_insert_ret_r3
+sim_serialize_insert_handle
+type11_insert_gate_marker_hit
+type11_insert_gate_loaded_r4
+type11_insert_gate_stack_handle
+type11_copy_handle_ptr
+type11_submit_ptr
+```
+
+Runtime result for `EBOOT.d1type11insertgate.elf`: the consolidated marker
+confirmed the insert handle remained nonzero through load, copy, submit, replay
+decode, and router entry. The old adjacent-marker contradiction was
+self-interference. Current boundary is not the insert/copy path; it is the
+`0x00419dcc` router selecting fallback because `router_gate2_ret == 0`.
+
+## 2026-05-11 BAP Route-State Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-route-state-markers`, using cave
+`0x01270d10`, for the route-enable state that gates generated-completion replay:
+
+```text
+0x008187b8  profile/account callback mode read from FUN_007988f8()+4
+0x0066c31c  setter that writes *DAT_0197ede4
+0x0066c2d4  broad gate-input snapshot
+```
+
+Build the current combined route-state probe with:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1routestate.elf" \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults \
+  --patch-bap0b-ingress-markers \
+  --patch-bap-secondary-router-markers \
+  --patch-bap-sim-event-markers \
+  --patch-bap-type11-builder-markers \
+  --patch-bap-route-state-markers
+```
+
+Runtime result: the status-prefixed `0x0b` response reaches replay/router, but
+the route setter did not fire and the router still selected fallback:
+
+```text
+route_setter_* = 0
+router_gate1_ret = 1
+router_gate2_ret = 0
+```
+
+The `0x0066c2d4` gate snapshot has many callers and can be overwritten after
+the router decision. The authoritative route decision remains
+`router_gate1_ret/router_gate2_ret` from the secondary-router marker sites.
+Keep this marker as diagnostic/discoverability only; do not patch the router to
+force `0x00418530` as a server-progress strategy.
+
+## 2026-05-11 Disabled World-Goal Marker Attempt
+
+An experimental `--patch-bap-world-goal-markers` set was added to instrument
+the `world-controller-goal-data` decode/apply callback path around
+`0x008129e0`, `0x00812a70`, and `0x00812ae0`. The generated
+`EBOOT.d1worldgoal.elf` crashed at the title screen before any SignOn/BAP
+traffic, so the trampoline is currently unsafe.
+
+`tools/patch_eboot.py` now rejects `--patch-bap-world-goal-markers` with an
+explicit error. Rework and verify this marker set before using it again. Do not
+use `EBOOT.d1worldgoal.elf` as a baseline or diagnostic build.
+
+The known-good diagnostic build for the current generated-completion route
+question remains `EBOOT.d1routestate.elf`, built with route-state markers plus
+the existing BAP ingress/router/type-`0x11` markers.
+
+## 2026-05-11 Route-State Marker Extension
+
+`--patch-bap-route-state-markers` now also instruments:
+
+```text
+0x0082a6d4  route object initializer in FUN_0082a698
+0x0066c254  game-instance activation write in FUN_0066c23c
+```
+
+`tools/read_bap0b_markers.py` reads the larger marker window by default and
+labels the new `route_init_*` and `route_activate_*` fields. Runtime confirmed
+that activation fires, but route initialization receives mode arg `0`, and the
+route setter remains unhit:
+
+```text
+route_init_mode_arg   = 0
+route_activate_value  = 1
+route_setter_*        = 0
+router_gate2_ret      = 0
+```
+
+Keep these as diagnostic markers only. They are intended to identify the
+missing lifecycle/server message path, not to force `*DAT_0197ede4`.
+
+Static follow-up mapped the lifecycle phase whose index `8` is the route
+callback:
+
+```text
+0x01764684 -> OPD 0x01743a68 -> target 0x00818794
+```
+
+A follow-up phase-entry hook at `0x0068c4c0` (`tag 0x0d95`) was tried using
+the `0x01273cb0` cave. The trial stalled after `/m` and never opened BAP,
+while the hook itself did not fire. Treat `0x01273cb0` as unsafe for normal
+route-state diagnostics. `--patch-bap-route-state-markers` no longer includes
+that lifecycle hook; relocate it to a proven cave before trying it again.
+
+Validation after rollback: the rebuilt `EBOOT.d1routestate.elf` again reaches
+the known BAP/centipede boundary. The server run
+`.d1/runlogs/server-route-validate-20260511-103227.log` shows BAP connect,
+bootstrap pushes, and generated encrypted `0x0b`; marker run
+`.d1/runlogs/markers-route-validate-20260511-103227.txt` shows
+`response_parser_ret=1`, `apply_ret=0x43db1500`, type-`0x11` submit, and
+`router_gate1_ret=1` / `router_gate2_ret=0`.
+
+## 2026-05-11 Route-Build Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-route-build-markers` to instrument
+the stack-object builder feeding the route-state copy:
+
+```text
+0x003029f4  tag 0x0daa, after 0x0066be30 and before the original byte clear
+0x00302ba8  tag 0x0dab, before 0x004282d4 snapshots the stack object globally
+```
+
+The marker records the stack route block, source object pointer, and source
+flags around `+0x1581`, `+0x0a51`, `+0x0a50`, `+0x0a68`, `+0x0a5c`, and
+`+0x0a58`. `tools/read_bap0b_markers.py` uses tag-specific labels for these
+slots because they intentionally share the compact route marker window with
+`--patch-bap-route-copy-markers`.
+
+Do not combine route-build and route-copy markers in one EBOOT; the patcher now
+rejects that combination. The first route-build runtime crashed before a full
+BAP run, but it still showed the important source-object state:
+
+```text
+source word0 = 0x1590
+source +0x1581 = 0
+source +0x0a51 = 0
+source +0x0a50 = 0
+route block +0x2730..+0x273c = all zero
+```
+
+Use this as a diagnostic/discoverability patch only. Its value is to locate the
+missing protocol-owned source-object fields; it should not be turned into a
+client-side force patch.
+
+## 2026-05-11 Route-Source Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-route-source-markers` for the
+alternate route-enabled builder path:
+
+```text
+0x00302f28  tag 0x0db0, records the `0x0066c1fc` gate result and route globals
+0x003030c4  tag 0x0db1, records source setup values before flags are written
+0x003030fc  tag 0x0db2, records the source object passed into `0x00302728`
+```
+
+The marker uses the same cave as `--patch-bap-route-copy-markers`, so the
+patcher rejects combining those two marker sets. It can be combined with
+`--patch-bap-route-state-markers`.
+
+Runtime validation:
+
+```text
+EBOOT.d1routesource2.elf
+server-routesource2-20260511-01.log
+routesource2-final.png
+```
+
+This narrowed marker set reached the normal centipede boundary and did not hit
+the `0x00302f14` route-enabled builder markers. A wider temporary variant that
+also hooked the generic constructor `0x00d24a4c` crashed before the first BAP
+`0xfa` keepalive; do not reintroduce that constructor hook without moving it to
+a safer, more selective probe.
+
+## 2026-05-11 Route-Dispatch Marker Flag
+
+`tools/patch_eboot.py` now has `--patch-bap-route-dispatch-markers` for the
+18-slot route/profile handler registry used by the builder family:
+
+```text
+0x0011f92c  tag 0x0db4, records `FUN_0011f91c` slot materialization args
+0x0011fa88  tag 0x0db7, records slot readiness checks
+0x0011fb8c  tag 0x0db5, records dispatcher pre-call slot id/state/OPD/target
+0x0011fba0  tag 0x0db6, records dispatcher post-call slot id/return/count
+```
+
+This is marker-only and is intended to answer whether handler id `0x0a`
+(`OPD 0x01724bb8 -> 0x00302f14`) is never materialized, never ready, or skipped
+by dispatcher `0x0011faf0`. An initial version used the route-build cave at
+`0x01272c00`; the runtime reached BAP but failed with the disc-read dialog
+before generated `0x0b`, so the marker was moved to the type-`0x11` builder
+cave at `0x01273440`. It cannot be combined with
+`--patch-bap-type11-builder-markers`, but it can be combined with
+`--patch-bap-route-state-markers` and `--patch-bap-route-source-markers`.
+
+Do not use the generated `EBOOT.d1routedispatch.elf` or
+`EBOOT.d1routedispatch2.elf` artifacts as evidence. They were built before a
+trampoline branch-back bug was fixed; the availability hook returned too far
+into `FUN_0011fa88` and skipped part of the original readiness check.
+
+The corrected artifact is `EBOOT.d1routedispatch3.elf`. It reached the normal
+generated-`0x0b`/centipede boundary and showed dispatcher slot id `3`
+(`0x01724b90 -> 0x00302728`) ran five times. It did not show id `0x0a` or
+`0x00302f14`.
+
+2026-05-11 follow-up: the same marker flag now also records the id `0x0b`
+scheduler/materializer path:
+
+```text
+0x00302410  tag 0x0db8, records scheduler wrapper arg/LR/threshold/count
+0x00302424  tag 0x0db9, records calls into id0b materializer 0x00301af0
+0x00303118  tag 0x0dba, records entry to id0b registry handler 0x00303108
+```
+
+Use `EBOOT.d1routedispatch4.elf` as the corrected artifact for these extra
+markers. It reached the normal generated-`0x0b`/`centipede` boundary. The live
+marker read showed wrapper `0x00302400` ran `0xa2` times from LR `0x0030162c`
+with arg `0xa0`, but `DAT_0175ea28` was `0xffffffff`; because the wrapper skips
+materialization when the threshold is negative or greater than the arg,
+`route_id0b_materialize_count` and `route_id0b_handler_count` both stayed zero.
+The marker dump file
+`.d1/runlogs/markers-routedispatch4-after-cross-20260511.txt` is invalid and
+zero-byte due to a shutdown race.
+
+`tools/patch_eboot.py` also has `--patch-bap-id0b-direct-gate-markers` for the
+alternate direct materializer path around `0x0029e710..0x0029e728`:
+
+```text
+0x0029e710  tag 0x0dbb, records r31/local flag/LR/count and 0x000cb628 ret
+0x0029e71c  tag 0x0dbc, records r31/local flag/LR/count and 0x00302438 ret
+```
+
+The first generated artifact was `EBOOT.d1id0bgate.elf`. It used cave
+`0x01273cb0`, and the runtime trial was invalid: it remained at title after
+Cross, server logs only showed NAT traffic, RPCS3 paused with an SPU
+`Unknown STOP code: 0x4d`, and both direct-gate counts stayed zero. Do not use
+that artifact as protocol evidence.
+
+The flag now uses the safer fixed-point marker cave at `0x01270d10`, so test it
+alone with only the structural auth/manifest patches. It must not be combined
+with event-apply, route-state, route-progress, slice-dispatch, activity-state,
+direct-`0x12d`, or scheduler marker sets.
+
+Runtime artifact `EBOOT.d1id0bgate2.elf` is valid. It reached the normal BAP
+boundary and showed the direct pre-gate firing five times with `r31 == 1`,
+local materialize flag `0`, and `0x000cb628` returning a nonzero pointer. The
+done-gate hook never fired, so this path is blocked before the `0x00302438`
+check and before `0x00301af0`.
+
+Static follow-up: the local flag comes from bit 1 of the mode word built at
+`0x0029e4c4..0x0029e51c`. That bit is set only if `*(u32 *)0x018daa9c` is
+nonzero or `0x00302438()` already returns true. Ghidra xrefs show
+`0x018daa9c` is cleared during initialization at `0x0029ef30` and otherwise
+only read by this mode builder, so the direct materializer gate is currently a
+negative diagnostic rather than a route to force.
+
+`tools/patch_eboot.py` now also has
+`--patch-bap-route-progress-callback-markers`, a smaller wrapper-entry marker
+for the callback table slot that writes `DAT_018daa30 + 0x0c`:
+
+```text
+0x002d2898  tag 0x0dbd, records r3, r4, LR, call count, DAT_018daa30,
+            active byte, and previous value at +0x0c
+```
+
+This uses cave `0x01270d10` and should be run by itself or with non-conflicting
+route-source/dispatch markers. It intentionally avoids the unstable
+`0x01273cb0` direct-gate cave.
+
+Runtime note: the corrected `EBOOT.d1routeprogress.elf` must include
+`--patch-content-manifest-defaults`. With those defaults present it reproduced
+the normal BAP boundary, but `last_tag` stayed zero, so wrapper `0x002d2898` did
+not execute. Static follow-up found the live progress counter is incremented
+directly by `0x0029c5ec`, called from `0x002ff270`; this marker is therefore not
+the right hook for the id0b threshold blocker.
+
+`tools/patch_eboot.py` now also has
+`--patch-bap-route-progress-tick-markers` for that direct increment path:
+
+```text
+0x0029c5ec  tag 0x0dbe, records the tick input, DAT_018daa30, the
+            +0x0c progress counter before/after increment, and
+            threshold DAT_0175ea28.
+```
+
+It uses cave `0x01270d10`, so run it by itself with only structural
+auth/manifest patches. The first runtime artifact was
+`EBOOT.d1progresstick.elf`; it reached the normal generated-`0x0b`/centipede
+boundary. Marker file:
+
+```text
+.d1/runlogs/markers-progresstick-20260511-153540.txt
+```
+
+Key result:
+
+```text
+route_progress_tick_lr                 = 0x002ff274
+route_progress_tick_count              = 0x000000a1
+route_progress_tick_state_active       = 1
+route_progress_tick_state_value_before = 0x000000a0
+route_progress_tick_threshold          = 0xffffffff
+route_progress_tick_state_value_after  = 0x000000a1
+```
+
+So the progress counter feeding `0x00302400` is live. The id0b scheduler is
+blocked by the disabled threshold table entry, not by a missing tick.
+
+`tools/patch_eboot.py` also has threshold-force diagnostics:
+
+```text
+--patch-bap-id0b-threshold-zero
+--patch-bap-id0b-threshold <u32>
+```
+
+These patch `DAT_0175ea28` directly. They are intentionally diagnostic only.
+Runtime trials with threshold `0` and `0xa0` both made the client/RPCS3 crash:
+`0` fired id0b before the normal client `0x0a`, while `0xa0` preserved the
+normal BAP order but still crashed after generated encrypted `0x0b`. This
+confirms the threshold is involved, but direct forcing skips some required
+client/server preparation.
+
+## 2026-05-11 Route-State Follow-up Trials
+
+The current route-state diagnostic build remains marker-only: structural
+auth/manifest patches plus BAP ingress, secondary-router, sim-event,
+type-`0x11`, and route-state markers. Two additional runtime variants are
+negative and should not be rerun as open leads:
+
+```text
+EBOOT.d1routestate-mode16.elf
+server-mode16-routestate-20260511-150347.log
+markers-mode16-routestate-20260511.txt
+```
+
+`direct-bootstrap-valid16-14-zero` reached generated `0x0b` parsing,
+type-`0x11` replay, and router gate 1, but did not set route mode:
+
+```text
+type11_builder_status_halfword = 0x00c8
+router_gate1_ret               = 1
+route_init_mode_arg            = 0
+route_setter_*                 = 0 / unhit
+```
+
+The existing mode-16 `0x12d` payload is therefore not enough to enable the
+route path.
+
+```text
+server-delay2-routestate-20260511-151139.log
+markers-delay2-routestate-20260511.txt
+opts: -bap-0a-first-keepalive-order after-pushes -bap-0a-delay 2s
+```
+
+Delaying the queued generated completion until two seconds after the bootstrap
+push burst caused the lobby to close before type-`0x11` replay. The delayed
+payload still parsed/applied, but `sim_replay_dispatch_*` and
+`type11_builder_*` stayed zero. Treat this as evidence against a simple
+timing/order fix, not as a client patch candidate.

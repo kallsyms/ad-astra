@@ -11,6 +11,7 @@ import (
 	nethttp "net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/kallsyms/d1-server/internal/demonware"
@@ -28,7 +29,8 @@ type Config struct {
 }
 
 type Server struct {
-	cfg Config
+	cfg            Config
+	signOnRequests atomic.Uint64
 }
 
 func New(cfg Config) *Server {
@@ -98,7 +100,8 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 		slog.Warn("failed to decode signon request", "err", err)
 	}
 
-	response := signon.SuccessResponse(s.cfg.SignOn)
+	attempt := s.signOnRequests.Add(1)
+	response := signon.Response(s.cfg.SignOn, attempt)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
 	w.Header().Set("Cache-Control", "no-store")

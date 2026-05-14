@@ -81,6 +81,69 @@ python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/r
 
 The default patch changes the Demonware game-socket local bind request to UDP `10001` and the later voice-adjacent local bind request to UDP `10002`. See `notes/client-patches.md` before changing ports or patching in place.
 
+For no-sudo SignOn/bdAuth iterations on the repo-local HTTPS server, build with
+the local HTTPS port patch:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1nosudo.elf" \
+  --local-https-port 8443 \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults
+```
+
+This keeps the retail Demonware auth hostnames intact and patches the bdAuth
+port immediate instead. Do not add `:8443` to the Demonware auth host strings;
+the client already formats bdAuth URLs with a separate port argument.
+
+For the current SignOn bootstrap boundary, use one of the marker-only probes
+below, then read the labeled state through PINE:
+
+```sh
+python3 tools/patch_eboot.py ... --patch-signon-success-markers
+python3 tools/patch_eboot.py ... --patch-signon-pump-markers
+python3 tools/read_signon_state.py
+```
+
+`--patch-signon-success-markers` records the parsed SignOn success payload and
+manager copy. `--patch-signon-pump-markers` records the result-code switch in
+`FUN_00b6b8a4`, including whether public state `3` was published.
+
+Create the current marker-only BAP `0x0b` secondary-queue diagnostic EBOOT:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1bap0bsecondary.elf" \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults \
+  --patch-bap0b-secondary-markers
+```
+
+Read the labeled marker window while RPCS3 is running:
+
+```sh
+python3 tools/read_bap0b_markers.py
+python3 tools/read_bap0b_markers.py --watch 0.5
+```
+
+Create the current focused BAP response queue-admission diagnostic EBOOT:
+
+```sh
+python3 tools/patch_eboot.py \
+  --output "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1bapapply.elf" \
+  --ca-cert .d1/certs/d1-local.crt \
+  --patch-demonware-auth \
+  --patch-content-manifest-signature \
+  --patch-content-manifest-defaults \
+  --patch-bap0b-ingress-markers \
+  --patch-bap-event-apply-markers \
+  --patch-bap0b-dispatch-markers
+```
+
 Stop the tracked RPCS3 process:
 
 ```sh
@@ -108,6 +171,53 @@ python3 tools/rpcs3ctl.py script tools/input_examples/menu_probe.d1script
 ```
 
 Input injection and window screenshots use macOS accessibility/screen-recording permissions. Grant those to the terminal app running the script if macOS blocks events or capture.
+
+Generate a focused RPCS3 GDB command file for the current BAP event-replay
+blocker:
+
+```sh
+python3 tools/rpcs3_gdb_probe.py event-replay
+gdb -q -x .d1/gdb/event-replay.gdb
+```
+
+That probe installs software breakpoints at `0x00419dcc` and the two following
+branch targets, continues the stopped target, and prints the game-instance
+branch globals, event row, and manager queue state when the generated BAP `0x0b`
+response is replayed. RPCS3's GDB stub stops the emulated target on attach, so
+run `continue` after inspecting values if the probe is generated without
+`--continue-after-hit`. The stub rejected hardware breakpoints during the
+2026-05-10 event-replay trial; use `--break-kind hbreak` only as an experiment.
+
+The more relevant current probe follows the generated response through local
+dispatch and parser/queue code:
+
+```sh
+python3 tools/rpcs3_gdb_probe.py response-dispatch --continue-after-hit
+gdb -q -x .d1/gdb/response-dispatch.gdb
+```
+
+That installs breakpoints at `0x008248b0`, `0x00419d90`, `0x004181cc`,
+`0x00418270`, `0x004182b4`, `0x00417740`, `0x0041865c`, and `0x004182c8`.
+Use it with a short diagnostic `-bap-0a-delay` so GDB is attached before the
+server sends generated BAP id `0x0b`. The generated command files tell GDB to
+pass through RPCS3's recurring `SIGTRAP` at `0x000f7cf8`; if the emulator still
+pauses there, run `continue`.
+
+Resolve live BAP `0x7b` parent/child descriptor handles through PINE:
+
+```sh
+python3 tools/resolve_bap7b_descriptors.py
+```
+
+Run this after Destiny is booted with PINE available. It prints the live BAP
+table pointer, schema registry pointer, parent slots, child descriptor handles,
+resolved schema addresses, and child header tokens needed when constructing
+`0x7b` server pushes.
+
+Do not use `tools/patch_eboot.py --patch-bap-world-goal-markers` right now.
+The current world-controller-goal-data marker trampoline crashed before
+SignOn/BAP traffic in the 2026-05-11 probe, and the patcher rejects the flag
+until that trampoline is reworked.
 
 ## Input Script Format
 

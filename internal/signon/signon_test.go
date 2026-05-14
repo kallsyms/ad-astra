@@ -21,11 +21,12 @@ func TestSuccessResponseShape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse root: %v", err)
 	}
-	assertFieldCount(t, root, 4)
+	assertFieldCount(t, root, 5)
 	assertVarint(t, root[0], 1, 0)
 	assertBytesField(t, root[1], 2)
 	assertVarint(t, root[2], 5, 6)
 	assertBytesEqual(t, root[3], 6, []byte("test-version"))
+	assertVarint(t, root[4], 8, 0x10)
 
 	success, err := wire.Parse(root[1].Bytes)
 	if err != nil {
@@ -39,6 +40,123 @@ func TestSuccessResponseShape(t *testing.T) {
 	assertVarint(t, success[5], 6, 0x0100007f)
 	assertVarint(t, success[6], 7, 10000)
 	assertVarint(t, success[7], 11, 99)
+}
+
+func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
+	resp := SuccessResponse(Options{
+		FeatureFlags:    0,
+		FeatureFlagsSet: true,
+		SessionBlob:     []byte("authority"),
+		DisableBAP:      true,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertVarint(t, root[4], 8, 0)
+}
+
+func TestAccountDetailResponseShape(t *testing.T) {
+	resp := AccountDetailResponse(Options{
+		SiloID:         6,
+		ContentVersion: "test-version",
+		RefreshSeconds: 99,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertFieldCount(t, root, 5)
+	assertVarint(t, root[0], 1, 1)
+	assertBytesField(t, root[1], 3)
+	assertVarint(t, root[2], 5, 6)
+	assertBytesEqual(t, root[3], 6, []byte("test-version"))
+	assertVarint(t, root[4], 8, 0x10)
+
+	detail, err := wire.Parse(root[1].Bytes)
+	if err != nil {
+		t.Fatalf("parse detail: %v", err)
+	}
+	assertFieldCount(t, detail, 5)
+	assertVarint(t, detail[0], 1, 0)
+	assertVarint(t, detail[1], 2, 0)
+	assertVarint(t, detail[2], 3, 99)
+	assertVarint(t, detail[3], 5, 1)
+	assertBytesField(t, detail[4], 4)
+}
+
+func TestAccountDetailMatrixResponseShape(t *testing.T) {
+	resp := AccountDetailMatrixResponse(Options{
+		SiloID:         6,
+		ContentVersion: "test-version",
+		RefreshSeconds: 99,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertFieldCount(t, root, 5)
+	assertVarint(t, root[0], 1, 1)
+	assertBytesField(t, root[1], 3)
+
+	detail, err := wire.Parse(root[1].Bytes)
+	if err != nil {
+		t.Fatalf("parse detail: %v", err)
+	}
+	assertFieldCount(t, detail, 13)
+	assertVarint(t, detail[0], 1, 0)
+	assertVarint(t, detail[1], 2, 0)
+	assertVarint(t, detail[2], 3, 99)
+	assertVarint(t, detail[3], 5, 1)
+	assertFixed32(t, detail[4], 5, []byte{1, 0, 0, 0})
+	assertFixed64(t, detail[5], 5, []byte{1, 0, 0, 0, 0, 0, 0, 0})
+	assertBytesEqual(t, detail[6], 5, []byte{1})
+	assertBytesField(t, detail[7], 4)
+	assertVarint(t, detail[8], 6, 1)
+	assertFixed32(t, detail[9], 6, []byte{1, 0, 0, 0})
+	assertFixed64(t, detail[10], 6, []byte{1, 0, 0, 0, 0, 0, 0, 0})
+	assertBytesEqual(t, detail[11], 6, []byte{1, 0, 0, 0})
+	assertBytesField(t, detail[12], 7)
+}
+
+func TestResponseAccountDetailOnce(t *testing.T) {
+	opts := Options{Mode: ModeAccountDetailOnce}
+
+	first, err := wire.Parse(Response(opts, 1))
+	if err != nil {
+		t.Fatalf("parse first response: %v", err)
+	}
+	assertVarint(t, first[0], 1, 1)
+
+	second, err := wire.Parse(Response(opts, 2))
+	if err != nil {
+		t.Fatalf("parse second response: %v", err)
+	}
+	assertVarint(t, second[0], 1, 0)
+}
+
+func TestResponseAccountDetailMatrixOnce(t *testing.T) {
+	opts := Options{Mode: ModeAccountDetailMatrixOnce}
+
+	first, err := wire.Parse(Response(opts, 1))
+	if err != nil {
+		t.Fatalf("parse first response: %v", err)
+	}
+	assertVarint(t, first[0], 1, 1)
+	detail, err := wire.Parse(first[1].Bytes)
+	if err != nil {
+		t.Fatalf("parse first detail: %v", err)
+	}
+	assertFieldCount(t, detail, 13)
+
+	second, err := wire.Parse(Response(opts, 2))
+	if err != nil {
+		t.Fatalf("parse second response: %v", err)
+	}
+	assertVarint(t, second[0], 1, 0)
 }
 
 func assertFieldCount(t *testing.T, fields []wire.Field, want int) {
@@ -66,5 +184,19 @@ func assertBytesEqual(t *testing.T, field wire.Field, number int, value []byte) 
 	t.Helper()
 	if field.Number != number || field.Type != wire.TypeBytes || string(field.Bytes) != string(value) {
 		t.Fatalf("field = %+v, want bytes field %d = %q", field, number, value)
+	}
+}
+
+func assertFixed64(t *testing.T, field wire.Field, number int, value []byte) {
+	t.Helper()
+	if field.Number != number || field.Type != wire.TypeFixed64 || string(field.Bytes) != string(value) {
+		t.Fatalf("field = %+v, want fixed64 field %d = %x", field, number, value)
+	}
+}
+
+func assertFixed32(t *testing.T, field wire.Field, number int, value []byte) {
+	t.Helper()
+	if field.Number != number || field.Type != wire.TypeFixed32 || string(field.Bytes) != string(value) {
+		t.Fatalf("field = %+v, want fixed32 field %d = %x", field, number, value)
 	}
 }

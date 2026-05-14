@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
@@ -38,6 +39,7 @@ func main() {
 		keyFile        = flag.String("key", "", "TLS key file; if empty, an ephemeral self-signed cert is used")
 		disableHTTP    = flag.Bool("no-http", false, "disable the HTTP listener")
 		disableHTTPS   = flag.Bool("no-https", false, "disable the HTTPS listener")
+		httpsCleartext = flag.Bool("https-accept-cleartext", false, "diagnostic: accept plain HTTP on the HTTPS listen address")
 		stunAddrs      = flag.String("stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
 		disableSTUN    = flag.Bool("no-stun", false, "disable the STUN UDP listener")
 		lobbyTCPAddrs  = flag.String("lobby-tcp", "", "comma-separated Demonware lobby TCP listen addresses")
@@ -46,20 +48,26 @@ func main() {
 		lobbyPostAuth  = flag.String("lobby-post-auth-records", "", "comma-separated experimental post-auth encrypted 210 records as type:hex, for example 3:0800000000")
 		lobbyPushMode  = flag.String("lobby-push-mode", "", "experimental post-auth Demonware lobby push mode")
 		lobbyPushHex   = flag.String("lobby-push-hex", "", "experimental raw hex post-auth Demonware lobby push payload; overrides -lobby-push-mode")
-		lobbyHoldChar  = flag.Bool("lobby-hold-character-list-task", true, "hold Demonware service 0x8a task 9 open for character-list diagnostics")
+		lobbyHoldChar  = flag.Bool("lobby-hold-character-list-task", false, "hold Demonware service 0x8a task 9 open for character-list diagnostics")
 		lobbyCharLimit = flag.Int("lobby-character-list-task-completion-limit", -1, "maximum number of Demonware service 0x8a task 9 completions per lobby connection before holding later requests open; -1 is unlimited")
 		disableLobby   = flag.Bool("no-lobby", false, "disable the Demonware lobby TCP listener")
 		bapTCPAddrs    = flag.String("bap-tcp", "127.0.0.1:10000", "comma-separated BAP TCP listen addresses")
 		bapAdvertise   = flag.String("bap-advertise", "", "BAP endpoint advertised in SignOn as ip:port; defaults to the first -bap-tcp address")
-		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode: 12d-zero, direct-12d-mode4, direct-1b-profile, direct-9-account, direct-2c-type4-bind, direct-7b-type4-snapshot, direct-bootstrap-valid, direct-bootstrap-valid-2c4-7b4-14-zero, direct-bootstrap-valid-14bind-7b4, direct-bootstrap-valid-14bind-7b4-childraw, direct-bootstrap-valid-14bind-7b4-childkey, direct-bootstrap-valid-14bind-7b4-childkey-nopres, direct-bootstrap-valid-14bind-7b4-childkey-delta, direct-bootstrap-valid-14bind-7b4-childschema, direct-bootstrap-valid-14bind-7b4-childschema-delta, direct-bootstrap-valid-14bind-7b4-childschema-full-delta, direct-raw-auth-trampoline, direct-bootstrap-min, direct-bootstrap-zero, or hex")
-		bapPushHex     = flag.String("bap-push-hex", "", "hex payload for -bap-push-mode hex; currently sends application push id 0x12d")
+		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode; known modes: "+strings.Join(bap.KnownPushModes(), ", "))
+		bapPushHex     = flag.String("bap-push-hex", "", "comma-separated payloads for -bap-push-mode hex; entries may be mode:<built-in>, BAP id prefix 0xa1:<hex>, or app wrapper app:<app-id>:<hex>; raw entries default to id 0x12d")
 		bapPushTrigger = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat or first-keepalive")
 		bapPushDelay   = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
 		bapPushCadence = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst or per-trigger")
+		bap0AResponse  = flag.String("bap-0a-response", "off", "response mode for encrypted BAP id 0x0a requests; known modes: "+strings.Join(bap.KnownZeroAResponseModes(), ", "))
+		bap0ATrigger   = flag.String("bap-0a-trigger", "immediate", "when to send a configured BAP id 0x0a response: immediate or first-keepalive")
+		bap0ADelay     = flag.Duration("bap-0a-delay", 0, "delay before sending a queued BAP id 0x0a response after its trigger; useful for attaching GDB")
+		bap0AOrder     = flag.String("bap-0a-first-keepalive-order", "after-status", "when -bap-0a-trigger=first-keepalive, send the queued response before-status, after-status, or after-pushes")
 		disableBAP     = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
 		logBodies      = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
 		siloID         = flag.Uint64("silo-id", 1, "mock SignOn silo id")
 		contentVersion = flag.String("content-version", "d1-local", "mock SignOn content version")
+		signOnMode     = flag.String("signon-mode", signon.ModeSuccess, "mock SignOn response mode: success, account-detail, account-detail-once, account-detail-matrix, or account-detail-matrix-once")
+		signOnFlags    = flag.String("signon-feature-flags", "0x10", "mock SignOn root feature bitfield; accepts decimal or 0x-prefixed values")
 		packageDir     = flag.String("package-dir", defaultPackageDir(), "Destiny packages directory for content manifest synthesis")
 		sessionBlobHex = flag.String("session-blob-hex", "", "optional hex session/game-authority blob")
 	)
@@ -71,6 +79,11 @@ func main() {
 	sessionBlob, err := signon.SessionBlobFromHexOrDefault(*sessionBlobHex)
 	if err != nil {
 		logger.Error("invalid session blob", "err", err)
+		os.Exit(2)
+	}
+	featureFlags, err := strconv.ParseUint(strings.TrimSpace(*signOnFlags), 0, 32)
+	if err != nil {
+		logger.Error("invalid SignOn feature flags", "value", *signOnFlags, "err", err)
 		os.Exit(2)
 	}
 	postAuthRecords, err := lobby.ParsePostAuthRecords(*lobbyPostAuth)
@@ -91,13 +104,16 @@ func main() {
 	handler := d1http.New(d1http.Config{
 		LogBodies: *logBodies,
 		SignOn: signon.Options{
-			SiloID:         *siloID,
-			ContentVersion: *contentVersion,
-			SessionBlob:    sessionBlob,
-			RefreshSeconds: uint64((4 * time.Hour).Seconds()),
-			BAPIP:          bapIP,
-			BAPPort:        bapPort,
-			DisableBAP:     *disableBAP,
+			SiloID:          *siloID,
+			ContentVersion:  *contentVersion,
+			SessionBlob:     sessionBlob,
+			RefreshSeconds:  uint64((4 * time.Hour).Seconds()),
+			FeatureFlags:    uint32(featureFlags),
+			FeatureFlagsSet: true,
+			BAPIP:           bapIP,
+			BAPPort:         bapPort,
+			DisableBAP:      *disableBAP,
+			Mode:            *signOnMode,
 		},
 		ContentManifest: manifest.Options{
 			PackageDir: *packageDir,
@@ -153,14 +169,18 @@ func main() {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			logger.Info("listening", "scheme", "https", "addr", *httpsAddr)
-			ln, err := tls.Listen("tcp", *httpsAddr, srv.TLSConfig)
+			ln, err := listenHTTPWithOptionalCleartext(*httpsAddr, srv.TLSConfig, *httpsCleartext, logger)
 			if err != nil {
 				errs <- fmt.Errorf("https listener: %w", err)
 				return
 			}
+			scheme := "https"
+			if *httpsCleartext {
+				scheme = "https+http"
+			}
+			logger.Info("listening", "scheme", scheme, "addr", *httpsAddr)
 			if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
-				errs <- fmt.Errorf("https listener: %w", err)
+				errs <- fmt.Errorf("%s listener: %w", scheme, err)
 			}
 		}()
 	}
@@ -221,12 +241,16 @@ func main() {
 			go func() {
 				defer wg.Done()
 				if err := (&bap.Server{
-					Addr:        addr,
-					PushMode:    *bapPushMode,
-					PushHex:     *bapPushHex,
-					PushTrigger: *bapPushTrigger,
-					PushDelay:   *bapPushDelay,
-					PushCadence: *bapPushCadence,
+					Addr:          addr,
+					PushMode:      *bapPushMode,
+					PushHex:       *bapPushHex,
+					PushTrigger:   *bapPushTrigger,
+					PushDelay:     *bapPushDelay,
+					PushCadence:   *bapPushCadence,
+					ZeroAResponse: *bap0AResponse,
+					ZeroATrigger:  *bap0ATrigger,
+					ZeroADelay:    *bap0ADelay,
+					ZeroAOrder:    *bap0AOrder,
 				}).ListenAndServe(ctx); err != nil {
 					errs <- fmt.Errorf("bap listener %s: %w", addr, err)
 				}
@@ -350,4 +374,71 @@ func loadOrGenerateCertificate(certFile, keyFile string) (tls.Certificate, error
 	}
 	cert.Leaf, _ = x509.ParseCertificate(der)
 	return cert, nil
+}
+
+func listenHTTPWithOptionalCleartext(addr string, tlsConfig *tls.Config, allowCleartext bool, logger *slog.Logger) (net.Listener, error) {
+	if !allowCleartext {
+		return tls.Listen("tcp", addr, tlsConfig)
+	}
+
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, err
+	}
+	return &mixedHTTPListener{
+		Listener:  ln,
+		tlsConfig: tlsConfig,
+		logger:    logger,
+	}, nil
+}
+
+type mixedHTTPListener struct {
+	net.Listener
+	tlsConfig *tls.Config
+	logger    *slog.Logger
+}
+
+func (l *mixedHTTPListener) Accept() (net.Conn, error) {
+	for {
+		conn, err := l.Listener.Accept()
+		if err != nil {
+			return nil, err
+		}
+		wrapped, err := l.wrap(conn)
+		if err != nil {
+			l.logger.Debug("closing unreadable mixed HTTP connection", "remote", conn.RemoteAddr().String(), "err", err)
+			_ = conn.Close()
+			continue
+		}
+		return wrapped, nil
+	}
+}
+
+func (l *mixedHTTPListener) wrap(conn net.Conn) (net.Conn, error) {
+	reader := bufio.NewReader(conn)
+	first, err := reader.Peek(1)
+	if err != nil {
+		return nil, err
+	}
+
+	buffered := &bufferedConn{
+		Conn:   conn,
+		reader: reader,
+	}
+	if first[0] == 0x16 {
+		l.logger.Debug("accepted TLS on mixed HTTP listener", "remote", conn.RemoteAddr().String())
+		return tls.Server(buffered, l.tlsConfig), nil
+	}
+
+	l.logger.Warn("accepted cleartext HTTP on HTTPS listener", "remote", conn.RemoteAddr().String())
+	return buffered, nil
+}
+
+type bufferedConn struct {
+	net.Conn
+	reader *bufio.Reader
+}
+
+func (c *bufferedConn) Read(p []byte) (int, error) {
+	return c.reader.Read(p)
 }

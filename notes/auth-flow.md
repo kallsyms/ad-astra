@@ -188,7 +188,7 @@ Because we do not have valid Sony/Demonware ticket material, the private server 
 
 ## Runtime Flow After `/m`
 
-With the local server and current diagnostic EBOOT patches, the observed playable login sequence is:
+With the current clean baseline EBOOT, the observed login sequence is:
 
 ```text
 title -> Cross
@@ -198,22 +198,59 @@ Demonware lobby TCP 210 header/client-auth/auth-done
 GET /m
 bootflow:package_registration
 bootflow:bap_signin
+bootflow:investment_signin
+cleanup
 ```
 
-Returning manifest field 3 as the local package ID lets the client leave `bootflow:package_registration`. Returning the package header value at offset `0x18` (`0x0000a181`) instead caused the client to stay in package registration and display `CHECKING STORAGE SPACE`.
+Current clean baseline patches are limited to local TLS trust, the Demonware
+auth structural bypass, raw local content manifest acceptance, and static
+content-manifest defaults. The BAP/stage skip patches listed in
+`notes/client-patches.md` are diagnostic only and are not part of the clean
+runtime claim.
 
-Current BAP blocker:
+Manifest details needed to leave `bootflow:package_registration`:
+
+- package field 1: local package ID
+- package field 2: local package name without `.pkg`
+- package field 3: local package ID again
+- package field 4: varint package header qword from local package header offset
+  `+0x08`
+
+Returning field 3 as the package header value at offset `0x18` (`0x0000a181`)
+instead caused the client to stay in package registration and display
+`CHECKING STORAGE SPACE`. Emitting every locale variant also fails because many
+locale packages share one package ID; the server now emits one selected locale
+package per ID.
+
+Current investment/BAP blocker:
 
 - Stage 18 is `bootflow:bap_signin`.
 - Stage 18 object is normally at `0x018eae38` in the current run.
 - Stage 18 vtable is `0x012b8148`.
 - Stage 18 tick is `0x0032ab70`; its internal substate function is `0x0032a6d0`.
-- Before the BAP resource patches, stage 18 waited at substate `0x0c` with async slot 3 state `5` for resource ID `0x0c0c0c0c`.
-- After patching the optional resource wait and the connection-state wait, a one-second poll appeared to show substate `0x0a` jumping to cleanup. A 50 ms poll showed that was incomplete: the client advances through `0x0d`, `0x0e`, `0x10`, `0x11`, `0x12`, `0x13`, and `0x14`, then black-screens/PINE-times-out on the handoff into the final BAP connection workflow.
-- A new diagnostic patch changes the `0x0032ab8c` branch so stage 18 goes directly to the stage-19 transition at `0x0032acc8` once substate `0x15` is reached.
-- There is also a BAP global tick at `0x0032c9a8`. It waits while `FUN_0042b48c()` is nonzero; once complete, it calls `FUN_0042bbcc()` and cleans up with error `0x8d` if that status byte is zero. The current diagnostic patch at `0x0032c9c8` NOPs that failure branch so the path falls through to the original success transition.
-- The more precise post-substate BAP child tick is `0x0032cf44`. When its local state reaches `7`, it waits for child aux state `3`; otherwise it can clean up through `0x0032d024`, `0x0032d06c`, or `0x0032d08c`. The current diagnostic patch at `0x0032cf78` makes that check branch unconditionally to the original success path at `0x0032d0dc`, which then advances to profile setup or prepare-for-orbit.
-- Stage 19 (`bootflow:investment_signin`) starts at `0x0032c9f4` and ticks at `0x0032ca50`. It waits while byte `state+0x34` is zero; if `state+0x34` is nonzero and `state+0x35` is zero, it cleans up with error `0x97`; otherwise it transitions to stage 8. The current diagnostic patch at `0x0032ca70` NOPs the failure branch so completed local investment sign-in falls through as success.
+- Clean runtime reaches substate `0x15` without BAP skip patches. At that point
+  stage 18's direct connection workflow checks `FUN_00414540(0)`, starts work
+  through `FUN_00414af8(0)`, checks `FUN_0041481c(0)`, and can queue cleanup
+  param `0xa0` at `0x0032abf0`.
+- The client sends encrypted BAP ids `0x79`, `0x12e`, and `0x0a`. A direct
+  `0x0a -> 0x0b` status reply is invalid because parser table entries for
+  `0x0a`/`0x0b` are zero; that trial disconnected immediately.
+- The existing synthetic `direct-bootstrap-valid` BAP push set is also not a
+  clean solution on the baseline EBOOT. Sent post-NAT, it disconnects before
+  stage 19 and cleans up with param `0xa0`.
+- Stage 19 (`bootflow:investment_signin`) is now the first clean blocker. The
+  live stage-19 object reaches `state+0x30 == 7` and `state+0x34 == 2`, then
+  times out through cleanup `0xa1`. The success path requires
+  `state+0x34 == 3`.
+- The stage-19 readiness predicate `FUN_00294a5c` scans the table at
+  `DAT_018da7cc+4` and requires the selected entry to be status byte `3` with a
+  nonzero qword at entry `+0x10`. Clean runtime leaves the table empty.
+- Single BAP `0x7b` trials sent on the first keepalive create/prepare the first
+  investment entry and move its status byte to `2`, but the plain type-4
+  snapshot and the current type-4/class-2 child-schema payload do not promote it
+  to `3`. The next target is the callback path
+  `0x00bb8a40 -> 0x00295794`, which appears to perform that state-2-to-state-3
+  promotion when supplied with the right server-originated message.
 
 Runtime stage-table mapping:
 

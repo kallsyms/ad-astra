@@ -33,7 +33,7 @@ func TestSignOnHandler(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse response: %v", err)
 	}
-	if len(fields) != 4 {
+	if len(fields) != 5 {
 		t.Fatalf("fields = %s", wire.Summary(fields))
 	}
 	if fields[0].Number != 1 || fields[0].Value != 0 {
@@ -41,6 +41,39 @@ func TestSignOnHandler(t *testing.T) {
 	}
 	if fields[1].Number != 2 || fields[1].Type != wire.TypeBytes {
 		t.Fatalf("success field = %+v", fields[1])
+	}
+	if fields[4].Number != 8 || fields[4].Type != wire.TypeVarint || fields[4].Value != 0x10 {
+		t.Fatalf("flags field = %+v", fields[4])
+	}
+}
+
+func TestSignOnHandlerAccountDetailOnce(t *testing.T) {
+	srv := New(Config{
+		SignOn: signon.Options{
+			Mode: signon.ModeAccountDetailOnce,
+		},
+	})
+	req := httptest.NewRequest(nethttp.MethodPost, "https://www6.signon.deadorbit.net/SignOn", nil)
+	req.Host = "www6.signon.deadorbit.net"
+
+	first := httptest.NewRecorder()
+	srv.ServeHTTP(first, req)
+	fields, err := wire.Parse(first.Body.Bytes())
+	if err != nil {
+		t.Fatalf("parse first response: %v", err)
+	}
+	if fields[0].Number != 1 || fields[0].Value != 1 {
+		t.Fatalf("first result field = %+v", fields[0])
+	}
+
+	second := httptest.NewRecorder()
+	srv.ServeHTTP(second, req)
+	fields, err = wire.Parse(second.Body.Bytes())
+	if err != nil {
+		t.Fatalf("parse second response: %v", err)
+	}
+	if fields[0].Number != 1 || fields[0].Value != 0 {
+		t.Fatalf("second result field = %+v", fields[0])
 	}
 }
 

@@ -1,8 +1,12 @@
 package bap
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/binary"
 	"fmt"
 )
 
@@ -32,6 +36,10 @@ type sessionCrypto struct {
 
 func newSessionCrypto() sessionCrypto {
 	plaintext := sessionPlaintext()
+	return newSessionCryptoFromPlaintext(plaintext)
+}
+
+func newSessionCryptoFromPlaintext(plaintext []byte) sessionCrypto {
 	key := append([]byte(nil), plaintext[0x0c:0x1c]...)
 	nonce := append([]byte(nil), plaintext[:bapNonceSize]...)
 	rxNonce := append([]byte(nil), nonce...)
@@ -47,6 +55,69 @@ func newSessionCrypto() sessionCrypto {
 		rxNonce: rxNonce,
 		txNonce: txNonce,
 	}
+}
+
+var retailBAPTokenKey = []byte{
+	0xb2, 0x31, 0x75, 0xda, 0xf4, 0x0b, 0x0f, 0x80,
+	0x13, 0xb8, 0xaf, 0x86, 0x79, 0xb5, 0xb1, 0x2b,
+}
+
+var retailBAPTokenMACKey = []byte{
+	0x56, 0xf2, 0x12, 0x7a, 0xe7, 0x91, 0x60, 0xb1,
+	0xf7, 0xb0, 0xa9, 0x39, 0xb0, 0xdd, 0xb0, 0x43,
+}
+
+func sessionCryptoFromLoginPayload(payload []byte, key []byte, macKey []byte) (sessionCrypto, bool, error) {
+	if len(key) < aes.BlockSize || len(macKey) < aes.BlockSize {
+		return sessionCrypto{}, false, nil
+	}
+	if len(payload) < 2+4+16+32 {
+		return sessionCrypto{}, false, nil
+	}
+	if binary.BigEndian.Uint16(payload[:2]) != 200 {
+		return sessionCrypto{}, false, nil
+	}
+	record := payload[2:]
+	recordLen := int(binary.BigEndian.Uint32(record[:4]))
+	if recordLen < 0x30 || 4+recordLen > len(record) {
+		return sessionCrypto{}, false, nil
+	}
+	ciphertextLen := recordLen - 0x30
+	if ciphertextLen <= 0 || ciphertextLen%aes.BlockSize != 0 {
+		return sessionCrypto{}, false, nil
+	}
+
+	material := record[:4+recordLen]
+	ciphertextEnd := 20 + ciphertextLen
+	if ciphertextEnd+sha256.Size > len(material) {
+		return sessionCrypto{}, false, nil
+	}
+	mac := material[ciphertextEnd : ciphertextEnd+sha256.Size]
+	if !validSessionRecordMAC(material[:ciphertextEnd], mac, macKey) {
+		return sessionCrypto{}, false, nil
+	}
+
+	block, err := aes.NewCipher(key[:aes.BlockSize])
+	if err != nil {
+		return sessionCrypto{}, false, err
+	}
+	plaintext := make([]byte, ciphertextLen)
+	cipher.NewCBCDecrypter(block, material[4:20]).CryptBlocks(plaintext, material[20:ciphertextEnd])
+	if len(plaintext) < 0x1c {
+		return sessionCrypto{}, false, nil
+	}
+	return newSessionCryptoFromPlaintext(plaintext), true, nil
+}
+
+func validSessionRecordMAC(message []byte, want []byte, macKey []byte) bool {
+	for _, candidate := range [][]byte{macKey, macKey[:aes.BlockSize]} {
+		mac := hmac.New(sha256.New, candidate)
+		_, _ = mac.Write(message)
+		if bytes.Equal(mac.Sum(nil), want) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c sessionCrypto) openClientFrame(tag []byte, ciphertext []byte) ([]byte, error) {

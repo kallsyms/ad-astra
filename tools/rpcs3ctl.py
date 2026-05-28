@@ -33,7 +33,11 @@ PID_FILE = STATE_DIR / "rpcs3.pid"
 LOG_FILE = STATE_DIR / "rpcs3.log"
 SCREENSHOT_DIR = STATE_DIR / "screenshots"
 
-DEFAULT_RPCS3_BIN = Path("/Applications/RPCS3.app/Contents/MacOS/rpcs3")
+LOCAL_D1_RPCS3_BIN = (
+    STATE_DIR / "rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off/bin/rpcs3.app/Contents/MacOS/rpcs3"
+)
+SYSTEM_RPCS3_BIN = Path("/Applications/RPCS3.app/Contents/MacOS/rpcs3")
+DEFAULT_RPCS3_BIN = LOCAL_D1_RPCS3_BIN if LOCAL_D1_RPCS3_BIN.is_file() else SYSTEM_RPCS3_BIN
 DEFAULT_IPC_PORT = 28012
 DEFAULT_DESTINY_GAME_ID = "NPUB31202"
 DNS_QUERY_RE = re.compile(r"DnsHook: DNS query for (?P<host>\S+)")
@@ -50,6 +54,42 @@ NET_KEYS = {
     "PSN status",
     "UPNP Enabled",
 }
+
+
+def resolve_rpcs3_bin(value: str | os.PathLike[str] | None = None) -> Path:
+    return Path(value or os.environ.get("RPCS3_BIN", DEFAULT_RPCS3_BIN)).expanduser()
+
+
+def is_local_d1_rpcs3_build(path: Path) -> bool:
+    try:
+        path.resolve().relative_to((STATE_DIR / "rpcs3-src").resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def qt_plugin_env_for_local_build() -> dict[str, str]:
+    if sys.platform != "darwin":
+        return {}
+    for base in (Path("/opt/homebrew/share/qt/plugins"), Path("/usr/local/share/qt/plugins")):
+        platform_dir = base / "platforms"
+        cocoa_plugin = platform_dir / "libqcocoa.dylib"
+        if cocoa_plugin.is_file():
+            return {
+                "QT_PLUGIN_PATH": str(base),
+                "QT_QPA_PLATFORM_PLUGIN_PATH": str(platform_dir),
+            }
+    return {}
+
+
+def launch_env_for_rpcs3(rpcs3_bin: Path) -> tuple[dict[str, str], dict[str, str]]:
+    env = os.environ.copy()
+    applied: dict[str, str] = {}
+    if is_local_d1_rpcs3_build(rpcs3_bin):
+        for key, value in qt_plugin_env_for_local_build().items():
+            env.setdefault(key, value)
+            applied[key] = env[key]
+    return env, applied
 
 
 def rpcs3_config_dir() -> Path:
@@ -538,9 +578,10 @@ class MacKeyboard:
         "l3": "f",
     }
 
-    def __init__(self) -> None:
+    def __init__(self, target_pid: int | None = None) -> None:
         if sys.platform != "darwin":
             raise RuntimeError("input injection is currently implemented for macOS only")
+        self.target_pid = target_pid
         self.app_services = ctypes.CDLL(
             "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
         )
@@ -554,6 +595,10 @@ class MacKeyboard:
         ]
         self.app_services.CGEventCreateKeyboardEvent.restype = ctypes.c_void_p
         self.app_services.CGEventPost.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
+        self.post_to_pid = getattr(self.app_services, "CGEventPostToPid", None)
+        if self.post_to_pid is not None:
+            self.post_to_pid.argtypes = [ctypes.c_int, ctypes.c_void_p]
+            self.post_to_pid.restype = None
         self.core_foundation.CFRelease.argtypes = [ctypes.c_void_p]
 
     def resolve(self, key: str) -> int:
@@ -571,7 +616,10 @@ class MacKeyboard:
         if not event:
             raise RuntimeError("CGEventCreateKeyboardEvent failed")
         try:
-            self.app_services.CGEventPost(0, event)
+            if self.target_pid and self.post_to_pid is not None:
+                self.post_to_pid(ctypes.c_int(self.target_pid), event)
+            else:
+                self.app_services.CGEventPost(0, event)
         finally:
             self.core_foundation.CFRelease(event)
 
@@ -640,7 +688,7 @@ def screenshot(path: Path | None = None, full_screen: bool = False, pid: int | N
 
 
 def cmd_discover(args: argparse.Namespace) -> int:
-    rpcs3_bin = Path(args.rpcs3 or os.environ.get("RPCS3_BIN", DEFAULT_RPCS3_BIN))
+    rpcs3_bin = resolve_rpcs3_bin(args.rpcs3)
     data = {
         "rpcs3_bin": str(rpcs3_bin),
         "rpcs3_bin_exists": rpcs3_bin.is_file(),
@@ -722,7 +770,7 @@ def cmd_dns_log(args: argparse.Namespace) -> int:
 
 def cmd_start(args: argparse.Namespace) -> int:
     ensure_state_dir()
-    rpcs3_bin = Path(args.rpcs3 or os.environ.get("RPCS3_BIN", DEFAULT_RPCS3_BIN))
+    rpcs3_bin = resolve_rpcs3_bin(args.rpcs3)
     if not rpcs3_bin.is_file():
         raise FileNotFoundError(f"RPCS3 binary not found: {rpcs3_bin}")
 
@@ -752,17 +800,21 @@ def cmd_start(args: argparse.Namespace) -> int:
     log_path = Path(args.log or LOG_FILE).expanduser().resolve()
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_file = log_path.open("ab")
+    env, applied_env = launch_env_for_rpcs3(rpcs3_bin)
     proc = subprocess.Popen(
         cmd,
         stdout=log_file,
         stderr=subprocess.STDOUT,
         cwd=str(REPO_ROOT),
+        env=env,
         start_new_session=True,
     )
     log_file.close()
     write_pid(proc.pid)
     print(f"started RPCS3 pid={proc.pid}")
     print(f"log: {log_path}")
+    if applied_env:
+        print("qt env: " + " ".join(f"{key}={value}" for key, value in sorted(applied_env.items())))
 
     if args.wait_pine > 0:
         deadline = time.time() + args.wait_pine
@@ -877,19 +929,19 @@ def cmd_screenshot(args: argparse.Namespace) -> int:
 
 def cmd_tap(args: argparse.Namespace) -> int:
     focus_rpcs3(args.pid)
-    MacKeyboard().tap(args.key, args.duration)
+    MacKeyboard(args.pid).tap(args.key, args.duration)
     return 0
 
 
 def cmd_hold(args: argparse.Namespace) -> int:
     focus_rpcs3(args.pid)
-    MacKeyboard().hold([args.key], args.duration)
+    MacKeyboard(args.pid).hold([args.key], args.duration)
     return 0
 
 
 def cmd_combo(args: argparse.Namespace) -> int:
     focus_rpcs3(args.pid)
-    MacKeyboard().hold(args.keys, args.duration)
+    MacKeyboard(args.pid).hold(args.keys, args.duration)
     return 0
 
 

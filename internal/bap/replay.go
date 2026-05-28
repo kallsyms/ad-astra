@@ -1,0 +1,460 @@
+package bap
+
+import (
+	"bufio"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net"
+	"os"
+	"sort"
+	"strings"
+)
+
+type captureReplay struct {
+	connections []capturedBAPConnection
+}
+
+type capturedBAPConnection struct {
+	index                  int
+	client                 string
+	server                 string
+	clientFrames           []capturedBAPFrame
+	serverFrames           []capturedBAPFrame
+	events                 []capturedBAPFrame
+	hasTimeline            bool
+	firstEncryptedClientID uint16
+}
+
+type capturedBAPFrame struct {
+	direction   string
+	frameKind   int
+	id          uint16
+	context     uint32
+	payload     []byte
+	hasTiming   bool
+	frameTS     float64
+	frameOrder  int
+	frameOffset int
+}
+
+type captureReplaySession struct {
+	capture     *captureReplay
+	conn        *capturedBAPConnection
+	serverIndex int
+	eventIndex  int
+}
+
+func loadCaptureReplay(path string) (*captureReplay, error) {
+	f, err := os.Open(strings.TrimSpace(path))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	type record struct {
+		Kind        string   `json:"kind"`
+		Client      string   `json:"client"`
+		Server      string   `json:"server"`
+		Direction   string   `json:"direction"`
+		FrameKind   int      `json:"frame_kind"`
+		ID          uint16   `json:"id"`
+		Context     uint32   `json:"context"`
+		PayloadHex  string   `json:"payload_hex"`
+		FrameTS     *float64 `json:"frame_ts"`
+		FrameOrder  int      `json:"frame_order"`
+		FrameOffset int      `json:"frame_offset"`
+	}
+
+	var replay captureReplay
+	var current *capturedBAPConnection
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	for lineNo := 1; scanner.Scan(); lineNo++ {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+
+		var rec record
+		if err := json.Unmarshal([]byte(line), &rec); err != nil {
+			return nil, fmt.Errorf("parse replay line %d: %w", lineNo, err)
+		}
+
+		switch rec.Kind {
+		case "bap_connection":
+			replay.connections = append(replay.connections, capturedBAPConnection{
+				index:  len(replay.connections),
+				client: rec.Client,
+				server: rec.Server,
+			})
+			current = &replay.connections[len(replay.connections)-1]
+		case "bap_frame":
+			if current == nil {
+				replay.connections = append(replay.connections, capturedBAPConnection{})
+				current = &replay.connections[len(replay.connections)-1]
+			}
+			payload, err := decodeCapturePayloadHex(rec.PayloadHex)
+			if err != nil {
+				return nil, fmt.Errorf("parse replay line %d payload: %w", lineNo, err)
+			}
+			frame := capturedBAPFrame{
+				direction:   rec.Direction,
+				frameKind:   rec.FrameKind,
+				id:          rec.ID,
+				context:     rec.Context,
+				payload:     payload,
+				hasTiming:   rec.FrameTS != nil,
+				frameOrder:  rec.FrameOrder,
+				frameOffset: rec.FrameOffset,
+			}
+			if rec.FrameTS != nil {
+				frame.frameTS = *rec.FrameTS
+				current.hasTimeline = true
+			}
+			current.events = append(current.events, frame)
+			switch rec.Direction {
+			case "client_to_server":
+				current.clientFrames = append(current.clientFrames, frame)
+				if current.firstEncryptedClientID == 0 && frame.isEncrypted() {
+					current.firstEncryptedClientID = frame.id
+				}
+			case "server_to_client":
+				current.serverFrames = append(current.serverFrames, frame)
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+
+	for i := range replay.connections {
+		replay.connections[i].index = i
+		if replay.connections[i].hasTimeline {
+			replay.connections[i].sortTimeline()
+		}
+	}
+	if len(replay.connections) == 0 {
+		return nil, fmt.Errorf("capture replay %q has no BAP connections", path)
+	}
+	return &replay, nil
+}
+
+func decodeCapturePayloadHex(text string) ([]byte, error) {
+	text = strings.TrimSpace(text)
+	text = strings.TrimPrefix(text, "0x")
+	if text == "" {
+		return nil, nil
+	}
+	return hex.DecodeString(text)
+}
+
+func (f capturedBAPFrame) isEncrypted() bool {
+	if f.frameKind == 1 {
+		return true
+	}
+	if f.frameKind == 2 {
+		return false
+	}
+	switch f.id {
+	case 0x1e, 0x1f, 0x19, 0x1a:
+		return false
+	default:
+		return true
+	}
+}
+
+func (c *capturedBAPConnection) sortTimeline() {
+	sort.SliceStable(c.events, func(i, j int) bool {
+		a := c.events[i]
+		b := c.events[j]
+		if a.hasTiming != b.hasTiming {
+			return a.hasTiming
+		}
+		if a.frameTS != b.frameTS {
+			return a.frameTS < b.frameTS
+		}
+		if a.frameOrder != b.frameOrder {
+			return a.frameOrder < b.frameOrder
+		}
+		if a.direction != b.direction {
+			return a.direction == "client_to_server"
+		}
+		return a.frameOffset < b.frameOffset
+	})
+}
+
+func (r *captureReplay) newSession() *captureReplaySession {
+	return &captureReplaySession{capture: r}
+}
+
+func (s *captureReplaySession) clearResponse(clientID uint16) (capturedBAPFrame, bool) {
+	replyID := capturedBAPResponseID(clientID)
+	if replyID == 0 {
+		return capturedBAPFrame{}, false
+	}
+	for i := range s.capture.connections {
+		conn := &s.capture.connections[i]
+		for _, frame := range conn.serverFrames {
+			if frame.id == replyID && !frame.isEncrypted() {
+				return frame, true
+			}
+		}
+	}
+	return capturedBAPFrame{}, false
+}
+
+func (s *captureReplaySession) framesForClient(clientID uint16, context uint32) ([]capturedBAPFrame, bool) {
+	if s.conn == nil {
+		s.selectConnection(clientID)
+	}
+	if s.conn == nil {
+		return nil, false
+	}
+	if s.conn.hasTimeline {
+		return s.framesForClientTimeline(clientID, context)
+	}
+
+	replyID := capturedBAPResponseID(clientID)
+	if replyID == 0 {
+		return nil, false
+	}
+	contextMustMatch := capturedResponseUsesClientContext(clientID)
+	var out []capturedBAPFrame
+	for i := s.serverIndex; i < len(s.conn.serverFrames); i++ {
+		frame := s.conn.serverFrames[i]
+		if !frame.isEncrypted() {
+			continue
+		}
+		out = append(out, frame)
+		if frame.id == replyID && (!contextMustMatch || frame.context == context) {
+			s.serverIndex = i + 1
+			return out, true
+		}
+	}
+	return nil, false
+}
+
+func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context uint32) ([]capturedBAPFrame, bool) {
+	if s.conn == nil {
+		return nil, false
+	}
+	contextMustMatch := capturedResponseUsesClientContext(clientID)
+	matchIndex := -1
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			continue
+		}
+		if frame.id != clientID {
+			continue
+		}
+		if contextMustMatch && frame.context != context {
+			continue
+		}
+		matchIndex = i
+		break
+	}
+	if matchIndex < 0 {
+		return nil, false
+	}
+
+	s.eventIndex = matchIndex + 1
+	var out []capturedBAPFrame
+	for s.eventIndex < len(s.conn.events) {
+		frame := s.conn.events[s.eventIndex]
+		if frame.direction == "client_to_server" {
+			break
+		}
+		if frame.isEncrypted() {
+			out = append(out, frame)
+		}
+		s.eventIndex++
+	}
+	return out, true
+}
+
+func (s *captureReplaySession) selectConnection(firstClientID uint16) {
+	for i := range s.capture.connections {
+		conn := &s.capture.connections[i]
+		if conn.firstEncryptedClientID == firstClientID {
+			s.conn = conn
+			s.serverIndex = conn.firstEncryptedServerIndex()
+			s.eventIndex = 0
+			return
+		}
+	}
+	if len(s.capture.connections) > 0 {
+		s.conn = &s.capture.connections[0]
+		s.serverIndex = s.conn.firstEncryptedServerIndex()
+		s.eventIndex = 0
+	}
+}
+
+func (c *capturedBAPConnection) firstEncryptedServerIndex() int {
+	for i, frame := range c.serverFrames {
+		if frame.isEncrypted() {
+			return i
+		}
+	}
+	return len(c.serverFrames)
+}
+
+func capturedBAPResponseID(clientID uint16) uint16 {
+	switch clientID {
+	case 0x06:
+		return 0x07
+	case 0x08:
+		return 0x09
+	case 0x0a:
+		return 0x0b
+	case 0x0c:
+		return 0x0d
+	case 0x12:
+		return 0x13
+	case 0x15:
+		return 0x16
+	case 0x17:
+		return 0x18
+	case 0x19:
+		return 0x1a
+	case 0x1e:
+		return 0x1f
+	case 0x20:
+		return 0x21
+	case 0x2a:
+		return 0x2b
+	case 0x79:
+		return 0x7a
+	case 0xfa:
+		return 0xfb
+	case 0x12e:
+		return 0x12f
+	default:
+		return 0
+	}
+}
+
+func capturedResponseUsesClientContext(clientID uint16) bool {
+	switch clientID {
+	case 0x08:
+		return false
+	default:
+		return true
+	}
+}
+
+func (s *Server) sendCaptureReplayClearResponse(conn net.Conn, remote string, state *bapConnState, clientID uint16) bool {
+	frame, ok := state.replay.clearResponse(clientID)
+	if !ok {
+		slog.Info("bap capture replay clear miss", "remote", remote, "id", clientID, "name", bapMessageName(clientID))
+		return false
+	}
+	reply := clearBAPMessage(frame.id, frame.context, frame.payload)
+	if _, err := conn.Write(reply); err != nil {
+		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
+		return false
+	}
+	state.recordServerMessage(frame.id)
+	slog.Info("bap capture replay clear sent",
+		"remote", remote,
+		"id", frame.id,
+		"name", bapMessageName(frame.id),
+		"context", frame.context,
+		"payload_len", len(frame.payload),
+		"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+		"bytes", len(reply),
+		"hex", hex.EncodeToString(reply),
+	)
+	return true
+}
+
+func (s *Server) sendCaptureReplayLoginResponse(conn net.Conn, remote string, state *bapConnState) bool {
+	frame, ok := state.replay.clearResponse(0x19)
+	if !ok {
+		slog.Info("bap capture replay clear miss", "remote", remote, "id", 0x19, "name", bapMessageName(0x19))
+		return false
+	}
+	crypto, cryptoOK, err := sessionCryptoFromLoginPayload(frame.payload, retailBAPTokenKey, retailBAPTokenMACKey)
+	if err != nil {
+		slog.Warn("bap capture replay login crypto failed", "remote", remote, "err", err)
+		return false
+	}
+	if !cryptoOK {
+		slog.Warn("bap capture replay login crypto unavailable", "remote", remote, "payload_len", len(frame.payload))
+		return false
+	}
+
+	reply := clearBAPMessage(frame.id, frame.context, frame.payload)
+	if _, err := conn.Write(reply); err != nil {
+		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
+		return false
+	}
+	state.crypto = crypto
+	state.cryptoReady = true
+	state.recordServerMessage(frame.id)
+	slog.Info("bap capture replay login sent",
+		"remote", remote,
+		"id", frame.id,
+		"name", bapMessageName(frame.id),
+		"context", frame.context,
+		"payload_len", len(frame.payload),
+		"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+		"bytes", len(reply),
+		"hex", hex.EncodeToString(reply),
+	)
+	return true
+}
+
+func clearBAPMessage(msgID uint16, context uint32, payload []byte) []byte {
+	bodyLen := 6 + len(payload)
+	out := make([]byte, 6+bodyLen)
+	out[0] = 0x01
+	out[1] = 0x02
+	binary.BigEndian.PutUint32(out[2:6], uint32(bodyLen))
+	binary.BigEndian.PutUint16(out[6:8], msgID)
+	binary.BigEndian.PutUint32(out[8:12], context)
+	copy(out[12:], payload)
+	return out
+}
+
+func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote string, state *bapConnState, clientID uint16, context uint32) bool {
+	frames, ok := state.replay.framesForClient(clientID, context)
+	if !ok {
+		slog.Info("bap capture replay encrypted miss",
+			"remote", remote,
+			"id", clientID,
+			"name", bapMessageName(clientID),
+			"context", context,
+		)
+		return false
+	}
+
+	for _, frame := range frames {
+		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, frame.payload)
+		if err != nil {
+			slog.Warn("bap capture replay encrypted build failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		if _, err := conn.Write(reply); err != nil {
+			slog.Warn("bap capture replay encrypted write failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		state.recordServerMessage(frame.id)
+		slog.Info("bap capture replay encrypted sent",
+			"remote", remote,
+			"id", frame.id,
+			"name", bapMessageName(frame.id),
+			"context", frame.context,
+			"payload_len", len(frame.payload),
+			"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+			"payload_head", payloadHeadHex(frame.payload, 16),
+			"payload_tail", payloadTailHex(frame.payload, 16),
+			"bytes", len(reply),
+			"hex", hex.EncodeToString(reply),
+		)
+	}
+	return true
+}

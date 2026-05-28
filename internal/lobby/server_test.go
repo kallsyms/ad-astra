@@ -184,4 +184,20 @@ func TestPostAuthPushPayloadModes(t *testing.T) {
 	if want := []byte{0x08, 0xab, 0, 0, 0}; string(got) != string(want) {
 		t.Fatalf("postAuthPushPayload hex = %x, want %x", got, want)
 	}
+
+	got, name, ok, err = postAuthPushPayload("event-1e-zero", "")
+	if err != nil {
+		t.Fatalf("postAuthPushPayload event-1e-zero err = %v", err)
+	}
+	if !ok || name != "event-1e-zero" {
+		t.Fatalf("postAuthPushPayload event-1e-zero mode = %q ok %v", name, ok)
+	}
+	if want := []byte{
+		0x08, 0x1e, 0, 0, 0,
+		0x0a, 0, 0, 0, 0, 0, 0, 0, 0,
+		0x08, 0, 0, 0, 0,
+		0x09, 0, 0, 0, 0, 0, 0, 0, 0,
+	}; string(got) != string(want) {
+		t.Fatalf("postAuthPushPayload event-1e-zero = %x, want %x", got, want)
+	}
 }

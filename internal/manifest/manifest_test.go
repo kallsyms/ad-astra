@@ -80,6 +80,25 @@ func TestResponseSelectsOneLocalePackagePerID(t *testing.T) {
 	}
 }
 
+func TestResponseServesRawManifestFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "retail.pb")
+	want := []byte{0, 0, 0, 0, 0, 0, 0, 0x93, 0xd8, 0x03}
+	if err := os.WriteFile(path, want, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	response, stats, err := Response(Options{File: path})
+	if err != nil {
+		t.Fatalf("response: %v", err)
+	}
+	if string(response) != string(want) {
+		t.Fatalf("response = %x, want raw file %x", response, want)
+	}
+	if stats.File != path || stats.Packages != 0 {
+		t.Fatalf("stats = %+v", stats)
+	}
+}
+
 func writeTestPackage(t *testing.T, dir, name string, id uint16) {
 	t.Helper()
 	header := []byte{

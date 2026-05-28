@@ -16,10 +16,12 @@ type Options struct {
 	PackageDir     string
 	SecondaryToken string
 	Locale         string
+	File           string
 }
 
 type Stats struct {
 	PackageDir string
+	File       string
 	Packages   int
 }
 
@@ -30,6 +32,11 @@ type Package struct {
 }
 
 func Response(opts Options) ([]byte, Stats, error) {
+	if opts.File != "" {
+		body, err := os.ReadFile(opts.File)
+		return body, Stats{File: opts.File}, err
+	}
+
 	token := opts.SecondaryToken
 	if token == "" {
 		token = SecondaryToken

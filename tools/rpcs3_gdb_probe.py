@@ -14,7 +14,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT_DIR = REPO_ROOT / ".d1" / "gdb"
 DEFAULT_OUTPUTS = {
     "event-replay": DEFAULT_OUT_DIR / "event-replay.gdb",
+    "push-dispatch": DEFAULT_OUT_DIR / "push-dispatch.gdb",
     "response-dispatch": DEFAULT_OUT_DIR / "response-dispatch.gdb",
+    "selected-account": DEFAULT_OUT_DIR / "selected-account.gdb",
 }
 
 
@@ -23,7 +25,6 @@ def event_replay_commands(host: str, port: int, break_kind: str, continue_after_
     return f"""set pagination off
 set confirm off
 set breakpoint pending on
-handle SIGTRAP nostop noprint pass
 set architecture powerpc:common64
 set endian big
 target remote {host}:{port}
@@ -95,7 +96,6 @@ def response_dispatch_commands(host: str, port: int, break_kind: str, continue_a
     return f"""set pagination off
 set confirm off
 set breakpoint pending on
-handle SIGTRAP nostop noprint pass
 set architecture powerpc:common64
 set endian big
 target remote {host}:{port}
@@ -213,6 +213,207 @@ continue
 """
 
 
+def selected_account_commands(host: str, port: int, break_kind: str, continue_after_hit: bool) -> str:
+    post_hit = "continue" if continue_after_hit else 'printf "[d1] target is stopped; run continue when done inspecting\\n"'
+    return f"""set pagination off
+set confirm off
+set breakpoint pending on
+set architecture powerpc:common64
+set endian big
+target remote {host}:{port}
+{break_kind} *0x0051c2ec
+commands
+  silent
+  printf "\\n[d1] hit 0x0051c2ec BAP 0x09 state handler parsed-payload entry\\n"
+  printf "[d1] r7(parsed)=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx nia=0x%08lx\\n", (unsigned long)$r7, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr, (unsigned long)$pc
+  if (unsigned int)$r7 != 0
+    printf "[d1] parsed bytes and selected tuple fields:\\n"
+    x/24xb $r7
+    printf "[d1] variant=0x%02x u64_hi=0x%08x u64_lo=0x%08x u32=0x%08x blob_len=0x%08x\\n", *(unsigned char*)$r7, *(unsigned int*)($r7+1), *(unsigned int*)($r7+5), *(unsigned int*)($r7+9), *(unsigned int*)($r7+0xd)
+  end
+  {post_hit}
+end
+{break_kind} *0x00305484
+commands
+  silent
+  printf "\\n[d1] hit 0x00305484 selected-account helper entry\\n"
+  printf "[d1] args r3=0x%08lx r4=0x%08lx r5=0x%08lx r6=0x%08lx r7=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$r5, (unsigned long)$r6, (unsigned long)$r7, (unsigned long)$lr
+  if (unsigned int)$r3 != 0
+    printf "[d1] helper arg bytes:\\n"
+    x/24xb $r3
+  end
+  {post_hit}
+end
+{break_kind} *0x003054a0
+commands
+  silent
+  printf "\\n[d1] hit 0x003054a0 selected-account account-manager getter returned\\n"
+  printf "[d1] r3(account_mgr)=0x%08lx r30=0x%08lx r31(parsed)=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  if (unsigned int)$r3 != 0
+    printf "[d1] account_mgr head and selected/account areas:\\n"
+    x/16wx $r3
+    x/16wx $r3+0x640
+    x/16wx $r3+0x8a0
+  end
+  if (unsigned int)$r31 != 0
+    printf "[d1] parsed tuple at r31: variant=0x%02x u64_hi=0x%08x u64_lo=0x%08x u32=0x%08x blob_len=0x%08x\\n", *(unsigned char*)$r31, *(unsigned int*)($r31+1), *(unsigned int*)($r31+5), *(unsigned int*)($r31+9), *(unsigned int*)($r31+0xd)
+  end
+  {post_hit}
+end
+{break_kind} *0x00304c3c
+commands
+  silent
+  printf "\\n[d1] hit 0x00304c3c selected-account slot lookup entry\\n"
+  printf "[d1] args r3=0x%08lx r4=0x%08lx r5=0x%08lx r28=0x%08lx r29=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$r5, (unsigned long)$r28, (unsigned long)$r29, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  if (unsigned int)$r3 != 0
+    printf "[d1] lookup arg r3 bytes/head:\\n"
+    x/24xb $r3
+    x/8wx $r3
+  end
+  if (unsigned int)$r4 != 0
+    printf "[d1] lookup arg r4 head:\\n"
+    x/12wx $r4
+  end
+  {post_hit}
+end
+{break_kind} *0x00304c5c
+commands
+  silent
+  printf "\\n[d1] hit 0x00304c5c selected-account slot lookup iteration after 0x0030e048\\n"
+  printf "[d1] ret r3=0x%08lx r25=0x%08lx r26=0x%08lx r28=0x%08lx r29=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r25, (unsigned long)$r26, (unsigned long)$r28, (unsigned long)$r29, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  if (unsigned int)$r3 != 0 && (unsigned int)$r3 != 0xffffffff
+    printf "[d1] iteration return object head:\\n"
+    x/16wx $r3
+  end
+  {post_hit}
+end
+{break_kind} *0x00304e58
+commands
+  silent
+  printf "\\n[d1] hit 0x00304e58 selected-account slot lookup final return\\n"
+  printf "[d1] r27(final)=0x%08lx r29=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx\\n", (unsigned long)$r27, (unsigned long)$r29, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  if (unsigned int)$r27 != 0 && (unsigned int)$r27 != 0xffffffff
+    printf "[d1] final record head and +0x8a0 selected-account region:\\n"
+    x/16wx $r27
+    x/24wx $r27+0x8a0
+  end
+  {post_hit}
+end
+{break_kind} *0x003054d0
+commands
+  silent
+  printf "\\n[d1] hit 0x003054d0 selected-account helper lookup returned\\n"
+  printf "[d1] r3(lookup_ret)=0x%08lx r30(account_mgr)=0x%08lx r31(parsed)=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  if (unsigned int)$r3 != 0 && (unsigned int)$r3 != 0xffffffff
+    printf "[d1] matched record head and +0x8a0 selected-account region:\\n"
+    x/16wx $r3
+    x/24wx $r3+0x8a0
+  end
+  if (unsigned int)$r31 != 0
+    printf "[d1] parsed tuple at r31: variant=0x%02x u64_hi=0x%08x u64_lo=0x%08x u32=0x%08x blob_len=0x%08x\\n", *(unsigned char*)$r31, *(unsigned int*)($r31+1), *(unsigned int*)($r31+5), *(unsigned int*)($r31+9), *(unsigned int*)($r31+0xd)
+  end
+  {post_hit}
+end
+{break_kind} *0x003054fc
+commands
+  silent
+  printf "\\n[d1] hit 0x003054fc selected-account about to apply via 0x0042a498\\n"
+  printf "[d1] args r3=0x%08lx r4=0x%08lx r5=0x%08lx r6=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$r5, (unsigned long)$r6, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  {post_hit}
+end
+{break_kind} *0x00305500
+commands
+  silent
+  printf "\\n[d1] hit 0x00305500 selected-account apply returned\\n"
+  printf "[d1] r3(apply_ret)=0x%08lx r30=0x%08lx r31=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r30, (unsigned long)$r31, (unsigned long)$lr
+  {post_hit}
+end
+{break_kind} *0x0042a498
+commands
+  silent
+  printf "\\n[d1] hit 0x0042a498 selected-account apply helper\\n"
+  printf "[d1] args r3=0x%08lx r4=0x%08lx r5=0x%08lx r6=0x%08lx r7=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$r5, (unsigned long)$r6, (unsigned long)$r7, (unsigned long)$lr
+  if (unsigned int)$r3 != 0
+    printf "[d1] apply target head:\\n"
+    x/24wx $r3
+  end
+  {post_hit}
+end
+printf "[d1] selected-account breakpoints installed; continuing target\\n"
+continue
+"""
+
+
+def push_dispatch_commands(host: str, port: int, break_kind: str, continue_after_hit: bool) -> str:
+    post_hit = "continue" if continue_after_hit else 'printf "[d1] target is stopped; run continue when done inspecting\\n"'
+    return f"""set pagination off
+set confirm off
+set breakpoint pending on
+set architecture powerpc:common64
+set endian big
+target remote {host}:{port}
+{break_kind} *0x0051be18
+commands
+  silent
+  printf "\\n[d1] hit 0x0051be18 BAP push-dispatch entry\\n"
+  printf "[d1] id(r26/r27[0])=0x%04x r27(header)=0x%08lx r28(payload_desc)=0x%08lx lr=0x%08lx nia=0x%08lx\\n", *(unsigned short*)$r27, (unsigned long)$r27, (unsigned long)$r28, (unsigned long)$lr, (unsigned long)$pc
+  if (unsigned int)$r27 != 0
+    printf "[d1] header bytes:\\n"
+    x/16xb $r27
+  end
+  if (unsigned int)$r28 != 0
+    printf "[d1] payload descriptor/head:\\n"
+    x/4wx $r28
+    set $payload_len = *(unsigned int*)$r28
+    set $payload_ptr = *(unsigned int*)($r28+4)
+    printf "[d1] payload_len=0x%08x payload_ptr=0x%08x\\n", $payload_len, $payload_ptr
+    if $payload_ptr != 0
+      x/32xb $payload_ptr
+    end
+  end
+  {post_hit}
+end
+{break_kind} *0x0051be24
+commands
+  silent
+  printf "\\n[d1] hit 0x0051be24 BAP push state lookup returned\\n"
+  printf "[d1] id(r26)=0x%04lx state(r3)=0x%08lx r25=0x%08lx r27(header)=0x%08lx r28(payload_desc)=0x%08lx lr=0x%08lx\\n", (unsigned long)$r26, (unsigned long)$r3, (unsigned long)$r25, (unsigned long)$r27, (unsigned long)$r28, (unsigned long)$lr
+  if (unsigned int)$r3 != 0
+    printf "[d1] state object head:\\n"
+    x/16wx $r3
+  end
+  {post_hit}
+end
+{break_kind} *0x0051bf44
+commands
+  silent
+  printf "\\n[d1] hit 0x0051bf44 BAP push parser callsite\\n"
+  printf "[d1] id=0x%04x parser_ret_before_call(r3)=0x%08lx r24=0x%08lx r25(state)=0x%08lx r26(parsed?)=0x%08lx r27(header)=0x%08lx r28(payload_desc)=0x%08lx lr=0x%08lx\\n", *(unsigned short*)$r27, (unsigned long)$r3, (unsigned long)$r24, (unsigned long)$r25, (unsigned long)$r26, (unsigned long)$r27, (unsigned long)$r28, (unsigned long)$lr
+  if (unsigned int)$r28 != 0
+    set $payload_ptr = *(unsigned int*)($r28+4)
+    if $payload_ptr != 0
+      printf "[d1] payload before parser:\\n"
+      x/32xb $payload_ptr
+    end
+  end
+  {post_hit}
+end
+{break_kind} *0x0051bf70
+commands
+  silent
+  printf "\\n[d1] hit 0x0051bf70 BAP push state-handler callsite\\n"
+  printf "[d1] id=0x%04x handler_ret_before_call(r3)=0x%08lx r25(state)=0x%08lx r26(parsed)=0x%08lx stack70=0x%08x lr=0x%08lx\\n", *(unsigned short*)$r27, (unsigned long)$r3, (unsigned long)$r25, (unsigned long)$r26, *(unsigned int*)($r1+0x70), (unsigned long)$lr
+  if (unsigned int)$r26 != 0
+    printf "[d1] parsed object head:\\n"
+    x/32xb $r26
+  end
+  {post_hit}
+end
+printf "[d1] push-dispatch breakpoints installed; continuing target\\n"
+continue
+"""
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -252,8 +453,12 @@ def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     if args.probe == "event-replay":
         commands = event_replay_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
+    elif args.probe == "push-dispatch":
+        commands = push_dispatch_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
     elif args.probe == "response-dispatch":
         commands = response_dispatch_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
+    elif args.probe == "selected-account":
+        commands = selected_account_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
     else:
         raise AssertionError(args.probe)
 

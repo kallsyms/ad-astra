@@ -1,6 +1,7 @@
 package signon
 
 import (
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
@@ -22,6 +23,7 @@ type Options struct {
 	BAPIP           net.IP
 	BAPPort         uint16
 	DisableBAP      bool
+	RetailContent   bool
 }
 
 const (
@@ -109,6 +111,9 @@ func accountDetailRoot(opts Options, detail []byte) []byte {
 	root := wire.NewEncoder()
 	root.Varint(1, 1)
 	root.Bytes(3, detail)
+	if opts.RetailContent {
+		root.Bytes(4, retailContentConfig())
+	}
 	root.Varint(5, opts.SiloID)
 	root.Bytes(6, []byte(opts.ContentVersion))
 	root.Varint(8, uint64(opts.FeatureFlags))
@@ -139,7 +144,48 @@ func SuccessResponse(opts Options) []byte {
 		opts.BAPPort = 10000
 	}
 
+	success := successPayload(opts)
+
+	root := wire.NewEncoder()
+	root.Varint(1, 0)
+	root.Bytes(2, success)
+	if opts.RetailContent {
+		root.Bytes(4, retailContentConfig())
+		root.Varint(5, 10441370370567307264)
+		root.Bytes(6, []byte(opts.ContentVersion))
+		root.Varint(8, 8)
+		root.Bytes(10, decodeRetailB64(retailRootField10B64))
+		root.Varint(12, 1779866995)
+		root.Bytes(13, []byte("ProdRetail:500"))
+		root.Varint(14, 1803707146)
+		return root.BytesValue()
+	}
+	root.Varint(5, opts.SiloID)
+	root.Bytes(6, []byte(opts.ContentVersion))
+	root.Varint(8, uint64(opts.FeatureFlags))
+	return root.BytesValue()
+}
+
+func successPayload(opts Options) []byte {
 	success := wire.NewEncoder()
+	if opts.RetailContent {
+		success.Bytes(1, nil)
+		success.Bytes(2, decodeRetailB64(retailBAPTokenKeyB64))
+		success.Bytes(3, decodeRetailB64(retailBAPTokenMACKeyB64))
+		success.Bytes(4, decodeRetailB64(retailSessionBlobB64))
+		success.Varint(5, 1780039795)
+		if opts.DisableBAP {
+			success.Varint(6, 0)
+			success.Varint(7, 0)
+		} else {
+			success.Varint(6, uint64(signOnIPv4(opts.BAPIP)))
+			success.Varint(7, uint64(opts.BAPPort))
+		}
+		success.Bytes(9, decodeRetailB64(retailSuccessField9B64))
+		success.Varint(11, 172800)
+		return success.BytesValue()
+	}
+
 	success.Bytes(1, fixedBytes("d1-local-token-a", 0x10))
 	success.Bytes(2, fixedBytes("d1-local-token-b", 0x10))
 	success.Bytes(3, fixedBytes("d1-local-token-c", 0x10))
@@ -153,15 +199,27 @@ func SuccessResponse(opts Options) []byte {
 		success.Varint(7, uint64(opts.BAPPort))
 	}
 	success.Varint(11, opts.RefreshSeconds)
-
-	root := wire.NewEncoder()
-	root.Varint(1, 0)
-	root.Bytes(2, success.BytesValue())
-	root.Varint(5, opts.SiloID)
-	root.Bytes(6, []byte(opts.ContentVersion))
-	root.Varint(8, uint64(opts.FeatureFlags))
-	return root.BytesValue()
+	return success.BytesValue()
 }
+
+func retailContentConfig() []byte {
+	return decodeRetailB64(retailContentConfigB64)
+}
+
+func decodeRetailB64(encoded string) []byte {
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		panic(err)
+	}
+	return data
+}
+
+const retailSessionBlobB64 = "AAAA9CcrViWEftFxkVCYlnwFwYyDng7Q1vojJAjN36d3Hx5jpE/SThjjn/e4nli0XToCW6L9s7wQ7yMN2K0Gos6iSbODHbnwtTsRtZLFj/K+aga9LwUbIRY7KOjExJI3gGrWx7yBCkrKYUff2D2Spc/p7F3eozTn5GYjM6Fqyfhsv8UPBBYSHs1MzfhwCx5r8HWEdBYmEqlPhUR5x/S4GmdOk4En1c5YhloOiJCLUQaTsHxQBPeR0v8U/EC9pGwRWdSltKQsjlfXHkHcyZAReur64yPAKD+2icTbRp++gywca4T2r+glnzPS7gXQelJ68W4TrwYAAAA="
+const retailBAPTokenKeyB64 = "sjF12vQLD4ATuK+GebWxKw=="
+const retailBAPTokenMACKeyB64 = "VvISeueRYLH3sKk5sN2wQw=="
+const retailSuccessField9B64 = "DZfe08QVuqAnxR3jPhhF"
+const retailRootField10B64 = "CIKAgIAOCIGAgIAO"
+const retailContentConfigB64 = "CID4+NvvkJUmEAAakgRWNBIAOwMAAB1kbS10aWdlci51cGxvYWQuZGVhZG9yYml0Lm5ldDGDDgATMjA1LjIzNC4xMTguOTE6MzA3NBMyMDUuMjM0LjExOS45MTozMDc0EjIwNS4yMDkuMTcuOTE6MzA3NBIyMDUuMjA5LjE4LjkxOjMwNzQAAAAAkwAAAAGSAAAAAQAAAJAAAAADAAAAkQAAAAEAAACPAAAAAgAAAHyZTgABhgAAAABIEA8AACgEAACmm8Q7KQQAAAAEAAAnBAAAppvEO2UAAAAkMDJkNjAxMjctNjRjNy00YmRiLTkyZmQtZjExNzhiOTYxYmZhZAAAAIwBL2NvbnRlbnRfbWFuaWZlc3QvUGxheXN0YXRpb24zL0VuZ2xpc2gvRGlnaXRhbC81MTI3My0xNC0yNzQzNjcwL05vcnRoQW1lcmljYS81MTI3My4xNi4wNy4wNi4xNzA2LTE0XzAyZDYwMTI3NjRjNzRiZGIucGI/ZD02MzYwNTMyNDYzNzU3MTEyOTlmAAAAH2h0dHA6Ly9jZG4uZGVhZG9yYml0Lm5ldC9yZXRhaWxSBAAAAEkEAAAAAAAAUwQAAABRBAAAAEMEAAAARwQAAAA+BAAAAEsEAAAAUAQAAABNBAAAAFQEAAAASAQAAABMBAAAAOYEAAAA5QQAAABKBAAAAAAAAEIEAAAAoAEAAAAAAACAOHwAAAAAAA=="
 
 func normalizedFeatureFlags(opts Options) uint32 {
 	if opts.FeatureFlagsSet {

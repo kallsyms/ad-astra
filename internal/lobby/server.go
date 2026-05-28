@@ -524,6 +524,12 @@ func postAuthPushPayload(mode, rawHex string) ([]byte, string, bool, error) {
 		buf := demonware.NewByteBuffer()
 		buf.UInt64(0)
 		return demonware.BuildLobbyPushPayload(0x1d, buf.Bytes()), mode, true, nil
+	case "event-1e-zero":
+		buf := demonware.NewByteBuffer()
+		buf.UInt64(0)
+		buf.UInt32(0)
+		buf.UInt64Alt(0)
+		return demonware.BuildLobbyPushPayload(0x1e, buf.Bytes()), mode, true, nil
 	default:
 		return nil, mode, false, fmt.Errorf("unknown lobby post-auth push mode %q", mode)
 	}

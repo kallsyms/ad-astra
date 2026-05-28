@@ -33,43 +33,48 @@ import (
 
 func main() {
 	var (
-		httpAddr       = flag.String("http", "127.0.0.1:8080", "HTTP listen address")
-		httpsAddr      = flag.String("https", "127.0.0.1:8443", "HTTPS listen address")
-		certFile       = flag.String("cert", "", "TLS certificate file; if empty, an ephemeral self-signed cert is used")
-		keyFile        = flag.String("key", "", "TLS key file; if empty, an ephemeral self-signed cert is used")
-		disableHTTP    = flag.Bool("no-http", false, "disable the HTTP listener")
-		disableHTTPS   = flag.Bool("no-https", false, "disable the HTTPS listener")
-		httpsCleartext = flag.Bool("https-accept-cleartext", false, "diagnostic: accept plain HTTP on the HTTPS listen address")
-		stunAddrs      = flag.String("stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
-		disableSTUN    = flag.Bool("no-stun", false, "disable the STUN UDP listener")
-		lobbyTCPAddrs  = flag.String("lobby-tcp", "", "comma-separated Demonware lobby TCP listen addresses")
-		lobbyAckMode   = flag.String("lobby-ack-mode", "", "Demonware lobby header ack mode: default framed 210 ack, or raw for diagnostics")
-		lobbyReadyID   = flag.Uint64("lobby-ready-id", 1, "Demonware encrypted lobby ready/session id sent after auth_done")
-		lobbyPostAuth  = flag.String("lobby-post-auth-records", "", "comma-separated experimental post-auth encrypted 210 records as type:hex, for example 3:0800000000")
-		lobbyPushMode  = flag.String("lobby-push-mode", "", "experimental post-auth Demonware lobby push mode")
-		lobbyPushHex   = flag.String("lobby-push-hex", "", "experimental raw hex post-auth Demonware lobby push payload; overrides -lobby-push-mode")
-		lobbyHoldChar  = flag.Bool("lobby-hold-character-list-task", false, "hold Demonware service 0x8a task 9 open for character-list diagnostics")
-		lobbyCharLimit = flag.Int("lobby-character-list-task-completion-limit", -1, "maximum number of Demonware service 0x8a task 9 completions per lobby connection before holding later requests open; -1 is unlimited")
-		disableLobby   = flag.Bool("no-lobby", false, "disable the Demonware lobby TCP listener")
-		bapTCPAddrs    = flag.String("bap-tcp", "127.0.0.1:10000", "comma-separated BAP TCP listen addresses")
-		bapAdvertise   = flag.String("bap-advertise", "", "BAP endpoint advertised in SignOn as ip:port; defaults to the first -bap-tcp address")
-		bapPushMode    = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode; known modes: "+strings.Join(bap.KnownPushModes(), ", "))
-		bapPushHex     = flag.String("bap-push-hex", "", "comma-separated payloads for -bap-push-mode hex; entries may be mode:<built-in>, BAP id prefix 0xa1:<hex>, or app wrapper app:<app-id>:<hex>; raw entries default to id 0x12d")
-		bapPushTrigger = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat or first-keepalive")
-		bapPushDelay   = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
-		bapPushCadence = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst or per-trigger")
-		bap0AResponse  = flag.String("bap-0a-response", "off", "response mode for encrypted BAP id 0x0a requests; known modes: "+strings.Join(bap.KnownZeroAResponseModes(), ", "))
-		bap0ATrigger   = flag.String("bap-0a-trigger", "immediate", "when to send a configured BAP id 0x0a response: immediate or first-keepalive")
-		bap0ADelay     = flag.Duration("bap-0a-delay", 0, "delay before sending a queued BAP id 0x0a response after its trigger; useful for attaching GDB")
-		bap0AOrder     = flag.String("bap-0a-first-keepalive-order", "after-status", "when -bap-0a-trigger=first-keepalive, send the queued response before-status, after-status, or after-pushes")
-		disableBAP     = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
-		logBodies      = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
-		siloID         = flag.Uint64("silo-id", 1, "mock SignOn silo id")
-		contentVersion = flag.String("content-version", "d1-local", "mock SignOn content version")
-		signOnMode     = flag.String("signon-mode", signon.ModeSuccess, "mock SignOn response mode: success, account-detail, account-detail-once, account-detail-matrix, or account-detail-matrix-once")
-		signOnFlags    = flag.String("signon-feature-flags", "0x10", "mock SignOn root feature bitfield; accepts decimal or 0x-prefixed values")
-		packageDir     = flag.String("package-dir", defaultPackageDir(), "Destiny packages directory for content manifest synthesis")
-		sessionBlobHex = flag.String("session-blob-hex", "", "optional hex session/game-authority blob")
+		httpAddr          = flag.String("http", "127.0.0.1:8080", "HTTP listen address")
+		httpsAddr         = flag.String("https", "127.0.0.1:8443", "HTTPS listen address")
+		certFile          = flag.String("cert", "", "TLS certificate file; if empty, an ephemeral self-signed cert is used")
+		keyFile           = flag.String("key", "", "TLS key file; if empty, an ephemeral self-signed cert is used")
+		disableHTTP       = flag.Bool("no-http", false, "disable the HTTP listener")
+		disableHTTPS      = flag.Bool("no-https", false, "disable the HTTPS listener")
+		httpsCleartext    = flag.Bool("https-accept-cleartext", false, "diagnostic: accept plain HTTP on the HTTPS listen address")
+		stunAddrs         = flag.String("stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
+		disableSTUN       = flag.Bool("no-stun", false, "disable the STUN UDP listener")
+		lobbyTCPAddrs     = flag.String("lobby-tcp", "", "comma-separated Demonware lobby TCP listen addresses")
+		lobbyAckMode      = flag.String("lobby-ack-mode", "", "Demonware lobby header ack mode: default framed 210 ack, or raw for diagnostics")
+		lobbyReadyID      = flag.Uint64("lobby-ready-id", 1, "Demonware encrypted lobby ready/session id sent after auth_done")
+		lobbyPostAuth     = flag.String("lobby-post-auth-records", "", "comma-separated experimental post-auth encrypted 210 records as type:hex, for example 3:0800000000")
+		lobbyPushMode     = flag.String("lobby-push-mode", "", "experimental post-auth Demonware lobby push mode")
+		lobbyPushHex      = flag.String("lobby-push-hex", "", "experimental raw hex post-auth Demonware lobby push payload; overrides -lobby-push-mode")
+		lobbyHoldChar     = flag.Bool("lobby-hold-character-list-task", false, "hold Demonware service 0x8a task 9 open for character-list diagnostics")
+		lobbyCharLimit    = flag.Int("lobby-character-list-task-completion-limit", -1, "maximum number of Demonware service 0x8a task 9 completions per lobby connection before holding later requests open; -1 is unlimited")
+		disableLobby      = flag.Bool("no-lobby", false, "disable the Demonware lobby TCP listener")
+		bapTCPAddrs       = flag.String("bap-tcp", "127.0.0.1:10000", "comma-separated BAP TCP listen addresses")
+		bapAdvertise      = flag.String("bap-advertise", "", "BAP endpoint advertised in SignOn as ip:port; defaults to the first -bap-tcp address")
+		bapPushMode       = flag.String("bap-push-mode", "", "experimental encrypted BAP push mode; known modes: "+strings.Join(bap.KnownPushModes(), ", "))
+		bapPushHex        = flag.String("bap-push-hex", "", "comma-separated payloads for -bap-push-mode hex; entries may be mode:<built-in>, BAP id prefix 0xa1:<hex>, or app wrapper app:<app-id>:<hex>; raw entries default to id 0x12d")
+		bapPushTrigger    = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat, post-generated-ack, first-keepalive, post-stage20-generated, post-stage20-generated-N, post-stage20-generated-from-N; comma/+ lists are accepted")
+		bapPushStartDelay = flag.Duration("bap-push-start-delay", 0, "delay before the first experimental BAP push after its trigger; useful for attaching GDB")
+		bapPushDelay      = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
+		bapPushCadence    = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst, per-trigger, or repeat-burst")
+		bap0AResponse     = flag.String("bap-0a-response", "off", "response mode for encrypted BAP id 0x0a requests; known modes: "+strings.Join(bap.KnownZeroAResponseModes(), ", "))
+		bap0ATrigger      = flag.String("bap-0a-trigger", "immediate", "when to send a configured BAP id 0x0a response: immediate, first-keepalive, or stage20-first-keepalive")
+		bap0ADelay        = flag.Duration("bap-0a-delay", 0, "delay before sending a queued BAP id 0x0a response after its trigger; useful for attaching GDB")
+		bap0AOrder        = flag.String("bap-0a-first-keepalive-order", "after-status", "when a first-keepalive 0x0a trigger queues a response, send it before-status, after-status, after-pushes, or after-next-keepalive")
+		bapReplayCapture  = flag.String("bap-replay-capture", "", "decrypted BAP JSONL capture to replay against live client requests")
+		disableBAP        = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
+		logBodies         = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
+		siloID            = flag.Uint64("silo-id", 1, "mock SignOn silo id")
+		contentVersion    = flag.String("content-version", "d1-local", "mock SignOn content version")
+		signOnMode        = flag.String("signon-mode", signon.ModeSuccess, "mock SignOn response mode: success, account-detail, account-detail-once, account-detail-matrix, or account-detail-matrix-once")
+		signOnFlags       = flag.String("signon-feature-flags", "0x10", "mock SignOn root feature bitfield; accepts decimal or 0x-prefixed values")
+		signOnRetail      = flag.Bool("signon-retail-content-config", false, "include the retail PS3 content/NAT config field observed in the 2026-05-27 SignOn capture")
+		packageDir        = flag.String("package-dir", defaultPackageDir(), "Destiny packages directory for content manifest synthesis")
+		manifestFile      = flag.String("content-manifest-file", "", "optional raw content manifest file to serve instead of synthesizing one from -package-dir")
+		manifestToken     = flag.String("content-manifest-token", "", "optional secondary token emitted in synthesized content manifests")
+		sessionBlobHex    = flag.String("session-blob-hex", "", "optional hex session/game-authority blob")
 	)
 	flag.Parse()
 
@@ -114,9 +119,12 @@ func main() {
 			BAPPort:         bapPort,
 			DisableBAP:      *disableBAP,
 			Mode:            *signOnMode,
+			RetailContent:   *signOnRetail,
 		},
 		ContentManifest: manifest.Options{
-			PackageDir: *packageDir,
+			PackageDir:     *packageDir,
+			File:           *manifestFile,
+			SecondaryToken: *manifestToken,
 		},
 	})
 
@@ -241,16 +249,18 @@ func main() {
 			go func() {
 				defer wg.Done()
 				if err := (&bap.Server{
-					Addr:          addr,
-					PushMode:      *bapPushMode,
-					PushHex:       *bapPushHex,
-					PushTrigger:   *bapPushTrigger,
-					PushDelay:     *bapPushDelay,
-					PushCadence:   *bapPushCadence,
-					ZeroAResponse: *bap0AResponse,
-					ZeroATrigger:  *bap0ATrigger,
-					ZeroADelay:    *bap0ADelay,
-					ZeroAOrder:    *bap0AOrder,
+					Addr:           addr,
+					PushMode:       *bapPushMode,
+					PushHex:        *bapPushHex,
+					PushTrigger:    *bapPushTrigger,
+					PushStartDelay: *bapPushStartDelay,
+					PushDelay:      *bapPushDelay,
+					PushCadence:    *bapPushCadence,
+					ZeroAResponse:  *bap0AResponse,
+					ZeroATrigger:   *bap0ATrigger,
+					ZeroADelay:     *bap0ADelay,
+					ZeroAOrder:     *bap0AOrder,
+					ReplayCapture:  *bapReplayCapture,
 				}).ListenAndServe(ctx); err != nil {
 					errs <- fmt.Errorf("bap listener %s: %w", addr, err)
 				}

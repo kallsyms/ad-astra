@@ -75,3 +75,67 @@ Static RE shows two separate low local bind paths in the client, not RPCS3 itsel
 ## HTTPS SignOn Blocker
 
 When the client reaches `https://wwwN.signon.*`, the local Go server negotiates a legacy RSA TLS stack, but the client aborts the handshake with `unknown certificate`. The SignOn request body is not received yet. This matches the custom Bungie/Destiny certificate trust noted during reverse engineering.
+
+## Physical PS3 Capture
+
+The 2026-05-27 hardware capture with the CA-patched EBOOT successfully MITMed
+`www2.signon.deadorbit.net` and recorded three SignOn HTTPS flows. The run then
+hit Marionberry before BAP or Demonware TCP streams appeared.
+
+The packet capture showed why: the capture runner was answering the broad
+`*.signon.*` patterns locally, so `stun1.signon.*` through `stun8.signon.*`
+resolved to the Mac. The PS3 then sent UDP `3074 -> 192.168.1.196:3074`, and
+macOS replied ICMP port-unreachable because the capture runner had no UDP 3074
+listener.
+
+For hardware capture, only hijack the HTTPS SignOn hosts:
+
+```text
+www*.signon.deadorbit.net
+www*.signon.gravityshavings.net
+panther-ps3-auth3.*.demonware.net
+```
+
+Let `stun*.signon.*` resolve upstream. Real upstream DNS currently returns
+`172.97.59.36` for those names, while the broader `ps3stun.signon.*` CNAME path
+can return `127.0.0.1`; do not add local wildcard capture rules for all
+`*.signon.*` during physical PS3 runs.
+
+The follow-up run `20260527-001836` reached SignOn and extracted one BAP token
+pair, but `traffic.pcap` contained only DNS, multicast, ARP, and one local
+SignOn TLS connection. It had no BAP TCP endpoint and no Demonware 210 TCP
+connection for the decryptor to process. The likely cause is capturing on the
+macOS bridge pseudo-interface `bridge1`: local DNS/HTTPS to the Mac is visible
+there, but forwarded PS3 traffic across bridge members was not captured.
+
+For the next hardware capture, keep `--listen-ip 192.168.1.196`, but run
+tcpdump on the PS3-facing bridge member:
+
+```sh
+sudo /opt/homebrew/bin/python3 tools/ps3_capture_mitm.py \
+  --listen-ip 192.168.1.196 \
+  --interface en7 \
+  --ps3-ip 192.168.1.195 \
+  --dns-upstream 192.168.1.1
+```
+
+The run `20260527-002932` confirmed that capturing on the PS3-facing member
+interface works. It recorded 10 TCP connections and reached in-game, including
+two BAP-like game service streams:
+
+- `192.168.1.195:58443 -> 172.97.56.77:7501`
+- `192.168.1.195:58442 -> 172.97.56.117:30001`
+
+The initial decryptor produced zero BAP records because its stream classifier
+expected the first clear client/server messages to be `0x19`/`0x1a`. Retail
+hardware traffic includes an extra clear Destiny service preface first:
+
+```text
+client: 0x1e, 0x19
+server: 0x1f, 0x1a
+```
+
+After accepting that preface, `tools/ps3_decrypt_capture.py` decrypted 267 BAP
+frame records from the run with no HMAC/decrypt errors. Demonware 210 output
+remained empty because this capture did not include a Demonware 210-shaped TCP
+stream; the active game-service traffic was BAP-shaped.

@@ -120,6 +120,7 @@ func (s *Server) handleContentManifest(w nethttp.ResponseWriter, r *nethttp.Requ
 	}
 	slog.Info("content manifest response",
 		"package_dir", stats.PackageDir,
+		"file", stats.File,
 		"package_count", stats.Packages,
 		"bytes", len(response),
 	)

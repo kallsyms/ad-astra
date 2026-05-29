@@ -32,9 +32,9 @@ incorrect backend traffic, not a local-only client state problem.
 - Custom RPCS3 build with the local GDB fix:
   `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off/bin/rpcs3.app/Contents/MacOS/rpcs3`
 - Real PS3 capture source:
-  `.d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl`
+  `captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl`
 - Captured retail content manifest:
-  `.d1/ps3-captures/20260527-002932/http-objects/51273.16.07.06.1706-14_02d6012764c74bdb.pb%3fd=636053246375711299`
+  `captures/ps3/content/cdn-manifest-51273.pb`
 
 The visible version check for this branch is the Taken King title screen, not
 the old beta title art.
@@ -85,13 +85,13 @@ A representative successful replay configuration used this shape:
 --server-arg=-signon-retail-content-base-url
 --server-arg=http://127.0.0.1:8080/retail/v1
 --server-arg=-content-manifest-file
---server-arg=.d1/ps3-captures/20260527-002932/http-objects/51273.16.07.06.1706-14_02d6012764c74bdb.pb%3fd=636053246375711299
+--server-arg=captures/ps3/content/cdn-manifest-51273.pb
 --server-arg=-bap-tcp
 --server-arg=127.0.0.1:7501
 --server-arg=-bap-advertise
 --server-arg=127.0.0.1:7501
 --server-arg=-bap-replay-capture
---server-arg=.d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl
+--server-arg=captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl
 --server-arg=-bap-replay-force-after-keepalives
 --server-arg=3,7,8,9,10,11,12,13,14,15,16,17,18,19,20
 --server-arg=-bap-replay-force-server-initiated-only

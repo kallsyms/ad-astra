@@ -8,7 +8,7 @@ client. Detailed run history lives in `progress_logs/packet-re-20260528.md`.
 Primary grounded capture:
 
 ```text
-.d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl
+captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl
 ```
 
 Important source facts:

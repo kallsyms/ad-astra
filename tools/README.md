@@ -218,9 +218,9 @@ Summarize decrypted retail BAP `0x7b` pushes from a capture:
 
 ```sh
 python3 tools/analyze_bap7b_capture.py \
-  .d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl \
   --timeline \
-  --dump-payloads .d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/bap7b-payloads
+  --dump-payloads captures/ps3/analysis/bap7b-payloads
 ```
 
 The analyzer parses parent/child headers, groups child tokens and keys, searches

@@ -81,8 +81,9 @@ real PS3 capture/replay path.
 
 Current reference inputs:
 
-- PS3 capture run: `.d1/ps3-captures/20260527-002932`
-- decrypted BAP JSONL: `.d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl`
+- PS3 capture run: `captures/ps3/traffic/20260527-002932`
+- decrypted BAP JSONL: `captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl`
+- captured content manifest: `captures/ps3/content/cdn-manifest-51273.pb`
 - replay milestone: `progress_logs/bap-replay-character-select-20260528.md`
 - packet map/current RE: `notes/bap-packet-map.md`
 - schema bitstream: `notes/bap-schema-bitstream.md`

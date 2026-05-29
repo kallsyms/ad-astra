@@ -1,7 +1,7 @@
 # PS3 Capture 20260527 BAP Insights
 
 Source:
-`.d1/ps3-captures/20260527-002932/decrypted-retail-preface/decrypted_bap.jsonl`
+`captures/ps3/traffic/20260527-002932/decrypted-retail-preface/decrypted_bap.jsonl`
 
 The live PS3 run reached the Cosmodrome and decrypted two BAP-shaped TCP
 connections. The startup/service connection is:

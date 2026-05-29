@@ -809,7 +809,7 @@ def main() -> int:
         help="tcpdump interface facing the PS3; on macOS bridge setups use the member interface, not bridge1",
     )
     parser.add_argument("--ps3-ip", help="optional tcpdump filter for the PS3 IPv4 address")
-    parser.add_argument("--out-dir", type=pathlib.Path, default=pathlib.Path(".d1/ps3-captures"))
+    parser.add_argument("--out-dir", type=pathlib.Path, default=pathlib.Path("captures/ps3/traffic"))
     parser.add_argument("--timestamped-out-dir", action="store_true", default=True)
     parser.add_argument("--no-timestamped-out-dir", dest="timestamped_out_dir", action="store_false")
     parser.add_argument("--ca-cert", type=pathlib.Path, default=pathlib.Path(".d1/ps3-capture-ca/ca.pem"))

@@ -169,7 +169,7 @@ substructure handling or a cached decoded child path.
   dumper.
 - `internal/bap/server.go`: historical synthetic bit writers and accepted body
   constructors, especially the MSB-first `msbBitWriter`.
-- `notes/packet-re-20260528.md`: current v1.24 packet map, runtime flow, and
+- `notes/bap-packet-map.md`: current v1.24 packet map, runtime flow, and
   character-select field findings.
-- `notes/bap-protocol.md`: older detailed history; useful but partly stale
-  because it predates the v1.24 PS3 capture and schema-root update.
+- `progress_logs/packet-re-20260528.md`: detailed 2026-05-28 RE/run history
+  behind the concise packet map.

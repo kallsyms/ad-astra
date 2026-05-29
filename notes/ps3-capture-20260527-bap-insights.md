@@ -98,16 +98,9 @@ The old synthetic bootstrap centered on parent type 4 key
 `0000000100000000` and hard-coded class tokens such as `88190fe1`. Those do not
 appear in this live trace.
 
-## Stage20 Interpretation
+## Current Interpretation
 
-The latest manual RE boundary was the Stage20 local-event/current-row path:
-the client produced `0x24` scalar output rows, but the
-`80822009/003c0000` dispatch object reached `0x0076fda4` with `object+0x60 == 0`.
-The work had narrowed into row selectors, active/sibling owner flags, and
-forcing `0x20000` on the active owner.
-
-The live capture strongly suggests that boundary is downstream of incomplete
-server data rather than a missing local force point:
+The live capture corrected the old synthetic-server direction:
 
 - The real server sends a much larger ordered `0x7b` corpus than the synthetic
   six-push bootstrap.
@@ -118,10 +111,7 @@ server data rather than a missing local force point:
   and sequence-linked; the private server's best sentinel response was a
   parser discriminator, not the production response.
 
-Next direction: build a capture-driven BAP replay/minimizer. First replay the
-startup connection's live server frames against the emulator after SignOn/BAP
-login, preserving server frame order and `0x0b` sequence references. Once that
-advances beyond the Stage20 boundary, bisect the 21 `0x7b` pushes and 13
-generated responses to identify the minimal rows that populate the missing
-`object+0x60` path. More blind pure RE of the row-selector boundary should be
-deprioritized until the live corpus is replayable.
+Follow-up status: the capture-driven replay path now reaches character select
+with the updated 1.24 client. Current packet and row facts are summarized in
+`notes/bap-packet-map.md`; detailed replay history is in
+`progress_logs/bap-replay-character-select-20260528.md`.

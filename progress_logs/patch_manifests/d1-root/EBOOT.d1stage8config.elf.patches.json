@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-05-10T17:35:12.785147+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.d1stage8config.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "patches": [
+    {
+      "name": "Demonware local UDP bind",
+      "va": "0xa44748",
+      "file_offset": "0xa34748",
+      "old": "7c7d1b78",
+      "new": "3ba02711",
+      "summary": "force Demonware bind to UDP 10001",
+      "status": "applied"
+    },
+    {
+      "name": "voice-adjacent local UDP bind",
+      "va": "0x116f1c",
+      "file_offset": "0x106f1c",
+      "old": "388003e9",
+      "new": "38802712",
+      "summary": "initialize second local socket port as UDP 10002",
+      "status": "applied"
+    },
+    {
+      "name": "Demonware PS3 auth-info validator",
+      "va": "0xa26294",
+      "file_offset": "0xa16294",
+      "old": "f821fec17c0802a6",
+      "new": "386000014e800020",
+      "summary": "accept locally generated bdAuth PS3 ticket metadata",
+      "status": "applied"
+    },
+    {
+      "name": "content manifest signature flag",
+      "va": "0x179d5f4",
+      "file_offset": "0x178d5f4",
+      "old": "01",
+      "new": "00",
+      "summary": "accept raw local content manifest schema without signed retail envelope",
+      "status": "applied"
+    },
+    {
+      "name": "content manifest URL default",
+      "va": "0x11bd200",
+      "file_offset": "0x11ad200",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "68747470733a2f2f777777312e7369676e6f6e2e646561646f726269742e6e65742f6d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "seed engine-config default content manifest URL",
+      "status": "applied"
+    },
+    {
+      "name": "content manifest token default",
+      "va": "0x11bd301",
+      "file_offset": "0x11ad301",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "64312d6c6f63616c2d636f6e66696700000000000000000000000000000000000000000000",
+      "summary": "seed engine-config default content manifest token",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": {
+    "name": "TLS CA bundle",
+    "va": "0x11b7218",
+    "file_offset": "0x11a7218",
+    "source": ".d1/certs/d1-local.crt",
+    "bytes": 1442,
+    "summary": "replace embedded SignOn trust root",
+    "status": "applied"
+  }
+}

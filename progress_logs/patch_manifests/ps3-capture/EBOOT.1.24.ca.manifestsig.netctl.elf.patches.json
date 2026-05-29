@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-05-28T18:41:25.991503+00:00",
+  "source": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.elf",
+  "output": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.netctl.elf",
+  "source_sha256": "4b1c521e47aa19b94b27360d64b72518a45e42988a4db90b42751265dfec1d12",
+  "output_sha256": "211dfc0f740089b7c2adff8dc11d85ed02a807981ce62ea3307971356ade4ae9",
+  "patches": [
+    {
+      "name": "netctl connected state",
+      "va": "0x9c6290",
+      "file_offset": "0x9b6290",
+      "old": "80810070",
+      "new": "38800003",
+      "summary": "force netctl link/state value to connected for Destiny 1.24",
+      "status": "applied"
+    }
+  ]
+}

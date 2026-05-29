@@ -1,0 +1,26 @@
+{
+  "source": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.netctl.elf",
+  "output": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.netctl.8443signon2.elf",
+  "source_sha256": "211dfc0f740089b7c2adff8dc11d85ed02a807981ce62ea3307971356ade4ae9",
+  "output_sha256": "0fc5445e090c0ff5f82b69b1dd5ea4da3448e3072e79482ea032709b60bb95fc",
+  "patches": [
+    {
+      "name": "SignOn HTTPS URL format port",
+      "file_offset": "0x12d6328",
+      "va": "0x12e6328",
+      "old": "https://www%d.%s/%s",
+      "new": "https://www%d.%s:8443%s",
+      "size": 24,
+      "status": "applied"
+    },
+    {
+      "name": "SignOn HTTPS path format leading slash",
+      "file_offset": "0x12d6340",
+      "va": "0x12e6340",
+      "old": "SignOn?platform=%s&build=%s",
+      "new": "/SignOn?platform=%s&build=%s",
+      "size": 32,
+      "status": "applied"
+    }
+  ]
+}

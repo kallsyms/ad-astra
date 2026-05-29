@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-05-28T18:34:19.432810+00:00",
+  "source": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+  "output": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.elf",
+  "source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "output_sha256": "4b1c521e47aa19b94b27360d64b72518a45e42988a4db90b42751265dfec1d12",
+  "patches": [
+    {
+      "name": "content manifest signature flag",
+      "va": "0x18dca64",
+      "file_offset": "0x18cca64",
+      "old": "01",
+      "new": "00",
+      "summary": "accept raw local content manifest schema without signed retail envelope in Destiny 1.24",
+      "status": "applied"
+    }
+  ]
+}

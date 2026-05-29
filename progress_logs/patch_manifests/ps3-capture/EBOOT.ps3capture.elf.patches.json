@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-05-27T00:49:56.106756+00:00",
+  "purpose": "ps3-capture-tls-only",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.elf",
+  "output": ".d1/ps3-capture/EBOOT.ps3capture.elf",
+  "source_sha256": "e14e1cedaf85a10ef08a3d4b86d86ff942f222cd27fde9a68d612947169846c6",
+  "output_sha256": "b7395403581da077ecb06ea5fbfe827c70b9460d67cc0c22630d6c6e108526a8",
+  "patches": [
+    {
+      "name": "TLS CA bundle",
+      "va": "0x11b7218",
+      "file_offset": "0x11a7218",
+      "summary": "replace embedded HTTPS trust root with .d1/ps3-capture-ca/ca.pem",
+      "status": "applied",
+      "old_sha256": "8afcb13a82b804a7890eaae6429d77bc41b6f540424e3f4222b277ab3b742d1c",
+      "new_sha256": "a450f008e6e0745252e780b6de91dbf72df637f79ec9ac089f14637ebbabb45c"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-05-27T08:49:41.221738+00:00",
+  "purpose": "ps3-capture-tls-only",
+  "source": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.elf",
+  "output": ".d1/ps3-capture/EBOOT.1.24.tlsany.elf",
+  "source_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "output_sha256": "be575aad6397d6b97ab02ad8fd6c1e81daa10cf0a09cddd47c62bedccec2d2a7",
+  "patches": [
+    {
+      "name": "TLS certificate verification callback",
+      "va": "0xb2b640",
+      "file_offset": "0xb1b640",
+      "summary": "return success from Destiny's HTTPS certificate verification callback",
+      "status": "applied",
+      "old_sha256": "a71333a874795ef8d5ca03bf282fb29d9f772643d382f2888e370bda065bac86",
+      "new_sha256": "d4e9e7520ef19698837e384bfe1708ac4b91fcf26b16ec098ec21c1e344ad3db"
+    }
+  ]
+}

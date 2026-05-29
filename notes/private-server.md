@@ -89,4 +89,8 @@ Current reference inputs:
 - schema bitstream: `notes/bap-schema-bitstream.md`
 
 Next server work should replace replayed BAP rows with generated rows one
-family at a time, using the capture as ground truth.
+family at a time, using the capture as ground truth. The first code layer for
+that is now `internal/bap/resource.go` for `0x7b` parent/child resources and
+`internal/bap/schema_bits.go` for the dense schema bitstreams inside child
+bodies; capture replay reserializes parsed `0x7b` frames through those models
+instead of writing the raw JSONL payload bytes directly.

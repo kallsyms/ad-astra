@@ -35,10 +35,19 @@ type capturedBAPFrame struct {
 	id          uint16
 	context     uint32
 	payload     []byte
+	resource    *ResourceList
 	hasTiming   bool
 	frameTS     float64
 	frameOrder  int
 	frameOffset int
+}
+
+type resourceReplayFrame struct {
+	ConnectionIndex int
+	Context         uint32
+	FrameOrder      int
+	FrameOffset     int
+	List            ResourceList
 }
 
 type captureReplaySession struct {
@@ -131,6 +140,15 @@ func loadCaptureReplay(path string) (*captureReplay, error) {
 				frameOrder:  rec.FrameOrder,
 				frameOffset: rec.FrameOffset,
 			}
+			if rec.ID == 0x7b {
+				// Older unit tests and ad hoc replay snippets use short marker
+				// payloads for 0x7b. Keep those raw, but attach the structured
+				// model whenever the payload is a real resource list.
+				list, err := ParseResourceListPayload(payload)
+				if err == nil {
+					frame.resource = &list
+				}
+			}
 			if rec.FrameTS != nil {
 				frame.frameTS = *rec.FrameTS
 				current.hasTimeline = true
@@ -187,6 +205,13 @@ func (f capturedBAPFrame) isEncrypted() bool {
 	}
 }
 
+func (f capturedBAPFrame) wirePayload() ([]byte, error) {
+	if f.resource == nil {
+		return f.payload, nil
+	}
+	return f.resource.MarshalPayload()
+}
+
 func (c *capturedBAPConnection) sortTimeline() {
 	sort.SliceStable(c.events, func(i, j int) bool {
 		a := c.events[i]
@@ -205,6 +230,26 @@ func (c *capturedBAPConnection) sortTimeline() {
 		}
 		return a.frameOffset < b.frameOffset
 	})
+}
+
+func (r *captureReplay) resourceFrames() []resourceReplayFrame {
+	var out []resourceReplayFrame
+	for i := range r.connections {
+		conn := &r.connections[i]
+		for _, frame := range conn.serverFrames {
+			if frame.id != 0x7b || frame.resource == nil {
+				continue
+			}
+			out = append(out, resourceReplayFrame{
+				ConnectionIndex: i,
+				Context:         frame.context,
+				FrameOrder:      frame.frameOrder,
+				FrameOffset:     frame.frameOffset,
+				List:            frame.resource.Clone(),
+			})
+		}
+	}
+	return out
 }
 
 func (r *captureReplay) newSession() *captureReplaySession {
@@ -588,7 +633,12 @@ func (s *Server) sendCaptureReplayClearResponse(conn net.Conn, remote string, st
 		slog.Info("bap capture replay clear miss", "remote", remote, "id", clientID, "name", bapMessageName(clientID))
 		return false
 	}
-	reply := clearBAPMessage(frame.id, frame.context, frame.payload)
+	payload, err := frame.wirePayload()
+	if err != nil {
+		slog.Warn("bap capture replay clear payload build failed", "remote", remote, "id", frame.id, "err", err)
+		return false
+	}
+	reply := clearBAPMessage(frame.id, frame.context, payload)
 	if _, err := conn.Write(reply); err != nil {
 		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
 		return false
@@ -599,8 +649,8 @@ func (s *Server) sendCaptureReplayClearResponse(conn net.Conn, remote string, st
 		"id", frame.id,
 		"name", bapMessageName(frame.id),
 		"context", frame.context,
-		"payload_len", len(frame.payload),
-		"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+		"payload_len", len(payload),
+		"payload_sha256_8", payloadDigestPrefixHex(payload),
 		"bytes", len(reply),
 		"hex", hex.EncodeToString(reply),
 	)
@@ -613,17 +663,22 @@ func (s *Server) sendCaptureReplayLoginResponse(conn net.Conn, remote string, st
 		slog.Info("bap capture replay clear miss", "remote", remote, "id", 0x19, "name", bapMessageName(0x19))
 		return false
 	}
-	crypto, cryptoOK, err := sessionCryptoFromLoginPayload(frame.payload, retailBAPTokenKey, retailBAPTokenMACKey)
+	payload, err := frame.wirePayload()
+	if err != nil {
+		slog.Warn("bap capture replay login payload build failed", "remote", remote, "err", err)
+		return false
+	}
+	crypto, cryptoOK, err := sessionCryptoFromLoginPayload(payload, retailBAPTokenKey, retailBAPTokenMACKey)
 	if err != nil {
 		slog.Warn("bap capture replay login crypto failed", "remote", remote, "err", err)
 		return false
 	}
 	if !cryptoOK {
-		slog.Warn("bap capture replay login crypto unavailable", "remote", remote, "payload_len", len(frame.payload))
+		slog.Warn("bap capture replay login crypto unavailable", "remote", remote, "payload_len", len(payload))
 		return false
 	}
 
-	reply := clearBAPMessage(frame.id, frame.context, frame.payload)
+	reply := clearBAPMessage(frame.id, frame.context, payload)
 	if _, err := conn.Write(reply); err != nil {
 		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
 		return false
@@ -636,8 +691,8 @@ func (s *Server) sendCaptureReplayLoginResponse(conn net.Conn, remote string, st
 		"id", frame.id,
 		"name", bapMessageName(frame.id),
 		"context", frame.context,
-		"payload_len", len(frame.payload),
-		"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+		"payload_len", len(payload),
+		"payload_sha256_8", payloadDigestPrefixHex(payload),
 		"bytes", len(reply),
 		"hex", hex.EncodeToString(reply),
 	)
@@ -678,7 +733,12 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 	}
 
 	for _, frame := range frames {
-		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, frame.payload)
+		payload, err := frame.wirePayload()
+		if err != nil {
+			slog.Warn("bap capture replay encrypted payload build failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay encrypted build failed", "remote", remote, "id", frame.id, "err", err)
 			return false
@@ -694,10 +754,10 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 			"id", frame.id,
 			"name", bapMessageName(frame.id),
 			"context", frame.context,
-			"payload_len", len(frame.payload),
-			"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
-			"payload_head", payloadHeadHex(frame.payload, 16),
-			"payload_tail", payloadTailHex(frame.payload, 16),
+			"payload_len", len(payload),
+			"payload_sha256_8", payloadDigestPrefixHex(payload),
+			"payload_head", payloadHeadHex(payload, 16),
+			"payload_tail", payloadTailHex(payload, 16),
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)

@@ -167,6 +167,10 @@ substructure handling or a cached decoded child path.
 
 - `tools/resolve_bap7b_descriptors.py`: static/live schema resolver and field
   dumper.
+- `internal/bap/resource.go`: Go model and serializer for the outer `0x7b`
+  parent/child resource-list envelope.
+- `internal/bap/schema_bits.go`: Go MSB-first bit reader/writer for schema
+  child bodies.
 - `internal/bap/server.go`: historical synthetic bit writers and accepted body
   constructors, especially the MSB-first `msbBitWriter`.
 - `notes/bap-packet-map.md`: current v1.24 packet map, runtime flow, and

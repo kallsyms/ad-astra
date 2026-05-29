@@ -1582,7 +1582,12 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 		)
 	}
 	for _, frame := range frames {
-		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, frame.payload)
+		payload, err := frame.wirePayload()
+		if err != nil {
+			slog.Warn("bap capture replay force payload build failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
 			return false
@@ -1598,10 +1603,10 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"id", frame.id,
 			"name", bapMessageName(frame.id),
 			"context", frame.context,
-			"payload_len", len(frame.payload),
-			"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
-			"payload_head", payloadHeadHex(frame.payload, 16),
-			"payload_tail", payloadTailHex(frame.payload, 16),
+			"payload_len", len(payload),
+			"payload_sha256_8", payloadDigestPrefixHex(payload),
+			"payload_head", payloadHeadHex(payload, 16),
+			"payload_tail", payloadTailHex(payload, 16),
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)
@@ -4168,28 +4173,25 @@ func variableBlobPayload(kind byte, id uint32, body []byte) []byte {
 }
 
 func emptyListPayload() []byte {
-	return make([]byte, 4)
+	return resourceListPayload(ResourceList{})
 }
 
 func oneRecordListPayload(accountIDs bool, flags byte) []byte {
-	payload := make([]byte, 25)
-	binary.BigEndian.PutUint32(payload[0:4], 1)
+	parent := ResourceParent{Flags: flags}
 	if accountIDs {
-		binary.BigEndian.PutUint32(payload[4:8], 1)
-		binary.BigEndian.PutUint64(payload[8:16], 1)
+		parent.Type = 1
+		parent.Key = 1
 	}
-	payload[20] = flags
-	return payload
+	return resourceListPayload(ResourceList{Parents: []ResourceParent{parent}})
 }
 
 func parentSnapshotPayload(parentType uint32, parentKey uint64, sequence uint32, flags byte) []byte {
-	payload := make([]byte, 25)
-	binary.BigEndian.PutUint32(payload[0:4], 1)
-	binary.BigEndian.PutUint32(payload[4:8], parentType)
-	binary.BigEndian.PutUint64(payload[8:16], parentKey)
-	binary.BigEndian.PutUint32(payload[16:20], sequence)
-	payload[20] = flags
-	return payload
+	return resourceListPayload(ResourceList{Parents: []ResourceParent{{
+		Type:     parentType,
+		Key:      parentKey,
+		Sequence: sequence,
+		Flags:    flags,
+	}}})
 }
 
 type childRecord struct {
@@ -4213,27 +4215,21 @@ const type4Class2ChildHeaderToken = 0x264e4bef
 const parent0Class1ChildHeaderToken = 0xa0a1bc80
 
 func parentSnapshotWithChildrenPayload(parentType uint32, parentKey uint64, sequence uint32, flags byte, children []childRecord) []byte {
-	payloadLen := 25
+	resourceChildren := make([]ResourceChild, 0, len(children))
 	for _, child := range children {
-		payloadLen += 16 + len(child.body)
+		resourceChildren = append(resourceChildren, ResourceChild{
+			Token: child.childType,
+			Key:   child.childKey,
+			Body:  child.body,
+		})
 	}
-	payload := make([]byte, payloadLen)
-	binary.BigEndian.PutUint32(payload[0:4], 1)
-	binary.BigEndian.PutUint32(payload[4:8], parentType)
-	binary.BigEndian.PutUint64(payload[8:16], parentKey)
-	binary.BigEndian.PutUint32(payload[16:20], sequence)
-	payload[20] = flags
-	binary.BigEndian.PutUint32(payload[21:25], uint32(len(children)))
-
-	offset := 25
-	for _, child := range children {
-		binary.BigEndian.PutUint32(payload[offset:offset+4], child.childType)
-		binary.BigEndian.PutUint64(payload[offset+4:offset+12], child.childKey)
-		binary.BigEndian.PutUint32(payload[offset+12:offset+16], uint32(len(child.body)))
-		copy(payload[offset+16:], child.body)
-		offset += 16 + len(child.body)
-	}
-	return payload
+	return resourceListPayload(ResourceList{Parents: []ResourceParent{{
+		Type:     parentType,
+		Key:      parentKey,
+		Sequence: sequence,
+		Flags:    flags,
+		Children: resourceChildren,
+	}}})
 }
 
 func type4Class2RawChildRecord() childRecord {

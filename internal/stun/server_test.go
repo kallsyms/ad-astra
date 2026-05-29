@@ -55,6 +55,26 @@ func TestDemonwareIPDiscoveryResponseUsesMappedSockAddr(t *testing.T) {
 	}
 }
 
+func TestDemonwareSignonNATProbeResponse(t *testing.T) {
+	got, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x01})
+	if !ok {
+		t.Fatal("expected signon NAT probe response")
+	}
+	want := []byte{
+		0x00, 0x01, 0x00, 0x01,
+		0x1d, 0x41, 0x95, 0xb6,
+		0xff, 0xdd, 0x76, 0xc3,
+		0xf6, 0xbc, 0xf6, 0xbc,
+	}
+	if string(got) != string(want) {
+		t.Fatalf("response = %x, want %x", got, want)
+	}
+
+	if _, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02}); ok {
+		t.Fatal("probe 0x00010002 should remain unanswered")
+	}
+}
+
 func TestDemonwareNATTraversalKeepAliveDetection(t *testing.T) {
 	keepAlive := []byte{
 		0x0e, 0x02, 0x00,

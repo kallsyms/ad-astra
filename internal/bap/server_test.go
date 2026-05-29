@@ -106,6 +106,22 @@ func TestEncryptedAppPushShape(t *testing.T) {
 	}
 }
 
+func TestCapturedServerInitiatedFramesFiltersResponseToForcedClient(t *testing.T) {
+	client := capturedBAPFrame{id: 0x0a, context: 12}
+	frames := []capturedBAPFrame{
+		{id: 0x7b, context: 2, payload: []byte{0xaa}},
+		{id: 0x0b, context: 12, payload: []byte{0xbb}},
+	}
+
+	got := capturedServerInitiatedFrames(client, frames)
+	if len(got) != 1 {
+		t.Fatalf("filtered frame count = %d, want 1", len(got))
+	}
+	if got[0].id != 0x7b || got[0].context != 2 || !bytes.Equal(got[0].payload, []byte{0xaa}) {
+		t.Fatalf("filtered frame = %#v, want 0x7b ctx2", got[0])
+	}
+}
+
 func TestParseRawPushHex(t *testing.T) {
 	push, err := parseRawPushHex("aabb")
 	if err != nil {

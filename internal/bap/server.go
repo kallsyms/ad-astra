@@ -20,19 +20,22 @@ import (
 const defaultMaxLoggedRead = 4096
 
 type Server struct {
-	Addr           string
-	MaxLoggedRead  int
-	PushMode       string
-	PushHex        string
-	PushTrigger    string
-	PushStartDelay time.Duration
-	PushDelay      time.Duration
-	PushCadence    string
-	ZeroAResponse  string
-	ZeroATrigger   string
-	ZeroADelay     time.Duration
-	ZeroAOrder     string
-	ReplayCapture  string
+	Addr                       string
+	MaxLoggedRead              int
+	PushMode                   string
+	PushHex                    string
+	PushTrigger                string
+	PushStartDelay             time.Duration
+	PushDelay                  time.Duration
+	PushCadence                string
+	ZeroAResponse              string
+	ZeroATrigger               string
+	ZeroADelay                 time.Duration
+	ZeroAOrder                 string
+	ReplayCapture              string
+	ReplayForceAfterKeepalive  int
+	ReplayForceAfterKeepalives []int
+	ReplayForceServerOnly      bool
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -294,7 +297,10 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 	logArgs = append(logArgs, stage20GeneratedRequestLogAttrs(payload)...)
 	slog.Info("bap encrypted message", logArgs...)
 	if state.replay != nil {
-		if s.sendCaptureReplayEncryptedResponses(conn, remote, state, msgID, context) {
+		if s.sendCaptureReplayEncryptedResponses(conn, remote, state, msgID, context, payload) {
+			if msgID == 0xfa {
+				s.maybeForceCaptureReplayAfterKeepalive(conn, remote, state, keepaliveIndex)
+			}
 			return
 		}
 	}
@@ -367,6 +373,9 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 		s.sendPendingZeroAResponse(conn, remote, state)
 	}
 	s.maybeSendPush(conn, remote, state, msgID, 0)
+	if msgID == 0xfa {
+		s.maybeForceCaptureReplayAfterKeepalive(conn, remote, state, keepaliveIndex)
+	}
 	if msgID == 0xfa && len(state.pendingZeroAReplies) > 0 && s.zeroAOrder() == "after-pushes" {
 		if state.pushSent || pushMode(s.PushMode) == "" || triggerSpecificPushPlansComplete(pushMode(s.PushMode), s.PushTrigger, state) {
 			s.sendPendingZeroAResponse(conn, remote, state)
@@ -1520,6 +1529,160 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 	return true
 }
 
+func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote string, state *bapConnState, keepaliveIndex int) bool {
+	if state.replay == nil || !s.shouldForceCaptureReplayAfterKeepalive(keepaliveIndex) {
+		return false
+	}
+
+	exchange, ok := state.replay.forceNextEncryptedExchange()
+	if !ok {
+		slog.Info("bap capture replay force miss",
+			"remote", remote,
+			"keepalive_index", keepaliveIndex,
+		)
+		return false
+	}
+
+	slog.Info("bap capture replay force exchange",
+		"remote", remote,
+		"keepalive_index", keepaliveIndex,
+		"captured_client_id", exchange.clientFrame.id,
+		"captured_client_name", bapMessageName(exchange.clientFrame.id),
+		"captured_client_context", exchange.clientFrame.context,
+		"captured_client_count", len(exchange.clientFrames),
+		"server_frame_count", len(exchange.serverFrames),
+		"server_only", s.ReplayForceServerOnly,
+	)
+
+	frames := exchange.serverFrames
+	if s.ReplayForceServerOnly {
+		var responseExchanges []forcedCapturedExchange
+		frames, responseExchanges = splitCapturedForcedFramesForClients(exchange.allClientFrames(), frames)
+		state.replay.queueForcedResponseExchanges(responseExchanges)
+		queuedResponseFrameCount := 0
+		for _, responseExchange := range responseExchanges {
+			queuedResponseFrameCount += len(responseExchange.serverFrames)
+		}
+		if len(frames) == 0 {
+			slog.Info("bap capture replay force skipped",
+				"remote", remote,
+				"keepalive_index", keepaliveIndex,
+				"reason", "no_server_initiated_frames",
+				"queued_response_exchange_count", len(responseExchanges),
+				"queued_response_frame_count", queuedResponseFrameCount,
+			)
+			return false
+		}
+		slog.Info("bap capture replay force filtered",
+			"remote", remote,
+			"keepalive_index", keepaliveIndex,
+			"forced_frame_count", len(frames),
+			"queued_response_exchange_count", len(responseExchanges),
+			"queued_response_frame_count", queuedResponseFrameCount,
+		)
+	}
+	for _, frame := range frames {
+		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, frame.payload)
+		if err != nil {
+			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		if _, err := conn.Write(reply); err != nil {
+			slog.Warn("bap capture replay force write failed", "remote", remote, "id", frame.id, "err", err)
+			return false
+		}
+		state.recordServerMessage(frame.id)
+		state.noteCapturedServerFrame(frame)
+		slog.Info("bap capture replay force sent",
+			"remote", remote,
+			"id", frame.id,
+			"name", bapMessageName(frame.id),
+			"context", frame.context,
+			"payload_len", len(frame.payload),
+			"payload_sha256_8", payloadDigestPrefixHex(frame.payload),
+			"payload_head", payloadHeadHex(frame.payload, 16),
+			"payload_tail", payloadTailHex(frame.payload, 16),
+			"bytes", len(reply),
+			"hex", hex.EncodeToString(reply),
+		)
+	}
+	return true
+}
+
+func (s *Server) shouldForceCaptureReplayAfterKeepalive(keepaliveIndex int) bool {
+	if s.ReplayForceAfterKeepalive > 0 && keepaliveIndex == s.ReplayForceAfterKeepalive {
+		return true
+	}
+	for _, target := range s.ReplayForceAfterKeepalives {
+		if target > 0 && keepaliveIndex == target {
+			return true
+		}
+	}
+	return false
+}
+
+func capturedServerInitiatedFrames(clientFrame capturedBAPFrame, frames []capturedBAPFrame) []capturedBAPFrame {
+	out, _ := splitCapturedForcedFrames(clientFrame, frames)
+	return out
+}
+
+func splitCapturedForcedFrames(clientFrame capturedBAPFrame, frames []capturedBAPFrame) ([]capturedBAPFrame, []capturedBAPFrame) {
+	serverInitiated, responseExchanges := splitCapturedForcedFramesForClients([]capturedBAPFrame{clientFrame}, frames)
+	var responses []capturedBAPFrame
+	for _, exchange := range responseExchanges {
+		responses = append(responses, exchange.serverFrames...)
+	}
+	return serverInitiated, responses
+}
+
+func splitCapturedForcedFramesForClients(clientFrames []capturedBAPFrame, frames []capturedBAPFrame) ([]capturedBAPFrame, []forcedCapturedExchange) {
+	serverInitiated := make([]capturedBAPFrame, 0, len(frames))
+	responseByClient := make(map[int][]capturedBAPFrame)
+	activeResponseIndex := -1
+	for _, frame := range frames {
+		responseIndex := -1
+		for i, clientFrame := range clientFrames {
+			if capturedFrameRespondsToClient(clientFrame, frame) {
+				responseIndex = i
+				break
+			}
+		}
+		if responseIndex >= 0 {
+			responseByClient[responseIndex] = append(responseByClient[responseIndex], frame)
+			activeResponseIndex = responseIndex
+		} else if activeResponseIndex >= 0 {
+			responseByClient[activeResponseIndex] = append(responseByClient[activeResponseIndex], frame)
+		} else {
+			serverInitiated = append(serverInitiated, frame)
+		}
+	}
+
+	responseExchanges := make([]forcedCapturedExchange, 0, len(responseByClient))
+	for i, clientFrame := range clientFrames {
+		responseFrames := responseByClient[i]
+		if len(responseFrames) == 0 && capturedBAPResponseID(clientFrame.id) != 0 {
+			continue
+		}
+		responseExchanges = append(responseExchanges, forcedCapturedExchange{
+			clientFrame:  clientFrame,
+			clientFrames: []capturedBAPFrame{clientFrame},
+			serverFrames: responseFrames,
+		})
+	}
+	return serverInitiated, responseExchanges
+}
+
+func capturedFrameRespondsToClient(clientFrame, serverFrame capturedBAPFrame) bool {
+	replyID := capturedBAPResponseID(clientFrame.id)
+	if replyID == 0 || serverFrame.id != replyID {
+		return false
+	}
+	if capturedResponseUsesClientContext(clientFrame.id) && serverFrame.context != clientFrame.context {
+		return false
+	}
+	return true
+}
+
 type appPush struct {
 	bapID      uint16
 	appID      uint32
@@ -1533,6 +1696,12 @@ func (state *bapConnState) recordClientMessage(id uint16) {
 
 func (state *bapConnState) recordServerMessage(id uint16) {
 	state.serverMessages = append(state.serverMessages, id)
+}
+
+func (state *bapConnState) noteCapturedServerFrame(frame capturedBAPFrame) {
+	if frame.id == 0x7b && frame.context >= state.nextPushSeq {
+		state.nextPushSeq = frame.context + 1
+	}
 }
 
 var knownPushModes = []string{

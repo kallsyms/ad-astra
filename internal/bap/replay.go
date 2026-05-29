@@ -2,6 +2,7 @@ package bap
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -41,10 +42,30 @@ type capturedBAPFrame struct {
 }
 
 type captureReplaySession struct {
-	capture     *captureReplay
-	conn        *capturedBAPConnection
-	serverIndex int
-	eventIndex  int
+	capture                *captureReplay
+	conn                   *capturedBAPConnection
+	serverIndex            int
+	eventIndex             int
+	pendingForcedResponses []forcedCapturedExchange
+	contextRewrites        map[capturedResponseKey]uint32
+}
+
+type forcedCapturedExchange struct {
+	clientFrame  capturedBAPFrame
+	clientFrames []capturedBAPFrame
+	serverFrames []capturedBAPFrame
+}
+
+func (e forcedCapturedExchange) allClientFrames() []capturedBAPFrame {
+	if len(e.clientFrames) > 0 {
+		return e.clientFrames
+	}
+	return []capturedBAPFrame{e.clientFrame}
+}
+
+type capturedResponseKey struct {
+	id      uint16
+	context uint32
 }
 
 func loadCaptureReplay(path string) (*captureReplay, error) {
@@ -206,15 +227,18 @@ func (s *captureReplaySession) clearResponse(clientID uint16) (capturedBAPFrame,
 	return capturedBAPFrame{}, false
 }
 
-func (s *captureReplaySession) framesForClient(clientID uint16, context uint32) ([]capturedBAPFrame, bool) {
+func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {
 	if s.conn == nil {
 		s.selectConnection(clientID)
 	}
 	if s.conn == nil {
 		return nil, false
 	}
+	if frames, ok := s.takePendingForcedResponseFrames(clientID, context, payload); ok {
+		return frames, true
+	}
 	if s.conn.hasTimeline {
-		return s.framesForClientTimeline(clientID, context)
+		return s.framesForClientTimeline(clientID, context, payload)
 	}
 
 	replyID := capturedBAPResponseID(clientID)
@@ -237,21 +261,20 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32) 
 	return nil, false
 }
 
-func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context uint32) ([]capturedBAPFrame, bool) {
+func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {
 	if s.conn == nil {
 		return nil, false
 	}
-	contextMustMatch := capturedResponseUsesClientContext(clientID)
 	matchIndex := -1
 	for i := s.eventIndex; i < len(s.conn.events); i++ {
 		frame := s.conn.events[i]
 		if frame.direction != "client_to_server" {
 			continue
 		}
-		if frame.id != clientID {
-			continue
+		if capturedClientSearchStopsAt(clientID, frame) {
+			break
 		}
-		if contextMustMatch && frame.context != context {
+		if !capturedClientFrameMatches(frame, clientID, context, payload) {
 			continue
 		}
 		matchIndex = i
@@ -261,6 +284,7 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 		return nil, false
 	}
 
+	s.noteCapturedClientContext(s.conn.events[matchIndex], context)
 	s.eventIndex = matchIndex + 1
 	var out []capturedBAPFrame
 	for s.eventIndex < len(s.conn.events) {
@@ -269,11 +293,221 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 			break
 		}
 		if frame.isEncrypted() {
-			out = append(out, frame)
+			if rewritten, ok := s.rewriteCapturedServerFrame(frame); ok {
+				out = append(out, rewritten)
+			}
 		}
 		s.eventIndex++
 	}
 	return out, true
+}
+
+func (s *captureReplaySession) forceNextEncryptedExchange() (forcedCapturedExchange, bool) {
+	if s.conn == nil {
+		return forcedCapturedExchange{}, false
+	}
+
+	clientIndex := -1
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction == "client_to_server" && frame.isEncrypted() {
+			clientIndex = i
+			break
+		}
+	}
+	if clientIndex < 0 {
+		return forcedCapturedExchange{}, false
+	}
+
+	s.eventIndex = clientIndex
+	var clientFrames []capturedBAPFrame
+	for s.eventIndex < len(s.conn.events) {
+		frame := s.conn.events[s.eventIndex]
+		if frame.direction != "client_to_server" {
+			break
+		}
+		if frame.isEncrypted() {
+			clientFrames = append(clientFrames, frame)
+		}
+		s.eventIndex++
+	}
+	if len(clientFrames) == 0 {
+		return forcedCapturedExchange{}, false
+	}
+
+	var serverFrames []capturedBAPFrame
+	for s.eventIndex < len(s.conn.events) {
+		frame := s.conn.events[s.eventIndex]
+		if frame.direction == "client_to_server" {
+			break
+		}
+		if frame.isEncrypted() {
+			serverFrames = append(serverFrames, frame)
+		}
+		s.eventIndex++
+	}
+	if len(serverFrames) == 0 {
+		return forcedCapturedExchange{}, false
+	}
+	return forcedCapturedExchange{
+		clientFrame:  clientFrames[0],
+		clientFrames: clientFrames,
+		serverFrames: serverFrames,
+	}, true
+}
+
+func (s *captureReplaySession) queueForcedResponseFrames(clientFrame capturedBAPFrame, frames []capturedBAPFrame) {
+	if len(frames) == 0 {
+		return
+	}
+	s.pendingForcedResponses = append(s.pendingForcedResponses, forcedCapturedExchange{
+		clientFrame:  clientFrame,
+		serverFrames: append([]capturedBAPFrame(nil), frames...),
+	})
+}
+
+func (s *captureReplaySession) queueForcedResponseExchanges(exchanges []forcedCapturedExchange) {
+	for _, exchange := range exchanges {
+		if len(exchange.serverFrames) == 0 && capturedBAPResponseID(exchange.clientFrame.id) != 0 {
+			continue
+		}
+		if len(exchange.serverFrames) == 0 {
+			s.pendingForcedResponses = append(s.pendingForcedResponses, forcedCapturedExchange{
+				clientFrame:  exchange.clientFrame,
+				clientFrames: append([]capturedBAPFrame(nil), exchange.allClientFrames()...),
+			})
+			continue
+		}
+		s.queueForcedResponseFrames(exchange.clientFrame, exchange.serverFrames)
+	}
+}
+
+func (s *captureReplaySession) takePendingForcedResponseFrames(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {
+	for i, exchange := range s.pendingForcedResponses {
+		if !capturedClientFrameMatches(exchange.clientFrame, clientID, context, payload) {
+			continue
+		}
+
+		s.noteCapturedClientContext(exchange.clientFrame, context)
+		frames := make([]capturedBAPFrame, 0, len(exchange.serverFrames))
+		for _, frame := range exchange.serverFrames {
+			if rewritten, ok := s.rewriteCapturedServerFrame(frame); ok {
+				frames = append(frames, rewritten)
+			}
+		}
+		s.pendingForcedResponses = append(s.pendingForcedResponses[:i], s.pendingForcedResponses[i+1:]...)
+		return frames, true
+	}
+	return nil, false
+}
+
+func capturedClientSearchStopsAt(clientID uint16, frame capturedBAPFrame) bool {
+	if frame.id == clientID {
+		return false
+	}
+	switch clientID {
+	case 0xfa:
+		return frame.id != 0xfa
+	default:
+		return false
+	}
+}
+
+func capturedClientFrameMatches(frame capturedBAPFrame, clientID uint16, context uint32, payload []byte) bool {
+	if frame.id != clientID {
+		return false
+	}
+	if !capturedClientPayloadsMatch(clientID, frame.payload, payload) {
+		return false
+	}
+	if frame.context == context {
+		return true
+	}
+	if capturedBAPResponseID(clientID) == 0 {
+		return true
+	}
+	if !capturedResponseUsesClientContext(clientID) {
+		return true
+	}
+	if clientID == 0x0a && (len(frame.payload) > 0 || len(payload) > 0) {
+		return capturedZeroAPayloadsMatch(frame.payload, payload)
+	}
+	if len(frame.payload) > 0 || len(payload) > 0 {
+		return bytes.Equal(frame.payload, payload)
+	}
+	return capturedClientAllowsEmptyPayloadContextShift(clientID)
+}
+
+func capturedClientPayloadsMatch(clientID uint16, capturedPayload, livePayload []byte) bool {
+	switch clientID {
+	case 0x0a:
+		return capturedZeroAPayloadsMatch(capturedPayload, livePayload)
+	default:
+		return true
+	}
+}
+
+func capturedZeroAPayloadsMatch(capturedPayload, livePayload []byte) bool {
+	if len(capturedPayload) < 2 || len(livePayload) < 2 {
+		return bytes.Equal(capturedPayload, livePayload)
+	}
+	capturedToken := binary.BigEndian.Uint16(capturedPayload[:2])
+	liveToken := binary.BigEndian.Uint16(livePayload[:2])
+	if capturedToken != liveToken {
+		return false
+	}
+	switch capturedToken {
+	case 0x02bd, 0x02be:
+		return len(capturedPayload) == len(livePayload)
+	default:
+		return true
+	}
+}
+
+func capturedClientAllowsEmptyPayloadContextShift(clientID uint16) bool {
+	switch clientID {
+	case 0xfa:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *captureReplaySession) noteCapturedClientContext(frame capturedBAPFrame, liveContext uint32) {
+	if !capturedResponseUsesClientContext(frame.id) {
+		return
+	}
+	replyID := capturedBAPResponseID(frame.id)
+	if replyID == 0 {
+		return
+	}
+	if s.contextRewrites == nil {
+		s.contextRewrites = make(map[capturedResponseKey]uint32)
+	}
+	s.contextRewrites[capturedResponseKey{id: replyID, context: frame.context}] = liveContext
+}
+
+func (s *captureReplaySession) rewriteCapturedServerFrame(frame capturedBAPFrame) (capturedBAPFrame, bool) {
+	if len(s.contextRewrites) == 0 {
+		return frame, !capturedServerResponseUsesClientContext(frame.id)
+	}
+	key := capturedResponseKey{id: frame.id, context: frame.context}
+	context, ok := s.contextRewrites[key]
+	if !ok {
+		return frame, !capturedServerResponseUsesClientContext(frame.id)
+	}
+	frame.context = context
+	delete(s.contextRewrites, key)
+	return frame, true
+}
+
+func capturedServerResponseUsesClientContext(serverID uint16) bool {
+	switch serverID {
+	case 0x07, 0x0b, 0x0d, 0x13, 0x16, 0x18, 0x1a, 0x1f, 0x21, 0x2b, 0x7a, 0xfb, 0x12f:
+		return true
+	default:
+		return false
+	}
 }
 
 func (s *captureReplaySession) selectConnection(firstClientID uint16) {
@@ -312,6 +546,8 @@ func capturedBAPResponseID(clientID uint16) uint16 {
 		return 0x0b
 	case 0x0c:
 		return 0x0d
+	case 0x10:
+		return 0x11
 	case 0x12:
 		return 0x13
 	case 0x15:
@@ -420,8 +656,8 @@ func clearBAPMessage(msgID uint16, context uint32, payload []byte) []byte {
 	return out
 }
 
-func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote string, state *bapConnState, clientID uint16, context uint32) bool {
-	frames, ok := state.replay.framesForClient(clientID, context)
+func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote string, state *bapConnState, clientID uint16, context uint32, payload []byte) bool {
+	frames, ok := state.replay.framesForClient(clientID, context, payload)
 	if !ok {
 		slog.Info("bap capture replay encrypted miss",
 			"remote", remote,
@@ -430,6 +666,15 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 			"context", context,
 		)
 		return false
+	}
+	if len(frames) == 0 {
+		slog.Info("bap capture replay encrypted deferred",
+			"remote", remote,
+			"id", clientID,
+			"name", bapMessageName(clientID),
+			"context", context,
+		)
+		return true
 	}
 
 	for _, frame := range frames {
@@ -443,6 +688,7 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 			return false
 		}
 		state.recordServerMessage(frame.id)
+		state.noteCapturedServerFrame(frame)
 		slog.Info("bap capture replay encrypted sent",
 			"remote", remote,
 			"id", frame.id,

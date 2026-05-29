@@ -1,6 +1,8 @@
 package signon
 
 import (
+	"bytes"
+	"encoding/binary"
 	"net"
 	"testing"
 
@@ -79,6 +81,124 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	assertVarint(t, success[6], 7, 10000)
 	assertBytesField(t, success[7], 9)
 	assertVarint(t, success[8], 11, 172800)
+}
+
+func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
+	const baseURL = "http://127.0.0.1:8080"
+	const path = "/m"
+	resp := SuccessResponse(Options{
+		BAPIP:                net.IPv4(127, 0, 0, 1),
+		BAPPort:              10000,
+		RetailContent:        true,
+		RetailContentBaseURL: baseURL,
+		RetailContentPath:    path,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	config, err := wire.Parse(root[2].Bytes)
+	if err != nil {
+		t.Fatalf("parse retail content config: %v", err)
+	}
+	payload := config[2].Bytes
+	idx := bytes.Index(payload, []byte(baseURL))
+	if idx < 4 {
+		t.Fatalf("override base URL not found in retail content config")
+	}
+	if bytes.Contains(payload, []byte(retailContentBaseURL)) {
+		t.Fatalf("default retail content base URL still present")
+	}
+	if bytes.Contains(payload, []byte(retailContentPath)) {
+		t.Fatalf("default retail content path still present")
+	}
+	if got := binary.BigEndian.Uint32(payload[idx-4 : idx]); got != uint32(len(baseURL)) {
+		t.Fatalf("override base URL length prefix = %d, want %d", got, len(baseURL))
+	}
+	pathIdx := bytes.Index(payload, []byte(path))
+	if pathIdx < 4 {
+		t.Fatalf("override path not found in retail content config")
+	}
+	if got := binary.BigEndian.Uint32(payload[pathIdx-4 : pathIdx]); got != uint32(len(path)) {
+		t.Fatalf("override path length prefix = %d, want %d", got, len(path))
+	}
+}
+
+func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
+	resp := SuccessResponse(Options{
+		SessionBlob:        []byte("local-authority"),
+		BAPIP:              net.IPv4(127, 0, 0, 1),
+		BAPPort:            10000,
+		RetailContent:      true,
+		RetailLocalSession: true,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	success, err := wire.Parse(root[1].Bytes)
+	if err != nil {
+		t.Fatalf("parse success: %v", err)
+	}
+	assertBytesEqual(t, success[1], 2, decodeRetailB64(retailBAPTokenKeyB64))
+	assertBytesEqual(t, success[2], 3, decodeRetailB64(retailBAPTokenMACKeyB64))
+	assertBytesEqual(t, success[3], 4, []byte("local-authority"))
+}
+
+func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T) {
+	resp := SuccessResponse(Options{
+		ContentVersion: "test-version",
+		SessionBlob:    []byte("local-authority"),
+		BAPIP:          net.IPv4(127, 0, 0, 1),
+		BAPPort:        10000,
+		RetailKeys:     true,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertFieldCount(t, root, 5)
+	assertVarint(t, root[0], 1, 0)
+	assertBytesField(t, root[1], 2)
+	assertVarint(t, root[2], 5, 1)
+	assertBytesEqual(t, root[3], 6, []byte("test-version"))
+
+	success, err := wire.Parse(root[1].Bytes)
+	if err != nil {
+		t.Fatalf("parse success: %v", err)
+	}
+	assertBytesEqual(t, success[1], 2, decodeRetailB64(retailBAPTokenKeyB64))
+	assertBytesEqual(t, success[2], 3, decodeRetailB64(retailBAPTokenMACKeyB64))
+	assertBytesEqual(t, success[3], 4, []byte("local-authority"))
+}
+
+func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *testing.T) {
+	resp := SuccessResponse(Options{
+		ContentVersion: "test-version",
+		SessionBlob:    []byte("local-authority"),
+		BAPIP:          net.IPv4(127, 0, 0, 1),
+		BAPPort:        10000,
+		RetailKeys:     true,
+		RetailRoot:     true,
+	})
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertFieldCount(t, root, 9)
+	assertVarint(t, root[0], 1, 0)
+	assertBytesField(t, root[1], 2)
+	assertVarint(t, root[2], 5, 10441370370567307264)
+	assertBytesEqual(t, root[3], 6, []byte("test-version"))
+	assertVarint(t, root[4], 8, 8)
+	assertBytesField(t, root[5], 10)
+	assertVarint(t, root[6], 12, 1779866995)
+	assertBytesEqual(t, root[7], 13, []byte("ProdRetail:500"))
+	assertVarint(t, root[8], 14, 1803707146)
 }
 
 func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {

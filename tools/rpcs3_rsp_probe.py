@@ -941,6 +941,134 @@ def dump_bap7b_parent_state(s: Snapshot) -> None:
         print("    none")
 
 
+def dump_bap7b_child_header(s: Snapshot, label: str, ptr: int) -> tuple[int, int, int]:
+    if invalid_ptr(ptr):
+        print(f"  {label}=0x{ptr:08x} invalid")
+        return 0, 0, 0
+    data = s.mem(ptr, 0x40)
+    token = be32(data, 0)
+    key = be64(data, 4)
+    payload_len = be32(data, 0x0C)
+    print(
+        f"  {label}=0x{ptr:08x} token=0x{token:08x} "
+        f"key=0x{key:016x} payload_len=0x{payload_len:x}"
+    )
+    hexdump(f"  {label}", ptr, data[:0x20])
+    return token, key, payload_len
+
+
+def dump_bap7b_child_apply(s: Snapshot) -> None:
+    pc = s.reg(64)
+    v124_to_base_pc = {
+        0x005B40E8: 0x0051C6AC,
+        0x005B4190: 0x0051C744,
+        0x005B4210: 0x0051C7D4,
+        0x0047DCC8: 0x0041B9EC,
+        0x0047DDA4: 0x0041BAC8,
+        0x0047DDA8: 0x0041BACC,
+        0x0047DF64: 0x0041BC80,
+        0x0047DF74: 0x0041BC8C,
+        0x0047DFA8: 0x0041BCC4,
+        0x0047DFE0: 0x0041BCFC,
+    }
+    base_pc = v124_to_base_pc.get(pc, pc)
+    labels = {
+        0x0051C6AC: "child applicator entry",
+        0x0051C744: "zero-length child delete callsite",
+        0x0051C7D4: "nonzero child apply callsite",
+        0x0041B9EC: "child payload apply entry",
+        0x0041BAC8: "child token class lookup callsite",
+        0x0041BACC: "child token class lookup returned",
+        0x0041BC80: "child schema decode callsite",
+        0x0041BC8C: "decoded row key verification",
+        0x0041BCC4: "new-row notification callsite",
+        0x0041BCFC: "existing-row update callsite",
+    }
+    reg_ids = tuple(range(3, 13)) + tuple(range(19, 32))
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    label = labels.get(base_pc, "")
+    if pc != base_pc and label:
+        label = f"v124 {label}"
+    print(f"  pc=0x{pc:08x} {label} lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}")
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    manager = 0
+    parent_type = 0
+    parent_key_ptr = 0
+    child_header_ptr = 0
+    payload_ptr = 0
+    payload_len = 0
+
+    if base_pc == 0x0051C744:
+        manager = regs[3]
+        parent_type = regs[29]
+        parent_key_ptr = regs[30]
+        child_header_ptr = s.reg(1) + 0x70
+    elif base_pc == 0x0051C7D4:
+        manager = regs[3]
+        parent_type = regs[4]
+        parent_key_ptr = regs[5]
+        child_header_ptr = regs[6]
+        payload_ptr = regs[7]
+    elif base_pc == 0x0041B9EC:
+        manager = regs[3]
+        parent_type = regs[4]
+        parent_key_ptr = regs[5]
+        child_header_ptr = regs[6]
+        payload_ptr = regs[7]
+    elif 0x0041BA00 <= base_pc < 0x0041BD08:
+        manager = regs[19]
+        parent_type = regs[24]
+        parent_key_ptr = regs[23]
+        payload_ptr = regs[27]
+        if base_pc <= 0x0041BACC:
+            child_header_ptr = regs[26]
+
+    if not invalid_ptr(parent_key_ptr):
+        print(
+            f"  parent type={parent_type} key_ptr=0x{parent_key_ptr:08x} "
+            f"key=0x{be64(s.mem(parent_key_ptr, 8)):016x}"
+        )
+    if not invalid_ptr(child_header_ptr):
+        _token, _key, payload_len = dump_bap7b_child_header(s, "child-header", child_header_ptr)
+    elif base_pc >= 0x0041BB20:
+        print(
+            f"  late child state class={regs[29]} schema_handle=0x{regs[30]:08x} "
+            f"row=0x{regs[28]:08x} child_key=0x{regs[27]:016x} stride=0x{regs[26]:x}"
+        )
+    if base_pc == 0x0041BACC:
+        print(f"  class_lookup_result=0x{regs[3]:08x}")
+    if not invalid_ptr(payload_ptr):
+        size = min(payload_len if payload_len else 0x80, 0x100)
+        hexdump("  child-payload", payload_ptr, s.mem(payload_ptr, size))
+    if not invalid_ptr(manager):
+        print("  matching parent descriptors:")
+        shown = 0
+        parent_key = be64(s.mem(parent_key_ptr, 8)) if not invalid_ptr(parent_key_ptr) else None
+        for index in range(0x9D):
+            entry = manager + index * 0x38 + 0x40
+            entry_type = s.read8(entry)
+            key = be64(s.mem(entry + 0x18, 8))
+            if entry_type != (parent_type & 0xFF) and key != parent_key:
+                continue
+            state = s.read8(entry + 0x20)
+            sequence = s.read32(entry + 0x34)
+            classes = []
+            for child_class in range(4):
+                class_base = entry + 2 + child_class * 4
+                first = s.read16(class_base)
+                count = s.read16(class_base + 2)
+                classes.append(f"c{child_class}:first=0x{first:04x},count=0x{count:04x}")
+            print(
+                f"    index={index:03d} desc=0x{entry:08x} type={entry_type} "
+                f"key=0x{key:016x} state=0x{state:02x} seq=0x{sequence:08x} "
+                + " ".join(classes)
+            )
+            shown += 1
+        if shown == 0:
+            print("    none")
+
+
 def dump_raw_producer(s: Snapshot) -> None:
     pc = s.reg(64)
     reg_ids = tuple(range(3, 13)) + tuple(range(24, 32))
@@ -1215,6 +1343,7 @@ def dump_generated_request_builder(s: Snapshot) -> None:
     reg_ids = tuple(range(3, 13)) + tuple(range(24, 32))
     regs = {rid: s.reg(rid) for rid in reg_ids}
     pc = s.reg(64)
+    lr = s.reg(67)
     sp = s.reg(1)
     labels = {
         0x004125D8: "token-load-02bd",
@@ -1225,14 +1354,77 @@ def dump_generated_request_builder(s: Snapshot) -> None:
         0x0041275C: "token-init-call-02be",
         0x00412848: "submit-call-02be",
         0x00414DA4: "generated-submit-helper-entry",
+        0x002AAC34: "v124-02bd02be-owner-enabled-result",
+        0x002AAC40: "v124-02bd-input0-present-check",
+        0x002AAC44: "v124-02bd-input0-missing-branch",
+        0x002AAC68: "v124-02bd-payload-copy-call",
+        0x002AAC70: "v124-02bd-copy-failed-branch",
+        0x002AAC78: "v124-call-builder-02bd",
+        0x002AAC80: "v124-02be-input1-present-check",
+        0x002AAC84: "v124-02be-input1-missing-branch",
+        0x002AACA8: "v124-02be-payload-copy-call",
+        0x002AACB0: "v124-02be-copy-failed-branch",
+        0x002AACB8: "v124-call-builder-02be",
+        0x002AFFF4: "v124-call-builder-01f7-arg",
+        0x002AFFF8: "v124-call-builder-01f7",
+        0x0035CECC: "v124-call-builder-0068-wrapper",
+        0x0035CEEC: "v124-call-builder-00cd-wrapper",
+        0x00361C24: "v124-0069-index-valid-check",
+        0x00361C28: "v124-0069-index-invalid-branch",
+        0x00361C30: "v124-call-builder-0069-primary",
+        0x00369010: "v124-0069-secondary-state",
+        0x00369018: "v124-call-builder-0069-secondary",
+        0x0036C84C: "v124-call-wrapper-00cd",
+        0x0036FE30: "v124-call-wrapper-0068",
+        0x00781050: "v124-call-builder-01f8",
+        0x004718B4: "v124-token-load-00ce",
+        0x004719A0: "v124-submit-call-00ce",
+        0x004715F8: "v124-token-load-0068",
+        0x004716FC: "v124-submit-call-0068",
+        0x00471758: "v124-token-load-0069",
+        0x0047185C: "v124-submit-call-0069",
+        0x004719F8: "v124-token-load-00cd",
+        0x00471AE4: "v124-submit-call-00cd",
+        0x00472420: "v124-token-load-01f8",
+        0x0047250C: "v124-submit-call-01f8",
+        0x004722C4: "v124-token-load-01f7",
+        0x004723C8: "v124-submit-call-01f7",
+        0x00472814: "v124-token-load-02bd",
+        0x00472918: "v124-submit-call-02bd",
+        0x00472984: "v124-token-load-02be",
+        0x00472A84: "v124-submit-call-02be",
+        0x0047676C: "v124-generated-submit-helper",
     }
+    submit_callers = {
+        0x00471458: "v124-submit-caller-01f5",
+        0x0047159C: "v124-submit-caller-01f6",
+        0x004716FC: "v124-submit-caller-0068",
+        0x0047185C: "v124-submit-caller-0069",
+        0x004719A0: "v124-submit-caller-00ce",
+        0x00471AE4: "v124-submit-caller-00cd",
+        0x004723C8: "v124-submit-caller-01f7",
+        0x0047250C: "v124-submit-caller-01f8",
+        0x00472918: "v124-submit-caller-02bd",
+        0x00472A84: "v124-submit-caller-02be",
+    }
+    caller = (lr - 4) & 0xFFFFFFFF
     print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
     print(
         f"  generated request builder pc=0x{pc:08x} label={labels.get(pc, 'unknown')} "
-        f"r1=0x{sp:08x} lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+        f"r1=0x{sp:08x} lr=0x{lr:08x} ctr=0x{s.reg(68):08x} "
+        f"submit_caller=0x{caller:08x} submit_label={submit_callers.get(caller, 'unknown')}"
     )
+    hexdump("  stack +0x70", sp + 0x70, s.mem(sp + 0x70, 0x60))
+    hexdump("  stack +0xd0", sp + 0xD0, s.mem(sp + 0xD0, 0x60))
     hexdump("  stack +0x500", sp + 0x500, s.mem(sp + 0x500, 0x60))
-    hexdump("  stack +0x990", sp + 0x990, s.mem(sp + 0x990, 0x60))
+    hexdump("  stack +0xab0", sp + 0xAB0, s.mem(sp + 0xAB0, 0x60))
+    seen: set[int] = set()
+    for rid in (3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31):
+        ptr = regs.get(rid, 0)
+        if ptr in seen or invalid_ptr(ptr) or ptr < 0x10000:
+            continue
+        seen.add(ptr)
+        hexdump(f"  r{rid}-pointed", ptr, s.mem(ptr, 0x40))
 
 
 def dump_generated_virtual_call(s: Snapshot) -> None:
@@ -7114,6 +7306,16 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00327E40, "stage task cleanup/transition callsite", dump_owner_stage_switch),
         Breakpoint(0x00327E70, "stage task aggregator return", dump_owner_stage_switch),
     ],
+    "task-transition-v124": [
+        Breakpoint(0x00355D54, "1.24 task transition helper entry", dump_owner_stage_switch),
+        Breakpoint(0x00356494, "1.24 task transition wrapper", dump_owner_stage_switch),
+        Breakpoint(0x00363138, "1.24 BAP sign-in tick", dump_owner_stage_switch),
+        Breakpoint(0x00366324, "1.24 investment success branch", dump_owner_stage_switch),
+        Breakpoint(0x00366B88, "1.24 package-registration worker", dump_owner_stage_switch),
+        Breakpoint(0x00367090, "1.24 package-registration tick", dump_owner_stage_switch),
+        Breakpoint(0x003680A0, "1.24 stage20 start", dump_owner_stage_switch),
+        Breakpoint(0x003680CC, "1.24 stage20 tick", dump_owner_stage_switch),
+    ],
     "task18-callbacks": [
         Breakpoint(0x0032FF38, "task 0x18 mask/configure entry", dump_stage_mask_writer),
         Breakpoint(0x0032FF84, "task 0x18 enables mask through 0x11", dump_stage_mask_writer),
@@ -8979,6 +9181,30 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x0041B8C0, "0x7b parent finalizer entry", dump_bap7b_parent_state),
         Breakpoint(0x0041B910, "0x7b parent finalizer category finalize callsite", dump_bap7b_parent_state),
     ],
+    "bap7b-child-apply": [
+        Breakpoint(0x0051C6AC, "0x7b child applicator entry", dump_bap7b_child_apply),
+        Breakpoint(0x0051C744, "0x7b zero-length child delete callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0051C7D4, "0x7b nonzero child apply callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0041B9EC, "0x7b child payload apply entry", dump_bap7b_child_apply),
+        Breakpoint(0x0041BAC8, "0x7b child token class lookup callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0041BACC, "0x7b child token class lookup returned", dump_bap7b_child_apply),
+        Breakpoint(0x0041BC80, "0x7b child schema decode callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0041BC8C, "0x7b decoded row key verification", dump_bap7b_child_apply),
+        Breakpoint(0x0041BCC4, "0x7b new row notification callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0041BCFC, "0x7b existing row update callsite", dump_bap7b_child_apply),
+    ],
+    "bap7b-child-apply-v124": [
+        Breakpoint(0x005B40E8, "v124 0x7b child applicator entry", dump_bap7b_child_apply),
+        Breakpoint(0x005B4190, "v124 0x7b zero-length child delete callsite", dump_bap7b_child_apply),
+        Breakpoint(0x005B4210, "v124 0x7b nonzero child apply callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0047DCC8, "v124 0x7b child payload apply entry", dump_bap7b_child_apply),
+        Breakpoint(0x0047DDA4, "v124 0x7b child token class lookup callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0047DDA8, "v124 0x7b child token class lookup returned", dump_bap7b_child_apply),
+        Breakpoint(0x0047DF64, "v124 0x7b child schema decode callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0047DF74, "v124 0x7b decoded row key verification", dump_bap7b_child_apply),
+        Breakpoint(0x0047DFA8, "v124 0x7b new row notification callsite", dump_bap7b_child_apply),
+        Breakpoint(0x0047DFE0, "v124 0x7b existing row update callsite", dump_bap7b_child_apply),
+    ],
     "stage-mask-writers": [
         Breakpoint(0x00327FA0, "stage object constructor entry", dump_stage_mask_writer),
         Breakpoint(0x00327FC0, "stage object constructor enables bits through 0x23", dump_stage_mask_writer),
@@ -10476,6 +10702,63 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x0041275C, "generated request token init call 0x02be", dump_generated_request_builder),
         Breakpoint(0x00412848, "generated request submit call 0x02be", dump_generated_request_builder),
         Breakpoint(0x00414DA4, "generated request submit helper entry", dump_generated_request_builder),
+    ],
+    "generated-request-builder-v124": [
+        Breakpoint(0x004715F8, "v1.24 generated request token load 0x0068", dump_generated_request_builder),
+        Breakpoint(0x004716FC, "v1.24 generated request submit call 0x0068", dump_generated_request_builder),
+        Breakpoint(0x00471758, "v1.24 generated request token load 0x0069", dump_generated_request_builder),
+        Breakpoint(0x0047185C, "v1.24 generated request submit call 0x0069", dump_generated_request_builder),
+        Breakpoint(0x004719F8, "v1.24 generated request token load 0x00cd", dump_generated_request_builder),
+        Breakpoint(0x00471AE4, "v1.24 generated request submit call 0x00cd", dump_generated_request_builder),
+        Breakpoint(0x00472420, "v1.24 generated request token load 0x01f8", dump_generated_request_builder),
+        Breakpoint(0x0047250C, "v1.24 generated request submit call 0x01f8", dump_generated_request_builder),
+        Breakpoint(0x00472814, "v1.24 generated request token load 0x02bd", dump_generated_request_builder),
+        Breakpoint(0x00472918, "v1.24 generated request submit call 0x02bd", dump_generated_request_builder),
+        Breakpoint(0x00472984, "v1.24 generated request token load 0x02be", dump_generated_request_builder),
+        Breakpoint(0x00472A84, "v1.24 generated request submit call 0x02be", dump_generated_request_builder),
+        Breakpoint(0x0047676C, "v1.24 generated request submit helper", dump_generated_request_builder),
+    ],
+    "generated-request-builder-v124-scheduler": [
+        Breakpoint(0x002AAC34, "v1.24 02bd/02be owner-enabled result", dump_generated_request_builder),
+        Breakpoint(0x002AAC40, "v1.24 02bd source pointer check", dump_generated_request_builder),
+        Breakpoint(0x002AAC44, "v1.24 02bd source missing branch", dump_generated_request_builder),
+        Breakpoint(0x002AAC68, "v1.24 02bd payload copy call", dump_generated_request_builder),
+        Breakpoint(0x002AAC70, "v1.24 02bd copy failed branch", dump_generated_request_builder),
+        Breakpoint(0x002AAC78, "v1.24 call 02bd builder", dump_generated_request_builder),
+        Breakpoint(0x002AAC80, "v1.24 02be source pointer check", dump_generated_request_builder),
+        Breakpoint(0x002AAC84, "v1.24 02be source missing branch", dump_generated_request_builder),
+        Breakpoint(0x002AACA8, "v1.24 02be payload copy call", dump_generated_request_builder),
+        Breakpoint(0x002AACB0, "v1.24 02be copy failed branch", dump_generated_request_builder),
+        Breakpoint(0x002AACB8, "v1.24 call 02be builder", dump_generated_request_builder),
+        Breakpoint(0x002AFFF4, "v1.24 01f7 builder arg ready", dump_generated_request_builder),
+        Breakpoint(0x002AFFF8, "v1.24 call 01f7 builder", dump_generated_request_builder),
+        Breakpoint(0x0035CECC, "v1.24 call 0068 builder wrapper", dump_generated_request_builder),
+        Breakpoint(0x0035CEEC, "v1.24 call 00cd builder wrapper", dump_generated_request_builder),
+        Breakpoint(0x00361C24, "v1.24 0069 primary index valid check", dump_generated_request_builder),
+        Breakpoint(0x00361C28, "v1.24 0069 primary index invalid branch", dump_generated_request_builder),
+        Breakpoint(0x00361C30, "v1.24 call 0069 builder primary", dump_generated_request_builder),
+        Breakpoint(0x00369010, "v1.24 0069 secondary state", dump_generated_request_builder),
+        Breakpoint(0x00369018, "v1.24 call 0069 builder secondary", dump_generated_request_builder),
+        Breakpoint(0x0036C84C, "v1.24 call 00cd wrapper", dump_generated_request_builder),
+        Breakpoint(0x0036FE30, "v1.24 call 0068 wrapper", dump_generated_request_builder),
+        Breakpoint(0x004718B4, "v1.24 generated request token load 0x00ce", dump_generated_request_builder),
+        Breakpoint(0x004719A0, "v1.24 generated request submit call 0x00ce", dump_generated_request_builder),
+        Breakpoint(0x004722C4, "v1.24 generated request token load 0x01f7", dump_generated_request_builder),
+        Breakpoint(0x004723C8, "v1.24 generated request submit call 0x01f7", dump_generated_request_builder),
+        Breakpoint(0x004715F8, "v1.24 generated request token load 0x0068", dump_generated_request_builder),
+        Breakpoint(0x004716FC, "v1.24 generated request submit call 0x0068", dump_generated_request_builder),
+        Breakpoint(0x00471758, "v1.24 generated request token load 0x0069", dump_generated_request_builder),
+        Breakpoint(0x0047185C, "v1.24 generated request submit call 0x0069", dump_generated_request_builder),
+        Breakpoint(0x004719F8, "v1.24 generated request token load 0x00cd", dump_generated_request_builder),
+        Breakpoint(0x00471AE4, "v1.24 generated request submit call 0x00cd", dump_generated_request_builder),
+        Breakpoint(0x00472420, "v1.24 generated request token load 0x01f8", dump_generated_request_builder),
+        Breakpoint(0x0047250C, "v1.24 generated request submit call 0x01f8", dump_generated_request_builder),
+        Breakpoint(0x00472814, "v1.24 generated request token load 0x02bd", dump_generated_request_builder),
+        Breakpoint(0x00472918, "v1.24 generated request submit call 0x02bd", dump_generated_request_builder),
+        Breakpoint(0x00472984, "v1.24 generated request token load 0x02be", dump_generated_request_builder),
+        Breakpoint(0x00472A84, "v1.24 generated request submit call 0x02be", dump_generated_request_builder),
+        Breakpoint(0x0047676C, "v1.24 generated request submit helper", dump_generated_request_builder),
+        Breakpoint(0x00781050, "v1.24 call 01f8 builder", dump_generated_request_builder),
     ],
     "generated-drain": [
         Breakpoint(0x00417740, "generated response queue insert", dump_generated_drain),

@@ -1,6 +1,7 @@
 package signon
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -13,17 +14,22 @@ import (
 )
 
 type Options struct {
-	SiloID          uint64
-	ContentVersion  string
-	SessionBlob     []byte
-	RefreshSeconds  uint64
-	FeatureFlags    uint32
-	FeatureFlagsSet bool
-	Mode            string
-	BAPIP           net.IP
-	BAPPort         uint16
-	DisableBAP      bool
-	RetailContent   bool
+	SiloID               uint64
+	ContentVersion       string
+	SessionBlob          []byte
+	RefreshSeconds       uint64
+	FeatureFlags         uint32
+	FeatureFlagsSet      bool
+	Mode                 string
+	BAPIP                net.IP
+	BAPPort              uint16
+	DisableBAP           bool
+	RetailContent        bool
+	RetailKeys           bool
+	RetailRoot           bool
+	RetailContentBaseURL string
+	RetailContentPath    string
+	RetailLocalSession   bool
 }
 
 const (
@@ -112,7 +118,7 @@ func accountDetailRoot(opts Options, detail []byte) []byte {
 	root.Varint(1, 1)
 	root.Bytes(3, detail)
 	if opts.RetailContent {
-		root.Bytes(4, retailContentConfig())
+		root.Bytes(4, retailContentConfig(opts))
 	}
 	root.Varint(5, opts.SiloID)
 	root.Bytes(6, []byte(opts.ContentVersion))
@@ -149,8 +155,10 @@ func SuccessResponse(opts Options) []byte {
 	root := wire.NewEncoder()
 	root.Varint(1, 0)
 	root.Bytes(2, success)
-	if opts.RetailContent {
-		root.Bytes(4, retailContentConfig())
+	if opts.RetailContent || opts.RetailRoot {
+		if opts.RetailContent {
+			root.Bytes(4, retailContentConfig(opts))
+		}
 		root.Varint(5, 10441370370567307264)
 		root.Bytes(6, []byte(opts.ContentVersion))
 		root.Varint(8, 8)
@@ -168,11 +176,15 @@ func SuccessResponse(opts Options) []byte {
 
 func successPayload(opts Options) []byte {
 	success := wire.NewEncoder()
-	if opts.RetailContent {
+	if opts.RetailContent || opts.RetailKeys {
 		success.Bytes(1, nil)
 		success.Bytes(2, decodeRetailB64(retailBAPTokenKeyB64))
 		success.Bytes(3, decodeRetailB64(retailBAPTokenMACKeyB64))
-		success.Bytes(4, decodeRetailB64(retailSessionBlobB64))
+		if opts.RetailContent && !opts.RetailLocalSession {
+			success.Bytes(4, decodeRetailB64(retailSessionBlobB64))
+		} else {
+			success.Bytes(4, opts.SessionBlob)
+		}
 		success.Varint(5, 1780039795)
 		if opts.DisableBAP {
 			success.Varint(6, 0)
@@ -202,8 +214,97 @@ func successPayload(opts Options) []byte {
 	return success.BytesValue()
 }
 
-func retailContentConfig() []byte {
-	return decodeRetailB64(retailContentConfigB64)
+func retailContentConfig(opts Options) []byte {
+	config := decodeRetailB64(retailContentConfigB64)
+	baseURL := strings.TrimSpace(opts.RetailContentBaseURL)
+	path := strings.TrimSpace(opts.RetailContentPath)
+	if baseURL == "" && path == "" {
+		return config
+	}
+	return replaceRetailContentFields(config, baseURL, path)
+}
+
+func replaceRetailContentFields(config []byte, baseURL string, path string) []byte {
+	fields, err := wire.Parse(config)
+	if err != nil {
+		panic(fmt.Sprintf("parse retail content config: %v", err))
+	}
+	if len(fields) != 3 || fields[2].Number != 3 || fields[2].Type != wire.TypeBytes {
+		panic(fmt.Sprintf("unexpected retail content config shape: %s", wire.Summary(fields)))
+	}
+
+	payload := fields[2].Bytes
+	if path != "" {
+		payload = replaceVarintLengthPrefixedASCII(payload, retailContentPath, path)
+	}
+	if baseURL != "" {
+		payload = replaceLengthPrefixedASCII(payload, retailContentBaseURL, baseURL)
+	}
+	enc := wire.NewEncoder()
+	for i, field := range fields {
+		switch field.Type {
+		case wire.TypeVarint:
+			enc.Varint(field.Number, field.Value)
+		case wire.TypeBytes:
+			if i == 2 {
+				enc.Bytes(field.Number, payload)
+			} else {
+				enc.Bytes(field.Number, field.Bytes)
+			}
+		default:
+			panic(fmt.Sprintf("unexpected retail content config field type %d", field.Type))
+		}
+	}
+	return enc.BytesValue()
+}
+
+func replaceLengthPrefixedASCII(data []byte, oldValue string, newValue string) []byte {
+	oldBytes := []byte(oldValue)
+	newBytes := []byte(newValue)
+	idx := bytes.Index(data, oldBytes)
+	if idx < 4 {
+		panic(fmt.Sprintf("retail content config URL %q not found", oldValue))
+	}
+	if got := binary.BigEndian.Uint32(data[idx-4 : idx]); got != uint32(len(oldBytes)) {
+		panic(fmt.Sprintf("retail content config URL length prefix = %d, want %d", got, len(oldBytes)))
+	}
+
+	out := make([]byte, 0, len(data)-len(oldBytes)+len(newBytes))
+	out = append(out, data[:idx]...)
+	out = append(out, newBytes...)
+	out = append(out, data[idx+len(oldBytes):]...)
+	binary.BigEndian.PutUint32(out[idx-4:idx], uint32(len(newBytes)))
+	return out
+}
+
+func replaceVarintLengthPrefixedASCII(data []byte, oldValue string, newValue string) []byte {
+	oldBytes := []byte(oldValue)
+	newBytes := []byte(newValue)
+	idx := bytes.Index(data, oldBytes)
+	if idx < 1 {
+		panic(fmt.Sprintf("retail content config value %q not found", oldValue))
+	}
+	oldLen := varintBytes(uint64(len(oldBytes)))
+	if idx < len(oldLen) || !bytes.Equal(data[idx-len(oldLen):idx], oldLen) {
+		panic(fmt.Sprintf("retail content config varint length prefix for %q not found", oldValue))
+	}
+	newLen := varintBytes(uint64(len(newBytes)))
+
+	out := make([]byte, 0, len(data)-len(oldLen)-len(oldBytes)+len(newLen)+len(newBytes))
+	out = append(out, data[:idx-len(oldLen)]...)
+	out = append(out, newLen...)
+	out = append(out, newBytes...)
+	out = append(out, data[idx+len(oldBytes):]...)
+	return out
+}
+
+func varintBytes(value uint64) []byte {
+	var out []byte
+	for value >= 0x80 {
+		out = append(out, byte(value)|0x80)
+		value >>= 7
+	}
+	return append(out, byte(value))
 }
 
 func decodeRetailB64(encoded string) []byte {
@@ -219,6 +320,8 @@ const retailBAPTokenKeyB64 = "sjF12vQLD4ATuK+GebWxKw=="
 const retailBAPTokenMACKeyB64 = "VvISeueRYLH3sKk5sN2wQw=="
 const retailSuccessField9B64 = "DZfe08QVuqAnxR3jPhhF"
 const retailRootField10B64 = "CIKAgIAOCIGAgIAO"
+const retailContentBaseURL = "http://cdn.deadorbit.net/retail"
+const retailContentPath = "/content_manifest/Playstation3/English/Digital/51273-14-2743670/NorthAmerica/51273.16.07.06.1706-14_02d6012764c74bdb.pb?d=636053246375711299"
 const retailContentConfigB64 = "CID4+NvvkJUmEAAakgRWNBIAOwMAAB1kbS10aWdlci51cGxvYWQuZGVhZG9yYml0Lm5ldDGDDgATMjA1LjIzNC4xMTguOTE6MzA3NBMyMDUuMjM0LjExOS45MTozMDc0EjIwNS4yMDkuMTcuOTE6MzA3NBIyMDUuMjA5LjE4LjkxOjMwNzQAAAAAkwAAAAGSAAAAAQAAAJAAAAADAAAAkQAAAAEAAACPAAAAAgAAAHyZTgABhgAAAABIEA8AACgEAACmm8Q7KQQAAAAEAAAnBAAAppvEO2UAAAAkMDJkNjAxMjctNjRjNy00YmRiLTkyZmQtZjExNzhiOTYxYmZhZAAAAIwBL2NvbnRlbnRfbWFuaWZlc3QvUGxheXN0YXRpb24zL0VuZ2xpc2gvRGlnaXRhbC81MTI3My0xNC0yNzQzNjcwL05vcnRoQW1lcmljYS81MTI3My4xNi4wNy4wNi4xNzA2LTE0XzAyZDYwMTI3NjRjNzRiZGIucGI/ZD02MzYwNTMyNDYzNzU3MTEyOTlmAAAAH2h0dHA6Ly9jZG4uZGVhZG9yYml0Lm5ldC9yZXRhaWxSBAAAAEkEAAAAAAAAUwQAAABRBAAAAEMEAAAARwQAAAA+BAAAAEsEAAAAUAQAAABNBAAAAFQEAAAASAQAAABMBAAAAOYEAAAA5QQAAABKBAAAAAAAAEIEAAAAoAEAAAAAAACAOHwAAAAAAA=="
 
 func normalizedFeatureFlags(opts Options) uint32 {

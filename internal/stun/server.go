@@ -78,6 +78,17 @@ func handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 		)
 		return nil
 	}
+	if response, ok := demonwareSignonNATProbeResponse(packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware signon nat probe response",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
 	if len(packet) < 20 {
 		return handleDemonwareNATPacket(conn, remote, packet)
 	}
@@ -124,6 +135,29 @@ func looksLikeDemonwareNATTraversalKeepAlive(packet []byte) bool {
 		packet[0] == demonwareNATTraversalKeepAlive &&
 		packet[1] == demonwareNATDiscoveryVersion &&
 		packet[2] == 0x00
+}
+
+func demonwareSignonNATProbeResponse(packet []byte) ([]byte, bool) {
+	if len(packet) != 4 || packet[0] != 0x00 || packet[1] != 0x01 || packet[2] != 0x00 {
+		return nil, false
+	}
+
+	switch packet[3] {
+	case 0x01:
+		return append(append([]byte(nil), packet...), []byte{
+			0x1d, 0x41, 0x95, 0xb6,
+			0xff, 0xdd, 0x76, 0xc3,
+			0xf6, 0xbc, 0xf6, 0xbc,
+		}...), true
+	case 0x04:
+		return append(append([]byte(nil), packet...), []byte{
+			0x1d, 0x41, 0x95, 0xb6,
+			0x57, 0xfa, 0x76, 0xc3,
+			0xf6, 0xbc, 0xf6, 0xbc,
+		}...), true
+	default:
+		return nil, false
+	}
 }
 
 func handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {

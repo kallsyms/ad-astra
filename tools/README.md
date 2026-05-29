@@ -214,6 +214,23 @@ table pointer, schema registry pointer, parent slots, child descriptor handles,
 resolved schema addresses, and child header tokens needed when constructing
 `0x7b` server pushes.
 
+Summarize decrypted retail BAP `0x7b` pushes from a capture:
+
+```sh
+python3 tools/analyze_bap7b_capture.py \
+  .d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl \
+  --timeline \
+  --dump-payloads .d1/ps3-captures/20260527-002932/decrypted-retail-preface-timed/bap7b-payloads
+```
+
+The analyzer parses parent/child headers, groups child tokens and keys, searches
+the child payloads for known Stage20/resource marker words, and can dump each
+child payload as a standalone blob for follow-up schema or package probes.
+
+For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
+that logs child header tokens, parent key/type, token-to-class lookup returns,
+schema decode call state, and target resource rows.
+
 Do not use `tools/patch_eboot.py --patch-bap-world-goal-markers` right now.
 The current world-controller-goal-data marker trampoline crashed before
 SignOn/BAP traffic in the 2026-05-11 probe, and the patcher rejects the flag

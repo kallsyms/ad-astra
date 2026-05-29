@@ -616,6 +616,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--bap-0a-delay", default="0s")
     parser.add_argument("--skip-rpcs3", action="store_true")
     parser.add_argument("--allow-existing-rpcs3", action="store_true")
+    parser.add_argument(
+        "--keep-running",
+        action="store_true",
+        help="Leave RPCS3 and d1-server running after milestones for live PINE follow-up.",
+    )
     parser.add_argument("--rpcs3", help="Path to RPCS3 binary.")
     parser.add_argument("--boot-path", default=str(DEFAULT_EBOOT))
     parser.add_argument("--input-config", default="Default")
@@ -941,7 +946,7 @@ def main(argv: list[str]) -> int:
                     summary["rsp"] = {"cmd": rsp_cmd, "returncode": rsp_proc.poll()}
             status_cmd = [sys.executable, str(REPO_ROOT / "tools/rpcs3ctl.py"), "status"]
             summary["status"] = run_json_command(status_cmd, status_log)
-            if rpcs3_started:
+            if rpcs3_started and not args.keep_running:
                 stop_cmd = [
                     sys.executable,
                     str(REPO_ROOT / "tools/rpcs3ctl.py"),
@@ -951,9 +956,13 @@ def main(argv: list[str]) -> int:
                     "10",
                 ]
                 summary["rpcs3_stop"] = run_json_command(stop_cmd)
-            if server_proc is not None:
+            elif rpcs3_started:
+                summary["rpcs3_stop"] = {"skipped": "keep-running"}
+            if server_proc is not None and not args.keep_running:
                 terminate_process(server_proc, timeout=5.0)
                 summary["server_returncode"] = server_proc.poll()
+            elif server_proc is not None:
+                summary["server_returncode"] = "kept-running"
             summary_log.write_text(json.dumps(summary, indent=2, sort_keys=True), encoding="utf-8")
             print(json.dumps(summary, indent=2, sort_keys=True))
 

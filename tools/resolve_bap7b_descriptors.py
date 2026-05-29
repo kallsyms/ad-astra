@@ -19,15 +19,20 @@ SCHEMA_REGISTRY_PTR = 0x0175C1F0
 DEFAULT_RAW_SIZE = 0x80
 DEFAULT_FIELD_SIZE = 0x100
 SCHEMA_ROOT_OFFSET = 0x60
+SCHEMA_LAYOUT_LEGACY = "legacy"
+SCHEMA_LAYOUT_INLINE124 = "inline124"
 SCHEMA_FIELD_ENTRY_OFFSET = 0x14
 SCHEMA_FIELD_ENTRY_SIZE = 0x28
+INLINE_SCHEMA_FIELD_ENTRY_OFFSET = 0x20
+INLINE_SCHEMA_FIELD_ENTRY_SIZE = 0x28
 SCHEMA_ROOT_CANDIDATE_OFFSETS = (0x60, 0x68, 0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x70, 0x80, 0x90, 0xA0, 0xC0)
 SCHEMA_ROOT_SCAN_SIZE = 0x200
 MAX_SCHEMA_FIELDS = 2048
 MAX_SCHEMA_STRIDE = 0x20000
 MAX_SCHEMA_BIT_SPAN = 0x40000
 MAX_FIELD_SAMPLE = 16
-KNOWN_SCHEMA_FIELD_TYPES = {1, 2, 3, 4, 5, 6, 7, 9, 11}
+KNOWN_SCHEMA_FIELD_TYPES = {1, 2, 3, 4, 5, 6, 7, 9, 11, 0x18, 0x21}
+MAX_INLINE_SCHEMA_FIELD_TYPE = 0x3F
 
 
 def logical32(value: int) -> int:
@@ -131,10 +136,14 @@ class ElfImageClient:
             if offset < 0:
                 break
             word_address = logical32(offset + self.address_delta)
-            root = logical32(word_address - 0x04)
-            if root not in seen:
+            for label, root in (
+                (f"static-inline@0x{word_address:08x}", word_address),
+                (f"static-legacy@0x{word_address:08x}", logical32(word_address - 0x04)),
+            ):
+                if root in seen:
+                    continue
                 seen.add(root)
-                candidates.append((f"static-word@0x{word_address:08x}", root))
+                candidates.append((label, root))
             start = offset + 1
         return candidates
 
@@ -173,7 +182,7 @@ def dump_words(client: PineClient, label: str, address: int, size: int) -> None:
         print(f"  +0x{offset:04x}: 0x{value:08x}")
 
 
-def read_schema_header(client: PineClient, root: int) -> tuple[int, int, int, int, int]:
+def read_legacy_schema_header(client: PineClient, root: int) -> tuple[int, int, int, int, int]:
     field_count = client.read("read32", root + 0x00)
     handle = client.read("read32", root + 0x04)
     stride = client.read("read32", root + 0x08)
@@ -182,9 +191,28 @@ def read_schema_header(client: PineClient, root: int) -> tuple[int, int, int, in
     return field_count, handle, stride, bit_span, extra
 
 
-def validate_schema_root(client: PineClient, root: int, expected_handle: int | None = None) -> tuple[bool, str]:
+def read_inline124_schema_header(client: PineClient, root: int) -> tuple[int, int, int, int, int]:
+    field_count = client.read("read32", root - 0x04)
+    handle = client.read("read32", root + 0x00)
+    stride = client.read("read32", root + 0x04)
+    bit_span = client.read("read32", root + 0x08)
+    tag_span = client.read("read32", root + 0x0C)
+    return field_count, handle, stride, bit_span, tag_span
+
+
+def read_schema_header(client: PineClient, root: int, layout: str | None = None) -> tuple[int, int, int, int, int]:
+    if layout is None:
+        layout = schema_root_layout(client, root)
+    if layout == SCHEMA_LAYOUT_INLINE124:
+        return read_inline124_schema_header(client, root)
+    if layout == SCHEMA_LAYOUT_LEGACY:
+        return read_legacy_schema_header(client, root)
+    raise ValueError(f"unsupported schema layout {layout!r}")
+
+
+def validate_legacy_schema_root(client: PineClient, root: int, expected_handle: int | None = None) -> tuple[bool, str]:
     try:
-        field_count, handle, stride, bit_span, _ = read_schema_header(client, root)
+        field_count, handle, stride, bit_span, _ = read_legacy_schema_header(client, root)
     except Exception as exc:  # noqa: BLE001 - diagnostic script
         return False, f"header unreadable: {exc}"
 
@@ -222,14 +250,89 @@ def validate_schema_root(client: PineClient, root: int, expected_handle: int | N
     return True, "ok"
 
 
+def validate_inline124_schema_root(client: PineClient, root: int, expected_handle: int | None = None) -> tuple[bool, str]:
+    try:
+        prefix_base = client.read("read32", root - 0x0C)
+        prefix_type = client.read("read32", root - 0x08)
+        field_count, handle, stride, bit_span, tag_span = read_inline124_schema_header(client, root)
+    except Exception as exc:  # noqa: BLE001 - diagnostic script
+        return False, f"header unreadable: {exc}"
+
+    if (prefix_base, prefix_type) != (0x80800050, 0x8080010A):
+        return False, (
+            "missing inline124 prefix "
+            f"(0x{prefix_base:08x}, 0x{prefix_type:08x})"
+        )
+    if expected_handle is not None and handle != expected_handle:
+        return False, f"handle 0x{handle:08x} != expected 0x{expected_handle:08x}"
+    if field_count > MAX_SCHEMA_FIELDS:
+        return False, f"field_count {field_count} exceeds max {MAX_SCHEMA_FIELDS}"
+    if field_count and stride == 0:
+        return False, "non-empty schema has zero stride"
+    if stride > MAX_SCHEMA_STRIDE:
+        return False, f"stride 0x{stride:x} exceeds max 0x{MAX_SCHEMA_STRIDE:x}"
+    if bit_span > MAX_SCHEMA_BIT_SPAN:
+        return False, f"bit_span 0x{bit_span:x} exceeds max 0x{MAX_SCHEMA_BIT_SPAN:x}"
+    if tag_span > MAX_SCHEMA_BIT_SPAN:
+        return False, f"tag_span 0x{tag_span:x} exceeds max 0x{MAX_SCHEMA_BIT_SPAN:x}"
+
+    for index in range(min(field_count, MAX_FIELD_SAMPLE)):
+        entry = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET + index * INLINE_SCHEMA_FIELD_ENTRY_SIZE
+        try:
+            control = client.read("read32", entry + 0x00)
+            type_word = client.read("read32", entry + 0x04)
+            payload = client.read("read32", entry + 0x08)
+            bits = client.read("read32", entry + 0x10)
+            object_offset = client.read("read32", entry + 0x1C)
+            bit_or_hash = client.read("read32", entry + 0x20)
+        except Exception as exc:  # noqa: BLE001 - diagnostic script
+            return False, f"field {index} unreadable: {exc}"
+
+        type_id = (type_word >> 24) & 0xFF
+        if (control >> 24) != 0x3F:
+            return False, f"field {index} has implausible control word 0x{control:08x}"
+        if type_id > MAX_INLINE_SCHEMA_FIELD_TYPE:
+            return False, f"field {index} has implausible type {type_id}"
+        if stride and bit_or_hash == object_offset and object_offset > stride:
+            return False, f"field {index} object offset 0x{object_offset:x} exceeds stride 0x{stride:x}"
+        if bits > MAX_SCHEMA_BIT_SPAN:
+            return False, f"field {index} bit width/span 0x{bits:x} exceeds max 0x{MAX_SCHEMA_BIT_SPAN:x}"
+        if type_id == 1 and (payload & 0xFFFF0000) != 0x80800000:
+            return False, f"field {index} nested handle 0x{payload:08x} is implausible"
+
+    return True, "ok"
+
+
+def schema_root_layout(client: PineClient, root: int, expected_handle: int | None = None) -> str:
+    legacy_ok, _ = validate_legacy_schema_root(client, root, expected_handle=expected_handle)
+    if legacy_ok:
+        return SCHEMA_LAYOUT_LEGACY
+    inline_ok, _ = validate_inline124_schema_root(client, root, expected_handle=expected_handle)
+    if inline_ok:
+        return SCHEMA_LAYOUT_INLINE124
+    raise ValueError(f"no supported schema layout at 0x{root:08x}")
+
+
+def validate_schema_root(client: PineClient, root: int, expected_handle: int | None = None) -> tuple[bool, str]:
+    legacy_ok, legacy_reason = validate_legacy_schema_root(client, root, expected_handle=expected_handle)
+    if legacy_ok:
+        return True, f"{SCHEMA_LAYOUT_LEGACY}: ok"
+    inline_ok, inline_reason = validate_inline124_schema_root(client, root, expected_handle=expected_handle)
+    if inline_ok:
+        return True, f"{SCHEMA_LAYOUT_INLINE124}: ok"
+    return False, f"{SCHEMA_LAYOUT_LEGACY}: {legacy_reason}; {SCHEMA_LAYOUT_INLINE124}: {inline_reason}"
+
+
 def prefer_schema_roots(client: PineClient, roots: list[tuple[str, int]]) -> list[tuple[str, int]]:
     """Rank valid roots so non-empty schema bodies beat metadata stubs."""
-    scored: list[tuple[bool, int, int, str, int]] = []
+    scored: list[tuple[bool, int, int, int, str, int]] = []
     for order, (label, root) in enumerate(roots):
-        field_count, _, _, _, _ = read_schema_header(client, root)
-        scored.append((field_count == 0, -field_count, order, label, root))
+        layout = schema_root_layout(client, root)
+        field_count, _, _, _, _ = read_schema_header(client, root, layout)
+        layout_rank = 0 if layout == SCHEMA_LAYOUT_INLINE124 else 1
+        scored.append((field_count == 0, layout_rank, -field_count, order, label, root))
     scored.sort()
-    return [(label, root) for _, _, _, label, root in scored]
+    return [(label, root) for _, _, _, _, label, root in scored]
 
 
 def schema_root_candidates(client: PineClient, schema: int, handle: int, *, scan: bool = False) -> list[tuple[str, int]]:
@@ -251,8 +354,9 @@ def schema_root_candidates(client: PineClient, schema: int, handle: int, *, scan
             root = logical32(schema + offset)
             if root in seen:
                 continue
-            root_handle = read32_or_none(client, root + 0x04)
-            if root_handle == handle:
+            legacy_handle = read32_or_none(client, root + 0x04)
+            inline_handle = read32_or_none(client, root + 0x00)
+            if legacy_handle == handle or inline_handle == handle:
                 add(f"schema+0x{offset:x} handle-match", root)
 
     return candidates
@@ -286,6 +390,8 @@ def field_type_name(type_id: int) -> str:
         6: "u64",
         7: "u8-ish",
         11: "opaque11",
+        0x18: "opaque18",
+        0x21: "opaque21",
     }
     return names.get(type_id, "unknown")
 
@@ -313,16 +419,20 @@ def decode_schema_root(
     if seen is None:
         seen = set()
     indent = "  " * depth
-    field_count, handle, stride, bit_span, extra = read_schema_header(client, root)
+    ok, reason = validate_schema_root(client, root)
+    if not ok:
+        suffix = f" {label}" if label else ""
+        print(f"{indent}root=0x{root:08x}{suffix}")
+        print(f"{indent}  <invalid schema root: {reason}>")
+        return
+    layout = schema_root_layout(client, root)
+    field_count, handle, stride, bit_span, extra = read_schema_header(client, root, layout)
     suffix = f" {label}" if label else ""
     print(
         f"{indent}root=0x{root:08x}{suffix} handle=0x{handle:08x} "
-        f"fields={field_count} stride=0x{stride:x} bit_span=0x{bit_span:x} extra=0x{extra:x}"
+        f"layout={layout} fields={field_count} stride=0x{stride:x} "
+        f"bit_span=0x{bit_span:x} extra=0x{extra:x}"
     )
-    ok, reason = validate_schema_root(client, root)
-    if not ok:
-        print(f"{indent}  <invalid schema root: {reason}>")
-        return
     if root in seen:
         print(f"{indent}  <already decoded>")
         return
@@ -335,22 +445,49 @@ def decode_schema_root(
         omitted = field_count - print_field_limit
 
     for index in range(fields_to_print):
-        entry = root + SCHEMA_FIELD_ENTRY_OFFSET + index * SCHEMA_FIELD_ENTRY_SIZE
-        object_offset = client.read("read32", entry + 0x00)
-        bit_offset = client.read("read32", entry + 0x04)
-        tag = client.read("read32", entry + 0x08)
-        flags = client.read("read32", entry + 0x0C)
-        type_word = client.read("read32", entry + 0x10)
-        type_id = (type_word >> 24) & 0xFF
-        has_presence = (type_word & 0x00010000) != 0
-        payload = client.read("read32", entry + 0x14)
-        bias = client.read("read32", entry + 0x18)
-        bits = client.read("read32", entry + 0x1C)
+        if layout == SCHEMA_LAYOUT_INLINE124:
+            entry = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET + index * INLINE_SCHEMA_FIELD_ENTRY_SIZE
+            control = client.read("read32", entry + 0x00)
+            type_word = client.read("read32", entry + 0x04)
+            type_id = (type_word >> 24) & 0xFF
+            has_presence = (type_word & 0x00010000) != 0
+            payload = client.read("read32", entry + 0x08)
+            aux0 = client.read("read32", entry + 0x0C)
+            bits = client.read("read32", entry + 0x10)
+            aux1 = client.read("read32", entry + 0x14)
+            aux2 = client.read("read32", entry + 0x18)
+            object_offset = client.read("read32", entry + 0x1C)
+            bit_or_hash = client.read("read32", entry + 0x20)
+            tag = client.read("read32", entry + 0x24)
+            location = f"off=0x{object_offset:04x}"
+            if bit_or_hash != object_offset:
+                location += f" ref=0x{bit_or_hash:08x}"
+            else:
+                location += f" bit=0x{bit_or_hash:x}"
+            meta = (
+                f"meta(tag=0x{tag:x}, control=0x{control:08x}, "
+                f"typeword=0x{type_word:08x}, aux=0x{aux0:08x}/"
+                f"0x{aux1:08x}/0x{aux2:08x})"
+            )
+            bias = aux1
+        else:
+            entry = root + SCHEMA_FIELD_ENTRY_OFFSET + index * SCHEMA_FIELD_ENTRY_SIZE
+            object_offset = client.read("read32", entry + 0x00)
+            bit_offset = client.read("read32", entry + 0x04)
+            tag = client.read("read32", entry + 0x08)
+            flags = client.read("read32", entry + 0x0C)
+            type_word = client.read("read32", entry + 0x10)
+            type_id = (type_word >> 24) & 0xFF
+            has_presence = (type_word & 0x00010000) != 0
+            payload = client.read("read32", entry + 0x14)
+            bias = client.read("read32", entry + 0x18)
+            bits = client.read("read32", entry + 0x1C)
+            location = f"off=0x{object_offset:04x}"
+            meta = (
+                f"meta(bit=0x{bit_offset:x}, tag=0x{tag:x}, "
+                f"flags=0x{flags:08x}, typeword=0x{type_word:08x})"
+            )
         presence = "present" if has_presence else "no-presence"
-        meta = (
-            f"meta(bit=0x{bit_offset:x}, tag=0x{tag:x}, "
-            f"flags=0x{flags:08x}, typeword=0x{type_word:08x})"
-        )
 
         if type_id == 1:
             nested_handle = payload
@@ -368,7 +505,7 @@ def decode_schema_root(
                 target = f"nested=0x{nested_handle:08x} resolve_error={exc}"
                 nested_root = 0
             print(
-                f"{indent}  field {index}: off=0x{object_offset:04x} "
+                f"{indent}  field {index}: {location} "
                 f"type=1/{field_type_name(type_id)} {presence} {target} {meta}"
             )
             if nested_root and depth < max_depth:
@@ -386,7 +523,7 @@ def decode_schema_root(
                 print(f"{indent}    <max depth reached>")
         else:
             print(
-                f"{indent}  field {index}: off=0x{object_offset:04x} "
+                f"{indent}  field {index}: {location} "
                 f"{scalar_text(type_id, bits, bias)} {presence} {meta}"
             )
     if omitted:
@@ -414,12 +551,22 @@ def field_list_candidates(client: PineClient, root: int) -> list[tuple[str, int,
 
 def dump_schema_root(client: PineClient, root: int, raw_size: int, field_size: int) -> None:
     print(f"schema_root=0x{root:08x}")
+    ok, _ = validate_schema_root(client, root)
+    layout = schema_root_layout(client, root) if ok else None
     if raw_size:
         dump_words(client, "root words", root, raw_size)
         print("root bytes:")
         hexdump(read_bytes(client, root, raw_size), root)
 
     if field_size:
+        if layout == SCHEMA_LAYOUT_INLINE124:
+            field_count, _, _, _, _ = read_schema_header(client, root, layout)
+            total_size = field_count * INLINE_SCHEMA_FIELD_ENTRY_SIZE
+            size = min(field_size, total_size) if total_size else field_size
+            address = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET
+            print(f"inline_field_entries: count={field_count} address=0x{address:08x}")
+            hexdump(read_bytes(client, address, size), address)
+            return
         for label, address, rel in field_list_candidates(client, root):
             print(f"field_list_candidate {label}: rel=0x{rel:08x} address=0x{address:08x}")
             try:

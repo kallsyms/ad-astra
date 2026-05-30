@@ -310,9 +310,8 @@ func TestCaptureReplayQueuesSkippedResponsesWhenMatchingFutureClient(t *testing.
 	if !ok {
 		t.Fatal("missing future 0x02be replay response")
 	}
-	assertCapturedIDs(t, frames, []uint16{0x7b, 0x7b, 0x0b})
-	if frames[2].context != 56 {
-		t.Fatalf("0x0b context = %d, want live context 56", frames[2].context)
+	if len(frames) != 0 {
+		t.Fatalf("future 0x02be returned %d frames, want deferred until skipped 0x0c acks", len(frames))
 	}
 
 	frames, ok = session.framesForClient(0x0c, 57, mustDecodeHexForTest(t, "004000000007bad13f"))
@@ -328,9 +327,12 @@ func TestCaptureReplayQueuesSkippedResponsesWhenMatchingFutureClient(t *testing.
 	if !ok {
 		t.Fatal("missing queued second 0x0c response")
 	}
-	assertCapturedIDs(t, frames, []uint16{0x0d, 0x7b, 0x7b})
+	assertCapturedIDs(t, frames, []uint16{0x0d, 0x7b, 0x7b, 0x7b, 0x7b, 0x0b})
 	if frames[0].context != 58 {
 		t.Fatalf("second 0x0d context = %d, want live context 58", frames[0].context)
+	}
+	if frames[5].context != 56 {
+		t.Fatalf("deferred 0x02be 0x0b context = %d, want live context 56", frames[5].context)
 	}
 
 	frames, ok = session.framesForClient(0x0a, 59, mustDecodeHexForTest(t, "02bee000"))
@@ -502,6 +504,94 @@ func TestCaptureReplayKeepaliveDoesNotSkipPendingNonKeepaliveClientFrame(t *test
 		t.Fatal("pending 0x0a should still be matchable")
 	}
 	assertCapturedIDs(t, frames, []uint16{0x0b})
+}
+
+func TestCaptureReplayEmptyTwentyRequestMatchesShiftedContext(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":32,"context":18,"payload_hex":"","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":19,"payload_hex":"006800","frame_ts":1.000,"frame_order":11,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":18,"context":20,"payload_hex":"004c5486fb7e3c00","frame_ts":1.010,"frame_order":12,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":33,"context":18,"payload_hex":"00c82000","frame_ts":1.020,"frame_order":13,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":8,"payload_hex":"00000000","frame_ts":1.021,"frame_order":14,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":19,"payload_hex":"00c800681800001050","frame_ts":1.022,"frame_order":15,"frame_offset":100}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":19,"context":20,"payload_hex":"00c80880f8f8dbef9095261000","frame_ts":1.023,"frame_order":16,"frame_offset":120}
+`)
+
+	session := replay.newSession()
+	frames, ok := session.framesForClient(0x20, 22, nil)
+	if !ok {
+		t.Fatal("empty 0x20 should match with shifted context")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("0x20 returned %d frames, want deferred until batched request cluster completes", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x0a, 23, mustDecodeHexForTest(t, "006800"))
+	if !ok {
+		t.Fatal("0x0068 generated request should match after deferred 0x20")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("0x0068 returned %d frames, want deferred until following 0x12", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x12, 24, mustDecodeHexForTest(t, "004c5486fb7e3c00"))
+	if !ok {
+		t.Fatal("0x12 should complete captured 0x20/0x0068/0x12 cluster")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x21, 0x7b, 0x0b, 0x13})
+	if frames[0].context != 22 {
+		t.Fatalf("0x21 context = %d, want live 0x20 context 22", frames[0].context)
+	}
+	if frames[2].context != 23 {
+		t.Fatalf("0x0b context = %d, want live 0x0068 context 23", frames[2].context)
+	}
+	if frames[3].context != 24 {
+		t.Fatalf("0x13 context = %d, want live 0x12 context 24", frames[3].context)
+	}
+}
+
+func TestCaptureReplayQueuesSkippedCompletionWhenLiveBatchOrderDiffers(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":32,"context":18,"payload_hex":"","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":19,"payload_hex":"006800","frame_ts":1.000,"frame_order":11,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":18,"context":20,"payload_hex":"004c5486fb7e3c00","frame_ts":1.010,"frame_order":12,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":33,"context":18,"payload_hex":"00c82000","frame_ts":1.020,"frame_order":13,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":8,"payload_hex":"00000000","frame_ts":1.021,"frame_order":14,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":19,"payload_hex":"00c800681800001050","frame_ts":1.022,"frame_order":15,"frame_offset":100}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":19,"context":20,"payload_hex":"00c80880f8f8dbef9095261000","frame_ts":1.023,"frame_order":16,"frame_offset":120}
+`)
+
+	session := replay.newSession()
+	frames, ok := session.framesForClient(0x20, 22, nil)
+	if !ok {
+		t.Fatal("empty 0x20 should match with shifted context")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("0x20 returned %d frames, want deferred until batched request cluster completes", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x12, 24, mustDecodeHexForTest(t, "004c5486fb7e3c00"))
+	if !ok {
+		t.Fatal("0x12 should match even when live 0x0068 arrives after it")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x21, 0x7b, 0x13})
+	if frames[0].context != 22 {
+		t.Fatalf("0x21 context = %d, want live 0x20 context 22", frames[0].context)
+	}
+	if frames[2].context != 24 {
+		t.Fatalf("0x13 context = %d, want live 0x12 context 24", frames[2].context)
+	}
+
+	frames, ok = session.framesForClient(0x0a, 23, mustDecodeHexForTest(t, "006800"))
+	if !ok {
+		t.Fatal("late live 0x0068 should receive queued captured response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0b})
+	if frames[0].context != 23 {
+		t.Fatalf("0x0b context = %d, want live 0x0068 context 23", frames[0].context)
+	}
 }
 
 func TestCaptureReplaySkipsResponsesForUnobservedClientRequests(t *testing.T) {

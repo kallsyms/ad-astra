@@ -366,6 +366,7 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 	if s.conn == nil {
 		return nil, false
 	}
+	startIndex := s.eventIndex
 	matchIndex := -1
 	for i := s.eventIndex; i < len(s.conn.events); i++ {
 		frame := s.conn.events[i]
@@ -385,23 +386,36 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 		return nil, false
 	}
 
-	s.queueSkippedTimelineResponseExchanges(s.eventIndex, matchIndex)
-	s.noteCapturedClientContext(s.conn.events[matchIndex], context)
+	skippedClientFrames, skippedOnlyClientFrames := s.skippedTimelineClientFrameCluster(startIndex, matchIndex)
+	var skippedResponseExchanges []forcedCapturedExchange
+	if !skippedOnlyClientFrames {
+		skippedResponseExchanges = s.skippedTimelineResponseExchanges(startIndex, matchIndex)
+	}
+	matchedFrame := s.conn.events[matchIndex]
+	s.noteCapturedClientContext(matchedFrame, context)
 	s.eventIndex = matchIndex + 1
-	var out []capturedBAPFrame
+	var serverFrames []capturedBAPFrame
 	for s.eventIndex < len(s.conn.events) {
 		frame := s.conn.events[s.eventIndex]
 		if frame.direction == "client_to_server" {
 			break
 		}
 		if frame.isEncrypted() {
-			if rewritten, ok := s.rewriteCapturedServerFrame(frame); ok {
-				out = append(out, rewritten)
-			}
+			serverFrames = append(serverFrames, frame)
 		}
 		s.eventIndex++
 	}
-	return out, true
+	if skippedOnlyClientFrames && len(skippedClientFrames) > 0 && len(serverFrames) > 0 {
+		return s.framesForReorderedTimelineCluster(skippedClientFrames, matchedFrame, serverFrames), true
+	}
+	if capturedTimelineDelaysMatchedResponseBehindSkippedAcks(clientID, payload, skippedResponseExchanges) {
+		last := len(skippedResponseExchanges) - 1
+		skippedResponseExchanges[last].serverFrames = append(skippedResponseExchanges[last].serverFrames, serverFrames...)
+		s.queueForcedResponseExchanges(skippedResponseExchanges)
+		return nil, true
+	}
+	s.queueForcedResponseExchanges(skippedResponseExchanges)
+	return s.rewriteCapturedServerFrames(serverFrames), true
 }
 
 func (s *captureReplaySession) consumeSyntheticResponse(clientID uint16, context uint32, payload []byte) bool {
@@ -410,9 +424,14 @@ func (s *captureReplaySession) consumeSyntheticResponse(clientID uint16, context
 }
 
 func (s *captureReplaySession) queueSkippedTimelineResponseExchanges(start, end int) {
+	s.queueForcedResponseExchanges(s.skippedTimelineResponseExchanges(start, end))
+}
+
+func (s *captureReplaySession) skippedTimelineResponseExchanges(start, end int) []forcedCapturedExchange {
 	if start >= end || s.conn == nil {
-		return
+		return nil
 	}
+	var out []forcedCapturedExchange
 	for i := start; i < end; {
 		var clientFrames []capturedBAPFrame
 		for i < end {
@@ -442,8 +461,45 @@ func (s *captureReplaySession) queueSkippedTimelineResponseExchanges(start, end 
 			continue
 		}
 		_, responseExchanges := splitCapturedForcedFramesForClients(clientFrames, serverFrames)
-		s.queueForcedResponseExchanges(responseExchanges)
+		out = append(out, responseExchanges...)
 	}
+	return out
+}
+
+func (s *captureReplaySession) skippedTimelineClientFrameCluster(start, end int) ([]capturedBAPFrame, bool) {
+	if start >= end || s.conn == nil {
+		return nil, false
+	}
+	var clientFrames []capturedBAPFrame
+	for i := start; i < end; i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			return nil, false
+		}
+		if frame.isEncrypted() {
+			clientFrames = append(clientFrames, frame)
+		}
+	}
+	return clientFrames, len(clientFrames) > 0
+}
+
+func (s *captureReplaySession) framesForReorderedTimelineCluster(skippedClientFrames []capturedBAPFrame, matchedFrame capturedBAPFrame, serverFrames []capturedBAPFrame) []capturedBAPFrame {
+	clientFrames := make([]capturedBAPFrame, 0, len(skippedClientFrames)+1)
+	clientFrames = append(clientFrames, skippedClientFrames...)
+	clientFrames = append(clientFrames, matchedFrame)
+
+	serverInitiatedFrames, responseExchanges := splitCapturedForcedFramesForClients(clientFrames, serverFrames)
+	out := append([]capturedBAPFrame(nil), serverInitiatedFrames...)
+	var queued []forcedCapturedExchange
+	for _, exchange := range responseExchanges {
+		if capturedClientFramesEqual(exchange.clientFrame, matchedFrame) {
+			out = append(out, exchange.serverFrames...)
+			continue
+		}
+		queued = append(queued, exchange)
+	}
+	s.queueForcedResponseExchanges(queued)
+	return s.rewriteCapturedServerFrames(out)
 }
 
 func (s *captureReplaySession) forceNextEncryptedExchange() (forcedCapturedExchange, bool) {
@@ -545,6 +601,40 @@ func (s *captureReplaySession) takePendingForcedResponseFrames(clientID uint16, 
 	return nil, false
 }
 
+func (s *captureReplaySession) rewriteCapturedServerFrames(frames []capturedBAPFrame) []capturedBAPFrame {
+	out := make([]capturedBAPFrame, 0, len(frames))
+	for _, frame := range frames {
+		if rewritten, ok := s.rewriteCapturedServerFrame(frame); ok {
+			out = append(out, rewritten)
+		}
+	}
+	return out
+}
+
+func capturedClientFramesEqual(a, b capturedBAPFrame) bool {
+	return a.id == b.id &&
+		a.context == b.context &&
+		a.frameKind == b.frameKind &&
+		a.frameOrder == b.frameOrder &&
+		a.frameOffset == b.frameOffset &&
+		bytes.Equal(a.payload, b.payload)
+}
+
+func capturedTimelineDelaysMatchedResponseBehindSkippedAcks(clientID uint16, payload []byte, skippedResponseExchanges []forcedCapturedExchange) bool {
+	if len(skippedResponseExchanges) == 0 || clientID != 0x0a || len(payload) < 2 {
+		return false
+	}
+	if binary.BigEndian.Uint16(payload[:2]) != 0x02be {
+		return false
+	}
+	for _, exchange := range skippedResponseExchanges {
+		if exchange.clientFrame.id == 0x0c {
+			return true
+		}
+	}
+	return false
+}
+
 func capturedClientSearchStopsAt(clientID uint16, frame capturedBAPFrame) bool {
 	if frame.id == clientID {
 		return false
@@ -613,7 +703,7 @@ func capturedZeroAPayloadsMatch(capturedPayload, livePayload []byte) bool {
 
 func capturedClientAllowsEmptyPayloadContextShift(clientID uint16) bool {
 	switch clientID {
-	case 0xfa:
+	case 0x20, 0xfa:
 		return true
 	default:
 		return false

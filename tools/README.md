@@ -98,6 +98,14 @@ This keeps the retail Demonware auth hostnames intact and patches the bdAuth
 port immediate instead. Do not add `:8443` to the Demonware auth host strings;
 the client already formats bdAuth URLs with a separate port argument.
 
+For the updated 1.24 helper, `tools/patch_eboot_124_bootstrap.py` has an
+experimental `--patch-content-verification-skip` hook at `0x00363154`, but
+RPCS3 runtime verification showed it does not remove the visible content
+verification wait. Do not use it as a working speed patch until a replacement
+hook is found and verified. For physical PS3 binaries, patch the ELF first and
+then wrap it with `tools/ps3_self_patch_in_place.py` so the original NPDRM SELF
+container shape is preserved.
+
 For the current SignOn bootstrap boundary, use one of the marker-only probes
 below, then read the labeled state through PINE:
 
@@ -164,11 +172,66 @@ python3 tools/rpcs3ctl.py hold ls_up 1.0
 python3 tools/rpcs3ctl.py combo l1 r1 --duration 0.2
 ```
 
+When the custom RPCS3 build includes `patches/rpcs3/d1-remote-pad-control.patch`,
+prefer deterministic remote pad input over keyboard injection:
+
+```sh
+python3 tools/rpcs3ctl.py pad caps
+python3 tools/rpcs3ctl.py pad press cross --duration 0.08
+python3 tools/rpcs3ctl.py pad stick left --x 1 --y 0 --duration 0.25
+python3 tools/rpcs3ctl.py pad set --lx 128 --ly 0 --ttl-ms 500
+python3 tools/rpcs3ctl.py pad clear --all
+```
+
+Cursor helpers use screenshots plus a lightweight built-in PNG detector, then
+drive the cursor with the remote pad overlay:
+
+```sh
+python3 tools/rpcs3ctl.py cursor locate
+python3 tools/rpcs3ctl.py cursor goto --x 842 --y 448 --trace .d1/runlogs/cursor.jsonl
+python3 tools/rpcs3ctl.py cursor click --x 842 --y 448
+```
+
+Use `--trace` when tuning cursor movement. The JSONL trace records each
+measured cursor position plus the emitted stick state and duration. Cursor
+screenshots must come from the RPCS3 window; the helper refuses accidental
+full-screen cursor captures unless `--full-screen` is explicit.
+
 Run an input script:
 
 ```sh
 python3 tools/rpcs3ctl.py script tools/input_examples/menu_probe.d1script
 ```
+
+Run a feedback/check flow with YAML:
+
+```sh
+uv run tools/rpcs3ctl.py flow tools/input_examples/flow_example.yml
+uv run tools/rpcs3ctl.py flow my-flow.yml --output-dir .d1/runlogs/flow-review
+```
+
+Flow scripts use the inline `uv` dependencies in `tools/rpcs3ctl.py` for
+`PyYAML` and `Pillow`. They are meant for deterministic menu automation with
+screen feedback rather than blind sleeps. Relative paths in a flow are resolved
+from the YAML file's directory. Supported step forms include:
+
+```yaml
+steps:
+  - wait_image: {image: reference.png, threshold: 0.93, timeout: 60}
+  - move_cursor: {x: 842, y: 390, tolerance: 25}
+  - assert_text: {contains: "Create New Guardian", timeout: 10}
+  - press: cross
+  - click: {x: 842, y: 390}
+  - stick: {stick: left, x: 0.0, y: -1.0, duration: 0.25}
+  - wait: 1.0
+```
+
+`wait_image` captures into a temporary file once per polling interval and
+compares against the reference with a downsampled Pillow similarity score.
+`assert_text` uses `tesseract` from `PATH` for OCR when that step is present.
+Polling screenshots are not retained. Passing `--output-dir` writes one review
+PNG after each completed step, a failure PNG for a failed step, and
+`flow-summary.json`.
 
 Input injection and window screenshots use macOS accessibility/screen-recording permissions. Grant those to the terminal app running the script if macOS blocks events or capture.
 
@@ -227,6 +290,23 @@ The analyzer parses parent/child headers, groups child tokens and keys, searches
 the child payloads for known Stage20/resource marker words, and can dump each
 child payload as a standalone blob for follow-up schema or package probes.
 
+Compare May 28/29 decrypted BAP captures and inspect generated-request
+exchanges:
+
+```sh
+python3 tools/diff_bap_capture.py summary /tmp/d1-capture-decrypt/20260529-003132/decrypted_bap.jsonl
+python3 tools/diff_bap_capture.py compare --limit 30 \
+  /tmp/d1-capture-decrypt/20260528-234639/decrypted_bap.jsonl \
+  /tmp/d1-capture-decrypt/20260528-234941/decrypted_bap.jsonl
+python3 tools/diff_bap_capture.py exchange --token 0x0193 --scan-keys \
+  /tmp/d1-capture-decrypt/20260529-003132/decrypted_bap.jsonl
+python3 tools/diff_bap_capture.py exchange --token 0x01f8 \
+  /tmp/d1-capture-decrypt/20260529-001245/decrypted_bap.jsonl
+```
+
+This tool normalizes away obvious context/sequence noise and is meant for
+differential analysis, not protocol implementation.
+
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,
 schema decode call state, and target resource rows.
@@ -246,6 +326,10 @@ wait 1.0
 tap cross
 hold ls_up 0.5
 combo l1 r1 0.2
+pad press cross 0.08
+pad stick left x=1 y=0 duration=0.25
+pad state lx=128 ly=0 buttons=cross ttl_ms=500
+pad clear
 screenshot
 ```
 
@@ -254,3 +338,4 @@ Supported input names match RPCS3's default keyboard pad mapping: `cross`, `circ
 ## Longer-Term Direction
 
 For menu/login automation this script should be enough. For reliable analog stick motion, a custom RPCS3 input handler or an OS virtual-controller backend will be cleaner than keypress automation.
+The active design for that replacement is `notes/rpcs3-remote-pad-control.md`.

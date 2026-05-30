@@ -295,6 +295,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 		"plaintext_hex", hex.EncodeToString(plaintext),
 	}
 	logArgs = append(logArgs, stage20GeneratedRequestLogAttrs(payload)...)
+	logArgs = append(logArgs, generatedRequestLogAttrs(msgID, payload)...)
 	slog.Info("bap encrypted message", logArgs...)
 	if state.replay != nil {
 		if s.sendCaptureReplayEncryptedResponses(conn, remote, state, msgID, context, payload) {

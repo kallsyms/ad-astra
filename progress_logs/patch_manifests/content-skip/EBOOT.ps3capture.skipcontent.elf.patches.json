@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-05-29T22:49:47.131225+00:00",
+  "purpose": "destiny-1.24-local-bootstrap",
+  "source": ".d1/ps3-capture-update/ca/EBOOT.ps3capture.elf",
+  "output": ".d1/ps3-capture-update/content-skip/EBOOT.ps3capture.skipcontent.elf",
+  "source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "output_sha256": "99ce94306478aae94607ddc9803165dcdcf08d49369977b216095bcad1c321f9",
+  "patches": [
+    {
+      "name": "content verification bootflow skip",
+      "va": "0x363154",
+      "file_offset": "0x353154",
+      "old": "41820010",
+      "new": "48000010",
+      "summary": "skip the 1.24 content/package verification bootflow loop and enter the post-content path",
+      "status": "applied"
+    }
+  ]
+}

@@ -7316,6 +7316,71 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x003680A0, "1.24 stage20 start", dump_owner_stage_switch),
         Breakpoint(0x003680CC, "1.24 stage20 tick", dump_owner_stage_switch),
     ],
+    "content-worker-v124": [
+        Breakpoint(0x00366B88, "1.24 package-registration worker entry", dump_owner_stage_switch),
+        Breakpoint(0x00366D78, "1.24 package worker content-status compare", dump_owner_stage_switch),
+        Breakpoint(0x00366D7C, "1.24 package worker content-status busy branch", dump_owner_stage_switch),
+        Breakpoint(0x00366DF8, "1.24 package worker manager status load", dump_owner_stage_switch),
+        Breakpoint(0x00366E14, "1.24 package worker c82f4(4) return", dump_owner_stage_switch),
+        Breakpoint(0x00366E24, "1.24 package worker c82f4(5) return", dump_owner_stage_switch),
+        Breakpoint(0x00366E2C, "1.24 package worker state-2 transition path", dump_owner_stage_switch),
+        Breakpoint(0x00366EA4, "1.24 package worker done transition path", dump_owner_stage_switch),
+        Breakpoint(0x00367090, "1.24 package-registration tick", dump_owner_stage_switch),
+    ],
+    "content-worker-state-v124": [
+        Breakpoint(0x00366B88, "1.24 package-registration worker entry", dump_owner_stage_switch),
+        Breakpoint(0x00366D78, "1.24 package worker content-status compare", dump_owner_stage_switch),
+        Breakpoint(0x00366E2C, "1.24 package worker state-2 transition path", dump_owner_stage_switch),
+        Breakpoint(0x00366EDC, "1.24 package worker state-2 dwell complete", dump_owner_stage_switch),
+        Breakpoint(0x00366EF4, "1.24 package worker post-package status call", dump_owner_stage_switch),
+        Breakpoint(0x00366EF8, "1.24 package worker post-package status compare", dump_owner_stage_switch),
+        Breakpoint(0x00366F60, "1.24 package worker post-package status success branch", dump_owner_stage_switch),
+        Breakpoint(0x00366FC4, "1.24 package worker state-5 success transition", dump_owner_stage_switch),
+        Breakpoint(0x00367080, "1.24 package worker state-4 failure transition", dump_owner_stage_switch),
+        Breakpoint(0x00367090, "1.24 package-registration tick", dump_owner_stage_switch),
+        Breakpoint(0x003670B0, "1.24 package-registration wrapper stage transition", dump_owner_stage_switch),
+    ],
+    "content-dispatcher-v124": [
+        Breakpoint(0x000E660C, "1.24 content type-0f enqueue entry", dump_generic_regs),
+        Breakpoint(0x000E66D8, "1.24 content type-0f busy-counter increment", dump_generic_regs),
+        Breakpoint(0x000E6708, "1.24 content type-10 enqueue entry", dump_generic_regs),
+        Breakpoint(0x000E6748, "1.24 content type-10 busy-counter increment", dump_generic_regs),
+        Breakpoint(0x000E442C, "1.24 content dispatcher entry", dump_generic_regs),
+        Breakpoint(0x000E44AC, "1.24 content dispatcher loop top", dump_generic_regs),
+        Breakpoint(0x000E48F4, "1.24 content dispatcher type-0f handler call", dump_generic_regs),
+        Breakpoint(0x000E4918, "1.24 content dispatcher type-0f busy-counter decrement", dump_generic_regs),
+        Breakpoint(0x000E4938, "1.24 content dispatcher type-10 handler call", dump_generic_regs),
+        Breakpoint(0x000E4954, "1.24 content dispatcher type-10 busy-counter decrement", dump_generic_regs),
+        Breakpoint(0x000E46D0, "1.24 content dispatcher type-06 defer loop", dump_generic_regs),
+        Breakpoint(0x000E487C, "1.24 content dispatcher type-0b defer loop", dump_generic_regs),
+        Breakpoint(0x000E48A0, "1.24 content dispatcher type-0c defer loop", dump_generic_regs),
+        Breakpoint(0x000E48C4, "1.24 content dispatcher type-0d defer loop", dump_generic_regs),
+        Breakpoint(0x000E4DA0, "1.24 content dispatcher late defer loop", dump_generic_regs),
+        Breakpoint(0x000E4E30, "1.24 content dispatcher return", dump_generic_regs),
+        Breakpoint(0x00366B88, "1.24 package-registration worker entry", dump_owner_stage_switch),
+        Breakpoint(0x00366D70, "1.24 package worker calls content status", dump_owner_stage_switch),
+        Breakpoint(0x00366D78, "1.24 package worker content-status compare", dump_owner_stage_switch),
+        Breakpoint(0x00366EA4, "1.24 package worker done transition path", dump_owner_stage_switch),
+    ],
+    "content-package-handler-v124": [
+        Breakpoint(0x000EAF6C, "1.24 content package handler entry", dump_generic_regs),
+        Breakpoint(0x000EB0FC, "1.24 package header read call", dump_generic_regs),
+        Breakpoint(0x000EB100, "1.24 package header read return", dump_generic_regs),
+        Breakpoint(0x000EB1A0, "1.24 package secondary block read call", dump_generic_regs),
+        Breakpoint(0x000EB1B4, "1.24 package secondary block check call", dump_generic_regs),
+        Breakpoint(0x000EB2C4, "1.24 package resource open call", dump_generic_regs),
+        Breakpoint(0x000EB354, "1.24 package validation merge", dump_generic_regs),
+        Breakpoint(0x000EB3BC, "1.24 package success post-validation", dump_generic_regs),
+        Breakpoint(0x000EB6B0, "1.24 package payload read call", dump_generic_regs),
+        Breakpoint(0x000EB6D8, "1.24 package payload verify call", dump_generic_regs),
+        Breakpoint(0x000EB740, "1.24 package payload success merge", dump_generic_regs),
+        Breakpoint(0x000EB808, "1.24 package resource finalizer call", dump_generic_regs),
+        Breakpoint(0x000EB858, "1.24 package final status compare", dump_generic_regs),
+        Breakpoint(0x000EB888, "1.24 package cleanup/return gate", dump_generic_regs),
+        Breakpoint(0x000EB910, "1.24 package success output store", dump_generic_regs),
+        Breakpoint(0x000EB93C, "1.24 package close handle", dump_generic_regs),
+        Breakpoint(0x000EB944, "1.24 package handler return", dump_generic_regs),
+    ],
     "task18-callbacks": [
         Breakpoint(0x0032FF38, "task 0x18 mask/configure entry", dump_stage_mask_writer),
         Breakpoint(0x0032FF84, "task 0x18 enables mask through 0x11", dump_stage_mask_writer),
@@ -14730,6 +14795,28 @@ DEFAULT_TRACE_DUMP_FILTER_PCS["profile-active-writer"] = PROFILE_ACTIVE_WRITER_P
 DEFAULT_TRACE_DUMP_LIMITS["profile-active-writer"] = 160
 DEFAULT_TRACE_DUMP_FILTER_PCS["raw-carrier-boundary"] = RAW_CARRIER_BOUNDARY_PCS
 DEFAULT_TRACE_DUMP_LIMITS["raw-carrier-boundary"] = 64
+CONTENT_DISPATCHER_V124_PCS = tuple(bp.addr for bp in PROBES["content-dispatcher-v124"])
+DEFAULT_TRACE_DUMP_FILTER_PCS["content-dispatcher-v124"] = CONTENT_DISPATCHER_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["content-dispatcher-v124"] = 256
+DEFAULT_TRACE_MEMORY_ABS_RULES["content-dispatcher-v124"] = tuple(
+    TraceMemoryAbsRule(pc, addr, size)
+    for pc in CONTENT_DISPATCHER_V124_PCS
+    for addr, size in (
+        (0x019BA7AC, 0x04),
+        (0x019BA7B0, 0x04),
+        (0x019BF6C0, 0x40),
+        (0x019BF700, 0x40),
+    )
+)
+CONTENT_PACKAGE_HANDLER_V124_PCS = tuple(bp.addr for bp in PROBES["content-package-handler-v124"])
+DEFAULT_TRACE_DUMP_FILTER_PCS["content-package-handler-v124"] = CONTENT_PACKAGE_HANDLER_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["content-package-handler-v124"] = 128
+DEFAULT_TRACE_MEMORY_RULES["content-package-handler-v124"] = (
+    TraceMemoryRule(0x000EAF6C, 3, 0, 0x40),
+    TraceMemoryRule(0x000EAF6C, 4, 0, 0x04),
+    TraceMemoryRule(0x000EB100, 26, 0, 0x40),
+    TraceMemoryRule(0x000EB6D8, 21, 0, 0x40),
+)
 
 _SLOT0B_PREREQ_PCS = tuple(bp.addr for bp in PROBES["slot0b-prereq"])
 _SLOT0B_PREREQ_REGISTRY_BASE_PCS = (

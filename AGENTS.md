@@ -17,6 +17,8 @@ Read these first when resuming protocol or server work:
 - `notes/network-observations.md`: current network, DNS, SignOn, Demonware,
   BAP, and STUN observations.
 - `notes/ps3-eboot-self-patching.md`: physical PS3 SELF patching procedure.
+- `notes/rpcs3-remote-pad-control.md`: active design and completion targets for
+  deterministic RPCS3 input replay.
 
 Use `progress_logs/` only after reading `notes/` when you need the run history
 behind a finding.
@@ -102,6 +104,12 @@ Rules:
 - Do not track the patched game binaries themselves.
 - Reference these manifests from progress logs and notes when explaining which
   patched binary was used.
+
+### `patches/rpcs3/`
+
+Tracked patch files for the ignored custom RPCS3 source tree. Use these to
+recreate local emulator changes that are required by repo tooling. Apply from
+`.d1/rpcs3-src` unless the patch README says otherwise.
 
 ### `captures/`
 

@@ -1,0 +1,555 @@
+diff --git a/3rdparty/pine/pine_server.h b/3rdparty/pine/pine_server.h
+index fe88ddb..db55e3c 100644
+--- a/3rdparty/pine/pine_server.h
++++ b/3rdparty/pine/pine_server.h
+@@ -121,6 +121,10 @@ namespace pine
+ 			MsgUUID = 0xD,          /**< Returns the game UUID. */
+ 			MsgGameVersion = 0xE,   /**< Returns the game verion. */
+ 			MsgStatus = 0xF,        /**< Returns the emulator status. */
++			MsgD1PadSetV1 = 0xD0,   /**< D1 custom: set remote pad state. */
++			MsgD1PadClearV1 = 0xD1, /**< D1 custom: clear remote pad state. */
++			MsgD1PadGetV1 = 0xD2,   /**< D1 custom: get remote pad state. */
++			MsgD1PadCapsV1 = 0xD3,  /**< D1 custom: remote pad capabilities. */
+ 			MsgUnimplemented = 0xFF /**< Unimplemented IPC message. */
+ 		};
+ 
+@@ -331,6 +335,93 @@ namespace pine
+ 						return error();
+ 					break;
+ 				}
++				case MsgD1PadSetV1:
++				{
++					if (!SafetyChecks(buf_cnt, 19, ret_cnt, 0, buf_size))
++						return error();
++					const u8 port = FromArray<u8>(&buf[buf_cnt], 0);
++					const bool enabled = FromArray<u8>(&buf[buf_cnt], 1) != 0;
++					const bool connected = FromArray<u8>(&buf[buf_cnt], 2) != 0;
++					const u32 buttons = FromArray<u32>(&buf[buf_cnt], 3);
++					const u8 lx = FromArray<u8>(&buf[buf_cnt], 7);
++					const u8 ly = FromArray<u8>(&buf[buf_cnt], 8);
++					const u8 rx = FromArray<u8>(&buf[buf_cnt], 9);
++					const u8 ry = FromArray<u8>(&buf[buf_cnt], 10);
++					const u8 l2 = FromArray<u8>(&buf[buf_cnt], 11);
++					const u8 r2 = FromArray<u8>(&buf[buf_cnt], 12);
++					const u16 ttl_ms = FromArray<u16>(&buf[buf_cnt], 13);
++					const u32 sequence = FromArray<u32>(&buf[buf_cnt], 15);
++					if (!Impl::d1_pad_set(port, enabled, connected, buttons, lx, ly, rx, ry, l2, r2, ttl_ms, sequence))
++						return error();
++					buf_cnt += 19;
++					break;
++				}
++				case MsgD1PadClearV1:
++				{
++					if (!SafetyChecks(buf_cnt, 1, ret_cnt, 0, buf_size))
++						return error();
++					const u8 port = FromArray<u8>(&buf[buf_cnt], 0);
++					if (!Impl::d1_pad_clear(port))
++						return error();
++					buf_cnt += 1;
++					break;
++				}
++				case MsgD1PadGetV1:
++				{
++					if (!SafetyChecks(buf_cnt, 1, ret_cnt, 22, buf_size))
++						return error();
++					const u8 port = FromArray<u8>(&buf[buf_cnt], 0);
++					bool enabled = false;
++					bool connected = false;
++					u32 buttons = 0;
++					u8 lx = 128;
++					u8 ly = 128;
++					u8 rx = 128;
++					u8 ry = 128;
++					u8 l2 = 0;
++					u8 r2 = 0;
++					u16 ttl_ms = 0;
++					u32 sequence = 0;
++					u32 age_ms = 0;
++					if (!Impl::d1_pad_get(port, enabled, connected, buttons, lx, ly, rx, ry, l2, r2, ttl_ms, sequence, age_ms))
++						return error();
++					ToArray(ret_buffer, static_cast<u8>(enabled ? 1 : 0), ret_cnt);
++					ret_cnt += 1;
++					ToArray(ret_buffer, static_cast<u8>(connected ? 1 : 0), ret_cnt);
++					ret_cnt += 1;
++					ToArray(ret_buffer, buttons, ret_cnt);
++					ret_cnt += 4;
++					ret_buffer[ret_cnt++] = static_cast<char>(lx);
++					ret_buffer[ret_cnt++] = static_cast<char>(ly);
++					ret_buffer[ret_cnt++] = static_cast<char>(rx);
++					ret_buffer[ret_cnt++] = static_cast<char>(ry);
++					ret_buffer[ret_cnt++] = static_cast<char>(l2);
++					ret_buffer[ret_cnt++] = static_cast<char>(r2);
++					ToArray(ret_buffer, ttl_ms, ret_cnt);
++					ret_cnt += 2;
++					ToArray(ret_buffer, sequence, ret_cnt);
++					ret_cnt += 4;
++					ToArray(ret_buffer, age_ms, ret_cnt);
++					ret_cnt += 4;
++					buf_cnt += 1;
++					break;
++				}
++				case MsgD1PadCapsV1:
++				{
++					if (!SafetyChecks(buf_cnt, 0, ret_cnt, 12, buf_size))
++						return error();
++					u32 version = 0;
++					u32 max_ports = 0;
++					u32 all_ports = 0;
++					Impl::d1_pad_caps(version, max_ports, all_ports);
++					ToArray(ret_buffer, version, ret_cnt);
++					ret_cnt += 4;
++					ToArray(ret_buffer, max_ports, ret_cnt);
++					ret_cnt += 4;
++					ToArray(ret_buffer, all_ports, ret_cnt);
++					ret_cnt += 4;
++					break;
++				}
+ 				default:
+ 				{
+ 					return error();
+diff --git a/rpcs3/Emu/IPC_socket.cpp b/rpcs3/Emu/IPC_socket.cpp
+index 81ff9c1..edb5376 100644
+--- a/rpcs3/Emu/IPC_socket.cpp
++++ b/rpcs3/Emu/IPC_socket.cpp
+@@ -2,6 +2,8 @@
+ #include "System.h"
+ #include "Emu/IPC_config.h"
+ #include "IPC_socket.h"
++#include "Input/pad_thread.h"
++#include "Emu/Cell/timers.hpp"
+ #include "rpcs3_version.h"
+ 
+ 
+@@ -90,6 +92,64 @@ namespace IPC_socket
+ 		return rpcs3::get_version_and_branch();
+ 	}
+ 
++	bool IPC_impl::d1_pad_set(u8 port, bool enabled, bool connected, u32 buttons, u8 lx, u8 ly, u8 rx, u8 ry, u8 l2, u8 r2, u16 ttl_ms, u32 sequence)
++	{
++		pad_thread* handler = pad::get_pad_thread(true);
++		if (!handler)
++		{
++			return false;
++		}
++
++		return handler->SetD1RemotePadState(port, enabled, connected, buttons, lx, ly, rx, ry, l2, r2, ttl_ms, sequence);
++	}
++
++	bool IPC_impl::d1_pad_clear(u8 port)
++	{
++		pad_thread* handler = pad::get_pad_thread(true);
++		if (!handler)
++		{
++			return false;
++		}
++
++		return handler->ClearD1RemotePadState(port);
++	}
++
++	bool IPC_impl::d1_pad_get(u8 port, bool& enabled, bool& connected, u32& buttons, u8& lx, u8& ly, u8& rx, u8& ry, u8& l2, u8& r2, u16& ttl_ms, u32& sequence, u32& age_ms)
++	{
++		pad_thread* handler = pad::get_pad_thread(true);
++		if (!handler)
++		{
++			return false;
++		}
++
++		d1_remote_pad_state state;
++		if (!handler->GetD1RemotePadState(port, state))
++		{
++			return false;
++		}
++
++		enabled = state.enabled;
++		connected = state.connected;
++		buttons = state.buttons;
++		lx = state.lx;
++		ly = state.ly;
++		rx = state.rx;
++		ry = state.ry;
++		l2 = state.l2;
++		r2 = state.r2;
++		ttl_ms = state.ttl_ms;
++		sequence = state.sequence;
++		age_ms = state.updated_at_us ? static_cast<u32>(std::min<u64>((get_system_time() - state.updated_at_us) / 1000ull, 0xffffffffull)) : 0;
++		return true;
++	}
++
++	void IPC_impl::d1_pad_caps(u32& version, u32& max_ports, u32& all_ports)
++	{
++		version = 1;
++		max_ports = CELL_PAD_MAX_PORT_NUM;
++		all_ports = 0xff;
++	}
++
+ 	IPC_impl& IPC_impl::operator=(thread_state)
+ 	{
+ 		return *this;
+diff --git a/rpcs3/Emu/IPC_socket.h b/rpcs3/Emu/IPC_socket.h
+index d973184..61765c4 100644
+--- a/rpcs3/Emu/IPC_socket.h
++++ b/rpcs3/Emu/IPC_socket.h
+@@ -40,6 +40,10 @@ namespace IPC_socket
+ 		static const std::string& get_executable_hash();
+ 		static const std::string& get_app_version();
+ 		static std::string get_version_and_branch();
++		static bool d1_pad_set(u8 port, bool enabled, bool connected, u32 buttons, u8 lx, u8 ly, u8 rx, u8 ry, u8 l2, u8 r2, u16 ttl_ms, u32 sequence);
++		static bool d1_pad_clear(u8 port);
++		static bool d1_pad_get(u8 port, bool& enabled, bool& connected, u32& buttons, u8& lx, u8& ly, u8& rx, u8& ry, u8& l2, u8& r2, u16& ttl_ms, u32& sequence, u32& age_ms);
++		static void d1_pad_caps(u32& version, u32& max_ports, u32& all_ports);
+ 
+ 	public:
+ 		static auto constexpr thread_name = "IPC Server"sv;
+diff --git a/rpcs3/Input/pad_thread.cpp b/rpcs3/Input/pad_thread.cpp
+index 55652bc..4aef7a6 100644
+--- a/rpcs3/Input/pad_thread.cpp
++++ b/rpcs3/Input/pad_thread.cpp
+@@ -54,6 +54,86 @@ namespace rsx
+ 	void set_native_ui_flip();
+ }
+ 
++namespace
++{
++constexpr u32 d1_remote_pad_all_ports = 0xff;
++
++enum d1_remote_button : u32
++{
++	d1_remote_dpad_up    = 1u << 0,
++	d1_remote_dpad_down  = 1u << 1,
++	d1_remote_dpad_left  = 1u << 2,
++	d1_remote_dpad_right = 1u << 3,
++	d1_remote_start      = 1u << 4,
++	d1_remote_select     = 1u << 5,
++	d1_remote_ps         = 1u << 6,
++	d1_remote_cross      = 1u << 7,
++	d1_remote_square     = 1u << 8,
++	d1_remote_circle     = 1u << 9,
++	d1_remote_triangle   = 1u << 10,
++	d1_remote_l1         = 1u << 11,
++	d1_remote_r1         = 1u << 12,
++	d1_remote_l3         = 1u << 13,
++	d1_remote_r3         = 1u << 14,
++	d1_remote_l2         = 1u << 15,
++	d1_remote_r2         = 1u << 16,
++};
++
++u16 d1_remote_button_value(const d1_remote_pad_state& state, const Button& button)
++{
++	u32 mask = 0;
++	u16 analog_value = 0;
++
++	switch (button.m_offset)
++	{
++	case CELL_PAD_BTN_OFFSET_DIGITAL1:
++		switch (button.m_outKeyCode)
++		{
++		case CELL_PAD_CTRL_UP:     mask = d1_remote_dpad_up; break;
++		case CELL_PAD_CTRL_DOWN:   mask = d1_remote_dpad_down; break;
++		case CELL_PAD_CTRL_LEFT:   mask = d1_remote_dpad_left; break;
++		case CELL_PAD_CTRL_RIGHT:  mask = d1_remote_dpad_right; break;
++		case CELL_PAD_CTRL_START:  mask = d1_remote_start; break;
++		case CELL_PAD_CTRL_SELECT: mask = d1_remote_select; break;
++		case CELL_PAD_CTRL_PS:     mask = d1_remote_ps; break;
++		case CELL_PAD_CTRL_L3:     mask = d1_remote_l3; break;
++		case CELL_PAD_CTRL_R3:     mask = d1_remote_r3; break;
++		default: return 0;
++		}
++		break;
++	case CELL_PAD_BTN_OFFSET_DIGITAL2:
++		switch (button.m_outKeyCode)
++		{
++		case CELL_PAD_CTRL_CROSS:    mask = d1_remote_cross; break;
++		case CELL_PAD_CTRL_SQUARE:   mask = d1_remote_square; break;
++		case CELL_PAD_CTRL_CIRCLE:   mask = d1_remote_circle; break;
++		case CELL_PAD_CTRL_TRIANGLE: mask = d1_remote_triangle; break;
++		case CELL_PAD_CTRL_L1:       mask = d1_remote_l1; break;
++		case CELL_PAD_CTRL_R1:       mask = d1_remote_r1; break;
++		case CELL_PAD_CTRL_L2:
++			mask = d1_remote_l2;
++			analog_value = state.l2;
++			break;
++		case CELL_PAD_CTRL_R2:
++			mask = d1_remote_r2;
++			analog_value = state.r2;
++			break;
++		default: return 0;
++		}
++		break;
++	default:
++		return 0;
++	}
++
++	return std::max<u16>((state.buttons & mask) ? 255 : 0, analog_value);
++}
++
++void d1_remote_clear_state(d1_remote_pad_state& state)
++{
++	state = {};
++}
++}
++
+ struct pad_setting
+ {
+ 	u32 port_status = 0;
+@@ -117,6 +197,10 @@ void pad_thread::Init()
+ 	}
+ 
+ 	num_ldd_pad = 0;
++	for (d1_remote_pad_state& state : m_d1_remote_pad_states)
++	{
++		d1_remote_clear_state(state);
++	}
+ 
+ 	m_info.now_connect = 0;
+ 
+@@ -292,6 +376,157 @@ void pad_thread::SetIntercepted(bool intercepted)
+ 	}
+ }
+ 
++bool pad_thread::SetD1RemotePadState(u32 port, bool enabled, bool connected, u32 buttons, u8 lx, u8 ly, u8 rx, u8 ry, u8 l2, u8 r2, u16 ttl_ms, u32 sequence)
++{
++	if (port >= CELL_PAD_MAX_PORT_NUM)
++	{
++		return false;
++	}
++
++	std::lock_guard lock(pad::g_pad_mutex);
++
++	d1_remote_pad_state& state = m_d1_remote_pad_states[port];
++	state.enabled = enabled;
++	state.connected = connected;
++	state.buttons = buttons;
++	state.lx = lx;
++	state.ly = ly;
++	state.rx = rx;
++	state.ry = ry;
++	state.l2 = l2;
++	state.r2 = r2;
++	state.ttl_ms = ttl_ms;
++	state.sequence = sequence;
++	state.updated_at_us = get_system_time();
++	state.forced_connected = false;
++
++	if (enabled && connected)
++	{
++		if (const auto& pad = m_pads[port])
++		{
++			state.forced_connected = !pad->is_connected();
++			pad->m_port_status |= CELL_PAD_STATUS_CONNECTED | CELL_PAD_STATUS_ASSIGN_CHANGES;
++		}
++	}
++
++	return true;
++}
++
++bool pad_thread::ClearD1RemotePadState(u32 port)
++{
++	if (port != d1_remote_pad_all_ports && port >= CELL_PAD_MAX_PORT_NUM)
++	{
++		return false;
++	}
++
++	std::lock_guard lock(pad::g_pad_mutex);
++
++	for (u32 i = 0; i < CELL_PAD_MAX_PORT_NUM; i++)
++	{
++		if (port != d1_remote_pad_all_ports && i != port)
++		{
++			continue;
++		}
++
++		d1_remote_pad_state& state = m_d1_remote_pad_states[i];
++		const bool forced_connected = state.forced_connected;
++		d1_remote_clear_state(state);
++
++		if (forced_connected)
++		{
++			if (const auto& pad = m_pads[i])
++			{
++				pad->m_port_status &= ~CELL_PAD_STATUS_CONNECTED;
++				pad->m_port_status |= CELL_PAD_STATUS_ASSIGN_CHANGES;
++			}
++		}
++	}
++
++	return true;
++}
++
++bool pad_thread::GetD1RemotePadState(u32 port, d1_remote_pad_state& state) const
++{
++	if (port >= CELL_PAD_MAX_PORT_NUM)
++	{
++		return false;
++	}
++
++	std::lock_guard lock(pad::g_pad_mutex);
++	state = m_d1_remote_pad_states[port];
++	return true;
++}
++
++void pad_thread::apply_d1_remote_pad_overlay(u32 port, Pad& pad)
++{
++	if (port >= CELL_PAD_MAX_PORT_NUM)
++	{
++		return;
++	}
++
++	d1_remote_pad_state& state = m_d1_remote_pad_states[port];
++	if (!state.enabled)
++	{
++		return;
++	}
++
++	if (state.ttl_ms)
++	{
++		const u64 age_us = get_system_time() - state.updated_at_us;
++		if (age_us > static_cast<u64>(state.ttl_ms) * 1000ull)
++		{
++			const bool forced_connected = state.forced_connected;
++			d1_remote_clear_state(state);
++
++			if (forced_connected)
++			{
++				pad.m_port_status &= ~CELL_PAD_STATUS_CONNECTED;
++				pad.m_port_status |= CELL_PAD_STATUS_ASSIGN_CHANGES;
++			}
++			return;
++		}
++	}
++
++	if (!state.connected)
++	{
++		return;
++	}
++
++	if (!pad.is_connected())
++	{
++		state.forced_connected = true;
++		pad.m_port_status |= CELL_PAD_STATUS_CONNECTED | CELL_PAD_STATUS_ASSIGN_CHANGES;
++	}
++
++	for (Button& button : pad.m_buttons_external)
++	{
++		const u16 value = d1_remote_button_value(state, button);
++		button.m_value = value;
++		button.m_pressed = value > 0;
++	}
++
++	for (AnalogStick& stick : pad.m_sticks_external)
++	{
++		switch (stick.m_offset)
++		{
++		case CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X:
++			stick.m_value = state.lx;
++			break;
++		case CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y:
++			stick.m_value = state.ly;
++			break;
++		case CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X:
++			stick.m_value = state.rx;
++			break;
++		case CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y:
++			stick.m_value = state.ry;
++			break;
++		default:
++			break;
++		}
++	}
++}
++
+ void pad_thread::apply_copilots()
+ {
+ 	const auto normalize = [](s32 value)
+@@ -301,10 +536,18 @@ void pad_thread::apply_copilots()
+ 
+ 	std::lock_guard lock(pad::g_pad_mutex);
+ 
+-	for (auto& pad : m_pads)
++	for (usz port = 0; port < m_pads.size(); port++)
+ 	{
+-		if (!pad || !pad->is_connected())
++		auto& pad = m_pads[port];
++
++		if (!pad)
++		{
++			continue;
++		}
++
++		if (!pad->is_connected())
+ 		{
++			apply_d1_remote_pad_overlay(static_cast<u32>(port), *pad);
+ 			continue;
+ 		}
+ 
+@@ -332,6 +575,7 @@ void pad_thread::apply_copilots()
+ 
+ 		if (pad->copilots.empty() || pad->is_copilot())
+ 		{
++			apply_d1_remote_pad_overlay(static_cast<u32>(port), *pad);
+ 			continue;
+ 		}
+ 
+@@ -389,6 +633,8 @@ void pad_thread::apply_copilots()
+ 
+ 			stick.m_value = static_cast<u16>(std::round(std::clamp(accumulated_value * 127.0f + 128.0f, 0.0f, 255.0f)));
+ 		}
++
++		apply_d1_remote_pad_overlay(static_cast<u32>(port), *pad);
+ 	}
+ }
+ 
+diff --git a/rpcs3/Input/pad_thread.h b/rpcs3/Input/pad_thread.h
+index 20f53e9..98a249f 100644
+--- a/rpcs3/Input/pad_thread.h
++++ b/rpcs3/Input/pad_thread.h
+@@ -15,6 +15,23 @@
+ 
+ class PadHandlerBase;
+ 
++struct d1_remote_pad_state
++{
++	bool enabled = false;
++	bool connected = false;
++	bool forced_connected = false;
++	u32 buttons = 0;
++	u8 lx = 128;
++	u8 ly = 128;
++	u8 rx = 128;
++	u8 ry = 128;
++	u8 l2 = 0;
++	u8 r2 = 0;
++	u16 ttl_ms = 0;
++	u32 sequence = 0;
++	u64 updated_at_us = 0;
++};
++
+ class pad_thread
+ {
+ public:
+@@ -33,6 +50,10 @@ public:
+ 	s32 AddLddPad();
+ 	void UnregisterLddPad(u32 handle);
+ 
++	bool SetD1RemotePadState(u32 port, bool enabled, bool connected, u32 buttons, u8 lx, u8 ly, u8 rx, u8 ry, u8 l2, u8 r2, u16 ttl_ms, u32 sequence);
++	bool ClearD1RemotePadState(u32 port);
++	bool GetD1RemotePadState(u32 port, d1_remote_pad_state& state) const;
++
+ 	void open_home_menu();
+ 
+ 	std::map<pad_handler, std::shared_ptr<PadHandlerBase>>& get_handlers() { return m_handlers; }
+@@ -63,6 +84,7 @@ protected:
+ 
+ private:
+ 	void apply_copilots();
++	void apply_d1_remote_pad_overlay(u32 port, Pad& pad);
+ 	void update_pad_states();
+ 
+ 	u32 m_mask_start_press_to_resume = 0;
+@@ -72,6 +94,7 @@ private:
+ 	atomic_t<bool> m_home_menu_open = false;
+ 
+ 	mouse_gyro_handler m_mouse_gyro;
++	std::array<d1_remote_pad_state, CELL_PAD_MAX_PORT_NUM> m_d1_remote_pad_states{};
+ };
+ 
+ namespace pad

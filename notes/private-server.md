@@ -94,3 +94,17 @@ that is now `internal/bap/resource.go` for `0x7b` parent/child resources and
 `internal/bap/schema_bits.go` for the dense schema bitstreams inside child
 bodies; capture replay reserializes parsed `0x7b` frames through those models
 instead of writing the raw JSONL payload bytes directly.
+
+May 29 capture differentials added typed understanding for generated request
+tokens `0x0193`, `0x01f8`, and `0x01f9`. The server can now parse/log
+equip-item requests as `u16 token + u64 runtime item instance key + u8 tail`,
+select-character requests as `u16 token + u64 runtime character row key + u8
+tail`, and change-character requests as the captured `01 f9 00` teardown form.
+Response generation for the affected `0x7b` rows should remain capture-backed
+until the `0xeb4b8439`, `0x30d274d2`, and related schema bodies are decoded
+further.
+
+Other May 29 generated mutation tokens are cataloged but intentionally left
+opaque for generation: `0x0192`, `0x0195`, `0x02bd`, `0x02be`, `0x0385`, and
+`0x0388`. They are useful for logging and capture-diff provenance, but their
+payloads are not yet stable enough for a stateful server implementation.

@@ -156,6 +156,10 @@ substructure handling or a cached decoded child path.
 
 - A raw row-shaped body is not accepted as a child body; the decoder expects
   the schema bitstream format.
+- A zero-length child body is meaningful, not malformed by itself. In the
+  captured `0x01f9` change-character path, p0/p2/p4 zero-length children
+  invalidate or tombstone selected-character rows, account rows, and item rows
+  before the reload flow.
 - Accepted decode is not enough: the decoded row key must match the child key,
   or the child path returns the key-mismatch error.
 - Missing required/no-presence nested data can leave rows syntactically valid
@@ -163,10 +167,28 @@ substructure handling or a cached decoded child path.
 - Some decode paths also perform bitstream state/error checks after schema
   decode, so both underfilled and badly overfilled bodies can fail.
 
+The May 29 equipment captures show `0xeb4b8439` p4 child bodies carrying the
+current equipment summary. In the clean 388-byte body, raw scans find runtime
+inventory item instance keys at stable offsets such as `0xe9` for chest armor,
+`0x101` for primary weapon, and `0x141` for an Eververse/cosmetic slot. Treat
+these offsets as evidence for differential analysis, not as a replacement for
+the schema decoder.
+
+The May 29 settings and gameplay captures reinforce that these row bodies are
+small schema-directed deltas, not protobuf messages. A helmet toggle produced
+small p0 `0x30d274d2` and p4 `0xb5df2907`/`0xeb4b8439` row deltas, while
+Cosmodrome progression repeatedly touched p0/p4 rows such as
+`0x60000019d42416a9` and created runtime item row `0x60000019d4579372` for
+Khvostov pickup. These are good differential seeds, but field-level generation
+still depends on decoding the underlying schema paths rather than copying raw
+byte offsets.
+
 ## Useful References
 
 - `tools/resolve_bap7b_descriptors.py`: static/live schema resolver and field
   dumper.
+- `tools/diff_bap_capture.py`: decrypted-capture normalizer, timeline, and
+  generated-request exchange viewer for May 28/29 PS3 differential analysis.
 - `internal/bap/resource.go`: Go model and serializer for the outer `0x7b`
   parent/child resource-list envelope.
 - `internal/bap/schema_bits.go`: Go MSB-first bit reader/writer for schema

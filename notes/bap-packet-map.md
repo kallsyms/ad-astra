@@ -47,8 +47,52 @@ uses a `.pb` extension.
 | `0xab` | BAP push/container, not Demonware 210. Handler reads an inner two-byte id, decodes through BAP tables, and inserts a simulation queue event. Retail has one later client protobuf-like `0xab` payload containing session/network/status strings. |
 | `0x12/0x13` | Small binary/protobuf-like status pair. Request is an 8-byte token; response is `00c8` plus fields `1 = token`, `2 = 0`. |
 | `0x17/0x18` | 40-byte binary identity/key lookup containing user/build material; response is `00c8` plus request material and runtime parent key `4000000007bad13f`. |
-| `0x2a/0x2b` | Protobuf-like request/response pair. Request fields include `1=2`, `2=4`, `3=<qword>`, and nested field `11`. Response is `00c8` plus field `1=4`, same qword in field `2`, and nested field `4` records. |
+| `0x2a/0x2b` | Protobuf-like director/activity request/response family. Requests commonly include `1=2`, a subtype in field `2`, a qword/session token in field `3`, and subtype-specific nested fields. Responses are `00c8` plus protobuf-like fields mirroring the subtype/session token. |
 | `0x10/0x11` | Eight-byte request family. Retail `0x10` sends zeros; `0x11` is `00c8` plus eight zero bytes plus qword `ac61387500007531`. |
+
+## Generated Request Tokens
+
+May 29 capture differentials and v1.24 static RE identify these generated
+`0x0a` request bodies:
+
+| Token | Request body | Current meaning |
+| --- | --- | --- |
+| `0x0193` | `u16 token`, `u64 item_key`, `u8 tail` | Equip/apply item by runtime inventory item instance key. The observed tail byte is `0x00`; the slot is not explicit in the request and appears to be inferred from item metadata. |
+| `0x01f8` | `u16 token`, `u64 character_key`, `u8 tail` | Select/load character by runtime character row key. The observed tail byte is `0x00`. |
+| `0x01f9` | `01 f9 00` | Change character / selected-character teardown. Server replies invalidate the selected character/account rows and item rows before the normal reload flow. |
+
+Additional generated mutation families are identified by token and response
+shape but not yet decoded enough for structured generation:
+
+| Token | Observed role |
+| --- | --- |
+| `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
+| `0x0195` | Postmaster/treasure acquisition path; updates account/economy p4 rows. |
+| `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
+| `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
+| `0x0385` | Eververse/vendor purchase path; creates item rows. |
+| `0x0388` | Vendor/quest/reward acceptance path; creates and tombstones item rows. |
+
+Static anchors in the v1.24 ELF:
+
+- `0x0193` wrapper around runtime `0x00471c6c`: saves the selected u64 item
+  key, loads token `0x0193` at `0x00471ca4`, stores the high/low key words
+  around `0x00471d3c`, then submits the generated request.
+- `0x01f8` wrapper loads token `0x01f8` at runtime `0x00472420`; captured
+  bodies carry the selected character row key.
+- `0x01f9` wrapper around runtime `0x00472e0c`: loads token `0x01f9` at
+  `0x00472e58`; captured body remains the compact three-byte form above.
+
+High-confidence capture examples:
+
+```text
+019360000019d457937200  item_key=60000019d4579372
+019360000019d448459700  item_key=60000019d4484597
+019360000019d42416a600  item_key=60000019d42416a6
+019360000019d457a78900  item_key=60000019d457a789
+01f8200000000ef35ec800  character_key=200000000ef35ec8
+01f900                  change-character teardown
+```
 
 ## Live `0x7b` Shape
 
@@ -87,6 +131,43 @@ e274e8af, key 200000000ef35ec8
 30d274d2, key 200000000ef35ec8
 3e3ace74, key 4000000007bad13f
 ```
+
+May 29 equipment captures add useful delta semantics:
+
+- Clean `0x0193` equipment swaps reply with a p0 `0x30d274d2` row delta and a
+  p4 `0xeb4b8439` row delta, then the compact `0x0b` generated status.
+- The clean p4 `0xeb4b8439` 388-byte row includes currently equipped
+  inventory item instance keys at stable byte offsets. Observed so far:
+  - offset `0xe9`: chest armor
+  - offset `0x101`: primary weapon
+  - offset `0x141`: Eververse/cosmetic slot in `20260529-002037`
+- Reward/vendor side effects can add or tombstone `0x0eb6ac38` item rows and
+  grow the `0xeb4b8439` row to about 4.8 KB, so generated response bodies
+  should remain capture-backed until the schema payloads are decoded further.
+- `0x01f9` change-character replies use zero-length child bodies across
+  p0/p2/p4 rows. In this path, treat zero-length children as row
+  delete/tombstone/invalidate operations for selected-character teardown.
+
+May 29 settings/economy/activity captures add these boundaries:
+
+- Helmet toggle requests in `20260529-002037` are `0x02bd` generated requests
+  with 1092-byte bodies. The first on/off pair differs at client-body offset
+  `0x0436` (`e6 -> e5`). The corresponding server deltas are small p0
+  `0x30d274d2` and p4 `0xb5df2907`/`0xeb4b8439` rows; p4 `0xb5df2907` changed
+  from `05403000000000` to `05402800000000`.
+- Reward/vendor flows (`0x0192`, `0x0195`, `0x0385`, `0x0388`) create and
+  tombstone runtime `0x0eb6ac38` inventory rows. Later `0x0193` equip requests
+  reference those newly created item keys directly.
+- Director destination selection uses a compact protobuf-like `0x2a/0x2b`
+  cluster. The launch/session transition also introduces alternate p0/p2
+  parent keys such as `40000000019de606`, `4000000007b1957b`, and
+  `40000000079a4ff1`, starts the second connection's `0x8/0x9` session stream,
+  and includes a server `0x12d` activity-state push.
+- Cosmodrome gameplay shows server-driven acquisition/progression deltas:
+  Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
+  without a client `0x0193` equip request. Treat that run as a later gameplay
+  and session-stream corpus, not the first generated-state implementation
+  target.
 
 The old synthetic parent key `0000000100000000` and synthetic class tokens are
 not present in the retail capture.
@@ -139,3 +220,9 @@ with generated data one family at a time:
 4. Use schema-bitstream tooling for `0x7b`.
 5. Avoid returning to blind synthetic Stage20 key/row guessing unless a
    capture-driven minimizer proves a missing semantic transform.
+
+For May 28/29 capture differential work, use `tools/diff_bap_capture.py` over
+decrypted BAP JSONL outputs. Prefer row key/token fingerprints over exact
+packet positions, because baseline runs have stable generated-token and
+resource-row identities even when heartbeats, async packets, context ids, and
+same-shape payload hashes drift.

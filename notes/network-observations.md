@@ -139,3 +139,74 @@ After accepting that preface, `tools/ps3_decrypt_capture.py` decrypted 267 BAP
 frame records from the run with no HMAC/decrypt errors. Demonware 210 output
 remained empty because this capture did not include a Demonware 210-shaped TCP
 stream; the active game-service traffic was BAP-shaped.
+
+## Live UDP World Traffic
+
+The May 29 Tower/director capture (`captures/ps3/traffic/20260529-001245`)
+shows the first substantial live UDP world traffic. The live UDP peers are not
+DNS-resolved BAP TCP hosts. BAP TCP goes to `172.97.56.*`; the Tower UDP peers
+were `66.44.24.102:3074` and `72.24.209.196:3074`.
+
+Endpoint selection is at least partly driven by BAP session records. In
+`/tmp/d1-capture-decrypt/20260529-001245/decrypted_bap.jsonl`,
+server-to-client BAP `0x2b ctx=80` at `00:17:37.281` contains:
+
+- security/session id `cb270b4d732282da`
+- private peer endpoint `192.168.0.248:3074`
+- public peer endpoint `66.44.24.102:3074`
+- peer name `ABM2-5`
+
+The client starts UDP to `66.44.24.102:3074` at `00:17:37.391`, about 110 ms
+after that BAP frame. The later `0x2b ctx=127` repeats the same endpoint data.
+The Cosmodrome/Tower transition capture (`20260528-235922`) has the same shape:
+BAP `0x2b ctx=162` contains security/session id `71a4b7e787f071c3`, private
+endpoint `192.168.1.49:3074`, public endpoint `177.227.194.239:5282`, and peer
+name `sarta_ladron4`; UDP starts about 110 ms later.
+
+The second Tower UDP peer, `72.24.209.196:3074`, was not found in cleartext BAP
+payloads searched so far. It is likely introduced by the UDP/session layer, by
+an opaque encrypted field, or by another decoded-but-not-yet-understood control
+payload.
+
+The clear UDP wrapper matches Demonware bdDTLS/unicast naming in the 1.24 ELF:
+
+- `0x0d` client address-introduction packet; `0x0c` peer echo.
+- `0x28`/`0x29` probe-response sequence.
+- `0x01`/`0x02`/`0x03`/`0x04` bdDTLS-style setup. `0x01` carries the BAP
+  security/session id.
+- `0x06` encrypted data. The first 8 bytes are clear:
+  `type=0x06`, `version=0x02`, a 16-bit connection tag, and a little-endian
+  sequence number.
+
+The 1.24 ELF includes strings for `bdDTLSInit`, `bdDTLSData`,
+`bdSecurityID`, `bdSecurityKey`, `Shared key`, `SuffixForHMACKey`,
+`HMac Verification failed.`, and `pk\ecc\ecc_shared_secret.c`. Treat the
+encrypted `0x06` payloads as Demonware bdDTLS data, not as BAP/Demonware 210
+TCP crypto. The HTTPS/BAP token-pair decryptor is not enough to decrypt these
+UDP payloads; the next target is the bdDTLS key schedule and `bdSecurityKey`
+source.
+
+Follow-up RE confirmed that bdDTLS uses an ECC exchange, not only a captured
+symmetric key. `0x03` carries a 100-byte client ECC public key and `0x04`
+carries a 100-byte peer/server ECC public key plus the `bdSecurityID`.
+`FUN_00a68c9c` looks up the BAP-provided `bdSecurityKey`, computes the ECC
+shared secret, then derives cipher and HMAC material using `cypherKeySuffix`
+and `SuffixForHMACKey`. Retail P2P captures therefore cannot be decrypted
+post-fact from HTTPS/BAP logs alone; we need a patched client/shared-key log or
+a local server whose ECC private key we control.
+
+In the decoded BAP `0x2b` endpoint/security record, the likely `bdSecurityKey`
+is the final 16 bytes of the 60-byte record. This is inferred from repeated
+captures and still needs runtime confirmation against the client key-map insert
+path.
+
+Current capture action correlation is mostly negative:
+
+- Intro mission action timestamps in `20260528-235922` have no matching UDP
+  packets; that mission appears local/offline-like for the logged movement,
+  crouch, sprint, shot, melee, reload, and jump windows.
+- The Zavala/vendor run `20260529-002037` has DNS/multicast/NAT discovery only;
+  it does not include live world UDP around the logged vendor and emote actions.
+- The Tower/director run has heavy UDP after launch, but it lacks clean
+  per-action movement/fire/jump timestamps after landing. Use a focused Tower
+  stand-still/move/jump/shoot/emote capture to map action packets.

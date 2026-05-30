@@ -1,6 +1,6 @@
 ---
 name: rpcs3-control
-description: Control, inspect, and configure RPCS3 for this Destiny 1 private-server repo using tools/rpcs3ctl.py. Use when Codex needs to start or stop RPCS3, boot Destiny, check emulator/game status through PINE IPC, capture screenshots, send simple keyboard-mapped controller inputs, run .d1script input scripts, configure RPCS3 network DNS/IP-host redirection, or diagnose the local RPCS3 automation setup.
+description: Control, inspect, and configure RPCS3 for this Destiny 1 private-server repo using tools/rpcs3ctl.py. Use when Codex needs to start or stop RPCS3, boot Destiny, check emulator/game status through PINE IPC, capture screenshots, send simple keyboard-mapped controller inputs, run .d1script or YAML feedback input scripts, configure RPCS3 network DNS/IP-host redirection, or diagnose the local RPCS3 automation setup.
 ---
 
 # RPCS3 Control
@@ -23,8 +23,10 @@ Use `rpcs3ctl.py` wrappers for:
 
 - CLI boot/start/stop.
 - Screenshots.
+- Deterministic remote pad input through the local RPCS3 PINE extension.
+- Cursor locating/movement helpers built on screenshots plus remote pad input.
 - macOS keyboard event injection against RPCS3's default keyboard pad mapping.
-- Line-oriented input scripts.
+- Line-oriented input scripts and YAML feedback/check flows.
 - RPCS3 network config fields used for DNS/IP-host redirection.
 - RPCS3 runtime log parsing for DNS queries and outbound connect targets.
 
@@ -128,6 +130,14 @@ python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/r
 ```
 
 The helper writes a patched copy named `EBOOT.d1patch.elf` by default and leaves `EBOOT.BIN` plus the original decrypted `EBOOT.elf` alone. The default ports are UDP `10001` for the Demonware game socket and UDP `10002` for the later voice-adjacent socket. Read `notes/client-patches.md` for the current addresses and verification status before changing the patch.
+
+The updated 1.24 helper has an experimental
+`tools/patch_eboot_124_bootstrap.py --patch-content-verification-skip` hook at
+VA `0x00363154`, but RPCS3 runtime verification showed it does not remove the
+visible content-verification wait. Treat it as failed/diagnostic until a new
+hook is found. For physical PS3 output, patch the ELF first and then use
+`tools/ps3_self_patch_in_place.py`; do not use generic fSELF/NPDRM wrapping for
+this console.
 
 ## Inspect PINE
 
@@ -395,7 +405,35 @@ The helper saves screenshots under `.d1/screenshots/` by default. macOS may requ
 ## Inputs
 
 Use input injection only after RPCS3 is running and the user expects
-interaction. The helper maps RPCS3's default keyboard pad bindings:
+interaction. Prefer deterministic remote pad input when `pad caps` succeeds:
+
+```sh
+python3 tools/rpcs3ctl.py pad caps
+python3 tools/rpcs3ctl.py pad press cross --duration 0.08
+python3 tools/rpcs3ctl.py pad stick left --x 1 --y 0 --duration 0.25
+python3 tools/rpcs3ctl.py pad clear --all
+```
+
+The remote pad path requires the custom RPCS3 patch tracked at
+`patches/rpcs3/d1-remote-pad-control.patch`. It does not require macOS window
+focus or Accessibility keyboard-event delivery.
+
+Use cursor helpers for Destiny menu targets when coordinates are easier than
+raw stick timing:
+
+```sh
+python3 tools/rpcs3ctl.py cursor locate
+python3 tools/rpcs3ctl.py cursor goto --x 842 --y 390 --tolerance 25
+python3 tools/rpcs3ctl.py cursor click --x 842 --y 390 --trace .d1/runlogs/cursor.jsonl
+```
+
+The cursor detector captures the RPCS3 window and refuses accidental full-screen
+captures when window bounds are unavailable unless `--full-screen` is explicit.
+Use `--trace` when tuning movement; it records each measured cursor position and
+emitted pad state as JSONL.
+
+Use keyboard injection as a fallback. The helper maps RPCS3's default keyboard
+pad bindings:
 
 ```sh
 python3 tools/rpcs3ctl.py tap cross
@@ -432,6 +470,60 @@ screenshot
 ```
 
 Keep scripts short and checkpoint with screenshots. Timing is wall-clock based, so do not treat scripts as deterministic gameplay automation.
+
+Use YAML `flow` scripts when menu automation needs screen feedback:
+
+```sh
+uv run tools/rpcs3ctl.py flow tools/input_examples/flow_example.yml --dry-run
+uv run tools/rpcs3ctl.py flow my-flow.yml --output-dir .d1/runlogs/flow-review
+```
+
+Use `uv run` for `flow`; `tools/rpcs3ctl.py` has inline script metadata for
+`PyYAML` and `Pillow`. Direct `python3` is fine for stdlib-only commands, and
+also works for `flow` only if those packages are already installed.
+
+Common YAML shape:
+
+```yaml
+name: character-select-smoke
+defaults:
+  timeout: 30
+  screenshot_interval: 1.0
+  similarity_threshold: 0.93
+  cursor:
+    tolerance: 25
+    samples: 2
+steps:
+  - wait_image: {image: reference.png, threshold: 0.93, timeout: 60}
+  - move_cursor: {x: 842, y: 390}
+  - assert_text: {contains: "Create New Guardian", timeout: 10}
+  - press: cross
+  - click: {x: 842, y: 390}
+  - stick: {stick: left, x: 0.0, y: -1.0, duration: 0.25}
+  - wait: 1.0
+  - screenshot: after-step.png
+```
+
+Supported flow steps:
+
+- `wait_image`: poll screenshots until the current screen reaches a similarity
+  threshold against `image`/`path`/`reference`; optional `timeout`, `interval`,
+  `threshold`, and `region`.
+- `move_cursor`: move the Destiny cursor to `x`, `y` using the remote pad.
+- `click`: move the cursor to `x`, `y`, then press `cross`.
+- `assert_text`: OCR the screen and require `text`, `contains`, or `matches`.
+- `press` / `hold`: send remote pad button input such as `cross` or
+  `[l1, r1]`.
+- `stick`: hold a normalized left/right stick vector with `x` and `y` in
+  `-1.0..1.0`.
+- `wait`: sleep for seconds.
+- `screenshot`: capture a named checkpoint screenshot.
+
+Relative paths are resolved from the YAML file's directory. `wait_image` polls
+through a temporary screenshot path and overwrites it each interval. Do not
+retain every poll screenshot. Pass `--output-dir` only when review artifacts
+are needed; it saves one PNG after each completed step, a failure PNG on
+failure, and `flow-summary.json`. `assert_text` requires `tesseract` on `PATH`.
 
 ## Troubleshooting
 

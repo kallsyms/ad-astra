@@ -255,6 +255,94 @@ func TestCaptureReplayQueuesNoResponseForcedClientFrames(t *testing.T) {
 	}
 }
 
+func TestCaptureReplayConsumesSyntheticIdentityLookupWithDynamicPayload(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":23,"context":14,"payload_hex":"000107ff73706f6f6b792d6f63746f70757334300000000062337573707333000100000000000000","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":24,"context":14,"payload_hex":"00c8000107ff73706f6f6b792d6f63746f707573343000000000623375737073330001000000000000004000000007bad13f","frame_ts":1.020,"frame_order":11,"frame_offset":10}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":12,"context":15,"payload_hex":"004000000007bad13f","frame_ts":2.000,"frame_order":12,"frame_offset":20}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":13,"context":15,"payload_hex":"00c8","frame_ts":2.020,"frame_order":13,"frame_offset":30}
+`)
+
+	session := replay.newSession()
+	liveIdentityPayload := mustDecodeHexForTest(t, "000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if !session.consumeSyntheticResponse(0x17, 55, liveIdentityPayload) {
+		t.Fatal("synthetic 0x17 should consume captured dynamic identity lookup")
+	}
+
+	frames, ok := session.framesForClient(0x0c, 56, mustDecodeHexForTest(t, "004000000007bad13f"))
+	if !ok {
+		t.Fatal("missing post-identity 0x0c response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0d})
+	if frames[0].context != 56 {
+		t.Fatalf("0x0d context = %d, want live context 56", frames[0].context)
+	}
+}
+
+func TestCaptureReplayQueuesSkippedResponsesWhenMatchingFutureClient(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":23,"context":14,"payload_hex":"000107ff73706f6f6b792d6f63746f70757334300000000062337573707333000100000000000000","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":24,"context":14,"payload_hex":"00c8000107ff73706f6f6b792d6f63746f707573343000000000623375737073330001000000000000004000000007bad13f","frame_ts":1.020,"frame_order":11,"frame_offset":10}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":12,"context":15,"payload_hex":"004000000007bad13f","frame_ts":2.000,"frame_order":12,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":12,"context":16,"payload_hex":"024000000007bad13f","frame_ts":2.001,"frame_order":13,"frame_offset":30}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":13,"context":15,"payload_hex":"00c8","frame_ts":2.020,"frame_order":14,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":13,"context":16,"payload_hex":"00c8","frame_ts":2.021,"frame_order":15,"frame_offset":50}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":4,"payload_hex":"aabb","frame_ts":2.500,"frame_order":16,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":5,"payload_hex":"ccdd","frame_ts":2.501,"frame_order":17,"frame_offset":70}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":17,"payload_hex":"02bee000","frame_ts":3.000,"frame_order":18,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":6,"payload_hex":"eeff","frame_ts":3.020,"frame_order":19,"frame_offset":90}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":7,"payload_hex":"1122","frame_ts":3.021,"frame_order":20,"frame_offset":100}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":17,"payload_hex":"00c802be1800000190","frame_ts":3.022,"frame_order":21,"frame_offset":110}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":26,"payload_hex":"02bee000","frame_ts":4.000,"frame_order":22,"frame_offset":120}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":9,"payload_hex":"3344","frame_ts":4.020,"frame_order":23,"frame_offset":130}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":26,"payload_hex":"00c802be18000001a0","frame_ts":4.021,"frame_order":24,"frame_offset":140}
+`)
+
+	session := replay.newSession()
+	liveIdentityPayload := mustDecodeHexForTest(t, "000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if !session.consumeSyntheticResponse(0x17, 55, liveIdentityPayload) {
+		t.Fatal("synthetic 0x17 should consume captured identity lookup")
+	}
+
+	frames, ok := session.framesForClient(0x0a, 56, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing future 0x02be replay response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x7b, 0x7b, 0x0b})
+	if frames[2].context != 56 {
+		t.Fatalf("0x0b context = %d, want live context 56", frames[2].context)
+	}
+
+	frames, ok = session.framesForClient(0x0c, 57, mustDecodeHexForTest(t, "004000000007bad13f"))
+	if !ok {
+		t.Fatal("missing queued first 0x0c response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0d})
+	if frames[0].context != 57 {
+		t.Fatalf("first 0x0d context = %d, want live context 57", frames[0].context)
+	}
+
+	frames, ok = session.framesForClient(0x0c, 58, mustDecodeHexForTest(t, "024000000007bad13f"))
+	if !ok {
+		t.Fatal("missing queued second 0x0c response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0d, 0x7b, 0x7b})
+	if frames[0].context != 58 {
+		t.Fatalf("second 0x0d context = %d, want live context 58", frames[0].context)
+	}
+
+	frames, ok = session.framesForClient(0x0a, 59, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing next 0x02be replay response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x7b, 0x0b})
+	if frames[1].context != 59 {
+		t.Fatalf("next 0x0b context = %d, want live context 59", frames[1].context)
+	}
+}
+
 func TestCaptureReplayCanQueueSkippedForcedResponses(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 {"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}

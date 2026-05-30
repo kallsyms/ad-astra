@@ -1790,6 +1790,7 @@ def image_similarity(screen_path: Path, reference_path: Path, region: tuple[int,
         if region:
             x, y, width, height = region
             screen = screen.crop((x, y, x + width, y + height))
+            reference = reference.crop((x, y, x + width, y + height))
 
         sample_width = 96
         aspect = reference.height / max(1, reference.width)

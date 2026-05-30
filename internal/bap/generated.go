@@ -9,6 +9,9 @@ const (
 	GeneratedTokenEquipItem       uint16 = 0x0193
 	GeneratedTokenSelectCharacter uint16 = 0x01f8
 	GeneratedTokenChangeCharacter uint16 = 0x01f9
+
+	identityLookupRequestLen = 40
+	identityLookupParentKey  = 0x4000000007bad13f
 )
 
 type EquipItemRequest struct {
@@ -60,6 +63,17 @@ func ParseSelectCharacterRequest(payload []byte) (SelectCharacterRequest, bool) 
 		CharacterKey: binary.BigEndian.Uint64(payload[2:10]),
 		Tail:         payload[10],
 	}, true
+}
+
+func buildIdentityLookupResponse(requestPayload []byte) ([]byte, bool) {
+	if len(requestPayload) != identityLookupRequestLen {
+		return nil, false
+	}
+	response := make([]byte, 2+len(requestPayload)+8)
+	binary.BigEndian.PutUint16(response[:2], 200)
+	copy(response[2:], requestPayload)
+	binary.BigEndian.PutUint64(response[2+len(requestPayload):], identityLookupParentKey)
+	return response, true
 }
 
 func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {

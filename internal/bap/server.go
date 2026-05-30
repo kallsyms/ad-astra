@@ -297,6 +297,11 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 	logArgs = append(logArgs, stage20GeneratedRequestLogAttrs(payload)...)
 	logArgs = append(logArgs, generatedRequestLogAttrs(msgID, payload)...)
 	slog.Info("bap encrypted message", logArgs...)
+	if msgID == 0x17 {
+		if s.sendIdentityLookupResponse(conn, remote, state, context, payload) {
+			return
+		}
+	}
 	if state.replay != nil {
 		if s.sendCaptureReplayEncryptedResponses(conn, remote, state, msgID, context, payload) {
 			if msgID == 0xfa {
@@ -1181,6 +1186,62 @@ func (s *Server) sendGeneratedBAPResponse(conn net.Conn, remote string, state *b
 		"bytes", len(reply),
 		"hex", hex.EncodeToString(reply),
 	)
+	return true
+}
+
+func (s *Server) sendIdentityLookupResponse(conn net.Conn, remote string, state *bapConnState, context uint32, requestPayload []byte) bool {
+	payload, ok := buildIdentityLookupResponse(requestPayload)
+	if !ok {
+		slog.Warn("bap identity lookup response unsupported request shape",
+			"remote", remote,
+			"context", context,
+			"payload_len", len(requestPayload),
+			"payload_sha256_8", payloadDigestPrefixHex(requestPayload),
+			"payload_head", payloadHeadHex(requestPayload, 16),
+		)
+		return false
+	}
+
+	reply, err := encryptedBAPMessage(&state.crypto, 0x18, context, payload)
+	if err != nil {
+		slog.Warn("bap identity lookup response build failed", "remote", remote, "err", err)
+		return false
+	}
+	if _, err := conn.Write(reply); err != nil {
+		slog.Warn("bap identity lookup response write failed", "remote", remote, "err", err)
+		return false
+	}
+	state.recordServerMessage(0x18)
+	slog.Info("bap identity lookup response sent",
+		"remote", remote,
+		"id", 0x18,
+		"name", bapMessageName(0x18),
+		"context", context,
+		"payload_len", len(payload),
+		"payload_sha256_8", payloadDigestPrefixHex(payload),
+		"payload_head", payloadHeadHex(payload, 16),
+		"payload_tail", payloadTailHex(payload, 16),
+		"parent_key", "0x"+strconv.FormatUint(identityLookupParentKey, 16),
+		"bytes", len(reply),
+		"hex", hex.EncodeToString(reply),
+	)
+	if state.replay != nil {
+		if state.replay.consumeSyntheticResponse(0x17, context, requestPayload) {
+			slog.Info("bap capture replay consumed synthetic identity lookup",
+				"remote", remote,
+				"id", 0x17,
+				"name", bapMessageName(0x17),
+				"context", context,
+			)
+		} else {
+			slog.Info("bap capture replay synthetic identity lookup miss",
+				"remote", remote,
+				"id", 0x17,
+				"name", bapMessageName(0x17),
+				"context", context,
+			)
+		}
+	}
 	return true
 }
 
@@ -3937,9 +3998,9 @@ func bapMessageName(id uint16) string {
 	case 0x16:
 		return "unknown-16-status"
 	case 0x17:
-		return "unknown-17-request"
+		return "identity-key-lookup-request"
 	case 0x18:
-		return "unknown-18-status"
+		return "identity-key-lookup-status"
 	case 0x19:
 		return "session-login-request"
 	case 0x1a:

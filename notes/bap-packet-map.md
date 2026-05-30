@@ -5,21 +5,26 @@ client. Detailed run history lives in `progress_logs/packet-re-20260528.md`.
 
 ## Capture Baseline
 
-Primary grounded capture:
+Current replay baseline:
 
 ```text
-captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl
+captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap_with_20260527_login.jsonl
 ```
 
 Important source facts:
 
-- Hardware PS3 reached in-game.
-- Startup/service BAP stream was `192.168.1.195:58443 -> 172.97.56.77:7501`.
-- The capture contains 267 BAP frames across two connections.
-- Startup includes 21 server `0x7b` resource pushes and 13 generated
-  `0x0a`/`0x0b` pairs.
-- Current local replay can reach the character-selection screen with this
-  capture corpus.
+- Hardware PS3 selected the Titan at level 2/light 8 after the first-run
+  cinematics had already been played.
+- The decrypted stream has 128 BAP frames, 17 server `0x7b` resource pushes,
+  and 12 generated `0x0a`/`0x0b` pairs.
+- The built-in server replay alias is `-bap-replay-capture titan-light8`.
+- The alias uses May 27 clear BAP preface/login records with May 29 encrypted
+  character/inventory traffic; the raw May 29 capture is still available as
+  `-bap-replay-capture titan-light8-raw-20260529`.
+- The older `20260527-002932` capture remains useful as the first
+  character-select and Cosmodrome replay comparison point. It has 267 BAP
+  frames across two connections, 21 server `0x7b` pushes, and 13 generated
+  pairs.
 
 ## Encoding Families
 
@@ -95,6 +100,16 @@ High-confidence capture examples:
 ```
 
 ## Live `0x7b` Shape
+
+Current `titan-light8` run `20260529-003132`:
+
+- 17 `0x7b` pushes
+- 17 parent records
+- 40 child records
+- Selected-character `0x01f8` response has 22 children and includes the
+  expanded inventory item set for the level 2/light 8 Titan.
+- The initial roster response for token `0x00ce` is 4177 bytes, compared with
+  2149 bytes in the May 27 level 1 baseline.
 
 Retail run `20260527-002932`:
 

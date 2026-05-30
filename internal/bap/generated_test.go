@@ -1,6 +1,9 @@
 package bap
 
-import "testing"
+import (
+	"encoding/hex"
+	"testing"
+)
 
 func TestParseEquipItemRequest(t *testing.T) {
 	tests := []struct {
@@ -82,6 +85,25 @@ func TestParseSelectCharacterRequest(t *testing.T) {
 
 	if got, ok := ParseSelectCharacterRequest([]byte{0x01, 0xf8}); ok {
 		t.Fatalf("ParseSelectCharacterRequest accepted short payload: %#v", got)
+	}
+}
+
+func TestBuildIdentityLookupResponse(t *testing.T) {
+	request, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, ok := buildIdentityLookupResponse(request)
+	if !ok {
+		t.Fatal("buildIdentityLookupResponse rejected 40-byte request")
+	}
+	want := "00c8" + hex.EncodeToString(request) + "4000000007bad13f"
+	if got := hex.EncodeToString(response); got != want {
+		t.Fatalf("identity lookup response = %s, want %s", got, want)
+	}
+
+	if response, ok := buildIdentityLookupResponse(request[:len(request)-1]); ok {
+		t.Fatalf("buildIdentityLookupResponse accepted short request: %x", response)
 	}
 }
 

@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -77,8 +78,27 @@ type capturedResponseKey struct {
 	context uint32
 }
 
+var captureReplayAliases = map[string]string{
+	"character-select-20260527": "captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl",
+	"titan-light8":              "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap_with_20260527_login.jsonl",
+	"titan-light8-20260529":     "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap_with_20260527_login.jsonl",
+	"titan-light8-raw-20260529": "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl",
+}
+
+// KnownReplayCaptureAliases returns the built-in replay capture names accepted
+// by Server.ReplayCapture in addition to explicit file paths.
+func KnownReplayCaptureAliases() []string {
+	aliases := make([]string, 0, len(captureReplayAliases))
+	for alias := range captureReplayAliases {
+		aliases = append(aliases, alias)
+	}
+	sort.Strings(aliases)
+	return aliases
+}
+
 func loadCaptureReplay(path string) (*captureReplay, error) {
-	f, err := os.Open(strings.TrimSpace(path))
+	resolvedPath := resolveCaptureReplayPath(path)
+	f, err := os.Open(resolvedPath)
 	if err != nil {
 		return nil, err
 	}
@@ -176,9 +196,45 @@ func loadCaptureReplay(path string) (*captureReplay, error) {
 		}
 	}
 	if len(replay.connections) == 0 {
-		return nil, fmt.Errorf("capture replay %q has no BAP connections", path)
+		return nil, fmt.Errorf("capture replay %q has no BAP connections", resolvedPath)
 	}
 	return &replay, nil
+}
+
+func resolveCaptureReplayPath(path string) string {
+	path = strings.TrimSpace(path)
+	if mapped, ok := captureReplayAliases[path]; ok {
+		return resolveRepoRelativePath(mapped)
+	}
+	return resolveRepoRelativePath(path)
+}
+
+func resolveRepoRelativePath(path string) string {
+	if path == "" || filepath.IsAbs(path) {
+		return path
+	}
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+
+	dir, err := os.Getwd()
+	if err != nil {
+		return path
+	}
+	for {
+		candidate := filepath.Join(dir, path)
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate
+		}
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return candidate
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return path
+		}
+		dir = parent
+	}
 }
 
 func decodeCapturePayloadHex(text string) ([]byte, error) {
@@ -329,6 +385,7 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 		return nil, false
 	}
 
+	s.queueSkippedTimelineResponseExchanges(s.eventIndex, matchIndex)
 	s.noteCapturedClientContext(s.conn.events[matchIndex], context)
 	s.eventIndex = matchIndex + 1
 	var out []capturedBAPFrame
@@ -345,6 +402,48 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 		s.eventIndex++
 	}
 	return out, true
+}
+
+func (s *captureReplaySession) consumeSyntheticResponse(clientID uint16, context uint32, payload []byte) bool {
+	_, ok := s.framesForClient(clientID, context, payload)
+	return ok
+}
+
+func (s *captureReplaySession) queueSkippedTimelineResponseExchanges(start, end int) {
+	if start >= end || s.conn == nil {
+		return
+	}
+	for i := start; i < end; {
+		var clientFrames []capturedBAPFrame
+		for i < end {
+			frame := s.conn.events[i]
+			if frame.direction != "client_to_server" {
+				break
+			}
+			if frame.isEncrypted() {
+				clientFrames = append(clientFrames, frame)
+			}
+			i++
+		}
+
+		var serverFrames []capturedBAPFrame
+		for i < end {
+			frame := s.conn.events[i]
+			if frame.direction == "client_to_server" {
+				break
+			}
+			if frame.isEncrypted() {
+				serverFrames = append(serverFrames, frame)
+			}
+			i++
+		}
+
+		if len(clientFrames) == 0 {
+			continue
+		}
+		_, responseExchanges := splitCapturedForcedFramesForClients(clientFrames, serverFrames)
+		s.queueForcedResponseExchanges(responseExchanges)
+	}
 }
 
 func (s *captureReplaySession) forceNextEncryptedExchange() (forcedCapturedExchange, bool) {
@@ -477,6 +576,9 @@ func capturedClientFrameMatches(frame capturedBAPFrame, clientID uint16, context
 	if clientID == 0x0a && (len(frame.payload) > 0 || len(payload) > 0) {
 		return capturedZeroAPayloadsMatch(frame.payload, payload)
 	}
+	if capturedClientAllowsPayloadContextShift(clientID, frame.payload, payload) {
+		return true
+	}
 	if len(frame.payload) > 0 || len(payload) > 0 {
 		return bytes.Equal(frame.payload, payload)
 	}
@@ -513,6 +615,17 @@ func capturedClientAllowsEmptyPayloadContextShift(clientID uint16) bool {
 	switch clientID {
 	case 0xfa:
 		return true
+	default:
+		return false
+	}
+}
+
+func capturedClientAllowsPayloadContextShift(clientID uint16, capturedPayload, livePayload []byte) bool {
+	switch clientID {
+	case 0x17:
+		return len(capturedPayload) == identityLookupRequestLen &&
+			len(livePayload) == identityLookupRequestLen &&
+			bytes.Equal(capturedPayload[:4], livePayload[:4])
 	default:
 		return false
 	}

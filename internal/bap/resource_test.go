@@ -160,6 +160,50 @@ func TestCaptureReplayParsesResourceFramesAsStructuredPayloads(t *testing.T) {
 	}
 }
 
+func TestTitanLight8CaptureReplayAliasParsesResourceFrames(t *testing.T) {
+	replay, err := loadCaptureReplay("titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loginFrame, ok := replay.newSession().clearResponse(0x19)
+	if !ok {
+		t.Fatal("missing clear 0x1a login response")
+	}
+	if _, cryptoOK, err := sessionCryptoFromLoginPayload(loginFrame.payload, retailBAPTokenKey, retailBAPTokenMACKey); err != nil || !cryptoOK {
+		t.Fatalf("titan-light8 login response is not usable with local retail SignOn keys: cryptoOK=%v err=%v", cryptoOK, err)
+	}
+
+	frameCount := 0
+	childCount := 0
+	hasInventoryRichSelectPush := false
+	for i := range replay.connections {
+		for j := range replay.connections[i].serverFrames {
+			frame := &replay.connections[i].serverFrames[j]
+			if frame.id == 0x0b && len(frame.payload) == 4177 && len(frame.payload) >= 4 && binary.BigEndian.Uint16(frame.payload[2:4]) == 0x00ce {
+				hasInventoryRichSelectPush = true
+			}
+			if frame.id != 0x7b {
+				continue
+			}
+			frameCount++
+			if frame.resource == nil {
+				t.Fatalf("0x7b frame %d has no parsed resource model", frameCount)
+			}
+			childCount += frame.resource.ChildCount()
+		}
+	}
+
+	if frameCount != 17 {
+		t.Fatalf("0x7b frame count = %d, want 17", frameCount)
+	}
+	if childCount != 40 {
+		t.Fatalf("0x7b child count = %d, want 40", childCount)
+	}
+	if !hasInventoryRichSelectPush {
+		t.Fatal("missing May 29 0x00ce roster response")
+	}
+}
+
 func repoPath(t *testing.T, elems ...string) string {
 	t.Helper()
 

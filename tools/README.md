@@ -273,7 +273,7 @@ Summarize decrypted retail BAP `0x7b` pushes from a capture:
 
 ```sh
 python3 tools/analyze_bap7b_capture.py \
-  captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl \
   --timeline \
   --dump-payloads captures/ps3/analysis/bap7b-payloads
 ```
@@ -286,12 +286,12 @@ Compare May 28/29 decrypted BAP captures and inspect generated-request
 exchanges:
 
 ```sh
-python3 tools/diff_bap_capture.py summary /tmp/d1-capture-decrypt/20260529-003132/decrypted_bap.jsonl
+python3 tools/diff_bap_capture.py summary captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl
 python3 tools/diff_bap_capture.py compare --limit 30 \
   /tmp/d1-capture-decrypt/20260528-234639/decrypted_bap.jsonl \
   /tmp/d1-capture-decrypt/20260528-234941/decrypted_bap.jsonl
 python3 tools/diff_bap_capture.py exchange --token 0x0193 --scan-keys \
-  /tmp/d1-capture-decrypt/20260529-003132/decrypted_bap.jsonl
+  captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl
 python3 tools/diff_bap_capture.py exchange --token 0x01f8 \
   /tmp/d1-capture-decrypt/20260529-001245/decrypted_bap.jsonl
 ```

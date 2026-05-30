@@ -411,6 +411,8 @@ func TestBAPMessageNames(t *testing.T) {
 		{id: 0x0b, want: "generated-completion-response"},
 		{id: 0x0c, want: "generated-completion-ack-request"},
 		{id: 0x0d, want: "generated-completion-ack-status"},
+		{id: 0x17, want: "identity-key-lookup-request"},
+		{id: 0x18, want: "identity-key-lookup-status"},
 		{id: 0x12d, want: "activity-state"},
 		{id: 0xffff, want: ""},
 	}
@@ -422,6 +424,43 @@ func TestBAPMessageNames(t *testing.T) {
 	}
 	if got := bapAppIDName(0x12d); got != "activity-state" {
 		t.Fatalf("bapAppIDName(0x12d) = %q, want activity-state", got)
+	}
+}
+
+func TestEncryptedIdentityLookupGeneratesLiveEchoResponse(t *testing.T) {
+	request, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantPayload, ok := buildIdentityLookupResponse(request)
+	if !ok {
+		t.Fatal("test identity lookup request shape rejected")
+	}
+
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{}
+
+	srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0x17, 78, request), state)
+	if len(conn.writes) != 1 {
+		t.Fatalf("identity lookup wrote %d frames, want 1", len(conn.writes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	if got[0].id != 0x18 || got[0].context != 78 {
+		t.Fatalf("identity lookup response = id %#x context %d, want 0x18/78", got[0].id, got[0].context)
+	}
+	if !bytes.Equal(got[0].payload, wantPayload) {
+		t.Fatalf("identity lookup payload = %x, want %x", got[0].payload, wantPayload)
+	}
+	if got := describeMessageIDs(state.serverMessages); got != "0x18(identity-key-lookup-status)" {
+		t.Fatalf("server summary = %q", got)
 	}
 }
 

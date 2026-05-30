@@ -81,12 +81,22 @@ real PS3 capture/replay path.
 
 Current reference inputs:
 
-- PS3 capture run: `captures/ps3/traffic/20260527-002932`
-- decrypted BAP JSONL: `captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl`
+- PS3 replay baseline: `captures/ps3/traffic/20260529-003132`
+- decrypted BAP JSONL: `captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap_with_20260527_login.jsonl`
+- built-in replay alias: `-bap-replay-capture titan-light8`
 - captured content manifest: `captures/ps3/content/cdn-manifest-51273.pb`
 - replay milestone: `progress_logs/bap-replay-character-select-20260528.md`
 - packet map/current RE: `notes/bap-packet-map.md`
 - schema bitstream: `notes/bap-schema-bitstream.md`
+
+`titan-light8` replays the May 29 hardware capture where the Titan is level 2,
+light level 8, and the first-run cinematics are already marked played. The
+checked-in replay uses the known-good May 27 clear BAP preface/login records
+plus May 29 encrypted character/inventory traffic, because the raw May 29
+`0x1a` session-login response was encrypted under that capture's SignOn token
+pair. It is preferred for current RPCS3 runs because selecting the character
+should move straight into the post-selection/orbit flow instead of replaying the
+two cinematics from the older May 27 baseline.
 
 Next server work should replace replayed BAP rows with generated rows one
 family at a time, using the capture as ground truth. The first code layer for

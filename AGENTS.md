@@ -158,8 +158,12 @@ not expand their use without checking whether they should stay ignored/local.
 
 ## Capture And Replay Conventions
 
-- Ground protocol claims in `captures/ps3/traffic/20260527-002932` unless a
-  newer hardware capture supersedes it.
+- Ground protocol claims in hardware captures under `captures/ps3/traffic/`.
+  The current replay baseline is `20260529-003132`, available as
+  `-bap-replay-capture titan-light8`. That alias intentionally combines the
+  known-good May 27 clear BAP login with May 29 encrypted character/inventory
+  traffic. The older `20260527-002932` run remains useful as the first
+  character-select breakthrough and Cosmodrome replay comparison point.
 - The current character-select breakthrough came from replaying real BAP
   traffic, not from the old synthetic Stage20 route. Treat old Stage20 logs as
   historical unless specifically comparing behavior.

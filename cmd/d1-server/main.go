@@ -63,7 +63,7 @@ func main() {
 		bap0ATrigger        = flag.String("bap-0a-trigger", "immediate", "when to send a configured BAP id 0x0a response: immediate, first-keepalive, or stage20-first-keepalive")
 		bap0ADelay          = flag.Duration("bap-0a-delay", 0, "delay before sending a queued BAP id 0x0a response after its trigger; useful for attaching GDB")
 		bap0AOrder          = flag.String("bap-0a-first-keepalive-order", "after-status", "when a first-keepalive 0x0a trigger queues a response, send it before-status, after-status, after-pushes, or after-next-keepalive")
-		bapReplayCapture    = flag.String("bap-replay-capture", "", "decrypted BAP JSONL capture to replay against live client requests")
+		bapReplayCapture    = flag.String("bap-replay-capture", "", "decrypted BAP JSONL capture or built-in alias to replay against live client requests; aliases: "+strings.Join(bap.KnownReplayCaptureAliases(), ", "))
 		bapReplayForceKA    = flag.Int("bap-replay-force-after-keepalive", 0, "with -bap-replay-capture, force-send the next captured encrypted server exchange after keepalive N")
 		bapReplayForceKAs   = flag.String("bap-replay-force-after-keepalives", "", "with -bap-replay-capture, comma-separated keepalive indexes where the next captured encrypted server exchange is force-sent")
 		bapReplayServerOnly = flag.Bool("bap-replay-force-server-initiated-only", false, "with -bap-replay-force-after-keepalive, skip captured response frames for client requests that the live client has not sent")

@@ -28,6 +28,8 @@ type capturedBAPConnection struct {
 	events                 []capturedBAPFrame
 	hasTimeline            bool
 	firstEncryptedClientID uint16
+	exchangeIndex          map[capturedReplayRequestKey][]capturedReplayIndexedExchange
+	timelinePhaseAtEvent   []int
 }
 
 type capturedBAPFrame struct {
@@ -58,12 +60,26 @@ type captureReplaySession struct {
 	eventIndex             int
 	pendingForcedResponses []forcedCapturedExchange
 	contextRewrites        map[capturedResponseKey]uint32
+	indexedHeads           map[capturedReplayRequestKey]int
 }
 
 type forcedCapturedExchange struct {
 	clientFrame  capturedBAPFrame
 	clientFrames []capturedBAPFrame
 	serverFrames []capturedBAPFrame
+}
+
+type capturedReplayRequestKey struct {
+	id         uint16
+	token      uint16
+	payloadLen int
+}
+
+type capturedReplayIndexedExchange struct {
+	eventIndex int
+	endIndex   int
+	phase      int
+	exchange   forcedCapturedExchange
 }
 
 func (e forcedCapturedExchange) allClientFrames() []capturedBAPFrame {
@@ -193,6 +209,7 @@ func loadCaptureReplay(path string) (*captureReplay, error) {
 		replay.connections[i].index = i
 		if replay.connections[i].hasTimeline {
 			replay.connections[i].sortTimeline()
+			replay.connections[i].buildExchangeIndex()
 		}
 	}
 	if len(replay.connections) == 0 {
@@ -288,6 +305,128 @@ func (c *capturedBAPConnection) sortTimeline() {
 	})
 }
 
+func (c *capturedBAPConnection) buildExchangeIndex() {
+	c.exchangeIndex = make(map[capturedReplayRequestKey][]capturedReplayIndexedExchange)
+	c.timelinePhaseAtEvent = make([]int, len(c.events)+1)
+
+	phase := 0
+	phasePos := 0
+	for i := 0; i < len(c.events); {
+		for i < len(c.events) {
+			frame := c.events[i]
+			if frame.direction == "client_to_server" && frame.isEncrypted() {
+				break
+			}
+			i++
+		}
+		if i >= len(c.events) {
+			break
+		}
+
+		start := i
+		var clientFrames []capturedBAPFrame
+		var clientIndexes []int
+		for i < len(c.events) {
+			frame := c.events[i]
+			if frame.direction != "client_to_server" {
+				break
+			}
+			if frame.isEncrypted() {
+				clientFrames = append(clientFrames, frame)
+				clientIndexes = append(clientIndexes, i)
+			}
+			i++
+		}
+
+		var serverFrames []capturedBAPFrame
+		for i < len(c.events) {
+			frame := c.events[i]
+			if frame.direction == "client_to_server" {
+				break
+			}
+			if frame.isEncrypted() {
+				serverFrames = append(serverFrames, frame)
+			}
+			i++
+		}
+		end := i
+
+		for phasePos < start {
+			c.timelinePhaseAtEvent[phasePos] = phase
+			phasePos++
+		}
+		for phasePos < end {
+			c.timelinePhaseAtEvent[phasePos] = phase
+			phasePos++
+		}
+
+		_, responseExchanges := splitCapturedForcedFramesForClients(clientFrames, serverFrames)
+		for _, exchange := range responseExchanges {
+			eventIndex := capturedClientEventIndex(exchange.clientFrame, clientFrames, clientIndexes)
+			if eventIndex < 0 {
+				continue
+			}
+			key := capturedReplayRequestKeyForFrame(exchange.clientFrame)
+			c.exchangeIndex[key] = append(c.exchangeIndex[key], capturedReplayIndexedExchange{
+				eventIndex: eventIndex,
+				endIndex:   end,
+				phase:      phase,
+				exchange:   exchange,
+			})
+		}
+
+		if capturedReplayClusterEndsPhase(clientFrames) {
+			phase++
+		}
+	}
+
+	for phasePos <= len(c.events) {
+		c.timelinePhaseAtEvent[phasePos] = phase
+		phasePos++
+	}
+}
+
+func capturedClientEventIndex(frame capturedBAPFrame, clientFrames []capturedBAPFrame, clientIndexes []int) int {
+	for i, clientFrame := range clientFrames {
+		if capturedClientFramesEqual(clientFrame, frame) {
+			return clientIndexes[i]
+		}
+	}
+	return -1
+}
+
+func capturedReplayClusterEndsPhase(clientFrames []capturedBAPFrame) bool {
+	hasDirectorRequest := false
+	hasDirectorCompletion := false
+	hasDirectorStatus := false
+	for _, frame := range clientFrames {
+		switch frame.id {
+		case 0x79, 0x12e, 0x17:
+			return true
+		case 0x20:
+			hasDirectorRequest = true
+		case 0x0a:
+			hasDirectorCompletion = capturedZeroAToken(frame.payload) == 0x0068 || hasDirectorCompletion
+		case 0x12:
+			hasDirectorStatus = true
+		}
+	}
+	return hasDirectorRequest && hasDirectorCompletion && hasDirectorStatus
+}
+
+func (c *capturedBAPConnection) phaseAtEventIndex(eventIndex int) int {
+	if len(c.timelinePhaseAtEvent) == 0 {
+		return 0
+	}
+	if eventIndex < 0 {
+		return c.timelinePhaseAtEvent[0]
+	}
+	if eventIndex >= len(c.timelinePhaseAtEvent) {
+		return c.timelinePhaseAtEvent[len(c.timelinePhaseAtEvent)-1]
+	}
+	return c.timelinePhaseAtEvent[eventIndex]
+}
+
 func (r *captureReplay) resourceFrames() []resourceReplayFrame {
 	var out []resourceReplayFrame
 	for i := range r.connections {
@@ -367,20 +506,9 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 		return nil, false
 	}
 	startIndex := s.eventIndex
-	matchIndex := -1
-	for i := s.eventIndex; i < len(s.conn.events); i++ {
-		frame := s.conn.events[i]
-		if frame.direction != "client_to_server" {
-			continue
-		}
-		if capturedClientSearchStopsAt(clientID, frame) {
-			break
-		}
-		if !capturedClientFrameMatches(frame, clientID, context, payload) {
-			continue
-		}
-		matchIndex = i
-		break
+	matchIndex, ok := s.indexedTimelineMatchIndex(clientID, context, payload)
+	if !ok {
+		matchIndex = s.linearTimelineMatchIndex(clientID, context, payload)
 	}
 	if matchIndex < 0 {
 		return nil, false
@@ -416,6 +544,75 @@ func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context 
 	}
 	s.queueForcedResponseExchanges(skippedResponseExchanges)
 	return s.rewriteCapturedServerFrames(serverFrames), true
+}
+
+func (s *captureReplaySession) indexedTimelineMatchIndex(clientID uint16, context uint32, payload []byte) (int, bool) {
+	if s.conn == nil || len(s.conn.exchangeIndex) == 0 {
+		return -1, false
+	}
+	key := capturedReplayRequestKeyFor(clientID, payload)
+	exchanges := s.conn.exchangeIndex[key]
+	if len(exchanges) == 0 {
+		return -1, false
+	}
+	if s.indexedHeads == nil {
+		s.indexedHeads = make(map[capturedReplayRequestKey]int)
+	}
+	phase := s.conn.phaseAtEventIndex(s.eventIndex)
+	head := s.indexedHeads[key]
+	for head < len(exchanges) {
+		indexed := exchanges[head]
+		if indexed.eventIndex < s.eventIndex || indexed.phase < phase {
+			head++
+			continue
+		}
+		if indexed.phase > phase {
+			break
+		}
+		if !s.timelineSearchCanReach(clientID, indexed.eventIndex) {
+			break
+		}
+		if capturedClientFrameMatches(indexed.exchange.clientFrame, clientID, context, payload) {
+			s.indexedHeads[key] = head + 1
+			return indexed.eventIndex, true
+		}
+		head++
+	}
+	s.indexedHeads[key] = head
+	return -1, false
+}
+
+func (s *captureReplaySession) linearTimelineMatchIndex(clientID uint16, context uint32, payload []byte) int {
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			continue
+		}
+		if capturedClientSearchStopsAt(clientID, frame) {
+			break
+		}
+		if !capturedClientFrameMatches(frame, clientID, context, payload) {
+			continue
+		}
+		return i
+	}
+	return -1
+}
+
+func (s *captureReplaySession) timelineSearchCanReach(clientID uint16, targetIndex int) bool {
+	if s.conn == nil || targetIndex <= s.eventIndex {
+		return true
+	}
+	for i := s.eventIndex; i < targetIndex && i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			continue
+		}
+		if capturedClientSearchStopsAt(clientID, frame) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *captureReplaySession) consumeSyntheticResponse(clientID uint16, context uint32, payload []byte) bool {
@@ -684,12 +881,37 @@ func capturedClientPayloadsMatch(clientID uint16, capturedPayload, livePayload [
 	}
 }
 
+func capturedReplayRequestKeyForFrame(frame capturedBAPFrame) capturedReplayRequestKey {
+	return capturedReplayRequestKeyFor(frame.id, frame.payload)
+}
+
+func capturedReplayRequestKeyFor(clientID uint16, payload []byte) capturedReplayRequestKey {
+	key := capturedReplayRequestKey{id: clientID, payloadLen: -1}
+	if clientID != 0x0a {
+		return key
+	}
+	token := capturedZeroAToken(payload)
+	key.token = token
+	switch token {
+	case 0x02bd, 0x02be:
+		key.payloadLen = len(payload)
+	}
+	return key
+}
+
+func capturedZeroAToken(payload []byte) uint16 {
+	if len(payload) < 2 {
+		return 0
+	}
+	return binary.BigEndian.Uint16(payload[:2])
+}
+
 func capturedZeroAPayloadsMatch(capturedPayload, livePayload []byte) bool {
 	if len(capturedPayload) < 2 || len(livePayload) < 2 {
 		return bytes.Equal(capturedPayload, livePayload)
 	}
-	capturedToken := binary.BigEndian.Uint16(capturedPayload[:2])
-	liveToken := binary.BigEndian.Uint16(livePayload[:2])
+	capturedToken := capturedZeroAToken(capturedPayload)
+	liveToken := capturedZeroAToken(livePayload)
 	if capturedToken != liveToken {
 		return false
 	}

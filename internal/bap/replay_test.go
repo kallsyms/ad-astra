@@ -308,10 +308,10 @@ func TestCaptureReplayQueuesSkippedResponsesWhenMatchingFutureClient(t *testing.
 
 	frames, ok := session.framesForClient(0x0a, 56, mustDecodeHexForTest(t, "02bee000"))
 	if !ok {
-		t.Fatal("missing future 0x02be replay response")
+		t.Fatal("early 0x02be should match but defer its response behind pending 0x0c ACKs")
 	}
 	if len(frames) != 0 {
-		t.Fatalf("future 0x02be returned %d frames, want deferred until skipped 0x0c acks", len(frames))
+		t.Fatalf("early 0x02be returned %d frames, want deferred response", len(frames))
 	}
 
 	frames, ok = session.framesForClient(0x0c, 57, mustDecodeHexForTest(t, "004000000007bad13f"))
@@ -332,7 +332,7 @@ func TestCaptureReplayQueuesSkippedResponsesWhenMatchingFutureClient(t *testing.
 		t.Fatalf("second 0x0d context = %d, want live context 58", frames[0].context)
 	}
 	if frames[5].context != 56 {
-		t.Fatalf("deferred 0x02be 0x0b context = %d, want live context 56", frames[5].context)
+		t.Fatalf("deferred 0x02be response context = %d, want live context 56", frames[5].context)
 	}
 
 	frames, ok = session.framesForClient(0x0a, 59, mustDecodeHexForTest(t, "02bee000"))
@@ -591,6 +591,64 @@ func TestCaptureReplayQueuesSkippedCompletionWhenLiveBatchOrderDiffers(t *testin
 	assertCapturedIDs(t, frames, []uint16{0x0b})
 	if frames[0].context != 23 {
 		t.Fatalf("0x0b context = %d, want live 0x0068 context 23", frames[0].context)
+	}
+}
+
+func TestCaptureReplayIndexedMatchStaysInCurrentPhase(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":11,"payload_hex":"02bee000","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":11,"payload_hex":"00c802be1800000111","frame_ts":1.010,"frame_order":11,"frame_offset":10}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":32,"context":18,"payload_hex":"","frame_ts":2.000,"frame_order":20,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":19,"payload_hex":"006800","frame_ts":2.001,"frame_order":21,"frame_offset":30}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":18,"context":20,"payload_hex":"004c5486fb7e3c00","frame_ts":2.010,"frame_order":22,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":33,"context":18,"payload_hex":"00c82000","frame_ts":2.020,"frame_order":23,"frame_offset":50}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":19,"payload_hex":"00c800681800001050","frame_ts":2.021,"frame_order":24,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":19,"context":20,"payload_hex":"00c80880f8f8dbef9095261000","frame_ts":2.022,"frame_order":25,"frame_offset":70}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":25,"payload_hex":"02bee000","frame_ts":3.000,"frame_order":30,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":25,"payload_hex":"00c802be1800000222","frame_ts":3.010,"frame_order":31,"frame_offset":90}
+`)
+
+	session := replay.newSession()
+	frames, ok := session.framesForClient(0x0a, 29, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing pre-director 0x02be response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0b})
+	if got := hex.EncodeToString(frames[0].payload); got != "00c802be1800000111" {
+		t.Fatalf("pre-director 0x02be response payload = %s, want pre-director response", got)
+	}
+
+	frames, ok = session.framesForClient(0x20, 30, nil)
+	if !ok {
+		t.Fatal("missing director 0x20 response")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("0x20 returned %d frames, want deferred", len(frames))
+	}
+	frames, ok = session.framesForClient(0x0a, 31, mustDecodeHexForTest(t, "006800"))
+	if !ok {
+		t.Fatal("missing director 0x0068 response")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("0x0068 returned %d frames, want deferred", len(frames))
+	}
+	frames, ok = session.framesForClient(0x12, 32, mustDecodeHexForTest(t, "004c5486fb7e3c00"))
+	if !ok {
+		t.Fatal("missing director 0x12 response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x21, 0x0b, 0x13})
+
+	frames, ok = session.framesForClient(0x0a, 33, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing post-director 0x02be response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0b})
+	if got := hex.EncodeToString(frames[0].payload); got != "00c802be1800000222" {
+		t.Fatalf("0x02be response payload = %s, want post-director response", got)
+	}
+	if frames[0].context != 33 {
+		t.Fatalf("post-director 0x0b context = %d, want live context 33", frames[0].context)
 	}
 }
 

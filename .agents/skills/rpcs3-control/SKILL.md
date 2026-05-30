@@ -131,14 +131,6 @@ python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/r
 
 The helper writes a patched copy named `EBOOT.d1patch.elf` by default and leaves `EBOOT.BIN` plus the original decrypted `EBOOT.elf` alone. The default ports are UDP `10001` for the Demonware game socket and UDP `10002` for the later voice-adjacent socket. Read `notes/client-patches.md` for the current addresses and verification status before changing the patch.
 
-The updated 1.24 helper has an experimental
-`tools/patch_eboot_124_bootstrap.py --patch-content-verification-skip` hook at
-VA `0x00363154`, but RPCS3 runtime verification showed it does not remove the
-visible content-verification wait. Treat it as failed/diagnostic until a new
-hook is found. For physical PS3 output, patch the ELF first and then use
-`tools/ps3_self_patch_in_place.py`; do not use generic fSELF/NPDRM wrapping for
-this console.
-
 ## Inspect PINE
 
 Run metadata queries:

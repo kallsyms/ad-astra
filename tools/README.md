@@ -98,14 +98,6 @@ This keeps the retail Demonware auth hostnames intact and patches the bdAuth
 port immediate instead. Do not add `:8443` to the Demonware auth host strings;
 the client already formats bdAuth URLs with a separate port argument.
 
-For the updated 1.24 helper, `tools/patch_eboot_124_bootstrap.py` has an
-experimental `--patch-content-verification-skip` hook at `0x00363154`, but
-RPCS3 runtime verification showed it does not remove the visible content
-verification wait. Do not use it as a working speed patch until a replacement
-hook is found and verified. For physical PS3 binaries, patch the ELF first and
-then wrap it with `tools/ps3_self_patch_in_place.py` so the original NPDRM SELF
-container shape is preserved.
-
 For the current SignOn bootstrap boundary, use one of the marker-only probes
 below, then read the labeled state through PINE:
 

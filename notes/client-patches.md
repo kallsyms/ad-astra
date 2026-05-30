@@ -40,13 +40,6 @@ uses include local SignOn routing/trust, Demonware auth bypass, and local
 manifest acceptance. Keep generated ELF names explicit so clean and patched
 builds remain distinguishable.
 
-`--patch-content-verification-skip` changes the 1.24 bootflow gate at
-`0x00363154` from conditional to unconditional, but RPCS3 runtime verification
-showed it does not remove the visible "Verifying Content" wait. Treat this as a
-failed/diagnostic hook, not a working speed patch. See
-`progress_logs/2026-05-29-content-verification-skip.md` before generating new
-PS3 or RPCS3 binaries from it.
-
 ## Low Local UDP Bind Patches
 
 The old local beta/RPCS3 bring-up found two PS3 client bind paths that can use

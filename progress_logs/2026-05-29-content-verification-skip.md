@@ -98,3 +98,26 @@ Console backup:
 
 - Pre-upload remote EBOOT backup was saved under
   `.d1/ps3-capture-update/content-skip/remote-backups/`.
+
+Late cleanup/revert note:
+
+- More aggressive post-threshold gates were tested after the busy-counter work.
+  Manager-ready forcing, `c82f4(4/5)` wait-branch skips, and post-package status
+  success forcing all failed to reach BAP or destabilized RPCS3/SPU state.
+- Capping the registration loop to the first `0x300` packages failed to reach
+  BAP. Serving a generated latest-revision-by-stem manifest with 312 package
+  entries also failed to reach BAP. The manifest tail contains important latest
+  UI/login/client packages, and the client appears sensitive to full manifest
+  coverage/order.
+- Skipping the fixed state-2 five-second delay after package join booted
+  successfully, but `/m` to BAP remained about 60.7s
+  (`.d1/runlogs/server-20260529-185014-v124-state2delay-blockcheck.log`).
+  The fixed delay is not the remaining blocker.
+- Replacing the dispatcher type-`0x0f` package-handler call at `0x000E48F4`
+  with immediate success did not reach SignOn or BAP within the bounded boot
+  (`v124-dispatcher-noop`). This directly rejects wholesale NOPing of the
+  package dispatcher/handler area: the package handler side effects are
+  required before network bootstrap.
+- The experimental patch/probe code for these attempts was intentionally
+  removed in the follow-up cleanup commit. Keep this file as provenance, but do
+  not expect `tools/patch_eboot_124_bootstrap.py` to expose these failed flags.

@@ -61,6 +61,7 @@ type captureReplaySession struct {
 	pendingForcedResponses []forcedCapturedExchange
 	contextRewrites        map[capturedResponseKey]uint32
 	indexedHeads           map[capturedReplayRequestKey]int
+	last02BEStatus         *capturedBAPFrame
 }
 
 type forcedCapturedExchange struct {
@@ -475,10 +476,19 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 		return nil, false
 	}
 	if frames, ok := s.takePendingForcedResponseFrames(clientID, context, payload); ok {
+		s.rememberGenerated02BEStatus(clientID, payload, frames)
 		return frames, true
 	}
 	if s.conn.hasTimeline {
-		return s.framesForClientTimeline(clientID, context, payload)
+		frames, ok := s.framesForClientTimeline(clientID, context, payload)
+		if ok {
+			s.rememberGenerated02BEStatus(clientID, payload, frames)
+			return frames, true
+		}
+		if frames, ok := s.repeatedGenerated02BEStatus(context, payload); ok {
+			return frames, true
+		}
+		return nil, false
 	}
 
 	replyID := capturedBAPResponseID(clientID)
@@ -499,6 +509,33 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 		}
 	}
 	return nil, false
+}
+
+func (s *captureReplaySession) rememberGenerated02BEStatus(clientID uint16, payload []byte, frames []capturedBAPFrame) {
+	if clientID != 0x0a || capturedZeroAToken(payload) != 0x02be {
+		return
+	}
+	for i := len(frames) - 1; i >= 0; i-- {
+		if frames[i].id != 0x0b {
+			continue
+		}
+		frame := frames[i]
+		frame.payload = append([]byte(nil), frame.payload...)
+		frame.resource = nil
+		s.last02BEStatus = &frame
+		return
+	}
+}
+
+func (s *captureReplaySession) repeatedGenerated02BEStatus(context uint32, payload []byte) ([]capturedBAPFrame, bool) {
+	if capturedZeroAToken(payload) != 0x02be || s.last02BEStatus == nil {
+		return nil, false
+	}
+	frame := *s.last02BEStatus
+	frame.context = context
+	frame.payload = append([]byte(nil), frame.payload...)
+	frame.resource = nil
+	return []capturedBAPFrame{frame}, true
 }
 
 func (s *captureReplaySession) framesForClientTimeline(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {

@@ -652,6 +652,37 @@ func TestCaptureReplayIndexedMatchStaysInCurrentPhase(t *testing.T) {
 	}
 }
 
+func TestCaptureReplayRepeatsLast02BEStatusWhenCaptureTailExhausted(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":26,"payload_hex":"02bee000","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":9,"payload_hex":"aabb","frame_ts":1.010,"frame_order":11,"frame_offset":10}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":26,"payload_hex":"00c802be1800001060","frame_ts":1.011,"frame_order":12,"frame_offset":20}
+`)
+
+	session := replay.newSession()
+	frames, ok := session.framesForClient(0x0a, 29, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing captured 0x02be response")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x7b, 0x0b})
+	if frames[1].context != 29 {
+		t.Fatalf("captured 0x0b context = %d, want live context 29", frames[1].context)
+	}
+
+	frames, ok = session.framesForClient(0x0a, 39, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("missing repeated 0x02be status")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x0b})
+	if frames[0].context != 39 {
+		t.Fatalf("repeated 0x0b context = %d, want live context 39", frames[0].context)
+	}
+	if got := hex.EncodeToString(frames[0].payload); got != "00c802be1800001060" {
+		t.Fatalf("repeated 0x0b payload = %s, want previous status payload", got)
+	}
+}
+
 func TestCaptureReplaySkipsResponsesForUnobservedClientRequests(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 {"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}

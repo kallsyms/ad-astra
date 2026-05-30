@@ -149,3 +149,20 @@ Updated boundary:
 - `0x20` / `0x21` participates in the Director transition cluster and has an empty request payload.
 - `0x12` / `0x13` follows the `0x0068` completion in the PS3 capture and carries payload `004c5486fb7e3c00` in this path.
 - Client `0xab` payloads are protobuf-like status/container messages. They can be observed in successful PS3 captures without direct server responses, so a live `0xab` miss should be interpreted in context rather than assumed to be the primary missing response.
+
+## Repeated 0x02be Status Fallback
+
+Run:
+
+- Server build: `.d1/bin/d1-server-current`
+- Flow output: `.d1/runlogs/flow-repeat-02be-status-20260529-2310/`
+- Director shell screenshot: `.d1/runlogs/repeat-02be-after-first-fallback.png`
+- Successful destination-map screenshot: `.d1/runlogs/repeat-02be-after-set-destination-select.png`
+
+Result:
+
+- After the captured post-Director `0x02be` exchange was consumed, live RPCS3 kept polling with the same large `0x02be` generated-completion request.
+- Previous behavior missed those repeated polls after the replay tail was exhausted and eventually dropped back to title.
+- The replay session now remembers the last successful `0x02be` `0x0b` status payload and, when the capture has no later matching `0x02be`, repeats only that `0x0b` status with the live context.
+- This avoided the previous repeated-poll miss at live contexts `42`, `52`, and `62`.
+- The top-level Director shell still initially renders with a mostly black background, but selecting "Set Destination" now reaches the proper Solar System map with Earth/Tower visible.

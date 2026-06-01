@@ -671,6 +671,95 @@ def dump_selected_apply(s: Snapshot) -> None:
         hexdump("  apply-r4", s.reg(4), s.mem(s.reg(4), 0x40))
 
 
+def dump_selected_kind_dispatch(s: Snapshot) -> None:
+    kind = s.reg(5) & 0xFFFFFFFF
+    body = s.reg(6) & 0xFFFFFFFF
+    body_len = s.reg(7) & 0xFFFFFFFF
+    target = s.reg(8) & 0xFFFFFFFF
+    print(
+        f"  selected-account dispatch kind=0x{kind:08x} "
+        f"body=0x{body:08x} body_len=0x{body_len:x} target=0x{target:08x} "
+        f"handler=0x{s.reg(3):08x} token=0x{s.reg(4):016x} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    if not invalid_ptr(body):
+        hexdump("  selected-account body", body, s.mem(body, min(body_len, 0x100)))
+    handler = s.reg(3)
+    if not invalid_ptr(handler):
+        hexdump("  selected-account handler", handler, s.mem(handler, 0x80))
+    dump_account_globals(s)
+
+
+def dump_selected_inner_kind_dispatch(s: Snapshot) -> None:
+    table_kind = s.reg(9) & 0xFFFFFFFF
+    body = s.reg(4) & 0xFFFFFFFF
+    body_len = s.reg(5) & 0xFFFFFFFF
+    target = s.reg(6) & 0xFFFFFFFF
+    handler = s.reg(3) & 0xFFFFFFFF
+    print(
+        f"  selected-account inner dispatch kind=0x{table_kind:08x} "
+        f"body=0x{body:08x} body_len=0x{body_len:x} target=0x{target:08x} "
+        f"handler=0x{handler:08x} lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    if not invalid_ptr(body):
+        hexdump("  selected-account inner body", body, s.mem(body, min(body_len, 0x100)))
+    if not invalid_ptr(handler):
+        hexdump("  selected-account inner handler", handler, s.mem(handler, 0x80))
+
+
+def dump_selected_inner_return(s: Snapshot) -> None:
+    print(
+        f"  selected-account inner return r3=0x{s.reg(3):08x} "
+        f"r4=0x{s.reg(4):08x} r5=0x{s.reg(5):08x} "
+        f"r30=0x{s.reg(30):08x} r31=0x{s.reg(31):08x} lr=0x{s.reg(67):08x}"
+    )
+    dump_account_globals(s)
+
+
+def dump_selected_response_handler(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    if pc == 0x00276300:
+        handler = s.reg(3) & 0xFFFFFFFF
+        body = s.reg(4) & 0xFFFFFFFF
+        body_len = s.reg(5) & 0xFFFFFFFF
+        label = "selected-account kind 0x05 handler entry"
+    elif pc == 0x00276384:
+        handler = s.reg(29) & 0xFFFFFFFF
+        body = s.reg(30) & 0xFFFFFFFF
+        body_len = s.reg(31) & 0xFFFFFFFF
+        label = "selected-account kind 0x05 handler return"
+    elif pc == 0x00271494:
+        handler = s.reg(3) & 0xFFFFFFFF
+        body = s.reg(4) & 0xFFFFFFFF
+        body_len = s.reg(5) & 0xFFFFFFFF
+        label = "selected-account kind 0x0b core entry"
+    elif pc == 0x0027160C:
+        handler = s.reg(30) & 0xFFFFFFFF
+        body = 0
+        body_len = 0
+        label = "selected-account kind 0x0b core return"
+    else:
+        handler = s.reg(3) & 0xFFFFFFFF
+        body = s.reg(4) & 0xFFFFFFFF
+        body_len = s.reg(5) & 0xFFFFFFFF
+        label = "selected-account response handler"
+
+    flags = s.read16(handler + 0x128) if not invalid_ptr(handler) else 0
+    index = s.read32(handler + 0x12C) if not invalid_ptr(handler) else 0
+    print(
+        f"  {label}: handler=0x{handler:08x} body=0x{body:08x} "
+        f"body_len=0x{body_len:x} flags(+0x128)=0x{flags:04x} "
+        f"index(+0x12c)=0x{index:08x} r3=0x{s.reg(3):08x} "
+        f"r29=0x{s.reg(29):08x} r30=0x{s.reg(30):08x} r31=0x{s.reg(31):08x}"
+    )
+    if not invalid_ptr(handler):
+        hexdump("  selected handler +0x120", handler + 0x120, s.mem(handler + 0x120, 0x30))
+        hexdump("  selected handler +0xe00", handler + 0xE00, s.mem(handler + 0xE00, 0x80))
+        hexdump("  selected handler +0x6440", handler + 0x6440, s.mem(handler + 0x6440, 0x80))
+    if not invalid_ptr(body):
+        hexdump("  selected response body", body, s.mem(body, min(body_len, 0x100)))
+
+
 def dump_account_globals(s: Snapshot) -> None:
     account_mgr = s.read32(0x018EA5FC)
     profile_global = s.read32(0x018EA68C)
@@ -6957,6 +7046,23 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x003054FC, "selected-account apply callsite", dump_selected_apply),
         Breakpoint(0x00305500, "selected-account apply returned", dump_selected_apply),
         Breakpoint(0x0042A498, "selected-account apply helper entry", dump_selected_apply),
+        Breakpoint(0x0042A4F4, "selected-account kind dispatch", dump_selected_kind_dispatch),
+    ],
+    "selected-account-v124": [
+        Breakpoint(0x005B3CA0, "1.24 0x09 state handler parsed payload", dump_selected_entry),
+        Breakpoint(0x0048E93C, "1.24 selected-account apply helper entry", dump_selected_apply),
+        Breakpoint(0x0048E998, "1.24 selected-account kind dispatch", dump_selected_kind_dispatch),
+        Breakpoint(0x00272CEC, "1.24 selected-account inner kind dispatch", dump_selected_inner_kind_dispatch),
+        Breakpoint(0x00272CF4, "1.24 selected-account inner kind dispatch returned", dump_selected_inner_return),
+    ],
+    "selected-account-v124-handlers": [
+        Breakpoint(0x0048E998, "1.24 selected-account kind dispatch", dump_selected_kind_dispatch),
+        Breakpoint(0x00272CEC, "1.24 selected-account inner kind dispatch", dump_selected_inner_kind_dispatch),
+        Breakpoint(0x00272CF4, "1.24 selected-account inner kind dispatch returned", dump_selected_inner_return),
+        Breakpoint(0x00276300, "1.24 selected-account kind 0x05 handler entry", dump_selected_response_handler),
+        Breakpoint(0x00276384, "1.24 selected-account kind 0x05 handler return", dump_selected_response_handler),
+        Breakpoint(0x00271494, "1.24 selected-account kind 0x0b core handler entry", dump_selected_response_handler),
+        Breakpoint(0x0027160C, "1.24 selected-account kind 0x0b core handler return", dump_selected_response_handler),
     ],
     "raw-auth": [
         Breakpoint(0x00828938, "raw registered 0x1d callback", dump_raw_callback),
@@ -9840,6 +9946,7 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x003054D0, "selected-account lookup returned", dump_selected_lookup_return),
         Breakpoint(0x003054FC, "selected-account apply callsite", dump_selected_apply),
         Breakpoint(0x00305500, "selected-account apply returned", dump_selected_apply),
+        Breakpoint(0x0042A4F4, "selected-account kind dispatch", dump_selected_kind_dispatch),
         Breakpoint(0x0051CA78, "BAP 0x12d activity-state handler entry", dump_raw_producer),
         Breakpoint(0x0051CB40, "BAP 0x12d record update returned", dump_raw_producer),
         Breakpoint(0x0051CB84, "BAP 0x12d final result", dump_raw_producer),
@@ -14616,6 +14723,30 @@ DEFAULT_TRACE_MEMORY_ABS_RULES["route-source-selector-id0b-gate"] = tuple(
 )
 DEFAULT_TRACE_DUMP_FILTER_PCS: dict[str, tuple[int, ...]] = {}
 DEFAULT_TRACE_DUMP_LIMITS: dict[str, int] = {}
+DEFAULT_TRACE_MEMORY_RULES["selected-account-v124-handlers"] = (
+    TraceMemoryRule(0x00276300, 3, 0x120, 0x30),
+    TraceMemoryRule(0x00276300, 3, 0xE00, 0x80),
+    TraceMemoryRule(0x00276300, 4, 0x0, 0x100),
+    TraceMemoryRule(0x00276384, 29, 0x120, 0x30),
+    TraceMemoryRule(0x00276384, 29, 0xE00, 0x100),
+    TraceMemoryRule(0x00276384, 29, 0x6440, 0x80),
+    TraceMemoryRule(0x00271494, 3, 0x120, 0x30),
+    TraceMemoryRule(0x00271494, 3, 0xE00, 0x100),
+    TraceMemoryRule(0x00271494, 4, 0x0, 0x100),
+    TraceMemoryRule(0x0027160C, 30, 0x120, 0x30),
+    TraceMemoryRule(0x0027160C, 30, 0xE00, 0x100),
+    TraceMemoryRule(0x0027160C, 30, 0x6440, 0x80),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["selected-account-v124-handlers"] = (
+    0x0048E998,
+    0x00272CEC,
+    0x00272CF4,
+    0x00276300,
+    0x00276384,
+    0x00271494,
+    0x0027160C,
+)
+DEFAULT_TRACE_DUMP_LIMITS["selected-account-v124-handlers"] = 160
 DEFAULT_TRACE_DUMP_FILTER_PCS["stage20-selector-init-writers"] = tuple(
     pc for pc, _base_reg, _label in STAGE20_SELECTOR_INIT_WRITER_BASE_REGS
 )

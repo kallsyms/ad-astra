@@ -68,45 +68,53 @@ var retailBAPTokenMACKey = []byte{
 }
 
 func sessionCryptoFromLoginPayload(payload []byte, key []byte, macKey []byte) (sessionCrypto, bool, error) {
+	plaintext, ok, err := sessionPlaintextFromLoginPayload(payload, key, macKey)
+	if err != nil || !ok {
+		return sessionCrypto{}, ok, err
+	}
+	return newSessionCryptoFromPlaintext(plaintext), true, nil
+}
+
+func sessionPlaintextFromLoginPayload(payload []byte, key []byte, macKey []byte) ([]byte, bool, error) {
 	if len(key) < aes.BlockSize || len(macKey) < aes.BlockSize {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 	if len(payload) < 2+4+16+32 {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 	if binary.BigEndian.Uint16(payload[:2]) != 200 {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 	record := payload[2:]
 	recordLen := int(binary.BigEndian.Uint32(record[:4]))
 	if recordLen < 0x30 || 4+recordLen > len(record) {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 	ciphertextLen := recordLen - 0x30
 	if ciphertextLen <= 0 || ciphertextLen%aes.BlockSize != 0 {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 
 	material := record[:4+recordLen]
 	ciphertextEnd := 20 + ciphertextLen
 	if ciphertextEnd+sha256.Size > len(material) {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 	mac := material[ciphertextEnd : ciphertextEnd+sha256.Size]
 	if !validSessionRecordMAC(material[:ciphertextEnd], mac, macKey) {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
 
 	block, err := aes.NewCipher(key[:aes.BlockSize])
 	if err != nil {
-		return sessionCrypto{}, false, err
+		return nil, false, err
 	}
 	plaintext := make([]byte, ciphertextLen)
 	cipher.NewCBCDecrypter(block, material[4:20]).CryptBlocks(plaintext, material[20:ciphertextEnd])
 	if len(plaintext) < 0x1c {
-		return sessionCrypto{}, false, nil
+		return nil, false, nil
 	}
-	return newSessionCryptoFromPlaintext(plaintext), true, nil
+	return plaintext, true, nil
 }
 
 func validSessionRecordMAC(message []byte, want []byte, macKey []byte) bool {

@@ -1,14 +1,27 @@
 package stun
 
 import (
+	"bytes"
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/elliptic"
+	"crypto/hmac"
+	"crypto/md5"
+	"crypto/sha1"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"math/big"
+	"math/bits"
 	"net"
+	"strings"
 	"syscall"
 	"time"
+
+	"github.com/cxmcc/tiger"
 )
 
 const (
@@ -17,18 +30,124 @@ const (
 	magicCookie     = 0x2112a442
 	xorMappedAddr   = 0x0020
 
-	demonwareNATDiscoveryRequest   = 0x14
-	demonwareNATDiscoveryResponse  = 0x15
-	demonwareNATDiscoveryVersion   = 0x02
-	demonwareIPDiscoveryPacket     = 0x1e
-	demonwareIPDiscoveryVersion    = 0x02
-	demonwareNATTraversalKeepAlive = 0x0e
-	demonwareSockAddrWireLen       = 6
+	demonwareNATDiscoveryRequest        = 0x14
+	demonwareNATDiscoveryResponse       = 0x15
+	demonwareNATDiscoveryVersion        = 0x02
+	demonwareIPDiscoveryPacket          = 0x1e
+	demonwareIPDiscoveryVersion         = 0x02
+	demonwareNATTraversalRequestPacket  = 0x0a
+	demonwareNATTraversalResponsePacket = 0x0b
+	demonwarePeerIntroRequestPacket     = 0x0d
+	demonwarePeerIntroResponsePacket    = 0x0c
+	demonwarePeerProbeRequestPacket     = 0x28
+	demonwarePeerProbeResponsePacket    = 0x29
+	demonwareBDDTLSInitPacket           = 0x01
+	demonwareBDDTLSInitAckPacket        = 0x02
+	demonwareBDDTLSCookieEchoPacket     = 0x03
+	demonwareBDDTLSCookieAckPacket      = 0x04
+	demonwareBDDTLSDataPacket           = 0x06
+	demonwareNATTraversalKeepAlive      = 0x0e
+	demonwareSockAddrWireLen            = 6
 )
+
+// Captured from the retail Tower peer-probe exchange. The request echo fields
+// are patched in by demonwarePeerProbeResponse.
+var demonwarePeerProbeLongResponseSuffix = mustDecodeStaticHex("4b00000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db1000000008000001005ae390621082108421089c88592f958a7a65308a3b3ae0")
+
+var demonwareBDDTLSInitAckCookie = mustDecodeStaticHex("5efcdd918652d8009c639200fce4a03c")
+var demonwareBDDTLSServerTag = []byte{0x12, 0x25}
+var demonwareBDDTLSInitAckTail = mustDecodeStaticHex("6b82630a1728")
+
+var demonwareBDDTLSServerPrivateScalar = mustDecodeStaticHex("1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a090807060504")
+
+// Seeded from BAP 0x2b endpoint/security records observed in PS3 captures.
+var demonwareBDDTLSSecurityKeys = map[string][]byte{
+	"cb270b4d732282da": mustDecodeStaticHex("41f4a260cc5968903ed83ec371bcc00f"),
+	"71a4b7e787f071c3": mustDecodeStaticHex("7c0c03f997a52c701c4f887950639c08"),
+}
+
+func mustDecodeStaticHex(s string) []byte {
+	out, err := hex.DecodeString(s)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
 
 type Server struct {
 	Addr string
+
+	bddtlsSessions map[string]*demonwareBDDTLSSession
 }
+
+type demonwareBDDTLSSession struct {
+	securityID []byte
+	clientTag  []byte
+	serverTag  []byte
+	privateKey []byte
+	publicKey  []byte
+	candidates []demonwareBDDTLSKeyCandidate
+	active     *demonwareBDDTLSKeyCandidate
+	sendSeq    uint32
+	initial    bool
+	opened     bool
+}
+
+type demonwareBDDTLSKeyCandidate struct {
+	name      string
+	cipherKey []byte
+	hmacKey   []byte
+	hmacKind  demonwareBDDTLSHMACKind
+	ivKind    demonwareBDDTLSIVKind
+}
+
+type demonwareBDDTLSHMACKind int
+
+const (
+	demonwareBDDTLSHMACSHA1 demonwareBDDTLSHMACKind = iota
+	demonwareBDDTLSHMACSHA256
+	demonwareBDDTLSHMACMurmurBEBlocksBEOut
+	demonwareBDDTLSHMACMurmurBEBlocksLEOut
+	demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut
+	demonwareBDDTLSHMACMurmurBEBlocksLETailLEOut
+	demonwareBDDTLSHMACMurmurLEBlocksBEOut
+	demonwareBDDTLSHMACMurmurLEBlocksLEOut
+)
+
+type demonwareBDDTLSIVKind int
+
+const (
+	demonwareBDDTLSIVLegacyFNV demonwareBDDTLSIVKind = iota
+	demonwareBDDTLSIVSeqBETagBE
+	demonwareBDDTLSIVSeqBETagLE
+	demonwareBDDTLSIVSeqLETagBE
+	demonwareBDDTLSIVSeqLETagLE
+	demonwareBDDTLSIVSeqLEMinus1TagLE
+	demonwareBDDTLSIVSeqLEPlus1TagLE
+	demonwareBDDTLSIVRawSeqLETagLE
+	demonwareBDDTLSIVMurmurBEBlocksBEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurBEBlocksLEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurLEBlocksBEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurLEBlocksLEOutSeqLETagLE
+	demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagBE
+	demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagBE
+	demonwareBDDTLSIVTigerSeqLETagLE
+	demonwareBDDTLSIVTiger2SeqLETagLE
+	demonwareBDDTLSIVTigerLaneBESeqLETagLE
+	demonwareBDDTLSIVTiger2LaneBESeqLETagLE
+	demonwareBDDTLSIVSHA1SeqLETagLE
+	demonwareBDDTLSIVSHA256SeqLETagLE
+	demonwareBDDTLSIVMD5SeqLETagLE
+	demonwareBDDTLSIVTigerSeqLETagBE
+	demonwareBDDTLSIVTiger2SeqLETagBE
+	demonwareBDDTLSIVTigerLaneBESeqLETagBE
+	demonwareBDDTLSIVTiger2LaneBESeqLETagBE
+	demonwareBDDTLSIVSHA1SeqLETagBE
+	demonwareBDDTLSIVSHA256SeqLETagBE
+	demonwareBDDTLSIVMD5SeqLETagBE
+)
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
 	addr := s.Addr
@@ -53,6 +172,9 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		<-ctx.Done()
 		_ = conn.SetDeadline(time.Now())
 	}()
+	if s.bddtlsSessions == nil {
+		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
+	}
 
 	buf := make([]byte, 1500)
 	for {
@@ -63,13 +185,24 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
-		if err := handlePacket(conn, remote, buf[:n]); err != nil {
-			slog.Warn("stun packet ignored", "remote", remote.String(), "err", err)
+		packet := buf[:n]
+		if err := s.handlePacket(conn, remote, packet); err != nil {
+			slog.Warn("stun packet ignored",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"bytes", n,
+				"hex", hex.EncodeToString(packet),
+				"err", err,
+			)
 		}
 	}
 }
 
 func handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
+	return (&Server{bddtlsSessions: make(map[string]*demonwareBDDTLSSession)}).handlePacket(conn, remote, packet)
+}
+
+func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 	if looksLikeDemonwareNATTraversalKeepAlive(packet) {
 		slog.Info("demonware nat traversal keepalive",
 			"local", conn.LocalAddr().String(),
@@ -87,6 +220,64 @@ func handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 				"hex", hex.EncodeToString(response),
 			)
 		}
+		return err
+	}
+	if response, ok := demonwareNATTraversalResponse(packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware nat traversal response",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
+	if response, ok := demonwarePeerIntroResponse(packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware peer intro response",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
+	if response, ok := demonwarePeerProbeResponse(packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware peer probe response",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
+	if response, ok := s.demonwareBDDTLSInitAckResponse(remote, packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware bddtls init ack",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
+	if response, ok := s.demonwareBDDTLSCookieAckResponse(remote, packet); ok {
+		_, err := conn.WriteToUDP(response, remote)
+		if err == nil {
+			slog.Info("demonware bddtls cookie ack",
+				"local", conn.LocalAddr().String(),
+				"remote", remote.String(),
+				"hex", hex.EncodeToString(response),
+			)
+		}
+		return err
+	}
+	if handled, err := s.handleDemonwareBDDTLSData(conn, remote, packet); handled {
 		return err
 	}
 	if len(packet) < 20 {
@@ -158,6 +349,1154 @@ func demonwareSignonNATProbeResponse(packet []byte) ([]byte, bool) {
 	default:
 		return nil, false
 	}
+}
+
+func demonwareNATTraversalResponse(packet []byte) ([]byte, bool) {
+	return demonwareEchoResponse(packet, demonwareNATTraversalRequestPacket, demonwareNATTraversalResponsePacket)
+}
+
+func demonwarePeerIntroResponse(packet []byte) ([]byte, bool) {
+	return demonwareEchoResponse(packet, demonwarePeerIntroRequestPacket, demonwarePeerIntroResponsePacket)
+}
+
+func demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
+	if len(packet) != 18 || packet[0] != demonwarePeerProbeRequestPacket {
+		return nil, false
+	}
+
+	response := make([]byte, 0, 14+len(demonwarePeerProbeLongResponseSuffix))
+	response = append(response, demonwarePeerProbeResponsePacket)
+	response = append(response, packet[9:13]...)
+	response = append(response, packet[1:5]...)
+	response = append(response, packet[5:9]...)
+	response = append(response, 0x01)
+	if packet[17] == 0x01 {
+		response = append(response, demonwarePeerProbeLongResponseSuffix...)
+	} else {
+		response = append(response, make([]byte, 13)...)
+	}
+	return response, true
+}
+
+func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
+	if len(packet) != 18 ||
+		packet[0] != demonwareBDDTLSInitPacket ||
+		packet[1] != demonwareNATDiscoveryVersion {
+		return nil, false
+	}
+
+	clientTag := packet[8:10]
+	securityID := packet[10:18]
+	session := s.ensureBDDTLSSession(remote, securityID)
+	session.clientTag = append(session.clientTag[:0], clientTag...)
+	response := make([]byte, 0, 52)
+	response = append(response, demonwareBDDTLSInitAckPacket, demonwareNATDiscoveryVersion)
+	response = append(response, clientTag...)
+	response = append(response, 0x00, 0x00, 0x00, 0x00)
+	response = append(response, 0x03, 0x00, 0x00, 0x00)
+	response = append(response, demonwareBDDTLSInitAckCookie...)
+	response = append(response, demonwareBDDTLSServerTag...)
+	response = append(response, demonwareBDDTLSServerTag...)
+	response = append(response, clientTag...)
+	response = append(response, 0x00, 0x00, 0x00, 0x00)
+	response = append(response, demonwareBDDTLSInitAckTail...)
+	response = append(response, securityID...)
+	return response, true
+}
+
+func (s *Server) demonwareBDDTLSCookieAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
+	if len(packet) < 108 ||
+		packet[0] != demonwareBDDTLSCookieEchoPacket ||
+		packet[1] != demonwareNATDiscoveryVersion ||
+		packet[8] != demonwareBDDTLSInitAckPacket ||
+		packet[9] != demonwareNATDiscoveryVersion {
+		return nil, false
+	}
+
+	clientTag := packet[10:12]
+	securityID := packet[len(packet)-108 : len(packet)-100]
+	session := s.ensureBDDTLSSession(remote, securityID)
+	session.clientTag = append(session.clientTag[:0], clientTag...)
+	clientPublicKey := packet[len(packet)-100:]
+	if err := session.deriveCandidates(clientPublicKey); err != nil {
+		slog.Warn("demonware bddtls key derivation failed",
+			"remote", remote.String(),
+			"security_id", hex.EncodeToString(securityID),
+			"err", err,
+		)
+	}
+	response := make([]byte, 0, 116)
+	response = append(response, demonwareBDDTLSCookieAckPacket, demonwareNATDiscoveryVersion)
+	response = append(response, clientTag...)
+	response = append(response, 0x00, 0x00, 0x00, 0x00)
+	response = append(response, session.publicKey...)
+	response = append(response, securityID...)
+	return response, true
+}
+
+func demonwareEchoResponse(packet []byte, requestType, responseType byte) ([]byte, bool) {
+	if len(packet) < 3 || packet[0] != requestType || packet[1] != demonwareNATDiscoveryVersion || packet[2] != 0x00 {
+		return nil, false
+	}
+	response := append([]byte(nil), packet...)
+	response[0] = responseType
+	return response, true
+}
+
+func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+	if s.bddtlsSessions == nil {
+		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
+	}
+	key := remote.String() + "/" + hex.EncodeToString(securityID)
+	if session := s.bddtlsSessions[key]; session != nil {
+		return session
+	}
+	session := newBDDTLSSession(securityID)
+	s.bddtlsSessions[key] = session
+	return session
+}
+
+func newBDDTLSSession(securityID []byte) *demonwareBDDTLSSession {
+	curve := elliptic.P224()
+	privateKey := append([]byte(nil), demonwareBDDTLSServerPrivateScalar...)
+	x, y := curve.ScalarBaseMult(privateKey)
+	return &demonwareBDDTLSSession{
+		securityID: append([]byte(nil), securityID...),
+		serverTag:  append([]byte(nil), demonwareBDDTLSServerTag...),
+		privateKey: privateKey,
+		publicKey:  encodeBDDTLSP224PublicKey(x, y),
+	}
+}
+
+func (s *demonwareBDDTLSSession) deriveCandidates(clientPublicKey []byte) error {
+	securityKey := demonwareBDDTLSSecurityKeys[hex.EncodeToString(s.securityID)]
+	if len(securityKey) != 16 {
+		return fmt.Errorf("missing bdSecurityKey for %s", hex.EncodeToString(s.securityID))
+	}
+
+	x, y, err := decodeBDDTLSP224PublicKey(clientPublicKey)
+	if err != nil {
+		return err
+	}
+	sharedX, _ := elliptic.P224().ScalarMult(x, y, s.privateKey)
+	sharedSecrets := demonwareBDDTLSSharedSecretVariants(sharedX.Bytes())
+	base := make([]demonwareBDDTLSKeyCandidate, 0, 512)
+	fallback := make([]demonwareBDDTLSKeyCandidate, 0, 512)
+	for _, sharedSecret := range sharedSecrets {
+		for _, suffixes := range []struct {
+			name   string
+			cipher []byte
+			hmac   []byte
+		}{
+			{name: "nul-suffix", cipher: []byte("cypherKeySuffix\x00"), hmac: []byte("SuffixForHMACKey\x00")},
+			{name: "raw-suffix", cipher: []byte("cypherKeySuffix"), hmac: []byte("SuffixForHMACKey")},
+		} {
+			for _, kdf := range []struct {
+				name string
+				fn   func([]byte, []byte, []byte, string) []byte
+			}{
+				{name: "observed-overwrite", fn: demonwareObservedKeyHash},
+				{name: "security-shared-suffix", fn: demonwareSecuritySharedSuffixHash},
+				{name: "shared-security-suffix", fn: demonwareSharedSecuritySuffixHash},
+				{name: "security-suffix-shared", fn: demonwareSecuritySuffixSharedHash},
+				{name: "shared-suffix-security", fn: demonwareSharedSuffixSecurityHash},
+			} {
+				cipherDigests := kdf.fn(securityKey, sharedSecret.value, suffixes.cipher, "cipher")
+				hmacDigests := kdf.fn(securityKey, sharedSecret.value, suffixes.hmac, "hmac")
+				for _, cipherDigest := range demonwareDigestVariants(cipherDigests) {
+					if len(cipherDigest.value) < aes.BlockSize {
+						continue
+					}
+					for _, hmacDigest := range demonwareDigestVariants(hmacDigests) {
+						candidates := demonwareBDDTLSKeyCandidates(
+							sharedSecret.name+"/"+suffixes.name+"/"+kdf.name+"/"+cipherDigest.name+"/"+hmacDigest.name,
+							cipherDigest.value[:aes.BlockSize],
+							hmacDigest.value,
+						)
+						if cipherDigest.name == hmacDigest.name {
+							base = append(base, candidates...)
+						} else {
+							fallback = append(fallback, candidates...)
+						}
+					}
+				}
+			}
+		}
+	}
+	s.candidates = append(base, fallback...)
+	slog.Info("demonware bddtls key candidates derived",
+		"security_id", hex.EncodeToString(s.securityID),
+		"candidate_count", len(s.candidates),
+	)
+	return nil
+}
+
+type demonwareNamedBytes struct {
+	name  string
+	value []byte
+}
+
+func demonwareBDDTLSSharedSecretVariants(secret []byte) []demonwareNamedBytes {
+	padded28 := leftPadBytes(secret, 28)
+	padded32 := leftPadBytes(secret, 32)
+	trimmed := append([]byte(nil), secret...)
+	reversed28 := reverseBytes(padded28)
+	return []demonwareNamedBytes{
+		{name: "shared28", value: padded28},
+		{name: "shared32", value: padded32},
+		{name: "shared-trim", value: trimmed},
+		{name: "shared28-rev", value: reversed28},
+	}
+}
+
+func demonwareDigestVariants(data []byte) []demonwareNamedBytes {
+	sha256Digest := sha256.Sum256(data)
+	sha1Digest := sha1.Sum(data)
+	md5Digest := md5.Sum(data)
+	tigerV1 := tigerDigest(data, false)
+	tigerV2 := tigerDigest(data, true)
+	murmurBE := murmur3x64Digest(data, binary.BigEndian, binary.BigEndian)
+	murmurLE := murmur3x64Digest(data, binary.BigEndian, binary.LittleEndian)
+	murmurBEBlocksLETailBEOut := murmur3x64DigestWithTail(data, binary.BigEndian, binary.LittleEndian, binary.BigEndian)
+	murmurBEBlocksLETailLEOut := murmur3x64DigestWithTail(data, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)
+	murmurLEBlocksBEOut := murmur3x64Digest(data, binary.LittleEndian, binary.BigEndian)
+	murmurLEBlocksLEOut := murmur3x64Digest(data, binary.LittleEndian, binary.LittleEndian)
+	return []demonwareNamedBytes{
+		{name: "sha256", value: sha256Digest[:]},
+		{name: "sha1", value: sha1Digest[:]},
+		{name: "md5", value: md5Digest[:]},
+		{name: "tiger", value: tigerV1},
+		{name: "tiger2", value: tigerV2},
+		{name: "murmur-be", value: murmurBE},
+		{name: "murmur-be-leout", value: murmurLE},
+		{name: "murmur-beblocks-letail-beout", value: murmurBEBlocksLETailBEOut},
+		{name: "murmur-beblocks-letail-leout", value: murmurBEBlocksLETailLEOut},
+		{name: "murmur-le-beout", value: murmurLEBlocksBEOut},
+		{name: "murmur-le", value: murmurLEBlocksLEOut},
+	}
+}
+
+func demonwareBDDTLSKeyCandidates(name string, cipherKey, hmacKey []byte) []demonwareBDDTLSKeyCandidate {
+	cipherCopy := append([]byte(nil), cipherKey...)
+	hmacCopy := append([]byte(nil), hmacKey...)
+	return []demonwareBDDTLSKeyCandidate{
+		{name: name + "/hmac-sha1", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACSHA1},
+		{name: name + "/hmac-sha256", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACSHA256},
+		{name: name + "/hmac-murmur-beblocks-beout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksBEOut},
+		{name: name + "/hmac-murmur-beblocks-leout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksLEOut},
+		{name: name + "/hmac-murmur-beblocks-letail-beout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut},
+		{name: name + "/hmac-murmur-beblocks-letail-leout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksLETailLEOut},
+		{name: name + "/hmac-murmur-leblocks-beout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurLEBlocksBEOut},
+		{name: name + "/hmac-murmur-leblocks-leout", cipherKey: cipherCopy, hmacKey: hmacCopy, hmacKind: demonwareBDDTLSHMACMurmurLEBlocksLEOut},
+	}
+}
+
+func demonwareObservedKeyHash(securityKey, sharedSecret, suffix []byte, phase string) []byte {
+	buf := make([]byte, 0x44)
+	copy(buf[0:16], securityKey)
+	copy(buf[16:], sharedSecret)
+	if phase == "cipher" {
+		copy(buf[16:], suffix)
+		return buf
+	}
+	clear(buf[16:40])
+	copy(buf[16:], suffix)
+	return buf
+}
+
+func demonwareSecuritySharedSuffixHash(securityKey, sharedSecret, suffix []byte, _ string) []byte {
+	buf := make([]byte, 0, 16+len(sharedSecret)+len(suffix))
+	buf = append(buf, securityKey...)
+	buf = append(buf, sharedSecret...)
+	buf = append(buf, suffix...)
+	return buf
+}
+
+func demonwareSharedSecuritySuffixHash(securityKey, sharedSecret, suffix []byte, _ string) []byte {
+	buf := make([]byte, 0, len(sharedSecret)+16+len(suffix))
+	buf = append(buf, sharedSecret...)
+	buf = append(buf, securityKey...)
+	buf = append(buf, suffix...)
+	return buf
+}
+
+func demonwareSecuritySuffixSharedHash(securityKey, sharedSecret, suffix []byte, _ string) []byte {
+	buf := make([]byte, 0, 16+len(suffix)+len(sharedSecret))
+	buf = append(buf, securityKey...)
+	buf = append(buf, suffix...)
+	buf = append(buf, sharedSecret...)
+	return buf
+}
+
+func demonwareSharedSuffixSecurityHash(securityKey, sharedSecret, suffix []byte, _ string) []byte {
+	buf := make([]byte, 0, len(sharedSecret)+len(suffix)+16)
+	buf = append(buf, sharedSecret...)
+	buf = append(buf, suffix...)
+	buf = append(buf, securityKey...)
+	return buf
+}
+
+func tigerDigest(data []byte, tiger2 bool) []byte {
+	h := tiger.New()
+	if tiger2 {
+		h = tiger.New2()
+	}
+	_, _ = h.Write(data)
+	return h.Sum(nil)
+}
+
+func reverseBytes(data []byte) []byte {
+	out := make([]byte, len(data))
+	for i := range data {
+		out[i] = data[len(data)-1-i]
+	}
+	return out
+}
+
+func murmur3x64Digest(data []byte, blockOrder binary.ByteOrder, outputOrder binary.ByteOrder) []byte {
+	return murmur3x64DigestWithTail(data, blockOrder, blockOrder, outputOrder)
+}
+
+func murmur3x64DigestWithTail(data []byte, blockOrder binary.ByteOrder, tailOrder binary.ByteOrder, outputOrder binary.ByteOrder) []byte {
+	h1, h2 := murmur3x64_128(data, 0, blockOrder, tailOrder)
+	out := make([]byte, 16)
+	outputOrder.PutUint64(out[:8], h1)
+	outputOrder.PutUint64(out[8:], h2)
+	return out
+}
+
+func murmur3x64_128(data []byte, seed uint32, blockOrder binary.ByteOrder, tailOrder binary.ByteOrder) (uint64, uint64) {
+	const (
+		c1 uint64 = 0x87c37b91114253d5
+		c2 uint64 = 0x4cf5ad432745937f
+	)
+
+	h1 := uint64(seed)
+	h2 := uint64(seed)
+	nblocks := len(data) / 16
+	for i := 0; i < nblocks; i++ {
+		block := data[i*16:]
+		k1 := blockOrder.Uint64(block[:8])
+		k2 := blockOrder.Uint64(block[8:16])
+
+		k1 *= c1
+		k1 = bits.RotateLeft64(k1, 31)
+		k1 *= c2
+		h1 ^= k1
+
+		h1 = bits.RotateLeft64(h1, 27)
+		h1 += h2
+		h1 = h1*5 + 0x52dce729
+
+		k2 *= c2
+		k2 = bits.RotateLeft64(k2, 33)
+		k2 *= c1
+		h2 ^= k2
+
+		h2 = bits.RotateLeft64(h2, 31)
+		h2 += h1
+		h2 = h2*5 + 0x38495ab5
+	}
+
+	tail := data[nblocks*16:]
+	var k1, k2 uint64
+	for i, b := range tail {
+		if i < 8 {
+			if tailOrder == binary.BigEndian {
+				k1 |= uint64(b) << uint(56-(i*8))
+			} else {
+				k1 |= uint64(b) << uint(i*8)
+			}
+			continue
+		}
+		j := i - 8
+		if tailOrder == binary.BigEndian {
+			k2 |= uint64(b) << uint(56-(j*8))
+		} else {
+			k2 |= uint64(b) << uint(j*8)
+		}
+	}
+	if len(tail) > 8 {
+		k2 *= c2
+		k2 = bits.RotateLeft64(k2, 33)
+		k2 *= c1
+		h2 ^= k2
+	}
+	if len(tail) > 0 {
+		k1 *= c1
+		k1 = bits.RotateLeft64(k1, 31)
+		k1 *= c2
+		h1 ^= k1
+	}
+
+	length := uint64(len(data))
+	h1 ^= length
+	h2 ^= length
+	h1 += h2
+	h2 += h1
+	h1 = murmur3fmix64(h1)
+	h2 = murmur3fmix64(h2)
+	h1 += h2
+	h2 += h1
+	return h1, h2
+}
+
+func murmur3fmix64(k uint64) uint64 {
+	k ^= k >> 33
+	k *= 0xff51afd7ed558ccd
+	k ^= k >> 33
+	k *= 0xc4ceb9fe1a85ec53
+	k ^= k >> 33
+	return k
+}
+
+func hmacMurmur3x64(key, input []byte, blockOrder binary.ByteOrder, tailOrder binary.ByteOrder, outputOrder binary.ByteOrder) []byte {
+	if len(key) > 64 {
+		key = murmur3x64DigestWithTail(key, blockOrder, tailOrder, outputOrder)
+	}
+	ipad := make([]byte, 64)
+	opad := make([]byte, 64)
+	copy(ipad, key)
+	copy(opad, key)
+	for i := range ipad {
+		ipad[i] ^= 0x36
+		opad[i] ^= 0x5c
+	}
+	innerInput := make([]byte, 0, len(ipad)+len(input))
+	innerInput = append(innerInput, ipad...)
+	innerInput = append(innerInput, input...)
+	inner := murmur3x64DigestWithTail(innerInput, blockOrder, tailOrder, outputOrder)
+	outerInput := make([]byte, 0, len(opad)+len(inner))
+	outerInput = append(outerInput, opad...)
+	outerInput = append(outerInput, inner...)
+	return murmur3x64DigestWithTail(outerInput, blockOrder, tailOrder, outputOrder)
+}
+
+func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) (bool, error) {
+	if len(packet) < 18 ||
+		packet[0] != demonwareBDDTLSDataPacket ||
+		packet[1] != demonwareNATDiscoveryVersion {
+		return false, nil
+	}
+	session := s.findBDDTLSSession(remote)
+	if session == nil {
+		return true, fmt.Errorf("bdDTLS data before session")
+	}
+	plaintext, candidate, err := session.decryptData(packet)
+	if err != nil {
+		return true, err
+	}
+	if session.active == nil || (session.active.ivKind == demonwareBDDTLSIVLegacyFNV && candidate.ivKind != demonwareBDDTLSIVLegacyFNV) {
+		active := candidate
+		session.active = &active
+	}
+	slog.Info("demonware bddtls data decrypted",
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"candidate", candidate.name,
+		"iv", candidate.ivKind.String(),
+		"tag", hex.EncodeToString(packet[2:4]),
+		"seq", binary.LittleEndian.Uint32(packet[4:8]),
+		"plaintext_len", len(plaintext),
+		"plaintext_hex", hex.EncodeToString(plaintext),
+	)
+
+	responses := session.responsesForClientData(binary.LittleEndian.Uint32(packet[4:8]), plaintext)
+	for _, responsePlaintext := range responses {
+		response, err := session.encryptData(responsePlaintext)
+		if err != nil {
+			return true, err
+		}
+		if _, err := conn.WriteToUDP(response, remote); err != nil {
+			return true, err
+		}
+		slog.Info("demonware bddtls data sent",
+			"local", conn.LocalAddr().String(),
+			"remote", remote.String(),
+			"candidate", session.active.name,
+			"iv", session.active.ivKind.String(),
+			"tag", hex.EncodeToString(response[2:4]),
+			"seq", binary.LittleEndian.Uint32(response[4:8]),
+			"plaintext_len", len(responsePlaintext),
+			"plaintext_hex", hex.EncodeToString(responsePlaintext),
+			"hex", hex.EncodeToString(response),
+		)
+	}
+	return true, nil
+}
+
+func (s *Server) findBDDTLSSession(remote *net.UDPAddr) *demonwareBDDTLSSession {
+	prefix := remote.String() + "/"
+	for key, session := range s.bddtlsSessions {
+		if len(key) >= len(prefix) && key[:len(prefix)] == prefix {
+			return session
+		}
+	}
+	return nil
+}
+
+func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBDDTLSKeyCandidate, error) {
+	if len(s.candidates) == 0 {
+		return nil, demonwareBDDTLSKeyCandidate{}, fmt.Errorf("bdDTLS data before key derivation")
+	}
+	plaintextLen := int(binary.LittleEndian.Uint16(packet[16:18]))
+	ciphertext := packet[18:]
+	if len(ciphertext)%aes.BlockSize != 0 {
+		return nil, demonwareBDDTLSKeyCandidate{}, fmt.Errorf("bdDTLS ciphertext length %d is not AES-block aligned", len(ciphertext))
+	}
+	if plaintextLen > len(ciphertext) {
+		return nil, demonwareBDDTLSKeyCandidate{}, fmt.Errorf("bdDTLS plaintext length %d exceeds ciphertext length %d", plaintextLen, len(ciphertext))
+	}
+
+	var hmacMismatches []string
+	var fallbackPlaintext []byte
+	var fallbackCandidate demonwareBDDTLSKeyCandidate
+	var fallbackDiagnostics []string
+	var bestPlaintext []byte
+	var bestCandidate demonwareBDDTLSKeyCandidate
+	bestScore := 0
+	for _, candidate := range s.candidates {
+		for _, input := range demonwareBDDTLSHMACInputs(packet) {
+			if !bytes.Equal(packet[8:16], candidate.packetHMAC(input)) {
+				continue
+			}
+			block, err := aes.NewCipher(candidate.cipherKey)
+			if err != nil {
+				return nil, demonwareBDDTLSKeyCandidate{}, err
+			}
+			for _, ivVariant := range demonwareBDDTLSIVVariants(block, packet[2:4], binary.LittleEndian.Uint32(packet[4:8])) {
+				plainPadded := append([]byte(nil), ciphertext...)
+				cipher.NewCBCDecrypter(block, ivVariant.iv).CryptBlocks(plainPadded, plainPadded)
+				plaintext := plainPadded[:plaintextLen]
+				score := demonwareBDDTLSCandidatePacketScore(candidate, plaintext)
+				if score == 0 {
+					if ivVariant.kind == demonwareBDDTLSIVLegacyFNV && fallbackPlaintext == nil {
+						fallbackPlaintext = append([]byte(nil), plaintext...)
+						fallbackCandidate = candidate
+						fallbackCandidate.ivKind = ivVariant.kind
+					}
+					if fallbackPlaintext == nil || len(fallbackDiagnostics) < 32 {
+						fallbackDiagnostics = append(fallbackDiagnostics, demonwareBDDTLSIVDiagnostic(ivVariant.kind, plaintext))
+					}
+					continue
+				}
+				candidate.ivKind = ivVariant.kind
+				if score > bestScore {
+					bestScore = score
+					bestPlaintext = append(bestPlaintext[:0], plaintext...)
+					bestCandidate = candidate
+				}
+			}
+		}
+		if len(hmacMismatches) < 20 {
+			hmacMismatches = append(hmacMismatches, candidate.name)
+		}
+	}
+	if bestPlaintext != nil {
+		return bestPlaintext, bestCandidate, nil
+	}
+	if fallbackPlaintext != nil {
+		slog.Info("demonware bddtls legacy IV fallback",
+			"candidate", fallbackCandidate.name,
+			"tag", hex.EncodeToString(packet[2:4]),
+			"seq", binary.LittleEndian.Uint32(packet[4:8]),
+			"plaintext_len", len(fallbackPlaintext),
+			"packet_hex", hex.EncodeToString(packet),
+			"iv_diagnostics", fallbackDiagnostics,
+		)
+		return fallbackPlaintext, fallbackCandidate, nil
+	}
+	return nil, demonwareBDDTLSKeyCandidate{}, fmt.Errorf("bdDTLS HMAC mismatch candidate_count=%d candidate_sample=%v tag=%s seq=%d packet_hmac=%s len=%d",
+		len(s.candidates),
+		hmacMismatches,
+		hex.EncodeToString(packet[2:4]),
+		binary.LittleEndian.Uint32(packet[4:8]),
+		hex.EncodeToString(packet[8:16]),
+		len(packet),
+	)
+}
+
+func (s *demonwareBDDTLSSession) responsesForClientData(seq uint32, plaintext []byte) [][]byte {
+	if !s.initial {
+		if seq < 2 {
+			return nil
+		}
+		s.initial = true
+		return [][]byte{
+			demonwareBDDTLSAckPairPayload(seq-1, seq),
+			demonwareBDDTLSOpenPayload(plaintext),
+		}
+	}
+	if !s.opened {
+		s.opened = true
+		return [][]byte{
+			demonwareBDDTLSPeerReadyPayload(seq),
+			demonwareBDDTLSAckPayload(seq),
+		}
+	}
+	return [][]byte{demonwareBDDTLSAckPayload(seq)}
+}
+
+func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
+	if s.active == nil {
+		return nil, fmt.Errorf("bdDTLS send before active key candidate")
+	}
+	if len(s.clientTag) != 2 {
+		return nil, fmt.Errorf("bdDTLS send before client tag")
+	}
+
+	block, err := aes.NewCipher(s.active.cipherKey)
+	if err != nil {
+		return nil, err
+	}
+	s.sendSeq++
+	paddedLen := (len(plaintext) + aes.BlockSize - 1) & -aes.BlockSize
+	if paddedLen == 0 {
+		paddedLen = aes.BlockSize
+	}
+	plainPadded := make([]byte, paddedLen)
+	copy(plainPadded, plaintext)
+
+	packet := make([]byte, 18+paddedLen)
+	packet[0] = demonwareBDDTLSDataPacket
+	packet[1] = demonwareNATDiscoveryVersion
+	copy(packet[2:4], s.clientTag)
+	binary.LittleEndian.PutUint32(packet[4:8], s.sendSeq)
+	binary.LittleEndian.PutUint16(packet[16:18], uint16(len(plaintext)))
+
+	iv := demonwareBDDTLSIV(block, packet[2:4], s.sendSeq, s.active.ivKind)
+	cipher.NewCBCEncrypter(block, iv).CryptBlocks(packet[18:], plainPadded)
+	copy(packet[8:16], s.active.packetHMAC(demonwareBDDTLSHMACInputWithoutTag(packet)))
+	return packet, nil
+}
+
+func demonwareBDDTLSAckPayload(seq uint32) []byte {
+	out := make([]byte, 6)
+	binary.LittleEndian.PutUint16(out[:2], 0x0001)
+	binary.LittleEndian.PutUint32(out[2:6], seq)
+	return out
+}
+
+func demonwareBDDTLSAckPairPayload(firstSeq, secondSeq uint32) []byte {
+	out := make([]byte, 12)
+	copy(out[:6], demonwareBDDTLSAckPayload(firstSeq))
+	copy(out[6:], demonwareBDDTLSAckPayload(secondSeq))
+	return out
+}
+
+func demonwareBDDTLSOpenPayload(clientPlaintext []byte) []byte {
+	out := make([]byte, 48)
+	copy(out[:16], demonwareBDDTLSStableToken(clientPlaintext))
+	if len(clientPlaintext) >= 64 {
+		copy(out[16:], clientPlaintext[32:64])
+	} else if len(clientPlaintext) >= 48 {
+		copy(out[16:], clientPlaintext[16:48])
+	}
+	return out
+}
+
+func demonwareBDDTLSPeerReadyPayload(seq uint32) []byte {
+	out := make([]byte, 20)
+	copy(out[:6], demonwareBDDTLSAckPayload(seq))
+	binary.LittleEndian.PutUint16(out[6:8], 0x0003)
+	return out
+}
+
+func demonwareBDDTLSStableToken(data []byte) []byte {
+	sum := sha256.Sum256(data)
+	return sum[:16]
+}
+
+func (c demonwareBDDTLSKeyCandidate) packetHMAC(input []byte) []byte {
+	switch c.hmacKind {
+	case demonwareBDDTLSHMACSHA256:
+		mac := hmac.New(sha256.New, c.hmacKey)
+		_, _ = mac.Write(input)
+		return mac.Sum(nil)[:8]
+	case demonwareBDDTLSHMACMurmurBEBlocksBEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.BigEndian, binary.BigEndian, binary.BigEndian)[:8]
+	case demonwareBDDTLSHMACMurmurBEBlocksLEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.BigEndian, binary.BigEndian, binary.LittleEndian)[:8]
+	case demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.BigEndian, binary.LittleEndian, binary.BigEndian)[:8]
+	case demonwareBDDTLSHMACMurmurBEBlocksLETailLEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)[:8]
+	case demonwareBDDTLSHMACMurmurLEBlocksBEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.LittleEndian, binary.LittleEndian, binary.BigEndian)[:8]
+	case demonwareBDDTLSHMACMurmurLEBlocksLEOut:
+		return hmacMurmur3x64(c.hmacKey, input, binary.LittleEndian, binary.LittleEndian, binary.LittleEndian)[:8]
+	default:
+		mac := hmac.New(sha1.New, c.hmacKey)
+		_, _ = mac.Write(input)
+		return mac.Sum(nil)[:8]
+	}
+}
+
+func demonwareBDDTLSHMACInputs(packet []byte) [][]byte {
+	zeroedHMAC := append([]byte(nil), packet...)
+	clear(zeroedHMAC[8:16])
+
+	headerAndCiphertext := make([]byte, 0, len(packet)-10)
+	headerAndCiphertext = append(headerAndCiphertext, packet[:8]...)
+	headerAndCiphertext = append(headerAndCiphertext, packet[18:]...)
+	return [][]byte{demonwareBDDTLSHMACInputWithoutTag(packet), zeroedHMAC, headerAndCiphertext}
+}
+
+func demonwareBDDTLSHMACInputWithoutTag(packet []byte) []byte {
+	withoutHMAC := make([]byte, 0, len(packet)-8)
+	withoutHMAC = append(withoutHMAC, packet[:8]...)
+	withoutHMAC = append(withoutHMAC, packet[16:]...)
+	return withoutHMAC
+}
+
+type demonwareBDDTLSIVVariant struct {
+	kind demonwareBDDTLSIVKind
+	iv   []byte
+}
+
+func demonwareBDDTLSIVVariants(block cipher.Block, tag []byte, seq uint32) []demonwareBDDTLSIVVariant {
+	return []demonwareBDDTLSIVVariant{
+		{kind: demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurBEBlocksBEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksBEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurBEBlocksLEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksLEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurLEBlocksBEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurLEBlocksBEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurLEBlocksLEOutSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurLEBlocksLEOutSeqLETagLE)},
+		{kind: demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagBE)},
+		{kind: demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagBE)},
+		{kind: demonwareBDDTLSIVTigerSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTigerSeqLETagLE)},
+		{kind: demonwareBDDTLSIVTiger2SeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTiger2SeqLETagLE)},
+		{kind: demonwareBDDTLSIVTigerLaneBESeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTigerLaneBESeqLETagLE)},
+		{kind: demonwareBDDTLSIVTiger2LaneBESeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTiger2LaneBESeqLETagLE)},
+		{kind: demonwareBDDTLSIVSHA1SeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSHA1SeqLETagLE)},
+		{kind: demonwareBDDTLSIVSHA256SeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSHA256SeqLETagLE)},
+		{kind: demonwareBDDTLSIVMD5SeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMD5SeqLETagLE)},
+		{kind: demonwareBDDTLSIVTigerSeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTigerSeqLETagBE)},
+		{kind: demonwareBDDTLSIVTiger2SeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTiger2SeqLETagBE)},
+		{kind: demonwareBDDTLSIVTigerLaneBESeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTigerLaneBESeqLETagBE)},
+		{kind: demonwareBDDTLSIVTiger2LaneBESeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVTiger2LaneBESeqLETagBE)},
+		{kind: demonwareBDDTLSIVSHA1SeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSHA1SeqLETagBE)},
+		{kind: demonwareBDDTLSIVSHA256SeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSHA256SeqLETagBE)},
+		{kind: demonwareBDDTLSIVMD5SeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVMD5SeqLETagBE)},
+		{kind: demonwareBDDTLSIVSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqLETagLE)},
+		{kind: demonwareBDDTLSIVSeqLEMinus1TagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqLEMinus1TagLE)},
+		{kind: demonwareBDDTLSIVSeqLEPlus1TagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqLEPlus1TagLE)},
+		{kind: demonwareBDDTLSIVSeqBETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqBETagBE)},
+		{kind: demonwareBDDTLSIVSeqBETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqBETagLE)},
+		{kind: demonwareBDDTLSIVSeqLETagBE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVSeqLETagBE)},
+		{kind: demonwareBDDTLSIVRawSeqLETagLE, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVRawSeqLETagLE)},
+		{kind: demonwareBDDTLSIVLegacyFNV, iv: demonwareBDDTLSIV(block, tag, seq, demonwareBDDTLSIVLegacyFNV)},
+	}
+}
+
+func demonwareBDDTLSIV(block cipher.Block, tag []byte, seq uint32, kind demonwareBDDTLSIVKind) []byte {
+	ivSeed := make([]byte, aes.BlockSize)
+	switch kind {
+	case demonwareBDDTLSIVMurmurBEBlocksBEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.BigEndian, binary.BigEndian)
+	case demonwareBDDTLSIVMurmurBEBlocksLEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.BigEndian, binary.LittleEndian)
+	case demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.LittleEndian, binary.BigEndian)
+	case demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)
+	case demonwareBDDTLSIVMurmurLEBlocksBEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.LittleEndian, binary.LittleEndian, binary.BigEndian)
+	case demonwareBDDTLSIVMurmurLEBlocksLEOutSeqLETagLE:
+		return demonwareBDDTLSMurmurIVSeed(tag, seq, binary.LittleEndian, binary.LittleEndian, binary.LittleEndian)
+	case demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagBE:
+		return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, false, binary.BigEndian, binary.LittleEndian, binary.BigEndian)
+	case demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagBE:
+		return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, false, binary.BigEndian, binary.LittleEndian, binary.LittleEndian)
+	case demonwareBDDTLSIVTigerSeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			return tigerDigest(seed, false)
+		})
+	case demonwareBDDTLSIVTiger2SeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			return tigerDigest(seed, true)
+		})
+	case demonwareBDDTLSIVTigerLaneBESeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			return reverseDigestLanes(tigerDigest(seed, false), 8)
+		})
+	case demonwareBDDTLSIVTiger2LaneBESeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			return reverseDigestLanes(tigerDigest(seed, true), 8)
+		})
+	case demonwareBDDTLSIVSHA1SeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			sum := sha1.Sum(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVSHA256SeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			sum := sha256.Sum256(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVMD5SeqLETagLE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, true, func(seed []byte) []byte {
+			sum := md5.Sum(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVTigerSeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			return tigerDigest(seed, false)
+		})
+	case demonwareBDDTLSIVTiger2SeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			return tigerDigest(seed, true)
+		})
+	case demonwareBDDTLSIVTigerLaneBESeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			return reverseDigestLanes(tigerDigest(seed, false), 8)
+		})
+	case demonwareBDDTLSIVTiger2LaneBESeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			return reverseDigestLanes(tigerDigest(seed, true), 8)
+		})
+	case demonwareBDDTLSIVSHA1SeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			sum := sha1.Sum(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVSHA256SeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			sum := sha256.Sum256(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVMD5SeqLETagBE:
+		return demonwareBDDTLSDigestIVSeed(tag, seq, false, func(seed []byte) []byte {
+			sum := md5.Sum(seed)
+			return sum[:]
+		})
+	case demonwareBDDTLSIVSeqBETagBE:
+		binary.BigEndian.PutUint32(ivSeed[:4], seq)
+		copy(ivSeed[4:6], tag)
+	case demonwareBDDTLSIVSeqBETagLE:
+		binary.BigEndian.PutUint32(ivSeed[:4], seq)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+	case demonwareBDDTLSIVSeqLETagBE:
+		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
+		copy(ivSeed[4:6], tag)
+	case demonwareBDDTLSIVSeqLETagLE:
+		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+	case demonwareBDDTLSIVSeqLEMinus1TagLE:
+		binary.LittleEndian.PutUint32(ivSeed[:4], seq-1)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+	case demonwareBDDTLSIVSeqLEPlus1TagLE:
+		binary.LittleEndian.PutUint32(ivSeed[:4], seq+1)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+	case demonwareBDDTLSIVRawSeqLETagLE:
+		binary.LittleEndian.PutUint32(ivSeed[:4], seq)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+		return ivSeed
+	default:
+		seqBytes := make([]byte, 4)
+		binary.BigEndian.PutUint32(seqBytes, seq)
+		hashedSeq := fnv1a32(seqBytes)
+		binary.LittleEndian.PutUint32(ivSeed[:4], hashedSeq)
+		ivSeed[4] = tag[1]
+		ivSeed[5] = tag[0]
+	}
+	out := make([]byte, aes.BlockSize)
+	block.Encrypt(out, ivSeed)
+	return out
+}
+
+func demonwareBDDTLSMurmurIVSeed(tag []byte, seq uint32, blockOrder, tailOrder, outputOrder binary.ByteOrder) []byte {
+	return demonwareBDDTLSMurmurIVSeedWithTagOrder(tag, seq, true, blockOrder, tailOrder, outputOrder)
+}
+
+func demonwareBDDTLSMurmurIVSeedWithTagOrder(tag []byte, seq uint32, reverseTag bool, blockOrder, tailOrder, outputOrder binary.ByteOrder) []byte {
+	seed := make([]byte, 6)
+	binary.LittleEndian.PutUint32(seed[:4], seq)
+	if reverseTag {
+		seed[4] = tag[1]
+		seed[5] = tag[0]
+	} else {
+		copy(seed[4:6], tag)
+	}
+	return murmur3x64DigestWithTail(seed, blockOrder, tailOrder, outputOrder)
+}
+
+func demonwareBDDTLSDigestIVSeed(tag []byte, seq uint32, reverseTag bool, digest func([]byte) []byte) []byte {
+	seed := make([]byte, 6)
+	binary.LittleEndian.PutUint32(seed[:4], seq)
+	if reverseTag {
+		seed[4] = tag[1]
+		seed[5] = tag[0]
+	} else {
+		copy(seed[4:6], tag)
+	}
+	sum := digest(seed)
+	return append([]byte(nil), sum[:aes.BlockSize]...)
+}
+
+func reverseDigestLanes(data []byte, laneSize int) []byte {
+	out := append([]byte(nil), data...)
+	for start := 0; start+laneSize <= len(out); start += laneSize {
+		for left, right := start, start+laneSize-1; left < right; left, right = left+1, right-1 {
+			out[left], out[right] = out[right], out[left]
+		}
+	}
+	return out
+}
+
+func (k demonwareBDDTLSIVKind) String() string {
+	switch k {
+	case demonwareBDDTLSIVMurmurBEBlocksBEOutSeqLETagLE:
+		return "murmur-beblocks-beout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurBEBlocksLEOutSeqLETagLE:
+		return "murmur-beblocks-leout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagLE:
+		return "murmur-beblocks-letail-beout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagLE:
+		return "murmur-beblocks-letail-leout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurLEBlocksBEOutSeqLETagLE:
+		return "murmur-leblocks-beout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurLEBlocksLEOutSeqLETagLE:
+		return "murmur-leblocks-leout-seq-le/tag-le"
+	case demonwareBDDTLSIVMurmurBEBlocksLETailBEOutSeqLETagBE:
+		return "murmur-beblocks-letail-beout-seq-le/tag-be"
+	case demonwareBDDTLSIVMurmurBEBlocksLETailLEOutSeqLETagBE:
+		return "murmur-beblocks-letail-leout-seq-le/tag-be"
+	case demonwareBDDTLSIVTigerSeqLETagLE:
+		return "tiger-seq-le/tag-le"
+	case demonwareBDDTLSIVTiger2SeqLETagLE:
+		return "tiger2-seq-le/tag-le"
+	case demonwareBDDTLSIVTigerLaneBESeqLETagLE:
+		return "tiger-lanebe-seq-le/tag-le"
+	case demonwareBDDTLSIVTiger2LaneBESeqLETagLE:
+		return "tiger2-lanebe-seq-le/tag-le"
+	case demonwareBDDTLSIVSHA1SeqLETagLE:
+		return "sha1-seq-le/tag-le"
+	case demonwareBDDTLSIVSHA256SeqLETagLE:
+		return "sha256-seq-le/tag-le"
+	case demonwareBDDTLSIVMD5SeqLETagLE:
+		return "md5-seq-le/tag-le"
+	case demonwareBDDTLSIVTigerSeqLETagBE:
+		return "tiger-seq-le/tag-be"
+	case demonwareBDDTLSIVTiger2SeqLETagBE:
+		return "tiger2-seq-le/tag-be"
+	case demonwareBDDTLSIVTigerLaneBESeqLETagBE:
+		return "tiger-lanebe-seq-le/tag-be"
+	case demonwareBDDTLSIVTiger2LaneBESeqLETagBE:
+		return "tiger2-lanebe-seq-le/tag-be"
+	case demonwareBDDTLSIVSHA1SeqLETagBE:
+		return "sha1-seq-le/tag-be"
+	case demonwareBDDTLSIVSHA256SeqLETagBE:
+		return "sha256-seq-le/tag-be"
+	case demonwareBDDTLSIVMD5SeqLETagBE:
+		return "md5-seq-le/tag-be"
+	case demonwareBDDTLSIVSeqBETagBE:
+		return "seq-be/tag-be"
+	case demonwareBDDTLSIVSeqBETagLE:
+		return "seq-be/tag-le"
+	case demonwareBDDTLSIVSeqLETagBE:
+		return "seq-le/tag-be"
+	case demonwareBDDTLSIVSeqLETagLE:
+		return "seq-le/tag-le"
+	case demonwareBDDTLSIVSeqLEMinus1TagLE:
+		return "seq-le-minus1/tag-le"
+	case demonwareBDDTLSIVSeqLEPlus1TagLE:
+		return "seq-le-plus1/tag-le"
+	case demonwareBDDTLSIVRawSeqLETagLE:
+		return "raw-seq-le/tag-le"
+	default:
+		return "legacy-fnv"
+	}
+}
+
+func looksLikeDemonwareBDPacket(packet []byte) bool {
+	return demonwareBDDTLSPacketScore(packet) > 0
+}
+
+func demonwareBDDTLSCandidatePacketScore(candidate demonwareBDDTLSKeyCandidate, packet []byte) int {
+	compactScore := demonwareBDDTLSCompactPacketScore(packet)
+	legacyScore := demonwareBDDTLSLegacyChunkScore(packet)
+	if compactScore > 0 && (candidate.ivKind == demonwareBDDTLSIVTigerSeqLETagBE || strings.Contains(candidate.name, "/tiger/tiger/")) {
+		return compactScore + legacyScore
+	}
+	return legacyScore
+}
+
+func demonwareBDDTLSPacketScore(packet []byte) int {
+	return demonwareBDDTLSCompactPacketScore(packet) + demonwareBDDTLSLegacyChunkScore(packet)
+}
+
+func demonwareBDDTLSCompactPacketScore(packet []byte) int {
+	if len(packet) < 6 {
+		return 0
+	}
+
+	score := 0
+	// Retail bdConnection payloads seen after the Tower launch are not the
+	// simple 0x0001 ACK chunks we initially guessed; valid client payloads
+	// repeatedly start with compact 0xc* control bytes such as c4/c8/c9/cc.
+	if packet[0]&0xf0 == 0xc0 {
+		score += 100
+		switch packet[0] {
+		case 0xc4, 0xc8, 0xc9, 0xcc:
+			score += 50
+		}
+		if len(packet) >= 3 {
+			beLen := int(binary.BigEndian.Uint16(packet[1:3]))
+			if beLen > 0 && beLen <= len(packet) {
+				score += 20
+			}
+			if beLen+4 == len(packet) {
+				score += 30
+			}
+		}
+	}
+	return score
+}
+
+func demonwareBDDTLSLegacyChunkScore(packet []byte) int {
+	if len(packet) < 6 {
+		return 0
+	}
+
+	score := 0
+	encryptedLen := int(binary.LittleEndian.Uint16(packet[:2]))
+	if encryptedLen <= len(packet) {
+		score += 20
+		if len(packet) == 6 {
+			score += 20
+		}
+		if len(packet) > 6 && packet[6] < 0x0f {
+			score += 20
+		}
+	}
+	return score
+}
+
+func demonwareBDDTLSIVDiagnostic(kind demonwareBDDTLSIVKind, plaintext []byte) string {
+	headLen := min(len(plaintext), aes.BlockSize)
+	encryptedLen := -1
+	chunkType := -1
+	if len(plaintext) >= 2 {
+		encryptedLen = int(binary.LittleEndian.Uint16(plaintext[:2]))
+	}
+	if len(plaintext) > 6 {
+		chunkType = int(plaintext[6])
+	}
+	return fmt.Sprintf("%s:head=%s encrypted_len=%d chunk=%d score=%d",
+		kind.String(),
+		hex.EncodeToString(plaintext[:headLen]),
+		encryptedLen,
+		chunkType,
+		demonwareBDDTLSPacketScore(plaintext),
+	)
+}
+
+func demonwareBDDTLSLegacyIV(block cipher.Block, tag []byte, seq uint32) []byte {
+	seqBytes := make([]byte, 4)
+	binary.BigEndian.PutUint32(seqBytes, seq)
+	hashedSeq := fnv1a32(seqBytes)
+	ivSeed := make([]byte, aes.BlockSize)
+	binary.LittleEndian.PutUint32(ivSeed[:4], hashedSeq)
+	ivSeed[4] = tag[1]
+	ivSeed[5] = tag[0]
+	out := make([]byte, aes.BlockSize)
+	block.Encrypt(out, ivSeed)
+	return out
+}
+
+func fnv1a32(data []byte) uint32 {
+	h := uint32(0x811c9dc5)
+	for _, b := range data {
+		h = h*0x1000193 ^ uint32(b)
+	}
+	return h
+}
+
+func encodeBDDTLSP224PublicKey(x, y *big.Int) []byte {
+	encodedX := encodePositiveInteger(x, 28)
+	encodedY := encodePositiveInteger(y, 28)
+	body := []byte{
+		0x03, 0x02, 0x07, 0x00,
+		0x02, 0x01, 0x1c,
+		0x02, byte(len(encodedX)),
+	}
+	body = append(body, encodedX...)
+	body = append(body, 0x02, byte(len(encodedY)))
+	body = append(body, encodedY...)
+	out := []byte{0x30, byte(len(body))}
+	out = append(out, body...)
+	for len(out) < 100 {
+		out = append(out, 0)
+	}
+	return out[:100]
+}
+
+func encodePositiveInteger(v *big.Int, width int) []byte {
+	b := leftPadBytes(v.Bytes(), width)
+	if len(b) > 0 && b[0]&0x80 != 0 {
+		return append([]byte{0}, b...)
+	}
+	return b
+}
+
+func decodeBDDTLSP224PublicKey(data []byte) (*big.Int, *big.Int, error) {
+	der := bytes.TrimRight(data, "\x00")
+	if len(der) < 13 || der[0] != 0x30 || int(der[1])+2 > len(der) {
+		return nil, nil, fmt.Errorf("invalid P-224 public key envelope")
+	}
+	der = der[:int(der[1])+2]
+	pos := 2
+	expectedPrefix := []byte{0x03, 0x02, 0x07, 0x00, 0x02, 0x01, 0x1c}
+	if len(der) < pos+len(expectedPrefix) || !bytes.Equal(der[pos:pos+len(expectedPrefix)], expectedPrefix) {
+		return nil, nil, fmt.Errorf("invalid P-224 public key prefix")
+	}
+	pos += len(expectedPrefix)
+	x, next, err := decodeBDDTLSInteger(der, pos)
+	if err != nil {
+		return nil, nil, fmt.Errorf("decode P-224 x: %w", err)
+	}
+	y, next, err := decodeBDDTLSInteger(der, next)
+	if err != nil {
+		return nil, nil, fmt.Errorf("decode P-224 y: %w", err)
+	}
+	if next != len(der) {
+		return nil, nil, fmt.Errorf("trailing P-224 key data: %d bytes", len(der)-next)
+	}
+	if !elliptic.P224().IsOnCurve(x, y) {
+		return nil, nil, fmt.Errorf("P-224 public key is not on curve")
+	}
+	return x, y, nil
+}
+
+func decodeBDDTLSInteger(data []byte, pos int) (*big.Int, int, error) {
+	if pos+2 > len(data) || data[pos] != 0x02 {
+		return nil, pos, fmt.Errorf("missing INTEGER tag at %d", pos)
+	}
+	ln := int(data[pos+1])
+	pos += 2
+	if ln == 0 || pos+ln > len(data) {
+		return nil, pos, fmt.Errorf("invalid INTEGER length %d", ln)
+	}
+	value := data[pos : pos+ln]
+	if len(value) > 1 && value[0] == 0 {
+		value = value[1:]
+	}
+	return new(big.Int).SetBytes(value), pos + ln, nil
+}
+
+func leftPadBytes(data []byte, width int) []byte {
+	if len(data) >= width {
+		return append([]byte(nil), data[len(data)-width:]...)
+	}
+	out := make([]byte, width)
+	copy(out[width-len(data):], data)
+	return out
 }
 
 func handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {

@@ -148,7 +148,7 @@ DNS-resolved BAP TCP hosts. BAP TCP goes to `172.97.56.*`; the Tower UDP peers
 were `66.44.24.102:3074` and `72.24.209.196:3074`.
 
 Endpoint selection is at least partly driven by BAP session records. In
-`/tmp/d1-capture-decrypt/20260529-001245/decrypted_bap.jsonl`,
+`captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl`,
 server-to-client BAP `0x2b ctx=80` at `00:17:37.281` contains:
 
 - security/session id `cb270b4d732282da`
@@ -167,6 +167,24 @@ The second Tower UDP peer, `72.24.209.196:3074`, was not found in cleartext BAP
 payloads searched so far. It is likely introduced by the UDP/session layer, by
 an opaque encrypted field, or by another decoded-but-not-yet-understood control
 payload.
+
+Local BAP capture replay can now vary this boundary with
+`-bap-replay-peer-udp-endpoint`: an `ip:port` rewrites the private/public
+sockaddrs inside the captured 60-byte Demonware peer records; `none`/`empty`/
+`no-p2p` rewrites a peer-record-bearing subtype-1 `0x2b` into a short no-peer
+response; `zero` preserves the peer records but zeroes their sockaddrs; and
+`drop`/`suppress`/`omit` skips the peer-record-bearing `0x2b` response
+entirely. Use this to test whether Tower boot can proceed without starting the
+Demonware P2P/bdDTLS path.
+
+Local RPCS3 comparison shows `none` is the useful mode: it still lets the
+client select and launch Tower, opens the local activity BAP connection, and no
+`0x28` peer probes or bdDTLS setup start afterward. The run still ends in the
+character-server error, so suppressing P2P does not satisfy the
+activity/session state by itself. `zero` is worse because preserving the peer
+record shape keeps the client in the peer/NAT branch and the activity BAP
+connection does not open. `drop` is also too disruptive: omitting the subtype-1
+`0x2b` response causes a quick main-BAP disconnect and on-screen `weasel`.
 
 The clear UDP wrapper matches Demonware bdDTLS/unicast naming in the 1.24 ELF:
 

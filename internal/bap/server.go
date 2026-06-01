@@ -20,22 +20,41 @@ import (
 const defaultMaxLoggedRead = 4096
 
 type Server struct {
-	Addr                       string
-	MaxLoggedRead              int
-	PushMode                   string
-	PushHex                    string
-	PushTrigger                string
-	PushStartDelay             time.Duration
-	PushDelay                  time.Duration
-	PushCadence                string
-	ZeroAResponse              string
-	ZeroATrigger               string
-	ZeroADelay                 time.Duration
-	ZeroAOrder                 string
-	ReplayCapture              string
-	ReplayForceAfterKeepalive  int
-	ReplayForceAfterKeepalives []int
-	ReplayForceServerOnly      bool
+	Addr                             string
+	MaxLoggedRead                    int
+	PushMode                         string
+	PushHex                          string
+	PushTrigger                      string
+	PushStartDelay                   time.Duration
+	PushDelay                        time.Duration
+	PushCadence                      string
+	ZeroAResponse                    string
+	ZeroATrigger                     string
+	ZeroADelay                       time.Duration
+	ZeroAOrder                       string
+	ReplayCapture                    string
+	ReplayActivityCapture            string
+	ReplayActivityEndpoint           string
+	ReplayPeerUDPEndpoint            string
+	ReplayActivityConnection         string
+	ReplayForceAfterKeepalive        int
+	ReplayForceAfterKeepalives       []int
+	ReplayForceServerOnly            bool
+	ReplayPrimeActivityClear         bool
+	ReplayActivityPacing             bool
+	ReplayActivityPacingMax          time.Duration
+	ReplayLaunchSubtypeDelay         time.Duration
+	ReplayPreferNoPeerChallenge      bool
+	ReplayPreserveZeroActivityToken  bool
+	ReplaySuppressActivityPromotion  bool
+	ReplaySuppressStatusPromotion    bool
+	ReplaySuppressLaunchPromotion    bool
+	ReplaySuppressLaunchSkipped      bool
+	ReplaySelectedAccountAllow25To23 bool
+	ReplaySelectedAccountAllowPost2F bool
+	ReplaySelectedAccountProbeMode   string
+	ReplaySelectedAccountTerminal    string
+	ReplayActivitySelectedTerminal   string
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -72,13 +91,39 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	slog.Info("bap client connected", "remote", remote)
 
 	state := bapConnState{}
-	if strings.TrimSpace(s.ReplayCapture) != "" {
-		replay, err := loadCaptureReplay(s.ReplayCapture)
+	replayPath := strings.TrimSpace(s.ReplayCapture)
+	activityReplay := false
+	if activityReplayPath := strings.TrimSpace(s.ReplayActivityCapture); activityReplayPath != "" && s.replayLocalAddrIsActivity(conn.LocalAddr().String()) {
+		replayPath = activityReplayPath
+		activityReplay = true
+	}
+	if replayPath != "" {
+		replay, err := loadCaptureReplay(replayPath)
 		if err != nil {
-			slog.Warn("bap capture replay disabled", "remote", remote, "path", s.ReplayCapture, "err", err)
+			slog.Warn("bap capture replay disabled", "remote", remote, "path", replayPath, "err", err)
 		} else {
-			state.replay = replay.newSession()
-			slog.Info("bap capture replay loaded", "remote", remote, "path", s.ReplayCapture, "connections", len(replay.connections))
+			peerEndpointMode := captureReplayPeerUDPEndpointMode(s.ReplayPeerUDPEndpoint)
+			replayOptions := s.captureReplaySessionOptions(activityReplay)
+			state.replay = replay.newSessionWithOptions(replayOptions)
+			selectedPort, selectedPolicy := s.selectCaptureReplayConnectionForLocalPort(state.replay, conn.LocalAddr().String())
+			slog.Info("bap capture replay loaded",
+				"remote", remote,
+				"path", replayPath,
+				"connections", len(replay.connections),
+				"peer_udp_endpoint_mode", peerEndpointMode,
+				"endpoint_bypasses_launch_subtype", replayOptions.BypassLaunchSubtypeForEndpoint,
+				"selected_account_allow_25_to_23", replayOptions.SelectedAccountAllow25To23,
+				"selected_account_allow_post_2f_poll_continuation", replayOptions.SelectedAccountAllowPost2FPoll,
+				"selected_account_probe_mode", replayOptions.SelectedAccountProbeMode,
+				"selected_account_terminal_mode", replayOptions.SelectedAccountTerminalMode,
+				"selected_server_port", selectedPort,
+				"selected_connection_index", state.replay.selectedConnectionIndex(),
+				"selected_connection_policy", selectedPolicy,
+			)
+			if s.shouldPrimeActivityClear(selectedPort) {
+				slog.Info("bap capture replay priming activity clear response", "remote", remote, "selected_server_port", selectedPort)
+				s.sendCaptureReplayClearResponse(conn, remote, &state, 0x1e)
+			}
 		}
 	}
 	defer func() {
@@ -130,6 +175,92 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		}
 		slog.Warn("bap client read failed", "remote", remote, "err", err)
 		return
+	}
+}
+
+func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplaySessionOptions {
+	terminalMode := s.ReplaySelectedAccountTerminal
+	if activityReplay {
+		if activityTerminalMode := strings.TrimSpace(s.ReplayActivitySelectedTerminal); activityTerminalMode != "" {
+			terminalMode = activityTerminalMode
+		}
+	}
+	return captureReplaySessionOptions{
+		PreserveZeroActivityEndpointToken: s.ReplayPreserveZeroActivityToken,
+		PreferNoPeerApplicationChallenge:  s.ReplayPreferNoPeerChallenge,
+		BypassLaunchSubtypeForEndpoint:    captureReplayPeerUDPEndpointMode(s.ReplayPeerUDPEndpoint) == "empty",
+		SuppressActivityStatePromotion:    s.ReplaySuppressActivityPromotion,
+		SuppressStatusReportPromotion:     s.ReplaySuppressStatusPromotion,
+		SuppressLaunchSubtypePromotion:    s.ReplaySuppressLaunchPromotion,
+		SuppressLaunchSkippedPromotion:    s.ReplaySuppressLaunchSkipped,
+		SelectedAccountAllow25To23:        s.ReplaySelectedAccountAllow25To23,
+		SelectedAccountAllowPost2FPoll:    s.ReplaySelectedAccountAllowPost2F,
+		SelectedAccountProbeMode:          s.ReplaySelectedAccountProbeMode,
+		SelectedAccountTerminalMode:       terminalMode,
+	}
+}
+
+func (s *Server) shouldPrimeActivityClear(selectedPort string) bool {
+	if !s.ReplayPrimeActivityClear || selectedPort == "" {
+		return false
+	}
+	_, activityPort, err := net.SplitHostPort(strings.TrimSpace(s.ReplayActivityEndpoint))
+	return err == nil && selectedPort == activityPort
+}
+
+func (s *Server) selectCaptureReplayConnectionForLocalPort(session *captureReplaySession, localAddr string) (string, string) {
+	_, port, err := net.SplitHostPort(localAddr)
+	if err != nil || port == "" {
+		return "", ""
+	}
+
+	policy := "first"
+	if s.replayLocalPortIsActivity(port) {
+		policy = strings.TrimSpace(s.ReplayActivityConnection)
+		if policy == "" {
+			policy = "first"
+		}
+	}
+
+	if s.selectCaptureReplayConnectionWithPolicy(session, port, policy) {
+		return port, policy
+	}
+	if policy != "first" && s.selectCaptureReplayConnectionWithPolicy(session, port, "first") {
+		return port, "first"
+	}
+	return "", policy
+}
+
+func (s *Server) replayLocalAddrIsActivity(localAddr string) bool {
+	_, port, err := net.SplitHostPort(localAddr)
+	return err == nil && s.replayLocalPortIsActivity(port)
+}
+
+func (s *Server) replayLocalPortIsActivity(port string) bool {
+	_, activityPort, err := net.SplitHostPort(strings.TrimSpace(s.ReplayActivityEndpoint))
+	return err == nil && activityPort == port
+}
+
+func (s *Server) selectCaptureReplayConnectionWithPolicy(session *captureReplaySession, port, policy string) bool {
+	switch strings.ToLower(strings.TrimSpace(policy)) {
+	case "", "first":
+		return session.selectConnectionForServerPort(port)
+	case "last":
+		return session.selectConnectionForServerPortOccurrence(port, -1)
+	default:
+		indexText := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(policy)), "index:")
+		index, err := strconv.Atoi(indexText)
+		if err != nil {
+			return false
+		}
+		if index < 0 || index >= len(session.capture.connections) {
+			return false
+		}
+		_, selectedPort, err := net.SplitHostPort(session.capture.connections[index].server)
+		if err != nil || selectedPort != port {
+			return false
+		}
+		return session.selectConnectionByIndex(index)
 	}
 }
 
@@ -213,7 +344,7 @@ func (s *Server) handleClearFrame(conn net.Conn, remote string, body []byte, sta
 				return
 			}
 		case 0x19:
-			if s.sendCaptureReplayLoginResponse(conn, remote, state) {
+			if s.sendCaptureReplayLoginResponse(conn, remote, state, context) {
 				return
 			}
 		}
@@ -222,7 +353,7 @@ func (s *Server) handleClearFrame(conn net.Conn, remote string, body []byte, sta
 		return
 	}
 
-	reply := loginResponse()
+	reply := loginResponseForContext(context)
 	if _, err := conn.Write(reply); err != nil {
 		slog.Warn("bap response write failed", "remote", remote, "err", err)
 		return
@@ -296,6 +427,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 	}
 	logArgs = append(logArgs, stage20GeneratedRequestLogAttrs(payload)...)
 	logArgs = append(logArgs, generatedRequestLogAttrs(msgID, payload)...)
+	logArgs = append(logArgs, selectedAccountRequestLogAttrs(msgID, payload)...)
 	slog.Info("bap encrypted message", logArgs...)
 	if msgID == 0x17 {
 		if s.sendIdentityLookupResponse(conn, remote, state, context, payload) {
@@ -307,6 +439,11 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 			if msgID == 0xfa {
 				s.maybeForceCaptureReplayAfterKeepalive(conn, remote, state, keepaliveIndex)
 			}
+			return
+		}
+	}
+	if msgID == 0x06 && state.replay != nil {
+		if s.sendGeneratedServiceSelectResponse(conn, remote, state, context) {
 			return
 		}
 	}
@@ -341,8 +478,12 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 
 	replyID := uint16(0)
 	switch msgID {
+	case 0x06:
+		replyID = 0x07
 	case 0x0c:
 		replyID = 0x0d
+	case 0x0e:
+		replyID = 0x0f
 	case 0x79:
 		replyID = 0x7a
 	case 0xfa:
@@ -1189,6 +1330,53 @@ func (s *Server) sendGeneratedBAPResponse(conn net.Conn, remote string, state *b
 	return true
 }
 
+func (s *Server) sendGeneratedServiceSelectResponse(conn net.Conn, remote string, state *bapConnState, context uint32) bool {
+	if state.replay == nil {
+		return false
+	}
+	token, ok := state.replay.selectedAccountServiceToken()
+	if !ok {
+		return false
+	}
+	payload := serviceSelectStatusPayload(token)
+	reply, err := encryptedBAPMessage(&state.crypto, 0x07, context, payload)
+	if err != nil {
+		slog.Warn("bap service-select response build failed", "remote", remote, "err", err)
+		return false
+	}
+	if _, err := conn.Write(reply); err != nil {
+		slog.Warn("bap service-select response write failed", "remote", remote, "err", err)
+		return false
+	}
+	state.recordServerMessage(0x07)
+	slog.Info("bap service-select response sent",
+		"remote", remote,
+		"id", 0x07,
+		"name", bapMessageName(0x07),
+		"context", context,
+		"payload_len", len(payload),
+		"payload_sha256_8", payloadDigestPrefixHex(payload),
+		"payload_head", payloadHeadHex(payload, 16),
+		"payload_tail", payloadTailHex(payload, 16),
+		"service_token", hex.EncodeToString(token),
+		"service_locator", serviceSelectLocator,
+		"bytes", len(reply),
+		"hex", hex.EncodeToString(reply),
+	)
+	return true
+}
+
+const serviceSelectLocator = "TUE_05262026_220846_351216@x64@tiger.service@N15C03VM0332"
+
+func serviceSelectStatusPayload(token []byte) []byte {
+	payload := make([]byte, 2+1+8+128)
+	binary.BigEndian.PutUint16(payload[0:2], 200)
+	payload[2] = 2
+	copy(payload[3:11], token)
+	copy(payload[11:], []byte(serviceSelectLocator))
+	return payload
+}
+
 func (s *Server) sendIdentityLookupResponse(conn net.Conn, remote string, state *bapConnState, context uint32, requestPayload []byte) bool {
 	payload, ok := buildIdentityLookupResponse(requestPayload)
 	if !ok {
@@ -1246,42 +1434,49 @@ func (s *Server) sendIdentityLookupResponse(conn net.Conn, remote string, state 
 }
 
 func loginResponse() []byte {
+	return loginResponseForContext(0)
+}
+
+func loginResponseForContext(context uint32) []byte {
 	record := sessionRecord()
 	payload := make([]byte, 2+len(record))
 	binary.BigEndian.PutUint16(payload[0:2], 200)
 	copy(payload[2:], record)
-	return frame(0x1a, payload)
+	return clearBAPMessage(0x1a, context, payload)
 }
 
 func sessionRecord() []byte {
+	return sessionRecordWithKeys(retailBAPTokenKey, retailBAPTokenMACKey)
+}
+
+func sessionRecordWithKeys(key, macKey []byte) []byte {
+	return sessionRecordWithPlaintextAndKeys(sessionPlaintext(), key, macKey)
+}
+
+func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
 	const (
 		recordLen     = 0x50
 		ciphertextLen = recordLen - 0x30
 	)
+	if len(plaintext) != ciphertextLen {
+		panic("bap: session plaintext must be exactly one login record ciphertext block")
+	}
 	record := make([]byte, 4+recordLen)
 	binary.BigEndian.PutUint32(record[0:4], recordLen)
 
 	iv := record[4:20]
 	copy(iv, []byte("d1-local-bap-iv"))
 
-	plaintext := sessionPlaintext()
-
-	block, err := aes.NewCipher(fixed16("d1-local-token-b"))
+	block, err := aes.NewCipher(key[:aes.BlockSize])
 	if err != nil {
 		panic(err)
 	}
 	cipher.NewCBCEncrypter(block, iv).CryptBlocks(record[20:20+ciphertextLen], plaintext)
 
-	mac := hmac.New(sha256.New, fixed16("d1-local-token-c"))
+	mac := hmac.New(sha256.New, macKey[:aes.BlockSize])
 	mac.Write(record[:20+ciphertextLen])
 	copy(record[20+ciphertextLen:], mac.Sum(nil))
 	return record
-}
-
-func fixed16(s string) []byte {
-	out := make([]byte, 16)
-	copy(out, []byte(s))
-	return out
 }
 
 func frame(msgID uint16, payload []byte) []byte {
@@ -1649,6 +1844,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			slog.Warn("bap capture replay force payload build failed", "remote", remote, "id", frame.id, "err", err)
 			return false
 		}
+		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
@@ -1669,6 +1865,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"payload_sha256_8", payloadDigestPrefixHex(payload),
 			"payload_head", payloadHeadHex(payload, 16),
 			"payload_tail", payloadTailHex(payload, 16),
+			"activity_endpoint_rewritten", rewrittenActivityEndpoint,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)
@@ -1703,6 +1900,23 @@ func splitCapturedForcedFrames(clientFrame capturedBAPFrame, frames []capturedBA
 }
 
 func splitCapturedForcedFramesForClients(clientFrames []capturedBAPFrame, frames []capturedBAPFrame) ([]capturedBAPFrame, []forcedCapturedExchange) {
+	if capturedSelectedAccountResponseBatch(clientFrames, frames) {
+		last := len(clientFrames) - 1
+		exchanges := make([]forcedCapturedExchange, 0, len(clientFrames))
+		for i, clientFrame := range clientFrames {
+			exchange := forcedCapturedExchange{
+				clientFrame:  clientFrame,
+				clientFrames: append([]capturedBAPFrame(nil), clientFrames[:i+1]...),
+			}
+			if i == last {
+				exchange.clientFrames = append([]capturedBAPFrame(nil), clientFrames...)
+				exchange.serverFrames = append([]capturedBAPFrame(nil), frames...)
+			}
+			exchanges = append(exchanges, exchange)
+		}
+		return nil, exchanges
+	}
+
 	serverInitiated := make([]capturedBAPFrame, 0, len(frames))
 	responseByClient := make(map[int][]capturedBAPFrame)
 	activeResponseIndex := -1
@@ -1737,6 +1951,23 @@ func splitCapturedForcedFramesForClients(clientFrames []capturedBAPFrame, frames
 		})
 	}
 	return serverInitiated, responseExchanges
+}
+
+func capturedSelectedAccountResponseBatch(clientFrames []capturedBAPFrame, frames []capturedBAPFrame) bool {
+	if len(clientFrames) == 0 || len(frames) == 0 {
+		return false
+	}
+	for _, frame := range clientFrames {
+		if frame.id != 0x08 || !frame.isEncrypted() {
+			return false
+		}
+	}
+	for _, frame := range frames {
+		if frame.id != 0x09 || !frame.isEncrypted() {
+			return false
+		}
+	}
+	return true
 }
 
 func capturedFrameRespondsToClient(clientFrame, serverFrame capturedBAPFrame) bool {
@@ -3985,6 +4216,10 @@ func bapMessageName(id uint16) string {
 		return "generated-completion-ack-request"
 	case 0x0d:
 		return "generated-completion-ack-status"
+	case 0x0e:
+		return "unknown-0e-request"
+	case 0x0f:
+		return "unknown-0f-status"
 	case 0x11:
 		return "application-wrapper"
 	case 0x12:

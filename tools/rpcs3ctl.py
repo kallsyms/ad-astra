@@ -2003,18 +2003,24 @@ class FlowRunner:
                     self.last_capture = None
                     try:
                         result = self.execute_step(index, action, spec)
-                        review = self.save_review_screenshot(index, action, self.last_capture)
+                        review = None
+                        review_error = None
+                        try:
+                            review = self.save_review_screenshot(index, action, self.last_capture)
+                        except Exception as screenshot_exc:  # noqa: BLE001 - review capture must not change input verdict
+                            review_error = str(screenshot_exc)
                         elapsed = time.time() - started
-                        self.results.append(
-                            {
-                                "index": index,
-                                "action": action,
-                                "status": "ok" if not self.args.dry_run else "dry-run",
-                                "elapsed": round(elapsed, 3),
-                                "review_screenshot": review,
-                                "result": result,
-                            }
-                        )
+                        step_result = {
+                            "index": index,
+                            "action": action,
+                            "status": "ok" if not self.args.dry_run else "dry-run",
+                            "elapsed": round(elapsed, 3),
+                            "review_screenshot": review,
+                            "result": result,
+                        }
+                        if review_error:
+                            step_result["review_screenshot_error"] = review_error
+                        self.results.append(step_result)
                     except Exception as exc:
                         review_error = None
                         try:

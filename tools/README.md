@@ -225,6 +225,20 @@ Polling screenshots are not retained. Passing `--output-dir` writes one review
 PNG after each completed step, a failure PNG for a failed step, and
 `flow-summary.json`.
 
+Summarize selected-account activity streams and compare a live server runlog
+against hardware captures:
+
+```sh
+python3 tools/analyze_selected_account.py \
+  .d1/runlogs/server-tower-latest.log \
+  captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap_titan_light8_tower_merge.jsonl \
+  --compare
+```
+
+The tool prints client kind sequences, response bursts after each request, and
+a simple edit-distance ranking for capture connection alignment. Use it before
+adding more selected-account replay special cases.
+
 Input injection and window screenshots use macOS accessibility/screen-recording permissions. Grant those to the terminal app running the script if macOS blocks events or capture.
 
 Generate a focused RPCS3 GDB command file for the current BAP event-replay

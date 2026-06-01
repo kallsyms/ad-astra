@@ -44,16 +44,117 @@ uses a `.pb` extension.
 
 | IDs | Current understanding |
 | --- | --- |
+| `0x08/0x09` | Selected-account/session stream used heavily on the second activity BAP connection. Requests include small kind bytes such as `0x03`, `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x11`, `0x15`, `0x23`, `0x24`, `0x25`, `0x2f`, and `0x30`. Tower no-peer replay handles `0x0c`/`0x0d` with synthetic minimal statuses and now keeps fallback replay kind-strict by default: a live request should only consume a future captured response burst when the captured request kind matches. The broader live `0x25 -> captured 0x23` substitution is diagnostic-only behind `-bap-replay-selected-account-allow-25-to-23` and defaults to off. The post-`0x2f` live `0x0f` drain of captured `0x15`/`0x2d` continuation rows is also diagnostic-only behind `-bap-replay-selected-account-allow-post-2f-poll-continuation` and defaults to off. Kind `0x2f` is a real continuation boundary: if an exact captured match has no immediate server frames, replay may promote a later captured `0x2f` burst, but the strict Tower baseline does not keep widening the following poll stream across captured request kinds. May 29 activity traffic remains the best corpus, but the local no-peer branch still diverges after the initial `03 11 25` prefix into `0x0c`/`0x0d` probes and repeated `0x0f` polling. This needs field-level selected-account state generation rather than more blind status replay. |
 | `0x0a/0x0b` | Generated completion request/response. Common retail `0x0b` body is `00 c8 <request-token-u16> 18 <server-sequence-u32>`. Special early responses for tokens `0x01f7`, `0x00ce`, and `0x00cd` are longer. |
 | `0x0c/0x0d` | Status-like request/response around key `07bad13f`; response body is normal `00c8`. |
 | `0x7b` | Main resource/record-list carrier. This is the major production-data source, not just a boot gate. |
 | `0x20/0x21` | Client sends empty `0x20` immediately after first large `0x7b`; server replies `00c82000`. Gameplay meaning not fully proven. |
 | `0x15/0x16` | Client sends an identity/capability protobuf-like envelope after `0x21`; server replies plain `00c8`. Retail payload includes duplicated binary identity/capability blobs with PS3/user/build strings. |
-| `0xab` | BAP push/container, not Demonware 210. Handler reads an inner two-byte id, decodes through BAP tables, and inserts a simulation queue event. Retail has one later client protobuf-like `0xab` payload containing session/network/status strings. |
+| `0xab` | BAP push/container, not Demonware 210. Handler reads an inner two-byte id, decodes through BAP tables, and inserts a simulation queue event. Retail has later client protobuf-like `0xab` payloads containing session/network/status strings. In Tower no-peer replay, the post-activity `0xab` response is branch-controlling: the May 28 tail graft can steer the client into the captured `0x0068`, `0x12`, repeated `0x2a`, and `0x10 -> 0x11` sequence. The remaining failure is after the activity selected-account terminal/post-terminal path closes, not before this main sequence. |
 | `0x12/0x13` | Small binary/protobuf-like status pair. Request is an 8-byte token; response is `00c8` plus fields `1 = token`, `2 = 0`. |
 | `0x17/0x18` | 40-byte binary identity/key lookup containing user/build material; response is `00c8` plus request material and runtime parent key `4000000007bad13f`. |
 | `0x2a/0x2b` | Protobuf-like director/activity request/response family. Requests commonly include `1=2`, a subtype in field `2`, a qword/session token in field `3`, and subtype-specific nested fields. Responses are `00c8` plus protobuf-like fields mirroring the subtype/session token. |
-| `0x10/0x11` | Eight-byte request family. Retail `0x10` sends zeros; `0x11` is `00c8` plus eight zero bytes plus qword `ac61387500007531`. |
+| `0x10/0x11` | Eight-byte request family. Retail `0x10` sends zeros; `0x11` is `00c8` plus eight zero bytes plus qword `ac61387500007531`. Some no-peer Tower-load captures then send server `0x1c` and expect client `0x1d`; replaying the captured `0x1c` without the right surrounding state is rejected, and even with a May 28 tail graft the live client currently closes without sending `0x1d`. |
+
+Current selected-account terminal examples:
+
+- May 28 Tower-load activity terminal kind `0x0e` body:
+  `00000000000000000000001400248d7586d40000`, trailer `03cfbb27`.
+- May 29 Tower-launch activity terminal kind `0x0e` body:
+  `00000003000000000000004500248d7586d40000`, trailer `37cfafb9`.
+- Local no-peer activity terminal bodies observed during Tower-load attempts:
+  `0000000000000000000000040000000000000000`,
+  `0000000000000000000000050000000000000000`,
+  `0000000000000000000000060000000000000000`, and
+  `0000000000000000000000080000000000000000`, trailer `ca9e9751`.
+  May 29 connection-3 retests also produced
+  `00000000000000000000004e0000000000000000`,
+  `00000000000000000000004d0000000000000000`, and
+  `00000000000000000000004b0000000000000000`, trailer `ca9e9751`.
+
+The differing terminal fields and trailer do not appear verbatim in the
+captured terminal response burst, so captured terminal replay cannot currently
+be repaired with a simple byte substitution.
+
+Current `0x30` activity note: May 29 connection `3` sends selected-account
+kind `0x30` with body selector `00000003`, while the local no-peer run sends
+selector `00000000`. Replay now allows the semantic selector rewrite only for
+response kind `0x12`; the large kind-`0x05` state body contains many
+incidental `00000003` words and should not be globally rewritten. A scripted
+Tower retest with this narrowed rewrite still ended in the local
+`0x30 -> 0x25 -> 0x0e -> 0x15 -> 0x25 -> close` shape, not the captured
+`0x30 -> 0x12/0x06/0x23/...` follow-up.
+
+The current post-`0x30` local tail after targeted branch replay is:
+`0x30` response burst, live `0x25` answered with captured kind-`0x05` rows,
+live terminal `0x0e` answered with captured `0x0f`/`0x2c` state plus minimal
+terminal `0x05`, live post-terminal `0x15` answered or deferred depending on
+mode, live post-terminal `0x25` answered or deferred depending on mode, then
+activity close. None of those controls load Tower, so the remaining gap is
+selected-account handler/session semantics rather than merely a missing replay
+burst.
+
+Current post-`0x2f` note: a later scripted no-peer Tower run reached live
+selected-account kind `0x2f` and replayed the captured burst containing several
+kind-`0x05` rows plus large kind-`0x0b` rows. Diagnostic post-`0x2f` runs that
+allowed live `0x0f` polls to drain captured `0x15`/`0x2d` continuation rows did
+not load Tower, and that widening is now opt-in only. The strict baseline falls
+back to minimal poll statuses instead of consuming captured rows from other
+request kinds. Treat this as a semantic selected-account continuation gap, not
+an input automation problem.
+
+Strict `0x25`/`0x23` replay note: after moving the `0x25 -> captured 0x23`
+substitution behind an off-by-default diagnostic flag, a clean YAML-driven Tower
+rerun still black-screened and `weasel`ed. The activity selected-account stream
+shared only `03 11 25` with the nearest May 29 hardware branches, then sent
+local `0x0c`/`0x0d` probes and a long sequence of `0x0f` polls. That run is the
+cleaner baseline because it avoids fake cross-kind progress into captured
+`0x23` rows.
+
+Current v1.24 selected-account trace caveat:
+
+- Use `.d1/ps3-capture/EBOOT.1.24.elf` for current tracing. The older
+  `.d1/ps3-capture/EBOOT.elf` is not the booted 1.24 image and its
+  selected-account addresses are stale.
+- `tools/rpcs3_rsp_probe.py` currently has breakpoints named
+  `selected-account-v124` and `selected-account-v124-handlers`, but a
+  2026-06-01 static recheck found that several labels are not clean handler
+  entries in the current ELF:
+  - `0x0048e998` is a `blr` in local static disassembly, not a clean
+    response-kind dispatch entry.
+  - `0x00272cec` / `0x00272cf4` sit in a stack-clearing region of the function
+    starting near `0x00272c60`, not at a concrete selected-account handler
+    call/return boundary.
+  - `0x00276300` and `0x00271494` are inside broader functions, not verified
+    standalone entries for response kinds `0x05` and `0x0b`.
+- The existing trace logs are still useful as register/payload snapshots: at
+  those breakpoints the selected-account envelope bytes and response kinds in
+  registers match BAP `0x09` rows. However, the handler-target mapping in the
+  older notes should be treated as provisional until the surrounding dispatch
+  function is remapped from static disassembly plus a corrected runtime trace.
+
+Previously observed selected-account response-kind to target values from the
+trace, now provisional only:
+
+| Response kind | Trace value | Status |
+| --- | --- | --- |
+| `0x05` | `0x00276300` | Provisional; not a verified clean handler entry. |
+| `0x0b` | `0x00271618` | Provisional; not a verified clean handler entry. |
+| `0x01` | `0x00e2e54c` | Provisional. |
+| `0x02` | `0x00e2e6f4` | Provisional. |
+| `0x12` | `0x00e2e9ec` | Provisional. |
+| `0x2a` | `0x00e2f390` | Provisional. |
+
+Despite the label caveat, the replay evidence still shows that tiny kind-`0x05`
+statuses such as `000000001580` are not enough to complete Tower activity
+setup. The next RE step is to remap the selected-account response dispatch and
+identify which larger state rows install the activity/session state needed by
+the no-peer branch.
+
+This means the current Tower failure is not caused by terminal selected-account
+responses failing to reach the v1.24 parser. The client parses and dispatches
+the replayed rows, then closes later because the selected-account/activity
+session semantics are still wrong for the no-peer branch.
 
 ## Generated Request Tokens
 

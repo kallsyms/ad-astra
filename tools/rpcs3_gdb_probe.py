@@ -339,6 +339,24 @@ commands
   end
   {post_hit}
 end
+{break_kind} *0x0042a4f4
+commands
+  silent
+  printf "\\n[d1] hit 0x0042a4f4 selected-account kind dispatch\\n"
+  printf "[d1] handler=0x%08lx token=0x%08lx kind=0x%08lx body=0x%08lx body_len=0x%08lx target=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$r5, (unsigned long)$r6, (unsigned long)$r7, (unsigned long)$r8, (unsigned long)$lr
+  if (unsigned int)$r6 != 0
+    printf "[d1] selected-account body head:\\n"
+    x/32xb $r6
+  end
+  {post_hit}
+end
+{break_kind} *0x0042a4fc
+commands
+  silent
+  printf "\\n[d1] hit 0x0042a4fc selected-account kind dispatch returned\\n"
+  printf "[d1] dispatch_ret=0x%08lx lr=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$lr
+  {post_hit}
+end
 printf "[d1] selected-account breakpoints installed; continuing target\\n"
 continue
 """

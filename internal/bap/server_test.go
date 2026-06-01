@@ -48,6 +48,53 @@ func TestLoginResponseShape(t *testing.T) {
 	}
 }
 
+func TestCaptureReplaySessionOptionsEnableLaunchBypassForNoPeerEndpoint(t *testing.T) {
+	options := (&Server{ReplayPeerUDPEndpoint: "none"}).captureReplaySessionOptions(false)
+	if !options.BypassLaunchSubtypeForEndpoint {
+		t.Fatal("none peer endpoint should enable launch subtype bypass")
+	}
+	if options.PreferNoPeerApplicationChallenge {
+		t.Fatal("none peer endpoint should not prefer the 0x1c application challenge unless explicitly requested")
+	}
+
+	options = (&Server{ReplayPeerUDPEndpoint: "127.0.0.2:3074"}).captureReplaySessionOptions(false)
+	if options.BypassLaunchSubtypeForEndpoint {
+		t.Fatal("explicit peer endpoint should not enable launch subtype bypass")
+	}
+
+	options = (&Server{ReplayPreferNoPeerChallenge: true}).captureReplaySessionOptions(false)
+	if !options.PreferNoPeerApplicationChallenge {
+		t.Fatal("explicit no-peer challenge option should enable 0x1c application challenge preference")
+	}
+}
+
+func TestCaptureReplaySessionOptionsAllowActivityTerminalOverride(t *testing.T) {
+	server := &Server{
+		ReplaySelectedAccountTerminal:  "minimal",
+		ReplayActivitySelectedTerminal: "capture",
+	}
+	if got := server.captureReplaySessionOptions(false).SelectedAccountTerminalMode; got != "minimal" {
+		t.Fatalf("main terminal mode = %q, want minimal", got)
+	}
+	if got := server.captureReplaySessionOptions(true).SelectedAccountTerminalMode; got != "capture" {
+		t.Fatalf("activity terminal mode = %q, want capture", got)
+	}
+}
+
+func TestLoginResponseForContext(t *testing.T) {
+	reply := loginResponseForContext(7)
+	if got := binary.BigEndian.Uint32(reply[8:12]); got != 7 {
+		t.Fatalf("login response context = %d, want 7", got)
+	}
+	_, ok, err := sessionCryptoFromLoginPayload(reply[12:], retailBAPTokenKey, retailBAPTokenMACKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("synthetic login response did not produce retail session crypto")
+	}
+}
+
 func TestOpenObservedClientEncryptedFrame(t *testing.T) {
 	frame, err := hex.DecodeString("010100000016c3486628987510353689c5b060be6285b504eb4e1518")
 	if err != nil {
@@ -411,6 +458,8 @@ func TestBAPMessageNames(t *testing.T) {
 		{id: 0x0b, want: "generated-completion-response"},
 		{id: 0x0c, want: "generated-completion-ack-request"},
 		{id: 0x0d, want: "generated-completion-ack-status"},
+		{id: 0x0e, want: "unknown-0e-request"},
+		{id: 0x0f, want: "unknown-0f-status"},
 		{id: 0x17, want: "identity-key-lookup-request"},
 		{id: 0x18, want: "identity-key-lookup-status"},
 		{id: 0x12d, want: "activity-state"},
@@ -461,6 +510,81 @@ func TestEncryptedIdentityLookupGeneratesLiveEchoResponse(t *testing.T) {
 	}
 	if got := describeMessageIDs(state.serverMessages); got != "0x18(identity-key-lookup-status)" {
 		t.Fatalf("server summary = %q", got)
+	}
+}
+
+func TestEncryptedServiceSelectGeneratesStatusResponse(t *testing.T) {
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{}
+
+	srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0x06, 2, []byte{0x03, 0x00, 0x05}), state)
+	if len(conn.writes) != 1 {
+		t.Fatalf("service-select wrote %d frames, want 1", len(conn.writes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	if got[0].id != 0x07 || got[0].context != 2 {
+		t.Fatalf("service-select response = id %#x context %d, want 0x07/2", got[0].id, got[0].context)
+	}
+	if gotPayload := hex.EncodeToString(got[0].payload); gotPayload != "00c8" {
+		t.Fatalf("service-select payload = %s, want 00c8", gotPayload)
+	}
+	if gotSummary := describeMessageIDs(state.serverMessages); gotSummary != "0x7(service-select-status)" {
+		t.Fatalf("server summary = %q", gotSummary)
+	}
+}
+
+func TestEncryptedServiceSelectGeneratesReplayServiceLocatorResponse(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":2,"payload_hex":"0000f1346a30ca840100000003000000ee"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":0,"payload_hex":"010000f1346a30ca8400000004"}
+`)
+	session := replay.newSession()
+	if !session.selectConnectionForServerPort("30001") {
+		t.Fatal("failed to select replay activity connection")
+	}
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+		replay:      session,
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{}
+
+	srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0x06, 2, []byte{0x03, 0x00, 0x05}), state)
+	if len(conn.writes) != 1 {
+		t.Fatalf("service-select wrote %d frames, want 1", len(conn.writes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	if got[0].id != 0x07 || got[0].context != 2 {
+		t.Fatalf("service-select response = id %#x context %d, want 0x07/2", got[0].id, got[0].context)
+	}
+	if len(got[0].payload) != 139 {
+		t.Fatalf("service-select payload len = %d, want 139", len(got[0].payload))
+	}
+	if gotStatus := binary.BigEndian.Uint16(got[0].payload[:2]); gotStatus != 200 {
+		t.Fatalf("service-select status = %d, want 200", gotStatus)
+	}
+	if got[0].payload[2] != 2 {
+		t.Fatalf("service-select variant = %#x, want 2", got[0].payload[2])
+	}
+	if gotToken := hex.EncodeToString(got[0].payload[3:11]); gotToken != "0000f1346a30ca84" {
+		t.Fatalf("service-select token = %s", gotToken)
+	}
+	if gotLocator := string(bytes.TrimRight(got[0].payload[11:], "\x00")); gotLocator != serviceSelectLocator {
+		t.Fatalf("service-select locator = %q", gotLocator)
 	}
 }
 

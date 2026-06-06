@@ -14,47 +14,71 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
 const defaultMaxLoggedRead = 4096
 
 type Server struct {
-	Addr                             string
-	MaxLoggedRead                    int
-	PushMode                         string
-	PushHex                          string
-	PushTrigger                      string
-	PushStartDelay                   time.Duration
-	PushDelay                        time.Duration
-	PushCadence                      string
-	ZeroAResponse                    string
-	ZeroATrigger                     string
-	ZeroADelay                       time.Duration
-	ZeroAOrder                       string
-	ReplayCapture                    string
-	ReplayActivityCapture            string
-	ReplayActivityEndpoint           string
-	ReplayPeerUDPEndpoint            string
-	ReplayActivityConnection         string
-	ReplayForceAfterKeepalive        int
-	ReplayForceAfterKeepalives       []int
-	ReplayForceServerOnly            bool
-	ReplayPrimeActivityClear         bool
-	ReplayActivityPacing             bool
-	ReplayActivityPacingMax          time.Duration
-	ReplayLaunchSubtypeDelay         time.Duration
-	ReplayPreferNoPeerChallenge      bool
-	ReplayPreserveZeroActivityToken  bool
-	ReplaySuppressActivityPromotion  bool
-	ReplaySuppressStatusPromotion    bool
-	ReplaySuppressLaunchPromotion    bool
-	ReplaySuppressLaunchSkipped      bool
-	ReplaySelectedAccountAllow25To23 bool
-	ReplaySelectedAccountAllowPost2F bool
-	ReplaySelectedAccountProbeMode   string
-	ReplaySelectedAccountTerminal    string
-	ReplayActivitySelectedTerminal   string
+	Addr                                                  string
+	MaxLoggedRead                                         int
+	PushMode                                              string
+	PushHex                                               string
+	PushTrigger                                           string
+	PushStartDelay                                        time.Duration
+	PushDelay                                             time.Duration
+	PushCadence                                           string
+	ZeroAResponse                                         string
+	ZeroATrigger                                          string
+	ZeroADelay                                            time.Duration
+	ZeroAOrder                                            string
+	ReplayCapture                                         string
+	ReplayActivityCapture                                 string
+	ReplayActivityEndpoint                                string
+	ReplayPeerUDPEndpoint                                 string
+	ReplayActivityStateUDPEndpoint                        string
+	ReplayActivityConnection                              string
+	ReplayForceAfterKeepalive                             int
+	ReplayForceAfterKeepalives                            []int
+	ReplayForceServerOnly                                 bool
+	ReplayPrimeActivityClear                              bool
+	ReplayActivityPacing                                  bool
+	ReplayActivityPacingMax                               time.Duration
+	ReplayEndpointLaunchTailDelay                         time.Duration
+	ReplayEndpointLaunchTailSkip                          int
+	ReplayEndpointLaunchTailLimit                         int
+	ReplayLaunchSubtypeDelay                              time.Duration
+	ReplayPreferNoPeerChallenge                           bool
+	ReplayPreserveZeroActivityToken                       bool
+	ReplaySuppressActivityPromotion                       bool
+	ReplaySuppressStatusPromotion                         bool
+	ReplaySuppressLaunchPromotion                         bool
+	ReplaySuppressLaunchSkipped                           bool
+	ReplayPreservePreActivityLaunchRecords                bool
+	ReplaySelectedAccountAllow25To23                      bool
+	ReplaySelectedAccountAllow25Across24To15              bool
+	ReplaySelectedAccountAllow25Across24To15AfterSeen15   bool
+	ReplaySelectedAccount25CrossContinuationExchangeLimit int
+	ReplaySelectedAccountAllowPost2F                      bool
+	ReplaySelectedAccountAllowPost25                      bool
+	ReplaySelectedAccountPost25PollFullContinuation       bool
+	ReplaySelectedAccountPost25PollExactOnly              bool
+	ReplaySelectedAccountPost25PollStatusOnly             bool
+	ReplaySelectedAccountPreferPost30Polls                bool
+	ReplaySelectedAccountPost30NoResponse25               bool
+	ReplaySelectedAccountPromotePostProbe25               bool
+	ReplaySelectedAccountPromotePostProbe15               bool
+	ReplaySelectedAccountAllow15As30                      bool
+	ReplaySelectedAccountAllow0FAs30                      bool
+	ReplaySelectedAccountPromotePost15Skipped24Response   bool
+	ReplaySelectedAccountPostTail12Delay                  time.Duration
+	ReplaySelectedAccountDropFirst25                      bool
+	ReplaySelectedAccountProbeMode                        string
+	ReplaySelectedAccountRewriteMode                      string
+	ReplaySelectedAccountTerminal                         string
+	ReplayActivitySelectedTerminal                        string
+	ReplayCoordinator                                     *ReplayCoordinator
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -97,7 +121,11 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		replayPath = activityReplayPath
 		activityReplay = true
 	}
+	state.activityReplay = activityReplay
 	if replayPath != "" {
+		if s.ReplayCoordinator != nil && !activityReplay {
+			s.ReplayCoordinator.resetActivityConnectionSelection()
+		}
 		replay, err := loadCaptureReplay(replayPath)
 		if err != nil {
 			slog.Warn("bap capture replay disabled", "remote", remote, "path", replayPath, "err", err)
@@ -113,7 +141,20 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 				"peer_udp_endpoint_mode", peerEndpointMode,
 				"endpoint_bypasses_launch_subtype", replayOptions.BypassLaunchSubtypeForEndpoint,
 				"selected_account_allow_25_to_23", replayOptions.SelectedAccountAllow25To23,
+				"selected_account_allow_25_across_24_to_15", replayOptions.SelectedAccountAllow25Across24To15,
+				"selected_account_allow_25_across_24_to_15_after_seen15", replayOptions.SelectedAccountAllow25Across24To15AfterSeen15,
+				"selected_account_25_cross_continuation_exchange_limit", replayOptions.SelectedAccount25CrossContinuationExchangeLimit,
 				"selected_account_allow_post_2f_poll_continuation", replayOptions.SelectedAccountAllowPost2FPoll,
+				"selected_account_allow_post_25_poll_continuation", replayOptions.SelectedAccountAllowPost25Poll,
+				"selected_account_post_25_poll_full_continuation", replayOptions.SelectedAccountPost25PollFullContinuation,
+				"selected_account_prefer_post30_polls", replayOptions.SelectedAccountPreferPost30Polls,
+				"selected_account_post30_no_response_25", replayOptions.SelectedAccountPost30NoResponse25,
+				"selected_account_promote_post_probe_25", replayOptions.SelectedAccountPromotePostProbe25,
+				"selected_account_promote_post_probe_15", replayOptions.SelectedAccountPromotePostProbe15,
+				"selected_account_allow_15_as_30", replayOptions.SelectedAccountAllow15As30,
+				"selected_account_allow_0f_as_30", replayOptions.SelectedAccountAllow0FAs30,
+				"selected_account_promote_post15_skipped_24_response", replayOptions.SelectedAccountPromotePost15Skipped24Response,
+				"selected_account_post_tail_12_delay", s.ReplaySelectedAccountPostTail12Delay,
 				"selected_account_probe_mode", replayOptions.SelectedAccountProbeMode,
 				"selected_account_terminal_mode", replayOptions.SelectedAccountTerminalMode,
 				"selected_server_port", selectedPort,
@@ -127,6 +168,9 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		}
 	}
 	defer func() {
+		if s.ReplayCoordinator != nil {
+			s.ReplayCoordinator.clearEndpointLaunchTailForState(&state)
+		}
 		slog.Info("bap session summary",
 			"remote", remote,
 			"client_messages", describeMessageIDs(state.clientMessages),
@@ -186,17 +230,33 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 		}
 	}
 	return captureReplaySessionOptions{
-		PreserveZeroActivityEndpointToken: s.ReplayPreserveZeroActivityToken,
-		PreferNoPeerApplicationChallenge:  s.ReplayPreferNoPeerChallenge,
-		BypassLaunchSubtypeForEndpoint:    captureReplayPeerUDPEndpointMode(s.ReplayPeerUDPEndpoint) == "empty",
-		SuppressActivityStatePromotion:    s.ReplaySuppressActivityPromotion,
-		SuppressStatusReportPromotion:     s.ReplaySuppressStatusPromotion,
-		SuppressLaunchSubtypePromotion:    s.ReplaySuppressLaunchPromotion,
-		SuppressLaunchSkippedPromotion:    s.ReplaySuppressLaunchSkipped,
-		SelectedAccountAllow25To23:        s.ReplaySelectedAccountAllow25To23,
-		SelectedAccountAllowPost2FPoll:    s.ReplaySelectedAccountAllowPost2F,
-		SelectedAccountProbeMode:          s.ReplaySelectedAccountProbeMode,
-		SelectedAccountTerminalMode:       terminalMode,
+		PreserveZeroActivityEndpointToken:               s.ReplayPreserveZeroActivityToken,
+		PreferNoPeerApplicationChallenge:                s.ReplayPreferNoPeerChallenge,
+		BypassLaunchSubtypeForEndpoint:                  captureReplayPeerUDPEndpointMode(s.ReplayPeerUDPEndpoint) == "empty",
+		SuppressActivityStatePromotion:                  s.ReplaySuppressActivityPromotion,
+		SuppressStatusReportPromotion:                   s.ReplaySuppressStatusPromotion,
+		SuppressLaunchSubtypePromotion:                  s.ReplaySuppressLaunchPromotion,
+		SuppressLaunchSkippedPromotion:                  s.ReplaySuppressLaunchSkipped,
+		PreservePreActivityLaunchCompletionRecords:      s.ReplayPreservePreActivityLaunchRecords,
+		SelectedAccountAllow25To23:                      s.ReplaySelectedAccountAllow25To23,
+		SelectedAccountAllow25Across24To15:              s.ReplaySelectedAccountAllow25Across24To15,
+		SelectedAccountAllow25Across24To15AfterSeen15:   s.ReplaySelectedAccountAllow25Across24To15AfterSeen15,
+		SelectedAccount25CrossContinuationExchangeLimit: s.ReplaySelectedAccount25CrossContinuationExchangeLimit,
+		SelectedAccountAllowPost2FPoll:                  s.ReplaySelectedAccountAllowPost2F,
+		SelectedAccountAllowPost25Poll:                  s.ReplaySelectedAccountAllowPost25,
+		SelectedAccountPost25PollFullContinuation:       s.ReplaySelectedAccountPost25PollFullContinuation,
+		SelectedAccountPost25PollExactOnly:              s.ReplaySelectedAccountPost25PollExactOnly,
+		SelectedAccountPost25PollStatusOnly:             s.ReplaySelectedAccountPost25PollStatusOnly,
+		SelectedAccountPreferPost30Polls:                s.ReplaySelectedAccountPreferPost30Polls,
+		SelectedAccountPost30NoResponse25:               s.ReplaySelectedAccountPost30NoResponse25,
+		SelectedAccountPromotePostProbe25:               s.ReplaySelectedAccountPromotePostProbe25,
+		SelectedAccountPromotePostProbe15:               s.ReplaySelectedAccountPromotePostProbe15,
+		SelectedAccountAllow15As30:                      s.ReplaySelectedAccountAllow15As30,
+		SelectedAccountAllow0FAs30:                      s.ReplaySelectedAccountAllow0FAs30,
+		SelectedAccountPromotePost15Skipped24Response:   s.ReplaySelectedAccountPromotePost15Skipped24Response,
+		SelectedAccountDropFirst25Status:                s.ReplaySelectedAccountDropFirst25,
+		SelectedAccountProbeMode:                        s.ReplaySelectedAccountProbeMode,
+		SelectedAccountTerminalMode:                     terminalMode,
 	}
 }
 
@@ -247,6 +307,12 @@ func (s *Server) selectCaptureReplayConnectionWithPolicy(session *captureReplayS
 		return session.selectConnectionForServerPort(port)
 	case "last":
 		return session.selectConnectionForServerPortOccurrence(port, -1)
+	case "next", "sequence":
+		if s.ReplayCoordinator == nil {
+			return session.selectConnectionForServerPort(port)
+		}
+		index, _, ok := s.ReplayCoordinator.selectNextActivityConnectionIndex(session.capture.connections, port)
+		return ok && session.selectConnectionByIndex(index)
 	default:
 		indexText := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(policy)), "index:")
 		index, err := strconv.Atoi(indexText)
@@ -282,6 +348,8 @@ type bapConnState struct {
 	serverMessages       []uint16
 	sentPushes           []appPush
 	replay               *captureReplaySession
+	writeMu              sync.Mutex
+	activityReplay       bool
 }
 
 func (s *Server) handleFrames(conn net.Conn, remote string, pending []byte, state *bapConnState) []byte {
@@ -1845,6 +1913,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			return false
 		}
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
+		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
@@ -1866,6 +1935,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"payload_head", payloadHeadHex(payload, 16),
 			"payload_tail", payloadTailHex(payload, 16),
 			"activity_endpoint_rewritten", rewrittenActivityEndpoint,
+			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)

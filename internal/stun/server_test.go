@@ -32,10 +32,10 @@ func TestDemonwareNATDiscoveryResponseUsesMappedAndServerSockAddrs(t *testing.T)
 	}
 }
 
-func TestAlternateSourceAddrUsesNextPort(t *testing.T) {
+func TestAlternateSourceAddrUsesEphemeralPort(t *testing.T) {
 	got := alternateSourceAddr(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074})
-	if got.Port != 3075 {
-		t.Fatalf("alternate source port = %d, want 3075", got.Port)
+	if got.Port != 0 {
+		t.Fatalf("alternate source port = %d, want ephemeral port 0", got.Port)
 	}
 	if !got.IP.Equal(net.IPv4(127, 0, 0, 1)) {
 		t.Fatalf("alternate source IP = %s, want 127.0.0.1", got.IP)
@@ -73,6 +73,31 @@ func TestDemonwareSignonNATProbeResponse(t *testing.T) {
 
 	if _, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02}); ok {
 		t.Fatal("probe 0x00010002 should remain unanswered")
+	}
+}
+
+func TestWorldRoleClassifiesActivityTokenPacket(t *testing.T) {
+	packet := mustDecodeHex(t, "bef7ded745a706413f59cdf00c1c1f2924b6d67672536856e7856a888d39859b6408e1a360c89826e3c29e1862e1a4106db7da99f4edaf2edf4caa126e5fe0a71d22200a5db6a8d04037129f240b")
+	if !looksLikeWorldActivityPacket(packet) {
+		t.Fatal("expected 0x12d-tokenized world activity packet")
+	}
+	if got := (&Server{Role: "world"}).listenerScheme(); got != "world/udp" {
+		t.Fatalf("world listener scheme = %q, want world/udp", got)
+	}
+	if got := (&Server{}).listenerScheme(); got != "stun/udp" {
+		t.Fatalf("default listener scheme = %q, want stun/udp", got)
+	}
+}
+
+func TestWorldRoleDoesNotClassifyKnownDemonwarePackets(t *testing.T) {
+	for name, packet := range map[string][]byte{
+		"nat-keepalive": mustDecodeHex(t, "0e0200336f32e00000000000000000000000ff00ff000000ff00ff0000"),
+		"bddtls-data":   mustDecodeHex(t, "0602122501000000d6a09ebee85fed9930008b442a36f1fbdc63f9129501f902afebfa38a0431d324be9fab8d22dcc55"),
+		"peer-intro":    mustDecodeHex(t, "0d02000cf5f77a8aba6faef50f63a742eac0a801c3020c422c1866020c"),
+	} {
+		if looksLikeWorldActivityPacket(packet) {
+			t.Fatalf("%s packet classified as tokenized world activity: %x", name, packet)
+		}
 	}
 }
 

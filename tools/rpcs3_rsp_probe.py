@@ -853,6 +853,163 @@ def dump_generic_regs(s: Snapshot) -> None:
         hexdump("  stack", stack, s.mem(stack, 0xc0))
 
 
+def dump_activity_terminal_branch_v124(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    labels = {
+        0x0027284C: "terminal helper entry",
+        0x00272888: "terminal helper after transport presence check",
+        0x002728C4: "terminal helper transport-ready vcall",
+        0x002728DC: "terminal helper transport-ready return",
+        0x002728F4: "terminal helper selected-account byte check",
+        0x00272900: "terminal helper selected-account flags check",
+        0x00272910: "terminal helper success path",
+        0x00272914: "terminal helper return",
+        0x00338C80: "state5 handler selected-account flag branch",
+        0x00338F98: "state5 handler secondary flag branch",
+        0x00339244: "state5 mode helper result gate",
+        0x00339264: "state5 selected-account +0x6442 gate",
+        0x00339350: "state5 terminal helper callsite",
+        0x00339358: "state5 terminal helper returned",
+        0x0033943C: "state5 terminal state=6 path",
+        0x00339440: "state5 stores activity state=6",
+        0x00335620: "state6 event handler entry",
+        0x00335754: "state6 emits peer_leave_request",
+        0x002745A0: "peer_leave_request transport load",
+        0x002745B0: "peer_leave_request kind=0x0e",
+    }
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    reg_ids = tuple(range(3, 11)) + (23, 27, 28, 29, 30, 31)
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    selected = 0
+    if pc in (
+        0x0027284C,
+        0x00272888,
+        0x002728C4,
+        0x002728DC,
+        0x002728F4,
+        0x00272900,
+        0x00272910,
+        0x00272914,
+        0x002745A0,
+        0x002745B0,
+    ):
+        selected = s.reg(30) if pc != 0x0027284C else s.reg(3)
+    elif pc in (
+        0x00338C80,
+        0x00338F98,
+        0x00339244,
+        0x00339264,
+        0x00339350,
+        0x00339358,
+        0x0033943C,
+        0x00339440,
+    ):
+        selected = s.reg(30)
+    elif pc in (0x00335620, 0x00335754):
+        selected = s.reg(3) or s.reg(31)
+
+    slot = 0
+    if pc in (
+        0x00338C80,
+        0x00338F98,
+        0x00339244,
+        0x00339264,
+        0x00339350,
+        0x00339358,
+        0x0033943C,
+        0x00339440,
+    ):
+        slot = s.reg(23)
+    elif pc in (0x00335620, 0x00335754):
+        slot = s.reg(27)
+
+    if not invalid_ptr(selected):
+        flags = s.read16(selected + 0x128)
+        index = s.read32(selected + 0x12C)
+        transport = s.read32(selected + 0xDF0)
+        aux_transport = s.read32(selected + 0xDF4)
+        byte_6442 = s.read8(selected + 0x6442)
+        word_8468 = s.read32(selected + 0x8468)
+        print(
+            f"  selected=0x{selected:08x} flags(+0x128)=0x{flags:04x} "
+            f"index(+0x12c)=0x{index:08x} transport(+0xdf0)=0x{transport:08x} "
+            f"aux(+0xdf4)=0x{aux_transport:08x} byte(+0x6442)=0x{byte_6442:02x} "
+            f"word(+0x8468)=0x{word_8468:08x}"
+        )
+        hexdump("  selected +0x120", selected + 0x120, s.mem(selected + 0x120, 0x50))
+        hexdump("  selected +0xdf0", selected + 0xDF0, s.mem(selected + 0xDF0, 0x30))
+        hexdump("  selected +0x6440", selected + 0x6440, s.mem(selected + 0x6440, 0x50))
+    if not invalid_ptr(slot):
+        state = s.read32(slot + 0x4E0)
+        timer_state = s.read32(slot + 0x540)
+        print(
+            f"  slot=0x{slot:08x} state(+0x4e0)=0x{state:08x} "
+            f"timer(+0x540)=0x{timer_state:08x}"
+        )
+        hexdump("  slot +0x4d0", slot + 0x4D0, s.mem(slot + 0x4D0, 0x90))
+
+
+def dump_app_1c_handoff_v124(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    labels = {
+        0x00431808: "app 0x1c descriptor id",
+        0x00431810: "app 0x1c body/apply",
+        0x004789EC: "raw/client 0x1d descriptor id",
+        0x00478A04: "raw/client 0x1d serializer",
+        0x00478A60: "raw/client 0x1d parser",
+        0x005B34AC: "inbound app-message applicator entry",
+        0x005B34C0: "inbound app-message state gate",
+        0x005B34CC: "inbound app-message post-state-gate path",
+        0x005B34D8: "inbound app-message descriptor id callsite",
+        0x005B3514: "inbound app-message descriptor lookup callsite",
+        0x005B3518: "inbound app-message descriptor lookup returned",
+        0x005B3548: "inbound app-message parser target loaded",
+        0x005B3554: "inbound app-message parser returned",
+        0x005B3574: "inbound app-message fallback/apply mtctr",
+        0x005B357C: "inbound app-message fallback/apply returned",
+        0x005B35A0: "inbound app-message parsed body/apply mtctr",
+        0x005B35A8: "inbound app-message parsed body/apply returned",
+        0x005B35B0: "inbound app-message post-apply branch",
+        0x005B35D4: "inbound app-message completion callback mtctr",
+        0x005B35DC: "inbound app-message completion callback returned",
+        0x005B3B18: "app descriptor lookup entry",
+        0x005B3B58: "app descriptor lookup id compare",
+        0x005B3B60: "app descriptor lookup matched",
+        0x00350588: "raw 0x1d owner activation/store point",
+        0x00355760: "raw 0x1d account-state parent outer entry",
+        0x00355770: "raw 0x1d byte +0x88 gate compared",
+        0x00355778: "raw 0x1d +0x88 nonzero path",
+    }
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    reg_ids = tuple(range(3, 13)) + tuple(range(24, 32))
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    seen: set[int] = set()
+    for rid in (3, 4, 5, 6, 7, 8, 9, 10, 24, 25, 26, 27, 28, 29, 30, 31):
+        ptr = regs.get(rid, 0)
+        if ptr in seen or invalid_ptr(ptr) or ptr < 0x10000:
+            continue
+        seen.add(ptr)
+        if pc in (0x005B34AC, 0x005B34C0, 0x005B34CC, 0x005B34D8, 0x005B3514, 0x005B3518):
+            state84 = s.read32(ptr + 0x84)
+            print(f"  r{rid}=0x{ptr:08x} candidate +0x84=0x{state84:08x}")
+        hexdump(f"  r{rid}-pointed", ptr, s.mem(ptr, 0x80))
+
+    stack = s.reg(1)
+    if stack and (stack & 0xFFFFFFFF) != 0xFFFFFFFF:
+        for offset in (0x50, 0x70, 0x90):
+            hexdump(f"  stack+0x{offset:x}", stack + offset, s.mem(stack + offset, 0x40))
+
+
 def dump_bap_parse_error_setter(s: Snapshot) -> None:
     dump_generic_regs(s)
     table = s.reg(30)
@@ -7009,6 +7166,82 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x003050DC, "profile bind body", dump_raw_body_args),
         Breakpoint(0x00305298, "profile bind success store", dump_raw_body_args),
     ],
+    "app-raw-boundary-v124": [
+        Breakpoint(0x00478ED0, "v1.24 application-wrapper parser vslot0 id", dump_raw_producer),
+        Breakpoint(0x00478ED8, "v1.24 application-wrapper parser vslot2 copy16", dump_raw_producer),
+        Breakpoint(0x00478F68, "v1.24 application-wrapper parser vslot3 body", dump_raw_producer),
+        Breakpoint(0x0092C868, "v1.24 raw/event adapter A calls activity state writer", dump_raw_producer),
+        Breakpoint(0x0092C8A4, "v1.24 raw/event adapter B calls activity state writer", dump_raw_producer),
+        Breakpoint(0x0092C8E4, "v1.24 raw/event adapter C calls activity state writer", dump_raw_producer),
+        Breakpoint(0x00335300, "v1.24 activity state writer A entry", dump_generic_regs),
+        Breakpoint(0x0033535C, "v1.24 activity state writer A state-6 store", dump_generic_regs),
+        Breakpoint(0x003355E8, "v1.24 activity state writer C entry", dump_generic_regs),
+        Breakpoint(0x00335620, "v1.24 activity state-6 handler B entry", dump_generic_regs),
+    ],
+    "raw-1d-gates-v124": [
+        Breakpoint(0x00355760, "v1.24 0x1d account-state parent outer entry", dump_raw_producer),
+        Breakpoint(0x00355768, "v1.24 0x1d load byte +0x88 gate", dump_raw_producer),
+        Breakpoint(0x00355770, "v1.24 0x1d byte +0x88 compared with zero", dump_raw_producer),
+        Breakpoint(0x00355788, "v1.24 0x1d load byte +0x80 readiness gate", dump_raw_producer),
+        Breakpoint(0x00355790, "v1.24 0x1d byte +0x80 compared with zero", dump_raw_producer),
+        Breakpoint(0x00355794, "v1.24 0x1d account-state parent callsite", dump_raw_producer),
+    ],
+    "app-1c-dispatch-v124": [
+        Breakpoint(0x005B3600, "v1.24 common app-message dispatch entry", dump_raw_producer),
+        Breakpoint(0x005B3630, "v1.24 app-message descriptor id load", dump_raw_producer),
+        Breakpoint(0x005B3638, "v1.24 app-message descriptor lookup returned", dump_raw_producer),
+        Breakpoint(0x005B3660, "v1.24 app-message payload parser vcall", dump_raw_producer),
+        Breakpoint(0x005B3670, "v1.24 app-message parser result gate", dump_raw_producer),
+        Breakpoint(0x005B3678, "v1.24 app-message fallback apply slot", dump_raw_producer),
+        Breakpoint(0x005B369C, "v1.24 app-message parsed apply slot", dump_raw_producer),
+        Breakpoint(0x005B36C0, "v1.24 app-message parsed apply vcall", dump_raw_producer),
+        Breakpoint(0x005B3B18, "v1.24 app descriptor lookup entry", dump_raw_producer),
+        Breakpoint(0x005B3B58, "v1.24 app descriptor lookup id compare", dump_raw_producer),
+        Breakpoint(0x005B3B60, "v1.24 app descriptor lookup matched", dump_raw_producer),
+        Breakpoint(0x00431808, "v1.24 app 0x1c descriptor id", dump_raw_producer),
+        Breakpoint(0x00431810, "v1.24 app 0x1c body handler", dump_raw_producer),
+        Breakpoint(0x004789EC, "v1.24 app 0x1d descriptor id", dump_raw_producer),
+        Breakpoint(0x00478A04, "v1.24 app 0x1d body serializer", dump_raw_producer),
+        Breakpoint(0x00478A60, "v1.24 app 0x1d body parser", dump_raw_producer),
+        Breakpoint(0x00350588, "v1.24 0x1d owner activation/store point", dump_raw_producer),
+        Breakpoint(0x00355760, "v1.24 0x1d account-state parent outer entry", dump_raw_producer),
+        Breakpoint(0x00355770, "v1.24 0x1d byte +0x88 compared with zero", dump_raw_producer),
+        Breakpoint(0x00355778, "v1.24 0x1d +0x88 nonzero path", dump_raw_producer),
+    ],
+    "app-1c-handoff-v124": [
+        Breakpoint(0x005B34AC, "v1.24 inbound app-message applicator entry", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B34C0, "v1.24 inbound app-message state gate", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B34CC, "v1.24 inbound app-message post-state-gate path", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B34D8, "v1.24 inbound app-message descriptor id callsite", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B3514, "v1.24 inbound app-message descriptor lookup callsite", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B3518, "v1.24 inbound app-message descriptor lookup returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B3548, "v1.24 inbound app-message parser vcall", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B3554, "v1.24 inbound app-message parser returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B3574, "v1.24 inbound app-message fallback/apply mtctr", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B357C, "v1.24 inbound app-message fallback/apply returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B35A0, "v1.24 inbound app-message parsed apply mtctr", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B35A8, "v1.24 inbound app-message parsed apply returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B35B0, "v1.24 inbound app-message post-apply branch", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B35D4, "v1.24 inbound app-message completion callback mtctr", dump_app_1c_handoff_v124),
+        Breakpoint(0x005B35DC, "v1.24 inbound app-message completion callback returned", dump_app_1c_handoff_v124),
+    ],
+    "app-1c-parser-v124": [
+        Breakpoint(0x00478908, "v1.24 app 0x1c parser entry", dump_app_1c_handoff_v124),
+        Breakpoint(0x00478934, "v1.24 app 0x1c parser global-enable load", dump_app_1c_handoff_v124),
+        Breakpoint(0x0047893C, "v1.24 app 0x1c parser global-enable gate", dump_app_1c_handoff_v124),
+        Breakpoint(0x00478954, "v1.24 app 0x1c parser scratch allocation returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x0047895C, "v1.24 app 0x1c parser scratch allocation gate", dump_app_1c_handoff_v124),
+        Breakpoint(0x00478970, "v1.24 app 0x1c parser body copy returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x00478988, "v1.24 app 0x1c parser schema decode callsite", dump_app_1c_handoff_v124),
+        Breakpoint(0x0047898C, "v1.24 app 0x1c parser schema decode returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x00478990, "v1.24 app 0x1c parser schema decode result gate", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789BC, "v1.24 app 0x1c parser output copy callsite", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789C0, "v1.24 app 0x1c parser output copy returned", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789C4, "v1.24 app 0x1c parser output copy result gate", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789D4, "v1.24 app 0x1c parser result latched", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789D8, "v1.24 app 0x1c parser scratch release callsite", dump_app_1c_handoff_v124),
+        Breakpoint(0x004789E0, "v1.24 app 0x1c parser return value ready", dump_app_1c_handoff_v124),
+    ],
     "raw-carrier-boundary": [
         Breakpoint(0x0051BDF4, "live network push handler entry", dump_generic_regs),
         Breakpoint(0x0051BE18, "push dispatch entry", dump_push_entry),
@@ -7055,6 +7288,16 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00272CEC, "1.24 selected-account inner kind dispatch", dump_selected_inner_kind_dispatch),
         Breakpoint(0x00272CF4, "1.24 selected-account inner kind dispatch returned", dump_selected_inner_return),
     ],
+    "selected-account-v230": [
+        Breakpoint(0x005B3CA0, "v230 0x09 selected-account envelope accepted", dump_selected_entry),
+        Breakpoint(0x005B3CB4, "v230 selected-account helper callsite", dump_selected_helper),
+        Breakpoint(0x00336D54, "v230 selected-account helper entry", dump_selected_helper),
+        Breakpoint(0x005B3CD8, "v230 selected-account apply path entry", dump_selected_apply),
+        Breakpoint(0x005B3D20, "v230 selected-account handler lookup", dump_generic_regs),
+        Breakpoint(0x005B3D58, "v230 selected-account parser vcall", dump_generic_regs),
+        Breakpoint(0x005B3D98, "v230 selected-account body handler lookup", dump_generic_regs),
+        Breakpoint(0x005B3DCC, "v230 selected-account body handler vcall", dump_generic_regs),
+    ],
     "selected-account-v124-handlers": [
         Breakpoint(0x0048E998, "1.24 selected-account kind dispatch", dump_selected_kind_dispatch),
         Breakpoint(0x00272CEC, "1.24 selected-account inner kind dispatch", dump_selected_inner_kind_dispatch),
@@ -7063,6 +7306,53 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00276384, "1.24 selected-account kind 0x05 handler return", dump_selected_response_handler),
         Breakpoint(0x00271494, "1.24 selected-account kind 0x0b core handler entry", dump_selected_response_handler),
         Breakpoint(0x0027160C, "1.24 selected-account kind 0x0b core handler return", dump_selected_response_handler),
+    ],
+    "activity-state-v124": [
+        Breakpoint(0x002727DC, "1.24 selected-account transport-ready helper used by leave sender", dump_generic_regs),
+        Breakpoint(0x0027284C, "1.24 selected-account transport/session terminal helper", dump_generic_regs),
+        Breakpoint(0x00272C1C, "1.24 selected-account transport helper callees/continuation", dump_generic_regs),
+        Breakpoint(0x0033535C, "1.24 activity slot state=6 writer: world/predicate callback", dump_generic_regs),
+        Breakpoint(0x00338010, "1.24 activity slot state=6 writer: init/restore mapping", dump_generic_regs),
+        Breakpoint(0x0033925C, "1.24 activity slot state=6 writer: state-5 selected flag", dump_generic_regs),
+        Breakpoint(0x00339440, "1.24 activity slot state=6 writer: state-5 transport-ready gate", dump_generic_regs),
+        Breakpoint(0x003352BC, "1.24 activity peer_leave_request emit path A", dump_generic_regs),
+        Breakpoint(0x00335754, "1.24 activity peer_leave_request emit path B", dump_generic_regs),
+        Breakpoint(0x003351FC, "1.24 activity state-6 handler A entry", dump_generic_regs),
+        Breakpoint(0x00335620, "1.24 activity state-6 handler B entry", dump_generic_regs),
+        Breakpoint(0x0071ABA4, "1.24 activity/world predicate", dump_generic_regs),
+        Breakpoint(0x0071ABEC, "1.24 activity/world global setter", dump_generic_regs),
+        Breakpoint(0x0091CCCC, "1.24 activity/world connection mode gate", dump_generic_regs),
+    ],
+    "activity-terminal-helper-v124": [
+        Breakpoint(0x002727DC, "1.24 selected-account transport-ready helper used by leave sender", dump_generic_regs),
+        Breakpoint(0x0027284C, "1.24 selected-account transport/session terminal helper", dump_generic_regs),
+        Breakpoint(0x00272C1C, "1.24 selected-account transport helper callees/continuation", dump_generic_regs),
+        Breakpoint(0x0033925C, "1.24 activity slot state=6 writer: state-5 selected flag", dump_generic_regs),
+        Breakpoint(0x00339440, "1.24 activity slot state=6 writer: state-5 transport-ready gate", dump_generic_regs),
+        Breakpoint(0x00335620, "1.24 activity state-6 handler B entry", dump_generic_regs),
+        Breakpoint(0x00335754, "1.24 activity peer_leave_request emit path B", dump_generic_regs),
+    ],
+    "activity-terminal-branch-v124": [
+        Breakpoint(0x00338C80, "1.24 state5 selected-account flag branch", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00338F98, "1.24 state5 secondary selected-account flag branch", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00339244, "1.24 state5 mode helper result gate", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00339264, "1.24 state5 selected-account +0x6442 gate", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00339350, "1.24 state5 terminal helper callsite", dump_activity_terminal_branch_v124),
+        Breakpoint(0x0027284C, "1.24 terminal helper entry", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00272888, "1.24 terminal helper after transport presence check", dump_activity_terminal_branch_v124),
+        Breakpoint(0x002728C4, "1.24 terminal helper transport-ready vcall", dump_activity_terminal_branch_v124),
+        Breakpoint(0x002728DC, "1.24 terminal helper transport-ready return", dump_activity_terminal_branch_v124),
+        Breakpoint(0x002728F4, "1.24 terminal helper selected-account byte check", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00272900, "1.24 terminal helper selected-account flags check", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00272910, "1.24 terminal helper success path", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00272914, "1.24 terminal helper return", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00339358, "1.24 state5 terminal helper returned", dump_activity_terminal_branch_v124),
+        Breakpoint(0x0033943C, "1.24 state5 terminal state=6 path", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00339440, "1.24 state5 stores activity state=6", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00335620, "1.24 activity state6 event handler B entry", dump_activity_terminal_branch_v124),
+        Breakpoint(0x00335754, "1.24 activity state6 emits peer_leave_request", dump_activity_terminal_branch_v124),
+        Breakpoint(0x002745A0, "1.24 peer_leave_request transport load", dump_activity_terminal_branch_v124),
+        Breakpoint(0x002745B0, "1.24 peer_leave_request kind=0x0e", dump_activity_terminal_branch_v124),
     ],
     "raw-auth": [
         Breakpoint(0x00828938, "raw registered 0x1d callback", dump_raw_callback),
@@ -11867,6 +12157,77 @@ _ROUTE_SOURCE_PROVENANCE_FEED_PCS = _ROUTE_GATE_OWNER_CORRELATION_FEED_PCS
 
 
 DEFAULT_TRACE_MEMORY_RULES: dict[str, tuple[TraceMemoryRule, ...]] = {
+    "app-1c-dispatch-v124": (
+        TraceMemoryRule(0x005B3600, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3630, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3638, 3, 0x0, 0x60),
+        TraceMemoryRule(0x005B3638, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3670, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3678, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B369C, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B36C0, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B36C0, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B3B18, 3, 0x0, 0x20),
+        TraceMemoryRule(0x005B3B60, 29, 0x0, 0x80),
+    ),
+    "app-1c-handoff-v124": (
+        TraceMemoryRule(0x005B34AC, 3, 0x0, 0xC0),
+        TraceMemoryRule(0x005B34AC, 4, 0x0, 0x80),
+        TraceMemoryRule(0x005B34AC, 5, 0x0, 0x80),
+        TraceMemoryRule(0x005B34C0, 3, 0x0, 0xC0),
+        TraceMemoryRule(0x005B34C0, 4, 0x0, 0x80),
+        TraceMemoryRule(0x005B34CC, 3, 0x0, 0xC0),
+        TraceMemoryRule(0x005B34CC, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B34D8, 3, 0x0, 0xC0),
+        TraceMemoryRule(0x005B34D8, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3514, 3, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3514, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3518, 3, 0x0, 0x80),
+        TraceMemoryRule(0x005B3518, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3548, 3, 0x0, 0x80),
+        TraceMemoryRule(0x005B3548, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3548, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B3554, 3, 0x0, 0x80),
+        TraceMemoryRule(0x005B3554, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3554, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B3574, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3574, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B357C, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B357C, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B35A0, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B35A0, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B35A8, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B35A8, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B35B0, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B35B0, 31, 0x0, 0x80),
+        TraceMemoryRule(0x005B35D4, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B35DC, 28, 0x0, 0xC0),
+        TraceMemoryRule(0x005B3B18, 3, 0x0, 0x40),
+        TraceMemoryRule(0x005B3B60, 29, 0x0, 0x80),
+        TraceMemoryRule(0x00431810, 7, 0x0, 0x80),
+        TraceMemoryRule(0x00478A04, 5, 0x0, 0x40),
+        TraceMemoryRule(0x00478A60, 4, 0x0, 0x40),
+        TraceMemoryRule(0x00350588, 31, 0x0, 0xA0),
+        TraceMemoryRule(0x00355760, 3, 0x0, 0xA0),
+        TraceMemoryRule(0x00355770, 3, 0x0, 0xA0),
+        TraceMemoryRule(0x00355778, 3, 0x0, 0xA0),
+    ),
+    "app-1c-parser-v124": (
+        TraceMemoryRule(0x00478908, 4, 0x0, 0x50),
+        TraceMemoryRule(0x00478934, 25, 0x0, 0x50),
+        TraceMemoryRule(0x00478954, 25, 0x0, 0x50),
+        TraceMemoryRule(0x00478954, 28, 0x0, 0x50),
+        TraceMemoryRule(0x00478970, 28, 0x0, 0x50),
+        TraceMemoryRule(0x0047898C, 28, 0x0, 0x50),
+        TraceMemoryRule(0x0047898C, 1, 0x70, 0x20),
+        TraceMemoryRule(0x004789BC, 26, 0x0, 0x60),
+        TraceMemoryRule(0x004789BC, 28, 0x0, 0x50),
+        TraceMemoryRule(0x004789BC, 31, 0x0, 0x50),
+        TraceMemoryRule(0x004789C0, 26, 0x0, 0x60),
+        TraceMemoryRule(0x004789C0, 31, 0x0, 0x50),
+        TraceMemoryRule(0x004789E0, 26, 0x0, 0x60),
+        TraceMemoryRule(0x004789E0, 31, 0x0, 0x50),
+    ),
     "bap-gate-lifecycle": (
         TraceMemoryRule(0x00323CB4, 3, 0x2660, 0x30),
         TraceMemoryRule(0x00323CC0, 3, 0x2660, 0x30),
@@ -14723,6 +15084,15 @@ DEFAULT_TRACE_MEMORY_ABS_RULES["route-source-selector-id0b-gate"] = tuple(
 )
 DEFAULT_TRACE_DUMP_FILTER_PCS: dict[str, tuple[int, ...]] = {}
 DEFAULT_TRACE_DUMP_LIMITS: dict[str, int] = {}
+_APP_1C_DISPATCH_V124_PCS = tuple(bp.addr for bp in PROBES["app-1c-dispatch-v124"])
+DEFAULT_TRACE_DUMP_FILTER_PCS["app-1c-dispatch-v124"] = _APP_1C_DISPATCH_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["app-1c-dispatch-v124"] = 128
+_APP_1C_HANDOFF_V124_PCS = tuple(bp.addr for bp in PROBES["app-1c-handoff-v124"])
+DEFAULT_TRACE_DUMP_FILTER_PCS["app-1c-handoff-v124"] = _APP_1C_HANDOFF_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["app-1c-handoff-v124"] = 96
+_APP_1C_PARSER_V124_PCS = tuple(bp.addr for bp in PROBES["app-1c-parser-v124"])
+DEFAULT_TRACE_DUMP_FILTER_PCS["app-1c-parser-v124"] = _APP_1C_PARSER_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["app-1c-parser-v124"] = 32
 DEFAULT_TRACE_MEMORY_RULES["selected-account-v124-handlers"] = (
     TraceMemoryRule(0x00276300, 3, 0x120, 0x30),
     TraceMemoryRule(0x00276300, 3, 0xE00, 0x80),
@@ -14747,6 +15117,133 @@ DEFAULT_TRACE_DUMP_FILTER_PCS["selected-account-v124-handlers"] = (
     0x0027160C,
 )
 DEFAULT_TRACE_DUMP_LIMITS["selected-account-v124-handlers"] = 160
+_ACTIVITY_STATE_V124_PCS = tuple(bp.addr for bp in PROBES["activity-state-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-state-v124"] = (
+    *(
+        TraceMemoryRule(pc, reg, offset, size)
+        for pc in (0x002727DC, 0x0027284C, 0x00272C1C)
+        for reg in (3, 4, 29, 30, 31)
+        for offset, size in (
+            (0x0, 0x100),
+            (0x120, 0x50),
+            (0xDF0, 0x80),
+            (0x6440, 0x80),
+            (0x8460, 0x40),
+        )
+    ),
+    TraceMemoryRule(0x0033535C, 30, 0x4D0, 0xA0),
+    TraceMemoryRule(0x0033535C, 31, 0x0, 0x80),
+    TraceMemoryRule(0x00338010, 30, 0x4D0, 0xA0),
+    TraceMemoryRule(0x0033925C, 23, 0x4D0, 0xA0),
+    TraceMemoryRule(0x0033925C, 30, 0x0, 0x100),
+    TraceMemoryRule(0x00339440, 23, 0x4D0, 0xA0),
+    TraceMemoryRule(0x00339440, 30, 0x0, 0x100),
+    TraceMemoryRule(0x00339440, 30, 0x120, 0x50),
+    TraceMemoryRule(0x00339440, 30, 0xDF0, 0x80),
+    TraceMemoryRule(0x00339440, 30, 0x6440, 0x80),
+    TraceMemoryRule(0x00339440, 30, 0x8460, 0x40),
+    TraceMemoryRule(0x003351FC, 31, 0x4D0, 0xA0),
+    TraceMemoryRule(0x003352BC, 31, 0x4D0, 0xA0),
+    TraceMemoryRule(0x00335620, 27, 0x4D0, 0xA0),
+    TraceMemoryRule(0x00335754, 27, 0x4D0, 0xA0),
+    TraceMemoryRule(0x0091CCCC, 31, 0x0, 0x80),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-state-v124"] = tuple(
+    TraceMemoryAbsRule(pc, addr, size)
+    for pc in _ACTIVITY_STATE_V124_PCS
+    for addr, size in (
+        (0x01B28860, 0x10),
+        (0x01ACC79C, 0x20),
+    )
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-state-v124"] = _ACTIVITY_STATE_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-state-v124"] = 256
+_ACTIVITY_TERMINAL_HELPER_V124_PCS = tuple(bp.addr for bp in PROBES["activity-terminal-helper-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-terminal-helper-v124"] = tuple(
+    rule
+    for rule in DEFAULT_TRACE_MEMORY_RULES["activity-state-v124"]
+    if rule.pc in _ACTIVITY_TERMINAL_HELPER_V124_PCS
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-terminal-helper-v124"] = ()
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-terminal-helper-v124"] = _ACTIVITY_TERMINAL_HELPER_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-terminal-helper-v124"] = 128
+_ACTIVITY_TERMINAL_BRANCH_V124_PCS = tuple(bp.addr for bp in PROBES["activity-terminal-branch-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-terminal-branch-v124"] = (
+    *(
+        TraceMemoryRule(pc, 30, offset, size)
+        for pc in (
+            0x00272888,
+            0x002728C4,
+            0x002728DC,
+            0x002728F4,
+            0x00272900,
+            0x00272910,
+            0x00272914,
+            0x00338C80,
+            0x00338F98,
+            0x00339244,
+            0x00339264,
+            0x00339350,
+            0x00339358,
+            0x0033943C,
+            0x00339440,
+            0x002745A0,
+            0x002745B0,
+        )
+        for offset, size in (
+            (0x120, 0x50),
+            (0xDF0, 0x30),
+            (0x6440, 0x50),
+        )
+    ),
+    *(
+        TraceMemoryRule(pc, 23, 0x4D0, 0x90)
+        for pc in (
+            0x00338C80,
+            0x00338F98,
+            0x00339244,
+            0x00339264,
+            0x00339350,
+            0x00339358,
+            0x0033943C,
+            0x00339440,
+        )
+    ),
+    TraceMemoryRule(0x0027284C, 3, 0x120, 0x50),
+    TraceMemoryRule(0x0027284C, 3, 0xDF0, 0x30),
+    TraceMemoryRule(0x0027284C, 3, 0x6440, 0x50),
+    TraceMemoryRule(0x00335620, 27, 0x4D0, 0x90),
+    TraceMemoryRule(0x00335754, 27, 0x4D0, 0x90),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-terminal-branch-v124"] = (
+    TraceMemoryAbsRule(0x00339440, 0x01ACC79C, 0x20),
+    TraceMemoryAbsRule(0x00339440, 0x01B28860, 0x10),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-terminal-branch-v124"] = _ACTIVITY_TERMINAL_BRANCH_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-terminal-branch-v124"] = 32
+DEFAULT_TRACE_MEMORY_RULES["selected-account-v230"] = (
+    TraceMemoryRule(0x005B3CA0, 7, 0, 0x40),
+    TraceMemoryRule(0x005B3CB4, 3, 0, 0x40),
+    TraceMemoryRule(0x00336D54, 3, 0, 0x40),
+    TraceMemoryRule(0x005B3CD8, 4, 0, 0x40),
+    TraceMemoryRule(0x005B3CD8, 5, 0, 0x40),
+    TraceMemoryRule(0x005B3D20, 31, 0, 0x40),
+    TraceMemoryRule(0x005B3D58, 3, 0, 0x80),
+    TraceMemoryRule(0x005B3D58, 5, 0, 0x40),
+    TraceMemoryRule(0x005B3D98, 30, 0, 0x40),
+    TraceMemoryRule(0x005B3DCC, 30, 0, 0x80),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["selected-account-v230"] = (
+    0x005B3CA0,
+    0x005B3CB4,
+    0x00336D54,
+    0x005B3CD8,
+    0x005B3D20,
+    0x005B3D58,
+    0x005B3D98,
+    0x005B3DCC,
+)
+DEFAULT_TRACE_DUMP_LIMITS["selected-account-v230"] = 220
 DEFAULT_TRACE_DUMP_FILTER_PCS["stage20-selector-init-writers"] = tuple(
     pc for pc, _base_reg, _label in STAGE20_SELECTOR_INIT_WRITER_BASE_REGS
 )
@@ -17335,6 +17832,10 @@ DEFAULT_TRACE_CONDITIONS["stage20-selection-transform-geometry"] = (
     *DEFAULT_TRACE_CONDITIONS["stage20-selection-transform-geometry-x"],
     *DEFAULT_TRACE_CONDITIONS["stage20-selection-transform-geometry-y"],
 )
+DEFAULT_TRACE_CONDITIONS["app-1c-parser-v124"] = (
+    BreakpointCondition(0x00478908, 5, 0x44),
+    *(BreakpointCondition(pc, 24, 0x44) for pc in _APP_1C_PARSER_V124_PCS if pc != 0x00478908),
+)
 
 _STAGE20_ROUTE_ROW_PRODUCER_ACTIVE_ROUTE_PCS = (
     0x00761F10,
@@ -19610,7 +20111,7 @@ def scan_dump_stage20_dispatch(remote: Remote, args: argparse.Namespace) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("probe", choices=tuple(PROBES))
+    parser.add_argument("probe", choices=(*tuple(PROBES), "resume-only"))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2345)
     parser.add_argument("--connect-deadline", type=float, default=15.0)
@@ -20534,7 +21035,7 @@ def main(argv: list[str]) -> int:
     if args.probe == "stage20-leaf-source-selector-force-active-auto" and args.max_stops == 20:
         args.max_stops = 512
 
-    selected_breakpoints = PROBES[args.probe]
+    selected_breakpoints = [] if args.probe == "resume-only" else PROBES[args.probe]
     if args.only:
         only_terms = [term.lower() for term in args.only]
 
@@ -20572,6 +21073,9 @@ def main(argv: list[str]) -> int:
         print(f"? -> {remote.send('?')}")
         print(f"Hg0 -> {remote.send('Hg0')}")
         print(f"Hc0 -> {remote.send('Hc0')}")
+        if args.probe == "resume-only":
+            print(f"D -> {remote.send('D', timeout=1.0)}")
+            return 0
         if args.follow_stage20_child:
             return follow_stage20_listener_child(remote, args)
         if args.memtrace_max_hits is not None:
@@ -20705,6 +21209,10 @@ def main(argv: list[str]) -> int:
                 return 4
             except socket.timeout:
                 print(f"trace continue timed out after {args.wait_timeout}s")
+                if args.no_interrupt_on_timeout:
+                    trace_remove_at_end = False
+                    print("trace timeout left target running; skipping trace dump/removal")
+                    return 0 if args.timeout_ok else 3
                 try:
                     stop = remote.interrupt(timeout=args.socket_timeout)
                     print(f"trace interrupt stop: {stop}")
@@ -21400,10 +21908,15 @@ def main(argv: list[str]) -> int:
                 print(f"Hc0 -> {remote.send('Hc0', timeout=1.0)}")
                 resumed = remote.send("c", timeout=0.25)
                 print(f"c -> unexpected stop while resuming: {resumed}")
+                print(f"D -> {remote.send('D', timeout=1.0)}")
             except socket.timeout:
                 print("c -> target resumed; closing RSP socket")
             except Exception as exc:
-                print(f"resume failed: {exc}", file=sys.stderr)
+                print(f"continue-resume failed: {exc}", file=sys.stderr)
+                try:
+                    print(f"D -> {remote.send('D', timeout=1.0)}")
+                except Exception as detach_exc:
+                    print(f"detach after continue-resume failure failed: {detach_exc}", file=sys.stderr)
         else:
             try:
                 print(f"D -> {remote.send('D', timeout=1.0)}")

@@ -35,9 +35,12 @@ class ResponseSummary:
     order: int | None
     context: int
     kind: int
+    declared_len: int
     body_len: int
     head: str = ""
     tail: str = ""
+    trailer_len: int = 0
+    trailer: str = ""
     body_hex: str | None = None
     body_sha256_12: str | None = None
     captured_request_kind: int | None = None
@@ -63,6 +66,9 @@ class RequestSummary:
     body_len: int
     head: str
     tail: str
+    trailer_len: int = 0
+    trailer: str = ""
+    body_sha256_12: str | None = None
     responses: list[ResponseSummary] = field(default_factory=list)
 
 
@@ -70,22 +76,41 @@ class RequestSummary:
 class StreamSummary:
     label: str
     requests: list[RequestSummary] = field(default_factory=list)
+    events: list["EventSummary"] = field(default_factory=list)
 
 
-def parse_request_payload(payload: bytes) -> tuple[int, int, bytes] | None:
+@dataclass
+class EventSummary:
+    direction: str
+    order: int | None
+    context: int
+    msg_id: int
+    kind: int
+    declared_len: int
+    body_len: int
+    head: str
+    tail: str
+    trailer_len: int = 0
+    trailer: str = ""
+    body_sha256_12: str | None = None
+
+
+def parse_request_payload(payload: bytes) -> tuple[int, int, bytes, bytes] | None:
     if len(payload) < 17:
         return None
     kind = int.from_bytes(payload[9:13], "big")
     declared_len = int.from_bytes(payload[13:17], "big")
-    return kind, declared_len, payload[17:]
+    body_end = min(len(payload), 17 + declared_len)
+    return kind, declared_len, payload[17:body_end], payload[body_end:]
 
 
-def parse_response_payload(payload: bytes) -> tuple[int, int, bytes] | None:
+def parse_response_payload(payload: bytes) -> tuple[int, int, bytes, bytes] | None:
     if len(payload) < 17 or payload[0] != 0x01:
         return None
     kind = int.from_bytes(payload[9:13], "big")
     declared_len = int.from_bytes(payload[13:17], "big")
-    return kind, declared_len, payload[17:]
+    body_end = min(len(payload), 17 + declared_len)
+    return kind, declared_len, payload[17:body_end], payload[body_end:]
 
 
 def preview(data: bytes, width: int = 16) -> tuple[str, str]:
@@ -104,22 +129,56 @@ def add_request(stream: StreamSummary, order: int | None, context: int, payload:
     parsed = parse_request_payload(payload)
     if parsed is None:
         return
-    kind, declared_len, body = parsed
+    kind, declared_len, body, trailer = parsed
     head, tail = preview(body)
-    stream.requests.append(
-        RequestSummary(
+    request = RequestSummary(
+        order=order,
+        context=context,
+        kind=kind,
+        declared_len=declared_len,
+        body_len=len(body),
+        head=head,
+        tail=tail,
+        trailer_len=len(trailer),
+        trailer=trailer.hex(),
+        body_sha256_12=hashlib.sha256(body).hexdigest()[:12],
+    )
+    stream.requests.append(request)
+    stream.events.append(
+        EventSummary(
+            direction="C>S",
             order=order,
             context=context,
+            msg_id=SELECTED_ACCOUNT_REQUEST_ID,
             kind=kind,
             declared_len=declared_len,
             body_len=len(body),
             head=head,
             tail=tail,
+            trailer_len=len(trailer),
+            trailer=trailer.hex(),
+            body_sha256_12=request.body_sha256_12,
         )
     )
 
 
 def add_response(stream: StreamSummary, response: ResponseSummary) -> None:
+    stream.events.append(
+        EventSummary(
+            direction="S>C",
+            order=response.order,
+            context=response.context,
+            msg_id=SELECTED_ACCOUNT_RESPONSE_ID,
+            kind=response.kind,
+            declared_len=response.declared_len,
+            body_len=response.body_len,
+            head=response.head,
+            tail=response.tail,
+            trailer_len=response.trailer_len,
+            trailer=response.trailer,
+            body_sha256_12=response.body_sha256_12,
+        )
+    )
     if not stream.requests:
         return
     stream.requests[-1].responses.append(response)
@@ -159,7 +218,7 @@ def load_capture(path: Path) -> dict[str, StreamSummary]:
                 parsed = parse_response_payload(payload)
                 if parsed is None:
                     continue
-                kind, _declared_len, body = parsed
+                kind, declared_len, body, trailer = parsed
                 head, tail = preview(body, 8)
                 add_response(
                     current,
@@ -167,9 +226,12 @@ def load_capture(path: Path) -> dict[str, StreamSummary]:
                         order=order,
                         context=context,
                         kind=kind,
+                        declared_len=declared_len,
                         body_len=len(body),
                         head=head,
                         tail=tail,
+                        trailer_len=len(trailer),
+                        trailer=trailer.hex(),
                         body_hex=body.hex(),
                         body_sha256_12=hashlib.sha256(body).hexdigest()[:12],
                     ),
@@ -208,6 +270,7 @@ def load_server_log(path: Path) -> dict[str, StreamSummary]:
                 order=None,
                 context=int(match.group("context")),
                 kind=kind,
+                declared_len=body_len,
                 body_len=body_len,
                 head=attr_text(line, "selected_account_body_head") or "",
                 tail=attr_text(line, "selected_account_body_tail") or "",
@@ -270,6 +333,18 @@ def kind_sequence(stream: StreamSummary, limit: int, ignore_kinds: set[int] | No
     return seq
 
 
+def request_shape(request: RequestSummary) -> tuple[int, int, int, int]:
+    return (request.kind, request.declared_len, request.body_len, request.trailer_len)
+
+
+def request_shapes(stream: StreamSummary, limit: int, ignore_kinds: set[int] | None = None) -> list[tuple[int, int, int, int]]:
+    ignore_kinds = ignore_kinds or set()
+    shapes = [request_shape(request) for request in stream.requests if request.kind not in ignore_kinds]
+    if limit > 0:
+        return shapes[:limit]
+    return shapes
+
+
 def levenshtein(a: list[int], b: list[int]) -> tuple[int, list[tuple[str, int | None, int | None]]]:
     rows = len(a) + 1
     cols = len(b) + 1
@@ -319,6 +394,15 @@ def exact_prefix(a: list[int], b: list[int]) -> int:
     return count
 
 
+def exact_shape_prefix(a: list[tuple[int, int, int, int]], b: list[tuple[int, int, int, int]]) -> int:
+    count = 0
+    for left, right in zip(a, b):
+        if left != right:
+            break
+        count += 1
+    return count
+
+
 def fmt_kind(kind: int | None) -> str:
     return "--" if kind is None else f"{kind:02x}"
 
@@ -338,6 +422,8 @@ def fmt_responses(responses: list[ResponseSummary], limit: int = 10) -> str:
 
 def fmt_response_summary(response: ResponseSummary) -> str:
     rendered = f"{response.kind:02x}/{response.body_len}"
+    if response.trailer_len:
+        rendered += f"+t{response.trailer_len}"
     if response.captured_request_kind is not None or response.live_request_kind is not None:
         rendered += f"({fmt_kind(response.captured_request_kind)}>{fmt_kind(response.live_request_kind)})"
     return rendered
@@ -380,34 +466,59 @@ def print_stream(stream: StreamSummary, limit: int, response_body_max: int) -> N
         print(
             f"  [{index:03}] ctx={request.context:<4} kind=0x{request.kind:02x} "
             f"decl={request.declared_len:<5} body_len={request.body_len:<5} "
-            f"head={request.head} tail={request.tail} => {fmt_responses(request.responses)}"
+            f"sha={request.body_sha256_12 or '-'} head={request.head} tail={request.tail}"
+            f"{fmt_trailer(request.trailer_len, request.trailer)} => {fmt_responses(request.responses)}"
         )
         if response_body_max > 0:
             for resp in request.responses:
                 print(
                     f"        resp ctx={resp.context:<4} kind=0x{resp.kind:02x} "
-                    f"len={resp.body_len:<5}{fmt_response_replay_source(resp)}"
+                    f"decl={resp.declared_len:<5} len={resp.body_len:<5}"
+                    f"{fmt_trailer(resp.trailer_len, resp.trailer)}"
+                    f"{fmt_response_replay_source(resp)}"
                     f"{fmt_response_body(resp, response_body_max)}"
                 )
+
+
+def print_events(stream: StreamSummary, limit: int) -> None:
+    events = stream.events[:limit] if limit > 0 else stream.events
+    print(f"\n{stream.label} events")
+    for index, event in enumerate(events):
+        order = "-" if event.order is None else str(event.order)
+        print(
+            f"  [{index:03}] order={order:<5} {event.direction} id=0x{event.msg_id:02x} "
+            f"ctx={event.context:<4} kind=0x{event.kind:02x} decl={event.declared_len:<5} "
+            f"body_len={event.body_len:<5} sha={event.body_sha256_12 or '-'} "
+            f"head={event.head} tail={event.tail}{fmt_trailer(event.trailer_len, event.trailer)}"
+        )
+
+
+def fmt_trailer(trailer_len: int, trailer: str) -> str:
+    if trailer_len == 0:
+        return ""
+    return f" trailer_len={trailer_len} trailer={trailer}"
 
 
 def compare_streams(
     live_stream: StreamSummary, capture_streams: list[StreamSummary], limit: int, ignore_kinds: set[int]
 ) -> None:
     live_seq = kind_sequence(live_stream, limit, ignore_kinds)
+    live_shapes = request_shapes(live_stream, limit, ignore_kinds)
     print(f"\ncomparison live={live_stream.label}")
     print(f"  live_kinds: {fmt_sequence(live_seq)}")
-    ranked: list[tuple[int, int, StreamSummary, list[tuple[str, int | None, int | None]]]] = []
+    ranked: list[tuple[int, int, int, StreamSummary, list[tuple[str, int | None, int | None]]]] = []
     for stream in capture_streams:
         seq = kind_sequence(stream, limit, ignore_kinds)
         if not seq:
             continue
         score, ops = levenshtein(live_seq, seq)
-        ranked.append((score, -exact_prefix(live_seq, seq), stream, ops))
-    for score, neg_prefix, stream, ops in sorted(ranked, key=lambda item: (item[0], item[1], item[2].label))[:8]:
+        shape_prefix = exact_shape_prefix(live_shapes, request_shapes(stream, limit, ignore_kinds))
+        ranked.append((score, -exact_prefix(live_seq, seq), -shape_prefix, stream, ops))
+    for score, neg_prefix, neg_shape_prefix, stream, ops in sorted(ranked, key=lambda item: (item[0], item[1], item[3].label))[:8]:
         prefix = -neg_prefix
+        shape_prefix = -neg_shape_prefix
         seq = kind_sequence(stream, limit, ignore_kinds)
-        print(f"  score={score:<3} exact_prefix={prefix:<2} capture={stream.label}")
+        print(f"  score={score:<3} exact_prefix={prefix:<2} shape_prefix={shape_prefix:<2} capture={stream.label}")
         print(f"    capture_kinds: {fmt_sequence(seq)}")
         print("    align: " + " ".join(f"{op}:{fmt_kind(left)}>{fmt_kind(right)}" for op, left, right in ops[:limit]))
 
@@ -428,6 +539,11 @@ def main() -> int:
         default=0,
         help="When positive, print captured response body hex truncated to this many hex characters per row.",
     )
+    parser.add_argument(
+        "--events",
+        action="store_true",
+        help="Also print chronological selected-account request/response rows without inferred grouping.",
+    )
     args = parser.parse_args()
     ignore_kinds = parse_kind_set(args.ignore_kinds)
 
@@ -442,6 +558,8 @@ def main() -> int:
         for stream in streams.values():
             if stream.requests:
                 print_stream(stream, args.limit, args.response_body_max)
+                if args.events:
+                    print_events(stream, args.limit)
 
     if args.compare:
         if not live_streams:

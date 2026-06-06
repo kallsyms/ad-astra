@@ -435,26 +435,16 @@ index 55652bc..4aef7a6 100644
 +		button.m_pressed = value > 0;
 +	}
 +
-+	for (AnalogStick& stick : pad.m_sticks_external)
++	const auto set_stick = [](AnalogStick& stick, u32 offset, u16 value)
 +	{
-+		switch (stick.m_offset)
-+		{
-+		case CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X:
-+			stick.m_value = state.lx;
-+			break;
-+		case CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y:
-+			stick.m_value = state.ly;
-+			break;
-+		case CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X:
-+			stick.m_value = state.rx;
-+			break;
-+		case CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y:
-+			stick.m_value = state.ry;
-+			break;
-+		default:
-+			break;
-+		}
-+	}
++		stick.m_offset = offset;
++		stick.m_value = value;
++	};
++
++	set_stick(pad.m_sticks_external[0], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X, state.lx);
++	set_stick(pad.m_sticks_external[1], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y, state.ly);
++	set_stick(pad.m_sticks_external[2], CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X, state.rx);
++	set_stick(pad.m_sticks_external[3], CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y, state.ry);
 +}
 +
  void pad_thread::apply_copilots()

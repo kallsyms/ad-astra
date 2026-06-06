@@ -158,6 +158,62 @@ def generated_response(frame: Frame) -> tuple[int, int | None] | None:
     return None
 
 
+@dataclass(frozen=True)
+class SelectedAccountEnvelope:
+    token: bytes
+    variant: int
+    kind: int
+    declared_len: int
+    body: bytes
+    trailer: bytes
+
+
+def selected_account_envelope(frame: Frame) -> SelectedAccountEnvelope | None:
+    if frame.id not in (0x08, 0x09) or len(frame.payload) < 17:
+        return None
+    if frame.id == 0x09 and frame.payload[0] != 0x01:
+        return None
+    token_start = 0 if frame.id == 0x08 else 1
+    token = frame.payload[token_start : token_start + 8]
+    variant = frame.payload[8] if frame.id == 0x08 else frame.payload[0]
+    kind = int.from_bytes(frame.payload[9:13], "big")
+    declared_len = int.from_bytes(frame.payload[13:17], "big")
+    body_end = min(len(frame.payload), 17 + declared_len)
+    return SelectedAccountEnvelope(
+        token=token,
+        variant=variant,
+        kind=kind,
+        declared_len=declared_len,
+        body=frame.payload[17:body_end],
+        trailer=frame.payload[body_end:],
+    )
+
+
+def selected_account_sig(frame: Frame, *, strict_payloads: bool) -> str:
+    envelope = selected_account_envelope(frame)
+    if envelope is None:
+        return compact_payload_sig(frame, strict_payloads=strict_payloads)
+    role = "req" if frame.id == 0x08 else "resp"
+    parts = [
+        f"{role}_kind=0x{envelope.kind:02x}",
+        f"variant=0x{envelope.variant:02x}",
+        f"decl={envelope.declared_len}",
+        f"body_len={len(envelope.body)}",
+        f"trailer_len={len(envelope.trailer)}",
+    ]
+    if strict_payloads:
+        parts.extend(
+            [
+                f"body_sha={sha8(envelope.body)}",
+                f"head={envelope.body[:8].hex()}",
+                f"tail={envelope.body[-8:].hex() if envelope.body else ''}",
+            ]
+        )
+        if envelope.trailer:
+            parts.append(f"trailer={envelope.trailer.hex()}")
+    return " ".join(parts)
+
+
 def compact_payload_sig(frame: Frame, *, strict_payloads: bool = True) -> str:
     if not frame.payload:
         return "empty"
@@ -181,6 +237,8 @@ def compact_payload_sig(frame: Frame, *, strict_payloads: bool = True) -> str:
 
 def frame_signature(frame: Frame, *, strict_payloads: bool = True) -> str:
     direction = "C>S" if frame.direction == "client_to_server" else "S>C"
+    if frame.id in (0x08, 0x09):
+        return f"{direction} id=0x{frame.id:02x} {selected_account_sig(frame, strict_payloads=strict_payloads)}"
     if frame.id == 0x7B:
         parts: list[str] = []
         for parent in frame.parents:
@@ -193,7 +251,7 @@ def frame_signature(frame: Frame, *, strict_payloads: bool = True) -> str:
         return f"{direction} id=0x7b " + " ".join(parts)
     if frame.id in (0x0A, 0x0B):
         return f"{direction} id=0x{frame.id:02x} {compact_payload_sig(frame, strict_payloads=strict_payloads)}"
-    return f"{direction} id=0x{frame.id:x} len={len(frame.payload)}"
+    return f"{direction} id=0x{frame.id:x} {compact_payload_sig(frame, strict_payloads=strict_payloads)}"
 
 
 def print_summary(path: Path) -> None:
@@ -253,9 +311,14 @@ def print_resource_summary(frames: list[Frame]) -> None:
 def print_timeline(frames: list[Frame], *, include_payload: bool) -> None:
     for frame in frames:
         arrow = "C>S" if frame.direction == "client_to_server" else "S>C"
+        payload_sig = (
+            selected_account_sig(frame, strict_payloads=True)
+            if frame.id in (0x08, 0x09)
+            else compact_payload_sig(frame)
+        )
         print(
             f"{frame_clock(frame)} conn={frame.conn_index} order={frame.frame_order if frame.frame_order is not None else '-'} "
-            f"{arrow} id=0x{frame.id:x} ctx={frame.context} {compact_payload_sig(frame)}"
+            f"{arrow} id=0x{frame.id:x} ctx={frame.context} {payload_sig}"
         )
         if frame.id == 0x7B:
             for parent in frame.parents:
@@ -313,6 +376,9 @@ def command_compare(args: argparse.Namespace) -> int:
     if not args.include_heartbeats:
         left = [frame for frame in left if frame.id not in HEARTBEAT_IDS]
         right = [frame for frame in right if frame.id not in HEARTBEAT_IDS]
+    if args.exclude_selected_account:
+        left = [frame for frame in left if frame.id not in SELECTED_ACCOUNT_IDS]
+        right = [frame for frame in right if frame.id not in SELECTED_ACCOUNT_IDS]
     print(f"left={args.left} frames={len(left)}")
     print(f"right={args.right} frames={len(right)}")
     print()
@@ -322,7 +388,8 @@ def command_compare(args: argparse.Namespace) -> int:
     return 0
 
 
-HEARTBEAT_IDS = {0x08, 0x09, 0xFA, 0xFB}
+HEARTBEAT_IDS = {0xFA, 0xFB}
+SELECTED_ACCOUNT_IDS = {0x08, 0x09}
 
 
 def compare_sequences(left: list[Frame], right: list[Frame], *, limit: int, strict_payloads: bool) -> None:
@@ -366,8 +433,23 @@ def compare_counters(left: list[Frame], right: list[Frame]) -> None:
                     counter[(child.token, child.key)] += 1
         return counter
 
+    def selected_account_kinds(frames: list[Frame]) -> Counter[tuple[str, int, int]]:
+        counter: Counter[tuple[str, int, int]] = Counter()
+        for frame in frames:
+            envelope = selected_account_envelope(frame)
+            if envelope is None:
+                continue
+            counter[(frame.direction, frame.id, envelope.kind)] += 1
+        return counter
+
     print("count diff:")
     print_counter_diff("ids", ids(left), ids(right), lambda key: f"{key[0]} 0x{key[1]:x}")
+    print_counter_diff(
+        "selected-account kinds",
+        selected_account_kinds(left),
+        selected_account_kinds(right),
+        lambda key: f"{'C>S' if key[0] == 'client_to_server' else 'S>C'} 0x{key[1]:02x}/0x{key[2]:02x}",
+    )
     print_counter_diff("0x0a tokens", tokens(left), tokens(right), lambda key: f"0x{key:04x}")
     print_counter_diff("0x7b child keys", child_keys(left), child_keys(right), lambda key: f"0x{key[0]:08x}/0x{key[1]:016x}")
 
@@ -481,7 +563,12 @@ def parse_args() -> argparse.Namespace:
     compare.add_argument(
         "--include-heartbeats",
         action="store_true",
-        help="include chatty 0x08/0x09 and 0xfa/0xfb traffic in the sequence diff",
+        help="include 0xfa/0xfb keepalive traffic in the sequence diff",
+    )
+    compare.add_argument(
+        "--exclude-selected-account",
+        action="store_true",
+        help="omit selected-account 0x08/0x09 traffic; it is included by default because it controls the Tower activity branch",
     )
     compare.add_argument(
         "--strict-payloads",

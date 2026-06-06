@@ -2032,7 +2032,7 @@ class FlowRunner:
                             message += f"; failure screenshot also failed: {review_error}"
                         raise RuntimeError(message) from exc
             finally:
-                if self.pad_client and not self.args.dry_run:
+                if self.pad_client and not self.args.dry_run and bool(self.default("pad_clear_on_exit", False)):
                     self.pad_client.d1_pad_clear(D1_PAD_ALL_PORTS)
                 self.temp_dir = None
         summary = {
@@ -2170,28 +2170,35 @@ class FlowRunner:
             buttons = flow_button_names(spec.get("buttons", spec.get("button")))
             duration = flow_seconds(spec.get("duration"), 0.08 if action == "press" else 0.25)
             port = int(spec.get("port", self.args.port))
+            preconnect = flow_seconds(spec.get("preconnect"), 0.10)
+            neutral_ttl_ms = int(spec.get("neutral_ttl_ms", self.default("pad_neutral_ttl_ms", 30000)))
         else:
             buttons = flow_button_names(spec)
             duration = 0.08 if action == "press" else 0.25
             port = self.args.port
+            preconnect = 0.10
+            neutral_ttl_ms = int(self.default("pad_neutral_ttl_ms", 30000))
         if not buttons:
             raise ValueError(f"{action} expects a button or buttons")
         if self.args.dry_run:
-            return {"buttons": buttons, "duration": duration, "port": port}
+            return {"buttons": buttons, "duration": duration, "port": port, "preconnect": preconnect}
         mask = pad_button_mask(buttons)
         client = self.ensure_pad_client()
+        client.d1_pad_set(port=port, ttl_ms=max(int(preconnect * 1000) + neutral_ttl_ms, 500))
+        if preconnect > 0:
+            time.sleep(preconnect)
+        client.d1_pad_set(
+            port=port,
+            buttons=mask,
+            l2=255 if mask & (1 << D1_PAD_BUTTON_BITS["l2"]) else 0,
+            r2=255 if mask & (1 << D1_PAD_BUTTON_BITS["r2"]) else 0,
+            ttl_ms=max(int(duration * 1000) + 500, 500),
+        )
         try:
-            client.d1_pad_set(
-                port=port,
-                buttons=mask,
-                l2=255 if mask & (1 << D1_PAD_BUTTON_BITS["l2"]) else 0,
-                r2=255 if mask & (1 << D1_PAD_BUTTON_BITS["r2"]) else 0,
-                ttl_ms=max(int(duration * 1000) + 500, 500),
-            )
             time.sleep(duration)
         finally:
-            client.d1_pad_clear(port)
-        return {"buttons": buttons, "duration": duration, "port": port}
+            client.d1_pad_set(port=port, ttl_ms=max(neutral_ttl_ms, 500))
+        return {"buttons": buttons, "duration": duration, "port": port, "preconnect": preconnect}
 
     def execute_stick(self, spec: Any) -> dict[str, Any]:
         mapping = flow_mapping(spec, "stick")
@@ -2200,6 +2207,8 @@ class FlowRunner:
             raise ValueError("stick must be left or right")
         duration = flow_seconds(mapping.get("duration"), 0.25)
         port = int(mapping.get("port", self.args.port))
+        preconnect = flow_seconds(mapping.get("preconnect"), 0.05)
+        neutral_ttl_ms = int(mapping.get("neutral_ttl_ms", self.default("pad_neutral_ttl_ms", 30000)))
         x = normalized_axis_to_raw(mapping.get("x", 0.0))
         y = normalized_axis_to_raw(mapping.get("y", 0.0))
         state = {"lx": 128, "ly": 128, "rx": 128, "ry": 128}
@@ -2212,11 +2221,14 @@ class FlowRunner:
         if self.args.dry_run:
             return {"stick": stick, "x": mapping.get("x", 0.0), "y": mapping.get("y", 0.0), "duration": duration, "port": port}
         client = self.ensure_pad_client()
+        client.d1_pad_set(port=port, ttl_ms=max(int(preconnect * 1000) + neutral_ttl_ms, 500))
+        if preconnect > 0:
+            time.sleep(preconnect)
+        client.d1_pad_set(port=port, ttl_ms=max(int(duration * 1000) + 500, 500), **state)
         try:
-            client.d1_pad_set(port=port, ttl_ms=max(int(duration * 1000) + 500, 500), **state)
             time.sleep(duration)
         finally:
-            client.d1_pad_clear(port)
+            client.d1_pad_set(port=port, ttl_ms=max(neutral_ttl_ms, 500))
         return {"stick": stick, "x": mapping.get("x", 0.0), "y": mapping.get("y", 0.0), "duration": duration, "port": port}
 
     def execute_pad_clear(self, spec: Any) -> dict[str, Any]:

@@ -165,6 +165,12 @@ BAP_DIRECT12D_CAVE_VA = 0x01270D10
 BAP_DIRECT12D_CAVE_SIZE = 0x160
 BAP_PUSH_DISPATCH_CAVE_VA = 0x01270D10
 BAP_PUSH_DISPATCH_CAVE_SIZE = 0x240
+BAP_RAW_1D_GATE_CAVE_VA = 0x010D8EC0
+BAP_RAW_1D_GATE_CAVE_SIZE = 0x300
+BAP_RAW_1D_STATE_MACHINE_CAVE_VA = BAP_RAW_1D_GATE_CAVE_VA
+BAP_RAW_1D_STATE_MACHINE_CAVE_SIZE = 0x180
+BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA = BAP_RAW_1D_GATE_CAVE_VA
+BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE = 0x80
 BAP_09_HANDLER_CAVE_VA = BAP_EVENT_QUEUE_CAVE_VA
 BAP_09_HANDLER_CAVE_SIZE = 0x240
 BAP_1B_PARSER_CAVE_VA = BAP0B_RESPONSE_RESULT_CAVE_VA
@@ -3077,6 +3083,366 @@ def bap_push_dispatch_marker_patches() -> list[Patch]:
             old=b"\x00" * BAP_PUSH_DISPATCH_CAVE_SIZE,
             new=add_bap_push_dispatch_markers(),
             summary="diagnostic: BAP push handler, parser, and state-handler markers",
+        ),
+    ]
+
+
+def add_raw_1d_gate_markers() -> bytes:
+    cave = bytearray(b"\x00" * BAP_RAW_1D_GATE_CAVE_SIZE)
+
+    def write_chunk(offset: int, words: list[int]) -> None:
+        marker = ppc_words(*words)
+        if offset + len(marker) > len(cave):
+            raise RuntimeError("not enough raw 0x1d gate marker cave space")
+        cave[offset : offset + len(marker)] = marker
+
+    def snapshot(tag: int, block_offset: int, owner_reg: int, global_reg: int | None = None) -> list[int]:
+        marker_base = 0x2F60 + block_offset
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_li(12, tag),
+            ppc_stw(12, 11, 0x2F60),
+            ppc_lwz(12, 11, marker_base + 0x00),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, marker_base + 0x00),
+            ppc_stw(owner_reg, 11, marker_base + 0x04),
+        ]
+        for source_offset, marker_offset in ((0x80, 0x08), (0x88, 0x0C)):
+            words.extend([
+                ppc_lwz(12, owner_reg, source_offset),
+                ppc_stw(12, 11, marker_base + marker_offset),
+            ])
+        if global_reg is None:
+            words.extend([
+                ppc_li(12, -1),
+                ppc_stw(12, 11, marker_base + 0x10),
+            ])
+        else:
+            words.extend([
+                ppc_lbz(12, global_reg, 0x02),
+                ppc_stw(12, 11, marker_base + 0x10),
+            ])
+        return words
+
+    def lifecycle_snapshot(tag: int, block_offset: int, mode_reg: int, owner_reg: int) -> list[int]:
+        marker_base = 0x2F60 + block_offset
+        return [
+            ppc_lis(11, 0x01A7),
+            ppc_li(12, tag),
+            ppc_stw(12, 11, 0x2F60),
+            ppc_lwz(12, 11, marker_base + 0x00),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, marker_base + 0x00),
+            ppc_stw(mode_reg, 11, marker_base + 0x04),
+            ppc_stw(owner_reg, 11, marker_base + 0x08),
+            ppc_lwz(12, owner_reg, 0x80),
+            ppc_stw(12, 11, marker_base + 0x0C),
+            ppc_lwz(12, owner_reg, 0x88),
+            ppc_stw(12, 11, marker_base + 0x10),
+        ]
+
+    outer_gate_va = BAP_RAW_1D_GATE_CAVE_VA
+    outer_gate_words = snapshot(0x1D10, 0x1030, 3)
+    outer_gate_words.extend([
+        ppc_lbz(4, 3, 0x88),  # original lbz r4,0x88(r3) at 0x00355768
+        ppc_branch(outer_gate_va + 4 * (len(outer_gate_words) + 1), 0x0035576C),
+    ])
+    write_chunk(0x000, outer_gate_words)
+
+    outer_call_va = BAP_RAW_1D_GATE_CAVE_VA + 0x50
+    outer_call_words = snapshot(0x1D11, 0x1050, 3)
+    outer_call_words.append(ppc_branch_link(outer_call_va + 4 * len(outer_call_words), 0x00355258))
+    outer_call_words.extend([
+        ppc_lis(11, 0x01A7),
+        ppc_lwz(3, 11, 0x2F60 + 0x1050 + 0x04),
+    ])
+    outer_call_words.extend(snapshot(0x1D12, 0x1070, 3))
+    outer_call_words.append(ppc_branch(outer_call_va + 4 * len(outer_call_words), 0x00355798))
+    write_chunk(0x050, outer_call_words)
+
+    producer_global_va = BAP_RAW_1D_GATE_CAVE_VA + 0xC0
+    producer_global_words = snapshot(0x1D13, 0x1090, 26, 25)
+    producer_global_words.extend([
+        ppc_lbz(27, 25, 0x02),  # original lbz r27,2(r25) at 0x00355274
+        ppc_branch(producer_global_va + 4 * (len(producer_global_words) + 1), 0x00355278),
+    ])
+    write_chunk(0x0C0, producer_global_words)
+
+    producer_busy_va = BAP_RAW_1D_GATE_CAVE_VA + 0x100
+    producer_busy_words = snapshot(0x1D14, 0x10B0, 26, 25)
+    producer_busy_words.append(ppc_branch_link(producer_busy_va + 4 * len(producer_busy_words), 0x003402D0))
+    producer_busy_words.append(ppc_branch(producer_busy_va + 4 * len(producer_busy_words), 0x00355374))
+    write_chunk(0x100, producer_busy_words)
+
+    state8_a_va = BAP_RAW_1D_GATE_CAVE_VA + 0x140
+    state8_a_words = snapshot(0x1D20, 0x10D0, 29)
+    state8_a_words.extend([
+        ppc_stb(3, 29, 0x89),  # original stb r3,0x89(r29) at 0x003542a0
+    ])
+    state8_a_words.extend(snapshot(0x1D21, 0x10F0, 29))
+    state8_a_words.append(ppc_branch(state8_a_va + 4 * len(state8_a_words), 0x003542A4))
+    write_chunk(0x140, state8_a_words)
+
+    state8_b_va = BAP_RAW_1D_GATE_CAVE_VA + 0x1B0
+    state8_b_words = snapshot(0x1D22, 0x1110, 30)
+    state8_b_words.extend([
+        ppc_stb(3, 30, 0x89),  # original stb r3,0x89(r30) at 0x00354f54
+    ])
+    state8_b_words.extend(snapshot(0x1D23, 0x1130, 30))
+    state8_b_words.append(ppc_branch(state8_b_va + 4 * len(state8_b_words), 0x00354F58))
+    write_chunk(0x1B0, state8_b_words)
+
+    init_copy_va = BAP_RAW_1D_GATE_CAVE_VA + 0x240
+    init_copy_words = lifecycle_snapshot(0x1D30, 0x1150, 3, 31)
+    init_copy_words.extend([
+        ppc_stb(3, 31, 0x89),  # original stb r3,0x89(r31) at 0x00350224
+        ppc_branch(init_copy_va + 4 * (len(init_copy_words) + 1), 0x00350228),
+    ])
+    write_chunk(0x240, init_copy_words)
+
+    setter_owner_va = BAP_RAW_1D_GATE_CAVE_VA + 0x280
+    setter_owner_words = lifecycle_snapshot(0x1D31, 0x1170, 30, 3)
+    setter_owner_words.extend([
+        ppc_ori(31, 3, 0),  # original ori r31,r3,0 at 0x003504fc
+        ppc_branch(setter_owner_va + 4 * (len(setter_owner_words) + 1), 0x00350500),
+    ])
+    write_chunk(0x280, setter_owner_words)
+
+    setter_store_va = BAP_RAW_1D_GATE_CAVE_VA + 0x2C0
+    setter_store_words = lifecycle_snapshot(0x1D32, 0x1190, 30, 31)
+    setter_store_words.extend([
+        ppc_stb(30, 31, 0x88),  # original stb r30,0x88(r31) at 0x00350588
+        ppc_branch(setter_store_va + 4 * (len(setter_store_words) + 1), 0x0035058C),
+    ])
+    write_chunk(0x2C0, setter_store_words)
+
+    return bytes(cave)
+
+
+def add_raw_1d_state_machine_markers() -> bytes:
+    cave = bytearray(b"\x00" * BAP_RAW_1D_STATE_MACHINE_CAVE_SIZE)
+
+    def write_chunk(offset: int, words: list[int]) -> None:
+        marker = ppc_words(*words)
+        if offset + len(marker) > len(cave):
+            raise RuntimeError("not enough raw 0x1d state-machine marker cave space")
+        cave[offset : offset + len(marker)] = marker
+
+    def state_result_marker(
+        cave_offset: int,
+        tag: int,
+        block_offset: int,
+        patched_va: int,
+        cmp_imm: int,
+    ) -> None:
+        marker_base = 0x2F60 + block_offset
+        chunk_va = BAP_RAW_1D_STATE_MACHINE_CAVE_VA + cave_offset
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_li(12, tag),
+            ppc_stw(12, 11, 0x2F60),
+            ppc_lwz(12, 11, marker_base + 0x00),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, marker_base + 0x00),
+            ppc_stw(3, 11, marker_base + 0x04),
+            ppc_stw(18, 11, marker_base + 0x08),
+            ppc_stw(19, 11, marker_base + 0x0C),
+            ppc_stw(24, 11, marker_base + 0x10),
+            ppc_stw(28, 11, marker_base + 0x14),
+            ppc_cmpwi(3, cmp_imm),
+        ]
+        words.append(ppc_branch(chunk_va + 4 * len(words), patched_va + 4))
+        write_chunk(cave_offset, words)
+
+    state_result_marker(0x000, 0x1D40, 0x11B0, 0x00536978, 6)
+    state_result_marker(0x040, 0x1D41, 0x11D0, 0x0053699C, 0)
+    state_result_marker(0x080, 0x1D42, 0x11F0, 0x00536A3C, 6)
+    state_result_marker(0x0C0, 0x1D43, 0x1210, 0x00536A60, 1)
+    state_result_marker(0x100, 0x1D44, 0x1230, 0x00536ACC, 6)
+    state_result_marker(0x140, 0x1D45, 0x1250, 0x00536B18, 6)
+
+    return bytes(cave)
+
+
+def raw_1d_gate_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="raw 0x1d outer owner gate marker",
+            va=0x00355768,
+            old=ppc_words(ppc_lbz(4, 3, 0x88)),
+            new=ppc_words(ppc_branch(0x00355768, BAP_RAW_1D_GATE_CAVE_VA)),
+            summary="diagnostic: record raw 0x1d owner gate bytes before +0x88/+0x89/+0x80 checks",
+        ),
+        Patch(
+            name="raw 0x1d producer call marker",
+            va=0x00355794,
+            old=ppc_words(ppc_branch_link(0x00355794, 0x00355258)),
+            new=ppc_words(ppc_branch(0x00355794, BAP_RAW_1D_GATE_CAVE_VA + 0x50)),
+            summary="diagnostic: record raw 0x1d producer call entry and return owner bytes",
+        ),
+        Patch(
+            name="raw 0x1d producer global marker",
+            va=0x00355274,
+            old=ppc_words(ppc_lbz(27, 25, 0x02)),
+            new=ppc_words(ppc_branch(0x00355274, BAP_RAW_1D_GATE_CAVE_VA + 0xC0)),
+            summary="diagnostic: record raw 0x1d producer owner bytes plus global flag byte",
+        ),
+        Patch(
+            name="raw 0x1d producer busy-path marker",
+            va=0x00355370,
+            old=ppc_words(ppc_branch_link(0x00355370, 0x003402D0)),
+            new=ppc_words(ppc_branch(0x00355370, BAP_RAW_1D_GATE_CAVE_VA + 0x100)),
+            summary="diagnostic: record raw 0x1d producer path that sets busy/state bits",
+        ),
+        Patch(
+            name="raw 0x1d state8 store A marker",
+            va=0x003542A0,
+            old=ppc_words(ppc_stb(3, 29, 0x89)),
+            new=ppc_words(ppc_branch(0x003542A0, BAP_RAW_1D_GATE_CAVE_VA + 0x140)),
+            summary="diagnostic: record helper path that stores owner +0x89=8",
+        ),
+        Patch(
+            name="raw 0x1d state8 store B marker",
+            va=0x00354F54,
+            old=ppc_words(ppc_stb(3, 30, 0x89)),
+            new=ppc_words(ppc_branch(0x00354F54, BAP_RAW_1D_GATE_CAVE_VA + 0x1B0)),
+            summary="diagnostic: record helper path that stores owner +0x89=8",
+        ),
+        Patch(
+            name="raw 0x1d init-copy lifecycle marker",
+            va=0x00350224,
+            old=ppc_words(ppc_stb(3, 31, 0x89)),
+            new=ppc_words(ppc_branch(0x00350224, BAP_RAW_1D_GATE_CAVE_VA + 0x240)),
+            summary="diagnostic: record owner state after backing copy during raw 0x1d lifecycle init",
+        ),
+        Patch(
+            name="raw 0x1d setter owner lifecycle marker",
+            va=0x003504FC,
+            old=ppc_words(ppc_ori(31, 3, 0)),
+            new=ppc_words(ppc_branch(0x003504FC, BAP_RAW_1D_GATE_CAVE_VA + 0x280)),
+            summary="diagnostic: record raw 0x1d activation setter mode and owner state after owner lookup",
+        ),
+        Patch(
+            name="raw 0x1d setter +0x88 lifecycle marker",
+            va=0x00350588,
+            old=ppc_words(ppc_stb(30, 31, 0x88)),
+            new=ppc_words(ppc_branch(0x00350588, BAP_RAW_1D_GATE_CAVE_VA + 0x2C0)),
+            summary="diagnostic: record raw 0x1d activation setter before storing owner +0x88",
+        ),
+        Patch(
+            name="raw 0x1d gate marker cave",
+            va=BAP_RAW_1D_GATE_CAVE_VA,
+            old=b"\x00" * BAP_RAW_1D_GATE_CAVE_SIZE,
+            new=add_raw_1d_gate_markers(),
+            summary="diagnostic: raw 0x1d owner gate and state8 marker trampolines",
+        ),
+    ]
+
+
+def raw_1d_state_machine_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="raw 0x1d state machine state-6 check A marker",
+            va=0x00536978,
+            old=ppc_words(ppc_cmpwi(3, 6)),
+            new=ppc_words(ppc_branch(0x00536978, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x000)),
+            summary="diagnostic: record helper state before first raw 0x1d mode-1 transition gate",
+        ),
+        Patch(
+            name="raw 0x1d state machine mode check A marker",
+            va=0x0053699C,
+            old=ppc_words(ppc_cmpwi(3, 0)),
+            new=ppc_words(ppc_branch(0x0053699C, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x040)),
+            summary="diagnostic: record current raw 0x1d mode before mode-1 setter gate",
+        ),
+        Patch(
+            name="raw 0x1d state machine state-6 check B marker",
+            va=0x00536A3C,
+            old=ppc_words(ppc_cmpwi(3, 6)),
+            new=ppc_words(ppc_branch(0x00536A3C, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x080)),
+            summary="diagnostic: record helper state before raw 0x1d mode-2 transition gate",
+        ),
+        Patch(
+            name="raw 0x1d state machine mode check B marker",
+            va=0x00536A60,
+            old=ppc_words(ppc_cmpwi(3, 1)),
+            new=ppc_words(ppc_branch(0x00536A60, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x0C0)),
+            summary="diagnostic: record current raw 0x1d mode before mode-2 setter gate",
+        ),
+        Patch(
+            name="raw 0x1d state machine state-6 check C marker",
+            va=0x00536ACC,
+            old=ppc_words(ppc_cmpwi(3, 6)),
+            new=ppc_words(ppc_branch(0x00536ACC, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x100)),
+            summary="diagnostic: record helper state before raw 0x1d mode-4 transition gate",
+        ),
+        Patch(
+            name="raw 0x1d state machine state-6 check D marker",
+            va=0x00536B18,
+            old=ppc_words(ppc_cmpwi(3, 6)),
+            new=ppc_words(ppc_branch(0x00536B18, BAP_RAW_1D_STATE_MACHINE_CAVE_VA + 0x140)),
+            summary="diagnostic: record helper state before late raw 0x1d activity branch",
+        ),
+        Patch(
+            name="raw 0x1d state machine marker cave",
+            va=BAP_RAW_1D_STATE_MACHINE_CAVE_VA,
+            old=b"\x00" * BAP_RAW_1D_STATE_MACHINE_CAVE_SIZE,
+            new=add_raw_1d_state_machine_markers(),
+            summary="diagnostic: raw 0x1d activity state-machine gate markers",
+        ),
+    ]
+
+
+def add_activity_terminal_helper_markers() -> bytes:
+    marker_base = 0x2F60 + 0x1280
+    cave_va = BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA
+    return_va = 0x00272918
+    words = [
+        ppc_lis(11, 0x01A7),
+        ppc_li(12, 0x2E10),
+        ppc_stw(12, 11, 0x2F60),
+        ppc_lwz(12, 11, marker_base + 0x00),
+        ppc_addi(12, 12, 1),
+        ppc_stw(12, 11, marker_base + 0x00),
+        ppc_stw(30, 11, marker_base + 0x04),
+        ppc_stw(31, 11, marker_base + 0x08),
+        ppc_stw(29, 11, marker_base + 0x0C),
+        ppc_stw(28, 11, marker_base + 0x10),
+        ppc_lwz(12, 30, 0x0DF0),
+        ppc_stw(12, 11, marker_base + 0x14),
+        ppc_lwz(12, 30, 0x0DF4),
+        ppc_stw(12, 11, marker_base + 0x18),
+        ppc_lhz(12, 30, 0x0128),
+        ppc_stw(12, 11, marker_base + 0x1C),
+        ppc_lbz(12, 30, 0x6442),
+        ppc_stw(12, 11, marker_base + 0x20),
+        ppc_ori(3, 31, 0),  # original instruction at 0x00272914
+        ppc_branch(cave_va + 4 * 19, return_va),
+    ]
+    marker = ppc_words(*words)
+    if len(marker) > BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE:
+        raise RuntimeError("not enough activity terminal helper marker cave space")
+    return marker + (b"\x00" * (BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE - len(marker)))
+
+
+def activity_terminal_helper_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity terminal helper return marker",
+            va=0x00272914,
+            old=ppc_words(ppc_ori(3, 31, 0)),
+            new=ppc_words(ppc_branch(0x00272914, BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA)),
+            summary=(
+                "diagnostic: record selected-account 0x0027284c return gates "
+                "before activity state advances to cleanup"
+            ),
+        ),
+        Patch(
+            name="activity terminal helper marker cave",
+            va=BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE,
+            new=add_activity_terminal_helper_markers(),
+            summary="diagnostic: selected-account terminal helper return snapshot",
         ),
     ]
 
@@ -8006,11 +8372,15 @@ def patch_eboot(
     patch_bap0b_ingress_markers: bool,
     patch_bap0b_validator_markers: bool,
     patch_bap_event_apply_markers: bool,
+    patch_raw_1d_gate_markers: bool,
+    patch_raw_1d_state_machine_markers: bool,
+    patch_activity_terminal_helper_markers: bool,
     patch_scheduler_inner_markers: bool,
     patch_scheduler_inner_step_markers: bool,
     patch_scheduler_79666c_step_markers: bool,
     patch_scheduler_79666c_bulk_call_markers: bool,
     patch_bap0b_stage19_arg_markers: bool,
+    skip_local_port_patches: bool,
     dry_run: bool,
     manifest: pathlib.Path | None,
 ) -> None:
@@ -8043,7 +8413,8 @@ def patch_eboot(
             "enable it separately from secondary, secondary-router, or bulk-call marker sets"
         )
     if patch_bap_secondary_router_markers and (
-        patch_bap0b_secondary_markers or patch_scheduler_79666c_bulk_call_markers
+        patch_bap0b_secondary_markers
+        or patch_scheduler_79666c_bulk_call_markers
     ):
         raise ValueError(
             "--patch-bap-secondary-router-markers reuses BAP generated-dispatch cave space; "
@@ -8279,6 +8650,38 @@ def patch_eboot(
             "0x12d, activity-state, push-dispatch, bootflow, SignOn auth, or "
             "scheduler marker sets"
         )
+    if patch_raw_1d_state_machine_markers and (
+        patch_raw_1d_gate_markers
+        or patch_activity_terminal_helper_markers
+        or patch_bap_event_apply_markers
+        or patch_bap_route_state_markers
+        or patch_bap_id0b_direct_gate_markers
+        or patch_bap_route_progress_callback_markers
+        or patch_bap_route_progress_tick_markers
+        or patch_bap_route_selection_markers
+        or patch_bap_slice_dispatch_markers
+        or patch_bap_activity_state_markers
+        or patch_bap_direct12d_markers
+        or patch_bap_push_dispatch_markers
+        or patch_bootflow_transition_markers
+        or patch_signon_auth_consumer_markers
+        or patch_signon_auth_machine_markers
+        or patch_scheduler_inner_markers
+        or patch_scheduler_inner_step_markers
+        or patch_scheduler_79666c_step_markers
+    ):
+        raise ValueError(
+            "--patch-raw-1d-state-machine-markers reuses fixed-point marker "
+            "cave space; enable it separately from raw-1d-gate, event-apply, "
+            "route-state, id0b-direct-gate, route-progress, slice-dispatch, "
+            "0x12d, activity-state, push-dispatch, bootflow, SignOn auth, or "
+            "scheduler marker sets"
+        )
+    if patch_activity_terminal_helper_markers and patch_raw_1d_gate_markers:
+        raise ValueError(
+            "--patch-activity-terminal-helper-markers reuses the raw-1d marker "
+            "cave at 0x010d8ec0; enable it separately from raw-1d-gate markers"
+        )
     if patch_bap_route_source_markers and (
         patch_bap0b_ingress_markers
         or patch_scheduler_inner_markers
@@ -8489,22 +8892,25 @@ def patch_eboot(
             "share the SignOn diagnostic cave; enable only one at a time"
         )
 
-    patches = [
-        Patch(
-            name="Demonware local UDP bind",
-            va=DEMONWARE_BIND_PORT_VA,
-            old=DEMONWARE_BIND_PORT_OLD,
-            new=encode_li(29, demonware_port),
-            summary=f"force Demonware bind to UDP {demonware_port}",
-        ),
-        Patch(
-            name="voice-adjacent local UDP bind",
-            va=VOICE_BIND_PORT_INIT_VA,
-            old=VOICE_BIND_PORT_INIT_OLD,
-            new=encode_li(4, voice_port),
-            summary=f"initialize second local socket port as UDP {voice_port}",
-        ),
-    ]
+    patches = []
+
+    if not skip_local_port_patches:
+        patches.extend([
+            Patch(
+                name="Demonware local UDP bind",
+                va=DEMONWARE_BIND_PORT_VA,
+                old=DEMONWARE_BIND_PORT_OLD,
+                new=encode_li(29, demonware_port),
+                summary=f"force Demonware bind to UDP {demonware_port}",
+            ),
+            Patch(
+                name="voice-adjacent local UDP bind",
+                va=VOICE_BIND_PORT_INIT_VA,
+                old=VOICE_BIND_PORT_INIT_OLD,
+                new=encode_li(4, voice_port),
+                summary=f"initialize second local socket port as UDP {voice_port}",
+            ),
+        ])
 
     if patch_tls_callback:
         patches.append(Patch(
@@ -8634,6 +9040,12 @@ def patch_eboot(
         patches.extend(bap0b_validator_marker_patches())
     if patch_bap_event_apply_markers:
         patches.extend(bap_event_apply_marker_patches())
+    if patch_raw_1d_gate_markers:
+        patches.extend(raw_1d_gate_marker_patches())
+    if patch_raw_1d_state_machine_markers:
+        patches.extend(raw_1d_state_machine_marker_patches())
+    if patch_activity_terminal_helper_markers:
+        patches.extend(activity_terminal_helper_marker_patches())
     if patch_scheduler_inner_markers:
         patches.extend(scheduler_inner_trace_patches())
     if patch_scheduler_inner_step_markers:
@@ -8697,6 +9109,11 @@ def main() -> int:
         type=int,
         default=10002,
         help="replacement local UDP port for the voice-adjacent socket pair",
+    )
+    parser.add_argument(
+        "--skip-local-port-patches",
+        action="store_true",
+        help="do not apply the default Demonware/voice local UDP bind patches",
     )
     parser.add_argument(
         "--local-https-port",
@@ -9043,6 +9460,30 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--patch-raw-1d-gate-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: record the raw 0x1d owner state-machine gate, "
+            "producer entry, and state-8 suppression stores"
+        ),
+    )
+    parser.add_argument(
+        "--patch-raw-1d-state-machine-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: record the high-level activity state gates that "
+            "decide whether the raw 0x1d sender should be armed"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-terminal-helper-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: record selected-account helper 0x0027284c return "
+            "gates that drive the activity slot into cleanup/peer_leave_request"
+        ),
+    )
+    parser.add_argument(
         "--patch-scheduler-inner-markers",
         action="store_true",
         help=(
@@ -9134,11 +9575,15 @@ def main() -> int:
             args.patch_bap0b_ingress_markers,
             args.patch_bap0b_validator_markers,
             args.patch_bap_event_apply_markers,
+            args.patch_raw_1d_gate_markers,
+            args.patch_raw_1d_state_machine_markers,
+            args.patch_activity_terminal_helper_markers,
             args.patch_scheduler_inner_markers,
             args.patch_scheduler_inner_step_markers,
             args.patch_scheduler_79666c_step_markers,
             args.patch_scheduler_79666c_bulk_call_markers,
             args.patch_bap0b_stage19_arg_markers,
+            args.skip_local_port_patches,
             args.dry_run,
             args.manifest.expanduser() if args.manifest else None,
         )

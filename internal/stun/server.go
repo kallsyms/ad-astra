@@ -76,6 +76,7 @@ func mustDecodeStaticHex(s string) []byte {
 
 type Server struct {
 	Addr string
+	Role string
 
 	bddtlsSessions map[string]*demonwareBDDTLSSession
 }
@@ -167,7 +168,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	}
 	defer conn.Close()
 
-	slog.Info("listening", "scheme", "stun/udp", "addr", conn.LocalAddr().String())
+	slog.Info("listening", "scheme", s.listenerScheme(), "addr", conn.LocalAddr().String())
 	go func() {
 		<-ctx.Done()
 		_ = conn.SetDeadline(time.Now())
@@ -187,7 +188,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		}
 		packet := buf[:n]
 		if err := s.handlePacket(conn, remote, packet); err != nil {
-			slog.Warn("stun packet ignored",
+			slog.Warn(s.ignoredPacketMessage(),
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
 				"bytes", n,
@@ -196,6 +197,24 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			)
 		}
 	}
+}
+
+func (s *Server) listenerScheme() string {
+	if s.isWorldRole() {
+		return "world/udp"
+	}
+	return "stun/udp"
+}
+
+func (s *Server) ignoredPacketMessage() string {
+	if s.isWorldRole() {
+		return "world udp packet ignored"
+	}
+	return "stun packet ignored"
+}
+
+func (s *Server) isWorldRole() bool {
+	return strings.EqualFold(strings.TrimSpace(s.Role), "world")
 }
 
 func handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
@@ -280,6 +299,9 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 	if handled, err := s.handleDemonwareBDDTLSData(conn, remote, packet); handled {
 		return err
 	}
+	if s.handleWorldActivityPacket(conn, remote, packet) {
+		return nil
+	}
 	if len(packet) < 20 {
 		return handleDemonwareNATPacket(conn, remote, packet)
 	}
@@ -319,6 +341,48 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		slog.Info("stun binding response", "remote", remote.String())
 	}
 	return err
+}
+
+func (s *Server) handleWorldActivityPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) bool {
+	if !s.isWorldRole() || !looksLikeWorldActivityPacket(packet) {
+		return false
+	}
+	sum := sha256.Sum256(packet)
+	attrs := []any{
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"bytes", len(packet),
+		"token", hex.EncodeToString(packet[:4]),
+		"counter", packet[4],
+		"payload_sha256_8", hex.EncodeToString(sum[:8]),
+		"payload_head", hex.EncodeToString(packet[:min(len(packet), 16)]),
+		"payload_tail", hex.EncodeToString(packet[max(0, len(packet)-16):]),
+		"hex", hex.EncodeToString(packet),
+	}
+	if len(packet) >= 12 {
+		attrs = append(attrs, "stable_head", hex.EncodeToString(packet[5:12]))
+	}
+	slog.Info("world activity udp packet", attrs...)
+	return true
+}
+
+func looksLikeWorldActivityPacket(packet []byte) bool {
+	if len(packet) != 78 {
+		return false
+	}
+	if packet[0] == demonwareBDDTLSDataPacket && packet[1] == demonwareNATDiscoveryVersion {
+		return false
+	}
+	if packet[0] == demonwareNATTraversalKeepAlive && packet[1] == demonwareNATDiscoveryVersion {
+		return false
+	}
+	if packet[0] == demonwarePeerIntroRequestPacket && packet[1] == demonwareNATDiscoveryVersion {
+		return false
+	}
+	if packet[0] == demonwareBDDTLSInitPacket && packet[1] == demonwareNATDiscoveryVersion {
+		return false
+	}
+	return true
 }
 
 func looksLikeDemonwareNATTraversalKeepAlive(packet []byte) bool {
@@ -1573,7 +1637,7 @@ func alternateSourceAddr(primary *net.UDPAddr) *net.UDPAddr {
 	if ip == nil || ip.IsUnspecified() {
 		ip = net.IPv4(127, 0, 0, 1)
 	}
-	return &net.UDPAddr{IP: ip, Port: primary.Port + 1}
+	return &net.UDPAddr{IP: ip, Port: 0}
 }
 
 func buildDemonwareNATDiscoveryResponse(mapped, server *net.UDPAddr) []byte {

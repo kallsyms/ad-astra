@@ -186,6 +186,72 @@ record shape keeps the client in the peer/NAT branch and the activity BAP
 connection does not open. `drop` is also too disruptive: omitting the subtype-1
 `0x2b` response causes a quick main-BAP disconnect and on-screen `weasel`.
 
+Physical PS3 local-server run `captures/ps3/traffic/20260601-194301` showed
+that `0x2b` no-peer rewriting is not enough by itself. The replayed `0x12d`
+activity-state payloads from the May 29 Tower launch contain the direct
+world/peer UDP IP `3.237.246.205` as bytes `03 ed f6 cd` near the payload tail.
+With `-bap-replay-peer-udp-endpoint none`, the real PS3 still sent 126 UDP
+packets to `3.237.246.205:3074` and received no replies before disconnecting
+with Porpoise; the final client `0xab` report contained repeated
+`NO CONNECTION` text. Current replay code therefore also clears or rewrites the
+captured endpoint-looking fields in 116-byte `0x12d` activity-state payloads
+according to `-bap-replay-activity-state-udp-endpoint`.
+
+Follow-up physical PS3 local-server run `captures/ps3/traffic/20260601-195619`
+confirmed the `0x12d` rewrite: replayed activity-state frames logged
+`peer_udp_endpoint_rewritten=true`, their tail IP was zeroed, and the pcap had
+no outbound UDP to `3.237.246.205:3074`. The run still failed with Porpoise.
+Only local STUN/NAT keepalive-style UDP to `192.168.1.196:3074/3075` remained,
+so `none` mode removes the stale AWS worldserver dependency but does not create
+a usable world host. The activity BAP connection did reach the hardware-like
+selected-account branch containing client kind `0x16`; the remaining blocker is
+world/activity session state after the no-peer/no-world endpoint transition, not
+the old RPCS3-only missing-`0x16` branch.
+
+Keep `0x2b` player peer records and `0x12d` activity/world endpoints separate
+when testing this path. Captured `0x2b` records are NAT/punched player peer
+addresses and can stay suppressed with `-bap-replay-peer-udp-endpoint none`.
+The AWS-like world endpoint observed so far is carried by `0x12d` activity-state
+instead, so the physical PS3 custom-server capture helper defaults to rewriting
+only that endpoint to the Mac with
+`-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`.
+
+Physical PS3 custom-server run `captures/ps3/traffic/20260601-201147` confirms
+that rewriting the `0x12d` activity/world endpoint makes the client send UDP to
+the Mac. The server currently has only the STUN listener bound on that port, so
+these packets log as `stun packet ignored`, but they are not STUN. The pcap has
+45 packets from `192.168.1.195:1001` to `192.168.1.196:3074`, all 78-byte
+high-entropy payloads, with zero replies. The first packet arrives immediately
+after the first rewritten `0x12d` and starts with `50 ca aa 8d`, matching the
+four-byte token after the rewritten IP in that `0x12d` payload. The later
+repeating stream starts with `be f7 de d7`, matching the token after the
+rewritten IP in another rewritten `0x12d` activity-state payload. Treat these
+as activity/world UDP handshake or bdDTLS-like traffic, separate from the
+low-entropy `0x0e` Demonware NAT traversal keepalives from PS3 port `3074`.
+
+The local server now has a separate `-world-udp` listener role for this port.
+It logs tokenized `0x12d` activity/world packets as `world activity udp packet`
+instead of mislabeling them as STUN errors, while still falling back to the
+known Demonware NAT/bdDTLS handlers for peer traffic. The PS3 capture helper
+uses this listener by default. Do not rewrite `0x2b` player peer records for the
+current Tower/world path; keep `-bap-replay-peer-udp-endpoint none`. The
+AWS-like world endpoint observed so far is in `0x12d` activity-state, not in
+the captured `0x2b` peer list.
+
+Physical PS3 custom-server run `captures/ps3/traffic/20260601-202630` confirms
+the dedicated `-world-udp` path. The server command kept
+`-bap-replay-peer-udp-endpoint none`, rewrote only
+`-bap-replay-activity-state-udp-endpoint 192.168.1.196:3074`, and logged the
+local listener as `scheme=world/udp`. The pcap has 30 packets from
+`192.168.1.195:1001` to `192.168.1.196:3074`, all 78 bytes, with zero replies.
+The first packet starts with token `50caaa8d`; the remaining stream uses token
+`bef7ded7` with a monotonically increasing next byte at roughly 500 ms cadence.
+The activity BAP connection sent three rewritten `0x12d` frames; tokens
+`50caaa8d` and `bef7ded7` produced UDP, while `fc6c8d16` did not produce an
+observed packet in this run. This proves the client follows `0x12d` world
+endpoint/token data to the local UDP listener, but the local server still does
+not provide the response needed to keep the world/activity session alive.
+
 The clear UDP wrapper matches Demonware bdDTLS/unicast naming in the 1.24 ELF:
 
 - `0x0d` client address-introduction packet; `0x0c` peer echo.
@@ -218,8 +284,82 @@ is the final 16 bytes of the 60-byte record. This is inferred from repeated
 captures and still needs runtime confirmation against the client key-map insert
 path.
 
+The retail PS3 capture `captures/ps3/traffic/20260601-195044` includes an
+apparent low- or no-peer Tower load around `19:54`. Unlike the earlier active
+peer load in the same capture, there is no external UDP setup at that boundary:
+after `19:52:43.629`, the pcap shows only 29-byte local `0x0e` NAT/keepalive
+packets from `192.168.1.195:3074` to the capture Mac. The second-load setup is
+BAP-side instead. Main BAP sends `0x10 -> 0x11` at `19:54:01`, then a fresh
+activity/selected-account BAP connection opens to `172.97.56.117:30001` and
+runs `0x1e/0x1f`, `0x19/0x1a`, `0x06/0x07`, followed by heavy `0x08/0x09`
+traffic for selected account `f1346a31cbca`. The nearby main-BAP `0x2b`
+responses are endpoint-free status payloads, not the 60-byte peer/security
+records that trigger bdDTLS UDP. Treat this as evidence that a Tower load can
+enter a no-external-UDP branch where activity state is carried by BAP
+`0x08/0x09`, not by peer UDP. The replay alias `tower-solo-20260601` points at
+a derived JSONL in the same capture directory that removes the first peerful
+Tower attempt and makes this zero-token `0x10` branch the next replayed Tower
+launch.
+
+A custom-server hardware run in `captures/ps3/traffic/20260601-205520` reached
+the local activity TCP endpoint (`192.168.1.196:30001`), but the PS3 closed the
+socket before sending any activity BAP frames. The main BAP log showed the
+server sending the post-`0x11` `0x7b` tail immediately after the endpoint
+handoff, whereas the retail solo branch delays those frames until after
+activity connection setup. Treat that run as evidence that cross-connection
+ordering matters; current custom-server Tower runs should enable
+`-bap-replay-suppress-launch-skipped-promotion`.
+
+The follow-up hardware run in `captures/ps3/traffic/20260601-210340` got past
+that boundary: the activity TCP connection performed clear preface/login,
+`0x06/0x07`, and a large selected-account `0x08/0x09` exchange. There was still
+no world UDP beyond local Demonware NAT keepalives. The next failure was main
+BAP `0xab` with `NO CONNECTION` after the first orbit-to-Tower ship animation.
+The replay had held the deferred main `0x7b` tail until a later main `0x02be`
+poll; retail sends the initial `ctx32`-`ctx35` tail earlier, during the
+activity setup window, and reserves `ctx36` for the later `0x02be` response.
+The fixed `-bap-replay-endpoint-launch-tail-delay 2500ms` probe then regressed
+hardware runs `captures/ps3/traffic/20260601-211244` and
+`captures/ps3/traffic/20260601-211448`: the timer released the `ctx32`-`ctx35`
+tail before the activity stream reached the matching phase, and the main
+connection reported `NO CONNECTION` shortly afterward. Treat timer release as
+an opt-in diagnostic only; the durable fix likely needs event-driven
+cross-connection coordination keyed by activity selected-account progress. That
+coordination is now implemented for the default custom-server path: all BAP
+listeners share one replay coordinator, the main connection registers the
+deferred `ctx32`-`ctx35` launch tail after `0x11`, and the activity connection
+releases it when the early selected-account stream reaches the small `0x0b`
+state row followed by `0x02`. This places the main tail in the retail-observed
+window after the activity `0x25` burst has progressed past contexts `10`-`12`
+and before the later `0x12`/client `0x30` phase. If that marker is not reached,
+the coordinator falls back to the older main `0x02be`/launch-status release
+boundary.
+
 Current capture action correlation is mostly negative:
 
+- Custom-server hardware run `captures/ps3/traffic/20260601-212932` used that
+  event-driven coordinator. It released the deferred main `ctx32`-`ctx35` tail
+  from the activity selected-account marker, but the client still sent main
+  BAP `0xab` with `NO CONNECTION` about `130ms` later. The pcap contains only
+  local 29-byte Demonware/NAT keepalives plus DNS, with no tokenized world UDP
+  attempt. Treat this as evidence that the current early porpoise is caused by
+  replayed BAP tail payload/order semantics, not by missing UDP world-server
+  capture. Follow-up custom-server runs isolated the immediate trigger to the
+  non-empty deferred launch tail: `20260601-213956` with tail frame limit `0`
+  avoided the early porpoise and progressed to a later main
+  `0x02be`/black-screen failure, while `20260601-214219` with limit `1`
+  reproduced the early porpoise after sending only `ctx32`. That frame is
+  `0x7b` parent type `2`, sequence `0x35`, child
+  `0xe274e8af/0x200000000ef35ec8`, body `600040`. Run `20260601-215237` then
+  skipped `ctx32` and sent `ctx33`-`ctx35`, but still hit the same early main
+  `0xab` `NO CONNECTION` branch. No tested non-empty launch-tail subset is safe
+  yet. Dropping the tail with `20260601-213956` moved the failure later and
+  exposed a selected-account branch mismatch before the main `0x02be` failure:
+  local activity traffic takes a valid retail-like `03 11 25 16 15 ...`
+  branch, but the current derived solo replay source is the later
+  no-`0x16` branch (`03 11 25 15 25 30 ...`). This makes branch-consistent
+  BAP state generation/replay higher priority than further UDP probing for the
+  current black-screen failure.
 - Intro mission action timestamps in `20260528-235922` have no matching UDP
   packets; that mission appears local/offline-like for the logged movement,
   crouch, sprint, shot, melee, reload, and jump windows.

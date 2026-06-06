@@ -2993,3 +2993,1290 @@ uv run tools/rpcs3ctl.py start \
     cross-kind progress and exposes the same blocker: the local no-peer
     selected-account branch does not generate the state transition that makes
     Tower render.
+
+## 2026-06-01 Addendum: Scripted Baseline Rerun After Input-Driver Check
+
+- Input correction:
+  - Increased the character-select `wait_image` timeout in
+    `tools/input_examples/select_titan_launch_tower.yml` from 180s to 300s.
+    The valid rerun reached character select after 86.674s; the earlier
+    `probe-defer` attempt timed out while still on a black spinner and is not a
+    Tower verdict.
+- Valid scripted rerun:
+  - Server log:
+    `.d1/runlogs/server-tower-20260601-scripted-baseline-rerun-8443.log`.
+  - Flow output:
+    `.d1/runlogs/flow-tower-20260601-scripted-baseline-rerun-8443/`.
+  - Analyzer output:
+    `.d1/runlogs/analyze-selected-scripted-baseline-rerun-8443.txt`.
+  - Current screenshot:
+    `.d1/runlogs/scripted-baseline-rerun-current-after-flow.png`.
+  - Flow summary was `status: ok`; no manual input was used. The flow reached
+    title, character select, Director, destination map, Tower Launch, and the
+    5s/25s/45s post-launch screenshot checkpoints.
+- Result:
+  - The 45s and post-flow screenshots remained black. Tower did not render.
+  - The user-visible result remained black loading/contacting-server behavior
+    followed by `weasel`.
+- Packet boundary:
+  - Main BAP advertised the rewritten activity endpoint and rewrote peer UDP
+    endpoint pushes to `none` as expected.
+  - Activity BAP connected and stayed alive into the selected-account loop.
+  - Live selected-account kinds were:
+    `03 11 25 0c 0d 0d 0d 15 25 15 0f 0f 0f 0f 0f 25 13 15 25 0d 0f 25 0f 15 0f 0f 15 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 25 0f 0f 0f 0f 0f 0f 0f 2f 0f 0f 0f 0f 0f 0f 0f 25 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 0f 25 0f 0f 0f`.
+  - Analyzer best match was still weak: May 29 connection 1 with exact prefix
+    `3` and edit-distance score `38`. Hardware then proceeds into
+    `0x16`/`0x15`/`0x30`/`0x23`-heavy state traffic, while the local no-peer
+    branch inserts `0x0c`/`0x0d` probes and collapses into repeated `0x0f`
+    polling with periodic `0x25`.
+- Interpretation:
+  - Input automation is not the current blocker. The deterministic YAML flow is
+    able to select Titan, open destinations, choose Tower, and launch.
+  - The active blocker remains semantic selected-account/no-peer activity
+    state generation. Broad replay grafting keeps the sockets alive longer but
+    still does not produce the client state transition needed for Tower render.
+
+## 2026-06-01 Addendum: Selected-Account `0x16` Direction And Probe-Defer Control
+
+- Direction check:
+  - The Tower-branch selected-account `0x16` discussed in analyzer sequences is
+    a client `0x08` request kind, not a server-initiated `0x09` response kind.
+  - In May 29 Tower activity connection 1 and 2, the early sequence is
+    `03 11 25 16 ...`, and the `0x16` request has no immediate server response
+    burst.
+  - This is separate from top-level BAP packet ID `0x16`, which is the normal
+    server reply ID for top-level BAP `0x15`.
+- Clean probe-defer run:
+  - Server log:
+    `.d1/runlogs/server-tower-20260601-probe-defer-clean-8443.log`.
+  - Flow output:
+    `.d1/runlogs/flow-tower-20260601-probe-defer-clean-8443/`.
+  - Analyzer output:
+    `.d1/runlogs/analyze-selected-probe-defer-clean-8443.txt`.
+  - Current screenshot:
+    `.d1/runlogs/probe-defer-clean-current-after-flow.png`.
+  - The deterministic YAML flow completed with `status: ok` and reached Tower
+    Launch plus the 5s/25s/45s post-launch screenshots.
+- Result:
+  - Deferring `0x0c`/`0x0d` selected-account probe responses did not make the
+    client emit the hardware `0x16` request. The local activity sequence was:
+    `03 11 25 0c 0d 0d 0d 15 25 15 0f 0f 0f 0f 0f 25 13 15 25 0d 25 0f 0f 15 0f 0f 15 0f 0f 0f 0f 0f 0f 0f 0f 25 0f 0f 0f 0f`.
+  - The current screenshot remained a plain black loading screen.
+- Interpretation:
+  - Timed injection of selected-account `0x16` is not supported by capture
+    evidence: the client is expected to generate that request after earlier
+    state, and the server should not send it as an unsolicited `0x09` row.
+  - The first local divergence still happens immediately after the early
+    `0x25` response. Because that same `0x25` response shape is replayed in
+    both hardware and local runs, the likely missing input is earlier/session
+    state affected by the no-peer endpoint rewrite, not the minimal probe
+    statuses themselves.
+  - Next useful work is to compare the exact state/endpoint fields that precede
+    the hardware `0x16` request against the local no-peer `0x0c`/`0x0d` probe
+    bodies, then synthesize a no-peer-compatible selected-account state row
+    rather than force a client request kind from the server.
+
+## 2026-06-01 Addendum: Packet Diff Tooling Masking Risks
+
+- Reviewed `tools/analyze_selected_account.py` and `tools/diff_bap_capture.py`
+  after asking where trace diffing could hide a real divergence.
+- Fixed selected-account request/response parsing in
+  `tools/analyze_selected_account.py`:
+  - The old parser treated every byte after offset 17 as body bytes.
+  - In practice selected-account rows have a declared body length followed by a
+    four-byte trailer. Many rows were therefore shown as `body_len =
+    declared_len + 4`, hiding selector/trailer drift.
+  - The analyzer now prints declared body length, body hash/head/tail, trailer
+    length, and trailer bytes separately.
+- Added `--events` to `tools/analyze_selected_account.py`:
+  - The normal view still groups server `0x09` rows under the most recent
+    client `0x08` request for convenience.
+  - The new event view prints chronological `0x08`/`0x09` rows without
+    inferring request/response ownership, so delayed bursts or unsolicited rows
+    are visible.
+- Fixed default capture compare behavior in `tools/diff_bap_capture.py`:
+  - The old `HEARTBEAT_IDS` set included selected-account `0x08`/`0x09`, so
+    `compare` omitted the current Tower branch-controlling traffic unless
+    `--include-heartbeats` was manually passed.
+  - `compare` now excludes only `0xfa`/`0xfb` keepalives by default and includes
+    selected-account rows unless `--exclude-selected-account` is passed.
+  - Strict signatures now include payload hashes/heads for non-`0x7b`/`0x0a`
+    packets such as `0x2a`, `0x2b`, and `0xab`; previously same-id/same-length
+    packets could compare equal even when their bodies differed.
+  - Count diffs now include selected-account request/response kind counters.
+- Verification/artifacts:
+  - `uv run python -m py_compile tools/analyze_selected_account.py tools/diff_bap_capture.py`
+    passed.
+  - Updated selected-account compare:
+    `.d1/runlogs/analyze-selected-probe-defer-clean-8443.v2.txt`.
+  - Chronological selected-account event view:
+    `.d1/runlogs/analyze-selected-probe-defer-clean-8443.events.txt`.
+- Immediate observation from the v2 analyzer:
+  - The clean probe-defer run still has kind and shape prefix `3` against May
+    29 Tower activity connections 1 and 2, then diverges into local
+    `0x0c`/`0x0d` probe rows instead of hardware client request `0x16`.
+  - The new body/trailer split makes it clearer that many low-level selectors
+    live in the four-byte trailer, not the declared body.
+
+## 2026-06-01 Addendum: Physical PS3 Porpoise and Activity-State Endpoint Leak
+
+- Ran the custom local-server path on physical PS3 using the new capture helper.
+  The run landed in `captures/ps3/traffic/20260601-194301`.
+- User-visible result:
+  - Real hardware showed full director/menu graphics, including the background
+    and ship animation, before failing with Porpoise.
+  - This differs from the local RPCS3 black-background/hang behavior and makes
+    the black rendering path look emulator-specific rather than a definitive
+    server-state signal.
+- Network evidence:
+  - The server log showed `peer_udp_endpoint_rewritten=true` for the launch
+    subtype-1 `0x2b`, so the no-peer rewrite did apply at that boundary.
+  - The replayed `0x12d` activity-state payloads still contained captured bytes
+    `03 ed f6 cd`, which is `3.237.246.205`.
+  - The pcap showed the PS3 sending repeated UDP traffic to
+    `3.237.246.205:3074` with no inbound replies.
+  - The final client `0xab` report contained repeated `NO CONNECTION` text.
+- Interpretation:
+  - The current Tower blocker is not just `0x2b` peer-record shape. At least
+    one world/peer endpoint is also carried in direct `0x12d` activity-state
+    pushes, so no-peer mode must neutralize those fields too.
+- Code change:
+  - Extended `rewriteCaptureReplayPeerUDPEndpoint` to handle captured 116-byte
+    `0x12d` activity-state payloads.
+  - Concrete `-bap-replay-peer-udp-endpoint ip:port` rewrites the two
+    endpoint-looking socket fields plus the tail IP.
+  - `none`/`empty`/`zero` clears those fields so captured external UDP
+    endpoints do not leak into local-server runs.
+  - Added the same rewrite to the forced replay send path and logged
+    `peer_udp_endpoint_rewritten` there.
+- Verification:
+  - `go test ./internal/bap`
+  - `go test ./...`
+- Next hardware check:
+  - Re-run the physical PS3 custom-server capture.
+  - Confirm `peer_udp_endpoint_rewritten=true` on replayed `0x12d`
+    activity-state frames.
+  - Confirm the pcap no longer contains PS3 UDP to `3.237.246.205:3074`.
+
+## 2026-06-01 Addendum: Physical PS3 No-World Follow-Up
+
+- Follow-up custom local-server run landed in
+  `captures/ps3/traffic/20260601-195619`.
+- Server command:
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-activity-endpoint 192.168.1.196:30001`
+  - `-bap-replay-activity-capture tower-launch-20260529`
+  - `-bap-replay-activity-connection 1`
+  - `-bap-replay-activity-selected-account-terminal minimal-poll-post15-state`
+- Endpoint rewrite result:
+  - Main BAP replayed three direct `0x12d` activity-state frames with
+    `peer_udp_endpoint_rewritten=true`.
+  - Their payload tails changed from captured `03edf6cd` to `00000000`.
+  - `tools/probe_udp_capture.py` showed no UDP conversation with
+    `3.237.246.205:3074`.
+- Pcap result:
+  - 73 UDP packets total.
+  - Only local DNS, multicast, and local Demonware/NAT keepalive traffic
+    remained.
+  - Non-DNS/non-multicast UDP was limited to:
+    - `192.168.1.195:3074 <-> 192.168.1.196:3074`
+    - `192.168.1.195:3074 <-> 192.168.1.196:3075`
+  - There was no client attempt to start a world/bdDTLS UDP stream after the
+    zeroed activity-state endpoint.
+- Visible/user result:
+  - Real PS3 still failed with Porpoise at the same visual spot.
+- Main BAP status reports:
+  - Client sent `0xab` status reports containing `NO CONNECTION`.
+  - The later report referenced `192.168.1.196:7501`, not the old AWS
+    endpoint, which supports that this is now a no-usable-connection state
+    rather than a stale endpoint leak.
+- Activity BAP result:
+  - Activity connection selected port `30001` and replay connection index `1`.
+  - The selected-account stream reached the hardware-like early branch:
+    `03 11 25 0d 0d 16 15 25 0f...`.
+  - This differs from the older RPCS3 no-peer runs that failed to emit kind
+    `0x16`, so the missing-`0x16` divergence is not the physical PS3 blocker.
+- Interpretation:
+  - The `0x12d` endpoint rewrite fix worked.
+  - `none` mode suppresses the stale worldserver endpoint but does not cause
+    the client to become or find a world host.
+  - The remaining Tower blocker is stateful world/activity session setup after
+    endpoint selection. Either the server must provide a valid world endpoint
+    and implement enough UDP/bdDTLS/world traffic, or the replay/state layer
+    must synthesize a no-world/no-peer activity state that the retail client
+    accepts without a live world connection.
+
+### 2026-06-01 addendum: split player peers from activity/world endpoint
+
+- Clarified endpoint ownership:
+  - Captured `0x2b` peer records represent player/NAT-punched P2P endpoints,
+    not the observed AWS world endpoint.
+  - The AWS-like endpoint `3.237.246.205:3074` appears in replayed `0x12d`
+    activity-state payloads.
+- Updated the server and PS3 custom-server capture helper so the policies are
+  independent:
+  - `-bap-replay-peer-udp-endpoint none` suppresses only `0x2b` player peer
+    records.
+  - `-bap-replay-activity-state-udp-endpoint <listen-ip>:3074` rewrites the
+    `0x12d` activity/world endpoint to the Mac.
+- Verified the dry-run command for `listen-ip=192.168.1.196` now launches
+  `.d1/bin/d1-server-current` with both flags in that hybrid configuration and
+  includes `192.168.1.196:3074` in the local UDP listeners.
+
+### 2026-06-01 addendum: world UDP reaches local listener
+
+- Hardware run landed in `captures/ps3/traffic/20260601-201147`.
+- Server command used the intended hybrid endpoint mode:
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-activity-state-udp-endpoint 192.168.1.196:3074`
+- Result:
+  - The pcap contains 45 packets from `192.168.1.195:1001` to
+    `192.168.1.196:3074`, all 78 bytes, with no replies.
+  - These log as `stun packet ignored` only because the current local listener
+    on `3074` is the STUN/NAT stub.
+  - The 78-byte payloads are not STUN and are distinct from the low-entropy
+    Demonware NAT traversal keepalives from `192.168.1.195:3074`.
+- Strong correlation:
+  - The first rewritten `0x12d` activity-state frame has payload tail
+    `... c0 a8 01 c4 50 ca aa 8d`, and the first UDP payload starts with
+    `50 ca aa 8d`.
+  - A later rewritten `0x12d` has payload tail
+    `... c0 a8 01 c4 be f7 de d7`, and the repeated UDP payloads start with
+    `be f7 de d7` followed by an incrementing byte.
+- Interpretation:
+  - Rewriting the `0x12d` activity/world endpoint successfully redirected the
+    client to the Mac.
+  - `0x12d` appears to carry both the world UDP IP and per-flow token/cookie
+    material used by the client's first UDP packets.
+  - Next work should use a dedicated world UDP listener/parser instead of
+    routing this port through the STUN stub, then compare against retail Tower
+    captures to identify the required server response.
+
+### 2026-06-01 addendum: world UDP listener and peer bdDTLS probe mode
+
+- Added `-world-udp` to `cmd/d1-server`.
+  - The listener uses the existing UDP/Demonware handler but labels the socket
+    as `world/udp`.
+  - Tokenized 78-byte `0x12d` activity/world packets are now logged as
+    `world activity udp packet` with token, counter byte, payload hash, head,
+    tail, and full hex.
+  - Known Demonware NAT traversal and bdDTLS packets still fall back to the
+    existing handler on the same socket.
+- Updated `tools/ps3_custom_server_capture.py`:
+  - The local `0x12d` world UDP port is removed from generic `-stun`.
+  - The server command now passes `-world-udp <listen-ip>:3074`.
+  - Added `--peer-bddtls-probe`, which rewrites `0x2b` player peer endpoints
+    to the local `0x12d` world UDP endpoint instead of using the default
+    `0x2b none` policy.
+- Intended next hardware run:
+  - Default mode remains useful for no-peer Tower replay and world-token
+    logging.
+  - `--peer-bddtls-probe` is the focused key-exchange diagnostic. It should make
+    the real PS3 send the known Demonware `0x0d`/`0x28`/`0x01`/`0x03` peer
+    handshake to the Mac. Watch for `demonware bddtls init ack`,
+    `demonware bddtls cookie ack`, `demonware bddtls key candidates derived`,
+    and possibly `demonware bddtls data decrypted`.
+- Verification:
+  - `go test ./internal/stun ./cmd/d1-server`
+  - `python3 -m py_compile tools/ps3_custom_server_capture.py`
+  - Dry-run command for `--peer-bddtls-probe` showed `-stun
+    192.168.1.196:3478,192.168.1.196:3075`, `-world-udp
+    192.168.1.196:3074`, and `-bap-replay-peer-udp-endpoint
+    192.168.1.196:3074`.
+  - Rebuilt `.d1/bin/d1-server-current`.
+
+### 2026-06-01 addendum: remove 0x2b probe conflation
+
+- Corrected the diagnostic direction:
+  - The AWS-like world endpoint is observed in `0x12d` activity-state payloads,
+    not in captured `0x2b` peer records.
+  - Captured `0x2b` records should stay suppressed with
+    `-bap-replay-peer-udp-endpoint none` for the current Tower/world work.
+- Removed `--peer-bddtls-probe` from `tools/ps3_custom_server_capture.py` so the
+  helper no longer provides a shortcut that rewrites `0x2b` to the local world
+  endpoint.
+- Kept `-world-udp <listen-ip>:3074` and
+  `-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`; those are the
+  relevant knobs for capturing the `0x12d` tokenized world UDP traffic.
+
+### 2026-06-01 addendum: world UDP listener capture
+
+- Hardware run landed in `captures/ps3/traffic/20260601-202630`.
+- Server command used the corrected split:
+  - `-stun 192.168.1.196:3478,192.168.1.196:3075`
+  - `-world-udp 192.168.1.196:3074`
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-activity-state-udp-endpoint 192.168.1.196:3074`
+- Listener setup:
+  - Log shows `scheme=world/udp addr=192.168.1.196:3074`.
+  - No `unsupported message type 0xbef7`/STUN misclassification appeared.
+- BAP activity-state rewrite:
+  - Three replayed `0x12d` activity-state frames had
+    `peer_udp_endpoint_rewritten=true`.
+  - Context 46 tail ended in local IP plus token `50caaa8d`.
+  - Context 68 tail ended in local IP plus token `fc6c8d16`.
+  - Context 79 tail ended in local IP plus token `bef7ded7`.
+- Pcap result from `tools/probe_udp_capture.py`:
+  - 42 UDP packets total.
+  - `192.168.1.195:1001 <-> 192.168.1.196:3074`: 30 packets, all PS3-to-Mac,
+    2340 bytes, first `20:28:41.022`, last `20:28:55.536`.
+  - `192.168.1.195:3074 <-> 192.168.1.196:3074`: 10 low-entropy Demonware NAT
+    traversal keepalives, all PS3-to-Mac.
+  - Local DNS had only one query, for `www2.signon.gravityshavings.net`.
+- World UDP shape:
+  - The first 78-byte world packet starts with `50caaa8d` and follows the
+    context-46 `0x12d` token.
+  - The repeated 78-byte stream starts with `bef7ded7`, then an incrementing
+    byte from `0x45` upward at roughly 500 ms cadence.
+  - The repeated packets have stable bytes after the counter:
+    `a706413f59cdf0`.
+  - No packet for token `fc6c8d16` was observed.
+- Disconnect:
+  - The activity BAP client disconnected at `20:28:46.093`, about five seconds
+    after the repeated `bef7ded7` stream began.
+  - UDP packets continued after the BAP disconnect through at least
+    `20:28:55.536`, so the client keeps sending the world-token flow briefly
+    even after closing BAP.
+- Interpretation:
+  - The corrected `0x2b none` plus `0x12d` local world rewrite is working.
+  - This is not a `0x2b`/player-peer problem in this run.
+  - The current blocker is that the local world UDP listener only logs the
+    tokenized activity packets; it does not generate the expected response or
+    derive/decrypt any world-session traffic yet.
+
+### 2026-06-01 addendum: solo Tower replay profile
+
+- Re-examined retail capture `captures/ps3/traffic/20260601-195044` around the
+  second Tower load at roughly `19:54`.
+- Key differential:
+  - The first Tower attempt in the capture advertises a peer and opens external
+    UDP.
+  - The later Tower attempt has endpoint-free subtype-1 `0x2b` statuses, no
+    `0x12d` activity-state endpoint, no external UDP, an all-zero main BAP
+    `0x10` handoff request, and a fresh activity BAP connection that starts
+    with `0x06/0x07`.
+- Added derived replay
+  `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`.
+  It keeps main connection events through frame order `233`, drops the first
+  peerful Tower/activity branch, resumes main connection at frame order `2207`,
+  and keeps the original second activity connection.
+- Added aliases:
+  - `tower-solo-20260601` for the derived no-external-UDP Tower branch.
+  - `tower-solo-raw-20260601` for the unfiltered retail capture.
+- Updated `tools/ps3_custom_server_capture.py` defaults to use
+  `tower-solo-20260601` for both main and activity replay, with activity
+  connection `1`. Keep `-bap-replay-peer-udp-endpoint none`.
+- Interpretation:
+  - Current Tower work should replay the concrete retail zero-token branch
+    instead of trying to mutate the older May 29 peerful branch into solo/world
+    mode.
+
+### 2026-06-01 addendum: custom-server solo branch died before activity BAP setup
+
+- Hardware custom-server run landed in `captures/ps3/traffic/20260601-205520`.
+- The helper command used the intended new replay inputs:
+  - `-bap-replay-capture tower-solo-20260601`
+  - `-bap-replay-activity-capture tower-solo-20260601`
+  - `-bap-replay-activity-connection 1`
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-activity-state-udp-endpoint 192.168.1.196:3074`
+  - `-world-udp 192.168.1.196:3074`
+- Pcap result:
+  - The PS3 opened the rewritten local activity TCP endpoint
+    `192.168.1.196:30001` at `20:57:11.370`.
+  - It sent no TCP payload on that socket and closed it at `20:57:11.402`.
+  - No external/world UDP packets were observed in this run; UDP was limited to
+    local 29-byte Demonware/NAT keepalives plus DNS.
+- Main BAP ordering in the failed run:
+  - At `20:57:11.269`, the client sent the all-zero `0x10` endpoint request.
+  - The server replied `0x11` with the local activity endpoint and immediately
+    sent four main-connection `0x7b` record-list frames.
+  - After the activity socket closed, the client sent a main `0xab` status
+    report containing `NO CONNECTION` and the local endpoint address.
+- Retail solo-branch comparison from
+  `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`:
+  - Main BAP `0x10 -> 0x11` occurs around `19:54:01.556`.
+  - The activity connection then performs `0x1e/0x1f`, `0x19/0x1a`, and
+    `0x06/0x07`.
+  - The nearby main-connection `0x7b` tail is delayed until after the activity
+    connection has started, around `19:54:04.219`.
+- Interpretation:
+  - This failure is not the stale AWS/world-UDP issue; the client reached our
+    local activity TCP endpoint.
+  - The likely blocker is cross-connection replay ordering. The local server
+    sent the post-handoff main `0x7b` tail too early, before activity BAP setup.
+  - Updated `tools/ps3_custom_server_capture.py` to pass
+    `-bap-replay-suppress-launch-skipped-promotion` by default. This reuses the
+    existing replay behavior that defers the post-`0x11` `0x7b`/`0x12d` tail
+    until the later launch poll/status boundary.
+
+### 2026-06-01 addendum: activity BAP starts, but deferred main tail is too late
+
+- Hardware custom-server run landed in `captures/ps3/traffic/20260601-210340`.
+- Server command included:
+  - `-bap-replay-capture tower-solo-20260601`
+  - `-bap-replay-activity-capture tower-solo-20260601`
+  - `-bap-replay-activity-connection 1`
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-suppress-launch-skipped-promotion`
+- Result:
+  - The PS3 got past the previous failure. Activity TCP `192.168.1.196:30001`
+    opened and carried clear BAP preface/login, encrypted `0x06/0x07`, and a
+    large selected-account `0x08/0x09` stream.
+  - The pcap had no world UDP beyond local 29-byte Demonware/NAT keepalives.
+  - The failure became main BAP `0xab` with `NO CONNECTION`, followed by
+    porpoise. This matches the user's visual report that the first ship
+    animation finished before the disconnect.
+- Retail comparison:
+  - In `captures/ps3/traffic/20260601-195044`, the solo branch sends main
+    `0x10 -> 0x11`, then activity preface/login, `0x06/0x07`, and early
+    selected-account setup.
+  - Retail then sends main `0x7b` contexts `32` through `35` during that
+    activity setup window.
+  - Retail keeps context `36` paired with the later main `0x02be`/`0x0b`
+    response.
+- Local divergence:
+  - The previous fix held contexts `32` through `35`, but released them only
+    when the later main `0x02be` arrived.
+  - That made the local server send contexts `32` through `36` together roughly
+    nine seconds after `0x11`, instead of sending `32` through `35` early and
+    preserving `36` for the `0x02be` response.
+- Change:
+  - Added `-bap-replay-endpoint-launch-tail-delay`.
+  - When non-zero, the main replay takes the deferred post-`0x11` launch tail
+    and sends it by timer as server-initiated encrypted frames.
+  - Updated `tools/ps3_custom_server_capture.py` to pass
+    `-bap-replay-endpoint-launch-tail-delay 2500ms` by default.
+  - Rebuilt `.d1/bin/d1-server-current`.
+- Verification:
+  - Added a regression test that the timer can take the deferred launch tail
+    before a later `0x02be`, leaving that `0x02be` with only its own `0x0b`.
+  - `python3 -m py_compile tools/ps3_custom_server_capture.py`
+  - `go test ./internal/bap`
+  - `go test ./...`
+  - `go build -o .d1/bin/d1-server-current ./cmd/d1-server`
+
+### 2026-06-01 addendum: fixed endpoint-tail timer regressed hardware runs
+
+- Hardware custom-server runs inspected:
+  - `captures/ps3/traffic/20260601-211244`
+  - `captures/ps3/traffic/20260601-211448`
+- Both runs used the new default `-bap-replay-endpoint-launch-tail-delay 2500ms`.
+- `20260601-211244` observations:
+  - Main BAP `0x10` arrived at `21:14:29.746`; the server replied `0x11` and
+    scheduled a 2.5s deferred endpoint launch tail.
+  - The timer fired at `21:14:32.248` and sent only contexts `32` through `35`
+    as intended.
+  - The client sent a main `0xab` status report containing `NO CONNECTION` at
+    `21:14:32.383`, about 135 ms after the timer release.
+  - Activity TCP carried preface/login, `0x06/0x07`, and selected-account
+    traffic, but the stream ended around context `11`, far short of the context
+    `21` reached in `20260601-210340`.
+  - UDP remained negative evidence: only local 29-byte Demonware/NAT keepalives
+    plus DNS, with no world UDP handshake.
+- `20260601-211448` repeated the same timer/failure shape:
+  - Timer scheduled at `21:16:34.873`.
+  - Contexts `32` through `35` sent at `21:16:37.376`.
+  - Activity socket closed at `21:16:37.675`; main BAP later disconnected after
+    the same `NO CONNECTION` status path.
+- Interpretation:
+  - The timer implementation works mechanically, but fixed-time release is too
+    brittle to be the default baseline. Depending on run timing, it can fire
+    before the activity selected-account stream reaches the retail-matching
+    phase and produces an earlier `NO CONNECTION` collapse.
+  - Keep `-bap-replay-endpoint-launch-tail-delay` available as an opt-in probe,
+    but leave it disabled by default in `tools/ps3_custom_server_capture.py`.
+  - The likely durable fix is event-driven cross-connection coordination:
+    release main contexts `32` through `35` when activity BAP reaches a known
+    selected-account progress marker, not a wall-clock delay after `0x11`.
+- Change:
+  - Changed `DEFAULT_ENDPOINT_LAUNCH_TAIL_DELAY` in
+    `tools/ps3_custom_server_capture.py` from `2500ms` to `0`.
+  - Updated `tools/README.md`, `notes/private-server.md`, and
+    `notes/network-observations.md` so the timer is documented as opt-in only.
+
+### 2026-06-01 addendum: event-driven cross-connection launch-tail ordering
+
+- Implemented a shared BAP replay coordinator for the default no-peer Tower
+  path.
+- Code changes:
+  - Added `internal/bap/replay_coordinator.go`.
+  - `cmd/d1-server` now creates one `bap.ReplayCoordinator` and passes it to
+    every BAP TCP listener, so the main `7501` and activity `30001` sockets can
+    coordinate replay ordering.
+  - Main BAP no longer needs a fixed timer to release the post-`0x11` launch
+    tail. When the main connection sends `0x11`, it takes the deferred
+    `ctx32`-`ctx35` frames and registers them with the coordinator.
+  - Activity BAP releases that pending main tail when the early
+    selected-account stream reaches the retail marker: a small response kind
+    `0x0b` followed by response kind `0x02`. In the retail solo branch, this is
+    the point immediately before the main tail appears and before the later
+    selected-account `0x12`/client `0x30` phase.
+  - If that marker never arrives, the coordinator falls back to releasing at
+    the older main `0x02be`/launch-status poll boundary.
+- Expected next-run log markers:
+  - `bap capture replay coordinated endpoint launch tail registered`
+  - `bap capture replay coordinated endpoint launch tail released`
+    with `reason=activity-selected-account-marker`
+  - replayed main frames with `send_reason=activity-selected-account-ordering`
+- Verification:
+  - `go test ./internal/bap`
+  - `go test ./...`
+  - `go build -o .d1/bin/d1-server-current ./cmd/d1-server`
+
+### 2026-06-01 addendum: event-driven tail release still early-porpoises
+
+- Hardware custom-server run inspected:
+  - `captures/ps3/traffic/20260601-212932`
+- Metadata confirmed the intended default command:
+  - `.d1/bin/d1-server-current`
+  - `-bap-replay-capture tower-solo-20260601`
+  - `-bap-replay-activity-capture tower-solo-20260601`
+  - `-bap-replay-activity-connection 1`
+  - `-bap-replay-peer-udp-endpoint none`
+  - `-bap-replay-activity-state-udp-endpoint 192.168.1.196:3074`
+  - `-bap-replay-suppress-launch-skipped-promotion`
+  - no fixed `-bap-replay-endpoint-launch-tail-delay`
+- Main BAP observations:
+  - Main connection `192.168.1.195:50386` sent `0x10` at `21:31:15.503`.
+  - Server replied `0x11` at `21:31:15.504` and registered four deferred tail
+    frames.
+- Activity BAP observations:
+  - Activity connection `192.168.1.195:50385` opened at `21:31:15.608`.
+  - It progressed through clear preface/login, `0x06/0x07`, and
+    selected-account traffic.
+  - It emitted a selected-account `0x16` request at `21:31:16.805`; the server
+    deferred it, matching the expected no-response shape.
+  - The activity marker fired at `21:31:16.874` after the small kind-`0x0b`
+    row and following kind-`0x02` row.
+- Coordinator behavior:
+  - Log marker `bap capture replay coordinated endpoint launch tail released`
+    had `reason=activity-selected-account-marker`, `selected_account_context=12`.
+  - The main connection immediately sent tail contexts `32` through `35` with
+    `send_reason=activity-selected-account-ordering`.
+- Failure:
+  - Main BAP received client `0xab` context `32` at `21:31:17.006`, about
+    `130ms` after the coordinated tail. The plaintext includes `NO CONNECTION`.
+  - Activity BAP was still progressing briefly at the same time, including
+    selected-account kind `0x30`, `0x25`, and `0x0e` requests.
+  - The activity socket closed at `21:31:17.170`; main BAP disconnected at
+    `21:31:22.009`.
+- UDP check:
+  - `tools/probe_udp_capture.py` reported only nine UDP packets: seven local
+    29-byte Demonware/NAT keepalives from PS3 `3074` to Mac `3074`, plus DNS.
+  - There was no world/activity UDP attempt in the failure window.
+- Interpretation:
+  - The cross-connection ordering fix works mechanically and no longer blocks
+    the activity selected-account stream before `0x16`.
+  - The remaining early porpoise is likely triggered by the content or state
+    alignment of the main tail frames `ctx32`-`ctx35`, not by timer placement
+    or missing UDP.
+- Diagnostic change:
+  - Added `-bap-replay-endpoint-launch-tail-frame-limit`.
+  - Added `--endpoint-launch-tail-frame-limit` to
+    `tools/ps3_custom_server_capture.py`.
+  - `-1` sends all deferred tail frames, `0` drops them, positive values send
+    only the first `N` frames. This supports hardware bisection of contexts
+    `32`-`35`.
+
+### 2026-06-01 addendum: tail-frame bisection isolated early trigger
+
+- Hardware custom-server runs inspected:
+  - `captures/ps3/traffic/20260601-213956`
+  - `captures/ps3/traffic/20260601-214219`
+- `20260601-213956` used `--endpoint-launch-tail-frame-limit 0`.
+  - Main `0x10 -> 0x11` happened at `21:41:39.239`.
+  - Server logged `bap capture replay deferred endpoint launch tail dropped by
+    frame limit` with `frame_count=4`.
+  - Activity BAP progressed far past the early marker, reaching
+    selected-account requests through context `20`.
+  - Main later sent generated-completion request token `0x02be` at
+    `21:41:48.049`; server replied with replay `ctx36` plus generated
+    completion response.
+  - Main then sent `0xab` `NO CONNECTION` at `21:41:48.183`, and the activity
+    socket closed shortly afterward. This matches the user's visual report:
+    not the immediate/early porpoise, but a later black-screen failure after
+    the first ship animation.
+- `20260601-214219` used `--endpoint-launch-tail-frame-limit 1`.
+  - Main `0x10 -> 0x11` happened at `21:44:10.427`.
+  - The tail limiter kept only the first deferred frame.
+  - Activity released the coordinated tail at `21:44:11.798`.
+  - Server sent only main `ctx32` with `send_reason=activity-selected-account-
+    ordering`.
+  - Main sent `0xab` `NO CONNECTION` at `21:44:11.930`, about `130ms` later,
+    reproducing the early porpoise branch.
+- `0x7b` resource analysis of the derived solo Tower branch:
+  - `ctx32` is parent type `2`, parent key `0x4000000007bad13f`, sequence
+    `0x35`, flags `0`, one child.
+  - Child is `token=0xe274e8af`, `key=0x200000000ef35ec8`, body length `3`,
+    body bytes `600040`, SHA prefix `f065bd48`.
+  - Nearby type-2 sequence values in the replay are:
+    - `ctx26` seq `0x32`: body `5fffc0`
+    - `ctx28` seq `0x33`: body `0e161500`
+    - `ctx30` seq `0x34`: body `0e020104`
+    - `ctx32` seq `0x35`: body `600040`
+    - `ctx38` seq `0x36`: body `0e161500`
+    - `ctx41` seq `0x37`: body `0e020104`
+    - `ctx43` seq `0x38`: body `5fffc0`
+    - `ctx45` seq `0x39`: body `0e161500`
+- Interpretation:
+  - The immediate early porpoise is specifically tied to replaying `ctx32`, not
+    to the mere existence of the activity BAP handoff or world UDP.
+  - Dropping the whole tail buys progress but leaves a later state mismatch.
+  - The next diagnostic should skip `ctx32` while still sending `ctx33`-`ctx35`
+    at the activity marker.
+- Change:
+  - Added `-bap-replay-endpoint-launch-tail-frame-skip`.
+  - Added `--endpoint-launch-tail-frame-skip` to
+    `tools/ps3_custom_server_capture.py`.
+  - Use `--endpoint-launch-tail-frame-skip 1` for the next hardware run.
+
+### 2026-06-01 addendum: skip-1 still early-porpoises
+
+- Hardware custom-server run inspected:
+  - `captures/ps3/traffic/20260601-215237`
+- Capture metadata:
+  - `--endpoint-launch-tail-frame-skip 1`
+  - default/unlimited `--endpoint-launch-tail-frame-limit` (`-1`)
+  - `--endpoint-launch-tail-delay 0`
+  - `--peer-udp-endpoint none`
+  - activity state UDP endpoint rewritten to `192.168.1.196:3074`
+- Result:
+  - User reported early `porpoise`; the first ship animation did not finish.
+  - The pcap again contains no world/activity UDP attempt, only the local
+    29-byte Demonware/NAT keepalives plus DNS.
+  - The coordinator released the deferred launch tail at
+    `21:54:21.169` with `frame_count=3` and
+    `reason=activity-selected-account-marker`.
+  - Because `skip=1`, the server sent main `ctx33`, `ctx34`, and `ctx35`, not
+    `ctx32`.
+  - Main BAP sent client `0xab` context `32` at `21:54:21.301`, about `130ms`
+    later. The plaintext status report includes `NO CONNECTION`.
+- Interpretation:
+  - The previous `limit=1` run proved `ctx32` is sufficient to trigger the
+    early branch, but this run disproves `ctx32` as the exclusive cause.
+  - No tested non-empty subset of the deferred activity-marker launch tail is
+    safe so far.
+  - The clean forward-progress configuration remains
+    `--endpoint-launch-tail-frame-limit 0`, which avoids the early branch and
+    exposes the later main `0x02be`/black-screen state mismatch.
+  - If continuing bisection, test the later frames individually:
+    `skip=1,limit=1` for only `ctx33`; `skip=2,limit=1` for only `ctx34`;
+    `skip=3,limit=1` for only `ctx35`.
+
+### 2026-06-01 addendum: schema/Ghidra RE of unsafe launch tail
+
+- Added a local static-schema helper:
+  `tools/decode_bap_schema_bits.py`.
+  - It reads v1.24 inline schema metadata from `.d1/ps3-capture/EBOOT.1.24.elf`
+    through the existing `ElfImageClient`.
+  - It can decode a direct `--payload-hex` or select `0x7b` children from a
+    decrypted BAP JSONL by `--context` and `--child-token`.
+  - It prints field paths, row offsets, presence bits, scalar values, and
+    bias-decoded signed values.
+- Decoded the derived solo Tower branch:
+  `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`.
+- Launch-tail schema results:
+  - `ctx32` child `0xe274e8af`, key `0x200000000ef35ec8`, maps to schema
+    `0x80801810`. Body `600040` sets field `1` at row offset `0x0a` to signed
+    value `1`. Nearby sibling bodies set that same field to `-1` or update a
+    four-byte nested state vector.
+  - `ctx33` child `0xeb4b8439`, key `0x200000000ef35ec8`, maps to
+    `0x80801743 -> 0x80801714`. It updates broad selected-character/activity
+    state, including nested values `1`, `-1`, `-1`, `0`, selected-account-like
+    key `0xf1346a31cbca`, and a nested state value `0x1399`.
+  - `ctx34`/`ctx35` child `0xb5df2907`, key `0x4000000007bad13f`, maps to
+    `0x80801803 -> 0x808018c7`. These update broad account/root state fields:
+    `ctx34` touches fields `23`, `24`, and `25`; `ctx35` touches only field
+    `25`.
+- Ghidra RE results:
+  - `FUN_0047dc04` is the v1.24 `0x7b` child/resource apply path.
+  - After schema decode and row-key verification, it emits internal
+    notification events `0x0a` and sometimes `0x0b`.
+  - `NO CONNECTION` is referenced from the status-report path at `0x00414650`.
+- Interpretation:
+  - The unsafe tail frames are valid row deltas, not malformed packets.
+  - Replaying them at the local no-peer activity marker likely tells the client
+    that an activity/session transition is complete before the matching
+    activity/world state exists. The row notifications then drive connection
+    validation and the client reports `NO CONNECTION`.
+  - The progress configuration remains
+    `--endpoint-launch-tail-frame-limit 0`; that avoids the immediate branch
+    and exposes the later main `0x02be` mismatch.
+  - Future bisection of `ctx33`/`ctx34`/`ctx35` is still useful for attribution,
+    but the higher-value work is to synthesize or correctly gate these state
+    rows rather than replaying any non-empty tail blindly.
+
+### 2026-06-01 addendum: selected-account 0x16 branch mismatch
+
+- Re-ran selected-account comparisons for the cleanest forward-progress custom
+  server path:
+  - `uv run tools/analyze_selected_account.py
+    captures/ps3/traffic/20260601-213956/d1-server.log
+    captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl
+    --compare --events --limit 45`
+  - `uv run tools/analyze_selected_account.py
+    captures/ps3/traffic/20260601-213956/d1-server.log
+    captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl
+    --compare --events --limit 45`
+- `20260601-213956` is the `--endpoint-launch-tail-frame-limit 0` hardware run
+  that avoided the immediate launch-tail `NO CONNECTION` branch and failed
+  later around the main `0x02be`/black-screen boundary.
+- Selected-account branch comparison:
+  - Local activity sequence:
+    `03 11 25 16 15 25 15 0f 0f 0f 25 24 25 15 24 25 0e 15`
+  - Derived solo activity branch (`decrypted_bap_solo_tower_branch.jsonl`,
+    `conn1`):
+    `03 11 25 15 25 30 0f 0f 0f 25 24 13 15 24 15 ...`
+  - Raw retail first Tower activity branch
+    (`20260601-195044/decrypted/decrypted_bap.jsonl`, `conn1`):
+    `03 11 25 16 15 0f 25 15 30 0f 0f 25 24 13 15 ...`
+- Interpretation:
+  - The live local client is not inventing `0x16`; `0x16` appears in real
+    retail Tower activity branches and has no direct server response in the
+    analyzed captures.
+  - The local run matches raw `conn1` for the first five selected-account
+    kinds, but it is not receiving raw `conn1` responses. The current derived
+    solo replay answers the first selected-account `0x25` with
+    `0x01`, `0x02`, and `0x05/115`, whereas raw `conn1` answers the same branch
+    point with only `0x01`/`0x02` before the client sends `0x16`.
+  - That means the current `frame-limit=0` failure is likely a branch-state
+    crossing: live client behavior follows the `0x16` branch, while response
+    rows come from the no-`0x16` solo branch.
+- Local `0x16` body example from `20260601-213956`:
+  `0000000000248d7586d40000e397cf994ae9e8e84000000007bad13f200000000ef35ec8a55363e1`
+  with trailer `65583a7e`.
+  - The body carries the selected account key `0x00248d7586d4`, account/root
+    key `0x4000000007bad13f`, character/activity key
+    `0x200000000ef35ec8`, and a live per-run selector/trailer.
+- Ghidra check:
+  - Rechecked old selected-account trace labels. The old
+    `selected-account-v124` labels remain provisional; several addresses are
+    table/envelope helpers or broad functions, not verified concrete semantic
+    handlers.
+  - `FUN_0025b8b4` reads the selected-account inner kind from payload offset
+    `+9` and explicitly recognizes kinds including `0x16`, `0x25`, `0x2c`,
+    and `0x2d`; this supports the analyzer's fixed-inner-kind model and does
+    not make `0x16` special/error-only.
+  - The apparent `0x0051c2ec` helper only checks the leading payload byte and
+    calls a broader helper path; it should not be treated as a decoded row-kind
+    semantic handler.
+- Next useful experiment:
+  - Use branch-consistent activity selected-account replay as a diagnostic:
+    either replay raw `20260601-195044` activity `conn1` responses for the
+    `0x16` branch, or generate the small early response differences before
+    trying to synthesize the later no-peer branch.
+  - The helper can express that diagnostic without new code. Keep main replay
+    on the derived solo branch, switch only activity replay to the raw first
+    activity connection, and keep the launch tail dropped:
+    `uv run tools/ps3_custom_server_capture.py --listen-ip <mac-ip>
+    --interface <ps3-facing-iface> --activity-capture tower-solo-raw-20260601
+    --activity-connection 1 --endpoint-launch-tail-frame-limit 0`.
+  - Do not spend more cycles on endpoint-tail timers or UDP/world-server probes
+    for this specific `frame-limit=0` black-screen failure until the
+    selected-account branch crossing is tested.
+
+### 2026-06-01 addendum: raw 0x16 branch hardware retest
+
+- Hardware run:
+  `captures/ps3/traffic/20260601-223345`.
+- Capture command options from `capture_metadata.json`:
+  - Main replay: `tower-solo-20260601`.
+  - Activity replay: `tower-solo-raw-20260601`, connection `1`.
+  - Peer UDP endpoint rewrite: `none`.
+  - Activity selected-account terminal mode:
+    `minimal-poll-post15-state`.
+  - Endpoint launch tail frame limit: `0`.
+- User-visible result:
+  - Later than the earlier raw-branch/control runs: the ship flew off, then the
+    client hit `porpoise` before the second loading animation.
+- Pcap result:
+  - No world/activity UDP handshake was visible before the capture truncation.
+  - UDP contained local Demonware/NAT keepalives and DNS. This keeps the
+    immediate blocker on BAP selected-account/activity state, not on a missing
+    world UDP responder for this run.
+- Selected-account activity stream:
+  - Live sequence:
+    `03 11 25 0d 16 15 25 0f 0f 0f 25 13 25 15 25 0e 15 25`.
+  - The first `0x25` now receives the raw-branch `0x01/302`, `0x02/5`
+    response instead of the derived branch's extra `0x05/115`. That confirms
+    the raw activity replay is a useful diagnostic.
+  - Local still inserts an unmatched `0x0d` probe before `0x16`, answered with
+    the synthetic minimal `0x05/6`.
+  - The terminal request was live selector `0x0d`:
+    `00000000000000000000000d00248d7586d40000`, trailer `ca9e9751`.
+    Replay matched a captured terminal prototype with selector `0x1f` and then
+    reduced the response to minimal kind `0x05/6`.
+  - After terminal `0x0e`, live sent post-terminal `0x15` with body
+    `00000000ee01400811c9dc57ffffff`, trailer `f5200900`, then
+    post-terminal `0x25`. Both were accepted/deferred with no immediate
+    response, and the activity socket closed about `0.13s` later.
+- Main BAP status:
+  - Main sent a later `0xab` report containing local endpoints
+    `192.168.1.196:7501` and `192.168.1.196:30001` plus `NO CONNECTION`.
+  - Raw retail `20260601-195044` `0xab` reports also include `NO CONNECTION`
+    strings, so the string alone is not the verdict. The sharper local failure
+    is the unanswered activity post-terminal `0x15`/`0x25` sequence and socket
+    close.
+- Code change from this run:
+  - `minimal-*-post15-state` terminal modes now allow generated compact
+    post-terminal `0x15` state after any successful selected-account `0x25`
+    promotion, not only after the older `0x30 -> 0x23` replay path.
+  - The following post-terminal `0x25` is still accepted/deferred rather than
+    answering with stale captured rows.
+  - Added
+    `TestCaptureReplaySelectedAccountMinimalPollPost15StateAfter25`.
+- Verification:
+  - `go test ./internal/bap -run 'SelectedAccountMinimalPollPost15State|SelectedAccountPostTerminal|SelectedAccountTerminal' -count=1`
+    passed.
+- Next hardware retest:
+  - Re-run the same command shape as `20260601-223345`; no wrapper change is
+    required because `--activity-selected-account-terminal` already defaults to
+    `minimal-poll-post15-state`.
+
+### 2026-06-01 addendum: 224501 stale-binary retest and capture helper hardening
+
+- Hardware run:
+  `captures/ps3/traffic/20260601-224501`.
+- Capture command options matched the intended raw-branch diagnostic:
+  - Main replay: `tower-solo-20260601`.
+  - Activity replay: `tower-solo-raw-20260601`, connection `1`.
+  - Peer UDP endpoint rewrite: `none`.
+  - Activity selected-account terminal mode:
+    `minimal-poll-post15-state`.
+  - Endpoint launch tail frame limit: `0`.
+- User-visible result:
+  - Late `porpoise`.
+- Important validity caveat:
+  - The run used stale `.d1/bin/d1-server-current`.
+  - `stat` showed the binary timestamp was `2026-06-01 21:47:50`, while the
+    post-terminal selected-account replay code had changed at
+    `2026-06-01 22:41:07`.
+  - Therefore this run did not exercise
+    `selectedAccountPostTerminalStateAllowed()` and should not be used to judge
+    that patch.
+- Packet observations:
+  - Activity selected-account sequence:
+    `03 11 25 0d 16 15 25 15 0f 0f 0f 25 13 15 25 25 0e 25`.
+  - The stream again reached the terminal boundary. Terminal `0x0e` used live
+    selector `0x0e`:
+    `00000000000000000000000e00248d7586d40000`, trailer `ca9e9751`.
+  - The stale server answered terminal `0x0e` with minimal `0x05/6`.
+  - Live then sent post-terminal `0x25`, replay logged it as deferred, and the
+    activity socket closed roughly `0.065s` later.
+  - The pcap again showed only DNS plus local 29-byte Demonware/NAT keepalives;
+    no world/activity UDP handshake was visible.
+- Operational fix:
+  - Rebuilt `.d1/bin/d1-server-current` after this analysis.
+  - Updated `tools/ps3_custom_server_capture.py` to auto-build the default
+    `.d1/bin/d1-server-current` when repo Go sources are newer than the binary.
+  - The helper skips auto-build for explicit `--server-bin`, `--no-server`,
+    `--print-server-command`, and `--no-rebuild-server`.
+  - When running under `sudo`, it attempts to build as `SUDO_USER` via
+    `sudo -u <user> -H env PATH=... go build ...` to avoid root-owned local
+    artifacts.
+  - Capture metadata now includes `server_bin` and `server_bin_mtime`.
+- Next hardware retest:
+  - Re-run the same `20260601-224501` command shape after the rebuild/helper
+    change. The next capture metadata should show a server binary mtime after
+    `2026-06-01 22:48:22`.
+
+### 2026-06-01 addendum: 225012 rebuilt-server retest
+
+- Hardware run:
+  `captures/ps3/traffic/20260601-225012`.
+- Capture metadata:
+  - Server binary: `.d1/bin/d1-server-current`.
+  - `server_bin_mtime`: `2026-06-01T22:48:22.252812`, so this did exercise the
+    rebuilt server after the post-terminal gate change.
+  - Main replay: `tower-solo-20260601`.
+  - Activity replay: `tower-solo-raw-20260601`, connection `1`.
+  - Peer UDP endpoint rewrite: `none`.
+  - Activity/world UDP endpoint rewrite: `192.168.1.196:3074`.
+  - Activity selected-account terminal mode: `minimal-poll-post15-state`.
+  - Endpoint launch tail frame limit: `0`.
+- User-visible result:
+  - First run errored right after character select.
+  - Second run reached the late path and hit `porpoise` after the first ship
+    fly animation.
+- First run packet result:
+  - Main BAP remote `192.168.1.195:50362` never opened an activity BAP
+    connection.
+  - The main sequence stopped after `0x0a(token 0x02be) -> 0xab` and then
+    disconnected. Treat this as a separate main replay/character-select hiccup,
+    not a Tower-load activity verdict.
+- Second run packet result:
+  - Main BAP remote `192.168.1.195:50359` reached the usual late Tower path.
+  - Activity BAP remote `192.168.1.195:50358` selected-account sequence:
+    `03 11 25 0d 16 15 25 0f 0f 0f 25 13 15 25 25 0e 25`.
+  - The first `0x25` received the raw-branch `0x01/302`, `0x02/5` response.
+  - Local still inserted an unmatched `0x0d` probe before the retail-valid
+    `0x16`; replay answered the probe with minimal `0x05/6`.
+  - The second `0x25` received the raw captured
+    `0x05/11029`, `0x01/302`, `0x02/5`, `0x0b/57`, `0x01/302`, `0x02/5` burst.
+  - Later `0x0f` polls and `0x25` requests drained captured/minimal state rows,
+    including a large `0x0b/1711`, then live reached terminal `0x0e`.
+  - Terminal `0x0e` used selector `0x0d` and was reduced to minimal `0x05/6`.
+  - The live tail then sent post-terminal `0x25` directly; there was no
+    post-terminal `0x15`, so the new generated `0x15` state row was not tested.
+  - Replay logged the post-terminal `0x25` as deferred and the activity socket
+    closed about `0.03s` later.
+- Pcap result:
+  - UDP showed only DNS plus 29-byte local Demonware/NAT keepalives from
+    `192.168.1.195:3074` to `192.168.1.196:3074`.
+  - No activity/world UDP handshake appeared, despite advertising the local
+    `0x12d` UDP endpoint.
+- Interpretation:
+  - The rebuilt-server run rules out the stale-binary caveat from `224501`.
+  - It does not validate or invalidate the generated post-terminal `0x15` state
+    row, because this run did not send post-terminal `0x15`.
+  - The successful solo Tower capture does not collapse into terminal `0x0e`;
+    it continues into long `0x24`/`0x06`/`0x12` selected-account traffic.
+  - The next blocker remains branch-state synthesis before terminal: determine
+    what selected-account rows make the no-peer/local branch continue past the
+    early `0x25`/`0x0f` section instead of falling into `0x0e`.
+
+### 2026-06-02 addendum: whole-source raw replay with activity `next`
+
+- Goal:
+  - Test whether the derived `tower-solo-20260601` splice itself was causing
+    the Tower-load divergence by replaying the full raw
+    `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl`
+    trace instead.
+  - Add a replay selection mode that can consume multiple captured activity
+    connections from one raw capture in order.
+- Code changes:
+  - Added replay alias `tower-solo-whole-20260601`, pointing at the raw
+    `20260601-195044` decrypted BAP JSONL.
+  - Added `-bap-replay-activity-connection next`/`sequence`.
+  - The shared `ReplayCoordinator` now advances activity connection selection
+    by captured server port, so the first activity accept for `:30001` selects
+    raw connection index `1`, the next selects index `2`, and later accepts
+    reuse the last matching branch.
+  - The selection head resets when a fresh main BAP replay session starts, so a
+    new emulator/hardware run in the same server process starts at branch `1`.
+- Verification:
+  - Focused tests passed:
+    `go test ./internal/bap -run 'TestCaptureReplayActivityConnectionNextPolicyAdvancesAcrossSessions|TestTowerSoloWholeReplayNextActivityConnectionWalksBranches|TestCaptureReplaySelectsConnectionByCapturedServerPort|TestTowerSoloReplayActivityConnectionStartsWithCapturedSixSevenHandshake'`.
+  - Rebuilt `.d1/bin/d1-server-current`.
+  - Full `go test ./internal/bap` is still red from existing selected-account
+    replay tests unrelated to the new selector:
+    `TestCaptureReplaySelectedAccount25DoesNotConsumeCaptured15BurstWithoutPending24`,
+    `TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToPolls`,
+    `TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToContinuation15`,
+    `TestCaptureReplaySelectedAccount25CanConsumeResponding24AfterPromotion`,
+    and `TestCaptureReplaySelectedAccount25DoesNotCrossPending24To15AfterLive15Seen`.
+- RPCS3 run:
+  - Server command used raw whole-source replay on both main and activity:
+    `-bap-replay-capture tower-solo-whole-20260601`,
+    `-bap-replay-activity-capture tower-solo-whole-20260601`,
+    `-bap-replay-activity-connection next`,
+    `-bap-replay-peer-udp-endpoint none`,
+    `-bap-replay-activity-state-udp-endpoint none`, and
+    `-bap-replay-suppress-launch-skipped-promotion`.
+  - RPCS3 boot path:
+    `EBOOT.1.24.signon8443.signedmanifest.elf`.
+  - Input flow:
+    `tools/input_examples/select_titan_launch_tower.yml`, review output under
+    `.d1/runlogs/whole-source-next-20260602-1345/`.
+- Result:
+  - The flow reached character select, Director, Tower launch, and the activity
+    BAP handoff.
+  - The activity listener logged
+    `bap capture replay selected next activity connection` with
+    `occurrence=0 selected_connection_index=1`.
+  - The activity connection progressed through `0x06/0x07` and selected-account
+    `0x08/0x09`, then the live client sent terminal kind `0x0e` and closed the
+    activity socket.
+  - The main BAP connection then sent `0xab`, received a miss, sent `0x2a`, and
+    disconnected. The final screen was `porpoise`.
+- Interpretation:
+  - This rules out the derived second-branch splice as the only cause. The raw
+    first branch, replayed in source order and selected by the new `next`
+    policy, still collapses into terminal selected-account activity traffic and
+    `porpoise`.
+  - The next productive line remains selected-account branch-state semantics:
+    identify what makes the successful retail solo path continue into long
+    `0x24`/`0x06`/`0x12` traffic rather than falling into terminal `0x0e`.
+
+### 2026-06-02 addendum: RPCS3 activity-state trace
+
+- Goal:
+  - Use the custom RPCS3 GDB trace-ring support to determine which
+    `object+0x04e0 = 6` writer fires in the local Tower `porpoise` path.
+- Runtime setup:
+  - Server was run from source with the current raw-activity diagnostic flags:
+    main replay `tower-solo-20260601`, activity replay
+    `tower-solo-raw-20260601`, activity connection `1`,
+    `-bap-replay-peer-udp-endpoint none`,
+    `-bap-replay-endpoint-launch-tail-frame-limit 0`, and
+    `-bap-replay-activity-selected-account-terminal minimal-poll-post15-state`.
+  - Important setup correction: the local server must use
+    `.d1/certs/capture-local/signon-wildcard.crt`/`.key`, not
+    `.d1/certs/d1-local.crt`/`.key`, because the patched 1.24 EBOOT trusts the
+    `D1 PS3 Capture CA`.
+  - `EBOOT.1.24.signon8443.signedmanifest.elf` was the working RPCS3 boot path.
+    `EBOOT.1.24.localbootstrap8443.elf` accepted TLS but hit `nightingale`
+    after the manifest fetch in this configuration.
+  - Input flow:
+    `tools/input_examples/select_titan_launch_tower.yml`; review output under
+    `.d1/runlogs/flow-rpcs3-activity-state-debug-signedmanifest/`.
+- Tracepoints:
+  - Added `activity-state-v124` to `tools/rpcs3_rsp_probe.py`, covering
+    `0x0033535c`, `0x00338010`, `0x0033925c`, `0x00339440`,
+    `0x003351fc`, `0x003352bc`, `0x00335620`, `0x00335754`,
+    `0x0071aba4`, `0x0071abec`, and `0x0091cccc`.
+  - RPCS3 was launched with `RPCS3_D1_TRACE`/`RPCS3_D1_TRACE_MEM` prearmed so
+    the game did not stop on breakpoints.
+- Result:
+  - Final trace counts:
+    `0x00339440=1`, `0x00335754=1`, `0x00335620=21`,
+    `0x0071aba4=187572`; all other state-6 writers/setters above were `0`.
+  - At `0x00339440`, the slot base was `r23=0x3073db40`; captured
+    `r23+0x04e0` was `5` before the store, and `r3` held `6`.
+  - The selected-account object was `r30=0x33ba9300`, containing
+    `PRIVATE CURRENT`; live memory after the transition showed
+    `selected_account+0x6442 == 1`.
+  - At `0x00335754`, the same slot had `slot+0x04e0 == 6`, and `r3/r31`
+    pointed to the selected-account object. This is the leave emitter that
+    leads to selected-account request kind `0x0e`.
+  - The activity BAP connection then closed after kind `0x0e`; the main BAP
+    connection continued with keepalives briefly and ended at visible
+    `porpoise`.
+- Interpretation:
+  - The failing local run is not taking the direct world predicate path
+    (`0x0071aba4`/`0x0091cccc`/`0x0033535c`).
+  - It is taking the state-5 handler path through `0x00339440`, i.e. helper
+    `0x0027284c` decides selected-account transport/session state is terminal
+    ready, advances the activity slot from `5` to `6`, and the leave emitter
+    sends the terminal `0x0e`.
+  - Next useful RE/capture comparison: trace helper `0x0027284c` with wider
+    captures of `selected_account+0x0128` and `+0x6440`, and compare local
+    replay against a successful retail solo Tower trace at the same state-5
+    boundary.
+
+## 2026-06-02 addendum: `0x25` heartbeat body and helper trace attempt
+
+- Capture/body analysis:
+  - Selected-account kind `0x25` is named `send_client_heartbeat` by the string
+    table in `notes/selected-account-activity-messages.md`.
+  - In `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl`,
+    the successful solo Tower branch is raw activity `conn=2`. Its observed
+    `0x25` bodies all have first word `00000000`; the derived
+    `decrypted_bap_solo_tower_branch.jsonl` preserves the same rows.
+  - The raw first activity branch has early `0x25` first word `00000001`, then
+    later returns to `00000000`. Local replay mismatches were pairing live
+    `word0=0` heartbeats with response bursts from that `word0=1` branch.
+  - Conclusion: the byte/word is not a simple success/readiness flag to force.
+    It is branch/phase state within the heartbeat; word 2 and word 3 also vary
+    at the mismatching rows, so replay alignment is the higher-value fix.
+- RPCS3 instrumentation:
+  - Extended `tools/rpcs3_rsp_probe.py` so `activity-state-v124` now captures
+    helper `0x0027284c`, adjacent helper `0x002727dc`, and `0x00272c1c`, with
+    selected-account memory windows at `+0x0120`, `+0x0df0`, `+0x6440`, and
+    `+0x8460`.
+  - Added narrower preset `activity-terminal-helper-v124` for future helper
+    runs without the very hot `0x0071aba4` predicate tracepoint.
+  - Broad live trace arming via
+    `.d1/runlogs/rpcs3-helper-27284c-arm.log` proved too invasive during
+    startup; the hot predicate filled trace hits immediately and RPCS3 later
+    logged SPU fatal errors.
+  - A second run using environment-prearmed narrow tracepoints reached SignOn,
+    manifest fetch, main BAP login, and main `0x02be` launch status before
+    sitting at black loading. The activity selected-account connection did not
+    open before the run was stopped.
+  - I attempted to query counts with `--trace-counts-only`, but that flag is
+    not passive unless combined with `--trace-dump-only`; it entered active
+    breakpoint mode and failed at `Z0,002727dc,4 -> E03`. Future passive queries
+    should use `--trace-dump-only --trace-counts-only`.
+
+## 2026-06-02 addendum: strict selected-account `0x25` replay attempt
+
+- Replay change:
+  - Tightened selected-account capture matching for kind `0x25`
+    (`send_client_heartbeat`) so same-kind fallback bursts also compare the
+    request body branch signature instead of matching only on packet kind.
+  - The matcher now compares variant/kind/declared-length plus the first four
+    body words when the body is complete enough. This prevents a live
+    `word0=0` heartbeat from consuming a captured response burst from a
+    different `word0=1` branch.
+  - Added focused regression coverage in `internal/bap/replay_test.go`,
+    including a fixture where a mismatched `0x25` burst appears before the
+    matching burst.
+- Verification:
+  - Focused selected-account replay tests passed with:
+    `go test ./internal/bap -run 'TestCaptureReplaySelectedAccount(RequiresShapeMatch|25SkipsMismatchedBranchBurst|PollUsesMinimalStatusAfter25CaptureExhausted|Unmatched25UsesMinimalStatusAfterPromotion|25DefersSkippedPreTerminalBurst|25ContinuityReturnsSkippedBurstImmediately|NoPeerMissPromotesNonterminalBursts|Post2FPollDoesNotConsumeCaptured25)'`
+  - Full `go test ./internal/bap` still fails in the broader selected-account
+    promotion tests that were already unstable in this worktree; those failures
+    are not resolved by the stricter `0x25` matching.
+- RPCS3 replay run:
+  - Server log:
+    `.d1/runlogs/server-rpcs3-25-strict.log`
+  - Input flow:
+    `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_launch_tower.yml --output-dir .d1/runlogs/flow-rpcs3-25-strict`
+  - Flow completed successfully through character select, destination select,
+    Tower select, and launch.
+  - Screenshots show black loading at 5s/25s and a final `porpoise` error at
+    45s:
+    `.d1/runlogs/select-titan-launch-tower-after-launch-5s.png`,
+    `.d1/runlogs/select-titan-launch-tower-after-launch-25s.png`, and
+    `.d1/runlogs/select-titan-launch-tower-after-launch-45s.png`.
+- Result:
+  - Main BAP reached the launch handoff path and stayed alive with keepalives
+    until visible `porpoise`.
+  - The activity selected-account connection is now the clear failure surface.
+    It sent post-launch `0x25` heartbeats including bodies beginning
+    `00000000 c04017a8 200001be 0007dac` and
+    `00000000 c04017a8 200001c6 0007dac`, then sent terminal kind `0x0e`
+    with body `00000000 00000000 0000000c 00000000 ... ca9e9751`.
+  - The server deferred at that terminal `0x0e` and the activity
+    selected-account connection closed after only 12 `0x9` responses. The main
+    connection then continued briefly with keepalives and ended at `porpoise`.
+- Interpretation:
+  - Strict `0x25` matching did not load Tower, but it stopped hiding branch
+    mismatches by consuming the wrong captured response burst.
+  - Next useful work is on the activity selected-account tail: compare these
+    live post-launch `0x25`/`0x0e` variants against the successful solo capture
+    activity connection and either find the matching branch or synthesize the
+    minimal selected-account responses needed to avoid the terminal leave path.
+
+## 2026-06-02 addendum: RPCS3 control fix and selected-account continuation replay
+
+- RPCS3 control:
+  - Fixed the local RPCS3 remote-pad overlay so analog stick commands carry the
+    correct `CELL_PAD_BTN_OFFSET_ANALOG_*` offsets.
+  - Rebuilt the custom RPCS3 tree at
+    `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off`.
+  - `tools/input_examples/select_titan_launch_tower.yml` now reliably drives
+    Titan selection, destination select, Tower select, and launch. The repeated
+    runs below completed the YAML flow and produced the normal 5s/25s/45s
+    screenshots.
+- STUN/Demonware local bind fix:
+  - Changed the STUN alternate-source socket to bind an OS-assigned port on the
+    same IP instead of `primary_port+1`.
+  - This avoids colliding with RPCS3's local UDP `*:3075` bind during
+    Demonware NAT traversal. The working server setup is still
+    `-stun 127.0.0.2:3478,127.0.0.2:3074`; do not add a fixed
+    `127.0.0.2:3075` listener.
+- Selected-account request rewrite:
+  - Extended `request-spans` rewriting so replayed selected-account responses
+    also rewrite the captured session id word copied from the request body.
+  - Before this, the replayed kind `0x04` selected-account response still
+    carried the captured session id (`76bb1c67` in the source trace) even when
+    the live request used a new session id. Targeted regression test:
+    `TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesSplitSessionID`.
+- Run `server-rpcs3-derived-activity-25cross8.log`:
+  - Server flags used the solo activity capture:
+    `-bap-replay-capture tower-solo-20260601`,
+    `-bap-replay-activity-capture tower-solo-20260601`,
+    `-bap-replay-activity-connection 1`,
+    `-bap-replay-peer-udp-endpoint none`,
+    `-bap-replay-activity-selected-account-terminal minimal-poll-post15-state-drain-continuation`,
+    `-bap-replay-selected-account-allow-25-across-24-to-15`,
+    `-bap-replay-selected-account-allow-25-across-24-to-15-after-seen15`,
+    and `-bap-replay-selected-account-25-cross-continuation-exchange-limit 8`.
+  - The `0x25` bridge fired:
+    `bap capture replay selected-account appended 0x25-cross continuation`.
+  - The terminal drain also fired, but only after the live client had already
+    sent terminal kind `0x0e`.
+  - Visible result stayed `porpoise`. Activity selected-account sequence,
+    ignoring probes, was:
+    `03 11 25 15 25 25 13 15 25 0e`.
+- Early-drain experiment:
+  - Added diagnostic behavior for the drain terminal mode: when a live `0x25`
+    bridges across the captured no-response `0x24 -> 0x15` boundary, append
+    the captured selected-account continuation response frames immediately,
+    stopping at the captured terminal `0x0e` boundary.
+  - Targeted regression test:
+    `TestCaptureReplaySelectedAccount25CrossDrainModeAppendsContinuationBeforeTerminal`.
+  - Targeted test command passed:
+    `go test ./internal/bap -run 'TestCaptureReplaySelectedAccount25Cross(CanAppendNextContinuationExchange|DrainModeAppendsContinuationBeforeTerminal)|TestCaptureReplaySelectedAccountDrainContinuationBeforeTerminal|TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesSplitSessionID'`.
+- Run `server-rpcs3-derived-activity-25cross-drain-early.log`:
+  - The early drain fired at the post-branch live `0x25`:
+    `bap capture replay selected-account appended 0x25-cross terminal-continuation`
+    with `continuation_requests=74`, `response_frame_count=30`, and
+    `captured_terminal_event_index=173`.
+  - This sent the large solo continuation response set before the live terminal
+    request. The client still sent terminal kind `0x0e`, then sent a
+    post-terminal kind `0x15`, then a post-terminal kind `0x25`, which the
+    server deferred before the activity connection closed.
+  - Visible result stayed `porpoise`.
+  - Analyzer summary for the activity selected-account connection:
+    `03 11 25 15 25 15 25 13 15 25 0e 15 25` after ignoring probes.
+- Interpretation:
+  - Moving continuation responses earlier changes the failure shape and proves
+    the replay can inject the solo continuation payloads, but it does not stop
+    the client from deciding to leave the selected-account activity session.
+  - The remaining blocker is no longer just "we failed to send continuation
+    data"; the client-side state machine is entering the terminal `0x0e`
+    branch anyway. The useful next step is focused RE around the condition that
+    decides to emit `send_peer_disconnect`/kind `0x0e`, especially how the
+    preceding `send_client_heartbeat`/kind `0x25` fields and selected-account
+    session state drive that transition.
+
+## 2026-06-06 addendum: June 4 solo captures and latest RPCS3 replay state
+
+- Durable captures added for the June 1 and June 4 Tower work:
+  - June 1 custom-server and retail Tower attempts under
+    `captures/ps3/traffic/20260601-*`.
+  - Clean June 4 solo Tower captures:
+    `captures/ps3/traffic/20260604-192149/` and
+    `captures/ps3/traffic/20260604-192525/`.
+- Input/tooling state:
+  - The custom RPCS3 remote-pad patch now sets explicit analog stick offsets for
+    all four axes.
+  - `tools/rpcs3ctl.py flow` keeps pad state neutral between actions with a
+    preconnect/neutral TTL, which made scripted Tower launch attempts reliable
+    enough for repeated protocol testing.
+  - `tools/input_examples/select_titan_launch_tower.yml` reliably drives from
+    title screen through Titan selection, Director, Tower destination selection,
+    and Launch. The latest run completed all 42 YAML steps successfully.
+- Latest replay run:
+  - Server log:
+    `.d1/runlogs/server-20260605-main192525-activity192149-post25status-no-post15promote-rerun-anyaddr.log`.
+  - Flow output:
+    `.d1/runlogs/flow-20260605-no-post15promote-launch-rerun/`.
+  - Main replay used
+    `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`.
+  - Activity replay used
+    `captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl`.
+  - Key flags included:
+    `-bap-replay-peer-udp-endpoint none`,
+    `-bap-replay-activity-state-udp-endpoint drop`,
+    `-bap-replay-selected-account-rewrite-mode request-spans`,
+    `-bap-replay-selected-account-probe-mode defer`,
+    `-bap-replay-selected-account-promote-post-probe-25`,
+    `-bap-replay-selected-account-promote-post-probe-15`,
+    `-bap-replay-selected-account-allow-post-2f-poll-continuation`,
+    `-bap-replay-selected-account-allow-post-25-poll-continuation`,
+    `-bap-replay-selected-account-post-25-poll-status-only`, and
+    `-bap-replay-activity-selected-account-terminal minimal-poll-post15-state`.
+- Code/replay change validated by the latest run:
+  - Added a status-only guard so post-`0x25` live selected-account `0x0f` polls
+    do not consume a future large non-status captured `0x15` branch.
+  - This prevented the previous bad behavior where repeated live polls stole the
+    large `0x15` continuation branch before the client reached the matching live
+    request.
+  - Focused replay tests passed for the new status-only guard and related
+    post-`0x25` poll cases.
+- Latest behavior:
+  - RPCS3 reached the activity BAP connection and stayed alive after Tower
+    launch, but the visible game stayed on a plain black post-launch loading
+    screen rather than loading Tower or showing an immediate error.
+  - The successful June 4 solo source activity stream starts:
+    `03 11 25 15 25 30 0f 0f 0f 25 24 13 15 24 15 24 ...`, then continues
+    into long `0x06`/`0x24`/`0x12` selected-account state traffic.
+  - The latest RPCS3 live stream starts:
+    `03 11 25 0c 0d 15 25 15 30 0f 0f 0f 0f 0f 25 13 15 ...`, then degrades
+    into repeated `0x0f` polls with periodic `0x2f`.
+  - The exact/shape prefix against the June 4 solo activity capture is only the
+    first three selected-account requests (`03 11 25`).
+- Interpretation:
+  - The current blocker is selected-account branch-state semantics, not input
+    automation and not the basic BAP/activity TCP handoff.
+  - The client is not being given, or is not accepting, the state rows that make
+    the solo capture continue into the long `0x24`/`0x06`/`0x12` Tower state
+    stream.
+  - Blindly sending minimal `0x05/6` poll statuses keeps the activity connection
+    alive longer than older terminal-`0x0e` runs, but it does not advance the
+    client into the successful solo branch.

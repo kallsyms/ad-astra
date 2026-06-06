@@ -18,7 +18,7 @@ from rpcs3ctl import DEFAULT_IPC_PORT, PineClient, parse_int  # noqa: E402
 
 
 DEFAULT_BASE = 0x01A72F60
-DEFAULT_WORDS = 0x430
+DEFAULT_WORDS = 0x520
 
 TAG_NAMES = {
     0x0B10: "inbound response parser entry",
@@ -221,6 +221,25 @@ TAG_NAMES = {
     0x0D00: "BAP 0x0b stage-19 callback args",
     0x0D01: "BAP 0x0b stage-19 callback returned",
     0x0D10: "BAP 0x0b generated dispatch entry",
+    0x1D10: "raw 0x1d outer gate snapshot",
+    0x1D11: "raw 0x1d producer call before",
+    0x1D12: "raw 0x1d producer call after",
+    0x1D13: "raw 0x1d producer global snapshot",
+    0x1D14: "raw 0x1d producer busy path",
+    0x1D20: "raw 0x1d state8 store A before",
+    0x1D21: "raw 0x1d state8 store A after",
+    0x1D22: "raw 0x1d state8 store B before",
+    0x1D23: "raw 0x1d state8 store B after",
+    0x1D30: "raw 0x1d init-copy lifecycle",
+    0x1D31: "raw 0x1d setter owner lifecycle",
+    0x1D32: "raw 0x1d setter +0x88 lifecycle",
+    0x1D40: "raw 0x1d activity state-6 check A",
+    0x1D41: "raw 0x1d activity mode check A",
+    0x1D42: "raw 0x1d activity state-6 check B",
+    0x1D43: "raw 0x1d activity mode check B",
+    0x1D44: "raw 0x1d activity state-6 check C",
+    0x1D45: "raw 0x1d activity state-6 check D",
+    0x2E10: "activity terminal helper return snapshot",
 }
 
 for _index in range(29):
@@ -1124,6 +1143,73 @@ LABELS = {
     0xB44: "world_goal_pending_flag_e8",
     0xB48: "world_goal_pending_callback_ret",
 }
+
+RAW_1D_BLOCKS = {
+    0x1030: "raw1d_outer_gate",
+    0x1050: "raw1d_producer_call_before",
+    0x1070: "raw1d_producer_call_after",
+    0x1090: "raw1d_producer_global",
+    0x10B0: "raw1d_producer_busy_path",
+    0x10D0: "raw1d_state8_store_a_before",
+    0x10F0: "raw1d_state8_store_a_after",
+    0x1110: "raw1d_state8_store_b_before",
+    0x1130: "raw1d_state8_store_b_after",
+}
+
+for _base, _name in RAW_1D_BLOCKS.items():
+    LABELS.update({
+        _base + 0x00: f"{_name}_count",
+        _base + 0x04: f"{_name}_owner_ptr",
+        _base + 0x08: f"{_name}_owner_word_80",
+        _base + 0x0C: f"{_name}_owner_word_88",
+        _base + 0x10: f"{_name}_global_byte_02",
+    })
+
+RAW_1D_LIFECYCLE_BLOCKS = {
+    0x1150: "raw1d_init_copy_lifecycle",
+    0x1170: "raw1d_setter_owner_lifecycle",
+    0x1190: "raw1d_setter_store_88_lifecycle",
+}
+
+for _base, _name in RAW_1D_LIFECYCLE_BLOCKS.items():
+    LABELS.update({
+        _base + 0x00: f"{_name}_count",
+        _base + 0x04: f"{_name}_mode",
+        _base + 0x08: f"{_name}_owner_ptr",
+        _base + 0x0C: f"{_name}_owner_word_80",
+        _base + 0x10: f"{_name}_owner_word_88",
+    })
+
+RAW_1D_STATE_MACHINE_BLOCKS = {
+    0x11B0: "raw1d_activity_state6_check_a",
+    0x11D0: "raw1d_activity_mode_check_a",
+    0x11F0: "raw1d_activity_state6_check_b",
+    0x1210: "raw1d_activity_mode_check_b",
+    0x1230: "raw1d_activity_state6_check_c",
+    0x1250: "raw1d_activity_state6_check_d",
+}
+
+for _base, _name in RAW_1D_STATE_MACHINE_BLOCKS.items():
+    LABELS.update({
+        _base + 0x00: f"{_name}_count",
+        _base + 0x04: f"{_name}_result",
+        _base + 0x08: f"{_name}_r18",
+        _base + 0x0C: f"{_name}_r19",
+        _base + 0x10: f"{_name}_r24",
+        _base + 0x14: f"{_name}_r28",
+    })
+
+LABELS.update({
+    0x1280: "activity_terminal_helper_count",
+    0x1284: "activity_terminal_helper_selected_account",
+    0x1288: "activity_terminal_helper_return",
+    0x128C: "activity_terminal_helper_df4_ready",
+    0x1290: "activity_terminal_helper_df4_state_ready",
+    0x1294: "activity_terminal_helper_selected_df0",
+    0x1298: "activity_terminal_helper_selected_df4",
+    0x129C: "activity_terminal_helper_selected_flags_0128",
+    0x12A0: "activity_terminal_helper_selected_byte_6442",
+})
 
 
 TAG_LABEL_OVERRIDES = {

@@ -98,14 +98,99 @@ pair. It is preferred for current RPCS3 runs because selecting the character
 should move straight into the post-selection/orbit flow instead of replaying the
 two cinematics from the older May 27 baseline.
 
-Current Tower-load no-peer work uses `-bap-replay-peer-udp-endpoint none` to
-avoid starting bdDTLS/P2P. The best current activity corpus is May 29
-Tower-launch connection `3`; it reaches more selected-account preterminal
-traffic than the May 28 activity source before hitting the terminal boundary.
-The May 29 prelaunch plus May 28 Tower-load tail hybrid remains useful for the
-main BAP post-activity state graft; see
-`progress_logs/2026-05-30-tower-load.md` for the exact local run artifacts and
-hybrid capture path. Verdict runs should use the scripted YAML flow in
+Current Tower-load no-peer work should use the derived replay alias
+`tower-solo-20260601`. It comes from
+`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`
+and intentionally keeps the retail login/Director setup while removing the
+first peerful Tower attempt from that capture. The next Tower launch path is
+therefore the later retail-observed no-external-UDP branch: main BAP replies to
+the launch cluster, the client sends BAP `0x10` with eight zero bytes, the
+server answers `0x11`, and the client opens the activity BAP connection that
+starts with `0x06/0x07` before selected-account `0x08/0x09` state. Use
+`-bap-replay-activity-capture tower-solo-20260601` and
+`-bap-replay-activity-connection 1` with this alias. The raw full-source
+variant is available as `tower-solo-whole-20260601`; pair it with
+`-bap-replay-activity-connection next` when specifically testing multiple
+activity branches from the original `20260601-195044` trace. A June 2 RPCS3
+probe confirmed that `next` selects raw activity connection index `1` on the
+first activity accept, but that whole-source first branch still ends in
+selected-account terminal `0x0e`, activity socket close, and `porpoise`. Treat
+that as evidence that the derived second-branch splice is not the only blocker.
+Also pass
+`-bap-replay-suppress-launch-skipped-promotion` for the solo Tower branch. The
+retail capture does not send the post-`0x10` main-connection `0x7b` tail until
+after the activity BAP connection has started; without this flag the local
+server can send that tail immediately after `0x11`, and the physical PS3 closes
+the activity TCP socket before sending `0x06`. The server still has
+`-bap-replay-endpoint-launch-tail-delay` as an opt-in experiment for releasing
+the deferred main `0x7b` tail by timer, but PS3 custom-server runs should leave
+that delay at `0` by default. Hardware runs `20260601-211244` and
+`20260601-211448` showed that a fixed `2500ms` release can fire before the
+activity stream reaches the matching phase, followed almost immediately by a
+main BAP `0xab` status report containing `NO CONNECTION`. The current default
+implementation uses a shared BAP replay coordinator across the main and
+activity TCP listeners: the main connection registers the deferred `ctx32`-
+`ctx35` launch tail after `0x11`, and the activity connection releases it after
+the small selected-account `0x0b` row and following `0x02` row in the early
+activity `0x08/0x09` stream. In logs, look for
+`bap capture replay coordinated endpoint launch tail registered`, then
+`reason=activity-selected-account-marker`, followed by sent frames with
+`send_reason=activity-selected-account-ordering`. If the activity marker never
+arrives, the coordinator falls back to releasing at the later main
+`0x02be`/launch-status poll boundary. Hardware run
+`captures/ps3/traffic/20260601-212932` proved this coordinator fires at the
+intended activity marker, but the client still sends a main `0xab` status
+report containing `NO CONNECTION` about `130ms` after contexts `32`-`35` are
+replayed. That pcap has no world-UDP attempt in the failure window, so the
+current experiment is to bisect or drop those deferred tail frames with
+`-bap-replay-endpoint-launch-tail-frame-limit` and
+`-bap-replay-endpoint-launch-tail-frame-skip` rather than keep moving the
+release timing. Follow-up runs `captures/ps3/traffic/20260601-213956`
+(`frame-limit=0`) and `captures/ps3/traffic/20260601-214219`
+(`frame-limit=1`) proved that the first deferred tail frame, main `ctx32`, is
+sufficient to trigger the early branch. Parsed as `0x7b`, that payload is
+parent type `2`, sequence `0x35`, child `token=0xe274e8af`,
+`key=0x200000000ef35ec8`, three-byte body `600040`. Run
+`captures/ps3/traffic/20260601-215237` then used `frame-skip=1`, replayed
+`ctx33`-`ctx35` without `ctx32`, and still produced the same early main `0xab`
+`NO CONNECTION` report. Static schema decode and v1.24 Ghidra RE now explain
+why this tail is dangerous: `ctx32` flips a compact selected-character/activity
+state field at offset `0x0a` to value `1`; `ctx33` updates a broad
+selected-character/activity row with selected-account key `0xf1346a31cbca` and
+state value `0x1399`; `ctx34`/`ctx35` update broad account/root state fields.
+`FUN_0047dc04` applies these rows and then emits internal resource
+notifications, so a valid row delta can make the client validate
+activity/world connection state immediately. The current model is that
+replaying any non-empty launch tail at the local no-peer marker tells the
+client a connection/session transition has completed before the matching state
+exists, producing `NO CONNECTION`. Dropping all four deferred tail frames
+avoids the early failure but still fails later after the main `0x02be` poll,
+so the forward-progress path is to keep `frame-limit=0` and debug that later
+state mismatch while decoding/generating the launch-tail state instead of
+blindly replaying it.
+
+The `frame-limit=0` path exposed a separate selected-account branch mismatch.
+Local hardware run `captures/ps3/traffic/20260601-213956` starts its activity
+selected-account sequence as `03 11 25 16 15 ...`, while the derived
+`tower-solo-20260601` activity corpus starts `03 11 25 15 25 30 ...`. The
+unfiltered retail capture's first Tower activity connection
+(`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl`,
+`conn1`) also starts `03 11 25 16 15 ...`, proving `0x16` is a valid retail
+branch packet rather than a local error by itself. However the local run is
+still receiving the derived solo branch's response to the first `0x25`
+(`0x01`, `0x02`, and a small `0x05` row), whereas raw retail `conn1` answered
+that same branch point with only `0x01`/`0x02` before the client sent `0x16`.
+Treat the current later `0x02be`/black-screen failure as a mixed
+selected-account branch-state problem: we are combining live `0x16`-branch
+client behavior with response rows captured from the no-`0x16` solo branch.
+The next useful experiment is branch-consistent activity replay or generated
+selected-account rows, not another launch-tail timer or UDP rewrite.
+
+Keep `-bap-replay-peer-udp-endpoint none` for this work so captured player
+P2P `0x2b` records stay out of local runs. In the `tower-solo-20260601` path,
+this is mostly a guardrail: the selected branch already has endpoint-free
+subtype-1 `0x2b` statuses and no `0x12d` AWS/world endpoint. Verdict runs
+should use the scripted YAML flow in
 `tools/input_examples/select_titan_launch_tower.yml` and the patched 1.24 EBOOT
 boot path, not manual controller input. That flow reliably selects the Titan,
 opens the Director, selects the Tower, clicks Launch, and opens the activity
@@ -117,10 +202,34 @@ which leaves the client in the peer/NAT branch and prevents the useful activity
 BAP handoff. `none` rewrites the subtype-1 peer response into a no-peer shape
 and remains the current baseline.
 
-The current blocker is selected-account/activity terminal semantics in the
-no-peer branch. Main/activity handoff is clean enough to advertise the local
-activity endpoint, defer launch-tail records, avoid generic standalone `0x1c`
-promotion, and avoid replaying the same deferred launch-tail pushes twice.
+The current blocker is selected-account/activity terminal semantics plus the
+post-`0x11` main-tail payload semantics in the no-peer branch. Main/activity
+handoff is clean enough to advertise the local activity endpoint, defer
+launch-tail records, avoid generic standalone `0x1c` promotion, coordinate
+release against the activity selected-account marker, and avoid replaying the
+same deferred launch-tail pushes twice.
+The best hardware runs so far for this branch are
+`captures/ps3/traffic/20260601-223345` and
+`captures/ps3/traffic/20260601-225012`, using the derived solo main replay, raw
+`20260601-195044` activity connection 1, and
+`--endpoint-launch-tail-frame-limit 0`. They progress until after the ship flies
+off, do not show a world/activity UDP handshake in the pcap, and fail after the
+activity selected-account stream reaches terminal kind `0x0e`. In `223345`,
+terminal selector `0x0d` was followed by post-terminal `0x15` and `0x25` that
+replay accepted without immediate responses. Replay now treats a prior
+successful selected-account `0x25` promotion as enough to generate the compact
+post-terminal `0x15` state row in `minimal-*-post15-state` modes. The
+`225012` rebuild retest used a fresh server binary, but its second Tower attempt
+went directly from terminal `0x0e` to post-terminal `0x25` and close, so it did
+not exercise the generated post-terminal `0x15` row. Treat this as stronger
+evidence that the missing piece is the semantic selected-account state that
+prevents the local branch from collapsing to `0x0e`, not merely a missing
+post-terminal `0x15`/`0x25` status. The immediately preceding
+`captures/ps3/traffic/20260601-224501` run used a stale
+`.d1/bin/d1-server-current`, so it confirms the same terminal boundary but does
+not test the newer replay policy. `tools/ps3_custom_server_capture.py` now
+auto-builds the default server binary when Go sources are newer and records the
+binary mtime in capture metadata.
 Promoting live selected-account kind `0x30` as a nonterminal fallback fixed the
 earlier immediate broken-pipe boundary. A later minimal-terminal fallback fixed
 another replay hole: `minimal` and `terminal-status` modes now answer a live

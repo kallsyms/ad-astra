@@ -183,10 +183,54 @@ Khvostov pickup. These are good differential seeds, but field-level generation
 still depends on decoding the underlying schema paths rather than copying raw
 byte offsets.
 
+## June 1 Tower Launch-Tail Decode
+
+The derived solo Tower branch
+`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`
+exposes four deferred post-`0x11` main-connection `0x7b` frames, contexts
+`32` through `35`. Hardware bisection showed that replaying any non-empty
+tested subset at the activity selected-account marker quickly produces a main
+`0xab` status report containing `NO CONNECTION`. Decoding those frames through
+the static v1.24 schema gives a clearer reason: they are semantic state
+transitions, not passive launch metadata.
+
+Current token-to-schema mappings for this branch:
+
+| Child token | Key | Schema handle | Current role |
+| --- | --- | --- | --- |
+| `0xe274e8af` | `0x200000000ef35ec8` | `0x80801810` | Compact selected-character/activity state row. |
+| `0xeb4b8439` | `0x200000000ef35ec8` | `0x80801743 -> 0x80801714` | Broad selected-character/activity row. |
+| `0xb5df2907` | `0x4000000007bad13f` | `0x80801803 -> 0x808018c7` | Broad account/root state row. |
+
+Important decoded deltas:
+
+| Context | Decoded effect |
+| --- | --- |
+| `ctx32` | Type-2 `0xe274e8af` body `600040`: field `1`, row offset `0x0a`, signed/bias-`0x8000` value `1`. Earlier/later siblings set the same field to `-1` with body `5fffc0`. |
+| `ctx33` | Type-4 `0xeb4b8439` body updates field `6` under `0x80801714`: nested values `1`, `-1`, `-1`, `0`, and `0xf1346a31cbca`; it also updates field `10` under `0x80801936` with value `0x1399`. |
+| `ctx34` | Type-4 `0xb5df2907` body updates account-root fields `23`, `24`, and `25`, including nested u64 values `0x1db1ff934745d6a1` and `0x818000789a3518e5`, plus field `25` value `0xca000000`. |
+| `ctx35` | Type-4 `0xb5df2907` body updates only account-root field `25` with value `0x0f9cb8d7`. |
+
+Decoder caveat: type ids `2`, `10`, and `11` are not completely modeled yet.
+The early scalar values above are still useful because they occur before those
+undecoded tails or in independently consumed fields.
+
+The v1.24 `0x7b` child apply path at `FUN_0047dc04` accepts a decoded row,
+verifies the row key through the path around `0x0047df74`, then emits internal
+notifications: event `0x0a` on row update and sometimes event `0x0b` after
+`FUN_00478e14` reports a secondary condition. Therefore a valid row delta can
+still be dangerous if replayed at the wrong activity state. The current Tower
+interpretation is that these launch-tail frames tell the client that an
+activity/session state transition has completed; if the matching activity or
+world-side state is absent, the client immediately reports `NO CONNECTION`.
+
 ## Useful References
 
 - `tools/resolve_bap7b_descriptors.py`: static/live schema resolver and field
   dumper.
+- `tools/decode_bap_schema_bits.py`: static-ELF decoder for individual `0x7b`
+  child bitstreams. Useful for turning a captured child token/body into schema
+  field paths and scalar values.
 - `tools/diff_bap_capture.py`: decrypted-capture normalizer, timeline, and
   generated-request exchange viewer for May 28/29 PS3 differential analysis.
 - `internal/bap/resource.go`: Go model and serializer for the outer `0x7b`

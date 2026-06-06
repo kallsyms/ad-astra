@@ -72,6 +72,69 @@ python3 tools/rpcs3ctl.py network --swap-list "host1.example=127.0.0.1&&*.exampl
 
 Restart RPCS3 after changing network settings. The mapping affects DNS lookups only; direct IP connections need OS-level packet redirection or a game/client patch.
 
+Run a physical PS3 against the local custom server while capturing traffic:
+
+```sh
+sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 192.168.1.196 \
+  --interface en7 \
+  --ps3-ip 192.168.1.195 \
+  --dns-upstream 192.168.1.1
+```
+
+Set the PS3 DNS server to `--listen-ip`. The script answers Destiny/Bungie/
+Demonware hostnames with that address, starts `tcpdump`, and starts
+`.d1/bin/d1-server-current` with PS3-facing HTTP/HTTPS/BAP/STUN/world-UDP/lobby
+listeners. Unless `--server-bin` or `--no-rebuild-server` is passed, it rebuilds
+`.d1/bin/d1-server-current` before capture when Go sources are newer than the
+binary; when running under `sudo`, it tries to build as `SUDO_USER` to avoid
+root-owned local artifacts. Capture metadata records the binary mtime. It signs
+the HTTPS leaf certificate with
+`.d1/ps3-capture-ca/ca.pem`, so the PS3 must be running an EBOOT patched to
+trust that capture CA. By default this uses the current no-external-UDP Tower
+replay baseline: `-bap-replay-capture tower-solo-20260601`,
+`-bap-replay-activity-capture tower-solo-20260601`,
+`-bap-replay-activity-connection 1`, and
+`-bap-replay-peer-udp-endpoint none`. It also passes
+`-bap-replay-suppress-launch-skipped-promotion` so the post-`0x11`
+`0x7b`/`0x12d` Tower launch tail is not sent before the activity BAP connection
+starts. `--endpoint-launch-tail-delay <duration>` can opt into
+`-bap-replay-endpoint-launch-tail-delay` timer probes, but the default is `0`
+because fixed-time release regressed later hardware runs by sending the deferred
+tail before the activity stream had reached the matching phase. With the default
+`0` delay, `d1-server` uses its shared BAP replay coordinator to release that
+tail when activity selected-account progress reaches the retail marker, logging
+`send_reason=activity-selected-account-ordering`. For tail-payload bisection,
+pass `--endpoint-launch-tail-frame-limit N`; `0` drops the deferred tail, while
+positive values send only the first `N` frames. Pass
+`--endpoint-launch-tail-frame-skip 1` to suppress the first deferred tail frame
+and still send the later frames. Hardware run `20260601-215237` showed that
+`skip=1` still early-porpoises, so use combined skip+limit probes to isolate
+individual later frames, or use `--endpoint-launch-tail-frame-limit 0` when
+debugging the later main `0x02be` boundary.
+`tower-solo-20260601` is a derived replay from
+`captures/ps3/traffic/20260601-195044`: it keeps login/Director setup, removes
+the first peerful Tower attempt, and makes the later launch cycle with all-zero
+BAP `0x10` the replayed activity handoff.
+
+The raw whole-capture diagnostic alias is `tower-solo-whole-20260601`; use it
+with `-bap-replay-activity-connection next` when intentionally walking the
+captured `:30001` activity branches in order. Do not make that the default
+Tower baseline yet: the June 2 RPCS3 probe selected raw activity connection
+index `1` correctly, but still ended with terminal selected-account traffic and
+`porpoise`.
+
+Separately, the script sets
+`-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`, which rewrites any
+captured `0x12d` activity/world UDP endpoint to the Mac so the pcap can capture
+client bdDTLS/world attempts. The generated server command binds that port with
+`-world-udp <listen-ip>:3074`, not the generic STUN listener, so tokenized
+`0x12d` activity/world packets are logged separately while known Demonware
+NAT/bdDTLS packets still fall back to the existing handler. The current solo
+Tower baseline has no `0x12d` AWS/world endpoint; activity state moves through
+the selected-account BAP stream after the `0x06/0x07` activity handshake. Use
+repeated `--server-arg` flags for one-off d1-server experiments.
+
 Create a patched decrypted EBOOT copy that avoids the macOS privileged low UDP binds:
 
 ```sh
@@ -236,8 +299,12 @@ python3 tools/analyze_selected_account.py \
 ```
 
 The tool prints client kind sequences, response bursts after each request, and
-a simple edit-distance ranking for capture connection alignment. Use it before
-adding more selected-account replay special cases.
+a simple edit-distance ranking for capture connection alignment. It separates
+declared body bytes from selected-account trailer bytes so selector/trailer
+drift is visible. Use it before adding more selected-account replay special
+cases. Pass `--events` when response grouping might hide a delayed or
+server-initiated selected-account row; that mode prints raw chronological
+`0x08`/`0x09` order without inferring which request a response belongs to.
 
 Input injection and window screenshots use macOS accessibility/screen-recording permissions. Grant those to the terminal app running the script if macOS blocks events or capture.
 
@@ -296,6 +363,22 @@ The analyzer parses parent/child headers, groups child tokens and keys, searches
 the child payloads for known Stage20/resource marker words, and can dump each
 child payload as a standalone blob for follow-up schema or package probes.
 
+Decode an individual `0x7b` child body through the v1.24 static schema:
+
+```sh
+python3 tools/decode_bap_schema_bits.py \
+  --handle 0x80801810 \
+  --jsonl captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
+  --context 32 \
+  --max-depth 4
+```
+
+Use `--handle` for the resolved schema handle that corresponds to the child
+token, and `--child-token` when a context has multiple children. The output
+prints schema field paths, row offsets, presence bits, scalar values, and
+bias-decoded signed values. Pass `--full-body` only when the complete payload
+hex is needed; large rows are truncated in the label by default.
+
 Compare May 28/29 decrypted BAP captures and inspect generated-request
 exchanges:
 
@@ -311,7 +394,12 @@ python3 tools/diff_bap_capture.py exchange --token 0x01f8 \
 ```
 
 This tool normalizes away obvious context/sequence noise and is meant for
-differential analysis, not protocol implementation.
+differential analysis, not protocol implementation. `compare` includes
+selected-account `0x08`/`0x09` rows by default because they control the current
+Tower activity branch; pass `--exclude-selected-account` only for older
+resource-row-focused comparisons. Pass `--strict-payloads` when same-id/same-len
+protobuf-like packets such as `0x2a`, `0x2b`, or `0xab` might differ in body
+content.
 
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,

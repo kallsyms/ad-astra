@@ -71,6 +71,11 @@ Current selected-account terminal examples:
   `00000000000000000000004e0000000000000000`,
   `00000000000000000000004d0000000000000000`, and
   `00000000000000000000004b0000000000000000`, trailer `ca9e9751`.
+  Hardware run `captures/ps3/traffic/20260601-223345`, using raw
+  `20260601-195044` activity connection 1, produced
+  `00000000000000000000000d00248d7586d40000`, trailer `ca9e9751`.
+  Replay matched this against a captured terminal prototype whose selector was
+  `0x1f`, then reduced the response to minimal kind `0x05/6`.
 
 The differing terminal fields and trailer do not appear verbatim in the
 captured terminal response burst, so captured terminal replay cannot currently
@@ -85,14 +90,37 @@ Tower retest with this narrowed rewrite still ended in the local
 `0x30 -> 0x25 -> 0x0e -> 0x15 -> 0x25 -> close` shape, not the captured
 `0x30 -> 0x12/0x06/0x23/...` follow-up.
 
-The current post-`0x30` local tail after targeted branch replay is:
-`0x30` response burst, live `0x25` answered with captured kind-`0x05` rows,
-live terminal `0x0e` answered with captured `0x0f`/`0x2c` state plus minimal
-terminal `0x05`, live post-terminal `0x15` answered or deferred depending on
-mode, live post-terminal `0x25` answered or deferred depending on mode, then
-activity close. None of those controls load Tower, so the remaining gap is
-selected-account handler/session semantics rather than merely a missing replay
-burst.
+Current `0x16` branch note: selected-account kind `0x16` is a normal retail
+branch packet, not inherently an error. The raw
+`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl` first
+Tower activity connection starts `03 11 25 16 15 ...`, and earlier/later Tower
+captures show similar `0x16` branches. The derived `tower-solo-20260601`
+activity corpus intentionally keeps the later no-external-UDP branch, whose
+selected-account stream starts `03 11 25 15 25 30 ...`. Local hardware run
+`captures/ps3/traffic/20260601-213956` also starts `03 11 25 16 15 ...`, but
+it receives the derived solo response burst for the first `0x25`
+(`0x01`, `0x02`, `0x05/115`) instead of the raw `conn1` branch response
+(`0x01`, `0x02`). The local `0x16` body carries live selected-account/resource
+keys, for example
+`0000000000248d7586d40000e397cf994ae9e8e84000000007bad13f200000000ef35ec8a55363e1`;
+retail shows no direct server response to `0x16`. Treat current local
+divergence as crossed selected-account branch state, not as a missing direct
+reply to `0x16`.
+
+The current post-terminal local tail after targeted branch replay varies
+slightly by run but still ends in activity close. In
+`captures/ps3/traffic/20260601-223345`, the default
+`minimal-poll-post15-state` mode answered terminal `0x0e` with minimal
+kind `0x05/6`, then live sent post-terminal `0x15` and `0x25`. Replay now also
+treats a successful selected-account `0x25` promotion as enough to generate the
+compact post-terminal `0x15` state row, while still accepting the following
+post-terminal `0x25` without draining stale captured rows. In rebuilt hardware
+run `captures/ps3/traffic/20260601-225012`, the second Tower attempt did not
+send post-terminal `0x15`; it went terminal `0x0e` to post-terminal `0x25` and
+closed. That run should not be read as a verdict on the generated `0x15` state
+row. The cleaner conclusion is that the selected-account branch is reaching
+terminal too early; the successful solo Tower corpus continues into long
+`0x24`/`0x06`/`0x12` traffic instead of `0x0e`.
 
 Current post-`0x2f` note: a later scripted no-peer Tower run reached live
 selected-account kind `0x2f` and replayed the captured burst containing several
@@ -116,40 +144,51 @@ Current v1.24 selected-account trace caveat:
 - Use `.d1/ps3-capture/EBOOT.1.24.elf` for current tracing. The older
   `.d1/ps3-capture/EBOOT.elf` is not the booted 1.24 image and its
   selected-account addresses are stale.
-- `tools/rpcs3_rsp_probe.py` currently has breakpoints named
-  `selected-account-v124` and `selected-account-v124-handlers`, but a
-  2026-06-01 static recheck found that several labels are not clean handler
-  entries in the current ELF:
-  - `0x0048e998` is a `blr` in local static disassembly, not a clean
-    response-kind dispatch entry.
-  - `0x00272cec` / `0x00272cf4` sit in a stack-clearing region of the function
-    starting near `0x00272c60`, not at a concrete selected-account handler
-    call/return boundary.
-  - `0x00276300` and `0x00271494` are inside broader functions, not verified
-    standalone entries for response kinds `0x05` and `0x0b`.
-- The existing trace logs are still useful as register/payload snapshots: at
-  those breakpoints the selected-account envelope bytes and response kinds in
-  registers match BAP `0x09` rows. However, the handler-target mapping in the
-  older notes should be treated as provisional until the surrounding dispatch
-  function is remapped from static disassembly plus a corrected runtime trace.
+- The Ghidra MCP program currently named `EBOOT.elf` matches the stale
+  `.d1/ps3-capture/EBOOT.elf` byte layout, not
+  `.d1/ps3-capture/EBOOT.1.24.elf`. Use Ghidra for structural analogies only
+  unless the current ELF is loaded into the Ghidra project.
+- Current ELF static disassembly puts the BAP `0x09` selected-account envelope
+  handler at `0x005b3ca0`. It accepts only envelope variant byte `1`, then
+  calls `0x00336d54`.
+- The selected-account row helper at `0x0048e93c` matches the capture parser:
+  `payload+0x09` is the inner response kind, `payload+0x0d` is the declared
+  body length, and `payload+0x11` is the body pointer. Kinds outside
+  `0..0x31` are rejected before dispatch.
+- `0x00272ca4` is a 17-entry response-kind dispatch helper keyed by a static
+  table at `0x018980e0`. The current exact table is:
 
-Previously observed selected-account response-kind to target values from the
-trace, now provisional only:
-
-| Response kind | Trace value | Status |
+| Response kind | Handler | Current side-effect name |
 | --- | --- | --- |
-| `0x05` | `0x00276300` | Provisional; not a verified clean handler entry. |
-| `0x0b` | `0x00271618` | Provisional; not a verified clean handler entry. |
-| `0x01` | `0x00e2e54c` | Provisional. |
-| `0x02` | `0x00e2e6f4` | Provisional. |
-| `0x12` | `0x00e2e9ec` | Provisional. |
-| `0x2a` | `0x00e2f390` | Provisional. |
+| `0x00` | `0x00e2e31c` | Typed selected-account row update. |
+| `0x01` | `0x00e2e54c` | Typed selected-account row update. |
+| `0x02` | `0x00e2e6f4` | Typed selected-account row update. |
+| `0x04` | `0x00e2e864` | Typed selected-account row update. |
+| `0x05` | `0x00276300` | Small status/latch row; calls `0x0012f264` with the body, then sets bit `0x0200` in state flags at `state+0x128` if the call succeeds. |
+| `0x07` | `0x00271360` | Large resource-like row update; decodes a `0x811c9dc5` sentinel-keyed body and resolves a runtime resource row. |
+| `0x0a` | `0x00e2e9ac` | Compact state update via helper `0x00271224`. |
+| `0x0b` | `0x00271618` -> `0x00271494` | Large profile/selected-account snapshot materializer; initializes/copies about `0x5038` bytes under the account object, calls `0x001db34c`, sets bit `0x0100` at `state+0x128`, and may update `state+0x12c`. |
+| `0x12` | `0x00e2e9ec` | Typed selected-account row update. |
+| `0x17` | `0x00e2eb90` | Typed selected-account row update. |
+| `0x18` | `0x00e2eda0` | Typed selected-account row update. |
+| `0x1b` | `0x00e2efa8` | Typed selected-account row update. |
+| `0x1d` | `0x00e2f0ec` | Typed selected-account row update. |
+| `0x26` | `0x00276390` | Bounded dynamic list/vector update; validates a count/size not above `0x1f40`, transfers `count*8` bytes, then notifies through the account object vtable. |
+| `0x27` | `0x00e2f230` | Typed selected-account row update. |
+| `0x2a` | `0x00e2f390` | Typed selected-account row update. |
+| `0x2b` | `0x00e2f52c` | Typed selected-account row update. |
+
+Most `0x00e2...` handlers share the same shape: construct/clear a temporary
+schema object from a global descriptor under `0x018dedxx`, decode the body,
+then apply it to the selected-account/account state. They are not simple ACKs.
+The tiny kind-`0x05` row is also not a full state install; it is closer to a
+one-shot status/latch around a previously selected account object.
 
 Despite the label caveat, the replay evidence still shows that tiny kind-`0x05`
 statuses such as `000000001580` are not enough to complete Tower activity
-setup. The next RE step is to remap the selected-account response dispatch and
-identify which larger state rows install the activity/session state needed by
-the no-peer branch.
+setup. The current RE target is to identify which larger typed rows, especially
+kind `0x0b` snapshot/materializer rows and nearby typed updates, install the
+activity/session state needed by the no-peer branch.
 
 This means the current Tower failure is not caused by terminal selected-account
 responses failing to reach the v1.24 parser. The client parses and dispatches
@@ -248,6 +287,42 @@ e274e8af, key 200000000ef35ec8
 3e3ace74, key 4000000007bad13f
 ```
 
+The derived solo Tower branch from
+`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`
+adds a useful local-server failure boundary. The first deferred post-`0x11`
+main-tail frame, replay `ctx32`, is:
+
+- parent type `2`, key `4000000007bad13f`, sequence `0x35`, flags `0`
+- child `e274e8af`, key `200000000ef35ec8`
+- child body `600040`
+
+Hardware custom-server run `captures/ps3/traffic/20260601-214219` reproduced
+early porpoise by sending only this frame; run
+`captures/ps3/traffic/20260601-213956` avoided the early porpoise by dropping
+the whole deferred tail. Follow-up run
+`captures/ps3/traffic/20260601-215237` skipped `ctx32` but replayed
+`ctx33`-`ctx35` and still early-porpoised, so `ctx32` is sufficient but not
+exclusive. Treat the whole non-empty deferred launch tail as a high-priority RE
+target before replaying it blindly.
+
+Field-level decode of the deferred tail makes the failure mode more concrete:
+
+| Context | Child | Schema | Decoded effect |
+| --- | --- | --- | --- |
+| `ctx32` | `0xe274e8af`, key `0x200000000ef35ec8` | `0x80801810` | Compact type-2 row flips signed field at offset `0x0a` to value `1`. Earlier/later siblings flip the same field to `-1` or update a small nested state vector. |
+| `ctx33` | `0xeb4b8439`, key `0x200000000ef35ec8` | `0x80801743 -> 0x80801714` | Broad selected-character/activity row updates field `6` with values `1`, `-1`, `-1`, `0`, `0xf1346a31cbca`, then field `10` with value `0x1399`. |
+| `ctx34` | `0xb5df2907`, key `0x4000000007bad13f` | `0x80801803 -> 0x808018c7` | Broad account/root row updates high-offset fields `23`, `24`, and `25`, including nested u64 state values and field `25=0xca000000`. |
+| `ctx35` | `0xb5df2907`, key `0x4000000007bad13f` | `0x80801803 -> 0x808018c7` | Same account/root row, only field `25=0x0f9cb8d7`. |
+
+Ghidra RE of the v1.24 child-apply path supports treating these as semantic
+transitions rather than parse failures. `FUN_0047dc04` decodes the schema row,
+verifies the keyed row near `0x0047df74`, then emits internal notification
+events `0x0a` and sometimes `0x0b`. The `NO CONNECTION` literal is referenced
+from the status-report path at `0x00414650`. The current model is that the
+client accepts the tail rows, then a resource notification causes connection
+state validation to fail because the expected activity/world state has not
+been established in the local no-peer branch.
+
 May 29 equipment captures add useful delta semantics:
 
 - Clean `0x0193` equipment swaps reply with a p0 `0x30d274d2` row delta and a
@@ -279,6 +354,14 @@ May 29 settings/economy/activity captures add these boundaries:
   parent keys such as `40000000019de606`, `4000000007b1957b`, and
   `40000000079a4ff1`, starts the second connection's `0x8/0x9` session stream,
   and includes a server `0x12d` activity-state push.
+- The June 1 retail capture `captures/ps3/traffic/20260601-195044` contains a
+  later Tower launch branch with no external UDP and no `0x12d` activity-state
+  endpoint. In that branch, subtype-1 `0x2b` replies are short
+  endpoint-free statuses, the main BAP `0x10` activity handoff request is eight
+  zero bytes, and the activity connection begins with `0x06/0x07` before the
+  selected-account `0x08/0x09` stream. The alias `tower-solo-20260601` is a
+  derived replay that removes the earlier peerful Tower attempt so this branch
+  is reached directly.
 - Cosmodrome gameplay shows server-driven acquisition/progression deltas:
   Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
   without a client `0x0193` equip request. Treat that run as a later gameplay

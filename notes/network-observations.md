@@ -296,10 +296,11 @@ traffic for selected account `f1346a31cbca`. The nearby main-BAP `0x2b`
 responses are endpoint-free status payloads, not the 60-byte peer/security
 records that trigger bdDTLS UDP. Treat this as evidence that a Tower load can
 enter a no-external-UDP branch where activity state is carried by BAP
-`0x08/0x09`, not by peer UDP. The replay alias `tower-solo-20260601` points at
-a derived JSONL in the same capture directory that removes the first peerful
-Tower attempt and makes this zero-token `0x10` branch the next replayed Tower
-launch.
+`0x08/0x09`, not by peer UDP. The old diagnostic replay alias
+`tower-solo-20260601` points at a derived JSONL in the same capture directory
+that removes the first peerful Tower attempt and makes this zero-token `0x10`
+branch the next replayed Tower launch. Current verdict runs should use the
+single-capture June 4 alias `tower-solo-gold-20260604` instead.
 
 A custom-server hardware run in `captures/ps3/traffic/20260601-205520` reached
 the local activity TCP endpoint (`192.168.1.196:30001`), but the PS3 closed the

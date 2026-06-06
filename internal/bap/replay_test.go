@@ -3663,6 +3663,75 @@ func TestRewriteCaptureReplaySelectedAccountPayloadDoesNotBroadlyRewriteStateBod
 	}
 }
 
+func TestRewriteCaptureReplaySelectedAccountPayloadPreservesShort15SelectorInStateBurst(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000d00000002a83302393b8b00000030c40560")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000d00000000a83302393b8b00000030c40560")
+	payload := mustDecodeHexForTest(t, "010000f1346a3287c20000000b0000001000000002a83302390000000230c40560")
+
+	got, rewritten := rewriteCaptureReplaySelectedAccountPayload(0x09, payload, capturedRequest, liveRequest, selectedAccountRewriteModeRequestSpans)
+	if rewritten {
+		t.Fatalf("selected-account 0x15 response burst unexpectedly rewritten: %s", hex.EncodeToString(got))
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("selected-account 0x15 response burst changed: got %s want %s", hex.EncodeToString(got), hex.EncodeToString(payload))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "00000002a8330239")) {
+		t.Fatalf("selected-account 0x15 burst lost captured selector: %s", hex.EncodeToString(got))
+	}
+	if bytes.Contains(got, mustDecodeHexForTest(t, "00000000a8330239")) {
+		t.Fatalf("selected-account 0x15 burst rewrote to live selector: %s", hex.EncodeToString(got))
+	}
+}
+
+func TestRewriteCaptureReplaySelectedAccountPayloadPreservesShort15SelectorInStateResponse(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000a00000002c40003c4d1a8000e6730")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000a00000000c40003c4d1a8000e6730")
+	payload := mustDecodeHexForTest(t, "010000f1346a3287c2000000120000000c00000002c40003c4d1a80000")
+
+	got, rewritten := rewriteCaptureReplaySelectedAccountPayload(0x09, payload, capturedRequest, liveRequest, selectedAccountRewriteModeRequestSpans)
+	if rewritten {
+		t.Fatalf("selected-account 0x15 state response unexpectedly rewritten: %s", hex.EncodeToString(got))
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("selected-account 0x15 state response changed: got %s want %s", hex.EncodeToString(got), hex.EncodeToString(payload))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "00000002c40003c4")) {
+		t.Fatalf("selected-account 0x15 state response lost captured selector: %s", hex.EncodeToString(got))
+	}
+	if bytes.Contains(got, mustDecodeHexForTest(t, "00000000c40003c4")) {
+		t.Fatalf("selected-account 0x15 state response rewrote to live selector: %s", hex.EncodeToString(got))
+	}
+}
+
+func TestRewriteCaptureReplaySelectedAccountPayloadPreservesResponseKindAndBodyHandle(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c101000000250000000500000002a16400")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000250000000500000000a16400")
+	payload := mustDecodeHexForTest(t, "010000f1346a3287c1000000020000000500000002a16400")
+
+	got, rewritten := rewriteCaptureReplaySelectedAccountPayload(0x09, payload, capturedRequest, liveRequest, selectedAccountRewriteModeRequestSpans)
+	if !rewritten {
+		t.Fatal("selected-account 0x25 response token was not rewritten")
+	}
+	if kind, ok := capturedSelectedAccountResponseKind(got); !ok || kind != 0x02 {
+		t.Fatalf("selected-account response kind = %#x ok=%v in %s, want 0x02", kind, ok, hex.EncodeToString(got))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "0000000200000005")) {
+		t.Fatalf("selected-account response envelope was not preserved: %s", hex.EncodeToString(got))
+	}
+	if bytes.Contains(got, mustDecodeHexForTest(t, "0000f1346a3287c1")) {
+		t.Fatalf("selected-account response still contains captured service token: %s", hex.EncodeToString(got))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "0000f1346a3287c2")) {
+		t.Fatalf("selected-account response missing live service token: %s", hex.EncodeToString(got))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "00000002a16400")) {
+		t.Fatalf("selected-account response body handle was not preserved: %s", hex.EncodeToString(got))
+	}
+	if bytes.Contains(got, mustDecodeHexForTest(t, "00000000a16400")) {
+		t.Fatalf("selected-account response body handle was rewritten to live request selector: %s", hex.EncodeToString(got))
+	}
+}
+
 func TestAnnotateSelectedAccountReplayFrameKeepsMismatchedRequestProvenance(t *testing.T) {
 	frame := capturedBAPFrame{
 		direction: "server_to_client",
@@ -4359,11 +4428,11 @@ func TestCaptureReplaySelectedAccountFallbackDoesNotConsumeDifferentKindBurst(t 
 		t.Fatalf("selected-account 0x30 response = %s", got)
 	}
 	rewritten, ok := rewriteCaptureReplaySelectedAccountPayload(frames[0].id, frames[0].payload, frames[0].selectedAccountCapturedRequest, frames[0].selectedAccountLiveRequest, selectedAccountRewriteModeRequestSpans)
-	if !ok {
-		t.Fatal("selected-account fallback response was not annotated for live-request rewrite")
+	if ok {
+		t.Fatalf("selected-account fallback response unexpectedly rewrote captured state handle: %s", hex.EncodeToString(rewritten))
 	}
-	if got := hex.EncodeToString(rewritten); got != "010000f1346a30ca84000000120000000800000000abcd1234" {
-		t.Fatalf("rewritten selected-account 0x30 response = %s", got)
+	if got := hex.EncodeToString(rewritten); got != "010000f1346a30ca84000000120000000800000003abcd1234" {
+		t.Fatalf("selected-account 0x30 response after rewrite policy = %s", got)
 	}
 }
 
@@ -8133,6 +8202,66 @@ func TestTowerSoloReplayActivityConnectionStartsWithCapturedSixSevenHandshake(t 
 	assertCapturedIDs(t, frames, []uint16{0x07})
 	if got := hex.EncodeToString(frames[0].payload[:min(len(frames[0].payload), 6)]); got != "00c8020000f1" {
 		t.Fatalf("activity 0x07 payload head = %s, want captured status/token prefix", got)
+	}
+}
+
+func TestTowerSoloGold20260604ActivityHasFinalShort15ResponseBurst(t *testing.T) {
+	replay, err := loadCaptureReplay("tower-solo-gold-20260604")
+	if err != nil {
+		t.Fatalf("load tower-solo-gold replay: %v", err)
+	}
+	if len(replay.connections) != 2 {
+		t.Fatalf("tower-solo-gold connection count = %d, want 2", len(replay.connections))
+	}
+
+	activity := &replay.connections[1]
+	var request capturedBAPFrame
+	for _, frame := range activity.clientFrames {
+		if frame.id != 0x08 || capturedSelectedAccountRequestKind(frame.payload) != 0x15 {
+			continue
+		}
+		bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(frame.payload)
+		if !ok || bodyLen != 3 || len(frame.payload) < 20 || !bytes.Equal(frame.payload[17:20], []byte{0x00, 0x00, 0x00}) {
+			continue
+		}
+		request = frame
+		break
+	}
+	if request.id != 0x08 {
+		t.Fatal("missing captured activity selected-account 0x15 body=000000 request")
+	}
+
+	eventIndex := findCapturedClientEventForTest(t, activity, request.id, request.context)
+	key := capturedReplayRequestKeyForFrame(request)
+	var frames []capturedBAPFrame
+	for _, indexed := range activity.exchangeIndex[key] {
+		if indexed.eventIndex != eventIndex {
+			continue
+		}
+		frames = indexed.exchange.serverFrames
+		break
+	}
+	if len(frames) == 0 {
+		t.Fatal("missing captured response burst for activity selected-account 0x15 body=000000")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x09, 0x09, 0x09})
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+}
+
+func TestSyntheticSelectedAccountShort15StatusDefersToCompatibleFutureCapture(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":10,"payload_hex":"0000f1346a3287c201000000150000000200000002a1a0"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":10,"payload_hex":"010000f1346a3287c20000000b000000120000000200000002a1a0"}
+`)
+	session := replay.newSession()
+	if !session.selectConnectionByIndex(0) {
+		t.Fatal("missing synthetic selected-account capture connection")
+	}
+
+	livePayload := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000200000000a1a0")
+	if frames, ok := session.syntheticSelectedAccountShort15StatusFrames(livePayload); ok {
+		t.Fatalf("synthetic short 0x15 status fired despite compatible future capture: ids=%v", capturedIDs(frames))
 	}
 }
 

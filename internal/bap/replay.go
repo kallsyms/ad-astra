@@ -239,6 +239,7 @@ var captureReplayAliases = map[string]string{
 	"tower-solo-20260601":       "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl",
 	"tower-solo-raw-20260601":   "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl",
 	"tower-solo-whole-20260601": "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl",
+	"tower-solo-gold-20260604":  "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl",
 }
 
 const (
@@ -1927,7 +1928,7 @@ func (s *captureReplaySession) syntheticSelectedAccountShort15StatusFrames(paylo
 	if s.conn == nil || capturedSelectedAccountRequestKind(payload) != 0x15 || len(payload) > 24 {
 		return nil, false
 	}
-	if s.futureSelectedAccountExactPayloadMatch(payload) {
+	if s.futureSelectedAccountCompatiblePayloadMatch(payload) {
 		return nil, false
 	}
 	frame, ok := minimalSelectedAccountStatusFrame(payload)
@@ -1948,7 +1949,7 @@ func (s *captureReplaySession) borrowSelectedAccountPre30Short15Frames(payload [
 	if !ok || bodyLen != 10 {
 		return nil, false
 	}
-	if s.futureSelectedAccountExactPayloadMatch(payload) {
+	if s.futureSelectedAccountCompatiblePayloadMatch(payload) {
 		return nil, false
 	}
 	if !s.nextSelectedAccountNoResponseRequestKind(0x30) {
@@ -1991,7 +1992,7 @@ func (s *captureReplaySession) deferSelectedAccountPre30Short15StatusFrames(payl
 	if !ok || bodyLen > 16 {
 		return nil, false
 	}
-	if s.futureSelectedAccountExactPayloadMatch(payload) {
+	if s.futureSelectedAccountCompatiblePayloadMatch(payload) {
 		return nil, false
 	}
 	if !s.nextSelectedAccountNoResponseRequestKind(0x30) {
@@ -2232,6 +2233,22 @@ func (s *captureReplaySession) futureSelectedAccountExactPayloadMatch(payload []
 			continue
 		}
 		if capturedSelectedAccountPayloadsExactlyMatch(frame.payload, payload) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *captureReplaySession) futureSelectedAccountCompatiblePayloadMatch(payload []byte) bool {
+	if s.conn == nil {
+		return false
+	}
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" || frame.id != 0x08 {
+			continue
+		}
+		if selectedAccountFuturePayloadsCompatible(frame.payload, payload) {
 			return true
 		}
 	}
@@ -5732,6 +5749,67 @@ func capturedSelectedAccountPayloadsExactlyMatch(capturedPayload, livePayload []
 	return bytes.Equal(capturedPayload[8:], livePayload[8:])
 }
 
+func selectedAccountFuturePayloadsCompatible(capturedPayload, livePayload []byte) bool {
+	if capturedSelectedAccountPayloadsExactlyMatch(capturedPayload, livePayload) {
+		return true
+	}
+	if len(capturedPayload) < 17 || len(livePayload) < 17 || len(capturedPayload) != len(livePayload) {
+		return false
+	}
+	capturedKind := capturedSelectedAccountRequestKind(capturedPayload)
+	if capturedKind != capturedSelectedAccountRequestKind(livePayload) {
+		return false
+	}
+	switch capturedKind {
+	case 0x15:
+		return selectedAccount15FuturePayloadsCompatible(capturedPayload, livePayload)
+	case 0x25:
+		return capturedSelectedAccount25PostProbePayloadsMatch(capturedPayload, livePayload)
+	default:
+		return capturedSelectedAccountPayloadsMatch(capturedPayload, livePayload)
+	}
+}
+
+func selectedAccount15FuturePayloadsCompatible(capturedPayload, livePayload []byte) bool {
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x15 || capturedSelectedAccountRequestKind(livePayload) != 0x15 {
+		return false
+	}
+	if len(capturedPayload) < 17 || len(livePayload) < 17 || len(capturedPayload) != len(livePayload) {
+		return false
+	}
+	if !bytes.Equal(capturedPayload[8:17], livePayload[8:17]) {
+		return false
+	}
+	bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(capturedPayload)
+	if !ok {
+		return false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(livePayload)
+	if !ok || liveBodyLen != bodyLen {
+		return false
+	}
+	bodyStart := 17
+	bodyEnd := bodyStart + bodyLen
+	if bodyLen >= 4 {
+		if !bytes.Equal(capturedPayload[bodyStart+4:bodyEnd], livePayload[bodyStart+4:bodyEnd]) {
+			return false
+		}
+	} else if !bytes.Equal(capturedPayload[bodyStart:bodyEnd], livePayload[bodyStart:bodyEnd]) {
+		return false
+	}
+	return selectedAccountTrailingSelectorCompatible(capturedPayload[bodyEnd:], livePayload[bodyEnd:])
+}
+
+func selectedAccountTrailingSelectorCompatible(capturedTrailer, liveTrailer []byte) bool {
+	if bytes.Equal(capturedTrailer, liveTrailer) {
+		return true
+	}
+	if len(capturedTrailer) != 4 || len(liveTrailer) != 4 {
+		return false
+	}
+	return capturedTrailer[0] == 0 && liveTrailer[0] == 0 && bytes.Equal(capturedTrailer[2:], liveTrailer[2:])
+}
+
 func capturedSelectedAccount15ResponseBurstPayloadsMatch(capturedPayload, livePayload []byte) bool {
 	if capturedSelectedAccountPayloadsExactlyMatch(capturedPayload, livePayload) {
 		return true
@@ -6961,16 +7039,14 @@ func rewriteCaptureReplaySelectedAccountPayload(id uint16, payload, capturedRequ
 
 func rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest []byte, spans []selectedAccountDiffSpan, payload []byte) bool {
 	rewritten := false
+	searchStart := selectedAccountResponseRequestSpanSearchStart(payload)
 	for _, span := range spans {
-		if span.semantic && !selectedAccountResponseAllowsSemanticRequestRewrite(payload) {
-			continue
-		}
 		oldValue := capturedRequest[span.start:span.end]
 		newValue := liveRequest[span.start:span.end]
 		if len(oldValue) < 4 || bytes.Equal(oldValue, newValue) || capturedAllZeroBytes(oldValue) {
 			continue
 		}
-		for search := 0; search+len(oldValue) <= len(out); {
+		for search := searchStart; search+len(oldValue) <= len(out); {
 			index := bytes.Index(out[search:], oldValue)
 			if index < 0 {
 				break
@@ -6982,6 +7058,17 @@ func rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest []byte
 		}
 	}
 	return rewritten
+}
+
+func selectedAccountResponseRequestSpanSearchStart(payload []byte) int {
+	if len(payload) < 17 || payload[0] != 0x01 {
+		return 0
+	}
+	bodyLen := int(binary.BigEndian.Uint32(payload[13:17]))
+	if bodyLen < 0 || 17+bodyLen > len(payload) {
+		return 0
+	}
+	return 17
 }
 
 func normalizeSelectedAccountRewriteMode(mode string) string {
@@ -7013,9 +7100,19 @@ func selectedAccountSessionIDRewriteSpans(capturedRequest, liveRequest []byte) [
 }
 
 func selectedAccountRequestRewriteSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {
+	if len(capturedRequest) != len(liveRequest) {
+		return nil
+	}
+	// Only the 0x03 selected-account setup request has fields we currently know
+	// are safe to mirror from the live session. Later 0x15/0x25/0x30 request
+	// diffs include server-issued state handles such as 00000002 and 00000006;
+	// rewriting those to the live request's all-zero selector keeps the client
+	// polling the wrong state.
+	if capturedSelectedAccountRequestKind(capturedRequest) != 0x03 || capturedSelectedAccountRequestKind(liveRequest) != 0x03 {
+		return nil
+	}
 	spans := selectedAccountRequestDiffSpans(capturedRequest, liveRequest)
 	spans = append(spans, selectedAccountSessionIDRewriteSpans(capturedRequest, liveRequest)...)
-	spans = append(spans, selectedAccountSemanticDiffSpans(capturedRequest, liveRequest)...)
 	return spans
 }
 
@@ -7038,9 +7135,8 @@ func replaceAllEqualLength(buf, oldValue, newValue []byte) bool {
 }
 
 type selectedAccountDiffSpan struct {
-	start    int
-	end      int
-	semantic bool
+	start int
+	end   int
 }
 
 func selectedAccountRequestDiffSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {
@@ -7060,42 +7156,6 @@ func selectedAccountRequestDiffSpans(capturedRequest, liveRequest []byte) []sele
 		spans = append(spans, selectedAccountDiffSpan{start: start, end: i})
 	}
 	return spans
-}
-
-func selectedAccountSemanticDiffSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {
-	if len(capturedRequest) != len(liveRequest) || len(capturedRequest) < 21 {
-		return nil
-	}
-	if !bytes.Equal(capturedRequest[:17], liveRequest[:17]) {
-		return nil
-	}
-	kind := binary.BigEndian.Uint32(capturedRequest[9:13])
-	bodyLen := int(binary.BigEndian.Uint32(capturedRequest[13:17]))
-	if bodyLen < 4 || len(capturedRequest) < 17+bodyLen {
-		return nil
-	}
-	switch kind {
-	case 0x30:
-	default:
-		return nil
-	}
-	if bytes.Equal(capturedRequest[17:21], liveRequest[17:21]) {
-		return nil
-	}
-	return []selectedAccountDiffSpan{{start: 17, end: 21, semantic: true}}
-}
-
-func selectedAccountResponseAllowsSemanticRequestRewrite(payload []byte) bool {
-	kind, ok := capturedSelectedAccountResponseKind(payload)
-	if !ok {
-		return false
-	}
-	switch kind {
-	case 0x12:
-		return true
-	default:
-		return false
-	}
 }
 
 func (s *Server) rewriteCaptureReplayActivityEndpoint(id uint16, payload []byte) ([]byte, bool) {

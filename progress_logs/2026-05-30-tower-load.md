@@ -4280,3 +4280,64 @@ uv run tools/rpcs3ctl.py start \
   - Blindly sending minimal `0x05/6` poll statuses keeps the activity connection
     alive longer than older terminal-`0x0e` runs, but it does not advance the
     client into the successful solo branch.
+
+## 2026-06-06 addendum: stop mixing June 4 captures for Tower replay
+
+- Hardware custom-server run `captures/ps3/traffic/20260605-233003/` used main
+  replay from `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`
+  and activity replay from
+  `captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl`.
+- Visual result on physical PS3:
+  - Character selection and Tower launch progressed through the first ship
+    fly-off animation.
+  - The second ship loading animation appeared, then never finished.
+  - The client eventually errored with `porpoise`.
+- Log divergence:
+  - The activity BAP connection sent selected-account kind `0x15` with
+    three-byte body `000000`.
+  - Because the activity replay corpus came from the other June 4 capture, the
+    server fell back to generated minimal `0x05/6` status.
+  - The PS3 closed the activity TCP socket immediately after that boundary, then
+    the main BAP connection later reported status/error traffic and closed.
+- Differential result:
+  - The exact `0x15 body=000000` request exists in
+    `20260604-192525` activity connection `1`.
+  - Retail answered it there with selected-account response burst
+    `0x0b`/`0x01`/`0x02`.
+  - This supports using one coherent gold capture for both main and activity
+    replay instead of splicing the two June 4 captures.
+- Code/default update:
+  - Added replay alias `tower-solo-gold-20260604` for
+    `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`.
+  - Changed `tools/ps3_custom_server_capture.py` default replay capture to that
+    alias. Since `--activity-capture` defaults to the same value, default PS3
+    custom-server captures now use the same gold capture for both listeners.
+
+## 2026-06-06 addendum: selected-account 0x09 selector rewrite
+
+- Follow-up analysis of hardware custom-server run
+  `captures/ps3/traffic/20260605-234852/` showed that the coherent gold replay
+  still answered several live selected-account `0x15`/`0x25` requests with
+  captured `0x09` rows whose request-derived selector words were not rewritten.
+- The account used for capture and replay is believed to be the same, so treat
+  these differences as selected-account branch/session selectors rather than as
+  account identity.
+- Code change:
+  - Narrowed selected-account `request-spans` rewriting to known-safe setup
+    traffic: current code only mirrors live request/session fields for
+    selected-account setup kind `0x03`.
+  - Preserved captured state handles in later selected-account responses,
+    especially the nonzero `00000002`/`00000006` selectors seen in `0x15`,
+    `0x25`, and `0x30` state traffic. Rewriting those to the live all-zero
+    selector kept the client polling the wrong branch.
+  - Changed the short-`0x15` synthetic minimal-status fallback to look for a
+    compatible future capture request, not just an exact one. This prevents a
+    live `0x15` with the same shape but a different selector/trailer word from
+    getting a generated `0x05/6` response when the gold capture has a real
+    `0x0b`/`0x01`/`0x02` burst ahead.
+- Verification:
+  - Focused selected-account replay tests passed:
+    `go test ./internal/bap -run 'TestRewriteCaptureReplaySelectedAccountPayload|TestSyntheticSelectedAccountShort15StatusDefersToCompatibleFutureCapture|TestTowerSoloGold20260604ActivityHasFinalShort15ResponseBurst'`.
+  - Full `go test ./internal/bap` remains red from the existing broader replay
+    alignment tests around no-peer endpoint bypass and selected-account `0x25`
+    fallback behavior.

@@ -164,6 +164,12 @@ not expand their use without checking whether they should stay ignored/local.
   known-good May 27 clear BAP login with May 29 encrypted character/inventory
   traffic. The older `20260527-002932` run remains useful as the first
   character-select breakthrough and Cosmodrome replay comparison point.
+- Current Tower-load verdict runs should use the single-capture alias
+  `tower-solo-gold-20260604`, which points at
+  `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`. Use
+  this same alias for both main and activity BAP replay with activity connection
+  `1`; do not splice main and activity captures unless explicitly running a
+  diagnostic.
 - The current character-select breakthrough came from replaying real BAP
   traffic, not from the old synthetic Stage20 route. Treat old Stage20 logs as
   historical unless specifically comparing behavior.

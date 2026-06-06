@@ -98,25 +98,25 @@ pair. It is preferred for current RPCS3 runs because selecting the character
 should move straight into the post-selection/orbit flow instead of replaying the
 two cinematics from the older May 27 baseline.
 
-Current Tower-load no-peer work should use the derived replay alias
-`tower-solo-20260601`. It comes from
-`captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`
-and intentionally keeps the retail login/Director setup while removing the
-first peerful Tower attempt from that capture. The next Tower launch path is
-therefore the later retail-observed no-external-UDP branch: main BAP replies to
-the launch cluster, the client sends BAP `0x10` with eight zero bytes, the
-server answers `0x11`, and the client opens the activity BAP connection that
-starts with `0x06/0x07` before selected-account `0x08/0x09` state. Use
-`-bap-replay-activity-capture tower-solo-20260601` and
-`-bap-replay-activity-connection 1` with this alias. The raw full-source
-variant is available as `tower-solo-whole-20260601`; pair it with
-`-bap-replay-activity-connection next` when specifically testing multiple
-activity branches from the original `20260601-195044` trace. A June 2 RPCS3
-probe confirmed that `next` selects raw activity connection index `1` on the
-first activity accept, but that whole-source first branch still ends in
-selected-account terminal `0x0e`, activity socket close, and `porpoise`. Treat
-that as evidence that the derived second-branch splice is not the only blocker.
-Also pass
+Current Tower-load no-peer work should use the single-capture replay alias
+`tower-solo-gold-20260604`. It points at
+`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, a clean
+hardware run that reached the Tower with no visible peers. Use it for both
+main and activity BAP replay, with `-bap-replay-activity-connection 1`; do not
+splice main traffic from one capture with activity traffic from another for
+normal verdict runs. A June 5 hardware custom-server run that mixed main
+`20260604-192525` with activity `20260604-192149` reached the second ship
+loading animation, then closed the activity TCP socket after a selected-account
+`0x15 body=000000` request because the chosen activity corpus lacked the
+matching retail response burst. The same request has a captured
+`0x0b`/`0x01`/`0x02` response in `20260604-192525` activity connection `1`,
+so branch-consistent single-capture replay is now the baseline.
+
+The older derived alias `tower-solo-20260601` remains useful for historical
+comparison. It comes from `captures/ps3/traffic/20260601-195044` and removes
+the first peerful Tower attempt to expose a later no-external-UDP branch, but
+it should not be used as the default custom-server verdict path while the June
+4 full gold capture is available. Also pass
 `-bap-replay-suppress-launch-skipped-promotion` for the solo Tower branch. The
 retail capture does not send the post-`0x10` main-connection `0x7b` tail until
 after the activity BAP connection has started; without this flag the local
@@ -169,7 +169,7 @@ so the forward-progress path is to keep `frame-limit=0` and debug that later
 state mismatch while decoding/generating the launch-tail state instead of
 blindly replaying it.
 
-The `frame-limit=0` path exposed a separate selected-account branch mismatch.
+The old `frame-limit=0` June 1 path exposed a selected-account branch mismatch.
 Local hardware run `captures/ps3/traffic/20260601-213956` starts its activity
 selected-account sequence as `03 11 25 16 15 ...`, while the derived
 `tower-solo-20260601` activity corpus starts `03 11 25 15 25 30 ...`. The
@@ -187,10 +187,8 @@ The next useful experiment is branch-consistent activity replay or generated
 selected-account rows, not another launch-tail timer or UDP rewrite.
 
 Keep `-bap-replay-peer-udp-endpoint none` for this work so captured player
-P2P `0x2b` records stay out of local runs. In the `tower-solo-20260601` path,
-this is mostly a guardrail: the selected branch already has endpoint-free
-subtype-1 `0x2b` statuses and no `0x12d` AWS/world endpoint. Verdict runs
-should use the scripted YAML flow in
+P2P `0x2b` records stay out of local runs. Verdict runs should use the
+scripted YAML flow in
 `tools/input_examples/select_titan_launch_tower.yml` and the patched 1.24 EBOOT
 boot path, not manual controller input. That flow reliably selects the Titan,
 opens the Director, selects the Tower, clicks Launch, and opens the activity

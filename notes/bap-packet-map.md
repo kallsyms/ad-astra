@@ -107,6 +107,16 @@ retail shows no direct server response to `0x16`. Treat current local
 divergence as crossed selected-account branch state, not as a missing direct
 reply to `0x16`.
 
+Current Tower replay baseline: use the single-capture alias
+`tower-solo-gold-20260604`, backed by
+`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, for both
+main and activity BAP replay. The June 5 custom-server hardware run that mixed
+main `20260604-192525` with activity `20260604-192149` reached the second ship
+loading animation, then diverged when the activity selected-account stream sent
+short `0x15 body=000000`. That exact request has a captured `0x0b`/`0x01`/`0x02`
+retail response burst in `20260604-192525` activity connection `1`; the mixed
+activity corpus did not provide it and fell back to a minimal `0x05/6` status.
+
 The current post-terminal local tail after targeted branch replay varies
 slightly by run but still ends in activity close. In
 `captures/ps3/traffic/20260601-223345`, the default
@@ -361,7 +371,8 @@ May 29 settings/economy/activity captures add these boundaries:
   zero bytes, and the activity connection begins with `0x06/0x07` before the
   selected-account `0x08/0x09` stream. The alias `tower-solo-20260601` is a
   derived replay that removes the earlier peerful Tower attempt so this branch
-  is reached directly.
+  is reached directly; keep it as historical/diagnostic now that
+  `tower-solo-gold-20260604` is the single-capture Tower baseline.
 - Cosmodrome gameplay shows server-driven acquisition/progression deltas:
   Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
   without a client `0x0193` equip request. Treat that run as a later gameplay

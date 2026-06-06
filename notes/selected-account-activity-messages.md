@@ -244,6 +244,8 @@ trace ring against `EBOOT.1.24.signon8443.signedmanifest.elf`, with local
 server replay `tower-solo-20260601` plus activity replay
 `tower-solo-raw-20260601` connection `1` and terminal mode
 `minimal-poll-post15-state`. It reproduced the visible `porpoise` failure.
+This is a historical June 1 mixed/derived replay result; current Tower verdict
+runs should use single-capture `tower-solo-gold-20260604`.
 
 Trace counts at the end:
 

@@ -92,10 +92,13 @@ root-owned local artifacts. Capture metadata records the binary mtime. It signs
 the HTTPS leaf certificate with
 `.d1/ps3-capture-ca/ca.pem`, so the PS3 must be running an EBOOT patched to
 trust that capture CA. By default this uses the current no-external-UDP Tower
-replay baseline: `-bap-replay-capture tower-solo-20260601`,
-`-bap-replay-activity-capture tower-solo-20260601`,
+gold baseline: `-bap-replay-capture tower-solo-gold-20260604`,
+`-bap-replay-activity-capture tower-solo-gold-20260604`,
 `-bap-replay-activity-connection 1`, and
-`-bap-replay-peer-udp-endpoint none`. It also passes
+`-bap-replay-peer-udp-endpoint none`. This alias is the full
+`captures/ps3/traffic/20260604-192525` hardware capture; use one capture for
+both main and activity replay unless deliberately testing a splice. The script
+also passes
 `-bap-replay-suppress-launch-skipped-promotion` so the post-`0x11`
 `0x7b`/`0x12d` Tower launch tail is not sent before the activity BAP connection
 starts. `--endpoint-launch-tail-delay <duration>` can opt into
@@ -112,17 +115,14 @@ and still send the later frames. Hardware run `20260601-215237` showed that
 `skip=1` still early-porpoises, so use combined skip+limit probes to isolate
 individual later frames, or use `--endpoint-launch-tail-frame-limit 0` when
 debugging the later main `0x02be` boundary.
-`tower-solo-20260601` is a derived replay from
+The older `tower-solo-20260601` alias is a derived replay from
 `captures/ps3/traffic/20260601-195044`: it keeps login/Director setup, removes
 the first peerful Tower attempt, and makes the later launch cycle with all-zero
-BAP `0x10` the replayed activity handoff.
-
-The raw whole-capture diagnostic alias is `tower-solo-whole-20260601`; use it
-with `-bap-replay-activity-connection next` when intentionally walking the
-captured `:30001` activity branches in order. Do not make that the default
-Tower baseline yet: the June 2 RPCS3 probe selected raw activity connection
-index `1` correctly, but still ended with terminal selected-account traffic and
-`porpoise`.
+BAP `0x10` the replayed activity handoff. Keep it as a diagnostic baseline, not
+the default custom-server run. The raw whole-capture diagnostic alias is
+`tower-solo-whole-20260601`; use it with
+`-bap-replay-activity-connection next` when intentionally walking the captured
+`:30001` activity branches in order.
 
 Separately, the script sets
 `-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`, which rewrites any

@@ -20,6 +20,7 @@ type Options struct {
 	RefreshSeconds       uint64
 	FeatureFlags         uint32
 	FeatureFlagsSet      bool
+	SuppressRootFlags    bool
 	Mode                 string
 	BAPIP                net.IP
 	BAPPort              uint16
@@ -39,6 +40,26 @@ const (
 	ModeAccountDetailMatrix     = "account-detail-matrix"
 	ModeAccountDetailMatrixOnce = "account-detail-matrix-once"
 )
+
+func ResponseForRequest(opts Options, attempt uint64, requestBody []byte) []byte {
+	if SignOnOptOutRequest(requestBody) {
+		opts.SuppressRootFlags = true
+	}
+	return Response(opts, attempt)
+}
+
+func SignOnOptOutRequest(body []byte) bool {
+	fields, err := wire.Parse(body)
+	if err != nil {
+		return false
+	}
+	for _, field := range fields {
+		if field.Number == 11 && field.Type == wire.TypeBytes && len(field.Bytes) == 0 {
+			return true
+		}
+	}
+	return false
+}
 
 func Response(opts Options, attempt uint64) []byte {
 	switch opts.Mode {
@@ -161,7 +182,9 @@ func SuccessResponse(opts Options) []byte {
 		}
 		root.Varint(5, 10441370370567307264)
 		root.Bytes(6, []byte(opts.ContentVersion))
-		root.Varint(8, 8)
+		if !opts.SuppressRootFlags {
+			root.Varint(8, 8)
+		}
 		root.Bytes(10, decodeRetailB64(retailRootField10B64))
 		root.Varint(12, 1779866995)
 		root.Bytes(13, []byte("ProdRetail:500"))
@@ -170,7 +193,9 @@ func SuccessResponse(opts Options) []byte {
 	}
 	root.Varint(5, opts.SiloID)
 	root.Bytes(6, []byte(opts.ContentVersion))
-	root.Varint(8, uint64(opts.FeatureFlags))
+	if !opts.SuppressRootFlags {
+		root.Varint(8, uint64(opts.FeatureFlags))
+	}
 	return root.BytesValue()
 }
 

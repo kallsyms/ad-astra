@@ -201,6 +201,51 @@ func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *te
 	assertVarint(t, root[8], 14, 1803707146)
 }
 
+func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
+	req := wire.NewEncoder()
+	req.Varint(1, 2)
+	req.Bytes(11, nil)
+
+	resp := ResponseForRequest(Options{
+		ContentVersion: "test-version",
+		SessionBlob:    []byte("local-authority"),
+		BAPIP:          net.IPv4(127, 0, 0, 1),
+		BAPPort:        10000,
+		RetailKeys:     true,
+		RetailRoot:     true,
+	}, 1, req.BytesValue())
+
+	root, err := wire.Parse(resp)
+	if err != nil {
+		t.Fatalf("parse root: %v", err)
+	}
+	assertFieldCount(t, root, 8)
+	assertVarint(t, root[0], 1, 0)
+	assertBytesField(t, root[1], 2)
+	assertVarint(t, root[2], 5, 10441370370567307264)
+	assertBytesEqual(t, root[3], 6, []byte("test-version"))
+	assertBytesField(t, root[4], 10)
+	assertVarint(t, root[5], 12, 1779866995)
+	assertBytesEqual(t, root[6], 13, []byte("ProdRetail:500"))
+	assertVarint(t, root[7], 14, 1803707146)
+}
+
+func TestSignOnOptOutRequestRequiresEmptyBytesField11(t *testing.T) {
+	optOut := wire.NewEncoder()
+	optOut.Varint(1, 2)
+	optOut.Bytes(11, nil)
+	if !SignOnOptOutRequest(optOut.BytesValue()) {
+		t.Fatalf("empty field 11 request did not trigger opt-out handling")
+	}
+
+	notOptOut := wire.NewEncoder()
+	notOptOut.Varint(1, 2)
+	notOptOut.Bytes(11, []byte{1})
+	if SignOnOptOutRequest(notOptOut.BytesValue()) {
+		t.Fatalf("non-empty field 11 request triggered opt-out handling")
+	}
+}
+
 func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
 	resp := SuccessResponse(Options{
 		FeatureFlags:    0,

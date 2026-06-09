@@ -954,6 +954,55 @@ def dump_activity_terminal_branch_v124(s: Snapshot) -> None:
         hexdump("  slot +0x4d0", slot + 0x4D0, s.mem(slot + 0x4D0, 0x90))
 
 
+def dump_activity_identity_update_v124(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    labels = {
+        0x002721D4: "client_identity_update sender entry",
+        0x002721F4: "client_identity_update +0x6b50 pending-byte load",
+        0x002721F8: "client_identity_update +0x6b50 pending-byte branch",
+        0x00272220: "client_identity_update transport-ready/flag gate",
+        0x00272290: "client_identity_update body builder callsite",
+        0x002722C4: "client_identity_update kind=0x16 send callsite",
+        0x00272344: "client_identity_update clears +0x6b50",
+        0x00272360: "client_identity_update skipped/alternate-state path",
+    }
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    reg_ids = tuple(range(3, 11)) + (27, 28, 29, 30, 31)
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    selected = s.reg(3) if pc == 0x002721D4 else s.reg(28)
+    if invalid_ptr(selected):
+        selected = s.reg(3)
+    if invalid_ptr(selected):
+        return
+
+    flags = s.read16(selected + 0x128)
+    index = s.read32(selected + 0x12C)
+    transport = s.read32(selected + 0xDF0)
+    aux_transport = s.read32(selected + 0xDF4)
+    byte_6442 = s.read8(selected + 0x6442)
+    pending_identity = s.read8(selected + 0x6B50)
+    word_6b20 = s.read32(selected + 0x6B20)
+    word_6b24 = s.read32(selected + 0x6B24)
+    word_8468 = s.read32(selected + 0x8468)
+    print(
+        f"  selected=0x{selected:08x} flags(+0x128)=0x{flags:04x} "
+        f"index(+0x12c)=0x{index:08x} transport(+0xdf0)=0x{transport:08x} "
+        f"aux(+0xdf4)=0x{aux_transport:08x} byte(+0x6442)=0x{byte_6442:02x} "
+        f"pending_identity(+0x6b50)=0x{pending_identity:02x} "
+        f"word(+0x6b20)=0x{word_6b20:08x} word(+0x6b24)=0x{word_6b24:08x} "
+        f"word(+0x8468)=0x{word_8468:08x}"
+    )
+    hexdump("  selected +0x120", selected + 0x120, s.mem(selected + 0x120, 0x50))
+    hexdump("  selected +0xdf0", selected + 0xDF0, s.mem(selected + 0xDF0, 0x30))
+    hexdump("  selected +0x6440", selected + 0x6440, s.mem(selected + 0x6440, 0x60))
+    hexdump("  selected +0x6b20", selected + 0x6B20, s.mem(selected + 0x6B20, 0x80))
+
+
 def dump_app_1c_handoff_v124(s: Snapshot) -> None:
     pc = s.reg(64) & 0xFFFFFFFF
     labels = {
@@ -7331,6 +7380,13 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00339440, "1.24 activity slot state=6 writer: state-5 transport-ready gate", dump_generic_regs),
         Breakpoint(0x00335620, "1.24 activity state-6 handler B entry", dump_generic_regs),
         Breakpoint(0x00335754, "1.24 activity peer_leave_request emit path B", dump_generic_regs),
+    ],
+    "activity-identity-update-v124": [
+        Breakpoint(0x002721D4, "1.24 client_identity_update sender entry", dump_activity_identity_update_v124),
+        Breakpoint(0x002721F4, "1.24 client_identity_update +0x6b50 pending-byte load", dump_activity_identity_update_v124),
+        Breakpoint(0x002721F8, "1.24 client_identity_update +0x6b50 pending-byte branch", dump_activity_identity_update_v124),
+        Breakpoint(0x00272220, "1.24 client_identity_update transport-ready/flag gate", dump_activity_identity_update_v124),
+        Breakpoint(0x00272290, "1.24 client_identity_update body builder callsite", dump_activity_identity_update_v124),
     ],
     "activity-terminal-branch-v124": [
         Breakpoint(0x00338C80, "1.24 state5 selected-account flag branch", dump_activity_terminal_branch_v124),
@@ -15158,6 +15214,23 @@ DEFAULT_TRACE_MEMORY_ABS_RULES["activity-state-v124"] = tuple(
 )
 DEFAULT_TRACE_DUMP_FILTER_PCS["activity-state-v124"] = _ACTIVITY_STATE_V124_PCS
 DEFAULT_TRACE_DUMP_LIMITS["activity-state-v124"] = 256
+_ACTIVITY_IDENTITY_UPDATE_V124_PCS = tuple(bp.addr for bp in PROBES["activity-identity-update-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-identity-update-v124"] = (
+    *(
+        TraceMemoryRule(pc, reg, offset, size)
+        for pc in _ACTIVITY_IDENTITY_UPDATE_V124_PCS
+        for reg in (3, 28)
+        for offset, size in (
+            (0x120, 0x50),
+            (0xDF0, 0x40),
+            (0x6440, 0x70),
+            (0x6B20, 0x90),
+        )
+    ),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-identity-update-v124"] = ()
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-identity-update-v124"] = _ACTIVITY_IDENTITY_UPDATE_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-identity-update-v124"] = 128
 _ACTIVITY_TERMINAL_HELPER_V124_PCS = tuple(bp.addr for bp in PROBES["activity-terminal-helper-v124"])
 DEFAULT_TRACE_MEMORY_RULES["activity-terminal-helper-v124"] = tuple(
     rule
@@ -20111,7 +20184,7 @@ def scan_dump_stage20_dispatch(remote: Remote, args: argparse.Namespace) -> int:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("probe", choices=(*tuple(PROBES), "resume-only"))
+    parser.add_argument("probe", choices=(*tuple(PROBES), "resume-only", "continue-only"))
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2345)
     parser.add_argument("--connect-deadline", type=float, default=15.0)
@@ -21035,7 +21108,7 @@ def main(argv: list[str]) -> int:
     if args.probe == "stage20-leaf-source-selector-force-active-auto" and args.max_stops == 20:
         args.max_stops = 512
 
-    selected_breakpoints = [] if args.probe == "resume-only" else PROBES[args.probe]
+    selected_breakpoints = [] if args.probe in ("resume-only", "continue-only") else PROBES[args.probe]
     if args.only:
         only_terms = [term.lower() for term in args.only]
 
@@ -21073,6 +21146,17 @@ def main(argv: list[str]) -> int:
         print(f"? -> {remote.send('?')}")
         print(f"Hg0 -> {remote.send('Hg0')}")
         print(f"Hc0 -> {remote.send('Hc0')}")
+        if args.probe == "continue-only":
+            try:
+                stop = remote.send("c", timeout=0.25)
+                print(f"c -> unexpected stop while continuing: {stop}")
+            except socket.timeout:
+                print("c -> target continued; closing RSP socket")
+                if args.no_interrupt_on_timeout:
+                    print("continue-only hold active; press Ctrl-C to close RSP socket")
+                    while True:
+                        time.sleep(3600)
+            return 0
         if args.probe == "resume-only":
             print(f"D -> {remote.send('D', timeout=1.0)}")
             return 0
@@ -21903,7 +21987,9 @@ def main(argv: list[str]) -> int:
                 print(f"z0,{addr:08x},4 -> {remote.send(f'z0,{addr:08x},4', timeout=1.0)}")
             except Exception as exc:
                 print(f"remove 0x{addr:08x} failed: {exc}", file=sys.stderr)
-        if args.resume_target_on_exit:
+        if args.probe == "continue-only":
+            pass
+        elif args.resume_target_on_exit:
             try:
                 print(f"Hc0 -> {remote.send('Hc0', timeout=1.0)}")
                 resumed = remote.send("c", timeout=0.25)

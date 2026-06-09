@@ -38,6 +38,12 @@ steps:
       y: 0.45
       duration: 0.35
 
+  - stick:
+      stick: left
+      x: 0.95
+      y: -0.25
+      duration: 0.55
+
   - wait: 0.25
 
   - press:
@@ -153,6 +159,12 @@ steps:
       y: -0.55
       duration: 0.30
 
+  - stick:
+      stick: left
+      x: -0.45
+      y: -0.65
+      duration: 0.35
+
   - wait: 0.15
 
   - press:
@@ -160,6 +172,12 @@ steps:
       duration: 1.00
 
   - wait: 0.40
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 0.60
 
   - press:
       button: cross

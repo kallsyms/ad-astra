@@ -401,6 +401,36 @@ resource-row-focused comparisons. Pass `--strict-payloads` when same-id/same-len
 protobuf-like packets such as `0x2a`, `0x2b`, or `0xab` might differ in body
 content.
 
+For Tower launch trace diffing, use the newer byte-aware comparator:
+
+```sh
+python3 tools/diff_bap_traces.py summary \
+  captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
+
+python3 tools/diff_bap_traces.py compare \
+  --left-label june1-solo --right-label june4-gold \
+  captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
+  captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
+
+python3 tools/diff_bap_traces.py bytes \
+  --left-label june1-solo --right-label june4-gold \
+  captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
+  captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
+```
+
+By default `compare` auto-picks the activity selected-account connection and
+starts at client kind `0x03` (`join_request`). It aligns packets by structural
+identity, reports changed body byte spans, and searches changed words in
+earlier frames so dynamic session/account values can be traced back to their
+source. For main-connection launch windows, use `--focus conn --left-conn 0
+--right-conn 0 --start-id 0x10 --start-direction c2s`.
+Use `bytes` when you want only raw offset-level packet data differences; it
+uses the same alignment and start-window options but does not print recurrence
+or counter interpretation. For selected-account `0x08/0x09` packets it prints
+the envelope token, envelope header, body, and trailer separately so body
+analysis does not hide session-token or declared-length drift.
+
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,
 schema decode call state, and target resource rows.

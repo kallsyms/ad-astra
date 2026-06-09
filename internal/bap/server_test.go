@@ -48,7 +48,7 @@ func TestLoginResponseShape(t *testing.T) {
 	}
 }
 
-func TestCaptureReplaySessionOptionsEnableLaunchBypassForNoPeerEndpoint(t *testing.T) {
+func TestCaptureReplaySessionOptionsEnableLaunchBypassForRewrittenPeerEndpoint(t *testing.T) {
 	options := (&Server{ReplayPeerUDPEndpoint: "none"}).captureReplaySessionOptions(false)
 	if !options.BypassLaunchSubtypeForEndpoint {
 		t.Fatal("none peer endpoint should enable launch subtype bypass")
@@ -58,8 +58,18 @@ func TestCaptureReplaySessionOptionsEnableLaunchBypassForNoPeerEndpoint(t *testi
 	}
 
 	options = (&Server{ReplayPeerUDPEndpoint: "127.0.0.2:3074"}).captureReplaySessionOptions(false)
+	if !options.BypassLaunchSubtypeForEndpoint {
+		t.Fatal("explicit rewritten peer endpoint should enable launch subtype bypass")
+	}
+
+	options = (&Server{ReplayPeerUDPEndpoint: "zero"}).captureReplaySessionOptions(false)
+	if !options.BypassLaunchSubtypeForEndpoint {
+		t.Fatal("zero peer endpoint should enable launch subtype bypass")
+	}
+
+	options = (&Server{ReplayPeerUDPEndpoint: "drop"}).captureReplaySessionOptions(false)
 	if options.BypassLaunchSubtypeForEndpoint {
-		t.Fatal("explicit peer endpoint should not enable launch subtype bypass")
+		t.Fatal("dropped peer endpoint should not enable launch subtype bypass")
 	}
 
 	options = (&Server{ReplayPreferNoPeerChallenge: true}).captureReplaySessionOptions(false)
@@ -78,6 +88,44 @@ func TestCaptureReplaySessionOptionsAllowActivityTerminalOverride(t *testing.T) 
 	}
 	if got := server.captureReplaySessionOptions(true).SelectedAccountTerminalMode; got != "capture" {
 		t.Fatalf("activity terminal mode = %q, want capture", got)
+	}
+}
+
+func TestCaptureReplaySessionOptionsAllowActivityPost25Override(t *testing.T) {
+	server := &Server{
+		ReplayActivitySelectedAccountAllowPost25:          true,
+		ReplayActivitySelectedAccountPost25PollStatusOnly: true,
+	}
+	mainOptions := server.captureReplaySessionOptions(false)
+	if mainOptions.SelectedAccountAllowPost25Poll {
+		t.Fatal("main selected-account post-25 continuation should stay disabled")
+	}
+	if mainOptions.SelectedAccountPost25PollStatusOnly {
+		t.Fatal("main selected-account post-25 status-only mode should stay disabled")
+	}
+
+	activityOptions := server.captureReplaySessionOptions(true)
+	if !activityOptions.SelectedAccountAllowPost25Poll {
+		t.Fatal("activity selected-account post-25 continuation should be enabled")
+	}
+	if !activityOptions.SelectedAccountPost25PollStatusOnly {
+		t.Fatal("activity selected-account post-25 status-only mode should be enabled")
+	}
+}
+
+func TestCaptureReplaySessionOptionsAllowActivityProbeOverride(t *testing.T) {
+	server := &Server{
+		ReplaySelectedAccountProbeMode:         selectedAccountProbeModeMinimal,
+		ReplayActivitySelectedAccountProbeMode: selectedAccountProbeModeDefer,
+	}
+	if got := server.captureReplaySessionOptions(false).SelectedAccountProbeMode; got != selectedAccountProbeModeMinimal {
+		t.Fatalf("main probe mode = %q, want minimal", got)
+	}
+	if got := server.captureReplaySessionOptions(true).SelectedAccountProbeMode; got != selectedAccountProbeModeDefer {
+		t.Fatalf("activity probe mode = %q, want defer", got)
+	}
+	if got := server.captureReplaySessionOptions(false).SelectedAccountProbeMode; got != selectedAccountProbeModeMinimal {
+		t.Fatalf("main probe mode after activity call = %q, want minimal", got)
 	}
 }
 

@@ -1588,6 +1588,48 @@ func TestCaptureReplayEarlyLaunchCompletion02BEQueuesSkippedTwoAExchanges(t *tes
 	}
 }
 
+func TestCaptureReplayEarlyLaunchCompletion02BECanCrossSetupStatusAndSubtype4(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":18,"context":23,"payload_hex":"004c5486fb7e3c00","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":19,"context":23,"payload_hex":"00c8","frame_ts":1.010,"frame_order":11,"frame_offset":10}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":42,"context":24,"payload_hex":"0802100418aaaaaaaa","frame_ts":1.020,"frame_order":12,"frame_offset":20}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":43,"context":24,"payload_hex":"00c8080410aaaaaaaa","frame_ts":1.030,"frame_order":13,"frame_offset":30}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":42,"context":25,"payload_hex":"0802100218bbbbbbbb","frame_ts":1.040,"frame_order":14,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":43,"context":25,"payload_hex":"00c8080210bbbbbbbb","frame_ts":1.050,"frame_order":15,"frame_offset":50}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":42,"context":26,"payload_hex":"0802100118cccccccc","frame_ts":1.060,"frame_order":16,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":43,"context":26,"payload_hex":"00c8080110cccccccc","frame_ts":1.070,"frame_order":17,"frame_offset":70}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":10,"context":27,"payload_hex":"02bee000","frame_ts":1.080,"frame_order":18,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":10,"payload_hex":"1111","frame_ts":1.090,"frame_order":19,"frame_offset":90}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":11,"context":27,"payload_hex":"00c802be1800000080","frame_ts":1.091,"frame_order":20,"frame_offset":100}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		PreservePreActivityLaunchCompletionRecords: true,
+	})
+	session.liveLaunchSubtypeSince02BE = true
+	frames, ok := session.framesForClient(0x0a, 33, mustDecodeHexForTest(t, "02bee000"))
+	if !ok {
+		t.Fatal("early launch 0x02be should cross setup status and subtype-4 setup")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x7b, 0x0b})
+	if got := hex.EncodeToString(frames[1].payload); got != "00c802be1800000080" {
+		t.Fatalf("launch payload = %s, want captured launch-completion status", got)
+	}
+
+	frames, ok = session.framesForClient(0x12, 34, mustDecodeHexForTest(t, "004c5486fb7e3c00"))
+	if !ok {
+		t.Fatal("skipped setup status should remain queued")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x13})
+
+	frames, ok = session.framesForClient(0x2a, 35, mustDecodeHexForTest(t, "0802100418dddddddd"))
+	if !ok {
+		t.Fatal("skipped subtype-4 setup should remain queued")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x2b})
+}
+
 func TestCaptureReplayStatusReportDoesNotJumpPastLaunchBootstrap(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 {"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
@@ -1902,6 +1944,30 @@ func TestCaptureReplayZeroActivityEndpointPrefersApplicationChallenge(t *testing
 		t.Fatal("0x1d application response should match after preferred endpoint challenge")
 	}
 	assertCapturedIDs(t, frames, []uint16{0x7b})
+}
+
+func TestCaptureReplayZeroActivityEndpointDropsApplicationChallengeByDefault(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":16,"context":137,"payload_hex":"0000f1346a30ca84","frame_ts":3.000,"frame_order":30,"frame_offset":40}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":17,"context":137,"payload_hex":"00c80000f1346a30ca84ac61387500007531","frame_ts":3.010,"frame_order":31,"frame_offset":50}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":28,"context":62,"payload_hex":"000000502f03f54ea8ce2bb828126799f033e144843a5fdbb19b5675678c6db01c3ac5f35bc6082788ac1d49b92a7c19","frame_ts":3.010,"frame_order":32,"frame_offset":60}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":29,"context":138,"payload_hex":"00000050000000006a193e006e6e6e6e6e6e6e6e9c113b92e057eb1813228c772db5d1ddabeb0d9c89a347b422cf913a","frame_ts":3.080,"frame_order":33,"frame_offset":70}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":123,"context":63,"payload_hex":"0000000100000000","frame_ts":4.000,"frame_order":40,"frame_offset":80}
+`)
+
+	session := replay.newSession()
+	frames, ok := session.framesForClient(0x10, 36, mustDecodeHexForTest(t, "0000000000000000"))
+	if !ok {
+		t.Fatal("0x10 activity endpoint request should match")
+	}
+	assertCapturedIDs(t, frames, []uint16{0x11})
+	if frames[0].context != 36 {
+		t.Fatalf("0x11 context = %d, want live endpoint context 36", frames[0].context)
+	}
+	if got := hex.EncodeToString(frames[0].payload); got != "00c80000000000000000ac61387500007531" {
+		t.Fatalf("0x11 payload = %s, want zero live endpoint token copied into response", got)
+	}
 }
 
 func TestCaptureReplayQueuedZeroActivityEndpointYieldsToApplicationChallenge(t *testing.T) {
@@ -2354,7 +2420,9 @@ func TestCaptureReplayTowerNoPeerEndpointBypassAfterRepeatedSubtypeOne(t *testin
 	if !ok {
 		t.Fatal("captured token endpoint should remain reachable after launch gate")
 	}
-	assertCapturedIDs(t, frames, []uint16{0x11, 0x7b, 0x7b, 0x7b, 0x7b, 0x7b, 0x7b, 0x7b, 0x7b})
+	assertCapturedIDs(t, frames, []uint16{0x11, 0x7b, 0x7b, 0x7b, 0x7b})
+	tail := session.takeDeferredEndpointLaunchTailFramesForTimer()
+	assertCapturedIDs(t, tail, []uint16{0x7b, 0x7b, 0x7b, 0x7b})
 }
 
 func TestCaptureReplayDoesNotTreat0ABAsRepeatedTwoAStatus(t *testing.T) {
@@ -2607,7 +2675,9 @@ func TestImmediateNoPeerApplicationChallengePreservesCapturedContext(t *testing.
 {"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":28,"context":12,"payload_hex":"00000040217f83095714fdba9508c51c7e9df58af0a3808e198b0a925ffb670d","frame_ts":1.020,"frame_order":12,"frame_offset":20}
 `)
 
-	session := replay.newSession()
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		PreferNoPeerApplicationChallenge: true,
+	})
 	frames, ok := session.framesForClient(0x10, 88, mustDecodeHexForTest(t, "0000000000000000"))
 	if !ok {
 		t.Fatal("missing endpoint response")
@@ -2935,7 +3005,7 @@ func TestNoPeerEndpointDefersTailAfterCrossConnectionStart(t *testing.T) {
 	}
 }
 
-func TestNoPeerEndpointDefersZeroLiveMismatchedLaunchRecords(t *testing.T) {
+func TestNoPeerEndpointPreservesPreActivityZeroLiveLaunchRecords(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 {"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
 {"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":16,"context":88,"payload_hex":"0000f1346a3287c2","frame_ts":1.000,"frame_order":10,"frame_offset":0}
@@ -2957,17 +3027,18 @@ func TestNoPeerEndpointDefersZeroLiveMismatchedLaunchRecords(t *testing.T) {
 	if !ok {
 		t.Fatal("missing no-peer endpoint response")
 	}
-	assertCapturedIDs(t, frames, []uint16{0x11})
-	if frames[0].context != 36 {
-		t.Fatalf("0x11 context = %d, want live context 36", frames[0].context)
+	assertCapturedIDs(t, frames, []uint16{0x7b, 0x11, 0x7b})
+	assertCapturedContexts(t, frames, []uint32{11, 36, 12})
+	if frames[1].context != 36 {
+		t.Fatalf("0x11 context = %d, want live context 36", frames[1].context)
 	}
-	if got := hex.EncodeToString(frames[0].payload); got != "00c80000f1346a3287c2ac61387500007531" {
+	if got := hex.EncodeToString(frames[1].payload); got != "00c80000f1346a3287c2ac61387500007531" {
 		t.Fatalf("0x11 payload = %s, want captured endpoint token preserved", got)
 	}
 
 	tail := session.takeDeferredEndpointLaunchTailFramesForTimer()
-	assertCapturedIDs(t, tail, []uint16{0x7b, 0x7b, 0x12d})
-	assertCapturedContexts(t, tail, []uint32{11, 12, 13})
+	assertCapturedIDs(t, tail, []uint16{0x12d})
+	assertCapturedContexts(t, tail, []uint32{13})
 }
 
 func TestEndpointLaunchTailFrameLimit(t *testing.T) {
@@ -3629,6 +3700,32 @@ func TestRewriteCaptureReplaySelectedAccountPayloadSessionIDPreservesLaterState(
 	}
 }
 
+func TestRewriteCaptureReplaySelectedAccountPayloadJoinResultSessionIDOnly(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c20100000003000000100000000038a19af00000000000248d75")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c2010000000300000010000000000ee70e480000000000000000")
+	joinResult := mustDecodeHexForTest(t, "010000f1346a3287c2000000040000001038a19af00000000000248d7500000000")
+	stateBlob := mustDecodeHexForTest(t, "010000f1346a3287c20000000b0000001038a19af00000000000248d7500000000")
+
+	gotJoin, rewrittenJoin := rewriteCaptureReplaySelectedAccountPayload(0x09, joinResult, capturedRequest, liveRequest, selectedAccountRewriteModeJoinResult)
+	if !rewrittenJoin {
+		t.Fatal("join-result-session-id did not rewrite kind 0x04")
+	}
+	if bytes.Contains(gotJoin, mustDecodeHexForTest(t, "38a19af0")) {
+		t.Fatalf("join-result-session-id left captured session id in kind 0x04: %s", hex.EncodeToString(gotJoin))
+	}
+	if !bytes.Contains(gotJoin, mustDecodeHexForTest(t, "0ee70e48")) {
+		t.Fatalf("join-result-session-id did not apply live session id in kind 0x04: %s", hex.EncodeToString(gotJoin))
+	}
+
+	gotBlob, rewrittenBlob := rewriteCaptureReplaySelectedAccountPayload(0x09, stateBlob, capturedRequest, liveRequest, selectedAccountRewriteModeJoinResult)
+	if rewrittenBlob {
+		t.Fatalf("join-result-session-id unexpectedly rewrote kind 0x0b: %s", hex.EncodeToString(gotBlob))
+	}
+	if !bytes.Equal(gotBlob, stateBlob) {
+		t.Fatalf("join-result-session-id changed kind 0x0b without reporting rewrite: %s", hex.EncodeToString(gotBlob))
+	}
+}
+
 func TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesSplitSessionID(t *testing.T) {
 	capturedRequest := mustDecodeHexForTest(t, "0000f1346a31cbca0100000003000000100000000076bb1c670000000000000000")
 	liveRequest := mustDecodeHexForTest(t, "0000f1346a31cbca01000000030000001000000000f661fb670000000000000000")
@@ -3646,6 +3743,23 @@ func TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesSplitSess
 	}
 }
 
+func TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesZeroRunSuffix(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000030000000e0000000029406fe0276ed8")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000030000000e0000000018000000000000")
+	payload := mustDecodeHexForTest(t, "010000f1346a3287c20000000500000012008000000000000059406fe0276ed80004")
+
+	got, rewritten := rewriteCaptureReplaySelectedAccountPayload(0x09, payload, capturedRequest, liveRequest, selectedAccountRewriteModeRequestSpans)
+	if !rewritten {
+		t.Fatal("selected-account request-spans payload was not rewritten")
+	}
+	if bytes.Contains(got, mustDecodeHexForTest(t, "406fe0276ed8")) {
+		t.Fatalf("selected-account request-spans rewrite left captured zero-run suffix: %s", hex.EncodeToString(got))
+	}
+	if !bytes.Contains(got, mustDecodeHexForTest(t, "590000000000000004")) {
+		t.Fatalf("selected-account request-spans rewrite did not zero embedded suffix: %s", hex.EncodeToString(got))
+	}
+}
+
 func TestRewriteCaptureReplaySelectedAccountPayloadDoesNotBroadlyRewriteStateBodySelector(t *testing.T) {
 	capturedRequest := mustDecodeHexForTest(t, "0000f1346a30ca8401000000300000000400000003")
 	liveRequest := mustDecodeHexForTest(t, "0000f1346a30ca8501000000300000000400000000")
@@ -3660,6 +3774,38 @@ func TestRewriteCaptureReplaySelectedAccountPayloadDoesNotBroadlyRewriteStateBod
 	}
 	if gotCount := bytes.Count(got, mustDecodeHexForTest(t, "00000003")); gotCount != 2 {
 		t.Fatalf("selected-account kind 0x05 body selector count = %d, want preserved 2 in %s", gotCount, hex.EncodeToString(got))
+	}
+}
+
+func TestRewriteCaptureReplaySelectedAccount30StatusPayloadModes(t *testing.T) {
+	capturedRequest := mustDecodeHexForTest(t, "0000f1346a30ca840100000030000000040000000280000000")
+	liveRequest := mustDecodeHexForTest(t, "0000f1346a30ca840100000030000000040000000080000000")
+	payload := mustDecodeHexForTest(t, "010000f1346a30ca84000000050000000800000003aaaaaaaa")
+
+	tests := []struct {
+		name      string
+		mode      string
+		wantWord  string
+		rewritten bool
+	}{
+		{name: "off", mode: selectedAccount30StatusRewriteModeOff, wantWord: "00000003", rewritten: false},
+		{name: "captured", mode: selectedAccount30StatusRewriteModeCaptured, wantWord: "00000002", rewritten: true},
+		{name: "live", mode: selectedAccount30StatusRewriteModeLive, wantWord: "00000000", rewritten: true},
+		{name: "live plus captured delta", mode: selectedAccount30StatusRewriteModeLivePlusCapturedDelta, wantWord: "00000001", rewritten: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, rewritten := rewriteCaptureReplaySelectedAccount30StatusPayload(0x09, payload, capturedRequest, liveRequest, tt.mode)
+			if rewritten != tt.rewritten {
+				t.Fatalf("rewritten = %t, want %t", rewritten, tt.rewritten)
+			}
+			if gotWord := hex.EncodeToString(got[17:21]); gotWord != tt.wantWord {
+				t.Fatalf("status first word = %s, want %s in %s", gotWord, tt.wantWord, hex.EncodeToString(got))
+			}
+			if !bytes.Equal(got[21:], payload[21:]) {
+				t.Fatalf("rewrite changed payload tail: got %s want %s", hex.EncodeToString(got[21:]), hex.EncodeToString(payload[21:]))
+			}
+		})
 	}
 }
 
@@ -3751,6 +3897,31 @@ func TestAnnotateSelectedAccountReplayFrameKeepsMismatchedRequestProvenance(t *t
 	}
 	if _, rewritten := rewriteCaptureReplaySelectedAccountPayload(got.id, got.payload, got.selectedAccountCapturedRequest, got.selectedAccountLiveRequest, selectedAccountRewriteModeRequestSpans); rewritten {
 		t.Fatal("mismatched selected-account request lengths should not trigger payload rewriting")
+	}
+}
+
+func TestAnnotateSelectedAccountReplayFramePreservesExistingProvenance(t *testing.T) {
+	frame := capturedBAPFrame{
+		direction: "server_to_client",
+		frameKind: 1,
+		id:        0x09,
+		payload:   mustDecodeHexForTest(t, "010000f1346a30ca840000000500000006000000001580"),
+		selectedAccountCapturedRequest: mustDecodeHexForTest(t,
+			"0000f1346a30ca8401000000060000000401020304",
+		),
+		selectedAccountLiveRequest: mustDecodeHexForTest(t,
+			"0000f1346a30ca84010000000f000000010000000000",
+		),
+	}
+	nextCapturedRequest := mustDecodeHexForTest(t, "0000f1346a30ca84010000002f00000004090a0b0c")
+	nextLiveRequest := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+
+	got := annotateSelectedAccountReplayFrame(frame, 0x08, nextCapturedRequest, nextLiveRequest)
+	if gotKind := capturedSelectedAccountRequestKind(got.selectedAccountCapturedRequest); gotKind != 0x06 {
+		t.Fatalf("captured request provenance kind = 0x%02x, want 0x06", gotKind)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(got.selectedAccountLiveRequest); gotKind != 0x0f {
+		t.Fatalf("live request provenance kind = 0x%02x, want 0x0f", gotKind)
 	}
 }
 
@@ -4261,6 +4432,101 @@ func TestCaptureReplaySelectedAccountShort15MismatchUsesMinimalStatus(t *testing
 	assertCapturedIDs(t, frames, []uint16{0x09})
 	if kind, ok := capturedSelectedAccountResponseKind(frames[0].payload); !ok || kind != 0x0b {
 		t.Fatalf("exact short 0x15 response kind = %#x ok=%v, want captured 0x0b", kind, ok)
+	}
+}
+
+func TestCaptureReplaySelectedAccountShort15PromotesPost25LargeContinuation(t *testing.T) {
+	large15Response := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x05, 257))
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.010,"frame_order":11,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca8401000000150000001600000000b0660472771600000061880102393b8afffffffea120","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"`+large15Response+`","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:      true,
+		SelectedAccountPost25PollStatusOnly: true,
+		SelectedAccountTerminalMode:         selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should consume captured no-response poll")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, pollPayload)
+	if !ok {
+		t.Fatal("extra poll should preserve the pending large 0x15 branch")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("extra poll stole %d frames from pending large 0x15 branch", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 should promote pending large continuation")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if len(frames[0].payload) != len(mustDecodeHexForTest(t, large15Response)) {
+		t.Fatalf("promoted response len = %d, want captured large len %d", len(frames[0].payload), len(mustDecodeHexForTest(t, large15Response)))
+	}
+}
+
+func TestCaptureReplaySelectedAccountShort15CanConsumeNoResponse11(t *testing.T) {
+	large15Response := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x05, 257))
+	large15Payload := "0000f1346a30ca8401000000150000001600000000b0660472771600000061880102393b8afffffffea120"
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.010,"frame_order":11,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"`+large15Payload+`","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"`+large15Response+`","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll: true,
+		SelectedAccountAllow15As11:     true,
+		SelectedAccountTerminalMode:    selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000000a1a0")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 should consume captured no-response 0x11")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("short 0x15 consumed no-response 0x11 but returned %d frames, want none", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, mustDecodeHexForTest(t, large15Payload))
+	if !ok {
+		t.Fatal("captured large 0x15 should remain available after 0x11 promotion")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if len(frames[0].payload) != len(mustDecodeHexForTest(t, large15Response)) {
+		t.Fatalf("large 0x15 response len = %d, want %d", len(frames[0].payload), len(mustDecodeHexForTest(t, large15Response)))
 	}
 }
 
@@ -5053,7 +5319,9 @@ func TestCaptureReplaySelectedAccountPre30Short15BorrowsSiblingBranchBurst(t *te
 {"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":2.020,"frame_order":22,"frame_offset":40}
 `)
 
-	session := replay.newSession()
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllow15As30: true,
+	})
 	if !session.selectConnectionByIndex(1) {
 		t.Fatal("select test current branch")
 	}
@@ -5184,6 +5452,66 @@ func TestCaptureReplaySelectedAccountMinimalPost15StateUsesCapturedPostTerminalB
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
 	if session.selectedAccountDeferredUnmatchedTerminal {
 		t.Fatal("captured terminal burst did not clear deferred terminal marker")
+	}
+}
+
+func TestCaptureReplaySelectedAccountPostTerminalPollIsDeferred(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountTerminalMode: selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountTerminalSeen = true
+
+	frames, ok := session.framesForClient(0x08, 42, mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000"))
+	if !ok {
+		t.Fatal("post-terminal selected-account 0x0f poll should be accepted")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-terminal selected-account 0x0f returned %d frames, want deferred/no response", len(frames))
+	}
+}
+
+func TestCaptureReplaySelectedAccountPostTerminal15AfterTerminalResponseIsDeferred(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountTerminalMode: selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountTerminalSeen = true
+	session.selectedAccountTerminalResponse = true
+	session.selectedAccountPromoted25 = true
+
+	frames, ok := session.framesForClient(0x08, 42, mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000f00000000ee01400811c9dc57fffffff5200900"))
+	if !ok {
+		t.Fatal("post-terminal selected-account 0x15 should be accepted")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-terminal selected-account 0x15 returned %d frames, want deferred/no response", len(frames))
+	}
+}
+
+func TestCaptureReplaySelectedAccountPostTerminalShort15AfterTerminalResponseIsDeferredWithoutPromotion(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountTerminalMode: selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountTerminalSeen = true
+	session.selectedAccountTerminalResponse = true
+
+	frames, ok := session.framesForClient(0x08, 42, mustDecodeHexForTest(t, "0000f1346a3287c301000000150000000300000000ee0000"))
+	if !ok {
+		t.Fatal("post-terminal selected-account short 0x15 should be accepted")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-terminal selected-account short 0x15 returned %d frames, want deferred/no response", len(frames))
 	}
 }
 
@@ -5327,6 +5655,100 @@ func TestCaptureReplaySelectedAccountPollUsesCaptureAfter2F(t *testing.T) {
 	}
 }
 
+func TestCaptureReplaySelectedAccountSynthetic2FStatus(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca84010000002f000000240000000000024fe00000055000001210000001f00001d9f0000e933008092180003bef0000454780","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountSynthetic2FStatus: true,
+		SelectedAccountTerminalMode:      selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	twoFPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000002f000001240000000000024fe00000055000001210000001f00001d9f0000e933008092180003bef0000454780")
+
+	frames, ok := session.framesForClient(0x08, 99, twoFPayload)
+	if !ok {
+		t.Fatal("selected-account 0x2f request should be accepted")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if !session.selectedAccountPromoted2F {
+		t.Fatal("synthetic selected-account 0x2f status did not promote post-0x2f mode")
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost2FPollsDrainGoldTail(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca84010000002f000000240000000000024fe00000055000001210000001f00001d9f0000e933008092180003bef0000454780","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":13,"payload_hex":"0000f1346a30ca840100000006000000040000000100000000","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca840100000015000000040000000200000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca840100000020000000040000000300000000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca840100000019000000040000000400000000","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca840100000025000000040000000500000000","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca840000000500000006000000001580","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca84010000000e000000040000000600000000","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca840000000500000006000000001580","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":21,"payload_hex":"010000f1346a30ca840000000b0000000401020304","frame_ts":1.110,"frame_order":21,"frame_offset":220}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost2FPoll: true,
+		SelectedAccountTerminalMode:    selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	twoFPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000002f000001240000000000024fe00000055000001210000001f00001d9f0000e933008092180003bef0000454780")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	live25Payload := mustDecodeHexForTest(t, "0000f1346a30ca840100000025000000040000000500000000")
+
+	frames, ok := session.framesForClient(0x08, 99, twoFPayload)
+	if !ok {
+		t.Fatal("selected-account 0x2f request should be accepted")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("no-response 0x2f returned %d frames", len(frames))
+	}
+	if !session.selectedAccountPromoted2F {
+		t.Fatal("no-response 0x2f did not promote post-0x2f continuation mode")
+	}
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x2f poll should consume captured no-response 0x06")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x2f no-response 0x06 returned %d frames", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, live25Payload)
+	if !ok {
+		t.Fatal("post-0x2f live 0x25 should consume captured no-response 0x15")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x2f no-response 0x15 returned %d frames", len(frames))
+	}
+
+	for context := uint32(102); context < 104; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("post-0x2f poll context %d should consume captured no-response tail", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("post-0x2f no-response tail context %d returned %d frames", context, len(frames))
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 104, pollPayload)
+	if !ok {
+		t.Fatal("post-0x2f poll should consume captured 0x25 response")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 105, pollPayload)
+	if !ok {
+		t.Fatal("post-0x2f poll should consume captured terminal response")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05, 0x0b})
+}
+
 func TestCaptureReplaySelectedAccountPollUsesCaptureAfter25Promotion(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
@@ -5464,7 +5886,107 @@ func TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToPolls
 
 }
 
+func TestCaptureReplaySelectedAccountPost30NoResponse25ConsumesShapeCompatibleHeartbeat(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":1.035,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000250000001011111111222222223333333344444444","frame_ts":1.040,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.050,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":17,"frame_offset":140}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountPost30NoResponse25: true,
+		SelectedAccountTerminalMode:       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	frames, ok := session.framesForClient(0x08, 99, mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000000"))
+	if !ok {
+		t.Fatal("selected-account 0x25 request should be handled by captured fallback")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, mustDecodeHexForTest(t, "0000f1346a30ca8401000000300000000400000000"))
+	if !ok {
+		t.Fatal("selected-account 0x30 no-response row should be handled")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("selected-account 0x30 returned %d frames, want captured no-response row", len(frames))
+	}
+	if !session.selectedAccountPromoted30 {
+		t.Fatal("selected-account 0x30 did not mark the post-0x30 branch")
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000001000000000222222223333333344444444"))
+	if !ok {
+		t.Fatal("shape-compatible post-0x30 selected-account 0x25 should consume captured no-response row")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("shape-compatible post-0x30 selected-account 0x25 returned %d frames, want captured no-response row", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000"))
+	if !ok {
+		t.Fatal("post-consume selected-account 0x0f should remain aligned")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca84000000050000000455667788" {
+		t.Fatalf("post-consume poll response = %s, want captured poll response", got)
+	}
+}
+
 func TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToContinuation15(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":1.035,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.040,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.050,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.060,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.070,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.090,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.100,"frame_order":21,"frame_offset":220}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":22,"payload_hex":"0000f1346a30ca8401000000130000000400000000","frame_ts":1.110,"frame_order":22,"frame_offset":240}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":23,"payload_hex":"0000f1346a30ca840100000015000000020000","frame_ts":1.120,"frame_order":23,"frame_offset":260}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":24,"payload_hex":"010000f1346a30ca840000000000000004aaaabbbb","frame_ts":1.130,"frame_order":24,"frame_offset":280}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":25,"payload_hex":"010000f1346a30ca840000000b00000004ccccdddd","frame_ts":1.131,"frame_order":25,"frame_offset":300}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":26,"payload_hex":"010000f1346a30ca840000000100000004eeeeffff","frame_ts":1.132,"frame_order":26,"frame_offset":320}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":27,"payload_hex":"010000f1346a30ca84000000020000000401020304","frame_ts":1.133,"frame_order":27,"frame_offset":340}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllow25Across24To15: true,
+		SelectedAccountTerminalMode:        selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	initial25 := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000000")
+	frames, ok := session.framesForClient(0x08, 99, initial25)
+	if !ok {
+		t.Fatal("selected-account 0x25 request should be handled by captured fallback")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, mustDecodeHexForTest(t, "0000f1346a30ca8401000000300000000400000000"))
+	if !ok {
+		t.Fatal("exact selected-account 0x30 no-response row should be handled")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("selected-account 0x30 returned %d frames, want captured no-response row", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, initial25)
+	if !ok {
+		t.Fatal("premature post-0x30 selected-account 0x25 should be promoted to captured 0x15 continuation")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x00, 0x0b, 0x01, 0x02})
+	if got := hex.EncodeToString(frames[0].payload); got == "010000f1346a30ca84000000050000000455667788" {
+		t.Fatal("post-0x30 0x25 returned the earlier poll status instead of the 0x15 continuation burst")
+	}
+}
+
+func TestCaptureReplaySelectedAccountExactNoResponse30PreservesContinuation15ByDefault(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
@@ -5505,11 +6027,23 @@ func TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToConti
 
 	frames, ok = session.framesForClient(0x08, 101, initial25)
 	if !ok {
-		t.Fatal("premature post-0x30 selected-account 0x25 should be promoted to captured 0x15 continuation")
+		t.Fatal("premature post-0x30 selected-account 0x25 should be promoted to captured polls")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05, 0x05})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca84000000050000000455667788" {
+		t.Fatalf("first promoted poll response = %s, want first captured poll response", got)
+	}
+	if got := hex.EncodeToString(frames[1].payload); got != "010000f1346a30ca84000000050000000499aabbcc" {
+		t.Fatalf("second promoted poll response = %s, want third captured poll response", got)
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, mustDecodeHexForTest(t, "0000f1346a30ca840100000015000000020000"))
+	if !ok {
+		t.Fatal("captured 0x15 continuation should remain available for matching live 0x15")
 	}
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x00, 0x0b, 0x01, 0x02})
-	if got := hex.EncodeToString(frames[0].payload); got == "010000f1346a30ca84000000050000000455667788" {
-		t.Fatal("post-0x30 0x25 returned the earlier poll status instead of the 0x15 continuation burst")
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000000000004aaaabbbb" {
+		t.Fatalf("preserved 0x15 continuation response = %s, want captured 0x15 response", got)
 	}
 }
 
@@ -5593,7 +6127,7 @@ func TestCaptureReplaySelectedAccount25ConsumesPendingNoResponse24(t *testing.T)
 	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000250000000400000000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
-	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b0000000455667788","frame_ts":1.060,"frame_order":16,"frame_offset":120}
 	`)
 
 	session := replay.newSessionWithOptions(captureReplaySessionOptions{
@@ -6067,6 +6601,349 @@ func TestCaptureReplaySelectedAccount25DoesNotStepTo24AfterLive15Response(t *tes
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
 }
 
+func TestCaptureReplaySelectedAccountShort15DefersAtResponding24WhenEnabled(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca840100000015000000020000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":15,"payload_hex":"010000f1346a30ca840000000b00000004ddeeff00","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:  true,
+		SelectedAccountDeferShort15At24: true,
+		SelectedAccountTerminalMode:     selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000000")
+	branch15Payload := mustDecodeHexForTest(t, "0000f1346a30ca840100000015000000020000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, branch15Payload)
+	if !ok {
+		t.Fatal("first selected-account 0x15 should consume captured 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	eventIndex := session.eventIndex
+
+	frames, ok = session.framesForClient(0x08, 101, branch15Payload)
+	if !ok {
+		t.Fatal("second short selected-account 0x15 should be accepted as deferred")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("second short selected-account 0x15 returned %d frames, want deferred/no response", len(frames))
+	}
+	if session.eventIndex != eventIndex {
+		t.Fatalf("deferred short selected-account 0x15 advanced eventIndex to %d, want %d", session.eventIndex, eventIndex)
+	}
+}
+
+func TestCaptureReplaySelectedAccountShort15ReleasesDeferredNonStatus15AfterPolls(t *testing.T) {
+	large15Response := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x05, 257))
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000300000000ee0000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"`+large15Response+`","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountAllow15As11:                        true,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 3,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	eventIndex := session.eventIndex
+
+	for context := uint32(100); context < 103; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("poll context %d should defer at non-status 0x15 branch", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("poll context %d returned %d frames, want deferred/no response", context, len(frames))
+		}
+		if session.eventIndex != eventIndex {
+			t.Fatalf("poll context %d advanced eventIndex to %d, want %d", context, session.eventIndex, eventIndex)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 should release deferred non-status 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if len(frames[0].payload) != len(mustDecodeHexForTest(t, large15Response)) {
+		t.Fatalf("released response len = %d, want captured large len %d", len(frames[0].payload), len(mustDecodeHexForTest(t, large15Response)))
+	}
+	if session.eventIndex <= eventIndex {
+		t.Fatalf("short 0x15 release did not advance eventIndex: got %d want > %d", session.eventIndex, eventIndex)
+	}
+}
+
+func TestCaptureReplaySelectedAccountFullContinuationReleasesDeferredNonStatus15ToLive15(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000150000000300000000ee0000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":15,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountPost25PollFullContinuation:         true,
+		SelectedAccountPromotePost15Skipped24Response:     true,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 2,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	pendingIndex := session.eventIndex
+
+	for context := uint32(100); context < 102; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("poll context %d should defer at preserved non-status 0x15 branch", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("poll context %d returned %d frames, want deferred/no response", context, len(frames))
+		}
+		if session.eventIndex != pendingIndex {
+			t.Fatalf("poll context %d advanced eventIndex to %d, want %d", context, session.eventIndex, pendingIndex)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, short15Payload)
+	if !ok {
+		t.Fatal("live short selected-account 0x15 should release deferred non-status 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountCapturedRequest); gotKind != 0x15 {
+		t.Fatalf("captured request kind = 0x%02x, want 0x15", gotKind)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountLiveRequest); gotKind != 0x15 {
+		t.Fatalf("live request kind = 0x%02x, want 0x15", gotKind)
+	}
+	if session.eventIndex == pendingIndex {
+		t.Fatal("released non-status 0x15 branch did not advance eventIndex")
+	}
+}
+
+func TestCaptureReplaySelectedAccountStatusOnlyPollsDrainActivityRowsAfterLarge15(t *testing.T) {
+	large15Response := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x05, 257))
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000300000000ee0000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"`+large15Response+`","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca8401000000060000000400000005","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca840000000b0000000499aabbcc","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountAllow15As11:                        true,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 1,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("poll should defer at preserved large 0x15 branch")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("poll before large 0x15 release returned %d frames, want deferred/no response", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 should release large 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("first post-large-state poll should consume captured no-response 0x06")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("first post-large-state poll returned %d frames, want no response", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, pollPayload)
+	if !ok {
+		t.Fatal("second post-large-state poll should drain captured 0x06 response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+}
+
+func TestCaptureReplaySelectedAccountStatusOnlyPostLargeBurstCrossesGoldTail(t *testing.T) {
+	large15Response := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x05, 257))
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000300000000ee0000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"`+large15Response+`","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca8401000000060000000400000005","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca840000000b0000000499aabbcc","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca84010000002f0000000400000006","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000060000000400000007","frame_ts":1.110,"frame_order":21,"frame_offset":220}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":22,"payload_hex":"0000f1346a30ca8401000000150000000400000008","frame_ts":1.120,"frame_order":22,"frame_offset":240}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":23,"payload_hex":"0000f1346a30ca8401000000200000000400000009","frame_ts":1.130,"frame_order":23,"frame_offset":260}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":24,"payload_hex":"0000f1346a30ca840100000019000000040000000a","frame_ts":1.140,"frame_order":24,"frame_offset":280}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":25,"payload_hex":"0000f1346a30ca840100000025000000040000000b","frame_ts":1.150,"frame_order":25,"frame_offset":300}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":26,"payload_hex":"010000f1346a30ca840000000500000004ddeeff00","frame_ts":1.160,"frame_order":26,"frame_offset":320}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":27,"payload_hex":"0000f1346a30ca84010000000e000000040000000c","frame_ts":1.170,"frame_order":27,"frame_offset":340}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":28,"payload_hex":"010000f1346a30ca840000000b0000000401020304","frame_ts":1.180,"frame_order":28,"frame_offset":360}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":29,"payload_hex":"010000f1346a30ca84000000170000000455667788","frame_ts":1.190,"frame_order":29,"frame_offset":380}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountPost25PollBurstContinuation:        true,
+		SelectedAccountAllow15As11:                        true,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 1,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("poll should defer at preserved large 0x15 branch")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("poll before large 0x15 release returned %d frames, want deferred/no response", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 should release large 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("post-large status-only poll should burst-drain through terminal tail")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x05, 0x0b, 0x17})
+	if !session.selectedAccountPromoted2F {
+		t.Fatal("post-large burst did not promote captured 0x2f")
+	}
+	if !session.selectedAccountTerminalResponse {
+		t.Fatal("post-large burst did not mark terminal response")
+	}
+}
+
+func TestCaptureReplaySelectedAccountShort15ReleaseSkipsIncompatibleTerminalBranches(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000001600000000b0660472771600000061880102393b8afffffffea120","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b0000000455667788","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca840100000012000000010000000000","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca8401000000250000000400000007","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000150000000300000006ec0000","frame_ts":1.110,"frame_order":21,"frame_offset":220}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":22,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.120,"frame_order":22,"frame_offset":240}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":23,"payload_hex":"010000f1346a30ca84000000010000000411223344","frame_ts":1.130,"frame_order":23,"frame_offset":260}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":24,"payload_hex":"010000f1346a30ca84000000020000000455667788","frame_ts":1.140,"frame_order":24,"frame_offset":280}
+	`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountAllow15As11:                        true,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 3,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	liveFinal15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	eventIndex := session.eventIndex
+
+	for context := uint32(100); context < 103; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("poll context %d should defer at incompatible non-status 0x15 branch", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("poll context %d returned %d frames, want deferred/no response", context, len(frames))
+		}
+		if session.eventIndex != eventIndex {
+			t.Fatalf("poll context %d advanced eventIndex to %d, want %d", context, session.eventIndex, eventIndex)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, liveFinal15Payload)
+	if !ok {
+		t.Fatal("terminal short 0x15 should skip incompatible branches and release the terminal captured branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004aabbccdd" {
+		t.Fatalf("terminal 0x15 response = %s", got)
+	}
+}
+
 func TestCaptureReplaySelectedAccount25DoesNotSkipPromotedNoResponse15(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
@@ -6450,11 +7327,29 @@ func TestCaptureReplaySelectedAccountPost25PollCanDrainCaptured15BurstWhenEnable
 	}
 	frames, ok = enabledSession.framesForClient(0x08, 101, pollPayload)
 	if !ok {
-		t.Fatal("enabled post-0x25 poll should consume captured 0x30 continuation burst")
+		t.Fatal("enabled post-0x25 poll at captured 0x30 boundary should be accepted")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("enabled post-0x25 poll consumed %d captured 0x30 frames, want deferred", len(frames))
+	}
+
+	compatSession := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll: true,
+		SelectedAccountAllow0FAs30:     true,
+	})
+	if frames, ok := compatSession.framesForClient(0x08, 99, branch25Payload); !ok || len(frames) != 1 {
+		t.Fatalf("selected-account 0x25 compat setup ok=%v frames=%d, want one captured response", ok, len(frames))
+	}
+	if frames, ok := compatSession.framesForClient(0x08, 100, pollPayload); !ok || len(frames) != 2 {
+		t.Fatalf("compat post-0x25 first poll ok=%v frames=%d, want captured 0x15 burst", ok, len(frames))
+	}
+	frames, ok = compatSession.framesForClient(0x08, 101, pollPayload)
+	if !ok {
+		t.Fatal("compat post-0x25 poll should consume captured 0x30 continuation burst")
 	}
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
 	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004ccddee99" {
-		t.Fatalf("enabled post-0x25 poll promoted 0x30 response = %s", got)
+		t.Fatalf("compat post-0x25 poll promoted 0x30 response = %s", got)
 	}
 }
 
@@ -6830,6 +7725,8 @@ func TestCaptureReplaySelectedAccountPost25PollDoesNotStealShort15ResponseBranch
 	`)
 	session := replay.newSessionWithOptions(captureReplaySessionOptions{
 		SelectedAccountAllowPost25Poll:                true,
+		SelectedAccountPost25PollStatusOnly:           true,
+		SelectedAccountTerminalMode:                   selectedAccountTerminalModeMinimalPollPost15State,
 		SelectedAccountPromotePost15Skipped24Response: true,
 	})
 	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
@@ -6868,6 +7765,634 @@ func TestCaptureReplaySelectedAccountPost25PollDoesNotStealShort15ResponseBranch
 	}
 }
 
+func TestCaptureReplaySelectedAccountPost25Short15PromotesTrailerDriftBranch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000002a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca84000000010000000410203040","frame_ts":1.061,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000020000000450607080","frame_ts":1.062,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.070,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.080,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000250000000400000004","frame_ts":1.090,"frame_order":21,"frame_offset":220}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                true,
+		SelectedAccountPost25PollStatusOnly:           true,
+		SelectedAccountTerminalMode:                   selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountPromotePost15Skipped24Response: true,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	driftedShort15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000000a180")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, driftedShort15Payload)
+	if !ok {
+		t.Fatal("drifted short 0x15 should consume captured short branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02, 0x05})
+	if kind, ok := session.nextCapturedSelectedAccountRequestKind(); !ok || kind != 0x25 {
+		t.Fatalf("next captured selected-account kind = 0x%02x ok=%v, want 0x25", kind, ok)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25FullContinuationDoesNotStealShort15ResponseBranch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000199a1a0")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should cross captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response at captured 0x24", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, pollPayload)
+	if !ok {
+		t.Fatal("full-continuation poll at captured short 0x15 branch should be deferred")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("full-continuation poll stole %d frames from captured short 0x15 branch", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, short15Payload)
+	if !ok {
+		t.Fatal("exact short 0x15 should consume captured response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x05})
+
+	frames, ok = session.framesForClient(0x08, 103, pollPayload)
+	if !ok {
+		t.Fatal("full-continuation poll should defer at later 0x06 response branch")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("full-continuation poll stole %d frames from later 0x06 branch", len(frames))
+	}
+	if kind, ok := session.nextCapturedSelectedAccountRequestKind(); !ok || kind != 0x06 {
+		t.Fatalf("next captured selected-account kind = 0x%02x ok=%v, want pending 0x06", kind, ok)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25FullContinuationPreservesNonStatus15Branch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000d00000002a803a2c815ff00000000c40940","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":120,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.061,"frame_order":121,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.070,"frame_order":122,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":123,"frame_offset":180}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	long15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000d00000002a803a2c815ff00000000c40940")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should cross captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response at captured 0x24", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, pollPayload)
+	if !ok {
+		t.Fatal("full-continuation poll at captured non-status 0x15 branch should be deferred")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("full-continuation poll stole %d frames from captured non-status 0x15 branch", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, long15Payload)
+	if !ok {
+		t.Fatal("live selected-account 0x15 should consume preserved non-status branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05, 0x0b})
+}
+
+func TestCaptureReplaySelectedAccountPost25FullContinuationReleasesNonStatus15BranchAfterPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000d00000002a803a2c815ff00000000c40940","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":120,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.061,"frame_order":121,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca8401000000060000000400000004","frame_ts":1.070,"frame_order":122,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":123,"frame_offset":180}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                true,
+		SelectedAccountPost25PollFullContinuation:     true,
+		SelectedAccountReleaseNonStatus15AfterPolls:   3,
+		SelectedAccountTerminalMode:                   selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountPromotePost15Skipped24Response: true,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should cross captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response at captured 0x24", len(frames))
+	}
+
+	for i := 0; i < 2; i++ {
+		frames, ok = session.framesForClient(0x08, uint32(101+i), pollPayload)
+		if !ok {
+			t.Fatalf("full-continuation poll %d at captured non-status 0x15 branch should defer", i+1)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("full-continuation poll %d stole %d frames from captured non-status 0x15 branch", i+1, len(frames))
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, pollPayload)
+	if !ok {
+		t.Fatal("third full-continuation poll should release captured non-status 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05, 0x0b})
+}
+
+func TestCaptureReplaySelectedAccountPost25Short15FindsTerminalBranch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca84010000001500000005000000020100000000","frame_ts":1.050,"frame_order":100,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":101,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca840100000015000000040000000600000000","frame_ts":1.070,"frame_order":102,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca840100000012000000010000000000","frame_ts":1.080,"frame_order":103,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca840100000025000000040000000700000000","frame_ts":1.090,"frame_order":104,"frame_offset":180}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca84010000000e0000000400000008141c102a","frame_ts":1.100,"frame_order":105,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000150000000300000006ec0000","frame_ts":1.110,"frame_order":106,"frame_offset":220}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":22,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.120,"frame_order":107,"frame_offset":240}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":23,"payload_hex":"010000f1346a30ca84000000010000000411223344","frame_ts":1.130,"frame_order":108,"frame_offset":260}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":24,"payload_hex":"010000f1346a30ca84000000020000000455667788","frame_ts":1.140,"frame_order":109,"frame_offset":280}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountPromoted25 = true
+	liveFinal15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, liveFinal15Payload)
+	if !ok {
+		t.Fatal("live terminal short 0x15 should find compatible captured terminal branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004aabbccdd" {
+		t.Fatalf("terminal 0x15 response = %s", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25Short15SkipsRespondingStatusToTerminalBranch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000240000000400000006","frame_ts":1.050,"frame_order":100,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":101,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.070,"frame_order":102,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":103,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.090,"frame_order":104,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca84000000050000000422334455","frame_ts":1.100,"frame_order":105,"frame_offset":200}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca84010000000e0000000400000008141c102a","frame_ts":1.110,"frame_order":106,"frame_offset":220}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":22,"payload_hex":"0000f1346a30ca8401000000150000000300000006ec0000","frame_ts":1.120,"frame_order":107,"frame_offset":240}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":23,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.130,"frame_order":108,"frame_offset":260}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":24,"payload_hex":"010000f1346a30ca84000000010000000411223344","frame_ts":1.140,"frame_order":109,"frame_offset":280}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":25,"payload_hex":"010000f1346a30ca84000000020000000455667788","frame_ts":1.150,"frame_order":110,"frame_offset":300}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                true,
+		SelectedAccountPost25PollFullContinuation:     true,
+		SelectedAccountTerminalMode:                   selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountPromotePost15Skipped24Response: true,
+	})
+	session.selectedAccountPromoted25 = true
+	liveFinal15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, liveFinal15Payload)
+	if !ok {
+		t.Fatal("live terminal short 0x15 should skip responding status branches and find terminal branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004aabbccdd" {
+		t.Fatalf("terminal 0x15 response = %s", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25Short15SkipsNoResponseContinuationToTerminalBranch(t *testing.T) {
+	terminal0B := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x0b, 4))
+	terminal01 := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x01, 4))
+	terminal02 := hex.EncodeToString(selectedAccountResponsePayloadForTest(0x02, 4))
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":10,"payload_hex":"0000f1346a30ca84010000000600000000","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":11,"payload_hex":"0000f1346a30ca84010000001500000003000000","frame_ts":1.010,"frame_order":11,"frame_offset":20}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"`+terminal0B+`","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":21,"payload_hex":"`+terminal01+`","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":22,"payload_hex":"`+terminal02+`","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	if !session.selectConnectionByIndex(0) {
+		t.Fatal("missing synthetic activity connection")
+	}
+	session.selectedAccountPromoted25 = true
+	liveFinal15Payload := mustDecodeHexForTest(t, "0000f1346a30ca84010000001500000003000000")
+
+	frames, ok := session.futureSelectedAccountPost25Short15ContinuationFrames(liveFinal15Payload)
+	if !ok {
+		t.Fatal("live terminal short 0x15 should skip no-response continuation rows and find terminal branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+}
+
+func TestCaptureReplaySelectedAccountPost25LivePollDoesNotStealSensorUpdate(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000060000000400000000","frame_ts":1.050,"frame_order":100,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca8400000005000000048899aabb","frame_ts":1.060,"frame_order":101,"frame_offset":120}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountPromoted25 = true
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, pollPayload)
+	if !ok {
+		t.Fatal("live 0x0f should be handled as a deferred poll")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("live 0x0f stole %d captured 0x06 response frames", len(frames))
+	}
+	if session.eventIndex != 0 {
+		t.Fatalf("event index = %d, want preserved captured 0x06 branch at 0", session.eventIndex)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollDoesNotStealResponding24Branch(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:      true,
+		SelectedAccountPost25PollStatusOnly: true,
+		SelectedAccountTerminalMode:         selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000199a1a0")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should cross captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response at captured 0x24", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, short15Payload)
+	if !ok {
+		t.Fatal("exact short 0x15 should consume captured response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	pending24Index := session.eventIndex
+
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("post-short-0x15 poll should preserve captured responding 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-short-0x15 poll stole %d frames from captured responding 0x24", len(frames))
+	}
+	if session.eventIndex != pending24Index {
+		t.Fatalf("post-short-0x15 poll advanced eventIndex to %d, want %d", session.eventIndex, pending24Index)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollCanReleaseResponding24AfterRepeatedPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:               true,
+		SelectedAccountPost25PollStatusOnly:          true,
+		SelectedAccountTerminalMode:                  selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountReleaseResponding24AfterPolls: 3,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000199a1a0")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should handle captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("post-0x25 poll returned %d frames, want no response at captured no-response 0x24", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, short15Payload)
+	if !ok {
+		t.Fatal("exact short 0x15 should consume captured response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	pending24Index := session.eventIndex
+
+	for i := 0; i < 2; i++ {
+		frames, ok = session.framesForClient(0x08, uint32(102+i), pollPayload)
+		if !ok {
+			t.Fatalf("deferred poll %d should be handled", i+1)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("deferred poll %d returned %d frames, want none", i+1, len(frames))
+		}
+		if session.eventIndex != pending24Index {
+			t.Fatalf("deferred poll %d advanced eventIndex to %d, want %d", i+1, session.eventIndex, pending24Index)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 104, pollPayload)
+	if !ok {
+		t.Fatal("third repeated poll should release captured responding 0x24 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountCapturedRequest); gotKind != 0x24 {
+		t.Fatalf("captured request kind = 0x%02x, want 0x24", gotKind)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountLiveRequest); gotKind != 0x0f {
+		t.Fatalf("live request kind = 0x%02x, want 0x0f", gotKind)
+	}
+	if session.eventIndex == pending24Index {
+		t.Fatal("released responding 0x24 branch did not advance eventIndex")
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollCanReleaseResponding25AfterRepeatedPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000250000000400000004","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":15,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca84010000000f000000010000000000","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:               true,
+		SelectedAccountPost25PollFullContinuation:    true,
+		SelectedAccountPost25PollBurstContinuation:   true,
+		SelectedAccountTerminalMode:                  selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountReleaseResponding25AfterPolls: 3,
+	})
+	initial25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, initial25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	pending25Index := session.eventIndex
+
+	for i := 0; i < 2; i++ {
+		frames, ok = session.framesForClient(0x08, uint32(100+i), pollPayload)
+		if !ok {
+			t.Fatalf("deferred poll %d should preserve captured responding 0x25", i+1)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("deferred poll %d returned %d frames, want none", i+1, len(frames))
+		}
+		if session.eventIndex != pending25Index {
+			t.Fatalf("deferred poll %d advanced eventIndex to %d, want %d", i+1, session.eventIndex, pending25Index)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("third repeated poll should release captured responding 0x25 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountCapturedRequest); gotKind != 0x25 {
+		t.Fatalf("captured request kind = 0x%02x, want 0x25", gotKind)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(frames[0].selectedAccountLiveRequest); gotKind != 0x0f {
+		t.Fatalf("live request kind = 0x%02x, want 0x0f", gotKind)
+	}
+	if session.eventIndex == pending25Index {
+		t.Fatal("released responding 0x25 branch did not advance eventIndex")
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollCanReleaseNoResponse24AfterRepeatedPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                    true,
+		SelectedAccountPost25PollStatusOnly:               true,
+		SelectedAccountTerminalMode:                       selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountReleaseNoResponse24AfterPolls:      2,
+		SelectedAccountReleaseResponding24AfterPolls:      0,
+		SelectedAccountReleaseNonStatus15AfterPolls:       0,
+		SelectedAccountPromotePost15Skipped24Response:     false,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: 0,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	short15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000200000199a1a0")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 poll should handle first captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("first no-response 0x24 poll returned %d frames, want none", len(frames))
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, short15Payload)
+	if !ok {
+		t.Fatal("exact short 0x15 should consume captured response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	pending24Index := session.eventIndex
+
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("first repeated poll at no-response 0x24 should be handled")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("first repeated no-response 0x24 poll returned %d frames, want none", len(frames))
+	}
+	if session.eventIndex != pending24Index {
+		t.Fatalf("first repeated no-response 0x24 poll advanced eventIndex to %d, want %d", session.eventIndex, pending24Index)
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, pollPayload)
+	if !ok {
+		t.Fatal("second repeated poll should release captured no-response 0x24")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("released no-response 0x24 returned %d frames, want none", len(frames))
+	}
+	if session.eventIndex == pending24Index {
+		t.Fatal("released no-response 0x24 branch did not advance eventIndex")
+	}
+
+	frames, ok = session.framesForClient(0x08, 104, short15Payload)
+	if !ok {
+		t.Fatal("short 0x15 after released no-response 0x24 should consume next response branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004aabbccdd" {
+		t.Fatalf("second short 0x15 response = %s", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollPromotesDeferredShort15AfterRepeatedPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000000200000199a1a0","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:              true,
+		SelectedAccountPost25PollStatusOnly:         true,
+		SelectedAccountReleaseNonStatus15AfterPolls: 3,
+		SelectedAccountTerminalMode:                 selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	session.eventIndex = 3
+	session.syncServerIndexToEventIndex(session.eventIndex)
+
+	for i := 0; i < 2; i++ {
+		frames, ok = session.framesForClient(0x08, uint32(101+i), pollPayload)
+		if !ok {
+			t.Fatalf("deferred poll %d should be handled", i+1)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("deferred poll %d returned %d frames, want none", i+1, len(frames))
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 103, pollPayload)
+	if !ok {
+		t.Fatal("third repeated poll should promote deferred short 0x15 branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+}
+
 func TestCaptureReplaySelectedAccountPost25PollFullContinuationConsumesActivityRows(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
@@ -6887,6 +8412,7 @@ func TestCaptureReplaySelectedAccountPost25PollFullContinuationConsumesActivityR
 	session := replay.newSessionWithOptions(captureReplaySessionOptions{
 		SelectedAccountAllowPost25Poll:            true,
 		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
 	})
 	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
 	branch1APayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000001a0000000401020304")
@@ -6956,11 +8482,121 @@ func TestCaptureReplaySelectedAccountPost25PollFullContinuationConsumesActivityR
 
 	frames, ok = session.framesForClient(0x08, 106, pollPayload)
 	if !ok {
-		t.Fatal("full post-0x25 poll should consume captured 0x2c response")
+		t.Fatal("full post-0x25 poll should preserve captured 0x2c response")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("full post-0x25 poll stole %d frames from captured 0x2c branch", len(frames))
+	}
+
+	branch2CPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000002c00000004090a0b0c")
+	frames, ok = session.framesForClient(0x08, 107, branch2CPayload)
+	if !ok {
+		t.Fatal("live selected-account 0x2c should consume captured response")
 	}
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
 	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca84000000050000000401020304" {
-		t.Fatalf("full continuation poll-consumed 0x2c response = %s", got)
+		t.Fatalf("full continuation 0x2c response = %s", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollBurstContinuationDrainsActivityRows(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000060000000401020304","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000060000000405060708","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":18,"payload_hex":"010000f1346a30ca840000000b0000000499aabbcc","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca84010000002f00000004090a0b0c","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca840000000500000004ddeeff00","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:             true,
+		SelectedAccountPost25PollFullContinuation:  true,
+		SelectedAccountPost25PollBurstContinuation: true,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 burst poll should cross no-response activity rows")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if session.eventIndex != 5 {
+		t.Fatalf("eventIndex after first burst poll = %d, want 5", session.eventIndex)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(session.conn.events[session.eventIndex].payload); gotKind != 0x06 {
+		t.Fatalf("eventIndex stopped at kind 0x%02x, want second pending 0x06", gotKind)
+	}
+	if !session.selectedAccountPost25PollBurstActive(0x0f) {
+		t.Fatal("post-0x25 burst mode is not active before second burst poll")
+	}
+
+	frames, ok = session.framesForClient(0x08, 101, pollPayload)
+	if !ok {
+		t.Fatal("post-0x25 burst poll should consume next captured activity row")
+	}
+	if len(frames) == 0 {
+		t.Fatalf("second burst poll returned no frames at eventIndex=%d", session.eventIndex)
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+	if session.eventIndex != 7 {
+		t.Fatalf("eventIndex after second burst poll = %d, want 7", session.eventIndex)
+	}
+	if gotKind := capturedSelectedAccountRequestKind(session.conn.events[session.eventIndex].payload); gotKind != 0x2f {
+		t.Fatalf("eventIndex stopped at kind 0x%02x, want pending 0x2f", gotKind)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPostLargeBurstKeepsTerminalExchangeAtomic(t *testing.T) {
+	var capture strings.Builder
+	capture.WriteString(`
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	`)
+	for i := 0; i < selectedAccountPostLargeStatusPollBurstMaxFrames-1; i++ {
+		capture.WriteString(`
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":10,"payload_hex":"0000f1346a30ca8401000000060000000400000001","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":11,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.010,"frame_order":11,"frame_offset":20}
+	`)
+	}
+	capture.WriteString(`
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca84010000000e0000001400000000000000000000000a00248d7586d40000141c102a","frame_ts":2.000,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000455667788","frame_ts":2.010,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":14,"payload_hex":"010000f1346a30ca840000000b000000048899aabb","frame_ts":2.011,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":15,"payload_hex":"010000f1346a30ca840000001700000004ccddee99","frame_ts":2.012,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca84000000010000000401020304","frame_ts":2.013,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca840000000200000005a164000000","frame_ts":2.014,"frame_order":17,"frame_offset":140}
+	`)
+
+	replay := loadCaptureReplayForTest(t, capture.String())
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:             true,
+		SelectedAccountPost25PollStatusOnly:        true,
+		SelectedAccountPost25PollBurstContinuation: true,
+		SelectedAccountTerminalMode:                selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	session.selectedAccountPromoted25 = true
+	session.selectedAccountResponded15 = true
+	session.selectedAccountRespondedLarge15 = true
+
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	frames, ok := session.framesForClient(0x08, 99, pollPayload)
+	if !ok {
+		t.Fatal("post-large selected-account poll should drain through terminal exchange")
+	}
+	want := []uint32{0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x05, 0x0b, 0x17, 0x01, 0x02}
+	assertCapturedSelectedAccountKinds(t, frames, want)
+	if !session.selectedAccountTerminalSeen {
+		t.Fatal("terminal exchange did not mark selected-account terminal seen")
 	}
 }
 
@@ -7004,11 +8640,207 @@ func TestCaptureReplaySelectedAccountPost25PollFullContinuationCrossesNoResponse
 
 	frames, ok = session.framesForClient(0x08, 104, pollPayload)
 	if !ok {
-		t.Fatal("full post-0x25 poll should cross no-response terminal and reach final captured burst")
+		t.Fatal("full post-0x25 poll should preserve final captured terminal burst")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("full post-0x25 poll stole %d frames from final captured terminal burst", len(frames))
+	}
+	if kind, ok := session.nextCapturedSelectedAccountRequestKind(); !ok || kind != 0x12 {
+		t.Fatalf("next captured selected-account kind = 0x%02x ok=%v, want pending 0x12", kind, ok)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollFullContinuationPreservesTerminal15ForLive15(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000006","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca840100000015000000010000000000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca840100000012000000010000000000","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000250000000400000007","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca84010000000e0000000400000008141c102a","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca84010000001500000003000000141c102a","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":21,"payload_hex":"010000f1346a30ca84000000010000000411223344","frame_ts":1.110,"frame_order":21,"frame_offset":220}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":22,"payload_hex":"010000f1346a30ca84000000020000000455667788","frame_ts":1.120,"frame_order":22,"frame_offset":240}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:                true,
+		SelectedAccountPost25PollFullContinuation:     true,
+		SelectedAccountTerminalMode:                   selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountPromotePost15Skipped24Response: true,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+	liveFinal15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	for context := uint32(100); context < 104; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("full post-0x25 poll context %d should consume one no-response tail row", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("full post-0x25 poll context %d returned %d frames, want no response", context, len(frames))
+		}
+	}
+
+	pendingIndex := session.eventIndex
+	for context := uint32(104); context < 107; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("terminal selected-account poll context %d should be held", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("terminal selected-account poll context %d returned %d frames, want deferred/no response", context, len(frames))
+		}
+		if session.eventIndex != pendingIndex {
+			t.Fatalf("terminal selected-account poll context %d advanced eventIndex to %d, want %d", context, session.eventIndex, pendingIndex)
+		}
+	}
+
+	frames, ok = session.framesForClient(0x08, 107, liveFinal15Payload)
+	if !ok {
+		t.Fatal("live terminal short 0x15 should consume preserved captured terminal burst")
 	}
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
 	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000b00000004aabbccdd" {
-		t.Fatalf("terminal-tail final 0x15 response = %s", got)
+		t.Fatalf("terminal 0x15 response = %s", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25PollFullContinuationReleasesTerminal15AfterPolls(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000240000000400000006","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca840100000015000000010000000000","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":16,"payload_hex":"0000f1346a30ca840100000012000000010000000000","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":17,"payload_hex":"0000f1346a30ca8401000000250000000400000007","frame_ts":1.070,"frame_order":17,"frame_offset":140}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":18,"payload_hex":"0000f1346a30ca84010000000e0000000400000008141c102a","frame_ts":1.080,"frame_order":18,"frame_offset":160}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":19,"payload_hex":"0000f1346a30ca84010000001500000003000000141c102a","frame_ts":1.090,"frame_order":19,"frame_offset":180}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":20,"payload_hex":"010000f1346a30ca840000000b00000004aabbccdd","frame_ts":1.100,"frame_order":20,"frame_offset":200}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":21,"payload_hex":"010000f1346a30ca84000000010000000411223344","frame_ts":1.110,"frame_order":21,"frame_offset":220}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":22,"payload_hex":"010000f1346a30ca84000000020000000455667788","frame_ts":1.120,"frame_order":22,"frame_offset":240}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:             true,
+		SelectedAccountPost25PollFullContinuation:  true,
+		SelectedAccountPost25PollBurstContinuation: true,
+		SelectedAccountTerminalMode:                selectedAccountTerminalModeMinimalPollPost15State,
+		SelectedAccountReleaseTerminal15AfterPolls: 3,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	pollPayload := mustDecodeHexForTest(t, "0000f1346a30ca84010000000f000000010000000000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	for context := uint32(100); context < 102; context++ {
+		frames, ok = session.framesForClient(0x08, context, pollPayload)
+		if !ok {
+			t.Fatalf("terminal selected-account poll context %d should be held", context)
+		}
+		if len(frames) != 0 {
+			t.Fatalf("terminal selected-account poll context %d returned %d frames, want deferred/no response", context, len(frames))
+		}
+	}
+
+	pendingIndex := session.eventIndex
+	frames, ok = session.framesForClient(0x08, 102, pollPayload)
+	if !ok {
+		t.Fatal("third terminal poll should release preserved captured terminal burst")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+	if session.eventIndex == pendingIndex {
+		t.Fatal("released terminal branch did not advance eventIndex")
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25FullContinuationReleasesLarge15BeforeTerminal(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000001600000000b0660472771600000061880102393b8afffffffea120","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"010000f1346a30ca840000000500000006aabbccddeeff","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	liveShort15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 100, liveShort15Payload)
+	if !ok {
+		t.Fatal("live short selected-account 0x15 should release captured large 0x15 before terminal")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+	if got := hex.EncodeToString(frames[0].payload); got != "010000f1346a30ca840000000500000006aabbccddeeff" {
+		t.Fatalf("released selected-account 0x15 response = %s, want captured large branch", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPost25Short15DoesNotReleaseLarge05WorldState(t *testing.T) {
+	large05Body := strings.Repeat("aa", 257)
+	large05Payload := "010000f1346a30ca840000000500000101" + large05Body
+	replay := loadCaptureReplayForTest(t, `
+	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":12,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":13,"payload_hex":"010000f1346a30ca84000000050000000411223344","frame_ts":1.030,"frame_order":13,"frame_offset":60}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca84010000001100000008000000000000000580000003","frame_ts":1.040,"frame_order":14,"frame_offset":80}
+	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000150000001600000000b0660472771600000061880102393b8afffffffea120","frame_ts":1.050,"frame_order":15,"frame_offset":100}
+	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":16,"payload_hex":"`+large05Payload+`","frame_ts":1.060,"frame_order":16,"frame_offset":120}
+	`)
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountAllowPost25Poll:            true,
+		SelectedAccountPost25PollFullContinuation: true,
+		SelectedAccountTerminalMode:               selectedAccountTerminalModeMinimalPollPost15State,
+	})
+	branch25Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000003")
+	liveShort15Payload := mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000300000000ee0000")
+
+	frames, ok := session.framesForClient(0x08, 99, branch25Payload)
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should be handled")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	serverFrames, _ := capturedImmediateServerFrames(session.conn, 4)
+	if selectedAccountSmall05ResponseFrames(serverFrames) {
+		t.Fatal("large 0x05 world-state response was classified as small")
+	}
+
+	pendingIndex := session.eventIndex
+	frames, ok = session.framesForClient(0x08, 100, liveShort15Payload)
+	if ok {
+		for _, frame := range frames {
+			if bytes.Equal(frame.payload, mustDecodeHexForTest(t, large05Payload)) {
+				t.Fatal("live short selected-account 0x15 stole large 0x05 world-state branch")
+			}
+		}
+	}
+	if session.eventIndex != pendingIndex {
+		t.Fatalf("eventIndex after deferred short 0x15 = %d, want %d", session.eventIndex, pendingIndex)
 	}
 }
 

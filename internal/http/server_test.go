@@ -1,6 +1,7 @@
 package http
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	nethttp "net/http"
@@ -44,6 +45,39 @@ func TestSignOnHandler(t *testing.T) {
 	}
 	if fields[4].Number != 8 || fields[4].Type != wire.TypeVarint || fields[4].Value != 0x10 {
 		t.Fatalf("flags field = %+v", fields[4])
+	}
+}
+
+func TestSignOnHandlerOptOutSuppressesRootFlags(t *testing.T) {
+	reqBody := wire.NewEncoder()
+	reqBody.Varint(1, 2)
+	reqBody.Bytes(11, nil)
+
+	srv := New(Config{
+		SignOn: signon.Options{
+			ContentVersion: "test-content",
+			SessionBlob:    []byte("authority"),
+			RetailKeys:     true,
+			RetailRoot:     true,
+		},
+	})
+	req := httptest.NewRequest(nethttp.MethodPost, "https://www6.signon.deadorbit.net/SignOn", bytes.NewReader(reqBody.BytesValue()))
+	req.Host = "www6.signon.deadorbit.net"
+	rec := httptest.NewRecorder()
+
+	srv.ServeHTTP(rec, req)
+
+	if rec.Code != nethttp.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, nethttp.StatusOK)
+	}
+	fields, err := wire.Parse(rec.Body.Bytes())
+	if err != nil {
+		t.Fatalf("parse response: %v", err)
+	}
+	for _, field := range fields {
+		if field.Number == 8 {
+			t.Fatalf("opt-out response still has root field 8: %s", wire.Summary(fields))
+		}
 	}
 }
 

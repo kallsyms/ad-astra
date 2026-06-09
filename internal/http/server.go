@@ -101,7 +101,7 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	}
 
 	attempt := s.signOnRequests.Add(1)
-	response := signon.Response(s.cfg.SignOn, attempt)
+	response := signon.ResponseForRequest(s.cfg.SignOn, attempt, body)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
 	w.Header().Set("Cache-Control", "no-store")

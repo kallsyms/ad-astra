@@ -4341,3 +4341,49 @@ uv run tools/rpcs3ctl.py start \
   - Full `go test ./internal/bap` remains red from the existing broader replay
     alignment tests around no-peer endpoint bypass and selected-account `0x25`
     fallback behavior.
+
+## 2026-06-08 addendum: RE of `0x0027284c` / `0x00339440` leave-state transition
+
+- Used the 1.24 headless Ghidra project at `.d1/ghidra-v124-headless/destiny_v124`
+  because the live MCP `EBOOT.elf` program is still the stale pre-1.24 layout.
+- Ghidra artifacts for this pass are local run logs under `.d1/runlogs/`:
+  - `ghidra-v124-state5-helper-branch-20260608.log`
+  - `ghidra-v124-helper-272844-27284c-20260608.log`
+  - `ghidra-v124-force-leave-response-handlers-20260608.log`
+  - `ghidra-v124-aux-df4-response-decomp-20260608.log`
+  - `ghidra-v124-terminal-helper-refs-20260608.log`
+- Findings:
+  - `0x00339440` is a single-call-site state-5-to-state-6 write inside
+    `0x003388b8`. It is reached only when `0x0027284c(selected_account)`
+    returns nonzero.
+  - `0x00272844` is just `lbz selected_account+0x6442`. If it is zero, the
+    state-5 handler starts/continues timeout state `0x1b`; it does not take the
+    immediate leave-state path.
+  - `0x0027284c` requires selected-account transport readiness, `+0x6442 != 0`,
+    `+0x0128 & 0x0100`, and a ready aux object behind
+    `selected_account+0x0df4`.
+  - The aux helpers are tiny: `0x001d9010` returns the pointer stored at
+    `aux+8`, `0x001da7a0` reads byte `unwrapped_aux+0x50a8`, and `0x001da240`
+    returns the status struct at `unwrapped_aux+0x50b0`.
+  - The `+0x50b0` status check accepts byte `+0 != 0` and either byte `+1 == 0`
+    or word `+0x10 > 0`.
+  - The `+0x0128 & 0x0100` gate is not the leave sender's flag. Response kind
+    `0x0b` sets that bit through `0x00271618 -> 0x00271494`
+    (`0x002715c8..0x002715d4`), so it is likely a normal snapshot/materialized
+    state bit.
+  - The actual `peer_leave_request` sender path from `0x00335620` checks
+    `slot+0x04e0 == 6`, then `selected_account+0x0128 & 0x0008`, then
+    transport helper `0x002727dc`, before calling `0x002743fc` at `0x00335754`
+    and storing state `7`.
+- Interpretation:
+  - The prior local RPCS3 trace hitting `0x00339440` means the client was not
+    simply reacting to the normal `0x0b` snapshot bit. It also believed the aux
+    session/status path under `+0x0df4` was ready.
+  - Next useful comparison is local replay versus a successful solo Tower trace
+    at `0x0027284c` return: record selected-account `+0x128`, `+0x6442`,
+    `+0xdf0`, `+0xdf4`, and aux fields `+0x50a8`/`+0x50b0`. If the successful
+    trace keeps the aux readiness byte or status struct clear until later, the
+    server should focus on which selected-account responses/launch records are
+    causing that aux state to mature too early.
+- Updated `notes/selected-account-activity-messages.md` with the corrected
+  source-of-truth model.

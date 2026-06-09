@@ -336,6 +336,7 @@ index 55652bc..4aef7a6 100644
 +		{
 +			state.forced_connected = !pad->is_connected();
 +			pad->m_port_status |= CELL_PAD_STATUS_CONNECTED | CELL_PAD_STATUS_ASSIGN_CHANGES;
++			apply_d1_remote_pad_overlay(port, *pad);
 +		}
 +	}
 +
@@ -428,9 +429,55 @@ index 55652bc..4aef7a6 100644
 +		pad.m_port_status |= CELL_PAD_STATUS_CONNECTED | CELL_PAD_STATUS_ASSIGN_CHANGES;
 +	}
 +
++	const auto set_button = [&state](std::vector<Button>& buttons, u32 offset, u32 out_key_code, u32 mask)
++	{
++		Button* target = nullptr;
++		for (Button& button : buttons)
++		{
++			if (button.m_offset == offset && button.m_outKeyCode == out_key_code)
++			{
++				target = &button;
++				break;
++			}
++		}
++		if (!target)
++		{
++			buttons.emplace_back(offset, std::vector<std::set<u32>>{}, out_key_code);
++			target = &buttons.back();
++		}
++
++		const u16 value = (state.buttons & mask) ? 255 : 0;
++		target->m_value = value;
++		target->m_pressed = value > 0;
++	};
++
++	const auto set_buttons = [&set_button](std::vector<Button>& buttons)
++	{
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_UP, d1_remote_dpad_up);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_DOWN, d1_remote_dpad_down);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_LEFT, d1_remote_dpad_left);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_RIGHT, d1_remote_dpad_right);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_START, d1_remote_start);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_SELECT, d1_remote_select);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_PS, d1_remote_ps);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_L3, d1_remote_l3);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL1, CELL_PAD_CTRL_R3, d1_remote_r3);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_CROSS, d1_remote_cross);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_SQUARE, d1_remote_square);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_CIRCLE, d1_remote_circle);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_TRIANGLE, d1_remote_triangle);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_L1, d1_remote_l1);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_R1, d1_remote_r1);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_L2, d1_remote_l2);
++		set_button(buttons, CELL_PAD_BTN_OFFSET_DIGITAL2, CELL_PAD_CTRL_R2, d1_remote_r2);
++	};
++
++	set_buttons(pad.m_buttons);
++	set_buttons(pad.m_buttons_external);
++
 +	for (Button& button : pad.m_buttons_external)
 +	{
-+		const u16 value = d1_remote_button_value(state, button);
++		const u16 value = std::max<u16>(d1_remote_button_value(state, button), button.m_value);
 +		button.m_value = value;
 +		button.m_pressed = value > 0;
 +	}
@@ -441,6 +488,10 @@ index 55652bc..4aef7a6 100644
 +		stick.m_value = value;
 +	};
 +
++	set_stick(pad.m_sticks[0], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X, state.lx);
++	set_stick(pad.m_sticks[1], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y, state.ly);
++	set_stick(pad.m_sticks[2], CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X, state.rx);
++	set_stick(pad.m_sticks[3], CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_Y, state.ry);
 +	set_stick(pad.m_sticks_external[0], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_X, state.lx);
 +	set_stick(pad.m_sticks_external[1], CELL_PAD_BTN_OFFSET_ANALOG_LEFT_Y, state.ly);
 +	set_stick(pad.m_sticks_external[2], CELL_PAD_BTN_OFFSET_ANALOG_RIGHT_X, state.rx);

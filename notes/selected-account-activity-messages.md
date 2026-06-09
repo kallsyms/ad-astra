@@ -138,6 +138,119 @@ word-0-`1` heartbeat from the other activity branch. At those rows, body word 2
 and sometimes word 3 also differ. Treat this as a branch/phase alignment
 problem rather than a single-byte fix.
 
+## Tower Solo Trace Differentials
+
+Use `tools/diff_bap_traces.py` for byte-aware Tower launch/activity
+comparison. Unlike the older capture diff, it aligns selected-account packets
+by direction/kind, prints changed body byte ranges, and searches changed words
+in earlier frames to identify propagated session/account values.
+
+The two important comparison targets are:
+
+- `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl`,
+  raw `conn=2`, or the derived
+  `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`,
+  `conn=1`. These are equivalent for the later solo Tower activity branch.
+- `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`,
+  `conn=1`, the current `tower-solo-gold-20260604` baseline.
+
+Diffing those streams from selected-account `join_request` kind `0x03` shows
+that both are valid-looking solo Tower branches, but they are not the same
+branch:
+
+- June 1 solo starts `03 11 25 15 25 30 ...`; it has no early
+  `client_identity_update` kind `0x16`.
+- June 4 `192525` starts `03 11 25 16 15 0f 25 ...`; the 40-byte
+  `client_identity_update` appears immediately after the first heartbeat.
+- June 4 `192149` also follows the June1-style no-`0x16` branch
+  (`03 11 25 15 25 30 ...`), so the absence of `0x16` is not simply caused by
+  deriving the June 1 branch. There are at least two captured solo activity
+  paths.
+
+Recurring first-body-word differences look branch/phase-like:
+
+- June 1 solo selected-account requests mostly use body word 0 `00000000`.
+- June 4 `192525` uses `00000002` through early membership traffic and later
+  `00000006` on some `0x12`, `0x15`, `0x24`, `0x25`, `0x2c`, and `0x0e`
+  requests.
+- `send_client_heartbeat` kind `0x25` keeps stable body word 1 `c04017a8`
+  and stable trailer `011c9dc5`, while word 0 and the small counter/state
+  words at body offsets `0x08`/`0x0c` vary by branch.
+
+The changed selected-account envelope/session value is not random payload
+noise. The June 1 solo branch carries selected-account/activity token
+`f1346a31cbca`, while June 4 `192525` carries `f1346a3287c2`; the byte-aware
+diff finds those values in the activity service preamble and earlier main
+`0x10`/`0x11` handoff. Main-connection diff from the Tower launch handoff also
+shows June 4 `192525` client `0x10` carrying `0000f1346a3287c2`, while the
+June 1 derived solo handoff is eight zero bytes. In the same main launch
+window, June 4 `192525` has extra `0x7b` rows for keys such as
+`40000000054ea24a` and `200000000e8d9679` before the matched selected-character
+rows.
+
+Some row bodies are highly stable across branches. For example,
+`global_activity_state` response kind `0x01` is a 302-byte body with a common
+prefix around `0xa8` bytes and common suffix around `0x60` bytes in the June 1
+versus June 4 diff; the changes are small counter/resource-key fields near the
+middle. By contrast, `replicate_membership` kind `0x0b` snapshots and large
+`sensor_auth_update` kind `0x05` bodies have many changed spans and should be
+treated as generated/coherent branch data, not as copyable static rows.
+
+Practical implication: do not splice a June4 `192525` main/activity handoff
+with the June1 no-`0x16` selected-account branch without rewriting the
+selected-account token, first-body-word selector, and branch-specific response
+bursts. For the current `tower-solo-gold-20260604` baseline, server replay or
+generation should honor the `0x16` branch and the `00000002`/`00000006`
+request selectors instead of forcing the older all-zero June1 activity path.
+If a no-`0x16` solo branch is desired for lower-delta experiments, June4
+`192149` is a better same-day comparator than the derived June1 branch.
+
+Raw byte-mode diffing with `tools/diff_bap_traces.py bytes` adds these field
+level details:
+
+- The selected-account envelope token is different in every matched
+  selected-account packet. Same-day June4 `192149` uses
+  `0000f1346a3287c3`; June4 `192525` uses `0000f1346a3287c2`; the derived
+  June1 solo branch uses `0000f1346a31cbca`. The token first appears before
+  `join_request`, in the activity service-select `0x07`, then recurs in the
+  selected-account envelope and inside selected-account bodies. Rewriting only
+  the envelope token is not enough when splicing captures.
+- June4 `192525` main-connection `0x10`/`0x11` carry the activity token
+  `0000f1346a3287c2`. The derived June1 solo branch has zeroes in the same
+  main handoff. Treat that as another concrete reason not to mix June1 main
+  and June4 activity traffic.
+- The changed `join_request` body blobs are echoed by `join_result`. The
+  same-day `192525`-only `client_identity_update` (`0x16`) carries the changed
+  identity nonce `68d06a9004d32c4c`, the account key
+  `4000000007bad13f`, the character key `200000000ef35ec8`, and the run's
+  activity/random value `fa7892c92db4ec49` split across body/trailer. That
+  makes `0x16` a coherent branch packet tied to the join fields, not an
+  isolated optional keepalive.
+- `global_activity_state` (`0x01`) is highly stable across same-day solo
+  branches: body length `302`, identical body except byte offsets
+  `0x00a8`, `0x00b1`, `0x00b9`, `0x00c1`, and `0x00cd`. `world_globals_state`
+  (`0x02`) bodies are identical in the same comparison. These look like
+  run-specific global state bytes, not the main source of branch divergence.
+- Client request bodies carry a branch/phase selector in body word 0. June4
+  `192149` stays at `00000000`. June4 `192525` starts at `00000002` after the
+  early `0x16` branch, then later sends `00000006` on membership,
+  authoritative-data, incident, heartbeat, and peer-leave requests. Heartbeat
+  word 1 remains stable at `c04017a8`; the changing words at body offsets
+  `0x08`/`0x0c` are phase/counter-like.
+- Most body byte differences are in server `sensor_auth_update` (`0x05`) and
+  `replicate_membership` (`0x0b`) rows. Same-day `192149` versus `192525`
+  accounted for about `19.8k` changed bytes in `0x05` and about `3.7k` in
+  `0x0b`. Those rows contain server-issued sensor/entity/authority values
+  such as `31986286c0` versus `2815d7f203`, which then recur in client
+  `sensor_sense_update` (`0x06`). Treat them as coherent branch state to replay
+  or decode, not as small counters to patch byte-by-byte.
+- After the early common path, the two same-day solo captures are structurally
+  different. `192149` has a long client-heavy `sensor_sense_update` run;
+  `192525` has longer server-heavy `0x05`/`0x0b` bursts before similar
+  membership/incident traffic. Both are valid-looking solo paths, but byte
+  alignment past that point should be read as branch comparison, not as a list
+  of independent substitutions.
+
 ## Current 1.24 `peer_leave_request` RE
 
 The direct selected-account sender for kind `0x0e` is in the current 1.24 ELF
@@ -159,6 +272,14 @@ state word `object+0x04e0 == 6`. Both caller paths have the same gate shape:
 - require helper `0x002727dc` to return true, which is an indirect transport
   state call through `selected_account+0x0df0`;
 - call the `0x0e` sender, then store `object+0x04e0 = 7`.
+
+The `0x00335754` path was rechecked with forced disassembly in the 1.24
+headless Ghidra project. The branch from `0x00335620` computes the activity
+slot from the event indices, requires `slot+0x04e0 == 6`, then checks
+`selected_account+0x0128 & 0x0008` at `0x00335718..0x00335724` before calling
+`0x002727dc` and the `0x0e` sender. This confirms that `0x0008` is a
+post-state-6 leave-send gate, not the gate that originally moves the slot into
+state `6`.
 
 If those gates fail and `object+0x04e0` is not already `7` or `8`, the same
 state-machine code calls `0x0092c4d4` and stores `object+0x04e0 = 8` instead.
@@ -210,9 +331,31 @@ Known state-6 writers:
   selected-account helper `0x002721bc` says the account/session flag is set,
   the slot advances to state `6`.
 - `0x00339440`, also inside `0x003388b8`. This is reached when helper
-  `0x0027284c` returns true. That helper requires selected-account transport
-  readiness, `selected_account+0x6442 != 0`, and the same `+0x0128` flag family
-  used by the leave sender.
+  `0x0027284c` returns true. This helper is the writer hit in the historical
+  local RPCS3 failure trace described below.
+
+`0x0027284c` is a narrow selected-account predicate, not a teardown sender. Its
+known return-true gates are:
+
+- `selected_account+0x0df4` is non-null. Helper `0x001d9010` unwraps this
+  object by returning the pointer stored at `aux+8`.
+- byte `unwrapped_aux+0x50a8` is non-zero. This comes from helper
+  `0x001da7a0` and is stored in the helper's `r29` path.
+- the status structure at `unwrapped_aux+0x50b0` passes a readiness check. The
+  helper accepts it when byte `+0` is non-zero and either byte `+1` is zero, or
+  byte `+1` is non-zero and word `+0x10` is positive.
+- selected-account transport readiness is true via the selected-account vtable
+  slot `+0x0c` call. This is the same transport-ready helper exposed directly
+  by `0x002727dc`.
+- `selected_account+0x6442 != 0`.
+- `selected_account+0x0128 & 0x0100` is set.
+
+The `0x0100` flag is set intentionally by the selected-account response
+kind-`0x0b` snapshot/materializer path (`0x00271618 -> 0x00271494`, specifically
+`0x002715c8..0x002715d4`). That is different from the leave sender's `0x0008`
+gate above. In other words, a normal profile/snapshot response likely makes
+`0x0100` true; the suspicious part of the failed local replay is that the
+`+0x0df4` aux session/status path also says ready at the same time.
 
 Predicate `0x0071aba4` is small and global-state based. It returns true only
 when:
@@ -233,9 +376,12 @@ Practical implication: state `6` is not selected-account kind `0x06`
 (`sensor_sense_update`). It is an internal "leave/cleanup pending" activity
 state. To debug the Tower porpoise/weasel path, set breakpoints or watchpoints
 on `0x0033535c`, `0x0033925c`, `0x00339440`, and `0x00338010`, then record the
-slot index, the `0x8468` mode, and selected-account flags at `+0x0128` and
-`+0x6442`. The useful comparison is which state-6 writer fires in the failed
-local replay versus the solo retail Tower capture.
+slot index, the `0x8468` mode, selected-account flags at `+0x0128`, byte
+`+0x6442`, and the aux object/status fields under `+0x0df4 -> +8 -> +0x50a8`
+and `+0x50b0`. The useful comparison is which state-6 writer fires in the
+failed local replay versus the solo retail Tower capture, and for the
+`0x00339440` writer whether a successful capture keeps the aux `+0x50a8`
+readiness byte clear until later.
 
 ## 2026-06-02 RPCS3 Tower Trace Result
 
@@ -275,10 +421,12 @@ Current interpretation: local replay is not failing because
 `0x0071aba4`/`0x0091cccc` marked an activity/world connection as available.
 It is failing because the state-5 membership/transport handler decides the
 selected-account transport is ready to terminalize and advances the slot to
-cleanup. The next useful target is the exact condition inside helper
-`0x0027284c` and the selected-account flags around `+0x0128`/`+0x6442` at the
-moment `0x00339440` fires, ideally compared against a successful retail solo
-Tower trace.
+cleanup. The current narrowed target is the aux session/status object behind
+`selected_account+0x0df4`: compare its `+0x50a8` byte and `+0x50b0` status
+fields in local replay against a successful retail solo Tower trace. If those
+fields differ, the next server-side question is which selected-account
+responses or launch/activity records caused the aux object to enter the ready
+state too early.
 
 Follow-up instrumentation note: `tools/rpcs3_rsp_probe.py` has both the broad
 `activity-state-v124` preset and a narrower `activity-terminal-helper-v124`

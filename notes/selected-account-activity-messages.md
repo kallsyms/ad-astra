@@ -152,25 +152,27 @@ The two important comparison targets are:
   `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`,
   `conn=1`. These are equivalent for the later solo Tower activity branch.
 - `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`,
-  `conn=1`, the current `tower-solo-gold-20260604` baseline.
+  `conn=1`, a peerful Tower branch comparator. Pcap review found sustained UDP
+  to two public `:3074` peers before/during the selected-account stream, so do
+  not use it as a solo baseline.
 
 Diffing those streams from selected-account `join_request` kind `0x03` shows
-that both are valid-looking solo Tower branches, but they are not the same
-branch:
+that the derived June 1 solo branch and the June 4 `192525` peerful branch are
+not the same branch:
 
 - June 1 solo starts `03 11 25 15 25 30 ...`; it has no early
   `client_identity_update` kind `0x16`.
-- June 4 `192525` starts `03 11 25 16 15 0f 25 ...`; the 40-byte
+- Peerful June 4 `192525` starts `03 11 25 16 15 0f 25 ...`; the 40-byte
   `client_identity_update` appears immediately after the first heartbeat.
 - June 4 `192149` also follows the June1-style no-`0x16` branch
   (`03 11 25 15 25 30 ...`), so the absence of `0x16` is not simply caused by
-  deriving the June 1 branch. There are at least two captured solo activity
-  paths.
+  deriving the June 1 branch. Treat no-`0x16` as the current low-delta solo
+  branch shape until more confirmed empty-Tower captures are available.
 
 Recurring first-body-word differences look branch/phase-like:
 
 - June 1 solo selected-account requests mostly use body word 0 `00000000`.
-- June 4 `192525` uses `00000002` through early membership traffic and later
+- Peerful June 4 `192525` uses `00000002` through early membership traffic and later
   `00000006` on some `0x12`, `0x15`, `0x24`, `0x25`, `0x2c`, and `0x0e`
   requests.
 - `send_client_heartbeat` kind `0x25` keeps stable body word 1 `c04017a8`
@@ -179,12 +181,12 @@ Recurring first-body-word differences look branch/phase-like:
 
 The changed selected-account envelope/session value is not random payload
 noise. The June 1 solo branch carries selected-account/activity token
-`f1346a31cbca`, while June 4 `192525` carries `f1346a3287c2`; the byte-aware
+`f1346a31cbca`, while peerful June 4 `192525` carries `f1346a3287c2`; the byte-aware
 diff finds those values in the activity service preamble and earlier main
 `0x10`/`0x11` handoff. Main-connection diff from the Tower launch handoff also
-shows June 4 `192525` client `0x10` carrying `0000f1346a3287c2`, while the
+shows peerful June 4 `192525` client `0x10` carrying `0000f1346a3287c2`, while the
 June 1 derived solo handoff is eight zero bytes. In the same main launch
-window, June 4 `192525` has extra `0x7b` rows for keys such as
+window, peerful June 4 `192525` has extra `0x7b` rows for keys such as
 `40000000054ea24a` and `200000000e8d9679` before the matched selected-character
 rows.
 
@@ -199,28 +201,27 @@ treated as generated/coherent branch data, not as copyable static rows.
 Practical implication: do not splice a June4 `192525` main/activity handoff
 with the June1 no-`0x16` selected-account branch without rewriting the
 selected-account token, first-body-word selector, and branch-specific response
-bursts. For the current `tower-solo-gold-20260604` baseline, server replay or
-generation should honor the `0x16` branch and the `00000002`/`00000006`
-request selectors instead of forcing the older all-zero June1 activity path.
-If a no-`0x16` solo branch is desired for lower-delta experiments, June4
-`192149` is a better same-day comparator than the derived June1 branch.
+bursts. Do not use `192525` as a solo Tower corpus. If a no-`0x16` solo branch
+is desired for lower-delta experiments, June4 `192149` is a better same-day
+comparator than the derived June1 branch, but it should still be checked
+against pcap UDP before being promoted to a baseline.
 
 Raw byte-mode diffing with `tools/diff_bap_traces.py bytes` adds these field
 level details:
 
 - The selected-account envelope token is different in every matched
   selected-account packet. Same-day June4 `192149` uses
-  `0000f1346a3287c3`; June4 `192525` uses `0000f1346a3287c2`; the derived
+  `0000f1346a3287c3`; peerful June4 `192525` uses `0000f1346a3287c2`; the derived
   June1 solo branch uses `0000f1346a31cbca`. The token first appears before
   `join_request`, in the activity service-select `0x07`, then recurs in the
   selected-account envelope and inside selected-account bodies. Rewriting only
   the envelope token is not enough when splicing captures.
-- June4 `192525` main-connection `0x10`/`0x11` carry the activity token
+- Peerful June4 `192525` main-connection `0x10`/`0x11` carry the activity token
   `0000f1346a3287c2`. The derived June1 solo branch has zeroes in the same
   main handoff. Treat that as another concrete reason not to mix June1 main
   and June4 activity traffic.
 - The changed `join_request` body blobs are echoed by `join_result`. The
-  same-day `192525`-only `client_identity_update` (`0x16`) carries the changed
+  peerful `192525`-only `client_identity_update` (`0x16`) carries the changed
   identity nonce `68d06a9004d32c4c`, the account key
   `4000000007bad13f`, the character key `200000000ef35ec8`, and the run's
   activity/random value `fa7892c92db4ec49` split across body/trailer. That
@@ -232,7 +233,7 @@ level details:
   (`0x02`) bodies are identical in the same comparison. These look like
   run-specific global state bytes, not the main source of branch divergence.
 - Client request bodies carry a branch/phase selector in body word 0. June4
-  `192149` stays at `00000000`. June4 `192525` starts at `00000002` after the
+  `192149` stays at `00000000`. Peerful June4 `192525` starts at `00000002` after the
   early `0x16` branch, then later sends `00000006` on membership,
   authoritative-data, incident, heartbeat, and peer-leave requests. Heartbeat
   word 1 remains stable at `c04017a8`; the changing words at body offsets
@@ -244,12 +245,140 @@ level details:
   such as `31986286c0` versus `2815d7f203`, which then recur in client
   `sensor_sense_update` (`0x06`). Treat them as coherent branch state to replay
   or decode, not as small counters to patch byte-by-byte.
-- After the early common path, the two same-day solo captures are structurally
-  different. `192149` has a long client-heavy `sensor_sense_update` run;
-  `192525` has longer server-heavy `0x05`/`0x0b` bursts before similar
-  membership/incident traffic. Both are valid-looking solo paths, but byte
-  alignment past that point should be read as branch comparison, not as a list
-  of independent substitutions.
+- After the early common path, same-day `192149` and peerful `192525` are
+  structurally different. `192149` has a long client-heavy
+  `sensor_sense_update` run; `192525` has longer server-heavy `0x05`/`0x0b`
+  bursts before similar membership/incident traffic. Byte alignment past that
+  point should be read as solo-vs-peer branch comparison, not as a list of
+  independent substitutions.
+
+## Tower Branch Replay TODOs
+
+The active `tower-solo-gold` alias points at the confirmed no-peer June 8
+capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
+The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354` are
+same-day no-peer comparison captures. `20260608-231100` is confirmed no-peer,
+but it puts the selected-account `0x12` state response at the end of the
+post-`0x15` large `0x25` burst. Current hardware runs ask for the `231701`
+branch shape, where that `0x12` response follows `0x30`, so `231701` is the
+active replay base. The historical
+`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl` capture is
+peerful and should be used only as a branch comparator. Concrete remaining
+discrepancies from byte-mode diffing:
+
+- [x] Rewrite selected-account service tokens at send time. The active server
+  replaces the captured 8-byte selected-account response envelope token and the
+  recurring 8-byte or 6-byte token values inside `0x09` bodies/trailers with
+  the live selected-account token.
+- [x] Rewrite selected-account setup request spans at send time. The active
+  server applies `request-spans` rewriting to selected-account `join_result`
+  and state responses using the matched live `kind=0x03` request provenance,
+  including the run-local setup fields mirrored in the June 8 solo captures.
+- [x] Rewrite setup-derived bit-packed selected-account response fields. The
+  first setup `sensor_auth_update` (`0x05`) contains the selected-account token
+  suffix left-shifted by 2 bits, and the first setup
+  `replicate_membership` (`0x0b`) contains setup request fields encoded as
+  `body[0x18:0x20] << 6 | 0x10`, `body[0x30:0x38] << 6 | 0x39`, and
+  `body[0xd1:0xda] >> 4`. The server now rewrites those encodings and tests
+  them pairwise across the June 8 no-peer captures.
+- [x] Match selected-account polling/content requests by request content where
+  the field shape is understood. The replay index now keys token-insensitive
+  content for `sensor_sense_update`/`0x06` and short control records such as
+  `0x11`, `0x13`, `0x24`, `0x25`, and `0x30`, while preserving broader
+  compatibility for run-local setup and batching-sensitive `0x15` requests.
+- [ ] Decode or generate the `join_request`/`join_result` state blobs. The
+  changed join body bytes are echoed by `join_result` and are tied to the
+  early `0x16` branch. In the `20260609-134103` custom-server run the first
+  setup `0x04` echo was rewritten correctly, and the known setup `0x05`/`0x0b`
+  bit-packed derivations are now rewritten too. `0x04` still contains
+  response-owned dynamic spans at body offsets around `0x00fd`, `0x0103`,
+  `0x0120`, and `0x0170` that do not yet have a field-level model.
+- [ ] Model `client_identity_update` kind `0x16`. The `192525` branch carries
+  nonce `68d06a9004d32c4c`, account key `4000000007bad13f`, character key
+  `200000000ef35ec8`, and activity/random value `fa7892c92db4ec49`; the server
+  still treats this as captured branch state rather than generated state.
+- [ ] Preserve or generate selected-account phase selectors coherently. Request
+  body word 0 can be `00000000`, `00000002`, or `00000006` depending on branch;
+  it should not be rewritten by request-span substitution.
+- [ ] Decode/generate later large `sensor_auth_update` (`0x05`) and
+  `replicate_membership` (`0x0b`) rows. The initial setup-row bit-packed fields
+  are rewritten, but most later same-day byte diffs still live here, including
+  sensor/entity/authority values that recur into client `sensor_sense_update`
+  (`0x06`).
+- [ ] Identify the five run-specific `global_activity_state` (`0x01`) bytes at
+  offsets `0x00a8`, `0x00b1`, `0x00b9`, `0x00c1`, and `0x00cd`. The rest of
+  that row and `world_globals_state` (`0x02`) are stable across the same-day
+  solo comparison.
+- [ ] Replace remaining selected-account replay fallbacks with structured
+  handlers as field meanings become known. The current fallbacks are acceptable
+  diagnostics only when they stay within the single gold trace.
+
+## Current 1.24 `allocate_entity_indices` / `client_identity_update` RE
+
+The selected-account sender for kind `0x13` (`allocate_entity_indices`) is
+`0x00272d18`, with the actual send call at `0x00272de4..0x00272e0c`:
+
+- `0x00272d30..0x00272d50` requires the selected-account transport-ready
+  vtable call to return true.
+- `0x00272d54` stores the caller-provided word argument on the stack. This is
+  the small `0x13` body value; in the current no-peer samples it is usually
+  `00000000`.
+- `0x00272d90..0x00272dbc` builds the body through helper `0x0027673c`.
+- `0x00272de4` loads the selected-account transport from `state+0x0df0`.
+- `0x00272dec` loads `state+0x6ba4` into `r8`.
+- `0x00272df4` sets selected-account kind `0x13`.
+- On successful send, `0x00272e4c` updates `state+0x0de8`, and
+  `0x00272e54` stores `state+0x6441 = 1`.
+
+The only direct caller found in the current ELF is `0x008df60c`, inside the
+entity-index allocation helper at `0x008df400`. That helper first calls
+`0x002730a4`, which skips allocation when `state+0x6441` is already set or
+when the local `state+0x5e40`/`0x3000` bitmap helper reports pending content.
+When allocation continues, the helper either sends a bitmap update through
+kind `0x14` (`0x00272e60`) or sends the compact count form through kind `0x13`.
+
+The final four selected-account trailer bytes are not assembled by the `0x13`
+body builder. Every selected-account sender in the `0x00272100..0x00276300`
+cluster passes `state+0x6ba4` as the final send argument (`r8`) before calling
+the transport vtable slot `+0x18`. The local mutator at `0x00276138` sets or
+clears individual bits in `state+0x6ba4`; if setting a previously clear bit, it
+also marks byte `state+0x0d = 1`. Its direct caller is `0x0033b1cc`, in the
+mode-driven helper at `0x0033aed0`. That helper uses the mode word at
+`object+0x8468`: modes `4..10` take the trailer-bit update path, while modes
+`0..3` skip it. Therefore a local `0x13` trailer such as `800000fa` versus the
+hardware no-peer `800000fb` means the client sent the same `0x13` body while a
+different `state+0x6ba4` bitmask was live; bit 0 had not been set locally.
+
+The selected-account sender for kind `0x16` (`client_identity_update`) is
+`0x002721d4`, with the actual send call at `0x002722b4..0x002722dc`:
+
+- `0x002721f4` requires pending byte `state+0x6b50 != 0`.
+- `0x00272200..0x0027221c` requires the selected-account transport-ready
+  vtable call to return true.
+- `0x00272220..0x0027222c` requires `state+0x0128 & 0x0100`.
+- `0x00272284..0x00272290` serializes the pending 0x28-byte identity block at
+  `state+0x6b28` through helper `0x0027673c`.
+- `0x002722b8` again passes `state+0x6ba4` as the trailer/flag word.
+- `0x002722c4` sets selected-account kind `0x16`.
+- On successful send, `0x00272344` clears `state+0x6b50`, and
+  `0x0027235c` updates `state+0x66d8`.
+
+The periodic selected-account tick at `0x002724f4` calls this sender at
+`0x00272550` after broad activity/transport readiness checks, but the sender is
+a no-op unless the pending byte and `0x0100` flag gates above are true. The
+pending identity setter is `0x00273ed0`: it copies a 0x28-byte block into
+`state+0x6b28` and sets `state+0x6b50 = 1`. Its direct caller is
+`0x0033c66c`, inside helper `0x0033c358`. That helper only reaches the setter
+after resolving an active selected-account object, requiring helper
+`0x002721bc`, and dispatching on `object+0x8468`; modes `4..9` take the
+identity-update path, while modes `0..3` and `10` skip it.
+
+Practical implication: `0x16` is not an independent server response to add. It
+is the client flushing a pending identity block that was made dirty by the
+activity/session mode path. If local replay enters the `0x16` branch while the
+gold no-peer captures do not, the immediate RE targets are the mode word at
+`object+0x8468`, the selected-account `+0x0128` flags, and the identity block
+written through `0x00273ed0`, not the `0x16` packet send itself.
 
 ## Current 1.24 `peer_leave_request` RE
 
@@ -390,8 +519,9 @@ trace ring against `EBOOT.1.24.signon8443.signedmanifest.elf`, with local
 server replay `tower-solo-20260601` plus activity replay
 `tower-solo-raw-20260601` connection `1` and terminal mode
 `minimal-poll-post15-state`. It reproduced the visible `porpoise` failure.
-This is a historical June 1 mixed/derived replay result; current Tower verdict
-runs should use single-capture `tower-solo-gold-20260604`.
+This is a historical June 1 mixed/derived replay result. The later
+`20260604-192525` capture is now classified as peerful, so it should not be
+used as a solo verdict replacement.
 
 Trace counts at the end:
 

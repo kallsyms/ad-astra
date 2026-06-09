@@ -98,25 +98,30 @@ pair. It is preferred for current RPCS3 runs because selecting the character
 should move straight into the post-selection/orbit flow instead of replaying the
 two cinematics from the older May 27 baseline.
 
-Current Tower-load no-peer work should use the single-capture replay alias
-`tower-solo-gold-20260604`. It points at
-`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, a clean
-hardware run that reached the Tower with no visible peers. Use it for both
-main and activity BAP replay, with `-bap-replay-activity-connection 1`; do not
-splice main traffic from one capture with activity traffic from another for
-normal verdict runs. A June 5 hardware custom-server run that mixed main
-`20260604-192525` with activity `20260604-192149` reached the second ship
-loading animation, then closed the activity TCP socket after a selected-account
-`0x15 body=000000` request because the chosen activity corpus lacked the
-matching retail response burst. The same request has a captured
-`0x0b`/`0x01`/`0x02` response in `20260604-192525` activity connection `1`,
-so branch-consistent single-capture replay is now the baseline.
+Do not treat `captures/ps3/traffic/20260604-192525` as a no-peer/solo Tower
+baseline. Later pcap review showed sustained UDP to two public `:3074` peers
+before and during the selected-account activity stream:
+`181.133.193.153:3074` from 19:26:58.775 to 19:27:53.344 and
+`174.174.162.133:3074` from 19:27:25.722 to 19:27:53.435. The early
+selected-account `0x16` branch and `body0=00000002/00000003` phase in that
+capture should be analyzed as peer/world branch behavior unless a later capture
+proves otherwise. Use `20260604-192525` as a peerful comparator only.
 
-The older derived alias `tower-solo-20260601` remains useful for historical
-comparison. It comes from `captures/ps3/traffic/20260601-195044` and removes
-the first peerful Tower attempt to expose a later no-external-UDP branch, but
-it should not be used as the default custom-server verdict path while the June
-4 full gold capture is available. Also pass
+For no-peer Tower work, prefer `tower-solo-gold`, which currently resolves to
+the confirmed no-peer June 8 capture
+`captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
+Additional confirmed no-peer comparison aliases are
+`tower-solo-20260608-231100` and `tower-solo-20260608-231354`. `20260608-231100`
+is no-peer evidence, but it partitions the selected-account `0x12` state
+response differently from the current hardware branch, so it is not the active
+replay base. Do not splice main traffic from one capture with activity traffic
+from another for normal verdict runs; use splicing only as a diagnostic with
+explicit branch/token rewrite notes.
+
+The older derived alias `tower-solo-20260601` remains useful for no-peer
+comparison.
+It comes from `captures/ps3/traffic/20260601-195044` and removes the first
+peerful Tower attempt to expose a later no-external-UDP branch. Also pass
 `-bap-replay-suppress-launch-skipped-promotion` for the solo Tower branch. The
 retail capture does not send the post-`0x10` main-connection `0x7b` tail until
 after the activity BAP connection has started; without this flag the local

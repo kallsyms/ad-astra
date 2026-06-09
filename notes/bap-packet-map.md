@@ -107,15 +107,22 @@ retail shows no direct server response to `0x16`. Treat current local
 divergence as crossed selected-account branch state, not as a missing direct
 reply to `0x16`.
 
-Current Tower replay baseline: use the single-capture alias
-`tower-solo-gold-20260604`, backed by
-`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, for both
-main and activity BAP replay. The June 5 custom-server hardware run that mixed
-main `20260604-192525` with activity `20260604-192149` reached the second ship
-loading animation, then diverged when the activity selected-account stream sent
-short `0x15 body=000000`. That exact request has a captured `0x0b`/`0x01`/`0x02`
-retail response burst in `20260604-192525` activity connection `1`; the mixed
-activity corpus did not provide it and fell back to a minimal `0x05/6` status.
+Current Tower branch note: do not use
+`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl` as a solo
+baseline. Later pcap review showed sustained UDP to two public `:3074` peers
+before and during the selected-account activity stream, so this capture is a
+peer/world branch comparator despite the historical
+`tower-solo-gold-20260604` alias name. The early selected-account `0x16` branch
+and `body0=00000002/00000003` phase should be interpreted as peerful branch
+state unless another confirmed solo capture shows the same behavior. For
+no-peer Tower analysis, prefer `tower-solo-gold`
+(`captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`) or the
+same-day comparison aliases `tower-solo-20260608-231100` and
+`tower-solo-20260608-231354`. `20260608-231100` is confirmed no-peer, but it
+partitions the selected-account `0x12` state response onto the post-`0x15`
+large `0x25` burst rather than the following `0x30`, so it should be treated as
+comparison evidence rather than the active replay base. Keep
+`tower-solo-20260601` as an older derived comparison corpus.
 
 The current post-terminal local tail after targeted branch replay varies
 slightly by run but still ends in activity close. In
@@ -371,8 +378,12 @@ May 29 settings/economy/activity captures add these boundaries:
   zero bytes, and the activity connection begins with `0x06/0x07` before the
   selected-account `0x08/0x09` stream. The alias `tower-solo-20260601` is a
   derived replay that removes the earlier peerful Tower attempt so this branch
-  is reached directly; keep it as historical/diagnostic now that
-  `tower-solo-gold-20260604` is the single-capture Tower baseline.
+  is reached directly. Keep it as an older no-peer comparison corpus. The
+  current gold no-peer replay is `tower-solo-gold`, backed by
+  `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`, with
+  `tower-solo-20260608-231100` and `tower-solo-20260608-231354` as additional
+  confirmed solo comparisons. The June 4 `20260604-192525` capture is now
+  classified as peerful.
 - Cosmodrome gameplay shows server-driven acquisition/progression deltas:
   Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
   without a client `0x0193` equip request. Treat that run as a later gameplay

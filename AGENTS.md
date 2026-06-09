@@ -164,12 +164,18 @@ not expand their use without checking whether they should stay ignored/local.
   known-good May 27 clear BAP login with May 29 encrypted character/inventory
   traffic. The older `20260527-002932` run remains useful as the first
   character-select breakthrough and Cosmodrome replay comparison point.
-- Current Tower-load verdict runs should use the single-capture alias
-  `tower-solo-gold-20260604`, which points at
-  `captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`. Use
-  this same alias for both main and activity BAP replay with activity connection
-  `1`; do not splice main and activity captures unless explicitly running a
-  diagnostic.
+- Do not use `captures/ps3/traffic/20260604-192525` as a solo Tower baseline.
+  Later pcap review showed sustained UDP to two `:3074` peers before/during the
+  selected-account activity stream, so this run is a peerful Tower comparator
+  despite earlier notes calling it `tower-solo-gold-20260604`. For solo Tower
+  work, use `tower-solo-gold`, which currently points at the confirmed no-peer
+  June 8 capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
+  The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354`
+  are additional confirmed no-peer comparison captures. `20260608-231100`
+  remains useful, but its post-`0x15` large `0x25` response burst partitions the
+  `0x12` state response differently from the current hardware branch, so it is
+  not the default active replay base. Keep
+  `tower-solo-20260601` as an older derived comparison corpus, not the default.
 - The current character-select breakthrough came from replaying real BAP
   traffic, not from the old synthetic Stage20 route. Treat old Stage20 logs as
   historical unless specifically comparing behavior.

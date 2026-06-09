@@ -44,11 +44,11 @@ from ps3_capture_mitm import (  # noqa: E402
 
 
 DEFAULT_DNS_PATTERNS = (
-    "*.deadorbit.net",
-    "*.gravityshavings.net",
-    "*.demonware.net",
-    "*.bungie.net",
-    "*.d.net",
+    "www*.signon.deadorbit.net",
+    "www*.signon.gravityshavings.net",
+    "panther-ps3-auth3.dev.demonware.net",
+    "panther-ps3-auth3.cert.demonware.net",
+    "panther-ps3-auth3.prod.demonware.net",
 )
 
 DEFAULT_CERT_NAMES = (
@@ -64,10 +64,41 @@ DEFAULT_CERT_NAMES = (
 DEFAULT_MANIFEST = Path("captures/ps3/content/cdn-manifest-51273.pb")
 DEFAULT_SERVER_BIN = Path(".d1/bin/d1-server-current")
 DEFAULT_WORLD_UDP_PORT = 3074
-DEFAULT_REPLAY_CAPTURE = "tower-solo-gold-20260604"
-DEFAULT_ACTIVITY_CAPTURE = DEFAULT_REPLAY_CAPTURE
-DEFAULT_ACTIVITY_CONNECTION = "1"
+DEFAULT_REPLAY_CAPTURE = "tower-solo-gold"
 DEFAULT_ENDPOINT_LAUNCH_TAIL_DELAY = "0"
+COMPAT_20260605_MAIN_CAPTURE = "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl"
+COMPAT_20260605_ACTIVITY_CAPTURE = "captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl"
+COMPAT_PROFILE_CHOICES = ("none", "tower-20260605-flags", "tower-20260605")
+COMPAT_20260605_SELECTED_ACCOUNT_ARGS = (
+    "-bap-replay-preserve-pre-activity-launch-records",
+    "-bap-replay-selected-account-probe-mode",
+    "defer",
+    "-bap-replay-selected-account-promote-post-probe-25",
+    "-bap-replay-selected-account-promote-post-probe-15",
+    "-bap-replay-selected-account-allow-post-2f-poll-continuation",
+    "-bap-replay-selected-account-allow-post-25-poll-continuation",
+    "-bap-replay-selected-account-post-25-poll-status-only",
+)
+
+
+def apply_compat_profile(args: argparse.Namespace) -> None:
+    profile = args.compat_profile
+    if profile == "none":
+        return
+    if profile not in COMPAT_PROFILE_CHOICES:
+        raise SystemExit(f"unknown compatibility profile {profile!r}")
+    if profile == "tower-20260605":
+        args.replay_capture = COMPAT_20260605_MAIN_CAPTURE
+        args.activity_capture = COMPAT_20260605_ACTIVITY_CAPTURE
+        args.activity_connection = "1"
+        args.activity_state_udp_endpoint = "drop"
+        args.defer_launch_tail = False
+
+
+def compat_profile_server_args(args: argparse.Namespace) -> list[str]:
+    if args.compat_profile in {"tower-20260605-flags", "tower-20260605"}:
+        return list(COMPAT_20260605_SELECTED_ACCOUNT_ARGS)
+    return []
 
 
 def repo_go_source_mtime() -> float:
@@ -242,6 +273,7 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
                 args.activity_selected_account_terminal,
             ]
         )
+    cmd.extend(compat_profile_server_args(args))
     for extra in args.server_arg or []:
         cmd.append(extra)
     return cmd
@@ -280,6 +312,11 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
         "pcap": str(out_dir / "traffic.pcap"),
         "server_log": str(out_dir / "d1-server.log"),
         "server_command": command,
+        "compat_profile": args.compat_profile,
+        "compat_profile_server_args": compat_profile_server_args(args),
+        "replay_capture": args.replay_capture,
+        "activity_capture": args.activity_capture,
+        "activity_connection": args.activity_connection,
         "peer_udp_endpoint": args.peer_udp_endpoint,
         "activity_state_udp_endpoint": resolved_activity_state_udp_endpoint(args),
         "defer_launch_tail": args.defer_launch_tail,
@@ -297,6 +334,8 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
 
 
 async def run(args: argparse.Namespace) -> int:
+    apply_compat_profile(args)
+
     out_dir = args.out_dir.expanduser()
     if args.timestamped_out_dir:
         out_dir = out_dir / datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -381,6 +420,7 @@ async def run(args: argparse.Namespace) -> int:
 
         print(f"custom-server capture dir: {out_dir}")
         print(f"PS3 DNS should be set to: {args.listen_ip}")
+        print(f"compatibility profile: {args.compat_profile}")
         print(f"0x2b peer UDP endpoint policy: {args.peer_udp_endpoint}")
         print(f"0x12d activity/world UDP endpoint: {resolved_activity_state_udp_endpoint(args)}")
         print(f"server TLS cert signed by capture CA: {ca.cert_path}")
@@ -465,8 +505,18 @@ def main() -> int:
     parser.add_argument("--content-base-url", default="", help="override full retail content base URL advertised by SignOn")
     parser.add_argument("--content-base-path", default="/retail/v1", help="path used when deriving content base URL from --listen-ip")
     parser.add_argument("--replay-capture", default=DEFAULT_REPLAY_CAPTURE)
-    parser.add_argument("--activity-capture", default=DEFAULT_ACTIVITY_CAPTURE)
-    parser.add_argument("--activity-connection", default=DEFAULT_ACTIVITY_CONNECTION)
+    parser.add_argument("--activity-capture", default="", help="optional BAP JSONL replay used only for the activity listener")
+    parser.add_argument("--activity-connection", default="", help="optional 0-based captured activity connection index")
+    parser.add_argument(
+        "--compat-profile",
+        choices=COMPAT_PROFILE_CHOICES,
+        default="none",
+        help=(
+            "diagnostic replay compatibility bundle. "
+            "tower-20260605-flags keeps the current capture but enables the older selected-account flags; "
+            "tower-20260605 recreates the older mixed June 4 capture profile that reached the second fly-in."
+        ),
+    )
     parser.add_argument(
         "--peer-udp-endpoint",
         default="none",

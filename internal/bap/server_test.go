@@ -129,6 +129,43 @@ func TestCaptureReplaySessionOptionsAllowActivityProbeOverride(t *testing.T) {
 	}
 }
 
+func TestCaptureReplayPathUsesActivitySidecarOnlyForActivityListener(t *testing.T) {
+	server := &Server{
+		ReplayCapture:         "main.jsonl",
+		ReplayActivityCapture: "activity.jsonl",
+	}
+	if got := server.captureReplayPath(false); got != "main.jsonl" {
+		t.Fatalf("main replay path = %q, want main.jsonl", got)
+	}
+	if got := server.captureReplayPath(true); got != "activity.jsonl" {
+		t.Fatalf("activity replay path = %q, want activity.jsonl", got)
+	}
+}
+
+func TestCaptureReplayActivityConnectionIndexOverridesCapturedPort(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:7501"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c87501"}
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c83001"}
+{"kind":"bap_connection","client":"192.0.2.10:3333","server":"198.51.100.22:30001"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c83002"}
+`)
+
+	server := &Server{
+		ReplayActivityEndpoint:   "127.0.0.1:30001",
+		ReplayActivityConnection: "2",
+	}
+	session := replay.newSession()
+	port, policy := server.selectCaptureReplayConnectionForLocalPort(session, "127.0.0.1:30001")
+	if port != "30001" || policy != "activity-connection-index" {
+		t.Fatalf("selection returned port=%q policy=%q, want 30001/activity-connection-index", port, policy)
+	}
+	if got := session.selectedConnectionIndex(); got != 2 {
+		t.Fatalf("selected connection index = %d, want 2", got)
+	}
+}
+
 func TestLoginResponseForContext(t *testing.T) {
 	reply := loginResponseForContext(7)
 	if got := binary.BigEndian.Uint32(reply[8:12]); got != 7 {

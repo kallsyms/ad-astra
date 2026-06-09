@@ -65,11 +65,11 @@ func main() {
 		bap0ADelay                                       = flag.Duration("bap-0a-delay", 0, "delay before sending a queued BAP id 0x0a response after its trigger; useful for attaching GDB")
 		bap0AOrder                                       = flag.String("bap-0a-first-keepalive-order", "after-status", "when a first-keepalive 0x0a trigger queues a response, send it before-status, after-status, after-pushes, or after-next-keepalive")
 		bapReplayCapture                                 = flag.String("bap-replay-capture", "", "decrypted BAP JSONL capture or built-in alias to replay against live client requests; aliases: "+strings.Join(bap.KnownReplayCaptureAliases(), ", "))
-		bapReplayActivityCapture                         = flag.String("bap-replay-activity-capture", "", "optional decrypted BAP JSONL capture or built-in alias to replay only on the local -bap-replay-activity-endpoint listener")
+		bapReplayActivityCapture                         = flag.String("bap-replay-activity-capture", "", "optional decrypted BAP JSONL capture used only by the replay activity listener")
+		bapReplayActivityConnection                      = flag.String("bap-replay-activity-connection", "", "optional 0-based captured connection index used only by the replay activity listener")
 		bapReplayActivity                                = flag.String("bap-replay-activity-endpoint", "", "rewrite captured BAP 0x10/0x11 activity TCP handoff endpoints to this ip:port")
 		bapReplayPeerUDP                                 = flag.String("bap-replay-peer-udp-endpoint", "", "rewrite captured BAP 0x2a/0x2b Demonware peer UDP endpoint records to this ip:port; special values: none/no-p2p synthesize a no-peer response, zero zeroes private+public sockaddrs, drop/suppress/omit skip peer-record replies")
 		bapReplayActivityStateUDP                        = flag.String("bap-replay-activity-state-udp-endpoint", "", "rewrite captured BAP 0x12d activity-state world/peer UDP endpoint fields to this ip:port; special values: none/no-p2p/zero zero endpoint fields, drop leaves captured values; defaults to -bap-replay-peer-udp-endpoint when empty")
-		bapReplayActivityConn                            = flag.String("bap-replay-activity-connection", "first", "captured connection to replay for the local -bap-replay-activity-endpoint listener: first, last, next/sequence, or zero-based capture connection index")
 		bapReplayForceKA                                 = flag.Int("bap-replay-force-after-keepalive", 0, "with -bap-replay-capture, force-send the next captured encrypted server exchange after keepalive N")
 		bapReplayForceKAs                                = flag.String("bap-replay-force-after-keepalives", "", "with -bap-replay-capture, comma-separated keepalive indexes where the next captured encrypted server exchange is force-sent")
 		bapReplayServerOnly                              = flag.Bool("bap-replay-force-server-initiated-only", false, "with -bap-replay-force-after-keepalive, skip captured response frames for client requests that the live client has not sent")
@@ -98,7 +98,7 @@ func main() {
 		bapReplaySAPost25BurstContinuation               = flag.Bool("bap-replay-selected-account-post-25-poll-burst-continuation", false, "with -bap-replay-selected-account-post-25-poll-full-continuation, diagnostic: let one live 0x0f poll drain multiple captured post-0x25 activity continuation response bursts")
 		bapReplaySAPost25ExactOnly                       = flag.Bool("bap-replay-selected-account-post-25-poll-exact-only", false, "with -bap-replay-selected-account-allow-post-25-poll-continuation, diagnostic: let post-0x25 live 0x0f polls consume only captured 0x0f rows, preserving captured control/world rows for matching live requests")
 		bapReplaySAPost25StatusOnly                      = flag.Bool("bap-replay-selected-account-post-25-poll-status-only", false, "with -bap-replay-selected-account-allow-post-25-poll-continuation, diagnostic: let post-0x25 live 0x0f polls consume only captured selected-account status/control rows, preserving captured 0x06/0x12 rows for live 0x06/0x12 requests")
-		bapReplayActSAAllowPost25                        = flag.Bool("bap-replay-activity-selected-account-allow-post-25-poll-continuation", false, "with -bap-replay-activity-capture, enable post-0x25 live 0x0f poll continuation only on the activity replay listener")
+		bapReplayActSAAllowPost25                        = flag.Bool("bap-replay-activity-selected-account-allow-post-25-poll-continuation", false, "with -bap-replay-capture, enable post-0x25 live 0x0f poll continuation only on the activity replay listener")
 		bapReplayActSAPost25FullContinuation             = flag.Bool("bap-replay-activity-selected-account-post-25-poll-full-continuation", false, "with -bap-replay-activity-selected-account-allow-post-25-poll-continuation, apply full post-0x25 continuation only on the activity replay listener")
 		bapReplayActSAPost25BurstContinuation            = flag.Bool("bap-replay-activity-selected-account-post-25-poll-burst-continuation", false, "with -bap-replay-activity-selected-account-post-25-poll-full-continuation, apply burst post-0x25 continuation only on the activity replay listener")
 		bapReplayActSAPost25ExactOnly                    = flag.Bool("bap-replay-activity-selected-account-post-25-poll-exact-only", false, "with -bap-replay-activity-selected-account-allow-post-25-poll-continuation, apply exact-only post-0x25 continuation only on the activity replay listener")
@@ -112,7 +112,7 @@ func main() {
 		bapReplayActSAReleaseNonStatus15ToLiveAfterPolls = flag.Int("bap-replay-activity-selected-account-release-nonstatus-15-to-live-after-polls", 0, "activity listener override for -bap-replay-selected-account-release-nonstatus-15-to-live-after-polls; 0 inherits the global/default behavior")
 		bapReplaySAReleaseTerminal15AfterPolls           = flag.Int("bap-replay-selected-account-release-terminal-15-after-polls", 0, "with -bap-replay-selected-account-allow-post-25-poll-continuation, after this many repeated live selected-account 0x0f polls, release a preserved terminal captured 0x15 branch; 0 preserves it for a live 0x15")
 		bapReplayActSAReleaseTerminal15AfterPolls        = flag.Int("bap-replay-activity-selected-account-release-terminal-15-after-polls", 0, "activity listener override for -bap-replay-selected-account-release-terminal-15-after-polls; 0 inherits the global/default behavior")
-		bapReplaySAPreferPost30Polls                     = flag.Bool("bap-replay-selected-account-prefer-post30-polls", false, "with -bap-replay-capture, diagnostic: answer live post-0x30 selected-account kind 0x25 from captured poll statuses before trying the captured kind 0x15 continuation burst")
+		bapReplaySAPreferPost30Polls                     = flag.Bool("bap-replay-selected-account-prefer-post30-polls", false, "with -bap-replay-capture, diagnostic: preserve the captured post-0x30 selected-account poll boundary before trying the captured kind 0x15 continuation burst")
 		bapReplaySAPost30NoResponse25                    = flag.Bool("bap-replay-selected-account-post30-no-response-25", false, "with -bap-replay-capture, diagnostic: treat a live selected-account kind 0x25 after a consumed no-response kind 0x30 as the next captured no-response kind 0x25")
 		bapReplaySAPromotePostProbe25                    = flag.Bool("bap-replay-selected-account-promote-post-probe-25", false, "with -bap-replay-capture, diagnostic: after unmatched live selected-account 0x0c/0x0d no-peer probes, allow one live 0x25 to consume the next captured 0x25 response burst when only the phase word differs")
 		bapReplaySAPromotePostProbe15                    = flag.Bool("bap-replay-selected-account-promote-post-probe-15", false, "with -bap-replay-capture, diagnostic: after post-probe 0x25 promotion, allow live selected-account kind 0x15 to consume the next captured kind 0x15 response burst across no-response 0x24/0x13 bookkeeping")
@@ -124,11 +124,11 @@ func main() {
 		bapReplaySAPostTail12Delay                       = flag.Duration("bap-replay-selected-account-post-tail-12-delay", 0, "with -bap-replay-capture, diagnostic: after coordinated main launch-tail release from an activity selected-account marker, delay the immediately following selected-account kind 0x12 row")
 		bapReplaySADropFirst25                           = flag.Bool("bap-replay-selected-account-drop-first-25-status", false, "with -bap-replay-capture, diagnostic: drop the first kind-0x05 selected-account status row from the first kind-0x25 response burst")
 		bapReplaySAProbeMode                             = flag.String("bap-replay-selected-account-probe-mode", "minimal", "with -bap-replay-capture, policy for unmatched selected-account 0x0c/0x0d no-peer probes; known modes: "+strings.Join(bap.KnownSelectedAccountProbeModes(), ", "))
-		bapReplayActSAProbeMode                          = flag.String("bap-replay-activity-selected-account-probe-mode", "", "with -bap-replay-activity-capture, override selected-account 0x0c/0x0d no-peer probe policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountProbeModes(), ", "))
+		bapReplayActSAProbeMode                          = flag.String("bap-replay-activity-selected-account-probe-mode", "", "with -bap-replay-capture, override selected-account 0x0c/0x0d no-peer probe policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountProbeModes(), ", "))
+		bapReplaySARewrite                               = flag.String("bap-replay-selected-account-rewrite", "request-spans", "with -bap-replay-capture, rewrite selected-account response payload fields from the matched live request; known modes: "+strings.Join(bap.KnownSelectedAccountRewriteModes(), ", "))
 		bapReplaySA30StatusRewrite                       = flag.String("bap-replay-selected-account-30-status-rewrite", "off", "with -bap-replay-capture, diagnostic: rewrite the first word of selected-account kind-0x30 kind-0x05 status responses; known modes: "+strings.Join(bap.KnownSelectedAccount30StatusRewriteModes(), ", "))
-		bapReplaySARewriteMode                           = flag.String("bap-replay-selected-account-rewrite-mode", "request-spans", "with -bap-replay-capture, selected-account response payload rewrite policy; known modes: "+strings.Join(bap.KnownSelectedAccountRewriteModes(), ", "))
 		bapReplayTerminalMode                            = flag.String("bap-replay-selected-account-terminal", "capture", "with -bap-replay-capture, policy for selected-account 0x0e terminal tail mismatches; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
-		bapReplayActTerminalMode                         = flag.String("bap-replay-activity-selected-account-terminal", "", "with -bap-replay-activity-capture, override selected-account 0x0e terminal mismatch policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
+		bapReplayActTerminalMode                         = flag.String("bap-replay-activity-selected-account-terminal", "", "with -bap-replay-capture, override selected-account 0x0e terminal mismatch policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
 		disableBAP                                       = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
 		logBodies                                        = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
 		siloID                                           = flag.Uint64("silo-id", 1, "mock SignOn silo id")
@@ -146,6 +146,7 @@ func main() {
 		manifestToken                                    = flag.String("content-manifest-token", "", "optional secondary token emitted in synthesized content manifests")
 		sessionBlobHex                                   = flag.String("session-blob-hex", "", "optional hex session/game-authority blob")
 	)
+	flag.StringVar(bapReplaySARewrite, "bap-replay-selected-account-rewrite-mode", "request-spans", "deprecated alias for -bap-replay-selected-account-rewrite")
 	flag.Parse()
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
@@ -357,10 +358,10 @@ func main() {
 					ZeroAOrder:                               *bap0AOrder,
 					ReplayCapture:                            *bapReplayCapture,
 					ReplayActivityCapture:                    *bapReplayActivityCapture,
+					ReplayActivityConnection:                 *bapReplayActivityConnection,
 					ReplayActivityEndpoint:                   *bapReplayActivity,
 					ReplayPeerUDPEndpoint:                    *bapReplayPeerUDP,
 					ReplayActivityStateUDPEndpoint:           *bapReplayActivityStateUDP,
-					ReplayActivityConnection:                 *bapReplayActivityConn,
 					ReplayForceAfterKeepalive:                *bapReplayForceKA,
 					ReplayForceAfterKeepalives:               bapReplayForceAfterKeepalives,
 					ReplayForceServerOnly:                    *bapReplayServerOnly,
@@ -416,8 +417,8 @@ func main() {
 					ReplaySelectedAccountDropFirst25:                                *bapReplaySADropFirst25,
 					ReplaySelectedAccountProbeMode:                                  *bapReplaySAProbeMode,
 					ReplayActivitySelectedAccountProbeMode:                          *bapReplayActSAProbeMode,
+					ReplaySelectedAccountRewriteMode:                                *bapReplaySARewrite,
 					ReplaySelectedAccount30StatusRewriteMode:                        *bapReplaySA30StatusRewrite,
-					ReplaySelectedAccountRewriteMode:                                *bapReplaySARewriteMode,
 					ReplaySelectedAccountTerminal:                                   *bapReplayTerminalMode,
 					ReplayActivitySelectedTerminal:                                  *bapReplayActTerminalMode,
 					ReplayCoordinator:                                               bapReplayCoordinator,

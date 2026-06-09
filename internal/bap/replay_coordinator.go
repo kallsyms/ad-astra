@@ -15,7 +15,6 @@ type ReplayCoordinator struct {
 	endpointLaunchTail         *coordinatedEndpointLaunchTail
 	activitySawSmallSelected0B bool
 	activityObserved           bool
-	activityConnectionHeads    map[string]int
 }
 
 // NewReplayCoordinator returns a cross-connection coordinator for capture
@@ -68,51 +67,6 @@ func (c *ReplayCoordinator) clearEndpointLaunchTailForState(state *bapConnState)
 		c.activityObserved = false
 	}
 	c.mu.Unlock()
-}
-
-func (c *ReplayCoordinator) resetActivityConnectionSelection() {
-	if c == nil {
-		return
-	}
-	c.mu.Lock()
-	reset := len(c.activityConnectionHeads) > 0
-	c.activityConnectionHeads = nil
-	c.mu.Unlock()
-	if reset {
-		slog.Info("bap capture replay reset next activity connection selection")
-	}
-}
-
-func (c *ReplayCoordinator) selectNextActivityConnectionIndex(connections []capturedBAPConnection, port string) (int, int, bool) {
-	if c == nil {
-		return -1, 0, false
-	}
-
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if c.activityConnectionHeads == nil {
-		c.activityConnectionHeads = make(map[string]int)
-	}
-	occurrence := c.activityConnectionHeads[port]
-	selected, ok := capturedConnectionIndexForServerPortOccurrence(connections, port, occurrence)
-	exhausted := false
-	if !ok && occurrence > 0 {
-		selected, ok = capturedConnectionIndexForServerPortOccurrence(connections, port, -1)
-		exhausted = ok
-	}
-	if !ok {
-		return -1, occurrence, false
-	}
-	c.activityConnectionHeads[port] = occurrence + 1
-
-	slog.Info("bap capture replay selected next activity connection",
-		"server_port", port,
-		"occurrence", occurrence,
-		"selected_connection_index", selected,
-		"exhausted", exhausted,
-	)
-	return selected, occurrence, true
 }
 
 func (c *ReplayCoordinator) takeEndpointLaunchTailForActivityFrame(frame capturedBAPFrame, payload []byte) *coordinatedEndpointLaunchTail {

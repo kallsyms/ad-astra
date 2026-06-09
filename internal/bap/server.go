@@ -35,10 +35,10 @@ type Server struct {
 	ZeroAOrder                                                      string
 	ReplayCapture                                                   string
 	ReplayActivityCapture                                           string
+	ReplayActivityConnection                                        string
 	ReplayActivityEndpoint                                          string
 	ReplayPeerUDPEndpoint                                           string
 	ReplayActivityStateUDPEndpoint                                  string
-	ReplayActivityConnection                                        string
 	ReplayForceAfterKeepalive                                       int
 	ReplayForceAfterKeepalives                                      []int
 	ReplayForceServerOnly                                           bool
@@ -94,8 +94,8 @@ type Server struct {
 	ReplaySelectedAccountDropFirst25                                bool
 	ReplaySelectedAccountProbeMode                                  string
 	ReplayActivitySelectedAccountProbeMode                          string
-	ReplaySelectedAccount30StatusRewriteMode                        string
 	ReplaySelectedAccountRewriteMode                                string
+	ReplaySelectedAccount30StatusRewriteMode                        string
 	ReplaySelectedAccountTerminal                                   string
 	ReplayActivitySelectedTerminal                                  string
 	ReplayCoordinator                                               *ReplayCoordinator
@@ -135,17 +135,10 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	slog.Info("bap client connected", "remote", remote)
 
 	state := bapConnState{}
-	replayPath := strings.TrimSpace(s.ReplayCapture)
-	activityReplay := false
-	if activityReplayPath := strings.TrimSpace(s.ReplayActivityCapture); activityReplayPath != "" && s.replayLocalAddrIsActivity(conn.LocalAddr().String()) {
-		replayPath = activityReplayPath
-		activityReplay = true
-	}
+	activityReplay := s.replayLocalAddrIsActivity(conn.LocalAddr().String())
 	state.activityReplay = activityReplay
+	replayPath := s.captureReplayPath(activityReplay)
 	if replayPath != "" {
-		if s.ReplayCoordinator != nil && !activityReplay {
-			s.ReplayCoordinator.resetActivityConnectionSelection()
-		}
 		replay, err := loadCaptureReplay(replayPath)
 		if err != nil {
 			slog.Warn("bap capture replay disabled", "remote", remote, "path", replayPath, "err", err)
@@ -183,6 +176,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 				"selected_account_release_nonstatus_15_to_live_after_polls", replayOptions.SelectedAccountReleaseNonStatus15ToLiveAfterPolls,
 				"selected_account_release_terminal_15_after_polls", replayOptions.SelectedAccountReleaseTerminal15AfterPolls,
 				"selected_account_probe_mode", replayOptions.SelectedAccountProbeMode,
+				"selected_account_rewrite_mode", normalizeSelectedAccountRewriteMode(s.ReplaySelectedAccountRewriteMode),
 				"selected_account_30_status_rewrite_mode", replayOptions.SelectedAccount30StatusRewriteMode,
 				"selected_account_terminal_mode", replayOptions.SelectedAccountTerminalMode,
 				"selected_server_port", selectedPort,
@@ -248,6 +242,15 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		slog.Warn("bap client read failed", "remote", remote, "err", err)
 		return
 	}
+}
+
+func (s *Server) captureReplayPath(activityReplay bool) string {
+	if activityReplay {
+		if path := strings.TrimSpace(s.ReplayActivityCapture); path != "" {
+			return path
+		}
+	}
+	return strings.TrimSpace(s.ReplayCapture)
 }
 
 func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplaySessionOptions {
@@ -360,19 +363,25 @@ func (s *Server) selectCaptureReplayConnectionForLocalPort(session *captureRepla
 		return "", ""
 	}
 
-	policy := "first"
+	policy := "captured-server-port"
 	if s.replayLocalPortIsActivity(port) {
-		policy = strings.TrimSpace(s.ReplayActivityConnection)
-		if policy == "" {
-			policy = "first"
+		if indexText := strings.TrimSpace(s.ReplayActivityConnection); indexText != "" {
+			index, err := strconv.Atoi(indexText)
+			if err == nil && session.selectConnectionByIndex(index) {
+				return port, "activity-connection-index"
+			}
+			slog.Warn("bap capture replay activity connection index unavailable",
+				"port", port,
+				"activity_connection", indexText,
+				"err", err,
+			)
 		}
 	}
-
-	if s.selectCaptureReplayConnectionWithPolicy(session, port, policy) {
+	if session.selectConnectionForServerPort(port) {
 		return port, policy
 	}
-	if policy != "first" && s.selectCaptureReplayConnectionWithPolicy(session, port, "first") {
-		return port, "first"
+	if s.replayLocalPortIsActivity(port) && selectFirstActivityCaptureConnection(session) {
+		return port, "first-activity-connection"
 	}
 	return "", policy
 }
@@ -387,33 +396,16 @@ func (s *Server) replayLocalPortIsActivity(port string) bool {
 	return err == nil && activityPort == port
 }
 
-func (s *Server) selectCaptureReplayConnectionWithPolicy(session *captureReplaySession, port, policy string) bool {
-	switch strings.ToLower(strings.TrimSpace(policy)) {
-	case "", "first":
-		return session.selectConnectionForServerPort(port)
-	case "last":
-		return session.selectConnectionForServerPortOccurrence(port, -1)
-	case "next", "sequence":
-		if s.ReplayCoordinator == nil {
-			return session.selectConnectionForServerPort(port)
-		}
-		index, _, ok := s.ReplayCoordinator.selectNextActivityConnectionIndex(session.capture.connections, port)
-		return ok && session.selectConnectionByIndex(index)
-	default:
-		indexText := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(policy)), "index:")
-		index, err := strconv.Atoi(indexText)
-		if err != nil {
-			return false
-		}
-		if index < 0 || index >= len(session.capture.connections) {
-			return false
-		}
-		_, selectedPort, err := net.SplitHostPort(session.capture.connections[index].server)
-		if err != nil || selectedPort != port {
-			return false
-		}
-		return session.selectConnectionByIndex(index)
+func selectFirstActivityCaptureConnection(session *captureReplaySession) bool {
+	if session == nil || session.capture == nil {
+		return false
 	}
+	for i := range session.capture.connections {
+		if session.capture.connections[i].firstEncryptedClientID == 0x06 {
+			return session.selectConnectionByIndex(i)
+		}
+	}
+	return false
 }
 
 type bapConnState struct {
@@ -1998,6 +1990,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			slog.Warn("bap capture replay force payload build failed", "remote", remote, "id", frame.id, "err", err)
 			return false
 		}
+		payload, rewrittenSelectedAccount := s.rewriteCaptureReplaySelectedAccountPayloads(state, frame, payload)
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
@@ -2020,6 +2013,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"payload_sha256_8", payloadDigestPrefixHex(payload),
 			"payload_head", payloadHeadHex(payload, 16),
 			"payload_tail", payloadTailHex(payload, 16),
+			"selected_account_rewritten", rewrittenSelectedAccount,
 			"activity_endpoint_rewritten", rewrittenActivityEndpoint,
 			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
 			"bytes", len(reply),

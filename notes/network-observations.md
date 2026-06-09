@@ -299,8 +299,16 @@ enter a no-external-UDP branch where activity state is carried by BAP
 `0x08/0x09`, not by peer UDP. The old diagnostic replay alias
 `tower-solo-20260601` points at a derived JSONL in the same capture directory
 that removes the first peerful Tower attempt and makes this zero-token `0x10`
-branch the next replayed Tower launch. Current verdict runs should use the
-single-capture June 4 alias `tower-solo-gold-20260604` instead.
+branch the next replayed Tower launch. Do not use the later June 4
+`20260604-192525` run as a solo replacement: pcap review showed sustained UDP
+to two public `:3074` peers during that activity stream, so it is now
+classified as a peerful comparator. The current default no-peer replay alias is
+`tower-solo-gold`, backed by
+`captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`, with
+`tower-solo-20260608-231100` and `tower-solo-20260608-231354` as same-day
+comparison captures. `20260608-231100` remains useful for diffing but is not
+the active replay base because its selected-account `0x12` state response is
+attached to the preceding large `0x25` burst rather than the following `0x30`.
 
 A custom-server hardware run in `captures/ps3/traffic/20260601-205520` reached
 the local activity TCP endpoint (`192.168.1.196:30001`), but the PS3 closed the

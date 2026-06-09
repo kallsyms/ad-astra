@@ -82,22 +82,30 @@ sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
   --dns-upstream 192.168.1.1
 ```
 
-Set the PS3 DNS server to `--listen-ip`. The script answers Destiny/Bungie/
-Demonware hostnames with that address, starts `tcpdump`, and starts
+Set the PS3 DNS server to `--listen-ip`. By default, the script answers only
+SignOn `www*.signon.*` and Demonware bdAuth `panther-ps3-auth3.*.demonware.net`
+hostnames with that address, starts `tcpdump`, and starts
 `.d1/bin/d1-server-current` with PS3-facing HTTP/HTTPS/BAP/STUN/world-UDP/lobby
-listeners. Unless `--server-bin` or `--no-rebuild-server` is passed, it rebuilds
+listeners. STUN hostnames are deliberately left to upstream DNS so a no-peer
+Tower replay does not create local `:3074`/`:3075` NAT traffic before BAP
+activity setup. Pass repeated `--domain` flags for one-off broader DNS
+intercepts. Unless `--server-bin` or `--no-rebuild-server` is passed, it rebuilds
 `.d1/bin/d1-server-current` before capture when Go sources are newer than the
 binary; when running under `sudo`, it tries to build as `SUDO_USER` to avoid
 root-owned local artifacts. Capture metadata records the binary mtime. It signs
 the HTTPS leaf certificate with
 `.d1/ps3-capture-ca/ca.pem`, so the PS3 must be running an EBOOT patched to
-trust that capture CA. By default this uses the current no-external-UDP Tower
-gold baseline: `-bap-replay-capture tower-solo-gold-20260604`,
-`-bap-replay-activity-capture tower-solo-gold-20260604`,
-`-bap-replay-activity-connection 1`, and
-`-bap-replay-peer-udp-endpoint none`. This alias is the full
-`captures/ps3/traffic/20260604-192525` hardware capture; use one capture for
-both main and activity replay unless deliberately testing a splice. The script
+trust that capture CA. By default this now uses
+`-bap-replay-capture tower-solo-gold`, which resolves to the confirmed no-peer
+June 8 capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
+The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354` are
+additional confirmed no-peer comparison captures. `20260608-231100` is not the
+active replay base because it attaches the selected-account `0x12` state
+response to the post-`0x15` large `0x25` burst, while the current hardware
+branch expects that response after `0x30`. The historical
+`20260604-192525` run is annotated as peerful because its pcap has sustained
+UDP to two public `:3074` peers; use `tower-peerful-20260604-192525` only as a
+peerful comparator. The script
 also passes
 `-bap-replay-suppress-launch-skipped-promotion` so the post-`0x11`
 `0x7b`/`0x12d` Tower launch tail is not sent before the activity BAP connection
@@ -118,11 +126,50 @@ debugging the later main `0x02be` boundary.
 The older `tower-solo-20260601` alias is a derived replay from
 `captures/ps3/traffic/20260601-195044`: it keeps login/Director setup, removes
 the first peerful Tower attempt, and makes the later launch cycle with all-zero
-BAP `0x10` the replayed activity handoff. Keep it as a diagnostic baseline, not
-the default custom-server run. The raw whole-capture diagnostic alias is
-`tower-solo-whole-20260601`; use it with
-`-bap-replay-activity-connection next` when intentionally walking the captured
-`:30001` activity branches in order.
+BAP `0x10` the replayed activity handoff. It remains useful as a comparison
+corpus, but it is no longer the default. The raw whole-capture diagnostic alias is
+`tower-solo-whole-20260601`; use trace-diffing tools rather than server-side
+activity-connection walking when comparing those captured `:30001` branches.
+
+For the June 9 hardware regression work, `tools/ps3_custom_server_capture.py`
+has two diagnostic compatibility profiles:
+
+```sh
+sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 192.168.1.196 \
+  --interface en7 \
+  --ps3-ip 192.168.1.195 \
+  --dns-upstream 192.168.1.1 \
+  --activity-state-udp-endpoint none \
+  --compat-profile tower-20260605-flags
+```
+
+`tower-20260605-flags` keeps the current `tower-solo-gold` capture but re-enables
+the older selected-account replay flags from the hardware run that reached the
+second ship fly-in: deferred no-peer probes, post-probe `0x25`/`0x15`
+promotion, post-`0x2f` and post-`0x25` poll continuation, status-only
+post-`0x25` poll draining, and preserved pre-activity launch records. The
+example keeps `--activity-state-udp-endpoint none` so this test is comparable to
+the recent early-porpoise runs.
+
+```sh
+sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 192.168.1.196 \
+  --interface en7 \
+  --ps3-ip 192.168.1.195 \
+  --dns-upstream 192.168.1.1 \
+  --compat-profile tower-20260605
+```
+
+`tower-20260605` intentionally recreates the older mixed replay profile:
+main replay from
+`captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl`, activity
+replay from
+`captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl` connection
+`1`, `0x12d` activity-state endpoint policy `drop`, no deferred launch-tail
+suppression, and the same selected-account compatibility flags as
+`tower-20260605-flags`. Treat this as a diagnostic branch-control profile, not
+as the source-of-truth no-peer Tower baseline.
 
 Separately, the script sets
 `-bap-replay-activity-state-udp-endpoint <listen-ip>:3074`, which rewrites any
@@ -401,7 +448,10 @@ resource-row-focused comparisons. Pass `--strict-payloads` when same-id/same-len
 protobuf-like packets such as `0x2a`, `0x2b`, or `0xab` might differ in body
 content.
 
-For Tower launch trace diffing, use the newer byte-aware comparator:
+For Tower launch trace diffing, use the newer byte-aware comparator. The
+example below compares the derived June 1 no-external-UDP branch against the
+peerful June 4 `192525` branch; do not label the latter as solo/gold in new
+analysis.
 
 ```sh
 python3 tools/diff_bap_traces.py summary \
@@ -409,12 +459,12 @@ python3 tools/diff_bap_traces.py summary \
   captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
 
 python3 tools/diff_bap_traces.py compare \
-  --left-label june1-solo --right-label june4-gold \
+  --left-label june1-solo --right-label june4-peerful \
   captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
   captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
 
 python3 tools/diff_bap_traces.py bytes \
-  --left-label june1-solo --right-label june4-gold \
+  --left-label june1-solo --right-label june4-peerful \
   captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
   captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
 ```

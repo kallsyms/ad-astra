@@ -64,7 +64,9 @@ The tracked decrypted BAP corpus currently shows these outer IDs:
 Server code also has historical or synthetic support for direct `0x14`,
 `0x1b`, `0x64`, `0x7c`, `0xa1`, and app-wrapper inner app ids `0x09`,
 `0x1b`, `0x1d`, `0x1e`, `0x2c`, `0x7b`, and `0x12d`. These are mostly old
-bootstrap/probe surfaces unless a current replay profile uses them.
+bootstrap/probe surfaces unless a current replay profile uses them. Their
+local payload builders are cataloged in
+`notes/packet-structs/server-local-push-surfaces.md`.
 
 ## Outer Packet Triage
 
@@ -189,18 +191,49 @@ Recommended Go split:
 The packet-specific struct notes now cover the current implementation-facing
 split:
 
-- `notes/packet-structs/0x06-0x21-control.md`: control/status pairs, clear-login
-  identity packets, `0x12e/0x12f`, counted `0x17/0x18`, and the still-opaque
-  `0x06/0x07` service-selection family.
+- `notes/packet-structs/README.md`: common BAP frame/plaintext wrapper and the
+  observed outer-id list.
+- `notes/packet-structs/0x06-0x07-service-select.md`: service-selection request
+  anchors and generated response shape.
 - `notes/packet-structs/0x08-0x09-selected-account.md`: selected-account
   request/response envelopes, full string-table enum `0x00..0x30`, observed
   request bodies, response rows, dispatch-only rows, and Go skeletons.
-- `notes/packet-structs/0x0a-0x0d-generated.md`: generated-token wrappers,
-  observed and static-only generated tokens, direct `0x0c/0x0d`, and opaque
-  generated bodies with known token/source boundaries.
-- `notes/packet-structs/0x10-0x12d-activity.md`: application/activity wrappers,
-  `0x1c/0x1d`, peer/world `0x2a/0x2b`, push container `0xab`, and
-  `0x12c/0x12d` endpoint records.
+- `notes/packet-structs/0x0a-0x0b-generated-completion.md`: generated-token
+  wrappers, observed/static token enum, compact and long completion bodies.
+- `notes/packet-structs/0x0c-0x0d-generated-ack.md`: generated ack selector/key
+  request and status response.
+- `notes/packet-structs/0x0e-0x0f-small-status.md`: nine-byte keyed request and
+  status response.
+- `notes/packet-structs/0x10-0x11-activity-handoff.md`: direct activity handoff
+  status and outer `0x11` app-wrapper envelope.
+- `notes/packet-structs/0x12-0x13-token-status.md`: eight-byte token request and
+  protobuf-like status body.
+- `notes/packet-structs/0x15-0x16-identity-capability.md`: identity/capability
+  protobuf-like request and status response.
+- `notes/packet-structs/0x17-0x18-identity-key-lookup.md`: counted identity
+  lookup records and echoed-key response.
+- `notes/packet-structs/0x19-0x1a-session-login.md`: clear session-login
+  protobuf-like request and generated crypto/session response.
+- `notes/packet-structs/0x1c-0x1d-application-challenge.md`: challenge branch
+  and compact raw `0x1d` selector helper.
+- `notes/packet-structs/0x1e-0x1f-retail-preface.md`: clear retail preface
+  request/response.
+- `notes/packet-structs/0x20-0x21-empty-status.md`: empty request and
+  four-byte status response.
+- `notes/packet-structs/0x2a-0x2b-director-activity.md`: director/activity
+  tagged-field family, subtype enum observed in captures, and peer records.
+- `notes/packet-structs/0x79-0x7a-encrypted-handshake.md`: encrypted empty
+  handshake/status pair.
 - `notes/packet-structs/0x7b-resource-list.md`: `0x7b` parent/child envelope,
   child-token-to-schema mapping, selected high-value child tokens, zero-length
   update semantics, and Go skeletons that preserve undecoded bitstream tails.
+- `notes/packet-structs/0xab-push-container.md`: current push-container handler
+  evidence and observed client status reports.
+- `notes/packet-structs/0xfa-0xfb-keepalive.md`: encrypted empty keepalive and
+  status response.
+- `notes/packet-structs/0x12c-0x12d-activity-state.md`: fixed `0x12c` endpoint
+  request and endpoint-bearing `0x12d` activity-state push.
+- `notes/packet-structs/0x12e-0x12f-nat-report.md`: 40-byte NAT report and
+  status response.
+- `notes/packet-structs/server-local-push-surfaces.md`: local direct/app-wrapper
+  scaffold ids used by `buildPushes`.

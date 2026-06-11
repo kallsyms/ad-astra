@@ -7,6 +7,7 @@ import (
 
 const (
 	GeneratedTokenEquipItem       uint16 = 0x0193
+	GeneratedTokenVaultTransfer   uint16 = 0x0195
 	GeneratedTokenSelectCharacter uint16 = 0x01f8
 	GeneratedTokenChangeCharacter uint16 = 0x01f9
 
@@ -17,6 +18,12 @@ const (
 type EquipItemRequest struct {
 	ItemKey uint64
 	Tail    byte
+}
+
+type VaultTransferRequest struct {
+	Operation uint16
+	ItemKey   uint64
+	Tail      []byte
 }
 
 type ChangeCharacterRequest struct {
@@ -46,6 +53,18 @@ func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
 	}, true
 }
 
+func ParseVaultTransferRequest(payload []byte) (VaultTransferRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenVaultTransfer || len(payload) != 19 {
+		return VaultTransferRequest{}, false
+	}
+	return VaultTransferRequest{
+		Operation: binary.BigEndian.Uint16(payload[2:4]),
+		ItemKey:   binary.BigEndian.Uint64(payload[4:12]),
+		Tail:      append([]byte(nil), payload[12:]...),
+	}, true
+}
+
 func ParseChangeCharacterRequest(payload []byte) (ChangeCharacterRequest, bool) {
 	token, ok := GeneratedRequestToken(payload)
 	if !ok || token != GeneratedTokenChangeCharacter || len(payload) != 3 {
@@ -66,13 +85,17 @@ func ParseSelectCharacterRequest(payload []byte) (SelectCharacterRequest, bool) 
 }
 
 func buildIdentityLookupResponse(requestPayload []byte) ([]byte, bool) {
+	return buildIdentityLookupResponseWithParentKey(requestPayload, identityLookupParentKey)
+}
+
+func buildIdentityLookupResponseWithParentKey(requestPayload []byte, parentKey uint64) ([]byte, bool) {
 	if len(requestPayload) != identityLookupRequestLen {
 		return nil, false
 	}
 	response := make([]byte, 2+len(requestPayload)+8)
 	binary.BigEndian.PutUint16(response[:2], 200)
 	copy(response[2:], requestPayload)
-	binary.BigEndian.PutUint64(response[2+len(requestPayload):], identityLookupParentKey)
+	binary.BigEndian.PutUint64(response[2+len(requestPayload):], parentKey)
 	return response, true
 }
 
@@ -94,6 +117,14 @@ func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {
 			attrs = append(attrs,
 				"generated_item_key", fmt.Sprintf("0x%016x", request.ItemKey),
 				"generated_tail", fmt.Sprintf("0x%02x", request.Tail),
+			)
+		}
+	case GeneratedTokenVaultTransfer:
+		if request, ok := ParseVaultTransferRequest(payload); ok {
+			attrs = append(attrs,
+				"generated_transfer_op", fmt.Sprintf("0x%04x", request.Operation),
+				"generated_item_key", fmt.Sprintf("0x%016x", request.ItemKey),
+				"generated_tail", fmt.Sprintf("0x%x", request.Tail),
 			)
 		}
 	case GeneratedTokenSelectCharacter:

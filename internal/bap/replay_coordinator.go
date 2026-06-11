@@ -15,6 +15,9 @@ type ReplayCoordinator struct {
 	endpointLaunchTail         *coordinatedEndpointLaunchTail
 	activitySawSmallSelected0B bool
 	activityObserved           bool
+	activityStarted            bool
+	activityLaunchMainState    *bapConnState
+	demoVaultMain              *coordinatedBAPConnection
 }
 
 // NewReplayCoordinator returns a cross-connection coordinator for capture
@@ -29,6 +32,13 @@ type coordinatedEndpointLaunchTail struct {
 	remote string
 	state  *bapConnState
 	frames []capturedBAPFrame
+}
+
+type coordinatedBAPConnection struct {
+	server *Server
+	conn   net.Conn
+	remote string
+	state  *bapConnState
 }
 
 func (c *ReplayCoordinator) registerEndpointLaunchTail(server *Server, conn net.Conn, remote string, state *bapConnState, frames []capturedBAPFrame) {
@@ -47,6 +57,8 @@ func (c *ReplayCoordinator) registerEndpointLaunchTail(server *Server, conn net.
 	}
 	c.activitySawSmallSelected0B = false
 	c.activityObserved = false
+	c.activityStarted = false
+	c.activityLaunchMainState = state
 	c.mu.Unlock()
 
 	slog.Info("bap capture replay coordinated endpoint launch tail registered",
@@ -63,10 +75,81 @@ func (c *ReplayCoordinator) clearEndpointLaunchTailForState(state *bapConnState)
 	c.mu.Lock()
 	if c.endpointLaunchTail != nil && c.endpointLaunchTail.state == state {
 		c.endpointLaunchTail = nil
+	}
+	if c.activityLaunchMainState == state {
+		c.activityLaunchMainState = nil
+		c.activityStarted = false
 		c.activitySawSmallSelected0B = false
 		c.activityObserved = false
 	}
 	c.mu.Unlock()
+}
+
+func (c *ReplayCoordinator) markActivityReplayStartedForRootRewrite() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.activityLaunchMainState != nil {
+		c.activityStarted = true
+	}
+	c.mu.Unlock()
+}
+
+func (c *ReplayCoordinator) activityReplayStartedForRootRewrite(state *bapConnState) bool {
+	if c == nil || state == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.activityStarted && c.activityLaunchMainState == state
+}
+
+func (c *ReplayCoordinator) registerDemoVaultMainConnection(server *Server, conn net.Conn, remote string, state *bapConnState) {
+	if c == nil || state == nil {
+		return
+	}
+	c.mu.Lock()
+	replaced := c.demoVaultMain != nil && c.demoVaultMain.state != state
+	c.demoVaultMain = &coordinatedBAPConnection{
+		server: server,
+		conn:   conn,
+		remote: remote,
+		state:  state,
+	}
+	c.mu.Unlock()
+	slog.Info("bap demo vault main connection registered",
+		"remote", remote,
+		"replaced_pending", replaced,
+	)
+}
+
+func (c *ReplayCoordinator) clearDemoVaultMainConnectionForState(state *bapConnState) {
+	if c == nil || state == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.demoVaultMain != nil && c.demoVaultMain.state == state {
+		c.demoVaultMain = nil
+	}
+	c.mu.Unlock()
+}
+
+func (c *ReplayCoordinator) demoVaultMainConnection() *coordinatedBAPConnection {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.demoVaultMain == nil {
+		return nil
+	}
+	return &coordinatedBAPConnection{
+		server: c.demoVaultMain.server,
+		conn:   c.demoVaultMain.conn,
+		remote: c.demoVaultMain.remote,
+		state:  c.demoVaultMain.state,
+	}
 }
 
 func (c *ReplayCoordinator) takeEndpointLaunchTailForActivityFrame(frame capturedBAPFrame, payload []byte) *coordinatedEndpointLaunchTail {
@@ -85,6 +168,9 @@ func (c *ReplayCoordinator) takeEndpointLaunchTailForActivityFrame(frame capture
 	defer c.mu.Unlock()
 
 	c.activityObserved = true
+	if c.activityLaunchMainState != nil {
+		c.activityStarted = true
+	}
 	if smallSelected0B {
 		c.activitySawSmallSelected0B = true
 	}

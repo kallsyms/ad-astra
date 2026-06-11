@@ -57,9 +57,11 @@ steps:
       duration: 0.30
 
   - wait_image:
-      image: ../../.d1/runlogs/repeat-02be-after-first-fallback.png
+      images:
+        - ../../.d1/runlogs/repeat-02be-after-first-fallback.png
+        - ../../.d1/runlogs/rpcs3-tower-20260611-wcb/live.png
       region: {x: 60, y: 555, width: 285, height: 60}
-      threshold: 0.88
+      threshold: 0.84
       timeout: 180
       interval: 1.0
 

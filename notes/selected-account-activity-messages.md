@@ -280,7 +280,11 @@ discrepancies from byte-mode diffing:
   `replicate_membership` (`0x0b`) contains setup request fields encoded as
   `body[0x18:0x20] << 6 | 0x10`, `body[0x30:0x38] << 6 | 0x39`, and
   `body[0xd1:0xda] >> 4`. The server now rewrites those encodings and tests
-  them pairwise across the June 8 no-peer captures.
+  them pairwise across the June 8 no-peer captures. Hardware run
+  `captures/ps3/traffic/20260609-145012` loaded into the Tower with these
+  rewriters enabled; the server log shows setup `0x04` and `0x0b` rewriting on
+  the activity connection. Setup `0x05` did not require mutation in that run
+  because the captured token-derived bytes already matched the live token.
 - [x] Match selected-account polling/content requests by request content where
   the field shape is understood. The replay index now keys token-insensitive
   content for `sensor_sense_update`/`0x06` and short control records such as
@@ -311,7 +315,11 @@ discrepancies from byte-mode diffing:
   solo comparison.
 - [ ] Replace remaining selected-account replay fallbacks with structured
   handlers as field meanings become known. The current fallbacks are acceptable
-  diagnostics only when they stay within the single gold trace.
+  diagnostics only when they stay within the single gold trace. The
+  `20260609-145012` Tower-load milestone validates the current replay shape on
+  physical hardware, but it does not turn the compatibility profile into a
+  semantic model; later work should keep replacing fallback rows with generated
+  selected-account state.
 
 ## Current 1.24 `allocate_entity_indices` / `client_identity_update` RE
 

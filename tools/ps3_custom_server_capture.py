@@ -273,6 +273,16 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
                 args.activity_selected_account_terminal,
             ]
         )
+    if args.demo_vault_gjallarhorn:
+        cmd.append("-bap-demo-vault-gjallarhorn")
+        cmd.extend(
+            [
+                "-bap-demo-vault-gjallarhorn-incident-ordinal",
+                str(args.demo_vault_gjallarhorn_incident_ordinal),
+            ]
+        )
+        if args.demo_vault_item_kind:
+            cmd.extend(["-bap-demo-vault-item-kind", args.demo_vault_item_kind])
     cmd.extend(compat_profile_server_args(args))
     for extra in args.server_arg or []:
         cmd.append(extra)
@@ -323,6 +333,9 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
         "endpoint_launch_tail_delay": args.endpoint_launch_tail_delay,
         "endpoint_launch_tail_frame_skip": args.endpoint_launch_tail_frame_skip,
         "endpoint_launch_tail_frame_limit": args.endpoint_launch_tail_frame_limit,
+        "demo_vault_gjallarhorn": args.demo_vault_gjallarhorn,
+        "demo_vault_gjallarhorn_incident_ordinal": args.demo_vault_gjallarhorn_incident_ordinal,
+        "demo_vault_item_kind": args.demo_vault_item_kind,
         "world_udp_listener": f"{args.listen_ip}:{local_activity_state_udp_port(args)}" if local_activity_state_udp_port(args) else "",
         "world_udp_port": args.world_udp_port,
         "ca_cert": str(args.ca_cert),
@@ -507,6 +520,22 @@ def main() -> int:
     parser.add_argument("--replay-capture", default=DEFAULT_REPLAY_CAPTURE)
     parser.add_argument("--activity-capture", default="", help="optional BAP JSONL replay used only for the activity listener")
     parser.add_argument("--activity-connection", default="", help="optional 0-based captured activity connection index")
+    parser.add_argument(
+        "--demo-vault-gjallarhorn",
+        action="store_true",
+        help="enable d1-server's opt-in demo vault Gjallarhorn resource-row push",
+    )
+    parser.add_argument(
+        "--demo-vault-gjallarhorn-incident-ordinal",
+        type=int,
+        default=3,
+        help="activity selected-account kind-0x12 ordinal that triggers the demo vault item push",
+    )
+    parser.add_argument(
+        "--demo-vault-item-kind",
+        default="0x8e0f",
+        help="with --demo-vault-gjallarhorn, rewrite the captured Khvostov compact item-kind references to this raw 16-bit value; use 0 to keep 0x8e0e",
+    )
     parser.add_argument(
         "--compat-profile",
         choices=COMPAT_PROFILE_CHOICES,

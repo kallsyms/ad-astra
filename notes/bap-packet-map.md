@@ -156,6 +156,17 @@ local `0x0c`/`0x0d` probes and a long sequence of `0x0f` polls. That run is the
 cleaner baseline because it avoids fake cross-kind progress into captured
 `0x23` rows.
 
+Current RPCS3 zero-identity note: hardware no-peer solo captures all carry
+nonzero selected-account setup identity material in the first activity `0x03`
+request, including `00248d7586d40000` at setup body offset `0x10`. RPCS3 sends
+zeros in that span. Preserving the captured PS3 setup identity in replay
+responses (`request-spans-zero-identity-preserve-setup-identity`) makes RPCS3
+regress into the local `0x0c`/`0x0d` probe branch and a short `baboon` run. The
+current best RPCS3 profile still uses
+`request-spans-zero-identity`, which reflects the live zero identity into early
+selected-account responses and gets much farther into the activity stream. Do
+not assume the fix is to echo the captured PS3 account identity back to RPCS3.
+
 Current v1.24 selected-account trace caveat:
 
 - Use `.d1/ps3-capture/EBOOT.1.24.elf` for current tracing. The older
@@ -201,6 +212,26 @@ then apply it to the selected-account/account state. They are not simple ACKs.
 The tiny kind-`0x05` row is also not a full state install; it is closer to a
 one-shot status/latch around a previously selected account object.
 
+Hardware Tower interaction note from
+`captures/ps3/traffic/20260609-145012`: after the physical client loaded into
+Tower, the three observed user interactions, postmaster twice then vault once,
+aligned with the only three activity selected-account request kind `0x12`
+(`incident`) packets on activity BAP remote `192.168.1.195:58226`:
+
+| Interaction | Context | Declared body length | Trailer | Body head |
+| --- | ---: | ---: | --- | --- |
+| Postmaster #1 | `44` | `83` | `00000000` | `0000000018ead8cb2b898174b41a8880` |
+| Postmaster #2 | `56` | `57` | `d6cccd00` | `000000000c2406a174b41aa880000000` |
+| Vault | `112` | `57` | `00000000` | `00000000096f06a174b41ac880000000` |
+
+All three were replay-deferred rather than answered by an immediate
+kind-matched selected-account response. The empty postmaster/vault UI therefore
+appears to come from existing replayed state plus no subsequent item/container
+rows, not from a dedicated explicit "empty container" response we currently
+understand. The BAP `0x08` selected-account request envelope remains:
+8-byte selected-account token, 1-byte variant, 4-byte inner kind, 4-byte body
+length, body, then any trailer bytes.
+
 Despite the label caveat, the replay evidence still shows that tiny kind-`0x05`
 statuses such as `000000001580` are not enough to complete Tower activity
 setup. The current RE target is to identify which larger typed rows, especially
@@ -229,7 +260,7 @@ shape but not yet decoded enough for structured generation:
 | Token | Observed role |
 | --- | --- |
 | `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
-| `0x0195` | Postmaster/treasure acquisition path; updates account/economy p4 rows. |
+| `0x0195` | Generic item/container transfer, claim, or receive completion. Vault examples in `20260609-154432` use `u16 token`, `u16 transfer_op`, `u64 item_key`, `7-byte tail`; a postmaster claim in `20260604-192149` uses the same token with a zero item-key slot. Paired server rows update p4 `b5df2907`/`eb4b8439` container state. |
 | `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
 | `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
 | `0x0385` | Eververse/vendor purchase path; creates item rows. |
@@ -303,6 +334,86 @@ e274e8af, key 200000000ef35ec8
 30d274d2, key 200000000ef35ec8
 3e3ace74, key 4000000007bad13f
 ```
+
+Current inventory item-row model:
+
+- Runtime item rows are `0x7b` parent type `4`, parent key
+  `0x4000000007bad13f`, child token `0x0eb6ac38`, and 155-byte child bodies in
+  the captured inventory snapshot.
+- The selected-character companion/resource row commonly uses child token
+  `0xeb4b8439` and key `0x200000000ef35ec8` under the same parent type/key.
+  Do not use the selected-character key as the parent for standalone item rows.
+- Vault UI membership is not driven by new item rows alone. In
+  `captures/ps3/traffic/20260609-154432`, deposit/withdraw operations did not
+  send any new `0x0eb6ac38` rows; the moved item rows were already present in
+  the initial inventory snapshot. Each vault transfer used the generic
+  generated `0x0195` item/container mutation, and the immediate server response
+  was a p4 `0x7b` containing `b5df2907` plus `eb4b8439`
+  summary/container deltas.
+- The four observed `0x0195` transfer requests in `20260609-154432` were:
+  `9a89/60000019d42416a6/80c88000000100` for armor deposit,
+  `9a82/60000019d4579372/8e0e8000000100` for gun deposit,
+  `9a98/60000019d4579372/8e0e8000000100` for gun withdrawal, and
+  `9a96/60000019d42416a6/80c88000000100` for armor withdrawal. Deposits carry
+  the moved item key in the `b5df2907` delta; withdrawals carry it in the
+  `eb4b8439` delta.
+- The same `0x0195` token appears in the postmaster claim capture
+  `captures/ps3/traffic/20260604-192149`: request
+  `01959495000000000000000096158000000100` produced p4 `b5df2907`/`eb4b8439`
+  rows. Treat `0x0195` as a broader transfer/claim/receive operation, not as
+  vault-specific.
+- The best current schema handle for those child bodies is `0x80801732`.
+  `tools/decode_bap_schema_bits.py --handle 0x80801732` decodes the first
+  bit-packed field as the runtime item instance key, matching the child header
+  key such as `0x60000019d42416a4`.
+- In the captured Khvostov row, decoded `root.3 = 3598` from raw `0x8e0e`.
+  `tiger-pkg` maps that value directly to Tiger tag `0x80aa8e0e`
+  (`ps3_globals_0154_0.pkg`, package `0x0154`, entry `0x0e0e`/`3598`), so this
+  field is now the best item-kind/static-definition candidate in the runtime
+  row. The same raw `0x8e0e` appears in the gun vault-transfer request tail.
+- A 2026-06-10 scan of the `20260609-154432` BAP/Demonware/HTTPS artifacts did
+  not find the public/API Khvostov hash `0x1cba8a98`, the likely investment row
+  tag `0x80a5e02f`, or full Tiger tag `0x80aa8e0e` in the wire data in
+  byte-aligned, endian-swapped, varint, or bit-packed forms. The wire-visible
+  identifier remains the compact raw `0x8e0e`.
+- The compact `0x8e0e` is not isolated to the `0x0eb6ac38` runtime item row.
+  It also appears in `eb4b8439` and `b5df2907` container/summary deltas
+  immediately before the same runtime item key `0x60000019d4579372` in
+  bit-packed item references. Mutating only the runtime item row can produce an
+  internally inconsistent item that still renders as Khvostov but lacks normal
+  stats.
+- The public/API Khvostov hash `481987224`/`0x1cba8a98` maps separately to
+  likely investment item definition row `0x80a5e02f`
+  (`ps3_investment_globals_012f_0.pkg`, ref/class `0x80801806`, size `0x1da`).
+  Its tail carries stat-like key/value pairs including `20`, `80`, `30`, and
+  `50`, which supports the model that visible weapon stats come from package
+  investment data rather than the BAP runtime item row.
+- The public Gjallarhorn item definition hash `3559987652`/`0xd43119c4` does
+  not resolve as a Tiger tag via `named_tags`; raw byte patterns appear in
+  package data, including weapon packages, so treat it as investment-definition
+  data. The exact field inside the 155-byte item row that makes the client
+  render a specific item definition is still unresolved.
+- `-bap-demo-vault-gjallarhorn` is a legacy-named opt-in demo scaffold. It now
+  replays the captured weapon deposit container update from
+  `captures/ps3/traffic/20260609-154432`: p4 parent
+  `4/0x4000000007bad13f`, child tokens `b5df2907` and `eb4b8439`, and captured
+  weapon runtime key `0x60000019d4579372`. On real generated `0x0195` transfer
+  requests it sends that p4 update followed by the matching `0x0b` completion;
+  on the configured activity selected-account kind-`0x12` ordinal, default `3`,
+  it uses the marker only to send the same p4 update over the registered main
+  BAP connection. The scaffold intentionally does not synthesize a new
+  `0x0eb6ac38` item row because the captured weapon row is already present in
+  the baseline inventory snapshot.
+- Hardware testing on 2026-06-10 confirmed this captured-container replay makes
+  the weapon visible in the vault UI. The visible item is the captured
+  Khvostov 7G-02. The successful demo frame is a 544-byte p4 `0x7b` body with
+  only the `b5df2907` and `eb4b8439` children; adding a speculative
+  `0x0eb6ac38` row was not necessary and previously failed to render.
+- The demo item-kind mutation now rewrites both the primary
+  `0x0eb6ac38/0x60000019d4579372` row field and any compact `0x8e0e` value
+  found 17 bits before the same runtime key inside p4 child bodies. This keeps
+  the captured item row and container references coherent for the next physical
+  probe.
 
 The derived solo Tower branch from
 `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl`

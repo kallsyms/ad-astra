@@ -310,6 +310,21 @@ comparison captures. `20260608-231100` remains useful for diffing but is not
 the active replay base because its selected-account `0x12` state response is
 attached to the preceding large `0x25` burst rather than the following `0x30`.
 
+Physical PS3 custom-server run `captures/ps3/traffic/20260609-145012` loaded
+into the Tower with the current no-peer local-server path. Pcap sanity:
+
+- Local game traffic: sign-on TLS to `192.168.1.196:443`, content HTTP to
+  `192.168.1.196:80`, main BAP to `192.168.1.196:7501`, activity BAP to
+  `192.168.1.196:30001`, and one DNS query for `www1.signon.deadorbit.net`
+  resolved locally.
+- No Demonware/auth DNS query, no external Tower/world UDP, and no sustained
+  STUN/bdDTLS peer flow appeared in the capture.
+- The only non-local pcap conversation was `192.168.1.195:58253` to
+  `44.239.193.158:5223`, 14 frames / 2719 bytes across the whole run. The
+  capture contains no DNS lookup or new TCP handshake for it, and it is not on
+  any Destiny BAP/content/world port, so treat it as console/PSN background
+  traffic unless future evidence says otherwise.
+
 A custom-server hardware run in `captures/ps3/traffic/20260601-205520` reached
 the local activity TCP endpoint (`192.168.1.196:30001`), but the PS3 closed the
 socket before sending any activity BAP frames. The main BAP log showed the

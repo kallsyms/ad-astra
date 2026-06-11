@@ -118,6 +118,47 @@ replay base. Do not splice main traffic from one capture with activity traffic
 from another for normal verdict runs; use splicing only as a diagnostic with
 explicit branch/token rewrite notes.
 
+Hardware run `captures/ps3/traffic/20260609-145012` is the first confirmed
+local-server Tower load on a physical PS3. It used the single-capture
+`tower-solo-gold` replay base for both main and activity BAP, activity
+connection `1`, `-bap-replay-peer-udp-endpoint none`, and
+`-bap-replay-activity-state-udp-endpoint none`, plus the
+`tower-20260605-flags` compatibility profile and the selected-account
+setup-derived rewriters. Treat this as the current hardware milestone and
+baseline sanity artifact. The pcap shows Destiny sign-on, content, main BAP,
+and activity BAP all going to the local server at `192.168.1.196`; the only
+non-local flow is a tiny pre-existing TCP/5223 conversation with
+AWS-like address `44.239.193.158`, most likely console/PSN background traffic.
+
+For a temporary "killer demo" inventory proof, the server has an explicit
+`-bap-demo-vault-gjallarhorn` flag. In `20260609-145012`, the post-load
+postmaster, postmaster, vault interactions were selected-account inner kind
+`0x12` requests at contexts `44`, `56`, and `112`. With the default ordinal
+`3`, the legacy-named demo flag uses that third activity request only as a
+marker, then sends the captured `20260609-154432` weapon deposit p4 update over
+the registered main BAP connection. The update contains the real
+`b5df2907`/`eb4b8439` vault container deltas for captured weapon runtime key
+`0x60000019d4579372`; it no longer synthesizes a standalone Gjallarhorn item
+row. If the client sends a real generated `0x0195` transfer request, the server
+answers in-flow with the same p4 update followed by the matching `0x0b`
+completion. This is intentionally scoped as demo scaffolding: it should prove
+the vault UI path from captured bytes before we mutate item/container fields.
+On 2026-06-10 hardware testing confirmed this path renders the captured gun in
+the vault UI. The visible item was the captured Khvostov 7G-02, not a
+synthesized Gjallarhorn.
+
+The demo path now has an item-kind mutation probe. When
+`--demo-vault-gjallarhorn` is used through `tools/ps3_custom_server_capture.py`,
+the wrapper passes `--demo-vault-item-kind 0x8e0f` by default. That causes
+`d1-server` to rewrite the captured weapon compact item-kind value from raw
+`0x8e0e` to `0x8e0f` before encryption in both the primary
+`0x0eb6ac38/0x60000019d4579372` runtime row and any p4 child-body item
+references where the same compact value appears 17 bits before runtime item key
+`0x60000019d4579372`. Use `--demo-vault-item-kind 0` to preserve the captured
+Khvostov value. A hardware probe that changed only the primary runtime row still
+rendered as Khvostov but with missing/corrupt stats, so future item probes
+should keep all compact references coherent.
+
 The older derived alias `tower-solo-20260601` remains useful for no-peer
 comparison.
 It comes from `captures/ps3/traffic/20260601-195044` and removes the first
@@ -375,12 +416,112 @@ as confirmed concrete handler entry points. The next RE step is to remap the
 surrounding selected-account dispatch with corrected breakpoints before
 claiming exact handler semantics.
 
-The high-level Tower conclusion still holds: minimal selected-account statuses
-are not enough for Tower load. The no-peer branch needs activity/session state
-that blind replay and tiny kind-`0x05` statuses are not installing. Current
-server work should focus on generating no-peer-compatible selected-account
-state rows, not just filling terminal/post-terminal gaps with more minimal
-status rows.
+The pre-milestone Tower conclusion still holds for strict/minimal replay:
+minimal selected-account statuses are not enough for Tower load. The
+`20260609-145012` hardware success shows that the current replay plus
+compatibility profile and setup-derived selected-account rewriters can satisfy
+the physical client far enough to enter the Tower. The remaining server work is
+to replace those compatibility/replay fallbacks with generated
+no-peer-compatible selected-account state rows and narrower field models, not
+to add more broad cross-kind replay substitution.
+
+For RPCS3 specifically, the best long-lived protocol 2026-06-11 run is
+`.d1/runlogs/rpcs3-tower-20260611-preserved15-status/`. It used the
+hardware-working replay profile, `request-spans-zero-identity`, the Tower YAML
+remote-pad flow, `-bap-replay-activity-selected-account-release-nonstatus-15-to-live-after-polls 1`,
+`-bap-replay-activity-selected-account-release-nonstatus-06-after-polls 1`,
+and the RPCS3-specific
+`-bap-replay-activity-selected-account-status-on-preserved-nonstatus-15-polls`
+mitigation. The main BAP connection reached
+`0x12 -> 0x13 -> 0x2a/0x2b cluster -> 0x10/0x11`, the activity BAP connection
+opened on `127.0.0.1:30001`, and the trace stayed on that same activity
+connection for several minutes. A scripted remote-pad movement probe changed
+the radar/navigation-marker layout, so RPCS3 is accepting in-world controls.
+With WCB disabled/stale rendering, the 3D scene remained black, which was a
+renderer/content-output issue rather than a protocol failure before Tower entry.
+
+RPCS3 `Video: Write Color Buffers = true` materially improves Destiny rendering
+on this machine. With that config enabled, clean run
+`.d1/runlogs/rpcs3-tower-20260611-wcb-clean/` showed rendered orbit, Director,
+ship launch/fly-in, and a Tower in-world HUD/radar state instead of the prior
+fully black 3D scene. The Tower scene was still severely corrupted
+(overbright/white framebuffer and partial geometry), and the activity BAP
+connection closed by the end of the 45s observation window, so this does not
+supersede `.d1/runlogs/rpcs3-tower-20260611-preserved15-status/` as the best
+long-lived protocol baseline.
+
+Run `.d1/runlogs/rpcs3-tower-20260611-wcb-cleancache/` is the confirmed RPCS3
+Tower-entry milestone. It kept WCB enabled, moved the existing
+`NPUB31202_NPUB31202` cache aside for a cold rebuild, used the canonical
+`tools/input_examples/select_titan_launch_tower.yml` flow, and reached the
+Tower with the current hardware-working server profile. The scene still renders
+incorrectly, but the user visually confirmed the client was in the Tower. The
+live confirmation screenshot is
+`.d1/runlogs/rpcs3-tower-20260611-wcb-cleancache/tower-confirmed-live.png`, and
+the run had at least `517` decrypted BAP frames at confirmation time. Treat
+remaining RPCS3 work as RSX/rendering fidelity plus selected-account stream
+stability, not as a Tower-entry protocol blocker.
+
+The first WCB diagnostic run under `.d1/runlogs/rpcs3-tower-20260611-wcb/`
+timed out because the standard YAML's orbit `SET DESTINATION` image gate was
+based on the previous black-screen renderer. Resuming from that stale/idle main
+connection hit a different late `0xab` path and should not be treated as a
+Tower protocol verdict. `tools/input_examples/select_titan_launch_tower.yml`
+now uses a multi-reference `wait_image` gate for both the older black-screen
+prompt and the WCB-rendered prompt; use a fresh run for Tower verdicts.
+
+Structured `0x7b` resource-key identity rewriting is implemented for the RPCS3
+zero-identity path. Earlier RPCS3 runs such as
+`.d1/runlogs/rpcs3-tower-20260610-zeroid-release15/` and
+`.d1/runlogs/rpcs3-tower-20260610-resource-parent-zeroid-clean/` remain useful
+history, but the preserved-`0x15` status run above supersedes them as the
+baseline.
+Plain `request-spans` identity rewriting regresses into early `0x0c`/`0x0d`
+probes, and enabling synthetic direct selected-account `0x2f` status regresses
+into multiple activity retry connections.
+
+For RPCS3 runs that boot through local HTTPS on port `8443`, the working
+patched ELF/cert pairing is
+`EBOOT.1.24.signon8443.signedmanifest.elf` with
+`.d1/certs/capture-local/signon-wildcard.crt` and
+`.d1/certs/capture-local/signon-wildcard.key`. The clean `EBOOT.BIN` rejects
+the local certificate, and `EBOOT.1.24.localbootstrap8443.elf` reached TLS but
+hit `nightingale` during early configuration/manifest startup in the 2026-06-10
+RPCS3 tests.
+
+The activity selected-account non-status `0x06` replay boundary should not be
+released directly to a live `0x0f` poll. The current diagnostic option
+`-bap-replay-activity-selected-account-release-nonstatus-06-after-polls 1`
+arms the captured branch after the poll threshold and releases it only to the
+next compatible live `0x06` request. This was validated in
+`.d1/runlogs/rpcs3-tower-20260610-live06-arm-signon8443/`; it is a replay
+correctness fix, not a new best Tower stability baseline.
+
+The latest RPCS3 confirmation paired that `0x06` gating with
+`-bap-replay-activity-selected-account-release-nonstatus-15-to-live-after-polls 1`.
+Run `.d1/runlogs/rpcs3-tower-20260610-15tolive-plus06/` again reached the
+black in-world HUD/radar/ammo/spinner state. Its activity selected-account
+stream correctly sent the captured large `0x15` response to a live `0x15`
+request, then released the captured `0x06` response burst only to compatible
+live `0x06` requests. After roughly another minute RPCS3 opened retry activity
+sessions and displayed `baboon`, so this is still not a stable emulator Tower
+session. It does narrow the replay rule: do not use
+`-bap-replay-activity-selected-account-release-nonstatus-15-after-polls` for
+Tower verdict runs, because that can send the large `0x15` response to a live
+`0x0f` poll and regresses immediately to `porpoise`.
+
+RPCS3 can still sit on repeated selected-account `0x0f` polls at a preserved
+captured non-status `0x15` branch after the large `0x15` and compatible live
+`0x06` branches have already been handled. For RPCS3 verdict runs, add
+`-bap-replay-activity-selected-account-status-on-preserved-nonstatus-15-polls`.
+That answers those late polls with generated minimal `0x05` status frames
+without advancing the replay cursor. In
+`.d1/runlogs/rpcs3-tower-20260611-preserved15-status/`, this prevented the
+previous starvation/retry behavior and kept the activity connection alive while
+the client accepted in-world pad input. Do not confuse this with
+`-bap-replay-activity-selected-account-release-nonstatus-15-after-polls`, which
+is still unsafe for Tower verdict runs because it can release the captured
+large `0x15` response to a live poll.
 
 A plain `continuity` control run without the synthetic post-terminal `0x15`
 status did not improve this: that run hit a live terminal branch word `0x08`

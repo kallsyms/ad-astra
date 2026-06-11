@@ -598,6 +598,43 @@ func TestEncryptedIdentityLookupGeneratesLiveEchoResponse(t *testing.T) {
 	}
 }
 
+func TestEncryptedIdentityLookupKeepsStableParentKeyWithZeroIdentity(t *testing.T) {
+	request, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantPayload, ok := buildIdentityLookupResponse(request)
+	if !ok {
+		t.Fatal("test identity lookup request shape rejected")
+	}
+
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+		replay: &captureReplaySession{
+			liveAccountIdentity: make([]byte, 6),
+		},
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{ReplaySelectedAccountRewriteMode: selectedAccountRewriteModeRequestSpansZeroIdentity}
+
+	srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0x17, 78, request), state)
+	if len(conn.writes) != 1 {
+		t.Fatalf("identity lookup wrote %d frames, want 1", len(conn.writes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	if got[0].id != 0x18 || got[0].context != 78 {
+		t.Fatalf("identity lookup response = id %#x context %d, want 0x18/78", got[0].id, got[0].context)
+	}
+	if !bytes.Equal(got[0].payload, wantPayload) {
+		t.Fatalf("identity lookup payload = %x, want %x", got[0].payload, wantPayload)
+	}
+}
+
 func TestEncryptedServiceSelectGeneratesStatusResponse(t *testing.T) {
 	state := &bapConnState{
 		crypto:      newSessionCrypto(),

@@ -99,6 +99,10 @@ type captureReplaySession struct {
 	selectedAccountTerminalResponse                   bool
 	selectedAccountCapturedServiceToken               []byte
 	selectedAccountLiveServiceToken                   []byte
+	selectedAccountCapturedSetupRequest               []byte
+	selectedAccountLiveSetupRequest                   []byte
+	capturedAccountIdentity                           []byte
+	liveAccountIdentity                               []byte
 	selectedAccountPromoted25                         bool
 	selectedAccountSawNoPeerProbe                     bool
 	selectedAccountPromotedPostProbe25                bool
@@ -120,6 +124,8 @@ type captureReplaySession struct {
 	selectedAccountPost25PollBurstContinuation        bool
 	selectedAccountPost25PollExactOnly                bool
 	selectedAccountPost25PollStatusOnly               bool
+	selectedAccountStatusOnPreservedNonStatus15Polls  bool
+	selectedAccountStrict06ResponseBurstMatch         bool
 	selectedAccountPreferPost30Polls                  bool
 	selectedAccountPost30NoResponse25                 bool
 	selectedAccountPromotePostProbe25                 bool
@@ -142,6 +148,9 @@ type captureReplaySession struct {
 	selectedAccountDeferredNoResponse24EventIndex     int
 	selectedAccountDeferredNoResponse24PollCount      int
 	selectedAccountReleaseNoResponse24AfterPolls      int
+	selectedAccountDeferred06EventIndex               int
+	selectedAccountDeferred06PollCount                int
+	selectedAccountReleaseNonStatus06AfterPolls       int
 	selectedAccountReleaseNonStatus15AfterPolls       int
 	selectedAccountReleaseNonStatus15ToLiveAfterPolls int
 	selectedAccountDeferredTerminal15EventIndex       int
@@ -230,6 +239,8 @@ type captureReplaySessionOptions struct {
 	SelectedAccountPost25PollBurstContinuation        bool
 	SelectedAccountPost25PollExactOnly                bool
 	SelectedAccountPost25PollStatusOnly               bool
+	SelectedAccountStatusOnPreservedNonStatus15Polls  bool
+	SelectedAccountStrict06ResponseBurstMatch         bool
 	SelectedAccountPreferPost30Polls                  bool
 	SelectedAccountPost30NoResponse25                 bool
 	SelectedAccountPromotePostProbe25                 bool
@@ -243,6 +254,7 @@ type captureReplaySessionOptions struct {
 	SelectedAccountReleaseResponding24AfterPolls      int
 	SelectedAccountReleaseResponding25AfterPolls      int
 	SelectedAccountReleaseNoResponse24AfterPolls      int
+	SelectedAccountReleaseNonStatus06AfterPolls       int
 	SelectedAccountReleaseNonStatus15AfterPolls       int
 	SelectedAccountReleaseNonStatus15ToLiveAfterPolls int
 	SelectedAccountReleaseTerminal15AfterPolls        int
@@ -288,11 +300,14 @@ var captureReplayAliases = map[string]string{
 }
 
 const (
-	selectedAccountRewriteModeRequestSpans = "request-spans"
-	selectedAccountRewriteModeSessionID    = "session-id"
-	selectedAccountRewriteModeJoinResult   = "join-result-session-id"
-	selectedAccountRewriteModeTokenOnly    = "token-only"
-	selectedAccountRewriteModeOff          = "off"
+	selectedAccountRewriteModeRequestSpans                      = "request-spans"
+	selectedAccountRewriteModeRequestSpansZeroIdentity          = "request-spans-zero-identity"
+	selectedAccountRewriteModeRequestSpansZeroSetupIdentity     = "request-spans-zero-setup-identity"
+	selectedAccountRewriteModeRequestSpansPreserveSetupIdentity = "request-spans-zero-identity-preserve-setup-identity"
+	selectedAccountRewriteModeSessionID                         = "session-id"
+	selectedAccountRewriteModeJoinResult                        = "join-result-session-id"
+	selectedAccountRewriteModeTokenOnly                         = "token-only"
+	selectedAccountRewriteModeOff                               = "off"
 
 	selectedAccount30StatusRewriteModeOff                   = "off"
 	selectedAccount30StatusRewriteModeCaptured              = "captured"
@@ -327,6 +342,9 @@ const (
 func KnownSelectedAccountRewriteModes() []string {
 	return []string{
 		selectedAccountRewriteModeRequestSpans,
+		selectedAccountRewriteModeRequestSpansZeroIdentity,
+		selectedAccountRewriteModeRequestSpansZeroSetupIdentity,
+		selectedAccountRewriteModeRequestSpansPreserveSetupIdentity,
 		selectedAccountRewriteModeSessionID,
 		selectedAccountRewriteModeJoinResult,
 		selectedAccountRewriteModeTokenOnly,
@@ -1039,6 +1057,8 @@ func (r *captureReplay) newSessionWithOptions(options captureReplaySessionOption
 		selectedAccountPost25PollBurstContinuation:        options.SelectedAccountPost25PollBurstContinuation,
 		selectedAccountPost25PollExactOnly:                options.SelectedAccountPost25PollExactOnly,
 		selectedAccountPost25PollStatusOnly:               options.SelectedAccountPost25PollStatusOnly,
+		selectedAccountStatusOnPreservedNonStatus15Polls:  options.SelectedAccountStatusOnPreservedNonStatus15Polls,
+		selectedAccountStrict06ResponseBurstMatch:         options.SelectedAccountStrict06ResponseBurstMatch,
 		selectedAccountPreferPost30Polls:                  options.SelectedAccountPreferPost30Polls,
 		selectedAccountPost30NoResponse25:                 options.SelectedAccountPost30NoResponse25,
 		selectedAccountPromotePostProbe25:                 options.SelectedAccountPromotePostProbe25,
@@ -1056,6 +1076,8 @@ func (r *captureReplay) newSessionWithOptions(options captureReplaySessionOption
 		selectedAccountReleaseResponding25AfterPolls:      options.SelectedAccountReleaseResponding25AfterPolls,
 		selectedAccountDeferredNoResponse24EventIndex:     -1,
 		selectedAccountReleaseNoResponse24AfterPolls:      options.SelectedAccountReleaseNoResponse24AfterPolls,
+		selectedAccountDeferred06EventIndex:               -1,
+		selectedAccountReleaseNonStatus06AfterPolls:       options.SelectedAccountReleaseNonStatus06AfterPolls,
 		selectedAccountReleaseNonStatus15AfterPolls:       options.SelectedAccountReleaseNonStatus15AfterPolls,
 		selectedAccountReleaseNonStatus15ToLiveAfterPolls: options.SelectedAccountReleaseNonStatus15ToLiveAfterPolls,
 		selectedAccountDeferredTerminal15EventIndex:       -1,
@@ -1134,6 +1156,9 @@ func (s *captureReplaySession) rewrappedLoginResponse(frame capturedBAPFrame, ke
 }
 
 func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {
+	if s == nil || s.capture == nil {
+		return nil, false
+	}
 	if s.conn == nil {
 		s.selectConnection(clientID)
 	}
@@ -1141,6 +1166,8 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 		return nil, false
 	}
 	s.noteLiveSelectedAccountServiceToken(clientID, payload)
+	s.noteLiveSelectedAccountSetupRequest(clientID, payload)
+	s.noteLiveAccountIdentity(clientID, payload)
 	s.noteLiveLaunchSubtype(clientID, payload)
 	if frames, ok := s.deferSelectedAccountTerminalAtPending15ResponseFrames(clientID, payload); ok {
 		return frames, true
@@ -1227,6 +1254,18 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 			s.rememberReusableResponsesFromFrames(frames)
 			return frames, true
 		}
+		if frames, ok := s.selectedAccountMid06NoPeerBranchFrames(payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
+			return frames, true
+		}
+		if frames, ok := s.releaseSelectedAccountDeferred06ToLive06Frames(payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
+			return frames, true
+		}
+		if frames, ok := s.syntheticSelectedAccountLate06StatusFrames(payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
+			return frames, true
+		}
 		if capturedSelectedAccountRequestKind(payload) == 0x0f && s.selectedAccountFallbackAllowed(payload) {
 			if frames, ok := s.selectedAccountFallbackFrames(payload); ok {
 				s.rememberReusableResponsesFromFrames(frames)
@@ -1278,6 +1317,10 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 			}
 		}
 		if frames, ok := s.repeatedGenerated02BEStatus(context, payload); ok {
+			return frames, true
+		}
+		if frames, ok := s.syntheticRepeatedActivityEndpointFrames(clientID, context, payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
 			return frames, true
 		}
 		if clientID == 0x08 {
@@ -1629,11 +1672,8 @@ func (s *captureReplaySession) syntheticSelectedAccountPost2FPollStatusFrames(pa
 		return nil, false
 	}
 	if s.selectedAccountPost25FullContinuationPollShouldDefer() {
-		if s.selectedAccountPost25FullContinuationDrained() {
-			slog.Info("bap capture replay selected-account post-0x25 poll deferred after captured continuation drained",
-				"event_index", s.eventIndex,
-				"event_count", len(s.conn.events),
-			)
+		if frames, ok := s.syntheticSelectedAccountDrainedPost25PollStatusFrames(payload, "post-0x25 poll"); ok {
+			return frames, true
 		}
 		return nil, false
 	}
@@ -1652,11 +1692,8 @@ func (s *captureReplaySession) syntheticSelectedAccountPost2FBoundaryPollStatusF
 		return nil, false
 	}
 	if s.selectedAccountPost25FullContinuationPollShouldDefer() {
-		if s.selectedAccountPost25FullContinuationDrained() {
-			slog.Info("bap capture replay selected-account boundary poll deferred after captured continuation drained",
-				"event_index", s.eventIndex,
-				"event_count", len(s.conn.events),
-			)
+		if frames, ok := s.syntheticSelectedAccountDrainedPost25PollStatusFrames(payload, "boundary poll"); ok {
+			return frames, true
 		}
 		return nil, false
 	}
@@ -1664,6 +1701,78 @@ func (s *captureReplaySession) syntheticSelectedAccountPost2FBoundaryPollStatusF
 	if !ok {
 		return nil, false
 	}
+	return s.renumberSelectedAccountFrames([]capturedBAPFrame{frame}), true
+}
+
+func (s *captureReplaySession) syntheticSelectedAccountDrainedPost25PollStatusFrames(payload []byte, reason string) ([]capturedBAPFrame, bool) {
+	if !s.selectedAccountPost25FullContinuationDrained() {
+		return nil, false
+	}
+	frame, ok := minimalSelectedAccountStatusFrame(payload)
+	if !ok {
+		return nil, false
+	}
+	slog.Info("bap capture replay selected-account poll answered after captured continuation drained",
+		"reason", reason,
+		"event_index", s.eventIndex,
+		"event_count", len(s.conn.events),
+	)
+	return s.renumberSelectedAccountFrames([]capturedBAPFrame{frame}), true
+}
+
+func (s *captureReplaySession) syntheticSelectedAccountLate06StatusFrames(payload []byte) ([]capturedBAPFrame, bool) {
+	if s.conn == nil || capturedSelectedAccountRequestKind(payload) != 0x06 {
+		return nil, false
+	}
+	if !s.selectedAccountAllowPost25Poll ||
+		!s.selectedAccountPromoted25 ||
+		!s.selectedAccountPost25PollStatusOnly ||
+		s.selectedAccountPost25PollFullContinuation ||
+		!s.selectedAccountRespondedLarge15 ||
+		s.selectedAccountTerminalSeen ||
+		!selectedAccountTerminalModeUsesPreTerminalPollStatus(s.selectedAccountTerminalMode) {
+		return nil, false
+	}
+	bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	if !ok || bodyLen > 80 {
+		return nil, false
+	}
+	if s.futureSelectedAccountCompatiblePayloadMatch(payload) {
+		return nil, false
+	}
+	frame, ok := minimalSelectedAccountStatusFrame(payload)
+	if !ok {
+		return nil, false
+	}
+	slog.Info("bap capture replay selected-account answered late 0x06 with minimal status",
+		"event_index", s.eventIndex,
+		"live_request_kind", capturedSelectedAccountRequestKind(payload),
+		"live_declared_len", bodyLen,
+	)
+	return s.renumberSelectedAccountFrames([]capturedBAPFrame{frame}), true
+}
+
+func (s *captureReplaySession) syntheticSelectedAccountPreservedNonStatus15PollStatusFrames(payload []byte, capturedEventIndex int, responseFrameCount int) ([]capturedBAPFrame, bool) {
+	if !s.selectedAccountStatusOnPreservedNonStatus15Polls {
+		return nil, false
+	}
+	if capturedSelectedAccountRequestKind(payload) != 0x0f {
+		return nil, false
+	}
+	if !selectedAccountTerminalModeUsesPreTerminalPollStatus(s.selectedAccountTerminalMode) {
+		return nil, false
+	}
+	frame, ok := minimalSelectedAccountStatusFrame(payload)
+	if !ok {
+		return nil, false
+	}
+	slog.Info("bap capture replay selected-account answered preserved non-status 0x15 poll with minimal status",
+		"captured_event_index", capturedEventIndex,
+		"event_index", s.eventIndex,
+		"live_request_kind", 0x0f,
+		"captured_request_kind", 0x15,
+		"response_frame_count", responseFrameCount,
+	)
 	return s.renumberSelectedAccountFrames([]capturedBAPFrame{frame}), true
 }
 
@@ -2978,6 +3087,61 @@ func syntheticActivityEndpointFrame(context uint32, livePayload []byte) (capture
 	}, true
 }
 
+func (s *captureReplaySession) syntheticRepeatedActivityEndpointFrames(clientID uint16, context uint32, payload []byte) ([]capturedBAPFrame, bool) {
+	if clientID != 0x10 || len(payload) != 8 || capturedAllZeroBytes(payload) || s.conn == nil {
+		return nil, false
+	}
+	if !s.consumedCapturedActivityEndpointBeforeCursor() {
+		return nil, false
+	}
+	if s.futureCapturedActivityEndpointRequest(payload) {
+		return nil, false
+	}
+	frame, ok := syntheticActivityEndpointFrame(context, payload)
+	if !ok {
+		return nil, false
+	}
+	if s.activityEndpointEnd == 0 || s.eventIndex > s.activityEndpointEnd {
+		s.activityEndpointEnd = s.eventIndex
+	}
+	return []capturedBAPFrame{frame}, true
+}
+
+func (s *captureReplaySession) consumedCapturedActivityEndpointBeforeCursor() bool {
+	if s.conn == nil || s.eventIndex <= 0 {
+		return false
+	}
+	end := s.eventIndex
+	if end > len(s.conn.events) {
+		end = len(s.conn.events)
+	}
+	for i := 0; i < end; i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" || frame.id != 0x10 {
+			continue
+		}
+		frames, _ := capturedImmediateServerFrames(s.conn, i+1)
+		if capturedFramesIncludeServerID(frames, 0x11) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *captureReplaySession) futureCapturedActivityEndpointRequest(payload []byte) bool {
+	if s.conn == nil {
+		return false
+	}
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" || frame.id != 0x10 {
+			continue
+		}
+		return capturedClientFrameMatches(frame, 0x10, frame.context, payload)
+	}
+	return false
+}
+
 func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]capturedBAPFrame, bool) {
 	if s.conn == nil {
 		return nil, false
@@ -3069,6 +3233,24 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 				"captured_request_kind", lastClientKind,
 			)
 			continue
+		}
+		if requestKind == 0x06 &&
+			lastClientKind == 0x06 &&
+			start == i &&
+			s.selectedAccountStrict06ResponseBurstMatch &&
+			selectedAccountDeferred06LivePayloadCompatible(lastClientPayload, payload) {
+			s.eventIndex = i
+			s.syncServerIndexToEventIndex(s.eventIndex)
+			s.noteSelectedAccountFallbackConsumedRequest(requestKind, lastClientKind)
+			slog.Info("bap capture replay selected-account consumed compatible no-response 0x06 branch",
+				"captured_event_index", start,
+				"event_index", s.eventIndex,
+				"live_request_kind", requestKind,
+				"captured_request_kind", lastClientKind,
+				"captured_payload_len", len(lastClientPayload),
+				"live_payload_len", len(payload),
+			)
+			return nil, true
 		}
 		if requestKind == 0x0f &&
 			lastClientKind == 0x24 &&
@@ -3207,6 +3389,9 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 					"response_frame_count", i-start,
 					"deferred_poll_count", s.selectedAccountDeferredShort15PollCount,
 				)
+				if frames, ok := s.syntheticSelectedAccountPreservedNonStatus15PollStatusFrames(payload, start, i-start); ok {
+					return frames, true
+				}
 				return nil, true
 			}
 		}
@@ -3293,6 +3478,9 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 					"response_frame_count", i-start,
 					"deferred_poll_count", s.selectedAccountDeferredShort15PollCount,
 				)
+				if frames, ok := s.syntheticSelectedAccountPreservedNonStatus15PollStatusFrames(payload, start, i-start); ok {
+					return frames, true
+				}
 				return nil, true
 			}
 			slog.Info("bap capture replay selected-account promoted deferred non-status 0x15 branch to poll",
@@ -3303,6 +3491,38 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 				"response_frame_count", i-start,
 				"deferred_poll_count", s.selectedAccountDeferredShort15PollCount,
 			)
+		}
+		if requestKind == 0x0f &&
+			s.selectedAccountAllowPost25Poll &&
+			s.selectedAccountPromoted25 &&
+			s.selectedAccountPost25PollStatusOnly &&
+			!s.selectedAccountPost25PollFullContinuation &&
+			!s.selectedAccountPost25PollBurstContinuation &&
+			lastClientKind == 0x25 &&
+			start != i {
+			if s.selectedAccountPost25PollShouldReleaseDeferred25(start) {
+				s.eventIndex = i
+				s.syncServerIndexToEventIndex(s.eventIndex)
+				s.noteSelectedAccountFallbackConsumedRequest(requestKind, lastClientKind)
+				slog.Info("bap capture replay selected-account released deferred responding 0x25 branch to poll",
+					"captured_event_index", start,
+					"event_index", s.eventIndex,
+					"live_request_kind", requestKind,
+					"captured_request_kind", lastClientKind,
+					"response_frame_count", i-start,
+					"deferred_poll_count", s.selectedAccountDeferred25PollCount,
+				)
+				return s.rewriteCapturedServerFramesForClient(s.conn.events[start:i], 0x08, lastClientPayload, payload), true
+			}
+			slog.Info("bap capture replay selected-account deferred poll at preserved responding 0x25 branch",
+				"captured_event_index", start,
+				"event_index", s.eventIndex,
+				"live_request_kind", requestKind,
+				"captured_request_kind", lastClientKind,
+				"response_frame_count", i-start,
+				"deferred_poll_count", s.selectedAccountDeferred25PollCount,
+			)
+			return nil, true
 		}
 		if s.selectedAccount25FallbackBlockedByPending15(requestKind, lastClientKind, start == i) {
 			return nil, false
@@ -3331,12 +3551,71 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 			}
 			continue
 		}
-		if !selectedAccountFallbackBurstPayloadsMatch(requestKind, lastClientPayload, payload, start != i) {
+		if !selectedAccountFallbackBurstPayloadsMatch(requestKind, lastClientPayload, payload, start != i, s.selectedAccountStrict06ResponseBurstMatch) {
 			if start == i {
 				consumedKinds = append(consumedKinds, lastClientKind)
 			} else {
 				skippedResponseBurst = true
 			}
+			continue
+		}
+		if requestKind == 0x0f &&
+			s.selectedAccountAllowPost25Poll &&
+			s.selectedAccountPromoted25 &&
+			s.selectedAccountPost25PollStatusOnly &&
+			s.selectedAccountStrict06ResponseBurstMatch &&
+			!s.selectedAccountPost25PollBurstContinuation &&
+			lastClientKind == 0x06 &&
+			start != i {
+			if s.selectedAccountPost25PollShouldReleaseDeferred06(start) {
+				slog.Info("bap capture replay selected-account armed deferred 0x06 branch for live 0x06",
+					"captured_event_index", start,
+					"event_index", s.eventIndex,
+					"live_request_kind", requestKind,
+					"captured_request_kind", lastClientKind,
+					"response_frame_count", i-start,
+					"deferred_poll_count", s.selectedAccountDeferred06PollCount,
+				)
+			} else {
+				slog.Info("bap capture replay selected-account preserved 0x06 branch for live 0x06",
+					"captured_event_index", start,
+					"event_index", s.eventIndex,
+					"live_request_kind", requestKind,
+					"captured_request_kind", lastClientKind,
+					"response_frame_count", i-start,
+					"deferred_poll_count", s.selectedAccountDeferred06PollCount,
+				)
+			}
+			return nil, true
+		}
+		if requestKind == 0x0f &&
+			s.selectedAccountAllowPost25Poll &&
+			s.selectedAccountPromoted25 &&
+			s.selectedAccountPost25PollStatusOnly &&
+			!s.selectedAccountPost25PollBurstContinuation &&
+			lastClientKind != 0x0f &&
+			lastClientKind != 0x15 &&
+			start != i &&
+			!selectedAccountSmall05ResponseFrames(s.conn.events[start:i]) {
+			if lastClientKind == 0x06 && s.selectedAccountPost25PollShouldReleaseDeferred06(start) {
+				slog.Info("bap capture replay selected-account armed deferred non-status 0x06 branch for live 0x06",
+					"captured_event_index", start,
+					"event_index", s.eventIndex,
+					"live_request_kind", requestKind,
+					"captured_request_kind", lastClientKind,
+					"response_frame_count", i-start,
+					"deferred_poll_count", s.selectedAccountDeferred06PollCount,
+				)
+				return nil, true
+			}
+			skippedResponseBurst = true
+			slog.Info("bap capture replay selected-account skipped non-status branch for poll",
+				"captured_event_index", start,
+				"event_index", s.eventIndex,
+				"live_request_kind", requestKind,
+				"captured_request_kind", lastClientKind,
+				"response_frame_count", i-start,
+			)
 			continue
 		}
 		if start == i && skippedResponseBurst {
@@ -3397,6 +3676,77 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 	return s.rewriteCapturedServerFramesForClient(frames, 0x08, lastClientPayload, payload), true
 }
 
+func (s *captureReplaySession) releaseSelectedAccountDeferred06ToLive06Frames(payload []byte) ([]capturedBAPFrame, bool) {
+	if s.conn == nil || capturedSelectedAccountRequestKind(payload) != 0x06 {
+		return nil, false
+	}
+	if s.selectedAccountReleaseNonStatus06AfterPolls <= 0 ||
+		s.selectedAccountDeferred06PollCount < s.selectedAccountReleaseNonStatus06AfterPolls ||
+		s.selectedAccountDeferred06EventIndex <= 0 ||
+		s.selectedAccountDeferred06EventIndex > len(s.conn.events) {
+		return nil, false
+	}
+
+	responseStart := s.selectedAccountDeferred06EventIndex
+	requestIndex := responseStart - 1
+	if requestIndex < 0 || requestIndex >= len(s.conn.events) {
+		return nil, false
+	}
+	capturedRequest := s.conn.events[requestIndex]
+	if capturedRequest.direction != "client_to_server" ||
+		capturedRequest.id != 0x08 ||
+		capturedSelectedAccountRequestKind(capturedRequest.payload) != 0x06 ||
+		!selectedAccountDeferred06LivePayloadCompatible(capturedRequest.payload, payload) {
+		return nil, false
+	}
+	serverFrames, endIndex := capturedImmediateServerFrames(s.conn, responseStart)
+	if len(serverFrames) == 0 {
+		return nil, false
+	}
+
+	frames := annotateSelectedAccountReplayFrames(serverFrames, 0x08, capturedRequest.payload, payload)
+	s.eventIndex = endIndex
+	s.syncServerIndexToEventIndex(s.eventIndex)
+	s.noteSelectedAccountFallbackConsumedRequest(0x06, 0x06)
+	s.selectedAccountDeferred06EventIndex = 0
+	s.selectedAccountDeferred06PollCount = 0
+	slog.Info("bap capture replay selected-account released deferred non-status 0x06 branch to live 0x06",
+		"captured_event_index", responseStart,
+		"event_index", s.eventIndex,
+		"live_request_kind", capturedSelectedAccountRequestKind(payload),
+		"captured_request_kind", capturedSelectedAccountRequestKind(capturedRequest.payload),
+		"response_frame_count", len(frames),
+	)
+	return s.rewriteCapturedServerFramesForClient(frames, 0x08, capturedRequest.payload, payload), true
+}
+
+func selectedAccountDeferred06LivePayloadCompatible(capturedPayload, livePayload []byte) bool {
+	if capturedSelectedAccount06PayloadsMatch(capturedPayload, livePayload) {
+		return true
+	}
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x06 ||
+		capturedSelectedAccountRequestKind(livePayload) != 0x06 {
+		return false
+	}
+	capturedBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(capturedPayload)
+	if !ok || capturedBodyLen < 8 || capturedBodyLen > 24 {
+		return false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(livePayload)
+	if !ok || liveBodyLen < 8 || liveBodyLen > 24 {
+		return false
+	}
+	capturedBodyEnd := 17 + capturedBodyLen
+	liveBodyEnd := 17 + liveBodyLen
+	if capturedBodyEnd > len(capturedPayload) || liveBodyEnd > len(livePayload) {
+		return false
+	}
+	// Short sensor_sense_update requests carry a stable account/object prefix,
+	// while the tail bytes and trailer behave like counters or phase bits across
+	// otherwise successful solo captures and RPCS3 runs.
+	return bytes.Equal(capturedPayload[17:25], livePayload[17:25])
+}
+
 func (s *captureReplaySession) selectedAccountPost25PollBurstActive(requestKind byte) bool {
 	return requestKind == 0x0f &&
 		s.selectedAccountAllowPost25Poll &&
@@ -3437,6 +3787,116 @@ func (s *captureReplaySession) selectedAccountPost25PollBurstShouldContinue(requ
 		return false
 	}
 	return s.selectedAccountPost25PollBurstContinuationKind(capturedKind)
+}
+
+func (s *captureReplaySession) selectedAccountMid06NoPeerBranchFrames(payload []byte) ([]capturedBAPFrame, bool) {
+	if s.conn == nil || !s.selectedAccountStrict06ResponseBurstMatch {
+		return nil, false
+	}
+	if capturedSelectedAccountRequestKind(payload) != 0x06 || !selectedAccountMid06NoPeerPayload(payload) {
+		return nil, false
+	}
+
+	currentIndex := -1
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			continue
+		}
+		if frame.id != 0x08 {
+			return nil, false
+		}
+		currentIndex = i
+		break
+	}
+	if currentIndex < 0 {
+		return nil, false
+	}
+
+	current := s.conn.events[currentIndex]
+	if capturedSelectedAccountRequestKind(current.payload) != 0x06 ||
+		!selectedAccountMid06NoPeerPayload(current.payload) ||
+		!selectedAccountMid06NoPeerPayloadsCompatible(current.payload, payload) {
+		return nil, false
+	}
+
+	if serverFrames, _ := capturedImmediateServerFrames(s.conn, currentIndex+1); len(serverFrames) != 0 {
+		return nil, false
+	}
+	_, nextIndex := capturedImmediateServerFrames(s.conn, currentIndex+1)
+	if nextIndex <= currentIndex || nextIndex >= len(s.conn.events) {
+		return nil, false
+	}
+
+	next := s.conn.events[nextIndex]
+	if next.direction != "client_to_server" ||
+		next.id != 0x08 ||
+		capturedSelectedAccountRequestKind(next.payload) != 0x06 ||
+		!selectedAccountMid06NoPeerFollowupPayload(next.payload) {
+		return nil, false
+	}
+	responseFrames, endIndex := capturedImmediateServerFrames(s.conn, nextIndex+1)
+	if !selectedAccountMid06NoPeerResponseBurst(responseFrames) {
+		return nil, false
+	}
+
+	frames := annotateSelectedAccountReplayFrames(responseFrames, 0x08, next.payload, payload)
+	s.eventIndex = endIndex
+	s.syncServerIndexToEventIndex(s.eventIndex)
+	slog.Info("bap capture replay selected-account promoted mid-0x06 no-peer sibling branch",
+		"captured_event_index", currentIndex,
+		"captured_response_event_index", nextIndex,
+		"new_event_index", s.eventIndex,
+		"live_request_kind", capturedSelectedAccountRequestKind(payload),
+		"captured_request_kind", capturedSelectedAccountRequestKind(current.payload),
+		"captured_response_request_kind", capturedSelectedAccountRequestKind(next.payload),
+		"response_frame_count", len(responseFrames),
+	)
+	return s.rewriteCapturedServerFramesForClient(frames, 0x08, next.payload, payload), true
+}
+
+func selectedAccountMid06NoPeerPayload(payload []byte) bool {
+	bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	return ok && bodyLen >= 180 && bodyLen <= 240
+}
+
+func selectedAccountMid06NoPeerFollowupPayload(payload []byte) bool {
+	bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	return ok && bodyLen >= 40 && bodyLen <= 80
+}
+
+func selectedAccountMid06NoPeerPayloadsCompatible(capturedPayload, livePayload []byte) bool {
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x06 || capturedSelectedAccountRequestKind(livePayload) != 0x06 {
+		return false
+	}
+	capturedBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(capturedPayload)
+	if !ok || capturedBodyLen < 180 || capturedBodyLen > 240 {
+		return false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(livePayload)
+	if !ok || liveBodyLen < 180 || liveBodyLen > 240 {
+		return false
+	}
+	const prefixLen = 24
+	capturedBodyEnd := 17 + capturedBodyLen
+	liveBodyEnd := 17 + liveBodyLen
+	if capturedBodyEnd > len(capturedPayload) || liveBodyEnd > len(livePayload) ||
+		capturedBodyLen < prefixLen || liveBodyLen < prefixLen {
+		return false
+	}
+	return bytes.Equal(capturedPayload[17:17+prefixLen], livePayload[17:17+prefixLen])
+}
+
+func selectedAccountMid06NoPeerResponseBurst(frames []capturedBAPFrame) bool {
+	if len(frames) != 2 {
+		return false
+	}
+	first, ok := capturedSelectedAccountResponseKind(frames[0].payload)
+	if !ok || first != 0x05 {
+		return false
+	}
+	second, ok := capturedSelectedAccountResponseKind(frames[1].payload)
+	return ok && second == 0x0b
 }
 
 func (s *captureReplaySession) selectedAccountPost25PollBurstContinuationKind(kind byte) bool {
@@ -3707,7 +4167,10 @@ func fmtSelectedAccountKinds(kinds []byte) string {
 	return strings.Join(parts, ",")
 }
 
-func selectedAccountFallbackBurstPayloadsMatch(requestKind byte, capturedPayload, livePayload []byte, hasResponseBurst bool) bool {
+func selectedAccountFallbackBurstPayloadsMatch(requestKind byte, capturedPayload, livePayload []byte, hasResponseBurst bool, strict06ResponseBurstMatch bool) bool {
+	if requestKind == 0x06 && strict06ResponseBurstMatch && capturedSelectedAccountRequestKind(capturedPayload) == 0x06 {
+		return capturedSelectedAccount06ResponseBurstPayloadsMatch(capturedPayload, livePayload)
+	}
 	if !hasResponseBurst {
 		return true
 	}
@@ -3724,6 +4187,104 @@ func selectedAccountFallbackBurstPayloadsMatch(requestKind byte, capturedPayload
 		return capturedSelectedAccountPayloadsMatch(capturedPayload, livePayload)
 	default:
 		return true
+	}
+}
+
+func capturedSelectedAccount06ResponseBurstPayloadsMatch(capturedPayload, livePayload []byte) bool {
+	return capturedSelectedAccount06PayloadsMatch(capturedPayload, livePayload)
+}
+
+func capturedSelectedAccount06PayloadsMatch(capturedPayload, livePayload []byte) bool {
+	if len(capturedPayload) < 17 || len(livePayload) < 17 {
+		return false
+	}
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x06 || capturedSelectedAccountRequestKind(livePayload) != 0x06 {
+		return false
+	}
+	if capturedSelectedAccount06BodyPayloadsMatch(capturedPayload, livePayload) {
+		return true
+	}
+	return capturedSelectedAccountLarge06PayloadsMatch(capturedPayload, livePayload)
+}
+
+func capturedSelectedAccount06BodyPayloadsMatch(capturedPayload, livePayload []byte) bool {
+	if len(capturedPayload) < 17 || len(livePayload) < 17 {
+		return false
+	}
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x06 || capturedSelectedAccountRequestKind(livePayload) != 0x06 {
+		return false
+	}
+	if !bytes.Equal(capturedPayload[8:17], livePayload[8:17]) {
+		return false
+	}
+	capturedBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(capturedPayload)
+	if !ok {
+		return false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(livePayload)
+	if !ok || liveBodyLen != capturedBodyLen {
+		return false
+	}
+	capturedBodyEnd := 17 + capturedBodyLen
+	liveBodyEnd := 17 + liveBodyLen
+	if capturedBodyEnd > len(capturedPayload) || liveBodyEnd > len(livePayload) {
+		return false
+	}
+	if len(capturedPayload)-capturedBodyEnd != len(livePayload)-liveBodyEnd {
+		return false
+	}
+	return bytes.Equal(capturedPayload[17:capturedBodyEnd], livePayload[17:liveBodyEnd])
+}
+
+func capturedSelectedAccountLarge06PayloadsMatch(capturedPayload, livePayload []byte) bool {
+	if len(capturedPayload) < 17 || len(livePayload) < 17 {
+		return false
+	}
+	if capturedSelectedAccountRequestKind(capturedPayload) != 0x06 || capturedSelectedAccountRequestKind(livePayload) != 0x06 {
+		return false
+	}
+	if !bytes.Equal(capturedPayload[8:13], livePayload[8:13]) {
+		return false
+	}
+	capturedBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(capturedPayload)
+	if !ok || capturedBodyLen < 900 || capturedBodyLen > 960 {
+		return false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(livePayload)
+	if !ok || liveBodyLen < 900 || liveBodyLen > 960 {
+		return false
+	}
+	capturedBodyEnd := 17 + capturedBodyLen
+	liveBodyEnd := 17 + liveBodyLen
+	if capturedBodyEnd+4 != len(capturedPayload) || liveBodyEnd+4 != len(livePayload) {
+		return false
+	}
+	if !selectedAccountLarge06TrailerCompatible(capturedPayload[capturedBodyEnd:], livePayload[liveBodyEnd:]) {
+		return false
+	}
+	const prefixLen = 128
+	if capturedBodyLen < prefixLen || liveBodyLen < prefixLen {
+		return false
+	}
+	return bytes.Equal(capturedPayload[17:17+prefixLen], livePayload[17:17+prefixLen])
+}
+
+func selectedAccountLarge06TrailerCompatible(capturedTrailer, liveTrailer []byte) bool {
+	if len(capturedTrailer) != 4 || len(liveTrailer) != 4 {
+		return false
+	}
+	capturedValue := binary.BigEndian.Uint32(capturedTrailer)
+	liveValue := binary.BigEndian.Uint32(liveTrailer)
+	switch capturedValue {
+	case 0x08, 0x10, 0x20:
+	default:
+		return false
+	}
+	switch liveValue {
+	case 0x08, 0x10, 0x20:
+		return true
+	default:
+		return false
 	}
 }
 
@@ -3945,6 +4506,19 @@ func (s *captureReplaySession) selectedAccountPost25PollShouldReleaseDeferredNoR
 	}
 	s.selectedAccountDeferredNoResponse24PollCount++
 	return s.selectedAccountDeferredNoResponse24PollCount >= threshold
+}
+
+func (s *captureReplaySession) selectedAccountPost25PollShouldReleaseDeferred06(eventIndex int) bool {
+	threshold := s.selectedAccountReleaseNonStatus06AfterPolls
+	if threshold <= 0 {
+		return false
+	}
+	if s.selectedAccountDeferred06EventIndex != eventIndex {
+		s.selectedAccountDeferred06EventIndex = eventIndex
+		s.selectedAccountDeferred06PollCount = 0
+	}
+	s.selectedAccountDeferred06PollCount++
+	return s.selectedAccountDeferred06PollCount >= threshold
 }
 
 func selectedAccountPost25PollFullContinuationKind(kind byte) bool {
@@ -6925,6 +7499,9 @@ func capturedSelectedAccountPayloadsMatch(capturedPayload, livePayload []byte) b
 		return false
 	}
 	if capturedSelectedAccountContentKeyedPayload(capturedPayload) || capturedSelectedAccountContentKeyedPayload(livePayload) {
+		if capturedSelectedAccountRequestKind(capturedPayload) == 0x06 {
+			return capturedSelectedAccount06PayloadsMatch(capturedPayload, livePayload)
+		}
 		if capturedSelectedAccountRequestKind(capturedPayload) == 0x25 {
 			return capturedSelectedAccount25PayloadsMatch(capturedPayload, livePayload)
 		}
@@ -7033,11 +7610,31 @@ func capturedSelectedAccount25PayloadsMatch(capturedPayload, livePayload []byte)
 	if capturedBodyLen < 16 {
 		return true
 	}
-	if !bytes.Equal(capturedPayload[17:25], livePayload[17:25]) {
-		return false
-	}
-	return bytes.Equal(capturedPayload[33:capturedBodyEnd], livePayload[33:liveBodyEnd]) &&
+	capturedBody := capturedSelectedAccount25NormalizedBody(capturedPayload[17:capturedBodyEnd])
+	liveBody := capturedSelectedAccount25NormalizedBody(livePayload[17:liveBodyEnd])
+	return bytes.Equal(capturedBody, liveBody) &&
 		bytes.Equal(capturedPayload[capturedBodyEnd:], livePayload[liveBodyEnd:])
+}
+
+func capturedSelectedAccount25NormalizedBody(body []byte) []byte {
+	out := append([]byte(nil), body...)
+	for _, span := range [][2]int{
+		{8, 16},
+		{526, 535},
+		{562, 576},
+		{981, 990},
+		{1279, 1292},
+	} {
+		start, end := span[0], span[1]
+		if start >= len(out) {
+			continue
+		}
+		if end > len(out) {
+			end = len(out)
+		}
+		clear(out[start:end])
+	}
+	return out
 }
 
 func capturedSelectedAccount25PostProbePayloadsMatch(capturedPayload, livePayload []byte) bool {
@@ -7575,6 +8172,8 @@ func capturedClientAllowsEmptyPayloadContextShift(clientID uint16) bool {
 
 func capturedClientAllowsPayloadContextShift(clientID uint16, capturedPayload, livePayload []byte) bool {
 	switch clientID {
+	case 0x0c:
+		return accountRootKeyPayloadsMatch(capturedPayload, livePayload)
 	case 0x17:
 		return len(capturedPayload) == identityLookupRequestLen &&
 			len(livePayload) == identityLookupRequestLen &&
@@ -7587,6 +8186,28 @@ func capturedClientAllowsPayloadContextShift(clientID uint16, capturedPayload, l
 	default:
 		return false
 	}
+}
+
+func accountRootKeyPayloadsMatch(capturedPayload, livePayload []byte) bool {
+	if len(capturedPayload) != len(livePayload) {
+		return false
+	}
+	if bytes.Equal(capturedPayload, livePayload) {
+		return true
+	}
+	return bytes.Equal(normalizedAccountRootKeyPayload(capturedPayload), normalizedAccountRootKeyPayload(livePayload))
+}
+
+func normalizedAccountRootKeyPayload(payload []byte) []byte {
+	out := append([]byte(nil), payload...)
+	for offset := 0; offset+8 <= len(out); offset++ {
+		if out[offset] != 0x40 || out[offset+1] != 0x00 {
+			continue
+		}
+		clear(out[offset+2 : offset+8])
+		offset += 7
+	}
+	return out
 }
 
 func capturedTwoARequestSubtype(payload []byte) byte {
@@ -7647,6 +8268,145 @@ func (s *captureReplaySession) noteLiveSelectedAccountServiceToken(clientID uint
 	}
 }
 
+func (s *captureReplaySession) noteLiveSelectedAccountSetupRequest(clientID uint16, payload []byte) {
+	if clientID != 0x08 || capturedSelectedAccountRequestKind(payload) != 0x03 {
+		return
+	}
+	if len(s.selectedAccountLiveSetupRequest) == 0 {
+		s.selectedAccountLiveSetupRequest = append([]byte(nil), payload...)
+	}
+	if len(s.selectedAccountCapturedSetupRequest) == 0 {
+		if captured, ok := s.selectedAccountSetupRequest(); ok {
+			s.selectedAccountCapturedSetupRequest = captured
+		}
+	}
+}
+
+func (s *captureReplaySession) noteLiveAccountIdentity(clientID uint16, payload []byte) {
+	if len(s.liveAccountIdentity) != 0 {
+		return
+	}
+	if identity, ok := liveAccountIdentityFromClientPayload(clientID, payload); ok {
+		s.liveAccountIdentity = append([]byte(nil), identity...)
+	}
+	if len(s.capturedAccountIdentity) == 0 {
+		if captured, ok := s.accountIdentity(); ok {
+			s.capturedAccountIdentity = captured
+		}
+	}
+}
+
+func (s *captureReplaySession) selectedAccountSetupRequest() ([]byte, bool) {
+	if request, ok := capturedSelectedAccountSetupRequest(s.conn); ok {
+		return request, true
+	}
+	if s.capture == nil {
+		return nil, false
+	}
+	for i := range s.capture.connections {
+		request, ok := capturedSelectedAccountSetupRequest(&s.capture.connections[i])
+		if ok {
+			return request, true
+		}
+	}
+	return nil, false
+}
+
+func (s *captureReplaySession) accountIdentity() ([]byte, bool) {
+	if len(s.capturedAccountIdentity) == 6 && !capturedAllZeroBytes(s.capturedAccountIdentity) {
+		return append([]byte(nil), s.capturedAccountIdentity...), true
+	}
+	if identity, ok := capturedAccountIdentityFromSetupRequest(s.selectedAccountCapturedSetupRequest); ok {
+		return identity, true
+	}
+	if request, ok := s.selectedAccountSetupRequest(); ok {
+		if identity, ok := capturedAccountIdentityFromSetupRequest(request); ok {
+			return identity, true
+		}
+	}
+	if s.conn != nil {
+		if identity, ok := capturedAccountIdentityFromConnection(s.conn); ok {
+			return identity, true
+		}
+	}
+	if s.capture == nil {
+		return nil, false
+	}
+	for i := range s.capture.connections {
+		if identity, ok := capturedAccountIdentityFromConnection(&s.capture.connections[i]); ok {
+			return identity, true
+		}
+	}
+	return nil, false
+}
+
+func (s *captureReplaySession) accountIdentityRewritePair() ([]byte, []byte, bool) {
+	captured, ok := s.accountIdentity()
+	if !ok {
+		return nil, nil, false
+	}
+	live, ok := s.liveAccountIdentityForRewrite()
+	if !ok {
+		return nil, nil, false
+	}
+	if len(live) != len(captured) || len(live) != 6 || bytes.Equal(captured, live) || capturedAllZeroBytes(captured) {
+		return nil, nil, false
+	}
+	return captured, live, true
+}
+
+func (s *captureReplaySession) liveAccountIdentityForRewrite() ([]byte, bool) {
+	live := s.liveAccountIdentity
+	if len(live) == 0 {
+		if identity, ok := liveAccountIdentityFromSetupRequest(s.selectedAccountLiveSetupRequest); ok {
+			live = identity
+		}
+	}
+	if len(live) != 6 {
+		return nil, false
+	}
+	return append([]byte(nil), live...), true
+}
+
+func (s *captureReplaySession) accountRootKeyRewritePair(id uint16, payload []byte) ([]byte, []byte, bool) {
+	live, ok := s.liveAccountIdentityForRewrite()
+	if !ok || !capturedAllZeroBytes(live) {
+		return nil, nil, false
+	}
+	captured, ok := capturedAccountRootIdentityFromPayload(payload, id == 0x0b && generatedCompletionResponseToken(payload) == 0x01f7)
+	if !ok || capturedAllZeroBytes(captured) || bytes.Equal(captured, live) {
+		return nil, nil, false
+	}
+	return captured, live, true
+}
+
+type captureReplayIdentityRewritePair struct {
+	captured []byte
+	live     []byte
+}
+
+func (s *captureReplaySession) resourceIdentityRewritePairs(id uint16, payload []byte, includeAccountRoot bool) []captureReplayIdentityRewritePair {
+	var pairs []captureReplayIdentityRewritePair
+	if captured, live, ok := s.accountIdentityRewritePair(); ok {
+		pairs = appendUniqueCaptureReplayIdentityRewritePair(pairs, captured, live)
+	}
+	if includeAccountRoot && (id == 0x7b || id == 0x18) {
+		if captured, live, ok := s.accountRootKeyRewritePair(id, payload); ok {
+			pairs = appendUniqueCaptureReplayIdentityRewritePair(pairs, captured, live)
+		}
+	}
+	return pairs
+}
+
+func appendUniqueCaptureReplayIdentityRewritePair(pairs []captureReplayIdentityRewritePair, captured, live []byte) []captureReplayIdentityRewritePair {
+	for _, pair := range pairs {
+		if bytes.Equal(pair.captured, captured) && bytes.Equal(pair.live, live) {
+			return pairs
+		}
+	}
+	return append(pairs, captureReplayIdentityRewritePair{captured: captured, live: live})
+}
+
 func (s *captureReplaySession) selectedAccountTokenRewritePair(frame capturedBAPFrame) ([]byte, []byte, bool) {
 	if len(frame.selectedAccountCapturedRequest) >= 8 && len(frame.selectedAccountLiveRequest) >= 8 {
 		captured := capturedSelectedAccountServiceTokenFromPayload(frame.selectedAccountCapturedRequest)
@@ -7667,6 +8427,142 @@ func selectedAccountTokensCanRewrite(capturedToken, liveToken []byte) bool {
 		!bytes.Equal(capturedToken, liveToken) &&
 		!capturedAllZeroBytes(capturedToken) &&
 		!capturedAllZeroBytes(liveToken)
+}
+
+func capturedSelectedAccountSetupRequest(conn *capturedBAPConnection) ([]byte, bool) {
+	if conn == nil {
+		return nil, false
+	}
+	for _, frame := range conn.clientFrames {
+		if frame.id != 0x08 || capturedSelectedAccountRequestKind(frame.payload) != 0x03 {
+			continue
+		}
+		return append([]byte(nil), frame.payload...), true
+	}
+	return nil, false
+}
+
+func capturedAccountIdentityFromConnection(conn *capturedBAPConnection) ([]byte, bool) {
+	if conn == nil {
+		return nil, false
+	}
+	for _, frame := range conn.clientFrames {
+		if identity, ok := liveAccountIdentityFromClientPayload(frame.id, frame.payload); ok && !capturedAllZeroBytes(identity) {
+			return append([]byte(nil), identity...), true
+		}
+	}
+	for _, frame := range conn.clientFrames {
+		if identity, ok := capturedAccountIdentityFromSetupRequest(frame.payload); ok && !capturedAllZeroBytes(identity) {
+			return identity, true
+		}
+	}
+	return nil, false
+}
+
+func liveAccountIdentityFromClientPayload(clientID uint16, payload []byte) ([]byte, bool) {
+	switch clientID {
+	case 0x12e:
+		if len(payload) < 32 {
+			return nil, false
+		}
+		return append([]byte(nil), payload[26:32]...), true
+	case 0x08:
+		return liveAccountIdentityFromSetupRequest(payload)
+	default:
+		return nil, false
+	}
+}
+
+func liveAccountIdentityFromSetupRequest(payload []byte) ([]byte, bool) {
+	if capturedSelectedAccountRequestKind(payload) != 0x03 {
+		return nil, false
+	}
+	bodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	if !ok || len(payload) < 17+bodyLen {
+		return nil, false
+	}
+	body := payload[17 : 17+bodyLen]
+	if len(body) < 0x16 {
+		return nil, false
+	}
+	return append([]byte(nil), body[0x10:0x16]...), true
+}
+
+func capturedAccountIdentityFromSetupRequest(payload []byte) ([]byte, bool) {
+	identity, ok := liveAccountIdentityFromSetupRequest(payload)
+	if !ok || capturedAllZeroBytes(identity) {
+		return nil, false
+	}
+	return identity, true
+}
+
+func capturedAccountRootIdentityFromPayload(payload []byte, allowBitPacked bool) ([]byte, bool) {
+	if list, err := ParseResourceListPayload(payload); err == nil {
+		if identity, ok := capturedAccountRootIdentityFromResourceList(list); ok {
+			return identity, true
+		}
+	}
+	for offset := 0; offset+8 <= len(payload); offset++ {
+		key := binary.BigEndian.Uint64(payload[offset : offset+8])
+		if identity, ok := capturedAccountRootIdentityFromKey(key); ok {
+			return identity, true
+		}
+	}
+	if allowBitPacked {
+		return capturedAccountRootIdentityFromBitPackedPayload(payload)
+	}
+	return nil, false
+}
+
+func capturedAccountRootIdentityFromBitPackedPayload(payload []byte) ([]byte, bool) {
+	totalBits := len(payload) * 8
+	for bitOffset := 0; bitOffset+64 <= totalBits; bitOffset++ {
+		var key uint64
+		for i := 0; i < 64; i++ {
+			key <<= 1
+			if bitAt(payload, bitOffset+i) != 0 {
+				key |= 1
+			}
+		}
+		if identity, ok := capturedAccountRootIdentityFromKey(key); ok {
+			return identity, true
+		}
+	}
+	return nil, false
+}
+
+func generatedCompletionResponseToken(payload []byte) uint16 {
+	if len(payload) < 4 || binary.BigEndian.Uint16(payload[:2]) != 0x00c8 {
+		return 0
+	}
+	return binary.BigEndian.Uint16(payload[2:4])
+}
+
+func capturedAccountRootIdentityFromResourceList(list ResourceList) ([]byte, bool) {
+	for _, parent := range list.Parents {
+		if identity, ok := capturedAccountRootIdentityFromKey(parent.Key); ok {
+			return identity, true
+		}
+		for _, child := range parent.Children {
+			if identity, ok := capturedAccountRootIdentityFromKey(child.Key); ok {
+				return identity, true
+			}
+		}
+	}
+	return nil, false
+}
+
+func capturedAccountRootIdentityFromKey(key uint64) ([]byte, bool) {
+	if key>>48 != 0x4000 {
+		return nil, false
+	}
+	var encoded [8]byte
+	binary.BigEndian.PutUint64(encoded[:], key)
+	identity := encoded[2:]
+	if capturedAllZeroBytes(identity) {
+		return nil, false
+	}
+	return append([]byte(nil), identity...), true
 }
 
 func capturedSelectedAccountServiceToken(conn *capturedBAPConnection) ([]byte, bool) {
@@ -7999,6 +8895,7 @@ func (s *Server) sendCaptureReplayClearResponse(conn net.Conn, remote string, st
 		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
 		return false
 	}
+	s.traceFrame(state, "server_to_client", 2, frame.id, frame.context, payload)
 	state.recordServerMessage(frame.id)
 	slog.Info("bap capture replay clear sent",
 		"remote", remote,
@@ -8076,6 +8973,7 @@ func (s *Server) sendCaptureReplayLoginResponse(conn net.Conn, remote string, st
 		slog.Warn("bap capture replay clear write failed", "remote", remote, "id", frame.id, "err", err)
 		return false
 	}
+	s.traceFrame(state, "server_to_client", 2, frame.id, context, payload)
 	state.crypto = crypto
 	state.cryptoReady = true
 	state.recordServerMessage(frame.id)
@@ -8107,6 +9005,9 @@ func clearBAPMessage(msgID uint16, context uint32, payload []byte) []byte {
 }
 
 func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote string, state *bapConnState, clientID uint16, context uint32, payload []byte) bool {
+	if s.maybeHandleDemoVaultCapturedWeaponTransfer(conn, remote, state, clientID, context, payload) {
+		return true
+	}
 	frames, ok := state.replay.framesForClient(clientID, context, payload)
 	if !ok {
 		logArgs := []any{
@@ -8126,6 +9027,7 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 			"name", bapMessageName(clientID),
 			"context", context,
 		)
+		s.maybeSendDemoVaultCapturedWeaponMarker(conn, remote, state, clientID, payload)
 		return true
 	}
 
@@ -8146,6 +9048,7 @@ func (s *Server) sendCaptureReplayEncryptedResponses(conn net.Conn, remote strin
 		return false
 	}
 	s.maybeHandleDeferredEndpointLaunchTail(conn, remote, state, clientID, payload)
+	s.maybeSendDemoVaultCapturedWeaponMarker(conn, remote, state, clientID, payload)
 	return true
 }
 
@@ -8202,8 +9105,10 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 			continue
 		}
 		payload, rewrittenSelectedAccount := s.rewriteCaptureReplaySelectedAccountPayloads(state, frame, payload)
+		payload, rewrittenResourceIdentity := s.rewriteCaptureReplayResourcePayloads(state, frame, payload)
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
+		payload, rewrittenDemoVaultItemKind := s.rewriteDemoVaultCapturedWeaponItemKind(frame, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay encrypted build failed", "remote", remote, "id", frame.id, "err", err)
@@ -8213,6 +9118,7 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 			slog.Warn("bap capture replay encrypted write failed", "remote", remote, "id", frame.id, "err", err)
 			return false
 		}
+		s.traceFrame(state, "server_to_client", 1, frame.id, frame.context, payload)
 		state.recordServerMessage(frame.id)
 		state.noteCapturedServerFrame(frame)
 		logArgs := []any{
@@ -8225,8 +9131,11 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 			"payload_head", payloadHeadHex(payload, 16),
 			"payload_tail", payloadTailHex(payload, 16),
 			"selected_account_rewritten", rewrittenSelectedAccount,
+			"resource_identity_rewritten", rewrittenResourceIdentity,
 			"activity_endpoint_rewritten", rewrittenActivityEndpoint,
 			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
+			"demo_vault_item_kind_rewritten", rewrittenDemoVaultItemKind,
+			"demo_vault_item_kind", s.ReplayDemoVaultItemKindOverride,
 			"send_reason", reason,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
@@ -8255,15 +9164,50 @@ func (s *Server) rewriteCaptureReplaySelectedAccountPayloads(state *bapConnState
 		payload = rewrittenPayload
 		rewrittenSelectedAccount = true
 	}
-	if rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountSetupDerivedPayload(frame.id, payload, frame.selectedAccountCapturedRequest, frame.selectedAccountLiveRequest); rewritten {
-		payload = rewrittenPayload
-		rewrittenSelectedAccount = true
+	if selectedAccountRewriteModeUsesRequestSpans(s.ReplaySelectedAccountRewriteMode) {
+		rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountSetupDerivedPayload(frame.id, payload, frame.selectedAccountCapturedRequest, frame.selectedAccountLiveRequest)
+		if rewritten {
+			payload = rewrittenPayload
+			rewrittenSelectedAccount = true
+		}
+	}
+	rewriteMode := normalizeSelectedAccountRewriteMode(s.ReplaySelectedAccountRewriteMode)
+	if selectedAccountRewriteModeUsesSetupIdentityRewrite(rewriteMode) && state != nil && state.replay != nil {
+		rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountSetupIdentityPayload(
+			frame.id,
+			payload,
+			state.replay.selectedAccountCapturedSetupRequest,
+			state.replay.selectedAccountLiveSetupRequest,
+			rewriteMode,
+		)
+		if rewritten {
+			payload = rewrittenPayload
+			rewrittenSelectedAccount = true
+		}
+		if rewriteMode == selectedAccountRewriteModeRequestSpansZeroIdentity {
+			rewrittenPayload, rewritten = state.replay.rewriteCaptureReplaySelectedAccountIdentityBits(frame.id, payload)
+			if rewritten {
+				payload = rewrittenPayload
+				rewrittenSelectedAccount = true
+			}
+		}
 	}
 	if rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccount30StatusPayload(frame.id, payload, frame.selectedAccountCapturedRequest, frame.selectedAccountLiveRequest, s.ReplaySelectedAccount30StatusRewriteMode); rewritten {
 		payload = rewrittenPayload
 		rewrittenSelectedAccount = true
 	}
 	return payload, rewrittenSelectedAccount
+}
+
+func (s *Server) rewriteCaptureReplayResourcePayloads(state *bapConnState, frame capturedBAPFrame, payload []byte) ([]byte, bool) {
+	if !selectedAccountRewriteModeUsesResourceIdentityRewrite(s.ReplaySelectedAccountRewriteMode) || state == nil || state.replay == nil {
+		return payload, false
+	}
+	includeAccountRoot := state.activityReplay
+	if !includeAccountRoot && s.ReplayCoordinator != nil && s.ReplayCoordinator.activityReplayStartedForRootRewrite(state) {
+		includeAccountRoot = true
+	}
+	return state.replay.rewriteCaptureReplayResourceIdentityBits(frame.id, payload, includeAccountRoot)
 }
 
 func (s *Server) maybeHandleDeferredEndpointLaunchTail(conn net.Conn, remote string, state *bapConnState, clientID uint16, payload []byte) {
@@ -8542,7 +9486,7 @@ func rewriteCaptureReplaySelectedAccountPayload(id uint16, payload, capturedRequ
 		}
 		return out, true
 	}
-	if rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest, selectedAccountRequestRewriteSpans(capturedRequest, liveRequest), payload) {
+	if rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest, selectedAccountRequestRewriteSpans(capturedRequest, liveRequest, mode), payload) {
 		rewritten = true
 	}
 	if !rewritten {
@@ -8625,6 +9569,128 @@ func rewriteCaptureReplaySelectedAccountSetupDerivedPayload(id uint16, payload, 
 		return payload, false
 	}
 	return out, true
+}
+
+func rewriteCaptureReplaySelectedAccountSetupIdentityPayload(id uint16, payload, capturedRequest, liveRequest []byte, mode string) ([]byte, bool) {
+	if id != 0x09 || len(capturedRequest) == 0 || len(liveRequest) == 0 {
+		return payload, false
+	}
+	_, bodyStart, bodyEnd, ok := capturedSelectedAccountResponseBodyRange(payload)
+	if !ok {
+		return payload, false
+	}
+	spans := selectedAccountSetupIdentityRewriteSpans(capturedRequest, liveRequest, mode)
+	if len(spans) == 0 {
+		return payload, false
+	}
+	out := append([]byte(nil), payload...)
+	if !rewriteSelectedAccountRequestSpansInRange(out[bodyStart:bodyEnd], capturedRequest, liveRequest, spans) {
+		return payload, false
+	}
+	return out, true
+}
+
+func (s *captureReplaySession) rewriteCaptureReplaySelectedAccountIdentityBits(id uint16, payload []byte) ([]byte, bool) {
+	if id != 0x09 || s == nil {
+		return payload, false
+	}
+	_, bodyStart, bodyEnd, ok := capturedSelectedAccountResponseBodyRange(payload)
+	if !ok {
+		return payload, false
+	}
+	captured, live, ok := s.accountIdentityRewritePair()
+	if !ok {
+		return payload, false
+	}
+	out := append([]byte(nil), payload...)
+	if !replaceAllEqualLengthBits(out[bodyStart:bodyEnd], captured, live) {
+		return payload, false
+	}
+	return out, true
+}
+
+func (s *captureReplaySession) rewriteCaptureReplayResourceIdentityBits(id uint16, payload []byte, includeAccountRoot bool) ([]byte, bool) {
+	if s == nil {
+		return payload, false
+	}
+	pairs := s.resourceIdentityRewritePairs(id, payload, includeAccountRoot)
+	if len(pairs) == 0 {
+		return payload, false
+	}
+	if id == 0x0b || id == 0x18 {
+		out := append([]byte(nil), payload...)
+		rewritten := false
+		for _, pair := range pairs {
+			if replaceAllEqualLength(out, pair.captured, pair.live) {
+				rewritten = true
+			}
+			if replaceAllEqualLengthBits(out, pair.captured, pair.live) {
+				rewritten = true
+			}
+		}
+		if rewritten {
+			return out, true
+		}
+		return payload, false
+	}
+	if id != 0x7b {
+		return payload, false
+	}
+	out := append([]byte(nil), payload...)
+	rewritten := false
+	for _, pair := range pairs {
+		if replaceAllEqualLength(out, pair.captured, pair.live) {
+			rewritten = true
+		}
+	}
+	list, err := ParseResourceListPayload(out)
+	if err != nil {
+		if rewritten {
+			return out, true
+		}
+		return payload, false
+	}
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for _, pair := range pairs {
+			if key, ok := rewriteResourceIdentityKey(parent.Key, pair.captured, pair.live); ok {
+				parent.Key = key
+				rewritten = true
+			}
+		}
+		for childIndex := range list.Parents[parentIndex].Children {
+			child := &parent.Children[childIndex]
+			for _, pair := range pairs {
+				if key, ok := rewriteResourceIdentityKey(child.Key, pair.captured, pair.live); ok {
+					child.Key = key
+					rewritten = true
+				}
+				if replaceAllEqualLengthBits(child.Body, pair.captured, pair.live) {
+					rewritten = true
+				}
+			}
+		}
+	}
+	if !rewritten {
+		return payload, false
+	}
+	out, err = list.MarshalPayload()
+	if err != nil {
+		return payload, false
+	}
+	return out, true
+}
+
+func rewriteResourceIdentityKey(key uint64, captured, live []byte) (uint64, bool) {
+	if len(captured) == 0 || len(captured) != len(live) || len(captured) > 8 || bytes.Equal(captured, live) {
+		return key, false
+	}
+	var encoded [8]byte
+	binary.BigEndian.PutUint64(encoded[:], key)
+	if !replaceAllEqualLength(encoded[:], captured, live) {
+		return key, false
+	}
+	return binary.BigEndian.Uint64(encoded[:]), true
 }
 
 func selectedAccountSetupDerivedRewritePairs(responseKind uint32, capturedRequest, liveRequest []byte) []selectedAccountSetupDerivedRewrite {
@@ -8724,15 +9790,22 @@ func selectedAccountFixedWidthBigInt(n *big.Int, outLen int) []byte {
 }
 
 func rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest []byte, spans []selectedAccountDiffSpan, payload []byte) bool {
-	rewritten := false
 	searchStart := selectedAccountResponseRequestSpanSearchStart(payload)
+	return rewriteSelectedAccountRequestSpansInRange(out[searchStart:], capturedRequest, liveRequest, spans)
+}
+
+func rewriteSelectedAccountRequestSpansInRange(out, capturedRequest, liveRequest []byte, spans []selectedAccountDiffSpan) bool {
+	rewritten := false
 	for _, span := range spans {
 		oldValue := capturedRequest[span.start:span.end]
 		newValue := liveRequest[span.start:span.end]
 		if len(oldValue) < 4 || bytes.Equal(oldValue, newValue) || capturedAllZeroBytes(oldValue) {
 			continue
 		}
-		for search := searchStart; search+len(oldValue) <= len(out); {
+		if capturedAllZeroBytes(newValue) && !span.allowZeroLive {
+			continue
+		}
+		for search := 0; search+len(oldValue) <= len(out); {
 			index := bytes.Index(out[search:], oldValue)
 			if index < 0 {
 				break
@@ -8761,6 +9834,12 @@ func normalizeSelectedAccountRewriteMode(mode string) string {
 	switch strings.TrimSpace(mode) {
 	case "", selectedAccountRewriteModeRequestSpans:
 		return selectedAccountRewriteModeRequestSpans
+	case selectedAccountRewriteModeRequestSpansZeroIdentity:
+		return selectedAccountRewriteModeRequestSpansZeroIdentity
+	case selectedAccountRewriteModeRequestSpansZeroSetupIdentity:
+		return selectedAccountRewriteModeRequestSpansZeroSetupIdentity
+	case selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		return selectedAccountRewriteModeRequestSpansPreserveSetupIdentity
 	case selectedAccountRewriteModeSessionID:
 		return selectedAccountRewriteModeSessionID
 	case selectedAccountRewriteModeJoinResult:
@@ -8771,6 +9850,33 @@ func normalizeSelectedAccountRewriteMode(mode string) string {
 		return selectedAccountRewriteModeOff
 	default:
 		return selectedAccountRewriteModeRequestSpans
+	}
+}
+
+func selectedAccountRewriteModeUsesRequestSpans(mode string) bool {
+	switch normalizeSelectedAccountRewriteMode(mode) {
+	case selectedAccountRewriteModeRequestSpans, selectedAccountRewriteModeRequestSpansZeroIdentity, selectedAccountRewriteModeRequestSpansZeroSetupIdentity, selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		return true
+	default:
+		return false
+	}
+}
+
+func selectedAccountRewriteModeUsesSetupIdentityRewrite(mode string) bool {
+	switch normalizeSelectedAccountRewriteMode(mode) {
+	case selectedAccountRewriteModeRequestSpansZeroIdentity, selectedAccountRewriteModeRequestSpansZeroSetupIdentity, selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		return true
+	default:
+		return false
+	}
+}
+
+func selectedAccountRewriteModeUsesResourceIdentityRewrite(mode string) bool {
+	switch normalizeSelectedAccountRewriteMode(mode) {
+	case selectedAccountRewriteModeRequestSpansZeroIdentity, selectedAccountRewriteModeRequestSpansZeroSetupIdentity, selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		return true
+	default:
+		return false
 	}
 }
 
@@ -8802,7 +9908,7 @@ func selectedAccountSessionIDRewriteSpans(capturedRequest, liveRequest []byte) [
 	return []selectedAccountDiffSpan{{start: 21, end: 25}}
 }
 
-func selectedAccountRequestRewriteSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {
+func selectedAccountRequestRewriteSpans(capturedRequest, liveRequest []byte, mode string) []selectedAccountDiffSpan {
 	if len(capturedRequest) != len(liveRequest) {
 		return nil
 	}
@@ -8814,35 +9920,92 @@ func selectedAccountRequestRewriteSpans(capturedRequest, liveRequest []byte) []s
 	if capturedSelectedAccountRequestKind(capturedRequest) != 0x03 || capturedSelectedAccountRequestKind(liveRequest) != 0x03 {
 		return nil
 	}
-	spans := selectedAccountRequestDiffSpans(capturedRequest, liveRequest)
-	spans = append(spans, selectedAccountSessionIDRewriteSpans(capturedRequest, liveRequest)...)
-	spans = append(spans, selectedAccountLongZeroRunRewriteSpans(capturedRequest, liveRequest, spans)...)
+	return selectedAccountSetupLiveMirrorSpans(capturedRequest, liveRequest, mode)
+}
+
+func selectedAccountSetupLiveMirrorSpans(capturedRequest, liveRequest []byte, mode string) []selectedAccountDiffSpan {
+	// These are the setup request byte ranges that vary across confirmed solo
+	// hardware captures. Other setup differences seen from RPCS3 look like
+	// local profile/identity fields and should not be mirrored into join_result.
+	allowed := []selectedAccountDiffSpan{
+		{start: 21, end: 25},   // body +0x04
+		{start: 28, end: 33},   // body +0x0b
+		{start: 41, end: 49},   // body +0x18
+		{start: 65, end: 73},   // body +0x30
+		{start: 226, end: 235}, // body +0xd1
+	}
+	switch normalizeSelectedAccountRewriteMode(mode) {
+	case selectedAccountRewriteModeRequestSpansZeroIdentity:
+		allowed = append(allowed,
+			selectedAccountDiffSpan{start: 33, end: 41, allowZeroLive: true},   // body +0x10
+			selectedAccountDiffSpan{start: 241, end: 249, allowZeroLive: true}, // body +0xe0
+		)
+	case selectedAccountRewriteModeRequestSpansZeroSetupIdentity:
+		allowed = append(allowed,
+			selectedAccountDiffSpan{start: 33, end: 41, allowZeroLive: true}, // body +0x10
+		)
+	case selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		allowed = append(allowed,
+			selectedAccountDiffSpan{start: 241, end: 249, allowZeroLive: true}, // body +0xe0
+		)
+	}
+	var spans []selectedAccountDiffSpan
+	for _, allowedSpan := range allowed {
+		if allowedSpan.start < 0 || allowedSpan.end > len(capturedRequest) || allowedSpan.end > len(liveRequest) {
+			continue
+		}
+		if bytes.Equal(capturedRequest[allowedSpan.start:allowedSpan.end], liveRequest[allowedSpan.start:allowedSpan.end]) {
+			continue
+		}
+		spans = append(spans, allowedSpan)
+	}
 	return spans
 }
 
-func selectedAccountLongZeroRunRewriteSpans(capturedRequest, liveRequest []byte, spans []selectedAccountDiffSpan) []selectedAccountDiffSpan {
-	const minZeroRunLen = 5
-	var out []selectedAccountDiffSpan
-	for _, span := range spans {
-		for i := span.start; i < span.end; {
-			if liveRequest[i] != 0 {
-				i++
-				continue
-			}
-			start := i
-			for i < span.end && liveRequest[i] == 0 {
-				i++
-			}
-			if i-start < minZeroRunLen {
-				continue
-			}
-			if capturedAllZeroBytes(capturedRequest[start:i]) {
-				continue
-			}
-			out = append(out, selectedAccountDiffSpan{start: start, end: i})
-		}
+func selectedAccountSetupIdentityRewriteSpans(capturedRequest, liveRequest []byte, mode string) []selectedAccountDiffSpan {
+	if len(capturedRequest) != len(liveRequest) {
+		return nil
 	}
-	return out
+	if capturedSelectedAccountRequestKind(capturedRequest) != 0x03 || capturedSelectedAccountRequestKind(liveRequest) != 0x03 {
+		return nil
+	}
+	var candidates []selectedAccountDiffSpan
+	switch normalizeSelectedAccountRewriteMode(mode) {
+	case selectedAccountRewriteModeRequestSpansZeroIdentity:
+		candidates = []selectedAccountDiffSpan{
+			{
+				start:         33,
+				end:           41,
+				allowZeroLive: true,
+			},
+			{start: 241, end: 249, allowZeroLive: true}, // setup body +0xe0: related identity tail.
+			{start: 243, end: 249, allowZeroLive: true}, // setup body +0xe2: packed six-byte identity tail used in status rows.
+		}
+	case selectedAccountRewriteModeRequestSpansZeroSetupIdentity:
+		candidates = []selectedAccountDiffSpan{{
+			start:         33,
+			end:           41,
+			allowZeroLive: true,
+		}}
+	case selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
+		candidates = []selectedAccountDiffSpan{
+			{start: 241, end: 249, allowZeroLive: true}, // setup body +0xe0: related identity tail.
+			{start: 243, end: 249, allowZeroLive: true}, // setup body +0xe2: packed six-byte identity tail used in status rows.
+		}
+	default:
+		return nil
+	}
+	var spans []selectedAccountDiffSpan
+	for _, candidate := range candidates {
+		if candidate.start < 0 || candidate.end > len(capturedRequest) || candidate.end > len(liveRequest) {
+			continue
+		}
+		if bytes.Equal(capturedRequest[candidate.start:candidate.end], liveRequest[candidate.start:candidate.end]) {
+			continue
+		}
+		spans = append(spans, candidate)
+	}
+	return spans
 }
 
 func replaceAllEqualLength(buf, oldValue, newValue []byte) bool {
@@ -8863,9 +10026,57 @@ func replaceAllEqualLength(buf, oldValue, newValue []byte) bool {
 	return replaced
 }
 
+func replaceAllEqualLengthBits(buf, oldValue, newValue []byte) bool {
+	if len(oldValue) == 0 || len(oldValue) != len(newValue) || bytes.Equal(oldValue, newValue) {
+		return false
+	}
+	patternBits := len(oldValue) * 8
+	totalBits := len(buf) * 8
+	replaced := false
+	for bitOffset := 0; bitOffset+patternBits <= totalBits; {
+		if bitRangeEqual(buf, bitOffset, oldValue, patternBits) {
+			writeBits(buf, bitOffset, newValue, patternBits)
+			bitOffset += patternBits
+			replaced = true
+			continue
+		}
+		bitOffset++
+	}
+	return replaced
+}
+
+func bitRangeEqual(buf []byte, bitOffset int, pattern []byte, patternBits int) bool {
+	for i := 0; i < patternBits; i++ {
+		if bitAt(buf, bitOffset+i) != bitAt(pattern, i) {
+			return false
+		}
+	}
+	return true
+}
+
+func writeBits(buf []byte, bitOffset int, pattern []byte, patternBits int) {
+	for i := 0; i < patternBits; i++ {
+		setBit(buf, bitOffset+i, bitAt(pattern, i))
+	}
+}
+
+func bitAt(buf []byte, bitOffset int) byte {
+	return (buf[bitOffset/8] >> (7 - uint(bitOffset%8))) & 1
+}
+
+func setBit(buf []byte, bitOffset int, value byte) {
+	mask := byte(1 << (7 - uint(bitOffset%8)))
+	if value == 0 {
+		buf[bitOffset/8] &^= mask
+		return
+	}
+	buf[bitOffset/8] |= mask
+}
+
 type selectedAccountDiffSpan struct {
-	start int
-	end   int
+	start         int
+	end           int
+	allowZeroLive bool
 }
 
 func selectedAccountRequestDiffSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {

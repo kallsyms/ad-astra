@@ -183,6 +183,64 @@ Khvostov pickup. These are good differential seeds, but field-level generation
 still depends on decoding the underlying schema paths rather than copying raw
 byte offsets.
 
+## Khvostov Runtime Item Row
+
+The vault demo that rendered on hardware used the captured weapon runtime key
+`0x60000019d4579372`. The associated initial inventory row is the 155-byte p4
+child `0x0eb6ac38` from `captures/ps3/traffic/20260609-154432`, not a row sent
+during the vault-open interaction. The vault interaction itself sends compact
+container deltas in `b5df2907`/`eb4b8439`.
+
+Decoding the 155-byte item row with handle `0x80801732` on the 1.24 ELF decodes
+the leading fixed fields as runtime state, not visible weapon stats:
+
+- `root.0 = 0x60000019d4579372`, the runtime item instance key, bit-packed with
+  a presence bit at the start of the body.
+- `root.2` decodes small state-like values `1`, `1`, and `0`.
+- `root.3` decodes signed value `3598` from raw `0x8e0e`; this same `0x8e0e`
+  appears in the gun vault-transfer request tail. Package inspection maps the
+  same integer directly to Tiger tag `0x80aa8e0e`:
+  `ps3_globals_0154_0.pkg`, package `0x0154`, entry/index `0x0e0e`/`3598`.
+  Treat this as an item-kind/static-definition reference, not an attack/stat
+  value.
+- The same compact `0x8e0e` also appears in bit-packed item-reference fields
+  inside p4 `b5df2907` and `eb4b8439` container/summary rows, immediately before
+  runtime item key `0x60000019d4579372`. These references are separate from the
+  primary `0x0eb6ac38` runtime row field and must be kept coherent when probing
+  adjacent item-kind values.
+- Later decoded values are mostly zero/default/sentinel-like values such as
+  `-1`, `0xfd`, `0xfb`, and `0xf7`. The current decoder still leaves trailing
+  generated/repeated bits undecoded.
+
+The visible Khvostov stats reported from the UI, attack `5`, magazine `25`,
+rate of fire about `60`, impact `20`, range `10`, stability `30`, and reload
+`50`, do not line up as byte-aligned or common biased integer fields in the
+captured item row or the replayed `b5df2907`/`eb4b8439` vault deltas. The only
+byte-aligned match in the item row is `0x1e` at offset `0x10`, but every
+`0x0eb6ac38` row in the same inventory snapshot has that same byte, so it is
+not Khvostov-specific stability.
+
+Package-side inspection gives the current static-definition path:
+
+- Public/API Khvostov hash `481987224`/`0x1cba8a98` appears in investment row
+  `0x80a5e02f`: `ps3_investment_globals_012f_0.pkg`, package `0x012f`, entry
+  `0x002f`, ref/class `0x80801806`, size `0x1da`.
+- A wire-artifact scan of `captures/ps3/traffic/20260609-154432` found no
+  `0x1cba8a98`, `0x80a5e02f`, or full `0x80aa8e0e` match in decoded BAP,
+  Demonware, or HTTPS data. The public hash appears to be package/investment
+  metadata, not a value directly carried in the captured vault traffic.
+- The same public hash is indexed by `0x80a58051` at offset `0x9434`, adjacent
+  to tag `0x80a5e02f`, so `0x80a5e02f` is the likely Khvostov investment item
+  definition row.
+- The tail of `0x80a5e02f` contains key/value stat-like pairs:
+  `0x0b=20`, `0x0c=80`, `0x0d=20`, `0x11=34`, `0x13=40`, `0x16=30`,
+  `0x14=30`, `0x15=30`, `0x19=50`, and `0x1a=70`. These are closer to static
+  investment/display stats than anything in the runtime item row, but the UI's
+  displayed/normalized bars are not yet mapped to these fields.
+- Tiger tag `0x80aa8de6` in `ps3_globals_0154_0.pkg` references
+  `0x80aa8e0e` inline at offset `0x1c8`, but no direct package-row link from
+  `0x80a5e02f` to `0x80aa8e0e` has been found yet.
+
 ## June 1 Tower Launch-Tail Decode
 
 The derived solo Tower branch

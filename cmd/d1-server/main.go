@@ -98,14 +98,20 @@ func main() {
 		bapReplaySAPost25BurstContinuation               = flag.Bool("bap-replay-selected-account-post-25-poll-burst-continuation", false, "with -bap-replay-selected-account-post-25-poll-full-continuation, diagnostic: let one live 0x0f poll drain multiple captured post-0x25 activity continuation response bursts")
 		bapReplaySAPost25ExactOnly                       = flag.Bool("bap-replay-selected-account-post-25-poll-exact-only", false, "with -bap-replay-selected-account-allow-post-25-poll-continuation, diagnostic: let post-0x25 live 0x0f polls consume only captured 0x0f rows, preserving captured control/world rows for matching live requests")
 		bapReplaySAPost25StatusOnly                      = flag.Bool("bap-replay-selected-account-post-25-poll-status-only", false, "with -bap-replay-selected-account-allow-post-25-poll-continuation, diagnostic: let post-0x25 live 0x0f polls consume only captured selected-account status/control rows, preserving captured 0x06/0x12 rows for live 0x06/0x12 requests")
+		bapReplaySAStatusOnPreservedNonStatus15Polls     = flag.Bool("bap-replay-selected-account-status-on-preserved-nonstatus-15-polls", false, "with -bap-replay-selected-account-allow-post-25-poll-continuation, answer live selected-account 0x0f polls parked at a preserved captured non-status 0x15 branch with a generated minimal status")
+		bapReplaySAStrict06ResponseBurstMatch            = flag.Bool("bap-replay-selected-account-strict-06-response-burst-match", false, "with -bap-replay-capture, require body-compatible selected-account 0x06 requests before replaying a captured 0x06 response burst")
 		bapReplayActSAAllowPost25                        = flag.Bool("bap-replay-activity-selected-account-allow-post-25-poll-continuation", false, "with -bap-replay-capture, enable post-0x25 live 0x0f poll continuation only on the activity replay listener")
 		bapReplayActSAPost25FullContinuation             = flag.Bool("bap-replay-activity-selected-account-post-25-poll-full-continuation", false, "with -bap-replay-activity-selected-account-allow-post-25-poll-continuation, apply full post-0x25 continuation only on the activity replay listener")
 		bapReplayActSAPost25BurstContinuation            = flag.Bool("bap-replay-activity-selected-account-post-25-poll-burst-continuation", false, "with -bap-replay-activity-selected-account-post-25-poll-full-continuation, apply burst post-0x25 continuation only on the activity replay listener")
 		bapReplayActSAPost25ExactOnly                    = flag.Bool("bap-replay-activity-selected-account-post-25-poll-exact-only", false, "with -bap-replay-activity-selected-account-allow-post-25-poll-continuation, apply exact-only post-0x25 continuation only on the activity replay listener")
 		bapReplayActSAPost25StatusOnly                   = flag.Bool("bap-replay-activity-selected-account-post-25-poll-status-only", false, "with -bap-replay-activity-selected-account-allow-post-25-poll-continuation, apply status/control-only post-0x25 continuation only on the activity replay listener")
+		bapReplayActSAStatusOnPreservedNonStatus15Polls  = flag.Bool("bap-replay-activity-selected-account-status-on-preserved-nonstatus-15-polls", false, "activity listener override for -bap-replay-selected-account-status-on-preserved-nonstatus-15-polls")
+		bapReplayActSAStrict06ResponseBurstMatch         = flag.Bool("bap-replay-activity-selected-account-strict-06-response-burst-match", false, "activity listener override for -bap-replay-selected-account-strict-06-response-burst-match")
 		bapReplayActSAReleaseResponding24AfterPolls      = flag.Int("bap-replay-activity-selected-account-release-responding-24-after-polls", 0, "with -bap-replay-activity-selected-account-post-25-poll-status-only, after this many repeated live selected-account 0x0f polls, release a preserved captured responding 0x24 branch on the activity replay listener")
 		bapReplayActSAReleaseResponding25AfterPolls      = flag.Int("bap-replay-activity-selected-account-release-responding-25-after-polls", 0, "with -bap-replay-activity-selected-account-post-25-poll-full-continuation, after this many repeated live selected-account 0x0f polls, release a preserved captured responding 0x25 branch on the activity replay listener")
 		bapReplayActSAReleaseNoResponse24AfterPolls      = flag.Int("bap-replay-activity-selected-account-release-no-response-24-after-polls", 0, "with -bap-replay-activity-selected-account-post-25-poll-status-only, after this many repeated live selected-account 0x0f polls, consume a preserved captured no-response 0x24 branch on the activity replay listener")
+		bapReplaySAReleaseNonStatus06AfterPolls          = flag.Int("bap-replay-selected-account-release-nonstatus-06-after-polls", 0, "with -bap-replay-selected-account-allow-post-25-poll-continuation, after this many repeated live selected-account 0x0f polls, arm a preserved captured non-status 0x06 branch for the next compatible live 0x06; 0 leaves the branch exact-match only")
+		bapReplayActSAReleaseNonStatus06AfterPolls       = flag.Int("bap-replay-activity-selected-account-release-nonstatus-06-after-polls", 0, "activity listener override for -bap-replay-selected-account-release-nonstatus-06-after-polls; 0 inherits the global/default behavior")
 		bapReplaySAReleaseNonStatus15AfterPolls          = flag.Int("bap-replay-selected-account-release-nonstatus-15-after-polls", 0, "with -bap-replay-selected-account-allow-post-25-poll-continuation, after this many repeated live selected-account 0x0f polls, release a preserved captured non-status 0x15 branch; 0 preserves it for a live 0x15")
 		bapReplayActSAReleaseNonStatus15AfterPolls       = flag.Int("bap-replay-activity-selected-account-release-nonstatus-15-after-polls", 0, "activity listener override for -bap-replay-selected-account-release-nonstatus-15-after-polls; 0 inherits the global/default behavior")
 		bapReplaySAReleaseNonStatus15ToLiveAfterPolls    = flag.Int("bap-replay-selected-account-release-nonstatus-15-to-live-after-polls", 0, "with -bap-replay-selected-account-allow-post-25-poll-continuation, after this many deferred polls at a preserved non-status 0x15 branch, release that branch only when a live short 0x15 arrives")
@@ -129,6 +135,10 @@ func main() {
 		bapReplaySA30StatusRewrite                       = flag.String("bap-replay-selected-account-30-status-rewrite", "off", "with -bap-replay-capture, diagnostic: rewrite the first word of selected-account kind-0x30 kind-0x05 status responses; known modes: "+strings.Join(bap.KnownSelectedAccount30StatusRewriteModes(), ", "))
 		bapReplayTerminalMode                            = flag.String("bap-replay-selected-account-terminal", "capture", "with -bap-replay-capture, policy for selected-account 0x0e terminal tail mismatches; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
 		bapReplayActTerminalMode                         = flag.String("bap-replay-activity-selected-account-terminal", "", "with -bap-replay-capture, override selected-account 0x0e terminal mismatch policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
+		bapDemoVaultGjallarhorn                          = flag.Bool("bap-demo-vault-gjallarhorn", false, "demo: legacy flag name; replay the captured 20260609-154432 weapon vault container update on the main BAP connection")
+		bapDemoVaultGjallarhornOrdinal                   = flag.Int("bap-demo-vault-gjallarhorn-incident-ordinal", 3, "demo: activity selected-account kind-0x12 incident ordinal that should trigger the captured weapon vault update")
+		bapDemoVaultItemKind                             = flag.Uint("bap-demo-vault-item-kind", 0, "demo: rewrite captured Khvostov compact item-kind references to this raw 16-bit value, e.g. 0x8e0f; 0 keeps the captured 0x8e0e")
+		bapTraceJSONL                                    = flag.String("bap-trace-jsonl", "", "diagnostic: write plaintext BAP connection/frame JSONL for local replay diffing")
 		disableBAP                                       = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
 		logBodies                                        = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
 		siloID                                           = flag.Uint64("silo-id", 1, "mock SignOn silo id")
@@ -181,6 +191,20 @@ func main() {
 		bapIP = nil
 		bapPort = 0
 	}
+	if *bapDemoVaultItemKind > 0xffff {
+		logger.Error("invalid BAP demo vault item kind", "value", *bapDemoVaultItemKind)
+		os.Exit(2)
+	}
+	bapTracer, err := bap.NewFrameTracer(strings.TrimSpace(*bapTraceJSONL))
+	if err != nil {
+		logger.Error("invalid BAP trace JSONL path", "path", *bapTraceJSONL, "err", err)
+		os.Exit(2)
+	}
+	defer func() {
+		if err := bapTracer.Close(); err != nil {
+			logger.Warn("failed to close BAP trace JSONL", "path", *bapTraceJSONL, "err", err)
+		}
+	}()
 
 	handler := d1http.New(d1http.Config{
 		LogBodies: *logBodies,
@@ -390,14 +414,20 @@ func main() {
 					ReplaySelectedAccountPost25PollBurstContinuation:                *bapReplaySAPost25BurstContinuation,
 					ReplaySelectedAccountPost25PollExactOnly:                        *bapReplaySAPost25ExactOnly,
 					ReplaySelectedAccountPost25PollStatusOnly:                       *bapReplaySAPost25StatusOnly,
+					ReplaySelectedAccountStatusOnPreservedNonStatus15Polls:          *bapReplaySAStatusOnPreservedNonStatus15Polls,
+					ReplaySelectedAccountStrict06ResponseBurstMatch:                 *bapReplaySAStrict06ResponseBurstMatch,
 					ReplayActivitySelectedAccountAllowPost25:                        *bapReplayActSAAllowPost25,
 					ReplayActivitySelectedAccountPost25PollFullContinuation:         *bapReplayActSAPost25FullContinuation,
 					ReplayActivitySelectedAccountPost25PollBurstContinuation:        *bapReplayActSAPost25BurstContinuation,
 					ReplayActivitySelectedAccountPost25PollExactOnly:                *bapReplayActSAPost25ExactOnly,
 					ReplayActivitySelectedAccountPost25PollStatusOnly:               *bapReplayActSAPost25StatusOnly,
+					ReplayActivitySelectedAccountStatusOnPreservedNonStatus15Polls:  *bapReplayActSAStatusOnPreservedNonStatus15Polls,
+					ReplayActivitySelectedAccountStrict06ResponseBurstMatch:         *bapReplayActSAStrict06ResponseBurstMatch,
 					ReplayActivitySelectedAccountReleaseResponding24AfterPolls:      *bapReplayActSAReleaseResponding24AfterPolls,
 					ReplayActivitySelectedAccountReleaseResponding25AfterPolls:      *bapReplayActSAReleaseResponding25AfterPolls,
 					ReplayActivitySelectedAccountReleaseNoResponse24AfterPolls:      *bapReplayActSAReleaseNoResponse24AfterPolls,
+					ReplaySelectedAccountReleaseNonStatus06AfterPolls:               *bapReplaySAReleaseNonStatus06AfterPolls,
+					ReplayActivitySelectedAccountReleaseNonStatus06AfterPolls:       *bapReplayActSAReleaseNonStatus06AfterPolls,
 					ReplaySelectedAccountReleaseNonStatus15AfterPolls:               *bapReplaySAReleaseNonStatus15AfterPolls,
 					ReplayActivitySelectedAccountReleaseNonStatus15AfterPolls:       *bapReplayActSAReleaseNonStatus15AfterPolls,
 					ReplaySelectedAccountReleaseNonStatus15ToLiveAfterPolls:         *bapReplaySAReleaseNonStatus15ToLiveAfterPolls,
@@ -421,7 +451,11 @@ func main() {
 					ReplaySelectedAccount30StatusRewriteMode:                        *bapReplaySA30StatusRewrite,
 					ReplaySelectedAccountTerminal:                                   *bapReplayTerminalMode,
 					ReplayActivitySelectedTerminal:                                  *bapReplayActTerminalMode,
+					ReplayDemoVaultGjallarhorn:                                      *bapDemoVaultGjallarhorn,
+					ReplayDemoVaultGjallarhornIncidentOrdinal:                       *bapDemoVaultGjallarhornOrdinal,
+					ReplayDemoVaultItemKindOverride:                                 uint16(*bapDemoVaultItemKind),
 					ReplayCoordinator:                                               bapReplayCoordinator,
+					Tracer:                                                          bapTracer,
 				}).ListenAndServe(ctx); err != nil {
 					errs <- fmt.Errorf("bap listener %s: %w", addr, err)
 				}

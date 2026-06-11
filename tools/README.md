@@ -152,6 +152,24 @@ post-`0x25` poll draining, and preserved pre-activity launch records. The
 example keeps `--activity-state-udp-endpoint none` so this test is comparable to
 the recent early-porpoise runs.
 
+For the temporary Tower/vault demo, add `--demo-vault-gjallarhorn` to the same
+command. The wrapper passes `-bap-demo-vault-gjallarhorn` to `d1-server` and
+records it in capture metadata. The flag name is historical: the current demo
+replays the captured weapon deposit container update from
+`captures/ps3/traffic/20260609-154432` on the main BAP connection. By default
+the server injects that captured p4 update on the third activity selected-account
+kind-`0x12` interaction, which matches the observed postmaster, postmaster,
+vault order in `captures/ps3/traffic/20260609-145012`. If the client sends a
+real generated `0x0195` vault/item transfer request, the server answers in-flow
+with the captured p4 update plus the matching `0x0b` completion. Override with
+`--demo-vault-gjallarhorn-incident-ordinal N` if the interaction order changes.
+For the current item-kind probe, the wrapper also passes
+`--demo-vault-item-kind 0x8e0f` by default, causing the server to rewrite the
+captured Khvostov compact item-kind raw value from `0x8e0e` to `0x8e0f` in the
+primary runtime item row and in p4 child-body item references paired with the
+same runtime item key. Pass `--demo-vault-item-kind 0` to keep the captured
+Khvostov value.
+
 ```sh
 sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
   --listen-ip 192.168.1.196 \
@@ -508,6 +526,12 @@ screenshot
 ```
 
 Supported input names match RPCS3's default keyboard pad mapping: `cross`, `circle`, `square`, `triangle`, `start`, `select`, `ps`, `dpad_up`, `dpad_down`, `dpad_left`, `dpad_right`, `ls_up`, `ls_down`, `ls_left`, `ls_right`, `rs_up`, `rs_down`, `rs_left`, `rs_right`, `l1`, `l2`, `l3`, `r1`, `r2`, `r3`.
+
+YAML feedback flows support `wait_image` with either one `image:` reference or
+an `images:` list. When a list is provided, `tools/rpcs3ctl.py flow` captures
+one screenshot per poll and uses the best similarity across all references.
+The canonical Tower flow uses this to accept both the older black-screen orbit
+prompt reference and the newer `Write Color Buffers` rendered orbit prompt.
 
 ## Longer-Term Direction
 

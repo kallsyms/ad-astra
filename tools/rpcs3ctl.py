@@ -2069,15 +2069,28 @@ class FlowRunner:
 
     def execute_wait_image(self, index: int, spec: Any) -> dict[str, Any]:
         mapping = spec if isinstance(spec, dict) else {}
-        reference = self.resolve_path(flow_path_value(spec, "wait_image"))
-        if not reference.is_file() and not self.args.dry_run:
-            raise FileNotFoundError(f"reference image not found: {reference}")
+        if isinstance(mapping.get("images"), list):
+            references = [self.resolve_path(str(path)) for path in mapping["images"]]
+        else:
+            references = [self.resolve_path(flow_path_value(spec, "wait_image"))]
+        if not references:
+            raise ValueError("wait_image expects at least one reference image")
+        if not self.args.dry_run:
+            for reference in references:
+                if not reference.is_file():
+                    raise FileNotFoundError(f"reference image not found: {reference}")
         threshold = float(mapping.get("threshold", self.default("similarity_threshold", 0.94)))
         timeout = flow_seconds(mapping.get("timeout"), float(self.default("timeout", 30.0)))
         interval = flow_seconds(mapping.get("interval"), float(self.default("screenshot_interval", 1.0)))
         region = flow_region(mapping.get("region"))
         if self.args.dry_run:
-            return {"reference": str(reference), "threshold": threshold, "timeout": timeout, "interval": interval, "region": region}
+            return {
+                "references": [str(reference) for reference in references],
+                "threshold": threshold,
+                "timeout": timeout,
+                "interval": interval,
+                "region": region,
+            }
 
         deadline = time.time() + timeout
         attempts = 0
@@ -2086,7 +2099,8 @@ class FlowRunner:
         while True:
             attempts += 1
             screen = self.capture_screen(poll_path)
-            last = image_similarity(screen, reference, region)
+            matches = [image_similarity(screen, reference, region) for reference in references]
+            last = max(matches, key=lambda match: float(match["similarity"]))
             if float(last["similarity"]) >= threshold:
                 last.update({"attempts": attempts, "threshold": threshold})
                 return last

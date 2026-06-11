@@ -72,9 +72,15 @@ type Server struct {
 	ReplayActivitySelectedAccountPost25PollBurstContinuation        bool
 	ReplayActivitySelectedAccountPost25PollExactOnly                bool
 	ReplayActivitySelectedAccountPost25PollStatusOnly               bool
+	ReplaySelectedAccountStatusOnPreservedNonStatus15Polls          bool
+	ReplayActivitySelectedAccountStatusOnPreservedNonStatus15Polls  bool
+	ReplaySelectedAccountStrict06ResponseBurstMatch                 bool
+	ReplayActivitySelectedAccountStrict06ResponseBurstMatch         bool
 	ReplayActivitySelectedAccountReleaseResponding24AfterPolls      int
 	ReplayActivitySelectedAccountReleaseResponding25AfterPolls      int
 	ReplayActivitySelectedAccountReleaseNoResponse24AfterPolls      int
+	ReplaySelectedAccountReleaseNonStatus06AfterPolls               int
+	ReplayActivitySelectedAccountReleaseNonStatus06AfterPolls       int
 	ReplaySelectedAccountReleaseNonStatus15AfterPolls               int
 	ReplayActivitySelectedAccountReleaseNonStatus15AfterPolls       int
 	ReplaySelectedAccountReleaseNonStatus15ToLiveAfterPolls         int
@@ -98,7 +104,11 @@ type Server struct {
 	ReplaySelectedAccount30StatusRewriteMode                        string
 	ReplaySelectedAccountTerminal                                   string
 	ReplayActivitySelectedTerminal                                  string
+	ReplayDemoVaultGjallarhorn                                      bool
+	ReplayDemoVaultGjallarhornIncidentOrdinal                       int
+	ReplayDemoVaultItemKindOverride                                 uint16
 	ReplayCoordinator                                               *ReplayCoordinator
+	Tracer                                                          *FrameTracer
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
@@ -134,9 +144,15 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	remote := conn.RemoteAddr().String()
 	slog.Info("bap client connected", "remote", remote)
 
-	state := bapConnState{}
+	state := bapConnState{traceConnIndex: -1}
+	if s.Tracer != nil {
+		state.traceConnIndex = s.Tracer.RecordConnection(remote, conn.LocalAddr().String())
+	}
 	activityReplay := s.replayLocalAddrIsActivity(conn.LocalAddr().String())
 	state.activityReplay = activityReplay
+	if activityReplay && s.ReplayCoordinator != nil {
+		s.ReplayCoordinator.markActivityReplayStartedForRootRewrite()
+	}
 	replayPath := s.captureReplayPath(activityReplay)
 	if replayPath != "" {
 		replay, err := loadCaptureReplay(replayPath)
@@ -189,9 +205,13 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 			}
 		}
 	}
+	if s.ReplayDemoVaultGjallarhorn && s.ReplayCoordinator != nil && !activityReplay {
+		s.ReplayCoordinator.registerDemoVaultMainConnection(s, conn, remote, &state)
+	}
 	defer func() {
 		if s.ReplayCoordinator != nil {
 			s.ReplayCoordinator.clearEndpointLaunchTailForState(&state)
+			s.ReplayCoordinator.clearDemoVaultMainConnectionForState(&state)
 		}
 		slog.Info("bap session summary",
 			"remote", remote,
@@ -261,9 +281,12 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 	post25BurstContinuation := s.ReplaySelectedAccountPost25PollBurstContinuation
 	post25ExactOnly := s.ReplaySelectedAccountPost25PollExactOnly
 	post25StatusOnly := s.ReplaySelectedAccountPost25PollStatusOnly
+	statusOnPreservedNonStatus15Polls := s.ReplaySelectedAccountStatusOnPreservedNonStatus15Polls
+	strict06ResponseBurstMatch := s.ReplaySelectedAccountStrict06ResponseBurstMatch
 	releaseResponding24AfterPolls := 0
 	releaseResponding25AfterPolls := 0
 	releaseNoResponse24AfterPolls := 0
+	releaseNonStatus06AfterPolls := s.ReplaySelectedAccountReleaseNonStatus06AfterPolls
 	releaseNonStatus15AfterPolls := s.ReplaySelectedAccountReleaseNonStatus15AfterPolls
 	releaseNonStatus15ToLiveAfterPolls := s.ReplaySelectedAccountReleaseNonStatus15ToLiveAfterPolls
 	releaseTerminal15AfterPolls := s.ReplaySelectedAccountReleaseTerminal15AfterPolls
@@ -279,9 +302,14 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 		post25BurstContinuation = post25BurstContinuation || s.ReplayActivitySelectedAccountPost25PollBurstContinuation
 		post25ExactOnly = post25ExactOnly || s.ReplayActivitySelectedAccountPost25PollExactOnly
 		post25StatusOnly = post25StatusOnly || s.ReplayActivitySelectedAccountPost25PollStatusOnly
+		statusOnPreservedNonStatus15Polls = statusOnPreservedNonStatus15Polls || s.ReplayActivitySelectedAccountStatusOnPreservedNonStatus15Polls
+		strict06ResponseBurstMatch = strict06ResponseBurstMatch || s.ReplayActivitySelectedAccountStrict06ResponseBurstMatch
 		releaseResponding24AfterPolls = s.ReplayActivitySelectedAccountReleaseResponding24AfterPolls
 		releaseResponding25AfterPolls = s.ReplayActivitySelectedAccountReleaseResponding25AfterPolls
 		releaseNoResponse24AfterPolls = s.ReplayActivitySelectedAccountReleaseNoResponse24AfterPolls
+		if s.ReplayActivitySelectedAccountReleaseNonStatus06AfterPolls > 0 {
+			releaseNonStatus06AfterPolls = s.ReplayActivitySelectedAccountReleaseNonStatus06AfterPolls
+		}
 		if s.ReplayActivitySelectedAccountReleaseNonStatus15AfterPolls > 0 {
 			releaseNonStatus15AfterPolls = s.ReplayActivitySelectedAccountReleaseNonStatus15AfterPolls
 		}
@@ -312,6 +340,8 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 		SelectedAccountPost25PollBurstContinuation:        post25BurstContinuation,
 		SelectedAccountPost25PollExactOnly:                post25ExactOnly,
 		SelectedAccountPost25PollStatusOnly:               post25StatusOnly,
+		SelectedAccountStatusOnPreservedNonStatus15Polls:  statusOnPreservedNonStatus15Polls,
+		SelectedAccountStrict06ResponseBurstMatch:         strict06ResponseBurstMatch,
 		SelectedAccountPreferPost30Polls:                  s.ReplaySelectedAccountPreferPost30Polls,
 		SelectedAccountPost30NoResponse25:                 s.ReplaySelectedAccountPost30NoResponse25,
 		SelectedAccountPromotePostProbe25:                 s.ReplaySelectedAccountPromotePostProbe25,
@@ -325,6 +355,7 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 		SelectedAccountReleaseResponding24AfterPolls:      releaseResponding24AfterPolls,
 		SelectedAccountReleaseResponding25AfterPolls:      releaseResponding25AfterPolls,
 		SelectedAccountReleaseNoResponse24AfterPolls:      releaseNoResponse24AfterPolls,
+		SelectedAccountReleaseNonStatus06AfterPolls:       releaseNonStatus06AfterPolls,
 		SelectedAccountReleaseNonStatus15AfterPolls:       releaseNonStatus15AfterPolls,
 		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: releaseNonStatus15ToLiveAfterPolls,
 		SelectedAccountReleaseTerminal15AfterPolls:        releaseTerminal15AfterPolls,
@@ -426,8 +457,19 @@ type bapConnState struct {
 	serverMessages       []uint16
 	sentPushes           []appPush
 	replay               *captureReplaySession
+	resourceSequences    map[resourceParentKey]uint32
+	selectedAccount12s   int
+	demoVaultItemSent    bool
 	writeMu              sync.Mutex
 	activityReplay       bool
+	traceConnIndex       int
+}
+
+func (s *Server) traceFrame(state *bapConnState, direction string, frameKind int, msgID uint16, context uint32, payload []byte) {
+	if s.Tracer == nil || state == nil || state.traceConnIndex < 0 {
+		return
+	}
+	s.Tracer.RecordFrame(state.traceConnIndex, direction, frameKind, msgID, context, payload)
 }
 
 func (s *Server) handleFrames(conn net.Conn, remote string, pending []byte, state *bapConnState) []byte {
@@ -474,6 +516,7 @@ func (s *Server) handleClearFrame(conn net.Conn, remote string, body []byte, sta
 	msgID := binary.BigEndian.Uint16(body[0:2])
 	context := binary.BigEndian.Uint32(body[2:6])
 	payload := body[6:]
+	s.traceFrame(state, "client_to_server", 2, msgID, context, payload)
 	state.recordClientMessage(msgID)
 	slog.Info("bap message",
 		"remote", remote,
@@ -504,6 +547,7 @@ func (s *Server) handleClearFrame(conn net.Conn, remote string, body []byte, sta
 		slog.Warn("bap response write failed", "remote", remote, "err", err)
 		return
 	}
+	s.traceFrame(state, "server_to_client", 2, 0x1a, context, reply[12:])
 	state.crypto = newSessionCrypto()
 	state.cryptoReady = true
 	state.recordServerMessage(0x1a)
@@ -550,6 +594,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 	msgID := binary.BigEndian.Uint16(plaintext[0:2])
 	context := binary.BigEndian.Uint32(plaintext[2:6])
 	payload := plaintext[6:]
+	s.traceFrame(state, "client_to_server", 1, msgID, context, payload)
 	stage20ZeroARequestIndex := 0
 	if msgID == 0x0a && isStage20GeneratedRequest(payload) {
 		state.stage20ZeroARequests++
@@ -653,6 +698,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 		slog.Warn("bap encrypted response write failed", "remote", remote, "err", err)
 		return
 	}
+	s.traceFrame(state, "server_to_client", 1, replyID, context, []byte{0x00, 0xc8})
 	state.recordServerMessage(replyID)
 	slog.Info("bap encrypted response sent",
 		"remote", remote,
@@ -1458,6 +1504,7 @@ func (s *Server) sendGeneratedBAPResponse(conn net.Conn, remote string, state *b
 		slog.Warn("bap generated encrypted response write failed", "remote", remote, "id", response.msgID, "err", err)
 		return false
 	}
+	s.traceFrame(state, "server_to_client", 1, response.msgID, context, response.payload)
 	state.recordServerMessage(response.msgID)
 	slog.Info("bap generated encrypted response sent",
 		"remote", remote,
@@ -1494,6 +1541,7 @@ func (s *Server) sendGeneratedServiceSelectResponse(conn net.Conn, remote string
 		slog.Warn("bap service-select response write failed", "remote", remote, "err", err)
 		return false
 	}
+	s.traceFrame(state, "server_to_client", 1, 0x07, context, payload)
 	state.recordServerMessage(0x07)
 	slog.Info("bap service-select response sent",
 		"remote", remote,
@@ -1545,6 +1593,7 @@ func (s *Server) sendIdentityLookupResponse(conn net.Conn, remote string, state 
 		slog.Warn("bap identity lookup response write failed", "remote", remote, "err", err)
 		return false
 	}
+	s.traceFrame(state, "server_to_client", 1, 0x18, context, payload)
 	state.recordServerMessage(0x18)
 	slog.Info("bap identity lookup response sent",
 		"remote", remote,
@@ -1910,6 +1959,7 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 			slog.Warn("bap push write failed", "remote", remote, "bap_id", push.bapID, "app_id", push.appID, "seq", seq, "err", err)
 			return false
 		}
+		s.traceFrame(state, "server_to_client", 1, push.bapID, seq, push.payload)
 		state.recordServerMessage(push.bapID)
 		state.sentPushes = append(state.sentPushes, push)
 		slog.Info("bap push sent",
@@ -1991,8 +2041,10 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			return false
 		}
 		payload, rewrittenSelectedAccount := s.rewriteCaptureReplaySelectedAccountPayloads(state, frame, payload)
+		payload, rewrittenResourceIdentity := s.rewriteCaptureReplayResourcePayloads(state, frame, payload)
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
+		payload, rewrittenDemoVaultItemKind := s.rewriteDemoVaultCapturedWeaponItemKind(frame, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
@@ -2002,6 +2054,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			slog.Warn("bap capture replay force write failed", "remote", remote, "id", frame.id, "err", err)
 			return false
 		}
+		s.traceFrame(state, "server_to_client", 1, frame.id, frame.context, payload)
 		state.recordServerMessage(frame.id)
 		state.noteCapturedServerFrame(frame)
 		slog.Info("bap capture replay force sent",
@@ -2014,8 +2067,11 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"payload_head", payloadHeadHex(payload, 16),
 			"payload_tail", payloadTailHex(payload, 16),
 			"selected_account_rewritten", rewrittenSelectedAccount,
+			"resource_identity_rewritten", rewrittenResourceIdentity,
 			"activity_endpoint_rewritten", rewrittenActivityEndpoint,
 			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
+			"demo_vault_item_kind_rewritten", rewrittenDemoVaultItemKind,
+			"demo_vault_item_kind", s.ReplayDemoVaultItemKindOverride,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)
@@ -2147,9 +2203,10 @@ func (state *bapConnState) recordServerMessage(id uint16) {
 }
 
 func (state *bapConnState) noteCapturedServerFrame(frame capturedBAPFrame) {
-	if frame.id == 0x7b && frame.context >= state.nextPushSeq {
+	if frame.context >= state.nextPushSeq {
 		state.nextPushSeq = frame.context + 1
 	}
+	state.noteResourceSequences(frame)
 }
 
 var knownPushModes = []string{

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"sort"
 )
 
 const (
@@ -18,8 +19,10 @@ const (
 	demoVaultCapturedWeaponItemKey          = 0x60000019d4579372
 	demoVaultCapturedWeaponSelectedChildKey = 0x200000000ef35ec8
 	demoVaultCapturedWeaponFallbackSequence = 0x26
+	demoCharacterEquippedPrimaryItemKey     = 0x60000019d4484597
 
 	demoVaultCapturedWeaponItemKindRaw  = 0x8e0e
+	demoCharacterEquippedPrimaryKindRaw = 0x8e17
 	demoVaultProbeWeaponItemKindRaw     = 0x8e0f
 	demoVaultItemKindValueBit           = 217
 	demoVaultItemKindValueWidth         = 16
@@ -30,9 +33,41 @@ const (
 	demoVaultWeaponDepositItemKeyBit = 1059
 )
 
+const (
+	itemKindRewriteModeCoherent       = "coherent"
+	itemKindRewriteModeRuntimeOnly    = "runtime-only"
+	itemKindRewriteModeReferencesOnly = "references-only"
+)
+
+type itemKindRewriteConfig struct {
+	targetKey    uint64
+	sourceKind   uint16
+	overrideKind uint16
+	mode         string
+}
+
 type resourceParentKey struct {
 	parentType uint32
 	parentKey  uint64
+}
+
+// KnownDemoCharacterItemRewriteModes returns item-kind rewrite policies for
+// resource-list replay experiments.
+func KnownDemoCharacterItemRewriteModes() []string {
+	return []string{
+		itemKindRewriteModeCoherent,
+		itemKindRewriteModeRuntimeOnly,
+		itemKindRewriteModeReferencesOnly,
+	}
+}
+
+func IsKnownDemoCharacterItemRewriteMode(mode string) bool {
+	for _, known := range KnownDemoCharacterItemRewriteModes() {
+		if mode == known {
+			return true
+		}
+	}
+	return false
 }
 
 func (state *bapConnState) noteResourceSequences(frame capturedBAPFrame) {
@@ -166,6 +201,34 @@ func (s *Server) rewriteDemoVaultCapturedWeaponItemKind(frame capturedBAPFrame, 
 	if !s.ReplayDemoVaultGjallarhorn || s.ReplayDemoVaultItemKindOverride == 0 || frame.id != 0x7b {
 		return payload, false
 	}
+	return rewriteResourceListItemKind(payload, itemKindRewriteConfig{
+		targetKey:    demoVaultCapturedWeaponItemKey,
+		sourceKind:   demoVaultCapturedWeaponItemKindRaw,
+		overrideKind: s.ReplayDemoVaultItemKindOverride,
+		mode:         itemKindRewriteModeCoherent,
+	})
+}
+
+func (s *Server) rewriteDemoCharacterItemKind(frame capturedBAPFrame, payload []byte) ([]byte, bool) {
+	if s.ReplayDemoCharacterItemKindOverride == 0 || frame.id != 0x7b {
+		return payload, false
+	}
+	mode := s.ReplayDemoCharacterItemRewriteMode
+	if mode == "" {
+		mode = itemKindRewriteModeCoherent
+	}
+	return rewriteResourceListItemKind(payload, itemKindRewriteConfig{
+		targetKey:    s.ReplayDemoCharacterItemTargetKey,
+		sourceKind:   s.ReplayDemoCharacterItemSourceKind,
+		overrideKind: s.ReplayDemoCharacterItemKindOverride,
+		mode:         mode,
+	})
+}
+
+func rewriteResourceListItemKind(payload []byte, cfg itemKindRewriteConfig) ([]byte, bool) {
+	if cfg.targetKey == 0 || cfg.sourceKind == 0 || cfg.overrideKind == 0 || cfg.mode == "" {
+		return payload, false
+	}
 	list, err := ParseResourceListPayload(payload)
 	if err != nil {
 		return payload, false
@@ -176,12 +239,12 @@ func (s *Server) rewriteDemoVaultCapturedWeaponItemKind(frame capturedBAPFrame, 
 		parent := &list.Parents[parentIndex]
 		for childIndex := range parent.Children {
 			child := &parent.Children[childIndex]
-			if child.Token == demoVaultItemToken && child.Key == demoVaultCapturedWeaponItemKey {
-				if rewriteDemoVaultCapturedWeaponPrimaryItemKind(child.Body, s.ReplayDemoVaultItemKindOverride) {
+			if cfg.mode != itemKindRewriteModeReferencesOnly && child.Token == demoVaultItemToken && child.Key == cfg.targetKey {
+				if rewriteResourceListPrimaryItemKind(child.Body, cfg.sourceKind, cfg.overrideKind) {
 					rewritten = true
 				}
 			}
-			if rewriteDemoVaultCapturedWeaponItemReferences(child.Body, s.ReplayDemoVaultItemKindOverride) > 0 {
+			if cfg.mode != itemKindRewriteModeRuntimeOnly && rewriteResourceListItemReferences(child.Body, cfg.targetKey, cfg.sourceKind, cfg.overrideKind) > 0 {
 				rewritten = true
 			}
 		}
@@ -197,10 +260,14 @@ func (s *Server) rewriteDemoVaultCapturedWeaponItemKind(frame capturedBAPFrame, 
 }
 
 func rewriteDemoVaultCapturedWeaponPrimaryItemKind(body []byte, override uint16) bool {
+	return rewriteResourceListPrimaryItemKind(body, demoVaultCapturedWeaponItemKindRaw, override)
+}
+
+func rewriteResourceListPrimaryItemKind(body []byte, source uint16, override uint16) bool {
 	if len(body)*8 < demoVaultItemKindValueBit+demoVaultItemKindValueWidth {
 		return false
 	}
-	if current := readMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); current != demoVaultCapturedWeaponItemKindRaw {
+	if current := readMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); current != uint64(source) {
 		return false
 	}
 	writeMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth, uint64(override))
@@ -208,6 +275,10 @@ func rewriteDemoVaultCapturedWeaponPrimaryItemKind(body []byte, override uint16)
 }
 
 func rewriteDemoVaultCapturedWeaponItemReferences(body []byte, override uint16) int {
+	return rewriteResourceListItemReferences(body, demoVaultCapturedWeaponItemKey, demoVaultCapturedWeaponItemKindRaw, override)
+}
+
+func rewriteResourceListItemReferences(body []byte, targetKey uint64, source uint16, override uint16) int {
 	bitLen := len(body) * 8
 	if bitLen < 64+demoVaultItemReferenceKindBeforeKey {
 		return 0
@@ -215,20 +286,42 @@ func rewriteDemoVaultCapturedWeaponItemReferences(body []byte, override uint16) 
 
 	rewrites := 0
 	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
-		if readMSBUintBits(body, keyBit, 64) != demoVaultCapturedWeaponItemKey {
+		if readMSBUintBits(body, keyBit, 64) != targetKey {
 			continue
 		}
 		kindBit := keyBit - demoVaultItemReferenceKindBeforeKey
 		if kindBit < 0 || kindBit+demoVaultItemKindValueWidth > bitLen {
 			continue
 		}
-		if current := readMSBUintBits(body, kindBit, demoVaultItemKindValueWidth); current != demoVaultCapturedWeaponItemKindRaw {
+		if current := readMSBUintBits(body, kindBit, demoVaultItemKindValueWidth); current != uint64(source) {
 			continue
 		}
 		writeMSBUintBits(body, kindBit, demoVaultItemKindValueWidth, uint64(override))
 		rewrites++
 	}
 	return rewrites
+}
+
+func findResourceListItemReferenceBits(body []byte, targetKey uint64, source uint16) []int {
+	bitLen := len(body) * 8
+	if bitLen < 64+demoVaultItemReferenceKindBeforeKey {
+		return nil
+	}
+	var bits []int
+	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
+		if readMSBUintBits(body, keyBit, 64) != targetKey {
+			continue
+		}
+		kindBit := keyBit - demoVaultItemReferenceKindBeforeKey
+		if kindBit < 0 || kindBit+demoVaultItemKindValueWidth > bitLen {
+			continue
+		}
+		if readMSBUintBits(body, kindBit, demoVaultItemKindValueWidth) == uint64(source) {
+			bits = append(bits, kindBit)
+		}
+	}
+	sort.Ints(bits)
+	return bits
 }
 
 func demoVaultCapturedWeaponFrame(context uint32, sequence uint32) capturedBAPFrame {

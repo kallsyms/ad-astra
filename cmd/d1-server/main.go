@@ -138,6 +138,10 @@ func main() {
 		bapDemoVaultGjallarhorn                          = flag.Bool("bap-demo-vault-gjallarhorn", false, "demo: legacy flag name; replay the captured 20260609-154432 weapon vault container update on the main BAP connection")
 		bapDemoVaultGjallarhornOrdinal                   = flag.Int("bap-demo-vault-gjallarhorn-incident-ordinal", 3, "demo: activity selected-account kind-0x12 incident ordinal that should trigger the captured weapon vault update")
 		bapDemoVaultItemKind                             = flag.Uint("bap-demo-vault-item-kind", 0, "demo: rewrite captured Khvostov compact item-kind references to this raw 16-bit value, e.g. 0x8e0f; 0 keeps the captured 0x8e0e")
+		bapDemoCharacterItemTargetKey                    = flag.Uint64("bap-demo-character-item-target-key", 0x60000019d4579372, "demo: runtime item key to rewrite in replayed character resource-list payloads")
+		bapDemoCharacterItemSourceKind                   = flag.Uint("bap-demo-character-item-source-kind", 0x8e0e, "demo: expected captured compact item kind before rewrite")
+		bapDemoCharacterItemKind                         = flag.Uint("bap-demo-character-item-kind", 0, "demo: rewrite character resource-list item-kind references to this raw 16-bit value, e.g. 0x8e17; 0 disables")
+		bapDemoCharacterItemRewriteMode                  = flag.String("bap-demo-character-item-rewrite-mode", "coherent", "demo: character item rewrite scope; known modes: "+strings.Join(bap.KnownDemoCharacterItemRewriteModes(), ", "))
 		bapTraceJSONL                                    = flag.String("bap-trace-jsonl", "", "diagnostic: write plaintext BAP connection/frame JSONL for local replay diffing")
 		disableBAP                                       = flag.Bool("no-bap", false, "disable the BAP TCP listener and omit the advertised SignOn endpoint")
 		logBodies                                        = flag.Bool("log-bodies", true, "log small request bodies for protocol discovery")
@@ -193,6 +197,18 @@ func main() {
 	}
 	if *bapDemoVaultItemKind > 0xffff {
 		logger.Error("invalid BAP demo vault item kind", "value", *bapDemoVaultItemKind)
+		os.Exit(2)
+	}
+	if *bapDemoCharacterItemSourceKind > 0xffff {
+		logger.Error("invalid BAP demo character item source kind", "value", *bapDemoCharacterItemSourceKind)
+		os.Exit(2)
+	}
+	if *bapDemoCharacterItemKind > 0xffff {
+		logger.Error("invalid BAP demo character item kind", "value", *bapDemoCharacterItemKind)
+		os.Exit(2)
+	}
+	if !bap.IsKnownDemoCharacterItemRewriteMode(*bapDemoCharacterItemRewriteMode) {
+		logger.Error("invalid BAP demo character item rewrite mode", "value", *bapDemoCharacterItemRewriteMode, "known_modes", bap.KnownDemoCharacterItemRewriteModes())
 		os.Exit(2)
 	}
 	bapTracer, err := bap.NewFrameTracer(strings.TrimSpace(*bapTraceJSONL))
@@ -454,6 +470,10 @@ func main() {
 					ReplayDemoVaultGjallarhorn:                                      *bapDemoVaultGjallarhorn,
 					ReplayDemoVaultGjallarhornIncidentOrdinal:                       *bapDemoVaultGjallarhornOrdinal,
 					ReplayDemoVaultItemKindOverride:                                 uint16(*bapDemoVaultItemKind),
+					ReplayDemoCharacterItemTargetKey:                                *bapDemoCharacterItemTargetKey,
+					ReplayDemoCharacterItemSourceKind:                               uint16(*bapDemoCharacterItemSourceKind),
+					ReplayDemoCharacterItemKindOverride:                             uint16(*bapDemoCharacterItemKind),
+					ReplayDemoCharacterItemRewriteMode:                              *bapDemoCharacterItemRewriteMode,
 					ReplayCoordinator:                                               bapReplayCoordinator,
 					Tracer:                                                          bapTracer,
 				}).ListenAndServe(ctx); err != nil {

@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"encoding/hex"
 	"testing"
 )
@@ -234,6 +235,154 @@ func TestRewriteDemoVaultCapturedWeaponItemKindDisabled(t *testing.T) {
 	}
 }
 
+func TestRewriteDemoCharacterItemKindInCapturedSelectedCharacterPayload(t *testing.T) {
+	payload, list := capturedSelectedCharacterResourceList(t)
+	khvostov := requireResourceChild(t, list, demoVaultItemToken, demoVaultCapturedWeaponItemKey)
+	otherPrimary := requireResourceChild(t, list, demoVaultItemToken, demoCharacterEquippedPrimaryItemKey)
+	selected := requireResourceChild(t, list, demoVaultSelectedToken, demoVaultCapturedWeaponSelectedChildKey)
+
+	if got := readMSBUintBitsForTest(khvostov.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoVaultCapturedWeaponItemKindRaw {
+		t.Fatalf("captured Khvostov runtime kind = %#x, want %#x", got, uint64(demoVaultCapturedWeaponItemKindRaw))
+	}
+	if got := readMSBUintBitsForTest(otherPrimary.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoCharacterEquippedPrimaryKindRaw {
+		t.Fatalf("captured other primary runtime kind = %#x, want %#x", got, uint64(demoCharacterEquippedPrimaryKindRaw))
+	}
+	refBits := findResourceListItemReferenceBits(selected.Body, demoVaultCapturedWeaponItemKey, demoVaultCapturedWeaponItemKindRaw)
+	if got, want := refBits, []int{0x432d}; !equalInts(got, want) {
+		t.Fatalf("selected-character Khvostov reference kind bits = %#v, want %#v", got, want)
+	}
+	refBits = findResourceListItemReferenceBits(selected.Body, demoCharacterEquippedPrimaryItemKey, demoCharacterEquippedPrimaryKindRaw)
+	if got, want := refBits, []int{0x43e2}; !equalInts(got, want) {
+		t.Fatalf("selected-character equipped-primary reference kind bits = %#v, want %#v", got, want)
+	}
+
+	rewritten, ok := (&Server{
+		ReplayDemoCharacterItemTargetKey:    demoVaultCapturedWeaponItemKey,
+		ReplayDemoCharacterItemSourceKind:   demoVaultCapturedWeaponItemKindRaw,
+		ReplayDemoCharacterItemKindOverride: demoCharacterEquippedPrimaryKindRaw,
+		ReplayDemoCharacterItemRewriteMode:  itemKindRewriteModeCoherent,
+	}).rewriteDemoCharacterItemKind(capturedBAPFrame{id: 0x7b}, payload)
+	if !ok {
+		t.Fatal("rewriteDemoCharacterItemKind did not rewrite captured character payload")
+	}
+	if bytes.Equal(rewritten, payload) {
+		t.Fatal("rewrite returned unchanged payload")
+	}
+	parsed, err := ParseResourceListPayload(rewritten)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rewrittenKhvostov := requireResourceChild(t, parsed, demoVaultItemToken, demoVaultCapturedWeaponItemKey)
+	if got := readMSBUintBitsForTest(rewrittenKhvostov.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoCharacterEquippedPrimaryKindRaw {
+		t.Fatalf("rewritten Khvostov runtime kind = %#x, want %#x", got, uint64(demoCharacterEquippedPrimaryKindRaw))
+	}
+	if got := readMSBUint64BitsForTest(rewrittenKhvostov.Body, 1); got != demoVaultCapturedWeaponItemKey {
+		t.Fatalf("rewritten Khvostov runtime key = %#x, want %#x", got, uint64(demoVaultCapturedWeaponItemKey))
+	}
+	rewrittenOtherPrimary := requireResourceChild(t, parsed, demoVaultItemToken, demoCharacterEquippedPrimaryItemKey)
+	if got := readMSBUintBitsForTest(rewrittenOtherPrimary.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoCharacterEquippedPrimaryKindRaw {
+		t.Fatalf("other primary runtime kind changed = %#x, want %#x", got, uint64(demoCharacterEquippedPrimaryKindRaw))
+	}
+	rewrittenSelected := requireResourceChild(t, parsed, demoVaultSelectedToken, demoVaultCapturedWeaponSelectedChildKey)
+	if got := findResourceListItemReferenceBits(rewrittenSelected.Body, demoVaultCapturedWeaponItemKey, demoVaultCapturedWeaponItemKindRaw); len(got) != 0 {
+		t.Fatalf("selected-character still has source Khvostov reference bits %#v", got)
+	}
+	if got, want := findResourceListItemReferenceBits(rewrittenSelected.Body, demoVaultCapturedWeaponItemKey, demoCharacterEquippedPrimaryKindRaw), []int{0x432d}; !equalInts(got, want) {
+		t.Fatalf("selected-character rewritten reference kind bits = %#v, want %#v", got, want)
+	}
+}
+
+func TestRewriteDemoCharacterEquippedPrimaryKindInCapturedSelectedCharacterPayload(t *testing.T) {
+	payload, _ := capturedSelectedCharacterResourceList(t)
+
+	rewritten, ok := (&Server{
+		ReplayDemoCharacterItemTargetKey:    demoCharacterEquippedPrimaryItemKey,
+		ReplayDemoCharacterItemSourceKind:   demoCharacterEquippedPrimaryKindRaw,
+		ReplayDemoCharacterItemKindOverride: demoVaultCapturedWeaponItemKindRaw,
+		ReplayDemoCharacterItemRewriteMode:  itemKindRewriteModeCoherent,
+	}).rewriteDemoCharacterItemKind(capturedBAPFrame{id: 0x7b}, payload)
+	if !ok {
+		t.Fatal("rewriteDemoCharacterItemKind did not rewrite equipped primary")
+	}
+	parsed, err := ParseResourceListPayload(rewritten)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	khvostov := requireResourceChild(t, parsed, demoVaultItemToken, demoVaultCapturedWeaponItemKey)
+	if got := readMSBUintBitsForTest(khvostov.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoVaultCapturedWeaponItemKindRaw {
+		t.Fatalf("Khvostov runtime kind changed = %#x, want %#x", got, uint64(demoVaultCapturedWeaponItemKindRaw))
+	}
+	equippedPrimary := requireResourceChild(t, parsed, demoVaultItemToken, demoCharacterEquippedPrimaryItemKey)
+	if got := readMSBUintBitsForTest(equippedPrimary.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoVaultCapturedWeaponItemKindRaw {
+		t.Fatalf("rewritten equipped primary runtime kind = %#x, want %#x", got, uint64(demoVaultCapturedWeaponItemKindRaw))
+	}
+	if got := readMSBUint64BitsForTest(equippedPrimary.Body, 1); got != demoCharacterEquippedPrimaryItemKey {
+		t.Fatalf("rewritten equipped primary key = %#x, want %#x", got, uint64(demoCharacterEquippedPrimaryItemKey))
+	}
+
+	selected := requireResourceChild(t, parsed, demoVaultSelectedToken, demoVaultCapturedWeaponSelectedChildKey)
+	if got := findResourceListItemReferenceBits(selected.Body, demoCharacterEquippedPrimaryItemKey, demoCharacterEquippedPrimaryKindRaw); len(got) != 0 {
+		t.Fatalf("selected-character still has source equipped-primary reference bits %#v", got)
+	}
+	if got, want := findResourceListItemReferenceBits(selected.Body, demoCharacterEquippedPrimaryItemKey, demoVaultCapturedWeaponItemKindRaw), []int{0x43e2}; !equalInts(got, want) {
+		t.Fatalf("selected-character rewritten equipped-primary reference kind bits = %#v, want %#v", got, want)
+	}
+}
+
+func TestRewriteDemoCharacterItemKindModes(t *testing.T) {
+	payload, _ := capturedSelectedCharacterResourceList(t)
+
+	t.Run("runtime only", func(t *testing.T) {
+		rewritten, ok := (&Server{
+			ReplayDemoCharacterItemTargetKey:    demoVaultCapturedWeaponItemKey,
+			ReplayDemoCharacterItemSourceKind:   demoVaultCapturedWeaponItemKindRaw,
+			ReplayDemoCharacterItemKindOverride: 0x8e17,
+			ReplayDemoCharacterItemRewriteMode:  itemKindRewriteModeRuntimeOnly,
+		}).rewriteDemoCharacterItemKind(capturedBAPFrame{id: 0x7b}, payload)
+		if !ok {
+			t.Fatal("runtime-only rewrite did not rewrite")
+		}
+		parsed, err := ParseResourceListPayload(rewritten)
+		if err != nil {
+			t.Fatal(err)
+		}
+		item := requireResourceChild(t, parsed, demoVaultItemToken, demoVaultCapturedWeaponItemKey)
+		selected := requireResourceChild(t, parsed, demoVaultSelectedToken, demoVaultCapturedWeaponSelectedChildKey)
+		if got := readMSBUintBitsForTest(item.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != 0x8e17 {
+			t.Fatalf("runtime-only item kind = %#x, want 0x8e17", got)
+		}
+		if got := findResourceListItemReferenceBits(selected.Body, demoVaultCapturedWeaponItemKey, demoVaultCapturedWeaponItemKindRaw); len(got) != 1 {
+			t.Fatalf("runtime-only selected reference source count = %d, want 1", len(got))
+		}
+	})
+
+	t.Run("references only", func(t *testing.T) {
+		rewritten, ok := (&Server{
+			ReplayDemoCharacterItemTargetKey:    demoVaultCapturedWeaponItemKey,
+			ReplayDemoCharacterItemSourceKind:   demoVaultCapturedWeaponItemKindRaw,
+			ReplayDemoCharacterItemKindOverride: 0x8e17,
+			ReplayDemoCharacterItemRewriteMode:  itemKindRewriteModeReferencesOnly,
+		}).rewriteDemoCharacterItemKind(capturedBAPFrame{id: 0x7b}, payload)
+		if !ok {
+			t.Fatal("references-only rewrite did not rewrite")
+		}
+		parsed, err := ParseResourceListPayload(rewritten)
+		if err != nil {
+			t.Fatal(err)
+		}
+		item := requireResourceChild(t, parsed, demoVaultItemToken, demoVaultCapturedWeaponItemKey)
+		selected := requireResourceChild(t, parsed, demoVaultSelectedToken, demoVaultCapturedWeaponSelectedChildKey)
+		if got := readMSBUintBitsForTest(item.Body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != demoVaultCapturedWeaponItemKindRaw {
+			t.Fatalf("references-only item kind = %#x, want captured source", got)
+		}
+		if got := findResourceListItemReferenceBits(selected.Body, demoVaultCapturedWeaponItemKey, 0x8e17); len(got) != 1 {
+			t.Fatalf("references-only selected reference override count = %d, want 1", len(got))
+		}
+	})
+}
+
 func TestParseVaultTransferRequest(t *testing.T) {
 	payload, err := hex.DecodeString("01959a8260000019d45793728e0e8000000100")
 	if err != nil {
@@ -249,6 +398,63 @@ func TestParseVaultTransferRequest(t *testing.T) {
 	if got := hex.EncodeToString(request.Tail); got != "8e0e8000000100" {
 		t.Fatalf("tail = %s", got)
 	}
+}
+
+func capturedSelectedCharacterResourceList(t *testing.T) ([]byte, ResourceList) {
+	t.Helper()
+
+	replay, err := loadCaptureReplay(repoPath(t,
+		"captures", "ps3", "traffic", "20260609-154432",
+		"decrypted", "decrypted_bap.jsonl",
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for connIndex := range replay.connections {
+		for frameIndex := range replay.connections[connIndex].serverFrames {
+			frame := replay.connections[connIndex].serverFrames[frameIndex]
+			if frame.id != 0x7b || frame.context != 2 || frame.resource == nil {
+				continue
+			}
+			for _, parent := range frame.resource.Parents {
+				if parent.Type == demoVaultResourceParentType && parent.Key == demoVaultResourceParentKey && parent.Sequence == 0x62 && len(parent.Children) == 22 {
+					payload, err := frame.wirePayload()
+					if err != nil {
+						t.Fatal(err)
+					}
+					return payload, *frame.resource
+				}
+			}
+		}
+	}
+	t.Fatal("missing captured selected-character resource-list frame")
+	return nil, ResourceList{}
+}
+
+func requireResourceChild(t *testing.T, list ResourceList, token uint32, key uint64) ResourceChild {
+	t.Helper()
+
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			if child.Token == token && child.Key == key {
+				return child
+			}
+		}
+	}
+	t.Fatalf("missing resource child token %#x key %#x", token, key)
+	return ResourceChild{}
+}
+
+func equalInts(a []int, b []int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }
 
 func readMSBUint64BitsForTest(data []byte, startBit int) uint64 {

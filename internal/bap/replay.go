@@ -9109,6 +9109,7 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
 		payload, rewrittenDemoVaultItemKind := s.rewriteDemoVaultCapturedWeaponItemKind(frame, payload)
+		payload, rewrittenDemoCharacterItemKind := s.rewriteDemoCharacterItemKind(frame, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay encrypted build failed", "remote", remote, "id", frame.id, "err", err)
@@ -9136,6 +9137,11 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
 			"demo_vault_item_kind_rewritten", rewrittenDemoVaultItemKind,
 			"demo_vault_item_kind", s.ReplayDemoVaultItemKindOverride,
+			"demo_character_item_kind_rewritten", rewrittenDemoCharacterItemKind,
+			"demo_character_item_key", fmt.Sprintf("0x%016x", s.ReplayDemoCharacterItemTargetKey),
+			"demo_character_item_source_kind", fmt.Sprintf("0x%04x", s.ReplayDemoCharacterItemSourceKind),
+			"demo_character_item_kind", fmt.Sprintf("0x%04x", s.ReplayDemoCharacterItemKindOverride),
+			"demo_character_item_rewrite_mode", s.ReplayDemoCharacterItemRewriteMode,
 			"send_reason", reason,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),

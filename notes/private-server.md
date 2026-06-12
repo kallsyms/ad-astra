@@ -159,6 +159,324 @@ Khvostov value. A hardware probe that changed only the primary runtime row still
 rendered as Khvostov but with missing/corrupt stats, so future item probes
 should keep all compact references coherent.
 
+For selected-character inventory probes, `d1-server` also has explicit
+character-load item-kind rewrite flags. The server can rewrite the
+`0x01f8`-triggered selected-character `0x7b` inventory push by target runtime
+item key, expected source compact kind, replacement compact kind, and rewrite
+mode. The useful mode is `coherent`, which changes both the
+`0x0eb6ac38/<item-key>` runtime row field and any `b5df2907`/`eb4b8439`
+bit-packed item references where the compact kind appears 17 bits before the
+same runtime key. The 2026-06-11 RPCS3 proof changed equipped primary key
+`0x60000019d4484597` from `0x8e17` to Khvostov kind `0x8e0e`; the character
+inventory screen then rendered the visible primary slot as `KHVOSTOV 7G-02`
+instead of the baseline `MARSHAL-A`, with a full item detail card. Changing only
+backpack Khvostov key `0x60000019d4579372` did not affect the visible equipped
+slot, which confirms these runtime keys identify separate inventory instances.
+
+Compact item-kind IDs are not public Bungie API hashes and should not be
+treated as plug/socket hashes. Khvostov public hash `0x1cba8a98` maps to
+investment tag `0x80a5e02f` through index row `0x80a58051`, while the BAP wire
+raw kind `0x8e0e` schema-decodes to `0x0e0e` and is what the server must write
+into `root.3`. Use the base RPCS3 package set under `USRDIR/packages` for this
+mapping; the update package set under `USRDIR/a0000001/packages` has different
+rows at some of the same tag IDs. Known Khvostov offsets in the base set:
+
+The current static resolver for item identity is the active investment-manager
+kind table, not the older `0x80aaNNNN` correlation. Ghidra/static disassembly
+pins this path:
+
+- `0x001cdec4` constructs the `Investment Globals Interface` manager, stores it
+  at `0x01897cf0`, and installs vtable `0x013e6478`.
+- `0x001ced44` copies that object to active global `0x01897cec`, stores init
+  args, and calls vfunc `+8`.
+- `0x002a1518` initializes the active root from the interface row. The
+  interface row `0x80a58000` points at active manager root `0x80a58001`.
+- The manager vfunc `+0xb4` (`0x001d0b68`) resolves the active root, reads
+  `root+0x144`, and caches/resolves tag `0x80a5f178`.
+- The manager vfunc `+0x1fc` (`0x001cca50`) calls that accessor, bounds-checks
+  the signed kind, and indexes `table + rel + 0x14 + kind*12`. It resolves the
+  entry `+8` package tag through the global package table.
+- The item constructor `0x00c40688` receives the descriptor halfword, stores it
+  at object `+0x24`, stores descriptor `+8` at object `+0`, and resolves it
+  through vfunc `+0x1fc`. Caller `0x008219cc` builds that descriptor from the
+  decoded inventory/card item data.
+
+Extracted tag `0x80a5f178` is a 12-byte entry table:
+
+```
+u32 public_hash
+u32 zero
+u32 investment_item_row_tag
+```
+
+The file extracted by `tag_meta --extract-dir` has a four-byte prefix; the
+client row starts at file offset `+4`, has count `0x187e`, relative offset
+`0x8`, and entries begin at file offset `0x20`. Entry index `idx` maps to raw
+BAP kind `idx | 0x8000`; the schema-decoded value is `idx`.
+
+Important entries in the active 1.24/Taken King package set:
+
+- Raw `0x8e0e` / decoded index `0x0e0e`: public hash `0x1cba8a98`, row tag
+  `0x80a61553`, Khvostov 7G-02.
+- Public hash `0x4bf4be3f`: decoded index `0x0825`, raw BAP kind `0x8825`,
+  row tag `0x80a60f62`, Gjallarhorn.
+- Public hash `0x6873ae9c`: decoded index `0x07e1`, raw BAP kind `0x87e1`,
+  row tag `0x80a60f1e`. This conflicts with the older empirical label that
+  `0x8e17` rendered Marshal-A, so treat the `0x8e17` label as a reconciliation
+  target, not as the static resolver source.
+
+For server authoring, write the raw 16-bit kind into
+`0x0eb6ac38.root.3` and into matching selected-character/container references.
+Use `tools/item_kind_catalog.py --kind-table-row <extracted-0x80a5f178-row>` to
+resolve public hashes to raw BAP kinds. The older `ps3_globals_0154_0.pkg`
+`0x80aaNNNN` rows remain useful correlations for observed compact kinds, but
+they are no longer the primary public-hash/name resolver.
+
+- `0x80a58051`: tuple at `0x9434` is
+  `1cba8a98 00000000 80a5e02f`.
+- `0x80a58060`: public hash at `0x2a60`, list index `0x0a90`.
+- `0x80a5e02f`: public hash at `0x20` and packed list index `0a901600` at
+  `0x9c`.
+- `0x80aa8de6`: candidate globals tag `0x80aa8e0e` at `0x1c8`.
+
+The 2026-06-11 resolver audit added two useful negative results:
+
+- `0x80a58051` tuple index is the same as the ordinal in the
+  `0x80801806` investment-item same-reference class. Examples:
+  Marshal-A tuple/index `2008`, Gjallarhorn `2075`, and Khvostov `3159`.
+  This ordinal is not the BAP compact kind, but Charm/QuickTag evidence shows
+  it is still useful as the package-side item index for names and string rows.
+- Investment-row offset `0x9c` is a packed pointer into public-list data, not
+  the compact kind. Khvostov has `0a901600`, whose high halfword points to
+  `0x80a58060` offset `0x2a40`; the public hash appears at `+0x20`.
+  Gjallarhorn has the same shape with `04eb2a00` -> `0x13ac`/`0x13cc`.
+  Marshal-A does not point directly to its public hash through this same rule,
+  which confirms this field is presentation/list data rather than a reliable
+  identity resolver. Known Khvostov/Marshal-A investment rows contain neither
+  their raw compact kinds nor full `0x80aa....` compact tags in either endian.
+
+Charm's `delta/EOF` branch gives a concrete package-side name resolver model:
+`Investment.GetInventoryItemDict()` builds `public_hash -> item_index ->
+InventoryItem`, and `GetItemName()`/`GetItemType()` look up the same
+`item_index` in the item string map before resolving a `StringIndexReference`.
+For the local TTK package set, the ROI hard-coded Charm hashes differ, but the
+same schema classes identify the equivalents:
+
+- `0x80a58051`, ref/class `0x80801933`: public/API hash to investment item tag
+  table, 3181 entries of `(public_hash, zero, item_definition_tag)`.
+- `0x80a5801a`, ref/class `0x808034c7`: item-index-aligned string-row table,
+  also 3181 entries. Using the `0x80a58051` indexes gives string rows
+  Marshal-A `2008 -> 0x80a5d2d6`, Gjallarhorn `2075 -> 0x80a5ceac`, and
+  Khvostov `3159 -> 0x80a5d2cd`.
+- The string rows are ref/class `0x80803484`; their name/type/flavor fields
+  use localized string hashes plus a bank/container discriminator. QuickTag's
+  localized-string scan confirms the target names: Khvostov uses localized
+  container `0x80a584fe`, Marshal-A `0x80a584fc`, and Gjallarhorn
+  `0x80a58492`.
+
+This means `public/API hash -> package item string-row references` is
+statically understood. Rendering those references to English still requires the
+localized string bank/container layer that Charm/QuickTag already handles. The
+2026-06-12 active table resolver also makes `public/API hash -> raw BAP item
+kind` static for the loaded 1.24 package set: look up the public hash in active
+kind table `0x80a5f178`, then emit `decoded_index | 0x8000` in
+`0x0eb6ac38.root.3`.
+
+Gjallarhorn's current static identity:
+
+- public item hash `0x4bf4be3f` (`1274330687`)
+- active kind-table decoded index `0x0825`
+- raw BAP item kind `0x8825`
+- active table row offset `0x61dc`
+- active item row tag `0x80a60f62`
+- base `0x80a58051` tuple at `0x6164`: `4bf4be3f 00000000 80a5dbf3`
+- base public-index tuple/item index `2075`
+- base item string map `0x80a5801a` entry at `0x40f8`: string row
+  `0x80a5ceac`
+- string row name reference: `index_word=0x008d0000`,
+  `string_hash=0x4cf4d660`
+- Docker QuickTag `static_item_name` over the base package set renders
+  `0x4cf4d660` with `Gjallarhorn` among its localized candidates; the row's
+  bank/container discriminator is what selects the exact candidate.
+- base investment row `0x80a5dbf3`, ref/class `0x80801806`, size `0x1b6`
+- base investment row offset `0x20`: `4bf4be3f`
+- base investment row offset `0x9c`: `04eb2a00`
+- base investment row offsets `0x100/0x104`: `05000fd3`/`06000fd4`
+- base investment row stat tail at `0x150`: `0a=0`, `1b=0x14`, `0b=0x28`,
+  `10=0x28`, `0f=0x64`, `11=0x32`, `13=0x64`, `16=0x37`, `14=0x3c`,
+  `15=0x32`, `19=0x32`, `1a=0x50`
+- in the update package set, public hash `0x4bf4be3f` also appears in
+  `ps3_investment_globals_0130_5.pkg` row `0x80a60f62`, ref/class
+  `0x80801806`, size `0x20e`, at offset `0x30`
+
+Do not derive compact kinds from investment tag deltas, the `0x80a58051` tuple
+index, the packed `0x9c` public-list field, `0x100/0x104` subtype pairs, or the
+`0x150` stat tail. Those hypotheses were useful negative controls, but the
+active `0x80a5f178` table is the static resolver.
+
+The 2026-06-11/12 live RPCS3 item-UI table probes were useful evidence, but
+their original raw-index interpretation is superseded by static disassembly.
+The loaded item-card metadata tables are package-manager-backed rows and
+consume normalized small selectors, not raw compact values such as `0x8e0e`.
+The current direct dump
+`.d1/runlogs/item-kind-probes/live-transform-20260612/table-dump-direct.txt`
+should therefore be treated as provisional unless known controls validate in
+the same UI state.
+
+Static extraction shows `0x80a58086`/`0x80a58088` are
+`ps3_investment_globals_012c_0.pkg` rows with ref/class `0x808034cf`. They
+point onward to child rows `0x80a58527`/`0x80a58529`; those child rows are
+`0x808008b9` tuning/stat-style rows and contain no public hash, investment tag,
+compact raw kind, or `0x80aa....` compact tag. Manager list row `0x80a58003`
+contains alternating zero/tag words; the useful selector slots are Khvostov
+`0x80a58086` at slot `0x39` and Marshal-A `0x80a58088` at slot `0x3d`.
+
+An earlier detail-card-state/provisional dump observed
+`0x80a600f6..0x80a600f8` for Khvostov and `0x80a60111..0x80a60113` for
+Marshal-A in an update-package table. Treat those as additional presentation or
+detail metadata rows, not as the stable compact-kind-to-investment bridge. Their
+payloads also do not contain the known public hashes, investment tags, raw
+compact kinds, or `0x80aa....` compact tags. A cache-bypassed package search of
+the same update package set found public-definition rows for the controls:
+Khvostov `0x80a61553` (`0x1cba8a98` at offset `0x30`) and Marshal-A
+`0x80a60f1e` (`0x6873ae9c` at offset `0x30`). These have the same
+`0x80801806` row class as Gjallarhorn `0x80a60f62`, but no direct payload
+references connect these public-definition rows to the compact metadata rows.
+
+A package scan found no direct full-tag bridge from investment row
+`0x80a5e02f` to candidate globals row `0x80aa8e0e`; that remains true but is no
+longer the resolver path. Current model:
+`public hash/name -> 0x80a58051/indexed string rows` is the labeling path,
+`public hash -> active 0x80a5f178 entry -> raw BAP kind` is the item identity
+wire path, and `raw BAP kind -> item object fields -> small runtime selectors`
+is the later client rendering path.
+The Bungie public manifest/API side should be treated as label and investment
+metadata only. Bungie's manifest documentation describes
+`DestinyInventoryItemDefinition.hash` as the public static-definition
+identifier, backed by zipped SQLite/JSON definition data; that is the
+`0x1cba8a98` ID space for Khvostov, not the `0x8e0e` wire/control field. A
+2026-06-11 check of `https://www.bungie.net/d1/Platform/Destiny/Manifest/`
+returned `ApiKeyMissingFromRequest`, so fetching a fresh D1 public manifest
+requires an API key or an archived manifest dump.
+Follow-up co-occurrence scans over the same known package families also checked
+little-endian variants of the public hashes, investment tags, and full compact
+tags for Khvostov and Marshal-A; those produced `rows=0`, so this is not just a
+missed byte-order bridge.
+Another targeted scan over packages `0x012e`, `0x012f`, and `0x0154..0x0156`
+looked for public/investment IDs, subtype pairs, and an `0x80aa` compact prefix.
+It found no Gjallarhorn bridge row. For controls, it found investment rows with
+their subtype pairs and only the known Khvostov neighbor row `0x80aa8de6`
+containing `0x80aa8e0e`; no public/investment/subtype data co-located with the
+compact tag.
+Follow-up targeted scans found compact tags in content/static rows such as
+`0x80ce1ca6` and `0x80cb82e9`, and public/investment-side IDs in large
+destination/activity payloads, but no row that co-locates Khvostov or Marshal-A
+public hash/investment tag with `0x80aa8e0e`/`0x80aa8e17`.
+A direct package scan of the base RPCS3 package set found one additional
+Gjallarhorn public-hash lead: `0x4bf4be3f` appears in
+`ps3_globals_0151_0.pkg` row `0x80aa3d57`, ref/class `0x80800659`, alongside
+the matching investment-side row `0x80a5804a`. Those two rows are the only
+same-reference rows for `0x80800659`; the same Gjallarhorn hash-table entries
+point to offset-like values that differ by a fixed `0x8960`
+(`0x12140 -> 0x1aaa0`). Khvostov and Marshal-A public hashes do not appear in
+that globals row, and neither row contains `0x80aa8e0e`/`0x80aa8e17`, so this
+is a relocated/generated public-definition structure, not the generic compact
+kind resolver.
+Targeted scans of package `0x0154` for Gjallarhorn descriptor/stat constants
+(`05000fd3`, `06000fd4`, `0x64`, `0x50`) produced many unrelated type-`0x41`,
+asset, and tuning-row hits; raw two-byte values such as `8e0e`/`8e17` are also
+too common in large rows to identify compact kinds without a structural table
+context. The only useful control co-location in `0x0154` remains the known
+neighbor row `0x80aa8de6` containing `0x80aa8e0e`.
+A Docker-backed bounded co-occurrence scan over the known relevant package
+families `0x012c`, `0x012e`, `0x012f`, and `0x0154` found exactly one
+identifier co-location row: `0x80a58051`, containing Khvostov/Marshal-A public
+hashes and investment tags. It did not contain either compact tag, and no
+compact-tag/public-hash bridge row was found in those families.
+Run `python3 tools/item_kind_catalog.py captures/ps3/traffic` to regenerate the
+current empirical catalog from tracked decrypted BAP captures. As of the
+2026-06-11 scan, tracked captures expose 23 distinct `0x0eb6ac38` runtime item
+compact values. All non-sentinel observed values have a matching candidate
+`0x80aa0000 | compact_kind` row in `ps3_globals_0154_0.pkg`; `0x0001` appears
+as a sentinel and has no matching `0x80aa0001` tag. Known UI-proven weapon
+entries are:
+
+- `0x8e0e` -> `0x80aa8e0e` -> `KHVOSTOV 7G-02`; public hash
+  `0x1cba8a98`, investment tag `0x80a5e02f`.
+- `0x8e17` -> `0x80aa8e17` -> `MARSHAL-A`; public hash `0x6873ae9c`,
+  investment tag `0x80a5dbb0`.
+
+Raw disassembly of the item-card path explains what happens after the item
+identity has already been selected, but it does not yet explain how to derive
+the BAP wire value from a public hash. The code around `0x0046bae8` is
+item-card/details work that materializes package descriptors from fields already
+present on the item object and then calls generic descriptor/UI helpers. The
+separate `0x002a2fcc -> 0x002a3174` path has the same
+descriptor-materializer shape before invoking a virtual/helper call. By those
+late paths, the BAP raw kind has already been normalized into a small selector
+for manager-derived tables. So raw `0x8e0e` is best modeled as the BAP wire
+control value; nearby rows such as `0x80aa8e0e` are useful static correlations,
+not yet the public-hash resolver.
+Static package extraction identifies `0x80a58000` (`investment_globals`,
+ref/class `0x8106014c`) as the manager-like row matching the runtime helper
+offsets. Confirmed child sources include offset `0x20` -> `0x80a58003`,
+`0x48` -> `0x80a58008`, `0x170` -> `0x80a5802e`, `0x188` ->
+`0x80a58030`, and `0x190` -> `0x80a58031`; there is also a sibling table source
+at `+0x178`. These rows are resolved through the package manager and cached
+under `DAT_01ab5150`. Simple searches of their payloads still do not reveal a
+direct public/investment to raw compact-kind bridge.
+
+A strict Docker-backed package scan on 2026-06-12 checked 34,963 rows across
+`ps3_investment_globals_012c/012e/012f` and `ps3_globals_0151/0154` for a
+repeated local byte relationship between known compact kinds
+(`0x8e0c..0x8e10`, `0x8e17`) and their public indices, public hashes, or
+investment tags. It found `rows=0`. This rules out an obvious static table row
+where several known weapons co-locate BAP compact kinds with public/investment
+identifiers at a fixed offset. The remaining static target is the client-side
+normalization path that turns decoded BAP item data into the small indices
+consumed by the manager-derived lookup tables.
+
+A later static pass corrected one runtime-table caveat: the initializer around
+`0x00428afc..0x00428b34` treats `DAT_01ab5150` as a lazy object slot and
+`DAT_01ab5150+8` as a constructed flag. The old
+`tools/dump_item_definition_tables.py` `+8` path is therefore only a
+provisional live-memory probe unless known controls validate in the same UI
+state. The arithmetic candidate `0x92dc` is also rejected: deriving it from the
+runtime metadata-row spacing would imply globals tag `0x80aa92dc`, but that row
+is absent from the compact globals family. Runtime RPCS3 probes also reject the
+current speculative Gjallarhorn compact-kind candidates:
+
+- `0x9fb7`: coherent rewrite applied, but the primary slot stayed blank/loading
+  instead of rendering a Gjallarhorn/rocket weapon.
+- `0x9fd3` and `0x9fd4`: descriptor-pair lows from Gjallarhorn's investment
+  row; coherent rewrites applied, but both rendered blank/loading primary
+  slots.
+- `0x8fd3`: corrected raw-form descriptor-pair low for the investment row
+  `0x0fd3`; coherent rewrite applied, but the primary slot rendered
+  Taroudant Type 0 leg armor with 12 defense.
+- `0x8fd4`: corrected raw-form descriptor-pair low for the investment row
+  `0x0fd4`; coherent rewrite applied, but the primary slot rendered another
+  armor-looking item, not Gjallarhorn.
+- `0x92dc`: coherent rewrite applied and rendered a green placeholder-like
+  icon, not Gjallarhorn.
+- `0x8e5a`: coherent rewrite applied and rendered an armor/helmet-looking icon
+  in the primary weapon slot, so it is not a weapon compact kind.
+- `0xbd57`: low halfword from the `0x80aa3d57` Gjallarhorn public-hash bridge
+  row; coherent rewrite applied, but the primary slot rendered as a corrupted
+  placeholder/loading item rather than Gjallarhorn.
+- `0x84eb`: weak public-list-index-derived candidate; coherent rewrite applied
+  and changed the visible slot/model, but it did not render Gjallarhorn or a
+  valid Gjallarhorn item card.
+
+These probes used the same coherent character-item rewrite path that positively
+changed Marshal-A `0x8e17` into Khvostov `0x8e0e`, so the negative verdicts are
+about the candidate IDs, not the packet field.
+
+A coherent rewrite of the runtime row plus selected-character references
+changes the rendered item identity and preserves a normal item card. Partial
+rewrites can make the card look corrupted because the runtime row and
+selected-character summary disagree.
+
 The older derived alias `tower-solo-20260601` remains useful for no-peer
 comparison.
 It comes from `captures/ps3/traffic/20260601-195044` and removes the first

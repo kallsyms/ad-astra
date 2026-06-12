@@ -283,6 +283,18 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
         )
         if args.demo_vault_item_kind:
             cmd.extend(["-bap-demo-vault-item-kind", args.demo_vault_item_kind])
+    cmd.extend(
+        [
+            "-bap-demo-character-item-target-key",
+            args.demo_character_item_target_key,
+            "-bap-demo-character-item-source-kind",
+            args.demo_character_item_source_kind,
+            "-bap-demo-character-item-kind",
+            args.demo_character_item_kind,
+            "-bap-demo-character-item-rewrite-mode",
+            args.demo_character_item_rewrite_mode,
+        ]
+    )
     cmd.extend(compat_profile_server_args(args))
     for extra in args.server_arg or []:
         cmd.append(extra)
@@ -535,6 +547,27 @@ def main() -> int:
         "--demo-vault-item-kind",
         default="0x8e0f",
         help="with --demo-vault-gjallarhorn, rewrite the captured Khvostov compact item-kind references to this raw 16-bit value; use 0 to keep 0x8e0e",
+    )
+    parser.add_argument(
+        "--demo-character-item-target-key",
+        default="0x60000019d4579372",
+        help="runtime item key to rewrite in selected-character resource-list payloads",
+    )
+    parser.add_argument(
+        "--demo-character-item-source-kind",
+        default="0x8e0e",
+        help="expected captured compact item kind before selected-character rewrite",
+    )
+    parser.add_argument(
+        "--demo-character-item-kind",
+        default="0",
+        help="rewrite selected-character compact item-kind references to this raw 16-bit value; 0 disables",
+    )
+    parser.add_argument(
+        "--demo-character-item-rewrite-mode",
+        choices=["coherent", "runtime-only", "references-only"],
+        default="coherent",
+        help="selected-character item rewrite scope",
     )
     parser.add_argument(
         "--compat-profile",

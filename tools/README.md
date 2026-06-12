@@ -58,6 +58,23 @@ python3 tools/rpcs3ctl.py dns-log
 python3 tools/rpcs3ctl.py dns-log --tail-lines 20000 --events
 ```
 
+Use live Destiny item resolver probes through RPCS3 PINE only as diagnostics
+after the character inventory UI has loaded:
+
+```sh
+python3 tools/dump_item_definition_tables.py \
+  --timeout 10 \
+  --kind 0x8e0e --kind 0x8e17 \
+  --dump-metadata-range 0x8e00:0x8e30
+```
+
+`--dump-metadata-range` is a legacy/provisional raw-kind window probe. Static
+RE now shows the hot item-card tables consume normalized selector slots, so
+known controls must validate in the same UI state before drawing conclusions
+from that dump. Avoid `--scan-tables` during ordinary live probes; it is a
+speculative pointer scanner and can wedge PINE if it touches bad candidate
+addresses.
+
 Route game hostnames to a local server:
 
 ```sh
@@ -169,6 +186,299 @@ captured Khvostov compact item-kind raw value from `0x8e0e` to `0x8e0f` in the
 primary runtime item row and in p4 child-body item references paired with the
 same runtime item key. Pass `--demo-vault-item-kind 0` to keep the captured
 Khvostov value.
+
+For character-load inventory probes in RPCS3, direct `d1-server` runs, or
+hardware runs through `tools/ps3_custom_server_capture.py`, use the explicit BAP
+demo character item flags. The default target is the captured backpack Khvostov
+runtime key `0x60000019d4579372`, source kind `0x8e0e`, rewrite mode
+`coherent`, and replacement kind `0`/disabled. To change the equipped primary
+slot to Khvostov in a direct `d1-server` selected-character response, pass:
+
+```sh
+-bap-demo-character-item-target-key 0x60000019d4484597 \
+-bap-demo-character-item-source-kind 0x8e17 \
+-bap-demo-character-item-kind 0x8e0e \
+-bap-demo-character-item-rewrite-mode coherent
+```
+
+The equivalent wrapper flags are:
+
+```sh
+--demo-character-item-target-key 0x60000019d4484597 \
+--demo-character-item-source-kind 0x8e17 \
+--demo-character-item-kind 0x8e0e \
+--demo-character-item-rewrite-mode coherent
+```
+
+`coherent` rewrites both the `0x0eb6ac38/<item-key>` runtime row item-kind
+field and the matching bit-packed item references in summary/container rows.
+`runtime-only` and `references-only` are diagnostic modes for proving which half
+of the state is missing. Use
+`tools/input_examples/select_titan_inventory_primary.yml` with
+`uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` to select the Titan,
+open the character inventory screen with Start, move the Destiny cursor to the
+primary-weapon slot, press Cross on that slot, and capture review screenshots.
+
+Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
+kinds from decrypted captures:
+
+```sh
+python3 tools/item_kind_catalog.py captures/ps3/traffic
+```
+
+The catalog reports `0x0eb6ac38` runtime item rows, their raw compact wire
+kind, schema-decoded/package-entry candidate value, candidate base globals tag
+`0x80aa0000 | raw_kind`, candidate globals package/entry index, observed
+runtime keys, and currently proven labels such as raw `0x8e0e`/
+`KHVOSTOV 7G-02` and raw `0x8e17`/`MARSHAL-A`. Pass an extracted active
+`0x80a5f178` row with `--kind-table-row` to resolve public hashes to raw BAP
+kinds statically.
+
+Known empirical labels and public hashes can be queried directly:
+
+```sh
+python3 tools/item_kind_catalog.py --lookup-name Khvostov captures/ps3/traffic
+python3 tools/item_kind_catalog.py --lookup-public-hash 0x1cba8a98 captures/ps3/traffic
+python3 tools/item_kind_catalog.py --lookup-investment-tag 0x80a5e02f captures/ps3/traffic
+python3 tools/item_kind_catalog.py --lookup-compact-kind 0x8e0e captures/ps3/traffic
+python3 tools/item_kind_catalog.py --lookup-compact-tag 0x80aa8e0e captures/ps3/traffic
+python3 tools/item_kind_catalog.py --lookup-resource-tag 0x80aa8e0e captures/ps3/traffic
+```
+
+If package analysis has already identified a runtime resource entity in the
+`ps3_globals_0154_0.pkg` `0x80aaNNNN` family, `--lookup-resource-tag` still
+prints the legacy wire conversion. Treat that as a correlation for observed
+compact kinds, not as the public-hash resolver. The current static resolver is
+the active investment-manager table `0x80a5f178`.
+
+Gjallarhorn now resolves through the active kind table:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-public-hash 0x4bf4be3f \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  captures/ps3/traffic
+```
+
+That command reports decoded index `0x0825`, raw BAP kind `0x8825`, public hash
+`0x4bf4be3f`, and row tag `0x80a60f62`. The stale `0xd43119c4` value should
+not be used for this local D1/Taken King package set.
+
+The same raw kind can be reached from the base public-index investment row tag
+or the active kind-table row tag:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-investment-tag 0x80a5dbf3 \
+  --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  captures/ps3/traffic
+
+python3 tools/item_kind_catalog.py \
+  --lookup-kind-row-tag 0x80a60f62 \
+  --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  captures/ps3/traffic
+```
+
+If you have extracted the base `0x80a58051` public-hash index row with
+`tiger-pkg`, pass it to show the separate package-side
+`public_hash -> investment_tag` result:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-public-hash 0x1cba8a98 \
+  --public-index-row .d1/runlogs/item-kind-probes/pkg-extract-base/80a58051_ref-80801933_type-10_subtype-00.bin \
+  captures/ps3/traffic
+```
+
+This package index does not produce the BAP compact item kind by itself. It
+only confirms the public/API hash side of the lookup, for example Khvostov's
+`0x1cba8a98 -> 0x80a5e02f` investment tag.
+
+To extract the active kind table, use the update package set and tag
+`0x80a5f178`. Keep the extracted rows local under `.d1` or `/tmp`; they are
+derived game package payloads and should not be committed.
+
+```sh
+PACKAGES="$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages" \
+OUT=.d1/runlogs/item-kind-probes/pkg-extract-active-kind-table \
+.d1/tiger-pkg/d1-tiger-docker.sh 80a58001 80a5f178
+```
+
+The `tag_meta --extract-dir` output has a four-byte prefix; the tool detects
+both prefixed and raw row payloads. The row has 12-byte entries:
+`u32 public_hash, u32 zero, u32 investment_item_row_tag`; entry index `idx`
+maps to raw BAP kind `idx | 0x8000`.
+
+To include the package name-resource path, also pass the public-index row and
+item string index row. The tool will compute
+`public_hash -> item_index -> string_row_tag` and can auto-open matching
+`<tag>_*.bin` rows from a directory:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-public-hash 0x4bf4be3f \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
+  --item-string-index-row .d1/charm-analysis/80a5801a_ref-808034c7_type-10_subtype-00.bin \
+  --item-string-row-dir .d1/charm-analysis \
+  captures/ps3/traffic
+```
+
+For Gjallarhorn this prints item index `2075`, string row tag `0x80a5ceac`,
+and the per-item string references, including name ref
+`index_word=0x008d0000,string_hash=0x4cf4d660`. Rendering that hash to English
+still requires localized string bank resolution through Charm/QuickTag. A local
+Docker-backed QuickTag check can inspect the string row without live emulator
+memory:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v "$PWD/.d1/quicktag-src:/work" \
+  -v "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/packages:/packages:ro" \
+  -w /work d1-tiger-pkg-amd64 \
+  bash -lc 'cp -f /work/target/debug/oo2core_3_win64.dll /work/target-linux-amd64/debug/examples/; cp -f /work/target/debug/liblinoodle3.so /work/target-linux-amd64/debug/examples/; cd /work/target-linux-amd64/debug/examples; ./static_item_name /packages 0x80a5ceac --depth 0'
+```
+
+That prints localized candidates for `0x4cf4d660`, including `Gjallarhorn`.
+Use the string row's bank/container discriminator to choose the exact candidate
+when turning this into first-class tooling.
+
+If you also have the extracted `0x80801806` investment item row and base
+`0x80a58060` public-list row, pass them to test additional resolver
+hypotheses:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-name Gjallarhorn \
+  --public-index-row .d1/runlogs/item-kind-probes/pkg-extract-base/80a58051_ref-80801933_type-10_subtype-00.bin \
+  --investment-row .d1/runlogs/item-kind-probes/pkg-extract-gjallarhorn/80a5dbf3_ref-80801806_type-10_subtype-00.bin \
+  --public-list-row .d1/runlogs/item-kind-probes/pkg-extract-base/80a58060_ref-808016fe_type-10_subtype-00.bin \
+  captures/ps3/traffic
+```
+
+The investment-row analysis reports the public hash at offset `0x20`, the
+packed `0x9c` public-list pointer, and any raw compact-kind/full compact-tag
+byte hits. Known Khvostov and Marshal-A investment rows do not contain their
+packet compact kinds or full `0x80aa....` compact tags, so absence there is
+expected and should not be treated as a failed extraction.
+
+For a concise side-by-side check of the current denied resolver shortcuts, run:
+
+```sh
+python3 tools/item_kind_resolver_matrix.py
+```
+
+It compares Khvostov, Marshal-A, and Gjallarhorn package-side tuple ordinals,
+public-list indices, descriptor lows, stat tails, and known raw compact kinds.
+This is the quickest way to verify that investment tuple/index candidates are
+not the wire IDs. Prefer the active `0x80a5f178` table for current static
+public-hash to raw-kind resolution.
+
+If you also have the extracted base `0x80a58003` metadata list row, pass it to
+show the runtime metadata-list side observed from PINE:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-name Khvostov \
+  --public-index-row .d1/runlogs/item-kind-probes/pkg-extract-base/80a58051_ref-80801933_type-10_subtype-00.bin \
+  --metadata-list-row .d1/runlogs/item-kind-probes/pkg-extract-runtime-metadata/80a58003_ref-808034a4_type-10_subtype-00.bin \
+  captures/ps3/traffic
+```
+
+For known items this prints the empirical compact kind plus metadata tags such
+as Khvostov `0x80a58086` at selector slot `0x39`. That metadata list is also
+not the public-hash resolver; it is diagnostic evidence for the client runtime
+item-definition path.
+
+Lookups also print the package anchor math. For example, Khvostov wire raw kind
+`0x8e0e` schema-decodes to `0x0e0e`; in active kind table `0x80a5f178`, entry
+`0x0e0e` maps to public hash `0x1cba8a98` and row tag `0x80a61553`.
+
+The lookup output includes the 16-bit raw kind to write into
+`0x0eb6ac38.root.3`, the decoded/package-entry candidate value, the candidate
+package/globals tag, observed runtime keys, and the coherency rule for
+selected-character/container references. Unknown names or public hashes fail
+closed unless the active kind table or a captured runtime item row maps them.
+The `resolver_status` line is `known_bap_kind_static_table` for table-backed
+public-hash mappings such as Gjallarhorn, `known_bap_kind_with_metadata_selector`
+for older UI-plus-metadata controls, and `resource_tag_wire_conversion_only`
+for a bare legacy resource tag.
+
+To inspect the client-side loaded definition tables directly, run RPCS3 to the
+character inventory/details screen and use:
+
+```sh
+python3 tools/dump_item_definition_tables.py --kind 0x8e0e --kind 0x8e17
+```
+
+This reads RPCS3 PINE memory only. It follows the currently suspected
+client-side compact-kind tables and also reports a best-effort sibling
+`0x002a66dc` metadata-table entry guess. The late item-card paths consume an
+already-selected compact kind, so this helper is evidence-gathering for the
+remaining public hash/name to BAP-kind/selector resolver gap, not a proven
+hash resolver by itself.
+Static RE later showed the legacy `DAT_01ab5150+8` probe overlaps a lazy
+object's constructed-flag slot; treat any definition-table result from that
+path as provisional unless the known Khvostov/Marshal-A controls validate in
+the same live UI state.
+Pass `--scan-tables` to additionally scan nearby manager/cache pointer blocks
+for plausible relative-offset tables if the static `+8` cache slot is zero.
+The table caches are UI-state sensitive; dump while the inventory/details UI is
+still live, before the BAP replay session disconnects and the client unloads
+the item manager.
+
+For the late item-card presentation selector path, the live table scanner is
+only a diagnostic. It can prove whether public/investment IDs are embedded in
+loaded rows while the item UI is still open, but a hit is not automatically a
+BAP `root.3` value:
+
+```sh
+python3 tools/dump_item_definition_tables.py \
+  --scan-kind-range 0x0000:0x2000 \
+  --scan-kind-range 0x8000:0xa000 \
+  --scan-row-bytes 0x400 \
+  --scan-metadata \
+  --search-word 0x4bf4be3f \
+  --search-word 0x80a5dbf3 \
+  --search-word 0x1cba8a98 \
+  --search-word 0x80a5e02f \
+  --search-word 0x6873ae9c \
+  --search-word 0x80a5dbb0
+```
+
+The Khvostov and Marshal-A search words are controls: if the scan does not find
+anything for the known items while their cards can render, either the range is
+wrong, the table cache is not live, or those IDs are not embedded in the loaded
+row bytes. Do not convert a hit from these late item-card tables with
+`0x8000 | index`; static RE shows they consume normalized small selectors, not
+raw BAP values.
+
+Current static RE caveat: the hot item-card lookup tables resolved from
+`0x80a58000` consume smaller normalized indices, not raw `0x8e0e`/decoded
+`0x0e0e` directly. `0x80a58003` has count `0x1d4`, and `0x80a58031` has count
+`0x1f`, so those values are out of range for the observed child rows. These
+tables are generated from static package rows plus lazy package-manager
+resolution; for example, `0x80a58003` contains alternating zero/tag slots, with
+Khvostov metadata tag `0x80a58086` at selector slot `0x39` and Marshal-A
+metadata tag `0x80a58088` at selector slot `0x3d`.
+
+`tools/item_kind_catalog.py --investment-row ...` also prints investment-row
+descriptor pairs at offsets `0x100/0x104` and the stat-like tail at `0x150`.
+For Gjallarhorn those are currently `05000fd3`/`06000fd4` plus stat pairs such
+as `0x0f=0x64`, `0x13=0x64`, and `0x1a=0x50`. These are useful for confirming
+the public/investment row, but targeted co-occurrence scans showed the
+Khvostov/Marshal-A control pairs do not bridge to compact tags, so do not use
+them as BAP `root.3` values.
+
+A later package scan found Gjallarhorn's public hash in
+`ps3_globals_0151_0.pkg` row `0x80aa3d57`, paired with investment-side row
+`0x80a5804a` by ref/class `0x80800659`. This is not currently a compact-kind
+resolver: Khvostov/Marshal-A controls do not appear in that globals row, and it
+does not contain the known compact tags `0x80aa8e0e` or `0x80aa8e17`. The
+derived low-half candidate `0xbd57` was also rejected in RPCS3: the coherent
+rewrite fired, but the primary slot rendered as a corrupted/loading placeholder.
 
 ```sh
 sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \

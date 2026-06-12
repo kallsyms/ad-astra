@@ -1,0 +1,113 @@
+name: select-titan-inventory-primary
+
+defaults:
+  timeout: 120
+  screenshot_interval: 1.0
+  similarity_threshold: 0.90
+  cursor:
+    tolerance: 18
+    samples: 2
+    max_steps: 50
+    step_duration: 0.08
+
+steps:
+  - wait_image:
+      image: ../../.d1/runlogs/fixed-sidecar-title.png
+      region: {x: 520, y: 520, width: 260, height: 70}
+      threshold: 0.90
+      timeout: 180
+      interval: 1.0
+
+  - press:
+      button: cross
+      duration: 0.15
+
+  - wait_image:
+      image: ../../.d1/runlogs/fixed-sidecar-charselect.png
+      region: {x: 720, y: 260, width: 380, height: 240}
+      threshold: 0.92
+      timeout: 300
+      interval: 1.0
+
+  - wait: 2.0
+
+  - stick:
+      stick: left
+      x: 0.85
+      y: -0.45
+      duration: 1.2
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 0.45
+      duration: 0.35
+
+  - stick:
+      stick: left
+      x: 0.95
+      y: -0.25
+      duration: 0.55
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait_image:
+      image: ../../.d1/runlogs/item-kind-probes/rpcs3-equipped-8e17-to-8e0e-hoverproof/manual-before-button.png
+      region: {x: 980, y: 690, width: 235, height: 45}
+      threshold: 0.88
+      timeout: 180
+      interval: 1.0
+
+  - wait: 2.0
+
+  - screenshot: ../../.d1/runlogs/select-titan-inventory-before-start.png
+
+  - press:
+      button: start
+      duration: 0.20
+
+  - wait: 4.0
+
+  - screenshot: ../../.d1/runlogs/select-titan-inventory-open.png
+
+  - press:
+      button: dpad_down
+      duration: 0.12
+
+  - wait: 0.35
+
+  - stick:
+      stick: left
+      x: -0.35
+      y: -1.0
+      duration: 0.45
+
+  - wait: 0.20
+
+  - stick:
+      stick: left
+      x: 0.0
+      y: -1.0
+      duration: 0.22
+
+  - wait: 1.25
+
+  - screenshot: ../../.d1/runlogs/select-titan-inventory-primary-hover.png
+
+  - press:
+      button: cross
+      duration: 0.20
+
+  - wait: 1.25
+
+  - screenshot: ../../.d1/runlogs/select-titan-inventory-primary-open.png

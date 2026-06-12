@@ -9,6 +9,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
@@ -107,6 +108,10 @@ type Server struct {
 	ReplayDemoVaultGjallarhorn                                      bool
 	ReplayDemoVaultGjallarhornIncidentOrdinal                       int
 	ReplayDemoVaultItemKindOverride                                 uint16
+	ReplayDemoCharacterItemTargetKey                                uint64
+	ReplayDemoCharacterItemSourceKind                               uint16
+	ReplayDemoCharacterItemKindOverride                             uint16
+	ReplayDemoCharacterItemRewriteMode                              string
 	ReplayCoordinator                                               *ReplayCoordinator
 	Tracer                                                          *FrameTracer
 }
@@ -2045,6 +2050,7 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 		payload, rewrittenActivityEndpoint := s.rewriteCaptureReplayActivityEndpoint(frame.id, payload)
 		payload, rewrittenPeerUDPEndpoint := s.rewriteCaptureReplayPeerUDPEndpoint(frame.id, payload)
 		payload, rewrittenDemoVaultItemKind := s.rewriteDemoVaultCapturedWeaponItemKind(frame, payload)
+		payload, rewrittenDemoCharacterItemKind := s.rewriteDemoCharacterItemKind(frame, payload)
 		reply, err := encryptedBAPMessage(&state.crypto, frame.id, frame.context, payload)
 		if err != nil {
 			slog.Warn("bap capture replay force build failed", "remote", remote, "id", frame.id, "err", err)
@@ -2072,6 +2078,11 @@ func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote str
 			"peer_udp_endpoint_rewritten", rewrittenPeerUDPEndpoint,
 			"demo_vault_item_kind_rewritten", rewrittenDemoVaultItemKind,
 			"demo_vault_item_kind", s.ReplayDemoVaultItemKindOverride,
+			"demo_character_item_kind_rewritten", rewrittenDemoCharacterItemKind,
+			"demo_character_item_key", fmt.Sprintf("0x%016x", s.ReplayDemoCharacterItemTargetKey),
+			"demo_character_item_source_kind", fmt.Sprintf("0x%04x", s.ReplayDemoCharacterItemSourceKind),
+			"demo_character_item_kind", fmt.Sprintf("0x%04x", s.ReplayDemoCharacterItemKindOverride),
+			"demo_character_item_rewrite_mode", s.ReplayDemoCharacterItemRewriteMode,
 			"bytes", len(reply),
 			"hex", hex.EncodeToString(reply),
 		)

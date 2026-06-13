@@ -96,3 +96,11 @@ prefaces: `handleClearFrame` dispatches `0x1e` to
 `sendCaptureReplayClearResponse`, which writes the captured `0x1f` payload
 without rewriting it (`internal/bap/server.go:529-536`,
 `internal/bap/replay.go:8882-8910`).
+
+Current v2 status: `v2/internal/bap/packets.go` implements strict
+`RetailPrefaceRequest` and `RetailPrefaceResponse` parsers/marshalers that keep
+the 120-byte client/server material opaque. `v2/internal/bap/packets_test.go`
+round-trips the June 8 capture rows at frame orders `98` (`0x1e`) and `99`
+(`0x1f`), and `v2/internal/bap/server_integration_test.go` verifies the clear
+preface path uses the captured `0x1f` fixture when available rather than the
+zero-material synthetic fallback.

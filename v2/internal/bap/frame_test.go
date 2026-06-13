@@ -1,0 +1,256 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/hex"
+	"io"
+	"testing"
+)
+
+func TestFrameAndPlaintextRoundTrip(t *testing.T) {
+	wire := BuildFrame(FrameKindClear, BuildPlaintext(0x1e, 0x12345678, []byte{1, 2, 3}))
+	frame, err := ReadFrame(bytes.NewReader(wire), 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frame.Kind != FrameKindClear {
+		t.Fatalf("frame kind = %d, want clear", frame.Kind)
+	}
+	plain, err := ParsePlaintext(frame.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.ID != 0x1e || plain.Context != 0x12345678 || !bytes.Equal(plain.Payload, []byte{1, 2, 3}) {
+		t.Fatalf("plaintext = %+v", plain)
+	}
+}
+
+func TestReadFrameBuffersShortReads(t *testing.T) {
+	wire := BuildFrame(FrameKindClear, BuildPlaintext(0xfa, 7, nil))
+	reader := &oneByteReader{data: wire}
+	frame, err := ReadFrame(reader, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := ParsePlaintext(frame.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.ID != 0xfa || plain.Context != 7 {
+		t.Fatalf("plaintext = %+v", plain)
+	}
+}
+
+func TestEncryptedRoundTripWithSessionCrypto(t *testing.T) {
+	serverCrypto := newSessionCrypto()
+	clientCrypto := newTestClientCrypto()
+	frame, err := encryptedBAPMessage(&clientCrypto, MsgKeepaliveReq, 9, []byte{0xaa})
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := ReadFrame(bytes.NewReader(frame), 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plaintext, err := serverCrypto.openClientFrame(parsed.Body[:bapGCMTagSize], parsed.Body[bapGCMTagSize:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := ParsePlaintext(plaintext)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.ID != MsgKeepaliveReq || plain.Context != 9 || !bytes.Equal(plain.Payload, []byte{0xaa}) {
+		t.Fatalf("decrypted plaintext = %+v", plain)
+	}
+}
+
+func TestResourceListRoundTrip(t *testing.T) {
+	list := ResourceList{Parents: []ResourceParent{{
+		Type:     4,
+		Key:      0x4000000007bad13f,
+		Sequence: 0x62,
+		Flags:    1,
+		Children: []ResourceChild{{
+			Token: 0x0eb6ac38,
+			Key:   0x60000019d4579372,
+			Body:  []byte{0x80},
+		}},
+	}}}
+	payload, err := list.MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roundTrip, err := parsed.MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(roundTrip, payload) {
+		t.Fatalf("resource roundtrip = %x, want %x", roundTrip, payload)
+	}
+}
+
+func TestGeneratedStatusBuilder(t *testing.T) {
+	got := hex.EncodeToString(NewGeneratedStatus(0x0195, 0x7b).Marshal())
+	if want := "00c80195180000007b"; got != want {
+		t.Fatalf("generated status = %s, want %s", got, want)
+	}
+}
+
+func TestGeneratedRequestParsers(t *testing.T) {
+	equip, ok := ParseEquipItemRequest([]byte{0x01, 0x93, 0x60, 0x00, 0x00, 0x19, 0xd4, 0x57, 0x93, 0x72, 0x00})
+	if !ok || equip.ItemKey != 0x60000019d4579372 || equip.Tail != 0 {
+		t.Fatalf("equip parser = %+v ok=%v", equip, ok)
+	}
+	selectCharacter, ok := ParseSelectCharacterRequest([]byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00})
+	if !ok || selectCharacter.CharacterKey != 0x200000000ef35ec8 || selectCharacter.Tail != 0 {
+		t.Fatalf("select-character parser = %+v ok=%v", selectCharacter, ok)
+	}
+	change, ok := ParseChangeCharacterRequest([]byte{0x01, 0xf9, 0x00})
+	if !ok || change.Tail != 0 {
+		t.Fatalf("change-character parser = %+v ok=%v", change, ok)
+	}
+}
+
+func TestRetailPrefaceResponseShape(t *testing.T) {
+	payload := NewRetailPrefaceResponse([]byte{0xaa, 0xbb}).Marshal()
+	if len(payload) != 130 {
+		t.Fatalf("preface response len = %d, want 130", len(payload))
+	}
+	if got := hex.EncodeToString(payload[:12]); got != "00c844455354494e5901aabb" {
+		t.Fatalf("preface response head = %s", got)
+	}
+}
+
+func TestSelectedAccountEnvelopeRoundTrip(t *testing.T) {
+	raw, err := hex.DecodeString("0001020304050607010000002500000002aabbcafebabe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := ParseSelectedAccountRequest(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.Kind != SASendClientHeartbeat || req.Variant != 1 || !bytes.Equal(req.Body, []byte{0xaa, 0xbb}) {
+		t.Fatalf("selected account request = %+v", req)
+	}
+	resp := SelectedAccountResponse{
+		Variant:      req.Variant,
+		ServiceToken: req.ServiceToken,
+		RowKind:      0x05,
+		Body:         []byte{0, 0, 0, 0, 0x15, 0x80},
+	}
+	if got := hex.EncodeToString(resp.Marshal()); got != "0100010203040506070000000500000006000000001580" {
+		t.Fatalf("selected account response = %s", got)
+	}
+}
+
+func TestServiceSelectBuilder(t *testing.T) {
+	var token [8]byte
+	copy(token[:], []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	payload := NewServiceSelectStatus(token, "locator").Marshal()
+	if len(payload) != 139 {
+		t.Fatalf("service select len = %d, want 139", len(payload))
+	}
+	if got := hex.EncodeToString(payload[:18]); got != "00c80201020304050607086c6f6361746f72" {
+		t.Fatalf("service select head = %s", got)
+	}
+}
+
+func TestActivityHandoffBuilder(t *testing.T) {
+	status, err := NewActivityHandoffStatus(ActivityHandoffRequest{Token: 0xac61387500007531}, "127.0.0.1:30001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload := status.Marshal()
+	if len(payload) != 18 {
+		t.Fatalf("handoff len = %d, want 18", len(payload))
+	}
+	if got := hex.EncodeToString(payload); got != "00c8ac613875000075317f00000100007531" {
+		t.Fatalf("handoff payload = %s", got)
+	}
+}
+
+func TestIdentityLookupStatusBuilder(t *testing.T) {
+	request, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload := NewIdentityLookupStatus(request, 0x4000000007bad13f).Marshal()
+	if got, want := hex.EncodeToString(payload), "00c8"+hex.EncodeToString(request)+"4000000007bad13f"; got != want {
+		t.Fatalf("identity lookup status = %s, want %s", got, want)
+	}
+	for _, length := range []int{40, 76, 112, 148, 256} {
+		if !IsKnownIdentityLookupRequestLen(length) {
+			t.Fatalf("identity lookup length %d rejected", length)
+		}
+	}
+}
+
+func TestActivityStateReportAndCapturedState(t *testing.T) {
+	raw, err := hex.DecodeString("0024c0a80066020c00ff00ff000000ff00ff0000aa505f07020c280dfcf836cd0200000000000002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := ParseActivityStateReport40(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Marker != 0x24 || report.PrivateEndpoint.PortLE != 0x0c02 || report.PublicEndpoint.PortLE != 0x0c02 {
+		t.Fatalf("activity report = %+v", report)
+	}
+	if !bytes.Equal(report.Marshal(), raw) {
+		t.Fatalf("activity report roundtrip = %x, want %x", report.Marshal(), raw)
+	}
+
+	payload := make([]byte, 0x74)
+	copy(payload[0x18:0x40], raw)
+	binary.BigEndian.PutUint32(payload[0x68:0x6c], 0x0c020004)
+	copy(payload[0x6c:0x70], []byte{3, 0xed, 0xf6, 0xcd})
+	binary.BigEndian.PutUint32(payload[0x70:0x74], 0x50caaa8d)
+	state, err := ParseCapturedActivityState116(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	endpoint, err := SockAddrForEndpoint("127.0.0.1:3074")
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.RewriteWorldEndpoint(endpoint)
+	rewritten := state.Marshal()
+	if got := hex.EncodeToString(rewritten[0x1a:0x20]); got != "7f000001020c" {
+		t.Fatalf("private endpoint = %s", got)
+	}
+	if got := hex.EncodeToString(rewritten[0x6c:0x70]); got != "7f000001" {
+		t.Fatalf("world IP = %s", got)
+	}
+}
+
+func TestSyntheticActivityStateBuilders(t *testing.T) {
+	mode4 := BuildActivityStateMode4()
+	if len(mode4) != 0x74 || binary.BigEndian.Uint16(mode4[0x18:0x1a]) != 0x24 || binary.BigEndian.Uint16(mode4[0x6a:0x6c]) != 4 {
+		t.Fatalf("mode4 payload malformed")
+	}
+	mode16 := BuildActivityStateMode16()
+	if len(mode16) != 0x80 || binary.BigEndian.Uint16(mode16[0x18:0x1a]) != 0x24 || binary.BigEndian.Uint16(mode16[0x6a:0x6c]) != 0x10 {
+		t.Fatalf("mode16 payload malformed")
+	}
+}
+
+type oneByteReader struct {
+	data []byte
+}
+
+func (r *oneByteReader) Read(p []byte) (int, error) {
+	if len(r.data) == 0 {
+		return 0, io.EOF
+	}
+	p[0] = r.data[0]
+	r.data = r.data[1:]
+	return 1, nil
+}

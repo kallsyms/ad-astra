@@ -479,6 +479,14 @@ row is already present.
 The outer structs should stay compatible with `internal/bap/resource.go`. The
 additional model is a typed layer over `ResourceChild.Body`.
 
+Current v2 status: `v2/internal/bap/resource.go` now implements the token
+constants, `ResourceChildBody`, `OpaqueBitstream`, `ZeroLengthUpdate`, and the
+token-specific child builders below. `v2/internal/bap/resource_test.go` covers
+builder copy semantics and the 20260601 change-character zero-length child
+frames at orders `2613`, `2614`, and `2616`, including parent type/key/sequence
+and the p4 runtime-item tombstones. The typed bodies are still raw
+schema-bitstream carriers unless a field is explicitly decoded elsewhere.
+
 ```go
 const (
 	BAP7BTokenAccountContainer uint32 = 0xb5df2907

@@ -1,9 +1,9 @@
 # RPCS3 Remote Pad Control Spec
 
 Status: implemented and runtime-validated for low-level pad input, cursor
-locate, and cursor-driven character selection. Director launch automation is
-still blocked by server/protocol state after character selection, not by input
-delivery.
+locate, cursor-driven character selection, and the canonical Director/Tower
+launch flow. Current Tower HUD validation is blocked by selected-account
+server/protocol state after activity handoff, not by input delivery.
 
 Current implementation artifacts:
 
@@ -22,9 +22,23 @@ Current implementation artifacts:
   remote pad presses.
 - `cursor locate` identified the live Destiny menu cursor on character select,
   including faded cursor frames and cursor-over-card hover states.
-- `cursor click --x 842 --y 390 --tolerance 35 --samples 2` on the character
-  tile pressed Cross and produced the real BAP generated request
-  `generated_token=0x01f8` with `generated_character_key=0x200000000ef35ec8`.
+- Current Tower validation flow
+  `tools/input_examples/select_titan_launch_tower.yml` uses a feedback cursor
+  click on the Titan hover/log-in point: `x=752`, `y=320`, tolerance `45`,
+  samples `2`. Smoke44 completed the full canonical flow with this target,
+  including Director/Tower launch, `0x2a/0x2b`, `0x10/0x11`, activity BAP, and
+  selected-account `0x08/0x09` traffic.
+- The older character-select target `x=842`, `y=390`, tolerance `35` can
+  produce the real generated request `0x01f8`, but smoke42 showed it can also
+  hover the Titan row and then keep driving toward a stale center target.
+  Prefer the smoke44 target above for canonical validation.
+- Smoke40/smoke41 produced `0x01f8` with a different live character key
+  (`0x200000000ef38648`), while smoke44 produced the seeded DB key
+  (`0x200000000ef35ec8`). Treat token emission as the input success condition
+  and keep runtime-key drift in the server layer.
+- Smoke44 ended on black loading/spinner after activity selected-account
+  traffic, so the current blocker is selected-account protocol/state rather
+  than Director Launch-button feedback.
 - After selection, the server replay path answered subsequent `0x02bd` and
   `0x02be` generated requests, then later hit the current server/protocol
   boundary (`weasel`). That is outside the input-control layer.

@@ -68,6 +68,7 @@ class RequestSummary:
     tail: str
     trailer_len: int = 0
     trailer: str = ""
+    body_hex: str | None = None
     body_sha256_12: str | None = None
     responses: list[ResponseSummary] = field(default_factory=list)
 
@@ -92,6 +93,7 @@ class EventSummary:
     tail: str
     trailer_len: int = 0
     trailer: str = ""
+    body_hex: str | None = None
     body_sha256_12: str | None = None
 
 
@@ -141,6 +143,7 @@ def add_request(stream: StreamSummary, order: int | None, context: int, payload:
         tail=tail,
         trailer_len=len(trailer),
         trailer=trailer.hex(),
+        body_hex=body.hex(),
         body_sha256_12=hashlib.sha256(body).hexdigest()[:12],
     )
     stream.requests.append(request)
@@ -157,6 +160,7 @@ def add_request(stream: StreamSummary, order: int | None, context: int, payload:
             tail=tail,
             trailer_len=len(trailer),
             trailer=trailer.hex(),
+            body_hex=body.hex(),
             body_sha256_12=request.body_sha256_12,
         )
     )
@@ -176,6 +180,7 @@ def add_response(stream: StreamSummary, response: ResponseSummary) -> None:
             tail=response.tail,
             trailer_len=response.trailer_len,
             trailer=response.trailer,
+            body_hex=response.body_hex,
             body_sha256_12=response.body_sha256_12,
         )
     )
@@ -493,6 +498,45 @@ def print_events(stream: StreamSummary, limit: int) -> None:
         )
 
 
+def print_prefix_family_hits(stream: StreamSummary, prefixes: list[bytes], before: int, after: int) -> None:
+    if not prefixes:
+        return
+    hits: list[int] = []
+    for index, event in enumerate(stream.events):
+        if event.direction != "C>S" or event.msg_id != SELECTED_ACCOUNT_REQUEST_ID or event.kind != 0x06:
+            continue
+        if event.body_hex is None:
+            continue
+        body = bytes.fromhex(event.body_hex)
+        if any(body.startswith(prefix) for prefix in prefixes):
+            hits.append(index)
+    if not hits:
+        return
+
+    print(f"\n{stream.label} prefix-family hits")
+    for hit_no, event_index in enumerate(hits, 1):
+        event = stream.events[event_index]
+        order = "-" if event.order is None else str(event.order)
+        print(
+            f"  hit[{hit_no:03}] order={order:<5} ctx={event.context:<4} "
+            f"kind=0x{event.kind:02x} decl={event.declared_len:<5} body_len={event.body_len:<5} "
+            f"sha={event.body_sha256_12 or '-'} head={event.head} tail={event.tail}"
+            f"{fmt_trailer(event.trailer_len, event.trailer)}"
+        )
+        start = max(0, event_index - before)
+        end = min(len(stream.events), event_index + after + 1)
+        for nearby_index in range(start, end):
+            nearby = stream.events[nearby_index]
+            marker = "=>" if nearby_index == event_index else "  "
+            nearby_order = "-" if nearby.order is None else str(nearby.order)
+            print(
+                f"    {marker} [{nearby_index:03}] order={nearby_order:<5} {nearby.direction} "
+                f"id=0x{nearby.msg_id:02x} ctx={nearby.context:<4} kind=0x{nearby.kind:02x} "
+                f"decl={nearby.declared_len:<5} body_len={nearby.body_len:<5} "
+                f"sha={nearby.body_sha256_12 or '-'}{fmt_trailer(nearby.trailer_len, nearby.trailer)}"
+            )
+
+
 def fmt_trailer(trailer_len: int, trailer: str) -> str:
     if trailer_len == 0:
         return ""
@@ -527,7 +571,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="Capture JSONL or server runlog paths")
     parser.add_argument("--limit", type=int, default=40, help="Request rows to print/compare; 0 means all")
-    parser.add_argument("--compare", action="store_true", help="Compare server-log streams against capture streams")
+    parser.add_argument("--compare", action="store_true", help="Compare live streams against capture streams")
+    parser.add_argument(
+        "--live-jsonl",
+        action="store_true",
+        help="Treat the first JSONL positional path as a live run stream instead of a capture comparator.",
+    )
     parser.add_argument(
         "--ignore-kinds",
         default="",
@@ -544,22 +593,51 @@ def main() -> int:
         action="store_true",
         help="Also print chronological selected-account request/response rows without inferred grouping.",
     )
+    parser.add_argument(
+        "--prefix-family",
+        default="",
+        help=(
+            "Comma-separated selected-account kind 0x06 body hex prefixes. "
+            "Print matching requests with nearby request/response events."
+        ),
+    )
+    parser.add_argument(
+        "--prefix-before",
+        type=int,
+        default=3,
+        help="Chronological selected-account events to print before each --prefix-family hit.",
+    )
+    parser.add_argument(
+        "--prefix-after",
+        type=int,
+        default=8,
+        help="Chronological selected-account events to print after each --prefix-family hit.",
+    )
+    parser.add_argument(
+        "--prefix-only",
+        action="store_true",
+        help="Only print --prefix-family hit windows; suppress the normal per-stream request summary.",
+    )
     args = parser.parse_args()
     ignore_kinds = parse_kind_set(args.ignore_kinds)
+    prefixes = parse_hex_prefixes(args.prefix_family)
 
     capture_streams: list[StreamSummary] = []
     live_streams: list[StreamSummary] = []
-    for path in args.paths:
+    for index, path in enumerate(args.paths):
         streams = load_any(path)
-        if path.suffix == ".jsonl":
+        is_live_jsonl = args.live_jsonl and index == 0 and path.suffix == ".jsonl"
+        if path.suffix == ".jsonl" and not is_live_jsonl:
             capture_streams.extend(streams.values())
         else:
             live_streams.extend(streams.values())
         for stream in streams.values():
             if stream.requests:
-                print_stream(stream, args.limit, args.response_body_max)
-                if args.events:
+                if not args.prefix_only:
+                    print_stream(stream, args.limit, args.response_body_max)
+                if args.events and not args.prefix_only:
                     print_events(stream, args.limit)
+                print_prefix_family_hits(stream, prefixes, args.prefix_before, args.prefix_after)
 
     if args.compare:
         if not live_streams:
@@ -567,6 +645,8 @@ def main() -> int:
         if not capture_streams:
             parser.error("--compare needs at least one capture JSONL")
         for live_stream in live_streams:
+            if not live_stream.requests:
+                continue
             compare_streams(live_stream, capture_streams, args.limit, ignore_kinds)
 
     return 0
@@ -579,6 +659,18 @@ def parse_kind_set(text: str) -> set[int]:
         if not item:
             continue
         out.add(int(item, 0))
+    return out
+
+
+def parse_hex_prefixes(text: str) -> list[bytes]:
+    out: list[bytes] = []
+    for item in text.split(","):
+        item = item.strip().lower().removeprefix("0x")
+        if not item:
+            continue
+        if len(item) % 2:
+            raise ValueError(f"hex prefix {item!r} has odd length")
+        out.append(bytes.fromhex(item))
     return out
 
 

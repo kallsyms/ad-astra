@@ -671,6 +671,159 @@ def print_raw_byte_diff(
     )
 
 
+@dataclass(frozen=True)
+class TraceDelta:
+    status: str
+    key: str
+    byte_diffs: int
+    detail: str
+    label: str
+
+    def signature(self) -> tuple[str, str, int, str]:
+        return (self.status, self.key, self.byte_diffs, self.detail)
+
+
+def event_field_len(event: Event) -> int:
+    return sum(len(data) for _name, data in fields_for_byte_diff(event))
+
+
+def event_field_diff_summary(event: Event, gold_event: Event) -> tuple[int, str]:
+    left_fields = fields_for_byte_diff(event)
+    gold_fields = fields_for_byte_diff(gold_event)
+    if len(left_fields) != len(gold_fields):
+        return event_field_len(event) + event_field_len(gold_event), (
+            f"field-count trace={len(left_fields)} gold={len(gold_fields)}"
+        )
+
+    parts: list[str] = []
+    total = 0
+    for (left_name, left_data), (gold_name, gold_data) in zip(left_fields, gold_fields):
+        name = left_name if left_name == gold_name else f"{left_name}/{gold_name}"
+        count = byte_diff_count(left_data, gold_data)
+        if count:
+            parts.append(f"{name}:{count}")
+            total += count
+    if not parts:
+        return 0, "exact"
+    return total, " ".join(parts)
+
+
+def deltas_against_gold(trace: Trace, gold: Trace) -> tuple[dict[int, TraceDelta], list[TraceDelta]]:
+    deltas: dict[int, TraceDelta] = {}
+    extras: list[TraceDelta] = []
+    for tag, i1, i2, j1, j2 in aligned_pairs(trace.events, gold.events):
+        if tag == "equal":
+            for event, gold_event in zip(trace.events[i1:i2], gold.events[j1:j2]):
+                byte_diffs, detail = event_field_diff_summary(event, gold_event)
+                status = "exact" if byte_diffs == 0 else "changed"
+                deltas[gold_event.seq_index] = TraceDelta(
+                    status=status,
+                    key=event_loose_key(gold_event),
+                    byte_diffs=byte_diffs,
+                    detail=detail,
+                    label=event_label(event),
+                )
+            continue
+
+        if tag in ("replace", "delete"):
+            for event in trace.events[i1:i2]:
+                extras.append(
+                    TraceDelta(
+                        status="extra" if tag == "delete" else "replaced-extra",
+                        key=event_loose_key(event),
+                        byte_diffs=event_field_len(event),
+                        detail="no matching gold packet",
+                        label=event_label(event),
+                    )
+                )
+        if tag in ("replace", "insert"):
+            trace_keys = " ".join(event_loose_key(event) for event in trace.events[i1:i2]) or "-"
+            for gold_event in gold.events[j1:j2]:
+                deltas[gold_event.seq_index] = TraceDelta(
+                    status="missing" if tag == "insert" else "replaced-missing",
+                    key=event_loose_key(gold_event),
+                    byte_diffs=event_field_len(gold_event),
+                    detail=f"trace keys={trace_keys}",
+                    label=event_label(gold_event),
+                )
+    return deltas, extras
+
+
+def missing_delta_for(gold_event: Event) -> TraceDelta:
+    return TraceDelta(
+        status="missing",
+        key=event_loose_key(gold_event),
+        byte_diffs=event_field_len(gold_event),
+        detail="no aligned trace packet",
+        label=event_label(gold_event),
+    )
+
+
+def diff_of_diffs_category(candidate: TraceDelta, baseline: TraceDelta) -> str:
+    if candidate.status == "exact" and baseline.status == "exact":
+        return "both-exact"
+    if candidate.status != "exact" and baseline.status == "exact":
+        return "candidate-only"
+    if candidate.status == "exact" and baseline.status != "exact":
+        return "baseline-only"
+    if candidate.signature() == baseline.signature():
+        return "shared"
+    return "different"
+
+
+def print_diff_of_diffs(
+    candidate: Trace,
+    baseline: Trace,
+    gold: Trace,
+    *,
+    limit: int,
+    extra_limit: int,
+) -> None:
+    candidate_deltas, candidate_extras = deltas_against_gold(candidate, gold)
+    baseline_deltas, baseline_extras = deltas_against_gold(baseline, gold)
+    counts: Counter[str] = Counter()
+    shown = 0
+
+    print("diff-of-diffs against gold:")
+    for gold_event in gold.events:
+        candidate_delta = candidate_deltas.get(gold_event.seq_index, missing_delta_for(gold_event))
+        baseline_delta = baseline_deltas.get(gold_event.seq_index, missing_delta_for(gold_event))
+        category = diff_of_diffs_category(candidate_delta, baseline_delta)
+        counts[category] += 1
+        if category == "both-exact":
+            continue
+        if limit and shown >= limit:
+            continue
+        shown += 1
+        print(f"  #{shown}: {category} gold[{gold_event.seq_index:03}] {event_loose_key(gold_event)}")
+        print(f"    gold      {event_label(gold_event)}")
+        print(
+            f"    candidate {candidate_delta.status} byte_diffs={candidate_delta.byte_diffs} "
+            f"{candidate_delta.detail}"
+        )
+        print(f"              {candidate_delta.label}")
+        print(
+            f"    baseline  {baseline_delta.status} byte_diffs={baseline_delta.byte_diffs} "
+            f"{baseline_delta.detail}"
+        )
+        print(f"              {baseline_delta.label}")
+
+    print(
+        "  totals "
+        + " ".join(f"{key}={counts[key]}" for key in ("both-exact", "candidate-only", "baseline-only", "shared", "different"))
+        + f" shown={shown}"
+    )
+
+    for title, extras in (("candidate extras", candidate_extras), ("baseline extras", baseline_extras)):
+        if not extras:
+            continue
+        print(f"  {title}: total={len(extras)}")
+        for extra in extras[:extra_limit]:
+            print(f"    {extra.status} {extra.key} bytes={extra.byte_diffs} {extra.label}")
+        if len(extras) > extra_limit:
+            print(f"    ... +{len(extras) - extra_limit}")
+
+
 def print_header(left: Trace, right: Trace) -> None:
     print(f"a={left.label} path={left.path} events={len(left.events)}")
     if left.start_event is not None:
@@ -763,6 +916,59 @@ def command_bytes(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_diff_of_diffs(args: argparse.Namespace) -> int:
+    start_id = parse_int(args.start_id) if args.start_id else None
+    start_kind = None if start_id is not None else (parse_int(args.start_kind) if args.start_kind else None)
+    start_direction = parse_direction(args.start_direction)
+    if args.start_nth < 1:
+        raise SystemExit("--start-nth must be >= 1")
+    candidate = build_trace(
+        args.candidate,
+        label=args.candidate_label,
+        focus=args.focus,
+        conn_index=args.candidate_conn,
+        start_kind=start_kind,
+        start_id=start_id,
+        start_direction=start_direction,
+        start_nth=args.start_nth,
+        include_heartbeats=args.include_heartbeats,
+    )
+    baseline = build_trace(
+        args.baseline,
+        label=args.baseline_label,
+        focus=args.focus,
+        conn_index=args.baseline_conn,
+        start_kind=start_kind,
+        start_id=start_id,
+        start_direction=start_direction,
+        start_nth=args.start_nth,
+        include_heartbeats=args.include_heartbeats,
+    )
+    gold = build_trace(
+        args.gold,
+        label=args.gold_label,
+        focus=args.focus,
+        conn_index=args.gold_conn,
+        start_kind=start_kind,
+        start_id=start_id,
+        start_direction=start_direction,
+        start_nth=args.start_nth,
+        include_heartbeats=args.include_heartbeats,
+    )
+    print(f"candidate={candidate.label} path={candidate.path} events={len(candidate.events)}")
+    if candidate.start_event is not None:
+        print(f"  start: {event_label(candidate.start_event)}")
+    print(f"baseline={baseline.label} path={baseline.path} events={len(baseline.events)}")
+    if baseline.start_event is not None:
+        print(f"  start: {event_label(baseline.start_event)}")
+    print(f"gold={gold.label} path={gold.path} events={len(gold.events)}")
+    if gold.start_event is not None:
+        print(f"  start: {event_label(gold.start_event)}")
+    print()
+    print_diff_of_diffs(candidate, baseline, gold, limit=args.limit, extra_limit=args.extra_limit)
+    return 0
+
+
 def parse_direction(text: str | None) -> str | None:
     if text is None:
         return None
@@ -842,6 +1048,41 @@ def parse_args() -> argparse.Namespace:
     bytes_command.add_argument("--packet-limit", type=int, default=0, help="maximum changed packets to print; 0 means unlimited")
     bytes_command.add_argument("--byte-limit", type=int, default=0, help="maximum byte diffs to print per packet; 0 means unlimited")
     bytes_command.set_defaults(func=command_bytes)
+
+    dod = subparsers.add_parser(
+        "diff-of-diffs",
+        help="compare candidate-vs-gold deltas against baseline-vs-gold deltas",
+    )
+    dod.add_argument("candidate", type=Path, help="new trace, for example a v2 server run")
+    dod.add_argument("baseline", type=Path, help="baseline trace, for example the v1 replay server run")
+    dod.add_argument("gold", type=Path, help="gold/reference retail capture")
+    dod.add_argument("--candidate-label", default="candidate")
+    dod.add_argument("--baseline-label", default="baseline")
+    dod.add_argument("--gold-label", default="gold")
+    dod.add_argument("--focus", choices=("selected", "conn", "all"), default="selected")
+    dod.add_argument("--candidate-conn", type=int, help="connection index for the candidate trace; auto-picked by default")
+    dod.add_argument("--baseline-conn", type=int, help="connection index for the baseline trace; auto-picked by default")
+    dod.add_argument("--gold-conn", type=int, help="connection index for the gold trace; auto-picked by default")
+    dod.add_argument(
+        "--start-kind",
+        default="0x03",
+        help="selected-account client request kind to start at; empty string disables selected start trimming",
+    )
+    dod.add_argument(
+        "--start-id",
+        default="",
+        help="top-level BAP packet id to start at, e.g. 0x10; mutually exclusive with --start-kind",
+    )
+    dod.add_argument(
+        "--start-direction",
+        choices=("client_to_server", "server_to_client", "c2s", "s2c", "C>S", "S>C"),
+        help="optional direction filter for --start-id",
+    )
+    dod.add_argument("--start-nth", type=int, default=1, help="1-based occurrence for --start-id")
+    dod.add_argument("--include-heartbeats", action="store_true", help="include 0xfa/0xfb in non-selected focus modes")
+    dod.add_argument("--limit", type=int, default=40, help="maximum non-exact gold packets to print; 0 means unlimited")
+    dod.add_argument("--extra-limit", type=int, default=10, help="maximum unmatched extra packets per side to print")
+    dod.set_defaults(func=command_diff_of_diffs)
 
     return parser.parse_args()
 

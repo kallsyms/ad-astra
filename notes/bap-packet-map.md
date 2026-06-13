@@ -90,6 +90,79 @@ Tower retest with this narrowed rewrite still ended in the local
 `0x30 -> 0x25 -> 0x0e -> 0x15 -> 0x25 -> close` shape, not the captured
 `0x30 -> 0x12/0x06/0x23/...` follow-up.
 
+Current v2 `0x30`/`0x12` diagnostic note: smoke30 sent the captured
+`0x09 kind=0x12` refresh response when RPCS3 polled with the first
+selected-account `0x0f` where `tower-solo-gold` and the v1 replay send
+`0x30`. The response was well-formed and byte-diffed as the expected 62-byte
+`0x12` row, but the client still did not emit `0x30` and remained in repeated
+`0x0f` polling/loading. That cross-kind diagnostic has been removed from the
+normal v2 path; keep selected-account fixture dispatch kind-strict unless a
+debug-only experiment explicitly asks otherwise. At smoke30, the evidence meant
+the blocker was the earlier client branch condition that decides whether to
+send `0x30`, not a simply missing direct `0x12` row.
+
+Smoke31 corrected v2's default service-select locator from the older May 26
+`TUE_05262026_220846_351216@x64@tiger.service@N15C03VM0332` value to the
+current no-peer Tower baseline
+`Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431`. This changed the
+early v2 activity selected-account prefix from smoke30's
+`03 11 25 15 25 0f ...` to `03 11 25 15 25 15 0f ...`, matching the v1 replay
+through its extra local `0x15`. It still did not make RPCS3 send the following
+v1/gold `0x30`, so keep investigating setup/client-state fields before adding
+more cross-kind response replay.
+
+Smoke32 added the missing main-session activity-prep `0x7b` resource pushes
+from `tower-solo-gold` frame orders `302`, `303`, `305`, and `307` as contexts
+`11..14`, sent when activity selected-account heartbeat two lands. That changed
+v2's activity prefix to `03 11 25 15 25 15 30 ...`, and the `0x30` request now
+receives the exact 62-byte captured `0x09 kind=0x12` response. Treat the early
+`0x30` branch as solved for v2. The current blocker is later selected-account
+activity state: v2 and v1 align through the first two high-ordinal `0x06`
+requests, then v2 repeats `0x06` where v1 sends `0x24`, and the run still
+falls into black loading plus a retry activity session.
+
+Smoke33 corrected the first post-`0x30` response-cadence divergence by moving
+the fourth captured keepalive fixture from raw keepalive ordinal 4 to the live
+RPCS3/v1-aligned ordinal 6. Ordinal 4 is now retail-silent in v2, and the
+captured `0x09 kind=0x05 len=22` response lands after the membership/auth
+cluster instead of during the earlier extra `0x0f` slot. This improves the
+branch to `... 11 15 06 06 06 24 ...`, but still leaves one extra `0x06`
+before the expected `0x24`. Smoke34 tested broad per-session one-shot
+suppression for reused content-keyed `0x06` fixtures and rejected it: the stream
+shortened/regressed back to `... 11 15 06 06 06 06 24 ...`. Do not use generic
+one-shot fixture consumption as a rule; the remaining issue needs phase-aware
+selected-account/activity state generation or more precise fixture selection.
+
+Smoke35 changed v2 selected-account kind `0x06` fixture dispatch to be
+content-gated only: matched known bodies still receive the named fixture, but
+unmatched live `0x06` requests stay silent instead of falling back to ordinal
+fixtures captured for different request bodies. This is the current rule; do
+not reintroduce ordinal fallback for content-keyed `0x06` traffic. The run
+reached the Tower Plaza title/loading screen with partial geometry, then an
+extra 60-second wait returned to orbit with `baboon`. Treat the current blocker
+as later Tower Plaza selected-account/activity state, not the early `0x30`
+branch, keepalive-four cadence, or a broad duplicate-fixture suppression issue.
+
+The next v2 change added a narrow content-family match for smoke35's late
+kind-`0x06` candidate near gold's `0x06 decl=110 -> 0x09 kind=0x05 len=63`
+boundary: captured body length `110` plus trailer `00000008` can match a live
+body length `116` plus trailer `00000040` only when the stable 25-byte
+`a002/621094` semantic header matches. This is not ordinal fallback. Smoke37
+did not exercise that matcher; the valid Tower flow followed a v1-like late
+branch instead, stayed on black loading with retry activity sessions, and never
+reached Tower HUD. Current truth: late selected-account branch variance remains
+the blocker, so do not treat the matcher as solving Tower.
+
+The v2 late-poll phase flag is now diagnostic only. Smoke45 compared against
+the v1 primary activity connection showed that automatic `0x0f -> 0x05/6`
+minimal statuses were candidate-only in v2; the v1 primary activity stream
+kept those late polls silent, while the visible `0x05/6` spam belongs to retry
+or stalled branches. v2 still records when it sends the known `0x0b/1691`
+Tower world-state response, but it no longer uses that marker to answer
+otherwise-suppressed late polls in the default Tower path. Do not reintroduce
+broad late-poll or kind-`0x06` ordinal fallback without a branch-specific
+debug/RE reason.
+
 Current `0x16` branch note: selected-account kind `0x16` is a normal retail
 branch packet, not inherently an error. The raw
 `captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl` first
@@ -166,6 +239,118 @@ current best RPCS3 profile still uses
 `request-spans-zero-identity`, which reflects the live zero identity into early
 selected-account responses and gets much farther into the activity stream. Do
 not assume the fix is to echo the captured PS3 account identity back to RPCS3.
+
+Current v2 smoke44 note: after resetting per-activity resource sequence cursors
+instead of persisting them across fresh sessions, v2 again follows the clean
+launch path through character selection, post-selection `0x02be`/`0x00cd`,
+Director `0x2a/0x2b`, `0x10/0x11`, activity BAP, and selected-account
+`0x08/0x09`. The run still ends on black loading/spinner. Diffing smoke44
+against `tower-solo-gold` shows extra local `0x0f` polls, a later kind-`0x06`
+cluster divergence near gold's `decl=65/128/110` branch, and a missing or
+shifted `0x09 kind=0x05 len=63` row. Diff-of-diffs against the v1 replay shows
+many early setup byte deltas are shared replay-vs-gold behavior; current
+candidate-specific areas include the first `0x25` heartbeat one-byte body
+delta and late selected-account branch selection.
+
+Current v2 smoke45 note: leaving the same v2/RPCS3 run alive beyond the normal
+45-second post-launch screenshot window continued activity selected-account to
+175 events before the main and activity BAP sessions closed. The existing
+narrow A002/621094 family matcher did produce gold's
+`0x09 kind=0x05 len=63` row, so do not treat that row as the active missing
+fixture. The active gap is later continuation/state: many extra `0x0f` polls
+and minimal `0x05/6` statuses, only one `0x0b/1691` world-state row where gold
+has several large/short `0x0b` rows, transition into a `0x2f` request branch,
+and close without Tower HUD.
+
+Current v2 smoke46 note: v2 now treats selected-account `0x2f` as a silent
+high-water boundary and no longer converts the diagnostic `0x0b/1691`
+world-state marker into automatic late `0x0f -> 0x05/6` statuses. The canonical
+RPCS3 Tower flow completed and opened activity BAP, but final live visual
+evidence was orbit with error code `baboon`, not Tower HUD. The stopped run
+produced 502 BAP frames; primary activity conn1 had 188 frames and 134
+selected-account events, followed by retry selected-account connections.
+Diffing shows the candidate-only `0x05/6` spam from smoke45 is gone and `0x2f`
+is silent like the v1 primary activity connection. The active gap is still late
+selected-account state/fixture semantics, especially the branch-producing
+kind-`0x06` family and missing/phase-shifted gold world-state rows, not a
+direct response to `0x2f` or generic late `0x0f` polls.
+
+Post-smoke46 v2 matcher note: the narrow A002/621094 kind-`0x06`
+content-family matcher now also accepts the smoke46 live shape, body length
+`115` plus trailer `00000030`, when matching the captured `tower-solo-gold`
+body length `110` plus trailer `00000008`. The stable 25-byte
+`a002/621094` body prefix is still required, and unmatched content-keyed
+`0x06` requests remain silent. This is a targeted branch probe, not evidence
+that Tower is solved.
+
+Current v2 smoke48 note: smoke47 showed that selected-account fixture responses
+must be flushed before the reader processes the next client frame. In smoke47,
+the `0x30` request's `0x09 kind=0x12 len=62` response was written only after a
+following `0x25`, and the client terminaled through `0x0e` to `porpoise`. v2
+now sends selected-account fixture bursts through the writer goroutine with an
+acknowledgement, so the request handler waits until the burst is written before
+reading onward. Smoke48 validated this: the `0x30` response is back in-order,
+the primary activity stream reaches 133 selected-account events, the
+A002/621094 `115`/`00000030` live shape emits the exact gold `0x05/63` row,
+and the final visual evidence reaches an in-world HUD/radar/XP-bar state with
+partial geometry instead of a `porpoise`/`baboon` error. Stable Tower HUD is
+still not proven; the remaining gap is later selected-account state,
+especially late `0x06`/`0x12` branch semantics and phase-shifted `0x0b`
+world-state rows.
+
+Post-smoke48 v2 matcher note: v2 now supports multi-fixture selected-account
+dispatch for a narrow 35-byte kind-`0x06` live body that combines
+`c0a007e027` with `c12000b4`; the intended response order is the captured
+`c12000b4` burst (`0x01/302`, `0x02/5`) followed by `c0a007e027`
+(`0x05/45`). Smoke49 did not exercise that branch. Instead it proved that one
+78-byte live request body is the gold 57-byte `c0a001e1124a` world-state
+prefix plus a 21-byte `c1200074` tail, so v2 added that exact content-family
+matcher for the gold `0x05/63` plus `0x0b/1691` fixture. Smoke49 still stayed
+on black loading and then `baboon`. Smoke50 followed another late branch and
+did not exercise the new 78-byte matcher either; it produced larger composite
+kind-`0x06` shapes around declared lengths `182`, `85`, `22`, and `32`,
+including separate `c1200074`, `c12000b4`, and
+`c0a007e027/c0e009a240` content, then also ended in black loading plus
+`baboon`. Current truth: these matchers are targeted probes for branch-specific
+late state, not Tower completion evidence.
+
+Post-smoke51 v2 matcher note: v2 now has a unit-tested narrow matcher for the
+smoke50 32-byte `c0a007e027/c0e009a240` composite shape, but smoke51 did not
+exercise it. That run split the family into a silent `c0e009a240...0000020420`
+kind-`0x06` request followed by an exact `c0a007e027` request that still
+received the expected `0x05/45` response. The canonical flow briefly reached
+an in-world HUD/radar/XP-bar state with partial geometry, then returned to
+orbit with `baboon`; stable Tower HUD remains unproven. Treat this as more
+evidence that late kind-`0x06` dispatch needs phase/state modeling instead of
+broader ordinal fallback or cross-kind replay.
+
+Post-smoke52 v2 matcher note: the exact short kind-`0x06`
+`c0a00620256080` body is phase-sensitive. Gold and v1 show early trailers such
+as `00000200` should receive `0x05/45`, while later repeats such as
+`00000380` or `00000600` are silent. v2 now special-cases only this body so
+known early trailers `00000180` and `00000200` match, while later repeated
+bodies stay silent. Smoke52 confirmed the duplicate late status rows were
+suppressed, but the canonical flow still returned to orbit with `baboon`;
+stable Tower HUD remains unproven.
+
+Post-smoke53 v2 matcher note: v2 also has a unit-tested narrow matcher for the
+smoke52 `c0a006220094` composite selected-account kind-`0x06` request. It maps
+gold's captured 16-byte `c0a006220094` body/trailer `00000800` to the live
+29-byte prefix-plus-tail body
+`000000000031986286c0a0062200940000000ac6618a1b028019882250` only when the
+live trailer is `0000001c`, then emits the gold `0x05/62` row. Smoke53 did
+not exercise this matcher: it emitted `c0a006220894` with trailer `00000800`
+at the comparable point, then branched away without sending the follow-up
+`c0a006220094` request. Gold sends `c0a006220894`/`00000600` followed by
+`c0a006220094`/`00000800 -> 0x05/62`; the v1 replay sends
+`c0a006220894`/`00000800`, then `c0a006202560c0 -> 0x05/53`, then
+`c0a006220094`/`00000a00 -> 0x05/62`. Treat this as a selected-account branch
+state problem, not as evidence for broader ordinal fallback. Smoke54 was a
+no-code rerun that took the v1-like early selected-account ordering
+`03 11 25 15 25 15 30 ...`, exercised `c0a006220094 -> 0x05/62`, and still
+ended in black loading by the 45-second post-launch screenshot. That makes the
+active blocker late selected-account/activity state generation rather than the
+existence of the `c0a006220094` matcher or the smoke53 early ordering.
 
 Current v1.24 selected-account trace caveat:
 

@@ -83,3 +83,10 @@ after the surrounding no-peer activity state is aligned
 Represent both packets as length-prefixed opaque bodies. This is enough to
 replace unnamed byte concatenations with a checked encoder/decoder while
 preserving all captured challenge bytes exactly.
+
+Current v2 status: `v2/internal/bap/packets.go` implements
+`ApplicationChallenge` and `ApplicationChallengeResponse` as strict
+length-prefixed opaque bodies. `v2/internal/bap/packets_test.go` round-trips
+the May 29 capture pair at frame orders `11462` (`0x1c`) and `11464` (`0x1d`)
+and rejects malformed declared lengths. v2 still does not synthesize standalone
+large challenge material; captured bytes remain the evidence boundary.

@@ -415,6 +415,52 @@ The June 8 no-peer gold capture observes response row kinds `0x00`, `0x01`,
 `0x00`, `0x01`, `0x02`, `0x04`, `0x05`, `0x0b`, `0x12`, `0x18`, `0x1b`, `0x1d`,
 and `0x2a`.
 
+Current v2 status: selected-account row kinds with large or still-opaque body
+schemas stay fixture-backed. `v2/internal/bap/fixtures.go` tracks the guarded
+set `0x00`, `0x01`, `0x02`, `0x04`, `0x05`, `0x12`, `0x17`, `0x18`, `0x25`,
+`0x26`, and `0x27`; `v2/internal/bap/fixtures_test.go` verifies the active
+`tower-solo-gold` fixture rows for the observed subset are loaded from capture.
+The only synthetic selected-account fallback in v2 is a six-byte minimal
+row-kind `0x05` status, not a large opaque row. Fixture resolution is also
+kind-strict: tests reject broad cross-kind fixture consumption, leaving only
+same-kind ordinal shifts and content-keyed kind `0x06` family matches.
+`v2/internal/bap/packets.go` now also has capture-tested request and response
+constructors plus body helpers for fixed 4-byte scalar request bodies such as
+`0x30`, the 20-byte `0x0e` peer-leave terminal body, and row-kind `0x05`
+status bodies with the first word split as selector/status material. It also
+models the fixed 238-byte setup `0x03` request body with named rewrite spans at
+`+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`, and the
+heterogeneous `0x15` client-authoritative body as selector-plus-tail when at
+least four bytes are present. The v2 setup rewrite code now validates and reads
+setup fields through that typed parser before applying the existing
+capture-backed span replacement. Common small selected-account control bodies
+are also typed in v2: one-byte `0x0f` keepalive, eight-byte `0x11` state
+refresh, u32 `0x13` and `0x24` bodies, u32-pair `0x23` connectivity reports,
+the June 9 40-byte `0x16` client-identity update shape split into a leading
+word, selected key, account material, character key, and tail word, and the
+large `0x25` heartbeat body with known dynamic counter spans at body offsets
+`8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`. Kind `0x06`
+`sensor_sense_update` is now represented by a conservative opaque-preserving
+body helper that names only the first word plus body length/prefix/tail access;
+the existing narrow content-family fixture matchers route through that helper.
+v2 heartbeat fixture dispatch now requires the content-normalized heartbeat body
+match plus trailer equality, so the responding heartbeat bursts are no longer
+selected by kind/ordinal alone.
+v2 BAP JSONL traces now also include selected-account resolution
+`state_event` rows with the request kind, ordinal, body length, trailer, fixture
+candidates, response row shapes, and final decision (`fixture_burst`,
+`minimal_status`, `late_poll_minimal_status`, or `silent`). These rows are
+diagnostic only and do not change the wire stream.
+
+The latest local v2 trace pass still leaves the Tower blocker in late
+branch-sensitive kind-`0x06` state. Smoke54 matches the v1 replay baseline
+through the early sequence and reaches `c0a006220094 -> 0x05/62`, but
+diff-of-diffs continues to show the missing or phase-shifted gold
+`0x05/63 + 0x0b/1691` world-state burst as tied to neighboring `0x06` branch
+shapes rather than to a stable small control-packet schema. Do not use the new
+small-body structs as justification for broad keepalive statuses or cross-kind
+fixture substitution.
+
 ## Observed Request Kinds
 
 Aggregate scan over 21 decrypted BAP JSONLs observes exactly these request
@@ -474,6 +520,9 @@ The highest-value concrete body splits currently supported by evidence are:
 
 - `0x03 join_request`: fixed 238-byte body with named setup spans at body
   offsets `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`.
+- `0x06 sensor_sense_update`: opaque-preserving request body with only the
+  first word, body length, prefix, and tail operations named; matching must
+  remain content-keyed and branch-sensitive until the inner schema is decoded.
 - `0x0e peer_leave_request`: fixed 20-byte terminal body modeled as five
   big-endian slots, plus explicit trailer.
 - `0x15 client_authoritative_data_update`: selector-first representation when

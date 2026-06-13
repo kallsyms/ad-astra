@@ -1,0 +1,445 @@
+package app
+
+import (
+	"bufio"
+	"context"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"log/slog"
+	"math/big"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/bap"
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/debugapi"
+	d1http "github.com/kallsyms/d1-server/v2/internal/http"
+	"github.com/kallsyms/d1-server/v2/internal/manifest"
+	"github.com/kallsyms/d1-server/v2/internal/signon"
+	"github.com/kallsyms/d1-server/v2/internal/stun"
+)
+
+type Config struct {
+	DBPath           string
+	HTTPAddr         string
+	HTTPSAddr        string
+	CertFile         string
+	KeyFile          string
+	BAPMainAddr      string
+	BAPActivityAddr  string
+	STUNAddrs        string
+	WorldUDPAddrs    string
+	TraceDir         string
+	Seed             string
+	ServiceLocator   string
+	ContentManifest  string
+	ContentBaseURL   string
+	ContentPath      string
+	PackageDir       string
+	ContentVersion   string
+	HTTPSCleartextOK bool
+}
+
+func Run(ctx context.Context, cfg Config) error {
+	if cfg.DBPath == "" {
+		cfg.DBPath = ".d1/v2/server.sqlite"
+	}
+	if cfg.HTTPAddr == "" {
+		cfg.HTTPAddr = "127.0.0.1:8080"
+	}
+	if cfg.HTTPSAddr == "" {
+		cfg.HTTPSAddr = "127.0.0.1:8443"
+	}
+	if cfg.BAPMainAddr == "" {
+		cfg.BAPMainAddr = "127.0.0.1:10000"
+	}
+	if cfg.BAPActivityAddr == "" {
+		cfg.BAPActivityAddr = "127.0.0.1:30001"
+	}
+	if cfg.STUNAddrs == "" {
+		cfg.STUNAddrs = "127.0.0.1:3478,127.0.0.1:3074"
+	}
+	if cfg.Seed == "" {
+		cfg.Seed = "tower-solo-gold"
+	}
+	if cfg.ContentVersion == "" {
+		cfg.ContentVersion = "d1-v2-local"
+	}
+	if cfg.PackageDir == "" {
+		cfg.PackageDir = defaultPackageDir()
+	}
+	if cfg.ContentManifest == "" {
+		if _, err := os.Stat("captures/ps3/content/cdn-manifest-51273.pb"); err == nil {
+			cfg.ContentManifest = "captures/ps3/content/cdn-manifest-51273.pb"
+		}
+	}
+
+	store, err := db.Open(ctx, cfg.DBPath, cfg.Seed)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+
+	tracePath := ""
+	if strings.TrimSpace(cfg.TraceDir) != "" {
+		if err := os.MkdirAll(cfg.TraceDir, 0o755); err != nil {
+			return err
+		}
+		tracePath = filepath.Join(cfg.TraceDir, "decrypted_bap.jsonl")
+	}
+	tracer, err := bap.NewFrameTracer(tracePath)
+	if err != nil {
+		return err
+	}
+	defer tracer.Close()
+
+	registry := bap.NewRegistry()
+	gameHandler, err := newGameHTTPHandler(cfg)
+	if err != nil {
+		return err
+	}
+	debugHandler := &debugapi.Server{Store: store, Dispatcher: registry}
+	mux := http.NewServeMux()
+	mux.Handle("/debug/", debugHandler)
+	mux.Handle("/", gameHandler)
+
+	var wg sync.WaitGroup
+	errs := make(chan error, 16)
+	var httpServers []*http.Server
+
+	worldEndpoints := splitCSV(cfg.WorldUDPAddrs)
+	worldEndpoint := ""
+	if len(worldEndpoints) > 0 {
+		worldEndpoint = worldEndpoints[0]
+	}
+
+	if cfg.HTTPAddr != "" {
+		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+		httpServers = append(httpServers, srv)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			slog.Info("v2 listening", "scheme", "http", "addr", cfg.HTTPAddr)
+			if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errs <- fmt.Errorf("http listener: %w", err)
+			}
+		}()
+	}
+
+	if cfg.HTTPSAddr != "" {
+		cert, err := loadOrGenerateCertificate(cfg.CertFile, cfg.KeyFile)
+		if err != nil {
+			return err
+		}
+		tlsConfig := legacyTLSConfig(cert)
+		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: mux, ReadHeaderTimeout: 10 * time.Second, TLSConfig: tlsConfig}
+		httpServers = append(httpServers, srv)
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			ln, err := listenHTTPWithOptionalCleartext(cfg.HTTPSAddr, tlsConfig, cfg.HTTPSCleartextOK)
+			if err != nil {
+				errs <- fmt.Errorf("https listener: %w", err)
+				return
+			}
+			scheme := "https"
+			if cfg.HTTPSCleartextOK {
+				scheme = "https+http"
+			}
+			slog.Info("v2 listening", "scheme", scheme, "addr", cfg.HTTPSAddr)
+			if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				errs <- fmt.Errorf("%s listener: %w", scheme, err)
+			}
+		}()
+	}
+
+	for _, addr := range splitCSV(cfg.STUNAddrs) {
+		addr := addr
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := (&stun.Server{Addr: addr}).ListenAndServe(ctx); err != nil {
+				errs <- fmt.Errorf("stun listener %s: %w", addr, err)
+			}
+		}()
+	}
+
+	for _, addr := range splitCSV(cfg.WorldUDPAddrs) {
+		addr := addr
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := (&stun.Server{Addr: addr, Role: "world"}).ListenAndServe(ctx); err != nil {
+				errs <- fmt.Errorf("world udp listener %s: %w", addr, err)
+			}
+		}()
+	}
+
+	if cfg.BAPMainAddr != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := (&bap.Server{
+				Addr:             cfg.BAPMainAddr,
+				Role:             "main",
+				ActivityEndpoint: cfg.BAPActivityAddr,
+				WorldEndpoint:    worldEndpoint,
+				ServiceLocator:   cfg.ServiceLocator,
+				Store:            store,
+				Registry:         registry,
+				Tracer:           tracer,
+			}).ListenAndServe(ctx); err != nil {
+				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
+			}
+		}()
+	}
+	if cfg.BAPActivityAddr != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := (&bap.Server{
+				Addr:             cfg.BAPActivityAddr,
+				Role:             "activity",
+				ActivityEndpoint: cfg.BAPActivityAddr,
+				WorldEndpoint:    worldEndpoint,
+				ServiceLocator:   cfg.ServiceLocator,
+				Store:            store,
+				Registry:         registry,
+				Tracer:           tracer,
+			}).ListenAndServe(ctx); err != nil {
+				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)
+			}
+		}()
+	}
+
+	var runErr error
+	select {
+	case <-ctx.Done():
+	case runErr = <-errs:
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	for _, srv := range httpServers {
+		_ = srv.Shutdown(shutdownCtx)
+	}
+	wg.Wait()
+	return runErr
+}
+
+func newGameHTTPHandler(cfg Config) (*d1http.Server, error) {
+	sessionBlob, err := signon.SessionBlobFromHexOrDefault("")
+	if err != nil {
+		return nil, err
+	}
+	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
+	if err != nil {
+		return nil, err
+	}
+	contentBaseURL := retailContentBaseURL(cfg)
+	return d1http.New(d1http.Config{
+		LogBodies: true,
+		SignOn: signon.Options{
+			SiloID:               1,
+			ContentVersion:       cfg.ContentVersion,
+			SessionBlob:          sessionBlob,
+			RefreshSeconds:       uint64((4 * time.Hour).Seconds()),
+			FeatureFlags:         0x10,
+			FeatureFlagsSet:      true,
+			Mode:                 signon.ModeSuccess,
+			BAPIP:                bapIP,
+			BAPPort:              bapPort,
+			RetailContent:        true,
+			RetailKeys:           true,
+			RetailRoot:           true,
+			RetailContentBaseURL: contentBaseURL,
+			RetailContentPath:    strings.TrimSpace(cfg.ContentPath),
+		},
+		ContentManifest: manifest.Options{
+			PackageDir: cfg.PackageDir,
+			File:       cfg.ContentManifest,
+		},
+	}), nil
+}
+
+func advertisedBAPEndpoint(endpoint string) (net.IP, uint16, error) {
+	host, portText, err := net.SplitHostPort(strings.TrimSpace(endpoint))
+	if err != nil {
+		return nil, 0, err
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" || host == "[::]" || strings.EqualFold(host, "localhost") {
+		host = "127.0.0.1"
+	}
+	ip := net.ParseIP(host).To4()
+	if ip == nil {
+		return nil, 0, fmt.Errorf("BAP advertised host %q is not IPv4", host)
+	}
+	port, err := strconv.ParseUint(portText, 10, 16)
+	if err != nil {
+		return nil, 0, err
+	}
+	return ip, uint16(port), nil
+}
+
+func retailContentBaseURL(cfg Config) string {
+	if baseURL := strings.TrimSpace(cfg.ContentBaseURL); baseURL != "" {
+		return baseURL
+	}
+	if strings.TrimSpace(cfg.HTTPAddr) != "" {
+		return "http://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPAddr, "8080") + "/retail/v1"
+	}
+	if strings.TrimSpace(cfg.HTTPSAddr) != "" {
+		return "https://127.0.0.1:" + endpointPortOrDefault(cfg.HTTPSAddr, "8443") + "/retail/v1"
+	}
+	return ""
+}
+
+func endpointPortOrDefault(endpoint, fallback string) string {
+	_, port, err := net.SplitHostPort(endpoint)
+	if err != nil || port == "" {
+		return fallback
+	}
+	return port
+}
+
+func splitCSV(text string) []string {
+	var out []string
+	for _, part := range strings.Split(text, ",") {
+		part = strings.TrimSpace(part)
+		if part != "" {
+			out = append(out, part)
+		}
+	}
+	return out
+}
+
+func defaultPackageDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, "Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/packages")
+}
+
+func legacyTLSConfig(cert tls.Certificate) *tls.Config {
+	return &tls.Config{
+		MinVersion: tls.VersionTLS10,
+		CipherSuites: []uint16{
+			tls.TLS_RSA_WITH_AES_128_CBC_SHA256,
+			tls.TLS_RSA_WITH_AES_256_CBC_SHA,
+			tls.TLS_RSA_WITH_AES_128_CBC_SHA,
+			tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
+		},
+		Certificates: []tls.Certificate{cert},
+	}
+}
+
+func loadOrGenerateCertificate(certFile, keyFile string) (tls.Certificate, error) {
+	if certFile != "" || keyFile != "" {
+		if certFile == "" || keyFile == "" {
+			return tls.Certificate{}, fmt.Errorf("-cert and -key must be provided together")
+		}
+		return tls.LoadX509KeyPair(certFile, keyFile)
+	}
+
+	priv, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	serialLimit := new(big.Int).Lsh(big.NewInt(1), 128)
+	serial, err := rand.Int(rand.Reader, serialLimit)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	tmpl := x509.Certificate{
+		SerialNumber: serial,
+		Subject: pkix.Name{
+			CommonName: "d1-v2-local-private-server",
+		},
+		NotBefore:             time.Now().Add(-time.Hour),
+		NotAfter:              time.Now().Add(365 * 24 * time.Hour),
+		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		BasicConstraintsValid: true,
+		DNSNames: []string{
+			"localhost",
+			"*.deadorbit.net",
+			"*.signon.deadorbit.net",
+			"*.demonware.net",
+			"*.bungie.net",
+			"*.gravityshavings.net",
+			"*.signon.gravityshavings.net",
+		},
+		IPAddresses: []net.IP{net.ParseIP("127.0.0.1")},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, &tmpl, &tmpl, &priv.PublicKey, priv)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(priv)})
+	cert, err := tls.X509KeyPair(certPEM, keyPEM)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	cert.Leaf, _ = x509.ParseCertificate(der)
+	return cert, nil
+}
+
+func listenHTTPWithOptionalCleartext(addr string, tlsConfig *tls.Config, allowCleartext bool) (net.Listener, error) {
+	if !allowCleartext {
+		return tls.Listen("tcp", addr, tlsConfig)
+	}
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, err
+	}
+	return &mixedHTTPListener{Listener: ln, tlsConfig: tlsConfig}, nil
+}
+
+type mixedHTTPListener struct {
+	net.Listener
+	tlsConfig *tls.Config
+}
+
+func (l *mixedHTTPListener) Accept() (net.Conn, error) {
+	for {
+		conn, err := l.Listener.Accept()
+		if err != nil {
+			return nil, err
+		}
+		reader := bufio.NewReader(conn)
+		first, err := reader.Peek(1)
+		if err != nil {
+			_ = conn.Close()
+			continue
+		}
+		buffered := &bufferedConn{Conn: conn, reader: reader}
+		if first[0] == 0x16 {
+			return tls.Server(buffered, l.tlsConfig), nil
+		}
+		slog.Warn("accepted cleartext HTTP on HTTPS listener", "remote", conn.RemoteAddr().String())
+		return buffered, nil
+	}
+}
+
+type bufferedConn struct {
+	net.Conn
+	reader *bufio.Reader
+}
+
+func (c *bufferedConn) Read(p []byte) (int, error) {
+	return c.reader.Read(p)
+}

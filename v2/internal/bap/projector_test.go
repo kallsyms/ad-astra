@@ -1,0 +1,274 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
+)
+
+func TestProjectRuntimeItemRowRewritesKnownBits(t *testing.T) {
+	body := projectRuntimeItemRow(0x60000019d4579372, 0x8e0e)
+	if len(body) != itemRowBodyLen {
+		t.Fatalf("item row len = %d, want %d", len(body), itemRowBodyLen)
+	}
+	if got := readMSBUintBits(body, 0, 1); got != 1 {
+		t.Fatalf("presence bit = %d, want 1", got)
+	}
+	if got := readMSBUintBits(body, 1, 64); got != 0x60000019d4579372 {
+		t.Fatalf("runtime key bits = 0x%016x", got)
+	}
+	if got := readMSBUintBits(body, itemKindBitOffset, 16); got != 0x8e0e {
+		t.Fatalf("item kind bits = 0x%04x, want 0x8e0e", got)
+	}
+}
+
+func TestProjectCharacterInventoryFromDB(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	payload, err := ProjectCharacterInventoryWithOptions(ctx, store, "titan-light8", 0x62, ProjectionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 {
+		t.Fatalf("resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x62 || parent.Flags != 1 {
+		t.Fatalf("parent = %+v", parent)
+	}
+	for _, child := range parent.Children {
+		if child.Token != runtimeItemChildToken || len(child.Body) != itemRowBodyLen {
+			t.Fatalf("child = token 0x%x body len %d", child.Token, len(child.Body))
+		}
+	}
+}
+
+func TestProjectCharacterInventoryUsesNamedFixtureAndDBRewrites(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(DefaultCharacterInventoryFixtureName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("default character inventory fixture was not loaded")
+	}
+	if fixture.Name != DefaultCharacterInventoryFixtureName ||
+		fixture.SourcePath != defaultCharacterInventoryFixtureSource ||
+		fixture.FrameOrder != defaultCharacterInventoryFixtureFrame {
+		t.Fatalf("fixture metadata = %+v", fixture)
+	}
+	if fixture.List.ChildCount() != 22 {
+		t.Fatalf("fixture child count = %d, want 22", fixture.List.ChildCount())
+	}
+
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	baselinePayload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x37)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(baselinePayload, fixture.Payload) {
+		t.Fatal("default seeded fixture projection differs from the capture-backed character inventory")
+	}
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d4579372",
+		PublicHash:     0x1cba8a98,
+		RawBAPKind:     0x8e0f,
+		Name:           "KHVOSTOV 7G-02 rewrite probe",
+		Bucket:         "primary",
+		Container:      "backpack",
+		PowerLevel:     8,
+		StackCount:     1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x90)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := list.Parents[0]
+	if parent.Sequence != 0x90 || parent.Flags != 0 {
+		t.Fatalf("fixture-backed parent sequence/flags = %#x/%#x", parent.Sequence, parent.Flags)
+	}
+	if childCount := len(parent.Children); childCount != 22 {
+		t.Fatalf("fixture-backed child count = %d, want 22", childCount)
+	}
+	foundRuntime := false
+	foundReference := false
+	for _, child := range parent.Children {
+		if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4579372 {
+			foundRuntime = true
+			if bytes.Count(child.Body, []byte{0}) == len(child.Body) {
+				t.Fatal("fixture-backed runtime item row is all zeroes")
+			}
+			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x8e0f {
+				t.Fatalf("rewritten runtime item kind = %#x, want 0x8e0f", got)
+			}
+		}
+		if child.Token != runtimeItemChildToken && hasItemReferenceKind(child.Body, 0x60000019d4579372, 0x8e0f) {
+			foundReference = true
+		}
+	}
+	if !foundRuntime {
+		t.Fatal("fixture-backed projection did not include rewritten Khvostov runtime row")
+	}
+	if !foundReference {
+		t.Fatal("fixture-backed projection did not rewrite any non-item Khvostov references")
+	}
+}
+
+func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d4000001",
+		PublicHash:     0x4bf4be3f,
+		RawBAPKind:     0x8825,
+		Name:           "Debug Heavy",
+		Bucket:         "heavy",
+		Container:      "vault",
+		PowerLevel:     160,
+		StackCount:     1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x91)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if childCount := list.ChildCount(); childCount != 23 {
+		t.Fatalf("fixture-backed child count with DB-only item = %d, want 23", childCount)
+	}
+	found := false
+	for _, child := range list.Parents[0].Children {
+		if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4000001 {
+			found = true
+			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x8825 {
+				t.Fatalf("appended item kind = %#x, want 0x8825", got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("fixture-backed projection did not append DB-only item")
+	}
+}
+
+func TestLoadBootstrapResourceFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("bootstrap resource fixture was not loaded")
+	}
+	if fixture.Name != BootstrapResourceFixtureName ||
+		fixture.SourcePath != bootstrapResourceFixtureSource ||
+		fixture.FrameOrder != bootstrapResourceFixtureFrame ||
+		fixture.Context != 1 {
+		t.Fatalf("bootstrap fixture metadata = %+v", fixture)
+	}
+	if len(fixture.Payload) != 17285 {
+		t.Fatalf("bootstrap fixture payload len = %d, want 17285", len(fixture.Payload))
+	}
+	if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != 1 {
+		t.Fatalf("bootstrap fixture counts = parents %d children %d, want 1/1", fixture.List.ParentCount(), fixture.List.ChildCount())
+	}
+	parent := fixture.List.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x36 || parent.Flags != 1 {
+		t.Fatalf("bootstrap fixture parent = %+v", parent)
+	}
+	child := parent.Children[0]
+	if child.Token != accountSummaryChildToken || child.Key != defaultAccountParentKey || len(child.Body) != 17244 {
+		t.Fatalf("bootstrap fixture child = token 0x%x key 0x%x len %d", child.Token, child.Key, len(child.Body))
+	}
+}
+
+func TestLoadGeneratedResourceSideEffectFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		payloadLen int
+		children   int
+	}{
+		{ResourceFixtureTowerSolo02BEFirst, 190, 3, 179, 1},
+		{ResourceFixtureTowerSoloAckGateOne, 197, 4, 177, 2},
+		{ResourceFixtureTowerSoloAckGateTwo, 198, 5, 2092, 2},
+		{ResourceFixtureTowerSolo02BEDeferredOne, 205, 6, 46, 1},
+		{ResourceFixtureTowerSolo02BEDeferredTwo, 206, 7, 128, 1},
+		{ResourceFixtureTowerSolo0068Director, 213, 8, 61, 1},
+		{ResourceFixtureTowerSoloPostDirectorOne, 237, 9, 45, 1},
+		{ResourceFixtureTowerSoloPostDirectorTwo, 238, 10, 103, 1},
+		{ResourceFixtureTowerSoloActivityPrepOne, 302, 11, 44, 1},
+		{ResourceFixtureTowerSoloActivityPrepTwo, 303, 12, 89, 1},
+		{ResourceFixtureTowerSoloActivityPrepThree, 305, 13, 71, 1},
+		{ResourceFixtureTowerSoloActivityPrepFour, 307, 14, 49, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture, ok, err := LoadNamedResourceFixture(tt.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("generated resource fixture was not loaded")
+			}
+			if fixture.Name != tt.name ||
+				fixture.SourcePath != towerSoloGoldFixtureSource ||
+				fixture.FrameOrder != tt.frameOrder ||
+				fixture.Context != tt.context ||
+				len(fixture.Payload) != tt.payloadLen {
+				t.Fatalf("fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+			}
+			if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != tt.children {
+				t.Fatalf("fixture counts = parents %d children %d, want 1/%d", fixture.List.ParentCount(), fixture.List.ChildCount(), tt.children)
+			}
+		})
+	}
+}
+
+func hasItemReferenceKind(body []byte, targetKey uint64, rawKind uint16) bool {
+	bitLen := len(body) * 8
+	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
+		if readMSBUintBits(body, keyBit, 64) != targetKey {
+			continue
+		}
+		kindBit := keyBit - itemReferenceKindBeforeKey
+		if kindBit >= 0 && readMSBUintBits(body, kindBit, itemKindBitWidth) == uint64(rawKind) {
+			return true
+		}
+	}
+	return false
+}

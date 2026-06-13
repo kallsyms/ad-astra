@@ -673,6 +673,17 @@ python3 tools/analyze_selected_account.py \
   --compare
 ```
 
+For v2 runs, the aggregate BAP JSONL can be used directly as the live side:
+
+```sh
+python3 tools/analyze_selected_account.py \
+  .d1/runlogs/v2-rpcs3-latest/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl \
+  --live-jsonl \
+  --compare \
+  --events
+```
+
 The tool prints client kind sequences, response bursts after each request, and
 a simple edit-distance ranking for capture connection alignment. It separates
 declared body bytes from selected-account trailer bytes so selector/trailer
@@ -680,6 +691,19 @@ drift is visible. Use it before adding more selected-account replay special
 cases. Pass `--events` when response grouping might hide a delayed or
 server-initiated selected-account row; that mode prints raw chronological
 `0x08`/`0x09` order without inferring which request a response belongs to.
+For late kind-`0x06` branch work, use `--prefix-family` to print only requests
+whose body starts with one of the provided hex prefixes plus nearby
+selected-account events:
+
+```sh
+python3 tools/analyze_selected_account.py \
+  --prefix-only \
+  --prefix-family 000000000031986286c0a000e1124a,000000000031986286c0a001e1124a \
+  --prefix-before 3 \
+  --prefix-after 6 \
+  .d1/runlogs/v2-rpcs3-latest/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl
+```
 
 Input injection and window screenshots use macOS accessibility/screen-recording permissions. Grant those to the terminal app running the script if macOS blocks events or capture.
 
@@ -795,6 +819,12 @@ python3 tools/diff_bap_traces.py bytes \
   --left-label june1-solo --right-label june4-peerful \
   captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl \
   captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl
+
+python3 tools/diff_bap_traces.py diff-of-diffs \
+  --candidate-label v2 --baseline-label replay --gold-label gold \
+  .d1/runlogs/<v2-run>/decrypted_bap.jsonl \
+  .d1/runlogs/<replay-run>/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl
 ```
 
 By default `compare` auto-picks the activity selected-account connection and
@@ -807,7 +837,12 @@ Use `bytes` when you want only raw offset-level packet data differences; it
 uses the same alignment and start-window options but does not print recurrence
 or counter interpretation. For selected-account `0x08/0x09` packets it prints
 the envelope token, envelope header, body, and trailer separately so body
-analysis does not hide session-token or declared-length drift.
+analysis does not hide session-token or declared-length drift. Use
+`diff-of-diffs` to compare `(candidate vs gold)` against
+`(baseline replay vs gold)` with the same alignment rules; `candidate-only`
+rows are new v2 regressions, `baseline-only` rows are replay mismatches that v2
+fixed, `shared` rows are matching deviations from gold, and `different` rows
+show places where both server paths diverge from gold in different ways.
 
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,

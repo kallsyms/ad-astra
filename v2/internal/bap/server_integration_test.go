@@ -1,0 +1,466 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"net"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/wire"
+)
+
+func TestStreamingSessionFakeClientFlow(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	serverConn, clientConn := net.Pipe()
+	defer clientConn.Close()
+	server := &Server{
+		Role:             "main",
+		ActivityEndpoint: "127.0.0.1:30001",
+		WorldEndpoint:    "127.0.0.1:3074",
+		Store:            store,
+		Registry:         NewRegistry(),
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		server.handleConn(ctx, serverConn)
+	}()
+
+	writeClear(t, clientConn, MsgRetailPrefaceReq, 0, bytes.Repeat([]byte{0x11}, 128))
+	clear := readClear(t, clientConn)
+	if clear.ID != MsgRetailPrefaceResp || len(clear.Payload) != 130 {
+		t.Fatalf("preface response = id %#x len %d", clear.ID, len(clear.Payload))
+	}
+	prefaceFixture, ok, err := LoadRetailPrefaceFixture("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("retail preface fixture not loaded")
+	}
+	if !bytes.Equal(clear.Payload, prefaceFixture.Payload) {
+		t.Fatalf("preface response did not use capture fixture")
+	}
+
+	writeClear(t, clientConn, MsgSessionLoginReq, 0, nil)
+	login := readClear(t, clientConn)
+	if login.ID != MsgSessionLoginResp {
+		t.Fatalf("login response id = %#x", login.ID)
+	}
+	clientCrypto := newTestClientCrypto()
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgServiceSelectRequest, 1, nil)
+	service := readEncrypted(t, clientConn, &clientCrypto)
+	if service.ID != MsgServiceSelectStatus || len(service.Payload) != 139 {
+		t.Fatalf("service response = id %#x len %d", service.ID, len(service.Payload))
+	}
+	if got := hex.EncodeToString(service.Payload[3:11]); got != "0000f1376a2dc728" {
+		t.Fatalf("service token = %s", got)
+	}
+	if got := string(bytes.TrimRight(service.Payload[11:], "\x00")); got != "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431" {
+		t.Fatalf("service locator = %q", got)
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 6, bootstrapResourceGatePayload)
+	gateStatus := readEncrypted(t, clientConn, &clientCrypto)
+	if gateStatus.ID != 0x0d || !bytes.Equal(gateStatus.Payload, []byte{0x00, 0xc8}) {
+		t.Fatalf("bootstrap gate status = id %#x payload %x", gateStatus.ID, gateStatus.Payload)
+	}
+	bootstrap := readEncrypted(t, clientConn, &clientCrypto)
+	if bootstrap.ID != MsgResourceList || bootstrap.Context != 1 {
+		t.Fatalf("bootstrap resource = id %#x ctx %d", bootstrap.ID, bootstrap.Context)
+	}
+	bootstrapFixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("bootstrap resource fixture not loaded")
+	}
+	if !bytes.Equal(bootstrap.Payload, bootstrapFixture.Payload) {
+		t.Fatalf("bootstrap resource payload did not use capture fixture")
+	}
+
+	identityReq, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeEncrypted(t, clientConn, &clientCrypto, MsgIdentityLookupReq, 2, identityReq)
+	identity := readEncrypted(t, clientConn, &clientCrypto)
+	if identity.ID != MsgIdentityLookupStatus || !bytes.HasSuffix(identity.Payload, []byte{0x40, 0, 0, 0, 0x07, 0xba, 0xd1, 0x3f}) {
+		t.Fatalf("identity response = id %#x payload %x", identity.ID, identity.Payload)
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgIdentityCapabilityReq, 8, bytes.Repeat([]byte{0x22}, 842))
+	capability := readEncrypted(t, clientConn, &clientCrypto)
+	if capability.ID != MsgIdentityCapability || !bytes.Equal(capability.Payload, []byte{0x00, 0xc8}) {
+		t.Fatalf("identity capability response = id %#x payload %x", capability.ID, capability.Payload)
+	}
+
+	selectCharacter := []byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00}
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 3, selectCharacter)
+	resource := readEncrypted(t, clientConn, &clientCrypto)
+	if resource.ID != MsgResourceList {
+		t.Fatalf("first generated response id = %#x, want resource list", resource.ID)
+	}
+	list, err := ParseResourceListPayload(resource.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ChildCount() < 22 {
+		t.Fatalf("resource child count = %d, want at least 22", list.ChildCount())
+	}
+	generated := readEncrypted(t, clientConn, &clientCrypto)
+	if generated.ID != MsgGeneratedResponse || hex.EncodeToString(generated.Payload) != "00c801f81800000370" {
+		t.Fatalf("generated response = id %#x payload %x", generated.ID, generated.Payload)
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 15, []byte{0x02, 0xbe})
+	first02BEResource := readEncrypted(t, clientConn, &clientCrypto)
+	if first02BEResource.ID != MsgResourceList || first02BEResource.Context != 3 {
+		t.Fatalf("first 0x02be resource = id %#x ctx %d", first02BEResource.ID, first02BEResource.Context)
+	}
+	first02BE := readEncrypted(t, clientConn, &clientCrypto)
+	if first02BE.ID != MsgGeneratedResponse || hex.EncodeToString(first02BE.Payload) != "00c802be1800000380" {
+		t.Fatalf("first 0x02be response = id %#x payload %x", first02BE.ID, first02BE.Payload)
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 19, []byte{0x02, 0xbe})
+	second02BE := readEncrypted(t, clientConn, &clientCrypto)
+	if second02BE.ID != MsgGeneratedResponse || hex.EncodeToString(second02BE.Payload) != "00c802be1800000390" {
+		t.Fatalf("second 0x02be response = id %#x payload %x", second02BE.ID, second02BE.Payload)
+	}
+	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 20, []byte{0x01})
+	writeEncrypted(t, clientConn, &clientCrypto, 0x0c, 21, []byte{0x01})
+	for _, want := range []struct {
+		id      uint16
+		context uint32
+	}{
+		{0x0d, 20},
+		{0x0d, 21},
+		{MsgResourceList, 4},
+		{MsgResourceList, 5},
+		{MsgResourceList, 6},
+		{MsgResourceList, 7},
+	} {
+		got := readEncrypted(t, clientConn, &clientCrypto)
+		if got.ID != want.id || got.Context != want.context {
+			t.Fatalf("ACK-gated message = id %#x ctx %d, want id %#x ctx %d", got.ID, got.Context, want.id, want.context)
+		}
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 22, []byte{0x02, 0xbe})
+	preDirectorRepeat := readEncrypted(t, clientConn, &clientCrypto)
+	if preDirectorRepeat.ID != MsgGeneratedResponse || hex.EncodeToString(preDirectorRepeat.Payload) != "00c802be1800000390" {
+		t.Fatalf("pre-Director repeated 0x02be = id %#x payload %x", preDirectorRepeat.ID, preDirectorRepeat.Payload)
+	}
+	writeEncrypted(t, clientConn, &clientCrypto, 0x20, 23, nil)
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 24, []byte{0x00, 0x68, 0x00})
+	status12Payload := []byte{0x00, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0x00}
+	writeEncrypted(t, clientConn, &clientCrypto, 0x12, 25, status12Payload)
+	for _, want := range []struct {
+		id      uint16
+		context uint32
+		payload string
+	}{
+		{0x21, 23, "00c82000"},
+		{MsgResourceList, 8, ""},
+		{MsgGeneratedResponse, 24, "00c8006818000003a0"},
+		{0x13, 25, "00c80880f8f8dbef9095261000"},
+	} {
+		got := readEncrypted(t, clientConn, &clientCrypto)
+		if got.ID != want.id || got.Context != want.context {
+			t.Fatalf("Director batch message = id %#x ctx %d, want id %#x ctx %d", got.ID, got.Context, want.id, want.context)
+		}
+		if want.payload != "" && hex.EncodeToString(got.Payload) != want.payload {
+			t.Fatalf("Director batch payload = %x, want %s", got.Payload, want.payload)
+		}
+	}
+
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 35, []byte{0x02, 0xbe})
+	for _, want := range []struct {
+		id      uint16
+		context uint32
+		payload string
+	}{
+		{MsgResourceList, 9, ""},
+		{MsgResourceList, 10, ""},
+		{MsgGeneratedResponse, 35, "00c802be18000003b0"},
+	} {
+		got := readEncrypted(t, clientConn, &clientCrypto)
+		if got.ID != want.id || got.Context != want.context {
+			t.Fatalf("post-Director 0x02be message = id %#x ctx %d, want id %#x ctx %d", got.ID, got.Context, want.id, want.context)
+		}
+		if want.payload != "" && hex.EncodeToString(got.Payload) != want.payload {
+			t.Fatalf("post-Director 0x02be payload = %x, want %s", got.Payload, want.payload)
+		}
+	}
+
+	directorReq := wire.NewEncoder()
+	directorReq.Varint(1, 2)
+	directorReq.Varint(2, uint64(DirectorActivitySubtypePeerReservation))
+	directorReq.Varint(3, 0x1234)
+	writeEncrypted(t, clientConn, &clientCrypto, MsgDirectorActivityReq, 4, directorReq.BytesValue())
+	director := readEncrypted(t, clientConn, &clientCrypto)
+	if director.ID != MsgDirectorActivityResp || !bytes.HasPrefix(director.Payload, []byte{0x00, 0xc8}) {
+		t.Fatalf("director response = id %#x payload %x", director.ID, director.Payload)
+	}
+
+	directorSelectionReq := wire.NewEncoder()
+	directorSelectionReq.Varint(1, 2)
+	directorSelectionReq.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	directorSelectionReq.Varint(3, 0x1234)
+	writeEncrypted(t, clientConn, &clientCrypto, MsgDirectorActivityReq, 44, directorSelectionReq.BytesValue())
+	directorSelection := readEncrypted(t, clientConn, &clientCrypto)
+	if directorSelection.ID != MsgDirectorActivityResp || directorSelection.Context != 44 {
+		t.Fatalf("director selection response = id %#x ctx %d", directorSelection.ID, directorSelection.Context)
+	}
+	if got := hex.EncodeToString(directorSelection.Payload[:8]); got != "00c8080410b42422" {
+		t.Fatalf("director selection response head = %s", got)
+	}
+	if len(directorSelection.Payload) != 181 {
+		t.Fatalf("director selection response len = %d, want 181", len(directorSelection.Payload))
+	}
+
+	var handoffReq [8]byte
+	binary.BigEndian.PutUint64(handoffReq[:], 0xac61387500007531)
+	writeEncrypted(t, clientConn, &clientCrypto, MsgActivityHandoffReq, 5, handoffReq[:])
+	handoff := readEncrypted(t, clientConn, &clientCrypto)
+	if handoff.ID != MsgActivityHandoffStatus || len(handoff.Payload) != 18 {
+		t.Fatalf("handoff response = id %#x len %d", handoff.ID, len(handoff.Payload))
+	}
+
+	reportPayload, err := hex.DecodeString("0024c0a80066020c00ff00ff000000ff00ff0000aa505f07020c280dfcf836cd0200000000000002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeEncrypted(t, clientConn, &clientCrypto, MsgActivityStateReport, 6, reportPayload)
+	activityState := readEncrypted(t, clientConn, &clientCrypto)
+	if activityState.ID != MsgActivityState || len(activityState.Payload) != 0x74 {
+		t.Fatalf("activity-state response = id %#x len %d", activityState.ID, len(activityState.Payload))
+	}
+	if got := hex.EncodeToString(activityState.Payload[0x1a:0x20]); got != "7f000001020c" {
+		t.Fatalf("activity-state private endpoint = %s", got)
+	}
+	if got := hex.EncodeToString(activityState.Payload[0x2c:0x32]); got != "7f000001020c" {
+		t.Fatalf("activity-state public endpoint = %s", got)
+	}
+	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != 0x0c020004 {
+		t.Fatalf("activity-state tail marker = %#x", got)
+	}
+	if got := hex.EncodeToString(activityState.Payload[0x6c:0x70]); got != "7f000001" {
+		t.Fatalf("activity-state world IP = %s", got)
+	}
+
+	selectedReq := selectedAccountRequestPayload(0x03, []byte{0, 0, 0, 1})
+	writeEncrypted(t, clientConn, &clientCrypto, MsgSelectedAccountReq, 7, selectedReq)
+	wantSelectedContexts := []uint32{0, 1, 2, 3}
+	for i, wantKind := range []SelectedAccountKind{0x04, 0x05, 0x00, 0x0b} {
+		selected := readEncrypted(t, clientConn, &clientCrypto)
+		if selected.ID != MsgSelectedAccountResp {
+			t.Fatalf("selected-account response %d id = %#x", i, selected.ID)
+		}
+		if selected.Context != wantSelectedContexts[i] {
+			t.Fatalf("selected-account response %d context = %d, want %d", i, selected.Context, wantSelectedContexts[i])
+		}
+		parsed, err := ParseSelectedAccountResponse(selected.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if parsed.RowKind != wantKind {
+			t.Fatalf("selected-account response %d kind = %#x, want %#x", i, parsed.RowKind, wantKind)
+		}
+		if got := hex.EncodeToString(parsed.ServiceToken[:]); got != "0102030405060708" {
+			t.Fatalf("selected-account response %d token = %s", i, got)
+		}
+	}
+
+	session, err := store.ActivitySession(ctx, "main-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if session.SelectedAccountTokenHex != "0102030405060708" || session.TowerPhase != "selected-account" {
+		t.Fatalf("persisted session = %+v", session)
+	}
+
+	payload := json.RawMessage(`{"id":"0x12d","payload_hex":"aa"}`)
+	if _, err := server.Registry.DispatchDebugEvent(ctx, DebugEvent{Type: "raw_bap", Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	debugPush := readEncrypted(t, clientConn, &clientCrypto)
+	if debugPush.ID != MsgActivityState || debugPush.Context == 0 || hex.EncodeToString(debugPush.Payload) != "aa" {
+		t.Fatalf("debug push = id %#x context %d payload %x", debugPush.ID, debugPush.Context, debugPush.Payload)
+	}
+
+	templatePayload := json.RawMessage(`{"name":"activity_state_mode4"}`)
+	if _, err := server.Registry.DispatchDebugEvent(ctx, DebugEvent{Type: "template_event", Payload: templatePayload}); err != nil {
+		t.Fatal(err)
+	}
+	templatePush := readEncrypted(t, clientConn, &clientCrypto)
+	if templatePush.ID != MsgActivityState || len(templatePush.Payload) != 0x74 {
+		t.Fatalf("template push = id %#x len %d", templatePush.ID, len(templatePush.Payload))
+	}
+
+	cancel()
+	_ = clientConn.Close()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("server session did not exit")
+	}
+}
+
+func TestSelectCharacterFallsBackForStaleRuntimeKey(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	session := &Session{
+		id:     "test-session",
+		server: &Server{Store: store},
+	}
+	if err := session.selectCharacterByRuntimeKey(ctx, 0x200000000ef38648); err != nil {
+		t.Fatal(err)
+	}
+	_, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
+		t.Fatalf("selected character = %+v", character)
+	}
+}
+
+func TestActivityPrepResourcePushTargetsMainSessionOnce(t *testing.T) {
+	ctx := context.Background()
+	registry := NewRegistry()
+	server := &Server{Registry: registry}
+	mainSession := &Session{
+		id:       "main-1",
+		role:     "main",
+		server:   server,
+		outbound: make(chan outboundBatch, 1),
+	}
+	activitySession := &Session{
+		id:     "activity-1",
+		role:   "activity",
+		server: server,
+	}
+	registry.register(mainSession)
+	registry.register(activitySession)
+
+	if err := activitySession.pushMainActivityPrepResources(ctx); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-mainSession.outbound
+	if len(batch.messages) != 4 {
+		t.Fatalf("activity prep batch len = %d, want 4", len(batch.messages))
+	}
+	for i, wantContext := range []uint32{11, 12, 13, 14} {
+		if batch.messages[i].msgID != MsgResourceList || batch.messages[i].context != wantContext {
+			t.Fatalf("activity prep message %d = id %#x ctx %d, want 0x7b ctx %d", i, batch.messages[i].msgID, batch.messages[i].context, wantContext)
+		}
+	}
+
+	if err := activitySession.pushMainActivityPrepResources(ctx); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case extra := <-mainSession.outbound:
+		t.Fatalf("unexpected second activity prep batch: %+v", extra)
+	default:
+	}
+}
+
+func writeClear(t *testing.T, conn net.Conn, msgID uint16, context uint32, payload []byte) {
+	t.Helper()
+	if _, err := conn.Write(BuildClearBAPMessage(msgID, context, payload)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func readClear(t *testing.T, conn net.Conn) Plaintext {
+	t.Helper()
+	frame, err := ReadFrame(conn, 1<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frame.Kind != FrameKindClear {
+		t.Fatalf("frame kind = %d, want clear", frame.Kind)
+	}
+	plain, err := ParsePlaintext(frame.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return plain
+}
+
+func writeEncrypted(t *testing.T, conn net.Conn, crypto *sessionCrypto, msgID uint16, context uint32, payload []byte) {
+	t.Helper()
+	frame, err := encryptedBAPMessage(crypto, msgID, context, payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Write(frame); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func readEncrypted(t *testing.T, conn net.Conn, crypto *sessionCrypto) Plaintext {
+	t.Helper()
+	frame, err := ReadFrame(conn, 1<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frame.Kind != FrameKindEncrypted {
+		t.Fatalf("frame kind = %d, want encrypted", frame.Kind)
+	}
+	if len(frame.Body) < bapGCMTagSize {
+		t.Fatalf("encrypted body too short: %d", len(frame.Body))
+	}
+	plaintext, err := crypto.openClientFrame(frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := ParsePlaintext(plaintext)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return plain
+}
+
+func newTestClientCrypto() sessionCrypto {
+	serverCrypto := newSessionCrypto()
+	return sessionCrypto{
+		key:     append([]byte(nil), serverCrypto.key...),
+		rxNonce: append([]byte(nil), serverCrypto.txNonce...),
+		txNonce: append([]byte(nil), serverCrypto.rxNonce...),
+	}
+}
+
+func selectedAccountRequestPayload(kind uint32, body []byte) []byte {
+	out := make([]byte, 17+len(body)+4)
+	copy(out[:8], []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	out[8] = 1
+	binary.BigEndian.PutUint32(out[9:13], kind)
+	binary.BigEndian.PutUint32(out[13:17], uint32(len(body)))
+	copy(out[17:], body)
+	copy(out[17+len(body):], []byte{0xca, 0xfe, 0xba, 0xbe})
+	return out
+}

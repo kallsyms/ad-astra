@@ -3,6 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"path/filepath"
 	"testing"
 
@@ -182,6 +183,73 @@ func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("fixture-backed projection did not append DB-only item")
+	}
+}
+
+func TestProjectCreatedCharacterInitialResourcesRewritesRuntimeKeys(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.CreateCharacter(ctx, db.CreateCharacterInput{
+		Class:          "warlock",
+		Race:           "human",
+		Gender:         "masculine",
+		AppearanceJSON: `{"source":"first"}`,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	second, err := store.CreateCharacter(ctx, db.CreateCharacterInput{
+		Class:          "hunter",
+		Race:           "human",
+		Gender:         "masculine",
+		AppearanceJSON: `{"source":"second"}`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := ProjectCreatedCharacterInitialResources(ctx, store, second.Character.ID, 0x44)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 14 {
+		t.Fatalf("create resource counts = parents %d children %d, want 1/14", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Sequence != 0x44 || parent.Key != defaultAccountParentKey {
+		t.Fatalf("create resource parent = %+v", parent)
+	}
+	newCharacterKey, err := parseHexUint64(second.Character.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var oldCharacterKey [8]byte
+	binary.BigEndian.PutUint64(oldCharacterKey[:], capturedCreateCharacterKey)
+	if bytes.Contains(payload, oldCharacterKey[:]) {
+		t.Fatal("projected create resources still contain captured character key")
+	}
+	foundSelected := false
+	itemRows := 0
+	for _, child := range parent.Children {
+		if child.Key == newCharacterKey {
+			foundSelected = true
+		}
+		if child.Token == runtimeItemChildToken {
+			itemRows++
+		}
+	}
+	if !foundSelected {
+		t.Fatal("projected create resources did not target the new character key")
+	}
+	if itemRows != len(second.Items) {
+		t.Fatalf("runtime item rows = %d, want %d", itemRows, len(second.Items))
 	}
 }
 

@@ -92,6 +92,11 @@ type Session struct {
 	pendingDirector0068            bool
 	pendingDirector0068Context     uint32
 	pendingDirector0068Ordinal     int
+	createFlowActive               bool
+	pendingCreateRoster            bool
+	createdCharacterID             string
+	createAckGateResourcePending   bool
+	createAckGateSeen              int
 	clientIDs                      []uint16
 	serverIDs                      []uint16
 }
@@ -247,15 +252,22 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	if s.Tracer != nil {
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
 	}
-	if account, _, err := s.selectedAccount(ctx); err == nil {
-		token, err := hex.DecodeString(account.ServiceTokenHex)
-		if err == nil {
-			copy(session.serviceToken[:], token)
-		}
-	}
 	if s.Store != nil {
 		account, character, err := s.selectedAccount(ctx)
+		if err != nil {
+			if ensured, ensureErr := s.Store.EnsureDefaultAccount(ctx); ensureErr == nil {
+				account = ensured
+				character = db.Character{}
+				err = nil
+			} else {
+				slog.Warn("v2 bap default account ensure failed", "session_id", session.id, "err", ensureErr)
+			}
+		}
 		if err == nil {
+			token, err := hex.DecodeString(account.ServiceTokenHex)
+			if err == nil {
+				copy(session.serviceToken[:], token)
+			}
 			if _, err := s.Store.UpsertActivitySession(ctx, db.ActivitySessionInput{
 				ID:                      session.id,
 				AccountID:               account.ID,
@@ -268,6 +280,11 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 			}); err != nil {
 				slog.Warn("v2 bap activity session persist failed", "session_id", session.id, "err", err)
 			}
+		}
+	} else if account, _, err := s.selectedAccount(ctx); err == nil {
+		token, err := hex.DecodeString(account.ServiceTokenHex)
+		if err == nil {
+			copy(session.serviceToken[:], token)
 		}
 	}
 	registry.register(session)
@@ -634,6 +651,9 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	if !ok {
 		return fmt.Errorf("generated request without token")
 	}
+	if token == GeneratedTokenCreateCharacter {
+		return s.handleCreateCharacter(ctx, plain)
+	}
 	if s.server != nil && s.server.Store != nil {
 		switch token {
 		case GeneratedTokenSelectCharacter:
@@ -666,6 +686,9 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		}
 	}
 	ordinal := s.noteGeneratedToken(token)
+	if handled, err := s.handleCreateFlowGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 
 	switch token {
 	case 0x02be:
@@ -693,6 +716,93 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 }
 
+func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) error {
+	req, ok := ParseCreateCharacterRequest(plain.Payload)
+	if !ok {
+		return fmt.Errorf("malformed generated create-character request")
+	}
+	ordinal := s.noteGeneratedToken(GeneratedTokenCreateCharacter)
+	if s.server == nil || s.server.Store == nil {
+		return s.sendGeneratedCompletion(ctx, GeneratedTokenCreateCharacter, ordinal, plain.Context)
+	}
+	created, err := s.server.Store.CreateCharacter(ctx, db.CreateCharacterInput{
+		Class:          req.Class,
+		Race:           req.Race,
+		Gender:         req.Gender,
+		AppearanceJSON: db.AppearanceJSONFromRawCreatePayload(req.Class, req.Race, req.Gender, req.RawBody),
+	})
+	if err != nil {
+		return err
+	}
+	s.markCreateFlow(created.Character.ID)
+	payload, err := ProjectCreatedCharacterInitialResources(ctx, s.server.Store, created.Character.ID, s.nextResourceSeq(ctx))
+	if err != nil {
+		return err
+	}
+	characterKey, err := parseHexUint64(created.Character.RuntimeKeyHex)
+	if err != nil {
+		return err
+	}
+	messages := []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, 2, payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewCreateCharacterStatus(GeneratedTokenCreateCharacter, s.nextGeneratedSequence(), characterKey)),
+	}
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, ordinal int, context uint32) (bool, error) {
+	switch token {
+	case 0x00ce:
+		if ordinal == 1 && s.hasNoStoredCharacters(ctx) {
+			return true, s.sendCreateEmptyRosterCompletion(ctx, context)
+		}
+		if ordinal == 1 && s.selectedCharacterCreatedByBAP(ctx) {
+			return true, s.sendPersistedCreateRosterCompletion(ctx, context)
+		}
+		if s.consumePendingCreateRoster() {
+			return true, s.sendCreateRosterCompletion(ctx, context)
+		}
+		if ordinal == 1 && s.selectedCharacterClass(ctx) == "warlock" {
+			return true, s.sendWarlockRosterCompletion(ctx, context)
+		}
+	case 0x00cd:
+		if s.isCreateFlowActive() {
+			return true, s.sendCreateSummaryCompletion(ctx, context)
+		}
+	case 0x02be:
+		if s.isCreateFlowActive() {
+			switch ordinal {
+			case 1:
+				return true, s.sendCreateResourceAndCompletion(ctx, ResourceFixtureCreate02BEFirst, token, context)
+			case 2:
+				s.markCreateAckGateResourcesPending()
+				return true, s.sendCreateResourceAndCompletion(ctx, ResourceFixtureCreate02BESecond, token, context)
+			}
+		}
+	case 0x0069:
+		if s.isCreateFlowActive() {
+			return true, s.sendCreateResourceAndCompletion(ctx, ResourceFixtureCreate0069, token, context)
+		}
+	case 0x0068:
+		if s.isCreateFlowActive() {
+			return true, s.sendCreateResourceAndCompletion(ctx, ResourceFixtureCreate0068, token, context)
+		}
+	}
+	return false, nil
+}
+
+func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
+	if s.server == nil || s.server.Store == nil {
+		return false
+	}
+	characters, err := s.server.Store.ListCharacters(ctx)
+	if err != nil {
+		slog.Warn("v2 character roster query failed", "session_id", s.id, "err", err)
+		return false
+	}
+	return len(characters) == 0
+}
+
 func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
 	messages, err := s.resourceFixtureMessages(
 		ResourceFixtureTowerSoloPostDirectorOne,
@@ -715,6 +825,95 @@ func (s *Session) sendGeneratedCompletion(ctx context.Context, token uint16, ord
 		return err
 	}
 	return s.enqueue(ctx, msg)
+}
+
+func (s *Session) sendCreateRosterCompletion(ctx context.Context, context uint32) error {
+	fixture, ok, err := LoadCreateRosterGeneratedResponseFixture()
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
+	}
+	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+}
+
+func (s *Session) sendCreateEmptyRosterCompletion(ctx context.Context, context uint32) error {
+	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
+	}
+	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+}
+
+func (s *Session) sendPersistedCreateRosterCompletion(ctx context.Context, context uint32) error {
+	if s.selectedCharacterClass(ctx) == "warlock" {
+		return s.sendWarlockRosterCompletion(ctx, context)
+	}
+	// This create-flow fixture is the narrowest known boundary that exposes a
+	// single Titan/create-slot roster without the Tower fixture's extra captured
+	// Warlock row. Keep Hunter/Titan here until 0x00ce roster rows are decoded.
+	return s.sendCreateEmptyRosterCompletion(ctx, context)
+}
+
+func (s *Session) sendWarlockRosterCompletion(ctx context.Context, context uint32) error {
+	fixture, ok, err := LoadWarlockRosterGeneratedResponseFixture()
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
+	}
+	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+}
+
+func (s *Session) sendCreateSummaryCompletion(ctx context.Context, context uint32) error {
+	fixture, ok, err := LoadCreateSummaryGeneratedResponseFixture()
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return s.sendGeneratedCompletion(ctx, 0x00cd, 1, context)
+	}
+	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+}
+
+func (s *Session) sendCreateResourceAndCompletion(ctx context.Context, fixtureName string, token uint16, context uint32) error {
+	characterID := s.createFlowCharacterID(ctx)
+	if characterID == "" {
+		return s.sendGeneratedCompletion(ctx, token, 1, context)
+	}
+	payload, err := ProjectCharacterResourceFixture(ctx, s.server.Store, characterID, s.nextResourceSeq(ctx), fixtureName)
+	if err != nil {
+		return err
+	}
+	messages := []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, fixtureContextForCreateResource(fixtureName), payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, context, NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()),
+	}
+	return s.enqueueBatch(ctx, messages)
+}
+
+func fixtureContextForCreateResource(name string) uint32 {
+	switch name {
+	case ResourceFixtureCreate02BEFirst:
+		return 3
+	case ResourceFixtureCreate0069:
+		return 4
+	case ResourceFixtureCreate0068:
+		return 5
+	case ResourceFixtureCreate02BESecond:
+		return 6
+	default:
+		return 2
+	}
 }
 
 func (s *Session) generatedCompletionMessage(token uint16, ordinal int, context uint32) (outboundMessage, error) {
@@ -761,18 +960,30 @@ func (s *Session) markAckGateResourcesPending() {
 
 func (s *Session) noteGeneratedAckGate(ctx context.Context) error {
 	s.mu.Lock()
+	if s.createAckGateResourcePending {
+		s.createAckGateSeen++
+	}
+	createReady := s.createAckGateResourcePending && s.createAckGateSeen >= 2
+	if createReady {
+		s.createAckGateResourcePending = false
+	}
 	if s.ackGateResourcePending {
 		s.ackGateSeen++
 	}
 	ready := s.ackGateResourcePending && s.ackGateSeen >= 2
-	if !ready {
+	if !ready && !createReady {
 		s.mu.Unlock()
 		return nil
 	}
-	s.ackGateResourcePending = false
-	s.ackGateResourcesSent = true
+	if ready {
+		s.ackGateResourcePending = false
+		s.ackGateResourcesSent = true
+	}
 	s.mu.Unlock()
 
+	if createReady {
+		return s.sendCreateAckGateResources(ctx)
+	}
 	if err := s.sendResourceFixtures(ctx,
 		ResourceFixtureTowerSoloAckGateOne,
 		ResourceFixtureTowerSoloAckGateTwo,
@@ -782,6 +993,37 @@ func (s *Session) noteGeneratedAckGate(ctx context.Context) error {
 		return err
 	}
 	return nil
+}
+
+func (s *Session) markCreateAckGateResourcesPending() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.createAckGateResourcePending = true
+	s.createAckGateSeen = 0
+}
+
+func (s *Session) sendCreateAckGateResources(ctx context.Context) error {
+	characterID := s.createFlowCharacterID(ctx)
+	if characterID == "" {
+		return nil
+	}
+	names := []string{ResourceFixtureCreateAckGateOne, ResourceFixtureCreateAckGateTwo}
+	messages := make([]outboundMessage, 0, len(names))
+	for _, name := range names {
+		fixture, ok, err := LoadNamedResourceFixture(name)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			continue
+		}
+		payload, err := ProjectCharacterResourceFixture(ctx, s.server.Store, characterID, s.nextResourceSeq(ctx), name)
+		if err != nil {
+			return err
+		}
+		messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
+	}
+	return s.enqueueBatch(ctx, messages)
 }
 
 func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
@@ -889,6 +1131,69 @@ func (s *Session) consumeDirectorResourcePush() bool {
 	}
 	s.directorResourcePushed = true
 	return true
+}
+
+func (s *Session) markCreateFlow(characterID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.createFlowActive = true
+	s.pendingCreateRoster = true
+	s.createdCharacterID = characterID
+}
+
+func (s *Session) consumePendingCreateRoster() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.pendingCreateRoster {
+		return false
+	}
+	s.pendingCreateRoster = false
+	return true
+}
+
+func (s *Session) isCreateFlowActive() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.createFlowActive
+}
+
+func (s *Session) createFlowCharacterID(ctx context.Context) string {
+	s.mu.Lock()
+	characterID := s.createdCharacterID
+	s.mu.Unlock()
+	if characterID != "" {
+		return characterID
+	}
+	if s.server == nil || s.server.Store == nil {
+		return ""
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return ""
+	}
+	return character.ID
+}
+
+func (s *Session) selectedCharacterClass(ctx context.Context) string {
+	if s.server == nil || s.server.Store == nil {
+		return ""
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return ""
+	}
+	return character.Class
+}
+
+func (s *Session) selectedCharacterCreatedByBAP(ctx context.Context) bool {
+	if s.server == nil || s.server.Store == nil {
+		return false
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return false
+	}
+	return strings.Contains(character.ProgressionJSON, `"created_by":"bap-0x01f5"`)
 }
 
 func (s *Session) sendResourceFixtures(ctx context.Context, names ...string) error {

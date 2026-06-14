@@ -8,12 +8,20 @@ import (
 const (
 	GeneratedTokenEquipItem       uint16 = 0x0193
 	GeneratedTokenVaultTransfer   uint16 = 0x0195
+	GeneratedTokenCreateCharacter uint16 = 0x01f5
 	GeneratedTokenSelectCharacter uint16 = 0x01f8
 	GeneratedTokenChangeCharacter uint16 = 0x01f9
 
 	identityLookupRequestLen = 40
 	identityLookupParentKey  = 0x4000000007bad13f
 )
+
+type CreateCharacterRequest struct {
+	Class   string
+	Race    string
+	Gender  string
+	RawBody []byte
+}
 
 type EquipItemRequest struct {
 	ItemKey uint64
@@ -51,6 +59,56 @@ func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
 		ItemKey: binary.BigEndian.Uint64(payload[2:10]),
 		Tail:    payload[10],
 	}, true
+}
+
+func ParseCreateCharacterRequest(payload []byte) (CreateCharacterRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenCreateCharacter || len(payload) < 3 {
+		return CreateCharacterRequest{}, false
+	}
+	body := payload[2:]
+	classCode := readMSBUintBits(body, 16, 2)
+	raceCode := readMSBUintBits(body, 20, 2)
+	genderCode := readMSBUintBits(body, 22, 1)
+	return CreateCharacterRequest{
+		Class:   classFromCreateCode(classCode),
+		Race:    raceFromCreateCode(raceCode),
+		Gender:  genderFromCreateCode(genderCode),
+		RawBody: append([]byte(nil), body...),
+	}, true
+}
+
+func classFromCreateCode(code uint64) string {
+	switch code {
+	case 0:
+		return "warlock"
+	case 1:
+		return "titan"
+	case 2:
+		return "hunter"
+	default:
+		return "titan"
+	}
+}
+
+func raceFromCreateCode(code uint64) string {
+	switch code {
+	case 0:
+		return "human"
+	case 1:
+		return "awoken"
+	case 2:
+		return "exo"
+	default:
+		return "human"
+	}
+}
+
+func genderFromCreateCode(code uint64) string {
+	if code == 1 {
+		return "feminine"
+	}
+	return "masculine"
 }
 
 func ParseVaultTransferRequest(payload []byte) (VaultTransferRequest, bool) {
@@ -112,6 +170,14 @@ func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {
 		"generated_token", fmt.Sprintf("0x%04x", token),
 	}
 	switch token {
+	case GeneratedTokenCreateCharacter:
+		if request, ok := ParseCreateCharacterRequest(payload); ok {
+			attrs = append(attrs,
+				"generated_class", request.Class,
+				"generated_race", request.Race,
+				"generated_gender", request.Gender,
+			)
+		}
 	case GeneratedTokenEquipItem:
 		if request, ok := ParseEquipItemRequest(payload); ok {
 			attrs = append(attrs,

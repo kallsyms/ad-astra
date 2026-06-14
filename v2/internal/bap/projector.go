@@ -2,7 +2,9 @@ package bap
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -40,9 +42,18 @@ const (
 	ResourceFixtureTowerSoloActivityPrepTwo   = "tower-solo-gold-activity-prep-resource-2"
 	ResourceFixtureTowerSoloActivityPrepThree = "tower-solo-gold-activity-prep-resource-3"
 	ResourceFixtureTowerSoloActivityPrepFour  = "tower-solo-gold-activity-prep-resource-4"
+	ResourceFixtureCreateInitialLoadout       = "create-warlock-0x01f5-initial-loadout"
+	ResourceFixtureCreate02BEFirst            = "create-warlock-0x02be-first-resource"
+	ResourceFixtureCreate0069                 = "create-warlock-0x0069-resource"
+	ResourceFixtureCreate0068                 = "create-warlock-0x0068-resource"
+	ResourceFixtureCreate02BESecond           = "create-warlock-0x02be-second-resource"
+	ResourceFixtureCreateAckGateOne           = "create-warlock-ack-gate-resource-1"
+	ResourceFixtureCreateAckGateTwo           = "create-warlock-ack-gate-resource-2"
 	fallbackCharacterInventoryFixtureName     = "hardware-20260609-character-select-inventory"
 	fallbackCharacterInventoryFixtureSource   = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
 	fallbackCharacterInventoryFixtureFrame    = 153
+	createCharacterFixtureSource              = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
+	capturedCreateCharacterKey                = 0x200000000ef38648
 )
 
 type ProjectionOptions struct {
@@ -131,6 +142,41 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		sourcePath: towerSoloGoldFixtureSource,
 		frameOrder: 307,
 	},
+	ResourceFixtureCreateInitialLoadout: {
+		name:       ResourceFixtureCreateInitialLoadout,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 364,
+	},
+	ResourceFixtureCreate02BEFirst: {
+		name:       ResourceFixtureCreate02BEFirst,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 399,
+	},
+	ResourceFixtureCreate0069: {
+		name:       ResourceFixtureCreate0069,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 408,
+	},
+	ResourceFixtureCreate0068: {
+		name:       ResourceFixtureCreate0068,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 420,
+	},
+	ResourceFixtureCreate02BESecond: {
+		name:       ResourceFixtureCreate02BESecond,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 428,
+	},
+	ResourceFixtureCreateAckGateOne: {
+		name:       ResourceFixtureCreateAckGateOne,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 435,
+	},
+	ResourceFixtureCreateAckGateTwo: {
+		name:       ResourceFixtureCreateAckGateTwo,
+		sourcePath: createCharacterFixtureSource,
+		frameOrder: 436,
+	},
 }
 
 func ProjectCharacterInventory(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
@@ -181,6 +227,32 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 		})
 	}
 	return ResourceList{Parents: []ResourceParent{parent}}.MarshalPayload()
+}
+
+func ProjectCreatedCharacterInitialResources(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
+	return ProjectCharacterResourceFixture(ctx, store, characterID, sequence, ResourceFixtureCreateInitialLoadout)
+}
+
+func ProjectCharacterResourceFixture(ctx context.Context, store *db.Store, characterID string, sequence uint32, fixtureName string) ([]byte, error) {
+	if store == nil {
+		return nil, fmt.Errorf("nil DB store")
+	}
+	character, err := store.Character(ctx, characterID)
+	if err != nil {
+		return nil, err
+	}
+	items, err := store.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		return nil, err
+	}
+	fixture, ok, err := LoadNamedResourceFixture(fixtureName)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, fmt.Errorf("resource fixture %q unavailable", fixtureName)
+	}
+	return projectCharacterResourceFixture(fixture, character, items, sequence)
 }
 
 func LoadNamedResourceFixture(name string) (ResourceFixture, bool, error) {
@@ -370,6 +442,121 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		})
 	}
 	return list.MarshalPayload()
+}
+
+func projectCharacterResourceFixture(fixture ResourceFixture, character db.Character, items []db.Item, sequence uint32) ([]byte, error) {
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		return nil, fmt.Errorf("character %s runtime key: %w", character.ID, err)
+	}
+	list := fixture.List.Clone()
+	itemsByRawKind := make(map[uint16]db.Item, len(items))
+	itemKeysByCaptured := make(map[uint64]uint64)
+	for _, item := range items {
+		key, err := parseHexUint64(item.RuntimeKeyHex)
+		if err != nil {
+			return nil, fmt.Errorf("item %s runtime key: %w", item.ID, err)
+		}
+		itemsByRawKind[uint16(item.RawBAPKind)] = item
+		if capturedKey, ok := capturedItemKeyForRawKind(uint16(item.RawBAPKind)); ok {
+			itemKeysByCaptured[capturedKey] = key
+		}
+	}
+
+	for pi := range list.Parents {
+		parent := &list.Parents[pi]
+		parent.Key = replaceParentKey(parent.Key, characterKey)
+		parent.Sequence = sequence
+		for ci := range parent.Children {
+			child := &parent.Children[ci]
+			if child.Key == capturedCreateCharacterKey {
+				child.Key = characterKey
+			} else if replacement, ok := itemKeysByCaptured[child.Key]; ok {
+				child.Key = replacement
+			}
+			replaceAllU64(child.Body, capturedCreateCharacterKey, characterKey)
+			for capturedKey, replacement := range itemKeysByCaptured {
+				replaceAllU64(child.Body, capturedKey, replacement)
+			}
+			if child.Token != runtimeItemChildToken || len(child.Body)*8 < itemKindBitOffset+itemKindBitWidth {
+				continue
+			}
+			rawKind := uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth))
+			item, ok := itemsByRawKind[rawKind]
+			if !ok {
+				continue
+			}
+			itemKey, err := parseHexUint64(item.RuntimeKeyHex)
+			if err != nil {
+				return nil, fmt.Errorf("item %s runtime key: %w", item.ID, err)
+			}
+			child.Key = itemKey
+			rewriteRuntimeItemRow(child.Body, itemKey, rawKind)
+		}
+	}
+	return list.MarshalPayload()
+}
+
+func replaceParentKey(key uint64, characterKey uint64) uint64 {
+	if key == capturedCreateCharacterKey {
+		return characterKey
+	}
+	return key
+}
+
+func capturedItemKeyForRawKind(rawKind uint16) (uint64, bool) {
+	switch rawKind {
+	case 0x82c9:
+		return 0x60000019d457b198, true
+	case 0x82c8:
+		return 0x60000019d457b199, true
+	case 0x8188:
+		return 0x60000019d457b193, true
+	case 0x8182:
+		return 0x60000019d457b194, true
+	case 0x8184:
+		return 0x60000019d457b195, true
+	case 0x818a:
+		return 0x60000019d457b196, true
+	case 0x8186:
+		return 0x60000019d457b197, true
+	case 0x835e:
+		return 0x60000019d457b19a, true
+	case 0x833d:
+		return 0x60000019d457b19b, true
+	case 0x8d70:
+		return 0x60000019d457b15c, true
+	case 0x9176:
+		return 0x60000019d457b15d, true
+	case 0x975d:
+		return 0x60000019d457b15e, true
+	default:
+		return 0, false
+	}
+}
+
+func replaceAllU64(buf []byte, oldValue uint64, newValue uint64) int {
+	if oldValue == newValue || len(buf) < 8 {
+		return 0
+	}
+	var oldBytes [8]byte
+	var newBytes [8]byte
+	binary.BigEndian.PutUint64(oldBytes[:], oldValue)
+	binary.BigEndian.PutUint64(newBytes[:], newValue)
+	count := 0
+	for offset := 0; ; {
+		index := bytes.Index(buf[offset:], oldBytes[:])
+		if index < 0 {
+			return count
+		}
+		start := offset + index
+		copy(buf[start:start+8], newBytes[:])
+		count++
+		offset = start + 8
+		if offset >= len(buf) {
+			return count
+		}
+	}
 }
 
 func projectRuntimeItemRow(runtimeKey uint64, rawKind uint16) []byte {

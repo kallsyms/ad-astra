@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -38,6 +39,41 @@ func TestOpenSeedsDomainState(t *testing.T) {
 		if item.RuntimeKeyHex == "60000019d4484597" && item.Container != "equipped" {
 			t.Fatalf("equipped primary container = %q, want equipped", item.Container)
 		}
+	}
+}
+
+func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
+	ctx := context.Background()
+	store, err := Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	created, err := store.CreateCharacter(ctx, CreateCharacterInput{
+		Class:          "hunter",
+		Race:           "awoken",
+		Gender:         "feminine",
+		AppearanceJSON: `{"source":"test"}`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if created.Character.AccountID != "local-account" || created.Character.Class != "hunter" {
+		t.Fatalf("created character = %+v", created.Character)
+	}
+	account, selected, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if account.ID != "local-account" || account.SelectedCharacterID != created.Character.ID {
+		t.Fatalf("selected account = %+v", account)
+	}
+	if selected.ID != created.Character.ID || selected.RuntimeKeyHex != "200000000ef38648" {
+		t.Fatalf("selected character = %+v", selected)
+	}
+	if len(created.Items) != len(starterLoadoutTemplates) {
+		t.Fatalf("starter item count = %d, want %d", len(created.Items), len(starterLoadoutTemplates))
 	}
 }
 
@@ -129,6 +165,66 @@ INSERT INTO characters (
 )`)
 	if err == nil {
 		t.Fatal("characters.class accepted a value outside titan|hunter|warlock")
+	}
+}
+
+func TestCreateCharacterPersistsAllClassesWithStarterLoadout(t *testing.T) {
+	ctx := context.Background()
+	store := openTestStore(t, ctx)
+	defer store.Close()
+
+	expectedSubclass := map[string]string{
+		"titan":   "striker",
+		"hunter":  "gunslinger",
+		"warlock": "voidwalker",
+	}
+	for _, class := range []string{"titan", "hunter", "warlock"} {
+		created, err := store.CreateCharacter(ctx, CreateCharacterInput{
+			Class:          class,
+			Race:           "human",
+			Gender:         "masculine",
+			AppearanceJSON: `{"source":"test"}`,
+		})
+		if err != nil {
+			t.Fatalf("%s create: %v", class, err)
+		}
+		if created.Character.Class != class || created.Character.Level != 1 || created.Character.Power != 0 {
+			t.Fatalf("%s character = %+v", class, created.Character)
+		}
+		if !strings.Contains(created.Character.ProgressionJSON, `"default_subclass":"`+expectedSubclass[class]+`"`) {
+			t.Fatalf("%s progression_json = %s", class, created.Character.ProgressionJSON)
+		}
+		if len(created.Items) != len(starterLoadoutTemplates) {
+			t.Fatalf("%s starter item count = %d, want %d", class, len(created.Items), len(starterLoadoutTemplates))
+		}
+		_, selected, err := store.SelectedAccount(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if selected.ID != created.Character.ID {
+			t.Fatalf("%s selected character = %s, want %s", class, selected.ID, created.Character.ID)
+		}
+		foundSubclass := false
+		for _, item := range created.Items {
+			if item.Bucket == "subclass" && item.Container == "equipped" {
+				foundSubclass = true
+				if strings.ToLower(item.Name) != expectedSubclass[class] {
+					t.Fatalf("%s subclass item name = %q", class, item.Name)
+				}
+				break
+			}
+		}
+		if !foundSubclass {
+			t.Fatalf("%s starter loadout did not include equipped subclass", class)
+		}
+	}
+
+	characters, err := store.ListCharacters(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(characters) != 4 {
+		t.Fatalf("character count = %d, want seeded titan plus 3 created", len(characters))
 	}
 }
 

@@ -90,8 +90,8 @@ Tower path without relying on the old capture replay cursor.
 - [x] Implement clear login/session handling: `0x1e -> 0x1f` retail preface
   and `0x19 -> 0x1a` session crypto setup.
 - [x] Implement generated request parsers and status builders for `0x0193`
-  equip, `0x0195` transfer/vault-like operation, `0x01f8` select character,
-  and `0x01f9` change character.
+  equip, `0x0195` transfer/vault-like operation, `0x01f5` create character,
+  `0x01f8` select character, and `0x01f9` change character.
 - [x] Implement `0x17 -> 0x18` identity lookup from DB account/character
   state instead of replayed identities.
 - [x] Implement `0x06 -> 0x07` service select with live locator, service
@@ -147,6 +147,9 @@ Tower path without relying on the old capture replay cursor.
   fixtures with live service-token rewrites.
 - [x] Add named generated `0x0b` fixtures for current known large/opaque
   `0x01f7`, `0x00ce`, and both ordinal `0x00cd` responses.
+- [x] Add create-flow fixtures for `0x01f5`: the create resource burst,
+  post-create `0x00ce`, early post-create generated resources, and the
+  current pre-create/create-slot `0x00ce` UI boundary for no-character DBs.
 - [x] Add capture-backed retail `0x1f` preface handling from
   `tower-solo-gold` before falling back to the synthetic v2 preface.
 - [x] Add capture-backed pre-character-select bootstrap `0x7b` server push
@@ -203,6 +206,9 @@ Tower path without relying on the old capture replay cursor.
   Tower phase, endpoint, selected-account token, and resource sequence cursors.
 - [x] Seed an empty DB with a default Titan based on the current
   `titan-light8`/Tower no-peer evidence, unless `-seed none` is provided.
+- [x] Allow `-seed none` to bootstrap only the default account/session state,
+  then persist the first created character and starter loadout as structured DB
+  rows.
 
 ## Public Interfaces
 
@@ -251,6 +257,9 @@ Tower path without relying on the old capture replay cursor.
   parsers, and activity endpoint builders.
 - [x] Unit-test SQLite migrations and domain transactions for grant item, equip
   item, vault transfer, character selection, and activity session updates.
+- [x] Unit-test character creation persistence from an empty DB, all
+  titan/hunter/warlock starter loadouts, create-status encoding, create
+  fixture loading, and the exact live Titan `0x01f5` payload parser.
 - [x] Unit-test debug HTTP event enqueue and live-session dispatch with dynamic
   sequence/context filling.
 - [x] Unit-test v2 SignOn content URL selection so RPCS3 runs use local HTTP
@@ -357,6 +366,22 @@ Tower path without relying on the old capture replay cursor.
   remains open.
 - [x] Save v2 server logs, BAP JSONL trace, flow summary, and post-launch
   screenshots under `.d1/runlogs/<v2-run-id>/`.
+- [x] Character-create smoke `v2-rpcs3-20260613-create1`: started v2 with
+  `-seed none`, reached character creation, sent `0x01f5`, received the
+  create resource burst plus create completion, and dropped into the intro
+  cinematic. This run used the pre-fix class parser, so the live result proved
+  the create path but also exposed the Titan class decode bug now covered by
+  tests.
+- [x] Character-create smoke `v2-rpcs3-20260614-create3`: re-ran creation
+  after the parser fix with `-seed none`, selected Titan, submitted defaults,
+  received the `0x01f5` create response path, entered the intro cinematic, and
+  persisted one Titan plus 12 starter items in SQLite.
+- [x] Relaunch persistence smoke `v2-rpcs3-20260614-create3-relaunch2`:
+  restarted v2 against the same SQLite DB and verified the created Titan
+  appeared on the next launch. The first relaunch exposed a fixture-only
+  Warlock row from the Tower-solo `0x00ce` fixture; v2 now routes BAP-created
+  selected characters through the create-flow roster fixture, and the second
+  relaunch showed one Titan plus the empty create slot.
 - [x] Smoke result `v2-rpcs3-20260613-smoke4`: fixed the earlier SignOn
   content TLS failure, downloaded
   `captures/ps3/content/cdn-manifest-51273.pb` over local HTTP, opened the main

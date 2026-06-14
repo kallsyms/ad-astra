@@ -54,6 +54,10 @@ const (
 	GeneratedFixtureTowerSolo02BESecond  = "tower-solo-gold-generated-0x02be-second"
 	GeneratedFixtureTowerSolo02BEThird   = "tower-solo-gold-generated-0x02be-third"
 	GeneratedFixtureTowerSolo0068        = "tower-solo-gold-generated-0x0068-director"
+	GeneratedFixtureCreateEmptyRoster    = "create-warlock-generated-0x00ce-empty-roster"
+	GeneratedFixtureCreateRoster         = "create-warlock-generated-0x00ce-roster"
+	GeneratedFixtureCreateSummary        = "create-warlock-generated-0x00cd-summary"
+	GeneratedFixtureWarlockRoster        = "warlock-generated-0x00ce-roster"
 
 	DirectorFixtureTowerSoloSubtype4 = "tower-solo-gold-director-subtype-4-selection"
 
@@ -61,6 +65,8 @@ const (
 
 	ActivityStateFixtureHardware20260609PeerOne = "hardware-20260609-activity-state-peer-1"
 )
+
+const warlockPostCreateFixtureSource = "captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl"
 
 type SelectedAccountBurstFixture struct {
 	Name                   string
@@ -1222,6 +1228,50 @@ func LoadGeneratedResponseFixtureForOrdinal(token uint16, ordinal int) (Generate
 	if !ok {
 		return GeneratedResponseFixture{}, false, nil
 	}
+	return loadGeneratedResponseFixtureDef(def)
+}
+
+func LoadCreateRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
+	return loadGeneratedResponseFixtureDef(generatedResponseDef{
+		name:       GeneratedFixtureCreateRoster,
+		source:     createCharacterFixtureSource,
+		frameOrder: 389,
+		token:      0x00ce,
+		ordinal:    2,
+	})
+}
+
+func LoadCreateEmptyRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
+	return loadGeneratedResponseFixtureDef(generatedResponseDef{
+		name:       GeneratedFixtureCreateEmptyRoster,
+		source:     createCharacterFixtureSource,
+		frameOrder: 256,
+		token:      0x00ce,
+		ordinal:    1,
+	})
+}
+
+func LoadCreateSummaryGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
+	return loadGeneratedResponseFixtureDef(generatedResponseDef{
+		name:       GeneratedFixtureCreateSummary,
+		source:     createCharacterFixtureSource,
+		frameOrder: 413,
+		token:      0x00cd,
+		ordinal:    1,
+	})
+}
+
+func LoadWarlockRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
+	return loadGeneratedResponseFixtureDef(generatedResponseDef{
+		name:       GeneratedFixtureWarlockRoster,
+		source:     warlockPostCreateFixtureSource,
+		frameOrder: 449,
+		token:      0x00ce,
+		ordinal:    1,
+	})
+}
+
+func loadGeneratedResponseFixtureDef(def generatedResponseDef) (GeneratedResponseFixture, bool, error) {
 	path, err := resolveRepoRelativePath(def.source)
 	if err != nil {
 		if os.IsNotExist(err) {

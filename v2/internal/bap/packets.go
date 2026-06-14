@@ -697,6 +697,13 @@ func (s GeneratedStatus) Marshal() []byte {
 	return out
 }
 
+func NewCreateCharacterStatus(token uint16, sequence uint32, characterKey uint64) []byte {
+	out := make([]byte, 17)
+	copy(out, NewGeneratedStatus(token, sequence).Marshal())
+	binary.BigEndian.PutUint64(out[9:17], (characterKey&0xffffffff)<<4)
+	return out
+}
+
 type IdentityLookupStatus struct {
 	Status     uint16
 	Request    []byte

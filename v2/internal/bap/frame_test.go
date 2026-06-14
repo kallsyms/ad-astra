@@ -102,10 +102,33 @@ func TestGeneratedStatusBuilder(t *testing.T) {
 	}
 }
 
+func TestCreateCharacterStatusBuilder(t *testing.T) {
+	got := hex.EncodeToString(NewCreateCharacterStatus(0x01f5, 0x232, 0x200000000ef38648))
+	if want := "00c801f5180000023200000000ef386480"; got != want {
+		t.Fatalf("create-character status = %s, want %s", got, want)
+	}
+}
+
 func TestGeneratedRequestParsers(t *testing.T) {
 	equip, ok := ParseEquipItemRequest([]byte{0x01, 0x93, 0x60, 0x00, 0x00, 0x19, 0xd4, 0x57, 0x93, 0x72, 0x00})
 	if !ok || equip.ItemKey != 0x60000019d4579372 || equip.Tail != 0 {
 		t.Fatalf("equip parser = %+v ok=%v", equip, ok)
+	}
+	createPayload, err := hex.DecodeString("01f5c0603050491010101125b127f111712d912db12dcfffeffff12a3122502393b8af9f877f7f5fcd6f7f1fa77f87af9da58400")
+	if err != nil {
+		t.Fatal(err)
+	}
+	create, ok := ParseCreateCharacterRequest(createPayload)
+	if !ok || create.Class != "warlock" || create.Race != "human" || create.Gender != "masculine" || len(create.RawBody) != len(createPayload)-2 {
+		t.Fatalf("create-character parser = %+v ok=%v", create, ok)
+	}
+	titanCreatePayload, err := hex.DecodeString("01f5c06070104870501051109113d111b11cb11cd11cefffeffff116510e702393b8ae96861e9d9efdbe5e1e5586ae4eaf1eac00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	titanCreate, ok := ParseCreateCharacterRequest(titanCreatePayload)
+	if !ok || titanCreate.Class != "titan" || titanCreate.Race != "human" || titanCreate.Gender != "masculine" || len(titanCreate.RawBody) != len(titanCreatePayload)-2 {
+		t.Fatalf("titan create-character parser = %+v ok=%v", titanCreate, ok)
 	}
 	selectCharacter, ok := ParseSelectCharacterRequest([]byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00})
 	if !ok || selectCharacter.CharacterKey != 0x200000000ef35ec8 || selectCharacter.Tail != 0 {

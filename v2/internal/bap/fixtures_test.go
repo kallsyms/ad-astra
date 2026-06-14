@@ -38,6 +38,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 	assertGoldSource(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource)
 	assertGoldSource(BootstrapResourceFixtureName, bootstrapResourceFixtureSource)
 	for name, def := range resourceFixtureDefs {
+		if strings.HasPrefix(name, "create-warlock-") {
+			if def.sourcePath != createCharacterFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, createCharacterFixtureSource)
+			}
+			continue
+		}
 		assertGoldSource(name, def.sourcePath)
 	}
 
@@ -2089,6 +2095,27 @@ func TestLoadGeneratedResponseFixture(t *testing.T) {
 	}
 	if director0068.FrameOrder != 214 || director0068.Token != 0x0068 || len(director0068.Payload) != 9 {
 		t.Fatalf("0x0068 fixture = %+v len=%d", director0068, len(director0068.Payload))
+	}
+}
+
+func TestLoadCreateEmptyRosterGeneratedResponseFixture(t *testing.T) {
+	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("create empty roster fixture not loaded")
+	}
+	if fixture.Name != GeneratedFixtureCreateEmptyRoster ||
+		fixture.SourcePath != createCharacterFixtureSource ||
+		fixture.FrameOrder != 256 ||
+		fixture.Token != 0x00ce ||
+		fixture.Ordinal != 1 ||
+		len(fixture.Payload) != 2149 {
+		t.Fatalf("create empty roster fixture = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:5]); got != "00c800ce18" {
+		t.Fatalf("create empty roster head = %s", got)
 	}
 }
 

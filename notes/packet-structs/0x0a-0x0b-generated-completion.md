@@ -14,7 +14,7 @@ Capture scan token set:
 
 ```text
 0x0068, 0x0069, 0x00cd, 0x00ce, 0x0193, 0x0195,
-0x01f7, 0x01f8, 0x01f9, 0x02bd, 0x02be, 0x0321
+0x01f5, 0x01f7, 0x01f8, 0x01f9, 0x02bd, 0x02be, 0x0321
 ```
 
 Current notes also catalog static or adjacent generated families `0x0192`,
@@ -62,6 +62,15 @@ type VaultTransferRequest struct {
     Tail      [7]byte
 }
 
+type CreateCharacterRequest struct {
+    Token uint16 // 0x01f5.
+    Body  []byte // opaque creation/customization bitstream.
+    // Known body-relative MSB bit fields:
+    // class: bit 16 len 2, 0=Warlock, 1=Titan, 2=Hunter.
+    // race: bit 20 len 2, 0=Human, 1=Awoken, 2=Exo.
+    // gender: bit 22 len 1, 0=masculine, 1=feminine.
+}
+
 type SelectCharacterRequest struct {
     Token        uint16 // 0x01f8.
     CharacterKey uint64 // offset 0x02.
@@ -81,6 +90,7 @@ Field evidence:
 | Request `Token` | `GeneratedRequestToken` in `internal/bap/generated.go` reads `payload[:2]`; capture scan groups all `0x0a` bodies by that value. |
 | `EquipItemRequest` | `ParseEquipItemRequest` requires token `0x0193`, payload length `11`, `u64` at `2:10`, and tail at `10`; Ghidra `0x00471ca4` loads token `0x0193`. |
 | `VaultTransferRequest` | `ParseVaultTransferRequest` requires token `0x0195`, length `19`, operation at `2:4`, key at `4:12`, and seven-byte tail; `notes/bap-packet-map.md` records vault/postmaster captures using this form. |
+| `CreateCharacterRequest` | `captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl` frame order `363` sends token `0x01f5` when the user finishes character creation. The current v2 parser strips the two-byte token, keeps most of the body opaque, and decodes class/race/gender as body-relative MSB bit fields. The captured Warlock request decodes to `class=warlock`, `race=human`, `gender=masculine`; a later live Titan RPCS3 request decoded to `class=titan`, `race=human`, `gender=masculine`. |
 | `SelectCharacterRequest` | `ParseSelectCharacterRequest` requires token `0x01f8`, length `11`; Ghidra `0x00472420` loads token `0x01f8`. |
 | `ChangeCharacterRequest` | `ParseChangeCharacterRequest` requires token `0x01f9`, length `3`; Ghidra `0x00472e58` loads token `0x01f9`; captured body is `01f900`. |
 | Common `GeneratedStatus` | `generatedZeroAStatusPayload` in `internal/bap/replay.go` rewrites the common `00c8 token 18 seq` template; capture scan shows 242 common nine-byte responses. |
@@ -89,3 +99,16 @@ Large `0x0b` responses for tokens such as `0x00ce` and `0x01f8` contain
 resource-list material and should be represented as `GeneratedStatus` plus
 `OpaqueBody` or packetized into the `0x7b` resource-list structures once split.
 
+`0x01f5` has a non-common 17-byte success response in the create capture:
+`00 c8 01 f5 18 <sequence:u32> <compact-created-key:u64>`. For created
+character key `0x200000000ef38648`, the captured compact key suffix is
+`0x00000000ef386480`, matching `(character_key & 0xffffffff) << 4`.
+
+Known `0x01f5` create-body fields are body-relative after removing the token,
+using MSB-first bit numbering:
+
+| Body bit offset | Length | Meaning | Observed values |
+| --- | --- | --- | --- |
+| `16` | `2` | class | `0=Warlock`, `1=Titan`, `2=Hunter` |
+| `20` | `2` | race/species | `0=Human`, `1=Awoken`, `2=Exo` |
+| `22` | `1` | gender/body type | `0=masculine`, `1=feminine` |

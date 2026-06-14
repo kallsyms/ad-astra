@@ -330,6 +330,15 @@ func TestSelectCharacterFallsBackForStaleRuntimeKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
 
 	session := &Session{
 		id:     "test-session",
@@ -344,6 +353,263 @@ func TestSelectCharacterFallsBackForStaleRuntimeKey(t *testing.T) {
 	}
 	if character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
 		t.Fatalf("selected character = %+v", character)
+	}
+}
+
+func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x232,
+		nextResourceSequence: 0x23,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("01f5c0603050491010101125b127f111712d912db12dcfffeffff12a3122502393b8af9f877f7f5fcd6f7f1fa77f87af9da58400")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 30, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 {
+		t.Fatalf("create response batch len = %d, want 2", len(batch.messages))
+	}
+	if batch.messages[0].msgID != MsgResourceList || batch.messages[0].context != 2 {
+		t.Fatalf("first create response = id %#x ctx %d", batch.messages[0].msgID, batch.messages[0].context)
+	}
+	if batch.messages[1].msgID != MsgGeneratedResponse {
+		t.Fatalf("second create response id = %#x, want generated response", batch.messages[1].msgID)
+	}
+	_, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if character.Class != "warlock" || character.RuntimeKeyHex != "200000000ef38648" {
+		t.Fatalf("created selected character = %+v", character)
+	}
+	wantCompletion := NewCreateCharacterStatus(GeneratedTokenCreateCharacter, 0x232, 0x200000000ef38648)
+	if !bytes.Equal(batch.messages[1].payload, wantCompletion) {
+		t.Fatalf("create completion = %x, want %x", batch.messages[1].payload, wantCompletion)
+	}
+	items, err := store.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 12 {
+		t.Fatalf("created item count = %d, want 12", len(items))
+	}
+}
+
+func TestGeneratedCreateCharacterLiveTitanPayloadPersistsTitan(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.EnsureDefaultAccount(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "main-1",
+		AccountID:       "local-account",
+		Kind:            "main",
+		NextAppSequence: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "main-1",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x370,
+		nextResourceSequence: 0x37,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("01f5c06070104870501051109113d111b11cb11cd11cefffeffff116510e702393b8ae96861e9d9efdbe5e1e5586ae4eaf1eac00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 354, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 || batch.messages[1].msgID != MsgGeneratedResponse {
+		t.Fatalf("titan create response batch = %+v", batch.messages)
+	}
+	_, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if character.Class != "titan" || character.Race != "human" || character.Gender != "masculine" {
+		t.Fatalf("live titan created selected character = %+v", character)
+	}
+	items, err := store.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 12 {
+		t.Fatalf("live titan created item count = %d, want 12", len(items))
+	}
+}
+
+func TestGeneratedEmptyRosterUsesCreateFixtureWithoutPersistingCharacter(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("00ce44000000007bad13f0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 5, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("empty roster response batch len = %d, want 1", len(batch.messages))
+	}
+	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("empty roster fixture unavailable")
+	}
+	if batch.messages[0].msgID != MsgGeneratedResponse || batch.messages[0].context != 5 {
+		t.Fatalf("empty roster response metadata = id %#x ctx %d", batch.messages[0].msgID, batch.messages[0].context)
+	}
+	if !bytes.Equal(batch.messages[0].payload, fixture.Payload) {
+		t.Fatalf("empty roster response len=%d want len=%d", len(batch.messages[0].payload), len(fixture.Payload))
+	}
+	characters, err := store.ListCharacters(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(characters) != 0 {
+		t.Fatalf("character count after empty roster = %d, want 0", len(characters))
+	}
+}
+
+func TestGeneratedRosterForPersistedCreateUsesCreateFixture(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	created, err := store.CreateCharacter(ctx, db.CreateCharacterInput{
+		Class:          "titan",
+		Race:           "human",
+		Gender:         "masculine",
+		AppearanceJSON: `{"source":"test"}`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if created.Character.Class != "titan" {
+		t.Fatalf("created character = %+v", created.Character)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("00ce44000000007bad13f0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 5, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("persisted create roster response batch len = %d, want 1", len(batch.messages))
+	}
+	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("create roster fixture unavailable")
+	}
+	if batch.messages[0].msgID != MsgGeneratedResponse || batch.messages[0].context != 5 {
+		t.Fatalf("persisted create roster response metadata = id %#x ctx %d", batch.messages[0].msgID, batch.messages[0].context)
+	}
+	if !bytes.Equal(batch.messages[0].payload, fixture.Payload) {
+		t.Fatalf("persisted create roster response len=%d want len=%d", len(batch.messages[0].payload), len(fixture.Payload))
+	}
+}
+
+func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	serverConn, clientConn := net.Pipe()
+	defer clientConn.Close()
+	server := &Server{
+		Role:             "main",
+		ActivityEndpoint: "127.0.0.1:30001",
+		Store:            store,
+		Registry:         NewRegistry(),
+	}
+	done := make(chan struct{})
+	go func() {
+		server.handleConn(ctx, serverConn)
+		close(done)
+	}()
+
+	var session db.ActivitySession
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		session, err = store.ActivitySession(ctx, "main-1")
+		if err == nil {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err != nil {
+		t.Fatalf("activity session not persisted: %v", err)
+	}
+	if session.AccountID != "local-account" || session.CharacterID != "" {
+		t.Fatalf("activity session = %+v", session)
+	}
+	if _, err := store.NextResourceSequence(ctx, "main-1", 4, "4000000007bad13f", 0x37); err != nil {
+		t.Fatalf("resource sequence after no-seed session: %v", err)
+	}
+
+	_ = clientConn.Close()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("server connection did not close")
 	}
 }
 

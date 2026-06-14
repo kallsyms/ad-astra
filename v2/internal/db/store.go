@@ -3,10 +3,13 @@ package db
 import (
 	"context"
 	"database/sql"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -123,6 +126,43 @@ type GrantPlugInput struct {
 	Socket   int   `json:"socket"`
 	PlugHash int64 `json:"plug_hash"`
 	Enabled  bool  `json:"enabled"`
+}
+
+type CreateCharacterInput struct {
+	AccountID      string `json:"account_id"`
+	Class          string `json:"class"`
+	Race           string `json:"race"`
+	Gender         string `json:"gender"`
+	AppearanceJSON string `json:"appearance_json"`
+}
+
+type CreatedCharacter struct {
+	Character Character `json:"character"`
+	Items     []Item    `json:"items"`
+}
+
+type starterLoadoutTemplate struct {
+	RawBAPKind int
+	PublicHash int64
+	Name       string
+	Bucket     string
+	Container  string
+	PowerLevel int
+}
+
+var starterLoadoutTemplates = []starterLoadoutTemplate{
+	{RawBAPKind: 0x82c9, Name: "Starter Subclass", Bucket: "subclass", Container: "equipped"},
+	{RawBAPKind: 0x82c8, Name: "Starter Class Kit", Bucket: "class_ability", Container: "equipped"},
+	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped"},
+	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped"},
+	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped"},
+	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped"},
+	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped"},
+	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped"},
+	{RawBAPKind: 0x833d, Name: "Starter Ship", Bucket: "ship", Container: "equipped"},
+	{RawBAPKind: 0x8d70, Name: "Starter Emblem", Bucket: "emblem", Container: "equipped"},
+	{RawBAPKind: 0x9176, Name: "Starter Shader", Bucket: "shader", Container: "inventory"},
+	{RawBAPKind: 0x975d, Name: "Starter Emote", Bucket: "emote", Container: "inventory"},
 }
 
 func Open(ctx context.Context, path string, seed string) (*Store, error) {
@@ -299,6 +339,19 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	return tx.Commit()
 }
 
+func (s *Store) EnsureDefaultAccount(ctx context.Context) (Account, error) {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	_, err := s.db.ExecContext(ctx, `
+INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO NOTHING`,
+		"local-account", "User_1", "4000000007bad13f", "", "0000f1376a2dc728", now, now)
+	if err != nil {
+		return Account{}, err
+	}
+	return s.Account(ctx, "local-account")
+}
+
 func (s *Store) ListAccounts(ctx context.Context) ([]Account, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT id, display_name, parent_key_hex, coalesce(selected_character_id, ''), service_token_hex, created_at, updated_at
@@ -317,6 +370,18 @@ ORDER BY id`)
 		out = append(out, account)
 	}
 	return out, rows.Err()
+}
+
+func (s *Store) Account(ctx context.Context, id string) (Account, error) {
+	var account Account
+	err := s.db.QueryRowContext(ctx, `
+SELECT id, display_name, parent_key_hex, coalesce(selected_character_id, ''), service_token_hex, created_at, updated_at
+FROM accounts
+WHERE id = ?`, id).Scan(
+		&account.ID, &account.DisplayName, &account.ParentKeyHex, &account.SelectedCharacterID,
+		&account.ServiceTokenHex, &account.CreatedAt, &account.UpdatedAt,
+	)
+	return account, err
 }
 
 func (s *Store) ListCharacters(ctx context.Context) ([]Character, error) {
@@ -436,6 +501,139 @@ func (s *Store) SelectCharacter(ctx context.Context, characterID string) error {
 	_, err = s.db.ExecContext(ctx, `
 UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
 		character.ID, now, character.AccountID)
+	return err
+}
+
+func (s *Store) CreateCharacter(ctx context.Context, input CreateCharacterInput) (CreatedCharacter, error) {
+	input.Class = normalizeClass(input.Class)
+	input.Race = normalizeRace(input.Race)
+	input.Gender = normalizeGender(input.Gender)
+	if input.Class == "" {
+		return CreatedCharacter{}, errors.New("character class is required")
+	}
+
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	defer tx.Rollback()
+
+	accountID := input.AccountID
+	if accountID == "" {
+		if err := tx.QueryRowContext(ctx, `SELECT id FROM accounts ORDER BY id LIMIT 1`).Scan(&accountID); err != nil {
+			if !errors.Is(err, sql.ErrNoRows) {
+				return CreatedCharacter{}, err
+			}
+			if err := ensureDefaultAccountTx(ctx, tx, now); err != nil {
+				return CreatedCharacter{}, err
+			}
+			accountID = "local-account"
+		}
+	}
+	if input.AppearanceJSON == "" {
+		input.AppearanceJSON = "{}"
+	}
+	if !json.Valid([]byte(input.AppearanceJSON)) {
+		return CreatedCharacter{}, errors.New("appearance_json must be valid JSON")
+	}
+
+	runtimeKey, err := nextCharacterRuntimeKeyTx(ctx, tx)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
+	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
+	progressionJSON := fmt.Sprintf(`{"created_by":"bap-0x01f5","default_subclass":%q,"first_run_cinematics_played":false}`, defaultSubclass(input.Class))
+
+	if _, err := tx.ExecContext(ctx, `
+INSERT INTO characters (
+	id, account_id, runtime_key_hex, class, race, gender, level, light, power,
+	appearance_json, progression_json, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		characterID, accountID, runtimeKeyHex, input.Class, input.Race, input.Gender, 1, 0, 0,
+		input.AppearanceJSON, progressionJSON, now, now); err != nil {
+		return CreatedCharacter{}, err
+	}
+
+	for _, container := range []struct {
+		id   string
+		name string
+		kind string
+	}{
+		{"equipped", "Equipped", "equipped"},
+		{"backpack", "Backpack", "inventory"},
+		{"vault", "Vault", "vault"},
+		{"postmaster", "Postmaster", "postmaster"},
+	} {
+		if _, err := tx.ExecContext(ctx, `
+INSERT INTO containers (id, account_id, character_id, name, kind, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			fmt.Sprintf("%s-%s", characterID, container.id), accountID, characterID, container.name, container.kind, now, now); err != nil {
+			return CreatedCharacter{}, err
+		}
+	}
+
+	itemKey, err := nextItemRuntimeKeyTx(ctx, tx)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	for _, template := range starterLoadoutTemplates {
+		item := GrantItemInput{
+			OwnerAccountID: accountID,
+			CharacterID:    characterID,
+			RuntimeKeyHex:  fmt.Sprintf("%016x", itemKey),
+			PublicHash:     template.PublicHash,
+			RawBAPKind:     template.RawBAPKind,
+			Name:           classScopedStarterName(input.Class, template.Name, template.Bucket),
+			Bucket:         template.Bucket,
+			Container:      template.Container,
+			PowerLevel:     template.PowerLevel,
+			StackCount:     1,
+		}
+		if err := grantItemTx(ctx, tx, item, now); err != nil {
+			return CreatedCharacter{}, err
+		}
+		if item.Container == "equipped" {
+			if _, err := tx.ExecContext(ctx, `
+INSERT INTO character_equipment (character_id, bucket, item_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?)
+ON CONFLICT(character_id, bucket) DO UPDATE SET
+	item_id = excluded.item_id,
+	updated_at = excluded.updated_at`,
+				characterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
+				return CreatedCharacter{}, err
+			}
+		}
+		itemKey++
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
+		characterID, now, accountID); err != nil {
+		return CreatedCharacter{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return CreatedCharacter{}, err
+	}
+
+	character, err := s.Character(ctx, characterID)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	items, err := s.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	return CreatedCharacter{Character: character, Items: items}, nil
+}
+
+func ensureDefaultAccountTx(ctx context.Context, tx *sql.Tx, now string) error {
+	_, err := tx.ExecContext(ctx, `
+INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO NOTHING`,
+		"local-account", "User_1", "4000000007bad13f", "", "0000f1376a2dc728", now, now)
 	return err
 }
 
@@ -702,4 +900,124 @@ func nullEmpty(value string) any {
 		return nil
 	}
 	return value
+}
+
+func nextCharacterRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {
+	const (
+		base uint64 = 0x200000000ef38648
+		step uint64 = 0x100
+	)
+	next := base
+	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM characters`)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var text string
+		if err := rows.Scan(&text); err != nil {
+			return 0, err
+		}
+		value, err := strconv.ParseUint(text, 16, 64)
+		if err != nil {
+			continue
+		}
+		if value >= next {
+			next = value + step
+		}
+	}
+	return next, rows.Err()
+}
+
+func nextItemRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {
+	const base uint64 = 0x60000019d457b198
+	next := base
+	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM items`)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var text string
+		if err := rows.Scan(&text); err != nil {
+			return 0, err
+		}
+		value, err := strconv.ParseUint(text, 16, 64)
+		if err != nil {
+			continue
+		}
+		if value >= next {
+			next = value + 1
+		}
+	}
+	return next, rows.Err()
+}
+
+func normalizeClass(value string) string {
+	switch value {
+	case "titan", "hunter", "warlock":
+		return value
+	default:
+		return ""
+	}
+}
+
+func normalizeRace(value string) string {
+	switch value {
+	case "human", "awoken", "exo":
+		return value
+	default:
+		return "human"
+	}
+}
+
+func normalizeGender(value string) string {
+	switch value {
+	case "masculine", "feminine":
+		return value
+	default:
+		return "masculine"
+	}
+}
+
+func defaultSubclass(class string) string {
+	switch class {
+	case "titan":
+		return "striker"
+	case "hunter":
+		return "gunslinger"
+	case "warlock":
+		return "voidwalker"
+	default:
+		return ""
+	}
+}
+
+func classScopedStarterName(class string, baseName string, bucket string) string {
+	if bucket == "subclass" {
+		switch class {
+		case "titan":
+			return "Striker"
+		case "hunter":
+			return "Gunslinger"
+		case "warlock":
+			return "Voidwalker"
+		}
+	}
+	return baseName
+}
+
+func AppearanceJSONFromRawCreatePayload(class, race, gender string, payload []byte) string {
+	doc := map[string]string{
+		"source":      "bap-0x01f5",
+		"class":       class,
+		"race":        race,
+		"gender":      gender,
+		"payload_hex": hex.EncodeToString(payload),
+	}
+	encoded, err := json.Marshal(doc)
+	if err != nil {
+		return "{}"
+	}
+	return string(encoded)
 }

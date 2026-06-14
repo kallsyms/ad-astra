@@ -768,6 +768,23 @@ connection closed by the end of the 45s observation window, so this does not
 supersede `.d1/runlogs/rpcs3-tower-20260611-preserved15-status/` as the best
 long-lived protocol baseline.
 
+For the orbit/home-screen ship corruption specifically, keep both
+`Video: Write Color Buffers = true` and `Video: Read Color Buffers = true`.
+The 2026-06-13 RPCS3 graphics pass compared the WCB-only baseline against
+WCB+RCB using the same v2 server and orbit flow. WCB-only rendered the orbit
+ship as translucent/rainbow-torn geometry, while WCB+RCB rendered the ship as
+solid and normally shaded. Representative screenshots are tracked at
+`captures/rpcs3/graphics/20260613-ship-rendering/orbit-wcb-only-corrupt.png`
+and
+`captures/rpcs3/graphics/20260613-ship-rendering/orbit-wcb-rcb-fixed.png`.
+Additional trials did not fix the later launch-fly-in/Tower scene corruption:
+RCB plus depth read/write looked like RCB alone, RCB plus framebuffer aliasing
+looked like RCB alone, a broad accuracy combo made orbit worse with a
+grey/magenta framebuffer band, and CPU blit disrupted the character-select
+automation. Treat the remaining post-launch/Tower corruption as a separate RSX
+emulation issue; representative post-launch evidence is
+`captures/rpcs3/graphics/20260613-ship-rendering/post-launch-wcb-rcb-still-corrupt.png`.
+
 Run `.d1/runlogs/rpcs3-tower-20260611-wcb-cleancache/` is the confirmed RPCS3
 Tower-entry milestone. It kept WCB enabled, moved the existing
 `NPUB31202_NPUB31202` cache aside for a cold rebuild, used the canonical

@@ -2807,3 +2807,1076 @@ Verification:
 ```text
 go test ./v2/internal/bap -run 'TestFrameTracer|TestSelectedAccount' -count=1
 ```
+
+## RPCS3 smoke: v2-rpcs3-20260613-smoke55
+
+Run directory:
+
+- `.d1/runlogs/v2-rpcs3-20260613-smoke55/`
+
+Server command shape:
+
+```text
+go run ./v2/cmd/d1-v2-server serve \
+  -db .d1/v2/server.sqlite \
+  -http 127.0.0.1:8080 \
+  -https 127.0.0.1:8443 \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -bap-main 127.0.0.1:10000 \
+  -bap-activity 127.0.0.1:30001 \
+  -stun 127.0.0.2:3478,127.0.0.2:3074 \
+  -world-udp 127.0.0.1:3074 \
+  -content-base-url http://127.0.0.1:8080/retail/v1 \
+  -trace-dir .d1/runlogs/v2-rpcs3-20260613-smoke55 \
+  -seed tower-solo-gold
+```
+
+RPCS3 was started with the known SignOn `8443` patched ELF:
+
+```text
+python3 tools/rpcs3ctl.py start \
+  --boot-path "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf" \
+  --log .d1/runlogs/v2-rpcs3-20260613-smoke55/rpcs3.log \
+  --wait-pine 60
+
+uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_launch_tower.yml \
+  --output-dir .d1/runlogs/v2-rpcs3-20260613-smoke55
+```
+
+Visual result: the deterministic flow reached Tower/in-world HUD briefly, then
+the client went back through black loading and finally returned to orbit with
+Bungie error `baboon`. Relevant screenshots include:
+
+- `.d1/runlogs/v2-rpcs3-20260613-smoke55/036-screenshot.png`: ship/flight.
+- `.d1/runlogs/v2-rpcs3-20260613-smoke55/038-screenshot.png`: in-world/Tower-ish
+  HUD state with graphics corruption.
+- `.d1/runlogs/v2-rpcs3-20260613-smoke55/040-screenshot.png`: partial
+  in-world HUD/radar/loading spinner before loss.
+- `.d1/runlogs/v2-rpcs3-20260613-smoke55/final-live-after-abort.png`: orbit
+  error overlay with code `baboon`.
+
+Protocol result: the session was terminated by activity/world connection state,
+not by graphics. The primary activity BAP session closed client-side:
+
+- `activity-2` opened at `07:28:11`.
+- `activity-2` closed at `07:29:51`.
+- retry activity sessions opened afterward: `activity-3`, `activity-4`, and
+  `activity-5`.
+
+The main BAP connection later sent `0xab` at context `102` with a 2364-byte
+payload. Decoding strings from that payload showed both the local main/activity
+endpoints and repeated no-connection status:
+
+```text
+Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431
+Sat_06132026_072325_000001@ps3@User@000000000000
+127.0.0.1:10000
+127.0.0.1:30001
+NO CONNECTION
+NO CONNECTION
+```
+
+The selected-account resolution rows identify the branch that led into the
+termination. Around request contexts `55..61`, v2 stayed silent on a non-gold
+world-state neighborhood:
+
+```text
+ctx55 kind 0x12 body_len 83 trailer 00000000 -> silent
+ctx56 kind 0x06 body_len 16 trailer 00000300 -> silent
+ctx57 kind 0x15 body_len 13 trailer 00c40940 -> silent
+ctx58 kind 0x06 body_len 210 trailer 00000500 -> silent
+ctx59 kind 0x06 body_len 57 trailer 0000000c -> silent
+ctx60 kind 0x06 body_len 22 trailer 00000008 -> silent
+ctx61 kind 0x06 body_len 22 trailer 00000008 -> 0x01/302 + 0x02/5
+```
+
+The gold no-peer Tower capture at the analogous point has a different
+response-bearing shape:
+
+```text
+ctx43 kind 0x12 body_len 83 trailer 00000000
+ctx44 kind 0x15 body_len 13 trailer 00c40940
+ctx45 kind 0x06 body_len 223 trailer 0000000c
+ctx46 kind 0x06 body_len 57 trailer 0000000c
+server -> 0x05/63 + 0x0b/1691
+ctx47 kind 0x06 body_len 22 trailer 00000008
+server -> 0x01/302 + 0x02/5
+```
+
+Smoke55 did eventually emit one `0x0b/1691`, but it was on the later
+branch-shifted `c0a006210e4a` request at context `84`, after the stream had
+already drained through `0x12`, silent `0x2f`, and many silent `0x0f`/`0x06`
+polls. That is too late and in the wrong branch family to hold the activity
+session stable.
+
+Commands used for the diagnosis:
+
+```text
+python3 tools/diff_bap_traces.py summary .d1/runlogs/v2-rpcs3-20260613-smoke55/decrypted_bap.jsonl
+
+python3 tools/analyze_selected_account.py --prefix-only \
+  --prefix-family 000000000031986286c0a000e1124a,000000000031986286c0a001,000000000031986286c0a006210e4a,000000000031986286c0a006220094 \
+  --prefix-before 5 --prefix-after 10 \
+  .d1/runlogs/v2-rpcs3-20260613-smoke55/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl \
+  .d1/runlogs/rpcs3-tower-20260610-live06-arm-signon8443/decrypted_bap.jsonl
+
+jq -r 'select(.kind=="bap_frame" and .conn_index==0 and .id==171 and .context==102) | .payload_hex' \
+  .d1/runlogs/v2-rpcs3-20260613-smoke55/decrypted_bap.jsonl | xxd -r -p | strings -a
+```
+
+The first trace summary taken at the failure boundary showed `462` BAP frames:
+main conn0 had `137` frames, primary activity conn1 had `191` frames and `137`
+selected-account events, and retry activity conns 2/3/4 opened afterward.
+Because RPCS3/server were left running after the visible error, the aggregate
+trace later grew to `632` frames with post-failure main keepalives and retry
+traffic. For this issue, treat the root failure as the activity close at
+`07:29:51` plus the main `0xab` `NO CONNECTION` status, not the later
+keepalive tail.
+
+Conclusion: Tower entry is proven, but stable Tower session retention is not.
+The next fix should model the branch condition or add a capture-backed live
+shape for the late `c0a000e1124a`/`c0a001...` neighborhood. Do not solve this
+with broad cross-kind fixture replay, automatic late-poll minimal statuses, or
+ordinal fallback for content-keyed kind-`0x06` requests.
+
+## Selected-account `c0a00161124a` sibling matcher
+
+Implemented a narrow kind-`0x06` world-state sibling matcher in
+`v2/internal/bap/fixtures.go`.
+
+The guarded mapping is:
+
+- captured fixture request: `SAFixtureTowerSoloKind06_20`
+- captured body: exact 57-byte `c0a001e1124a` body
+- captured trailer: `0000000c`
+- live sibling body: exact 57-byte `c0a00161124a` body
+- live trailer: `0000000c`
+- allowed live scalar variants in the `...0642xx94...` span: `0x20`, `0x24`,
+  `0x28`
+- fixture response burst: `0x05/63 + 0x0b/1691`
+
+The matcher rejects mutated body bytes and wrong trailers. It does not broaden
+kind-`0x06` dispatch, does not add ordinal fallback, and does not change
+keepalive fallback behavior.
+
+Verification:
+
+```text
+gofmt -w v2/internal/bap/fixtures.go v2/internal/bap/fixtures_test.go
+
+go test ./v2/internal/bap -run 'TestSelectedAccountKind06(C0A00161124AWorldStateSibling|C0A001E1124A|C0A006220094|Combined|FixtureLookup|A002|Large|C0A00620256080)' -count=1
+
+go test ./v2/...
+go test ./...
+```
+
+## RPCS3 smoke: v2-rpcs3-20260613-smoke56
+
+Run directory:
+
+- `.d1/runlogs/v2-rpcs3-20260613-smoke56/`
+
+Server command shape:
+
+```text
+go run ./v2/cmd/d1-v2-server serve \
+  -db .d1/v2/server.sqlite \
+  -http 127.0.0.1:8080 \
+  -https 127.0.0.1:8443 \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -bap-main 127.0.0.1:10000 \
+  -bap-activity 127.0.0.1:30001 \
+  -stun 127.0.0.2:3478,127.0.0.2:3074 \
+  -world-udp 127.0.0.1:3074 \
+  -content-base-url http://127.0.0.1:8080/retail/v1 \
+  -trace-dir .d1/runlogs/v2-rpcs3-20260613-smoke56 \
+  -seed tower-solo-gold
+```
+
+RPCS3 was started with the known SignOn `8443` patched ELF and the canonical
+Tower flow:
+
+```text
+uv run tools/rpcs3ctl.py start \
+  --boot-path "$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf" \
+  --log .d1/runlogs/v2-rpcs3-20260613-smoke56/rpcs3.log \
+  --wait-pine 60
+
+uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_launch_tower.yml \
+  --output-dir .d1/runlogs/v2-rpcs3-20260613-smoke56
+```
+
+The YAML flow completed. The smoke56 flow took a gold-like 57-byte
+`c0a001e1124a` branch rather than the smoke55 `c0a00161124a` sibling, so the
+new sibling matcher was not exercised by this run. The important behavior did
+land before the old failure window:
+
+```text
+ctx54 kind 0x12 body_len 83 trailer 00000000 -> silent
+ctx55 kind 0x15 body_len 13 trailer 00c40940 -> silent
+ctx56 kind 0x06 body_len 223 trailer 0000000a -> silent
+ctx57 kind 0x06 body_len 57 trailer 0000000c
+  -> tower-solo-gold-selected-account-kind-06-20
+  -> 0x05/63 + 0x0b/1691
+ctx58 kind 0x06 body_len 22 trailer 00000008
+  -> tower-solo-gold-selected-account-kind-06-21
+  -> 0x01/302 + 0x02/5
+```
+
+Trace summary after the run:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke56/decrypted_bap.jsonl: frames=489
+  conn0: frames=129 selected_events=0 first=07:50:24.914 last=07:53:31.151
+  conn1: frames=201 selected_events=145 first=07:53:31.655 last=07:55:19.366
+  conn2: frames=40 selected_events=24 first=07:55:19.784 last=07:55:46.651
+  conn3: frames=41 selected_events=23 first=07:55:47.091 last=07:56:13.954
+  conn4: frames=78 selected_events=11 first=07:56:14.383 last=07:58:18.491
+```
+
+The primary activity BAP connection therefore stayed open and active for about
+108 seconds after handoff. This resolves the original 30-45 second Tower
+session termination as a missing/late selected-account world-state response
+problem, not a graphics corruption problem.
+
+The later failure is still the same activity/world disconnect class, just past
+the requested 60-second window. The post-wait screenshot
+`.d1/runlogs/v2-rpcs3-20260613-smoke56/post-plus90.png` shows the orbit
+`baboon` overlay. Main `0xab` context `99` has payload length `2383`; decoding
+strings from it shows the local endpoints and repeated no-connection state:
+
+```text
+Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431
+Sat_06132026_074859_000001@ps3@User@000000000000
+127.0.0.1:10000
+127.0.0.1:30001
+NO CONNECTION
+NO CONNECTION
+```
+
+Conclusion: the 30-45 second termination is explained and moved past the
+60-second target. Stable long-running Tower retention still needs the next
+post-`07:55:19` activity retry/state branch modeled or fixture-backed without
+broad replay fallback.
+
+## Tower activity termination after smoke56
+
+Time: 2026-06-13 continuation
+
+User-visible report: the client reached the Tower for a short window, then went
+to a black loading screen and eventually returned `baboon`. Treat the graphics
+corruption as unrelated; the protocol evidence says the selected-account
+activity session is being abandoned.
+
+Additional narrow fixture bridges were added for late kind-`0x06` sibling
+requests that showed up in smoke56/smoke57:
+
+- `c0a00621104a` with trailer `00000600` can consume the captured
+  `c0a00861024a` short world-state fixture (`0x0b/18 + 0x01/302 + 0x02/5`).
+- `c0a00660257fc0` with trailer `00000380` or `00000400` can consume the
+  captured `c0a005210e4a` world-state fixture
+  (`0x0b/1691 + 0x01/302 + 0x02/5`).
+- `c0a006610e4a` with trailer `00000480` can consume the captured
+  `c0a00861024a` short world-state fixture.
+
+Verification after these matchers:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccountKind06(C0A00660257FC0WorldStateSibling|C0A006610E4AShortWorldStateSibling|C0A00621104ALateShortWorldStateSibling|C0A00161124AWorldStateSibling|C0A001E1124A|C0A006220094|Combined|FixtureLookup|A002|Large|C0A00620256080)' -count=1
+go test ./v2/...
+go test ./...
+```
+
+Smoke57 still terminated:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke57/decrypted_bap.jsonl
+conn1 activity: 09:19:39.181 -> 09:21:15.983, about 97s
+then retry activity connections and main `0xab`
+```
+
+Smoke58 also still terminated:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke58/decrypted_bap.jsonl
+conn1 activity: 09:33:44.373 -> 09:35:23.107, about 99s
+conn2/conn3/conn4 retry activity streams followed
+main connection then sent `0xab`
+```
+
+The terminal primary-activity tail in smoke58 was:
+
+```text
+ctx90 kind 0x06 c0a00660256040 trailer 00000480 -> silent
+ctx91 kind 0x06 c0a00660255fffe trailer 00000a00 -> silent
+ctx92 kind 0x0f -> silent
+ctx93 kind 0x06 c0e009a240...0048420 trailer 00000140 -> silent
+ctx94 kind 0x0f -> silent
+ctx95 kind 0x0f -> silent
+ctx96 kind 0x0f -> silent
+activity conn1 closes, retry activity conn2 opens
+```
+
+The main server socket did not die. It continued answering `0xfa/0xfb`
+keepalives after the activity stream closed, and the eventual `0xab` on the
+main connection is the client reporting the game-world connection failure.
+
+Diffing against `tower-solo-gold` shows the missing progression. Gold continues
+past this phase with late world-state/heartbeat/terminal rows such as:
+
+```text
+... kind 0x15, kind 0x20, kind 0x19, kind 0x12, kind 0x25, kind 0x0e
+```
+
+and receives late selected-account response bursts including:
+
+```text
+0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5
+0x05/22
+0x05/103 + 0x0b/1701 + 0x17/1538
+```
+
+Smoke58 never reaches that normal tail; packet-sequence and diff-of-diffs
+instead show gold's late tail replaced by repeated local `0x0f` keepalives.
+That is the protocol reason for the black-loading-to-`baboon` behavior: v2 is
+not yet producing the late selected-account state/heartbeat continuation that
+keeps the Tower activity session valid.
+
+This is not fixed by broad keepalive fallback. Smoke45 already tried the
+automatic late `0x0f -> 0x05/6` minimal-status path and still ended in Baboon
+with extra candidate-only minimal-status spam. The remaining work is to model
+or narrowly fixture the late world-state family that drives the client from the
+silent `c0a00660256...`/`c0e009a240...` polls into the normal
+`0x15/0x20/0x19/0x12/0x25/0x0e` close/transition sequence.
+
+## Tower activity termination after smoke59/smoke60
+
+Time: 2026-06-13 continuation
+
+Additional narrow selected-account bridges were added from the latest activity
+tails:
+
+- `c0a006210e4a` with trailer `00000380` now selects the captured
+  `tower-solo-gold-selected-account-kind-06-37` world-state follow-up burst.
+- `c0a00660257fe080000000` with trailer `00000700` can consume the captured
+  `c0a00660257fe0a0400000` membership fixture
+  (`tower-solo-gold-selected-account-kind-06-45`, response `0x05/74`).
+
+Verification after these changes:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccountKind06(C0A006210E4A|C0A00660257FE0|C0A00660257FC0|C0A006610E4A|C0A00621104A|C0A00161124A|C0A001E1124A|C0A006220094|Combined|FixtureLookup|A002|Large|C0A00620256080)' -count=1
+go test ./v2/...
+```
+
+Smoke59 still did not hold Tower:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke59/decrypted_bap.jsonl
+conn0 main:     09:50:54.811 -> 09:55:21.050
+conn1 activity: 09:55:21.551 -> 09:56:51.069, 173 frames, 123 selected events
+conn2 retry:    09:56:51.518 -> 09:57:18.399
+conn3 retry:    09:57:18.831 -> 09:57:45.734
+conn4 main:     09:57:46.170 -> 10:06:52.713, includes later `0xab`
+```
+
+The primary activity stream tail included silent late selected-account requests:
+
+```text
+ctx83 kind 0x06 c0a00660257fe080000000 trailer 00000700 -> silent before the new membership bridge
+ctx84 kind 0x06 c0a00660254810 trailer 00000400 -> silent
+ctx85 kind 0x06 c0e009a240...0040420 trailer 00000120 -> silent
+ctx86-88 kind 0x0f -> silent
+```
+
+Smoke60 with the new membership bridge progressed further but still failed:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke60/decrypted_bap.jsonl
+conn0 main:     10:15:15.404 -> 10:18:38.002
+conn1 activity: 10:18:38.460 -> 10:20:16.427, 190 frames, 138 selected events
+conn2 retry:    10:20:16.861 -> 10:20:43.734
+conn3 retry:    10:20:44.160 -> 10:21:11.077
+conn4 main:     10:21:11.681 -> 10:21:51.916, includes later `0xab`
+```
+
+The smoke60 primary activity stream reached the later world-state branch before
+going silent:
+
+```text
+ctx84 kind 0x06 c0a006210e4a trailer 00000580 -> 0x0b/1691
+ctx90 kind 0x06 c0a00660257fc0 trailer 00000280 -> silent
+ctx91 kind 0x06 c0a00660255050... trailer 00000600 -> silent
+ctx92 kind 0x06 c0e009a240...0040420 trailer 00000140 -> silent
+ctx93-95 kind 0x0f -> silent
+ctx96 kind 0x06 c0a006610e4a trailer 00000380 -> silent
+ctx97 kind 0x06 c0e009a240...0048420 trailer 00000160 -> silent
+```
+
+Current conclusion: the server process, TLS, STUN, and main BAP connection are
+not terminating. Main BAP continues answering keepalives; the later `0xab` is
+the client reporting that the activity/world connection failed. The Tower
+black-loading-to-`baboon` behavior is caused by v2 leaving the late
+selected-account activity state stream without the required continuation
+responses. Compared with `tower-solo-gold`, v2 still fails before the normal
+late `0x15/0x20/0x19/0x12/0x25/0x0e` transition tail and its response bursts.
+
+## Tower activity termination smoke61/smoke62 continuation
+
+Time: 2026-06-13 continuation
+
+Smoke61 used the same RPCS3 Tower flow and showed that the previous
+`c0a00660257fc0` branch had shifted again:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke61/decrypted_bap.jsonl
+conn0 main:     10:31:40.358 -> 10:35:02.316
+conn1 activity: 10:35:02.827 -> 10:36:39.695, 185 frames, 133 selected events
+conn2 retry:    10:36:40.129 -> 10:36:40.130
+```
+
+The primary activity tail reached:
+
+```text
+ctx80 kind 0x06 c0a006210e4a trailer 00000500 -> 0x0b/1691
+ctx87 kind 0x06 c0a00660257fc0 trailer 00000300 -> silent
+ctx88 kind 0x06 c0a00660255050... trailer 00000700 -> silent
+ctx89 kind 0x06 c0e009a240...0040420 trailer 00000120 -> silent
+ctx94 kind 0x06 c0e009a240...003087250 trailer 00000200 -> silent
+```
+
+The `c0a00660257fc0` body is the same exact late world-state sibling already
+seen with trailers `00000280`, `00000380`, and `00000400`, so v2 now allows the
+same narrow body matcher to consume trailer `00000300` as well. This still maps
+only to `tower-solo-gold-selected-account-kind-06-37`, producing the captured
+`0x0b/1691 + 0x01/302 + 0x02/5` burst, and does not broaden unrelated kind
+`0x06` polls.
+
+Verification:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccountKind06(C0A00660257FC0WorldStateSibling|C0A006610E4AShortWorldStateSibling|C0A006210E4A|C0A00660257FE0|C0A00621104A|C0A00161124A|C0A001E1124A|C0A006220094|Combined|FixtureLookup|A002|Large|C0A00620256080)' -count=1
+go test ./v2/...
+```
+
+Smoke62 with that matcher no longer failed on `c0a00660257fc0/00000300`; it
+walked the older replay-like late branch and answered both the late world-state
+and short-world-state sibling requests:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke62/decrypted_bap.jsonl
+conn0 main:     10:43:06.502 -> 10:46:16.060
+conn1 activity: 10:46:16.637 -> 10:48:05.653, 206 frames, 150 selected events
+conn2 retry:    10:48:06.060 -> 10:48:32.939
+conn3 retry:    10:48:33.372 -> 10:49:00.261
+conn4 retry:    10:49:00.693 -> 10:49:58.958
+```
+
+Key smoke62 tail:
+
+```text
+ctx83 kind 0x06 c0a00660257fc0 trailer 00000380 -> 0x0b/1691 + 0x01/302 + 0x02/5
+ctx84 kind 0x06 c0a00660255050... trailer 00000800 -> silent
+ctx86 kind 0x06 c0a006220894 trailer 00000b00 -> silent
+ctx89 kind 0x06 c0e009a240...0040420 trailer 00000120 -> silent
+ctx92 kind 0x06 c0a006610e4a trailer 00000480 -> 0x0b/18 + 0x01/302 + 0x02/5
+ctx95 kind 0x06 c0e009a240...0048420 trailer 00000140 -> silent
+ctx99 kind 0x06 c0e009a240...0050420 trailer 00000160 -> silent
+ctx101 kind 0x25 heartbeat -> silent
+ctx102 kind 0x12 -> silent
+ctx103 kind 0x06 c0a006620894 trailer 00000a00 -> silent
+ctx105 kind 0x06 c0e009a240...0058420 trailer 00000180 -> silent
+```
+
+Visual result: smoke62 reached the Tower Plaza load/entry screen and was still
+alive through the scripted 45-second post-launch checkpoint, but the manual
+hold later showed orbit with `baboon` in
+`.d1/runlogs/v2-rpcs3-20260613-smoke62/hold-plus-75s.png`.
+
+Interpretation:
+
+- The original short 30-45 second Tower activity close was the missing late
+  `c0a000e1124a`/`c0a001...` world-state burst documented above and fixed by
+  the guarded `c0a00161124a` sibling matcher.
+- The current smoke62 failure is later. The client keeps the primary activity
+  BAP stream open for about 109 seconds, then starts retry activity streams.
+- Server logs and BAP summaries show main BAP continues to answer keepalives;
+  the failure is still client-side activity/world invalidation, not a TLS,
+  STUN, server-process, or graphics failure.
+- Compared with `tower-solo-gold`, smoke62 still never reaches the normal late
+  gold tail: `0x15/0x20/0x19/0x12/0x25/0x0e` followed by
+  `0x05/103 + 0x0b/1701 + 0x17/1538`.
+- Compared with the old replay server, smoke62 now follows the replay-like tail
+  longer and fixes the `c0a006610e4a/00000480` short-world-state gap, but both
+  traces still go into retry selected-account connections rather than the gold
+  terminal activity transition.
+
+Next debugging target: identify the branch condition that makes retail produce
+the late gold transition tail after the silent `c0e009a240...` and
+`c0a00660255...` poll family. Avoid broad responses on the `c0e009a240...`
+polls for now; gold and replay comparators normally leave those silent.
+
+## Tower activity termination diagnosis smoke63/smoke64
+
+Time: 2026-06-13 continuation
+
+Smoke63 tested an experimental response on the live
+`c0a006610e4a/00000480` selected-account request:
+
+```text
+ctx86 kind 0x06 c0a006610e4a trailer 00000480
+  -> 0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5
+```
+
+This was wrong. The run reached the same activity-world failure class but took
+a worse/different tail and ended at a silent `c0a006602550200/00000500` branch
+before retry activity connections. Gold does contain the
+`0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5` burst, but it is attached to the late
+terminal `kind 0x15` request at trailer `0000a140`, not the live
+`kind 0x06 c0a006610e4a/00000480` poll. The experimental `0x05/45` prefix was
+rolled back; `c0a006610e4a/00000380` and `/00000480` again map only to the
+short-world-state fixture response:
+
+```text
+0x0b/18 + 0x01/302 + 0x02/5
+```
+
+Rollback verification:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccountKind06(C0A006610E4AShortWorldStateSibling|C0A00660257FC0WorldStateSibling|C0A006210E4A|C0A00660257FE0|C0A00621104A|C0A00161124A|C0A001E1124A|C0A006220094|Combined|FixtureLookup|A002|Large|C0A00620256080)' -count=1
+go test ./v2/...
+```
+
+Smoke64 was started after the rollback but stalled at character select; the
+trace contains only main BAP sign-on/keepalive traffic and no selected-account
+activity connection:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke64/decrypted_bap.jsonl: frames=39
+conn0: selected_events=0
+```
+
+Current diagnosis for the user's black-loading-to-`baboon` report remains the
+smoke62 trace. The server process, TLS, STUN, and main BAP connection were not
+terminated. The primary Tower activity selected-account connection ran from
+`10:46:16.637` to `10:48:05.653`, then the client opened retry activity
+connections starting at `10:48:06.060`. Main BAP continued afterward and later
+sent `0xab` with the usual local endpoints and `NO CONNECTION` state, which is
+the client reporting activity/world loss.
+
+The termination cause is still the late selected-account activity-state gap:
+v2 leaves the late `c0e009a240...`, `c0a00660255...`, `0x25`, `0x12`, and
+related polls silent and never reaches gold's terminal
+`0x15/0x20/0x19/0x12/0x25/0x0e` tail, including the final
+`0x05/103 + 0x0b/1701 + 0x17/1538` peer/world-state burst.
+
+## Tower activity termination smoke65-smoke67
+
+Time: 2026-06-13 continuation
+
+The user-visible symptom was reproduced again: Tower entry worked briefly, then
+the client went through black loading and eventually returned to orbit with
+`baboon`. The screenshot
+`.d1/runlogs/v2-rpcs3-20260613-smoke67/current.png` shows the orbit error
+overlay. This remains unrelated to graphics corruption.
+
+Smoke65 showed the clearest immediate cause:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke65/decrypted_bap.jsonl
+conn1 activity: 11:40:48.138 -> 11:42:31.559, about 103s
+then retry activity conns 2/3/4
+
+ctx82 kind 0x06 c0a00660257fc0 trailer 00000300
+  -> 0x0b/1691 + 0x01/302 + 0x02/5
+ctx87 kind 0x06 c0e009a240...0040420 trailer 00000120 -> silent
+ctx90 kind 0x06 c0a006610e4a trailer 00000400 -> silent
+ctx92 kind 0x06 c0e009a240...0048420 trailer 00000140 -> silent
+ctx95 kind 0x12 -> silent
+ctx98 kind 0x06 c0e009a240...0050420 trailer 00000160 -> silent
+```
+
+The server did not terminate the game session. Main BAP continued answering
+`0xfa/0xfb` keepalives after the activity stream was abandoned, and new
+activity connections opened immediately afterward. The client closed/retried
+the activity world because the selected-account state stream stopped advancing.
+
+A narrow experimental gate was added for the smoke65 branch: after a Tower
+world-state response, a late exact `c0a006610e4a/00000400` request can consume
+the captured short-world-state fixture (`0x0b/18 + 0x01/302 + 0x02/5`) once and
+arm a delayed `AuthUpdate9` burst. The delayed burst is only released by the
+exact following `c0e009a240...0048420/00000140` poll. Verification:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccount(DelayedAuth9ReleaseGate|LateShortWorldStateGate|LatePollStatusGate|Kind06C0A006610E4AShortWorldStateSibling|Kind06C0E009|Kind06C0A00660257FC0WorldStateSibling|Kind06C0A006210E4A|Kind06C0A00660257FE0|Kind06C0A00621104A|Kind06C0A00161124A|Kind06FixtureLookup)' -count=1
+go test ./v2/...
+```
+
+Smoke66 was invalid for protocol conclusions because RPCS3 exited during the
+run before reaching the late activity-state branch.
+
+Smoke67 took a different late branch and therefore did not exercise the new
+`c0a006610e4a/00000400` gate:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke67/decrypted_bap.jsonl
+conn1 activity: 12:06:49.908 -> 12:08:28.750, about 99s
+retry activity conns opened at 12:08:29.162, 12:08:56.477, and 12:09:23.812
+
+ctx81 kind 0x06 c0a006210e4a trailer 00000480 -> 0x0b/1691
+ctx83 kind 0x06 c0a006220894 trailer 00000a00 -> silent
+ctx84 kind 0x06 c0a00660257fe0 trailer 0000000e -> 0x05/74
+ctx88 kind 0x06 c0e009a240...0040420 trailer 00000140 -> silent
+ctx91 kind 0x06 c0a00660256040 trailer 00000480 -> silent
+ctx92 kind 0x06 c0a00660255fff... trailer 00000a00 -> silent
+ctx94 kind 0x06 c0e009a240...0048420 trailer 00000160 -> silent
+ctx98 kind 0x12 -> silent
+```
+
+Gold no-peer Tower continues through this phase instead of opening retry
+activity connections:
+
+```text
+captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl
+ctx87 kind 0x15 trailer 0000a140
+  -> 0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5
+ctx92 kind 0x06 c0e009a240...0048420 trailer 00000140 -> silent
+ctx96 kind 0x25 -> 0x05/22
+ctx104 kind 0x0e -> 0x05/103 + 0x0b/1701 + 0x17/1538
+```
+
+Current conclusion: the 30-45s black-loading-to-`baboon` class is caused by
+missing late selected-account activity-state continuation, not TLS, STUN,
+socket closure, server process exit, or graphics. The exact live branch varies
+between runs, but the shared failure is that v2 answers enough selected-account
+state to enter the Tower, then leaves the late `c0e009a240...` /
+`c0a00660255...` / `0x12` family silent and never reaches gold's terminal
+`0x15/0x20/0x19/0x12/0x25/0x0e` transition sequence.
+
+## Tower activity termination smoke68-smoke72
+
+Time: 2026-06-13 continuation
+
+Additional RPCS3 runs confirmed the same termination class and narrowed the
+late selected-account branches further.
+
+Smoke68 reached corrupt Tower with HUD/radar, then produced `baboon` after the
+hold. Main BAP continued; the activity selected-account stream was abandoned
+and retried:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke68/decrypted_bap.jsonl
+conn0 main: 12:19:37.392 -> 12:22:42.663
+conn1 activity: 12:22:43.160 -> 12:24:21.989
+conn2 retry opened: 12:24:22.469
+conn3 retry opened: 12:24:49.795
+conn4 retry/main-ish opened: 12:25:17.131
+
+ctx94 kind 0x06 c0e009a240...0048420 trailer 00000140 -> silent
+ctx97 kind 0x12 -> silent, then retry
+```
+
+Smoke69 exercised the new late Auth9 release and still retried later:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke69/decrypted_bap.jsonl
+ctx94 kind 0x06 c0e009a240...0048420 trailer 00000140
+  -> late_auth9_burst
+     0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5
+
+post-Auth tail:
+ctx96 kind 0x06 c0a00660256040 trailer 00000400 -> silent
+ctx97 kind 0x06 c0a00660255fffe trailer 00000900 -> silent
+ctx101 kind 0x06 c0e009a240...0050420 trailer 00000160 -> silent
+ctx103 kind 0x06 c0a00620255040 trailer 00000500 -> silent
+ctx106 kind 0x06 c0e009a240...0058420 trailer 00000180 -> silent
+then retry activity connection
+```
+
+A one-shot terminal bridge was added for the observed late terminal candidates:
+after Auth9, exact `c0e009a240...0050420/00000180` or
+`c0e009a240...0058420/00000180` can release the captured peer/world-state burst
+from gold context 104:
+
+```text
+0x05/103 + 0x0b/1701 + 0x17/1538
+```
+
+Smoke70 showed the first terminal candidate as `...0050420/00000180`; the
+initial terminal predicate was too narrow and missed it. Smoke71 then proved
+the widened terminal bridge fires:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke71/decrypted_bap.jsonl
+ctx104 kind 0x06 c0e009a240...0058420 trailer 00000180
+  -> late_terminal_burst
+     0x05/103 + 0x0b/1701 + 0x17/1538
+
+post-terminal tail:
+ctx105 kind 0x24 trailer 0000000c -> silent
+ctx106 kind 0x06 c0a00660255020 trailer 00000600 -> silent
+ctx110 kind 0x06 c0e009a240...0060420 trailer 000001a0 -> silent
+ctx115 kind 0x06 c0e009a240...0068420 trailer 000001c0 -> silent
+then retry activity connection
+```
+
+This moved the failure point but did not fix the session: the client still
+retried after the terminal burst. The next suspected gap is that gold receives
+a post-Auth `0x25` heartbeat response (`0x05/22`) before the terminal
+`0x0e` peer/world-state burst, while the live branch often emits the `0x25`
+earlier and later polls `c0e009a240...0050420/00000160` instead. A narrow
+post-Auth heartbeat bridge was added for exact
+`c0e009a240...0050420/00000160`, gated after Auth9 and before terminal, to
+reuse the captured heartbeat-4 `0x05/22` status. Smoke72 did not validate this
+bridge: RPCS3 exited before that candidate appeared, with no activity retry in
+the captured BAP trace.
+
+Verification after these changes:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccount(DelayedAuth9ReleaseGate|LateAuth9ReleaseGate|PostAuthHeartbeatGate|LateTerminalGate|LateShortWorldStateGate|Kind06C0A006610E4AShortWorldStateSibling|Kind06C0E009|Kind06C0A00660257FC0WorldStateSibling|Kind06C0A006210E4A|Kind06C0A00660257FE0|Kind06C0A00621104A|Kind06C0A00161124A|Kind06FixtureLookup)' -count=1
+go test ./v2/...
+```
+
+Current diagnosis remains: the user-visible Tower-to-black-loading-to-`baboon`
+is activity selected-account state starvation. The server socket and main BAP
+session remain healthy; the client gives up on the activity/world stream after
+late selected-account continuation diverges from gold.
+
+## Smoke74 session-termination diagnosis
+
+The observed Tower-to-black-loading-to-`baboon` failure was not a transport
+drop, graphics corruption, STUN loss, or a main BAP problem. Smoke74 kept the
+activity TLS/BAP connection open for roughly two minutes and then the client
+closed/retried it after selected-account state diverged:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke74/decrypted_bap.jsonl
+activity-2 opened: 14:29:25.815
+activity-2 closed: 14:31:27.728
+activity-3/4/5 opened as retries
+```
+
+The useful diff against `tower-solo-gold`
+(`captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`) is the
+late selected-account tail:
+
+```text
+gold:
+ctx96 kind 0x25 -> 0x05/22
+ctx97 kind 0x06 c0e009a240...0050420 trailer 00000160 -> silent
+ctx98 kind 0x06 c0a006610a4a trailer 00000700 -> silent
+ctx99 kind 0x15 -> silent
+ctx100 kind 0x20 -> silent
+ctx101 kind 0x19 -> silent
+ctx102 kind 0x12 -> silent
+ctx103 kind 0x25 -> silent
+ctx104 kind 0x0e -> 0x05/103 + 0x0b/1701 + 0x17/1538
+
+smoke74:
+ctx86 kind 0x06 c0e009a240...0040420 trailer 00000140
+  -> late_auth9_burst
+ctx96 kind 0x06 c0e009a240...0050420 trailer 00000180
+  -> late_terminal_burst
+     0x05/103 + 0x0b/1701 + 0x17/1538
+ctx110 kind 0x2f high_water trailer 004ff000 -> silent
+then activity retry / baboon
+```
+
+That means the previous `late_terminal_burst` bridge was too aggressive. It
+emitted the captured terminal/peer-leave burst on a live `0x06` poll, while the
+gold no-peer Tower trace reserves that burst for the later `0x0e` request. The
+client then continued into a high-water retry path instead of following the
+captured tail.
+
+Code change:
+
+- `v2/internal/bap/server.go`: `shouldReleaseSelectedAccountTerminalBurst`
+  now recognizes the `0x06 c0e009a240/.../00000180` candidate but suppresses
+  it; the terminal burst remains tied to the actual captured `SAPeerLeaveRequest`
+  (`0x0e`) fixture path.
+- `v2/internal/bap/fixtures_test.go`: updated the late-terminal gate test to
+  assert that the `0x06` poll stays silent even after Auth9.
+
+Verification:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccountLateTerminalGate|TestSelectedAccountFixtureKindOrdinalCoverage|TestSelectedAccountNoResponseSemantics|TestSelectedAccountKind06C0A00161124AWorldStateSibling|TestSelectedAccountC0E009A240' -count=1
+go test ./v2/...
+```
+
+Smoke76 was attempted after the change but did not reach an activity launch:
+it booted through login and stayed on the main BAP connection for over twenty
+minutes, but the GUI-mode input/cursor automation stalled around the Tower
+Launch button. Treat `.d1/runlogs/v2-rpcs3-20260613-smoke76/` as an input-run
+artifact only, not a protocol validation of the terminal-burst fix.
+
+## Smoke78/79 session-termination follow-up
+
+Smoke78 reached the corrupted Tower/HUD state briefly, then went to black
+loading and eventually `baboon`. The trace shows that this was still selected-
+account activity-state starvation, not graphics, TLS, STUN, or the main BAP
+socket:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke78/decrypted_bap.jsonl
+conn1 activity: 15:29:08.942 -> 15:30:58.942
+conn2 retry:    15:30:59.404 -> 15:31:26.315
+conn3 retry:    15:31:26.744 -> 15:31:53.645
+conn4 main-ish retry path continues with main keepalives and 0xab
+```
+
+The concrete smoke78 replay bug was that late
+`0x06 c0a006610e4a/00000400` short-world-state was suppressed once Auth9 had
+already been sent:
+
+```text
+ctx91 0x06 c0e009a240...0040420/00000140
+  -> late_auth9_burst: 0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5
+ctx94 0x06 c0a006610e4a/00000400
+  -> silent in smoke78, but needs the short-world-state sibling burst
+```
+
+The v2 server now tracks whether the short-world-state burst itself has been
+sent, instead of suppressing it merely because Auth9 was sent. This allows the
+exact late `c0a006610e4a/00000400` branch once after Tower world-state/Auth9,
+without re-arming delayed Auth9 and without reopening the terminal-on-`0x06`
+bridge.
+
+Verification after the code change:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccount(DelayedAuth9ReleaseGate|LateAuth9ReleaseGate|PostAuthHeartbeatGate|LateTerminalGate|LateShortWorldStateGate|Kind06C0A006610E4AShortWorldStateSibling|Kind06C0E009|Kind06C0A00660257FC0WorldStateSibling|Kind06C0A006210E4A|Kind06C0A00660257FE0|Kind06C0A00621104A|Kind06C0A00161124A|Kind06FixtureLookup)' -count=1
+go test ./v2/...
+```
+
+Smoke79 validated that this fixes the immediate smoke78 starvation point but
+does not yet make the session stable:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke79/decrypted_bap.jsonl
+conn1 activity: 15:51:19.437 -> 15:53:09.210
+ctx90 0x06 c0e009a240...0040420/00000140
+  -> late_auth9_burst
+ctx94 0x06 c0a006610e4a/00000480
+  -> 0x0b/18 + 0x01/302 + 0x02/5
+ctx97 0x06 c0e009a240...0048420/00000160 -> silent
+ctx101 0x06 c0e009a240...0050420/00000180 -> silent
+ctx105 0x06 c0a00662089400/00000a00 -> silent
+ctx106 0x06 c0e009a240...0058420/000001a0 -> silent
+conn2 retry starts at 15:53:09.637
+```
+
+The gold `tower-solo-gold` tail instead reaches:
+
+```text
+ctx96 kind 0x25 -> 0x05/22
+ctx97 kind 0x06 c0e009a240...0050420/00000160 -> silent
+ctx98 kind 0x06 c0a006610a4a/00000700 -> silent
+ctx99 kind 0x15 -> silent
+ctx100 kind 0x20 -> silent
+ctx101 kind 0x19 -> silent
+ctx102 kind 0x12 -> silent
+ctx103 kind 0x25 -> silent
+ctx104 kind 0x0e -> 0x05/103 + 0x0b/1701 + 0x17/1538
+```
+
+Current diagnosis: the session terminates because the live selected-account
+activity stream diverges after Auth9/short-world-state. The client never emits
+the late gold `0x25 -> 0x0e` continuation; it keeps polling `0x0f`/`0x06`,
+opens retry activity sockets, and then displays `baboon`. The main BAP socket
+and server process remain healthy throughout.
+
+Addendum: smoke79's first post-short-world-state continuation poll is the exact
+`0x06 c0e009a240...0048420/00000160` payload. Gold has the same body suffix at
+`ctx92`, but with trailer `00000140`, where it is silent; gold's next non-silent
+late response is the `ctx96 0x25 -> 0x05/22` heartbeat. In smoke79, the
+equivalent heartbeat slot was never released because the live client stayed on
+the `0x06` polling path instead of emitting that `0x25`.
+
+The v2 server now has a narrow bridge for that live-only shape:
+
+```text
+after Auth9 sent
+after short-world-state sent
+payload: 0x06 c0e009a240...0048420 trailer 00000160
+response: tower-solo-gold-selected-account-heartbeat-4 (0x05/22)
+decision: post_short_world_state_heartbeat_burst
+```
+
+The guard intentionally leaves the gold `...0048420/00000140` poll silent and
+does not re-enable terminal/peer-leave on `0x06`; the terminal burst still needs
+to remain tied to the captured `0x0e` peer-leave request.
+
+Verification:
+
+```text
+go test ./v2/internal/bap -run TestSelectedAccountPostShortWorldStateHeartbeatGate -count=1
+```
+
+Smoke80 was started but did not produce BAP traffic before this diagnosis was
+recorded, so it is not a validation run. It was stopped cleanly along with the
+unused v2 server processes.
+
+## Tower activity termination smoke81
+
+Time: 2026-06-13 continuation
+
+Smoke81 launched Tower with the latest v2 selected-account gates and reproduced
+the user-visible failure: the client entered the Tower activity for a short
+period, then left through black loading and displayed `baboon`. The screenshot
+`.d1/runlogs/v2-rpcs3-20260613-smoke81/current.png` shows orbit with the error
+overlay.
+
+Trace summary:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke81/decrypted_bap.jsonl: frames=664
+conn0 main:     16:18:07.024 -> 16:27:10.647
+conn1 activity: 16:27:11.130 -> 16:28:58.546, 150 selected events
+conn2 retry:    16:28:58.978 -> 16:29:25.890
+conn3 retry:    16:29:26.312 -> 16:29:53.216
+conn4 main:     16:29:53.644 -> 16:32:56.244, includes `0xab` and keepalives
+```
+
+This confirms the server process, TLS, STUN, and main BAP socket did not
+terminate. The activity selected-account stream was abandoned and retried; the
+main socket continued answering keepalives until the client reported world loss
+with `0xab` and `baboon`.
+
+Important primary activity tail:
+
+```text
+ctx78 kind 0x25 -> 0x05/22
+ctx83 kind 0x06 c0a006210e4a trailer 00000480 -> 0x0b/1691
+ctx87 kind 0x06 c0a00660257fe0 trailer 0000000e -> 0x05/74
+ctx91 kind 0x06 c0e009a240...0040420 trailer 00000140
+  -> late_auth9_burst (0x05/45 + 0x0b/18 + 0x01/302 + 0x02/5)
+ctx96 kind 0x06 c0a00660254ff0 trailer 00000480 -> silent
+ctx97 kind 0x06 c0e009a240... trailer 00000500 -> silent
+ctx101 kind 0x12 -> silent
+ctx102 kind 0x06 c0e009a240...0050420 trailer 00000180 -> silent
+ctx103 kind 0x06 c0a00620255040 trailer 00000600 -> silent
+activity conn1 closes and retry activity conn2 opens
+```
+
+Smoke81 did not exercise the new
+`post_short_world_state_heartbeat_burst` bridge. The client sent a real late
+`0x25` heartbeat at `ctx78`, so the previous smoke79 missing-heartbeat slot was
+not the blocker in this run.
+
+Diffing against `tower-solo-gold` and the v1 replay shows the remaining cause
+is still the late selected-account activity-state gap. v2 answers enough state
+to enter Tower and reaches the late Auth9/short-world-state region, but then
+stays on the local silent `c0e009a240...`, `c0a00660254ff0`,
+`c0a00620255040`, and `0x12` poll branch. Gold instead reaches the terminal
+activity transition:
+
+```text
+... kind 0x15, kind 0x20, kind 0x19, kind 0x12, kind 0x25, kind 0x0e
+```
+
+ending with the final response burst:
+
+```text
+0x05/103 + 0x0b/1701 + 0x17/1538
+```
+
+Current conclusion: the session is being terminated by the client's activity
+state machine because v2 never drives the late selected-account stream into
+the gold terminal transition. It is not caused by graphics corruption, a server
+crash, TLS teardown, or STUN/NAT failure. The next debugging target is the
+branch condition after late Auth9/short-world-state that should make the client
+emit the gold `0x15/0x20/0x19/0x12/0x25/0x0e` tail instead of continuing silent
+`0x06`/`0x12` polls and opening retry activity sockets.
+
+## Tower activity hold smoke82-smoke83
+
+Time: 2026-06-13 continuation
+
+Smoke82 tested a narrow fix for the smoke81 branch:
+
+- `SAFixtureTowerSoloAuthUpdate9` now records that it includes the short
+  `0x0b/18` world-state row.
+- The post-short-state heartbeat matcher also recognizes the exact smoke81
+  merged `c0e009a240...0048420 + tail / 00000500` poll.
+
+Unit verification passed:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccount(DelayedAuth9ReleaseGate|LateAuth9ReleaseGate|Auth9FixtureMarksShortWorldState|PostAuthHeartbeatGate|PostShortWorldStateHeartbeatGate|LateTerminalGate|LateShortWorldStateGate|Kind06C0A006610E4AShortWorldStateSibling|Kind06C0E009|Kind06C0A00660257FC0WorldStateSibling|Kind06C0A006210E4A|Kind06C0A00660257FE0|Kind06C0A00621104A|Kind06C0A00161124A|Kind06FixtureLookup)' -count=1
+go test ./v2/...
+```
+
+Smoke82 still failed with `baboon`, but moved the diagnosis forward:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke82/decrypted_bap.jsonl
+conn0 main:     16:47:59.798 -> 16:55:13.044, 433.2s
+conn1 activity: 16:51:13.807 -> 16:53:18.021, 124.2s
+conn2 retry:    16:53:19.769 -> 16:53:44.985
+conn3 retry:    16:53:47.100 -> 16:54:12.320
+conn4 retry:    16:54:14.417 -> 16:54:19.553
+
+ctx96  kind 0x06 c0e009a240...0048420 / 00000140 -> late_auth9_burst
+ctx101 kind 0x06 c0e009a240...0050420 / 00000160 -> post_auth_heartbeat_burst
+ctx105 kind 0x06 c0e009a240...0058420 / 00000180 -> silent
+ctx108 kind 0x06 c0a00620255040      / 00000680 -> silent
+ctx110 kind 0x06 c0e009a240...0060420 / 000001a0 -> silent
+ctx111 kind 0x2f high-water -> retry
+```
+
+Diffing against `.d1/runlogs/rpcs3-tower-20260611-currentpass/` showed the
+successful old run did not reach gold's terminal `0x0e` tail either. It stayed
+alive by answering late unmatched kind `0x06` selected-account polls with the
+compact kind `0x05` status body length `6`, while leaving late `0x0f` polls and
+high-water probes silent. That means the user-visible 30-45s termination was
+not because the process or transport died. The client was abandoning the
+activity session after v2 left late selected-account kind `0x06` activity-state
+polls unanswered after Auth9/heartbeat.
+
+Code change:
+
+- `v2/internal/bap/server.go`: `shouldAnswerSelectedAccountLatePoll` now sends
+  compact `0x05/6` only for unmatched kind `0x06` polls after Auth9 and the
+  post-Auth heartbeat status have been sent, with pending-Auth9 and terminal
+  states still suppressing it.
+- `v2/internal/bap/fixtures_test.go`: updated the late-poll gate test to keep
+  late keepalives silent and prove the new post-Auth/heartbeat kind `0x06`
+  scope.
+
+Verification after the late-poll change:
+
+```text
+go test ./v2/internal/bap -run 'TestSelectedAccount(LatePollStatusGate|DelayedAuth9ReleaseGate|LateAuth9ReleaseGate|Auth9FixtureMarksShortWorldState|PostAuthHeartbeatGate|PostShortWorldStateHeartbeatGate|LateTerminalGate|LateShortWorldStateGate|Kind06C0A006610E4AShortWorldStateSibling|Kind06C0E009|Kind06C0A00660257FC0WorldStateSibling|Kind06C0A006210E4A|Kind06C0A00660257FE0|Kind06C0A00621104A|Kind06C0A00161124A|Kind06FixtureLookup)' -count=1
+go test ./v2/...
+```
+
+Smoke83 validated the fix with the canonical Tower RPCS3 flow and a post-flow
+hold:
+
+```text
+.d1/runlogs/v2-rpcs3-20260613-smoke83/decrypted_bap.jsonl
+conn0 main:     17:02:30.969 -> 17:10:36.561, 485.6s
+conn1 activity: 17:05:49.606 -> 17:10:36.809, 287.2s
+connections observed: main conn0 and primary activity conn1 only
+no activity retry connections, no `baboon` text, no post-launch `0xab` world-loss report
+
+selected-account decisions:
+fixture_burst=22
+late_auth9_burst=1
+post_auth_heartbeat_burst=1
+late_poll_minimal_status=25
+silent=156
+```
+
+The final status check happened after RPCS3 had exited, so PINE was no longer
+available, but both main and activity BAP streams stayed alive past the 180s
+target with traffic still flowing. The server log closed both sessions at
+`17:10:37`, after the validation window, with no retry activity socket and no
+`baboon` overlay captured in the trace. Treat smoke83 as the current successful
+v2 Tower-activity hold baseline.

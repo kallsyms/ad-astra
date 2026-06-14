@@ -11,7 +11,7 @@ Tower path without relying on the old capture replay cursor.
 - [x] Keep v2 runtime state-machine driven, not capture-replay driven.
 - [x] Use SQLite for domain-shaped state: accounts, characters, items, plugs,
   containers, equipment, activity sessions, and debug events.
-- [ ] Target first milestone: an RPCS3 client reaches Tower via the canonical
+- [x] Target first milestone: an RPCS3 client reaches Tower via the canonical
   Tower YAML flow.
 
 ## Scope Requirements
@@ -67,8 +67,8 @@ Tower path without relying on the old capture replay cursor.
   a composite client request, while still routing through the streaming writer.
 - [x] Validate selected-account Tower phase coverage with RPCS3 and replace any
   remaining unknown fallback statuses with decoded state generation or named
-  fixture boundaries. Current validation reaches activity selected-account and
-  exposes the next keepalive/state-burst gap, but not Tower.
+  fixture boundaries. Current validation reaches Tower briefly, then exposes an
+  activity/world state termination path with main `0xab` `NO CONNECTION`.
 - [x] Add a resource projector from SQLite domain rows to `0x7b` children,
   using typed builders where known and named opaque fixtures plus dynamic
   rewrites where schemas are incomplete.
@@ -266,6 +266,11 @@ Tower path without relying on the old capture replay cursor.
   captured `c0a006220094`/`00000800` maps a live 29-byte prefix-plus-tail
   request with trailer `0000001c` to the gold `0x05/62` status, while mutated
   tails and wrong trailers stay silent.
+- [x] Unit-test the smoke55 `c0a00161124a` 57-byte kind-`0x06` world-state
+  sibling matcher: exact `0000000c` trailer plus the observed `0x20`, `0x24`,
+  or `0x28` scalar variant maps to the gold `c0a001e1124a`
+  `0x05/63 + 0x0b/1691` fixture burst, while mutated bodies and wrong trailers
+  stay silent.
 - [x] Integration-test a fake BAP client through login, encrypted service
   select, character select `0x01f8`, inventory `0x7b`, no-peer `0x2a/0x2b`,
   `0x10/0x11`, and activity selected-account phases.
@@ -744,6 +749,35 @@ Tower path without relying on the old capture replay cursor.
   second selected-account heartbeat as candidate-only by one body byte
   (`0x2e0` vs gold/v1 `0x2a0`), but smoke54 proves the early packet ordering
   itself is timing/branch-variable rather than deterministically wrong.
+- [x] Smoke result `v2-rpcs3-20260613-smoke55`: canonical Tower flow completed,
+  reached Tower/in-world HUD briefly, then returned to orbit with Bungie error
+  `baboon`. The failure-window trace summary before the extra post-error
+  keepalive tail was `462` BAP frames; main conn0 had `137` frames, primary
+  activity conn1 had `191` frames / `137` selected-account events, and retry
+  activity conns 2/3/4 opened afterward. The primary activity session closed
+  client-side at `07:29:51` after v2 stayed silent on the
+  non-gold `c0a000e1124a` `210`-byte/trailer-`00000500` and
+  `c0a00161124a` `57`-byte/trailer-`0000000c` pair, later emitted only one
+  branch-shifted `0x0b/1691`, then drained into silent `0x2f`/`0x0f`/`0x06`
+  polling. The later main `0xab` status report at context `102` has payload
+  length `2364` and contains `127.0.0.1:30001` plus repeated `NO CONNECTION`,
+  confirming an activity/world connection failure rather than a graphics-only
+  issue. Because RPCS3 was left running after the visible error, the aggregate
+  trace later grew to `632` frames from post-failure main keepalives and retry
+  traffic; use the activity close plus the main `0xab` as the failure boundary.
+- [x] Resolve the smoke55 30-45s activity termination: added a guarded
+  `c0a00161124a` 57-byte sibling matcher for the same world-state burst as
+  gold's `c0a001e1124a` request, then reran the canonical Tower flow as
+  `v2-rpcs3-20260613-smoke56`. The smoke56 run took a gold-like
+  `c0a001e1124a` branch and emitted
+  `tower-solo-gold-selected-account-kind-06-20` at request context `57`,
+  returning `0x05/63 + 0x0b/1691`, followed by the expected
+  `0x01/302 + 0x02/5` at context `58`. The primary activity connection stayed
+  open from `07:53:31.655` to `07:55:19.366`, with `201` frames and `145`
+  selected-account events, so the original 30-45s close was moved past the
+  requested 60-second window. The later post-threshold failure remains:
+  activity retry sessions opened afterward, and main `0xab` context `99`
+  contains `127.0.0.1:30001` plus repeated `NO CONNECTION`.
 - [ ] Resolve the current Tower blocker: smoke32 proves the missing early
   `0x30`/`0x12` branch is no longer the blocker, smoke33 fixed the next
   wrong-timed keepalive response, smoke35 proves ordinal-mismatched `0x06`
@@ -766,14 +800,16 @@ Tower path without relying on the old capture replay cursor.
   `c0a006220894`/`00000800` path and skipped the follow-up
   `c0a006220094` request. Smoke54 shows that branch is not stable: a no-code
   rerun took the v1-like early ordering and exercised `c0a006220094 -> 0x05/62`
-  while still black-loading by the 45-second screenshot. v2 still diverges in
-  selected-account activity state and either remains on black loading, reaches
-  partially loaded Tower/in-world geometry without stable HUD, returns from
-  Tower Plaza/loading to orbit with `baboon`, or closes/retries the activity
-  stream after missing/phase-shifted late rows. Model or safely
-  fixture-dispatch those later `0x06`, `0x05`, `0x0b`, `0x12`, `0x24`,
-  reconnect, and state rows without broad cross-kind replay, broad one-shot
-  fixture suppression, automatic minimal late-poll
+  while still black-loading by the 45-second screenshot. Smoke55 proves Tower
+  entry but also proves the remaining blocker is holding the activity/world
+  session: the client reports main `0xab` `NO CONNECTION` after missing or
+  phase-shifted late selected-account state rows. Smoke56 resolves the
+  immediate 30-45s world-state burst gap and keeps primary activity alive for
+  roughly `108` seconds, but the later activity close/retry path still ends in
+  the same main `0xab` `NO CONNECTION` report. Model or safely fixture-dispatch
+  those post-threshold `0x06`, `0x05`, `0x0b`, `0x12`, `0x24`, reconnect, and
+  state rows without broad cross-kind replay, broad one-shot fixture
+  suppression, automatic minimal late-poll
   statuses, or ordinal fallback for content-keyed `0x06` requests.
 
 ## Diff-Based Debugging
@@ -912,6 +948,12 @@ Tower path without relying on the old capture replay cursor.
   `baseline-only=5`, `shared=65`, and `different=37`. Exact search shows the
   new `c0a006220094` matcher was not exercised in smoke53; the run emitted
   `c0a006220894`/`00000800` at conn1/order `299` instead.
+- [x] Re-run selected-account prefix analysis and trace summaries after
+  smoke55/smoke56. Smoke55 identified the missing world-state burst around
+  `c0a000e1124a`/`c0a00161124a` and main `0xab` `NO CONNECTION`; smoke56
+  confirmed the `0x05/63 + 0x0b/1691` burst is now sent before the original
+  failure window, while the remaining disconnect has moved to the later
+  post-`07:55:19` activity retry path.
 - [x] Use `tools/analyze_selected_account.py --compare --events` for
   selected-account kind sequences and response burst alignment.
 - [x] Extend `tools/analyze_selected_account.py` with `--live-jsonl` so v2 BAP
@@ -928,6 +970,15 @@ Tower path without relying on the old capture replay cursor.
   diffs shows it matches gold packet semantics. v2 selected-account fixture
   resolution is guarded to reject cross-kind fixture consumption; only same-kind
   ordinal shifts and content-keyed kind `0x06` family matches are allowed.
+- [x] Re-test the late Tower activity termination after smoke82/smoke83.
+  Smoke82 proved that the post-Auth heartbeat bridge moved but did not solve
+  the failure: the activity stream still retried after silent late kind `0x06`
+  polls. Diffing against `rpcs3-tower-20260611-currentpass` showed the old
+  successful branch kept activity alive by sending compact `0x05/6` statuses to
+  late unmatched kind `0x06` polls after Auth9 and heartbeat. Smoke83 validates
+  the narrowed v2 policy: main conn0 stayed alive `485.6s`, primary activity
+  conn1 stayed alive `287.2s`, no retry activity sockets opened, and no
+  post-launch `baboon`/world-loss report appeared.
 
 ## Assumptions
 

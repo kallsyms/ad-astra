@@ -75,6 +75,11 @@ type Session struct {
 	selectedAccountCapturedSetup   []byte
 	selectedAccountLiveSetup       []byte
 	selectedAccountLatePollStatus  bool
+	selectedAccountPendingAuth9    bool
+	selectedAccountAuth9Sent       bool
+	selectedAccountShortStateSent  bool
+	selectedAccountPostAuthHB4Sent bool
+	selectedAccountTerminalSent    bool
 	bootstrapResourcePushed        bool
 	ackGateResourcePending         bool
 	ackGateSeen                    int
@@ -931,6 +936,29 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
 	fixtureNames := selectedAccountFixtureNamesForRequest(req, ordinal, plain.Payload)
+	decision := "fixture_burst"
+	if len(fixtureNames) == 0 {
+		switch {
+		case s.shouldAnswerSelectedAccountLateShortWorldState(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloKind06_42}
+			decision = "late_short_world_state_burst"
+		case s.shouldReleaseSelectedAccountDelayedAuth9(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloAuthUpdate9}
+			decision = "delayed_auth9_burst"
+		case s.shouldReleaseSelectedAccountLateAuth9(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloAuthUpdate9}
+			decision = "late_auth9_burst"
+		case s.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloHeartbeatFour}
+			decision = "post_short_world_state_heartbeat_burst"
+		case s.shouldReleaseSelectedAccountPostAuthHeartbeat(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloHeartbeatFour}
+			decision = "post_auth_heartbeat_burst"
+		case s.shouldReleaseSelectedAccountTerminalBurst(req, plain.Payload):
+			fixtureNames = []string{SAFixtureTowerSoloPeerLeave1}
+			decision = "late_terminal_burst"
+		}
+	}
 	fixtureName := ""
 	if len(fixtureNames) > 0 {
 		fixtureName = fixtureNames[0]
@@ -957,8 +985,8 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		}
 		if len(responses) > 0 {
 			responses = s.rewriteSelectedAccountResponsesWithSetup(responses)
-			s.noteSelectedAccountResponseBurst(responses)
-			s.traceSelectedAccountResolution(req, ordinal, plain.Context, "fixture_burst", fixtureNames, responses)
+			s.noteSelectedAccountFixtureBurst(req, plain.Payload, fixtureNames, responses)
+			s.traceSelectedAccountResolution(req, ordinal, plain.Context, decision, fixtureNames, responses)
 			batch := make([]outboundMessage, 0, len(responses))
 			for _, response := range responses {
 				batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
@@ -1123,6 +1151,38 @@ func (s *Session) noteSelectedAccountResponseBurst(responses []SelectedAccountRe
 	s.mu.Unlock()
 }
 
+func (s *Session) noteSelectedAccountFixtureBurst(req SelectedAccountRequest, payload []byte, fixtureNames []string, responses []SelectedAccountResponse) {
+	s.noteSelectedAccountResponseBurst(responses)
+	sentAuth9 := false
+	for _, name := range fixtureNames {
+		if name == SAFixtureTowerSoloAuthUpdate9 {
+			sentAuth9 = true
+			break
+		}
+	}
+	sentShortWorldState := selectedAccountResponsesContainShortWorldState(responses)
+	pendingAuth9 := req.Kind == SAKind06 &&
+		selectedAccountC0A006610E4AAuth9TriggerPayload(payload) &&
+		sentShortWorldState
+	if !sentAuth9 && !pendingAuth9 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if sentAuth9 {
+		s.selectedAccountAuth9Sent = true
+		s.selectedAccountPendingAuth9 = false
+		if sentShortWorldState {
+			s.selectedAccountShortStateSent = true
+		}
+		return
+	}
+	s.selectedAccountShortStateSent = true
+	if !s.selectedAccountAuth9Sent {
+		s.selectedAccountPendingAuth9 = true
+	}
+}
+
 func selectedAccountResponsesContainTowerWorldState(responses []SelectedAccountResponse) bool {
 	for _, response := range responses {
 		if response.RowKind == 0x0b && len(response.Body) == 1691 {
@@ -1132,7 +1192,101 @@ func selectedAccountResponsesContainTowerWorldState(responses []SelectedAccountR
 	return false
 }
 
+func selectedAccountResponsesContainShortWorldState(responses []SelectedAccountResponse) bool {
+	for _, response := range responses {
+		if response.RowKind == 0x0b && len(response.Body) == 18 {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Session) shouldAnswerSelectedAccountLatePoll(req SelectedAccountRequest, ordinal int) bool {
+	if req.Kind != SAKind06 {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.selectedAccountAuth9Sent &&
+		s.selectedAccountPostAuthHB4Sent &&
+		!s.selectedAccountPendingAuth9 &&
+		!s.selectedAccountTerminalSent
+}
+
+func (s *Session) shouldAnswerSelectedAccountLateShortWorldState(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0A006610E4ALateShortWorldStatePayload(payload) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.selectedAccountLatePollStatus &&
+		!s.selectedAccountPendingAuth9 &&
+		!s.selectedAccountShortStateSent
+}
+
+func (s *Session) shouldReleaseSelectedAccountDelayedAuth9(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0E009A240DelayedAuth9ReleasePayload(payload) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.selectedAccountPendingAuth9 || s.selectedAccountAuth9Sent {
+		return false
+	}
+	s.selectedAccountPendingAuth9 = false
+	s.selectedAccountAuth9Sent = true
+	return true
+}
+
+func (s *Session) shouldReleaseSelectedAccountLateAuth9(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0E009A240LateAuth9ReleasePayload(payload) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.selectedAccountLatePollStatus || s.selectedAccountPendingAuth9 || s.selectedAccountAuth9Sent {
+		return false
+	}
+	s.selectedAccountAuth9Sent = true
+	return true
+}
+
+func (s *Session) shouldReleaseSelectedAccountPostAuthHeartbeat(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0E009A240PostAuthHeartbeatPayload(payload) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.selectedAccountAuth9Sent || s.selectedAccountPendingAuth9 ||
+		s.selectedAccountPostAuthHB4Sent || s.selectedAccountTerminalSent {
+		return false
+	}
+	s.selectedAccountPostAuthHB4Sent = true
+	return true
+}
+
+func (s *Session) shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0E009A240PostShortWorldStateHeartbeatPayload(payload) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.selectedAccountAuth9Sent || !s.selectedAccountShortStateSent ||
+		s.selectedAccountPendingAuth9 || s.selectedAccountPostAuthHB4Sent ||
+		s.selectedAccountTerminalSent {
+		return false
+	}
+	s.selectedAccountPostAuthHB4Sent = true
+	return true
+}
+
+func (s *Session) shouldReleaseSelectedAccountTerminalBurst(req SelectedAccountRequest, payload []byte) bool {
+	if req.Kind != SAKind06 || !selectedAccountC0E009A240LateTerminalPayload(payload) {
+		return false
+	}
+	// The gold terminal burst belongs to the later 0x0e peer-leave request.
+	// Emitting it on this 0x06 poll sends the live client into 0x2f high-water
+	// retry/baboon instead of following the captured Tower tail.
 	return false
 }
 

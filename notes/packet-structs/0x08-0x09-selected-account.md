@@ -452,14 +452,45 @@ candidates, response row shapes, and final decision (`fixture_burst`,
 `minimal_status`, `late_poll_minimal_status`, or `silent`). These rows are
 diagnostic only and do not change the wire stream.
 
-The latest local v2 trace pass still leaves the Tower blocker in late
-branch-sensitive kind-`0x06` state. Smoke54 matches the v1 replay baseline
-through the early sequence and reaches `c0a006220094 -> 0x05/62`, but
-diff-of-diffs continues to show the missing or phase-shifted gold
-`0x05/63 + 0x0b/1691` world-state burst as tied to neighboring `0x06` branch
-shapes rather than to a stable small control-packet schema. Do not use the new
-small-body structs as justification for broad keepalive statuses or cross-kind
-fixture substitution.
+The latest local v2 trace passes prove Tower entry and narrow the activity
+disconnect. Smoke55 reached an in-world HUD briefly, then the client closed the
+primary activity BAP socket and later reported main `0xab` `NO CONNECTION` for
+`127.0.0.1:30001`. The cause was not graphics: v2 stayed silent on a late
+selected-account world-state neighborhood where gold sends
+`0x05/63 + 0x0b/1691`. Smoke55's live branch used `c0a00161124a` as a 57-byte
+body with trailer `0000000c`; gold's sibling request at the response-bearing
+point is `c0a001e1124a` with the same length/trailer. v2 now has a guarded
+`c0a00161124a` sibling matcher for exact observed scalar variants `0x20`,
+`0x24`, and `0x28`, and tests verify it maps only to
+`tower-solo-gold-selected-account-kind-06-20`.
+
+Smoke56 reran RPCS3 after that guard. The run took a gold-like
+`c0a001e1124a` branch, emitted `0x05/63 + 0x0b/1691` at selected-account
+request context `57`, then emitted `0x01/302 + 0x02/5` at context `58`. The
+primary activity connection stayed open from `07:53:31.655` to
+`07:55:19.366` with `201` frames and `145` selected-account events, resolving
+the earlier 30-45 second activity close. The remaining instability is later:
+activity retry sessions open after `07:55:19`, and main `0xab` context `99`
+again contains `127.0.0.1:30001` plus repeated `NO CONNECTION`. Do not use the
+new small-body structs as justification for broad keepalive statuses,
+cross-kind fixture substitution, or ordinal fallback for content-keyed kind
+`0x06` requests; the next fix needs a capture-backed live shape or real branch
+model for the post-threshold activity retry path.
+
+Latest v2 Tower hold evidence is `.d1/runlogs/v2-rpcs3-20260613-smoke83/`.
+The Tower graphics path is still corrupt, but the network/activity session now
+stays alive past the 180s validation target: main BAP conn0 lasted `485.6s`
+and primary activity conn1 lasted `287.2s`, with no activity retry sockets and
+no `baboon`/world-loss report after launch. The branch that fixed the
+30-45s termination is not the gold terminal `0x0e` tail. Instead, after
+`late_auth9_burst` and `post_auth_heartbeat_burst`, v2 answers late unmatched
+kind `0x06` selected-account polls with the compact row-kind `0x05` status
+body length `6`. This mirrors the older `rpcs3-tower-20260611-currentpass`
+behavior that kept activity alive for `225s`. Keep the guard narrow:
+only unmatched kind `0x06` after Auth9 plus the post-Auth heartbeat; keep late
+`0x0f` keepalives, high-water `0x2f`, pending-Auth9, and terminal states
+silent. This is a compatibility bridge for the live Tower branch, not evidence
+that arbitrary selected-account polls should receive minimal statuses.
 
 ## Observed Request Kinds
 

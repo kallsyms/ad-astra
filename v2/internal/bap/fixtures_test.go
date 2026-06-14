@@ -437,8 +437,376 @@ func TestSelectedAccountLatePollStatusGate(t *testing.T) {
 	if session.shouldAnswerSelectedAccountLatePoll(req, 6) {
 		t.Fatal("mapped keepalive ordinal should still use its fixture path")
 	}
-	if session.shouldAnswerSelectedAccountLatePoll(SelectedAccountRequest{Kind: SAKind06}, 99) {
-		t.Fatal("non-keepalive request should not use the late poll status gate")
+	kind06Req := SelectedAccountRequest{Kind: SAKind06}
+	if session.shouldAnswerSelectedAccountLatePoll(kind06Req, 99) {
+		t.Fatal("late kind 0x06 poll should stay silent before auth9 and post-auth heartbeat")
+	}
+	session.selectedAccountAuth9Sent = true
+	if session.shouldAnswerSelectedAccountLatePoll(kind06Req, 99) {
+		t.Fatal("late kind 0x06 poll should stay silent before post-auth heartbeat")
+	}
+	session.selectedAccountPostAuthHB4Sent = true
+	if !session.shouldAnswerSelectedAccountLatePoll(kind06Req, 99) {
+		t.Fatal("late unmatched kind 0x06 poll should receive compact status after auth9 and post-auth heartbeat")
+	}
+
+	pendingSession := &Session{
+		selectedAccountAuth9Sent:       true,
+		selectedAccountPostAuthHB4Sent: true,
+		selectedAccountPendingAuth9:    true,
+	}
+	if pendingSession.shouldAnswerSelectedAccountLatePoll(kind06Req, 99) {
+		t.Fatal("late kind 0x06 compact status should not bypass pending auth9")
+	}
+
+	terminalSession := &Session{
+		selectedAccountAuth9Sent:       true,
+		selectedAccountPostAuthHB4Sent: true,
+		selectedAccountTerminalSent:    true,
+	}
+	if terminalSession.shouldAnswerSelectedAccountLatePoll(kind06Req, 99) {
+		t.Fatal("late kind 0x06 compact status should not fire after terminal burst")
+	}
+}
+
+func TestSelectedAccountDelayedAuth9ReleaseGate(t *testing.T) {
+	releasePayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x84, 0x20}, []byte{0x00, 0x00, 0x01, 0x40})
+	releaseReq, err := ParseSelectedAccountRequest(releasePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{}
+	if session.shouldReleaseSelectedAccountDelayedAuth9(releaseReq, releasePayload) {
+		t.Fatal("delayed auth9 release should stay silent before the short-world-state burst")
+	}
+
+	fixture := loadSelectedAccountBurstFixtureForTest(t, SAFixtureTowerSoloKind06_42)
+	shortPayload := selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x80})
+	shortReq, err := ParseSelectedAccountRequest(shortPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shortResponses := fixture.ResponsesForLiveRequest(shortPayload)
+	session.noteSelectedAccountFixtureBurst(shortReq, shortPayload, []string{SAFixtureTowerSoloKind06_42}, shortResponses)
+	if !session.selectedAccountPendingAuth9 {
+		t.Fatal("late c0a006610e4a short-world-state burst should arm delayed auth9 release")
+	}
+
+	wrongPoll := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x04, 0x20}, []byte{0x00, 0x00, 0x01, 0x20})
+	wrongReq, err := ParseSelectedAccountRequest(wrongPoll)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if session.shouldReleaseSelectedAccountDelayedAuth9(wrongReq, wrongPoll) {
+		t.Fatal("non-terminal c0e009a240 poll should not release delayed auth9")
+	}
+	if !session.selectedAccountPendingAuth9 {
+		t.Fatal("wrong poll should not consume delayed auth9 state")
+	}
+
+	if !session.shouldReleaseSelectedAccountDelayedAuth9(releaseReq, releasePayload) {
+		t.Fatal("exact late c0e009a240 poll should release delayed auth9 once")
+	}
+	if session.selectedAccountPendingAuth9 {
+		t.Fatal("delayed auth9 pending flag should clear after release")
+	}
+	if !session.selectedAccountAuth9Sent {
+		t.Fatal("delayed auth9 release should mark auth9 sent")
+	}
+	if session.shouldReleaseSelectedAccountDelayedAuth9(releaseReq, releasePayload) {
+		t.Fatal("delayed auth9 release should not repeat")
+	}
+}
+
+func TestSelectedAccountLateAuth9ReleaseGate(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		suffix []byte
+	}{
+		{name: "smoke67", suffix: []byte{0x00, 0x00, 0x04, 0x04, 0x20}},
+		{name: "smoke68", suffix: []byte{0x00, 0x00, 0x04, 0x84, 0x20}},
+	} {
+		releasePayload := selectedAccountKind06C0E009A240Payload(t, tc.suffix, []byte{0x00, 0x00, 0x01, 0x40})
+		releaseReq, err := ParseSelectedAccountRequest(releasePayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		session := &Session{}
+		if session.shouldReleaseSelectedAccountLateAuth9(releaseReq, releasePayload) {
+			t.Fatalf("%s late auth9 release should stay silent before Tower world-state", tc.name)
+		}
+
+		session.noteSelectedAccountResponseBurst([]SelectedAccountResponse{
+			{RowKind: 0x0b, Body: make([]byte, 1691)},
+		})
+		if !session.shouldReleaseSelectedAccountLateAuth9(releaseReq, releasePayload) {
+			t.Fatalf("%s late c0e009a240 poll should release auth9 after Tower world-state", tc.name)
+		}
+		if !session.selectedAccountAuth9Sent {
+			t.Fatalf("%s late auth9 release should mark auth9 sent", tc.name)
+		}
+		if session.shouldReleaseSelectedAccountLateAuth9(releaseReq, releasePayload) {
+			t.Fatalf("%s late auth9 release should not repeat", tc.name)
+		}
+
+		pendingSession := &Session{
+			selectedAccountLatePollStatus: true,
+			selectedAccountPendingAuth9:   true,
+		}
+		if pendingSession.shouldReleaseSelectedAccountLateAuth9(releaseReq, releasePayload) {
+			t.Fatalf("%s late auth9 release should not bypass pending delayed-auth9 state", tc.name)
+		}
+		if !pendingSession.selectedAccountPendingAuth9 {
+			t.Fatalf("%s late auth9 candidate should not consume pending delayed-auth9 state", tc.name)
+		}
+	}
+
+	wrongPoll := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x04, 0x20}, []byte{0x00, 0x00, 0x01, 0x20})
+	wrongReq, err := ParseSelectedAccountRequest(wrongPoll)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrongSession := &Session{selectedAccountLatePollStatus: true}
+	if wrongSession.shouldReleaseSelectedAccountLateAuth9(wrongReq, wrongPoll) {
+		t.Fatal("wrong-trailer c0e009a240 poll should not release late auth9")
+	}
+}
+
+func TestSelectedAccountPostAuthHeartbeatGate(t *testing.T) {
+	heartbeatPayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x05, 0x04, 0x20}, []byte{0x00, 0x00, 0x01, 0x60})
+	heartbeatReq, err := ParseSelectedAccountRequest(heartbeatPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{}
+	if session.shouldReleaseSelectedAccountPostAuthHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-auth heartbeat should stay silent before auth9 is sent")
+	}
+
+	session.selectedAccountAuth9Sent = true
+	if !session.shouldReleaseSelectedAccountPostAuthHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("exact post-auth c0e009a240 poll should release heartbeat status once")
+	}
+	if !session.selectedAccountPostAuthHB4Sent {
+		t.Fatal("post-auth heartbeat release should mark heartbeat sent")
+	}
+	if session.shouldReleaseSelectedAccountPostAuthHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-auth heartbeat should not repeat")
+	}
+
+	terminalSession := &Session{
+		selectedAccountAuth9Sent:    true,
+		selectedAccountTerminalSent: true,
+	}
+	if terminalSession.shouldReleaseSelectedAccountPostAuthHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-auth heartbeat should not fire after terminal burst")
+	}
+
+	wrongPayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x05, 0x04, 0x20}, []byte{0x00, 0x00, 0x01, 0x80})
+	wrongReq, err := ParseSelectedAccountRequest(wrongPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrongSession := &Session{selectedAccountAuth9Sent: true}
+	if wrongSession.shouldReleaseSelectedAccountPostAuthHeartbeat(wrongReq, wrongPayload) {
+		t.Fatal("wrong-trailer c0e009a240 poll should not release post-auth heartbeat")
+	}
+}
+
+func TestSelectedAccountPostShortWorldStateHeartbeatGate(t *testing.T) {
+	heartbeatPayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x84, 0x20}, []byte{0x00, 0x00, 0x01, 0x60})
+	heartbeatReq, err := ParseSelectedAccountRequest(heartbeatPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{}
+	if session.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-short-state heartbeat should stay silent before auth9")
+	}
+
+	session.selectedAccountAuth9Sent = true
+	if session.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-short-state heartbeat should stay silent before short-world-state")
+	}
+
+	session.selectedAccountShortStateSent = true
+	if !session.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("exact post-short-state c0e009a240 poll should release heartbeat status once")
+	}
+	if !session.selectedAccountPostAuthHB4Sent {
+		t.Fatal("post-short-state heartbeat release should mark heartbeat sent")
+	}
+	if session.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-short-state heartbeat should not repeat")
+	}
+
+	pendingSession := &Session{
+		selectedAccountAuth9Sent:      true,
+		selectedAccountShortStateSent: true,
+		selectedAccountPendingAuth9:   true,
+	}
+	if pendingSession.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-short-state heartbeat should not bypass pending auth9")
+	}
+
+	terminalSession := &Session{
+		selectedAccountAuth9Sent:      true,
+		selectedAccountShortStateSent: true,
+		selectedAccountTerminalSent:   true,
+	}
+	if terminalSession.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(heartbeatReq, heartbeatPayload) {
+		t.Fatal("post-short-state heartbeat should not fire after terminal burst")
+	}
+
+	goldSilentPayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x84, 0x20}, []byte{0x00, 0x00, 0x01, 0x40})
+	goldSilentReq, err := ParseSelectedAccountRequest(goldSilentPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	goldSilentSession := &Session{
+		selectedAccountAuth9Sent:      true,
+		selectedAccountShortStateSent: true,
+	}
+	if goldSilentSession.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(goldSilentReq, goldSilentPayload) {
+		t.Fatal("gold silent c0e009a240/00000140 poll should not release heartbeat")
+	}
+
+	mergedPayload := selectedAccountKind06C0E009A240PostShortWorldStateMergedPayload(t)
+	mergedReq, err := ParseSelectedAccountRequest(mergedPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mergedSession := &Session{
+		selectedAccountAuth9Sent:      true,
+		selectedAccountShortStateSent: true,
+	}
+	if !mergedSession.shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(mergedReq, mergedPayload) {
+		t.Fatal("smoke81 merged post-short-state c0e009a240 poll should release heartbeat status once")
+	}
+	if !mergedSession.selectedAccountPostAuthHB4Sent {
+		t.Fatal("merged post-short-state heartbeat release should mark heartbeat sent")
+	}
+}
+
+func TestSelectedAccountAuth9FixtureMarksShortWorldState(t *testing.T) {
+	fixture := loadSelectedAccountBurstFixtureForTest(t, SAFixtureTowerSoloAuthUpdate9)
+	livePayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x04, 0x04, 0x20}, []byte{0x00, 0x00, 0x01, 0x40})
+	liveReq, err := ParseSelectedAccountRequest(livePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	session := &Session{selectedAccountPendingAuth9: true}
+	session.noteSelectedAccountFixtureBurst(liveReq, livePayload, []string{SAFixtureTowerSoloAuthUpdate9}, responses)
+	if !session.selectedAccountAuth9Sent {
+		t.Fatal("Auth9 fixture should mark auth9 sent")
+	}
+	if session.selectedAccountPendingAuth9 {
+		t.Fatal("Auth9 fixture should clear pending auth9")
+	}
+	if !session.selectedAccountShortStateSent {
+		t.Fatal("Auth9 fixture includes 0x0b/18 and should mark short world-state sent")
+	}
+}
+
+func TestSelectedAccountLateTerminalGate(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		suffix []byte
+	}{
+		{name: "smoke70", suffix: []byte{0x00, 0x00, 0x05, 0x04, 0x20}},
+		{name: "smoke69", suffix: []byte{0x00, 0x00, 0x05, 0x84, 0x20}},
+	} {
+		terminalPayload := selectedAccountKind06C0E009A240Payload(t, tc.suffix, []byte{0x00, 0x00, 0x01, 0x80})
+		terminalReq, err := ParseSelectedAccountRequest(terminalPayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		session := &Session{}
+		if session.shouldReleaseSelectedAccountTerminalBurst(terminalReq, terminalPayload) {
+			t.Fatalf("%s terminal peer-leave burst should stay silent before auth9 is sent", tc.name)
+		}
+
+		session.selectedAccountAuth9Sent = true
+		if session.shouldReleaseSelectedAccountTerminalBurst(terminalReq, terminalPayload) {
+			t.Fatalf("%s exact post-auth9 terminal poll should stay silent; peer-leave burst is reserved for kind 0x0e", tc.name)
+		}
+		if session.selectedAccountTerminalSent {
+			t.Fatalf("%s suppressed terminal poll should not mark terminal sent", tc.name)
+		}
+
+		pendingSession := &Session{
+			selectedAccountAuth9Sent:    true,
+			selectedAccountPendingAuth9: true,
+		}
+		if pendingSession.shouldReleaseSelectedAccountTerminalBurst(terminalReq, terminalPayload) {
+			t.Fatalf("%s terminal peer-leave burst should not bypass pending auth9", tc.name)
+		}
+	}
+
+	wrongPayload := selectedAccountKind06C0E009A240Payload(t, []byte{0x00, 0x00, 0x05, 0x84, 0x20}, []byte{0x00, 0x00, 0x01, 0x60})
+	wrongReq, err := ParseSelectedAccountRequest(wrongPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrongSession := &Session{selectedAccountAuth9Sent: true}
+	if wrongSession.shouldReleaseSelectedAccountTerminalBurst(wrongReq, wrongPayload) {
+		t.Fatal("wrong-trailer c0e009a240 poll should not release terminal peer-leave burst")
+	}
+}
+
+func TestSelectedAccountLateShortWorldStateGate(t *testing.T) {
+	fixture := loadSelectedAccountBurstFixtureForTest(t, SAFixtureTowerSoloKind06_42)
+	latePayload := selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x00})
+	lateReq, err := ParseSelectedAccountRequest(latePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(lateReq, 1, latePayload); got != "" {
+		t.Fatalf("static kind 0x06 c0a006610e4a/00000400 fixture = %q, want none", got)
+	}
+
+	session := &Session{}
+	if session.shouldAnswerSelectedAccountLateShortWorldState(lateReq, latePayload) {
+		t.Fatal("late short-world-state gate should stay silent before Tower world-state")
+	}
+
+	session.noteSelectedAccountResponseBurst([]SelectedAccountResponse{
+		{RowKind: 0x0b, Body: make([]byte, 1691)},
+	})
+	if !session.shouldAnswerSelectedAccountLateShortWorldState(lateReq, latePayload) {
+		t.Fatal("late c0a006610e4a/00000400 should be answerable after Tower world-state")
+	}
+
+	responses := fixture.ResponsesForLiveRequest(latePayload)
+	session.noteSelectedAccountFixtureBurst(lateReq, latePayload, []string{SAFixtureTowerSoloKind06_42}, responses)
+	if !session.selectedAccountShortStateSent {
+		t.Fatal("late c0a006610e4a/00000400 short-world-state burst should mark short state sent")
+	}
+	if !session.selectedAccountPendingAuth9 {
+		t.Fatal("late c0a006610e4a/00000400 short-world-state burst should arm delayed auth9")
+	}
+	if session.shouldAnswerSelectedAccountLateShortWorldState(lateReq, latePayload) {
+		t.Fatal("late short-world-state gate should not repeat while delayed auth9 is pending")
+	}
+
+	postAuthSession := &Session{
+		selectedAccountLatePollStatus: true,
+		selectedAccountAuth9Sent:      true,
+	}
+	if !postAuthSession.shouldAnswerSelectedAccountLateShortWorldState(lateReq, latePayload) {
+		t.Fatal("late c0a006610e4a/00000400 should be answerable after Auth9 when the short state was not sent")
+	}
+	postAuthSession.noteSelectedAccountFixtureBurst(lateReq, latePayload, []string{SAFixtureTowerSoloKind06_42}, responses)
+	if !postAuthSession.selectedAccountShortStateSent {
+		t.Fatal("post-Auth late short-world-state burst should mark short state sent")
+	}
+	if postAuthSession.selectedAccountPendingAuth9 {
+		t.Fatal("post-Auth late short-world-state burst should not re-arm delayed auth9")
+	}
+	if postAuthSession.shouldAnswerSelectedAccountLateShortWorldState(lateReq, latePayload) {
+		t.Fatal("post-Auth late short-world-state gate should not repeat after sending")
 	}
 }
 
@@ -852,6 +1220,374 @@ func TestSelectedAccountKind06C0A006220094WithTailUsesStatusFixture(t *testing.T
 	}
 }
 
+func TestSelectedAccountKind06C0A00161124AWorldStateSiblingUsesWorldStateFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_20
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A001E1124ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x00, 0x0c}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a001e1124a/0000000c", fixture.Name, body, trailer)
+	}
+
+	assertWorldStateFixture := func(label string, livePayload []byte) {
+		t.Helper()
+		liveReq, err := ParseSelectedAccountRequest(livePayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+			t.Fatalf("%s fixture = %q, want %q", label, got, name)
+		}
+		responses := fixture.ResponsesForLiveRequest(livePayload)
+		if len(responses) != 2 {
+			t.Fatalf("%s response count = %d, want 2", label, len(responses))
+		}
+		wantKinds := []SelectedAccountKind{0x05, 0x0b}
+		wantLens := []int{63, 1691}
+		for i := range responses {
+			if responses[i].RowKind != wantKinds[i] || len(responses[i].Body) != wantLens[i] {
+				t.Fatalf("%s response %d = kind %#x len %d, want %#x/%d",
+					label, i, responses[i].RowKind, len(responses[i].Body), wantKinds[i], wantLens[i])
+			}
+		}
+	}
+
+	for _, scalarByte := range []byte{0x20, 0x24, 0x28} {
+		livePayload := selectedAccountKind06C0A00161124AWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, scalarByte)
+		assertWorldStateFixture("kind 0x06 c0a00161124a sibling", livePayload)
+	}
+
+	longPayload := selectedAccountKind06C0A00161124AExtendedWorldStateSiblingPayload(t, fixture.CapturedRequestPayload)
+	assertWorldStateFixture("kind 0x06 long c0a00161124a sibling", longPayload)
+
+	mutated := selectedAccountKind06C0A00161124AWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, 0x20)
+	mutated[17+40] ^= 0x55
+	mutatedReq, err := ParseSelectedAccountRequest(mutated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedReq, 1, mutated); got != "" {
+		t.Fatalf("mutated kind 0x06 c0a00161124a sibling fixture = %q, want none", got)
+	}
+
+	wrongTrailer := selectedAccountKind06C0A00161124AWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, 0x20)
+	copy(wrongTrailer[len(wrongTrailer)-4:], []byte{0x00, 0x00, 0x00, 0x80})
+	wrongTrailerReq, err := ParseSelectedAccountRequest(wrongTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(wrongTrailerReq, 1, wrongTrailer); got != "" {
+		t.Fatalf("wrong-trailer kind 0x06 c0a00161124a sibling fixture = %q, want none", got)
+	}
+
+	mutatedLong := append([]byte(nil), longPayload...)
+	mutatedLong[17+11] ^= 0x01
+	mutatedLongReq, err := ParseSelectedAccountRequest(mutatedLong)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedLongReq, 1, mutatedLong); got != "" {
+		t.Fatalf("mutated long kind 0x06 c0a00161124a sibling fixture = %q, want none", got)
+	}
+
+	wrongLongTrailer := append([]byte(nil), longPayload...)
+	copy(wrongLongTrailer[len(wrongLongTrailer)-4:], []byte{0x00, 0x00, 0x02, 0x80})
+	wrongLongTrailerReq, err := ParseSelectedAccountRequest(wrongLongTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(wrongLongTrailerReq, 1, wrongLongTrailer); got != "" {
+		t.Fatalf("wrong-trailer long kind 0x06 c0a00161124a sibling fixture = %q, want none", got)
+	}
+}
+
+func TestSelectedAccountKind06C0A00660257FC0WorldStateSiblingUsesWorldStateFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_37
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A005210E4ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x02, 0x80}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a005210e4a/00000280", fixture.Name, body, trailer)
+	}
+
+	for _, trailer := range [][]byte{
+		{0x00, 0x00, 0x02, 0x80},
+		{0x00, 0x00, 0x03, 0x00},
+		{0x00, 0x00, 0x03, 0x80},
+		{0x00, 0x00, 0x04, 0x00},
+	} {
+		livePayload := selectedAccountKind06C0A00660257FC0WorldStateSiblingPayload(t, fixture.CapturedRequestPayload, trailer)
+		liveReq, err := ParseSelectedAccountRequest(livePayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+			t.Fatalf("kind 0x06 c0a00660257fc0 sibling fixture for trailer %x = %q, want %q", trailer, got, name)
+		}
+
+		responses := fixture.ResponsesForLiveRequest(livePayload)
+		if len(responses) != 3 {
+			t.Fatalf("kind 0x06 c0a00660257fc0 sibling response count = %d, want 3", len(responses))
+		}
+		wantKinds := []SelectedAccountKind{0x0b, 0x01, 0x02}
+		wantLens := []int{1691, 302, 5}
+		for i := range responses {
+			if responses[i].RowKind != wantKinds[i] || len(responses[i].Body) != wantLens[i] {
+				t.Fatalf("kind 0x06 c0a00660257fc0 sibling response %d = kind %#x len %d, want %#x/%d",
+					i, responses[i].RowKind, len(responses[i].Body), wantKinds[i], wantLens[i])
+			}
+		}
+	}
+
+	mutated := selectedAccountKind06C0A00660257FC0WorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x00})
+	mutated[17+14] ^= 0x55
+	mutatedReq, err := ParseSelectedAccountRequest(mutated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedReq, 1, mutated); got != "" {
+		t.Fatalf("mutated kind 0x06 c0a00660257fc0 sibling fixture = %q, want none", got)
+	}
+
+	wrongTrailer := selectedAccountKind06C0A00660257FC0WorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x07, 0x00})
+	wrongReq, err := ParseSelectedAccountRequest(wrongTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(wrongReq, 1, wrongTrailer); got != "" {
+		t.Fatalf("wrong-trailer kind 0x06 c0a00660257fc0 sibling fixture = %q, want none", got)
+	}
+}
+
+func TestSelectedAccountKind06C0A00660257FE0MembershipSiblingUsesMembershipFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_45
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A00660257FE0A0400000Body(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x00, 0x10}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a00660257fe0a0400000/00000010", fixture.Name, body, trailer)
+	}
+
+	livePayload := selectedAccountKind06C0A00660257FE080000000MembershipSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x07, 0x00})
+	liveReq, err := ParseSelectedAccountRequest(livePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+		t.Fatalf("kind 0x06 c0a00660257fe0 membership sibling fixture = %q, want %q", got, name)
+	}
+
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	if len(responses) != 1 {
+		t.Fatalf("kind 0x06 c0a00660257fe0 membership sibling response count = %d, want 1", len(responses))
+	}
+	if responses[0].RowKind != 0x05 || len(responses[0].Body) != 74 {
+		t.Fatalf("kind 0x06 c0a00660257fe0 membership sibling response = %#x/%d, want 0x05/74",
+			responses[0].RowKind, len(responses[0].Body))
+	}
+
+	mutated := selectedAccountKind06C0A00660257FE080000000MembershipSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x07, 0x00})
+	mutated[17+14] ^= 0x55
+	mutatedReq, err := ParseSelectedAccountRequest(mutated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedReq, 1, mutated); got != "" {
+		t.Fatalf("mutated kind 0x06 c0a00660257fe0 membership sibling fixture = %q, want none", got)
+	}
+
+	wrongTrailer := selectedAccountKind06C0A00660257FE080000000MembershipSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x00})
+	wrongReq, err := ParseSelectedAccountRequest(wrongTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(wrongReq, 1, wrongTrailer); got != "" {
+		t.Fatalf("wrong-trailer kind 0x06 c0a00660257fe0 membership sibling fixture = %q, want none", got)
+	}
+}
+
+func TestSelectedAccountKind06C0A006210E4ALateWorldStateUsesWorldStateFollowups(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_37
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A005210E4ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x02, 0x80}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a005210e4a/00000280", fixture.Name, body, trailer)
+	}
+
+	livePayload := selectedAccountKind06C0A006210E4APayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x03, 0x80})
+	liveReq, err := ParseSelectedAccountRequest(livePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+		t.Fatalf("kind 0x06 c0a006210e4a late-world-state fixture = %q, want %q", got, name)
+	}
+
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	if len(responses) != 3 {
+		t.Fatalf("kind 0x06 c0a006210e4a late-world-state response count = %d, want 3", len(responses))
+	}
+	wantKinds := []SelectedAccountKind{0x0b, 0x01, 0x02}
+	wantLens := []int{1691, 302, 5}
+	for i := range responses {
+		if responses[i].RowKind != wantKinds[i] || len(responses[i].Body) != wantLens[i] {
+			t.Fatalf("kind 0x06 c0a006210e4a late-world-state response %d = kind %#x len %d, want %#x/%d",
+				i, responses[i].RowKind, len(responses[i].Body), wantKinds[i], wantLens[i])
+		}
+	}
+}
+
+func TestSelectedAccountKind06C0A006210E4ARegularWorldStateKeepsBaseFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_35
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A006210E4ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x05, 0x00}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a006210e4a/00000500", fixture.Name, body, trailer)
+	}
+
+	livePayload := selectedAccountKind06C0A006210E4APayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x05, 0x00})
+	liveReq, err := ParseSelectedAccountRequest(livePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+		t.Fatalf("kind 0x06 c0a006210e4a base fixture = %q, want %q", got, name)
+	}
+
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	if len(responses) != 1 {
+		t.Fatalf("kind 0x06 c0a006210e4a base response count = %d, want 1", len(responses))
+	}
+	if responses[0].RowKind != 0x0b || len(responses[0].Body) != 1691 {
+		t.Fatalf("kind 0x06 c0a006210e4a base response = %#x/%d, want 0x0b/1691",
+			responses[0].RowKind, len(responses[0].Body))
+	}
+}
+
+func TestSelectedAccountKind06C0A00621104ALateShortWorldStateSiblingUsesShortWorldStateFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_42
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A00861024ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x02, 0x00}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a00861024a/00000200", fixture.Name, body, trailer)
+	}
+
+	livePayload := selectedAccountKind06C0A00621104ALateShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x06, 0x00})
+	liveReq, err := ParseSelectedAccountRequest(livePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
+		t.Fatalf("kind 0x06 c0a00621104a late sibling fixture = %q, want %q", got, name)
+	}
+
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	if len(responses) != 3 {
+		t.Fatalf("kind 0x06 c0a00621104a late sibling response count = %d, want 3", len(responses))
+	}
+	wantKinds := []SelectedAccountKind{0x0b, 0x01, 0x02}
+	wantLens := []int{18, 302, 5}
+	for i := range responses {
+		if responses[i].RowKind != wantKinds[i] || len(responses[i].Body) != wantLens[i] {
+			t.Fatalf("kind 0x06 c0a00621104a late sibling response %d = kind %#x len %d, want %#x/%d",
+				i, responses[i].RowKind, len(responses[i].Body), wantKinds[i], wantLens[i])
+		}
+	}
+
+	mutated := selectedAccountKind06C0A00621104ALateShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x06, 0x00})
+	mutated[17+13] ^= 0x55
+	mutatedReq, err := ParseSelectedAccountRequest(mutated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedReq, 1, mutated); got != "" {
+		t.Fatalf("mutated kind 0x06 c0a00621104a late sibling fixture = %q, want none", got)
+	}
+
+	earlySilentTrailer := selectedAccountKind06C0A00621104ALateShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x02, 0x80})
+	earlyReq, err := ParseSelectedAccountRequest(earlySilentTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(earlyReq, 1, earlySilentTrailer); got != "" {
+		t.Fatalf("early-trailer kind 0x06 c0a00621104a late sibling fixture = %q, want none", got)
+	}
+}
+
+func TestSelectedAccountKind06C0A006610E4AShortWorldStateSiblingUsesShortWorldStateFixture(t *testing.T) {
+	name := SAFixtureTowerSoloKind06_42
+	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
+	body, trailer, ok := selectedAccountKind06BodyAndTrailer(fixture.CapturedRequestPayload)
+	if !ok {
+		t.Fatalf("%s missing kind 0x06 body", fixture.Name)
+	}
+	if !selectedAccountKind06C0A00861024ABody(body) || !bytes.Equal(trailer, []byte{0x00, 0x00, 0x02, 0x00}) {
+		t.Fatalf("%s body/trailer = %x/%x, want c0a00861024a/00000200", fixture.Name, body, trailer)
+	}
+
+	for _, trailer := range [][]byte{
+		{0x00, 0x00, 0x03, 0x80},
+		{0x00, 0x00, 0x04, 0x80},
+	} {
+		livePayload := selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, trailer)
+		liveReq, err := ParseSelectedAccountRequest(livePayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := selectedAccountFixtureNamesForRequest(liveReq, 1, livePayload)
+		if len(names) != 1 || names[0] != name {
+			t.Fatalf("kind 0x06 c0a006610e4a sibling fixture for trailer %x = %v, want [%q]", trailer, names, name)
+		}
+
+		responses := fixture.ResponsesForLiveRequest(livePayload)
+		if len(responses) != 3 {
+			t.Fatalf("kind 0x06 c0a006610e4a sibling response count = %d, want 3", len(responses))
+		}
+		wantKinds := []SelectedAccountKind{0x0b, 0x01, 0x02}
+		wantLens := []int{18, 302, 5}
+		for i := range responses {
+			if responses[i].RowKind != wantKinds[i] || len(responses[i].Body) != wantLens[i] {
+				t.Fatalf("kind 0x06 c0a006610e4a sibling response %d = kind %#x len %d, want %#x/%d",
+					i, responses[i].RowKind, len(responses[i].Body), wantKinds[i], wantLens[i])
+			}
+		}
+	}
+
+	mutated := selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x80})
+	mutated[17+13] ^= 0x55
+	mutatedReq, err := ParseSelectedAccountRequest(mutated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(mutatedReq, 1, mutated); got != "" {
+		t.Fatalf("mutated kind 0x06 c0a006610e4a sibling fixture = %q, want none", got)
+	}
+
+	earlyTrailer := selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t, fixture.CapturedRequestPayload, []byte{0x00, 0x00, 0x04, 0x00})
+	earlyReq, err := ParseSelectedAccountRequest(earlyTrailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := selectedAccountFixtureNameForRequest(earlyReq, 1, earlyTrailer); got != "" {
+		t.Fatalf("early-trailer kind 0x06 c0a006610e4a sibling fixture = %q, want none", got)
+	}
+}
+
 func TestSelectedAccountKind06C0A001E1124AWithC1200074TailUsesWorldStateFixture(t *testing.T) {
 	name := SAFixtureTowerSoloKind06_20
 	fixture := loadSelectedAccountBurstFixtureForTest(t, name)
@@ -967,6 +1703,170 @@ func selectedAccountKind06C0A001E1124AWithC1200074TailPayload(t *testing.T, capt
 	})
 	copy(livePayload[17+bodyLen:], []byte{0x00, 0x00, 0x00, 0x80})
 	return livePayload
+}
+
+func selectedAccountKind06C0A00161124AWorldStateSiblingPayload(t *testing.T, capturedPayload []byte, scalarByte byte) []byte {
+	t.Helper()
+	const bodyLen = 57
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	body := livePayload[17 : 17+bodyLen]
+	copy(body, []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x01, 0x61, 0x12, 0x4a, 0x00,
+		0x00, 0x00, 0x01, 0xe3, 0x30, 0xc5, 0x0d,
+		0x81, 0x40, 0x06, 0x42, scalarByte, 0x94, 0x00, 0x00,
+		0x00, 0x05, 0xc6, 0x61, 0x8a, 0x1b, 0x02, 0x80,
+		0x1d, 0x84, 0x31, 0x28, 0x00, 0x00, 0x00, 0x07,
+		0x8c, 0xc3, 0x14, 0x36, 0x05, 0x00, 0x47, 0x08,
+		0x52, 0x50,
+	})
+	copy(livePayload[17+bodyLen:], []byte{0x00, 0x00, 0x00, 0x0c})
+	return livePayload
+}
+
+func selectedAccountKind06C0A00161124AExtendedWorldStateSiblingPayload(t *testing.T, capturedPayload []byte) []byte {
+	t.Helper()
+	body := selectedAccountKind06C0A00161124AExtendedWorldStateSiblingBodyBytes
+	const bodyLen = 182
+	if len(body) != bodyLen {
+		t.Fatalf("extended c0a00161124a body len = %d, want %d", len(body), bodyLen)
+	}
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], body)
+	copy(livePayload[17+bodyLen:], []byte{0x00, 0x00, 0x01, 0x80})
+	return livePayload
+}
+
+func selectedAccountKind06C0A00660257FC0WorldStateSiblingPayload(t *testing.T, capturedPayload, trailer []byte) []byte {
+	t.Helper()
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	const bodyLen = 19
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x06, 0x60, 0x25, 0x7f, 0xc0,
+		0x00, 0x00, 0x00,
+	})
+	copy(livePayload[17+bodyLen:], trailer)
+	return livePayload
+}
+
+func selectedAccountKind06C0A00660257FE080000000MembershipSiblingPayload(t *testing.T, capturedPayload, trailer []byte) []byte {
+	t.Helper()
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	const bodyLen = 20
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x06, 0x60, 0x25, 0x7f, 0xe0,
+		0x80, 0x00, 0x00, 0x00,
+	})
+	copy(livePayload[17+bodyLen:], trailer)
+	return livePayload
+}
+
+func selectedAccountKind06C0A006210E4APayload(t *testing.T, capturedPayload, trailer []byte) []byte {
+	t.Helper()
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	const bodyLen = 16
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x06, 0x21, 0x0e, 0x4a, 0x00,
+	})
+	copy(livePayload[17+bodyLen:], trailer)
+	return livePayload
+}
+
+func selectedAccountKind06C0A00621104ALateShortWorldStateSiblingPayload(t *testing.T, capturedPayload, trailer []byte) []byte {
+	t.Helper()
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	const bodyLen = 16
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x06, 0x21, 0x10, 0x4a, 0x00,
+	})
+	copy(livePayload[17+bodyLen:], trailer)
+	return livePayload
+}
+
+func selectedAccountKind06C0A006610E4AShortWorldStateSiblingPayload(t *testing.T, capturedPayload, trailer []byte) []byte {
+	t.Helper()
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	const bodyLen = 16
+	livePayload := make([]byte, 17+bodyLen+4)
+	copy(livePayload[:17], capturedPayload[:17])
+	binary.BigEndian.PutUint32(livePayload[13:17], bodyLen)
+	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	copy(livePayload[17:17+bodyLen], []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xa0, 0x06, 0x61, 0x0e, 0x4a, 0x00,
+	})
+	copy(livePayload[17+bodyLen:], trailer)
+	return livePayload
+}
+
+func selectedAccountKind06C0E009A240Payload(t *testing.T, suffix, trailer []byte) []byte {
+	t.Helper()
+	if len(suffix) != 5 {
+		t.Fatalf("suffix length = %d, want 5", len(suffix))
+	}
+	if len(trailer) != 4 {
+		t.Fatalf("trailer length = %d, want 4", len(trailer))
+	}
+	var token [8]byte
+	copy(token[:], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	body := []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xe0, 0x09, 0xa2, 0x40,
+	}
+	body = append(body, suffix...)
+	var trailerArr [4]byte
+	copy(trailerArr[:], trailer)
+	return NewSelectedAccountRequest(token, SAKind06, body, trailerArr).Marshal()
+}
+
+func selectedAccountKind06C0E009A240PostShortWorldStateMergedPayload(t *testing.T) []byte {
+	t.Helper()
+	var token [8]byte
+	copy(token[:], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
+	body := []byte{
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
+		0x86, 0xc0, 0xe0, 0x09, 0xa2, 0x40, 0x00, 0x00,
+		0x04, 0x84, 0x20, 0x00, 0x00, 0x01, 0x78, 0xcc,
+		0x31, 0x43, 0x60, 0x50, 0x03, 0x30, 0x12, 0xb0,
+		0x3f, 0xe0, 0x00, 0x00, 0x00,
+	}
+	return NewSelectedAccountRequest(token, SAKind06, body, [4]byte{0x00, 0x00, 0x05, 0x00}).Marshal()
 }
 
 func selectedAccountKind06C0A006220094WithTailPayload(t *testing.T, capturedPayload, capturedBody []byte) []byte {

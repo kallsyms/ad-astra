@@ -404,8 +404,11 @@ python3 tools/analyze_quest_tail_selectors.py \
   --candidate-kind 0x94b7
 ```
 
-Treat that `0x188f` value as a live-test candidate until a Black Garden active
-quest capture or UI proof confirms it.
+Treat that `0x188f` value as a package-derived diagnostic tail candidate, not
+as a proven Black Garden runtime identity. Live Quest UI probes admitted the
+`0x94b7/0x188f` row but rendered `Gloves of the Jade Rabbit`, so the value is
+useful evidence for the package lead but is not sufficient for an add-quest
+proof.
 
 `tools/build_selected_ref_push.py` builds a narrow selected-character
 `0xeb4b8439.root.0.3.1` sparse delta and wraps it as a BAP `0x7b` resource-list

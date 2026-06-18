@@ -212,6 +212,19 @@ dated `progress_logs/` entry.
   not a semantic negative for the full 84-row state slice. The next Xander
   probe is a paced or split all-84 replay, or a replay-compatibility path that
   reaches the captured `post-id-0x08-52+` timing.
+- Live Xander paced follow-ups then tested the same all-84 bundle with a
+  150ms row delay. `.d1/runlogs/xander-state-window84-paced150-20260618/`
+  used `post-id-0x08-from-40`, but selected-account stalled at context `27`
+  before the trigger; no push plan was built, so this is an invalid
+  replay-branch stall. `.d1/runlogs/xander-state-window84-paced150-from27-20260618/`
+  lowered the trigger to `post-id-0x08-from-27`; the server built the
+  84-packet plan and sent 17 token-rewritten rows, then the client reset while
+  packet 18 was being written. Packet 18 would have been the frame `77275`,
+  ctx `156`, kind-`0x05`, payload-len-`82` row. No
+  `0000c802000000000000` selector was observed and the final screen was
+  `porpoise`. Treat this as another partial-admission boundary; the next
+  useful all-84 probe should split/chunk the bundle or reach captured timing,
+  not just repeat a simple paced burst.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1201,7 +1214,9 @@ dated `progress_logs/` entry.
   strict 17-row and broader 61-row kind-`0x05` lookbacks are now both live
   early-timing negatives. The first full 84-row conn-20 attempt was only a
   partial admission test: the 20ms burst sent 30 of 84 rows, then the client
-  reset on packet 31. The next useful probe is a paced or split all-84 replay
-  of the `17:12:23.6..17:13:04.3` slice. A captured-timing replay path that
-  reaches the real `post-id-0x08-52+` selector region remains better than
-  early lowered-trigger injection.
+  reset on packet 31. The 150ms paced follow-ups did not complete the set
+  either: `from-40` stalled before injection, and `from-27` sent 17 of 84 rows
+  before the client reset while packet 18 was being written. The next useful
+  probe is a split/chunked all-84 replay of the `17:12:23.6..17:13:04.3`
+  slice, or a captured-timing replay path that reaches the real
+  `post-id-0x08-52+` selector region.

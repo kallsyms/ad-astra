@@ -1252,3 +1252,125 @@ all-84 burst, not a semantic negative for the full selected-account slice. The
 next useful all-84 test should either pace the rows substantially, split the
 bundle at the captured frame groups, or use a replay-compatibility path that
 reaches the captured `post-id-0x08-52+` selector timing before injecting.
+
+## Addendum: Paced All-84 Follow-up Runs
+
+Live run directories:
+
+- `.d1/runlogs/xander-state-window84-paced150-20260618/`
+- `.d1/runlogs/xander-state-window84-paced150-from27-20260618/`
+
+Both runs reused the same extracted full connection-20 selected-account bundle
+from `17:12:23.6..17:13:04.3`:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --summary
+```
+
+The bundle remains:
+
+- 84 selected-account `0x09` rows, total payload bytes `18813`.
+- 61 kind-`0x05` rows plus non-`0x05` setup/materializer rows of kinds
+  `0x01`, `0x02`, `0x0b`, `0x17`, `0x18`, `0x1b`, `0x1d`, and `0x2a`.
+- First row: `17:12:23.656`, frame `77188`, ctx `139`, kind `0x0b`,
+  payload len `1739`.
+- Last row: `17:13:04.261`, frame `79684`, ctx `222`, kind `0x05`,
+  payload len `79`.
+
+The first paced run used the same wrapper shape as the prior all-84 burst but
+changed the push delay to `150ms`:
+
+```text
+trigger=post-id-0x08-from-40
+cadence=burst
+delay=150ms
+```
+
+The deterministic flow
+`tools/input_examples/select_titan_tower_launch_panel.yml` completed with
+`status: ok`, and its last checkpoint showed the usual ship/loading scene.
+After waiting, the screenshot
+`.d1/runlogs/xander-state-window84-paced150-20260618/current-after-context-wait.png`
+showed the activity fly-in/loading scene with rendering artifacts.
+
+This run is not a valid semantic test of the 84-row packet set. The
+selected-account activity stream reached context `27`, then stalled on the
+preserved `0x24` branch before the `post-id-0x08-from-40` trigger. No push plan
+was built and no push rows were sent:
+
+```text
+remote=127.0.0.1:58366 id=8 name=selected-account-request context=27
+pushes_sent="" push_count=0
+```
+
+The second paced run lowered only the trigger:
+
+```text
+trigger=post-id-0x08-from-27
+cadence=burst
+delay=150ms
+```
+
+The deterministic flow again completed with `status: ok`. The post-wait
+screenshot
+`.d1/runlogs/xander-state-window84-paced150-from27-20260618/current-after-activity-wait.png`
+showed `porpoise`.
+
+At `09:28:50.473`, the selected-account activity stream built the full
+84-packet plan for remote `127.0.0.1:58446`. The plan started with the same
+length sequence as the earlier all-84 burst:
+
+```text
+1739, 19, 209, 21, 19, 1614, 131, 1723, 1722, 19, 319, 22, 57, 34, 19, 218, 21, 82, ...
+```
+
+The server sent exactly 17 token-rewritten rows before the client reset. The
+sent rows were:
+
+```text
+1739, 19, 209, 21, 19, 1614, 131, 1723, 1722, 19, 319, 22, 57, 34, 19, 218, 21
+```
+
+The next row would have been packet 18, the captured frame `77275`, ctx `156`,
+kind-`0x05`, payload-len-`82` row:
+
+```text
+17:12:24.657 frame_order=77275 conn=20 ctx=156 id=0x9 server_to_client payload_len=82 kind=0x05
+```
+
+The write failed at server sequence `42`:
+
+```text
+time=2026-06-18T09:28:53.163-07:00 level=WARN msg="bap push write failed" remote=127.0.0.1:58446 bap_id=9 app_id=0 seq=42 err="write tcp 127.0.0.1:30001->127.0.0.1:58446: write: broken pipe"
+```
+
+The same timestamp shows the client continuing through selected-account
+contexts `30..38`, then resetting the connection:
+
+```text
+time=2026-06-18T09:28:53.163-07:00 level=WARN msg="bap client read failed" remote=127.0.0.1:58446 err="read tcp 127.0.0.1:30001->127.0.0.1:58446: read: connection reset by peer"
+```
+
+The activity session summary lists the first 17 sent rows and the original
+plan size:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=1739 ... #17:bap=0x9(selected-account)/len=21"
+push_count=84
+```
+
+`rg -c "bap push sent"` reports `17` for this run. A selected-account request
+search found no `0000c802000000000000` Xander selector in either paced run.
+
+Interpretation: the lowered-trigger paced run avoided the pre-injection stall
+and proved the 84-row plan can be built and token-rewritten at the activity
+selected-account stream, but a simple 150ms paced burst still does not admit
+the full packet set. It failed even earlier than the 20ms `from-40` burst,
+which sent 30 of 84 rows before resetting on packet 31. Treat this as another
+partial-admission boundary, not as evidence that the Xander state is unrelated
+to the all-84 slice. The next useful probe is a split/chunked replay of the
+bundle, a suffix/post-prefix isolation test, or a captured-timing path that
+reaches the real `post-id-0x08-52+` selector region before injection.

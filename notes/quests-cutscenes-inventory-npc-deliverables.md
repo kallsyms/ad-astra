@@ -186,6 +186,15 @@ dated `progress_logs/` entry.
   path, then the client sent BAP `0xab` and disconnected to `porpoise`.
   Treat this as a negative for a blind static `entry.2` clear as a safe
   shimmer toggle; it does not provide UI proof of the actual seen bit.
+- Live no-RSP inventory hover/open control
+  `.d1/runlogs/inventory-no-rsp-hover-open-20260618/` drove
+  `tools/input_examples/select_titan_inventory_primary.yml` to the primary
+  slot hover/open screenshots on the marker-free main-built server. The BAP
+  trace produced only normal select/refresh generated tokens (`0x01f7`,
+  `0x00ce`, `0x01f8`, `0x02be`, `0x00cd`, `0x0068`) and zero `0x0193` or
+  `0x0194` requests. This is a clean negative for already-visible primary-slot
+  hover/open as a key-bearing item action, but not a shimmer-clear proof
+  because the target item was not newly acquired/unseen.
 - Inventory selected-summary scanning now shows where `0x0193` equip/apply
   responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
   `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds
@@ -1161,6 +1170,17 @@ dated `progress_logs/` entry.
   behavior; the static `0x0194` lead remains open, and the next live probe
   should arm later, use a narrower one-shot breakpoint, or capture packet/UI
   behavior without RSP breakpoints.
+- A clean no-RSP follow-up avoids the breakpoint instability but still does
+  not exercise the static `0x0194` path. Run
+  `.d1/runlogs/inventory-no-rsp-hover-open-20260618/` used the marker-free
+  main-built server binary, completed
+  `tools/input_examples/select_titan_inventory_primary.yml`, and captured the
+  primary-slot hover/open checkpoints at flow steps `24` and `27`. The trace
+  contains no `0x0193` and no `0x0194`; the only generated request tokens are
+  login/selection/refresh tokens (`0x01f7`, `0x00ce`, `0x01f8`, `0x02be`,
+  `0x00cd`, and `0x0068`). Treat this as a packet-negative control for
+  already-visible primary-slot hover/open, not as a persistent shimmer/seen-bit
+  result.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window

@@ -990,3 +990,63 @@ action-code lead remains open, but the current RSP breakpoint placement is too
 unstable to use as-is; the next live probe should either arm later after the
 inventory screen is already loaded, use a single one-shot breakpoint, or rely
 on packet/UI capture without the GDB/RSP breakpoints.
+
+## Addendum: Clean No-RSP Hover/Open Control
+
+Ran a follow-up without GDB/RSP breakpoints or diagnostic client hooks, using
+the marker-free main-built server binary `.d1/bin/d1-server-current` and the
+deterministic inventory flow:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_primary.yml \
+  --output-dir .d1/runlogs/inventory-no-rsp-hover-open-20260618/flow
+```
+
+Run directory:
+`.d1/runlogs/inventory-no-rsp-hover-open-20260618/`
+
+The flow status is `ok`. It reached the primary-slot hover checkpoint at step
+`24` and the opened primary item-card checkpoint at step `27`:
+
+```text
+.d1/runlogs/inventory-no-rsp-hover-open-20260618/flow/024-screenshot.png
+.d1/runlogs/inventory-no-rsp-hover-open-20260618/flow/027-screenshot.png
+```
+
+Trace checks:
+
+```sh
+python3 tools/diff_bap_capture.py exchange \
+  .d1/runlogs/inventory-no-rsp-hover-open-20260618/decrypted_bap.jsonl \
+  --scan-keys
+python3 tools/diff_bap_capture.py exchange \
+  .d1/runlogs/inventory-no-rsp-hover-open-20260618/decrypted_bap.jsonl \
+  --token 0x0193 --scan-keys
+python3 tools/diff_bap_capture.py exchange \
+  .d1/runlogs/inventory-no-rsp-hover-open-20260618/decrypted_bap.jsonl \
+  --token 0x0194 --scan-keys
+```
+
+The generated-request timeline contains only:
+
+```text
+15:02:43.555  0x01f7
+15:02:43.681  0x00ce
+15:03:21.448  0x01f8  character_key=0x200000000ef35ec8
+15:03:24.064  0x02be
+15:03:24.064  0x00cd
+15:03:27.884  0x02be
+15:03:33.069  0x0068
+15:04:21.929  0x02be
+```
+
+Both focused token scans return no rows: there is no `0x0193` and no `0x0194`
+in this live trace.
+
+Interpretation: clean primary-slot hover/open of an already-visible equipped
+item does not emit the static `0x0194 <runtime-key> 00` candidate, nor the
+known `0x0193 <runtime-key> 00` equip/apply action. This is a useful packet
+negative for that UI path and removes the unstable RSP probe from the result,
+but it is not a positive shimmer/seen-clear proof because the target item was
+not newly acquired or visibly shimmering at the start of the flow.

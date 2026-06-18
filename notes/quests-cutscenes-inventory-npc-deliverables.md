@@ -188,6 +188,14 @@ dated `progress_logs/` entry.
   rows have no selected-summary key-table hits in the primary capture. This
   supports the model that `0x0193` is equipment/container summary movement,
   not a standalone hover/seen clear.
+- Added `tools/find_inventory_seen_candidates.py` to scan the durable decrypted
+  BAP corpus for created selected-character item rows whose runtime keys appear
+  in later client packets. Across all tracked captures, it finds 24 created
+  selected item rows and 10 later key-bearing client hits; every hit is the
+  known big-endian `0x0193 <runtime-key> 00` equip/apply shape, with no
+  repeated or non-`0x0193` key-bearing seen-clear candidate. In the primary
+  capture specifically, the three Sterling acquisition rows still have zero
+  later client key hits.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and

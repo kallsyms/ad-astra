@@ -802,6 +802,18 @@ for compact window checks. For the Sterling/new-item window, add
 rows and show only the two equipped controls plus the three Sterling item
 creations.
 
+`tools/find_inventory_seen_candidates.py` scans one or more decrypted BAP
+captures for created selected-character item rows whose runtime keys appear in
+later client-to-server packets. Use `--suspicious-only` to suppress the known
+equip/apply shape and print only rows with repeated hits or a packet other than
+`0x0193 <runtime-key> 00`:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl \
+  --suspicious-only
+```
+
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:
 

@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Find inventory created-item client packets that could be seen-state clears."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from analyze_inventory_lifecycle import (  # noqa: E402
+    ClientKeyHit,
+    RuntimeCreate,
+    collect_client_key_hits,
+    collect_runtime_creates,
+    collect_selected_entries_by_context,
+    fmt_kind,
+    fmt_meta,
+    fmt_slot,
+)
+from diff_bap_capture import Frame, frame_clock, generated_request_token, load_frames  # noqa: E402
+
+
+@dataclass(frozen=True)
+class Candidate:
+    path: Path
+    create: RuntimeCreate
+    create_token: int | None
+    hits: tuple[ClientKeyHit, ...]
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
+def latest_generated_request_before(frames: list[Frame], frame: Frame, *, max_seconds: float) -> Frame | None:
+    if frame.frame_ts is None:
+        return None
+    best: Frame | None = None
+    for other in frames:
+        if other.frame_ts is None or other.frame_ts > frame.frame_ts:
+            continue
+        if other.direction != "client_to_server" or other.id != 0x0A:
+            continue
+        if frame.frame_ts - other.frame_ts > max_seconds:
+            continue
+        if generated_request_token(other) is None:
+            continue
+        if best is None or (other.frame_ts or 0.0) > (best.frame_ts or 0.0):
+            best = other
+    return best
+
+
+def hit_after_create(hit: ClientKeyHit, create: RuntimeCreate) -> bool:
+    if hit.frame.frame_ts is None or create.frame.frame_ts is None:
+        return True
+    return hit.frame.frame_ts >= create.frame.frame_ts
+
+
+def keep_candidate(candidate: Candidate, *, suspicious_only: bool) -> bool:
+    if not suspicious_only:
+        return True
+    if not candidate.hits:
+        return False
+    if len(candidate.hits) > 1:
+        return True
+    token = generated_request_token(candidate.hits[0].frame)
+    return token != 0x0193 or candidate.hits[0].offset != 2 or candidate.hits[0].endian != "be"
+
+
+def format_token(token: int | None) -> str:
+    return "-" if token is None else f"0x{token:04x}"
+
+
+def format_hit(hit: ClientKeyHit) -> str:
+    token = generated_request_token(hit.frame)
+    return (
+        f"{frame_clock(hit.frame)}:conn{hit.frame.conn_index}:ctx{hit.frame.context}:"
+        f"id=0x{hit.frame.id:02x}:tok={format_token(token)}:"
+        f"off=0x{hit.offset:x}:{hit.endian}:len={len(hit.frame.payload)}"
+    )
+
+
+def collect_candidates(
+    path: Path,
+    *,
+    kind_min: int,
+    kind_max: int,
+    length: int,
+    creation_request_window: float,
+) -> list[Candidate]:
+    frames = load_frames(path)
+    selected_by_context = collect_selected_entries_by_context(frames)
+    creates = collect_runtime_creates(
+        frames,
+        selected_by_context,
+        kind_min=kind_min,
+        kind_max=kind_max,
+        length=length,
+    )
+    keys = {key for key, create in creates.items() if create.selected_entry is not None}
+    hits = collect_client_key_hits(frames, keys)
+    hits_by_key: dict[int, list[ClientKeyHit]] = {}
+    for hit in hits:
+        create = creates.get(hit.key)
+        if create is None or not hit_after_create(hit, create):
+            continue
+        hits_by_key.setdefault(hit.key, []).append(hit)
+
+    candidates: list[Candidate] = []
+    for key in sorted(keys, key=lambda item: (creates[item].frame.frame_ts or 0.0, item)):
+        create = creates[key]
+        request = latest_generated_request_before(
+            frames,
+            create.frame,
+            max_seconds=creation_request_window,
+        )
+        candidates.append(
+            Candidate(
+                path=path,
+                create=create,
+                create_token=generated_request_token(request) if request is not None else None,
+                hits=tuple(hits_by_key.get(key, [])),
+            )
+        )
+    return candidates
+
+
+def print_candidate(candidate: Candidate) -> None:
+    create = candidate.create
+    entry = create.selected_entry
+    hit_text = ";".join(format_hit(hit) for hit in candidate.hits) or "-"
+    print(
+        f"{candidate.path} {frame_clock(create.frame)} ctx={create.frame.context} "
+        f"create_tok={format_token(candidate.create_token)} key=0x{create.key:016x} "
+        f"kind={fmt_kind(create.kind)} slot={fmt_slot(entry)} meta={fmt_meta(entry)} "
+        f"hits={len(candidate.hits)} {hit_text}"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", nargs="+", type=Path)
+    parser.add_argument("--kind-min", type=parse_int, default=0x8000)
+    parser.add_argument("--kind-max", type=parse_int, default=0x95FF)
+    parser.add_argument("--length", type=parse_int, default=155)
+    parser.add_argument(
+        "--creation-request-window",
+        type=float,
+        default=2.0,
+        help="seconds before the runtime row to label the creating generated request",
+    )
+    parser.add_argument(
+        "--suspicious-only",
+        action="store_true",
+        help="only print created items with non-0x0193/multiple client key hits",
+    )
+    args = parser.parse_args()
+
+    total_created = 0
+    total_with_hits = 0
+    total_suspicious = 0
+    printed = 0
+    for path in args.jsonl:
+        candidates = collect_candidates(
+            path,
+            kind_min=args.kind_min,
+            kind_max=args.kind_max,
+            length=args.length,
+            creation_request_window=args.creation_request_window,
+        )
+        suspicious = [candidate for candidate in candidates if keep_candidate(candidate, suspicious_only=True)]
+        total_created += len(candidates)
+        total_with_hits += sum(1 for candidate in candidates if candidate.hits)
+        total_suspicious += len(suspicious)
+        print(
+            f"{path}: created_selected={len(candidates)} "
+            f"with_later_client_key_hits={sum(1 for candidate in candidates if candidate.hits)} "
+            f"suspicious={len(suspicious)}"
+        )
+        for candidate in candidates:
+            if keep_candidate(candidate, suspicious_only=args.suspicious_only):
+                print_candidate(candidate)
+                printed += 1
+    print(
+        f"TOTAL created_selected={total_created} with_later_client_key_hits={total_with_hits} "
+        f"suspicious={total_suspicious} printed={printed}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

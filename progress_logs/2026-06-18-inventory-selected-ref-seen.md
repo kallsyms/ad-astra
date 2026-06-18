@@ -669,3 +669,57 @@ caveat:
 - The persistent shimmer/new bit is still not identified. The `entry.2` theory
   remains falsified by the created-then-equipped controls retaining
   `entry.2 = 1` in the later full snapshot.
+
+## Addendum: Corpus Key-Bearing Seen-Clear Scan
+
+Added `tools/find_inventory_seen_candidates.py`, a focused corpus scanner for
+created selected-character item rows whose runtime keys appear in later
+client-to-server BAP packets. The intent is to make the current negative claim
+reproducible outside the single Sterling/control window: if hover, inspect, or
+seen-clear actions use the item runtime key, this tool should find a client
+payload shape other than the known equip/apply request.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl \
+  --suspicious-only
+```
+
+The durable decrypted BAP corpus currently contains 24 created selected item
+rows in the `0x8000..0x95ff` compact-kind range. Ten of those rows later have
+client-to-server key-bearing payloads, and every one is the already-mapped
+big-endian generated request shape `0x0193 <runtime-key> 00`. The suspicious
+scan reports zero rows with repeated key hits or non-`0x0193` key-bearing
+payloads:
+
+- `20260528-235922`: 2 created selected item rows, 0 later key hits.
+- `20260616-161919`: 22 created selected item rows, 10 later key hits, 0
+  suspicious.
+- All other tracked decrypted BAP captures: 0 created selected item rows in
+  this scanner's item range.
+
+Detailed primary-capture pass:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
+Relevant result:
+
+- The ten later key-bearing client hits are all single
+  `0x0193 <runtime-key> 00` equip/apply requests.
+- The three Sterling acquisition rows remain key-hit negative:
+  `0x60000019d5b180f4` (`0x954f`, slot `45`, metadata `1/103/-`),
+  `0x60000019d5a3ede0` (`0x954b`, slot `58`, metadata `1/106/-`), and
+  `0x60000019d5b18807` (`0x954b`, slot `59`, metadata `1/109/-`).
+
+Current interpretation: across the durable corpus, there is no key-bearing
+client-side seen-clear candidate for newly created items. This strengthens the
+negative around `0x0193` and `entry.2`, but it still does not identify the
+positive persistent shimmer field. The remaining paths are a true hover-only
+capture, UI proof from a state-coherent acquisition/new-item replay, or static
+client RE of the inventory new-item presentation path.

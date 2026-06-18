@@ -753,6 +753,12 @@ dated `progress_logs/` entry.
   observed active support tags. This strengthens the current negative that the
   missing Black Garden runtime identity is not one more exact 32-bit package
   reference away in the extracted corpus.
+- A follow-up aligned 16-bit package scan also failed to produce a credible
+  bridge. The only apparent active/Black Garden overlap worth inspecting was
+  row `0x80a5fa9a/ref=0x8080189f`, but the surrounding words show `0x01da`
+  as part of a hash/ordinal sequence (`... 0x01da0000 ...`) and `0x98f3` as
+  the low half of hash word `0x61f298f3`, not as runtime support tags. The
+  short-word path is therefore closed for the current extracted package corpus.
 - `tools/summarize_localized_query_hits.py` now makes the saved QuickTag
   localized-name evidence compact and reproducible from `.d1` logs. Observed
   Quest-card objective strings have concrete package rows (`The Last Array`

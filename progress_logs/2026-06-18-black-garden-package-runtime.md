@@ -1822,3 +1822,48 @@ Black Garden support child, but it closes the "one more exact 32-bit reference
 will connect it to the active quest-support parent" path for the current
 extracted corpus. The remaining proof still needs the real runtime row/body
 materialization path or an active Black Garden capture.
+
+## Addendum: Aligned Short-Word Bridge Negative
+
+Ran a follow-up package scan for aligned 16-bit low-word evidence after the
+32-bit exact-reference scan, because some package tables store low words or
+family IDs rather than full tags. The scan was restricted to extracted
+package/table rows in:
+
+- `.d1/runlogs/destination-unlock`
+- `.d1/quest-analysis`
+- `.d1/runlogs/black-garden-jade-package-20260618/rows-merged`
+
+The search targets were the low words for the Black Garden support child and
+parent (`0x94b7`, `0x94a3`), active support tags and parent (`0x98f3`,
+`0x98b5`, `0x98ba`, `0x98c1`, `0x9895`), families (`0x01da`, `0x0118`,
+`0x0242`), and title/string lows (`0x16cb`, `0xe1b5`, `0x80dd`).
+
+Result: the unrestricted short-word scan was very noisy in large payload rows.
+After tightening to aligned 16-bit offsets and package-like row classes, no
+credible bridge emerged. The only candidate worth manual inspection was:
+
+```text
+.d1/quest-analysis/black-garden-broader-row-hits-20260618/
+  80a5fa9a_ref-8080189f_type-10_subtype-00.bin
+```
+
+Manual xxd around the hits showed the apparent Black Garden family hit at
+offset `0x304` is part of a hash/ordinal sequence:
+
+```text
+00000300: b2415668 01da0000 b241566b 01db0000
+```
+
+The apparent active `0x98f3` hit at offset `0x14c2` is the low half of a hash
+word, not a tag reference:
+
+```text
+000014c0: 61f298f3 04600000 40442357 04610000
+```
+
+Interpretation: the current extracted package corpus still has no credible
+16-bit or 32-bit reference bridge from Black Garden title/activity/support
+evidence to the observed active runtime support class. The next Black Garden
+proof needs either the decoded materialization path or a capture with the
+quest genuinely active.

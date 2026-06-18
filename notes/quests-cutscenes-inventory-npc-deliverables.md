@@ -1380,15 +1380,15 @@ dated `progress_logs/` entry.
   from `0x4670/0x47e0` to `0x75b0`. The immediate pre-offer row `79684`
   still has the strongest timing relation: the unique `0x15/c802` selector
   follows 25.2 ms later.
-- The same analyzer now has `--diff-by-byte`, which narrows the cleanest
+- The same analyzer now has `--diff-by-byte`, which initially narrowed a clean
   in-capture state candidate to byte `+0x0b`: pre-offer rows `79542` and
   `79684` have `body[0x0b] = 0x0b`, while post-accept ordinary-branch row
   `84406` has `body[0x0b] = 0x07` (`xor mask 0x0c`). The adjacent
   non-rolling candidate region remains `+0x24..0x2d`
   (`0x20000082/0x82100000/0x20ca0575` or
   `0x20000082/0xc2100000/0x20da0575` before accept versus
-  `0x2000008a/0x02100000/0x22aa0575` after accept). Treat this as the next
-  field-level mutation target, not as a proven single-bit overhead marker.
+  `0x2000008a/0x02100000/0x22aa0575` after accept). Treat this as a field
+  candidate set, not as a proven single-bit overhead marker.
 - Static current-ELF disassembly narrows the first-layer kind-`0x05` handler
   further. The handler at `0x0027625c..0x00276398` matches byte-for-byte
   between `.d1/ps3-capture/EBOOT.1.24.elf`, the default RPCS3
@@ -1400,6 +1400,15 @@ dated `progress_logs/` entry.
   but differ in low index `0x82` versus `0x8a`. This makes `body+0x24` the
   strongest static field target; `+0x28/+0x2c` remain correlated capture
   deltas, not fields proven consumed by this handler.
+- `tools/analyze_selected_account_state_rows.py --decode-kind05-lookup` now
+  makes that split reproducible. Across all len-62 kind-`0x05` rows in the
+  primary capture, `raw=0x20000082/group=0/index=0x82` appears only on the
+  three pre-Xander rows (`79358`, `79542`, `79684`), while
+  `raw=0x2000008a/group=0/index=0x8a` appears only on post-accept frame
+  `84406`. Of the three `index=0x82` rows, the final two are followed by the
+  unique long `0x15/c802` Xander selector; the first is an earlier progression
+  row with no same-window `0x15` selector. The next live mutation should target
+  `body+0x24` first rather than replaying a broad suffix bundle.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

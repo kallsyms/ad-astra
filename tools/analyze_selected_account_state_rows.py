@@ -103,6 +103,45 @@ def byte_at(data: bytes, offset: int) -> str:
     return "-"
 
 
+def u32(value: int) -> int:
+    return value & 0xFFFFFFFF
+
+
+def s32(value: int) -> int:
+    value &= 0xFFFFFFFF
+    return value - 0x100000000 if value & 0x80000000 else value
+
+
+def srawi(value: int, shift: int) -> int:
+    return u32(s32(value) >> shift)
+
+
+def srwi(value: int, shift: int) -> int:
+    return (value & 0xFFFFFFFF) >> shift
+
+
+def kind05_lookup_key(data: bytes, offset: int = 0x24) -> tuple[int, int, int, int] | None:
+    if offset + 4 > len(data):
+        return None
+    raw = int.from_bytes(data[offset : offset + 4], "big")
+    shifted = srawi(raw, 13)
+    mask = srwi(shifted, 18) | 0x3FF
+    group = mask & shifted
+    index = raw & 0x1FFF
+    return raw, group, index, group << 6
+
+
+def fmt_kind05_lookup(data: bytes) -> str:
+    decoded = kind05_lookup_key(data)
+    if decoded is None:
+        return "kind05_lookup24=-"
+    raw, group, index, table_offset = decoded
+    return (
+        f"kind05_lookup24=raw=0x{raw:08x}:"
+        f"group=0x{group:x}:index=0x{index:x}:table_off=0x{table_offset:x}"
+    )
+
+
 def branch_suffix(body: bytes) -> str:
     return body[-12:].hex() if len(body) >= 12 else body.hex()
 
@@ -149,7 +188,7 @@ def summarize_client_request(frame: Frame | None, row: StateRow) -> str:
     )
 
 
-def print_summary(rows: list[StateRow]) -> None:
+def print_summary(rows: list[StateRow], args: argparse.Namespace) -> None:
     print("lengths:")
     for length, count in sorted(Counter(len(row.body) for row in rows).items()):
         print(f"  len={length}: {count}")
@@ -158,6 +197,12 @@ def print_summary(rows: list[StateRow]) -> None:
     groups: Counter[str] = Counter(word_at(row.body, 0x08) for row in rows)
     for value, count in groups.most_common():
         print(f"  {count:3d} {value}")
+    if args.kind == 0x05 or args.decode_kind05_lookup:
+        print()
+        print("kind05 lookup@0x24 groups:")
+        lookup_groups: Counter[str] = Counter(fmt_kind05_lookup(row.body) for row in rows)
+        for value, count in lookup_groups.most_common():
+            print(f"  {count:3d} {value}")
 
 
 def iter_word_offsets(data: bytes, max_word_offset: int | None) -> range:
@@ -186,6 +231,8 @@ def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespa
                 args.next_client_kind,
             )
             line += " " + summarize_client_request(next_frame, row)
+        if args.decode_kind05_lookup:
+            line += " " + fmt_kind05_lookup(row.body)
         print(line)
         if args.show_words:
             chunks: list[str] = []
@@ -271,6 +318,11 @@ def main() -> int:
     parser.add_argument("--summary-only", action="store_true")
     parser.add_argument("--show-words", action="store_true")
     parser.add_argument(
+        "--decode-kind05-lookup",
+        action="store_true",
+        help="append the current-ELF kind-0x05 body+0x24 group/index split",
+    )
+    parser.add_argument(
         "--show-next-client",
         action="store_true",
         help="append the next same-connection selected-account client request after each row",
@@ -314,7 +366,7 @@ def main() -> int:
     frames = load_frames(args.jsonl)
     rows = iter_state_rows(frames, args)
     print(f"{args.jsonl}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
-    print_summary(rows)
+    print_summary(rows, args)
     if not args.summary_only:
         print()
         print_rows(rows, frames, args)

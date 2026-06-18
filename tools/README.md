@@ -803,12 +803,16 @@ python3 tools/analyze_selected_account_state_rows.py \
   --frame-order 79542 --frame-order 79684 --frame-order 84406 \
   --show-next-client --next-client-kind 0x15 --next-client-window 5 \
   --show-words --max-word-offset 0x50 \
-  --diff-by-offset --diff-by-byte --max-byte-offset 0x50
+  --diff-by-offset --diff-by-byte --max-byte-offset 0x50 \
+  --decode-kind05-lookup
 ```
 
-For that boundary, `--diff-by-byte` highlights the current strongest
-field-level candidate: `body[0x0b]` is `0x0b` on the two pre-offer rows and
-`0x07` on the post-accept ordinary-branch row.
+For that boundary, `--decode-kind05-lookup` applies the current-ELF
+kind-`0x05` handler's `body+0x24` split. The Xander pre-offer rows decode as
+`group=0,index=0x82`, while the post-accept ordinary-branch row decodes as
+`group=0,index=0x8a`. `--diff-by-byte` still exposes the adjacent raw byte
+differences, including `body[0x0b] = 0x0b` before offer versus `0x07`
+post-accept.
 
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the

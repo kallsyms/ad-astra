@@ -2521,3 +2521,52 @@ best first-layer field target is now the kind-`0x05` row word at body offset
 `+0x24`, especially the low-index byte difference `0x82 -> 0x8a`. The adjacent
 `+0x28/+0x2c` words are still correlated in the capture, but this handler
 does not visibly consume them in the initial lookup path.
+
+## Addendum: Reproducible Kind-0x05 Lookup Decode
+
+Extended `tools/analyze_selected_account_state_rows.py` with
+`--decode-kind05-lookup`. It applies the current-ELF kind-`0x05` handler's
+`body+0x24` split:
+
+- `index = raw & 0x1fff`
+- `shifted = srawi(raw, 13)`
+- `group = shifted & ((shifted >> 18) | 0x3ff)`
+- `table_off = group << 6`
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x50 \
+  --diff-by-offset --diff-by-byte --max-byte-offset 0x50 \
+  --decode-kind05-lookup
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --body-len 62 --summary-only --decode-kind05-lookup
+```
+
+Focused Xander result:
+
+```text
+frame 79542: raw=0x20000082 group=0 index=0x82 -> long 0x15/c802 after 2225.2 ms
+frame 79684: raw=0x20000082 group=0 index=0x82 -> long 0x15/c802 after 25.2 ms
+frame 84406: raw=0x2000008a group=0 index=0x8a -> ordinary 13-byte 0x15 after 4002.2 ms
+```
+
+Full primary-capture summary for len-62 kind-`0x05` rows:
+
+```text
+raw=0x20000082/group=0/index=0x82: 3 rows
+raw=0x2000008a/group=0/index=0x8a: 1 row
+```
+
+The three `index=0x82` rows are `79358`, `79542`, and `79684`; only the final
+two are the immediate Xander pre-offer rows that lead to the long
+`0x15/c802` branch. Interpretation: `body+0x24` is a better first mutation
+target than the earlier broad `+0x24..+0x2d` bundle, but it is not by itself a
+completed visible NPC-affordance proof.

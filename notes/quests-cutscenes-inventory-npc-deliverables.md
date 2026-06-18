@@ -1108,6 +1108,14 @@ dated `progress_logs/` entry.
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static
   neighbor, not as a hover/seen clear, until a capture exercises it.
+- The old `tools/rpcs3_rsp_probe.py` label
+  `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
+  an inventory shimmer finding. Disassembly of the v1.24 ELF window
+  `0x00d26a50..0x00d26b60` shows a generic task-18 row dispatcher over 45
+  stride-`0x18` rows. Callback return `1` sets the task bitmask at `+0x440`;
+  callback return `2` sets both `+0x440` and `+0x448`. This is dispatcher
+  row-attempt/completion bookkeeping for task row `0x1c`, not a per-item
+  selected-reference or `0x0eb6ac38` field.
 - The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
   is the reusable UI path for shimmer proof. It selects the Titan, opens the
   inventory with Start, moves to the primary weapon slot, captures the hover

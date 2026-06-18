@@ -819,6 +819,12 @@ python3 tools/find_inventory_seen_candidates.py \
   --suspicious-only
 ```
 
+Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
+label "generic row dispatch marks row seen" as an inventory hover/shimmer
+finding. The decoded v1.24 dispatcher window updates task bitmasks at
+`+0x440` and `+0x448` based on generic row callback return values; it is task
+row bookkeeping for row `0x1c`, not a selected item state field.
+
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:
 

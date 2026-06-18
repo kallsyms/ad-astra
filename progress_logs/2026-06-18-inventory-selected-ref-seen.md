@@ -775,3 +775,54 @@ Interpretation: static adjacency makes `0x0194` an item-family generated
 token worth watching for, but not a hover/seen clear candidate yet. The
 durable packet corpus has zero examples of it, while all observed later
 runtime-key-bearing item interactions remain `0x0193 <runtime-key> 00`.
+
+## Addendum: Generic Task-18 "Seen" Probe Is Not Item Shimmer
+
+Rechecked the old static probe label in `tools/rpcs3_rsp_probe.py`:
+`task18-dispatch-row1c-gate` includes a breakpoint named "generic row dispatch
+marks row seen" at `0x00D26B38`. This name looked relevant to inventory
+shimmer, so I traced its local context before treating it as evidence.
+
+The probe is conditioned on task row `0x1c`, dumps `task+0x470` state and the
+current stride-`0x18` row entry, and is part of a generic task-18 dispatcher,
+not an item-row parser. The v1.24 ELF is available locally as
+`.d1/EBOOT.current.elf`; Ghidra headless and Apple LLVM PowerPC disassembly
+were not available in PATH, but `rasm2` could decode the window directly:
+
+```sh
+rasm2 -d -a ppc -b 64 -e -s 0x00d26a50 <dispatcher-window-hex>
+```
+
+Relevant decoded control flow:
+
+```text
+0x00d26a70: li r27, 1
+0x00d26a74: sld r27, r27, r30
+...
+0x00d26b10: cmpwi cr1, r3, 1
+0x00d26b14: cmpwi r3, 2
+0x00d26b18: bne 0xd26b38
+0x00d26b1c: ld r3, 0x440(r28)
+0x00d26b20: ld r4, 0x448(r28)
+0x00d26b24: or r3, r3, r27
+0x00d26b28: or r4, r4, r27
+0x00d26b2c: std r3, 0x440(r28)
+0x00d26b30: std r4, 0x448(r28)
+...
+0x00d26b38: bne cr1, 0xd26b48
+0x00d26b3c: ld r3, 0x440(r28)
+0x00d26b40: or r3, r3, r27
+0x00d26b44: std r3, 0x440(r28)
+0x00d26b48: addic r30, r30, 1
+0x00d26b4c: addic r31, r31, 0x18
+0x00d26b50: cmpwi r30, 0x2d
+0x00d26b54: blt 0xd26a70
+```
+
+Interpretation: this "seen" is task-dispatch row bookkeeping. Callback return
+`1` sets the row bit in task bitmask `+0x440`; return `2` sets both `+0x440`
+and `+0x448`, matching row-attempt/row-complete style state. It does not point
+at an inventory runtime row, selected-reference entry, hover action, or
+server-controlled item shimmer flag. The inventory positive remains unknown;
+the current packet evidence is still only acquisition/claim bundles and
+`0x0193 <runtime-key> 00` equip/apply movement.

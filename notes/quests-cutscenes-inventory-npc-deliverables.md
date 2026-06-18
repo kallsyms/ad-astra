@@ -272,6 +272,20 @@ dated `progress_logs/` entry.
   `porpoise`, so row `#023` is admissible by itself but not enough for a
   stable Tower/Xander state. The next focused probe is rows `#023..#025`
   together before returning to later suffix windows.
+- Live rows-`#023..#025` probe
+  `.d1/runlogs/xander-state-window84-row23-25-20260618/` then sent the
+  immediate three-row boundary bundle on the Tower activity selected-account
+  connection. The rows are kind `0x02`/body len `5`/tail `a164000000`,
+  kind `0x05`/body len `59`/tail `0000000a5060000cbe00`, and
+  kind `0x1d`/body len `4`/tail `80000010`. The server sent all three
+  token-rewritten pushes (`push_index=3`, `push_count=3`) with no write-side
+  broken pipe. The client then continued through `0x0f` selected-account
+  polls, sent the terminal short kind-`0x15` request
+  (`body=000000`, trailer `00ee0000`), reset by peer, and showed
+  `porpoise`. No `0000c802000000000000` Xander selector appeared. This
+  makes rows `#023..#025` an admitted mini-bundle, not the remaining
+  transport boundary; next probes should move to later suffix windows or a
+  captured-timing replay path.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1329,3 +1343,14 @@ dated `progress_logs/` entry.
   by itself, but not sufficient for a stable Tower/Xander state. Next isolate
   rows `#023..#025` together to test whether the following kind `0x05` and
   kind `0x1d` rows complete the mini-state transition.
+- Live rows-`#023..#025` follow-up
+  `.d1/runlogs/xander-state-window84-row23-25-20260618/` sent the next
+  mini-bundle cleanly at `post-id-0x08-from-27`. The session summary records
+  `push_index=3 push_count=3`, with token-rewritten payload lens `22`, `76`,
+  and `21`. The client did not choose the unique Xander
+  `0000c802000000000000` offer selector; it continued through ordinary
+  kind-`0x0f` polls, hit the short terminal kind-`0x15` request, reset, and
+  displayed `porpoise`. Rows `#023..#025` are therefore admitted together but
+  still not sufficient for visible Xander state. Do not repeat this boundary
+  bundle unchanged; move to later suffix windows or solve captured request
+  timing.

@@ -1773,3 +1773,70 @@ a stable Tower/Xander state and the client eventually porpoises. The next
 boundary probe should send rows `#023..#025` together, then compare whether
 row `#024`/`#025` changes the post-push selected-account poll pattern or moves
 the failure earlier.
+
+## Addendum: Rows 23 Through 25 Live Probe
+
+Ran the follow-up immediate boundary mini-bundle in
+`.d1/runlogs/xander-state-window84-row23-25-20260618/`. The selected rows were
+cut deterministically from the same all-84 pre-Xander connection-20 slice:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 \
+  --match-index-start 23 --match-index-end 25 --summary
+```
+
+Extractor summary:
+
+- `#023`: `17:12:25.050`, frame `77304`, ctx `161`, kind `0x02`,
+  payload len `22`, body len `5`, tail `a164000000`.
+- `#024`: same frame, ctx `162`, kind `0x05`, payload len `76`, body len
+  `59`, tail `0000000a5060000cbe00`.
+- `#025`: `17:12:25.364`, frame `77324`, ctx `163`, kind `0x1d`, payload
+  len `21`, body len `4`, tail `80000010`.
+
+The live wrapper used `--bap-push-trigger post-id-0x08-from-27`,
+`--bap-push-cadence burst`, and selected-account token rewrite. The initial
+Tower automation reached the launch panel but left the cursor off the
+`LAUNCH` button, so the final launch action was done by nudging the left stick
+onto the button and pressing Cross.
+
+Server evidence:
+
+- Activity selected-account BAP connection opened on `127.0.0.1:60648`.
+- At `11:51:27.897`, after live selected-account request context `29`, the
+  server built `push_count=3`:
+  `#1:bap=0x9(selected-account)/len=22`,
+  `#2:bap=0x9(selected-account)/len=76`,
+  `#3:bap=0x9(selected-account)/len=21`.
+- At `11:51:27.900`, the server sent all three token-rewritten pushes,
+  sequences `25..27`, with payload tails
+  `2dc7280000000200000005a164000000`,
+  `15d7f20420000000000a5060000cbe00`, and
+  `6a2dc7280000001d0000000480000010`.
+- There was no write-side broken pipe. The activity session summary records
+  `pushes_sent="#1:bap=0x9(selected-account)/len=22
+  #2:bap=0x9(selected-account)/len=76
+  #3:bap=0x9(selected-account)/len=21" push_index=3 push_count=3`.
+- After the pushes, the selected-account branch continued with ordinary
+  kind-`0x0f` polls through contexts `32..41`, then sent the short terminal
+  kind-`0x15` request at context `42` with body `000000` and trailer
+  `00ee0000`.
+- A targeted log search found no client request containing the unique Xander
+  offer selector `0000c802000000000000`.
+- The final screenshots
+  `.d1/runlogs/xander-state-window84-row23-25-20260618/current-post-push-wait.png`
+  and
+  `.d1/runlogs/xander-state-window84-row23-25-20260618/current-final-before-stop.png`
+  show the `porpoise` "connection to Destiny character servers has been lost"
+  error.
+
+Interpretation: rows `#023..#025` are admitted together and are not the
+remaining write/admission boundary. They still do not make the client choose
+the captured Xander `c802` offer branch or produce a stable Tower/Xander
+visible state at this early replay timing. The next useful probes should move
+to later suffix windows from the all-84 slice, or solve the replay timing path
+so the live selected-account stream reaches the captured
+`post-id-0x08-52+` selector region.

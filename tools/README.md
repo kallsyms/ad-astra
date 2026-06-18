@@ -459,6 +459,20 @@ variable for a direct `d1-server` run. Replaying a full captured p4
 progression bundle verbatim is a transport test unless the captured state is
 known to match the currently selected character.
 
+For selected-account window probes, the same extractor can filter by connection
+index, clock window, selected-account response kind, and emit one
+comma-separated list for `-bap-push-hex`:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:58.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --join
+```
+
+Use `--all` to print each matching entry with metadata instead of failing on a
+multi-match window, and `--max-count N` to trim an ordered match set.
+
 For the Moon fly-in cutscene negative control, the cutscene-time server frame
 from `20260616-172247` is selected-account BAP `0x09` frame order `459`; the
 following selected-account poll is activity-connection BAP `0x08` index `39`.
@@ -546,6 +560,24 @@ sudo python3 tools/ps3_custom_server_capture.py \
   --bap-push-rewrite-selected-account-token \
   --bap-push-trigger post-id-0x08-52
 ```
+
+For the focused larger pre-selector window tested on 2026-06-18, generate the
+16-row bundle directly:
+
+```sh
+XANDER_WINDOW=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --start 17:12:58.6 --end 17:13:04.3 \
+    --conn-index 20 --id 0x09 --selected-account-kind 0x05 --join
+)
+```
+
+Run `.d1/runlogs/xander-state-window16-pertrigger-20260618/` sent all 16
+token-rewritten rows with `post-id-0x08-from-40` and `per-trigger` cadence, but
+the client did not emit the Xander `0000c802000000000000` selector and stayed
+in ship/loading. Treat that as a negative for this early-timed focused window,
+not as a reason to drop earlier/broader selected-account state probes.
 
 `tools/analyze_selected_account_offers.py` groups selected-account `0x15`
 query/offer selector requests with the preceding same-connection server rows

@@ -915,3 +915,60 @@ selected-account world state generally. The next useful Xander probe is either
 a larger selected-account world-state window before the Xander selector, or a
 captured-timing replay path that reaches the real `post-id-0x08-52+` region
 before injecting the same rows.
+
+## Addendum: Focused 16-Row Pre-Selector Window Probe
+
+Updated `tools/extract_bap_push_hex.py` so it can extract ordered push bundles
+by connection index, clock window, selected-account response kind, and
+comma-joined output:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:58.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --join
+```
+
+That command returns 16 selected-account `0x09`/kind-`0x05` rows from the
+focused pre-Xander window. It includes the prior three-row candidates:
+
+- frame `79358`, tail `029418000344d0`;
+- frame `79542`, tail `02941800034670`;
+- frame `79684`, tail `029418000347e0`.
+
+Live run directory:
+`.d1/runlogs/xander-state-window16-pertrigger-20260618/`.
+
+This wrapper-managed RPCS3 run used `--stun-listen-ip 127.0.0.2`,
+`tools/input_examples/select_titan_tower_launch_panel.yml`, trigger
+`post-id-0x08-from-40`, cadence `per-trigger`, and selected-account token
+rewriting. The flow summary completed with `status: ok`; screenshots show
+orbit/ship travel, not Tower or vendor UI.
+
+The activity selected-account stream built the 16-packet push plan at
+`07:46:01.652` and sent all 16 token-rewritten rows before teardown. The
+session summary for remote `127.0.0.1:56721` reports:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=57 #2:bap=0x9(selected-account)/len=76 #3:bap=0x9(selected-account)/len=79 #4:bap=0x9(selected-account)/len=57 #5:bap=0x9(selected-account)/len=62 #6:bap=0x9(selected-account)/len=57 #7:bap=0x9(selected-account)/len=76 #8:bap=0x9(selected-account)/len=79 #9:bap=0x9(selected-account)/len=91 #10:bap=0x9(selected-account)/len=57 #11:bap=0x9(selected-account)/len=57 #12:bap=0x9(selected-account)/len=71 #13:bap=0x9(selected-account)/len=76 #14:bap=0x9(selected-account)/len=83 #15:bap=0x9(selected-account)/len=64 #16:bap=0x9(selected-account)/len=79" push_index=16 push_count=16
+```
+
+Post-push checks:
+
+- no selected-account request body contained the Xander
+  `0000c802000000000000` selector;
+- the activity stream continued repeated kind-`0x0f` polls through context
+  `67`, then sent only a short kind-`0x15` body `000000` with trailer
+  `00ee0000`;
+- the main connection later emitted `0xab` application-wrapper/report payloads
+  and disconnected;
+- the latest screenshots remained in orbit/ship/loading, so there is no
+  visible Xander affordance proof.
+
+Interpretation: the focused 16-row world-state window is packet-admitted and
+reproducible, but it is still not sufficient at this early replay timing to
+make the client choose the Xander `c802` offer branch or show a Tower/vendor
+quest affordance. The next useful Xander tests are either a larger/earlier
+selected-account world-state slice, or a capture-faithful replay path that
+reaches the real captured selector timing before injecting the same window and
+frame-`79696` materializer.

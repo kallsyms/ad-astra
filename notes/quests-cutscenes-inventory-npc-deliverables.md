@@ -165,8 +165,16 @@ dated `progress_logs/` entry.
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and
   `post-id-0x08-40`, the server sent all three token-rewritten `0x09` rows
   before teardown. The client stayed in ship/loading and did not prove a
-  visible Xander affordance, so the next probe is a larger world-state window
-  or pairing with the frame-`79696` offer materializer.
+  visible Xander affordance.
+- Xander follow-up has now tested both frame-`79696` materializer pairing and
+  a focused 16-row pre-selector selected-account world-state window extracted
+  from `17:12:58.6..17:13:04.3`. Both paths were packet-admitted with live
+  selected-account token rewrite. The 16-row run
+  `.d1/runlogs/xander-state-window16-pertrigger-20260618/` sent all rows
+  (`push_index=16`, `push_count=16`), but the client did not emit the unique
+  `0000c802000000000000` Xander offer selector and screenshots remained in
+  orbit/ship/loading. Treat this as a negative for that early-timed focused
+  window, not for earlier/larger Tower selected-account state generally.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1052,8 +1060,19 @@ dated `progress_logs/` entry.
   early-selected-account materializer injection a negative result for visible
   proof, not a proof that Xander's marker is unrelated to selected-account
   world state.
+- A focused larger-window probe is now also negative for visible proof at the
+  early replay timing. `tools/extract_bap_push_hex.py --start 17:12:58.6
+  --end 17:13:04.3 --conn-index 20 --id 0x09 --selected-account-kind 0x05
+  --join` extracts 16 ordered selected-account kind-`0x05` rows before the
+  Xander selector, including the prior three-row tails `029418000344d0`,
+  `02941800034670`, and `029418000347e0`. Live run
+  `.d1/runlogs/xander-state-window16-pertrigger-20260618/` sent all 16
+  token-rewritten rows (`push_index=16 push_count=16`), but the activity stream
+  continued repeated kind-`0x0f` polling and ended with only the short kind
+  `0x15` body `000000`, trailer `00ee0000`. It did not emit the unique
+  `0000c802000000000000` selector, and screenshots stayed in orbit/ship/loading.
 - Current status: the Xander candidate row set and materializer are
   packet-admitted, but the visible quest-marker state remains unproven. The next
-  useful probe is a larger pre-Xander selected-account world-state window, or a
-  captured-timing replay path that reaches the real `post-id-0x08-52+`
-  selector region before injecting the same rows.
+  useful probe is an earlier/broader pre-Xander selected-account world-state
+  slice, or a captured-timing replay path that reaches the real
+  `post-id-0x08-52+` selector region before injecting the same rows.

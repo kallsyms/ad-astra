@@ -1895,3 +1895,69 @@ replay timing. The remaining untested suffix from the all-84 slice is
 `#058..#084`, which includes the strict 17-row Xander pre-selector lookback;
 otherwise the next path is captured-timing replay compatibility rather than
 more repeats of already admitted windows.
+
+## Addendum: Suffix Rows 58 Through 84 Live Probe
+
+Ran the final late-window suffix isolation probe in
+`.d1/runlogs/xander-state-window84-suffix58-84-pertrigger-20260618/`. The rows
+were cut deterministically from the same all-84 connection-20 selected-account
+window:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 \
+  --match-index-start 58 --match-index-end 84 --summary
+```
+
+Extractor summary:
+
+- `matches=27`, `total_payload_bytes=1830`.
+- All rows are server-to-client BAP `0x09` selected-account rows with
+  selected-account response kind `0x05`.
+- The selected window starts at all-84 row `#058` (`17:12:46.151`, frame
+  `78572`, ctx `196`, payload len `57`, tail
+  `000000014a0c00019e40`) and ends at row `#084` (`17:13:04.261`, frame
+  `79684`, ctx `222`, payload len `79`, tail
+  `000000029418000347e0`).
+- The strict captured Xander pre-selector lookback is contained inside this
+  suffix as rows `#068..#084` from `17:12:56.9..17:13:04.3`.
+
+The live wrapper used `--bap-push-trigger post-id-0x08-from-27`,
+`--bap-push-cadence per-trigger`, and selected-account token rewrite. Character
+selection again needed manual intervention after the screenshot-guided flow
+stalled, but the orbit-to-Tower launch used
+`tools/input_examples/orbit_launch_tower.yml --full-screen`.
+
+Server evidence:
+
+- Activity selected-account BAP connection opened on `127.0.0.1:61342`.
+- At `12:29:55.944`, after live selected-account request context `29`, the
+  server built `push_count=27` with payload lens
+  `57,61,60,57,61,62,61,61,62,70,97,57,76,79,57,62,57,76,79,91,57,57,71,76,83,64,79`.
+- The server sent all 27 token-rewritten selected-account `0x09` pushes,
+  sequences `25..51`. The first payload tail was
+  `02bafe408400000000014a0c00019e40`; the last was
+  `0575fc810800000000029418000347e0`.
+- The selected-account session summary records all rows in `pushes_sent` with
+  `push_index=27 push_count=27`.
+- During the push stream the client sent a selected-account kind `0x2f` request
+  at context `44`; after the pushes it continued through ordinary polls, then
+  sent the terminal short kind `0x15` request at context `72` with body
+  `000000` and trailer `00ee0000`.
+- A targeted log search found no client request containing the unique Xander
+  offer selector `0000c802000000000000`.
+- The final screenshot
+  `.d1/runlogs/xander-state-window84-suffix58-84-pertrigger-20260618/current-final-before-stop.png`
+  shows the `porpoise` "connection to Destiny character servers has been lost"
+  error.
+
+Interpretation: rows `#058..#084` are admissible as a complete late suffix,
+including the strict 17-row pre-Xander lookback and the final frame-`79684`
+candidate row. They still do not make the client choose the captured Xander
+`c802` offer branch or produce a stable Tower/Xander visible state at early
+replay timing. Simple suffix isolation has now covered the practical row bands
+around the all-84 slice (`#015..#034`, `#023`, `#023..#025`, `#035..#057`,
+and `#058..#084`); the next Xander path should be captured-timing replay
+compatibility or a true Tower world-state decode.

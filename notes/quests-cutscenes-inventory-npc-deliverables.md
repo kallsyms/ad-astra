@@ -297,6 +297,17 @@ dated `progress_logs/` entry.
   `#035..#057` suffix admissible but still insufficient for visible Xander
   state at early replay timing; remaining Xander probes should target the
   late `#058..#084` suffix or solve captured-timing replay divergence.
+- Live Xander suffix isolation
+  `.d1/runlogs/xander-state-window84-suffix58-84-pertrigger-20260618/`
+  then sent all 27 late suffix rows from the same all-84 window, including the
+  strict 17-row pre-Xander lookback `#068..#084` and final frame `79684` tail
+  `029418000347e0`. The server built `push_count=27`, sent every
+  token-rewritten selected-account `0x09` push (`push_index=27`,
+  `push_count=27`), and the client again ended at `porpoise` without emitting
+  the unique `0000c802000000000000` Xander selector. This exhausts the simple
+  suffix/admission probes for the practical all-84 bands; the next Xander path
+  should be captured-timing replay compatibility or actual Tower world-state
+  decoding, not another unchanged suffix replay.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1365,3 +1376,15 @@ dated `progress_logs/` entry.
   still not sufficient for visible Xander state. Do not repeat this boundary
   bundle unchanged; move to later suffix windows or solve captured request
   timing.
+- Live suffix follow-ups
+  `.d1/runlogs/xander-state-window84-suffix35-57-pertrigger-20260618/` and
+  `.d1/runlogs/xander-state-window84-suffix58-84-pertrigger-20260618/` admitted
+  the remaining practical all-84 suffix bands at `post-id-0x08-from-27`. The
+  `#035..#057` run sent all 23 kind-`0x05` rows (`push_index=23`,
+  `push_count=23`); the `#058..#084` run sent all 27 selected-account rows
+  (`push_index=27`, `push_count=27`), including strict lookback rows
+  `#068..#084` and final frame `79684` tail `029418000347e0`. Neither run made
+  the client emit the unique Xander `0000c802000000000000` selector; both ended
+  in the normal short kind-`0x15`/`00ee0000` terminal path and `porpoise`.
+  Further Xander work should switch to captured-timing replay compatibility or
+  state decoding rather than repeating suffix replay.

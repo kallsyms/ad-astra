@@ -241,9 +241,12 @@ with metadata `-/1/-` and adjacent slot `43` with `-/98/-`. Similarly,
 `0x60000019d5b19e20` enters slot `85` as kind `0x8164`, key
 `0x60000019d5b19e20`, metadata `1/96/-`; later `0x0193` updates slot `85`
 with `-/5/-` and adjacent slot `84` with `-/96/-`. Treat this as equipment
-slot/container movement evidence. `entry.2 = 1` is a current new/shimmer
-candidate because it is present on creation entries, but the equip responses do
-not prove a clear.
+slot/container movement evidence. Later full-snapshot and corpus scans now
+falsify `entry.2 = 1` as a standalone persistent new/shimmer bit: the
+created-then-equipped controls still carry `entry.2 = 1`, and every later
+client key hit across durable captures is the known `0x0193 <runtime-key> 00`
+equip/apply shape. Treat `entry.2` as selected-reference/acquisition-present
+state until UI proof or a true hover-only capture isolates the real clear.
 
 The May 29 settings and gameplay captures reinforce that these row bodies are
 small schema-directed deltas, not protobuf messages. A helmet toggle produced

@@ -1097,6 +1097,13 @@ dated `progress_logs/` entry.
   Sterling-created rows have no selected-summary key-table hits. This supports
   interpreting `0x0193` as equip/apply/container state reflected in the
   selected-character summary table, not as a persistent new/shimmer clear.
+- Corpus scanning with `tools/find_inventory_seen_candidates.py` extends that
+  negative across all durable decrypted BAP captures. The scanner finds 24
+  created selected item rows in the `0x8000..0x95ff` item range; 10 later have
+  client-to-server key-bearing payloads, and every one is the known
+  `0x0193 <runtime-key> 00` equip/apply shape. There are zero repeated or
+  non-`0x0193` key-bearing candidates for a hover/inspect seen clear in the
+  tracked corpus.
 - The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
   is the reusable UI path for shimmer proof. It selects the Titan, opens the
   inventory with Start, moves to the primary weapon slot, captures the hover

@@ -949,3 +949,44 @@ does not contain a later key-bearing clear. The next hover/shimmer capture
 should run the `generated-request-builder-v124` RPCS3 probe, which now has
 breakpoints for `0x0192..0x0195` token loads/submits plus the item action-code
 `5` and `6` callsites.
+
+## Addendum: Invalid Live `0x0194` RSP Probe
+
+Attempted the live follow-up with the current local server and RPCS3 default
+boot ELF, arming only the generated item-family breakpoints and the item
+action-code `5`/`6` callsites:
+
+```text
+0x00471ca4  token 0x0193 load
+0x00471d90  token 0x0193 submit-side site
+0x00471f0c  token 0x0194 load
+0x00471ff8  token 0x0194 submit-side site
+0x007e167c  action code 5 -> 0x0193 call
+0x007e1698  action code 6 -> 0x0194 call
+```
+
+The probe connected to RPCS3's GDB stub and inserted the breakpoints, but
+RPCS3 closed the remote connection immediately after continue. The emulator
+then exited before the inventory input flow could run:
+
+```text
+remote closed during continue: remote closed while reading
+```
+
+The server trace for the run was still zero bytes, and the screenshot captured
+after the close was the host desktop rather than a Destiny frame. RPCS3's logs
+show multiple SPU segfaults followed by:
+
+```text
+Verification failed (object: 0x0)
+.../rpcs3/util/atomic.cpp:479[:3] in cond_free(...)
+Build: 0.0.40-19351-c61cc7e5 Alpha | master | local_build
+```
+
+Interpretation: this run is invalid for item behavior. It provides no evidence
+that hover/inspect emits or does not emit `0x0194`, because the client crashed
+before the UI path and before any useful BAP traffic. The static `0x0194`
+action-code lead remains open, but the current RSP breakpoint placement is too
+unstable to use as-is; the next live probe should either arm later after the
+inventory screen is already loaded, use a single one-shot breakpoint, or rely
+on packet/UI capture without the GDB/RSP breakpoints.

@@ -1127,6 +1127,14 @@ dated `progress_logs/` entry.
   unobserved item-key action, but it is still not a proven hover/seen clear:
   no durable capture sends `0x0194`, and the Sterling window has no later
   key-bearing clear.
+- A live `0x0194` RSP follow-up was invalid. The probe armed only the current
+  item-family breakpoints and item action-code `5`/`6` callsites, but RPCS3
+  closed the GDB/RSP connection immediately after continue and exited with SPU
+  segfaults plus `cond_free` verification failure before the inventory flow or
+  any BAP trace. Do not count that run as evidence for or against hover/inspect
+  behavior; the static `0x0194` lead remains open, and the next live probe
+  should arm later, use a narrower one-shot breakpoint, or capture packet/UI
+  behavior without RSP breakpoints.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window

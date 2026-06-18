@@ -94,6 +94,29 @@ No current evidence was found of an active RPCS3 static-function hook,
 debugger-mode game-code hook, or diagnostic EBOOT being used by the default
 Destiny boot path.
 
+## Addendum: RSP Breakpoint Crash During Inventory Probe
+
+A later inventory `0x0194` live probe used the same default boot ELF and local
+server, but armed GDB/RSP breakpoints for the generated item-family wrappers
+before exercising the inventory UI. RPCS3 closed the remote connection
+immediately after continue and then exited before any useful BAP traffic was
+written; the run trace
+`.d1/runlogs/inventory-0194-action-probe-20260618/decrypted_bap.jsonl` stayed
+empty.
+
+The RPCS3 log shows SPU segfaults followed by:
+
+```text
+Verification failed (object: 0x0)
+.../rpcs3/util/atomic.cpp:479[:3] in cond_free(...)
+Build: 0.0.40-19351-c61cc7e5 Alpha | master | local_build
+```
+
+Interpretation: this is evidence that the current RSP breakpoint probe can
+destabilize the custom RPCS3 process when armed early. It is not evidence of a
+bad game ELF, active diagnostic EBOOT, or bad server packet: the BAP trace was
+zero bytes and the client never reached the inventory exercise.
+
 ## Patch Database
 
 RPCS3's global patch catalogue contains the public Destiny 1.24 `HTTPS Bypass`

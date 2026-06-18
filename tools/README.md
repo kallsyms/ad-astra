@@ -640,6 +640,11 @@ uv run tools/rpcs3ctl.py flow tools/input_examples/flow_example.yml
 uv run tools/rpcs3ctl.py flow my-flow.yml --output-dir .d1/runlogs/flow-review
 ```
 
+`tools/input_examples/create_titan_defaults.yml` drives the v2 character-create
+path from title screen to a default Titan and asserts the Mars intro cinematic
+as success. It expects a visible RPCS3 window, a running v2 server, and a
+fresh/no-character DB so the create slot is available.
+
 Flow scripts use the inline `uv` dependencies in `tools/rpcs3ctl.py` for
 `PyYAML` and `Pillow`. They are meant for deterministic menu automation with
 screen feedback rather than blind sleeps. Relative paths in a flow are resolved
@@ -847,6 +852,10 @@ show places where both server paths diverge from gold in different ways.
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,
 schema decode call state, and target resource rows.
+
+For headless Ghidra range dumps, use `tools/GhidraDumpRange.java` from a Ghidra
+script path. This exists because Ghidra 12 headless may reject Python scripts
+when it was not started with PyGhidra.
 
 Do not use `tools/patch_eboot.py --patch-bap-world-goal-markers` right now.
 The current world-controller-goal-data marker trampoline crashed before

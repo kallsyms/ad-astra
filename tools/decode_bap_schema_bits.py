@@ -13,6 +13,9 @@ from analyze_bap7b_capture import parse_bap7b_payload
 from resolve_bap7b_descriptors import (
     INLINE_SCHEMA_FIELD_ENTRY_OFFSET,
     INLINE_SCHEMA_FIELD_ENTRY_SIZE,
+    SCHEMA_FIELD_ENTRY_OFFSET,
+    SCHEMA_FIELD_ENTRY_SIZE,
+    SCHEMA_LAYOUT_LEGACY,
     SCHEMA_LAYOUT_INLINE124,
     ElfImageClient,
     logical32,
@@ -77,30 +80,50 @@ def scalar_type_name(type_id: int) -> str:
     }.get(type_id, f"type{type_id}")
 
 
-def read_inline_fields(client: ElfImageClient, root: int) -> list[Field]:
+def read_fields(client: ElfImageClient, root: int) -> list[Field]:
     layout = schema_root_layout(client, root)
-    if layout != SCHEMA_LAYOUT_INLINE124:
-        raise ValueError(f"only inline124 schema roots are supported, got {layout}")
     field_count, _handle, _stride, _bit_span, _extra = read_schema_header(client, root, layout)
     out: list[Field] = []
     for index in range(field_count):
-        entry = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET + index * INLINE_SCHEMA_FIELD_ENTRY_SIZE
-        type_word = client.read("read32", entry + 0x04)
-        out.append(
-            Field(
-                index=index,
-                type_id=(type_word >> 24) & 0xFF,
-                has_presence=(type_word & 0x00010000) != 0,
-                nested_handle=client.read("read32", entry + 0x08),
-                aux0=client.read("read32", entry + 0x0C),
-                bit_width=client.read("read32", entry + 0x10),
-                aux1=client.read("read32", entry + 0x14),
-                aux2=client.read("read32", entry + 0x18),
-                object_offset=client.read("read32", entry + 0x1C),
-                bit_or_hash=client.read("read32", entry + 0x20),
-                tag=client.read("read32", entry + 0x24),
+        if layout == SCHEMA_LAYOUT_INLINE124:
+            entry = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET + index * INLINE_SCHEMA_FIELD_ENTRY_SIZE
+            type_word = client.read("read32", entry + 0x04)
+            out.append(
+                Field(
+                    index=index,
+                    type_id=(type_word >> 24) & 0xFF,
+                    has_presence=(type_word & 0x00010000) != 0,
+                    nested_handle=client.read("read32", entry + 0x08),
+                    aux0=client.read("read32", entry + 0x0C),
+                    bit_width=client.read("read32", entry + 0x10),
+                    aux1=client.read("read32", entry + 0x14),
+                    aux2=client.read("read32", entry + 0x18),
+                    object_offset=client.read("read32", entry + 0x1C),
+                    bit_or_hash=client.read("read32", entry + 0x20),
+                    tag=client.read("read32", entry + 0x24),
+                )
             )
-        )
+            continue
+        if layout == SCHEMA_LAYOUT_LEGACY:
+            entry = root + SCHEMA_FIELD_ENTRY_OFFSET + index * SCHEMA_FIELD_ENTRY_SIZE
+            type_word = client.read("read32", entry + 0x10)
+            out.append(
+                Field(
+                    index=index,
+                    type_id=(type_word >> 24) & 0xFF,
+                    has_presence=(type_word & 0x00010000) != 0,
+                    nested_handle=client.read("read32", entry + 0x14),
+                    aux0=client.read("read32", entry + 0x18),
+                    bit_width=client.read("read32", entry + 0x1C),
+                    aux1=client.read("read32", entry + 0x20),
+                    aux2=client.read("read32", entry + 0x24),
+                    object_offset=client.read("read32", entry + 0x00),
+                    bit_or_hash=client.read("read32", entry + 0x04),
+                    tag=client.read("read32", entry + 0x08),
+                )
+            )
+            continue
+        raise ValueError(f"unsupported schema layout {layout}")
     return out
 
 
@@ -125,21 +148,21 @@ def decode_schema(
     layout = schema_root_layout(client, root)
     field_count, resolved_handle, stride, bit_span, extra = read_schema_header(client, root, layout)
     indent = "  " * depth
-    print(
-        f"{indent}{path}: handle=0x{resolved_handle:08x} root=0x{root:08x} "
-        f"{label} fields={field_count} stride=0x{stride:x} "
-        f"bit_span=0x{bit_span:x} extra=0x{extra:x} start_bit=0x{reader.nbit:x}"
-    )
-    if depth >= max_depth:
-        print(f"{indent}  <max depth reached>")
-        return
+    visible = depth <= max_depth
+    if visible:
+        print(
+            f"{indent}{path}: handle=0x{resolved_handle:08x} root=0x{root:08x} "
+            f"{label} fields={field_count} stride=0x{stride:x} "
+            f"bit_span=0x{bit_span:x} extra=0x{extra:x} start_bit=0x{reader.nbit:x}"
+        )
     key = (root, path)
     if key in seen:
-        print(f"{indent}  <recursive schema path suppressed>")
+        if visible:
+            print(f"{indent}  <recursive schema path suppressed>")
         return
     seen.add(key)
 
-    for field in read_inline_fields(client, root):
+    for field in read_fields(client, root):
         field_path = f"{path}.{field.index}"
         present = True
         presence_bit = None
@@ -149,17 +172,19 @@ def decode_schema(
                 presence_bit = reader.read_bit()
                 present = presence_bit != 0
         except EOFError as exc:
-            print(f"{indent}  {field_path}: EOF reading presence ({exc})")
+            if visible:
+                print(f"{indent}  {field_path}: EOF reading presence ({exc})")
             return
 
         presence_text = ""
         if field.has_presence:
             presence_text = f" presence={presence_bit}"
         if not present:
-            print(
-                f"{indent}  {field_path}: absent off=0x{field.object_offset:x} "
-                f"tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
-            )
+            if visible:
+                print(
+                    f"{indent}  {field_path}: absent off=0x{field.object_offset:x} "
+                    f"tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                )
             continue
 
         type_name = scalar_type_name(field.type_id)
@@ -171,10 +196,11 @@ def decode_schema(
 
         try:
             if field.type_id == 1:
-                print(
-                    f"{indent}  {field_path}: nested handle=0x{field.nested_handle:08x} "
-                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
-                )
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: nested handle=0x{field.nested_handle:08x} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
                 decode_schema(
                     client,
                     reader,
@@ -185,20 +211,23 @@ def decode_schema(
                     seen=seen,
                 )
             elif field.bit_width == 0:
-                print(
-                    f"{indent}  {field_path}: {type_name} width=0 undecoded "
-                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text} "
-                    f"aux=0x{field.aux0:x}/0x{field.aux1:x}/0x{field.aux2:x}"
-                )
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: {type_name} width=0 undecoded "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text} "
+                        f"aux=0x{field.aux0:x}/0x{field.aux1:x}/0x{field.aux2:x}"
+                    )
             else:
                 value = reader.read_uint(field.bit_width)
-                print(
-                    f"{indent}  {field_path}: {type_name} width={field.bit_width} "
-                    f"value=0x{value:x}{signed_bias_note(value, field)} "
-                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
-                )
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: {type_name} width={field.bit_width} "
+                        f"value=0x{value:x}{signed_bias_note(value, field)} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
         except EOFError as exc:
-            print(f"{indent}  {field_path}: EOF reading {type_name} ({exc})")
+            if visible:
+                print(f"{indent}  {field_path}: EOF reading {type_name} ({exc})")
             return
 
 
@@ -220,6 +249,7 @@ def iter_capture_payloads(
     path: Path,
     contexts: set[int] | None,
     child_tokens: set[int] | None,
+    child_keys: set[int] | None,
 ) -> Iterable[tuple[int, int, int, str, bytes]]:
     with path.open("r", encoding="utf-8") as fh:
         for line in fh:
@@ -241,6 +271,8 @@ def iter_capture_payloads(
                 for child in parent.children:
                     if child_tokens is not None and child.token not in child_tokens:
                         continue
+                    if child_keys is not None and child.key not in child_keys:
+                        continue
                     yield (
                         context,
                         parent.parent_type,
@@ -259,6 +291,7 @@ def main() -> None:
     parser.add_argument("--jsonl", type=Path)
     parser.add_argument("--context", action="append", type=parse_int)
     parser.add_argument("--child-token", action="append", type=parse_int)
+    parser.add_argument("--child-key", action="append", type=parse_int)
     parser.add_argument("--max-depth", type=int, default=3)
     parser.add_argument("--full-body", action="store_true", help="print full child-body hex in labels")
     args = parser.parse_args()
@@ -273,7 +306,8 @@ def main() -> None:
     if args.jsonl:
         contexts = set(args.context) if args.context else None
         child_tokens = set(args.child_token) if args.child_token else None
-        for context, parent_type, sequence, child, body in iter_capture_payloads(args.jsonl, contexts, child_tokens):
+        child_keys = set(args.child_key) if args.child_key else None
+        for context, parent_type, sequence, child, body in iter_capture_payloads(args.jsonl, contexts, child_tokens, child_keys):
             payloads.append(
                 (
                     f"ctx={context} parent_type={parent_type} seq=0x{sequence:x} child={child}",

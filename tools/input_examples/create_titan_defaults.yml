@@ -1,0 +1,131 @@
+name: create-titan-defaults
+
+# Drives the successful v2 character-creation path from the Destiny title
+# screen through the default Titan appearance submit. Reference screenshots are
+# from .d1/runlogs/v2-rpcs3-20260614-create3, the first validated Titan create
+# run that reached the Mars intro cinematic and emitted generated token 0x01f5.
+#
+# Assumptions:
+# - RPCS3 is already running Destiny at the title screen.
+# - The v2 server is running against a fresh/no-character DB, so the create slot
+#   is present on character select.
+# - The game window is visible and roughly the same size as the reference run.
+
+defaults:
+  timeout: 180
+  screenshot_interval: 1.0
+  similarity_threshold: 0.90
+  pad_clear_on_exit: true
+
+steps:
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-boot-wait.png
+      region: {x: 520, y: 520, width: 260, height: 70}
+      threshold: 0.90
+      timeout: 240
+      interval: 1.0
+
+  - press:
+      button: cross
+      duration: 0.12
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-preparing-wait.png
+      region: {x: 730, y: 300, width: 380, height: 220}
+      threshold: 0.86
+      timeout: 360
+      interval: 1.0
+
+  - wait: 0.50
+
+  # Minimal trace-collapsed move from the default character-select cursor to the
+  # create slot. The following image gate confirms "Create New Guardian" before
+  # pressing cross.
+  - stick:
+      stick: left
+      x: 0.30
+      y: 0.04
+      duration: 0.40
+
+  - stick:
+      stick: left
+      x: 0.55
+      y: 0.55
+      duration: 0.22
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-create-click-attempt.png
+      region: {x: 720, y: 315, width: 430, height: 165}
+      threshold: 0.78
+      timeout: 5
+      interval: 0.5
+
+  - press:
+      button: cross
+      duration: 0.12
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/class-select.png
+      region: {x: 610, y: 190, width: 540, height: 410}
+      threshold: 0.86
+      timeout: 60
+      interval: 1.0
+
+  - stick:
+      stick: left
+      x: 0.55
+      y: 0.05
+      duration: 0.45
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-titan-nudge1.png
+      region: {x: 585, y: 250, width: 340, height: 230}
+      threshold: 0.78
+      timeout: 5
+      interval: 0.5
+
+  - press:
+      button: cross
+      duration: 0.12
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-class-selected.png
+      region: {x: 660, y: 210, width: 260, height: 450}
+      threshold: 0.84
+      timeout: 60
+      interval: 1.0
+
+  # Submit the default appearance. The final short nudge and cross are the
+  # successful live sequence from v2-rpcs3-20260614-create3.
+  - stick:
+      stick: left
+      x: 0.35
+      y: 0.65
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: 0.35
+      y: 0.90
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: 0.20
+      y: 0.85
+      duration: 0.25
+
+  - wait: 0.15
+
+  - press:
+      button: cross
+      duration: 0.12
+
+  - wait_image:
+      image: ../../.d1/runlogs/v2-rpcs3-20260614-create3/after-finish-press.png
+      region: {x: 120, y: 120, width: 1040, height: 540}
+      threshold: 0.72
+      timeout: 90
+      interval: 1.0
+
+  - screenshot: ../../.d1/runlogs/create-titan-defaults-after-create.png

@@ -1331,6 +1331,15 @@ def dump_bap7b_child_apply(s: Snapshot) -> None:
             f"  late child state class={regs[29]} schema_handle=0x{regs[30]:08x} "
             f"row=0x{regs[28]:08x} child_key=0x{regs[27]:016x} stride=0x{regs[26]:x}"
         )
+        row_ptr = regs[28]
+        stride = regs[26]
+        if not invalid_ptr(row_ptr):
+            row_len = 0x180
+            if 0 < stride < row_len:
+                row_len = stride
+            hexdump("  decoded-row", row_ptr, s.mem(row_ptr, row_len))
+            if row_len < 0x180:
+                hexdump("  decoded-row-head-plus", row_ptr, s.mem(row_ptr, 0x180))
     if base_pc == 0x0041BACC:
         print(f"  class_lookup_result=0x{regs[3]:08x}")
     if not invalid_ptr(payload_ptr):
@@ -1429,6 +1438,216 @@ def dump_raw_producer(s: Snapshot) -> None:
         hexdump(f"  stack+0x{offset:x}", stack + offset, s.mem(stack + offset, 0x40))
 
     dump_account_globals(s)
+
+
+def director_low_alias(addr: int) -> int:
+    addr &= 0xFFFFFFFF
+    if 0x80000000 <= addr <= 0x80FFFFFF:
+        return (addr - 0x7F000000) & 0xFFFFFFFF
+    return addr
+
+
+def director_mem(s: Snapshot, addr: int, length: int) -> bytes:
+    alias = director_low_alias(addr)
+    if invalid_ptr(alias) or alias < 0x10000:
+        return b""
+    return s.mem(alias, length)
+
+
+def director_read8(s: Snapshot, addr: int) -> int:
+    data = director_mem(s, addr, 1)
+    return data[0] if data else 0
+
+
+def director_read16(s: Snapshot, addr: int) -> int:
+    return be16(director_mem(s, addr, 2))
+
+
+def director_read32(s: Snapshot, addr: int) -> int:
+    return be32(director_mem(s, addr, 4))
+
+
+def director_hexdump(s: Snapshot, label: str, addr: int, length: int) -> None:
+    alias = director_low_alias(addr)
+    data = director_mem(s, addr, length)
+    if not data:
+        print(f"  {label}=0x{addr:08x} alias=0x{alias:08x} unreadable len=0x{length:x}")
+        return
+    suffix = "" if alias == (addr & 0xFFFFFFFF) else f" alias=0x{alias:08x}"
+    hexdump(f"  {label}{suffix}", alias, data)
+
+
+def dump_director_selected_object(s: Snapshot, selected: int, label: str) -> None:
+    selected = director_low_alias(selected)
+    if invalid_ptr(selected) or selected < 0x10000:
+        print(f"  {label}=0x{selected:08x} invalid")
+        return
+
+    flags = director_read16(s, selected + 0x128)
+    state = director_read32(s, selected + 0x8A0)
+    dyn = selected + 0xBB8
+    table = dyn + 8
+    print(
+        f"  {label}=0x{selected:08x} flags_0x128=0x{flags:04x} "
+        f"selected_bit={(flags & 0x100) != 0} state_0x8a0=0x{state:08x} "
+        f"dyn=0x{dyn:08x} table=0x{table:08x}"
+    )
+    director_hexdump(s, f"{label}+0x120", selected + 0x120, 0x30)
+    director_hexdump(s, f"{label}+0x8a0", selected + 0x8A0, 0x60)
+    director_hexdump(s, f"{label}+0xbb8", dyn, 0x80)
+
+    print(f"  {label} director dynamic slots:")
+    nonzero = 0
+    for index in range(20):
+        slot = table + index * 0x250
+        status = director_read8(s, slot + 0x250)
+        selector_head = director_mem(s, slot + 8, 0x20)
+        selector_words = [be32(selector_head, off) for off in range(0, min(len(selector_head), 0x10), 4)]
+        if status or index < 4:
+            print(
+                f"    slot={index:02d} base=0x{slot:08x} status=0x{status:02x} "
+                f"selector_words={' '.join(f'0x{word:08x}' for word in selector_words)}"
+            )
+        if status:
+            nonzero += 1
+            director_hexdump(s, f"{label}.slot{index:02d}", slot, 0x80)
+    print(f"  {label} nonzero_dynamic_status_slots={nonzero}")
+
+
+def dump_director_selected_object_v124(s: Snapshot, selected: int, label: str) -> None:
+    selected = director_low_alias(selected)
+    if invalid_ptr(selected) or selected < 0x10000:
+        print(f"  {label}=0x{selected:08x} invalid")
+        return
+
+    flags = director_read16(s, selected + 0x128)
+    count = director_read32(s, selected + 0x770)
+    print(
+        f"  {label}=0x{selected:08x} flags_0x128=0x{flags:04x} "
+        f"bits materialized={(flags & 0x2) != 0} ready4={(flags & 0x4) != 0} "
+        f"director_count_0x770=0x{count:08x}"
+    )
+    director_hexdump(s, f"{label}+0x120", selected + 0x120, 0x30)
+    director_hexdump(s, f"{label}+0x770", selected + 0x770, 0x328)
+    director_hexdump(s, f"{label}+0xa98", selected + 0xA98, 0x40)
+
+    entry_base = selected + 0x778
+    shown = min(count, 20) if 0 <= count <= 20 else 20
+    print(f"  {label} v1.24 compact Director entries:")
+    for index in range(shown):
+        entry = entry_base + index * 0x28
+        data = director_mem(s, entry, 0x28)
+        words = [be32(data, off) for off in range(0, min(len(data), 0x28), 4)]
+        print(
+            f"    slot={index:02d} entry=0x{entry:08x} "
+            f"words={' '.join(f'0x{word:08x}' for word in words)}"
+        )
+
+
+def dump_director_materializer(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    reg_ids = (1, 3, 4, 5, 6, 7, 8, 24, 25, 26, 27, 28, 29, 30, 31, 67, 68)
+    regs = {rid: s.reg(rid) & 0xFFFFFFFF for rid in reg_ids}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items() if rid not in (67, 68)))
+    print(f"  pc=0x{pc:08x} lr=0x{regs[67]:08x} ctr=0x{regs[68]:08x}")
+
+    selected = regs[3] if pc in (0x00259300, 0x00307CEC) else regs[31]
+    dump_director_selected_object(s, selected, "selected")
+
+    if pc == 0x00307544:
+        print("  director/profile init function entry")
+    elif pc == 0x00307CEC:
+        print("  before FUN_00259300(selected, profile_index, stack director lists)")
+        print(
+            f"  materializer args selected=0x{regs[3]:08x} profile_index=0x{regs[4]:08x} "
+            f"list_a=0x{regs[5]:08x} list_b=0x{regs[6]:08x} list_c=0x{regs[7]:08x} list_d=0x{regs[8]:08x}"
+        )
+        for rid, name, length in (
+            (5, "arg-r5-list_a", 0x100),
+            (6, "arg-r6-list_b", 0x100),
+            (7, "arg-r7-list_c", 0x80),
+            (8, "arg-r8-list_d", 0x80),
+        ):
+            director_hexdump(s, name, regs[rid], length)
+    elif pc == 0x00307CF0:
+        print(f"  after FUN_00259300 return=0x{regs[3]:08x}")
+    elif pc == 0x00259300:
+        print("  FUN_00259300 entry")
+        print(
+            f"  materializer args selected=0x{regs[3]:08x} profile_index=0x{regs[4]:08x} "
+            f"list_a=0x{regs[5]:08x} list_b=0x{regs[6]:08x} list_c=0x{regs[7]:08x} list_d=0x{regs[8]:08x}"
+        )
+        for rid, name, length in (
+            (5, "entry-r5-list_a", 0x100),
+            (6, "entry-r6-list_b", 0x100),
+            (7, "entry-r7-list_c", 0x80),
+            (8, "entry-r8-list_d", 0x80),
+        ):
+            director_hexdump(s, name, regs[rid], length)
+    elif pc == 0x003092D8:
+        print("  Director reconciler entry")
+
+    for addr, label in (
+        (0x018ADDF8, "DAT_018addf8 row base"),
+        (0x018ADDFC, "DAT_018addfc row stride"),
+        (0x018EA5FC, "DAT_018ea5fc active manager"),
+        (0x018EA68C, "DAT_018ea68c profile manager"),
+        (0x018EA530, "DAT_018ea530 slot map"),
+    ):
+        print(f"  {label}=0x{director_read32(s, addr):08x}")
+
+
+def dump_director_materializer_v124(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    reg_ids = (1, 3, 4, 5, 6, 7, 8, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31, 67, 68)
+    regs = {rid: s.reg(rid) & 0xFFFFFFFF for rid in reg_ids}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items() if rid not in (67, 68)))
+    print(f"  pc=0x{pc:08x} lr=0x{regs[67]:08x} ctr=0x{regs[68]:08x}")
+
+    selected = regs[3] if pc in (0x0027382C, 0x00339C00) else regs[31]
+    dump_director_selected_object_v124(s, selected, "selected")
+    if regs[19] and not invalid_ptr(director_low_alias(regs[19])):
+        director_hexdump(s, "owner-r19+0x4e0", regs[19] + 0x4E0, 0x80)
+
+    if pc == 0x0033944C:
+        print("  v1.24 Director/profile init function entry")
+    elif pc == 0x00339C00:
+        print("  v1.24 before FUN_0027382c(selected, profile_index, director blocks)")
+        print(
+            f"  args selected=0x{regs[3]:08x} profile_index=0x{regs[4]:08x} "
+            f"param3=0x{regs[5]:08x} param4=0x{regs[6]:08x} "
+            f"param5=0x{regs[7]:08x} param6=0x{regs[8]:08x}"
+        )
+        for rid, name, length in (
+            (5, "v124-arg-r5-param3", 0x60),
+            (6, "v124-arg-r6-param4", 0x100),
+            (7, "v124-arg-r7-param5", 0x328),
+            (8, "v124-arg-r8-param6", 0x40),
+        ):
+            director_hexdump(s, name, regs[rid], length)
+    elif pc == 0x00339C04:
+        print(f"  v1.24 after FUN_0027382c return=0x{regs[3]:08x}")
+    elif pc == 0x0027382C:
+        print("  v1.24 FUN_0027382c materializer entry")
+        print(
+            f"  args selected=0x{regs[3]:08x} profile_index=0x{regs[4]:08x} "
+            f"param3=0x{regs[5]:08x} param4=0x{regs[6]:08x} "
+            f"param5=0x{regs[7]:08x} param6=0x{regs[8]:08x}"
+        )
+        for rid, name, length in (
+            (5, "entry-r5-param3", 0x60),
+            (6, "entry-r6-param4", 0x100),
+            (7, "entry-r7-param5", 0x328),
+            (8, "entry-r8-param6", 0x40),
+        ):
+            director_hexdump(s, name, regs[rid], length)
+
+    for addr, label in (
+        (0x01A20B78, "DAT_01a20b78 row base"),
+        (0x01A20B7C, "DAT_01a20b7c row stride"),
+        (0x01ABC79C, "DAT_01abc79c slot map"),
+    ):
+        print(f"  {label}=0x{director_read32(s, addr):08x}")
 
 
 def dump_owner_phase(s: Snapshot) -> None:
@@ -10332,6 +10551,19 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00812A10, "activity apply helper current-ready gate callsite", dump_profile_activity_flow),
         Breakpoint(0x00812A70, "activity apply helper current valid-store callsite", dump_profile_activity_flow),
         Breakpoint(0x00812AE0, "activity apply helper pending valid-store callsite", dump_profile_activity_flow),
+    ],
+    "director-materializer": [
+        Breakpoint(0x00307544, "Director/profile init function entry", dump_director_materializer),
+        Breakpoint(0x00307CEC, "Director table materializer callsite", dump_director_materializer),
+        Breakpoint(0x00307CF0, "Director table materializer returned", dump_director_materializer),
+        Breakpoint(0x00259300, "Director table materializer entry", dump_director_materializer),
+        Breakpoint(0x003092D8, "Director reconciler entry", dump_director_materializer),
+    ],
+    "director-materializer-v124": [
+        Breakpoint(0x0033944C, "v1.24 Director/profile init function entry", dump_director_materializer_v124),
+        Breakpoint(0x00339C00, "v1.24 Director compact materializer callsite", dump_director_materializer_v124),
+        Breakpoint(0x00339C04, "v1.24 Director compact materializer returned", dump_director_materializer_v124),
+        Breakpoint(0x0027382C, "v1.24 Director compact materializer entry", dump_director_materializer_v124),
     ],
     "main-scheduler-dispatch": [
         Breakpoint(0x0030154C, "main scheduler entry", dump_raw_producer),
@@ -20521,6 +20753,13 @@ def main(argv: list[str]) -> int:
         help="Use RPCS3 D1 non-stopping tracepoints instead of software breakpoints, then dump hit counts after --wait-timeout.",
     )
     parser.add_argument(
+        "--trace-pc",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="Add an explicit PC to the non-stopping tracepoint set, e.g. 0x0034a84c.",
+    )
+    parser.add_argument(
         "--trace-dump-only",
         action="store_true",
         help="Dump already-armed RPCS3 D1 tracepoints without adding, clearing, continuing, or removing them.",
@@ -20574,6 +20813,11 @@ def main(argv: list[str]) -> int:
         "--trace-keep",
         action="store_true",
         help="In --trace-only mode, leave D1 tracepoints installed on exit.",
+    )
+    parser.add_argument(
+        "--trace-arm-detach",
+        action="store_true",
+        help="In --trace-only mode, arm tracepoints, clear hits, detach, and exit without waiting.",
     )
     parser.add_argument(
         "--trace-dump-memory-reg",
@@ -21122,6 +21366,13 @@ def main(argv: list[str]) -> int:
             print(f"no breakpoints matched --only {args.only}", file=sys.stderr)
             return 2
 
+    for pc in args.trace_pc:
+        if pc < 0:
+            print("--trace-pc must be non-negative", file=sys.stderr)
+            return 2
+        if all(bp.addr != pc for bp in selected_breakpoints):
+            selected_breakpoints.append(Breakpoint(pc, f"custom trace pc 0x{pc:08x}", dump_generic_regs))
+
     breakpoints = {bp.addr: bp for bp in selected_breakpoints}
     remote = connect_with_retry(args.host, args.port, args.socket_timeout, args.connect_deadline)
     inserted: list[int] = []
@@ -21146,7 +21397,7 @@ def main(argv: list[str]) -> int:
         print(f"? -> {remote.send('?')}")
         print(f"Hg0 -> {remote.send('Hg0')}")
         print(f"Hc0 -> {remote.send('Hc0')}")
-        if args.probe == "continue-only":
+        if args.probe == "continue-only" and not args.trace_only and not args.trace_dump_only:
             try:
                 stop = remote.send("c", timeout=0.25)
                 print(f"c -> unexpected stop while continuing: {stop}")
@@ -21157,7 +21408,7 @@ def main(argv: list[str]) -> int:
                     while True:
                         time.sleep(3600)
             return 0
-        if args.probe == "resume-only":
+        if args.probe == "resume-only" and not args.trace_only and not args.trace_dump_only:
             print(f"D -> {remote.send('D', timeout=1.0)}")
             return 0
         if args.follow_stage20_child:
@@ -21285,6 +21536,10 @@ def main(argv: list[str]) -> int:
                 print(f"Qd1TraceClearHits -> {remote.send('Qd1TraceClearHits', timeout=1.0)}")
                 if memtrace_active:
                     print(f"Qd1MemTraceClearHits -> {remote.send('Qd1MemTraceClearHits', timeout=1.0)}")
+            if args.trace_arm_detach:
+                trace_remove_at_end = False
+                print(f"D -> {remote.send('D', timeout=1.0)}")
+                return 0
             try:
                 stop = remote.send("c", timeout=args.wait_timeout)
                 print(f"trace continue stop before timeout: {stop}")
@@ -21977,7 +22232,8 @@ def main(argv: list[str]) -> int:
                 print(f"z2,{watch.addr:08x},{watch.size:x} -> {remote.send(f'z2,{watch.addr:08x},{watch.size:x}', timeout=1.0)}")
             except Exception as exc:
                 print(f"remove watchpoint {watch.name} 0x{watch.addr:08x} failed: {exc}", file=sys.stderr)
-        if memtrace_active or (trace_only_enabled and args.trace_dump_memtrace):
+        keep_memtraces = args.trace_only and args.trace_keep
+        if (memtrace_active or (trace_only_enabled and args.trace_dump_memtrace)) and not keep_memtraces:
             try:
                 print(f"Qd1MemTraceRemoveAll -> {remote.send('Qd1MemTraceRemoveAll', timeout=1.0)}")
             except Exception as exc:

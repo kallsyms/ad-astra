@@ -162,7 +162,14 @@ def print_json(data: Any) -> None:
 
 def next_pad_sequence() -> int:
     global _pad_sequence
-    _pad_sequence = (_pad_sequence + 1) & 0xFFFFFFFF
+    # RPCS3's D1 remote-pad extension ignores stale per-port states. Most
+    # commands run in short-lived Python processes, so a process-local counter
+    # starting at 1 makes later standalone pad commands look stale. Seed from
+    # monotonic milliseconds so separate invocations continue to advance.
+    candidate = int(time.monotonic_ns() // 1_000_000) & 0xFFFFFFFF
+    if candidate <= _pad_sequence:
+        candidate = (_pad_sequence + 1) & 0xFFFFFFFF
+    _pad_sequence = candidate
     return _pad_sequence
 
 

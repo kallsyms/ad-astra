@@ -21,6 +21,7 @@ const (
 	MsgSelectedAccountResp   uint16 = 0x09
 	MsgGeneratedRequest      uint16 = 0x0a
 	MsgGeneratedResponse     uint16 = 0x0b
+	MsgStage20Gate           uint16 = 0x14
 	MsgActivityHandoffReq    uint16 = 0x10
 	MsgActivityHandoffStatus uint16 = 0x11
 	MsgIdentityCapabilityReq uint16 = 0x15

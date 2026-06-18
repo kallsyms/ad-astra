@@ -1,0 +1,326 @@
+# 2026-06-18 Inventory Selected-Reference And Seen-State Pass
+
+## Inputs
+
+- Primary capture:
+  `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+- Tracker:
+  `notes/quests-cutscenes-inventory-npc-deliverables.md`
+- Schema note:
+  `notes/bap-schema-bitstream.md`
+
+## Work Performed
+
+- Added `tools/summarize_selected_refs.py`, a focused parser for
+  `0xeb4b8439.root.0.3.1` selected-reference entries.
+- Rechecked the generated `0x0193` item-key exchanges around `17:16:05` through
+  `17:16:17`.
+- Extracted the bounded generated-request token list from `17:15:30` through
+  `17:18:10` to separate item creation, equip/apply, refresh, and transfer
+  actions.
+- Compared creation responses for two newly created item rows against later
+  `0x0193` responses that target those rows.
+- Checked nearby generated `0x0196`, `0x02be`, and `0x0321` responses for a
+  separate selected-reference seen-state update.
+
+## Evidence
+
+- Created-then-equipped item `0x60000019d5aac2d8`:
+  - Created at `17:15:57.905`, context `733`.
+  - Selected reference: slot `44`, kind `0x8145`, key
+    `0x60000019d5aac2d8`, metadata `1/98/-`.
+  - Later `0x0193` at `17:16:05.619` targets the same key.
+  - Response context `737` updates selected-reference slot `43` metadata
+    `-/98/-` and slot `44` metadata `-/1/-`.
+- Created-then-equipped item `0x60000019d5b19e20`:
+  - Created at `17:15:53.769`, context `731`.
+  - Selected reference: slot `85`, kind `0x8164`, key
+    `0x60000019d5b19e20`, metadata `1/96/-`.
+  - Later `0x0193` at `17:16:17.014` targets the same key.
+  - Response context `743` updates selected-reference slot `84` metadata
+    `-/96/-` and slot `85` metadata `-/5/-`.
+- Controls:
+  - Intervening `0x0193` responses follow the same compact pattern:
+    context `739` updates slots `73`/`74` with `91`/`4`, and context `741`
+    updates slots `55`/`57` with `88`/`2`.
+  - The immediate `0x0196` response at context `734` touches only slot `278`
+    metadata `entry.4 = 2`; it does not touch the created item slot `44`.
+  - The `0x02be` response at context `744` has `root.0.3` absent.
+  - The `0x0321` response at context `746` has `root.0.3` absent and updates
+    `0x0eb6ac38/0x60000019d42416a9` under `root.4.3.0 = 1`.
+- Bounded generated-request timeline:
+  - `17:15:53.740` and `17:15:57.878`: `0x0388` actions create the rows later
+    targeted by `0x0193`.
+  - `17:16:05.619`: `0x0193 60000019d5aac2d8 00`.
+  - `17:16:08.522`: `0x0193 60000019d5b179f9 00`.
+  - `17:16:14.194`: `0x0193 60000019d5aa9d50 00`.
+  - `17:16:17.014`: `0x0193 60000019d5b19e20 00`.
+  - Nearby non-equip tokens are `0x0196`, `0x02be`, `0x0321`, `0x0195`, and
+    `0x0192`; none gives a clean hover-only selected-reference clear.
+
+## Current Interpretation
+
+`0x0193 <u64 runtime-key> 00` is confirmed as equip/apply-by-runtime-item-key
+for these examples. The selected-reference deltas look like equipment-slot or
+container metadata movement: the target item's slot receives a small `entry.3`
+value, while an adjacent slot receives the previous high metadata value. These
+responses do not prove a server-side "item seen" clear, and this capture does
+not expose a distinct hover-only generated request.
+
+The earlier strongest new/shimmer candidate was
+`root.0.3.1[*].entry.2 = 1` on creation entries, because the field is present
+for created inventory rows and absent from the later pure equipment movement
+deltas. Later full-snapshot evidence weakens that interpretation: equipped
+created items still carry `entry.2 = 1` after their `0x0193` equip/apply
+requests. Treat `entry.2` as a selected-reference/acquisition-present flag
+candidate, not a proven seen/shimmer bit.
+
+## Verification
+
+- `python3 -m py_compile tools/summarize_selected_refs.py`
+- `python3 tools/summarize_selected_refs.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --context 731 --context 733 --context 734 --context 737 --context 743`
+- `python3 tools/summarize_selected_refs.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --context 737 --context 739 --context 741 --context 743`
+- `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_inventory_primary.yml --dry-run`
+
+## Next Targets
+
+- Live toggle `entry.2` on a known inventory slot and compare Quest/loadout UI
+  shimmer before and after.
+- Capture or synthesize a hover-only path so equip metadata movement can be
+  separated from any item-seen side effect.
+- Extend the selected-reference emitter only if UI proof confirms
+  `entry.2 = 1` controls the new/shimmer state.
+
+## Addendum: Sterling And Full `0x0193` Timeline Recheck
+
+- Re-ran the generated-token scan across the full primary capture:
+
+  ```sh
+  python3 tools/diff_bap_capture.py exchange --token 0x0193 --scan-keys \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+  ```
+
+  The last `0x0193 <item-key> 00` request is at `17:16:17.014`, before the
+  Sterling package openings at `17:17:50`, `17:18:07`, and `17:18:14`.
+  Therefore this capture does not contain a post-Sterling hover/equip/seen
+  request for the three Sterling-created item keys.
+- Decoded the Sterling selected-character contexts `753..755` with the
+  array-aware schema walker. The new item refs are:
+  - ctx `753`, slot `45`, kind `0x954f`, key `0x60000019d5b180f4`,
+    metadata `1/103/-`.
+  - ctx `754`, slot `58`, kind `0x954b`, key `0x60000019d5a3ede0`,
+    metadata `1/106/-`.
+  - ctx `755`, slot `59`, kind `0x954b`, key `0x60000019d5b18807`,
+    metadata `1/109/-`.
+- The Sterling acquisition deltas also include `root.0.4`, `root.0.9`, and
+  `root.0.10`:
+  - `root.0.4.0/1` steps `3/67`, `6/70`, and `9/73`.
+  - `root.0.10.0` steps `45`, `48`, and `51`.
+  - `root.0.9.{2,3,4}` changes every acquisition, likely carrying
+    acquisition/history/event counters or hashes.
+- Rechecked equip-style contexts `737` and `743`. They update only selected
+  reference `entry.3` for adjacent slots, omit `root.0.4`, `root.0.9`, and
+  `root.0.10`, and carry `root.0.5`/`root.0.7` instead. That separation makes
+  Sterling a good acquisition/new-item bundle but still does not isolate a
+  hover-seen clear bit.
+
+Updated interpretation: `entry.2 = 1` remains associated with acquisition
+entries, but it is no longer a strong standalone seen/shimmer-bit candidate.
+The visible "new item" UI may depend on another field or on the acquisition
+bundle around `root.0.4`/`root.0.9`/`root.0.10`. UI proof or a true hover-only
+capture is still required.
+
+## Addendum: Raw Metadata In Later Full Snapshot
+
+Extended `tools/summarize_selected_refs.py --raw-scan-runtime-keys` to print
+the three optional selected-reference metadata fields following the runtime
+key in full load snapshots. This lets full snapshots be compared to sparse
+creation/equip deltas.
+
+- In the later Moon-unlocked full selected-character snapshot
+  `captures/ps3/traffic/20260616-172247` context `2`, the Xander row decodes
+  as:
+  - bit `0xc8df..0xc982`, kind `0x972c`, key
+    `0x60000019d5b18973`, metadata `1/92/0`.
+- Created-then-equipped item keys from the primary capture are still present
+  in that later full snapshot with `entry.2 = 1`:
+  - `0x60000019d5aac2d8`: kind `0x8145`, metadata `1/1/0`.
+  - `0x60000019d5b19e20`: kind `0x8164`, metadata `1/5/0`.
+- The three Sterling-created keys are also present:
+  - `0x60000019d5b180f4`: kind `0x954f`, metadata `1/103/0`.
+  - `0x60000019d5a3ede0`: kind `0x954b`, metadata `1/106/0`.
+  - `0x60000019d5b18807`: kind `0x954b`, metadata `1/109/0`.
+
+Implication: if equipping a newly received item marks it seen, the seen bit is
+not simply `entry.2`, because `entry.2` remains `1` in the later full snapshot.
+The `entry.3` value tracks the post-equip slot/container index (`1` and `5` in
+the equipped examples), matching the earlier sparse `0x0193` deltas. The
+remaining shimmer candidates are a different selected-reference metadata field,
+one of the acquisition/history groups, or a UI-local state not represented in
+the captured selected-character row.
+
+Additional verification commands:
+
+- `python3 -m py_compile tools/summarize_selected_refs.py`
+- `python3 tools/summarize_selected_refs.py captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl --context 2 --raw-scan-runtime-keys --key 0x60000019d5aac2d8 --key 0x60000019d5b19e20 --key 0x60000019d5b180f4 --key 0x60000019d5a3ede0 --key 0x60000019d5b18807`
+
+## Addendum: Pre-Sterling `0x0195` And Runtime-Row Control Check
+
+- Printed the normalized BAP exchange window from `17:15:30` through
+  `17:18:20` with `tools/diff_bap_capture.py exchange --scan-keys`.
+  The window confirms:
+  - `0x0193 <runtime-key> 00` equip/apply requests end at `17:16:17.014`.
+  - The only Sterling item actions are three `0x0192` requests at
+    `17:17:50.126`, `17:18:07.476`, and `17:18:14.951`.
+  - A later `0x02be` refresh at `17:18:19.255` follows the Sterling opens,
+    but there is no post-Sterling `0x0193` or other item-key hover/seen
+    request in the capture.
+- Decoded the two repeated `0x0195` requests just before Sterling:
+  - `17:17:37.713`, context `750`, payload
+    `01959495000000000000000096158000000100`.
+  - `17:17:38.580`, context `751`, same payload.
+  Existing packet notes classify `0x0195` as a generic item/container
+  transfer, claim, or receive-completion token. These two responses update
+  `b5df2907` plus selected-character `eb4b8439`, but create no
+  `0x0eb6ac38` item row.
+- The `0x0195` selected-character deltas also carry `root.0.4`,
+  `root.0.9`, and `root.0.10`:
+  - context `750`: `root.0.4.0/1 = 15/63`, `root.0.10.0 = 41`,
+    selected slot `20` metadata `2/101/-`.
+  - context `751`: `root.0.4.0/1 = 0/64`, `root.0.10.0 = 42`,
+    selected slot `20` metadata `3/102/-`.
+  This weakens those groups as a Sterling/new-shimmer-specific bit; they look
+  like broader acquisition/claim/history event state.
+- Decoded Sterling-created `0x954b` runtime item rows
+  `0x60000019d5a3ede0` and `0x60000019d5b18807` and compared them to the
+  pre-existing initial `0x954b` row `0x60000019d4579a7f`. The schema outputs
+  match except for the runtime key: `root.2.1 = 40`, `root.3 = 0x954b`,
+  and `root.4.0.3 = 8` in all three rows. This rules out a simple
+  `0x0eb6ac38` runtime-row shimmer bit for this same-kind control.
+
+Current update: the best-supported packet claim is negative. The capture
+shows acquisition/claim event bundles and equip/apply movements, but no
+standalone hover-only seen request and no per-item runtime-row new bit. The
+server can probably reproduce the acquisition "new item received" event by
+replaying the selected-character `root.0.4`/`root.0.9`/`root.0.10` bundle plus
+the created item reference, but the persistent shimmer/unseen clear still
+requires UI proof or a capture with a true hover-only action.
+
+## Addendum: Post-Sterling Selected-Account Incident Check
+
+- Printed the full BAP timeline from `17:17:40` through `17:18:25` to check
+  for non-generated client packets after the Sterling opens.
+- Each Sterling `0x0192` acquisition is followed by selected-account client
+  `0x08` kind `0x12` incident reports:
+  - First open, `17:17:50.459`: contexts `401`, `402`, and `403`; context
+    `403` body len `220`, trailer `d69a5000`, includes `0x954f` at body
+    offset `0xcf`.
+  - Second open, `17:18:07.910`: contexts `423`, `424`, and `425`; context
+    `425` body len `220`, trailer `d69a5000`, includes `0x954b` at body
+    offset `0xcf`.
+  - Third open, `17:18:15.387`: contexts `434`, `436`, and `437`; context
+    `437` body len `220`, trailer `d69a5000`, includes `0x954b` at body
+    offset `0xcf`.
+- Exact scans of those incident bodies did not find the Sterling runtime keys
+  `0x60000019d5b180f4`, `0x60000019d5a3ede0`, or
+  `0x60000019d5b18807`; they carry compact-kind/report suffixes instead.
+
+Interpretation: the selected-account `0x12` rows are post-acquisition client
+reports, analogous to the post-quest-mutation incidents observed for Xander,
+Zavala, and Ikora. They are not a server-side item-seen toggle and do not give
+a hover-only clear packet.
+
+## Addendum: Whole-Capture `0x0193` Shape Aggregation
+
+- Aggregated every generated `0x0193 <runtime-item-key> 00` request in
+  `20260616-161919`, not just the pre-Sterling equip examples.
+- There are 13 total `0x0193` requests:
+  `16:35:49.785`, `16:44:49.105`, `16:44:55.696`, `16:52:15.557`,
+  `16:52:29.772`, `16:53:47.402`, `16:57:28.932`, `16:58:45.374`,
+  `17:08:00.939`, `17:16:05.619`, `17:16:08.522`, `17:16:14.194`, and
+  `17:16:17.014`.
+- Every response has the same structural shape:
+  - p0 child `0x30d274d2/0x200000000ef35ec8`, with body length varying by
+    equipment/container operation (`42`, `50`, `60`, `65`, `82`, `102`,
+    `119`, or `120` bytes).
+  - p4 child `0xeb4b8439/0x200000000ef35ec8`, always body len `388`.
+  - no `0x0eb6ac38` runtime item child.
+- The same `0xeb4b8439` len-`388` selected-character row is the movement/apply
+  delta decoded earlier: it updates selected-reference metadata for slots, not
+  the runtime item row itself.
+
+Updated interpretation: if hover/equip/inspect clears a persistent
+new/shimmer flag, that clear is not visible as a dedicated runtime item-row
+mutation in this capture's `0x0193` responses. The run still lacks a true
+hover-only packet, but the whole-capture aggregation makes `0x0193` itself a
+weaker "seen toggle" candidate and strengthens the view that it is
+equip/apply/container movement.
+
+## Addendum: Item Lifecycle Aggregation
+
+Added `tools/analyze_inventory_lifecycle.py` to correlate runtime item rows,
+selected-reference metadata at creation, generated `0x0193` item-key actions,
+and later full-snapshot selected-reference metadata.
+
+The targeted-created run:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --only-targeted
+```
+
+reports 58 item/quest-shaped runtime rows in the primary capture's selected
+runtime range, 13 total `0x0193` generated item actions, and 12 rows that are
+both present as runtime rows and later targeted by `0x0193`. The missing one is
+not a new later-created control; it is outside the filtered runtime-row set.
+
+For every targeted item row that is visible in the later full selected snapshot,
+the first selected-reference metadata field remains `1`; the field that changes
+is the second metadata value, matching slot/container placement:
+
+- `0x60000019d5aac2d8`: created at `17:15:57.905`, kind `0x8145`, slot `44`,
+  creation metadata `1/98/-`; `0x0193` at `17:16:05.619` moves slot `44` to
+  metadata `-/1/-`; later full snapshot is `1/1/0`.
+- `0x60000019d5b19e20`: created at `17:15:53.769`, kind `0x8164`, slot `85`,
+  creation metadata `1/96/-`; `0x0193` at `17:16:17.014` moves slot `85` to
+  metadata `-/5/-`; later full snapshot is `1/5/0`.
+- `0x60000019d5b191fc`: created at `16:57:22.981`, kind `0x80e8`, slot `84`,
+  creation metadata `1/80/-`; `0x0193` at `16:57:28.932` moves slot `84` to
+  metadata `-/5/-`; later full snapshot is `1/96/0`.
+- `0x60000019d5b17c05`: created at `16:58:29.816`, kind `0x87f0`, slot `105`,
+  creation metadata `1/81/-`; `0x0193` at `16:58:45.374` moves slot `105` to
+  metadata `-/68/-`; later full snapshot is `1/68/0`.
+
+The focused Sterling-plus-control run:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5b180f4 \
+  --key 0x60000019d5a3ede0 \
+  --key 0x60000019d5b18807 \
+  --key 0x60000019d5aac2d8 \
+  --key 0x60000019d5b19e20
+```
+
+confirms the three Sterling-created rows are not targeted by any later `0x0193`
+in this capture and have unchanged later full metadata:
+
+- `0x60000019d5b180f4`: kind `0x954f`, slot `45`, creation `1/103/-`, later
+  `1/103/0`.
+- `0x60000019d5a3ede0`: kind `0x954b`, slot `58`, creation `1/106/-`, later
+  `1/106/0`.
+- `0x60000019d5b18807`: kind `0x954b`, slot `59`, creation `1/109/-`, later
+  `1/109/0`.
+
+Updated interpretation: the lifecycle table turns the earlier `entry.2` theory
+into a stronger negative. `entry.2 = 1` persists across later full snapshots
+after `0x0193` equip/apply actions, while `entry.3` tracks slot/container
+movement. The capture still supports replaying acquisition bundles to reproduce
+"new item received" state, but it does not identify a persistent shimmer/seen
+bit or a hover-only client request.

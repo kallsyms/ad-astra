@@ -1,0 +1,1161 @@
+# 2026-06-18 Black Garden Package And Runtime Split
+
+## Inputs
+
+- Tracker:
+  `notes/quests-cutscenes-inventory-npc-deliverables.md`
+- Prior destination unlock log:
+  `progress_logs/2026-06-14-v2-destination-unlock.md`
+- Package extracted rows:
+  `.d1/quest-analysis/black-garden-tags/`
+- Named package tags:
+  `.d1/runlogs/destination-unlock/named-tags-20260617.txt`
+
+## Work Performed
+
+- Rechecked the extracted Black Garden package rows and named activity tags
+  against the current selected-character runtime findings.
+- Compared the package rows to observed runtime `0x0eb6ac38.root.3` compact
+  kinds from the selected-character Quest/progression captures.
+- Rechecked the prior broad `0x9700..0x9910` compact-kind probes to avoid
+  treating accepted-but-visual-negative row clones as a valid add-quest path.
+
+## Evidence
+
+- Package string/presentation side:
+  - `0x80a580dd_ref-810608f3_type-80_subtype-00.bin` is the Black Garden
+    string row anchor.
+  - `0x810608f3_ref-80800148_type-10_subtype-00.bin` points at `0x80a580dd`
+    and sibling lows `0x0b70..0x0b75`.
+  - `0x80a58447_ref-8080035a_type-10_subtype-00.bin` contains title hash
+    `0x55f93db5` and description hash `0x679f807e`.
+- Package activity side:
+  - `ps3_mars_activities_activityo_0280_5.pkg` names
+    `act_mars_m07_lowergarden` as row `0x80d00005`.
+  - The scenario client row is `0x80d000a4`.
+  - The named Mars spaceflight rows for this activity are
+    `0x80d00161`, `0x80d00162`, and `0x80d00163`, but those lows are shared
+    by many Mars activities in the same package.
+- Runtime selected-character side:
+  - Observed quest/progression rows are `0x0eb6ac38/<runtime-key>` bodies
+    referenced from selected-character `0xeb4b8439.root.0.3.1` entries.
+  - The Xander accept row uses compact kind `0x972c`.
+  - The captured quest-progression-created row uses compact kind `0x98b5`.
+  - Runtime compact kinds in the captures do not include the full package
+    activity tags (`0x80d00005`, `0x80d000a4`, `0x80d00161..0x80d00163`) or
+    the Black Garden string-row low word (`0x80dd`).
+- Negative/correction:
+  - `0x80aa972c` extracts as RIFX/WAVE audio, so the Xander runtime kind is
+    not a direct package tag.
+  - `0x80aa98b5` extracts as a `0x80801b4c` activity/support-looking row with
+    child refs and float-heavy data, not as a direct quest card definition.
+  - Prior chunked probes over `0x9700..0x9910` compact kinds were accepted by
+    the client but did not expose additional Director destinations. Blindly
+    cloning Moon-shaped `0x0eb6ac38` rows is therefore not sufficient evidence
+    for a valid quest/destination unlock.
+
+## Current Interpretation
+
+`The Black Garden` currently has two package-side anchors: the readable
+string/presentation graph around `0x80a580dd`, and the mission/activity graph
+around `act_mars_m07_lowergarden` / `0x80d00005`. Neither is yet the compact
+runtime selector needed for selected-character quest insertion.
+
+The active add-quest blocker is therefore specific: selected-reference
+encoding is understood, but the real Black Garden `0x0eb6ac38` compact kind,
+runtime row body, and selected metadata slot/count values remain unresolved.
+
+## Next Targets
+
+- Follow the package graph from the Black Garden presentation/activity rows to
+  the progression/quest table that feeds runtime compact kinds, or capture a
+  client with that quest already active.
+- Decode more of the `0x0eb6ac38` row body and selected
+  `root.0.3.1` metadata for known quest/progression rows before adding a
+  synthetic Black Garden row.
+- Reuse the selected-reference emitter only after the compact kind and runtime
+  body are grounded in package or capture evidence.
+
+## Addendum: One-Hop Package Graph And Observed Compact-Kind Cluster
+
+- Re-ran direct package metadata through the Docker-backed `tag_meta` tool
+  using `.d1/runlogs/pkg-merged-packages-hard` so the reported `_5` package
+  names are real files instead of symlink targets.
+- Fresh binary extraction through both `tag_meta --extract-dir` and
+  `unpack_tag` reaches the correct package rows but aborts inside the native
+  decompressor with `fatal runtime error: Rust cannot catch foreign
+  exceptions`. Existing extracted rows under `.d1/quest-analysis/` and
+  `.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617/` remain
+  the usable payload corpus for this pass.
+- The Black Garden manifest row `0x810608f3` contains the exact sibling bundle
+  `00dd 0b70 0b71 0b72 0b73 0b74 0b75`.
+  Direct metadata for those siblings:
+  - `0x80a58b70` and `0x80a58b71`: type `0x10`, ref `0x80802070`,
+    84-byte rows.
+  - `0x80a58b72` and `0x80a58b73`: type `0x20`, subtype `0x01`,
+    forwarding to `0x80a58b74` and `0x80a58b75`.
+  - `0x80a58b74` and `0x80a58b75`: type `0x01`, subtype `0x01` leaves.
+  - Shared-manifest siblings `0x81060b70/71/73/74` are referenced by
+    `0x80a58340..0x80a58343` presentation rows; `0x81060b72/75` are
+    referenced by tiny asset rows `0x80a72643/0x80a72644`.
+- None of those Black Garden sibling rows appears in the observed
+  selected-character compact-kind cluster or in the immediate child refs of
+  `0x80aa98b5`.
+- Direct metadata for the Moon/right-only high compact-kind cluster:
+  - `0x80aa98b5`, `0x80aa98ba`, and `0x80aa98c1`: type `0x10`,
+    ref `0x80801b4c`, size `0x198`. The extracted `0x98b5` and `0x98ba`
+    payloads differ only in the `0x80aad6af` vs `0x80aad6b1` child ref.
+  - `0x80aa98f3`: type `0x10`, ref `0x80801b4c`, size `0x2c2`, a larger
+    two-part variant with refs `0x80aad693`, `0x80aad714`, `0x80aad731`, and
+    `0x80aac7ed`.
+  - `0x80aa9887`: type `0x03`, subtype `0x08`, referenced by
+    `0x80aa985b`.
+  - `0x80aa97c2`: type `0x20`, subtype `0x01`, ref `0x80aac842`; that target
+    is a globals support row also referenced by ambient/activity packages.
+  - `0x80aa9775`: type `0x10`, ref `0x8080058a`, a broad generic row class.
+  - `0x80aa972c`: type `0x08`, subtype `0x15`, RIFX/WAVE audio.
+- QuickTag `static_item_name` over `0x80aa98b5`, `0x80aa98ba`,
+  `0x80aa98c1`, and `0x80aa98f3` emitted zero localized string rows. The
+  lowergarden activity rows do emit Mars activity/location strings, but not
+  `The Black Garden` title/quest-card strings.
+
+Current conclusion: the observed `0x97xx/0x98xx` compact-kind cluster is
+real selected-character runtime state, but package metadata still classifies
+it as globals/support content rather than the readable Black Garden quest
+definition. The Black Garden readable graph is now followed one hop deeper and
+still remains separate from the BAP runtime compact-kind graph.
+
+## Addendum: Known Title Family IDs Versus Runtime Selectors
+
+- Built/used the QuickTag `find_localized_values` example through the Linux
+  Docker path after the host binary failed to load Oodle. The scan covered
+  903390 tags and returned exact title hits for:
+  - `Restoration`: `0x80a615e1`, plus global table `0x80a5e1b5`.
+  - `The Dark Beyond`: `0x80a61604`, `0x80a584a5`, plus global table
+    `0x80a5e1b5`.
+  - `The Black Garden`: `0x80a616cb`, plus global table `0x80a5e1b5`.
+  - `Nothing Left but the Fall`: 399 repeated hits, including the compact
+    package-0130 row `0x80a615de`.
+- The `0x80803484` title rows expose a package-side mission family in the
+  high 16 bits of several words. Known captured progression target
+  `Nothing Left but the Fall` is family `0x01ec`; Black Garden is family
+  `0x01da`.
+- Extracted the `0x01ec0000` package-0130 family for the known captured title:
+  title rows `0x80a60555..0x80a60557` and `0x80a615de`, plus
+  `0x80801806` rows `0x80a60f5b`, `0x80a61463`, `0x80a61493`,
+  `0x80a614a0`, and `0x80a61ba6`.
+- Extracted the `0x01da0000` package-0130 family for Black Garden:
+  title rows `0x80a60589`, `0x80a6058e..0x80a60590`,
+  `0x80a60594..0x80a60595`, `0x80a61643`, and `0x80a616c5..0x80a616cb`,
+  plus `0x80801806` rows `0x80a61334`, `0x80a61346`, and `0x80a61769`.
+- The row families are structurally parallel, but they still do not bridge
+  directly to selected-character runtime compact kinds:
+  - Search for `0x80aa9895` found the runtime table/index row and loose refs
+    in large UI/world/activity payloads, not in the package-0130 title family.
+  - Search for `0x80aa98b5` found the runtime index row itself and loose refs
+    in unrelated large assets, not a quest-title row.
+  - Search for `0x80a616cb` found a title-table reference in
+    `0x80a5e1cb` and loose refs in orbit assets, not the runtime table.
+- Parsed the captured p4 `0x0eb6ac38` child bodies around the
+  `Nothing Left...` progression. The tombstoned row
+  `0x60000019d5b1808f`, created row `0x60000019d5a40af6`, and updated
+  counter row `0x60000019d42416a9` contain no byte-aligned `0x01ec0000` or
+  `0x000001ec`. The package family ID is therefore not simply copied into the
+  runtime row body.
+
+Current update: package readable mapping is much better grounded:
+`Nothing Left...` is package family `0x01ec` and Black Garden is family
+`0x01da`. The unresolved part is still the client/runtime conversion from a
+package family to the generated `0x0eb6ac38.root.3` compact kind/body and the
+selected `root.0.3.1` metadata values.
+
+## Addendum: Support-Table Family Marker Scan
+
+- Added `tools/scan_pkg_row_refs.py` so exact package-row/tag scans are
+  reproducible instead of one-off Python fragments. The tool checks filename
+  tag/ref hits plus big- and little-endian 32-bit payload occurrences.
+- Scanned the existing extracted destination-unlock corpus:
+
+  ```sh
+  python3 tools/scan_pkg_row_refs.py .d1/runlogs/destination-unlock \
+    --target-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+    --target 0x01da0000 --target 0x000001da \
+    --target 0x55f93db5 --target 0x679f807e --target 0x8639835c \
+    --target 0x80d00005 --target 0x80d000a4 \
+    --target 0x80d00161 --target 0x80d00162 --target 0x80d00163
+  ```
+
+  Result: `scanned_files=1122 targets=28 hit_files=0`.
+- The parallel `Nothing Left...` family scan found exactly four support-row
+  hits:
+
+  ```sh
+  python3 tools/scan_pkg_row_refs.py .d1/runlogs/destination-unlock \
+    --target 0x01ec0000 --target 0x000001ec
+  ```
+
+  Result:
+  - `0x80aa9731_ref-80800861_type-10_subtype-00.bin` at payload offset
+    `0x124`/`0x126`.
+  - `0x80aa9732_ref-80800861_type-10_subtype-00.bin` at payload offset
+    `0x124`/`0x126`.
+  - `0x80aa97f8_ref-80801a6a_type-10_subtype-00.bin` at payload offset
+    `0x24`/`0x26`.
+  - `0x80aa9828_ref-80800861_type-10_subtype-00.bin` at payload offset
+    `0xe34`/`0xe36`.
+- Hex windows show those are normal big-endian table values, not accidental
+  byte noise:
+  - `0x80aa9731/32` around `+0x120`:
+    `00000001 000001ec 00000001 00000204`.
+  - `0x80aa97f8` around `+0x20`:
+    `00000013 000001ec 00000000 00110020`.
+  - `0x80aa9828` around `+0xe30`:
+    `00000190 000001ec 00000248 000002a4`.
+- Checked whether those support-table kinds are selected-character refs in the
+  two relevant full load snapshots:
+
+  ```sh
+  python3 tools/summarize_selected_refs.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --context 2 --raw-scan-runtime-keys \
+    --kind 0x9731 --kind 0x9732 --kind 0x97f8 --kind 0x9828
+
+  python3 tools/summarize_selected_refs.py \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --context 2 --raw-scan-runtime-keys \
+    --kind 0x9731 --kind 0x9732 --kind 0x97f8 --kind 0x9828
+  ```
+
+  Both returned `raw_hits=0`.
+
+Current update: package support tables do contain the captured quest family
+marker `0x01ec`, so there is now a concrete package-side bridge candidate.
+However, those table rows are not active selected-character refs in the
+captured snapshots, and the same extracted corpus has no Black Garden
+`0x01da`/title/hash/activity hits. This is a better next lead, but it still is
+not the missing Black Garden `0x0eb6ac38` runtime row.
+
+## Addendum: Broader Merged-Package Black Garden Marker Scan
+
+- Ran the Docker-backed QuickTag `search_patterns` example over the merged
+  package set for Black Garden family/title/activity anchors across
+  `012c/012e/012f/0130/0151/0154/0280/0430`.
+- The broader scan found Black Garden-family hits outside the earlier
+  destination-unlock extracted support corpus. The most relevant rows extracted
+  to `.d1/quest-analysis/black-garden-broader-row-hits-20260618/` are:
+  - `0x80a61334`, `0x80a61346`, `0x80a61769`: `ref=0x80801806`,
+    474-byte package progression/state-shaped rows. All start with
+    `000001da`.
+  - `0x80aa8e07`: `ref=0x80801b4c`, 474 bytes, starts with
+    `000001da`.
+  - `0x80aa94b7`: `ref=0x80801b4c`, 602 bytes. It carries
+    `000001da` at offsets `0x0c` and `0x70`.
+  - `0x80a5e729`: `ref=0x808008be`, 2208 bytes. It carries
+    `000001da` at offsets `0x1c` and `0x520`.
+  - `0x80d001d8` and `0x80d001da`: Mars activity rows with repeated
+    `01da0000` mission-family entries.
+- The `0x08/0x15` globals hits such as `0x80aa2fe7`, `0x80aa2fea`, and
+  `0x80aa32bb` have WAVE-like `data` chunks near the marker and are weak quest
+  candidates despite containing `0x01da` bytes.
+- Compared the Black Garden `0x80801806` rows with the captured
+  `Nothing Left...` `0x80801806` rows. The Black Garden rows start with
+  `0x000001da`; the captured-title rows start with `0x00000242` and carry
+  `0x000001ec` later at offset `0x28`. The shared layout refs include
+  `0x8080178b`, `0x8080190c`, and `0x80804628`, but the family words are not
+  copied byte-aligned into BAP runtime rows.
+- Verified that all `0x0eb6ac38` child payloads in
+  `20260616-161919` and `20260616-172247` contain no byte-aligned
+  `0x00000242`, `0x02420000`, `0x000001ec`, `0x01ec0000`,
+  `0x000001da`, or `0x01da0000`.
+- Compared `0x80801b4c` support rows:
+  - `0x80aa94b7` is structurally closest to observed active row
+    `0x80aa98f3`: `0x80aa98f3` carries `0x00000242` at offsets `0x0c`
+    and `0x70`, while `0x80aa94b7` carries `0x000001da` at the same
+    offsets.
+  - Observed active rows `0x80aa98b5`, `0x80aa98ba`, and `0x80aa98c1`
+    carry `0x00000118` at those offsets instead.
+  - `tag_meta --refs-to-tag` reports no package rows referencing
+    `0x80aa94b7`, `0x80aa8e07`, `0x80aa98f3`, or `0x80aa98b5`; these look
+    like table entries selected by code/index, not ordinary tagged graph
+    children.
+- Followed `0x80aa94b7` child refs one hop:
+  `0x80aa94d1 -> 0x80aa94e6`, `0x80aa94d2 -> 0x80aa94e7`,
+  `0x80aa94d3 -> 0x80aa94e8`, and `0x80aad57e -> 0x80aad57f`.
+  Those leaves do not contain the Black Garden title row, title/description
+  hashes, or Mars activity anchors directly.
+- Checked selected-character full snapshots for candidate raw kinds
+  `0x8e07` and `0x94b7`:
+
+  ```sh
+  python3 tools/summarize_selected_refs.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --context 2 --raw-scan-runtime-keys --kind 0x8e07 --kind 0x94b7
+
+  python3 tools/summarize_selected_refs.py \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --context 2 --raw-scan-runtime-keys --kind 0x8e07 --kind 0x94b7
+  ```
+
+  Both returned `raw_hits=0`.
+
+Current update: `0x80aa94b7` is the best package-side Black Garden support-row
+candidate so far because it is a `0x80801b4c` row in the same class as
+observed active compact kinds and uses the same family-word offsets as
+`0x80aa98f3`. It is not yet proven to be a valid selected-character runtime
+kind: it is absent from the observed snapshots, has no incoming package refs,
+and does not directly point at the readable title/activity graph.
+
+## Addendum: Support-Row Uniqueness And Runtime Tail Selector
+
+- Broadened the fixed-offset `0x80801b4c` support-row scan across local
+  extracted rows under `.d1/runlogs` and `.d1/quest-analysis`.
+- The workspace-local extracted set has 307 unique `ref=0x80801b4c` tags
+  across 551 files. Relevant fixed-offset groups are:
+  - `w0c=0x00000118`, `w70=0x00000118`, len `0x198`: 162 tags, including
+    observed active rows `0x80aa98b5`, `0x80aa98ba`, and `0x80aa98c1`.
+  - `w0c=0x00000242`, `w70=0x00000242`, len `0x2c2`: 81 tags, including
+    observed active row `0x80aa98f3`.
+  - `w0c=0x000001da`, `w70=0x000001da`, len `0x25a`: exactly one tag,
+    `0x80aa94b7`.
+- This makes `0x80aa94b7` a stronger package-side Black Garden candidate than
+  the earlier note, but it still does not prove the live runtime selector. It
+  says "the unique extracted `0x80801b4c` support row with Black Garden's
+  family-word layout is raw kind candidate `0x94b7`."
+- Decoded and byte-compared three captured 155-byte `0x0eb6ac38` quest-like
+  runtime rows:
+  - `0x98b5/0x60000019d5a40af6` from context `24`, seq `0x11`.
+  - `0x972c/0x60000019d5b18973` from context `697`, seq `0x161`.
+  - `0x98f3/0x60000019d5aac2d9` from `20260616-172247` context `2`, seq
+    `0x1af`.
+- The schema-visible values are the runtime key at bit `0x1` and compact kind
+  at bit `0xd9` (`0x0eb6ac38.root.3`). Rewriting only those bits from the
+  `0x98b5` template reproduces the target rows except for two bytes at offsets
+  `0x6b..0x6c`.
+- That residual field is a stable per-kind tail selector across captured
+  155-byte quest-like rows:
+  - `0x972c -> 0x0d93`
+  - `0x9775 -> 0x1013`
+  - `0x97c2 -> 0x129b`
+  - `0x9887 -> 0x1974`
+  - `0x98b5 -> 0x1b3b`
+  - `0x98ba -> 0x1b6b`
+  - `0x98c1 -> 0x1ba3`
+  - `0x98f3 -> 0x1d8b`
+- Scanning the extracted Black Garden/support rows for observed tail selector
+  words found no useful bridge back to the `0x80aa` support rows. Only
+  little-endian `0x00000d93` appeared in two unrelated-looking rows.
+- Added `tools/summarize_runtime_rows.py` so the `0x0eb6ac38` compact-kind and
+  tail-selector mapping is reproducible from decrypted captures. Validation
+  command:
+
+  ```sh
+  python3 tools/summarize_runtime_rows.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --length 155 --kind 0x98b5 --kind 0x98f3 --kind 0x972c \
+    --group-by-kind-tail
+  ```
+
+  It reports stable groups `0x98b5/0x1b3b`, `0x98f3/0x1d8b`, and
+  `0x972c/0x0d93`.
+
+Current update: a Black Garden add experiment can now be described precisely
+but is still not fully grounded. The best candidate selected-reference kind is
+`0x94b7`, with package support row `0x80aa94b7`; however, an exact 155-byte
+runtime row also needs the unknown tail selector corresponding to `0x94b7`.
+Using a captured quest runtime template with only key/kind rewrites would be a
+diagnostic clone, not a proven Black Garden row.
+
+## Addendum: Two-Part Support Row Tail Candidate
+
+- Re-ran runtime tail grouping over both June 16 captures without filtering
+  only the three headline quest kinds. Additional non-default 155-byte runtime
+  rows show the tail field is structured, not arbitrary:
+  - `0x975b -> 0x0f43`
+  - `0x9773 -> 0x1003`
+  - `0x9774 -> 0x100b`
+  - `0x9775 -> 0x1013`
+  - `0x97c1 -> 0x1293`
+  - `0x97c2 -> 0x129b`
+  - `0x9887 -> 0x1974`
+  - `0x98b4 -> 0x1b33`
+  - `0x98b5 -> 0x1b3b`
+  - `0x98b6 -> 0x1b43`
+  - `0x98b7 -> 0x1b4c`
+  - `0x98b8 -> 0x1b5b`
+  - `0x98b9 -> 0x1b63`
+  - `0x98ba -> 0x1b6b`
+  - `0x98c0 -> 0x1b9b`
+  - `0x98c1 -> 0x1ba3`
+  - `0x98f3 -> 0x1d8b`
+- For each row, `tail >> 3` acts like a table index and `tail & 7` acts like
+  low flags. Example contiguous groups preserve a stable
+  `kind - (tail >> 3)` base: `0x98b4..0x98b7` use base `0x954e`, while
+  `0x98b8..0x98c1` use base `0x954d`.
+- A broad direct raw package scan for adjacent observed `kind/tail` pairs was
+  interrupted after it produced only isolated hits in unrelated large package
+  blobs. Those hits are not useful evidence of a package table; the structured
+  capture-derived table-index pattern is the stronger lead.
+- Added `tools/analyze_quest_tail_selectors.py` to make the runtime/support-row
+  comparison reproducible:
+
+  ```sh
+  python3 tools/analyze_quest_tail_selectors.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+    --pkg-row-dir .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+    --candidate-kind 0x94b7
+  ```
+
+- The tool verifies the observed two-part support-row relation on active kind
+  `0x98f3`. Support row `0x80aa98f3` has
+  `w34 = 0x01b00002` and `w48 = 0x0200000b`; computing
+  `(((0x01b0 + 0x0200 + 1) << 3) | (0x000b & 7))` gives `0x1d8b`, exactly
+  the captured runtime tail for `0x98f3`.
+- The Black Garden candidate support row `0x80aa94b7` is also a two-part
+  `0x80801b4c` row. It has `w34 = 0x01600002` and
+  `w48 = 0x01b00007`; the same diagnostic relation gives tail candidate
+  `0x188f`.
+
+Current update: Black Garden's best diagnostic selected-character tuple is now
+`kind=0x94b7`, `tail16=0x188f`, backed by package support row `0x80aa94b7`.
+This still is not a proven live quest row. A live add/progression test should
+label it as a diagnostic candidate until the client displays The Black Garden
+in the Quest UI or an active Black Garden capture confirms the tuple.
+
+## Addendum: Diagnostic Server Push Surface
+
+- Added a narrow server push mode on the cleaned research branch:
+  `-bap-push-mode black-garden-quest-diagnostic`.
+- The mode builds a p4 `0x7b` resource-list bundle at trigger time, so it uses
+  the live connection's next sequence for parent type `4`, key
+  `0x4000000007bad13f`.
+- The emitted resource-list parent contains two children, matching the captured
+  quest-accept ordering:
+  1. selected-character `0xeb4b8439/0x200000000ef35ec8` delta;
+  2. runtime row `0x0eb6ac38/0x60000019d5b194b7`.
+- Candidate runtime row values:
+  - runtime key: `0x60000019d5b194b7`
+  - selected/runtime raw kind: `0x94b7`
+  - runtime tail selector: `0x188f`
+  - template: captured 155-byte `0x98f3/0x60000019d5aac2d9` row from
+    `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl`
+    context `2`, sequence `0x1af`
+  - rewritten fields: embedded key at bit `0x1`, compact kind at bit `0xd9`,
+    and bytes `0x6b..0x6c`
+- Candidate selected-reference values:
+  - slot `279`
+  - selected count `94`
+  - metadata `entry.2 = 1`, `entry.3 = 93`, `entry.4` absent
+- These slot/count/metadata values remain diagnostic assumptions. The mode is
+  intended to test whether the package-derived `0x94b7/0x188f` tuple renders a
+  Black Garden quest card, not to claim that the mapping is already proven.
+- Added tests in `internal/bap/quest_black_garden_test.go` for:
+  - runtime row key/kind/tail rewriting;
+  - resource-list parent/child shape;
+  - selected-reference entry decode;
+  - use of the next tracked p4 parent sequence;
+  - push-mode discoverability.
+- Verification:
+
+  ```sh
+  go test ./internal/bap -run 'BlackGarden|KnownPushModesAreBuildableAndDiscoverable|PostIDPushTrigger|SelectedReferenceDelta' -count=1
+  go test ./...
+  ```
+
+  Both passed after adding the fallback `buildPushes` path for mode
+  discoverability. The full-suite run passed across the repo.
+
+## Addendum: Live Diagnostic Push Result
+
+- Built the cleaned-branch research server from the current worktree:
+
+  ```sh
+  go build -o .d1/bin/d1-server-current ./cmd/d1-server
+  go test ./...
+  ```
+
+  The full suite passed before the live run.
+- Started a contained local server run:
+
+  ```sh
+  .d1/bin/d1-server-current \
+    -https-accept-cleartext \
+    -cert .d1/certs/capture-local/signon-wildcard.crt \
+    -key .d1/certs/capture-local/signon-wildcard.key \
+    -signon-retail-content-config \
+    -signon-retail-content-base-url http://127.0.0.1:8080/retail/v1 \
+    -content-manifest-file captures/ps3/content/cdn-manifest-51273.pb \
+    -stun 127.0.0.2:3478,127.0.0.2:3074,127.0.0.2:3075 \
+    -lobby-tcp 127.0.0.1:3074 \
+    -bap-replay-capture titan-light8 \
+    -bap-replay-peer-udp-endpoint none \
+    -bap-push-mode black-garden-quest-diagnostic \
+    -bap-push-trigger post-keepalive-45 \
+    -bap-trace-jsonl .d1/runlogs/black-garden-diagnostic-20260618-014904/decrypted_bap.jsonl
+  ```
+
+- Launched RPCS3 through `tools/rpcs3ctl.py start --wait-pine 10` and used
+  `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_quests_page.yml
+  --output-dir .d1/runlogs/black-garden-diagnostic-20260618-014904/flow-select-titan-quests`.
+  The flow completed successfully and reached the Quest page.
+- At keepalive 45, the server logged:
+  - `bap black garden quest diagnostic push plan built`
+  - `bap push sent`
+  - BAP id `0x7b`, context `65`, payload length `437`, payload sha256 prefix
+    `e7776958656a84ba`
+- The decrypted trace confirms the packet was emitted at frame order `146`.
+  Runtime summary:
+
+  ```text
+  ctx=65 seq=0x107 child=1 key=0x60000019d5b194b7 len=155
+  kind=0x94b7 tail16=0x188f embedded_key_match=true
+  ```
+
+  Selected-reference summary:
+
+  ```text
+  ctx=65 seq=0x107 len=225 count=94 entries=1
+    slot=279 bit=0x599..0x62e kind=0x94b7/5303
+    key=0x60000019d5b194b7 meta=1,93,-
+  ```
+
+- UI result was negative for this tuple:
+  - `post-push-quests.png`, `post-push-quests-2.png`, and
+    `post-push-refresh.png` all show the Quest page still at `2/32`.
+  - Visible quests remain `Gloves of the Jade Rabbit` and `A Titan Rises`.
+  - `The Black Garden` does not render.
+  - The page spinner remains visible.
+- Stability result was positive for the cleaned branch:
+  - The client kept sending keepalives after the push through at least
+    keepalive 70.
+  - No `porpoise` or disconnect occurred until RPCS3 was stopped manually.
+  - This run did not reproduce the earlier frozen-game symptom.
+
+Current update: transport, sequence selection, and bit-level encoding are
+working on the cleaned branch, but the current package-derived
+`0x94b7/0x188f` runtime row plus selected slot `279` is not sufficient to make
+the Quest UI admit/render The Black Garden. The next add/progression attempt
+needs a better runtime row/body/metadata tuple or an active Black Garden
+capture; repeating this packet is not useful evidence.
+
+## Addendum: Support Parent-Table Extraction
+
+- Extracted the immediate package parent rows for the active and candidate
+  support tags into local workspace analysis state:
+
+  ```sh
+  OUT=.d1/quest-analysis/support-parent-tables-20260618 \
+  PACKAGES=.d1/runlogs/pkg-merged-packages-hard \
+  OODLE3_DLL=.d1/oodle-copy/oo2core_3_win64.dll \
+  .d1/tiger-pkg/d1-tiger-docker.sh 80aa9895 80aa94a3 80aa9701 80aa8df6
+  ```
+
+  The first attempt with the default Oodle DLL mount failed because the Docker
+  copy source and destination resolved to the same file; the alternate
+  `OODLE3_DLL` path above avoided that local bind issue.
+- Added `tools/analyze_pkg_support_parent_tables.py` to summarize these rows.
+  It reports embedded `0x80aa....` tag references, flat consecutive support
+  tag lists, and fixed `0x24`-byte record tables.
+- Active captured rows `0x80aa98b5` and `0x80aa98f3` are both referenced by
+  parent `0x80aa9895` (`ref=0x80801b37`, len `0x1c4`). That parent is a flat
+  run at offset `0x80` with 81 consecutive support tags:
+  `0x80aa98a5..0x80aa98f5`. `0x80aa98b5` is at offset `0xc0`;
+  `0x80aa98f3` is at offset `0x1b8`.
+- Black Garden candidate support row `0x80aa94b7` is referenced by parent
+  `0x80aa94a3` (`ref=0x80801ab5`, len `0x970`). This parent is not a flat
+  support list. It has one fixed `0x24`-byte record table starting at offset
+  `0x100`, with 60 records and 17 unique support tags.
+- `0x80aa94b7` appears as a three-record group in that table:
+
+  ```text
+  record@0x16c 80aa94b7 ffff0005 0000000f 0000007c 00000008 0000ffff 00000006 00200008 01000000
+  record@0x190 80aa94b7 ffff0005 0000008c 00000133 0000003a 0000ffff 00000008 00200004 01000000
+  record@0x1b4 80aa94b7 ffff0005 000001c0 00000133 0000003a 0000ffff 0000000a 00200000 01000000
+  ```
+
+- Xander/quest-accept runtime kind `0x972c` is referenced by small parent
+  `0x80aa9701` (`ref=0x8080080a`, len `0x54`) at offset `0x50`. That parent
+  also references `0x80aa972a` and `0x80aa972b`.
+- Weaker candidate `0x8e07` is referenced by tiny parent `0x80aa8df6`
+  (`ref=0x80801c40`, len `0x24`) at offset `0x10`, alongside
+  `0x80aa8e16` and `0x80aad2af`. Combined with the cache graph showing
+  activity/world support parents, treat `0x8e07` as a different support class
+  rather than a current best selected-character quest-runtime candidate.
+
+Interpretation: the live `0x94b7/0x188f` diagnostic push remains useful as a
+transport and bit-encoding negative, but it specifically disproves only the
+single cloned `0x98f3` runtime body plus selected-reference hypothesis. The
+package parent evidence now points at a broader table-derived state shape for
+Black Garden; the next live attempt should account for the three `0x94b7`
+records, not repeat the same one-row packet.
+
+## Addendum: Runtime Template And Selected Slot Correction
+
+Added `tools/analyze_runtime_row_templates.py` to group
+`0x0eb6ac38` runtime rows after normalizing the embedded runtime key,
+`root.3` compact kind, and the residual tail selector at body offsets
+`0x6b..0x6c`.
+
+Validation command:
+
+```sh
+python3 tools/analyze_runtime_row_templates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --non-default-tail --show-examples --show-group-diffs
+```
+
+Result: the 25 non-default-tail 155-byte rows in the two June 16 captures form
+three normalized templates.
+
+- Main quest-like template: 22 rows, normalized sha `50a3a9ba`, including
+  `0x972c`, `0x975b`, `0x9773`, `0x9774`, `0x9775`, `0x97c1`,
+  `0x97c2`, `0x98b4`, `0x98b5`, `0x98b6`, `0x98b8`, `0x98b9`,
+  `0x98ba`, `0x98c0`, `0x98c1`, and `0x98f3`.
+- `0x9887` template: normalized sha `654053a9`, two rows, differing from the
+  main template at offsets `0x6d..0x76`.
+- `0x98b7` template: normalized sha `1ff2644f`, one row, differing from the
+  main template at offsets `0x6d..0x6e`.
+
+Including the failed live diagnostic trace:
+
+```sh
+python3 tools/analyze_runtime_row_templates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  .d1/runlogs/black-garden-diagnostic-20260618-014904/decrypted_bap.jsonl \
+  --non-default-tail --show-examples --example-limit 4 --show-group-diffs
+```
+
+adds `0x94b7/0x188f` to the main normalized template group. That means the
+failed packet's runtime body is not missing an obvious known schema/body field
+relative to the common quest-like template after key/kind/tail normalization.
+
+The sharper bug is in the selected-reference tuple used by the first
+diagnostic. The observed sparse row whose runtime body was used as the
+template is:
+
+```sh
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --context 726 --kind 0x98f3
+```
+
+It reports count `94`, slot `283`, metadata `1,93,-`. The first Black Garden
+diagnostic used count `94`, slot `279`, metadata `1,93,-`:
+
+```text
+ctx=65 seq=0x107 len=225 count=94 entries=1
+  slot=279 ... kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,-
+```
+
+Updated `internal/bap/quest_black_garden.go` so the current diagnostic tuple
+uses slot `283` with the same count/meta shape as the observed `0x98f3`
+sparse selected-reference row. The old live negative remains valid for the
+slot-`279` tuple, but should not be treated as a negative for the corrected
+slot-`283` tuple.
+
+## Addendum: Same-Reference Parent-Class Recheck
+
+- Updated `tools/analyze_pkg_support_parent_tables.py` so `0x24` record-table
+  detection scans the whole extracted row payload, not only early offsets.
+  This matters for larger `0x80801ab5` rows where record groups start after
+  offset `0x200`.
+- Re-ran package metadata same-reference lookup for Black Garden parent row
+  `0x80aa94a3`:
+
+  ```sh
+  python3 -c '... cargo run --quiet --example tag_meta -- \
+    ../runlogs/pkg-merged-packages-hard 80aa94a3 \
+    -v d1_ttk -p ps3 --same-reference ...'
+  ```
+
+  Result: same reference `0x80801ab5` has 129 `0x80aa` rows / 128 unique
+  rows. `0x80aa94a3` appears twice in package metadata. Interesting rows:
+  `0x80aa94a3` len `0x970`, `0x80aa9270` len `0x990`,
+  `0x80aa9530` len `0xbd0`, and `0x80aa97a5` len `0x12f0`.
+  Direct child/runtime-support tags `0x80aa94b7`, `0x80aa98b5`,
+  `0x80aa98f3`, `0x80aa972c`, and `0x80aa8e07` are not members of this
+  same-reference set.
+- Scanned the current extracted row corpus for `ref=0x80801ab5` rows. Only
+  three are locally extracted right now:
+  - `0x80aa94a3`, len `0x970`, Black Garden candidate parent.
+  - `0x80aa97a5`, len `0x12f0`, destination-unlock comparator.
+  - `0x80aa9822`, len `0x148`, small comparator with four embedded tags.
+- The improved parent-table summarizer now detects multiple later
+  `0x24`-record groups inside `0x80aa97a5`, including groups at offsets
+  `0x484`, `0xa6c`, and `0xde0`. Those groups use unrelated child tags such
+  as `0x80aad566`, `0x80aad567`, `0x80aaeeb5..bd`, and
+  `0x80aafa8e..93`; they do not contain `0x80aa94b7` or the observed active
+  runtime-support rows.
+- Payload scan over the current extracted support corpus shows the active and
+  candidate child rows remain separated by parent class:
+
+  ```sh
+  python3 tools/scan_pkg_row_refs.py \
+    .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+    .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+    .d1/quest-analysis/support-parent-tables-20260618 \
+    --target 0x80aa94b7 --target 0x80aa98b5 --target 0x80aa98f3 \
+    --target 0x80aa972c --target 0x80aa8e07 \
+    --target 0x80aa97c2 --target 0x80aa9775 --target 0x80aa9887 \
+    --target 0x80aa98ba --target 0x80aa98c1 --max-offsets 16
+  ```
+
+  Result: 623 files scanned, 19 hit files. `0x80aa98b5`,
+  `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98f3` appear in parent
+  `0x80aa9895`; `0x80aa94b7` appears in parent `0x80aa94a3`;
+  `0x80aa972c` appears in `0x80aa9701`; and `0x80aa8e07` appears in
+  `0x80aa8df6`.
+
+Current update: `0x80801ab5` should be described as a broad parent-table
+schema class. The observed active selected-character compact kinds are
+payload children of other parent shapes, not same-reference `0x80801ab5`
+rows. The Black Garden candidate still points at `0x80aa94a3`'s three
+`0x94b7` records as the next package-side clue, but the failed live packet did
+not exercise those record-table fields.
+
+## Addendum: Black Garden Parent Child-Row Set
+
+- Extracted additional large `0x80801ab5` parent rows for comparison:
+
+  ```sh
+  OUT=.d1/quest-analysis/support-parent-tables-20260618-more \
+  PACKAGES=.d1/runlogs/pkg-merged-packages-hard \
+  OODLE3_DLL=.d1/oodle-copy/oo2core_3_win64.dll \
+  .d1/tiger-pkg/d1-tiger-docker.sh \
+    80aa9270 80aa9530 80aa3f6d 80aa8295 80aa85d8 \
+    80aa8bff 80aa8d13 80aa8ebc 80aaa3b2 80aac6e2
+  ```
+
+  The rows extracted cleanly. Compact summarization shows the same
+  `0x24`-record table style but no overlap with `0x80aa94b7` or observed
+  active runtime-support children. Examples: `0x80aa9270` has groups at
+  `0x190` and `0x2d0`; `0x80aa9530` has groups at `0x190` and `0x2d0`;
+  `0x80aaa3b2` has a 156-record group at `0x808`.
+- Extracted every child row referenced by the `0x80aa94a3` Black Garden parent
+  table:
+
+  ```sh
+  OUT=.d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  PACKAGES=.d1/runlogs/pkg-merged-packages-hard \
+  OODLE3_DLL=.d1/oodle-copy/oo2core_3_win64.dll \
+  .d1/tiger-pkg/d1-tiger-docker.sh \
+    80aa94b6 80aa94b7 80aa94b8 80aa94b9 80aa94ba \
+    80aa94bb 80aa94bc 80aa94bd 80aa94be 80aa94bf \
+    80aa94c0 80aa94c1 80aa94c2 80aa94c3 80aa94c4 \
+    80aa94c5 80aa94c6
+  ```
+
+  All 17 rows are `ref=0x80801b4c`.
+- Added `tools/analyze_pkg_support_child_rows.py` to summarize those child
+  rows. It reports fixed words `+0x04`, `+0x0c`, `+0x34`, `+0x48`, `+0x70`,
+  exact target hits, and the diagnostic two-part tail candidate only when the
+  row matches the two-part `0x80801b4c` layout (`+0x04 = 2`).
+- Running the child-row summarizer over
+  `.d1/quest-analysis/black-garden-94a3-child-rows-20260618` with targets
+  `0x000001da`, Black Garden title hashes, and Mars activity anchors shows:
+  - `0x80aa94b7` is the only child row with `0x000001da`, at offsets `0x0c`
+    and `0x70`.
+  - `0x80aa94b7` has `+0x04 = 2`, `+0x34 = 0x01600002`, and
+    `+0x48 = 0x01b00007`, so the two-part diagnostic relation gives
+    `tail=0x188f` (`index=0x0311`, flags `0x7`).
+  - No child row contains title hashes `0x55f93db5`, `0x679f807e`,
+    `0x8639835c`, or activity tags `0x80d00005` / `0x80d000a4`.
+- The same summarizer on observed active support rows keeps the relation
+  honest: `0x80aa98f3` is two-part and derives its observed tail `0x1d8b`,
+  while `0x80aa98b5` carries family `0x0118` but is not two-part and does not
+  get a tail candidate from this relation.
+
+Current update: package evidence for the selected Black Garden support child
+is now stronger, not weaker. The child set says `0x94b7` is uniquely tied to
+family `0x01da` inside `0x80aa94a3`, and the two-part layout independently
+reproduces the previously tested `0x188f` tail candidate. The remaining gap is
+not the package-side child choice; it is the BAP runtime row/body and selected
+metadata needed to make the client admit that state into the Quest UI.
+
+## Addendum: Slot-283 Live Admission, Wrong Display Identity
+
+- Built and ran the current research-branch server with
+  `-bap-push-mode black-garden-quest-diagnostic`,
+  `-bap-push-trigger post-keepalive-45`, and trace output at
+  `.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/decrypted_bap.jsonl`.
+- Launched RPCS3 through `tools/rpcs3ctl.py start --wait-pine 10`. Status
+  confirmed the intended custom build path and Destiny `NPUB31202` version
+  `01.24`.
+- Replayed `tools/input_examples/select_titan_quests_page.yml`; the pre-push
+  Quest page screenshot showed `2/32` with `A Titan Rises` and
+  `Legend of the Titan`.
+- The server emitted the diagnostic resource-list push at local trace context
+  `64`, sequence `0x107`. Runtime summary:
+
+  ```text
+  ctx=64 seq=0x107 child=1 key=0x60000019d5b194b7 len=155
+  kind=0x94b7 tail16=0x188f embedded_key_match=true
+  ```
+
+  Selected-reference summary:
+
+  ```text
+  ctx=64 seq=0x107 len=225 count=94 entries=1
+    slot=283 kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,-
+  ```
+
+- The post-push screenshot
+  `.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/post-push-quests.png`
+  shows the Quest page at `3/32`, so slot `283` plus the sparse
+  selected-reference shape is a positive client-admission proof.
+- The admitted card did not render `The Black Garden`. It rendered an empty
+  title area with objective text `Gloves of the Jade Rabbit`. Runtime template
+  grouping confirms the pushed `0x94b7/0x188f` row normalizes into the same
+  main quest-like template as the source `0x98f3` row.
+- Decoding both rows with schema handle `0x80801732` shows the pushed row
+  differs from the source in decoded `root.0` runtime key and `root.3` compact
+  kind, with the empirical tail selector as the remaining known rewritten
+  field. This makes the live result a negative for the
+  `0x94b7/0x188f + selected slot 283/meta 1,93,-` identity mapping, not just
+  for packet transport.
+- QuickTag/static checks did not find localized strings directly on
+  `0x80aa94b7`; the support child still has no title-hash payload hits. The
+  title is therefore not resolved from that support child alone.
+
+Current update: the live result is better than the slot-`279` negative because
+the client accepts and displays the added row, but it disproves the narrower
+`0x94b7/0x188f + slot 283` Black Garden hypothesis. The missing Black Garden
+piece is now specifically the correct runtime kind/tail and selected-reference
+metadata tuple, or an observed active Black Garden capture; it is not the BAP
+push transport or selected-reference bit packing.
+
+## Addendum: Merged Package Recheck And Parameterized Diagnostic Mode
+
+Created local scratch directory
+`.d1/runlogs/black-garden-jade-package-20260618/` and used the Docker/Oodle
+package path with a container-local merged base/update `/packages` view. This
+avoids the broken absolute symlinks in `.d1/pkg-combined/packages` when mounted
+inside Docker.
+
+Extracted `0x80aa94a3`, all `0x80aa94b6..94c6` children, and observed active
+support rows into local `.d1` row dumps. Re-running
+`tools/analyze_pkg_support_child_rows.py` confirms:
+
+- `0x80aa94b7` remains the only `0x80aa94a3` child carrying family
+  `0x000001da`, at offsets `0x0c` and `0x70`.
+- `0x80aa94b7` is still a two-part `0x80801b4c` row with
+  `+0x34 = 0x01600002` and `+0x48 = 0x01b00007`, deriving tail candidate
+  `0x188f` (`index=0x0311`, flags `0x7`).
+- Observed active `0x80aa98f3` is the matching positive control:
+  `+0x34 = 0x01b00002`, `+0x48 = 0x0200000b`, derived tail `0x1d8b`.
+- Observed active kinds are not all the same package class:
+  `0x972c` is audio, `0x9775` is `0x8080058a`, `0x97c2` forwards to
+  `0x80aac842`, `0x9887` is subtype `0x03/0x08`, while only
+  `0x98ba`, `0x98c1`, and `0x98f3` are `0x80801b4c` support rows.
+
+QuickTag checks over the merged package view resolve `The Black Garden` to
+`0x80a616cb` and `0x80a5e1b5`. Exact searches for `Jade Rabbit`,
+`Gloves`, and `Gloves of the Jade Rabbit` return zero hits, and
+`static_item_name` depth-0 scans of `0x80aa94b7` and `0x80aa98f3` emit zero
+localized string rows. Therefore the wrong live objective text is not a direct
+localized string payload on the package support child.
+
+Implementation update: `black-garden-quest-diagnostic` now accepts a narrow
+query suffix for tuple probes without code edits, for example:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0'
+```
+
+Supported keys are `key`, `kind`, `tail`, `slot`, `count`, and `meta`.
+`meta` controls the three optional selected-reference metadata fields; use
+`-`, `nil`, or `none` to omit a field. The default mode remains the failed
+`0x94b7/0x188f`, slot `283`, metadata `1,93,-` tuple.
+
+Next live probes should first test the narrow identity variants:
+
+- `black-garden-quest-diagnostic?meta=1,93,0`
+- `black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0`
+
+The second variant preserves the package-derived tail index `0x0311` but
+changes the low flags from `0x7` to the common observed quest low flags
+`0x3`. If both still render the wrong card, the evidence points away from
+tail-low-bit/metadata omissions and toward a different runtime kind/selected
+history state or the need for an active Black Garden capture.
+
+## Addendum: Narrow Live Tuple Variants Are Jade Rabbit Negatives
+
+Ran the two pending parameterized Black Garden diagnostic probes on the cleaned
+research branch with the same baseline used by the slot-`283` admission run:
+
+- `-bap-replay-capture titan-light8`
+- `-bap-replay-peer-udp-endpoint none`
+- `-bap-push-trigger post-keepalive-45`
+- deterministic Quest UI flow
+  `tools/input_examples/select_titan_quests_page.yml`
+- default marker-free installed RPCS3 boot target `EBOOT.BIN`, which matches
+  `EBOOT.1.24.signon8443.signedmanifest.elf`
+
+First run:
+
+- Mode:
+  `black-garden-quest-diagnostic?meta=1,93,0`
+- Run directory:
+  `.d1/runlogs/black-garden-meta0-20260618-continue1/`
+- Pre-push Quest screenshot:
+  `.d1/runlogs/black-garden-meta0-20260618-continue1/pre-push-quests.png`
+- Post-push Quest screenshot:
+  `.d1/runlogs/black-garden-meta0-20260618-continue1/post-push-quests-final.png`
+- Trace:
+  `.d1/runlogs/black-garden-meta0-20260618-continue1/decrypted_bap.jsonl`
+
+Decoded emitted row:
+
+```text
+ctx=68 seq=0x107 frame_order=146 runtime key=0x60000019d5b194b7
+kind=0x94b7 tail16=0x188f len=155 sha=ce5c4234
+selected len=229 slot=283 kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,0
+```
+
+Result: the Quest UI changed from `2/32` to `3/32`, but the admitted third
+card still rendered a blank title area with objective text
+`Gloves of the Jade Rabbit`. This rejects the hypothesis that the missing
+third selected-reference metadata field was the Black Garden identity blocker.
+
+Second run:
+
+- Mode:
+  `black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0`
+- Run directory:
+  `.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/`
+- Pre-push Quest screenshot:
+  `.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/pre-push-quests.png`
+- Post-push Quest screenshot:
+  `.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/post-push-quests.png`
+- Trace:
+  `.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/decrypted_bap.jsonl`
+
+Decoded emitted row:
+
+```text
+ctx=57 seq=0x107 frame_order=144 runtime key=0x60000019d5b194b7
+kind=0x94b7 tail16=0x188b len=155 sha=a74dff3f
+selected len=229 slot=283 kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,0
+```
+
+Result: this also changed the Quest UI from `2/32` to `3/32`, but the third
+card again rendered `Gloves of the Jade Rabbit`. This rejects the narrower
+hypothesis that the package-derived tail index was right but the low flag bits
+needed the common observed quest value.
+
+Current conclusion: the BAP transport, selected-reference encoding,
+slot/count choice, explicit third metadata field, and tested `0x188f`/`0x188b`
+tail variants are all sufficient for UI admission but insufficient for Black
+Garden identity. Repeating `0x94b7` with those selected-reference variants is
+not useful. The next Black Garden proof needs either a different runtime
+kind/body, missing selected-character history/notification state outside the
+single sparse reference, or an active Black Garden capture.
+
+## Addendum: Post-Live Static Constraint Recheck
+
+Rechecked the live negatives against captured runtime templates and selected
+references before scheduling another probe.
+
+Runtime body grouping:
+
+```sh
+python3 tools/analyze_runtime_row_templates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  .d1/runlogs/black-garden-meta0-20260618-continue1/decrypted_bap.jsonl \
+  .d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/decrypted_bap.jsonl \
+  --kind 0x94b7 --kind 0x98f3 --show-examples --show-group-diffs
+```
+
+Output summary:
+
+```text
+rows=4 groups=1 normalize_key=True normalize_kind=True normalize_tail=True
+group=0 rows=4 len=155 normalized_sha=50a3a9ba
+  kind_tail_pairs=3 0x94b7/0x188b 0x94b7/0x188f 0x98f3/0x1d8b
+```
+
+This means the failed live `0x94b7` probes are in the same normalized common
+runtime template as captured `0x98f3`. The live negative is no longer well
+explained by a missing arbitrary body byte in that common 155-byte row. The
+remaining blockers are identity/state-level: the real compact kind/tail, the
+selected-reference/history context around the row, or an observed active Black
+Garden capture.
+
+Selected-reference check:
+
+```sh
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --context 2 --raw-scan-runtime-keys \
+  --kind 0x98f3 --kind 0x98ba --kind 0x98c1 --kind 0x972c --kind 0x9887
+```
+
+Key rows:
+
+```text
+0x98ba key=0x60000019d5b19243 meta=1,100,2
+0x98c1 key=0x60000019d5b18597 meta=1,90,0
+0x972c key=0x60000019d5b18973 meta=1,92,0
+0x98f3 key=0x60000019d5aac2d9 meta=1,93,0
+0x9887 key=0x60000019d5b17f56 meta=1,99,0
+```
+
+The sparse `20260616-161919` context `726` creation for `0x98f3` remains
+`meta=1,93,-`, and the later full snapshot is `meta=1,93,0`. Both forms have
+now been tested live with `0x94b7`, and both rendered the Jade Rabbit card.
+Therefore the missing third metadata field is not the display-identity blocker.
+
+The later full snapshot's high-slot quest cluster is contiguous. Given the
+known sparse slot for Xander (`0x972c` at slot `282`), the cluster maps to:
+
+- slot `278`: `0x98ba`
+- slot `279`: `0x9775`
+- slot `280`: `0x98c1`
+- slot `281`: `0x97c2`
+- slot `282`: `0x972c`
+- slot `283`: `0x98f3`
+- slot `284`: `0x9887`
+
+The failed diagnostic used the correct relative `0x98f3` slot (`283`) but
+inserted it into the earlier two-quest selected-character state as a one-row
+sparse delta. A follow-up should consider replaying a coherent high-slot
+cluster/history state or obtaining an active Black Garden capture, rather than
+only mutating the single selected-reference entry again.
+
+Corpus scan:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl \
+  --kind 0x94b7 --kind 0x94b6 --kind 0x94b8 --kind 0x8e07 --show-hex
+```
+
+No rows were emitted. None of the currently tracked decrypted PS3 captures
+contains an observed `0x94b7`, nearby `0x94b6`/`0x94b8`, or `0x8e07`
+quest-like runtime row. Current Black Garden work still lacks an observed
+active row from retail traffic.
+
+## Addendum: High-Slot Cluster Diagnostic Implemented
+
+Added a narrow diagnostic mode for the remaining selected-history hypothesis.
+`black-garden-quest-diagnostic` now supports:
+
+- `cluster=observed`: emits the later Moon-unlocked high-slot quest cluster
+  from `20260616-172247` context `2`, slots `278..284`, with matching runtime
+  children.
+- `cluster=replace-98f3`: emits that same cluster but replaces captured slot
+  `283` / kind `0x98f3` / key `0x60000019d5aac2d9` with the candidate Black
+  Garden row from the existing diagnostic options.
+
+The cluster rows are:
+
+```text
+slot 278 kind=0x98ba key=0x60000019d5b19243 meta=1,100,2 tail=0x1b6b
+slot 279 kind=0x9775 key=0x60000019d5b19e1f meta=1,95,0  tail=0x1013
+slot 280 kind=0x98c1 key=0x60000019d5b18597 meta=1,90,0  tail=0x1ba3
+slot 281 kind=0x97c2 key=0x60000019d5b19b57 meta=1,94,0  tail=0x129b
+slot 282 kind=0x972c key=0x60000019d5b18973 meta=1,92,0  tail=0x0d93
+slot 283 kind=0x98f3 key=0x60000019d5aac2d9 meta=1,93,0  tail=0x1d8b
+slot 284 kind=0x9887 key=0x60000019d5b17f56 meta=1,99,0  tail=0x1974
+```
+
+Most cluster runtime rows are synthesized from the common normalized 155-byte
+quest template by rewriting key, kind, and tail. `0x9887` is not in that common
+template group, so the diagnostic uses the exact captured `0x9887` body from
+`20260616-172247` context `2`.
+
+The intended live probe is:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0'
+```
+
+This tests a different hypothesis from the prior live negatives. It does not
+claim `0x94b7` is Black Garden; it checks whether the client needs the
+surrounding high-slot quest cluster/history state before the candidate row can
+resolve correctly.
+
+Verification:
+
+```sh
+go test ./internal/bap -count=1
+```
+
+Result: passed.
+
+## Addendum: High-Slot Cluster Live Result
+
+Ran the surrounding-state diagnostic live from a clean stopped emulator/server
+state.
+
+Run directory:
+
+```text
+.d1/runlogs/black-garden-cluster-replace98f3-20260618/
+```
+
+Server mode:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0'
+-bap-push-trigger post-keepalive-45
+-bap-trace-jsonl .d1/runlogs/black-garden-cluster-replace98f3-20260618/decrypted_bap.jsonl
+```
+
+Input/UI proof:
+
+- `flow-select-titan-quests/020-screenshot.png`: pre-push Quest page at
+  `2/32`.
+- `post-trigger-current.png`: post-push Quest page at `7/32`, page `1/2`.
+- `post-trigger-page2.png`: page `2/2`.
+
+Decoded pushed selected-character packet:
+
+```text
+ctx=61 seq=0x107 len=361 raw_hits=7
+  slot 278 kind=0x98ba key=0x60000019d5b19243 meta=1,100,2
+  slot 279 kind=0x9775 key=0x60000019d5b19e1f meta=1,95,0
+  slot 280 kind=0x98c1 key=0x60000019d5b18597 meta=1,90,0
+  slot 281 kind=0x97c2 key=0x60000019d5b19b57 meta=1,94,0
+  slot 282 kind=0x972c key=0x60000019d5b18973 meta=1,92,0
+  slot 283 kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,0
+  slot 284 kind=0x9887 key=0x60000019d5b17f56 meta=1,99,0
+```
+
+Runtime children decoded from the same push:
+
+```text
+0x98ba key=0x60000019d5b19243 tail=0x1b6b sha=466072d5
+0x9775 key=0x60000019d5b19e1f tail=0x1013 sha=255b4038
+0x98c1 key=0x60000019d5b18597 tail=0x1ba3 sha=dc7e30dc
+0x97c2 key=0x60000019d5b19b57 tail=0x129b sha=667c192d
+0x972c key=0x60000019d5b18973 tail=0x0d93 sha=98662788
+0x94b7 key=0x60000019d5b194b7 tail=0x188f sha=ce5c4234
+0x9887 key=0x60000019d5b17f56 tail=0x1974 sha=e4e0364c
+```
+
+Quest UI result:
+
+- Page 1 shows `Nothing Left but the Fall / The Last Array`,
+  `Patrols 101 / A Lay of the Land`, `Legend of the Titan / Front Lines`,
+  `Path of the Striker / Slay Enemies`, `Bounty Hunter / Complete a Bounty`,
+  and a title-less card whose visible objective text is
+  `Gloves of the Jade Rabbit`.
+- Page 2 shows only `Against the Hive / The Dark Beyond`.
+
+Verdict: the high-slot cluster/history hypothesis is negative for the current
+candidate Black Garden row. The packet is structurally accepted and the Quest
+page admits the full cluster without a disconnect, but replacing captured
+slot `283`/`0x98f3` with candidate `0x94b7` still does not render
+`The Black Garden`. The unknown is no longer just sparse-vs-cluster selected
+state; it is likely the real Black Garden compact kind/body/tail, package
+identity mapping, or missing state outside the active quest reference cluster.
+
+Cleanup: RPCS3 was stopped with `tools/rpcs3ctl.py stop`, the server was
+interrupted, `tools/rpcs3ctl.py status` reported no RPCS3 process, and the
+checked local server ports had no listeners.

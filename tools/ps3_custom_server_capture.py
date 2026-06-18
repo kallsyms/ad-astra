@@ -191,8 +191,16 @@ def local_activity_state_udp_port(args: argparse.Namespace) -> int | None:
     return port
 
 
+def resolved_bap_push_mode(args: argparse.Namespace) -> str:
+    mode = (args.bap_push_mode or "").strip()
+    if args.bap_push_hex and mode in {"", "off", "none", "disabled"}:
+        return "hex"
+    return mode or "off"
+
+
 def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) -> list[str]:
     listen_ip = args.listen_ip
+    stun_listen_ip = args.stun_listen_ip or listen_ip
     content_base_url = args.content_base_url
     if not content_base_url:
         content_base_url = f"http://{listen_ip}:{args.http_port}{args.content_base_path}"
@@ -205,9 +213,10 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
     local_world_port = local_activity_state_udp_port(args)
     world_udp_addr = ""
     if local_world_port:
-        stun_ports = [port for port in stun_ports if port != local_world_port]
+        if stun_listen_ip == listen_ip:
+            stun_ports = [port for port in stun_ports if port != local_world_port]
         world_udp_addr = f"{listen_ip}:{local_world_port}"
-    stun_addrs = ",".join(f"{listen_ip}:{port}" for port in stun_ports)
+    stun_addrs = ",".join(f"{stun_listen_ip}:{port}" for port in stun_ports)
 
     cmd = [
         *default_server_command_prefix(args),
@@ -234,7 +243,7 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
         "-lobby-tcp",
         f"{listen_ip}:{args.lobby_port}",
         "-bap-push-mode",
-        "off",
+        resolved_bap_push_mode(args),
         "-bap-0a-response",
         "off",
         "-bap-tcp",
@@ -250,6 +259,19 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
         "-bap-replay-activity-state-udp-endpoint",
         activity_state_udp_endpoint,
     ]
+
+    if args.bap_push_hex:
+        cmd.extend(["-bap-push-hex", args.bap_push_hex])
+    if args.bap_push_trigger:
+        cmd.extend(["-bap-push-trigger", args.bap_push_trigger])
+    if args.bap_push_cadence:
+        cmd.extend(["-bap-push-cadence", args.bap_push_cadence])
+    if args.bap_push_start_delay and args.bap_push_start_delay != "0":
+        cmd.extend(["-bap-push-start-delay", args.bap_push_start_delay])
+    if args.bap_push_delay and args.bap_push_delay != "0":
+        cmd.extend(["-bap-push-delay", args.bap_push_delay])
+    if args.bap_push_rewrite_selected_account_token:
+        cmd.append("-bap-push-rewrite-selected-account-token")
 
     if args.defer_launch_tail:
         cmd.append("-bap-replay-suppress-launch-skipped-promotion")
@@ -328,6 +350,7 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
         "listen_ip": args.listen_ip,
         "interface": args.interface,
         "ps3_ip": args.ps3_ip,
+        "stun_listen_ip": args.stun_listen_ip,
         "dns_port": args.dns_port,
         "dns_patterns": list(args.domain),
         "dns_log": str(out_dir / "dns.jsonl"),
@@ -341,6 +364,13 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
         "activity_connection": args.activity_connection,
         "peer_udp_endpoint": args.peer_udp_endpoint,
         "activity_state_udp_endpoint": resolved_activity_state_udp_endpoint(args),
+        "bap_push_mode": resolved_bap_push_mode(args),
+        "bap_push_hex": args.bap_push_hex,
+        "bap_push_trigger": args.bap_push_trigger,
+        "bap_push_cadence": args.bap_push_cadence,
+        "bap_push_start_delay": args.bap_push_start_delay,
+        "bap_push_delay": args.bap_push_delay,
+        "bap_push_rewrite_selected_account_token": args.bap_push_rewrite_selected_account_token,
         "defer_launch_tail": args.defer_launch_tail,
         "endpoint_launch_tail_delay": args.endpoint_launch_tail_delay,
         "endpoint_launch_tail_frame_skip": args.endpoint_launch_tail_frame_skip,
@@ -368,6 +398,8 @@ async def run(args: argparse.Namespace) -> int:
     if not args.listen_ip:
         raise SystemExit("--listen-ip is required")
     ipaddress.IPv4Address(args.listen_ip)
+    if args.stun_listen_ip:
+        ipaddress.IPv4Address(args.stun_listen_ip)
     if args.world_udp_port <= 0 or args.world_udp_port > 65535:
         raise SystemExit("--world-udp-port must be in 1..65535")
     if not args.interface and not args.no_tcpdump:
@@ -477,6 +509,15 @@ async def run(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--listen-ip", help="Mac IPv4 address on the PS3-facing network")
+    parser.add_argument(
+        "--stun-listen-ip",
+        default="",
+        help=(
+            "IPv4 address used only for d1-server STUN/NAT UDP listeners; "
+            "defaults to --listen-ip. Useful when RPCS3 rewrites STUN traffic "
+            "to a different loopback address such as 127.0.0.2."
+        ),
+    )
     parser.add_argument("--interface", help="tcpdump interface facing the PS3; use the bridge member, not bridge1, when possible")
     parser.add_argument("--ps3-ip", help="optional tcpdump filter for the PS3 IPv4 address")
     parser.add_argument("--out-dir", type=Path, default=Path("captures/ps3/traffic"))
@@ -588,6 +629,41 @@ def main() -> int:
         "--activity-state-udp-endpoint",
         default="",
         help="0x12d activity/world UDP endpoint to advertise; defaults to --listen-ip:--world-udp-port",
+    )
+    parser.add_argument(
+        "--bap-push-mode",
+        default="off",
+        help="d1-server -bap-push-mode value; --bap-push-hex implies hex when left off",
+    )
+    parser.add_argument(
+        "--bap-push-hex",
+        default="",
+        help="comma-separated d1-server -bap-push-hex entries, for example 0x9:<hex>",
+    )
+    parser.add_argument(
+        "--bap-push-trigger",
+        default="post-nat",
+        help="d1-server -bap-push-trigger value, including post-id-<bap-id>[-N|-from-N]",
+    )
+    parser.add_argument(
+        "--bap-push-cadence",
+        default="burst",
+        help="d1-server -bap-push-cadence value",
+    )
+    parser.add_argument(
+        "--bap-push-start-delay",
+        default="0",
+        help="Go duration for d1-server -bap-push-start-delay",
+    )
+    parser.add_argument(
+        "--bap-push-delay",
+        default="0",
+        help="Go duration for d1-server -bap-push-delay",
+    )
+    parser.add_argument(
+        "--bap-push-rewrite-selected-account-token",
+        action="store_true",
+        help="rewrite BAP 0x09 push selected-account service tokens to the current live activity token",
     )
     parser.add_argument(
         "--no-defer-launch-tail",

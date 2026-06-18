@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Summarize selected-account server state rows.
+
+This is a focused companion to analyze_selected_account_offers.py. It is used
+for Tower/NPC work where the client-selected 0x15 branch appears to be caused
+by preceding selected-account 0x09 state rows.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from dataclasses import dataclass
+import hashlib
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from diff_bap_capture import (  # noqa: E402
+    Frame,
+    frame_clock,
+    load_frames,
+    parse_time_hms,
+    selected_account_envelope,
+)
+
+
+@dataclass(frozen=True)
+class StateRow:
+    frame: Frame
+    body: bytes
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
+def sha8(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:8]
+
+
+def in_clock_window(frame: Frame, frames: list[Frame], args: argparse.Namespace) -> bool:
+    if frame.frame_ts is None:
+        return False
+    start = parse_time_hms(args.start, frames) if args.start else None
+    end = parse_time_hms(args.end, frames) if args.end else None
+    if start is not None and frame.frame_ts < start:
+        return False
+    if end is not None and frame.frame_ts > end:
+        return False
+    return True
+
+
+def matches_filters(row: StateRow, args: argparse.Namespace) -> bool:
+    if args.body_len is not None and len(row.body) != args.body_len:
+        return False
+    for needle in args.contains:
+        if bytes.fromhex(needle) not in row.body:
+            return False
+    return True
+
+
+def iter_state_rows(frames: list[Frame], args: argparse.Namespace) -> list[StateRow]:
+    out: list[StateRow] = []
+    for frame in frames:
+        env = selected_account_envelope(frame)
+        if env is None:
+            continue
+        if frame.direction != "server_to_client" or frame.id != 0x09:
+            continue
+        if env.kind != args.kind:
+            continue
+        if not in_clock_window(frame, frames, args):
+            continue
+        row = StateRow(frame=frame, body=env.body)
+        if matches_filters(row, args):
+            out.append(row)
+    return out
+
+
+def tail_text(data: bytes, length: int) -> str:
+    if length <= 0 or not data:
+        return ""
+    return data[-min(length, len(data)) :].hex()
+
+
+def word_at(data: bytes, offset: int) -> str:
+    if offset + 4 <= len(data):
+        return f"0x{int.from_bytes(data[offset:offset + 4], 'big'):08x}"
+    if offset < len(data):
+        return "0x" + data[offset:].hex()
+    return "-"
+
+
+def print_summary(rows: list[StateRow]) -> None:
+    print("lengths:")
+    for length, count in sorted(Counter(len(row.body) for row in rows).items()):
+        print(f"  len={length}: {count}")
+    print()
+    print("word@0x08 groups:")
+    groups: Counter[str] = Counter(word_at(row.body, 0x08) for row in rows)
+    for value, count in groups.most_common():
+        print(f"  {count:3d} {value}")
+
+
+def iter_word_offsets(data: bytes, max_word_offset: int | None) -> range:
+    if max_word_offset is None:
+        limit = len(data)
+    else:
+        limit = min(len(data), max_word_offset)
+    return range(0, limit, 4)
+
+
+def print_rows(rows: list[StateRow], args: argparse.Namespace) -> None:
+    for row in rows:
+        frame = row.frame
+        print(
+            f"{frame_clock(frame)} frame_order={frame.frame_order} conn={frame.conn_index} "
+            f"ctx={frame.context} len={len(row.body)} sha={sha8(row.body)} "
+            f"w00={word_at(row.body, 0x00)} w04={word_at(row.body, 0x04)} "
+            f"w08={word_at(row.body, 0x08)} w0c={word_at(row.body, 0x0c)} "
+            f"tail{args.tail_len}={tail_text(row.body, args.tail_len)}"
+        )
+        if args.show_words:
+            chunks: list[str] = []
+            for offset in iter_word_offsets(row.body, args.max_word_offset):
+                chunks.append(f"+0x{offset:02x}={word_at(row.body, offset)}")
+            if args.max_word_offset is not None and len(row.body) > args.max_word_offset:
+                chunks.append(f"...(+0x{len(row.body) - args.max_word_offset:x} bytes)")
+            print("  " + " ".join(chunks))
+
+
+def print_diff(rows: list[StateRow], max_word_offset: int | None) -> None:
+    if len(rows) < 2:
+        return
+    max_len = max(len(row.body) for row in rows)
+    if max_word_offset is not None:
+        max_len = min(max_len, max_word_offset)
+    print()
+    print("offset diff:")
+    labels = [
+        f"{frame_clock(row.frame)}/ctx{row.frame.context}/fo{row.frame.frame_order}"
+        for row in rows
+    ]
+    print("  rows: " + " | ".join(labels))
+    for offset in range(0, max_len, 4):
+        values = [word_at(row.body, offset) for row in rows]
+        marker = "same" if len(set(values)) == 1 else "diff"
+        print(f"  +0x{offset:02x} {marker:4s} " + " | ".join(values))
+    longest = max(len(row.body) for row in rows)
+    if max_word_offset is not None and longest > max_word_offset:
+        print(f"  ... truncated at +0x{max_word_offset:x}; longest body is 0x{longest:x} bytes")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("--kind", type=parse_int, default=0x05, help="selected-account response kind")
+    parser.add_argument("--start", help="HH:MM:SS[.sss] start clock")
+    parser.add_argument("--end", help="HH:MM:SS[.sss] end clock")
+    parser.add_argument("--body-len", type=int, help="only include rows with this body length")
+    parser.add_argument(
+        "--contains",
+        action="append",
+        default=[],
+        help="hex byte sequence that must occur in the body; may be repeated",
+    )
+    parser.add_argument("--summary-only", action="store_true")
+    parser.add_argument("--show-words", action="store_true")
+    parser.add_argument("--diff-by-offset", action="store_true")
+    parser.add_argument("--tail-len", type=int, default=12)
+    parser.add_argument(
+        "--max-word-offset",
+        type=parse_int,
+        default=0x100,
+        help="maximum body offset for --show-words/--diff-by-offset; use 0 for full body",
+    )
+    args = parser.parse_args()
+    if args.max_word_offset == 0:
+        args.max_word_offset = None
+
+    frames = load_frames(args.jsonl)
+    rows = iter_state_rows(frames, args)
+    print(f"{args.jsonl}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
+    print_summary(rows)
+    if not args.summary_only:
+        print()
+        print_rows(rows, args)
+    if args.diff_by_offset:
+        print_diff(rows, args.max_word_offset)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

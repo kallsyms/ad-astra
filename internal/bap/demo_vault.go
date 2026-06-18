@@ -82,6 +82,13 @@ func (state *bapConnState) noteResourceSequences(frame capturedBAPFrame) {
 	if err != nil {
 		return
 	}
+	state.noteResourceListSequences(list)
+}
+
+func (state *bapConnState) noteResourceListSequences(list ResourceList) {
+	if state == nil {
+		return
+	}
 	if state.resourceSequences == nil {
 		state.resourceSequences = make(map[resourceParentKey]uint32)
 	}

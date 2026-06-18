@@ -30,6 +30,7 @@ type Server struct {
 	PushStartDelay                                                  time.Duration
 	PushDelay                                                       time.Duration
 	PushCadence                                                     string
+	PushRewriteSelectedAccountToken                                 bool
 	ZeroAResponse                                                   string
 	ZeroATrigger                                                    string
 	ZeroADelay                                                      time.Duration
@@ -635,6 +636,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 			if msgID == 0xfa {
 				s.maybeForceCaptureReplayAfterKeepalive(conn, remote, state, keepaliveIndex)
 			}
+			s.maybeSendPush(conn, remote, state, msgID, stage20ZeroARequestIndex)
 			return
 		}
 	}
@@ -687,6 +689,7 @@ func (s *Server) handleEncryptedFrame(conn net.Conn, remote string, body []byte,
 	case 0x12e:
 		replyID = 0x12f
 	default:
+		s.maybeSendPush(conn, remote, state, msgID, stage20ZeroARequestIndex)
 		return
 	}
 
@@ -1754,9 +1757,9 @@ func splitPushTriggers(triggers string) []string {
 	return out
 }
 
-func matchingPushTrigger(triggers string, requestID uint16, stage20ZeroARequestIndex int, keepaliveIndex int) (string, bool) {
+func matchingPushTrigger(triggers string, requestID uint16, requestIndex int, stage20ZeroARequestIndex int, keepaliveIndex int) (string, bool) {
 	for _, trigger := range splitPushTriggers(triggers) {
-		if pushTriggerMatches(trigger, requestID, stage20ZeroARequestIndex, keepaliveIndex) {
+		if pushTriggerMatches(trigger, requestID, requestIndex, stage20ZeroARequestIndex, keepaliveIndex) {
 			return trigger, true
 		}
 	}
@@ -1793,10 +1796,13 @@ func knownPushTrigger(trigger string) bool {
 		_, ok := parsePositiveInt(after)
 		return ok
 	}
+	if _, _, _, ok := parsePostIDPushTrigger(trigger); ok {
+		return true
+	}
 	return false
 }
 
-func pushTriggerMatches(trigger string, requestID uint16, stage20ZeroARequestIndex int, keepaliveIndex int) bool {
+func pushTriggerMatches(trigger string, requestID uint16, requestIndex int, stage20ZeroARequestIndex int, keepaliveIndex int) bool {
 	switch trigger {
 	case "post-nat":
 		return requestID == 0x12e
@@ -1825,12 +1831,67 @@ func pushTriggerMatches(trigger string, requestID uint16, stage20ZeroARequestInd
 		index, ok := parsePositiveInt(after)
 		return ok && requestID == 0x0a && stage20ZeroARequestIndex == index
 	}
+	if msgID, index, from, ok := parsePostIDPushTrigger(trigger); ok {
+		if requestID != msgID {
+			return false
+		}
+		if index == 0 {
+			return true
+		}
+		if from {
+			return requestIndex >= index
+		}
+		return requestIndex == index
+	}
 	return false
 }
 
 func parsePositiveInt(text string) (int, bool) {
 	value, err := strconv.Atoi(text)
 	return value, err == nil && value > 0
+}
+
+func parsePostIDPushTrigger(trigger string) (uint16, int, bool, bool) {
+	rest, ok := strings.CutPrefix(trigger, "post-id-")
+	if !ok {
+		return 0, 0, false, false
+	}
+
+	idText := rest
+	index := 0
+	from := false
+	if before, after, ok := strings.Cut(rest, "-from-"); ok {
+		parsedIndex, ok := parsePositiveInt(after)
+		if !ok {
+			return 0, 0, false, false
+		}
+		idText = before
+		index = parsedIndex
+		from = true
+	} else if before, after, ok := strings.Cut(rest, "-"); ok {
+		parsedIndex, ok := parsePositiveInt(after)
+		if !ok {
+			return 0, 0, false, false
+		}
+		idText = before
+		index = parsedIndex
+	}
+
+	id, err := strconv.ParseUint(strings.TrimSpace(idText), 0, 16)
+	if err != nil {
+		return 0, 0, false, false
+	}
+	return uint16(id), index, from, true
+}
+
+func clientMessageIndex(state *bapConnState, requestID uint16) int {
+	count := 0
+	for _, id := range state.clientMessages {
+		if id == requestID {
+			count++
+		}
+	}
+	return count
 }
 
 func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState, requestID uint16, stage20ZeroARequestIndex int) {
@@ -1847,11 +1908,12 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 			keepaliveIndex = 1
 		}
 	}
+	requestIndex := clientMessageIndex(state, requestID)
 	trigger := strings.TrimSpace(s.PushTrigger)
 	if trigger == "" {
 		trigger = "post-nat"
 	}
-	triggerName, ok := matchingPushTrigger(trigger, requestID, stage20ZeroARequestIndex, keepaliveIndex)
+	triggerName, ok := matchingPushTrigger(trigger, requestID, requestIndex, stage20ZeroARequestIndex, keepaliveIndex)
 	if !ok {
 		if unknown := firstUnknownPushTrigger(trigger); unknown != "" {
 			slog.Warn("bap push disabled by unknown trigger", "remote", remote, "trigger", unknown)
@@ -1876,6 +1938,33 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 
 	if triggerName == "" {
 		slog.Warn("bap push disabled by unknown trigger", "remote", remote, "trigger", trigger)
+		state.pushSent = true
+		return
+	}
+	if options, ok, err := parseBlackGardenQuestDiagnosticMode(mode); ok {
+		if err != nil {
+			slog.Warn("bap black garden quest diagnostic mode parse failed", "remote", remote, "mode", mode, "err", err)
+			state.pushSent = true
+			return
+		}
+		pushes, err := blackGardenQuestDiagnosticPushesWithOptions(state, options)
+		if err != nil {
+			slog.Warn("bap black garden quest diagnostic push build failed", "remote", remote, "err", err)
+			state.pushSent = true
+			return
+		}
+		slog.Info("bap black garden quest diagnostic push plan built",
+			"remote", remote,
+			"mode", mode,
+			"trigger", triggerName,
+			"push_count", len(pushes),
+			"plan", describePushes(pushes),
+			"payloads", describePushPayloads(pushes),
+		)
+		if !s.writePushes(conn, remote, state, mode, triggerName, pushes) {
+			state.pushSent = true
+			return
+		}
 		state.pushSent = true
 		return
 	}
@@ -1953,6 +2042,13 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 		if i > 0 && s.PushDelay > 0 {
 			time.Sleep(s.PushDelay)
 		}
+		rewrittenSelectedAccountToken := false
+		if s.PushRewriteSelectedAccountToken {
+			if rewrittenPush, rewritten := rewritePushSelectedAccountToken(state, push); rewritten {
+				push = rewrittenPush
+				rewrittenSelectedAccountToken = true
+			}
+		}
 		seq := state.nextPushSeq
 		state.nextPushSeq++
 		frame, err := buildPushFrame(&state.crypto, push, seq)
@@ -1966,6 +2062,11 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 		}
 		s.traceFrame(state, "server_to_client", 1, push.bapID, seq, push.payload)
 		state.recordServerMessage(push.bapID)
+		if push.bapID == 0x7b {
+			if list, err := ParseResourceListPayload(push.payload); err == nil {
+				state.noteResourceListSequences(list)
+			}
+		}
 		state.sentPushes = append(state.sentPushes, push)
 		slog.Info("bap push sent",
 			"remote", remote,
@@ -1980,11 +2081,27 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 			"payload_sha256_8", payloadDigestPrefixHex(push.payload),
 			"payload_head", payloadHeadHex(push.payload, 16),
 			"payload_tail", payloadTailHex(push.payload, 16),
+			"selected_account_token_rewritten", rewrittenSelectedAccountToken,
 			"bytes", len(frame),
 			"hex", hex.EncodeToString(frame),
 		)
 	}
 	return true
+}
+
+func rewritePushSelectedAccountToken(state *bapConnState, push appPush) (appPush, bool) {
+	if state == nil || state.replay == nil || push.appWrapper || push.bapID != 0x09 || len(push.payload) < 9 || push.payload[0] != 0x01 {
+		return push, false
+	}
+	liveToken := state.replay.selectedAccountLiveServiceToken
+	capturedToken := push.payload[1:9]
+	rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountTokenPayload(push.bapID, push.payload, capturedToken, liveToken)
+	if !rewritten {
+		return push, false
+	}
+	out := push
+	out.payload = rewrittenPayload
+	return out, true
 }
 
 func (s *Server) maybeForceCaptureReplayAfterKeepalive(conn net.Conn, remote string, state *bapConnState, keepaliveIndex int) bool {
@@ -2249,6 +2366,7 @@ var knownPushModes = []string{
 	"direct-7b-type4-snapshot",
 	"direct-7b-type4-snapshot-a1-emptyblob",
 	"direct-7b-type4-childschema-full",
+	blackGardenQuestDiagnosticPushMode,
 	"direct-bootstrap-valid",
 	"direct-bootstrap-valid-14-zero",
 	"direct-bootstrap-valid-app1d1e-14-zero",
@@ -2598,6 +2716,12 @@ func KnownPushModes() []string {
 
 func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	mode = strings.TrimSpace(mode)
+	if options, ok, err := parseBlackGardenQuestDiagnosticMode(mode); ok {
+		if err != nil {
+			return nil, err
+		}
+		return blackGardenQuestDiagnosticPushesWithOptions(nil, options)
+	}
 	if key, ok, err := parseStage20ParamKeyField3EarlyMode(mode); ok || err != nil {
 		if err != nil {
 			return nil, err

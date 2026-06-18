@@ -218,6 +218,305 @@ of the state is missing. Use
 `uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` to select the Titan,
 open the character inventory screen with Start, move the Destiny cursor to the
 primary-weapon slot, press Cross on that slot, and capture review screenshots.
+Use `tools/input_examples/select_titan_quests_page.yml` for quest-state
+verification; it selects the Titan, opens the character screen with Start,
+presses L1 once, and captures the resulting Quest page.
+
+`tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
+32-bit row/tag references. Use it to test whether a package-row corpus embeds a
+known quest/title family or activity anchor before treating a package-side ID as
+a runtime BAP selector:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --target-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --target 0x01da0000 --target 0x000001da
+```
+
+`tools/analyze_pkg_support_parent_tables.py` summarizes extracted package
+support parent-table rows. It reports embedded `0x80aa....` tag references,
+long flat consecutive tag lists, and repeated `0x24`-byte record tables across
+the row payload whose first word is a support tag. Use it after
+`cache_graph_no_oodle` or Tiger row extraction shows a candidate's parent row,
+so flat support lists are not mistaken for per-quest record tables:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b7 --show-records
+```
+
+`tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
+support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
+`+0x48`, and `+0x70`, exact target-word hits, and the diagnostic two-part tail
+candidate used by the quest runtime-row analysis when the row has the two-part
+marker `+0x04 = 2`. This is useful after a parent-table row identifies a child
+group such as Black Garden's `0x80aa94b6..94c6`:
+
+```sh
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --target 0x000001da --target 0x55f93db5 --target 0x679f807e
+```
+
+`tools/decode_bap_schema_bits.py` decodes v1.24 inline array-wrapper schemas
+by default. Use it to inspect selected-character `0xeb4b8439` quest/item
+reference slots such as `root.0.3.1[282]`; pass `--no-decode-arrays` only when
+comparing against the older fixed-field walk.
+
+`tools/summarize_selected_refs.py` is a focused parser for the known
+selected-character `eb4b8439.root.0.3.1` reference block. Use it when mapping
+quest, item, reward, or equipment-reference deltas without dumping the full
+schema tree:
+
+```sh
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --context 731 --context 733
+```
+
+Some full selected-character load snapshots leave the compact reference area in
+the residual body rather than the sparse-delta path decoded by the schema
+walker. For those, use the raw bit scanner against runtime keys that appear as
+`0x0eb6ac38` children in the same capture. Raw hits include the three optional
+selected-reference metadata fields after the runtime key, printed as
+`meta=a,b,c`, so full snapshots can be compared against sparse equip or quest
+deltas:
+
+```sh
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --context 2 --raw-scan-runtime-keys --kind 0x972c
+```
+
+`tools/summarize_runtime_rows.py` summarizes `0x0eb6ac38` runtime rows without
+dumping the full schema tree. It reports the child key, bit-packed embedded
+runtime key match, `root.3` compact kind at bit `0xd9`, and the empirical
+16-bit tail selector at body offsets `0x6b..0x6c`:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --length 155 --kind 0x98b5 --kind 0x98f3 --kind 0x972c
+```
+
+Use `--group-by-kind-tail` when checking whether a compact kind has a stable
+tail selector across captures.
+
+`tools/analyze_runtime_row_templates.py` groups `0x0eb6ac38` runtime rows
+after normalizing known variable fields: embedded runtime key, compact kind,
+and the `0x6b..0x6c` tail selector. Use it to test whether a synthetic quest
+row still matches an observed row template after those fields are rewritten:
+
+```sh
+python3 tools/analyze_runtime_row_templates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --non-default-tail --show-examples --show-group-diffs
+```
+
+`tools/analyze_quest_tail_selectors.py` correlates non-default 155-byte
+`0x0eb6ac38` tail selectors with extracted `0x80aaNNNN` package support rows.
+It prints `tail >> 3`, low selector flags, matching support-row metadata, and
+an explicitly diagnostic two-part `0x80801b4c` support-row tail candidate. The
+observed `0x98f3` two-part support row derives its captured tail `0x1d8b`; the
+same relation currently gives Black Garden candidate kind `0x94b7` a
+diagnostic tail candidate `0x188f`:
+
+```sh
+python3 tools/analyze_quest_tail_selectors.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  --candidate-kind 0x94b7
+```
+
+Treat that `0x188f` value as a live-test candidate until a Black Garden active
+quest capture or UI proof confirms it.
+
+For the current Black Garden add-quest diagnostic, `d1-server` has a narrow
+push mode that emits the candidate `0x94b7/0x188f` p4 runtime row plus a
+selected-character reference using the live connection's next p4 sequence:
+
+```sh
+-bap-push-mode black-garden-quest-diagnostic \
+-bap-push-trigger post-keepalive-45
+```
+
+The current tuple uses the observed sparse `0x98f3` reference shape: selected
+count `94`, slot `283`, metadata `1,93,-`. A live run in
+`.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/` proves this
+shape is admitted by the client: the Quest page changed from `2/32` to `3/32`.
+It did not prove Black Garden. The new card rendered a blank title area and
+`Gloves of the Jade Rabbit`, so the current `0x94b7/0x188f` plus slot-`283`
+identity tuple is wrong for Black Garden. Use this mode with
+`tools/input_examples/select_titan_quests_page.yml` and before/after
+screenshots as a row-admission probe, not as a completed Black Garden add.
+
+The diagnostic mode also accepts a narrow query suffix so follow-up probes can
+vary only this tuple without reintroducing the broad exploratory mutation hook:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0'
+```
+
+Accepted keys are `key`, `kind`, `tail`, `slot`, `count`, and `meta`.
+`meta` is a comma-separated set of the three optional selected-reference
+metadata fields; use `-`/`nil`/`none` to omit a field. Live runs under
+`.d1/runlogs/black-garden-meta0-20260618-continue1/` and
+`.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/` tested
+`meta=1,93,0` and `tail=0x188b&meta=1,93,0`. Both admitted the same third
+Quest card but still rendered `Gloves of the Jade Rabbit`, so those tuple
+variants should not be repeated as Black Garden candidates.
+
+`tools/extract_bap_push_hex.py` prints a captured BAP frame payload in the
+format accepted by `d1-server -bap-push-hex`. Use it for narrow replay/push
+experiments where the server should send one already-captured resource-list
+payload without adding a bespoke mutation hook:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 1614
+```
+
+The output can be paired with `-bap-push-mode hex` and a trigger such as
+`-bap-push-trigger post-keepalive-3`. Triggers can also target a specific BAP
+request id with `post-id-<bap-id>`, `post-id-<bap-id>-N`, or
+`post-id-<bap-id>-from-N`. Use `--bare` when assigning the entry to a shell
+variable for a direct `d1-server` run. Replaying a full captured p4
+progression bundle verbatim is a transport test unless the captured state is
+known to match the currently selected character.
+
+For the Moon fly-in cutscene negative control, the cutscene-time server frame
+from `20260616-172247` is selected-account BAP `0x09` frame order `459`; the
+following selected-account poll is activity-connection BAP `0x08` index `39`.
+That packet-only probe can be prepared as:
+
+```sh
+CUTSCENE_STATUS=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --frame-order 459 --id 0x09 --bare
+)
+```
+
+Then pass the extracted value through the standard capture wrapper:
+
+```sh
+sudo python3 tools/ps3_custom_server_capture.py \
+  --listen-ip <server-ip> \
+  --interface <ps3-facing-interface> \
+  --ps3-ip <ps3-or-rpcs3-ip> \
+  --bap-push-hex "$CUTSCENE_STATUS" \
+  --bap-push-rewrite-selected-account-token \
+  --bap-push-trigger post-id-0x08-39
+```
+
+`--bap-push-hex` implies `--bap-push-mode hex` unless another push mode is
+specified. `--bap-push-rewrite-selected-account-token` rewrites BAP `0x09`
+selected-account service tokens in the static push payload to the current live
+activity token before sending.
+
+For the Xander Tower NPC affordance probe, frame order `79684` from
+`20260616-161919` is the immediate selected-account `0x09` kind-`0x05` state
+row before the unique Xander `0x15`/`c802` offer selector. On the current
+`tower-solo-gold` replay path, use the analogous live selected-account poll
+index `52` and rewrite the captured row's service token at send time:
+
+```sh
+XANDER_STATE=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79684 --id 0x09 --bare
+)
+
+sudo python3 tools/ps3_custom_server_capture.py \
+  --listen-ip <server-ip> \
+  --interface <ps3-facing-interface> \
+  --ps3-ip <ps3-or-rpcs3-ip> \
+  --bap-push-hex "$XANDER_STATE" \
+  --bap-push-rewrite-selected-account-token \
+  --bap-push-trigger post-id-0x08-52
+```
+
+The expected signal is a following long `0x15` selector containing
+`0000c802000000000000`, or a visible Tower/vendor quest affordance. Frame
+order `79696` is the matching `0x0b` len-`1701` materializer for a second-stage
+vendor-panel probe.
+
+If the single-row probe does not move the client into the Xander offer branch,
+replay the three adjacent 62-byte state rows that lead into the selector. The
+default `burst` cadence sends all comma-separated `--bap-push-hex` entries on
+the first matching trigger:
+
+```sh
+XANDER_PRE0=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79358 --id 0x09 --bare
+)
+XANDER_PRE1=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79542 --id 0x09 --bare
+)
+XANDER_STATE=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79684 --id 0x09 --bare
+)
+
+sudo python3 tools/ps3_custom_server_capture.py \
+  --listen-ip <server-ip> \
+  --interface <ps3-facing-interface> \
+  --ps3-ip <ps3-or-rpcs3-ip> \
+  --bap-push-hex "$XANDER_PRE0,$XANDER_PRE1,$XANDER_STATE" \
+  --bap-push-rewrite-selected-account-token \
+  --bap-push-trigger post-id-0x08-52
+```
+
+`tools/analyze_selected_account_offers.py` groups selected-account `0x15`
+query/offer selector requests with the preceding same-connection server rows
+and the following selected-account `0x0b` materializer. Use it when isolating
+Tower vendor/NPC offer branches, especially to separate the client-chosen
+selector from the server row that likely made that selector available:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:13:00 --end 17:13:05 \
+  --all --lookback-seconds 6.0 --lookahead-seconds 2.0
+```
+
+`tools/analyze_selected_account_state_rows.py` summarizes selected-account
+server `0x09` state rows, with filters for row kind, clock window, body length,
+and contained hex bytes. Use it to compare candidate Tower/world-state rows
+before a client-side vendor branch:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:58 --end 17:13:05 --body-len 62 \
+  --show-words --diff-by-offset --tail-len 14
+```
+
+`tools/analyze_inventory_lifecycle.py` correlates `0x0eb6ac38` runtime item
+rows, selected-character reference metadata, generated `0x0193` item-key
+actions, and optional later full-snapshot metadata. Use it when checking
+whether item acquisition, equip/apply, or later snapshots actually clear a
+candidate new/shimmer field:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --only-targeted
+```
 
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:
@@ -509,6 +808,11 @@ NAT/bdDTLS packets still fall back to the existing handler. The current solo
 Tower baseline has no `0x12d` AWS/world endpoint; activity state moves through
 the selected-account BAP stream after the `0x06/0x07` activity handshake. Use
 repeated `--server-arg` flags for one-off d1-server experiments.
+
+When running under RPCS3 with local DNS/HTTP/BAP on `127.0.0.1`, use
+`--stun-listen-ip 127.0.0.2` if RPCS3 redirects Demonware STUN/NAT hosts to the
+alternate loopback address. Without that split, SignOn and manifest fetch can
+succeed while the client fails before BAP with `marionberry`.
 
 Create a patched decrypted EBOOT copy that avoids the macOS privileged low UDP binds:
 

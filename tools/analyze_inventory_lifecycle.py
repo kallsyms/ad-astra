@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Correlate inventory runtime-row creation, 0x0193 item actions, and selected refs."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, field
+import hashlib
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from analyze_bap7b_capture import parse_bap7b_payload  # noqa: E402
+from diff_bap_capture import (  # noqa: E402
+    Frame,
+    frame_clock,
+    generated_request_token,
+    generated_response,
+    load_frames,
+)
+from summarize_runtime_rows import (  # noqa: E402
+    COMPACT_KIND_BIT,
+    COMPACT_KIND_WIDTH,
+    RUNTIME_KEY_BIT,
+    TAIL_SELECTOR_OFFSET,
+)
+from summarize_selected_refs import (  # noqa: E402
+    BIAS16,
+    SELECTED_KEY,
+    SELECTED_TOKEN,
+    RawSelectedRefHit,
+    SelectedRefEntry,
+    iter_selected_bodies,
+    parse_selected_refs,
+    scan_raw_selected_refs,
+)
+
+
+RUNTIME_TOKEN = 0x0EB6AC38
+GENERATED_ITEM_ACTION = 0x0193
+
+
+@dataclass(frozen=True)
+class RuntimeCreate:
+    frame: Frame
+    sequence: int
+    child_index: int
+    key: int
+    body: bytes
+    kind: int | None
+    tail: int | None
+    embedded_key_match: bool | None
+    selected_entry: SelectedRefEntry | None = None
+
+
+@dataclass(frozen=True)
+class ItemAction:
+    request: Frame
+    key: int
+    tail: int
+    p0_lengths: tuple[int, ...]
+    selected_contexts: tuple[int, ...]
+    selected_entries: tuple[SelectedRefEntry, ...]
+
+
+@dataclass
+class Lifecycle:
+    create: RuntimeCreate
+    actions: list[ItemAction] = field(default_factory=list)
+    later_hit: RawSelectedRefHit | None = None
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
+def read_msb_uint_at(data: bytes, bit: int, width: int) -> int:
+    value = 0
+    for offset in range(width):
+        pos = bit + offset
+        value = (value << 1) | ((data[pos // 8] >> (7 - pos % 8)) & 1)
+    return value
+
+
+def runtime_kind(body: bytes) -> int | None:
+    if len(body) * 8 < COMPACT_KIND_BIT + COMPACT_KIND_WIDTH:
+        return None
+    return read_msb_uint_at(body, COMPACT_KIND_BIT, COMPACT_KIND_WIDTH)
+
+
+def runtime_embedded_key(body: bytes) -> int | None:
+    if len(body) * 8 < RUNTIME_KEY_BIT + 64:
+        return None
+    return read_msb_uint_at(body, RUNTIME_KEY_BIT, 64)
+
+
+def runtime_tail(body: bytes) -> int | None:
+    if len(body) < TAIL_SELECTOR_OFFSET + 2:
+        return None
+    return int.from_bytes(body[TAIL_SELECTOR_OFFSET : TAIL_SELECTOR_OFFSET + 2], "big")
+
+
+def sha8(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:8]
+
+
+def payload_bytes(frame: Frame) -> bytes:
+    return frame.payload
+
+
+def selected_entries_from_payload(payload: bytes) -> list[SelectedRefEntry]:
+    try:
+        _, entries, _ = parse_selected_refs(payload)
+    except (EOFError, ValueError):
+        return []
+    return entries
+
+
+def selected_entries_for_key(entries: list[SelectedRefEntry], key: int) -> list[SelectedRefEntry]:
+    return [entry for entry in entries if entry.key == key]
+
+
+def iter_resource_children(frame: Frame):
+    if frame.id != 0x7B:
+        return
+    for parent in frame.parents:
+        for child in parent.children:
+            yield parent, child
+
+
+def collect_selected_entries_by_context(frames: list[Frame]) -> dict[int, list[SelectedRefEntry]]:
+    out: dict[int, list[SelectedRefEntry]] = {}
+    for frame in frames:
+        if frame.id != 0x7B or frame.direction != "server_to_client":
+            continue
+        entries: list[SelectedRefEntry] = []
+        for _, child in iter_resource_children(frame) or []:
+            if child.token == SELECTED_TOKEN and child.key == SELECTED_KEY:
+                entries.extend(selected_entries_from_payload(child.payload))
+        if entries:
+            out.setdefault(frame.context, []).extend(entries)
+    return out
+
+
+def collect_runtime_creates(
+    frames: list[Frame],
+    selected_by_context: dict[int, list[SelectedRefEntry]],
+    *,
+    kind_min: int,
+    kind_max: int,
+    length: int,
+) -> dict[int, RuntimeCreate]:
+    creates: dict[int, RuntimeCreate] = {}
+    for frame in frames:
+        if frame.id != 0x7B or frame.direction != "server_to_client":
+            continue
+        for parent, child in iter_resource_children(frame) or []:
+            if child.token != RUNTIME_TOKEN or len(child.payload) != length:
+                continue
+            kind = runtime_kind(child.payload)
+            if kind is None or not (kind_min <= kind <= kind_max):
+                continue
+            embedded = runtime_embedded_key(child.payload)
+            key_match = None if embedded is None else embedded == child.key
+            selected_entry = None
+            for entry in selected_by_context.get(frame.context, []):
+                if entry.key == child.key:
+                    selected_entry = entry
+                    break
+            creates[child.key] = RuntimeCreate(
+                frame=frame,
+                sequence=parent.sequence,
+                child_index=child.child_index,
+                key=child.key,
+                body=child.payload,
+                kind=kind,
+                tail=runtime_tail(child.payload),
+                embedded_key_match=key_match,
+                selected_entry=selected_entry,
+            )
+    return creates
+
+
+def parse_item_action_request(frame: Frame) -> tuple[int, int] | None:
+    payload = payload_bytes(frame)
+    if frame.id != 0x0A or len(payload) != 11:
+        return None
+    if generated_request_token(frame) != GENERATED_ITEM_ACTION:
+        return None
+    key = int.from_bytes(payload[2:10], "big")
+    return key, payload[10]
+
+
+def collect_item_actions(frames: list[Frame]) -> list[ItemAction]:
+    actions: list[ItemAction] = []
+    index_by_order = {id(frame): index for index, frame in enumerate(frames)}
+    for frame in frames:
+        parsed = parse_item_action_request(frame)
+        if parsed is None:
+            continue
+        key, tail = parsed
+        start_index = index_by_order[id(frame)]
+        p0_lengths: list[int] = []
+        selected_contexts: list[int] = []
+        selected_entries: list[SelectedRefEntry] = []
+        for response in frames[start_index + 1 :]:
+            if response.direction != "server_to_client":
+                continue
+            status = generated_response(response)
+            if status is not None and status[0] == GENERATED_ITEM_ACTION:
+                break
+            if response.id != 0x7B:
+                continue
+            for parent, child in iter_resource_children(response) or []:
+                if parent.parent_type == 0 and child.token == 0x30D274D2:
+                    p0_lengths.append(len(child.payload))
+                if child.token == SELECTED_TOKEN and child.key == SELECTED_KEY:
+                    selected_contexts.append(response.context)
+                    selected_entries.extend(selected_entries_from_payload(child.payload))
+        actions.append(
+            ItemAction(
+                request=frame,
+                key=key,
+                tail=tail,
+                p0_lengths=tuple(p0_lengths),
+                selected_contexts=tuple(selected_contexts),
+                selected_entries=tuple(selected_entries),
+            )
+        )
+    return actions
+
+
+def collect_later_hits(path: Path, context: int, keys: set[int]) -> dict[int, RawSelectedRefHit]:
+    hits_by_key: dict[int, RawSelectedRefHit] = {}
+    for selected_context, _, body in iter_selected_bodies(path, {context}):
+        if selected_context != context:
+            continue
+        hits = scan_raw_selected_refs(
+            body,
+            keys,
+            kind_min=0x8000,
+            kind_max=0x9FFF,
+            show_invalid=False,
+        )
+        for hit in hits:
+            hits_by_key[hit.key] = hit
+    return hits_by_key
+
+
+def fmt_kind(kind: int | None) -> str:
+    if kind is None:
+        return "-"
+    return f"0x{kind:04x}/{kind - BIAS16}"
+
+
+def fmt_meta(entry: SelectedRefEntry | RawSelectedRefHit | None) -> str:
+    if entry is None:
+        return "-"
+    return ",".join("-" if value is None else str(value) for value in entry.meta)
+
+
+def fmt_slot(entry: SelectedRefEntry | None) -> str:
+    return "-" if entry is None else str(entry.slot)
+
+
+def fmt_action(action: ItemAction, key: int) -> str:
+    touched = [
+        f"slot{entry.slot}:{fmt_meta(entry)}"
+        for entry in action.selected_entries
+        if entry.key == key or any(value is not None for value in entry.meta)
+    ]
+    if len(touched) > 6:
+        touched = touched[:6] + [f"+{len(touched) - 6}"]
+    contexts = ",".join(str(context) for context in action.selected_contexts) or "-"
+    p0 = ",".join(str(length) for length in action.p0_lengths) or "-"
+    return (
+        f"{frame_clock(action.request)} ctx={action.request.context} p0_len={p0} "
+        f"selected_ctx={contexts} touched={' '.join(touched) or '-'}"
+    )
+
+
+def print_lifecycle(lifecycle: Lifecycle) -> None:
+    create = lifecycle.create
+    entry = create.selected_entry
+    print(
+        f"{frame_clock(create.frame)} ctx={create.frame.context} seq=0x{create.sequence:x} "
+        f"key=0x{create.key:016x} kind={fmt_kind(create.kind)} tail16="
+        f"{'-' if create.tail is None else f'0x{create.tail:04x}'} "
+        f"slot={fmt_slot(entry)} create_meta={fmt_meta(entry)} "
+        f"runtime_sha={sha8(create.body)} embedded_key_match={create.embedded_key_match}"
+    )
+    if lifecycle.later_hit is not None:
+        hit = lifecycle.later_hit
+        print(
+            f"  later_full kind={fmt_kind(hit.kind)} meta={fmt_meta(hit)} "
+            f"bit=0x{hit.bit:x}..0x{hit.end_bit:x}"
+        )
+    else:
+        print("  later_full -")
+    if lifecycle.actions:
+        for action in lifecycle.actions:
+            print(f"  0x0193 {fmt_action(action, create.key)}")
+    else:
+        print("  0x0193 -")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("--kind-min", type=parse_int, default=0x8000)
+    parser.add_argument("--kind-max", type=parse_int, default=0x9FFF)
+    parser.add_argument("--length", type=parse_int, default=155)
+    parser.add_argument("--key", action="append", type=parse_int)
+    parser.add_argument("--kind", action="append", type=parse_int)
+    parser.add_argument("--only-targeted", action="store_true")
+    parser.add_argument("--only-untargeted", action="store_true")
+    parser.add_argument("--later-full-jsonl", type=Path)
+    parser.add_argument("--later-context", type=parse_int, default=2)
+    args = parser.parse_args()
+
+    frames = load_frames(args.jsonl)
+    selected_by_context = collect_selected_entries_by_context(frames)
+    creates = collect_runtime_creates(
+        frames,
+        selected_by_context,
+        kind_min=args.kind_min,
+        kind_max=args.kind_max,
+        length=args.length,
+    )
+    actions = collect_item_actions(frames)
+    actions_by_key: dict[int, list[ItemAction]] = {}
+    for action in actions:
+        actions_by_key.setdefault(action.key, []).append(action)
+
+    keys = set(creates)
+    if args.key:
+        keys &= set(args.key)
+    if args.kind:
+        keys = {key for key in keys if creates[key].kind in set(args.kind)}
+    if args.only_targeted:
+        keys = {key for key in keys if key in actions_by_key}
+    if args.only_untargeted:
+        keys = {key for key in keys if key not in actions_by_key}
+
+    later_hits: dict[int, RawSelectedRefHit] = {}
+    if args.later_full_jsonl is not None:
+        later_hits = collect_later_hits(args.later_full_jsonl, args.later_context, keys)
+
+    lifecycles = [
+        Lifecycle(
+            create=creates[key],
+            actions=actions_by_key.get(key, []),
+            later_hit=later_hits.get(key),
+        )
+        for key in sorted(keys, key=lambda item: (creates[item].frame.frame_ts or 0.0, item))
+    ]
+
+    print(
+        f"{args.jsonl}: runtime_creates={len(creates)} "
+        f"item_actions_0193={len(actions)} selected={len(lifecycles)} "
+        f"targeted_created={sum(1 for key in creates if key in actions_by_key)}"
+    )
+    for lifecycle in lifecycles:
+        print_lifecycle(lifecycle)
+    untargeted_actions = [action for action in actions if action.key not in creates]
+    if untargeted_actions:
+        print("preexisting_or_uncreated_0x0193_targets:")
+        for action in untargeted_actions:
+            print(
+                f"  {frame_clock(action.request)} ctx={action.request.context} "
+                f"key=0x{action.key:016x} tail=0x{action.tail:02x} "
+                f"selected_ctx={','.join(str(context) for context in action.selected_contexts) or '-'}"
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

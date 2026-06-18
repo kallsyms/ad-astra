@@ -1,0 +1,964 @@
+# Quests, Cutscenes, Inventory New State, And Tower NPC State
+
+This is the active deliverables tracker for the next Destiny 1 private-server
+RE pass. Keep final claims concise here and put chronological run details in a
+dated `progress_logs/` entry.
+
+## Scope Inputs
+
+- Primary quest/inventory/NPC capture:
+  `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+- Primary quest/inventory/NPC run log:
+  `captures/ps3/traffic/20260616-161919/LOG`
+- Moon-unlocked comparison capture:
+  `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl`
+- Current Tower/selected-inventory replay baseline:
+  `tower-solo-gold`
+
+## Quest Deliverables
+
+- Identify which `0x7b` selected-character/account rows denote active quests.
+- Decode or structurally isolate the active-quest IDs, step IDs, objective
+  counters, and completion state enough to compare Tower, Moon-unlocked, and
+  quest-progress captures.
+- Map those quest IDs to readable package names from local `.pkg` content,
+  including `The Black Garden`.
+- Demonstrate adding `The Black Garden` as an active quest in the character
+  load snapshot without breaking character select, orbit, or the Quest UI.
+- Add a deterministic RPCS3 input script that starts from character select,
+  selects the character, presses Start, and pages with L1 to the Quest view.
+- Demonstrate a server-driven quest progression notification for an active
+  quest while in orbit.
+- Demonstrate advancing `The Black Garden` to its second step via a live server
+  push, and capture before/after screenshots plus the exact emitted packet row.
+
+## Cutscene Deliverables
+
+- Correlate `LOG` timestamps around cutscene/fly-in events with nearby BAP,
+  Demonware, HTTP, and UDP packets.
+- Decide whether each tested cutscene is explicitly packet-triggered, selected
+  by client state/quest progress, or caused by activity launch/destination
+  metadata.
+- Build at least one replay/injection experiment for an arbitrary cutscene
+  trigger, targeting the Moon fly-in cutscene first if the capture evidence
+  supports it.
+- Record the minimum packet/state set needed to trigger the cutscene, or a
+  negative result showing the packet-only trigger hypothesis fails.
+
+## Inventory New/Shimmer Deliverables
+
+- Identify the row and field that mark an inventory item as new/shimmering.
+- Use `captures/ps3/traffic/20260616-161919` to diff item rows before new items
+  are hovered/equipped and after they are marked seen.
+- Map the client-generated request emitted by hover, inspect, or equip when an
+  item becomes seen.
+- Reuse or add an RPCS3 input script that reaches the loadout page used for
+  item-name/id mapping and can hover target inventory slots deterministically.
+- Demonstrate server-side control by toggling the new/shimmer state for a known
+  item and capturing the UI difference.
+
+## Tower NPC State Deliverables
+
+- Analyze Tower load and the Xander interaction around the run-log timestamp
+  `2026-06-16 17:13:12` in
+  `captures/ps3/traffic/20260616-161919`.
+- Identify which selected-account or resource rows mark an NPC as having an
+  available quest, bounty, reward, or interaction affordance.
+- Determine whether the Xander quest marker is part of the selected-character
+  inventory/progression snapshot, the activity selected-account stream, or a
+  vendor-specific response after interaction.
+- Demonstrate server-side control by toggling an NPC quest-available state and
+  capturing the visible Tower/vendor UI effect.
+
+## Current Status
+
+- Tracker seeded and first capture pass complete.
+- Added deterministic Quest-page verification flow:
+  `tools/input_examples/select_titan_quests_page.yml`.
+- Reused the existing deterministic inventory/loadout verification flow:
+  `tools/input_examples/select_titan_inventory_primary.yml`; dry-run parsing
+  succeeds and the flow reaches the primary-slot hover/open screenshots.
+- Added array-wrapper decoding to `tools/decode_bap_schema_bits.py`, which
+  decodes the selected-character `root.0.3.1` reference array instead of
+  relying only on raw bit scans.
+- Added a minimal Go encoder/frame helper for selected-character
+  `root.0.3.1` deltas in `internal/bap/selected_refs.go`; this is unit-tested
+  but not yet wired to a live server flag or capture run.
+- Added a narrow, disabled-by-default server push mode
+  `-bap-push-mode black-garden-quest-diagnostic`. It emits a p4
+  resource-list bundle with the candidate Black Garden runtime row and
+  selected-character reference, using the live connection's next p4 sequence.
+  This makes the add-quest hypothesis runnable without restoring the reverted
+  broad mutation patch.
+- Live follow-up runs with the parameterized diagnostic mode prove the two
+  narrow identity variants are negative. Both
+  `.d1/runlogs/black-garden-meta0-20260618-continue1/` and
+  `.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/` admitted a
+  third Quest card without disconnecting, but the card still rendered
+  `Gloves of the Jade Rabbit`, not `The Black Garden`.
+- Static follow-up confirms those live negatives are not caused by an
+  arbitrary missed field in the common 155-byte runtime template. Captured
+  `0x98f3/0x1d8b` and live `0x94b7/0x188f`/`0x188b` rows normalize to the
+  same runtime body after key, compact kind, and tail are zeroed. The observed
+  `0x98f3` selected-reference metadata is exactly the tested
+  `1,93,-` sparse shape and `1,93,0` full-snapshot shape. The remaining
+  candidate gaps are the real Black Garden compact kind/tail, surrounding
+  selected-reference cluster/history state, or an active Black Garden capture.
+- Added a second narrow diagnostic shape for the surrounding-state hypothesis:
+  `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
+  later Moon-unlocked high-slot quest cluster (`278..284`) with runtime
+  children, but replaces captured slot `283`/`0x98f3` with the candidate
+  Black Garden `0x94b7` row. Live run
+  `.d1/runlogs/black-garden-cluster-replace98f3-20260618/` proves the cluster
+  packet is accepted and changes the Quest page from `2/32` to `7/32`, but it
+  still does not render `The Black Garden`: the replaced row appears as
+  `Gloves of the Jade Rabbit`, and page 2 contains only
+  `Against the Hive / The Dark Beyond`.
+- Added a deterministic no-cursor orbit-to-Tower launch flow:
+  `tools/input_examples/orbit_launch_tower.yml`. It starts from orbit,
+  presses `SET DESTINATION`, selects Tower, launches, and captures staged
+  screenshots under `.d1/runlogs`; `rpcs3ctl.py flow --output-dir` still adds
+  the helper's numbered per-step screenshots under the supplied run directory.
+- Live run `.d1/runlogs/black-garden-diagnostic-20260618-014904/` proves that
+  the diagnostic packet can be pushed on the cleaned branch without freezing,
+  porpoise, or disconnecting the client. The packet decoded exactly as
+  intended, but the Quest UI stayed at `2/32` and did not render
+  `The Black Garden`; the page spinner remained visible. Treat this as a
+  negative UI-admission result for the old slot-`279` `0x94b7/0x188f`
+  candidate tuple, not as a successful add-quest proof. The current diagnostic
+  constants now use the observed `0x98f3` sparse selected-reference slot
+  `283`.
+- Added raw full-snapshot scanning to `tools/summarize_selected_refs.py` for
+  selected-character load blobs where the schema walk leaves the compact
+  reference area in residual body data. Raw hits now include the three optional
+  selected-reference metadata fields after the runtime key, which allows later
+  full snapshots to be compared against sparse creation/equip deltas.
+- Added `tools/summarize_runtime_rows.py` to report `0x0eb6ac38` child keys,
+  `root.3` compact kinds, embedded-key matches, and the empirical
+  `0x6b..0x6c` tail selector without dumping the full schema tree.
+- Added `tools/analyze_selected_account_offers.py` to group selected-account
+  `0x15` query/offer selectors with nearby server state rows and following
+  `0x0b` materializer responses.
+- Added `tools/analyze_inventory_lifecycle.py` to correlate runtime item rows,
+  selected-reference creation metadata, generated `0x0193` item-key actions,
+  and later full-snapshot selected-reference metadata.
+- Live orbit push verification on the cleaned branch proved the generic
+  encrypted BAP push path works, but replaying the captured `Nothing Left...`
+  progression bundle verbatim is rejected by the current Titan state and
+  disconnects with `porpoise`.
+- Xander probing now has a live admission proof for the three-row pre-selector
+  state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
+  `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and
+  `post-id-0x08-40`, the server sent all three token-rewritten `0x09` rows
+  before teardown. The client stayed in ship/loading and did not prove a
+  visible Xander affordance, so the next probe is a larger world-state window
+  or pairing with the frame-`79696` offer materializer.
+- The cutscene packet-only negative control has now been live-tested on the
+  stable Tower replay baseline. Injecting the Moon cutscene-time
+  selected-account `0x09` status row from `20260616-172247` frame `459` at live
+  activity trigger `post-id-0x08-39` sent successfully with token rewrite, but
+  did not start a Moon fly-in or arbitrary cutscene. The client stayed in the
+  normal ship/loading path and later hit `porpoise`.
+- The remaining work is protocol resolution and live server demonstration, not
+  checklist definition.
+
+## Current Findings
+
+### Quest State
+
+- The Quest UI/progression path is tied to selected-character p4 pushes on
+  `0xeb4b8439/0x200000000ef35ec8` plus `0x0eb6ac38/<runtime-key>` rows.
+  Active quest state is represented by a bit-packed compact-kind/runtime-key
+  reference in `eb4b8439`; the runtime row then carries the keyed state.
+- Array-aware selected-row decode maps those references to
+  `0x80801743 -> 0x80801714 root.0.3`. Field `root.0.3.0` is a
+  count/high-water-like `u32` value, and `root.0.3.1` is a 320-slot
+  array-wrapper (`0x8080547d`) of `0x808016e0` entries. Each entry can carry
+  `entry.0` compact kind, `entry.1` runtime key, and `entry.2..4` metadata
+  counters/indices. Empty slots still consume five presence bits.
+- Quest accept/progression actions observed so far use generated request token
+  `0x0388`. For Xander at `17:14:04.663`, the client sends payload
+  `038887800180007fffffff00`; the server replies with p4 seq `0x161`, selected
+  child `eb4b8439` len `4361`, and runtime row
+  `0x0eb6ac38/0x60000019d5b18973` len `155`.
+  That selected delta contains the Xander row as `root.0.3.1[282]`, with raw
+  compact kind `0x972c`, runtime key `0x60000019d5b18973`, `entry.2 = 1`,
+  and `entry.3 = 92`. The `entry.1` presence bit is at `0x5b9`, and the
+  64-bit key value starts at `0x5ba`.
+- The quest-progression log point at `16:27:17.045` sends `0x0388` payload
+  `038889802380007fffffff00`; the reply tombstones runtime key
+  `0x60000019d5b1808f`, updates `0x60000019d42416a9`, creates
+  `0x60000019d5a40af6`, and sends a large selected-character delta.
+  The new row is referenced from `eb4b8439` as `root.0.3.1[278]`, with raw
+  compact kind `0x98b5`, runtime key `0x60000019d5a40af6`, and
+  `entry.3 = 61`. The sparse update for `0x60000019d42416a9` decodes only
+  `root.4.0.{0,1,2}` as `5210/2000/2000`, making that the best current
+  objective/progression counter candidate. The same progression values also
+  appear in the selected-character delta under `root.0.8.1` entries: slot `3`
+  carries `2000/2000/2000`, and slot `5` carries `5210/2000/2000`.
+- Comparing the initial selected load in `20260616-161919` context `2`/sequence
+  `0x3` with the Moon-unlocked initial load in `20260616-172247` context
+  `2`/sequence `0x1af` shows the full `eb4b8439` blob carries the same
+  compact-kind/runtime-key pattern, but not through the sparse schema path.
+  `tools/summarize_selected_refs.py --raw-scan-runtime-keys` finds 20
+  ref-like hits in the first snapshot and 45 in the later snapshot. The later
+  snapshot carries the quest-like cluster
+  `0x98ba/0x60000019d5b19243`, `0x9775/0x60000019d5b19e1f`,
+  `0x98c1/0x60000019d5b18597`, `0x97c2/0x60000019d5b19b57`,
+  `0x972c/0x60000019d5b18973`, `0x98f3/0x60000019d5aac2d9`, and
+  `0x9887/0x60000019d5b17f56` at bits `0xc60b..0xca49`. Xander's accepted row
+  is the `0x972c` hit at bit `0xc8df`.
+- The later full-snapshot quest-like cluster is contiguous in selected
+  reference order and matches the known sparse slots: if Xander `0x972c` is
+  slot `282`, then the cluster maps as `0x98ba` slot `278`, `0x9775` `279`,
+  `0x98c1` `280`, `0x97c2` `281`, `0x972c` `282`, `0x98f3` `283`, and
+  `0x9887` `284`. The failed diagnostic correctly targeted the `0x98f3`
+  relative slot (`283`), so the next Black Garden attempt should consider
+  whether the surrounding high-slot cluster or associated history fields are
+  required, not only one sparse reference insertion into the earlier two-quest
+  snapshot.
+- Direct byte scans of those seven later quest-like runtime row bodies find no
+  big- or little-endian occurrences of Black Garden's current package/title
+  anchors (`0x01da0000`, `0x000001da`, `0x80a616cb`, `0x55f93db5`,
+  `0x679f807e`, `0x8639835c`) or activity anchors (`0x80d00005`,
+  `0x80d000a4`). The runtime mapping still is not an obvious copied package
+  ID/hash inside the row body.
+- Local package string lookup maps readable quest/mission names:
+  `The Black Garden` appears in the merged package set as string row
+  `0x80a580dd` (`ps3_investment_globals_012c_5.pkg`, type `0x80`, ref
+  `0x810608f3`). QuickTag resolves title hash `0x55f93db5` and description
+  hash `0x679f807e`. The compact manifest/list row `0x810608f3` points at
+  `0x80a580dd` and sibling lows `0x0b70..0x0b75`; rows `0x80a58447` and
+  `0x80a5e920` contain the Black Garden title/description hashes.
+- Direct package metadata now follows that readable graph one hop deeper:
+  `0x810608f3` contains the exact sibling bundle
+  `00dd 0b70 0b71 0b72 0b73 0b74 0b75`. Sibling rows
+  `0x80a58b70/0x80a58b71` are `0x80802070` rows, `0x80a58b72/0x80a58b73`
+  forward to `0x80a58b74/0x80a58b75`, and shared-manifest siblings
+  `0x81060b70/71/73/74` are referenced by nearby presentation rows
+  `0x80a58340..0x80a58343`. None of those rows has appeared as an observed
+  selected-character compact kind or as an immediate child of the observed
+  Moon/right-only `0x80aa98b5` support row.
+- QuickTag title search and `0x01xx0000` package scans identify the mission
+  presentation/state family IDs for known titles. Captured `Nothing Left but
+  the Fall` uses package family `0x01ec`: title rows
+  `0x80a60555..0x80a60557` and `0x80a615de`, plus state/progression-looking
+  `0x80801806` rows `0x80a60f5b`, `0x80a61463`, `0x80a61493`,
+  `0x80a614a0`, and `0x80a61ba6`. `The Black Garden` uses package family
+  `0x01da`: title rows `0x80a60589`, `0x80a6058e..0x80a60590`,
+  `0x80a60594..0x80a60595`, `0x80a61643`, and `0x80a616c5..0x80a616cb`,
+  plus `0x80801806` rows `0x80a61334`, `0x80a61346`, and `0x80a61769`.
+  The title rows share the same `0x80803484` layout; the readable Black Garden
+  title row is `0x80a616cb` with title hash `0x8639835c`, while the global
+  title table `0x80a5e1b5` carries the canonical title/description pair
+  `0x55f93db5` / `0x679f807e`.
+- The package-side activity anchor for the Black Garden mission is
+  `act_mars_m07_lowergarden` in
+  `ps3_mars_activities_activityo_0280_5.pkg`: activity row `0x80d00005`,
+  scenario client row `0x80d000a4`, and shared Mars spaceflight rows
+  `0x80d00161..0x80d00163`. These names identify the mission/activity
+  content, but none of those full package tags or low words has appeared as a
+  selected-character `0x0eb6ac38.root.3` compact kind.
+- Do not treat the runtime row field currently called `raw_item_kind` as a
+  direct package tag for quest rows. Example: Xander's `0x972c` field makes
+  `0x80aa972c`, but that tag extracts as RIFX/WAVE audio, not a quest.
+- The observed `0x97xx/0x98xx` compact-kind cluster is real runtime state but
+  still package-classifies as support content, not readable quest definitions:
+  `0x80aa98b5`, `0x80aa98ba`, and `0x80aa98c1` are `0x80801b4c` rows of size
+  `0x198`; `0x80aa98f3` is a larger `0x80801b4c` variant of size `0x2c2`;
+  `0x80aa97c2` forwards to a globals support row; `0x80aa9775` is a broad
+  generic row class; and `0x80aa972c` is audio. QuickTag
+  `static_item_name` over the `0x98b5/0x98ba/0x98c1/0x98f3` rows emits no
+  localized string rows.
+- Exact package-row scans found a real support-table bridge for the known
+  captured title family, but not yet for Black Garden. Across 1,122 extracted
+  destination-unlock support rows, `0x01ec` (`Nothing Left but the Fall`)
+  appears in `0x80aa9731`, `0x80aa9732`, `0x80aa97f8`, and `0x80aa9828`.
+  Those raw kinds (`0x9731`, `0x9732`, `0x97f8`, `0x9828`) do not appear as
+  selected-character refs in either the initial `20260616-161919` context `2`
+  load snapshot or the later Moon-unlocked `20260616-172247` context `2`
+  snapshot. The same extracted-row corpus has zero exact hits for Black
+  Garden family/tag/hash/activity anchors (`0x01da`, the extracted
+  `0x80a6...` title/progression rows, `0x55f93db5`, `0x679f807e`,
+  `0x8639835c`, `0x80d00005`, `0x80d000a4`, `0x80d00161..0x80d00163`).
+  Treat this as a package-side support-table clue, not a proven wire selector.
+- A broader merged-package scan found a stronger Black Garden support-row
+  candidate outside that earlier extracted corpus: `0x80aa94b7` is a
+  `ref=0x80801b4c` row, the same class as observed active compact-kind
+  package rows `0x80aa98b5`, `0x80aa98ba`, `0x80aa98c1`, and
+  `0x80aa98f3`. `0x80aa94b7` carries Black Garden family word
+  `0x000001da` at offsets `0x0c` and `0x70`; the observed active
+  `0x80aa98f3` row carries `0x00000242` at those same offsets, while
+  `0x80aa98b5/98ba/98c1` carry `0x00000118`. Candidate raw kinds
+  `0x8e07` and `0x94b7` do not appear in the two selected-character full
+  snapshots, and one-hop child refs from `0x80aa94b7` do not directly contain
+  the readable Black Garden title/hash/activity anchors. Treat `0x94b7` as the
+  best current package-side support-row candidate, not a proven live runtime
+  selector.
+- A workspace-local scan of extracted `ref=0x80801b4c` rows strengthens that
+  package-side candidate: among 307 unique support tags, the only row with
+  Black Garden family `0x01da` at the same fixed offsets used by observed
+  active support rows is `0x80aa94b7` (`w0c=0x01da`, `w70=0x01da`, len
+  `0x25a`). The analogous observed groups are family `0x0118`/len `0x198`
+  with 162 tags and family `0x0242`/len `0x2c2` with 81 tags.
+- Direct `0x0eb6ac38` child-body parsing around the captured
+  `Nothing Left...` progression, then across all `0x0eb6ac38` children in
+  the two main captures, found no byte-aligned `0x01ec`, `0x0242`, or
+  `0x01da` family words. The package family/support ID is therefore not
+  simply copied into the runtime row body; the server still needs the
+  client/runtime mapping from package family `0x01da` to the generated compact
+  kind/body that should appear in selected-character `root.0.3.1`.
+- The 155-byte quest-like `0x0eb6ac38` runtime rows have a second unresolved
+  per-kind selector outside the decoded schema walk. The schema-visible
+  runtime key is at bit `0x1` and `root.3` compact kind is at bit `0xd9`, but
+  rewriting only those fields between captured rows leaves bytes `0x6b..0x6c`
+  mismatched. That residual selector is stable per observed kind
+  (`0x98b5 -> 0x1b3b`, `0x98f3 -> 0x1d8b`, `0x972c -> 0x0d93`,
+  `0x9887 -> 0x1974`, etc.). Extracted package-row scans have not yet found a
+  bridge for deriving the corresponding selector for Black Garden candidate
+  kind `0x94b7`.
+- The first reproducible bridge candidate for that residual selector is now
+  the two-part `0x80801b4c` support-row layout. `tools/analyze_quest_tail_selectors.py`
+  derives observed active kind `0x98f3`'s captured tail `0x1d8b` from support
+  row `0x80aa98f3` words `+0x34 = 0x01b00002` and
+  `+0x48 = 0x0200000b` as
+  `(((0x01b0 + 0x0200 + 1) << 3) | (0x000b & 7))`. Applying the same
+  diagnostic relation to Black Garden candidate support row `0x80aa94b7`
+  (`+0x34 = 0x01600002`, `+0x48 = 0x01b00007`) gives tail candidate
+  `0x188f`. This is stronger than a blind clone but still needs a live
+  selected-character/Quest UI proof or an active Black Garden capture.
+- The runnable Black Garden diagnostic row is now explicit in
+  `internal/bap/quest_black_garden.go`: runtime key
+  `0x60000019d5b194b7`, selected raw kind `0x94b7`, runtime row tail
+  `0x188f`, selected slot `283`, selected count `94`, and metadata
+  `entry.2 = 1`, `entry.3 = 93`. The runtime row is a cloned 155-byte
+  `0x98f3` quest-like template with only the embedded key, `root.3`
+  compact kind, and tail selector rewritten. Unit tests verify the resulting
+  resource list parses and contains the expected selected/reference fields.
+  The selected slot was corrected from the original diagnostic slot `279` to
+  match the observed sparse `0x98f3` shape: count `94`, slot `283`, metadata
+  `1,93,-`.
+- The diagnostic mode can now be parameterized without changing code by using
+  a mode query suffix such as
+  `black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0`. Supported keys are
+  `key`, `kind`, `tail`, `slot`, `count`, `meta`, and `cluster`. Cluster
+  values are `observed` for the captured Moon-unlocked high-slot cluster and
+  `replace-98f3` for the same cluster with slot `283` replaced by the
+  candidate Black Garden row. This keeps follow-up probes narrow: the default
+  mode is still the failed `0x94b7/0x188f`, `slot=283`, `meta=1,93,-` tuple.
+  The first two narrow variants have now also failed live: explicit
+  `meta=1,93,0` and `tail=0x188b&meta=1,93,0` both still render the Jade
+  Rabbit card. `cluster=replace-98f3&meta=1,93,0` also failed live as a Black
+  Garden proof: it admitted the coherent high-slot cluster, but the slot-`283`
+  replacement rendered `Gloves of the Jade Rabbit`, while the captured cluster
+  rows rendered as `Nothing Left but the Fall`, `Patrols 101`,
+  `Legend of the Titan`, `Path of the Striker`, `Bounty Hunter`, and
+  `Against the Hive`.
+- The earlier live diagnostic run in
+  `.d1/runlogs/black-garden-diagnostic-20260618-014904/` confirms transport and
+  encoding but rejects the old slot-`279` tuple as sufficient for visible Quest
+  UI admission:
+  context `65`, seq `0x107`, runtime kind `0x94b7`, tail `0x188f`, selected
+  slot `279`, count `94`, metadata `1,93,-`; the client stayed connected but
+  did not add a visible Black Garden card.
+- The corrected slot-`283` run in
+  `.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/` changes that
+  result from transport-only to a real Quest UI admission proof, but still not
+  a Black Garden proof. The pushed selected-reference delta was context `64`,
+  seq `0x107`, count `94`, slot `283`, kind `0x94b7`, key
+  `0x60000019d5b194b7`, metadata `1,93,-`; the Quest page changed from
+  `2/32` to `3/32`. The newly admitted card rendered an empty title area with
+  objective text `Gloves of the Jade Rabbit`, not `The Black Garden`.
+  Interpretation: the selected-reference shape and resource-list push are
+  accepted, but the `0x94b7/0x188f` runtime tuple plus slot-`283` selected
+  metadata resolves to the wrong quest. Decoding with schema handle
+  `0x80801732` shows the pushed row differs from the source `0x98f3` body in
+  the expected decoded fields (`root.0` key and `root.3` kind), with the tail
+  selector as the remaining known rewritten field. The next Black Garden
+  attempt needs a different compact kind/tail, selected slot/metadata tuple,
+  or an observed active Black Garden row; repeating the current packet is not
+  useful.
+- `tools/analyze_runtime_row_templates.py` now proves the failed live
+  `0x94b7/0x188f` runtime row normalized into the main observed quest-like
+  template group. Across the two June 16 captures, 25 non-default-tail
+  155-byte runtime rows collapse into three templates after normalizing
+  embedded key, compact kind, and tail selector: 22 rows share the main quest
+  template; `0x9887` has ten extra differing bytes after the tail; and
+  `0x98b7` has two. Including the live diagnostic trace adds `0x94b7/0x188f`
+  to the main template group. Therefore the live negative is no longer best
+  explained by an arbitrary missed runtime-body field in the common template;
+  the remaining blockers are candidate compact-kind/tail admissibility,
+  selected-reference slot/count/metadata, or missing surrounding
+  selected-character history/notification state.
+- Re-running that grouping with the two later live parameter probes adds both
+  `0x94b7/0x188f` and `0x94b7/0x188b` to the same normalized group as captured
+  `0x98f3/0x1d8b`. A scan of all durable decrypted PS3 BAP captures found no
+  observed `0x94b7`, `0x94b6`, `0x94b8`, or `0x8e07` quest-like runtime rows,
+  so current evidence still lacks a true active Black Garden runtime row.
+- A merged base/update package pass in
+  `.d1/runlogs/black-garden-jade-package-20260618/` re-extracted the
+  `0x80aa94a3` sibling table and all `0x80aa94b6..94c6` children with the
+  Docker/Oodle path. It confirms `0x80aa94b7` is still the only child carrying
+  Black Garden family `0x000001da`, and its two-part support-row relation
+  still derives tail `0x188f`. QuickTag over the merged view resolves
+  `The Black Garden` only at title rows `0x80a616cb` and `0x80a5e1b5`, finds
+  no exact `Jade Rabbit`/`Gloves` localized strings, and static name scans of
+  `0x80aa94b7`/`0x80aa98f3` at depth 0 emit no localized strings. The wrong
+  live card is therefore not explained by a direct localized title on the
+  support child; it points back to runtime identity, tail low bits,
+  selected-reference metadata, or missing state.
+- Parent-table extraction changes how that negative should be read. Observed
+  active support rows `0x80aa98b5` and `0x80aa98f3` are both listed under
+  parent `0x80aa9895`, a `0x80801b37` flat run of 81 consecutive support tags
+  from `0x80aa98a5` through `0x80aa98f5`. By contrast, Black Garden candidate
+  `0x80aa94b7` is referenced by parent `0x80aa94a3`, a `0x80801ab5` table of
+  60 fixed `0x24`-byte records where `0x80aa94b7` appears as a three-record
+  group. That makes the failed live packet a negative for "single cloned
+  `0x98f3`-shaped row plus selected reference", not a negative for the broader
+  Black Garden support-table path.
+- Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
+  not the runtime support-row class itself. `tag_meta --same-reference` for
+  `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed
+  active runtime-support tags `0x80aa98b5`, `0x80aa98f3`, `0x80aa972c`, and
+  candidate child `0x80aa94b7` are absent from that same-reference set. In the
+  current extracted corpus, the only `0x80801ab5` rows are `0x80aa94a3`,
+  `0x80aa97a5`, and small `0x80aa9822`; `0x80aa97a5` has later
+  `0x24`-record groups with unrelated child tags, which supports treating
+  `0x80aa94a3` as one parent-table instance rather than the whole mapping.
+- Extracting all 17 child rows referenced by `0x80aa94a3` (`0x80aa94b6`
+  through `0x80aa94c6`) shows they are all `ref=0x80801b4c` support rows.
+  `0x80aa94b7` is the only child with Black Garden family word
+  `0x000001da` at fixed offsets `0x0c` and `0x70`, and it is a two-part row
+  (`+0x04 = 2`) whose diagnostic tail relation gives `0x188f`. No child row
+  contains the readable Black Garden title hashes or Mars activity tags
+  directly.
+- The same parent-table pass keeps two nearby candidates in separate classes:
+  Xander/quest-accept kind `0x972c` is referenced by small parent
+  `0x80aa9701` (`0x8080080a`, len `0x54`), while weaker candidate `0x8e07`
+  is referenced by tiny parent `0x80aa8df6` (`0x80801c40`, len `0x24`) and
+  appears tied to package/activity support content rather than the current
+  selected-character quest runtime row class.
+- Also do not treat Black Garden's string-row low word as a proven wire kind.
+  Raw `0x80dd` resolves through the active item table as public hash
+  `0x3c1c619b`/row `0x80a6081a`, not as the Black Garden string row. Raw
+  `0x8447` and `0x8920` are likewise only weak low-word candidates from
+  presentation rows, not observed quest runtime kinds.
+- Destination/progression probes already covered the accepted
+  `0x9700..0x9910` compact-kind neighborhood by cloning Moon-shaped runtime
+  rows plus selected references. Those probes were accepted by the client but
+  did not unlock additional Director destinations, which means the Black
+  Garden add/progression work needs either the real runtime compact kind/row
+  shape or an observed active-quest capture rather than a broad low-word sweep.
+
+### Quest Notifications
+
+- No isolated server-driven notification packet has been proven. The known
+  `Nothing Left but the Fall` progression at `16:27:17.045` is created by the
+  main BAP p4 resource-list bundle: tombstone
+  `0x60000019d5b1808f`, sparse objective update
+  `0x60000019d42416a9`, new runtime row
+  `0x60000019d5a40af6` (`root.3 = 0x98b5`, tail selector `0x1b3b`), and a
+  large selected-character `0xeb4b8439` delta.
+- That selected-character delta does more than append the
+  `root.0.3.1[278]` reference. It also carries current notification/count
+  candidates under `root.0.4.2[8..10]` and objective/progression values under
+  `root.0.8.1[3] = 2000/2000/2000` and
+  `root.0.8.1[5] = 5210/2000/2000`.
+- The activity selected-account traffic immediately after the progression is
+  probably an incident/acknowledgement, not the server-side trigger. At
+  `16:27:17.579`, client kind `0x12` contains compact kind `0x98b5` at body
+  offset `0xcc`, but not the new runtime key. The server's following kind
+  `0x05` len `63` response contains neither the key nor kind. The later
+  `16:27:40` level-up/upgrade notification uses a different selected-account
+  kind `0x05` len `74` row and should not be conflated with quest progression.
+- A cleaned-branch live orbit notification test can use the existing generic
+  encrypted push surface instead of reintroducing the reverted exploratory
+  mutation patch: `-bap-push-mode hex`, a keepalive or generated-ack trigger,
+  and `-bap-push-hex 0x7b:<resource-list-payload-hex>`.
+- `tools/extract_bap_push_hex.py --frame-order 1614` can derive the exact
+  `-bap-push-hex` argument for the captured `Nothing Left...` p4 progression
+  bundle.
+- Live verification in `.d1/runlogs/quest-push-20260618-004836/` reached the
+  Quest page in orbit using `tools/input_examples/select_titan_quests_page.yml`
+  after tightening its orbit gate to the bottom-left `SET DESTINATION` prompt.
+  At keepalive 45 the server sent the captured frame-1614 progression bundle as
+  server-to-client BAP `0x7b`, local frame order `144`, context `61`, payload
+  len `4929`, and payload sha256 prefix `b8ec9752276f1602`. The client replied
+  with BAP `0xab` context `68` about 286 ms later and then disconnected with
+  `porpoise`; screenshot `022-after-push.png` captures the error. This proves
+  the push path and rejects the hypothesis that a stale cross-state p4
+  progression bundle can be replayed verbatim as an orbit notification.
+- The next notification proof needs a state-coherent progression bundle for an
+  active quest on the current selected character, or a proven Black Garden
+  runtime row/selected slot, before expecting visible quest-progress UI. Until
+  that exists, the full captured bundle is useful only as a negative transport
+  test.
+- The server-side mutation surface is still useful for live add-quest tests:
+  use `-bap-push-mode black-garden-quest-diagnostic` with an orbit-safe trigger
+  such as `-bap-push-trigger post-keepalive-45`, but treat this mode as a
+  diagnostic row-admission probe. The slot-`283` run rendered a third quest
+  card with Jade Rabbit objective text, so it does not satisfy the Black Garden
+  add/progression deliverable. Do not repeat the default tuple, explicit
+  `meta=1,93,0`, or `tail=0x188b&meta=1,93,0` as-is; all three are now live
+  negatives. The next add/progression attempt needs a different runtime
+  kind/body or selected-history state, or an active Black Garden capture.
+  The broader v2 `D1_V2_RESOURCE_MUTATIONS` fixture/range/list hook existed
+  on the exploratory branch that was reverted from `main` for stability, so do
+  not treat it as available on this cleaned research branch. The next
+  add/progression attempt needs a corrected runtime kind/tail plus
+  selected-reference tuple, or an active Black Garden capture, rather than
+  repeating the same packet.
+
+### Cutscenes
+
+- LOG anchors for the Moon fly-in are `20260616-161919` at `17:18:54`
+  launch / `17:19:25` cutscene and `20260616-172247` at `17:24:37` launch /
+  `17:25:10` cutscene / `17:25:23` skip.
+- Both Moon launch windows have the same packet shape before the logged
+  cutscene: main BAP route/activity select `0x2a/0x2b`, endpoint handoff
+  `0x10/0x11`, new activity connection `0x1e/0x1f`, then activity
+  selected-account setup and state. In the primary run this starts at
+  `17:18:54.022` (`0x2a`) and `17:18:54.957` (`0x1e`); in the comparison run
+  it starts at `17:24:38.390` (`0x2a`) and `17:24:39.324` (`0x1e`).
+- At the logged cutscene timestamps themselves there is no obvious standalone
+  "play cutscene" packet. The primary run at `17:19:25.237` sends only an
+  activity selected-account `0x0f` keepalive request. The comparison run around
+  `17:25:10` has a small selected-account `0x05` response at `17:25:10.628`
+  and a `0x0f` keepalive request at `17:25:10.973`, plus ordinary main BAP
+  ping traffic.
+- Non-BAP checks did not reveal a trigger. Decrypted Demonware sidecars are
+  empty, HTTPS is startup SignOn/content-manifest only, and raw pcap traffic
+  outside BAP ports around the cutscene windows is PSN/TCP `:5223` plus one
+  DHCP renewal in the primary run.
+- The skip point in `20260616-172247` is different: after the logged
+  `17:25:23` skip, the activity stream emits selected-account `0x12` responses,
+  large `0x0b` rows, and client `0x24`, `0x15`, `0x20`, `0x19`, and `0x1a`
+  requests. That looks like post-cutscene transition/state catch-up, not the
+  initial trigger.
+- Current model: the client starts the Moon fly-in/cutscene from activity
+  launch metadata and selected-account/activity state, not from a single
+  packet sent at the cutscene timestamp. Packet-only cutscene injection has a
+  live negative control; future cutscene probes should replay or mutate the
+  launch/state set instead of sending one standalone cutscene-time packet.
+- Full timeline recheck strengthens that model: both runs have dense activity
+  setup immediately after `0x2a/0x2b`, `0x10/0x11`, and `0x1e/0x1f`, while the
+  logged cutscene-start moments only show `0x0f` keepalives plus small
+  selected-account `0x05` rows. The `17:25:23` skip in the comparison run
+  produces the clear transition burst after the skip, not before it.
+- Server audit on the cleaned research branch found no dedicated cutscene
+  trigger hook. The available replay experiment is the generic captured
+  launch/activity path: `0x2a` subtype-3 handling, `0x10/0x11` activity
+  endpoint rewriting via `-bap-replay-activity-endpoint`, peer/world endpoint
+  policy via `-bap-replay-peer-udp-endpoint` and
+  `-bap-replay-activity-state-udp-endpoint`, and selected-account continuation
+  replay on the activity listener.
+- The concrete test should use `20260616-172247` as the Moon launch fixture
+  because it includes launch, cutscene start, and skip/transition proof. Run it
+  as a launch/activity replay fixture with local endpoint rewrites, then verify
+  whether launching the same Moon activity from orbit starts the fly-in. The
+  negative control is single-frame injection of the cutscene-time `0x0f`/small
+  `0x05` traffic; current evidence predicts that will not trigger the fly-in.
+- The packet-only negative control is concrete and live-tested:
+  `tools/extract_bap_push_hex.py` extracts comparison frame order `459` as
+  BAP `0x09` payload
+  `0x9:010000f1376a2e08a50000000500000006000000009780`. In the comparison
+  activity stream, the following selected-account poll at frame order `461` is
+  BAP `0x08` index `39` on connection `1`, so the direct-server probe should
+  pair `-bap-push-mode hex`, that `-bap-push-hex` value, and
+  `-bap-push-trigger post-id-0x08-39`.
+- First live attempt at that direct-server probe used
+  `.d1/runlogs/cutscene-packet-only-20260618/` with the Moon-unlocked
+  `20260616-172247` capture as both main and activity replay fixture, local
+  activity endpoint rewrite, peer UDP disabled, and selected-account token
+  rewrite enabled. It is not a valid packet-trigger result: the client
+  disconnected with `weasel` on the main BAP connection after the initial
+  selected-character snapshot, before character select/orbit and before any
+  activity BAP connection opened. The trace boundary is main connection
+  `0x00cd -> 0xab -> 0x17 -> 0x02be`, then disconnect; no `post-id-0x08-39`
+  trigger fired.
+- Valid wrapper-managed negative control
+  `.d1/runlogs/cutscene-packet-only-towerbase-20260618/` kept
+  `tower-solo-gold` as the replay baseline and injected only the Moon
+  cutscene-time `0x09` row into the compatible Tower activity selected-account
+  stream. The trigger fired after live selected-account context `41`; the
+  server sent one token-rewritten selected-account `0x09` row and summarized
+  `push_index=1 push_count=1`. The client did not start a Moon fly-in or
+  cutscene; it stayed in ship/loading and later showed `porpoise`. This is a
+  valid negative for a standalone packet-triggered cutscene, while leaving the
+  launch/activity-state trigger model intact.
+- The cleaned research branch now has only a generic disabled-by-default push
+  trigger extension for that probe: `post-id-<bap-id>[-N|-from-N]`. This is not
+  a cutscene hook and does not reintroduce the reverted exploratory mutation
+  surface. The wrapper `tools/ps3_custom_server_capture.py` now exposes
+  `--bap-push-hex`, `--bap-push-trigger`, token rewrite, and related push
+  controls; supplying `--bap-push-hex` implies server `-bap-push-mode hex`
+  unless a different wrapper `--bap-push-mode` is specified.
+
+### Inventory New/Shimmer State
+
+- Sterling package/opening around `17:17:50` creates three new runtime rows via
+  generated request token `0x0192`:
+  `0x60000019d5b180f4` (`0x954f`), `0x60000019d5a3ede0` (`0x954b`), and
+  `0x60000019d5b18807` (`0x954b`). Each response also includes a selected
+  `eb4b8439` delta.
+- The two created `0x954b` rows decode identically to the existing initial
+  `0x954b` row `0x60000019d4579a7f` except for runtime key. All have
+  `root.2.1 = 40`, `root.4.0.3 = 8`, and the same visible defaults. That
+  rules out a simple new/shimmer bit in the full `0x0eb6ac38` row body for
+  this capture.
+- The Sterling selected deltas reference the created keys in `eb4b8439` at
+  `root.0.3.1[45]` (`0x954f`), `root.0.3.1[58]` (`0x954b`), and
+  `root.0.3.1[59]` (`0x954b`). With array-wrapper decoding enabled, the
+  earlier `root.0.16.0 = 5/7` candidate disappears; it was caused by reading
+  top-level fields before consuming the full 320-slot `root.0.3.1` array.
+  In the corrected decode, `root.0.16` is absent for the checked Sterling
+  deltas.
+- Candidate "seen/equip" requests are generated token `0x0193` item-key
+  requests, including the armor/weapon interactions around `17:16:05` through
+  `17:16:17`; their responses are selected-character deltas without item-row
+  bodies. The 388-byte `eb4b8439` response bodies list current equipment/item
+  keys at stable offsets, so these are equip/slot-state updates first and only
+  possible seen-state updates second.
+- Whole-capture aggregation found 13 `0x0193` requests, and all have the same
+  response shape: p0 child `0x30d274d2` with operation-specific length plus p4
+  child `0xeb4b8439` body len `388`, with no `0x0eb6ac38` runtime item child.
+  This strengthens the negative that `0x0193` is an equip/apply/container
+  movement path, not a direct runtime-row seen/shimmer toggle.
+- The three Sterling-created item keys do not have later `0x0193` interactions
+  in this capture. Other newly created rows do: examples include
+  `0x60000019d5aac2d8` created at `17:15:57.905` then targeted by `0x0193` at
+  `17:16:05.619`, and `0x60000019d5b19e20` created at `17:15:53.769` then
+  targeted at `17:16:17.014`. Full-token scan shows the last `0x0193` in the
+  capture is `17:16:17.014`, before the Sterling openings at `17:17:50`,
+  `17:18:07`, and `17:18:14`. The client request shape is confirmed as
+  `0193 <u64 runtime item key> 00`; the seen/equip effect is selected-summary
+  state, not a runtime item-row update.
+- The bounded `17:15:30..17:18:10` generated-request timeline contains four
+  `0x0193` item-key requests, plus `0x0388`, `0x0196`, `0x02be`, `0x0321`,
+  `0x0195`, and `0x0192` actions. It does not expose a distinct hover-only
+  request, so hover-seen behavior remains unproven from this capture.
+- Focused selected-reference parsing shows both created-then-equipped examples
+  have `root.0.3.1` creation entries with `entry.2 = 1`: key
+  `0x60000019d5aac2d8` is slot `44`, kind `0x8145`, metadata `1/98/-`;
+  key `0x60000019d5b19e20` is slot `85`, kind `0x8164`, metadata `1/96/-`.
+  The later `0x0193` equip responses update only `entry.3`: slot `44` changes
+  to `1`, and slot `85` changes to `5`, while adjacent slots receive the old
+  `98`/`96` values. This looks like equip-slot/container metadata movement, not
+  a proven seen-state clear.
+- Later full-snapshot raw metadata weakens `entry.2 = 1` as a standalone
+  seen/shimmer-bit candidate. In `20260616-172247` context `2`, the
+  created-then-equipped keys still carry `entry.2 = 1` after the earlier
+  `0x0193` equip/apply interactions:
+  `0x60000019d5aac2d8` appears as kind `0x8145`, metadata `1/1/0`, and
+  `0x60000019d5b19e20` appears as kind `0x8164`, metadata `1/5/0`. The three
+  Sterling-created item keys also appear with `entry.2 = 1` and high
+  `entry.3` values (`103`, `106`, `109`). If equipping marks an item seen,
+  the seen bit is not simply `entry.2`; `entry.3` is still best interpreted as
+  slot/container metadata.
+- Nearby generated tokens after those equips (`0x02be`, `0x0321`) do not touch
+  `root.0.3.1`; `0x0321` instead updates `0x0eb6ac38/0x60000019d42416a9`
+  under `root.4.3.0 = 1`. No separate server-side item-seen clear packet has
+  been isolated in this window.
+- The non-generated post-Sterling client traffic also does not expose a
+  hover-only seen request. Each `0x0192` Sterling acquisition is followed by
+  selected-account `0x08` kind `0x12` incident reports; the relevant 220-byte
+  incident bodies include the acquired compact kind at body offset `0xcf`
+  (`0x954f` or `0x954b`) but not the acquired runtime item keys. Treat these
+  as post-acquisition client reports, not as server-side shimmer/seen state.
+- The Sterling acquisition deltas are structurally different from the equip
+  deltas. Contexts `753..755` create selected-reference entries for slots
+  `45`, `58`, and `59` with `entry.2 = 1`, and also include
+  `root.0.4`, `root.0.9`, and `root.0.10` acquisition/history-looking groups
+  (`root.0.4.0/1` stepping `3/67`, `6/70`, `9/73`; `root.0.10.0` stepping
+  `45`, `48`, `51`). Equip deltas such as contexts `737` and `743` omit
+  `root.0.4`, `root.0.9`, and `root.0.10`, and move only
+  `root.0.3.1[*].entry.3` while carrying `root.0.5`/`root.0.7`. This supports
+  treating Sterling as an acquisition/new-item notification bundle, but it
+  does not isolate the UI shimmer bit from the rest of that bundle.
+- The two repeated pre-Sterling `0x0195` actions at `17:17:37.713` and
+  `17:17:38.580` use payload
+  `01959495000000000000000096158000000100` and update `b5df2907` plus
+  selected-character `eb4b8439`, but create no runtime item row. Existing
+  packet notes classify `0x0195` as generic item/container transfer, claim, or
+  receive completion. These deltas also carry `root.0.4`, `root.0.9`, and
+  `root.0.10`, which weakens those groups as Sterling/shimmer-specific bits;
+  they look like broader acquisition/claim/history event state.
+- Runtime-row controls rule out a simple per-item shimmer bit in
+  `0x0eb6ac38` for this capture. The two Sterling-created `0x954b` rows
+  `0x60000019d5a3ede0` and `0x60000019d5b18807` decode the same as the
+  pre-existing initial `0x954b` row `0x60000019d4579a7f` except for runtime
+  key: `root.2.1 = 40`, `root.3 = 0x954b`, and `root.4.0.3 = 8` in all
+  three.
+- Current packet-level claim: this capture shows acquisition/claim event
+  bundles and equip/apply movements, but no standalone hover-only seen request
+  and no runtime-row new bit. Replaying the acquisition bundle may reproduce
+  "new item received" notifications, but persistent shimmer/unseen clearing
+  still needs UI proof or a capture with true hover-only behavior.
+- Lifecycle aggregation across the whole primary capture found 12 runtime item
+  rows that are later targeted by `0x0193 <runtime-key> 00`. For every
+  targeted row that is also visible in the later full selected-character
+  snapshot, `entry.2` remains `1`; the observed state movement is in
+  `entry.3`. Examples: `0x60000019d5aac2d8` changes from creation metadata
+  `1/98/-` to later full metadata `1/1/0`, and
+  `0x60000019d5b19e20` changes from `1/96/-` to `1/5/0`. Other targeted
+  rows follow the same pattern, e.g. `0x60000019d5b191fc` `1/80/- -> 1/96/0`
+  and `0x60000019d5b17c05` `1/81/- -> 1/68/0`. This strengthens the negative:
+  if `0x0193` marks items seen, the persistent selected-reference bit is not
+  `entry.2`.
+- The three Sterling-created rows remain untargeted by `0x0193` and unchanged
+  in the later full snapshot: `0x60000019d5b180f4` stays `1/103/0`,
+  `0x60000019d5a3ede0` stays `1/106/0`, and
+  `0x60000019d5b18807` stays `1/109/0`. These are still good candidates for
+  reproducing acquisition/new-item notification state, but not for proving a
+  hover/equip clear.
+- The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
+  is the reusable UI path for shimmer proof. It selects the Titan, opens the
+  inventory with Start, moves to the primary weapon slot, captures the hover
+  state, presses Cross, and captures the opened item card. It dry-runs cleanly
+  through `uv run tools/rpcs3ctl.py flow ... --dry-run`.
+
+### Tower NPC State
+
+- The Xander interaction at the logged `17:13:12` time mostly shows
+  selected-account activity traffic. The concrete vendor/quest evidence is
+  nearby:
+  `17:13:04` has selected-account request/response activity and a small
+  selected-character refresh, while `17:14:04` is the `0x0388` quest accept.
+- The pre-accept vendor sequence is selected-account, not main resource-list:
+  client kind `0x15` at `17:13:04.286`, server kind `0x0b` len `1701` at
+  `17:13:04.448`, client kind `0x24` at `17:13:04.753`, and later a large
+  client kind `0x25` at `17:13:18.750`. This likely opens/queries the Xander
+  vendor UI before the main BAP `0x0388` accept mutates quest state.
+- The Xander pre-accept `0x15` request body is
+  `00000010a803a2c815ff00000000c80200000000000000` with trailer
+  `00010450`. Its `a803a2c8` token is not Xander-specific; the same token
+  appears in multiple Tower/vendor interactions with different leading words
+  and trailers.
+- The large pre-accept `0x0b` response is structurally distinct from nearby
+  1691-byte vendor/materializer rows: it is 1701 bytes, starts
+  `800000c58000000105401d1640aff800`, and ends with
+  `030000000040000811c9dc50`. This is the strongest current packet anchor for
+  "opened/queried Xander vendor UI", but not yet a decoded "has quest" field.
+- The offer response tail `030000000040000811c9dc50` is not Xander-specific.
+  The same selected-account kind `0x0b` offer/materializer tail appears on
+  other rows in this capture around mission/reward/vendor-like transitions
+  (`16:32:16`, `16:38:05`, `16:39:28`, `16:43:09`, `16:46:05`,
+  `16:47:50`, `16:52:05`, `16:55:39`, `16:56:11`, and `17:07:44`). Xander's
+  row is still the concrete local replay target, but the tail is a generic
+  offer/materializer branch marker rather than the NPC identity or
+  quest-available bit.
+- Cross-capture aggregation within `20260616-161919` shows that the offer-tail
+  `0x0b` branch is selected by longer `0x15` request forms. All 11 offer-tail
+  materializer rows had a preceding `0x15` selector within 1.2 seconds. Most
+  use suffix `a802000000000000`; Xander is the only
+  `c802000000000000` variant. Ordinary-tail rows are dominated by 2-byte and
+  13-byte selectors. This makes `c802` a target-specific offer selector in a
+  generic offer branch, not the original visible marker bit.
+- Byte comparison on the same selected-account service token shows the
+  ordinary same-family rows before and after accept are nearly identical:
+  `17:12:04.656` len `1691` and `17:14:21.757` len `1691` both start with
+  `...05401d1640aff800`, end with
+  `0c0000000100002047277140`, and have sequence-match ratio `0.988`. The
+  Xander quest-offer row at `17:13:04.448` is the outlier: len `1701`, same
+  family prefix, a shared central `0x60e`-byte block, but an early
+  selector/header difference and terminal tail
+  `030000000040000811c9dc50`. That 1701-byte body is the best concrete
+  replay/mutation target for vendor-offer UI, even though the prior overhead
+  Tower marker remains unresolved.
+- The same `a803a2c8` selected-account target appears again after accept at
+  `17:14:21.563` on connection `21`, but then the request is the ordinary
+  13-byte form `00000010a803a2c815ff000000` with trailer `00c40940`, followed
+  by a 1691-byte `0x0b` response at `17:14:21.757` (`sha a5eb3ce0`) that starts
+  `800000d20000000105401d1640aff800` and ends with the standard materializer
+  tail `000000000c0000000100002047277140`.
+- Across the primary capture, the pre-accept Xander request at `17:13:04.286`
+  is the only selected-account message containing the suffix
+  `0000c802000000000000`. Ordinary `a803a2c8` interactions are 13-byte
+  `0x15` requests; the Xander quest-offer interaction is a 23-byte `0x15`
+  request with body `00000010a803a2c815ff00000000c80200000000000000` and
+  trailer `00010450`. That suffix is the best current affordance/offer selector
+  candidate. Because it is client-to-server, it is not itself the original
+  visible Tower marker; it is evidence that the client saw an offer state and
+  queried/selected the quest-offer variant.
+- After the main `0x0388` accept creates selected-character runtime row
+  `0x60000019d5b18973` with compact kind `0x972c`, the activity stream sends a
+  client selected-account `0x12` incident at `17:14:05.165`. That incident body
+  contains the exact suffix `972ca45b014bd30ea6c7b9dcd6` at body offset
+  `0xcc`, and that suffix appears only once in the primary capture. Treat this
+  as a post-accept report/incident involving the accepted quest row, not as the
+  pre-accept NPC quest marker.
+- Selected-character pushes before accept do not contain the Xander active
+  quest row. Contexts `687` and `691` have no selected-reference entries,
+  context `688` carries only a `0x7fff` clear-looking slot `21`, and context
+  `690` carries slot `74`, kind `0x8149`, key `0x60000019d5b179f9`,
+  metadata `-/91/-`, matching the nearby Rahool decrypt/reward activity. The
+  first Xander selected-character reference is still the accept-time context
+  `697` slot `282`, kind `0x972c`, key `0x60000019d5b18973`, metadata
+  `1/92/-`.
+- The later `17:15:35..17:16:35` Zavala/Ikora note has the same post-mutation
+  incident pattern: selected-character deltas create/reference compact kinds
+  `0x97c2`, `0x9775`, `0x98b9`, and `0x9887`; selected-account `0x12`
+  incidents then carry matching compact-kind suffixes such as `0x97c2`,
+  `0x9775`, `0x98b9`, and `0x9887`. The `17:16:00.247` main `0x0388`
+  response creates selected slot `284`, kind `0x9887`, key
+  `0x60000019d5b17f56`, metadata `1/99/-`, and the following
+  `17:16:00.781` incident carries the matching `0x9887` suffix. This supports
+  the post-mutation report model; it does not identify the earlier Tower
+  overhead quest marker bit.
+- Current model: the visible Tower "Xander has a quest" affordance is not the
+  selected-character active-quest row and not the `0x0388` accept itself. It is
+  also not the 1701-byte vendor materializer by itself, because that response
+  arrives after the client has already chosen the unique 23-byte offer selector
+  and its offer tail is a generic materializer pattern. It is likely carried by
+  earlier Tower selected-account/world state.
+- Focused offer-branch aggregation gives a stronger pre-selector candidate:
+  the Xander `0x15` offer selector is preceded by selected-account kind `0x05`
+  context `222`, len `62`, sha `bedcd8fe`, body
+  `0000001a3eb1986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000347e0`.
+  The shared subtype/word `86c0a00b` appears only six times in server
+  selected-account rows in this capture: two large pre-Tower-state snapshots,
+  one `17:12:27` sparse row, the two `17:13:02`/`17:13:04` sparse rows
+  immediately before Xander, and one unrelated earlier 40-byte row. The exact
+  `029418000347e0` tail is unique to context `222`.
+- `86c0a00b` is not unique enough to be the marker by itself. The nearby
+  62-byte state rows form a tighter pre-selector progression:
+  `17:12:59.158` frame `79358` has `w08=0x86c0a008`,
+  `w0c=0x4000000f`, tail `029418000344d0`;
+  `17:13:02.061` frame `79542` has `w08=0x86c0a00b`,
+  `w0c=0xc000000f`, tail `02941800034670`; and `17:13:04.261` frame
+  `79684` has `w08=0x86c0a00b`, `w0c=0xc000000f`, tail
+  `029418000347e0`. Only the last row is the immediate predecessor to the
+  Xander `0x15`/`c802` selector, but the three-row burst is the better live
+  probe if the single-row injection is ignored.
+- The server-to-client selected-account payloads do not contain the Xander
+  client offer-selector bytes `0000c802000000000000`, and only one
+  server-to-client row contains the generic `a803a2c8` target bytes. This
+  means `c802` is client-derived from local selected-account/world state, not
+  echoed from a server row verbatim.
+- The control target now has two layers: replay/mutate the `86c0a00b` kind
+  `0x05` state row before interaction to see whether the client chooses the
+  23-byte `0x15`/`c802` offer selector and shows the overhead affordance, then
+  replay or mutate the matching 1701-byte offer-tail `0x0b` materializer to
+  prove the vendor offer UI path.
+- The first-layer Xander probe is concrete but still not live-proven. Frame
+  order `79684` extracts as selected-account BAP `0x09` kind `0x05` len `62`,
+  payload
+  `0x9:010000f1376a2e088e000000050000003e0000001a3eb1986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000347e0`.
+  On capture connection `20`, the preceding `0x0f` poll at frame `79679` is
+  BAP `0x08` index `87`, and the following unique Xander `0x15`/`c802`
+  selector at frame `79687` is index `88`.
+- Live RPCS3 run `.d1/runlogs/xander-state-probe-20260618-020319/` showed
+  that the capture-side trigger `post-id-0x08-87` does not fire on the current
+  `tower-solo-gold` replay path: the activity connection reached only 59
+  BAP `0x08` requests before reset/disconnect, and the injected row was never
+  sent. In that live path the analogous kind `0x25` request was BAP `0x08`
+  line `52`, outer context `54`, frame order `302`, so the next probe should
+  use `post-id-0x08-52` with `--bap-push-rewrite-selected-account-token`
+  instead of manually editing the captured selected-account service token.
+- `tools/analyze_selected_account_state_rows.py` now captures this state-row
+  comparison directly. Use it with `--body-len 62 --show-words
+  --diff-by-offset` for the focused Xander window, or with `--contains
+  86c0a00b` to enumerate all same-word selected-account rows across the
+  capture.
+- Follow-up run
+  `.d1/runlogs/xander-state-probe-live-token-20260618-021302/` attempted that
+  token-rewritten `post-id-0x08-52` probe but never reached orbit/activity:
+  the game rendered character select and kept main BAP keepalives flowing, yet
+  remote-pad and keyboard Cross input did not select the Titan. The corrected
+  trigger was therefore not exercised.
+- Corrected run
+  `.d1/runlogs/xander-state-probe-post52-20260618-032957/` did reach the
+  activity selected-account connection. The deterministic
+  `tools/input_examples/from_charselect_titan_tower_launch_panel.yml` flow
+  resolved the character-select input flake and the main connection emitted
+  selected-character `0x02be` at context `58`. In this strict local command,
+  however, the activity selected-account branch sent only 11 client `0x08`
+  requests before disconnecting at the request whose selected-account kind is
+  `0x0e`; the `post-id-0x08-52` trigger did not fire, server summary reports
+  `push_count=0`, and the final screen shows `porpoise`.
+- Trace checks for the corrected run found no
+  `0000c802000000000000` selector and no frame-`79684` tail
+  `029418000347e0`, because the candidate state row was never sent. This
+  confirms the remaining blocker is replay-branch compatibility, not the input
+  script or token-rewrite mechanism. The next live proof should either rerun
+  with the older activity selected-account continuation profile that reaches
+  request 52+, or intentionally lower the trigger for a row-admission-only
+  probe while treating that as non-analogous to the captured Xander timing. The
+  second-layer materializer remains frame order `79696`, the selected-account
+  `0x0b` len `1701` offer-tail row, to test after the first-layer state row is
+  injected successfully.
+- Compatibility rerun
+  `.d1/runlogs/xander-state-probe-compat-20260618-continue1/` is invalid as a
+  protocol result because it used the character-select-only Tower launch flow
+  from the title screen and never reached activity.
+- Valid title-aware compatibility rerun
+  `.d1/runlogs/xander-state-probe-compat-titleflow-20260618/` used
+  `tools/input_examples/select_titan_tower_launch_panel.yml` and the older
+  selected-account continuation flags. It selected the Titan, reached Tower
+  activity, and improved the strict-profile run from 11 to 35 selected-account
+  `0x08` requests. It still reset after outer context `37`, selected-account
+  kind `0x15`, declared len `3`, body `000000`, before the
+  `post-id-0x08-52` trigger. The server reports `push_count=0`; trace checks
+  find no `c802` selector and no frame-`79684` tail. This is not a negative
+  proof for the frame-`79684` row, only a replay-profile boundary.
+- Release-24 and release-24-plus-nonstatus-15 runs improved the boundary model
+  but still did not send the frame-`79684` push:
+  `.d1/runlogs/xander-state-probe-release24-20260618/` and
+  `.d1/runlogs/xander-state-probe-release24-ns15-20260618/` each reached 45
+  activity selected-account `0x08` requests, released the preserved responding
+  `0x24` branch after ten deferred polls, then hit a selected-account kind
+  `0x2f` request followed by a short kind `0x15`, declared len `3`, body
+  `000000`, trailer `00ee0000`. Neither run reached `post-id-0x08-52`; server
+  summaries have `push_count=0`, and trace checks find no
+  `0000c802000000000000` selector and no `029418000347e0` candidate-row tail.
+- Offline capture review of the corresponding `tower-solo-gold` tail showed
+  that the captured terminal-looking selected-account branch is not byte-shape
+  identical to live. The captured branch at event `146` is kind `0x15`,
+  declared len `2`, body `0000`, trailer `0000a140`, followed by server rows
+  `0x05`, `0x0b`, `0x01`, and `0x02`; live sends declared len `3`, body
+  `000000`. Because other captured status branches also use len `2`/body
+  `0000`, this compatibility is only valid after the captured branch is already
+  classified as a terminal burst, not as a generic short-`0x15` equivalence.
+- Replay compatibility now accounts for this boundary in `internal/bap/replay.go`:
+  selected-account kind `0x2f` is skippable in terminal-short release paths,
+  and small all-zero short-`0x15` bodies of len `1..3` are compatible only on
+  terminal-burst branches. `internal/bap/replay_test.go` adds
+  `TestCaptureReplaySelectedAccountShort15ReleaseSkipsNoResponse2FBeforeTerminalBranch`.
+  `go test ./internal/bap` passes with this gate.
+- The corrected terminal2 live run
+  `.d1/runlogs/xander-state-probe-release24-ns15-terminal2-20260618/` did not
+  exercise the new `0x2f`/terminal-small-zero path because the live stream sent
+  an immediate short `0x15` right after the responding-`0x24` release, and the
+  server still answered the minimal `0x05`/len-`6` response. It reached 35
+  selected-account `0x08` requests, reported `push_count=0`, and ended at
+  `porpoise`.
+- Replay support for the immediate short `0x15` after releasing the responding
+  `0x24` branch is implemented in `internal/bap/replay.go` and covered by
+  `TestCaptureReplaySelectedAccountPost24ReleaseShort15UsesCapturedContinuation`.
+  `go test ./internal/bap` passes. The first live rerun
+  `.d1/runlogs/xander-state-probe-post24-short15-20260618/` is invalid as a
+  protocol datapoint: SignOn and content manifest requests succeeded, but the
+  client stopped at `marionberry` before opening any BAP connection, so the new
+  selected-account path was never exercised.
+- Wrapper-managed RPCS3 runs found the `marionberry` cause: d1-server STUN/NAT
+  listeners were bound to `127.0.0.1`, while RPCS3 redirected Demonware STUN
+  traffic to `127.0.0.2`. `tools/ps3_custom_server_capture.py` now has
+  `--stun-listen-ip` so local RPCS3 runs can keep DNS/HTTP/BAP on
+  `127.0.0.1` and bind STUN to `127.0.0.2` without raw `--server-arg=-stun`
+  overrides.
+- Corrected wrapper runs prove the three-row Xander pre-selector burst is
+  packet-admitted when fired early enough. `post-id-0x08-52` still did not fire
+  before teardown, and `post-id-0x08-43` built the plan after the terminal
+  boundary and hit a broken pipe. `post-id-0x08-40` fired at selected-account
+  context `42` in
+  `.d1/runlogs/xander-state-probe-wrapper-stun2-post24-short15-push40-20260618/`;
+  the server sent all three token-rewritten selected-account `0x09` rows
+  (`029418000344d0`, `02941800034670`, `029418000347e0`) and summarized
+  `push_index=3 push_count=3`.
+- Current status: the Xander candidate row set is live-admitted but still not a
+  server-control proof for the visible affordance. After the successful
+  three-row push, the client continued selected-account polling and the visual
+  state stayed at ship/loading, not Tower/Xander UI. The next useful probe is
+  to pair the admitted burst with the frame-`79696` selected-account `0x0b`
+  len-`1701` offer materializer after the next relevant selector, or replay a
+  larger pre-Xander selected-account world-state window.

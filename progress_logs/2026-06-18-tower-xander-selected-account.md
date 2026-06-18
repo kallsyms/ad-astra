@@ -1,0 +1,825 @@
+# 2026-06-18 Tower Xander Selected-Account Pass
+
+## Inputs
+
+- Primary capture:
+  `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+- Primary run log:
+  `captures/ps3/traffic/20260616-161919/LOG`
+- Tracker:
+  `notes/quests-cutscenes-inventory-npc-deliverables.md`
+
+## Work Performed
+
+- Extracted the BAP timeline from `17:12:55` through `17:14:12`, keeping main
+  BAP and activity selected-account connection indices.
+- Grouped the Xander `0x15` selected-account request with the following
+  selected-account response burst.
+- Searched for the accepted quest compact kind `0x972c` in selected-account
+  traffic before and after accept.
+- Compared the Xander pre-accept selected-account `0x0b` response shape against
+  nearby vendor/materializer responses.
+
+## Evidence
+
+- The logged `17:13:12 talk to xander 99-40` time sits inside continued
+  activity selected-account traffic on connection `20`, mostly row-kind `0x05`
+  sensor/auth updates and keepalive requests.
+- The concrete Xander vendor/query packet sequence starts earlier:
+  - `17:13:04.286` C>S selected-account `0x08` request kind `0x15`
+    (`client_authoritative_data_update`), context `89`, body len `23`,
+    trailer `00010450`.
+  - Request body:
+    `00000010a803a2c815ff00000000c80200000000000000`.
+  - `17:13:04.448` S>C selected-account `0x09` row kind `0x0b`
+    (`replicate_membership`), context `223`, body len `1701`, sha prefix
+    `8519d66a79`.
+  - `17:13:04.753` C>S selected-account `0x08` request kind `0x24`
+    (`membership_acknowledgement`), context `90`, body `00000010`, trailer
+    `0000018b`.
+  - `17:13:04.761` S>C row kinds `0x01`, `0x02`, and `0x05`.
+- The token `a803a2c8` in the `0x15` body is not Xander-specific. It appears in
+  multiple Tower/vendor interactions, including requests at `17:11:03.728`,
+  `17:12:04.491`, `17:13:04.286`, and `17:14:21.563`.
+- The Xander pre-accept `0x0b` body is distinct from nearby 1691-byte
+  materializer rows:
+  - It is 1701 bytes.
+  - It starts `800000c58000000105401d1640aff800`.
+  - It ends `030000000040000811c9dc50`.
+  - Nearby same-family vendor/materializer rows commonly end with
+    `0c0000000100002047277140`.
+- The main quest accept happens later:
+  - `17:14:04.663` main BAP C>S generated request `0x0388`, payload
+    `038887800180007fffffff00`.
+  - `17:14:04.689` main BAP S>C `0x7b` p4 push creates/links the Xander
+    selected-character runtime row `0x60000019d5b18973` with compact kind
+    `0x972c`.
+- Immediately after the accept, selected-account traffic reports an incident:
+  - `17:14:05.165` C>S selected-account request kind `0x12` (`incident`),
+    context `125`, body len `217`.
+  - Body offset `0xcc` contains suffix `972ca45b014bd30ea6c7b9dcd6`.
+  - That exact suffix appears only once in the primary capture.
+
+## Current Interpretation
+
+The Xander active quest row is created by the main BAP `0x0388` exchange, not
+by the pre-accept Tower selected-account stream. The selected-account `0x12`
+incident containing `0x972c` is post-accept reporting involving that quest row,
+not the pre-accept "has quest" affordance.
+
+The visible Tower marker before interaction is probably part of selected-account
+sensor/world state that is already streaming before `17:13:04`, while the
+vendor open/query path is anchored by the `0x15 -> 0x0b -> 0x24` sequence. The
+exact marker bit or row remains unresolved. The next useful pass is to compare
+same-NPC/nearby sensor rows before and after accept, or capture an equivalent
+Tower visit after the quest is already accepted so the visible marker is absent.
+
+## Addendum: In-Capture Pre/Post Xander Comparison
+
+Follow-up selected-account parsing found a stronger same-target comparison
+inside the primary capture.
+
+- The ordinary `a803a2c8` target/query form is a 13-byte selected-account
+  `0x15` request. Examples include:
+  - `17:11:03.728`, body `00000011a803a2c815ff000000`, trailer `00c40940`,
+    response `0x0b` len `1691`, head `800000ac0000000105401d1640aff800`,
+    tail `000000000c0000000100002047277140`.
+  - `17:12:04.491`, body `00000011a803a2c815ff000000`, trailer `00c40940`,
+    response `0x0b` len `1691`, head `800000ba0000000105401d1640aff800`,
+    tail `000000000c0000000100002047277140`.
+  - `17:14:21.563`, after Xander accept, body
+    `00000010a803a2c815ff000000`, trailer `00c40940`, response `0x0b`
+    len `1691`, sha `a5eb3ce0`, head
+    `800000d20000000105401d1640aff800`, tail
+    `000000000c0000000100002047277140`.
+- The logged Xander quest-offer interaction at `17:13:04.286` is the only
+  selected-account message in the primary capture containing the suffix
+  `0000c802000000000000`. It is a 23-byte `0x15` request:
+  `00000010a803a2c815ff00000000c80200000000000000`, trailer `00010450`.
+- The corresponding response at `17:13:04.448` is `0x0b` len `1701`, sha
+  `8519d66a`, head `800000c58000000105401d1640aff800`, tail
+  `00000000030000000040000811c9dc50`.
+- The exact `0000c802000000000000` byte sequence appears only once across all
+  selected-account request/response bodies and trailers in the primary capture.
+
+Interpretation: the `c802` suffix is the best current
+quest-offer/affordance-selector candidate for Xander. It is client-to-server,
+so it is not the original overhead marker bit by itself; it is evidence that
+the client had already entered a quest-offer state and selected the offer
+variant. The practical server-side control target is now clearer: mutate or
+replay the selected-account state/response so the client chooses the 23-byte
+query path, then verify whether the Tower/vendor UI shows the quest marker.
+
+The later Zavala/Ikora note shows the same post-mutation incident pattern as
+Xander accept. Main `0x0388` responses around `17:15:51..17:16:00` create or
+reference selected-character compact kinds `0x97c2`, `0x9775`, `0x98b9`, and
+`0x9887`; selected-account `0x12` incident bodies then carry matching compact
+kind suffixes. In particular, `17:16:00.247` creates selected slot `284`, kind
+`0x9887`, key `0x60000019d5b17f56`, metadata `1/99/-`, and
+`17:16:00.781` sends a matching `0x9887` incident. This supports treating
+selected-account `0x12` as post-mutation reporting rather than the pre-visible
+NPC-marker source.
+
+## Addendum: Same-Token Vendor Row Diff
+
+- Re-filtered selected-account `0x09` responses by the Xander activity service
+  token `0000f1376a2e088e` to avoid comparing repeated context ids from other
+  BAP connections.
+- On that token, same-family vendor/materializer rows around Xander are:
+  - `17:12:04.656`, ctx `72`, kind `0x0b`, len `1691`, sha `f1d6ce92`,
+    head `800000ba0000000105401d1640aff800`, tail
+    `0c0000000100002047277140`.
+  - `17:13:04.448`, ctx `223`, kind `0x0b`, len `1701`, sha `8519d66a`,
+    head `800000c58000000105401d1640aff800`, tail
+    `030000000040000811c9dc50`.
+  - `17:14:21.757`, ctx `31`, kind `0x0b`, len `1691`, sha `a5eb3ce0`,
+    head `800000d20000000105401d1640aff800`, tail
+    `0c0000000100002047277140`.
+- Byte-level comparison:
+  - The ordinary pre/post rows (`17:12:04.656` vs `17:14:21.757`) have
+    sequence-match ratio `0.988` and the same terminal tail.
+  - The Xander offer row shares a central `0x60e`-byte block with both ordinary
+    rows but differs in the early selector/header area and replaces the
+    ordinary tail with `030000000040000811c9dc50`.
+
+Updated interpretation: the 1701-byte `0x0b` body is now the concrete
+vendor-offer replay/mutation target. The still-unresolved part is earlier in
+the Tower selected-account state: what makes the client display the overhead
+quest marker and choose the 23-byte `0x15` offer selector before it receives
+that `0x0b` response.
+
+## Addendum: Selected-Character Exclusion And Offer-Tail Family
+
+Follow-up checks narrowed what the Xander marker is not.
+
+- Selected-character/resource pushes before the Xander accept do occur, but the
+  relevant selected-character reference deltas are not Xander quest state:
+  - `17:12:34.963`, ctx `687`, `eb4b8439` len `6`: no
+    `root.0.3.1` entries.
+  - `17:12:38.299`, ctx `688`, `eb4b8439` len `230`: one slot `21`
+    tombstone/clear-looking entry, kind `0x7fff`, metadata `0/0/-`.
+  - `17:12:47.245`, ctx `690`, `eb4b8439` len `4389`: slot `74`, kind
+    `0x8149`, key `0x60000019d5b179f9`, metadata `-/91/-`, matching the
+    nearby Rahool decrypt/reward activity rather than Xander.
+  - `17:13:05.079`, ctx `691`, `eb4b8439` len `44`: no
+    `root.0.3.1` entries after the Xander offer row opens.
+  - `17:14:04.689`, ctx `697`: the first Xander active quest reference,
+    slot `282`, kind `0x972c`, key `0x60000019d5b18973`, metadata `1/92/-`,
+    created by the main `0x0388` accept response.
+- This rules out the pre-accept visible Tower marker as an already-installed
+  selected-character active-quest row. The selected-character Xander row starts
+  at accept time, not at the earlier overhead/offer affordance time.
+- The selected-account row immediately before the unique Xander offer selector
+  is a generic-looking kind `0x05` state row:
+  - `17:13:04.261`, ctx `222`, len `62`, sha `bedcd8fe`, body head
+    `0000001a3eb1986286c0a00bc000000f0d081270000000ff`.
+  - Exact scans did not find `a803a2c8`, `0000c802000000000000`,
+    `0x972c`, or `0x60000019d5b18973` in this server row.
+- The Xander offer response tail
+  `030000000040000811c9dc50` is not Xander-specific. It appears on other
+  selected-account kind `0x0b` materializer rows in the same capture, including
+  rows around mission/reward/vendor-like transitions at `16:32:16`,
+  `16:38:05`, `16:39:28`, `16:43:09`, `16:46:05`, `16:47:50`,
+  `16:52:05`, `16:55:39`, `16:56:11`, and `17:07:44`.
+- Byte alignment of ordinary same-target rows against the Xander offer row:
+  - Ordinary rows before/after Xander (`17:12:04.656` and `17:14:21.757`)
+    are both 1691-byte rows ending `0c0000000100002047277140`.
+  - The Xander row is 1701 bytes, shares the same central `0x60e`-byte block
+    shifted earlier by `0x1f`, uses a different header prefix, and ends with
+    the generic offer/materializer tail above.
+
+Updated interpretation: the Tower overhead marker/offer affordance is now
+separated from both selected-character active quest state and the post-selector
+vendor materializer. The visible affordance likely lives in earlier
+selected-account Tower/world state, while the server-control experiment should
+target two layers separately:
+
+1. replay/mutate the generic offer-materializer branch to force the vendor UI
+   offer panel once the client has selected it, and
+2. isolate the earlier selected-account/world row that causes the client to
+   choose the 23-byte `0x15` offer selector instead of the ordinary 13-byte
+   same-target query.
+
+## Addendum: Offer-Tail Selector Family Aggregation
+
+- Aggregated every selected-account `0x09` kind `0x0b` materializer in
+  `20260616-161919` ending in offer tail
+  `030000000040000811c9dc50` versus ordinary tail
+  `0c0000000100002047277140`.
+- There are 11 offer-tail rows and 80 ordinary-tail rows. Every offer-tail row
+  had a preceding selected-account `0x15` selector in the same connection
+  within 1.2 seconds; 14 of 80 ordinary-tail rows did not.
+- Offer-tail selectors are dominated by long `0x15` bodies:
+  - 5x len `22`, trailer `00000048`, suffix
+    `fffffffea802000000000000`.
+  - 3x len `33`, trailer `00010048`, suffix
+    `fffffea80200000000000000`.
+  - 1x len `22`, trailer `00000000`, suffix
+    `000000619034000000000000`.
+  - 1x len `23`, trailer `00010450`, suffix
+    `000000c80200000000000000` (Xander).
+  - 1x len `13`, trailer `30c40560` (the `16:39:28` outlier).
+- Ordinary-tail rows are dominated by 2-byte and 13-byte selectors and normal
+  trailers (`0000a180`, `00c40940`, `0000a160`, `20c40d60`,
+  `fffea120`, `30c40560`).
+
+Interpretation: Xander's unique `c802` suffix is a target-specific long
+offer-selector in the same branch family as other offer-tail materializers, not
+a standalone NPC-marker bit. The practical server-control target for vendor UI
+is more precise: reproduce the long `0x15` selector branch and matching
+offer-tail `0x0b`; the overhead marker still requires isolating the earlier
+selected-account/world state that caused the client to choose that branch.
+
+## Addendum: Pre-Selector World-State Candidate
+
+Added `tools/analyze_selected_account_offers.py` to summarize selected-account
+`0x15` request branches, immediate same-connection server rows before the
+request, and the following selected-account `0x0b` materializer.
+
+Whole-capture aggregation found 359 selected-account `0x15` branches. With the
+default 1.2 second response window, 9 branches reached the offer-tail
+materializer (`030000000040000811c9dc50`), 64 reached ordinary-tail
+materializers (`0c0000000100002047277140`), 278 reached other `0x0b` rows, and
+8 had no `0x0b` response in the window. Xander remains the only branch with
+body len `23`, trailer `00010450`, and suffix
+`000000c80200000000000000`.
+
+Focused on `17:13:00..17:13:05`, there is exactly one `0x15` branch:
+
+- `17:13:04.286`, conn `20`, ctx `89`, client selected-account `0x08`
+  kind `0x15`, body len `23`, trailer `00010450`, suffix
+  `000000c80200000000000000`.
+- Its immediate server-side predecessor is `17:13:04.261`, conn `20`,
+  ctx `222`, selected-account `0x09` kind `0x05`, body len `62`, sha
+  `bedcd8fe`.
+- That predecessor body is:
+  `0000001a3eb1986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000347e0`.
+- The following materializer is `17:13:04.448`, conn `20`, ctx `223`, kind
+  `0x0b`, len `1701`, sha `8519d66a`, tail
+  `030000000040000811c9dc50`.
+
+The `17:13:04.261` row is one of three nearby 62-byte
+`86c0a00*` state rows:
+
+- `17:12:59.158`, ctx `209`, subtype word `86c0a008`, tail
+  `0800000000029418000344d0`.
+- `17:13:02.061`, ctx `214`, subtype word `86c0a00b`, tail
+  `080000000002941800034670`.
+- `17:13:04.261`, ctx `222`, subtype word `86c0a00b`, tail
+  `0800000000029418000347e0`.
+
+The shared subtype `86c0a00b` appears only six times in server selected-account
+rows in the primary capture:
+
+- `16:43:21.029`, conn `8`, ctx `159`, kind `0x05`, len `40`.
+- `17:09:45.861`, conn `18`, ctx `6`, kind `0x05`, len `11383`, offset
+  `0xd55`.
+- `17:09:59.559`, conn `18`, ctx `42`, kind `0x05`, len `11383`, offset
+  `0xd55`.
+- `17:12:27.060`, conn `20`, ctx `174`, kind `0x05`, len `59`.
+- `17:13:02.061`, conn `20`, ctx `214`, kind `0x05`, len `62`.
+- `17:13:04.261`, conn `20`, ctx `222`, kind `0x05`, len `62`.
+
+The exact row tail `029418000347e0` appears only in the `17:13:04.261` row.
+The server-to-client selected-account stream never contains the Xander client
+selector bytes `0000c802000000000000`; it contains `a803a2c8` only once, in an
+ordinary `17:10:09.454` materializer. This makes `c802` a client-derived
+branch choice from local selected-account/world state rather than a verbatim
+server field.
+
+Updated control target: first replay or mutate the kind `0x05`
+`86c0a00b` state row before interaction and verify whether the client chooses
+the 23-byte `c802` `0x15` selector and/or displays the overhead affordance.
+Then pair it with the captured 1701-byte offer-tail `0x0b` response to prove
+the vendor offer panel path.
+
+## Repro Commands
+
+- `python3 tools/analyze_selected_account_offers.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --summary-only`
+- `python3 tools/analyze_selected_account_offers.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --start 17:13:00 --end 17:13:05 --all --lookback-seconds 6.0 --lookahead-seconds 2.0`
+- `python3 tools/analyze_selected_account_offers.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --start 17:11:00 --end 17:14:30 --focus-suffix 0000c802000000000000`
+
+## Addendum: Concrete Xander Probe Frames
+
+- Extracted the exact pre-selector server state row from frame order `79684`:
+
+  ```sh
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79684 --id 0x09
+  ```
+
+  Output:
+
+  ```text
+  -bap-push-mode hex -bap-push-hex 0x9:010000f1376a2e088e000000050000003e0000001a3eb1986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000347e0
+  ```
+
+- Extracted the following materializer from frame order `79696`:
+
+  ```sh
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --frame-order 79696 --id 0x09
+  ```
+
+  This is the selected-account `0x0b` len `1701` offer-tail row. It is too
+  large to inline repeatedly; use `--bare` into a shell variable for live runs.
+- Counted same-connection activity selected-account request indices:
+  - frame `79679`, `17:13:04.185`, BAP `0x08` kind `0x0f`, outer ctx `88`,
+    is connection-20 BAP `0x08` index `87`.
+  - frame `79687`, `17:13:04.286`, BAP `0x08` kind `0x15`, outer ctx `89`,
+    is index `88` and carries the unique Xander `c802` selector.
+  - frame `79719`, `17:13:04.753`, BAP `0x08` kind `0x24`, outer ctx `90`,
+    is index `89`.
+- Therefore the packet-only state-row probe is:
+
+  ```sh
+  XANDER_STATE=$(
+    python3 tools/extract_bap_push_hex.py \
+      captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+      --frame-order 79684 --id 0x09 --bare
+  )
+  sudo python3 tools/ps3_custom_server_capture.py \
+    --listen-ip <server-ip> \
+    --interface <ps3-facing-interface> \
+    --ps3-ip <ps3-or-rpcs3-ip> \
+    --bap-push-hex "$XANDER_STATE" \
+    --bap-push-trigger post-id-0x08-87
+  ```
+
+- Expected proof signal: after this injected kind-`0x05` state row, the client
+  should choose a long selected-account `0x15` offer selector matching the
+  `c802` branch, or visibly expose the overhead/vendor quest affordance. If it
+  does not, the marker requires an earlier/larger Tower selected-account world
+  state set, not this immediate predecessor alone.
+- A second-stage materializer probe can append the frame-`79696` `0x0b` row
+  with `--bap-push-cadence per-trigger` and trigger it after
+  `post-id-0x08-88`, but this only proves the vendor offer panel branch once
+  the client already chooses the long `0x15` selector.
+
+## Addendum: Live RPCS3 Probe Attempts
+
+Added `tools/input_examples/orbit_launch_tower.yml` as a deterministic
+orbit-to-Tower launch flow that avoids cursor detection. The flow starts from
+orbit, presses `SET DESTINATION`, selects Tower, launches, and captures staged
+screenshots under `.d1/runlogs`; `rpcs3ctl.py flow --output-dir` also records
+the helper's numbered per-step screenshots under the supplied run directory.
+
+First live run:
+
+- Run directory:
+  `.d1/runlogs/xander-state-probe-20260618-020319/`
+- Server used `tower-solo-gold`, activity selected-account continuation
+  flags, `-bap-push-mode hex`, captured frame-`79684` state-row payload, and
+  `-bap-push-trigger post-id-0x08-87`.
+- RPCS3 reached orbit and the new flow reached the Tower launch/fly-in path.
+  Screenshots in `orbit-flow/` show Tower launch selected and then the travel
+  scene.
+- The push did not send. The activity connection in this replay path reached
+  only 59 BAP `0x08` client requests before reset/disconnect, so the
+  capture-side index `87` was never reached.
+- Counting live activity `0x08` requests showed the analogous kind `0x25`
+  request at line `52`, outer context `54`, frame order `302`, payload head
+  `25000005`. The following run should therefore use
+  `-bap-push-trigger post-id-0x08-52`, not the capture-side
+  `post-id-0x08-87`.
+- The selected-account service token in the captured push row also needs to be
+  live-rewritten. In this first run the live activity token was
+  `0000f1376a2dc728`, while the captured row used `0000f1376a2e088e`.
+- The session ended with the client removed from the activity world
+  (`baboon` screenshot captured as `after-activity-reset.png`), and server
+  summary reported `pushes_sent="" push_index=0 push_count=0`.
+
+Second live run:
+
+- Run directory:
+  `.d1/runlogs/xander-state-probe-live-token-20260618-021302/`
+- Server used the token-rewritten payload
+  `0x9:010000f1376a2dc728000000050000003e0000001a3eb1986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000347e0`
+  and `-bap-push-trigger post-id-0x08-52`.
+- The corrected trigger was not exercised. The client rendered character
+  select with Titan highlighted and continued main-connection BAP keepalives,
+  but remote-pad Cross, the known analog-plus-double-Cross select sequence, and
+  keyboard-mapped `tap cross` all failed to transition into orbit.
+- The run trace contains only connection `0`; no activity connection was
+  opened, no selected-account `0x08` trigger point occurred, and no push was
+  sent.
+
+Updated next step: restart from a clean title/session and first prove
+character selection is accepting input before running the corrected
+`post-id-0x08-52` Xander state-row probe. The proof signal remains either a
+client `0x08` long `0x15` selector carrying the `c802` suffix, or visible
+Tower/vendor quest affordance change after the injected kind-`0x05` state row.
+
+## Addendum: Static Push Token Rewrite Hook
+
+- Added a generic disabled-by-default server option:
+  `-bap-push-rewrite-selected-account-token`.
+- The hook applies only to static BAP `0x09` push payloads, including
+  `-bap-push-mode hex` entries. At send time it takes the captured
+  selected-account envelope token from `payload[1:9]` and rewrites that token,
+  plus the matching body-token suffix variant, to the live selected-account
+  service token learned from the current activity replay connection.
+- `tools/ps3_custom_server_capture.py` now exposes the same control as
+  `--bap-push-rewrite-selected-account-token`, so the next Xander first-layer
+  probe no longer needs a manually edited payload:
+
+  ```sh
+  XANDER_STATE=$(
+    python3 tools/extract_bap_push_hex.py \
+      captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+      --frame-order 79684 --id 0x09 --bare
+  )
+  sudo python3 tools/ps3_custom_server_capture.py \
+    --listen-ip <server-ip> \
+    --interface <ps3-facing-interface> \
+    --ps3-ip <ps3-or-rpcs3-ip> \
+    --bap-push-hex "$XANDER_STATE" \
+    --bap-push-rewrite-selected-account-token \
+    --bap-push-trigger post-id-0x08-52
+  ```
+
+- This is still not a live proof of the Xander affordance bit. It removes the
+  packet-preparation blocker found in the first live run and makes the next
+  corrected trigger probe deterministic once character selection/input is
+  working again.
+
+## Addendum: State-Row Sequence Narrowing
+
+Added `tools/analyze_selected_account_state_rows.py` to summarize
+selected-account server `0x09` rows by kind, body length, contained bytes,
+clock window, tail, and 32-bit word offset. This is a focused companion to the
+offer analyzer for testing whether an earlier Tower/world-state row causes the
+client to choose the Xander `0x15`/`c802` selector.
+
+Broad scan for the candidate word:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --contains 86c0a00b --show-words --diff-by-offset --tail-len 14
+```
+
+Result summary:
+
+- 6 selected-account kind-`0x05` server rows contain bytes `86c0a00b`.
+- Length groups are one len-`40`, one len-`59`, two len-`62`, and two large
+  len-`11383` Tower-state snapshots.
+- Four of the six have `word@0x08 = 0x86c0a00b`; the two large snapshots only
+  contain that byte sequence elsewhere in the body.
+
+The focused `17:12:58..17:13:05` 62-byte comparison is:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:58 --end 17:13:05 --body-len 62 \
+  --show-words --diff-by-offset --tail-len 14
+```
+
+Key rows:
+
+- `17:12:59.158`, frame `79358`, ctx `209`, sha `bca79e42`:
+  `w08=0x86c0a008`, `w0c=0x4000000f`, `w10=0x0d082270`,
+  `w14=0x0000007f`, `w28=0x42100000`, `w2c=0x20ba0575`,
+  tail `fc810800000000029418000344d0`.
+- `17:13:02.061`, frame `79542`, ctx `214`, sha `5bca814b`:
+  `w08=0x86c0a00b`, `w0c=0xc000000f`, `w10=0x0d082270`,
+  `w14=0x000000fb`, `w28=0x82100000`, `w2c=0x20ca0575`,
+  tail `fc81080000000002941800034670`.
+- `17:13:04.261`, frame `79684`, ctx `222`, sha `bedcd8fe`:
+  `w08=0x86c0a00b`, `w0c=0xc000000f`, `w10=0x0d081270`,
+  `w14=0x000000ff`, `w28=0xc2100000`, `w2c=0x20da0575`,
+  tail `fc810800000000029418000347e0`.
+
+Stable words across those three rows are `w00=0x0000001a`,
+`w18=0x1986286c`, `w1c=0x0e009800`, `w20=0x000158d1`,
+`w24=0x20000082`, `w30=0xfc810800`, `w34=0x00000002`, and
+`w38=0x94180003`.
+
+Whole-capture len-`62` summary:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --body-len 62 --summary-only
+```
+
+This found 45 selected-account kind-`0x05` len-`62` rows. `word@0x08`
+distribution is dominated by `0x7a01e000` and `0xf2042000` with 15 each;
+`0x86c0a00b` appears exactly twice, both immediately before Xander.
+
+Interpretation update: the single frame-`79684` row remains the narrowest
+first-layer injection target, but `86c0a00b` by itself is not enough to call an
+NPC marker. If the single-row `post-id-0x08-52` token-rewritten live probe does
+not make the client choose the `c802` selector, replay the three-row
+presequence (`79358`, `79542`, `79684`) as a comma-separated `--bap-push-hex`
+burst on the same live trigger. The server's default `burst` cadence sends all
+entries on the first matching trigger; `per-trigger` would intentionally send
+only one entry per matching request.
+
+## Addendum: Wrapper STUN Split And Three-Row Live Admission Probe
+
+The first wrapper-managed rerun
+`.d1/runlogs/xander-state-probe-wrapper-post24-short15-20260618/` failed before
+BAP with `marionberry`. SignOn and content manifest requests succeeded, but the
+wrapper had bound d1-server STUN/NAT listeners on `127.0.0.1` while the RPCS3
+local host-IP replacement sent Demonware STUN traffic to `127.0.0.2`. Corrected
+runs appended `-stun 127.0.0.2:3478,127.0.0.2:3074,127.0.0.2:3075`; the
+wrapper now has `--stun-listen-ip` so this no longer needs raw
+`--server-arg=-stun` overrides.
+
+Corrected wrapper runs used the three nearby Xander kind-`0x05` state rows as a
+single burst, with selected-account token rewriting enabled:
+
+- frame `79358`, tail `029418000344d0`;
+- frame `79542`, tail `02941800034670`;
+- frame `79684`, tail `029418000347e0`.
+
+Run `.d1/runlogs/xander-state-probe-wrapper-stun2-post24-short15-20260618/`
+used `--bap-push-trigger post-id-0x08-52`. It reached the activity
+selected-account path and the post-`0x24`/short-`0x15` continuation, but
+`post-id-0x08-52` did not fire before the activity BAP reset. This proves the
+trigger suffix counts live client `0x08` requests on that connection, not the
+captured frame/event index.
+
+Run `.d1/runlogs/xander-state-probe-wrapper-stun2-post24-short15-push43-20260618/`
+used `post-id-0x08-43`. The server built the three-row push plan, but it fired
+after the terminal response boundary and the write failed with a broken pipe.
+In this flow the live request index is effectively two behind the
+selected-account outer context (`post-id-0x08-43` landed around context `45`),
+so that trigger is too late for packet admission.
+
+Run `.d1/runlogs/xander-state-probe-wrapper-stun2-post24-short15-push40-20260618/`
+used `post-id-0x08-40`. This fired at selected-account context `42`, before
+the teardown:
+
+- line `439`: push plan built for all three selected-account `0x09` rows;
+- lines `440..442`: all three rows sent, with the captured
+  `0000f1376a2e088e` service token rewritten to the live
+  `0000f1376a2dc728` token;
+- line `497`: session summary reports
+  `pushes_sent="#1:bap=0x9(selected-account)/len=79 #2:bap=0x9(selected-account)/len=79 #3:bap=0x9(selected-account)/len=79"`,
+  `push_index=3`, and `push_count=3`.
+
+The post-push client continued selected-account polling through context `53`
+and then disconnected; the screenshot
+`.d1/runlogs/xander-state-probe-wrapper-stun2-post24-short15-push40-20260618/current-tail-check.png`
+shows the ship/loading scene, not the Tower or a Xander UI. Treat this as a
+successful packet-admission/token-rewrite proof for the three-row state burst,
+but not as a proof that those rows alone create the visible Xander
+quest-available affordance. The next protocol step is to either pair this
+admitted burst with the frame-`79696` `0x0b` offer materializer after the
+client's next relevant selector, or replay a larger pre-Xander selected-account
+world-state window before lowering confidence in the row set.
+
+## Addendum: Corrected Post-52 Probe Reached Activity But Not Trigger
+
+Run directory: `.d1/runlogs/xander-state-probe-post52-20260618-032957/`.
+
+Built `.d1/bin/d1-server-current` from the current worktree and ran the local
+server with `tower-solo-gold`, activity endpoint `127.0.0.1:30001`,
+`-bap-push-mode hex`, frame-`79684` push,
+`-bap-push-rewrite-selected-account-token`, and
+`-bap-push-trigger post-id-0x08-52`.
+
+RPCS3/PINE showed Destiny `NPUB31202` / version `01.24` running on the custom
+RPCS3 build. The initial single Cross at character select stalled, but
+`tools/input_examples/from_charselect_titan_tower_launch_panel.yml` recovered
+the flow; the flow summary was `status: ok`, and the main connection emitted
+selected-character `0x02be` at context `58`.
+
+The activity selected-account connection opened, but this strict local profile
+disconnected after only 11 selected-account `0x08` requests. The last request
+was outer context `13`, selected-account kind `0x0e`, so request index `52` was
+never reached. Server summary: `pushes_sent=""`, `push_index=0`,
+`push_count=0`. Final screenshot `final-screen.png` shows `porpoise`.
+
+Trace checks:
+
+- no `0000c802000000000000` selected-account offer selector.
+- no frame-`79684` tail `029418000347e0`, because the push never sent.
+- `86c0a00b` appears twice only inside existing large selected-account state
+  payloads.
+
+Interpretation: the corrected trigger was configured with live token rewriting
+and the input blocker is resolved, but this strict command did not reproduce
+the earlier 52/59-request Tower activity branch. Next live proof should rerun
+with the older activity selected-account continuation flags/profile that
+reaches request 52+, or intentionally lower the trigger for a
+row-admission-only probe while treating it as non-analogous to the captured
+Xander pre-selector timing.
+
+## Addendum: Title-Aware Compatibility Probe Reached 35 Requests
+
+Invalid run directory:
+`.d1/runlogs/xander-state-probe-compat-20260618-continue1/`.
+
+This run used the older selected-account continuation flags and the
+frame-`79684` token-rewritten push configuration, but it launched
+`tools/input_examples/from_charselect_titan_tower_launch_panel.yml` while the
+game was still at the title screen. The flow reached character select and timed
+out before orbit. It is useful only as an input-script boundary: the
+`from_charselect` Tower flow assumes the game is already at character select.
+
+Valid run directory:
+`.d1/runlogs/xander-state-probe-compat-titleflow-20260618/`.
+
+This run rebuilt `.d1/bin/d1-server-current`, started RPCS3 through
+`tools/rpcs3ctl.py`, and ran `tower-solo-gold` with activity endpoint
+`127.0.0.1:30001`, peer UDP disabled, `-bap-push-mode hex`, the frame-`79684`
+`0x09` kind-`0x05` row, `-bap-push-rewrite-selected-account-token`, and
+`-bap-push-trigger post-id-0x08-52`. It also enabled the older compatibility
+flags for pre-activity launch records, selected-account probe deferral,
+post-probe `0x25`/`0x15` promotion, post-`0x2f` and post-`0x25` poll
+continuation, and post-`0x25` status-only responses.
+
+The title-aware flow
+`tools/input_examples/select_titan_tower_launch_panel.yml` completed with
+`status: ok`: it selected the Titan, reached orbit, opened the Tower launch
+panel, and started travel. The activity selected-account connection opened on
+conn index `1`, and the server rewrote the captured selected-account service
+token to the live token `0000f1376a2dc728`.
+
+Trace recount:
+
+- selected-account `0x08` requests on activity conn `1`: `35`.
+- Last repeated poll before reset: contexts `27..36`, selected-account kind
+  `0x0f`, deferred at the preserved responding `0x24` branch.
+- Final activity request: outer context `37`, selected-account kind `0x15`,
+  declared len `3`, body `000000`, trailer `00ee0000`.
+- Server response to that final request: selected-account `0x09`, kind `0x05`,
+  payload len `23`, body len `6`, body head `000000001580`.
+- Client reset the activity BAP connection immediately afterward; final screen
+  was `porpoise`.
+
+Trace checks found no `0000c802000000000000` Xander offer selector and no
+frame-`79684` tail `029418000347e0`. Server summary reports
+`pushes_sent=""`, `push_index=0`, `push_count=0`. The `post-id-0x08-52`
+trigger never fired, so this is not a negative proof for the candidate Xander
+state row. It does show that the compatibility flags improve this branch from
+the strict-profile 11 selected-account requests to 35, but still do not reach
+the captured-analogous trigger.
+
+Next options:
+
+- Continue selected-account replay compatibility around the context-`37`
+  kind-`0x15` len-`3` branch so the activity stream can progress beyond 35
+  requests and reach `post-id-0x08-52`.
+- Or lower the trigger for a row-admission-only probe, while explicitly
+  treating that result as non-analogous to the captured Xander pre-selector
+  timing.
+
+## Addendum: Release-24 And Terminal-15 Boundary Probes
+
+Run directories:
+
+- `.d1/runlogs/xander-state-probe-release24-20260618/`
+- `.d1/runlogs/xander-state-probe-release24-ns15-20260618/`
+- `.d1/runlogs/xander-state-probe-release24-ns15-skip2f-20260618/`
+- `.d1/runlogs/xander-state-probe-release24-ns15-terminal2-20260618/`
+
+The first release-24 run used `tower-solo-gold`, activity endpoint
+`127.0.0.1:30001`, the frame-`79684` selected-account push, token rewriting,
+and trigger `post-id-0x08-52`. It kept the older selected-account continuation
+flags and added
+`-bap-replay-activity-selected-account-release-responding-24-after-polls 10`.
+The activity selected-account connection reached 45 client `0x08` requests.
+The release fired at activity context `35`, after ten deferred polls, and then
+hit a new boundary: selected-account kind `0x2f`, declared body len `36`, body
+`0000000000024e900000043000001210000001f00001d9f0000e933008e58980003bef00`,
+trailer `00454780`, followed by repeated `0x0f` polls and a short kind-`0x15`
+with declared body len `3`, body `000000`, trailer `00ee0000`. The push did
+not fire; the trace has no frame-`79684` tail `029418000347e0` and no Xander
+offer selector `0000c802000000000000`. Final screenshot
+`final-after-release24.png` shows `porpoise`.
+
+The second run added
+`-bap-replay-activity-selected-account-release-nonstatus-15-to-live-after-polls 4`.
+It again reached 45 selected-account `0x08` requests, released the responding
+`0x24` branch after ten polls, then deferred through the preserved non-status
+`0x15` branch and reached the same `0x2f`/short-`0x15` boundary. The push
+still did not fire, and the final screenshot `final-after-release24-ns15.png`
+shows `porpoise`.
+
+The third run added replay support for skipping captured no-response kind
+`0x2f` before a terminal short-`0x15` branch. It reached the Tower launch panel
+but the input flow stopped there; a direct `python3 tools/rpcs3ctl.py tap cross`
+started travel. The activity stream still answered the final live short-`0x15`
+with the minimal `0x05`/len-`6` response, then ended at `porpoise`. Offline
+capture review showed why: the relevant captured terminal-looking branches in
+`captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl` use
+declared body len `2`, body `0000`, not the live declared body len `3`, body
+`000000`. Captured event `146` is selected-account kind `0x15`, declared body
+len `2`, body `0000`, trailer `0000a140`, followed by server rows
+`0x05`/len-`45`, `0x0b`/len-`18`, `0x01`/len-`302`, and `0x02`/len-`5`.
+
+The final run added a terminal-branch-only compatibility rule for small zero
+bodies: captured/live selected-account short-`0x15` bodies with len `1..3` are
+compatible only when both bodies are all zero and the captured branch is already
+classified by `selectedAccountPost25PollTerminal15Branch`. This is intentionally
+not a generic short-`0x15` rule, because the same capture also has status
+branches with declared body len `2`, body `0000`. The first implementation was
+too broad and broke
+`TestCaptureReplaySelectedAccountPost25Short15SkipsRespondingStatusToTerminalBranch`;
+the fixed version gates the small-zero compatibility on terminal-burst
+classification.
+
+The terminal2 live run did not exercise the new `0x2f`/small-zero terminal
+path: after the responding-`0x24` release fired at activity context `34`, the
+next live request was immediately short kind `0x15`, declared body len `3`,
+body `000000`, trailer `00ee0000`, and the server answered the minimal
+`0x05`/len-`6` response. Activity selected-account count reached only 35 before
+the reset. Server summary still showed `pushes_sent=""`, `push_index=0`,
+`push_count=0`, and final screenshot `current-after-boundary.png` shows
+`porpoise`.
+
+Code update:
+
+- `internal/bap/replay.go` now treats kind `0x2f` as skippable in the
+  terminal-short release paths.
+- The new `selectedAccountSmallZeroBodyPayloadsCompatible` helper is applied
+  only for terminal-burst branches, not ordinary status branches.
+- `internal/bap/replay_test.go` adds
+  `TestCaptureReplaySelectedAccountShort15ReleaseSkipsNoResponse2FBeforeTerminalBranch`
+  to cover a captured no-response `0x2f` followed by captured terminal
+  short-`0x15` len `2`/body `0000` and live terminal short-`0x15` len
+  `3`/body `000000`.
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+passed after the terminal-burst gate was added.
+
+Current interpretation: the frame-`79684` Xander state-row candidate is still
+concrete but unproven live. None of these runs sent the candidate push, so
+there is still no negative proof for the row. The remaining blocker is
+selected-account replay compatibility before a captured-analogous
+`post-id-0x08-52` trigger is reachable. The next protocol-faithful probe should
+handle the immediate short-`0x15` after the responding-`0x24` release without
+falling back to the minimal status response, then rerun the frame-`79358`,
+`79542`, `79684` pre-selector burst before testing the frame-`79696`
+materializer. A lowered-trigger row-admission probe is still possible, but it
+should be labeled non-analogous to the captured Xander timing.
+
+## Addendum: Post-24 Immediate Short-15 Replay Support
+
+Code update:
+
+- `internal/bap/replay.go` now remembers the capture event index immediately
+  after the selected-account responding-`0x24` branch is released to live
+  polling.
+- If the next live selected-account request is a terminal-style short kind
+  `0x15`, the replay session can now consume the captured post-`0x24`
+  continuation instead of answering with the minimal status row. The path is
+  guarded to the exact release point, status-only post-`0x25` continuation
+  mode, short all-zero live body, and no full selected-account continuation.
+- The scanner skips captured terminal-short-compatible no-response/status rows
+  before matching the captured `0x15` response and rewriting it to the live
+  request context.
+- `internal/bap/replay_test.go` adds
+  `TestCaptureReplaySelectedAccountPost24ReleaseShort15UsesCapturedContinuation`,
+  covering the live len-`3` all-zero short `0x15` after a responding-`0x24`
+  release and a captured continuation separated by skippable selected-account
+  rows.
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+passed.
+
+Live rerun directory:
+`.d1/runlogs/xander-state-probe-post24-short15-20260618/`.
+
+This rerun used the frame-`79684` selected-account push, token rewriting,
+trigger `post-id-0x08-52`, selected-account release-24/release-15
+compatibility flags, and the new post-`0x24` short-`0x15` replay path. The
+first direct attempt used the local `d1-local` certificate and failed TLS with
+`unknown certificate`, so it was discarded. The second direct attempt used the
+trusted capture-CA leaf certificate from
+`.d1/runlogs/rpcs3-live-cert/leaf-certs/`; SignOn and the retail content
+manifest succeeded, but the client stopped at `marionberry` before opening any
+BAP connection. RPCS3 DNS/connect events for the valid direct attempt show
+connections only to DNS, HTTPS SignOn, and HTTP content; there were no
+connections to the configured BAP listeners on `10000` or `30001`.
+
+This is not a Xander or selected-account replay result. The new replay branch
+was never exercised. The likely immediate problem is a direct-server launch
+environment mismatch versus the wrapper-managed DNS/cert/server setup, or a
+SignOn response difference from prior successful runs.
+
+Next probe:
+
+- Rerun the same Xander test through the wrapper-managed path, or compare the
+  direct SignOn response against a previous successful wrapper run before using
+  the direct server command again.
+- Once BAP opens and selected-account request 52+ is reachable, reuse the
+  frame-`79358`, `79542`, `79684` pre-selector burst, then test the frame
+  `79696` `0x0b`/len-`1701` materializer.

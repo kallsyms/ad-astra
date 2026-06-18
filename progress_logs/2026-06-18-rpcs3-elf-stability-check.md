@@ -1,0 +1,103 @@
+# 2026-06-18 RPCS3 / EBOOT Stability Check
+
+Context: the game appeared frozen after exploratory private-server work, so the
+working theory shifted from a client/ELF hook problem to a possible bad server
+patch.
+
+## Branch / Revert Provenance
+
+- Preserved the exploratory server commit on
+  `exploratory/wip-v2-destination-research-20260618` at
+  `2a649a0 WIP v2 destination research`.
+- Stashed dirty RE work before reverting:
+  `stash@{0}: On main: wip before reverting exploratory server patch 2026-06-18`.
+- Reverted the exploratory commit on `main` with
+  `684ff92 Revert "WIP v2 destination research"`.
+- Created `research/quests-cutscenes-inventory-npc-20260618` from the reverted
+  `main` and reapplied the RE stash there, resolving
+  `tools/decode_bap_schema_bits.py` in favor of the research version.
+- `go test ./...` passed after the revert.
+
+## Current Default Boot Target
+
+`tools/rpcs3ctl.py discover` resolves Destiny to:
+
+- game id: `NPUB31202`
+- default EBOOT:
+  `/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN`
+- RPCS3 binary:
+  `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off/bin/rpcs3.app/Contents/MacOS/rpcs3`
+
+`tools/rpcs3ctl.py status` showed RPCS3 stopped:
+
+- no tracked PID
+- no detected RPCS3 process
+- PINE error: `RPCS3 is not running.`
+
+## Default EBOOT Identity
+
+`EBOOT.BIN` is a decrypted 64-bit big-endian PowerPC ELF, not a SELF.
+
+Hashes:
+
+- `EBOOT.BIN`:
+  `81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`
+- `EBOOT.1.24.signon8443.signedmanifest.elf`:
+  `81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`
+- stock-ish decrypted `EBOOT.elf`:
+  `e14e1cedaf85a10ef08a3d4b86d86ff942f222cd27fde9a68d612947169846c6`
+- diagnostic `EBOOT.1.24.signon8443.signedmanifest.activityterm.elf`:
+  `895d2464b4bc3c820161aa79b282c3c58e9689ab99943b52e256f26bab6ffcbc`
+
+Conclusion: the default game ELF is not stock, but it is the marker-free
+`EBOOT.1.24.signon8443.signedmanifest.elf` local-bootstrap build. It is not
+the activity-terminal diagnostic build and does not match the raw 1D marker
+builds present in `USRDIR`.
+
+The matching sidecar
+`EBOOT.1.24.signon8443.signedmanifest.elf.patches.json` lists exactly three
+patches:
+
+- force netctl connected-state return value
+- route SignOn HTTPS URL format to port 8443
+- add the leading slash back to the SignOn path format
+
+No diagnostic marker-cave patches are listed for the default boot EBOOT.
+
+## RPCS3 Config / Source State
+
+The RPCS3 config has invasive debug/hook toggles disabled:
+
+- `Assume External Debugger: false`
+- `Hook static functions: false`
+- `PPU Debug: false`
+- `SPU Debug: false`
+- `PPU Decoder: Interpreter (static)`
+- `SPU Decoder: Interpreter (dynamic)`
+
+The local RPCS3 tree is the expected custom D1 automation build:
+
+- HEAD: `c61cc7e5e Add D1 automation and trace support`
+- branch state: `master...origin/master [ahead 1, behind 50]`
+- dirty files:
+  - `rpcs3/Emu/RSX/Program/Assembler/FPOpcodes.cpp`
+  - `rpcs3/Emu/RSX/Program/Assembler/FPToCFG.cpp`
+  - `rpcs3/Emu/RSX/Program/FragmentProgramDecompiler.cpp`
+  - `rpcs3/Input/pad_thread.cpp`
+
+The dirty RSX diffs match the tracked invalid-fragment-shader tolerance intent:
+unexpected/unimplemented fragment opcodes fail soft instead of aborting
+emulation. The dirty `pad_thread.cpp` diff adjusts the remote pad overlay used
+by `tools/rpcs3ctl.py` input automation.
+
+No current evidence was found of an active RPCS3 static-function hook,
+debugger-mode game-code hook, or diagnostic EBOOT being used by the default
+Destiny boot path.
+
+## Patch Database
+
+RPCS3's global patch catalogue contains the public Destiny 1.24 `HTTPS Bypass`
+entry for `NPUB31202`, but no separate enabled-patch state or per-game custom
+config was found under the RPCS3 config directory. The default `EBOOT.BIN`
+already has repo-local SignOn routing baked in, so the catalogue entry being
+present is not by itself evidence of an active runtime patch.

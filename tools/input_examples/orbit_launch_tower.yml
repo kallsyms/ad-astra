@@ -1,0 +1,141 @@
+name: orbit-launch-tower
+
+defaults:
+  timeout: 60
+  screenshot_interval: 1.0
+  similarity_threshold: 0.90
+
+steps:
+  - screenshot: ../../.d1/runlogs/orbit-launch-tower-start.png
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 1.0
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.50
+      duration: 0.45
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.45
+      duration: 0.35
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.55
+      duration: 0.22
+
+  - wait: 0.35
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 2.0
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 2.0
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.10
+      duration: 0.45
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 1.00
+      duration: 0.35
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.00
+      duration: 0.30
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 1.00
+      duration: 0.25
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.00
+      duration: 0.20
+
+  - wait: 0.35
+
+  - stick:
+      stick: left
+      x: 0.55
+      y: -0.55
+      duration: 0.30
+
+  - stick:
+      stick: left
+      x: -0.45
+      y: -0.65
+      duration: 0.35
+
+  - wait: 0.15
+
+  - screenshot: ../../.d1/runlogs/orbit-launch-tower-ready.png
+
+  - press:
+      button: cross
+      duration: 1.00
+
+  - wait: 0.40
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 0.60
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 5.0
+
+  - screenshot: ../../.d1/runlogs/orbit-launch-tower-after-launch-5s.png
+
+  - wait: 20.0
+
+  - screenshot: ../../.d1/runlogs/orbit-launch-tower-after-launch-25s.png
+
+  - wait: 20.0
+
+  - screenshot: ../../.d1/runlogs/orbit-launch-tower-after-launch-45s.png

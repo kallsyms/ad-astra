@@ -76,6 +76,53 @@ wire payload.
 Nested fields are inlined recursively. There is no protobuf-style field tag in
 the bitstream for normal fixed fields; the schema supplies the order and type.
 
+## Inline Array Wrappers
+
+Some inline v1.24 nested schemas are fixed-capacity array wrappers rather than
+single nested objects. In the static schema root these currently look like:
+
+```text
+root+0x10: array capacity
+root+0x14: child row stride
+root+0x18: duplicate child row stride
+root+0x1c: child field count
+root+0x20: one no-presence nested field pointing at the child schema
+```
+
+When `root+0x14/+0x18` match the child schema stride and `root+0x1c` matches
+the child schema field count, decode the child schema `capacity` times. Empty
+entries are still encoded by their child presence bits; they are not skipped.
+
+The selected-character row uses this pattern for `root.0.3.1`:
+
+```text
+0x80801743 -> 0x80801714 root.0.3
+  root.0.3.0: count/high-water-like u32
+  root.0.3.1: 0x8080547d array wrapper, capacity 0x140
+    child 0x808016e0, stride 0x20, fields=5
+      entry.0: optional s16-ish compact kind
+      entry.1: optional u64 runtime key
+      entry.2: optional u32-ish metadata/counter
+      entry.3: optional u32-ish metadata/counter
+      entry.4: optional u32-ish metadata/counter
+```
+
+This replaces the older raw bit-scan-only model for item/quest references.
+For example, in `captures/ps3/traffic/20260616-161919`, the Xander accept
+selected delta decodes `root.0.3.1[282]` as kind `0x972c`, runtime key
+`0x60000019d5b18973`, `entry.2 = 1`, and `entry.3 = 92`; the quest-progression
+delta decodes `root.0.3.1[278]` as kind `0x98b5`, runtime key
+`0x60000019d5a40af6`, and `entry.3 = 61`.
+
+Full selected-character load snapshots can carry the same compact references
+outside the sparse-delta path decoded above. Decoding the initial
+`0xeb4b8439` child in `20260616-161919` context `2` or `20260616-172247`
+context `2` through `0x80801743` consumes the early schema fields, reports
+`root.0.3.1` absent, and leaves a large residual body. Use
+`tools/summarize_selected_refs.py --raw-scan-runtime-keys` for those full
+snapshots; it finds the Moon-unlocked/Xander accepted row at bit `0xc8df` as
+kind `0x972c`, key `0x60000019d5b18973`.
+
 ## Scalar Values
 
 Known scalar behavior:
@@ -173,6 +220,30 @@ inventory item instance keys at stable offsets such as `0xe9` for chest armor,
 `0x101` for primary weapon, and `0x141` for an Eververse/cosmetic slot. Treat
 these offsets as evidence for differential analysis, not as a replacement for
 the schema decoder.
+
+As of 2026-06-18, `tools/decode_bap_schema_bits.py` decodes inline array
+wrappers and confirms these raw offsets are `root.0.3.1` entries. In
+`20260616-161919`, Sterling-created item rows appear as `root.0.3.1[45]`
+(`0x954f`), `root.0.3.1[58]` (`0x954b`), and `root.0.3.1[59]` (`0x954b`).
+Use `tools/summarize_selected_refs.py` for concise diffs of this specific
+block; it parses the `root.0.3.0` count and all 320 `root.0.3.1` slots without
+dumping the full schema tree.
+`internal/bap/selected_refs.go` has the matching minimal Go encoder for
+selected-character `root.0.3` deltas. It emits `root.0.3.0`, the fixed
+320-slot `root.0.3.1` array, and absent tail fields `root.0.4..17`; this is
+enough to produce schema-shaped reference deltas but still needs live
+Quest-page validation before treating it as a complete quest mutation path.
+
+For the June 16 inventory/new-item window, created-then-equipped item
+`0x60000019d5aac2d8` enters `root.0.3.1[44]` as kind `0x8145`, key
+`0x60000019d5aac2d8`, metadata `1/98/-`; later `0x0193` updates slot `44`
+with metadata `-/1/-` and adjacent slot `43` with `-/98/-`. Similarly,
+`0x60000019d5b19e20` enters slot `85` as kind `0x8164`, key
+`0x60000019d5b19e20`, metadata `1/96/-`; later `0x0193` updates slot `85`
+with `-/5/-` and adjacent slot `84` with `-/96/-`. Treat this as equipment
+slot/container movement evidence. `entry.2 = 1` is a current new/shimmer
+candidate because it is present on creation entries, but the equip responses do
+not prove a clear.
 
 The May 29 settings and gameplay captures reinforce that these row bodies are
 small schema-directed deltas, not protobuf messages. A helmet toggle produced

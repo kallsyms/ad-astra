@@ -354,6 +354,36 @@ func TestBuildHexPushModeComposesBuiltInsAndRawEntries(t *testing.T) {
 	}
 }
 
+func TestRewritePushSelectedAccountTokenUsesLiveReplayToken(t *testing.T) {
+	capturedToken := mustDecodeHexForTest(t, "0000f1376a2e088e")
+	liveToken := mustDecodeHexForTest(t, "0000f1376a2e08ff")
+	payload := mustDecodeHexForTest(t, "010000f1376a2e088e000000050000000a00000002f1376a2e088e")
+	push := appPush{bapID: 0x09, payload: payload}
+
+	if _, rewritten := rewritePushSelectedAccountToken(&bapConnState{}, push); rewritten {
+		t.Fatal("selected-account push rewrote without a live replay token")
+	}
+
+	got, rewritten := rewritePushSelectedAccountToken(&bapConnState{
+		replay: &captureReplaySession{selectedAccountLiveServiceToken: liveToken},
+	}, push)
+	if !rewritten {
+		t.Fatal("selected-account push token was not rewritten")
+	}
+	if !bytes.Equal(got.payload[1:9], liveToken) {
+		t.Fatalf("envelope token = %x, want %x", got.payload[1:9], liveToken)
+	}
+	if bytes.Contains(got.payload, capturedToken) || bytes.Contains(got.payload, capturedToken[2:]) {
+		t.Fatalf("rewritten push still contains captured token material: %x", got.payload)
+	}
+	if !bytes.Contains(got.payload, liveToken[2:]) {
+		t.Fatalf("rewritten push missing live token suffix: %x", got.payload)
+	}
+	if bytes.Contains(payload, liveToken) {
+		t.Fatal("rewrite mutated original push payload")
+	}
+}
+
 func TestKnownPushModesAreBuildableAndDiscoverable(t *testing.T) {
 	modes := KnownPushModes()
 	if len(modes) == 0 {
@@ -5955,10 +5985,75 @@ func TestNumberedKeepalivePushTriggers(t *testing.T) {
 		if !knownPushTrigger(tc.trigger) {
 			t.Fatalf("%q is not recognized as a known push trigger", tc.trigger)
 		}
-		if got := pushTriggerMatches(tc.trigger, 0xfa, 0, tc.keepaliveIndex); got != tc.want {
+		if got := pushTriggerMatches(tc.trigger, 0xfa, tc.keepaliveIndex, 0, tc.keepaliveIndex); got != tc.want {
 			t.Fatalf("pushTriggerMatches(%q, keepalive %d) = %v, want %v",
 				tc.trigger, tc.keepaliveIndex, got, tc.want)
 		}
+	}
+}
+
+func TestPostIDPushTriggers(t *testing.T) {
+	cases := []struct {
+		trigger      string
+		requestID    uint16
+		requestIndex int
+		want         bool
+	}{
+		{trigger: "post-id-0x08", requestID: 0x08, requestIndex: 1, want: true},
+		{trigger: "post-id-8", requestID: 0x08, requestIndex: 12, want: true},
+		{trigger: "post-id-0x08", requestID: 0x09, requestIndex: 1, want: false},
+		{trigger: "post-id-0x08-39", requestID: 0x08, requestIndex: 38, want: false},
+		{trigger: "post-id-0x08-39", requestID: 0x08, requestIndex: 39, want: true},
+		{trigger: "post-id-0x08-39", requestID: 0x08, requestIndex: 40, want: false},
+		{trigger: "post-id-0x08-from-39", requestID: 0x08, requestIndex: 38, want: false},
+		{trigger: "post-id-0x08-from-39", requestID: 0x08, requestIndex: 40, want: true},
+	}
+
+	for _, tc := range cases {
+		if !knownPushTrigger(tc.trigger) {
+			t.Fatalf("%q is not recognized as a known push trigger", tc.trigger)
+		}
+		if got := pushTriggerMatches(tc.trigger, tc.requestID, tc.requestIndex, 0, 0); got != tc.want {
+			t.Fatalf("pushTriggerMatches(%q, id %#x index %d) = %v, want %v",
+				tc.trigger, tc.requestID, tc.requestIndex, got, tc.want)
+		}
+	}
+
+	for _, trigger := range []string{"post-id-", "post-id-0x08-0", "post-id-0x08-from-0", "post-id-nope"} {
+		if knownPushTrigger(trigger) {
+			t.Fatalf("%q unexpectedly recognized as a known push trigger", trigger)
+		}
+	}
+}
+
+func TestPostIDPushTriggerSendsAfterUnsupportedMessage(t *testing.T) {
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{
+		PushMode:    "hex",
+		PushHex:     "0x9:0102",
+		PushTrigger: "post-id-0x08",
+		PushCadence: "burst",
+	}
+
+	srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0x08, 5, []byte{0}), state)
+	if len(conn.writes) != 1 {
+		t.Fatalf("0x08 post-id push wrote %d frames, want 1", len(conn.writes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	if len(got) != 1 {
+		t.Fatalf("decoded %d messages, want 1", len(got))
+	}
+	if got[0].id != 0x09 || got[0].context != 1 || !bytes.Equal(got[0].payload, []byte{0x01, 0x02}) {
+		t.Fatalf("push = id %#x context %d payload %x, want id 0x09 context 1 payload 0102",
+			got[0].id, got[0].context, got[0].payload)
 	}
 }
 

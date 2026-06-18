@@ -591,7 +591,10 @@ dated `progress_logs/` entry.
   `0x000001da` at fixed offsets `0x0c` and `0x70`, and it is a two-part row
   (`+0x04 = 2`) whose diagnostic tail relation gives `0x188f`. No child row
   contains the readable Black Garden title hashes or Mars activity tags
-  directly.
+  directly. The all-sibling tail pass does produce diagnostic tail candidates
+  for other two-part children (`0x94b9`, `0x94ba`, `0x94bb`, `0x94bc`, and
+  `0x94c5`), but each carries a different `w0c/w70` family word, so these are
+  not good adjacent Black Garden runtime candidates without new evidence.
 - The same parent-table pass keeps two nearby candidates in separate classes:
   Xander/quest-accept kind `0x972c` is referenced by small parent
   `0x80aa9701` (`0x8080080a`, len `0x54`), while weaker candidate `0x8e07`

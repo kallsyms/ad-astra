@@ -1548,3 +1548,40 @@ family hit, not as the next active-quest runtime candidate. The strongest
 package-side Black Garden lead remains `0x80aa94b7`, but the live UI negatives
 mean the missing piece is the client materialization/state relation, not
 another direct push of the same cloned `0x94b7/0x188f` row.
+
+## Addendum: All `0x80aa94a3` Child Tail Candidates
+
+Re-ran the tail-selector helper against the extracted child-row directory for
+the full `0x80aa94b6..94c6` group:
+
+```sh
+python3 tools/analyze_quest_tail_selectors.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --candidate-kind 0x94b6 --candidate-kind 0x94b7 \
+  --candidate-kind 0x94b8 --candidate-kind 0x94b9 \
+  --candidate-kind 0x94ba --candidate-kind 0x94bb \
+  --candidate-kind 0x94bc --candidate-kind 0x94bd \
+  --candidate-kind 0x94be --candidate-kind 0x94bf \
+  --candidate-kind 0x94c0 --candidate-kind 0x94c1 \
+  --candidate-kind 0x94c2 --candidate-kind 0x94c3 \
+  --candidate-kind 0x94c4 --candidate-kind 0x94c5 \
+  --candidate-kind 0x94c6
+```
+
+Result:
+
+- `0x94b7` remains the only child with Black Garden family words:
+  `w0c=0x000001da`, `w70=0x000001da`, and tail candidate `0x188f`.
+- Other two-part children have diagnostic tail candidates but different
+  family words: `0x94b9 -> 0x0e0f` (`0x0132`), `0x94ba -> 0x100d`
+  (`0x0176`), `0x94bb -> 0x110e` (`0x018c`), `0x94bc -> 0x1f0e`
+  (`0x026c`), and `0x94c5 -> 0x0a0a` (`0x00d4`).
+- The one-part or three-part siblings have no diagnostic tail candidate under
+  the current two-part relation and also carry non-Black-Garden family words.
+
+Interpretation: this closes the obvious adjacent-child guess. Testing
+`0x94b9`, `0x94ba`, `0x94bb`, `0x94bc`, or `0x94c5` as Black Garden would be
+less grounded than the already-failed `0x94b7` direct push because their fixed
+family words do not match `0x01da`.

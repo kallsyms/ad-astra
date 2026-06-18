@@ -416,3 +416,91 @@ standalone cutscene-time `0x09` status injection.
 
 Cleanup: RPCS3 was stopped, the wrapper/server was interrupted, and
 `tools/rpcs3ctl.py status` reported no running RPCS3 process.
+
+## Addendum: Moon Launch Payload Repeatability And Safer Fixture Shape
+
+Rechecked the exact Moon launch payloads in both independent Moon fly-in runs
+with:
+
+```sh
+python3 tools/diff_bap_capture.py timeline \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --start 17:24:38 --end 17:24:39 --payloads
+
+python3 tools/diff_bap_capture.py timeline \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:18:53.8 --end 17:18:54.7 --payloads
+```
+
+The comparison run launch sequence is:
+
+- `17:24:38.390` C>S `0x2a`, len `28`, payload
+  `080210041895d1acb3d2dbc6a4335a0c08a4e2dee90d10f4b3a6a406`.
+- `17:24:38.409` S>C `0x2b`, len `190`.
+- `17:24:38.891` C>S `0x10`, len `8`.
+- `17:24:38.909` S>C `0x11`, len `18`.
+
+The primary run launch sequence is:
+
+- `17:18:54.022` C>S `0x2a`, len `29`, payload
+  `0802100418e7dd94aeeedb82d4e3015a0c08a4e2dee90d10f4b3a6a406`.
+- `17:18:54.044` S>C `0x2b`, len `191`.
+- `17:18:54.522` C>S `0x10`, len `8`.
+- `17:18:54.544` S>C `0x11`, len `18`.
+
+Direct byte comparison of just the two Moon `0x2a`/`0x2b` payload pairs shows:
+
+- Both `0x2a` launch requests share prefix `0802100418`.
+- Both `0x2a` launch requests share stable suffix
+  `0c08a4e2dee90d10f4b3a6a406` after run-specific route/session bytes.
+- Both `0x2b` launch responses differ in the same early route/session area,
+  but share a 176-byte tail beginning
+  `22ad010a190899a293e7091006181e200...` and ending with the same repeated
+  `...3894fae7d50f` coordinate/activity records.
+
+This makes the launch metadata/state bundle a concrete target for the remaining
+cutscene work. It also makes the cutscene-time standalone status row weaker:
+the repeated, activity-specific material is at launch, not at `17:19:25` or
+`17:25:10`.
+
+Also checked the connection boundary for the compact Moon-unlocked fixture:
+
+```sh
+python3 tools/diff_bap_traces.py summary \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl
+```
+
+Result:
+
+- `conn0`: main BAP, 139 frames, `17:23:51.942..17:26:20.679`.
+- `conn1`: activity BAP, 181 frames, 175 selected-account events,
+  `17:24:39.324..17:25:35.523`.
+
+Generated the candidate local wrapper/server shape for a safer future live run
+that keeps a compatible main/orbit replay baseline and uses the Moon capture
+only for activity:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --no-tcpdump \
+  --replay-capture tower-solo-gold \
+  --activity-capture captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --activity-connection 1 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --compat-profile tower-20260605-flags \
+  --print-server-command
+```
+
+The resulting server command includes `-bap-replay-activity-capture
+captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl` and
+`-bap-replay-activity-connection 1`, plus local activity endpoint rewrite,
+peer UDP disabled, activity-state endpoint disabled, and the compatibility
+profile's selected-account flags.
+
+This command was not executed as a live cutscene proof in this pass. It still
+needs either a deterministic Moon Director launch path on a compatible
+Moon-unlocked main state, or a proper Moon-unlocked main replay alias that does
+not hit the all-`20260616-172247` direct-fixture `weasel` boundary.

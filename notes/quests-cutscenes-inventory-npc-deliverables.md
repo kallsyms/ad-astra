@@ -601,6 +601,14 @@ dated `progress_logs/` entry.
   logged cutscene-start moments only show `0x0f` keepalives plus small
   selected-account `0x05` rows. The `17:25:23` skip in the comparison run
   produces the clear transition burst after the skip, not before it.
+- Direct payload extraction makes the launch/state candidate more concrete.
+  The two independent Moon launches share the `0x2a` launch prefix
+  `0802100418` and the stable suffix `0c08a4e2dee90d10f4b3a6a406` after
+  run-specific route/session bytes. Their `0x2b` launch responses differ in
+  the same early route/session area but share the 176-byte activity/launch tail
+  beginning `22ad010a190899a293e7091006181e200...`. This repeated launch
+  metadata is a better trigger target than the generic cutscene-time polling
+  rows.
 - Server audit on the cleaned research branch found no dedicated cutscene
   trigger hook. The available replay experiment is the generic captured
   launch/activity path: `0x2a` subtype-3 handling, `0x10/0x11` activity
@@ -614,6 +622,12 @@ dated `progress_logs/` entry.
   whether launching the same Moon activity from orbit starts the fly-in. The
   negative control is single-frame injection of the cutscene-time `0x0f`/small
   `0x05` traffic; current evidence predicts that will not trigger the fly-in.
+- A safer next live cutscene fixture is to keep a compatible main/orbit replay
+  baseline and use `20260616-172247` only for the activity capture
+  (`--activity-capture .../20260616-172247/... --activity-connection 1`) once a
+  deterministic Moon Director launch path or compatible Moon-unlocked main
+  replay exists. The earlier all-`20260616-172247` direct fixture remains
+  invalid because it disconnected before activity BAP.
 - The packet-only negative control is concrete and live-tested:
   `tools/extract_bap_push_hex.py` extracts comparison frame order `459` as
   BAP `0x09` payload

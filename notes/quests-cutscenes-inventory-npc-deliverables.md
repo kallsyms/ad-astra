@@ -239,6 +239,17 @@ dated `progress_logs/` entry.
   whether the surrounding high-slot cluster or associated history fields are
   required, not only one sparse reference insertion into the earlier two-quest
   snapshot.
+- Live cluster replacement gives a concrete rendered-card map for those slots:
+  slot `278`/`0x98ba` renders `Nothing Left but the Fall / The Last Array`,
+  slot `279`/`0x9775` renders `Patrols 101 / A Lay of the Land`,
+  slot `280`/`0x98c1` renders `Legend of the Titan / Front Lines`,
+  slot `281`/`0x97c2` renders `Path of the Striker / Slay Enemies`,
+  slot `282`/`0x972c` renders `Bounty Hunter / Complete a Bounty`, and
+  slot `284`/`0x9887` renders `Against the Hive / The Dark Beyond`. Replacing
+  captured slot `283`/`0x98f3` with candidate `0x94b7` renders an empty-title
+  card with objective text `Gloves of the Jade Rabbit`, so the current
+  `0x94b7/0x188f` row is admitted by the Quest UI but is not a Black Garden
+  identity proof.
 - Direct byte scans of those seven later quest-like runtime row bodies find no
   big- or little-endian occurrences of Black Garden's current package/title
   anchors (`0x01da0000`, `0x000001da`, `0x80a616cb`, `0x55f93db5`,

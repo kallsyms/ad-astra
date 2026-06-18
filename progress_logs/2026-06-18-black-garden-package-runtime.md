@@ -1160,6 +1160,33 @@ Cleanup: RPCS3 was stopped with `tools/rpcs3ctl.py stop`, the server was
 interrupted, `tools/rpcs3ctl.py status` reported no RPCS3 process, and the
 checked local server ports had no listeners.
 
+## Addendum: Live Cluster Slot-To-Card Map
+
+Visual inspection of the high-slot cluster screenshots pins the accepted
+selected-reference rows to rendered Quest cards:
+
+```text
+slot 278 kind=0x98ba key=0x60000019d5b19243 -> Nothing Left but the Fall / The Last Array
+slot 279 kind=0x9775 key=0x60000019d5b19e1f -> Patrols 101 / A Lay of the Land
+slot 280 kind=0x98c1 key=0x60000019d5b18597 -> Legend of the Titan / Front Lines
+slot 281 kind=0x97c2 key=0x60000019d5b19b57 -> Path of the Striker / Slay Enemies
+slot 282 kind=0x972c key=0x60000019d5b18973 -> Bounty Hunter / Complete a Bounty
+slot 283 kind=0x94b7 key=0x60000019d5b194b7 -> <blank title> / Gloves of the Jade Rabbit
+slot 284 kind=0x9887 key=0x60000019d5b17f56 -> Against the Hive / The Dark Beyond
+```
+
+Evidence paths:
+
+- `.d1/runlogs/black-garden-cluster-replace98f3-20260618/post-trigger-current.png`
+  shows page `1/2` with slots `278..283` rendered.
+- `.d1/runlogs/black-garden-cluster-replace98f3-20260618/post-trigger-page2.png`
+  shows page `2/2` with slot `284` rendered.
+
+This makes the live negative more specific: the client accepts the slot
+cluster and materializes every observed row with stable visible names, but the
+candidate replacement for slot `283` resolves to the Jade Rabbit objective, not
+`The Black Garden`.
+
 ## Addendum: Parent-Table Record-Class Check
 
 Rechecked the Black Garden package parent-table lead against known observed

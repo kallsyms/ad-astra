@@ -1156,12 +1156,13 @@ dated `progress_logs/` entry.
 - A current-boot-ELF pass sharpens that static lead: default RPCS3
   `EBOOT.BIN` (`sha256 81d64ef7...eadee1c`) dispatches item action code `5`
   from `row+0x64` to the observed `0x0193 <runtime-key> 00` wrapper and item
-  action code `6` to the adjacent `0x0194` wrapper. The `0x0194` wrapper takes
-  the same 64-bit item key and appears to serialize
-  `0194 <runtime-key> 00`. This is now the best static candidate for an
-  unobserved item-key action, but it is still not a proven hover/seen clear:
-  no durable capture sends `0x0194`, and the Sterling window has no later
-  key-bearing clear.
+  action code `6` to the adjacent `0x0194` wrapper. The nearby string
+  `cui::c_item_progression_reward_item_container` and jump table at
+  `0x0133ec40` place this branch in a progression/reward item-container
+  component. The `0x0194` wrapper takes the same 64-bit item key and appears
+  to serialize `0194 <runtime-key> 00`, but that context weakens it as an
+  ordinary hover/seen-clear hypothesis. No durable capture sends `0x0194`,
+  and the Sterling window has no later key-bearing clear.
 - A live `0x0194` RSP follow-up was invalid. The probe armed only the current
   item-family breakpoints and item action-code `5`/`6` callsites, but RPCS3
   closed the GDB/RSP connection immediately after continue and exited with SPU

@@ -1050,3 +1050,36 @@ known `0x0193 <runtime-key> 00` equip/apply action. This is a useful packet
 negative for that UI path and removes the unstable RSP probe from the result,
 but it is not a positive shimmer/seen-clear proof because the target item was
 not newly acquired or visibly shimmering at the start of the flow.
+
+## Addendum: Reproducible Current-ELF Item-Action Check
+
+Added `tools/analyze_item_action_dispatch.py` so the static `0x0194` lead can
+be checked against the booted ELF without relying on the stale Ghidra-loaded
+`EBOOT.elf`.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The script validates the default RPCS3 boot ELF hash
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c` and
+confirms:
+
+```text
+0x0133ec0c  cui::c_item_progression_reward_item_container
+0x007e1394  lwz r7,0x64(r27)
+0x0133ec40  item-action jump table
+case 5      -> 0x007e166c -> 0x00471c6c token 0x0193
+case 6      -> 0x007e1688 -> 0x00471ed4 token 0x0194
+case 7      -> 0x007e16a4 -> 0x00472004 token 0x0195
+```
+
+The new component-string anchor changes the interpretation of the static lead.
+`0x0194` is still a real item-key action branch next to the observed
+`0x0193`, but the surrounding component is a progression/reward item
+container. With zero durable `0x0194` packets and no UI proof, this should be
+tracked as an unobserved progression/reward item-container action candidate,
+not as a proven ordinary hover/inspect seen-clear path.

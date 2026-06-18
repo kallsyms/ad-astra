@@ -879,11 +879,25 @@ finding. The decoded v1.24 dispatcher window updates task bitmasks at
 `+0x440` and `+0x448` based on generic row callback return values; it is task
 row bookkeeping for row `0x1c`, not a selected item state field.
 
-For future hover/inspect captures, the useful static candidate is generated
-request token `0x0194`. In the current boot ELF, the item-action dispatcher
-uses row action code `5` (`row+0x64`) for observed
+`tools/analyze_item_action_dispatch.py` validates the current boot-ELF item
+action dispatcher anchors without Ghidra:
+
+```sh
+python3 tools/analyze_item_action_dispatch.py
+```
+
+It checks the installed RPCS3 `EBOOT.BIN` hash, the
+`cui::c_item_progression_reward_item_container` string at `0x0133ec0c`, the
+`row+0x64` switch key, and the case `5`/`6`/`7` mappings to
+`0x0193`/`0x0194`/`0x0195`.
+
+For future hover/inspect captures, the useful static item-family neighbor is
+generated request token `0x0194`. In the current boot ELF, the item-action
+dispatcher uses row action code `5` (`row+0x64`) for observed
 `0x0193 <runtime-key> 00` equip/apply and action code `6` for the adjacent
-`0x0194` wrapper, which appears to serialize `0x0194 <runtime-key> 00`.
+`0x0194` wrapper, which appears to serialize `0x0194 <runtime-key> 00`. The
+progression/reward item-container component string means this is not yet a
+plain hover/seen-clear candidate without packet or UI proof.
 `tools/rpcs3_rsp_probe.py` probe `generated-request-builder-v124` now includes
 the `0x0192..0x0195` token load/submit breakpoints plus the action-code
 `5`/`6` wrapper callsites.

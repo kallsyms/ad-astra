@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Validate the current v1.24 inventory item-action dispatcher anchors.
+
+The RPCS3-installed EBOOT.BIN is the booted ELF for current live probes. The
+older local Ghidra program can drift from it, so this script checks the static
+addresses used by the inventory/new-item notes directly against an ELF file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+
+from elf_ppc_refs import Section, find_branch_hits, parse_sections
+
+
+DEFAULT_EBOOT = (
+    Path.home()
+    / "Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+)
+
+EXPECTED_SHA256 = "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+COMPONENT_STRING = 0x0133EC0C
+JUMP_TABLE = 0x0133EC40
+SWITCH_KEY_LOAD = 0x007E1394
+SUBMIT_HELPER = 0x0047676C
+
+TOKEN_LOADS = {
+    0x0192: 0x00471DDC,
+    0x0193: 0x00471CA4,
+    0x0194: 0x00471F0C,
+    0x0195: 0x00472048,
+}
+
+
+@dataclass(frozen=True)
+class ActionCase:
+    code: int
+    entry: int
+    wrapper: int
+    token: int
+    callsite: int
+    meaning: str
+
+
+ACTION_CASES = [
+    ActionCase(5, 0x007E166C, 0x00471C6C, 0x0193, 0x007E167C, "observed equip/apply item-key action"),
+    ActionCase(6, 0x007E1688, 0x00471ED4, 0x0194, 0x007E1698, "unobserved adjacent item-key action"),
+    ActionCase(7, 0x007E16A4, 0x00472004, 0x0195, 0x007E16D4, "observed item/container claim or transfer family"),
+]
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
+def find_section_for_va(sections: list[Section], va: int) -> Section | None:
+    for section in sections:
+        if section.addr <= va < section.addr + section.size:
+            return section
+    return None
+
+
+def va_to_offset(sections: list[Section], va: int) -> int:
+    section = find_section_for_va(sections, va)
+    if section is None:
+        raise ValueError(f"VA 0x{va:08x} is not in an ELF section")
+    return section.offset + (va - section.addr)
+
+
+def read_u32(data: bytes, sections: list[Section], va: int) -> int:
+    offset = va_to_offset(sections, va)
+    return struct.unpack_from(">I", data, offset)[0]
+
+
+def read_cstr(data: bytes, sections: list[Section], va: int, max_len: int = 256) -> str:
+    offset = va_to_offset(sections, va)
+    end = data.find(b"\0", offset, offset + max_len)
+    if end < 0:
+        end = min(len(data), offset + max_len)
+    return data[offset:end].decode("ascii", errors="replace")
+
+
+def find_ascii(data: bytes, sections: list[Section], text: str) -> list[int]:
+    needle = text.encode("ascii")
+    hits = []
+    start = 0
+    while True:
+        offset = data.find(needle, start)
+        if offset < 0:
+            break
+        section = None
+        for candidate in sections:
+            if candidate.contains_file_offset(offset):
+                section = candidate
+                break
+        if section is not None:
+            hits.append(section.file_offset_to_va(offset))
+        start = offset + 1
+    return hits
+
+
+def expect_word(data: bytes, sections: list[Section], va: int, expected: int, label: str) -> bool:
+    actual = read_u32(data, sections, va)
+    ok = actual == expected
+    status = "ok" if ok else "MISMATCH"
+    print(f"{status}: {label} at 0x{va:08x}: word=0x{actual:08x} expected=0x{expected:08x}")
+    return ok
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("elf", nargs="?", type=Path, default=DEFAULT_EBOOT)
+    parser.add_argument(
+        "--expected-sha256",
+        default=EXPECTED_SHA256,
+        help="set to empty string to skip the default current-boot hash check",
+    )
+    parser.add_argument(
+        "--component-string",
+        default="cui::c_item_progression_reward_item_container",
+        help="component string expected immediately before the action jump table",
+    )
+    parser.add_argument(
+        "--dump-table-cases",
+        nargs="*",
+        type=parse_int,
+        default=[5, 6, 7],
+        help="jump-table action codes to print",
+    )
+    args = parser.parse_args()
+
+    data = args.elf.read_bytes()
+    sections = parse_sections(data)
+    digest = hashlib.sha256(data).hexdigest()
+
+    print(f"elf: {args.elf}")
+    print(f"sha256: {digest}")
+    if args.expected_sha256:
+        if digest == args.expected_sha256:
+            print("ok: sha256 matches current default RPCS3 boot ELF")
+        else:
+            print(f"MISMATCH: expected sha256 {args.expected_sha256}")
+
+    failures = 0
+
+    component = read_cstr(data, sections, COMPONENT_STRING)
+    component_hits = find_ascii(data, sections, args.component_string)
+    print(f"component_string: 0x{COMPONENT_STRING:08x} {component!r}")
+    print("component_string_hits: " + ", ".join(f"0x{hit:08x}" for hit in component_hits))
+    if component != args.component_string:
+        failures += 1
+        print(f"MISMATCH: expected component string {args.component_string!r}")
+
+    if not expect_word(data, sections, SWITCH_KEY_LOAD, 0x80FB0064, "switch key load lwz r7,0x64(r27)"):
+        failures += 1
+
+    print(f"jump_table: 0x{JUMP_TABLE:08x}")
+    for code in args.dump_table_cases:
+        entry = read_u32(data, sections, JUMP_TABLE + code * 4)
+        print(f"  case {code:2d} -> 0x{entry:08x}")
+
+    print("token_loads:")
+    for token, addr in sorted(TOKEN_LOADS.items()):
+        expected = 0x38A00000 | token
+        if not expect_word(data, sections, addr, expected, f"li r5,0x{token:04x}"):
+            failures += 1
+
+    print("action_cases:")
+    for action in ACTION_CASES:
+        table_entry = read_u32(data, sections, JUMP_TABLE + action.code * 4)
+        entry_ok = table_entry == action.entry
+        if not entry_ok:
+            failures += 1
+        entry_status = "ok" if entry_ok else "MISMATCH"
+
+        wrapper_hits = find_branch_hits(data, sections, action.wrapper)
+        call_hit = any(source == action.callsite for source, _link, _absolute, _word, _name in wrapper_hits)
+        if not call_hit:
+            failures += 1
+        call_status = "ok" if call_hit else "MISMATCH"
+
+        print(
+            f"  {entry_status}: case {action.code} table entry 0x{table_entry:08x}; "
+            f"expected 0x{action.entry:08x}"
+        )
+        print(
+            f"  {call_status}: case {action.code} callsite 0x{action.callsite:08x} "
+            f"branches to wrapper 0x{action.wrapper:08x} token 0x{action.token:04x}"
+        )
+        callers = ", ".join(f"0x{source:08x}" for source, _link, _absolute, _word, _name in wrapper_hits)
+        print(f"       callers: {callers or '<none>'}")
+        print(f"       meaning: {action.meaning}")
+
+    submit_hits = find_branch_hits(data, sections, SUBMIT_HELPER)
+    interesting_submits = [
+        source
+        for source, _link, _absolute, _word, _name in submit_hits
+        if 0x00471B00 <= source <= 0x00472100
+    ]
+    print("item-family submit-helper callsites: " + ", ".join(f"0x{source:08x}" for source in interesting_submits))
+
+    print("interpretation:")
+    print(
+        "  action code 6 is a real item-action dispatcher branch to token 0x0194, "
+        "but the nearby component string is a progression reward item container. "
+        "Without a captured 0x0194 request or UI proof, this is not a proven "
+        "ordinary hover/seen-clear path."
+    )
+
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

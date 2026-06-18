@@ -2471,3 +2471,53 @@ uv run tools/rpcs3ctl.py flow tools/input_examples/orbit_launch_tower.yml --dry-
 uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_orbit.yml --dry-run
 uv run tools/rpcs3ctl.py flow tools/input_examples/charselect_titan_orbit.yml --dry-run
 ```
+
+## Addendum: Static Kind-0x05 Handler Narrowing
+
+Ghidra MCP decompilation of the selected-account kind-`0x05` handler at
+`0x00276300` was stale/misclassified as an OPD-like stub, so I inspected the
+current ELF bytes directly with the local Capstone install under `.d1/pydeps`.
+The relevant regions match byte-for-byte across:
+
+- `.d1/ps3-capture/EBOOT.1.24.elf`
+- `/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN`
+- `/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf`
+
+Region hashes:
+
+```text
+0x27625c+0x140 fd692b8ca1ce8a7f
+0x275ddc+0x0b0 ce00c5c01aadad97
+0x276128+0x060 f477170edff5ee1d
+0x1896d50+0x100 f11e54e10c70fd73
+0x1868590+0x100 4b8ebb38d58525c8
+```
+
+The handler starts at `0x0027625c`, gets the decoded row pointer through
+`0x001e4ad0`, and consumes `row+0x24`:
+
+```text
+002762ac: lwz      r4, 0x24(r30)
+002762b0: cmpwi    r4, -1
+...
+00276314: lwz      r4, 0x24(r30)
+00276320: stw      r4, 0x70(r1)
+...
+00276338: lwz      r4, 0x24(r30)
+0027633c: srawi    r5, r4, 0xd
+00276340: clrlwi   r4, r4, 0x13
+```
+
+The low 13 bits become the local index, and the shifted high bits select the
+descriptor group. For the focused Xander boundary:
+
+```text
+0x20000082 -> low13=0x82 group=0
+0x2000008a -> low13=0x8a group=0
+```
+
+Interpretation: this static path supports the dynamic diff but narrows it. The
+best first-layer field target is now the kind-`0x05` row word at body offset
+`+0x24`, especially the low-index byte difference `0x82 -> 0x8a`. The adjacent
+`+0x28/+0x2c` words are still correlated in the capture, but this handler
+does not visibly consume them in the initial lookup path.

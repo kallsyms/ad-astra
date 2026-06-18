@@ -1389,6 +1389,17 @@ dated `progress_logs/` entry.
   `0x20000082/0xc2100000/0x20da0575` before accept versus
   `0x2000008a/0x02100000/0x22aa0575` after accept). Treat this as the next
   field-level mutation target, not as a proven single-bit overhead marker.
+- Static current-ELF disassembly narrows the first-layer kind-`0x05` handler
+  further. The handler at `0x0027625c..0x00276398` matches byte-for-byte
+  between `.d1/ps3-capture/EBOOT.1.24.elf`, the default RPCS3
+  `EBOOT.BIN`, and `EBOOT.1.24.signon8443.signedmanifest.elf`; it reads the
+  decoded row at `body+0x24` (`lwz r4,0x24(r30)`), rejects `-1`, writes that
+  value into a small stack tuple, and uses its low 13 bits as the lookup index
+  for a global descriptor path. For the Xander boundary, the pre-offer value
+  `0x20000082` and post-accept value `0x2000008a` share the same table group
+  but differ in low index `0x82` versus `0x8a`. This makes `body+0x24` the
+  strongest static field target; `+0x28/+0x2c` remain correlated capture
+  deltas, not fields proven consumed by this handler.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

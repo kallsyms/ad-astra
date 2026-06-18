@@ -928,6 +928,23 @@ That prints localized candidates for `0x4cf4d660`, including `Gjallarhorn`.
 Use the string row's bank/container discriminator to choose the exact candidate
 when turning this into first-class tooling.
 
+`tools/summarize_localized_query_hits.py` summarizes saved QuickTag
+`find_localized_values` output into a compact note-friendly table. Use it when
+the raw output has hundreds of repeated localized-string hits:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-cluster-20260618/find-localized-values.txt \
+  --query "The Last Array" \
+  --query "A Lay of the Land" \
+  --query "Complete a Bounty" \
+  --query "The Dark Beyond"
+```
+
+This parser does not run QuickTag itself; it summarizes a saved QuickTag log.
+Keep durable conclusions in `notes/` or `progress_logs/`, because `.d1`
+runlogs are local ignored state.
+
 If you also have the extracted `0x80801806` investment item row and base
 `0x80a58060` public-list row, pass them to test additional resolver
 hypotheses:

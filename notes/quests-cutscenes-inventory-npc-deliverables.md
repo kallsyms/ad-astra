@@ -691,6 +691,15 @@ dated `progress_logs/` entry.
   selected/runtime evidence and flat-parent `0x80aa9895/ref=0x80801b37`
   membership. This is a stronger "do not repeat direct 0x94b7 push" result,
   not a Black Garden runtime identity solution.
+- `tools/summarize_localized_query_hits.py` now makes the saved QuickTag
+  localized-name evidence compact and reproducible from `.d1` logs. Observed
+  Quest-card objective strings have concrete package rows (`The Last Array`
+  `0x80a615e4`, `A Lay of the Land` `0x80a60531`, `Complete a Bounty`
+  `0x80a6048f`, `The Dark Beyond` `0x80a61604`/`0x80a584a5`), while
+  `The Black Garden` resolves to package title row `0x80a616cb` and global
+  table `0x80a5e1b5`. The active runtime mapping remains incomplete because
+  no observed selected-character row maps Black Garden's package title/support
+  evidence to a real compact kind/body/tail tuple.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed

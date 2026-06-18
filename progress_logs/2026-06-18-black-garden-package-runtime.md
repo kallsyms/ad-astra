@@ -1647,3 +1647,66 @@ Verification:
 
 - `python3 -m py_compile tools/analyze_quest_support_mapping.py`
 - `git diff --check`
+
+## Addendum: Compact Localized Name Hit Summary
+
+Added `tools/summarize_localized_query_hits.py` to summarize saved QuickTag
+`find_localized_values` output. This keeps the package-name evidence usable in
+notes without pasting hundreds of repeated localized-string rows.
+
+Quest-cluster command:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-cluster-20260618/find-localized-values.txt \
+  --query "Nothing Left but the Fall" --query "The Last Array" \
+  --query "Patrols 101" --query "A Lay of the Land" \
+  --query "Legend of the Titan" --query "Front Lines" \
+  --query "Path of the Striker" --query "Slay Enemies" \
+  --query "Bounty Hunter" --query "Complete a Bounty" \
+  --query "Against the Hive" --query "The Dark Beyond" \
+  --query "Gloves of the Jade Rabbit" --max-examples 3
+```
+
+High-signal package-name results:
+
+- `The Last Array`: 3 hits, hashes `0x76211e37` and `0x1cd146de`;
+  representative rows `0x80a615e4@0x34` and `0x80a5e1b5@0x69fc`.
+- `A Lay of the Land`: 2 hits, hash `0xe414fc74`; rows
+  `0x80a60531@0x34` and `0x80a5e9a5@0x84`.
+- `Complete a Bounty`: 1 hit, hash `0x5363dcee`; row
+  `0x80a6048f@0x34`.
+- `The Dark Beyond`: 9 hits, hashes `0x4a6b8e46` and `0x42393807`;
+  representative rows `0x80a61604@0x34`, `0x80a584a5@0x50`, and
+  `0x80a5e1b5@0x5964`.
+- The visible title strings `Nothing Left but the Fall`, `Patrols 101`,
+  `Legend of the Titan`, `Path of the Striker`, `Bounty Hunter`, and
+  `Against the Hive` each have 399 hits under shared hash `0x9b331752`; this
+  confirms package-backed text presence but remains too bank/container-broad
+  for one-to-one runtime-kind mapping.
+- `Gloves of the Jade Rabbit`: 0 exact hits in this saved lookup, reinforcing
+  that the failed `0x94b7` live card's objective text is not explained by a
+  direct localized string row on the candidate support child.
+
+Black Garden command:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/find-localized-values-quests-20260618.txt \
+  --query "Restoration" --query "The Dark Beyond" \
+  --query "The Black Garden" --query "Nothing Left but the Fall" \
+  --max-examples 4
+```
+
+Result: `The Black Garden` has 3 hits: row `0x80a616cb@0x34` with title hash
+`0x8639835c`, and global table `0x80a5e1b5@0x6c60` with hash `0x55f93db5`.
+This is now the clearest compact package-name evidence for the readable Black
+Garden title.
+
+Interpretation: the readable package-name side is substantially clearer, but
+this still does not satisfy the full "map quest IDs to readable package
+names" deliverable for Black Garden. The observed active quest runtime kinds
+can be tied to rendered Quest UI text and package-localized strings, while
+Black Garden is currently only a package-side readable title/support-row lead.
+The missing proof remains the active selected-character runtime kind/body/tail
+and selected-reference metadata for a real Black Garden quest row.

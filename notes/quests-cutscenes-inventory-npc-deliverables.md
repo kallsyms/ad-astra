@@ -1118,6 +1118,15 @@ dated `progress_logs/` entry.
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static
   neighbor, not as a hover/seen clear, until a capture exercises it.
+- A current-boot-ELF pass sharpens that static lead: default RPCS3
+  `EBOOT.BIN` (`sha256 81d64ef7...eadee1c`) dispatches item action code `5`
+  from `row+0x64` to the observed `0x0193 <runtime-key> 00` wrapper and item
+  action code `6` to the adjacent `0x0194` wrapper. The `0x0194` wrapper takes
+  the same 64-bit item key and appears to serialize
+  `0194 <runtime-key> 00`. This is now the best static candidate for an
+  unobserved item-key action, but it is still not a proven hover/seen clear:
+  no durable capture sends `0x0194`, and the Sterling window has no later
+  key-bearing clear.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window

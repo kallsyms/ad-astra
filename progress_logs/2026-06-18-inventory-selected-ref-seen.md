@@ -887,3 +887,65 @@ supported by the durable log or BAP stream. The positive shimmer/new field is
 still unresolved; this capture only proves the three Sterling rows were created
 and then not touched by a visible selected-reference or key-bearing client
 clear before Moon launch.
+
+## Addendum: Static `0x0194` Item-Action Dispatch
+
+Re-anchored the static generated-request check on the current RPCS3 default
+boot ELF:
+
+```text
+/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN
+sha256 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+```
+
+This is the SignOn/local-bootstrap build from
+`progress_logs/2026-06-18-rpcs3-elf-stability-check.md`; the adjacent
+`EBOOT.elf` has the older `0x00411...` layout, while the booted `EBOOT.BIN`
+and `.d1/ps3-capture/EBOOT.1.24.elf` use the current `0x00471...` layout.
+
+Scanning current-layout `li r5,<token>` instructions shows the item-family
+wrapper cluster:
+
+```text
+0x00471ddc: li r5, 0x0192
+0x00471ca4: li r5, 0x0193
+0x00471f0c: li r5, 0x0194
+0x00472048: li r5, 0x0195
+```
+
+Direct branch-reference checks and disassembly identify a single direct caller
+for the `0x0194` wrapper:
+
+```text
+0x007e167c -> 0x00471c6c  item action code 5 calls 0x0193 wrapper
+0x007e1698 -> 0x00471ed4  item action code 6 calls 0x0194 wrapper
+```
+
+The caller dispatches on `lwz r7, 0x64(r27)` through the jump table at
+`0x0133ec40`:
+
+```text
+case 5 -> 0x007e166c -> 0x0193
+case 6 -> 0x007e1688 -> 0x0194
+case 7 -> 0x007e16a4 -> 0x0195
+```
+
+The `0x0194` wrapper is structurally the same item-key request shape as the
+observed `0x0193` equip/apply wrapper: it receives the same 64-bit item key in
+`r4`, loads generated token `0x0194`, stores the high/low key words, writes a
+zero tail byte/field, and submits through the common helper at `0x0047676c`.
+The expected packet shape is therefore:
+
+```text
+0194 <u64 runtime item key> 00
+```
+
+This is a stronger static lead than the earlier "adjacent token" note:
+`0x0194` is a real item-action dispatcher branch next to the observed `0x0193`
+equip/apply action. It still is not captured evidence of
+hover/inspect/new-clear behavior. Across durable decrypted captures, token
+`0x0194` has zero observed client requests, and the primary Sterling window
+does not contain a later key-bearing clear. The next hover/shimmer capture
+should run the `generated-request-builder-v124` RPCS3 probe, which now has
+breakpoints for `0x0192..0x0195` token loads/submits plus the item action-code
+`5` and `6` callsites.

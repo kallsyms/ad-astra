@@ -844,6 +844,15 @@ finding. The decoded v1.24 dispatcher window updates task bitmasks at
 `+0x440` and `+0x448` based on generic row callback return values; it is task
 row bookkeeping for row `0x1c`, not a selected item state field.
 
+For future hover/inspect captures, the useful static candidate is generated
+request token `0x0194`. In the current boot ELF, the item-action dispatcher
+uses row action code `5` (`row+0x64`) for observed
+`0x0193 <runtime-key> 00` equip/apply and action code `6` for the adjacent
+`0x0194` wrapper, which appears to serialize `0x0194 <runtime-key> 00`.
+`tools/rpcs3_rsp_probe.py` probe `generated-request-builder-v124` now includes
+the `0x0192..0x0195` token load/submit breakpoints plus the action-code
+`5`/`6` wrapper callsites.
+
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:
 

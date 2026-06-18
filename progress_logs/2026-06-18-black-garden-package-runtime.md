@@ -1710,3 +1710,39 @@ can be tied to rendered Quest UI text and package-localized strings, while
 Black Garden is currently only a package-side readable title/support-row lead.
 The missing proof remains the active selected-character runtime kind/body/tail
 and selected-reference metadata for a real Black Garden quest row.
+
+## Addendum: Corrected Support-Mapping Rerun
+
+Reran `tools/analyze_quest_support_mapping.py` with the merged Black
+Garden/Jade package row extract, so the `support_row` column includes both the
+Black Garden candidate and observed active controls:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --candidate-kind 0x94b7 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 --kind 0x972c \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618
+```
+
+Result:
+
+- `0x94b7` still has no selected refs and no runtime rows. Its support row is
+  `0x80aa94b7/ref=0x80801b4c`, len `0x25a`, `w04=2`,
+  `w0c/w70=0x000001da`, tail candidate `0x188f`, and it appears in three
+  record-table memberships under `0x80aa94a3/ref=0x80801ab5`.
+- Active controls still have runtime/selected evidence:
+  `0x98b5` tail `0x1b3b`, `0x98ba` tail `0x1b6b`,
+  `0x98c1` tail `0x1ba3`, `0x98f3` tail `0x1d8b`, and `0x972c` tail
+  `0x0d93`.
+- Observed `0x98b5`/`0x98ba`/`0x98c1`/`0x98f3` package support rows use the
+  active flat-list parent `0x80aa9895/ref=0x80801b37`. The `0x94b7`
+  candidate remains under the `0x80801ab5` record-table parent.
+
+Interpretation: no new runtime identity candidate surfaced. The corrected
+command strengthens the existing blocker: direct `0x94b7/0x188f` active-quest
+pushes are not worth repeating without either a decoded materialization path
+from `0x80aa94a3` or a capture where Black Garden is genuinely active.

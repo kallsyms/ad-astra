@@ -695,6 +695,13 @@ dated `progress_logs/` entry.
   selected/runtime evidence and flat-parent `0x80aa9895/ref=0x80801b37`
   membership. This is a stronger "do not repeat direct 0x94b7 push" result,
   not a Black Garden runtime identity solution.
+- Corrected synthesis rerun path: include package rows from
+  `.d1/runlogs/black-garden-jade-package-20260618/rows-merged` and
+  `.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617`, plus
+  parent tables from `.d1/quest-analysis/support-parent-tables-20260618`.
+  That reproduces the full support-row column: `0x94b7` remains package-backed
+  but runtime-unobserved, while the active controls keep selected/runtime
+  evidence. No new direct Black Garden push candidate surfaced.
 - `tools/summarize_localized_query_hits.py` now makes the saved QuickTag
   localized-name evidence compact and reproducible from `.d1` logs. Observed
   Quest-card objective strings have concrete package rows (`The Last Array`

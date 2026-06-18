@@ -1269,6 +1269,13 @@ dated `progress_logs/` entry.
   probe is a split/chunked all-84 replay of the `17:12:23.6..17:13:04.3`
   slice, or a captured-timing replay path that reaches the real
   `post-id-0x08-52+` selector region.
+- The server now supports `-bap-push-cadence chunk:<n>` for that split replay:
+  each matching trigger sends up to `n` remaining pushes. This provides a
+  middle path between the failed all-at-once burst and the too-slow one-row
+  `per-trigger` cadence. A concrete next Xander run should extract the all-84
+  `17:12:23.6..17:13:04.3` selected-account `0x09` slice, rewrite the
+  selected-account token, trigger at `post-id-0x08-from-27`, and start with a
+  small chunk such as `chunk:5` plus `--bap-push-delay 50ms`.
 - `tools/extract_bap_push_hex.py --summary` now prints row ordinals for these
   selected-account windows. The valid suffix-15 run admitted old all-84 rows
   `#15..#34`; therefore the next defined suffix isolation target is rows

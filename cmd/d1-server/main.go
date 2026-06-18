@@ -59,7 +59,7 @@ func main() {
 		bapPushTrigger                                   = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat, post-generated-ack, first-keepalive, post-keepalive[-N|-from-N], post-stage20-generated[-N|-from-N], post-id-<bap-id>[-N|-from-N]; comma/+ lists are accepted")
 		bapPushStartDelay                                = flag.Duration("bap-push-start-delay", 0, "delay before the first experimental BAP push after its trigger; useful for attaching GDB")
 		bapPushDelay                                     = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
-		bapPushCadence                                   = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst, per-trigger, or repeat-burst")
+		bapPushCadence                                   = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst, per-trigger, chunk:<n>, or repeat-burst")
 		bapPushRewriteSAToken                            = flag.Bool("bap-push-rewrite-selected-account-token", false, "with BAP id 0x09 pushes, rewrite captured selected-account service tokens to the current live selected-account service token")
 		bap0AResponse                                    = flag.String("bap-0a-response", "off", "response mode for encrypted BAP id 0x0a requests; known modes: "+strings.Join(bap.KnownZeroAResponseModes(), ", "))
 		bap0ATrigger                                     = flag.String("bap-0a-trigger", "immediate", "when to send a configured BAP id 0x0a response: immediate, first-keepalive, or stage20-first-keepalive")

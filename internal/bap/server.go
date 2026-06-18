@@ -1897,7 +1897,7 @@ func clientMessageIndex(state *bapConnState, requestID uint16) int {
 func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState, requestID uint16, stage20ZeroARequestIndex int) {
 	mode := pushMode(s.PushMode)
 	cadence := s.pushCadence()
-	if mode == "" || (state.pushSent && cadence != "repeat-burst") {
+	if mode == "" || (state.pushSent && cadence.mode != "repeat-burst") {
 		return
 	}
 
@@ -1921,14 +1921,14 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 		}
 		return
 	}
-	if state.pushSent && cadence == "repeat-burst" {
+	if state.pushSent && cadence.mode == "repeat-burst" {
 		state.pushIndex = 0
 		state.pushSent = false
 	}
-	if cadence == "repeat-burst" && state.pushIndex >= len(state.pushes) {
+	if cadence.mode == "repeat-burst" && state.pushIndex >= len(state.pushes) {
 		state.pushIndex = 0
 	}
-	if state.pushIndex > 0 && cadence == "repeat-burst" {
+	if state.pushIndex > 0 && cadence.mode == "repeat-burst" {
 		slog.Info("bap push repeat burst resetting plan", "remote", remote, "trigger", triggerName, "push_index", state.pushIndex)
 		state.pushIndex = 0
 	}
@@ -2017,8 +2017,10 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 	}
 
 	pushes := state.pushes[state.pushIndex:]
-	if cadence == "per-trigger" && len(pushes) > 1 {
+	if cadence.mode == "per-trigger" && len(pushes) > 1 {
 		pushes = pushes[:1]
+	} else if cadence.mode == "chunk" && len(pushes) > cadence.chunkSize {
+		pushes = pushes[:cadence.chunkSize]
 	}
 	if !s.writePushes(conn, remote, state, mode, triggerName, pushes) {
 		state.pushSent = true
@@ -4717,16 +4719,29 @@ func buildPushFrame(crypto *sessionCrypto, push appPush, seq uint32) ([]byte, er
 	return encryptedBAPMessage(crypto, push.bapID, seq, push.payload)
 }
 
-func (s *Server) pushCadence() string {
-	switch strings.TrimSpace(s.PushCadence) {
+type pushCadenceSpec struct {
+	mode      string
+	chunkSize int
+}
+
+func (s *Server) pushCadence() pushCadenceSpec {
+	raw := strings.TrimSpace(s.PushCadence)
+	if suffix, ok := strings.CutPrefix(raw, "chunk:"); ok {
+		size, err := strconv.Atoi(strings.TrimSpace(suffix))
+		if err == nil && size > 0 {
+			return pushCadenceSpec{mode: "chunk", chunkSize: size}
+		}
+		return pushCadenceSpec{mode: "burst"}
+	}
+	switch raw {
 	case "", "burst":
-		return "burst"
+		return pushCadenceSpec{mode: "burst"}
 	case "per-trigger":
-		return "per-trigger"
+		return pushCadenceSpec{mode: "per-trigger", chunkSize: 1}
 	case "repeat-burst":
-		return "repeat-burst"
+		return pushCadenceSpec{mode: "repeat-burst"}
 	default:
-		return "burst"
+		return pushCadenceSpec{mode: "burst"}
 	}
 }
 

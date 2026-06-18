@@ -640,6 +640,28 @@ python3 tools/extract_bap_push_hex.py \
   --conn-index 20 --id 0x09 --summary
 ```
 
+For split/chunked replay of that broader slice, `-bap-push-cadence chunk:<n>`
+sends up to `<n>` remaining pushes each time the trigger fires. This sits
+between `burst` and `per-trigger` and is intended for Xander windows where a
+single large burst resets the client but one row per selected-account poll is
+too slow to recreate the captured pre-selector timing. Start with a small
+chunk and optional intra-chunk delay, for example:
+
+```sh
+XANDER_ALL84=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --start 17:12:23.6 --end 17:13:04.3 \
+    --conn-index 20 --id 0x09 --join --bare
+)
+
+--bap-push-hex "$XANDER_ALL84" \
+--bap-push-rewrite-selected-account-token \
+--bap-push-trigger post-id-0x08-from-27 \
+--bap-push-cadence chunk:5 \
+--bap-push-delay 50ms
+```
+
 `tools/analyze_selected_account_offers.py` groups selected-account `0x15`
 query/offer selector requests with the preceding same-connection server rows
 and the following selected-account `0x0b` materializer. Use it when isolating

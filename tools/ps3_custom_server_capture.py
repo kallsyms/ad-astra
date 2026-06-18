@@ -648,7 +648,7 @@ def main() -> int:
     parser.add_argument(
         "--bap-push-cadence",
         default="burst",
-        help="d1-server -bap-push-cadence value",
+        help="d1-server -bap-push-cadence value: burst, per-trigger, chunk:<n>, or repeat-burst",
     )
     parser.add_argument(
         "--bap-push-start-delay",

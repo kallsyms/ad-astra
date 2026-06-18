@@ -6139,6 +6139,51 @@ func TestPendingZeroAResponseAfterPushesPerTrigger(t *testing.T) {
 	}
 }
 
+func TestPushCadenceChunk(t *testing.T) {
+	state := &bapConnState{
+		crypto:      newSessionCrypto(),
+		cryptoReady: true,
+	}
+	serverKey := append([]byte(nil), state.crypto.key...)
+	serverNonce := append([]byte(nil), state.crypto.txNonce...)
+	clientCrypto := newSessionCrypto()
+	conn := &recordingConn{}
+	srv := &Server{
+		PushMode:    "direct-bootstrap-valid-14-zero",
+		PushTrigger: "first-keepalive",
+		PushCadence: "chunk:2",
+	}
+
+	for i := range 3 {
+		context := uint32(4 + i)
+		srv.handleEncryptedFrame(conn, "test", encryptedClientBodyForTest(t, &clientCrypto, 0xfa, context, nil), state)
+		wantPushes := min((i+1)*2, 5)
+		if len(state.sentPushes) != wantPushes {
+			t.Fatalf("after keepalive %d sent pushes = %d, want %d", i+1, len(state.sentPushes), wantPushes)
+		}
+		wantWrites := (i + 1) + wantPushes
+		if len(conn.writes) != wantWrites {
+			t.Fatalf("after keepalive %d writes = %d, want %d", i+1, len(conn.writes), wantWrites)
+		}
+	}
+	if !state.pushSent || state.pushIndex != len(state.pushes) {
+		t.Fatalf("push state = sent %v index %d len %d, want complete", state.pushSent, state.pushIndex, len(state.pushes))
+	}
+
+	got := decodeServerMessagesForTest(t, serverKey, serverNonce, conn.writes)
+	wantIDs := []uint16{0xfb, 0x1b, 0x09, 0xfb, 0x7b, 0x12d, 0xfb, 0x14}
+	wantContexts := []uint32{4, 1, 2, 5, 3, 4, 6, 5}
+	if len(got) != len(wantIDs) {
+		t.Fatalf("decoded %d messages, want %d", len(got), len(wantIDs))
+	}
+	for i := range wantIDs {
+		if got[i].id != wantIDs[i] || got[i].context != wantContexts[i] {
+			t.Fatalf("message %d = id %#x context %d, want id %#x context %d",
+				i, got[i].id, got[i].context, wantIDs[i], wantContexts[i])
+		}
+	}
+}
+
 func TestPendingZeroAResponseAfterNextKeepaliveBurst(t *testing.T) {
 	state := &bapConnState{
 		crypto:      newSessionCrypto(),

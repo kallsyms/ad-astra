@@ -1590,3 +1590,46 @@ should use the same window with `--join`, selected-account token rewriting,
 `--bap-push-cadence per-trigger`. The earlier suffix-35 attempt is invalid
 because it never built or sent a push plan, so it does not count against this
 target.
+
+## Addendum: Chunked Push Cadence For Split All-84 Replay
+
+Added a server push cadence `chunk:<n>`. It sends up to `n` remaining generic
+push-plan rows each time the configured trigger fires. Existing cadences stay
+unchanged:
+
+- `burst`: send the remaining plan at the first trigger.
+- `per-trigger`: send one remaining row per trigger.
+- `repeat-burst`: resend the full plan on each trigger cycle.
+
+This is intended for the next Xander all-84 selected-account replay. Prior
+controls showed that one large burst can reset the client and one row per
+trigger can be too slow to recreate the captured pre-selector timing. Chunking
+lets the live run send bounded groups across selected-account `0x08` polls,
+with optional `-bap-push-delay` inside each group.
+
+The next concrete command shape is:
+
+```sh
+XANDER_ALL84=$(
+  python3 tools/extract_bap_push_hex.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    --start 17:12:23.6 --end 17:13:04.3 \
+    --conn-index 20 --id 0x09 --join --bare
+)
+
+--bap-push-hex "$XANDER_ALL84" \
+--bap-push-rewrite-selected-account-token \
+--bap-push-trigger post-id-0x08-from-27 \
+--bap-push-cadence chunk:5 \
+--bap-push-delay 50ms
+```
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+`TestPushCadenceChunk` covers a five-push plan with `chunk:2`, verifying that
+the server sends `2`, then `2`, then `1` pushes across three keepalive triggers
+and marks the push plan complete.

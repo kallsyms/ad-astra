@@ -723,3 +723,55 @@ negative around `0x0193` and `entry.2`, but it still does not identify the
 positive persistent shimmer field. The remaining paths are a true hover-only
 capture, UI proof from a state-coherent acquisition/new-item replay, or static
 client RE of the inventory new-item presentation path.
+
+## Addendum: Static Generated-Token Neighbor Check
+
+Used local Capstone disassembly of
+`.d1/ps3-dump/NPUB31202/USRDIR/EBOOT.elf` after the Ghidra MCP could read
+memory but did not expose function boundaries at the generated-token wrapper
+cluster. A focused scan of `li r5, <token>` sites in `0x00411800..0x00413100`
+shows the v1.24 generated-request wrapper cluster includes:
+
+```text
+0x00411ba8: li r5, 0x0193
+0x00411ce0: li r5, 0x0192
+0x00411e10: li r5, 0x0194
+0x00411f4c: li r5, 0x0195
+0x00412090: li r5, 0x01f7
+0x004121ec: li r5, 0x01f8
+0x00412330: li r5, 0x0259
+0x004125d8: li r5, 0x02bd
+0x00412748: li r5, 0x02be
+0x00412ae8: li r5, 0x01f9
+0x00412c20: li r5, 0x0385
+0x00412d5c: li r5, 0x0387
+0x00412e90: li r5, 0x0321
+0x00412fc4: li r5, 0x0322
+```
+
+Then counted generated request tokens across every durable decrypted BAP
+capture. Relevant totals:
+
+```text
+0x0192: 3
+0x0193: 17
+0x0194: 0
+0x0195: 7
+0x0196: 6
+0x0259: 9
+0x0321: 5
+0x0322: 0
+0x0385: 2
+0x0387: 0
+0x0388: 10
+```
+
+Focused capture checks also show `20260616-161919` has no `0x0194`,
+`0x0322`, or `0x0387` requests. The observed `0x0259` requests are
+creation/purchase-style 19-byte bodies that create selected-character item
+rows and sometimes account/container deltas.
+
+Interpretation: static adjacency makes `0x0194` an item-family generated
+token worth watching for, but not a hover/seen clear candidate yet. The
+durable packet corpus has zero examples of it, while all observed later
+runtime-key-bearing item interactions remain `0x0193 <runtime-key> 00`.

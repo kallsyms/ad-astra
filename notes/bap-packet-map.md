@@ -445,10 +445,15 @@ shape but not yet decoded enough for structured generation:
 | Token | Observed role |
 | --- | --- |
 | `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
+| `0x0194` | Static v1.24 generated-request wrapper exists next to `0x0192`/`0x0193`/`0x0195`, but no durable decrypted capture currently sends this token. Do not treat it as a hover/seen clear without capture evidence. |
 | `0x0195` | Generic item/container transfer, claim, or receive completion. Vault examples in `20260609-154432` use `u16 token`, `u16 transfer_op`, `u64 item_key`, `7-byte tail`; a postmaster claim in `20260604-192149` uses the same token with a zero item-key slot. Paired server rows update p4 `b5df2907`/`eb4b8439` container state. |
+| `0x0259` | June 16 Eververse/vendor-style creation path; observed as a 19-byte generated request that creates selected-character item rows and sometimes `b5df2907` account/container deltas. |
 | `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
 | `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
+| `0x0321` | Observed 12-byte objective/progression/item-side action keyed by runtime row `0x60000019d42416a9`; responses can update that `0x0eb6ac38` row and selected-character p0/p4 state. |
+| `0x0322` | Static v1.24 generated-request wrapper exists adjacent to `0x0321`, but no durable decrypted capture currently sends this token. |
 | `0x0385` | Eververse/vendor purchase path; creates item rows. |
+| `0x0387` | Static v1.24 generated-request wrapper exists, but no durable decrypted capture currently sends this token. |
 | `0x0388` | Vendor/quest/reward acceptance path; creates and tombstones item rows. |
 
 Static anchors in the v1.24 ELF:

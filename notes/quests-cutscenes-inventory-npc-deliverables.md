@@ -1104,6 +1104,10 @@ dated `progress_logs/` entry.
   `0x0193 <runtime-key> 00` equip/apply shape. There are zero repeated or
   non-`0x0193` key-bearing candidates for a hover/inspect seen clear in the
   tracked corpus.
+- Static v1.24 token-wrapper scanning shows an adjacent generated item-family
+  token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
+  currently contain zero `0x0194` requests. Treat it as an unmapped static
+  neighbor, not as a hover/seen clear, until a capture exercises it.
 - The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
   is the reusable UI path for shimmer proof. It selects the Titan, opens the
   inventory with Start, moves to the primary weapon slot, captures the hover

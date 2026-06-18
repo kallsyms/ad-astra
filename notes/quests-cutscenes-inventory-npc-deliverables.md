@@ -534,6 +534,12 @@ dated `progress_logs/` entry.
   is referenced by tiny parent `0x80aa8df6` (`0x80801c40`, len `0x24`) and
   appears tied to package/activity support content rather than the current
   selected-character quest runtime row class.
+- Follow-up tail-selector checks make `0x8e07` weaker still: its support row
+  `0x80aa8e07/ref=0x80801b4c` has `w0c=0x0000014a`, `w70=0x00000000`, no
+  two-part diagnostic tail candidate, and only a direct `0x01da` hit at
+  payload offset `0x0`. By contrast, `0x80aa94b7` keeps the fixed
+  `w0c/w70=0x000001da` family layout and tail candidate `0x188f`. Do not use
+  `0x8e07` as the next active-quest runtime candidate without new evidence.
 - Also do not treat Black Garden's string-row low word as a proven wire kind.
   Raw `0x80dd` resolves through the active item table as public hash
   `0x3c1c619b`/row `0x80a6081a`, not as the Black Garden string row. Raw

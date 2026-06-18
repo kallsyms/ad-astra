@@ -1505,3 +1505,46 @@ current extracts is flat-list or other parent classes, while the Black Garden
 lead is a three-record entry in an `0x80801ab5` table. Future package work
 should follow the materialization path from that table to a selected-character
 active quest row, not repeat direct `0x94b7/0x188f` pushes.
+
+## Addendum: Weaker `0x8e07` Candidate Check
+
+Re-ran the existing support-row and tail-selector helpers to compare
+`0x94b7` against the weaker Black Garden-family package hit `0x8e07`:
+
+```sh
+python3 tools/analyze_quest_tail_selectors.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --candidate-kind 0x94b7 \
+  --candidate-kind 0x8e07 \
+  --candidate-kind 0x80dd \
+  --candidate-kind 0x8447 \
+  --candidate-kind 0x8920
+```
+
+Result:
+
+- `0x94b7` resolves to support row `0x80aa94b7/ref=0x80801b4c`, len
+  `0x25a`, fixed family words `w0c=0x000001da` and `w70=0x000001da`, and the
+  same two-part diagnostic tail candidate `0x188f`.
+- `0x8e07` resolves to `0x80aa8e07/ref=0x80801b4c`, len `0x1da`, but its
+  fixed words are `w0c=0x0000014a`, `w70=0x00000000`, and it has no two-part
+  tail candidate. Its only direct `0x01da` hit is at payload offset `0x0`.
+- Black Garden low-word candidates from string/presentation rows (`0x80dd`,
+  `0x8447`, `0x8920`) have no support rows in this candidate corpus.
+
+Parent-table checks also keep the candidates in different classes:
+`0x80aa94b7` appears as a three-record group in
+`0x80aa94a3/ref=0x80801ab5`; `0x80aa8e07` is only referenced by tiny parent
+`0x80aa8df6/ref=0x80801c40` alongside `0x80aa8e16` and `0x80aad2af`.
+Across the two June 16 BAP captures, `0x94b7`, its siblings
+`0x94b6/0x94b8/0x94b9`, and `0x8e07` have zero observed runtime rows and zero
+sparse selected refs.
+
+Interpretation: `0x8e07` should stay documented as a weak package/activity
+family hit, not as the next active-quest runtime candidate. The strongest
+package-side Black Garden lead remains `0x80aa94b7`, but the live UI negatives
+mean the missing piece is the client materialization/state relation, not
+another direct push of the same cloned `0x94b7/0x188f` row.

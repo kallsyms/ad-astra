@@ -1783,3 +1783,42 @@ explain the failed `0x94b7` row's `Gloves of the Jade Rabbit` objective text.
 The strongest package-readable mapping remains exact localized-title lookup
 plus live UI rendering for observed active rows; Black Garden remains
 package-side only until the active runtime row/materialization path is found.
+
+## Addendum: Broader Exact-Reference Bridge Negative
+
+Ran one more exact-reference scan over the broader extracted package workspace,
+combining destination-unlock rows, Black Garden rows, known title rows, support
+parents, and runtime-support child extracts:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/runlogs/destination-unlock .d1/quest-analysis \
+  --target 0x000001da --target 0x01da0000 \
+  --target 0x80a616cb --target 0x80a5e1b5 \
+  --target 0x55f93db5 --target 0x679f807e --target 0x8639835c \
+  --target 0x80d00005 --target 0x80d000a4 \
+  --target 0x80aa94b7 --target 0x80aa9895 \
+  --target 0x80aa98f3 --target 0x80aa98b5 \
+  --max-offsets 4
+```
+
+Result summary:
+
+- `scanned_files=1247`, `targets=13`, `hit_files=56`.
+- Observed active runtime support remains isolated under
+  `0x80aa9895/ref=0x80801b37`, which contains active tags such as
+  `0x80aa98b5` at offset `0xc0` and `0x80aa98f3` at offset `0x1b8`.
+- Black Garden package identity remains split across known presentation and
+  support rows: `0x80aa94b7` has `0x000001da` at offsets `0x0c` and `0x70`;
+  `0x80a616cb` carries title hash `0x8639835c`; `0x80a5e1b5` carries the
+  canonical `0x55f93db5`/`0x679f807e` title/description pair; Mars activity
+  rows remain separate.
+- No scanned row contains a bridge between the Black Garden title/activity
+  anchors or `0x80aa94b7` and the observed active runtime-support parent
+  `0x80aa9895`/active tags `0x80aa98b5`/`0x80aa98f3`.
+
+Interpretation: this does not disprove `0x80aa94b7` as the best package-side
+Black Garden support child, but it closes the "one more exact 32-bit reference
+will connect it to the active quest-support parent" path for the current
+extracted corpus. The remaining proof still needs the real runtime row/body
+materialization path or an active Black Garden capture.

@@ -743,6 +743,16 @@ dated `progress_logs/` entry.
   That reproduces the full support-row column: `0x94b7` remains package-backed
   but runtime-unobserved, while the active controls keep selected/runtime
   evidence. No new direct Black Garden push candidate surfaced.
+- A broader exact-reference bridge scan across 1,247 extracted package rows in
+  `.d1/runlogs/destination-unlock` and `.d1/quest-analysis` also found no row
+  that connects Black Garden title/activity anchors or `0x80aa94b7` to the
+  observed active runtime-support parent `0x80aa9895` or active tags
+  `0x80aa98b5`/`0x80aa98f3`. Hits remain split by role: `0x80aa94b7`
+  carries the Black Garden family word, title/global rows carry
+  `0x80a616cb`/`0x80a5e1b5` and title hashes, and `0x80aa9895` carries the
+  observed active support tags. This strengthens the current negative that the
+  missing Black Garden runtime identity is not one more exact 32-bit package
+  reference away in the extracted corpus.
 - `tools/summarize_localized_query_hits.py` now makes the saved QuickTag
   localized-name evidence compact and reproducible from `.d1` logs. Observed
   Quest-card objective strings have concrete package rows (`The Last Array`

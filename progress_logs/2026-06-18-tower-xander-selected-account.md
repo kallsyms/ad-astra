@@ -1961,3 +1961,45 @@ replay timing. Simple suffix isolation has now covered the practical row bands
 around the all-84 slice (`#015..#034`, `#023`, `#023..#025`, `#035..#057`,
 and `#058..#084`); the next Xander path should be captured-timing replay
 compatibility or a true Tower world-state decode.
+
+## Addendum: Compact Offer-Branch Classifier
+
+Extended `tools/analyze_selected_account_offers.py` with `--table` and
+`--only-response-class` so the selector, immediate predecessor, and following
+materializer fingerprints can be compared without the full verbose branch dump.
+
+Repro command:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --lookback-seconds 8 --lookahead-seconds 1.5 \
+  --focus-suffix 0000c802000000000000 \
+  --only-response-class offer-tail --table
+```
+
+Primary capture result:
+
+- Whole capture has 359 selected-account `0x15` branches; 9 are paired with
+  offer-tail `0x0b` materializers.
+- Xander is the only offer-tail branch with request len `23`, trailer
+  `00010450`, and suffix `000000c80200000000000000`.
+- Xander's immediate predecessor is frame `79684`, ctx `222`, kind `0x05`,
+  len `62`, sha `bedcd8fe`, `word@0x08 = 0x86c0a00b`,
+  `word@0x0c = 0xc000000f`, tail `000000029418000347e0`.
+- Xander's following materializer is frame `79696`, ctx `223`, len `1701`,
+  sha `8519d66a`, with header words `0x800000c5`, `0x80000001`,
+  `0x05401d16`, `0x40aff800` and offer tail
+  `030000000040000811c9dc50`.
+- Other offer-tail branches use the repeated `a802` selector families and
+  materializer target headers `0xaa00408e/0x4ee2bfff` or
+  `0xac00811c/0x9dc57fff`; they do not share the Xander `c802` selector or
+  the Xander `05401d16/40aff800` materializer family.
+
+Interpretation: this makes the Xander branch a deterministic three-layer
+classifier: pre-selector state row `79684`, client-chosen `c802` selector
+`79687`, and offer materializer `79696`. It still does not identify the
+original Tower overhead marker bit or prove server-side visible control.
+The next useful path is captured-timing replay compatibility or decoding the
+Tower world-state row class well enough to mutate the `86c0a00b` state
+instead of replaying static suffix windows.

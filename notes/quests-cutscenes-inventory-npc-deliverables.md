@@ -328,6 +328,15 @@ dated `progress_logs/` entry.
   suffix/admission probes for the practical all-84 bands; the next Xander path
   should be captured-timing replay compatibility or actual Tower world-state
   decoding, not another unchanged suffix replay.
+- `tools/analyze_selected_account_offers.py --table` now gives a compact
+  offer-branch classifier. In the primary capture, Xander is the only
+  offer-tail branch with request len `23`, trailer `00010450`, and suffix
+  `000000c80200000000000000`; its immediate predecessor is frame `79684`,
+  kind `0x05`, len `62`, sha `bedcd8fe`, `word@0x08 = 0x86c0a00b`,
+  `word@0x0c = 0xc000000f`, and its materializer is frame `79696`, len
+  `1701`, sha `8519d66a`, header family `05401d16/40aff800`. This is a
+  deterministic classifier for the Xander offer path, but not yet the original
+  Tower overhead marker bit or a server-side visible toggle proof.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

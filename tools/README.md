@@ -715,6 +715,18 @@ python3 tools/analyze_selected_account_offers.py \
   --all --lookback-seconds 6.0 --lookahead-seconds 2.0
 ```
 
+Use `--table` and `--only-response-class offer-tail` when you need a compact
+one-row-per-branch report with the request selector, immediate predecessor row,
+and following materializer fingerprints:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --lookback-seconds 8 --lookahead-seconds 1.5 \
+  --focus-suffix 0000c802000000000000 \
+  --only-response-class offer-tail --table
+```
+
 `tools/analyze_selected_account_state_rows.py` summarizes selected-account
 server `0x09` state rows, with filters for row kind, clock window, body length,
 and contained hex bytes. Use it to compare candidate Tower/world-state rows

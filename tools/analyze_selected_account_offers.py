@@ -74,6 +74,18 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="only print aggregate counters",
     )
+    parser.add_argument(
+        "--table",
+        action="store_true",
+        help="print a compact TSV branch table instead of verbose branch blocks",
+    )
+    parser.add_argument(
+        "--only-response-class",
+        action="append",
+        default=[],
+        metavar="CLASS",
+        help="limit printed branch rows to a response class, e.g. offer-tail",
+    )
     return parser.parse_args()
 
 
@@ -101,6 +113,29 @@ def classify_response(body: bytes | None) -> str:
     if body.endswith(ORDINARY_TAIL):
         return "ordinary-tail"
     return "other-tail"
+
+
+def branch_response_class(branch: Branch) -> str:
+    response_env = selected_account_envelope(branch.response_0b) if branch.response_0b else None
+    return classify_response(response_env.body if response_env else None)
+
+
+def word_be(data: bytes, offset: int) -> str:
+    if offset + 4 > len(data):
+        return "-"
+    return f"0x{int.from_bytes(data[offset : offset + 4], 'big'):08x}"
+
+
+def frame_order(frame: Frame | None) -> str:
+    if frame is None or frame.frame_order is None:
+        return "-"
+    return str(frame.frame_order)
+
+
+def compact_tail(data: bytes, length: int = 10) -> str:
+    if not data:
+        return "-"
+    return data[-length:].hex()
 
 
 def summarize_server_frame(frame: Frame) -> str:
@@ -204,9 +239,82 @@ def print_summary(branches: list[Branch]) -> None:
             print(f"    {count:3d} {sig}")
 
 
+def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classes: set[str]) -> None:
+    fields = [
+        "focus",
+        "time",
+        "conn",
+        "req_ctx",
+        "req_order",
+        "req_len",
+        "req_trailer",
+        "req_suffix",
+        "response_class",
+        "prev_order",
+        "prev_ctx",
+        "prev_kind",
+        "prev_len",
+        "prev_sha",
+        "prev_w08",
+        "prev_w0c",
+        "prev_tail10",
+        "resp_order",
+        "resp_ctx",
+        "resp_len",
+        "resp_sha",
+        "resp_w00",
+        "resp_w04",
+        "resp_w08",
+        "resp_w0c",
+        "resp_tail_class",
+        "resp_tail12",
+    ]
+    print("\t".join(fields))
+    for branch in branches:
+        cls = branch_response_class(branch)
+        if only_classes and cls not in only_classes:
+            continue
+        focused = any(branch.body.endswith(item) for item in focus_suffixes)
+
+        prev = branch.previous_server[-1] if branch.previous_server else None
+        prev_env = selected_account_envelope(prev) if prev else None
+        response = branch.response_0b
+        response_env = selected_account_envelope(response) if response else None
+
+        row = [
+            "yes" if focused else "",
+            frame_clock(branch.request),
+            str(branch.request.conn_index),
+            str(branch.request.context),
+            frame_order(branch.request),
+            str(len(branch.body)),
+            branch.trailer.hex() or "-",
+            branch_suffix(branch).hex(),
+            cls,
+            frame_order(prev),
+            str(prev.context) if prev else "-",
+            f"0x{prev_env.kind:02x}" if prev_env else "-",
+            str(len(prev_env.body)) if prev_env else "-",
+            sha8(prev_env.body) if prev_env else "-",
+            word_be(prev_env.body, 0x08) if prev_env else "-",
+            word_be(prev_env.body, 0x0C) if prev_env else "-",
+            compact_tail(prev_env.body) if prev_env else "-",
+            frame_order(response),
+            str(response.context) if response else "-",
+            str(len(response_env.body)) if response_env else "-",
+            sha8(response_env.body) if response_env else "-",
+            word_be(response_env.body, 0x00) if response_env else "-",
+            word_be(response_env.body, 0x04) if response_env else "-",
+            word_be(response_env.body, 0x08) if response_env else "-",
+            word_be(response_env.body, 0x0C) if response_env else "-",
+            cls,
+            compact_tail(response_env.body, 12) if response_env else "-",
+        ]
+        print("\t".join(row))
+
+
 def print_branch(branch: Branch, focus_suffixes: list[bytes]) -> None:
-    response_env = selected_account_envelope(branch.response_0b) if branch.response_0b else None
-    cls = classify_response(response_env.body if response_env else None)
+    cls = branch_response_class(branch)
     suffix = branch_suffix(branch).hex()
     focus = ""
     if any(branch.body.endswith(item) for item in focus_suffixes):
@@ -236,14 +344,21 @@ def main() -> int:
     branches = iter_branches(frames, args)
     focus_suffixes = [bytes.fromhex(item) for item in args.focus_suffix]
     print(f"{args.jsonl}: selected-account 0x15 branches={len(branches)}")
-    print_summary(branches)
     if args.summary_only:
+        print_summary(branches)
         return 0
+    only_classes = set(args.only_response_class)
+    if args.table:
+        print_table(branches, focus_suffixes, only_classes)
+        return 0
+
+    print_summary(branches)
 
     for branch in branches:
         focused = any(branch.body.endswith(item) for item in focus_suffixes)
-        response_env = selected_account_envelope(branch.response_0b) if branch.response_0b else None
-        cls = classify_response(response_env.body if response_env else None)
+        cls = branch_response_class(branch)
+        if only_classes and cls not in only_classes:
+            continue
         if not args.all and not focused and cls != "offer-tail":
             continue
         print()

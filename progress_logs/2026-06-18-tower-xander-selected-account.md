@@ -2611,3 +2611,78 @@ tail, while changing only the lookup index from post-accept `0x8a` to
 pre-offer `0x82`. A successful proof still requires live delivery plus the
 client choosing the `0x15/c802` offer branch or showing a visible Xander
 affordance.
+
+## Addendum: One-Word Xander Mutation Live Negative
+
+Ran the `body+0x24` one-word candidate live without RSP/GDB probes:
+
+```sh
+go build -o .d1/bin/d1-server-research-xander ./cmd/d1-server
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/xander-state-mutated-postaccept-index24-20260618 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --server-bin .d1/bin/d1-server-research-xander \
+  --no-rebuild-server \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture tower-solo-gold \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --compat-profile tower-20260605-flags \
+  --bap-push-hex '0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a007c000000f0d082270000000df1986286c0e009800000158d1200000820210000022aa0575fc810800000000029418000375b0' \
+  --bap-push-trigger post-id-0x08-from-27 \
+  --bap-push-cadence burst \
+  --bap-push-rewrite-selected-account-token \
+  --activity-selected-account-terminal minimal-poll-post15-state
+```
+
+Flow/checkpoints:
+
+- `tools/input_examples/select_titan_orbit.yml` reached orbit; final screenshot
+  was
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/flow-select-titan-orbit/012-screenshot.png`.
+- `tools/input_examples/orbit_launch_tower.yml` failed at step 7 because the
+  cursor missed `SET DESTINATION`; failure screenshot was
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/flow-orbit-launch-tower/007-wait_image-failure.png`.
+- Manual recovery opened Director, selected Tower, and launched. Useful
+  screenshots are
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/manual-nudge1.png`,
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/after-open-director-manual.png`,
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/after-tower-selected-manual.png`,
+  and
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/after-real-launch-50s.png`.
+
+Server evidence:
+
+- Activity selected-account BAP connection opened on `127.0.0.1:50317`.
+- Live selected-account token was `0000f1376a2dc728`; the wrapper had
+  `--bap-push-rewrite-selected-account-token`, so the captured token in the
+  one-word push was rewritten for the live activity session.
+- Session summary recorded the push exactly once:
+  `pushes_sent="#1:bap=0x9(selected-account)/len=79"`, `push_index=1`,
+  `push_count=1`.
+- The client continued through repeated kind-`0x0f` deferred poll requests and
+  then the ordinary short terminal path:
+  `selected_account_request_kind=21`, body `000000`, trailer `00ee0000`.
+- The response to that terminal path was kind `0x05`, body head
+  `000000001580`, matching the ordinary short branch.
+- Targeted search found no Xander offer selector:
+
+```sh
+rg -n "plaintext_hex=.*0000c802000000000000" \
+  .d1/runlogs/xander-state-mutated-postaccept-index24-20260618/d1-server.log
+```
+
+Interpretation: the one-word `body+0x24` lookup-index flip
+`0x2000008a -> 0x20000082` is not sufficient, as delivered and paced here, to
+make the client choose the captured Xander `0x15/c802` offer branch or show a
+visible Tower/Xander quest affordance. This does not rule out the correlated
+`+0x28/+0x2c` fields, the following materializer row, captured timing, or a
+larger selected-account state window.

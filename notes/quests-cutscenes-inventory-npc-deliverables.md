@@ -1407,8 +1407,10 @@ dated `progress_logs/` entry.
   `raw=0x2000008a/group=0/index=0x8a` appears only on post-accept frame
   `84406`. Of the three `index=0x82` rows, the final two are followed by the
   unique long `0x15/c802` Xander selector; the first is an earlier progression
-  row with no same-window `0x15` selector. The next live mutation should target
-  `body+0x24` first rather than replaying a broad suffix bundle.
+  row with no same-window `0x15` selector. This made `body+0x24` the first
+  live mutation target; the live one-word test below is now a negative as
+  delivered/paced, so `+0x28/+0x2c`, timing, or a larger state window remain
+  possible requirements.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This
@@ -1676,8 +1678,9 @@ dated `progress_logs/` entry.
   (`0x8a -> 0x82`), making the post-accept row decode to
   `raw=0x20000082/group=0/index=0x82` while preserving the post-accept row's
   envelope, tail, `w08=0x86c0a007`, and correlated `+0x28/+0x2c` words. This
-  is the next minimal live toggle candidate, not a completed visible Xander
-  proof.
+  became the minimal live toggle candidate; the later
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/` run tested
+  it directly.
 - Live no-RSP attempt
   `.d1/runlogs/xander-state-mutated-postaccept-fields-20260618/` did not
   test that candidate. The corrected wrapper used a separate research binary
@@ -1707,3 +1710,25 @@ dated `progress_logs/` entry.
   This is a valid negative for the minimal mutated post-accept row candidate as
   delivered and paced here, not a negative for all Xander selected-account
   world-state candidates.
+- Live no-RSP one-word lookup test
+  `.d1/runlogs/xander-state-mutated-postaccept-index24-20260618/` exercised
+  the `--copy-word 0x24` candidate itself. `select_titan_orbit.yml` reached
+  orbit; `orbit_launch_tower.yml` failed at step 7 because the cursor missed
+  `SET DESTINATION`, so manual pad calibration opened the Director, selected
+  Tower, and launched. The activity selected-account connection opened on
+  `127.0.0.1:50317`, the live token was `0000f1376a2dc728`, and the session
+  summary recorded exactly one 79-byte selected-account push:
+  `pushes_sent="#1:bap=0x9(selected-account)/len=79"`. The client produced
+  repeated kind-`0x0f` polls, then the ordinary short kind-`0x15`/`00ee0000`
+  terminal path; a targeted log search found no
+  `plaintext_hex=.*0000c802000000000000`, and the final screenshot showed
+  `porpoise`. This is a valid negative for the one-word `body+0x24`
+  lookup-index flip as delivered/paced here. It does not disprove correlated
+  fields `+0x28/+0x2c`, a materializer row, captured timing, or larger
+  state-window requirements.
+- The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
+  still needs retuning for the current orbit cursor state: it can stall after
+  the first `SET DESTINATION` press with the cursor off target. The manual
+  recovery that worked was a left-stick nudge toward `SET DESTINATION`,
+  Cross, Tower Cross, then a final launch-button nudge before Cross; keep
+  using screenshots to verify until the flow is recalibrated.

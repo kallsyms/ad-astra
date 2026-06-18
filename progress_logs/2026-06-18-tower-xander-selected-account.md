@@ -2313,3 +2313,56 @@ fields, and rolling tail while restoring the pre-offer branch/status fields.
 It has not yet been live-tested; the NPC deliverables remain open until a
 token-rewritten push of this row produces the visible Xander quest affordance
 or makes the client emit the unique `0x15/c802` selector.
+
+## Addendum: Invalid Mutated-Row Live Setup
+
+Attempted a no-RSP live probe in
+`.d1/runlogs/xander-state-mutated-postaccept-fields-20260618/` with the
+mutated post-accept row candidate from the previous addendum.
+
+Setup details:
+
+- `.d1/bin/d1-server-current` was not modified. It is still the clean
+  main-built binary, but it does not support
+  `-bap-push-rewrite-selected-account-token`.
+- Built a separate research binary for this probe:
+  `.d1/bin/d1-server-research-xander`.
+- `go test ./internal/bap` passed before the run.
+- The first wrapper attempt used the wrong DNS/port settings and failed before
+  useful traffic. The second wrapper attempt accidentally used the unmutated
+  post-accept row and was stopped before RPCS3 was launched. The corrected
+  wrapper then used the mutated payload:
+
+  ```text
+  0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a00bc000000f0d082270000000df1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000375b0
+  ```
+
+The corrected run started Destiny, reached character select/orbit, and ran:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_tower_launch_panel.yml \
+  --output-dir .d1/runlogs/xander-state-mutated-postaccept-fields-20260618/flow-select-titan-tower
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/orbit_launch_tower.yml \
+  --output-dir .d1/runlogs/xander-state-mutated-postaccept-fields-20260618/flow-orbit-launch-tower
+```
+
+The second flow reported `status: ok`, but it did not actually leave orbit.
+The 45-second post-launch checkpoint
+`.d1/runlogs/xander-state-mutated-postaccept-fields-20260618/flow-orbit-launch-tower/035-screenshot.png`
+still shows the orbit screen with `SET DESTINATION`.
+
+Server evidence:
+
+- Only the main BAP connection opened.
+- No activity selected-account connection opened.
+- The BAP session summary ended with `pushes_sent=""`, `push_index=0`, and
+  `push_count=0`.
+- No `0000c802000000000000` Xander selector was observed.
+
+Interpretation: this is an invalid setup run, not a negative result for the
+mutated Xander row. The client and server stayed stable enough to return to
+orbit and keep main BAP keepalives flowing, but the Tower launch automation did
+not enter the activity selected-account stream, so the configured push trigger
+never fired.

@@ -1621,3 +1621,13 @@ dated `progress_logs/` entry.
   bytes `+0x0b`, `+0x27`, `+0x28`, `+0x2c`, and `+0x2d` while preserving the
   post-accept row envelope and rolling tail. This is the next minimal live
   toggle candidate, not a completed visible Xander proof.
+- Live no-RSP attempt
+  `.d1/runlogs/xander-state-mutated-postaccept-fields-20260618/` did not
+  test that candidate. The corrected wrapper used a separate research binary
+  (`.d1/bin/d1-server-research-xander`) because the clean main-built
+  `.d1/bin/d1-server-current` lacks
+  `-bap-push-rewrite-selected-account-token`, but the deterministic launch
+  flows never left orbit: screenshots after the nominal launch still showed
+  `SET DESTINATION`. The BAP session summary had `pushes_sent=""`,
+  `push_index=0`, and `push_count=0`, with no activity selected-account
+  connection. Treat this only as an invalid setup/run-control note.

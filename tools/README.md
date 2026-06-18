@@ -321,6 +321,23 @@ python3 tools/summarize_selected_refs.py \
   --context 2 --raw-scan-runtime-keys --kind 0x972c
 ```
 
+`tools/analyze_quest_state_refs.py` is the quest-focused wrapper around the
+selected-ref and runtime-row helpers. It prints full selected-load quest-like
+refs, sparse selected deltas from generated quest/update exchanges, 155-byte
+runtime-row kind/tail summaries, and the short objective/progression tuple
+where the current `0x60000019d42416a9` row shape is present:
+
+```sh
+python3 tools/analyze_quest_state_refs.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --no-events
+```
+
+Use `--event-token 0x0388 --event-context <request-context>` for narrow
+quest-accept/progression exchanges, or omit those flags to scan the known
+`0x0388` and `0x0321` generated-update tokens.
+
 `tools/summarize_runtime_rows.py` summarizes `0x0eb6ac38` runtime rows without
 dumping the full schema tree. It reports the child key, bit-packed embedded
 runtime key match, `root.3` compact kind at bit `0xd9`, and the empirical

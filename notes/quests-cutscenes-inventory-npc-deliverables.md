@@ -136,6 +136,10 @@ dated `progress_logs/` entry.
 - Added `tools/summarize_runtime_rows.py` to report `0x0eb6ac38` child keys,
   `root.3` compact kinds, embedded-key matches, and the empirical
   `0x6b..0x6c` tail selector without dumping the full schema tree.
+- Added `tools/analyze_quest_state_refs.py` to combine full selected-load
+  quest-like refs, generated `0x0388`/`0x0321` quest-update exchanges, runtime
+  kind/tail summaries, and the current short objective-counter tuple decode in
+  one reproducible command.
 - Added `tools/analyze_selected_account_offers.py` to group selected-account
   `0x15` query/offer selectors with nearby server state rows and following
   `0x0b` materializer responses.
@@ -301,7 +305,15 @@ dated `progress_logs/` entry.
   `0x98c1/0x60000019d5b18597`, `0x97c2/0x60000019d5b19b57`,
   `0x972c/0x60000019d5b18973`, `0x98f3/0x60000019d5aac2d9`, and
   `0x9887/0x60000019d5b17f56` at bits `0xc60b..0xca49`. Xander's accepted row
-  is the `0x972c` hit at bit `0xc8df`.
+  is the `0x972c` hit at bit `0xc8df`. This comparison is now reproducible
+  with:
+
+  ```sh
+  python3 tools/analyze_quest_state_refs.py \
+    captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+    --no-events
+  ```
 - The later full-snapshot quest-like cluster is contiguous in selected
   reference order and matches the known sparse slots: if Xander `0x972c` is
   slot `282`, then the cluster maps as `0x98ba` slot `278`, `0x9775` `279`,
@@ -627,7 +639,9 @@ dated `progress_logs/` entry.
   `0x60000019d5b1808f`, sparse objective update
   `0x60000019d42416a9`, new runtime row
   `0x60000019d5a40af6` (`root.3 = 0x98b5`, tail selector `0x1b3b`), and a
-  large selected-character `0xeb4b8439` delta.
+  large selected-character `0xeb4b8439` delta. `tools/analyze_quest_state_refs.py`
+  reproduces this as request context `99` and response context `24`, including
+  objective tuple `5210/2000/2000`.
 - That selected-character delta does more than append the
   `root.0.3.1[278]` reference. It also carries current notification/count
   candidates under `root.0.4.2[8..10]` and objective/progression values under

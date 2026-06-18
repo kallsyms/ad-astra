@@ -152,6 +152,59 @@ quest progression notification. The next live notification proof needs a
 state-coherent p4 bundle for a quest active on the selected character, or a
 proven Black Garden runtime row plus selected-reference slot/metadata values.
 
+## Live State-Coherent Sequence Rewrite
+
+Follow-up run
+`.d1/runlogs/quest-push-initial-975b-seq107-20260618/` tested the earlier
+captured active-quest progression bundle from frame order `1280` instead of the
+later frame-`1614` bundle. This is the first `0x0388` quest update in
+`20260616-161919`:
+
+- capture timestamp `16:26:11.623`, server-to-client BAP `0x7b`, context `21`;
+- captured p4 sequence `0x0f`;
+- tombstones runtime rows `0x60000019d4579597` and
+  `0x60000019d45798ec` (`0x975b`, the initial selected active quest);
+- updates objective/counter row `0x60000019d42416a9` with tuple
+  `4210/1000/1000`;
+- creates runtime rows `0x60000019d5b18090` (`0x8dbe`) and
+  `0x60000019d5b1808f` (`0x98b4`, tail selector `0x1b33`);
+- emits selected-character `0xeb4b8439` with slot `278`, kind `0x98b4`,
+  key `0x60000019d5b1808f`, metadata `-,59,-`.
+
+The live replay branch had already loaded p4 sequences `0x102..0x106`, so the
+captured sequence `0x0f` was stale. I rewrote only the parent p4 sequence to
+`0x107` and pushed the otherwise-captured frame at `post-keepalive-45`.
+
+The server sent local BAP `0x7b` context `60`, trace frame order `144`, payload
+len `5630`, sha256 prefix `5d336b12d019b904`. The emitted trace decodes as:
+
+```text
+ctx=60 seq=0x107 child=3 key=0x60000019d5b18090 len=155 kind=0x8dbe
+ctx=60 seq=0x107 child=4 key=0x60000019d5b1808f len=155 kind=0x98b4 tail16=0x1b33
+ctx=60 seq=0x107 selected slot=278 kind=0x98b4 key=0x60000019d5b1808f meta=-,59,-
+```
+
+UI proof:
+
+- Before screenshot:
+  `.d1/runlogs/quest-push-initial-975b-seq107-20260618/before-seq107-push.png`
+  showed Quest page `2/32` with `A Titan Rises / Retrieve Your Ship` and
+  `Legend of the Titan / Early Days`.
+- After screenshot:
+  `.d1/runlogs/quest-push-initial-975b-seq107-20260618/after-seq107-push.png`
+  showed Quest page `2/32` with `Nothing Left but the Fall / Talk to Zavala`
+  and `Legend of the Titan / Early Days`.
+- The client stayed connected through keepalives after the push; the final
+  disconnect in the server log coincides with manually stopping RPCS3/server,
+  not an immediate `porpoise` rejection.
+
+Conclusion: quest progression is a p4 resource-list update and the client will
+apply it live in orbit when the bundle is state-coherent and the parent
+resource sequence advances correctly. This closes the generic active-quest
+progression proof. It does not close the Black Garden second-step proof because
+the Black Garden active runtime row/selected-reference identity is still not
+known.
+
 ## Repro Commands
 
 - `python3 tools/diff_bap_capture.py timeline captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --start 16:27:05 --end 16:27:30 --payloads`
@@ -159,4 +212,7 @@ proven Black Garden runtime row plus selected-reference slot/metadata values.
 - `python3 tools/summarize_runtime_rows.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --context 24 --show-hex`
 - `python3 tools/extract_bap_push_hex.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --frame-order 1614`
 - `python3 tools/extract_bap_push_hex.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --frame-order 1614 --bare`
+- `python3 tools/extract_bap_push_hex.py captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl --frame-order 1280 --summary`
+- `python3 tools/summarize_runtime_rows.py .d1/runlogs/quest-push-initial-975b-seq107-20260618/decrypted_bap.jsonl --kind 0x975b --kind 0x8dbe --kind 0x98b4 --show-hex`
+- `python3 tools/summarize_selected_refs.py .d1/runlogs/quest-push-initial-975b-seq107-20260618/decrypted_bap.jsonl --raw-scan-runtime-keys`
 - `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_quests_page.yml --dry-run`

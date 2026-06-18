@@ -28,7 +28,7 @@ dated `progress_logs/` entry.
   load snapshot without breaking character select, orbit, or the Quest UI.
 - [x] Add a deterministic RPCS3 input script that starts from character select,
   selects the character, presses Start, and pages with L1 to the Quest view.
-- [ ] Demonstrate a server-driven quest progression notification for an active
+- [x] Demonstrate a server-driven quest progression notification for an active
   quest while in orbit.
 - [ ] Demonstrate advancing `The Black Garden` to its second step via a live
   server push, and capture before/after screenshots plus the exact emitted
@@ -170,9 +170,16 @@ dated `progress_logs/` entry.
   `d1-server -bap-push-hex` format. Use it for controlled row-admission
   probes without adding another live mutation hook.
 - Live orbit push verification on the cleaned branch proved the generic
-  encrypted BAP push path works, but replaying the captured `Nothing Left...`
-  progression bundle verbatim is rejected by the current Titan state and
-  disconnects with `porpoise`.
+  encrypted BAP push path works. Replaying the later captured
+  `Nothing Left...` frame-`1614` progression bundle verbatim is rejected by the
+  current Titan state and disconnects with `porpoise`, but the state-coherent
+  frame-`1280` active-quest bundle succeeds when its p4 resource sequence is
+  rewritten from captured `0x0f` to live `0x107`. Run
+  `.d1/runlogs/quest-push-initial-975b-seq107-20260618/` changed the Quest UI
+  in orbit from `A Titan Rises / Retrieve Your Ship` to
+  `Nothing Left but the Fall / Talk to Zavala` without an immediate disconnect;
+  the emitted BAP `0x7b` was local context `60`, frame order `144`, payload len
+  `5630`, sha256 prefix `5d336b12d019b904`.
 - Live inventory probing with a generated sparse selected-reference delta
   cleared `entry.2` for the known equipped control item
   `0x60000019d5aac2d8` at slot `44`. The push fired once on the encrypted
@@ -819,11 +826,23 @@ dated `progress_logs/` entry.
   `porpoise`; screenshot `022-after-push.png` captures the error. This proves
   the push path and rejects the hypothesis that a stale cross-state p4
   progression bundle can be replayed verbatim as an orbit notification.
-- The next notification proof needs a state-coherent progression bundle for an
-  active quest on the current selected character, or a proven Black Garden
-  runtime row/selected slot, before expecting visible quest-progress UI. Until
-  that exists, the full captured bundle is useful only as a negative transport
-  test.
+- Live verification in
+  `.d1/runlogs/quest-push-initial-975b-seq107-20260618/` proves the
+  state-coherent active-quest path. The captured frame-`1280` p4 bundle from
+  `16:26:11.623` tombstones the initial `0x975b` quest row and emits the
+  new `0x98b4/0x60000019d5b1808f` row plus selected ref slot `278`. Replaying
+  those exact rows with only the parent p4 sequence rewritten from captured
+  `0x0f` to live `0x107` produced local BAP `0x7b` context `60`, frame order
+  `144`, payload len `5630`, sha256 prefix `5d336b12d019b904`. Before/after
+  screenshots `before-seq107-push.png` and `after-seq107-push.png` show the
+  Quest UI changing from `A Titan Rises / Retrieve Your Ship` to
+  `Nothing Left but the Fall / Talk to Zavala`; the client remained connected
+  through later keepalives until the test was manually stopped.
+- The remaining Black Garden notification/progression proof still needs the
+  real Black Garden runtime kind/body/selected slot, or an active Black Garden
+  capture. The successful frame-`1280` sequence-rewrite result proves the
+  transport and resource-sequence requirement for active quests, not the Black
+  Garden identity tuple.
 - The server-side mutation surface is still useful for live add-quest tests:
   use `-bap-push-mode black-garden-quest-diagnostic` with an orbit-safe trigger
   such as `-bap-push-trigger post-keepalive-45`, but treat this mode as a

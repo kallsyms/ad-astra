@@ -1720,3 +1720,56 @@ Verification:
 python3 -m py_compile tools/extract_bap_push_hex.py
 python3 tools/extract_bap_push_hex.py ... --match-index-start 23 --match-index-end 23 --summary
 ```
+
+## Addendum: Row 23 Solo Live Probe
+
+Ran the immediate boundary-row probe in
+`.d1/runlogs/xander-state-window84-row23-solo-20260618/`. The wrapper used the
+same Tower/RPCS3 shape as the valid chunked run, but the injected push list was
+only all-84 match row `#023`:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 \
+  --match-index-start 23 --match-index-end 23 --join --bare
+```
+
+The selected row is kind `0x02`, body len `5`, tail `a164000000`.
+
+Operational notes:
+
+- The first `select_titan_tower_launch_panel.yml` attempt reached orbit but
+  blocked in the flow helper's window-bound review screenshot path. Use
+  `--full-screen` for these RPCS3 flows when running headless/no-GUI.
+- The follow-up `orbit_launch_tower.yml --full-screen` completed, but ended on
+  the Solar System director because the visible cursor was on Earth rather
+  than the Tower node. Manual pad movement opened the Tower panel and then
+  moved the cursor into the highlighted `LAUNCH` button before pressing Cross.
+
+Server evidence:
+
+- Activity selected-account BAP connection opened on `127.0.0.1:60263`.
+- At `11:25:09.424`, after live selected-account request context `29`, the
+  server built `push_count=1` and sent one token-rewritten `0x09`
+  selected-account push:
+  `payload_head=010000f1376a2dc72800000002000000`,
+  `payload_tail=2dc7280000000200000005a164000000`.
+- There was no broken pipe while sending the solo row. The activity connection
+  stayed alive through more selected-account polls and then reset by peer at
+  `11:25:30.075`.
+- The activity session summary records
+  `pushes_sent="#1:bap=0x9(selected-account)/len=22" push_index=1
+  push_count=1`.
+- The final screenshot
+  `.d1/runlogs/xander-state-window84-row23-solo-20260618/current-post-push.png`
+  shows a `porpoise` "connection to Destiny character servers has been lost"
+  error.
+
+Interpretation: row `#023` is not the transport/write crash by itself. It can
+be sent cleanly as a solo post-`0x08` push, but it is not sufficient to produce
+a stable Tower/Xander state and the client eventually porpoises. The next
+boundary probe should send rows `#023..#025` together, then compare whether
+row `#024`/`#025` changes the post-push selected-account poll pattern or moves
+the failure earlier.

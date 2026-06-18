@@ -263,8 +263,15 @@ dated `progress_logs/` entry.
   all-84 replay. Follow-up extraction pins the boundary more tightly: live
   seq `45`/`46` wrote all-84 rows `#021`/`#022`, and seq `47` failed before
   row `#023` could be logged. Row `#023` is kind `0x02`, body len `5`, tail
-  `a164000000`; the next focused probe should isolate `#023` alone or
-  `#023..#025` before returning to later suffix windows.
+  `a164000000`.
+- Live row-`#023` solo probe
+  `.d1/runlogs/xander-state-window84-row23-solo-20260618/` then sent that
+  row by itself on the Tower activity selected-account connection. The push
+  was token-rewritten and logged with `push_index=1 push_count=1`; there was
+  no write-side broken pipe for the solo row. The client later reset to
+  `porpoise`, so row `#023` is admissible by itself but not enough for a
+  stable Tower/Xander state. The next focused probe is rows `#023..#025`
+  together before returning to later suffix windows.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1311,3 +1318,14 @@ dated `progress_logs/` entry.
   all-84 replay. Deterministic match-index extraction now shows rows `#021`
   and `#022` were logged as sent, while row `#023` is the first unsent
   boundary row; isolate `#023` or `#023..#025` next.
+- Live row-`#023` solo probe
+  `.d1/runlogs/xander-state-window84-row23-solo-20260618/` reached the Tower
+  activity selected-account connection and sent exactly one token-rewritten
+  `0x09` push at `post-id-0x08-from-27`. The pushed row was kind `0x02`, body
+  len `5`, tail `a164000000`; the server logged
+  `push_index=1 push_count=1` and no write-side broken pipe for the solo row.
+  The activity connection continued through later selected-account polls, then
+  reset and the client showed `porpoise`. This means row `#023` is admissible
+  by itself, but not sufficient for a stable Tower/Xander state. Next isolate
+  rows `#023..#025` together to test whether the following kind `0x05` and
+  kind `0x1d` rows complete the mini-state transition.

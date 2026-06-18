@@ -251,6 +251,17 @@ dated `progress_logs/` entry.
   only after the full suffix was admitted. This rules out old packet 18 as an
   individually toxic row; remaining Xander probes should isolate later
   suffixes or solve the replay timing/branch divergence.
+- Live Xander chunked all-84 follow-up
+  `.d1/runlogs/xander-state-window84-chunk5-twostep-20260618/` fixed two
+  invalid setup attempts and proved `chunk:5` fires on the real activity
+  selected-account stream. The server built the full 84-row plan at
+  `post-id-0x08-from-27` and logged 22 token-rewritten selected-account
+  `0x09` pushes before the next write failed with `broken pipe`; the session
+  summary shows `push_index=20`, `push_count=84` because the failing five-row
+  chunk was not committed complete. No `0000c802000000000000` Xander selector
+  was observed. This crosses the old 17-row boundary but does not complete the
+  all-84 replay; the next focused probe should isolate rows `#21..#24` or use
+  a smaller chunk around that boundary before returning to later suffix windows.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1265,17 +1276,17 @@ dated `progress_logs/` entry.
   partial admission test: the 20ms burst sent 30 of 84 rows, then the client
   reset on packet 31. The 150ms paced follow-ups did not complete the set
   either: `from-40` stalled before injection, and `from-27` sent 17 of 84 rows
-  before the client reset while packet 18 was being written. The next useful
-  probe is a split/chunked all-84 replay of the `17:12:23.6..17:13:04.3`
-  slice, or a captured-timing replay path that reaches the real
-  `post-id-0x08-52+` selector region.
+  before the client reset while packet 18 was being written. The corrected
+  `chunk:5` all-84 follow-up crossed that boundary and logged 22 pushed rows,
+  but failed on the next write with `broken pipe`. The next useful probe is
+  smaller chunk/suffix isolation around rows `#21..#24`, or a captured-timing
+  replay path that reaches the real `post-id-0x08-52+` selector region.
 - The server now supports `-bap-push-cadence chunk:<n>` for that split replay:
   each matching trigger sends up to `n` remaining pushes. This provides a
   middle path between the failed all-at-once burst and the too-slow one-row
-  `per-trigger` cadence. A concrete next Xander run should extract the all-84
-  `17:12:23.6..17:13:04.3` selected-account `0x09` slice, rewrite the
-  selected-account token, trigger at `post-id-0x08-from-27`, and start with a
-  small chunk such as `chunk:5` plus `--bap-push-delay 50ms`.
+  `per-trigger` cadence. The first valid `chunk:5` trial fired and advanced
+  farther than the old 17-row boundary, so repeat runs should narrow the
+  boundary instead of repeating the same full all-84 shape.
 - `tools/extract_bap_push_hex.py --summary` now prints row ordinals for these
   selected-account windows. The valid suffix-15 run admitted old all-84 rows
   `#15..#34`; therefore the next defined suffix isolation target is rows
@@ -1283,3 +1294,14 @@ dated `progress_logs/` entry.
   plus `--conn-index 20 --id 0x09`. That window is 23 small kind-`0x05` rows
   (`1537` payload bytes) and avoids the giant setup/materializer rows already
   admitted in the prior suffix control.
+- Live Xander chunked all-84 follow-up
+  `.d1/runlogs/xander-state-window84-chunk5-twostep-20260618/` fixed two
+  invalid setup attempts and proved `chunk:5` fires on the real activity
+  selected-account stream. The server built the full 84-row plan at
+  `post-id-0x08-from-27` and logged 22 token-rewritten selected-account
+  `0x09` pushes before the next write failed with `broken pipe`; the session
+  summary shows `push_index=20`, `push_count=84` because the failing five-row
+  chunk was not committed complete. No `0000c802000000000000` Xander selector
+  was observed. This crosses the old 17-row boundary but does not complete the
+  all-84 replay; the next focused probe should isolate rows `#21..#24` or use
+  a smaller chunk around that boundary before returning to later suffix windows.

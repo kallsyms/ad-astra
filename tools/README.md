@@ -654,13 +654,19 @@ XANDER_ALL84=$(
     --start 17:12:23.6 --end 17:13:04.3 \
     --conn-index 20 --id 0x09 --join --bare
 )
-
---bap-push-hex "$XANDER_ALL84" \
---bap-push-rewrite-selected-account-token \
---bap-push-trigger post-id-0x08-from-27 \
---bap-push-cadence chunk:5 \
---bap-push-delay 50ms
+python3 tools/ps3_custom_server_capture.py \
+  --bap-push-hex "$XANDER_ALL84" \
+  --bap-push-rewrite-selected-account-token \
+  --bap-push-trigger post-id-0x08-from-27 \
+  --bap-push-cadence chunk:5 \
+  --bap-push-delay 50ms
 ```
+
+Do not combine the temporary assignment and use in one command like
+`XANDER_ALL84=$(...) python3 ... --bap-push-hex "$XANDER_ALL84"`: shell
+expansion of `"$XANDER_ALL84"` happens before the temporary assignment is
+available, so the wrapper receives an empty push string and starts
+`d1-server` with push mode off.
 
 `tools/analyze_selected_account_offers.py` groups selected-account `0x15`
 query/offer selector requests with the preceding same-connection server rows

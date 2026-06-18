@@ -1633,3 +1633,45 @@ go test ./internal/bap
 `TestPushCadenceChunk` covers a five-push plan with `chunk:2`, verifying that
 the server sends `2`, then `2`, then `1` pushes across three keepalive triggers
 and marks the push plan complete.
+
+## Addendum: Chunked All-84 Live Follow-Up
+
+Two setup mistakes invalidated the first chunked all-84 attempts. Run
+`.d1/runlogs/xander-state-window84-chunk5-20260618/` used
+`select_titan_tower_launch_panel.yml`, which stops at the Tower launch panel and
+never presses Launch, so no activity selected-account connection opened and no
+push trigger could fire. Run
+`.d1/runlogs/xander-state-window84-chunk5-fulllaunch-20260618/` used a
+one-command temporary assignment:
+`XANDER_ALL84=$(...) python3 ... --bap-push-hex "$XANDER_ALL84"`. The shell
+expanded `"$XANDER_ALL84"` before the temporary assignment was in scope, so the
+wrapper launched `d1-server` with `-bap-push-mode off`.
+
+The corrected two-step run is
+`.d1/runlogs/xander-state-window84-chunk5-twostep-20260618/`. It first ran
+`tools/input_examples/select_titan_tower_launch_panel.yml`, then
+`tools/input_examples/press_tower_launch.yml`; both flow summaries completed
+with `status: ok`. The second flow's screenshots show normal ship flight at
+5 seconds and continued flight with visible rendering corruption at 25 seconds.
+
+Server-side evidence:
+
+- The activity selected-account BAP connection opened on
+  `127.0.0.1:59842`, and the push plan built at
+  `post-id-0x08-from-27`.
+- The plan contained all 84 selected-account `0x09` rows from the
+  `17:12:23.6..17:13:04.3` connection-20 slice.
+- The server logged 22 token-rewritten push frames, sequence `25..46`, before
+  the next write failed at sequence `47` with `broken pipe`.
+- The activity session summary reports the 22 pushed rows but leaves
+  `push_index=20 push_count=84` because the failing five-row chunk was not
+  committed as complete.
+- A targeted search still found no client request containing the unique Xander
+  offer selector `0000c802000000000000`.
+
+Interpretation: `chunk:5` does cross the earlier 17-row per-trigger boundary
+and also gets beyond the prior simple paced failure around old packet `#18`.
+It is still not a full semantic replay of the all-84 Tower state slice. The
+next useful probe should isolate the boundary immediately after the committed
+first 20 rows, or run smaller chunks around rows `#21..#24` before returning to
+the prepared suffix `#35..#57` window.

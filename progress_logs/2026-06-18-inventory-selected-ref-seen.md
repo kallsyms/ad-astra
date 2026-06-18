@@ -256,6 +256,45 @@ hover-only packet, but the whole-capture aggregation makes `0x0193` itself a
 weaker "seen toggle" candidate and strengthens the view that it is
 equip/apply/container movement.
 
+## Addendum: Full Selected Delta Group Pattern Check
+
+Decoded every `0x0193` selected-character response context with the array-aware
+schema decoder:
+
+```sh
+python3 tools/decode_bap_schema_bits.py \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --handle 0x80801743 --child-token 0xeb4b8439 \
+  --child-key 0x200000000ef35ec8 \
+  --context 94 --context 285 --context 287 --context 396 --context 400 \
+  --context 415 --context 440 --context 454 --context 598 --context 737 \
+  --context 739 --context 741 --context 743 --max-depth 4
+```
+
+Across all 13 `0x0193` response contexts, the top-level selected-character
+group pattern is identical: `root.0.4`, `root.0.9`, and `root.0.10` are absent,
+while `root.0.5` and `root.0.7` are present. The created-then-equipped controls
+at contexts `737` and `743` follow the same pattern as the rest, so their
+responses do not expose a special selected-row clear distinct from ordinary
+movement/apply state.
+
+For comparison, decoded the two pre-Sterling `0x0195` claim contexts and three
+Sterling `0x0192` acquisition contexts:
+
+```sh
+python3 tools/decode_bap_schema_bits.py \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --handle 0x80801743 --child-token 0xeb4b8439 \
+  --child-key 0x200000000ef35ec8 \
+  --context 750 --context 751 --context 753 --context 754 --context 755 \
+  --max-depth 4
+```
+
+Those contexts have the inverse pattern: `root.0.4`, `root.0.9`, and
+`root.0.10` are present, while `root.0.5` and `root.0.7` are absent. This makes
+`root.0.4`/`0.9`/`0.10` a broader acquisition/claim/history bundle, not a
+Sterling-specific shimmer bit and not a hover/seen clear.
+
 ## Addendum: Item Lifecycle Aggregation
 
 Added `tools/analyze_inventory_lifecycle.py` to correlate runtime item rows,

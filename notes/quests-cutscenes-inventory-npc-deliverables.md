@@ -680,6 +680,12 @@ dated `progress_logs/` entry.
   child `0xeb4b8439` body len `388`, with no `0x0eb6ac38` runtime item child.
   This strengthens the negative that `0x0193` is an equip/apply/container
   movement path, not a direct runtime-row seen/shimmer toggle.
+- Full selected-delta decode of all 13 `0x0193` response contexts shows the
+  same top-level group pattern every time: `root.0.4`, `root.0.9`, and
+  `root.0.10` are absent, while `root.0.5` and `root.0.7` are present. The
+  created-then-equipped controls use this same pattern, so `0x0193` does not
+  expose a special selected-row clear distinct from ordinary movement/apply
+  state.
 - `tools/analyze_inventory_lifecycle.py --scan-client-key-payloads` now scans
   every client-to-server BAP payload for selected runtime item keys. For all 12
   created rows later targeted by item actions, every client-side key hit is
@@ -746,6 +752,12 @@ dated `progress_logs/` entry.
   receive completion. These deltas also carry `root.0.4`, `root.0.9`, and
   `root.0.10`, which weakens those groups as Sterling/shimmer-specific bits;
   they look like broader acquisition/claim/history event state.
+- Full decode of the `0x0195` claim contexts `750`/`751` and Sterling
+  acquisition contexts `753..755` confirms the inverse group layout from
+  `0x0193`: `root.0.4`, `root.0.9`, and `root.0.10` are present, while
+  `root.0.5` and `root.0.7` are absent. That makes the
+  `root.0.4`/`0.9`/`0.10` bundle an acquisition/claim/history marker, not a
+  Sterling-specific shimmer or hover-clear bit.
 - Runtime-row controls rule out a simple per-item shimmer bit in
   `0x0eb6ac38` for this capture. The two Sterling-created `0x954b` rows
   `0x60000019d5a3ede0` and `0x60000019d5b18807` decode the same as the

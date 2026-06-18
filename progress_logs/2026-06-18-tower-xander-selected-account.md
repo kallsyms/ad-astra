@@ -2056,3 +2056,82 @@ counter/time words and small deltas around offsets `0x10`, `0x14`, `0x28`,
 `0x2c`, and the final tail. A future mutation test should target those fields
 or replay captured timing/state coherently, not simply replay any
 `86c0a00b` row.
+
+## Addendum: Next-Selector Filter And Post-Accept Boundary
+
+Extended `tools/analyze_selected_account_state_rows.py` with
+`--next-client-kind` so `--show-next-client` can skip intervening keepalive or
+incident requests and report the next branch selector of a specific kind.
+
+Focused command:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --contains 86c0a00b \
+  --show-next-client --next-client-kind 0x15 --next-client-window 3 \
+  --show-words --max-word-offset 0x50
+```
+
+Result:
+
+- The unrelated `16:43:21.029` `86c0a00b` row is followed 6.4 ms later by a
+  non-Xander `0x15` body len `12`, suffix `000000baa80102393b8affff`.
+- The earlier Xander-adjacent `17:13:02.061` row, frame `79542`, len `62`,
+  sha `5bca814b`, is followed 2225.2 ms later by the unique Xander
+  `0x15/c802` selector.
+- The immediate Xander-adjacent `17:13:04.261` row, frame `79684`, len `62`,
+  sha `bedcd8fe`, is followed 25.2 ms later by the same unique Xander
+  `0x15/c802` selector.
+
+Strict three-row pre-selector comparison:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --start 17:12:55 --end 17:13:05 --body-len 62 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 3 \
+  --show-words --max-word-offset 0x50 --diff-by-offset
+```
+
+The rows are:
+
+- `79358`: `w08=0x86c0a008`, `w0c=0x4000000f`,
+  tail `029418000344d0`, no following `0x15` within 3 seconds.
+- `79542`: `w08=0x86c0a00b`, `w0c=0xc000000f`,
+  tail `02941800034670`, followed by `0x15/c802`.
+- `79684`: `w08=0x86c0a00b`, `w0c=0xc000000f`,
+  tail `029418000347e0`, followed immediately by `0x15/c802`.
+
+The two `86c0a00b` rows differ from each other at the rolling/time-like words
+`+0x04`, `+0x10`, `+0x14`, `+0x28`, `+0x2c`, and the final halfword. The
+common spine `1986286c 0e009800 000158d1 ... fc810800 00000002
+94180003` is shared by the branch-form rows.
+
+Post-accept boundary command:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --start 17:14:15 --end 17:14:23 --body-len 62 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x50
+```
+
+Result:
+
+- The only 62-byte post-accept row in that window is frame `84406`, ctx `19`,
+  sha `4245c4d6`.
+- It keeps the branch-form body spine but has `w08=0x86c0a007`, tail
+  `029418000375b0`.
+- The next same-connection `0x15` within 5 seconds is the ordinary 13-byte
+  same-target selector `000010a803a2c815ff000000`, not `c802`.
+- A focused `--contains 86c0a00b` scan over the same post-accept window finds
+  zero rows.
+
+Interpretation: within the primary capture, the best row-level Xander offer
+boundary is now `79542 -> 79684 -> c802` before accept versus `84406 ->
+ordinary a803a2c8` after accept. This strengthens the selected-account/world
+state model and narrows the candidate fields, but it still is not a visible
+server-control proof. The remaining work is captured-timing replay
+compatibility or field-level state decoding/mutation of this row class.

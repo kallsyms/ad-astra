@@ -743,15 +743,17 @@ python3 tools/analyze_selected_account_state_rows.py \
 ```
 
 Use `--show-next-client` to annotate each server state row with the next
-same-connection selected-account client request. This is useful for checking
-whether a candidate state row actually precedes a branch choice such as
-Xander's long `0x15/c802` offer selector:
+same-connection selected-account client request. Add `--next-client-kind` when
+keepalives or incidents would otherwise hide the branch request you care about.
+This is useful for checking whether a candidate state row actually precedes a
+branch choice such as Xander's long `0x15/c802` offer selector:
 
 ```sh
 python3 tools/analyze_selected_account_state_rows.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
   --start 17:12:56.9 --end 17:13:04.3 \
-  --kind 0x05 --show-next-client --next-client-window 0.5
+  --kind 0x05 --show-next-client --next-client-kind 0x15 \
+  --next-client-window 3
 ```
 
 `tools/analyze_selected_account_materializers.py` lists and compares

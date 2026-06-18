@@ -1243,6 +1243,22 @@ dated `progress_logs/` entry.
   `029418000347e0`. Only the last row is the immediate predecessor to the
   Xander `0x15`/`c802` selector, but the three-row burst is the better live
   probe if the single-row injection is ignored.
+- With `tools/analyze_selected_account_state_rows.py --next-client-kind 0x15`,
+  the two adjacent `86c0a00b` rows both lead to the same client
+  `0x15/c802` Xander selector within a 3-second branch window:
+  frame `79542` is 2225.2 ms before the selector and frame `79684` is
+  25.2 ms before it. This makes the immediate final row the best row-level
+  trigger candidate, and the `79542 -> 79684 -> c802` pair the best
+  pre-selector state sequence.
+- The closest post-accept equivalent on the restarted selected-account
+  connection is frame `84406` at `17:14:17.560`, another 62-byte row with the
+  same `1986286c 0e009800 000158d1 ... 94180003` body spine. It has
+  `w08=0x86c0a007`, tail `029418000375b0`, and the next same-connection
+  `0x15` within 5 seconds is the ordinary 13-byte same-target selector
+  `000010a803a2c815ff000000`, not `c802`. No post-accept row in
+  `17:14:15..17:14:23` contains `86c0a00b`. This is the strongest in-capture
+  before/after boundary for the Xander offer affordance, but still not a
+  visible server-side toggle proof.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

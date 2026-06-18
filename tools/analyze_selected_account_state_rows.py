@@ -99,7 +99,12 @@ def branch_suffix(body: bytes) -> str:
     return body[-12:].hex() if len(body) >= 12 else body.hex()
 
 
-def next_client_request(row: StateRow, frames: list[Frame], window_seconds: float) -> Frame | None:
+def next_client_request(
+    row: StateRow,
+    frames: list[Frame],
+    window_seconds: float,
+    kind_filter: int | None,
+) -> Frame | None:
     if row.frame.frame_ts is None:
         return None
     for frame in frames:
@@ -111,7 +116,10 @@ def next_client_request(row: StateRow, frames: list[Frame], window_seconds: floa
             continue
         if frame.direction != "client_to_server" or frame.id != 0x08:
             continue
-        if selected_account_envelope(frame) is None:
+        env = selected_account_envelope(frame)
+        if env is None:
+            continue
+        if kind_filter is not None and env.kind != kind_filter:
             continue
         return frame
     return None
@@ -163,7 +171,12 @@ def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespa
             f"tail{args.tail_len}={tail_text(row.body, args.tail_len)}"
         )
         if args.show_next_client:
-            next_frame = next_client_request(row, frames, args.next_client_window)
+            next_frame = next_client_request(
+                row,
+                frames,
+                args.next_client_window,
+                args.next_client_kind,
+            )
             line += " " + summarize_client_request(next_frame, row)
         print(line)
         if args.show_words:
@@ -222,6 +235,11 @@ def main() -> int:
         type=float,
         default=1.0,
         help="seconds after each row to search for --show-next-client",
+    )
+    parser.add_argument(
+        "--next-client-kind",
+        type=parse_int,
+        help="only report the next same-connection client request with this selected-account kind",
     )
     parser.add_argument("--diff-by-offset", action="store_true")
     parser.add_argument("--tail-len", type=int, default=12)

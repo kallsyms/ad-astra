@@ -286,6 +286,17 @@ dated `progress_logs/` entry.
   makes rows `#023..#025` an admitted mini-bundle, not the remaining
   transport boundary; next probes should move to later suffix windows or a
   captured-timing replay path.
+- Live Xander suffix isolation
+  `.d1/runlogs/xander-state-window84-suffix35-57-pertrigger-20260618/`
+  then sent all 23 rows from the prepared all-84 suffix window `#035..#057`
+  on the Tower activity selected-account connection. All rows are kind
+  `0x05`; the server built `push_count=23`, sent every token-rewritten
+  selected-account `0x09` push (`push_index=23`, `push_count=23`), and then
+  the client reset to `porpoise`. No
+  `0000c802000000000000` Xander selector appeared. This makes the mid-window
+  `#035..#057` suffix admissible but still insufficient for visible Xander
+  state at early replay timing; remaining Xander probes should target the
+  late `#058..#084` suffix or solve captured-timing replay divergence.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

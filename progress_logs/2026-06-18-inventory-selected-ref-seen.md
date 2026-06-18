@@ -826,3 +826,64 @@ at an inventory runtime row, selected-reference entry, hover action, or
 server-controlled item shimmer flag. The inventory positive remains unknown;
 the current packet evidence is still only acquisition/claim bundles and
 `0x0193 <runtime-key> 00` equip/apply movement.
+
+## Addendum: Post-Sterling Timeline Recheck
+
+Rechecked the primary `20260616-161919` post-Sterling window without assuming
+that the three newly created runtime keys must be the only relevant evidence.
+The run log has only this inventory note after Xander:
+
+```text
+17:17:50 use "sterling treasure" mystery bag to get item
+17:18:54 launch to moon...
+```
+
+There is no run-log note for hovering, inspecting, or equipping the Sterling
+results after acquisition. The packet timeline from `17:17:30..17:18:55` shows
+the Sterling-related item creations and then only refresh/launch-shaped traffic:
+
+```text
+17:17:37.713  client 0x0195, context 750
+17:17:38.580  client 0x0195, context 751
+17:17:49.225  client 0x02be, context 752
+17:17:50.126  client 0x0192, context 753 -> slot 45, kind 0x954f, key 0x60000019d5b180f4
+17:18:07.476  client 0x0192, context 754 -> slot 58, kind 0x954b, key 0x60000019d5a3ede0
+17:18:14.951  client 0x0192, context 755 -> slot 59, kind 0x954b, key 0x60000019d5b18807
+17:18:19.255  client 0x02be, context 756
+17:18:37.358  client 0x00cd, context 757
+17:18:39.591  client 0x02be, contexts 758/759
+17:18:41.327  client 0x0068, contexts 760/761
+17:18:42.529  client 0x02be, contexts 762/763
+17:18:54.022  client 0x002a
+17:18:54.544  client 0x0011
+17:18:54.957  new activity connection 0x001e/0x001f
+```
+
+`tools/summarize_selected_refs.py` reports selected-character item reference
+entries only for the three creation responses:
+
+```text
+ctx=753 slot=45 kind=0x954f key=0x60000019d5b180f4 meta=1,103,-
+ctx=754 slot=58 kind=0x954b key=0x60000019d5a3ede0 meta=1,106,-
+ctx=755 slot=59 kind=0x954b key=0x60000019d5b18807 meta=1,109,-
+```
+
+The later selected-character p4 contexts in the same window are selected-ref
+negative:
+
+```text
+ctx=756 entries=0
+ctx=759 entries=0
+ctx=761 entries=0
+ctx=763 entries=0
+```
+
+There is also no later `0x0193` after the last known equip/apply at
+`17:16:17.014`, and the post-acquisition selected-account `0x12` incident
+reports do not carry the Sterling runtime keys. This means the capture does not
+actually contain a demonstrated hover/inspect/equip clear for the Sterling
+items. The earlier "subsequently hovered or equipped" assumption is not
+supported by the durable log or BAP stream. The positive shimmer/new field is
+still unresolved; this capture only proves the three Sterling rows were created
+and then not touched by a visible selected-reference or key-bearing client
+clear before Moon launch.

@@ -196,6 +196,16 @@ dated `progress_logs/` entry.
   repeated or non-`0x0193` key-bearing seen-clear candidate. In the primary
   capture specifically, the three Sterling acquisition rows still have zero
   later client key hits.
+- The post-Sterling window in `20260616-161919` has now been rechecked without
+  assuming the three new runtime keys are enough to prove seen-clear behavior.
+  The run log records the Sterling use at `17:17:50` and Moon launch at
+  `17:18:54`, but no hover/inspect/equip note between them. The BAP stream
+  creates three selected-character item refs at contexts `753..755`
+  (`0x60000019d5b180f4`, `0x60000019d5a3ede0`,
+  `0x60000019d5b18807`), then later selected-character p4 contexts
+  `756/759/761/763` have `root.0.3.1` entries `0` and no later key-bearing
+  `0x0193`. Treat the Sterling rows as acquisition-only evidence in this
+  capture; they do not currently prove a hover/inspect/equip seen-clear path.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and

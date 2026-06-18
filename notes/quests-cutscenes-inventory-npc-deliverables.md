@@ -225,6 +225,18 @@ dated `progress_logs/` entry.
   `porpoise`. Treat this as another partial-admission boundary; the next
   useful all-84 probe should split/chunk the bundle or reach captured timing,
   not just repeat a simple paced burst.
+- Live Xander split-control follow-ups then used `per-trigger` cadence for
+  the same all-84 bundle. Both
+  `.d1/runlogs/xander-state-window84-pertrigger-from40-20260618/` and
+  `.d1/runlogs/xander-state-window84-pertrigger-from27-20260618/` built the
+  84-row plan and sent exactly the first 17 token-rewritten rows, with no
+  write failure, no client read failure, and no
+  `0000c802000000000000` selector. In both runs the selected-account branch
+  ended naturally at the short terminal kind-`0x15` row before packet 18 could
+  be emitted. The next useful Xander probe is not another simple
+  `per-trigger` or paced variant; it needs either early multi-row
+  chunks/suffix isolation, or replay compatibility that keeps the live
+  selected-account request stream beyond the terminal short `0x15`.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

@@ -1374,3 +1374,98 @@ partial-admission boundary, not as evidence that the Xander state is unrelated
 to the all-84 slice. The next useful probe is a split/chunked replay of the
 bundle, a suffix/post-prefix isolation test, or a captured-timing path that
 reaches the real `post-id-0x08-52+` selector region before injection.
+
+## Addendum: Per-trigger All-84 Split Controls
+
+Live run directories:
+
+- `.d1/runlogs/xander-state-window84-pertrigger-from40-20260618/`
+- `.d1/runlogs/xander-state-window84-pertrigger-from27-20260618/`
+
+Both runs reused the same 84 selected-account `0x09` rows from connection 20
+at `17:12:23.6..17:13:04.3`, with live selected-account token rewrite and
+`--bap-push-cadence per-trigger`. This cadence emits only one queued row after
+each matching client selected-account `0x08` request, so it is a split-control
+for the previous burst and paced write-admission failures.
+
+The `from-40` run used:
+
+```text
+trigger=post-id-0x08-from-40
+cadence=per-trigger
+```
+
+The deterministic Tower launch flow completed with `status: ok`. The
+post-wait screenshot
+`.d1/runlogs/xander-state-window84-pertrigger-from40-20260618/current-after-activity-wait.png`
+showed the black loading screen/spinner.
+
+At `09:39:53.033`, the selected-account activity stream built the full
+84-packet plan for remote `127.0.0.1:58618`. The first push fired after live
+selected-account context `42`; the branch then supplied contexts `42..58`.
+The terminal row was the short kind-`0x15` selected-account request at context
+`58`:
+
+```text
+selected_account_request_kind=21 selected_account_declared_len=15
+selected_account_body_head=00000000ee01400811c9dc57ffffff
+selected_account_trailer=f5200900
+```
+
+The server sent exactly 17 token-rewritten rows and then the client
+disconnected normally from that activity session. There was no push write
+failure, no client read failure, and no Xander selector search hit:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=1739 ... #17:bap=0x9(selected-account)/len=21"
+push_index=17 push_count=84
+rg -c "bap push sent" .../xander-state-window84-pertrigger-from40-20260618/d1-server.log
+17
+```
+
+The `from-27` run lowered only the trigger:
+
+```text
+trigger=post-id-0x08-from-27
+cadence=per-trigger
+```
+
+The deterministic flow again completed with `status: ok`. The post-wait
+screenshot
+`.d1/runlogs/xander-state-window84-pertrigger-from27-20260618/current-after-activity-wait.png`
+showed `porpoise`.
+
+At `09:45:24.575`, the selected-account activity stream built the same full
+84-packet plan for remote `127.0.0.1:58669`. The first push fired after live
+selected-account context `29`; the branch then supplied contexts `29..45`.
+The terminal row was again the short kind-`0x15` selected-account request,
+this time at context `45`:
+
+```text
+selected_account_request_kind=21 selected_account_declared_len=15
+selected_account_body_head=00000000ee01400811c9dc57ffffff
+selected_account_trailer=f5200900
+```
+
+This run also sent exactly the first 17 token-rewritten rows and stopped before
+packet 18 could be emitted:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=1739 ... #17:bap=0x9(selected-account)/len=21"
+push_index=17 push_count=84
+rg -c "bap push sent" .../xander-state-window84-pertrigger-from27-20260618/d1-server.log
+17
+```
+
+Searching both per-trigger logs found no `bap push write failed`, no
+`bap client read failed`, and no selected-account request containing the
+unique Xander offer selector `0000c802000000000000`.
+
+Interpretation: one-row-per-request split cadence removes the broken-pipe
+boundary seen in the paced and burst all-84 attempts, but it still does not
+exercise packet 18. The live replay branch provides only 17 post-trigger
+selected-account request opportunities before the terminal short `0x15` path.
+The all-84 blocker is now replay-branch opportunity/timing, not just socket
+write admission. The next useful test should be early multi-row chunks, suffix
+isolation, or replay compatibility work that keeps or restores the captured
+selected-account request stream beyond the terminal short `0x15`.

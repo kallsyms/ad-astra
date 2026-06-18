@@ -503,6 +503,15 @@ dated `progress_logs/` entry.
   This makes the absence of `0x94b7` evidence stronger while also confirming
   that even observed `0x80801ab5` child kinds do not expose a direct
   parent-record-to-runtime copy rule.
+- A parent-reference contrast weakens direct-active-quest confidence for
+  `0x94b7` even though it strengthens the package-side Black Garden link. In
+  the current local extracts, observed active quest support tags
+  `0x80aa98b5`, `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98f3` are referenced
+  from flat-list parent `0x80aa9895/ref=0x80801b37`; `0x80aa972c` is
+  referenced from small parent `0x80aa9701/ref=0x8080080a`. The Black Garden
+  lead remains the three-record `0x80aa94b7` group under
+  `0x80aa94a3/ref=0x80801ab5`. Treat that as a materialization-path clue, not
+  as permission to keep pushing direct `0x94b7/0x188f` active-quest rows.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed

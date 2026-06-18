@@ -1444,3 +1444,64 @@ filtered record-word check still finds no distinctive parent-record fields
 copied into runtime row bodies or selected-reference slot/metadata values.
 This keeps `0x80aa94b7` as a package-side candidate that lacks observed
 materialized runtime state; it still does not provide a direct wire recipe.
+
+## Addendum: Observed Quest Parent-Class Contrast
+
+Rechecked whether observed active quest runtime kinds use the same
+`0x80801ab5` record-table parent class as the Black Garden package lead.
+
+Command over the local quest-analysis extracts:
+
+```sh
+python3 tools/scan_pkg_row_refs.py .d1/quest-analysis \
+  --target 0x80aa98f3 --target 0x80aa98b5 \
+  --target 0x80aa98ba --target 0x80aa98c1 \
+  --target 0x80aa972c --target 0x80aa9775 \
+  --target 0x80aa97c2 --target 0x80aa9887 \
+  --target 0x80aa94b7 --max-offsets 16
+```
+
+Output summary:
+
+- `0x80aa94b7` appears as a filename tag in the Black Garden child-row extracts
+  and as three payload references in
+  `80aa94a3_ref-80801ab5_type-10_subtype-00.bin`.
+- Observed active quest support tags `0x80aa98b5`, `0x80aa98ba`,
+  `0x80aa98c1`, and `0x80aa98f3` appear together in
+  `80aa9895_ref-80801b37_type-10_subtype-00.bin`, a flat-list parent rather
+  than the `0x80801ab5` record-table class.
+- `0x80aa972c` appears in
+  `80aa9701_ref-8080080a_type-10_subtype-00.bin`, not under
+  `0x80801ab5`.
+- In this extract set, `0x80aa9775`, `0x80aa97c2`, and `0x80aa9887` have
+  child rows but no parent-reference hits matching the Black Garden
+  `0x80801ab5` shape.
+
+Merged-row check:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-combined \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  --target 0x80aa98f3 --target 0x80aa98b5 \
+  --target 0x80aa98ba --target 0x80aa98c1 \
+  --target 0x80aa972c --target 0x80aa9775 \
+  --target 0x80aa97c2 --target 0x80aa9887 \
+  --target 0x80aa94b7 --max-offsets 16
+```
+
+This again finds `0x80aa94b7` referenced from
+`80aa94a3_ref-80801ab5_type-10_subtype-00.bin`, while observed active quest
+support rows appear as extracted child rows (`0x80aa9775`, `0x80aa97c2`,
+`0x80aa9887`, `0x80aa98ba`, `0x80aa98c1`, `0x80aa98f3`) without a matching
+`0x80801ab5` parent-table reference in that merged row set.
+
+Interpretation: this does not disprove `0x80aa94b7` as a Black Garden package
+row; it strengthens that package-side link. It does weaken the assumption that
+the low word `0x94b7` should be pushed directly as a selected-character active
+quest row. The package parent path for known active quest runtime rows in the
+current extracts is flat-list or other parent classes, while the Black Garden
+lead is a three-record entry in an `0x80801ab5` table. Future package work
+should follow the materialization path from that table to a selected-character
+active quest row, not repeat direct `0x94b7/0x188f` pushes.

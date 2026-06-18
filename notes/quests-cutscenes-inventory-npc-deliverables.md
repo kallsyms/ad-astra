@@ -200,10 +200,18 @@ dated `progress_logs/` entry.
   unique `0000c802000000000000` Xander selector; it continued through
   `0x2f`/large `0x25`/`0x0f` polling and then the terminal short kind `0x15`
   path, with the flow checkpoint still in ship/loading. This is another
-  early-timing packet-admission negative. The next Xander probe is the full
+  early-timing packet-admission negative.
+- Live Xander follow-up
+  `.d1/runlogs/xander-state-window84-burst-20260618/` attempted the full
   84-row conn-20 selected-account `0x09` slice, including non-`0x05`
-  setup/materializer rows, or a replay-compatibility path that reaches the
-  captured `post-id-0x08-52+` timing.
+  setup/materializer rows. The server built the 84-packet plan and sent the
+  first 30 token-rewritten rows, through the first two large kind-`0x18`
+  rows, then the client reset while packet 31 was being written. No
+  `0000c802000000000000` selector was observed and the final screen was
+  `porpoise`. Treat this as a partial-admission result for the 20ms burst,
+  not a semantic negative for the full 84-row state slice. The next Xander
+  probe is a paced or split all-84 replay, or a replay-compatibility path that
+  reaches the captured `post-id-0x08-52+` timing.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1191,8 +1199,9 @@ dated `progress_logs/` entry.
 - Current status: the Xander candidate row set and materializer are
   packet-admitted, but the visible quest-marker state remains unproven. The
   strict 17-row and broader 61-row kind-`0x05` lookbacks are now both live
-  early-timing negatives. The next useful probe is the full 84-row conn-20
-  `0x09` slice from `17:12:23.6..17:13:04.3`, including non-`0x05`
-  setup/materializer rows. A captured-timing replay path that reaches the real
-  `post-id-0x08-52+` selector region remains better than early lowered-trigger
-  injection.
+  early-timing negatives. The first full 84-row conn-20 attempt was only a
+  partial admission test: the 20ms burst sent 30 of 84 rows, then the client
+  reset on packet 31. The next useful probe is a paced or split all-84 replay
+  of the `17:12:23.6..17:13:04.3` slice. A captured-timing replay path that
+  reaches the real `post-id-0x08-52+` selector region remains better than
+  early lowered-trigger injection.

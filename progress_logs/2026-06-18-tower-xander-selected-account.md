@@ -1192,3 +1192,63 @@ same `17:12:23.6..17:13:04.3` window, including the large non-`0x05`
 setup/materializer rows. A captured-timing replay path that reaches the real
 `post-id-0x08-52+` selector region remains the cleaner control if replay
 compatibility can be improved.
+
+## Addendum: Full 84-Row Burst Probe Partial Admission
+
+Live run directory:
+`.d1/runlogs/xander-state-window84-burst-20260618/`.
+
+This wrapper-managed run attempted the full connection-20 selected-account
+`0x09` response slice from `17:12:23.6..17:13:04.3`, including both the 61
+kind-`0x05` rows already tested and the non-`0x05` setup/materializer rows.
+The extraction command was:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --summary
+```
+
+Result:
+
+- 84 selected-account `0x09` rows, total payload bytes `18813`.
+- The bundle includes 61 kind-`0x05` rows plus setup/materializer rows:
+  kind `0x01`, `0x02`, `0x0b`, `0x17`, `0x18`, `0x1b`, `0x1d`, and `0x2a`.
+- The first row is `17:12:23.656`, frame `77188`, ctx `139`, kind `0x0b`,
+  payload len `1739`; the last row is `17:13:04.261`, frame `79684`,
+  ctx `222`, kind `0x05`, payload len `79`.
+
+The live run used the same corrected wrapper shape as the 61-row test, with
+selected-account token rewriting, trigger `post-id-0x08-from-40`, burst cadence,
+and `--bap-push-delay 20ms`. The deterministic input flow
+`tools/input_examples/select_titan_tower_launch_panel.yml` completed with
+`status: ok`.
+
+At `09:10:03.868`, the server built the 84-packet push plan. It sent only the
+first 30 token-rewritten rows before the selected-account connection reset:
+
+```text
+1739, 19, 209, 21, 19, 1614, 131, 1723, 1722, 19, 319, 22, 57, 34, 19, 218, 21, 82, 1793, 57, 39, 319, 22, 76, 21, 103, 57, 1555, 112, 1555
+```
+
+Packet 31 was the next payload-len-`1555` row, captured at frame `77364`,
+ctx `169`, kind `0x18`. The write failed with:
+
+```text
+write tcp 127.0.0.1:30001->127.0.0.1:58184: write: broken pipe
+```
+
+The client then reset the connection. The session summary lists the first 30
+sent rows and `push_count=84`; `rg -c "bap push sent"` also reports `30`.
+
+Post-push checks found no selected-account request containing
+`0000c802000000000000`. The final screenshot
+`.d1/runlogs/xander-state-window84-burst-20260618/current-after-push-window.png`
+shows `porpoise`.
+
+Interpretation: this is a partial packet-admission boundary for the unpaced
+all-84 burst, not a semantic negative for the full selected-account slice. The
+next useful all-84 test should either pace the rows substantially, split the
+bundle at the captured frame groups, or use a replay-compatibility path that
+reaches the captured `post-id-0x08-52+` selector timing before injecting.

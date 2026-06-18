@@ -183,6 +183,16 @@ dated `progress_logs/` entry.
   contains 84 `0x09` rows (`18813` payload bytes), including a kind-`0x05`
   len-`1597` row, large `0x0b` materializers, and 61 total kind-`0x05` state
   rows.
+- Live Xander follow-up
+  `.d1/runlogs/xander-state-window17-pertrigger-20260618/` has now tested the
+  strict 17-row kind-`0x05` lookback. The server sent all 17 token-rewritten
+  selected-account `0x09` rows (`push_index=17`, `push_count=17`), including
+  the omitted frame `79226` row, but the client did not emit the unique
+  `0000c802000000000000` Xander offer selector. Screenshots remained in
+  ship/loading and then `porpoise`, so this is a packet-admission negative for
+  visible Xander affordance proof at early replay timing. The next Xander
+  probes are the broader conn-20 slices: 61 kind-`0x05` rows, then all 84
+  selected-account `0x09` rows if needed.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1153,10 +1163,24 @@ dated `progress_logs/` entry.
   17 rows from `17:12:56.9..17:13:04.3`, and the broader conn-20 pre-Xander
   response slice is 84 selected-account `0x09` rows from
   `17:12:23.6..17:13:04.3`.
+- The strict 17-row lookback has also been live-tested. Run
+  `.d1/runlogs/xander-state-window17-pertrigger-20260618/` used
+  `post-id-0x08-from-40`, `per-trigger`, selected-account token rewriting, and
+  the same title-to-Tower-launch input flow. It sent all 17 selected-account
+  `0x09`/kind-`0x05` rows from `17:12:56.9..17:13:04.3`, including frame
+  `79226`/ctx `206`; the activity session summary reports
+  `push_index=17 push_count=17`.
+- The 17-row run did not make the client choose the Xander branch. A targeted
+  selected-account request search found no `0000c802000000000000` selector;
+  after the injected rows the client continued kind `0x0f` polling through
+  context `68`, sent only the terminal short kind `0x15`, body `000000`,
+  trailer `00ee0000`, and later showed `porpoise`. The flow checkpoint stayed
+  in ship/loading, so this is a negative for visible-affordance proof at early
+  replay timing, not a negative for selected-account world state generally.
 - Current status: the Xander candidate row set and materializer are
-  packet-admitted, but the visible quest-marker state remains unproven. The next
-  useful probes are now exact: first replay the 17-row kind-`0x05` strict
-  lookback, then the 61-row kind-`0x05` conn-20 pre-Xander slice, then the full
-  84-row conn-20 `0x09` slice if needed. A captured-timing replay path that
-  reaches the real `post-id-0x08-52+` selector region remains better than early
-  lowered-trigger injection.
+  packet-admitted, but the visible quest-marker state remains unproven. The
+  strict 17-row kind-`0x05` lookback is now also a live early-timing negative.
+  The next useful probes are the broader 61-row kind-`0x05` conn-20
+  pre-Xander slice, then the full 84-row conn-20 `0x09` slice if needed. A
+  captured-timing replay path that reaches the real `post-id-0x08-52+`
+  selector region remains better than early lowered-trigger injection.

@@ -1047,3 +1047,74 @@ offline-defined live probes are therefore:
    `17:12:23.6`, first as the 61 kind-`0x05` rows and then, if needed, as all
    84 selected-account `0x09` rows including the large setup/materializer
    responses.
+
+## Addendum: Strict 17-Row Pre-Selector Window Probe
+
+Live run directory:
+`.d1/runlogs/xander-state-window17-pertrigger-20260618/`.
+
+This wrapper-managed run used the default RPCS3 Destiny boot target
+`%RPCS3_GAMEID%:NPUB31202` on the custom RPCS3 build, with no marker-specific
+EBOOT selected. The first wrapper attempt failed while binding privileged DNS
+port `53`; the valid run used `--dns-port 1053`, `--stun-listen-ip 127.0.0.2`,
+`--activity-state-udp-endpoint none`, `--compat-profile tower-20260605-flags`,
+trigger `post-id-0x08-from-40`, cadence `per-trigger`, and
+`--bap-push-rewrite-selected-account-token`.
+
+The exact push bundle came from:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --join
+```
+
+The corresponding summary command reports 17 selected-account `0x09`/kind
+`0x05` rows and `1218` total payload bytes. This run therefore included the
+previously omitted strict-lookback first row:
+
+- `17:12:56.953`, frame `79226`, ctx `206`, payload len `97`, body len `80`,
+  tail `00000000a5060000d0d0`.
+
+The deterministic input flow
+`tools/input_examples/select_titan_tower_launch_panel.yml` completed with
+`status: ok`; the flow's final checkpoint
+`.d1/runlogs/xander-state-window17-pertrigger-20260618/flow-select-titan-tower/036-screenshot.png`
+shows the normal ship/loading scene.
+
+The activity selected-account stream sent the whole 17-row plan. The push lines
+are `421`, `429`, `436`, `441`, `445`, `453`, `457`, `465`, `469`, `473`,
+`481`, `486`, `494`, `498`, `502`, `510`, and `514` in `d1-server.log`. Every
+push has `selected_account_token_rewritten=true`; the payload lengths are:
+
+```text
+97, 57, 76, 79, 57, 62, 57, 76, 79, 91, 57, 57, 71, 76, 83, 64, 79
+```
+
+The activity session summary at log line `570` reports:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=97 #2:bap=0x9(selected-account)/len=57 #3:bap=0x9(selected-account)/len=76 #4:bap=0x9(selected-account)/len=79 #5:bap=0x9(selected-account)/len=57 #6:bap=0x9(selected-account)/len=62 #7:bap=0x9(selected-account)/len=57 #8:bap=0x9(selected-account)/len=76 #9:bap=0x9(selected-account)/len=79 #10:bap=0x9(selected-account)/len=91 #11:bap=0x9(selected-account)/len=57 #12:bap=0x9(selected-account)/len=57 #13:bap=0x9(selected-account)/len=71 #14:bap=0x9(selected-account)/len=76 #15:bap=0x9(selected-account)/len=83 #16:bap=0x9(selected-account)/len=64 #17:bap=0x9(selected-account)/len=79" push_index=17 push_count=17
+```
+
+Post-push checks:
+
+- targeted search found no selected-account request carrying
+  `0000c802000000000000`;
+- after the injected rows, the activity stream continued kind `0x0f` polling
+  through context `68`, then sent only the terminal short kind `0x15`, body
+  `000000`, trailer `00ee0000`;
+- the main connection later emitted application-wrapper/report payloads and
+  disconnected;
+- the latest screenshot `.d1/screenshots/rpcs3-20260618-084957.png` shows
+  `porpoise`, not Tower or a vendor UI.
+
+Interpretation: the exact strict 17-row kind-`0x05` pre-Xander lookback is now
+packet-admitted with live token rewrite, but it is still a negative for
+visible Xander affordance proof at this early replay timing. The next useful
+live probes are the already-defined broader conn-`20` slices: first the 61
+kind-`0x05` rows from `17:12:23.6..17:13:04.3`, then all 84 selected-account
+`0x09` rows from the same window if needed. A captured-timing path that reaches
+the real `post-id-0x08-52+` selector region remains the cleaner control if
+selected-account replay compatibility can be improved.

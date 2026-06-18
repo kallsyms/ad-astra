@@ -12,9 +12,8 @@ import (
 )
 
 const (
-	towerSoloGoldFixtureSource          = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	activityStateFixtureSource          = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
-	cosmodromeFirstMissionFixtureSource = "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl"
+	towerSoloGoldFixtureSource = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	activityStateFixtureSource = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
 
 	SAFixtureTowerSoloSetup          = "tower-solo-gold-selected-account-setup"
 	SAFixtureTowerSoloHeartbeatOne   = "tower-solo-gold-selected-account-heartbeat-1"
@@ -47,38 +46,20 @@ const (
 	SAFixtureTowerSoloKind06_42      = "tower-solo-gold-selected-account-kind-06-42"
 	SAFixtureTowerSoloKind06_45      = "tower-solo-gold-selected-account-kind-06-45"
 
-	SAFixtureCosmodromeSetup        = "cosmodrome-first-mission-selected-account-setup"
-	SAFixtureCosmodromeHeartbeatOne = "cosmodrome-first-mission-selected-account-heartbeat-1"
-	SAFixtureCosmodromeHeartbeatTwo = "cosmodrome-first-mission-selected-account-heartbeat-2"
-	SAFixtureCosmodromeAuthUpdate3  = "cosmodrome-first-mission-selected-account-authoritative-update-3"
-	SAFixtureCosmodromeAuthUpdate4  = "cosmodrome-first-mission-selected-account-authoritative-update-4"
-	SAFixtureCosmodromeKind20One    = "cosmodrome-first-mission-selected-account-kind-20-1"
-	SAFixtureCosmodromeAuthUpdate7  = "cosmodrome-first-mission-selected-account-authoritative-update-7"
-	SAFixtureCosmodromeAuthUpdate9  = "cosmodrome-first-mission-selected-account-authoritative-update-9"
-	SAFixtureCosmodromeKeepaliveOne = "cosmodrome-first-mission-selected-account-keepalive-1"
+	GeneratedFixtureTowerSoloProfileGate = "tower-solo-gold-generated-0x01f7-profile-gate"
+	GeneratedFixtureTowerSoloRoster      = "tower-solo-gold-generated-0x00ce-roster"
+	GeneratedFixtureTowerSoloSummary     = "tower-solo-gold-generated-0x00cd-summary"
+	GeneratedFixtureTowerSoloSummary2    = "tower-solo-gold-generated-0x00cd-summary-2"
+	GeneratedFixtureTowerSolo02BEFirst   = "tower-solo-gold-generated-0x02be-first"
+	GeneratedFixtureTowerSolo02BESecond  = "tower-solo-gold-generated-0x02be-second"
+	GeneratedFixtureTowerSolo02BEThird   = "tower-solo-gold-generated-0x02be-third"
+	GeneratedFixtureTowerSolo0068        = "tower-solo-gold-generated-0x0068-director"
+	GeneratedFixtureCreateEmptyRoster    = "create-warlock-generated-0x00ce-empty-roster"
+	GeneratedFixtureCreateRoster         = "create-warlock-generated-0x00ce-roster"
+	GeneratedFixtureCreateSummary        = "create-warlock-generated-0x00cd-summary"
+	GeneratedFixtureWarlockRoster        = "warlock-generated-0x00ce-roster"
 
-	GeneratedFixtureTowerSoloProfileGate      = "tower-solo-gold-generated-0x01f7-profile-gate"
-	GeneratedFixtureTowerSoloRoster           = "tower-solo-gold-generated-0x00ce-roster"
-	GeneratedFixtureTowerSoloSummary          = "tower-solo-gold-generated-0x00cd-summary"
-	GeneratedFixtureTowerSoloSummary2         = "tower-solo-gold-generated-0x00cd-summary-2"
-	GeneratedFixtureTowerSolo02BEFirst        = "tower-solo-gold-generated-0x02be-first"
-	GeneratedFixtureTowerSolo02BESecond       = "tower-solo-gold-generated-0x02be-second"
-	GeneratedFixtureTowerSolo02BEThird        = "tower-solo-gold-generated-0x02be-third"
-	GeneratedFixtureTowerSolo0068             = "tower-solo-gold-generated-0x0068-director"
-	GeneratedFixtureCosmodromeProfileGate     = "cosmodrome-first-mission-generated-0x01f7-profile-gate"
-	GeneratedFixtureCosmodromeRoster          = "cosmodrome-first-mission-generated-0x00ce-roster"
-	GeneratedFixtureCosmodromeSelectCharacter = "cosmodrome-first-mission-generated-0x01f8-selected-character"
-	GeneratedFixtureCosmodromePreDirector02BE = "cosmodrome-first-mission-generated-0x02be-pre-director"
-	GeneratedFixtureCosmodrome0069            = "cosmodrome-first-mission-generated-0x0069"
-	GeneratedFixtureCosmodromeSummary         = "cosmodrome-first-mission-generated-0x00cd-summary"
-	GeneratedFixtureCosmodrome0068            = "cosmodrome-first-mission-generated-0x0068-director"
-	GeneratedFixtureCreateEmptyRoster         = "create-warlock-generated-0x00ce-empty-roster"
-	GeneratedFixtureCreateRoster              = "create-warlock-generated-0x00ce-roster"
-	GeneratedFixtureCreateSummary             = "create-warlock-generated-0x00cd-summary"
-	GeneratedFixtureWarlockRoster             = "warlock-generated-0x00ce-roster"
-
-	DirectorFixtureTowerSoloSubtype4         = "tower-solo-gold-director-subtype-4-selection"
-	DirectorFixtureCosmodromeInitialSubtype4 = "cosmodrome-first-mission-director-subtype-4-selection"
+	DirectorFixtureTowerSoloSubtype4 = "tower-solo-gold-director-subtype-4-selection"
 
 	RetailPrefaceFixtureTowerSoloGold = "tower-solo-gold-retail-preface-0x1f"
 
@@ -198,15 +179,6 @@ var selectedAccountFixtureDefs = map[string]selectedAccountBurstDef{
 	SAFixtureTowerSoloKind06_37:      {name: SAFixtureTowerSoloKind06_37, source: towerSoloGoldFixtureSource, conn: 0, context: 68},
 	SAFixtureTowerSoloKind06_42:      {name: SAFixtureTowerSoloKind06_42, source: towerSoloGoldFixtureSource, conn: 0, context: 75},
 	SAFixtureTowerSoloKind06_45:      {name: SAFixtureTowerSoloKind06_45, source: towerSoloGoldFixtureSource, conn: 0, context: 79},
-	SAFixtureCosmodromeSetup:         {name: SAFixtureCosmodromeSetup, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 3},
-	SAFixtureCosmodromeHeartbeatOne:  {name: SAFixtureCosmodromeHeartbeatOne, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 5},
-	SAFixtureCosmodromeHeartbeatTwo:  {name: SAFixtureCosmodromeHeartbeatTwo, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 7},
-	SAFixtureCosmodromeAuthUpdate3:   {name: SAFixtureCosmodromeAuthUpdate3, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 12},
-	SAFixtureCosmodromeAuthUpdate4:   {name: SAFixtureCosmodromeAuthUpdate4, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 14},
-	SAFixtureCosmodromeKind20One:     {name: SAFixtureCosmodromeKind20One, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 19},
-	SAFixtureCosmodromeAuthUpdate7:   {name: SAFixtureCosmodromeAuthUpdate7, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 22},
-	SAFixtureCosmodromeAuthUpdate9:   {name: SAFixtureCosmodromeAuthUpdate9, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 27},
-	SAFixtureCosmodromeKeepaliveOne:  {name: SAFixtureCosmodromeKeepaliveOne, source: cosmodromeFirstMissionFixtureSource, conn: 0, context: 16},
 }
 
 type selectedAccountFixtureKey struct {
@@ -322,16 +294,6 @@ var generatedResponseFixtureDefs = map[generatedResponseFixtureKey]generatedResp
 	{token: 0x0068, ordinal: 1}: {name: GeneratedFixtureTowerSolo0068, source: towerSoloGoldFixtureSource, frameOrder: 214, token: 0x0068, ordinal: 1},
 }
 
-var cosmodromeGeneratedResponseFixtureDefs = map[generatedResponseFixtureKey]generatedResponseDef{
-	{token: 0x01f7, ordinal: 1}: {name: GeneratedFixtureCosmodromeProfileGate, source: cosmodromeFirstMissionFixtureSource, frameOrder: 364, token: 0x01f7, ordinal: 1},
-	{token: 0x00ce, ordinal: 1}: {name: GeneratedFixtureCosmodromeRoster, source: cosmodromeFirstMissionFixtureSource, frameOrder: 366, token: 0x00ce, ordinal: 1},
-	{token: 0x01f8, ordinal: 1}: {name: GeneratedFixtureCosmodromeSelectCharacter, source: cosmodromeFirstMissionFixtureSource, frameOrder: 423, token: 0x01f8, ordinal: 1},
-	{token: 0x02be, ordinal: 1}: {name: GeneratedFixtureCosmodromePreDirector02BE, source: cosmodromeFirstMissionFixtureSource, frameOrder: 435, token: 0x02be, ordinal: 1},
-	{token: 0x0069, ordinal: 1}: {name: GeneratedFixtureCosmodrome0069, source: cosmodromeFirstMissionFixtureSource, frameOrder: 442, token: 0x0069, ordinal: 1},
-	{token: 0x00cd, ordinal: 1}: {name: GeneratedFixtureCosmodromeSummary, source: cosmodromeFirstMissionFixtureSource, frameOrder: 446, token: 0x00cd, ordinal: 1},
-	{token: 0x0068, ordinal: 1}: {name: GeneratedFixtureCosmodrome0068, source: cosmodromeFirstMissionFixtureSource, frameOrder: 454, token: 0x0068, ordinal: 1},
-}
-
 var retailPrefaceFixtureDefs = map[string]retailPrefaceDef{
 	RetailPrefaceFixtureTowerSoloGold: {
 		name:       RetailPrefaceFixtureTowerSoloGold,
@@ -345,12 +307,6 @@ var directorActivityStatusFixtureDefs = map[string]directorActivityStatusFixture
 		name:       DirectorFixtureTowerSoloSubtype4,
 		source:     towerSoloGoldFixtureSource,
 		frameOrder: 227,
-		subtype:    DirectorActivitySubtypeDirectorSelection,
-	},
-	DirectorFixtureCosmodromeInitialSubtype4: {
-		name:       DirectorFixtureCosmodromeInitialSubtype4,
-		source:     cosmodromeFirstMissionFixtureSource,
-		frameOrder: 459,
 		subtype:    DirectorActivitySubtypeDirectorSelection,
 	},
 }
@@ -1269,20 +1225,6 @@ func LoadGeneratedResponseFixtureForOrdinal(token uint16, ordinal int) (Generate
 		ordinal = 1
 	}
 	def, ok := generatedResponseFixtureDefs[generatedResponseFixtureKey{token: token, ordinal: ordinal}]
-	if !ok {
-		return GeneratedResponseFixture{}, false, nil
-	}
-	return loadGeneratedResponseFixtureDef(def)
-}
-
-func LoadGeneratedResponseFixtureForProfile(profile string, token uint16, ordinal int) (GeneratedResponseFixture, bool, error) {
-	if normalizeDestinationProfile(profile) != destinationProfileCosmodrome {
-		return LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
-	}
-	if ordinal < 1 {
-		ordinal = 1
-	}
-	def, ok := cosmodromeGeneratedResponseFixtureDefs[generatedResponseFixtureKey{token: token, ordinal: ordinal}]
 	if !ok {
 		return GeneratedResponseFixture{}, false, nil
 	}

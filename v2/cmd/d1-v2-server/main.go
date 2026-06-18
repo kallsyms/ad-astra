@@ -36,8 +36,6 @@ func main() {
 	fs.StringVar(&cfg.ContentBaseURL, "content-base-url", "", "override retail content base URL advertised by SignOn")
 	fs.StringVar(&cfg.ContentPath, "content-path", "", "override retail content manifest path advertised by SignOn")
 	fs.StringVar(&cfg.PackageDir, "package-dir", "", "Destiny package directory for manifest synthesis")
-	fs.StringVar(&cfg.DestinationProfile, "destination-profile", os.Getenv("D1_V2_DESTINATION_PROFILE"), "destination profile for director/activity fixtures: tower or cosmodrome")
-	fs.StringVar(&cfg.DestinationUnlocks, "destination-unlocks", os.Getenv("D1_V2_DESTINATION_UNLOCKS"), "diagnostic destination unlock resource rows: all, routebits4c4e, routebits4d4f, or none")
 	fs.BoolVar(&cfg.HTTPSCleartextOK, "https-accept-cleartext", false, "diagnostic: accept cleartext HTTP on HTTPS listener")
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		os.Exit(2)

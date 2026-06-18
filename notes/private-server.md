@@ -89,18 +89,6 @@ Current reference inputs:
 - packet map/current RE: `notes/bap-packet-map.md`
 - schema bitstream: `notes/bap-schema-bitstream.md`
 
-The v2 server has an explicit `-destination-profile cosmodrome` mode for
-non-Tower validation. The current implementation uses the May 28 first-mission
-capture `captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl`
-for Cosmodrome bootstrap, selected-character, pre-director, director, handoff,
-and early activity fixtures. RPCS3 verification on 2026-06-14 reached the
-first-mission cinematic and then opened the separate activity BAP connection on
-`127.0.0.1:30001`; this proves the v2 path is no longer hard-coded only to
-Tower. The strongest patched-ELF verification still ends in `baboon` after the
-activity selected-account stream closes, so the remaining Cosmodrome blocker is
-activity-session `0x08/0x09` row coverage/state generation, not main-session
-destination selection or `0x10/0x11` handoff.
-
 `titan-light8` replays the May 29 hardware capture where the Titan is level 2,
 light level 8, and the first-run cinematics are already marked played. The
 checked-in replay uses the known-good May 27 clear BAP preface/login records

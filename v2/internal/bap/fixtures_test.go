@@ -24,12 +24,6 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 
 	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
-		if strings.HasPrefix(name, "cosmodrome-first-mission-") {
-			if def.source != cosmodromeFirstMissionFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.source, cosmodromeFirstMissionFixtureSource)
-			}
-			continue
-		}
 		assertGoldSource(name, def.source)
 	}
 	for _, def := range generatedResponseFixtureDefs {
@@ -39,12 +33,6 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
-		if strings.HasPrefix(name, "cosmodrome-first-mission-") {
-			if def.source != cosmodromeFirstMissionFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.source, cosmodromeFirstMissionFixtureSource)
-			}
-			continue
-		}
 		assertGoldSource(name, def.source)
 	}
 	assertGoldSource(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource)
@@ -53,48 +41,6 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		if strings.HasPrefix(name, "create-warlock-") {
 			if def.sourcePath != createCharacterFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, createCharacterFixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "cosmodrome-first-mission-") {
-			if def.sourcePath != cosmodromeFirstMissionFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, cosmodromeFirstMissionFixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "may29-level2-") {
-			if def.sourcePath != may29Level2FixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, may29Level2FixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "may29-light8-") {
-			if def.sourcePath != may29Light8FixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, may29Light8FixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "hardware-20260609-") {
-			if def.sourcePath != fallbackCharacterInventoryFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, fallbackCharacterInventoryFixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "hardware-20260604-tower-postmaster-") {
-			if def.sourcePath != jun04TowerPostmasterFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, jun04TowerPostmasterFixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "moon-unlocked-") {
-			if def.sourcePath != moonUnlockedFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonUnlockedFixtureSource)
-			}
-			continue
-		}
-		if strings.HasPrefix(name, "moon-unlock-transition-") {
-			if def.sourcePath != moonUnlockTransitionFixtureSource {
-				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonUnlockTransitionFixtureSource)
 			}
 			continue
 		}
@@ -107,48 +53,11 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 	}
 }
 
-func TestLoadCosmodromeRouteCounterFixture(t *testing.T) {
-	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureCosmodromeRouteCounter100000)
-	if err != nil {
-		t.Fatalf("LoadNamedResourceFixture: %v", err)
-	}
-	if !ok {
-		t.Fatal("route counter fixture unavailable")
-	}
-	if fixture.Context != 21 || fixture.FrameOrder != 972 {
-		t.Fatalf("fixture context/frame = %d/%d, want 21/972", fixture.Context, fixture.FrameOrder)
-	}
-	if len(fixture.Payload) != 61 {
-		t.Fatalf("fixture payload len = %d, want 61", len(fixture.Payload))
-	}
-	if len(fixture.List.Parents) != 1 {
-		t.Fatalf("parent count = %d, want 1", len(fixture.List.Parents))
-	}
-	parent := fixture.List.Parents[0]
-	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x4e {
-		t.Fatalf("parent = type %d key 0x%016x seq 0x%x", parent.Type, parent.Key, parent.Sequence)
-	}
-	if len(parent.Children) != 1 {
-		t.Fatalf("child count = %d, want 1", len(parent.Children))
-	}
-	child := parent.Children[0]
-	if child.Token != BAP7BTokenAccountContainer || child.Key != defaultAccountParentKey {
-		t.Fatalf("child token/key = 0x%08x/0x%016x", child.Token, child.Key)
-	}
-	wantBody, err := hex.DecodeString("0680080000000040000000000000000000000000")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(child.Body, wantBody) {
-		t.Fatalf("child body = %x, want %x", child.Body, wantBody)
-	}
-}
-
 func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 	found := make(map[SelectedAccountKind]int)
 	for name, def := range selectedAccountFixtureDefs {
-		if def.source != towerSoloGoldFixtureSource && def.source != cosmodromeFirstMissionFixtureSource {
-			t.Fatalf("%s source = %q, want Tower or Cosmodrome fixture source", name, def.source)
+		if def.source != towerSoloGoldFixtureSource {
+			t.Fatalf("%s source = %q, want %q", name, def.source, towerSoloGoldFixtureSource)
 		}
 		fixture, ok, err := LoadSelectedAccountBurstFixture(name)
 		if err != nil {

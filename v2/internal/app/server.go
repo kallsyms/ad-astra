@@ -32,26 +32,24 @@ import (
 )
 
 type Config struct {
-	DBPath             string
-	HTTPAddr           string
-	HTTPSAddr          string
-	CertFile           string
-	KeyFile            string
-	BAPMainAddr        string
-	BAPActivityAddr    string
-	STUNAddrs          string
-	WorldUDPAddrs      string
-	TraceDir           string
-	Seed               string
-	ServiceLocator     string
-	ContentManifest    string
-	ContentBaseURL     string
-	ContentPath        string
-	PackageDir         string
-	ContentVersion     string
-	DestinationProfile string
-	DestinationUnlocks string
-	HTTPSCleartextOK   bool
+	DBPath           string
+	HTTPAddr         string
+	HTTPSAddr        string
+	CertFile         string
+	KeyFile          string
+	BAPMainAddr      string
+	BAPActivityAddr  string
+	STUNAddrs        string
+	WorldUDPAddrs    string
+	TraceDir         string
+	Seed             string
+	ServiceLocator   string
+	ContentManifest  string
+	ContentBaseURL   string
+	ContentPath      string
+	PackageDir       string
+	ContentVersion   string
+	HTTPSCleartextOK bool
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -194,16 +192,14 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Addr:               cfg.BAPMainAddr,
-				Role:               "main",
-				ActivityEndpoint:   cfg.BAPActivityAddr,
-				WorldEndpoint:      worldEndpoint,
-				ServiceLocator:     cfg.ServiceLocator,
-				DestinationProfile: cfg.DestinationProfile,
-				DestinationUnlocks: cfg.DestinationUnlocks,
-				Store:              store,
-				Registry:           registry,
-				Tracer:             tracer,
+				Addr:             cfg.BAPMainAddr,
+				Role:             "main",
+				ActivityEndpoint: cfg.BAPActivityAddr,
+				WorldEndpoint:    worldEndpoint,
+				ServiceLocator:   cfg.ServiceLocator,
+				Store:            store,
+				Registry:         registry,
+				Tracer:           tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
 			}
@@ -214,16 +210,14 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Addr:               cfg.BAPActivityAddr,
-				Role:               "activity",
-				ActivityEndpoint:   cfg.BAPActivityAddr,
-				WorldEndpoint:      worldEndpoint,
-				ServiceLocator:     cfg.ServiceLocator,
-				DestinationProfile: cfg.DestinationProfile,
-				DestinationUnlocks: cfg.DestinationUnlocks,
-				Store:              store,
-				Registry:           registry,
-				Tracer:             tracer,
+				Addr:             cfg.BAPActivityAddr,
+				Role:             "activity",
+				ActivityEndpoint: cfg.BAPActivityAddr,
+				WorldEndpoint:    worldEndpoint,
+				ServiceLocator:   cfg.ServiceLocator,
+				Store:            store,
+				Registry:         registry,
+				Tracer:           tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)
 			}

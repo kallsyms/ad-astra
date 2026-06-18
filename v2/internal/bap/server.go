@@ -29,17 +29,15 @@ const (
 )
 
 type Server struct {
-	Addr               string
-	Role               string
-	ActivityEndpoint   string
-	WorldEndpoint      string
-	ServiceLocator     string
-	DestinationProfile string
-	DestinationUnlocks string
-	Store              *db.Store
-	Registry           *Registry
-	Tracer             *FrameTracer
-	MaxFrameBody       int
+	Addr             string
+	Role             string
+	ActivityEndpoint string
+	WorldEndpoint    string
+	ServiceLocator   string
+	Store            *db.Store
+	Registry         *Registry
+	Tracer           *FrameTracer
+	MaxFrameBody     int
 }
 
 type outboundMessage struct {
@@ -88,15 +86,12 @@ type Session struct {
 	ackGateResourcesSent           bool
 	directorResourcePushed         bool
 	postDirector02BEMapResources   bool
-	postDirector02BECount          int
 	activityPrepResourcesPushed    bool
-	destinationProfile             string
 	pendingDirectorStatus20        bool
 	pendingDirectorStatus20Context uint32
 	pendingDirector0068            bool
 	pendingDirector0068Context     uint32
 	pendingDirector0068Ordinal     int
-	destinationUnlocksSent         bool
 	createFlowActive               bool
 	pendingCreateRoster            bool
 	createdCharacterID             string
@@ -253,7 +248,6 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		nextAppSequence:      1,
 		generatedTokenCounts: make(map[uint16]int),
 		selectedKindCounts:   make(map[SelectedAccountKind]int),
-		destinationProfile:   normalizeDestinationProfile(s.DestinationProfile),
 	}
 	if s.Tracer != nil {
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
@@ -623,11 +617,23 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if s.role != "main" || !bytes.Equal(plain.Payload, bootstrapResourceGatePayload) || !s.consumeBootstrapResourcePush() {
 		return nil
 	}
-	messages, err := s.resourceFixtureMessages(bootstrapResourceFixtureForProfile(s.currentDestinationProfile()))
+	fixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
 	if err != nil {
+		slog.Warn("v2 bootstrap resource fixture load failed",
+			"session_id", s.id,
+			"fixture", BootstrapResourceFixtureName,
+			"err", err,
+		)
 		return nil
 	}
-	return s.enqueueBatch(ctx, messages)
+	if !ok {
+		slog.Warn("v2 bootstrap resource fixture unavailable",
+			"session_id", s.id,
+			"fixture", BootstrapResourceFixtureName,
+		)
+		return nil
+	}
+	return s.sendEncrypted(ctx, MsgResourceList, fixture.Context, fixture.Payload)
 }
 
 func (s *Session) consumeBootstrapResourcePush() bool {
@@ -655,16 +661,8 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 				if err := s.selectCharacterByRuntimeKey(ctx, req.CharacterKey); err != nil {
 					return err
 				}
-				if s.currentDestinationProfile() != destinationProfileCosmodrome {
-					if err := s.pushCharacterInventory(ctx); err != nil {
-						return err
-					}
-					if err := s.pushConfiguredDestinationUnlockResources(ctx); err != nil {
-						return err
-					}
-					if err := s.sendConfiguredInitResourceFixtures(ctx, "after-select"); err != nil {
-						return err
-					}
+				if err := s.pushCharacterInventory(ctx); err != nil {
+					return err
 				}
 			}
 		case GeneratedTokenEquipItem:
@@ -691,21 +689,17 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	if handled, err := s.handleCreateFlowGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
-	if handled, err := s.handleDestinationProfileGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
-		return err
-	}
 
 	switch token {
 	case 0x02be:
-		if batch := s.nextPostDirector02BEBatch(); batch > 0 {
-			return s.sendPostDirector02BE(ctx, plain.Context, batch)
+		if sendResources, repeatStatus := s.consumePostDirector02BEState(); sendResources {
+			return s.sendPostDirector02BE(ctx, plain.Context)
+		} else if repeatStatus {
+			return s.sendGeneratedCompletion(ctx, token, 3, plain.Context)
 		}
 		switch ordinal {
 		case 1:
 			if err := s.sendResourceFixtures(ctx, ResourceFixtureTowerSolo02BEFirst); err != nil {
-				return err
-			}
-			if err := s.sendConfiguredInitResourceFixtures(ctx, "after-02be-first"); err != nil {
 				return err
 			}
 		case 2:
@@ -797,24 +791,6 @@ func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, o
 	return false, nil
 }
 
-func (s *Session) handleDestinationProfileGenerated(ctx context.Context, token uint16, ordinal int, context uint32) (bool, error) {
-	if s.currentDestinationProfile() != destinationProfileCosmodrome || ordinal != 1 {
-		return false, nil
-	}
-	switch token {
-	case 0x01f8:
-		return true, s.sendProfileResourceAndCompletion(ctx, ResourceFixtureCosmodromeSelectCharacter, token, context)
-	case 0x02be:
-		return true, s.sendProfileResourceAndCompletion(ctx, ResourceFixtureCosmodromePreDirector02BE, token, context)
-	case 0x0069:
-		return true, s.sendProfileResourceAndCompletion(ctx, ResourceFixtureCosmodrome0069, token, context)
-	case 0x0068:
-		return true, s.sendProfileResourceAndCompletion(ctx, ResourceFixtureCosmodrome0068, token, context)
-	default:
-		return false, nil
-	}
-}
-
 func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
 	if s.server == nil || s.server.Store == nil {
 		return false
@@ -827,46 +803,15 @@ func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
 	return len(characters) == 0
 }
 
-func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32, batchIndex int) error {
-	profile := s.currentDestinationProfile()
-	if profile == destinationProfileCosmodrome && batchIndex == 1 {
-		immediate, err := s.resourceFixtureMessages(ResourceFixtureCosmodromePostDirectorImmediate)
-		if err != nil {
-			return err
-		}
-		completion, err := s.generatedCompletionForResourceFixture(0x02be, context, ResourceFixtureCosmodromePostDirectorImmediate)
-		if err != nil {
-			return err
-		}
-		ackGate, err := s.resourceFixtureMessages(
-			ResourceFixtureCosmodromePostDirectorAckGateOne,
-			ResourceFixtureCosmodromePostDirectorAckGateTwo,
-		)
-		if err != nil {
-			return err
-		}
-		messages := append(immediate, completion)
-		messages = append(messages, ackGate...)
-		return s.enqueueBatch(ctx, messages)
-	}
-	batches := postDirectorResourceBatchesForProfile(profile)
-	if batchIndex < 1 || batchIndex > len(batches) {
-		if profile == destinationProfileTower {
-			return s.sendGeneratedCompletion(ctx, 0x02be, 3, context)
-		}
-		return s.sendEncrypted(ctx, MsgGeneratedResponse, context, NewGeneratedStatus(0x02be, s.nextGeneratedSequence()).Marshal())
-	}
-	fixtureNames := batches[batchIndex-1]
-	messages, err := s.resourceFixtureMessages(fixtureNames...)
+func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
+	messages, err := s.resourceFixtureMessages(
+		ResourceFixtureTowerSoloPostDirectorOne,
+		ResourceFixtureTowerSoloPostDirectorTwo,
+	)
 	if err != nil {
 		return err
 	}
-	initResourceMessages, err := s.configuredInitResourceFixtureMessages(ctx, "post-director-02be")
-	if err != nil {
-		return err
-	}
-	messages = append(messages, initResourceMessages...)
-	completion, err := s.generatedCompletionForResourceFixture(0x02be, context, fixtureNames[len(fixtureNames)-1])
+	completion, err := s.generatedCompletionMessage(0x02be, 3, context)
 	if err != nil {
 		return err
 	}
@@ -956,19 +901,6 @@ func (s *Session) sendCreateResourceAndCompletion(ctx context.Context, fixtureNa
 	return s.enqueueBatch(ctx, messages)
 }
 
-func (s *Session) sendProfileResourceAndCompletion(ctx context.Context, fixtureName string, token uint16, context uint32) error {
-	messages, err := s.resourceFixtureMessages(fixtureName)
-	if err != nil {
-		return err
-	}
-	completion, err := s.generatedCompletionMessage(token, 1, context)
-	if err != nil {
-		return err
-	}
-	messages = append(messages, completion)
-	return s.enqueueBatch(ctx, messages)
-}
-
 func fixtureContextForCreateResource(name string) uint32 {
 	switch name {
 	case ResourceFixtureCreate02BEFirst:
@@ -985,7 +917,7 @@ func fixtureContextForCreateResource(name string) uint32 {
 }
 
 func (s *Session) generatedCompletionMessage(token uint16, ordinal int, context uint32) (outboundMessage, error) {
-	if fixture, ok, err := LoadGeneratedResponseFixtureForProfile(s.currentDestinationProfile(), token, ordinal); err != nil {
+	if fixture, ok, err := LoadGeneratedResponseFixtureForOrdinal(token, ordinal); err != nil {
 		slog.Warn("v2 generated fixture load failed",
 			"session_id", s.id,
 			"token", fmt.Sprintf("0x%04x", token),
@@ -993,34 +925,11 @@ func (s *Session) generatedCompletionMessage(token uint16, ordinal int, context 
 			"err", err,
 		)
 	} else if ok {
-		payload := append([]byte(nil), fixture.Payload...)
-		if err := applyConfiguredGeneratedResponseMutations(token, ordinal, &payload); err != nil {
-			return outboundMessage{}, err
-		}
-		s.advanceGeneratedSequenceFromFixture(payload)
-		return outboundEncryptedMessage(MsgGeneratedResponse, context, payload), nil
+		s.advanceGeneratedSequenceFromFixture(fixture.Payload)
+		return outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload), nil
 	}
 	sequence := s.nextGeneratedSequence()
-	payload := NewGeneratedStatus(token, sequence).Marshal()
-	if err := applyConfiguredGeneratedResponseMutations(token, ordinal, &payload); err != nil {
-		return outboundMessage{}, err
-	}
-	s.advanceGeneratedSequenceFromFixture(payload)
-	return outboundEncryptedMessage(MsgGeneratedResponse, context, payload), nil
-}
-
-func (s *Session) generatedCompletionForResourceFixture(token uint16, context uint32, resourceFixtureName string) (outboundMessage, error) {
-	fixture, ok, err := LoadNamedResourceFixture(resourceFixtureName)
-	if err != nil {
-		return outboundMessage{}, err
-	}
-	if !ok || len(fixture.List.Parents) == 0 {
-		return s.generatedCompletionMessage(token, 1, context)
-	}
-	sequence := fixture.List.Parents[len(fixture.List.Parents)-1].Sequence
-	payload := generatedCompletionPayloadForResourceSequence(token, sequence)
-	s.advanceGeneratedSequenceFromFixture(payload)
-	return outboundEncryptedMessage(MsgGeneratedResponse, context, payload), nil
+	return outboundEncryptedMessage(MsgGeneratedResponse, context, NewGeneratedStatus(token, sequence).Marshal()), nil
 }
 
 func (s *Session) advanceGeneratedSequenceFromFixture(payload []byte) {
@@ -1083,7 +992,7 @@ func (s *Session) noteGeneratedAckGate(ctx context.Context) error {
 	); err != nil {
 		return err
 	}
-	return s.sendConfiguredInitResourceFixtures(ctx, "after-ack-gate")
+	return nil
 }
 
 func (s *Session) markCreateAckGateResourcesPending() {
@@ -1127,12 +1036,12 @@ func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
 	if !s.consumeDirectorResourcePush() {
 		return nil
 	}
-	return s.sendDirector0068ResourceFixtures(ctx)
+	return s.sendResourceFixtures(ctx, ResourceFixtureTowerSolo0068Director)
 }
 
 func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
 	if context20, ok := s.consumePendingDirectorStatus20(); ok {
-		resourceMessages, err := s.director0068ResourceFixtureMessages(ctx)
+		resourceMessages, err := s.resourceFixtureMessages(ResourceFixtureTowerSolo0068Director)
 		if err != nil {
 			return err
 		}
@@ -1149,34 +1058,6 @@ func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
 		return s.enqueueBatch(ctx, batch)
 	}
 	return s.sendEncrypted(ctx, 0x13, plain.Context, BuildTokenStatus13(plain.Payload))
-}
-
-func (s *Session) sendDirector0068ResourceFixtures(ctx context.Context) error {
-	messages, err := s.director0068ResourceFixtureMessages(ctx)
-	if err != nil {
-		return err
-	}
-	return s.enqueueBatch(ctx, messages)
-}
-
-func (s *Session) director0068ResourceFixtureMessages(ctx context.Context) ([]outboundMessage, error) {
-	beforeMessages, err := s.configuredInitResourceFixtureMessages(ctx, "before-director")
-	if err != nil {
-		return nil, err
-	}
-	resourceMessages, err := s.resourceFixtureMessages(ResourceFixtureTowerSolo0068Director)
-	if err != nil {
-		return nil, err
-	}
-	afterMessages, err := s.configuredInitResourceFixtureMessages(ctx, "director")
-	if err != nil {
-		return nil, err
-	}
-	messages := make([]outboundMessage, 0, len(beforeMessages)+len(resourceMessages)+len(afterMessages))
-	messages = append(messages, beforeMessages...)
-	messages = append(messages, resourceMessages...)
-	messages = append(messages, afterMessages...)
-	return messages, nil
 }
 
 func (s *Session) deferDirectorStatus20(context uint32) bool {
@@ -1229,29 +1110,17 @@ func (s *Session) consumePendingDirector0068() (uint32, int, bool) {
 	return context, ordinal, true
 }
 
-func (s *Session) nextPostDirector02BEBatch() int {
+func (s *Session) consumePostDirector02BEState() (bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.destinationProfile == destinationProfileCosmodrome {
-		if !s.postDirector02BEMapResources {
-			return 0
-		}
-		s.postDirector02BECount++
-		return s.postDirector02BECount
-	}
 	if !s.directorResourcePushed {
-		return 0
+		return false, false
 	}
-	s.postDirector02BEMapResources = true
-	s.postDirector02BECount++
-	return s.postDirector02BECount
-}
-
-func (s *Session) armPostDirector02BEBatches() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.postDirector02BEMapResources = true
-	s.postDirector02BECount = 0
+	if !s.postDirector02BEMapResources {
+		s.postDirector02BEMapResources = true
+		return true, false
+	}
+	return false, true
 }
 
 func (s *Session) consumeDirectorResourcePush() bool {
@@ -1354,15 +1223,7 @@ func (s *Session) resourceFixtureMessages(names ...string) ([]outboundMessage, e
 			)
 			continue
 		}
-		list := fixture.List.Clone()
-		if err := applyConfiguredResourceMutations(fixture.Name, &list); err != nil {
-			return nil, err
-		}
-		payload, err := list.MarshalPayload()
-		if err != nil {
-			return nil, err
-		}
-		messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
+		messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, fixture.Payload))
 	}
 	return messages, nil
 }
@@ -1379,26 +1240,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
-	profile := s.currentDestinationProfile()
-	fixtureNames := selectedAccountFixtureNamesForProfile(profile, req, ordinal, plain.Payload)
-	configuredFixtures, err := configuredSelectedAccountFixturesForRequest(req, ordinal, plain.Payload)
-	if err != nil {
-		return err
-	}
+	fixtureNames := selectedAccountFixtureNamesForRequest(req, ordinal, plain.Payload)
 	decision := "fixture_burst"
-	if configuredFixtures.silent {
-		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "configured_silent", nil, nil)
-		return nil
-	}
-	if len(configuredFixtures.replace) > 0 {
-		fixtureNames = nil
-		decision = "configured_fixture_replace"
-	} else if len(configuredFixtures.prepend) > 0 {
-		decision = "configured_fixture_prepend"
-	} else if len(configuredFixtures.append) > 0 {
-		decision = "configured_fixture_append"
-	}
-	if len(fixtureNames) == 0 && profile != destinationProfileCosmodrome {
+	if len(fixtureNames) == 0 {
 		switch {
 		case s.shouldAnswerSelectedAccountLateShortWorldState(req, plain.Payload):
 			fixtureNames = []string{SAFixtureTowerSoloKind06_42}
@@ -1421,16 +1265,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		}
 	}
 	fixtureName := ""
-	if len(fixtureNames) > 0 || configuredFixtures.any() {
-		if len(fixtureNames) > 0 {
-			fixtureName = fixtureNames[0]
-		}
+	if len(fixtureNames) > 0 {
+		fixtureName = fixtureNames[0]
 		var responses []SelectedAccountResponse
-		var resolvedFixtureNames []string
-		for _, fixture := range configuredFixtures.prepend {
-			resolvedFixtureNames = append(resolvedFixtureNames, fixture.Name)
-			responses = append(responses, fixture.ResponsesForLiveRequest(plain.Payload)...)
-		}
 		for _, name := range fixtureNames {
 			fixture, ok, err := LoadSelectedAccountBurstFixture(name)
 			if err != nil {
@@ -1449,21 +1286,12 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 			if req.Kind == SAJoinRequest {
 				s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, plain.Payload)
 			}
-			resolvedFixtureNames = append(resolvedFixtureNames, name)
-			responses = append(responses, fixture.ResponsesForLiveRequest(plain.Payload)...)
-		}
-		for _, fixture := range configuredFixtures.replace {
-			resolvedFixtureNames = append(resolvedFixtureNames, fixture.Name)
-			responses = append(responses, fixture.ResponsesForLiveRequest(plain.Payload)...)
-		}
-		for _, fixture := range configuredFixtures.append {
-			resolvedFixtureNames = append(resolvedFixtureNames, fixture.Name)
 			responses = append(responses, fixture.ResponsesForLiveRequest(plain.Payload)...)
 		}
 		if len(responses) > 0 {
 			responses = s.rewriteSelectedAccountResponsesWithSetup(responses)
-			s.noteSelectedAccountFixtureBurst(req, plain.Payload, resolvedFixtureNames, responses)
-			s.traceSelectedAccountResolution(req, ordinal, plain.Context, decision, resolvedFixtureNames, responses)
+			s.noteSelectedAccountFixtureBurst(req, plain.Payload, fixtureNames, responses)
+			s.traceSelectedAccountResolution(req, ordinal, plain.Context, decision, fixtureNames, responses)
 			batch := make([]outboundMessage, 0, len(responses))
 			for _, response := range responses {
 				batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
@@ -1479,7 +1307,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 			return nil
 		}
 	}
-	if selectedAccountShouldSuppressResponseForProfile(profile, req, ordinal, fixtureName) {
+	if selectedAccountShouldSuppressResponseForResolvedFixture(req, ordinal, fixtureName) {
 		if s.shouldAnswerSelectedAccountLatePoll(req, ordinal) {
 			resp := newSelectedAccountMinimalStatusResponse(req)
 			s.traceSelectedAccountResolution(req, ordinal, plain.Context, "late_poll_minimal_status", fixtureNames, []SelectedAccountResponse{resp})
@@ -1564,7 +1392,12 @@ func (s *Session) sendActivityPrepResources(ctx context.Context) error {
 	if !s.consumeActivityPrepResourcesPush() {
 		return nil
 	}
-	return s.sendResourceFixtures(ctx, activityPrepResourceFixturesForProfile(s.currentDestinationProfile())...)
+	return s.sendResourceFixtures(ctx,
+		ResourceFixtureTowerSoloActivityPrepOne,
+		ResourceFixtureTowerSoloActivityPrepTwo,
+		ResourceFixtureTowerSoloActivityPrepThree,
+		ResourceFixtureTowerSoloActivityPrepFour,
+	)
 }
 
 func (s *Session) consumeActivityPrepResourcesPush() bool {
@@ -1791,33 +1624,22 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	switch req.Subtype {
 	case DirectorActivitySubtypePeerReservation:
 		payload = BuildNoPeerDirectorStatus(req)
-	case DirectorActivitySubtypePeerSetup:
-		payload = BuildHandleDirectorStatus(req, directorPeerSetupHandleForProfile(s.currentDestinationProfile()))
 	case DirectorActivitySubtypeLaunchGate:
 		payload = BuildLaunchGateDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
-		profile := s.chooseDestinationProfile(req)
-		fixtureName := directorSelectionFixtureForProfile(profile)
-		if profile == destinationProfileCosmodrome {
-			s.armPostDirector02BEBatches()
-		}
-		if fixture, ok, err := LoadDirectorActivityStatusFixture(fixtureName); err != nil {
+		if fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureTowerSoloSubtype4); err != nil {
 			slog.Warn("v2 director/activity fixture load failed",
 				"session_id", s.id,
-				"fixture", fixtureName,
+				"fixture", DirectorFixtureTowerSoloSubtype4,
 				"err", err,
 			)
 		} else if ok {
 			if rewritten, rewrittenOK := RewriteDirectorActivityStatusToken(fixture.Payload, req.TokenRaw); rewrittenOK {
-				mutated, err := applyConfiguredDirectorStatusMutation(fixture.Name, rewritten)
-				if err != nil {
-					return err
-				}
-				payload = mutated
+				payload = rewritten
 			} else {
 				slog.Warn("v2 director/activity fixture token rewrite failed",
 					"session_id", s.id,
-					"fixture", fixtureName,
+					"fixture", DirectorFixtureTowerSoloSubtype4,
 					"token_len", len(req.TokenRaw),
 				)
 			}
@@ -1948,33 +1770,6 @@ func (s *Session) currentServiceToken() [8]byte {
 	return s.serviceToken
 }
 
-func (s *Session) currentDestinationProfile() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.destinationProfile == "" {
-		return destinationProfileTower
-	}
-	return s.destinationProfile
-}
-
-func (s *Session) chooseDestinationProfile(req DirectorActivityRequest) string {
-	if s.server != nil && strings.TrimSpace(s.server.DestinationProfile) != "" {
-		profile := normalizeDestinationProfile(s.server.DestinationProfile)
-		s.mu.Lock()
-		s.destinationProfile = profile
-		s.mu.Unlock()
-		return profile
-	}
-	profile := s.currentDestinationProfile()
-	if detected := destinationProfileForDirectorRequest(req); detected != "" {
-		profile = detected
-	}
-	s.mu.Lock()
-	s.destinationProfile = profile
-	s.mu.Unlock()
-	return profile
-}
-
 func (s *Session) nextGeneratedSequence() uint32 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1987,26 +1782,15 @@ func (s *Session) nextGeneratedSequence() uint32 {
 }
 
 func (s *Session) nextResourceSeq(ctx context.Context) uint32 {
-	return s.nextResourceSeqForParent(ctx, 4, defaultAccountParentKey, s.peekResourceSequence())
-}
-
-func (s *Session) nextResourceSeqForParent(ctx context.Context, parentType uint32, parentKey uint64, seed uint32) uint32 {
 	if s.server != nil && s.server.Store != nil {
-		seq, err := s.server.Store.NextResourceSequence(ctx, s.id, parentType, fmt.Sprintf("%016x", parentKey), seed)
+		seq, err := s.server.Store.NextResourceSequence(ctx, s.id, 4, fmt.Sprintf("%016x", defaultAccountParentKey), s.peekResourceSequence())
 		if err == nil {
 			s.mu.Lock()
-			if seq >= s.nextResourceSequence {
-				s.nextResourceSequence = seq + 1
-			}
+			s.nextResourceSequence = seq + 1
 			s.mu.Unlock()
 			return seq
 		}
-		slog.Warn("v2 bap resource sequence persistence failed",
-			"session_id", s.id,
-			"parent_type", parentType,
-			"parent_key", fmt.Sprintf("0x%016x", parentKey),
-			"err", err,
-		)
+		slog.Warn("v2 bap resource sequence persistence failed", "session_id", s.id, "err", err)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -2097,47 +1881,6 @@ func (s *Session) pushCharacterInventory(ctx context.Context) error {
 		return err
 	}
 	return s.sendEncrypted(ctx, MsgResourceList, 2, payload)
-}
-
-func (s *Session) pushConfiguredDestinationUnlockResources(ctx context.Context) error {
-	if s.server == nil {
-		return nil
-	}
-	mode := normalizeDestinationUnlockMode(s.server.DestinationUnlocks)
-	if mode == "" {
-		return nil
-	}
-	s.mu.Lock()
-	if s.destinationUnlocksSent {
-		s.mu.Unlock()
-		return nil
-	}
-	s.destinationUnlocksSent = true
-	s.mu.Unlock()
-
-	return s.sendDestinationUnlockResources(ctx, mode)
-}
-
-func (s *Session) sendDestinationUnlockResources(ctx context.Context, mode string) error {
-	lists := buildDestinationUnlockResourceLists(mode, func(parentKey uint64) uint32 {
-		return s.nextResourceSeqForParent(ctx, 4, parentKey, 1)
-	})
-	messages := make([]outboundMessage, 0, len(lists))
-	for _, list := range lists {
-		payload, err := list.MarshalPayload()
-		if err != nil {
-			return err
-		}
-		context := uint32(0)
-		if len(list.Parents) > 0 {
-			context = list.Parents[0].Sequence
-		}
-		messages = append(messages, outboundEncryptedMessage(MsgResourceList, context, payload))
-	}
-	if normalizeDestinationUnlockMode(mode) != "account-embedded" {
-		messages = append(messages, outboundEncryptedMessage(MsgStage20Gate, s.nextAppSeq(ctx), []byte{0x01, 0, 0, 0, 0, 0, 0, 0, 0}))
-	}
-	return s.enqueueBatch(ctx, messages)
 }
 
 func (s *Session) equipItemByRuntimeKey(ctx context.Context, runtimeKey uint64) error {
@@ -2256,65 +1999,9 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 			return s.sendEncrypted(ctx, MsgActivityState, req.Context, BuildActivityStateMode16())
 		case "inventory_resource":
 			return s.pushCharacterInventory(ctx)
-		case "destination_unlocks", "destination_unlock_routebits":
-			return s.sendDestinationUnlockResources(ctx, "all")
 		default:
 			return fmt.Errorf("unknown template event %q", req.Name)
 		}
-	case "resource_fixture":
-		var req struct {
-			Name             string   `json:"name"`
-			Names            []string `json:"names"`
-			Context          uint32   `json:"context"`
-			MutationSpec     string   `json:"mutation_spec"`
-			PreserveSequence bool     `json:"preserve_sequence"`
-		}
-		if err := json.Unmarshal(event.Payload, &req); err != nil {
-			return err
-		}
-		names := append([]string(nil), req.Names...)
-		if strings.TrimSpace(req.Name) != "" {
-			names = append([]string{req.Name}, names...)
-		}
-		if len(names) == 0 {
-			return fmt.Errorf("resource_fixture debug event requires name or names")
-		}
-		for _, name := range names {
-			fixture, ok, err := LoadNamedResourceFixture(name)
-			if err != nil {
-				return err
-			}
-			if !ok {
-				return fmt.Errorf("resource fixture %q unavailable", name)
-			}
-			list := fixture.List.Clone()
-			if err := applyConfiguredResourceMutations(fixture.Name, &list); err != nil {
-				return err
-			}
-			if strings.TrimSpace(req.MutationSpec) != "" {
-				if err := applyResourceMutationSpec(fixture.Name, req.MutationSpec, &list); err != nil {
-					return err
-				}
-			}
-			if !req.PreserveSequence {
-				seq := s.nextResourceSeq(ctx)
-				for i := range list.Parents {
-					list.Parents[i].Sequence = seq
-				}
-			}
-			payload, err := list.MarshalPayload()
-			if err != nil {
-				return err
-			}
-			context := req.Context
-			if context == 0 {
-				context = fixture.Context
-			}
-			if err := s.sendEncrypted(ctx, MsgResourceList, context, payload); err != nil {
-				return err
-			}
-		}
-		return nil
 	case "grant_item", "equip_item", "move_item":
 		return s.pushCharacterInventory(ctx)
 	default:

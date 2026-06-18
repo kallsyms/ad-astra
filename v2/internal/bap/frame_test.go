@@ -199,16 +199,6 @@ func TestActivityHandoffBuilder(t *testing.T) {
 	}
 }
 
-func TestActivityHandoffBuilderEchoesZeroTokenWithLocalEndpoint(t *testing.T) {
-	status, err := NewActivityHandoffStatus(ActivityHandoffRequest{}, "127.0.0.1:30001")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := hex.EncodeToString(status.Marshal()); got != "00c800000000000000007f00000100007531" {
-		t.Fatalf("handoff payload = %s", got)
-	}
-}
-
 func TestIdentityLookupStatusBuilder(t *testing.T) {
 	request, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
 	if err != nil {

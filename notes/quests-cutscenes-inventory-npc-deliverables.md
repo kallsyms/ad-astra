@@ -1612,3 +1612,12 @@ dated `progress_logs/` entry.
   in the normal short kind-`0x15`/`00ee0000` terminal path and `porpoise`.
   Further Xander work should switch to captured-timing replay compatibility or
   state decoding rather than repeating suffix replay.
+- Added `tools/mutate_selected_account_push.py` for field-level NPC/Tower
+  probes. It can copy selected-account body fields from one captured row into
+  another and emit a `-bap-push-hex` entry without hand-editing payload hex.
+  The concrete Xander candidate now starts from the post-accept same-spine row
+  frame `84406` and copies only pre-offer frame `79684` words `+0x08`,
+  `+0x24`, `+0x28`, and `+0x2c`. That changes exactly the status-looking
+  bytes `+0x0b`, `+0x27`, `+0x28`, `+0x2c`, and `+0x2d` while preserving the
+  post-accept row envelope and rolling tail. This is the next minimal live
+  toggle candidate, not a completed visible Xander proof.

@@ -2258,3 +2258,58 @@ Interpretation: this helper does not change the current verdict. It makes the
 next NPC-state mutation target concrete and reproducible, but the deliverable
 remains open until a live server-side toggle produces the visible Tower/vendor
 UI effect.
+
+## Addendum: Selected-Account Field Mutator
+
+Added `tools/mutate_selected_account_push.py` so Xander/NPC field-level probes
+can be generated from captured selected-account frames without hand-editing
+long payload hex. The script mutates body-relative bytes, halfwords, or words
+and emits a `0x<ID>:<payload>` entry accepted by `d1-server -bap-push-hex`.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/mutate_selected_account_push.py
+python3 tools/mutate_selected_account_push.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 84406 \
+  --copy-from-frame-order 79684 \
+  --selected-account-kind 0x05 \
+  --copy-word 0x08 --copy-word 0x24 --copy-word 0x28 --copy-word 0x2c
+```
+
+The concrete Xander candidate uses the post-accept same-spine control row
+frame `84406` as the base and copies only status/branch-looking words from the
+immediate pre-offer row frame `79684`:
+
+```text
+base:    17:14:17.560 frame_order=84406 ctx=19 kind=0x05 body_len=62
+source:  17:13:04.261 frame_order=79684 ctx=222 kind=0x05 body_len=62
+copied +0x08/4: 0x86c0a007 -> 0x86c0a00b
+copied +0x24/4: 0x2000008a -> 0x20000082
+copied +0x28/4: 0x02100000 -> 0xc2100000
+copied +0x2c/4: 0x22aa0575 -> 0x20da0575
+```
+
+This changes exactly five body bytes:
+
+```text
++0x0b: 0x07 -> 0x0b
++0x27: 0x8a -> 0x82
++0x28: 0x02 -> 0xc2
++0x2c: 0x22 -> 0x20
++0x2d: 0xaa -> 0xda
+```
+
+The resulting push entry is:
+
+```text
+0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a00bc000000f0d082270000000df1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000375b0
+```
+
+Interpretation: this is the narrowest current Xander server-side toggle
+candidate. It preserves the post-accept row's envelope, counter-like early
+fields, and rolling tail while restoring the pre-offer branch/status fields.
+It has not yet been live-tested; the NPC deliverables remain open until a
+token-rewritten push of this row produces the visible Xander quest affordance
+or makes the client emit the unique `0x15/c802` selector.

@@ -513,6 +513,22 @@ variable for a direct `d1-server` run. Replaying a full captured p4
 progression bundle verbatim is a transport test unless the captured state is
 known to match the currently selected character.
 
+`tools/mutate_selected_account_push.py` starts from a captured selected-account
+`0x08`/`0x09` frame, mutates selected-account body-relative bytes, halfwords,
+or words, and emits a `-bap-push-hex` entry. Use it for NPC/Tower probes where
+only a few candidate state-row fields should change while preserving the rest
+of the captured envelope. For example, this builds a post-accept Xander-family
+state row with the pre-offer branch/status words copied from frame `79684`:
+
+```sh
+python3 tools/mutate_selected_account_push.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 84406 \
+  --copy-from-frame-order 79684 \
+  --selected-account-kind 0x05 \
+  --copy-word 0x08 --copy-word 0x24 --copy-word 0x28 --copy-word 0x2c
+```
+
 For selected-account window probes, the same extractor can filter by connection
 index, clock window, selected-account response kind, and emit one
 comma-separated list for `-bap-push-hex`:

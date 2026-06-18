@@ -55,6 +55,8 @@ def in_clock_window(frame: Frame, frames: list[Frame], args: argparse.Namespace)
 
 
 def matches_filters(row: StateRow, args: argparse.Namespace) -> bool:
+    if args.frame_order and row.frame.frame_order not in args.frame_order:
+        return False
     if args.body_len is not None and len(row.body) != args.body_len:
         return False
     for needle in args.contains:
@@ -216,6 +218,13 @@ def main() -> int:
     parser.add_argument("--kind", type=parse_int, default=0x05, help="selected-account response kind")
     parser.add_argument("--start", help="HH:MM:SS[.sss] start clock")
     parser.add_argument("--end", help="HH:MM:SS[.sss] end clock")
+    parser.add_argument(
+        "--frame-order",
+        action="append",
+        type=int,
+        default=[],
+        help="only include this decrypted frame_order; may be repeated",
+    )
     parser.add_argument("--body-len", type=int, help="only include rows with this body length")
     parser.add_argument(
         "--contains",

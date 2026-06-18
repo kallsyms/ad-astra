@@ -756,6 +756,20 @@ python3 tools/analyze_selected_account_state_rows.py \
   --next-client-window 3
 ```
 
+Use repeated `--frame-order` filters when the comparison rows are
+non-contiguous. For the current Xander before/after boundary, this compares
+the two pre-offer rows against the post-accept ordinary branch row in one
+offset diff:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x50 --diff-by-offset
+```
+
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the
 1701-byte offer-tail materializer against same-target ordinary controls:

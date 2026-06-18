@@ -2135,3 +2135,45 @@ ordinary a803a2c8` after accept. This strengthens the selected-account/world
 state model and narrows the candidate fields, but it still is not a visible
 server-control proof. The remaining work is captured-timing replay
 compatibility or field-level state decoding/mutation of this row class.
+
+## Addendum: Exact Pre/Post Boundary Diff Helper
+
+Added a repeated `--frame-order` filter to
+`tools/analyze_selected_account_state_rows.py` so non-contiguous selected-
+account state rows can be compared in one run. This avoids stitching the
+pre-Xander and post-accept windows by hand.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x50 --diff-by-offset
+```
+
+Result:
+
+- Frame `79542` (`17:13:02.061`) and frame `79684` (`17:13:04.261`) are the
+  two pre-offer 62-byte rows with `w08=0x86c0a00b`. Both are followed by the
+  unique Xander `0x15/c802` selector when the next same-connection kind `0x15`
+  is filtered; frame `79684` is the immediate 25.2 ms predecessor.
+- Frame `84406` (`17:14:17.560`) is the post-accept 62-byte counterpart with
+  the same body spine but `w08=0x86c0a007`; the next kind `0x15` is the
+  ordinary 13-byte same-target selector, not `c802`.
+- Exact differing fields across `79542 | 79684 | 84406`:
+  `+0x08 = 86c0a00b | 86c0a00b | 86c0a007`,
+  `+0x24 = 20000082 | 20000082 | 2000008a`,
+  `+0x28 = 82100000 | c2100000 | 02100000`,
+  `+0x2c = 20ca0575 | 20da0575 | 22aa0575`, and final halfword
+  `4670 | 47e0 | 75b0`, with rolling/time-like changes at `+0x04`,
+  `+0x10`, and `+0x14`.
+
+Interpretation: this is the cleanest mutation target set for the Xander
+selected-account/world-state row class. It still does not identify the Tower
+overhead marker as a single bit or prove server-side visible toggling, but it
+turns the next proof into a field-level row mutation instead of another static
+suffix replay.

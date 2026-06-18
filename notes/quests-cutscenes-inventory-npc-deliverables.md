@@ -1267,6 +1267,17 @@ dated `progress_logs/` entry.
   `17:14:15..17:14:23` contains `86c0a00b`. This is the strongest in-capture
   before/after boundary for the Xander offer affordance, but still not a
   visible server-side toggle proof.
+- `tools/analyze_selected_account_state_rows.py --frame-order` now makes the
+  exact boundary reproducible in one diff. Comparing pre-offer frames
+  `79542` and `79684` against post-accept frame `84406` shows the shared
+  62-byte spine and exact mutable fields: `+0x08` is `0x86c0a00b` on both
+  pre-offer rows and `0x86c0a007` post-accept; `+0x24` changes from
+  `0x20000082` to `0x2000008a`; `+0x28` changes across
+  `0x82100000 -> 0xc2100000 -> 0x02100000`; `+0x2c` changes from
+  `0x20ca0575/0x20da0575` to `0x22aa0575`; and the final halfword advances
+  from `0x4670/0x47e0` to `0x75b0`. The immediate pre-offer row `79684`
+  still has the strongest timing relation: the unique `0x15/c802` selector
+  follows 25.2 ms later.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

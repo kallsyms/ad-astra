@@ -73,6 +73,14 @@ class Lifecycle:
     later_hit: RawSelectedRefHit | None = None
 
 
+@dataclass(frozen=True)
+class ClientKeyHit:
+    frame: Frame
+    key: int
+    offset: int
+    endian: str
+
+
 def parse_int(text: str) -> int:
     return int(text, 0)
 
@@ -250,6 +258,27 @@ def collect_later_hits(path: Path, context: int, keys: set[int]) -> dict[int, Ra
     return hits_by_key
 
 
+def collect_client_key_hits(frames: list[Frame], keys: set[int]) -> list[ClientKeyHit]:
+    needles: list[tuple[int, bytes, str]] = []
+    for key in sorted(keys):
+        needles.append((key, key.to_bytes(8, "big"), "be"))
+        needles.append((key, key.to_bytes(8, "little"), "le"))
+
+    hits: list[ClientKeyHit] = []
+    for frame in frames:
+        if frame.direction != "client_to_server":
+            continue
+        for key, needle, endian in needles:
+            start = 0
+            while True:
+                offset = frame.payload.find(needle, start)
+                if offset < 0:
+                    break
+                hits.append(ClientKeyHit(frame=frame, key=key, offset=offset, endian=endian))
+                start = offset + 1
+    return hits
+
+
 def fmt_kind(kind: int | None) -> str:
     if kind is None:
         return "-"
@@ -279,6 +308,21 @@ def fmt_action(action: ItemAction, key: int) -> str:
     return (
         f"{frame_clock(action.request)} ctx={action.request.context} p0_len={p0} "
         f"selected_ctx={contexts} touched={' '.join(touched) or '-'}"
+    )
+
+
+def fmt_client_key_hit(hit: ClientKeyHit) -> str:
+    frame = hit.frame
+    token = generated_request_token(frame)
+    token_text = "-" if token is None else f"0x{token:04x}"
+    preview = frame.payload[:24].hex()
+    if len(frame.payload) > 24:
+        preview += "..."
+    return (
+        f"{frame_clock(frame)} conn={frame.conn_index} frame_order={frame.frame_order} "
+        f"id=0x{frame.id:02x} ctx={frame.context} token={token_text} "
+        f"key=0x{hit.key:016x} offset=0x{hit.offset:x} endian={hit.endian} "
+        f"payload_len={len(frame.payload)} payload_head={preview}"
     )
 
 
@@ -319,6 +363,11 @@ def main() -> int:
     parser.add_argument("--only-untargeted", action="store_true")
     parser.add_argument("--later-full-jsonl", type=Path)
     parser.add_argument("--later-context", type=parse_int, default=2)
+    parser.add_argument(
+        "--scan-client-key-payloads",
+        action="store_true",
+        help="scan all client-to-server BAP payloads for selected runtime item keys",
+    )
     args = parser.parse_args()
 
     frames = load_frames(args.jsonl)
@@ -349,6 +398,10 @@ def main() -> int:
     if args.later_full_jsonl is not None:
         later_hits = collect_later_hits(args.later_full_jsonl, args.later_context, keys)
 
+    client_key_hits: list[ClientKeyHit] = []
+    if args.scan_client_key_payloads:
+        client_key_hits = collect_client_key_hits(frames, keys)
+
     lifecycles = [
         Lifecycle(
             create=creates[key],
@@ -374,6 +427,12 @@ def main() -> int:
                 f"key=0x{action.key:016x} tail=0x{action.tail:02x} "
                 f"selected_ctx={','.join(str(context) for context in action.selected_contexts) or '-'}"
             )
+    if args.scan_client_key_payloads:
+        print("client_to_server_key_hits:")
+        if not client_key_hits:
+            print("  -")
+        for hit in client_key_hits:
+            print(f"  {fmt_client_key_hit(hit)}")
     return 0
 
 

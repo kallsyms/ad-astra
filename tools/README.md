@@ -602,8 +602,15 @@ python3 tools/analyze_inventory_lifecycle.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
   --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
   --later-context 2 \
-  --only-targeted
+  --only-targeted \
+  --scan-client-key-payloads
 ```
+
+`--scan-client-key-payloads` scans every client-to-server BAP payload for the
+selected runtime keys. In `20260616-161919`, all targeted created-item hits are
+exactly big-endian generated requests shaped `0x0193 <runtime-key> 00`; the
+Sterling-created keys at `17:17:50..17:18:14` have no client-to-server key hits
+in that capture.
 
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:

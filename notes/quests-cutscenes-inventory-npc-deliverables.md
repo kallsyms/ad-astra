@@ -672,6 +672,13 @@ dated `progress_logs/` entry.
   child `0xeb4b8439` body len `388`, with no `0x0eb6ac38` runtime item child.
   This strengthens the negative that `0x0193` is an equip/apply/container
   movement path, not a direct runtime-row seen/shimmer toggle.
+- `tools/analyze_inventory_lifecycle.py --scan-client-key-payloads` now scans
+  every client-to-server BAP payload for selected runtime item keys. For all 12
+  created rows later targeted by item actions, every client-side key hit is
+  exactly the big-endian generated request shape `0x0193 <runtime-key> 00` at
+  payload offset `0x2`; no other client packet carries those keys. The focused
+  Sterling/control scan also shows the three Sterling-created keys have no
+  client-to-server key hits in this capture.
 - The three Sterling-created item keys do not have later `0x0193` interactions
   in this capture. Other newly created rows do: examples include
   `0x60000019d5aac2d8` created at `17:15:57.905` then targeted by `0x0193` at
@@ -1030,10 +1037,23 @@ dated `progress_logs/` entry.
   the server sent all three token-rewritten selected-account `0x09` rows
   (`029418000344d0`, `02941800034670`, `029418000347e0`) and summarized
   `push_index=3 push_count=3`.
-- Current status: the Xander candidate row set is live-admitted but still not a
-  server-control proof for the visible affordance. After the successful
-  three-row push, the client continued selected-account polling and the visual
-  state stayed at ship/loading, not Tower/Xander UI. The next useful probe is
-  to pair the admitted burst with the frame-`79696` selected-account `0x0b`
-  len-`1701` offer materializer after the next relevant selector, or replay a
-  larger pre-Xander selected-account world-state window.
+- The materializer probe
+  `.d1/runlogs/xander-state-materializer-pertrigger-20260618/` paired the
+  admitted three-row pre-selector burst with frame `79696`, the selected-account
+  `0x0b` offer materializer (`len=1718` BAP payload, `0x0b` body length
+  `1701`, tail `030000000040000811c9dc50`). Fired at
+  `post-id-0x08-from-40`, the server built a four-packet plan and sent all four
+  token-rewritten pushes; summary reports `push_index=4 push_count=4`.
+- That materializer timing/shape is still not a server-control proof for the
+  visible Xander affordance. The visible state remained in ship/loading
+  (`current-after-wait.png`), the selected-account stream disconnected after the
+  push burst, and the subsequent character/login stream emitted `0xab`
+  application-wrapper payloads before disconnect. This makes the one-off
+  early-selected-account materializer injection a negative result for visible
+  proof, not a proof that Xander's marker is unrelated to selected-account
+  world state.
+- Current status: the Xander candidate row set and materializer are
+  packet-admitted, but the visible quest-marker state remains unproven. The next
+  useful probe is a larger pre-Xander selected-account world-state window, or a
+  captured-timing replay path that reaches the real `post-id-0x08-52+`
+  selector region before injecting the same rows.

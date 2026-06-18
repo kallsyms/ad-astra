@@ -873,3 +873,45 @@ Next probe:
 - Once BAP opens and selected-account request 52+ is reachable, reuse the
   frame-`79358`, `79542`, `79684` pre-selector burst, then test the frame
   `79696` `0x0b`/len-`1701` materializer.
+
+## Addendum: Early Materializer Pairing Probe
+
+Live rerun directory:
+`.d1/runlogs/xander-state-materializer-pertrigger-20260618/`.
+
+This wrapper-managed run used `--stun-listen-ip 127.0.0.2`,
+`tools/input_examples/select_titan_tower_launch_panel.yml`, trigger
+`post-id-0x08-from-40`, cadence `per-trigger`, and token rewriting. The push
+bundle was:
+
+- frame `79358`, selected-account `0x05`/len-`62`, tail
+  `029418000344d0`
+- frame `79542`, selected-account `0x05`/len-`62`, tail
+  `02941800034670`
+- frame `79684`, selected-account `0x05`/len-`62`, tail
+  `029418000347e0`
+- frame `79696`, selected-account `0x0b`, BAP payload len `1718`, materializer
+  body len `1701`, tail `030000000040000811c9dc50`
+
+The activity selected-account stream built the four-packet plan at
+`07:29:49.118` and sent all four token-rewritten packets. The session summary
+for remote `127.0.0.1:56484` reports:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=79 #2:bap=0x9(selected-account)/len=79 #3:bap=0x9(selected-account)/len=79 #4:bap=0x9(selected-account)/len=1718" push_index=4 push_count=4
+```
+
+This proves the early-trigger packet path can admit both the three-row
+pre-selector burst and the frame-`79696` materializer. It does not prove the
+visible Tower/Xander affordance. The latest screenshot,
+`.d1/runlogs/xander-state-materializer-pertrigger-20260618/current-after-wait.png`,
+still shows ship/loading. Immediately after the push burst the activity stream
+disconnected, and the following character/login stream emitted `0xab`
+application-wrapper payloads before disconnecting.
+
+Interpretation: this is a negative result for the specific one-off early
+materializer timing/shape as visible proof, but not a negative for
+selected-account world state generally. The next useful Xander probe is either
+a larger selected-account world-state window before the Xander selector, or a
+captured-timing replay path that reaches the real `post-id-0x08-52+` region
+before injecting the same rows.

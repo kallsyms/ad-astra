@@ -393,3 +393,68 @@ seen/clear action.
 Additional verification:
 
 - `python3 -m py_compile tools/build_selected_ref_push.py`
+
+## Addendum: Client Payload Key Scan
+
+Extended `tools/analyze_inventory_lifecycle.py` with
+`--scan-client-key-payloads`, which scans every client-to-server BAP payload for
+the selected runtime item keys in both big- and little-endian form. This makes
+the client-side seen/equip request claim reproducible without assuming that
+every relevant packet is generated token `0x0193`.
+
+Focused Sterling/control command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5aac2d8 \
+  --key 0x60000019d5b19e20 \
+  --key 0x60000019d5b180f4 \
+  --key 0x60000019d5a3ede0 \
+  --key 0x60000019d5b18807 \
+  --scan-client-key-payloads
+```
+
+Result:
+
+- Created-then-equipped control `0x60000019d5aac2d8` appears in exactly one
+  client-to-server key-bearing payload: frame order `85259`,
+  `17:16:05.619`, BAP `0x0a`, context `1126`, token `0x0193`, payload
+  `019360000019d5aac2d800`.
+- Created-then-equipped control `0x60000019d5b19e20` appears in exactly one
+  client-to-server key-bearing payload: frame order `85310`,
+  `17:16:17.014`, BAP `0x0a`, context `1130`, token `0x0193`, payload
+  `019360000019d5b19e2000`.
+- Sterling-created rows `0x60000019d5b180f4`, `0x60000019d5a3ede0`, and
+  `0x60000019d5b18807` have no client-to-server key hits in the primary
+  capture.
+
+Whole-targeted command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --only-targeted \
+  --scan-client-key-payloads
+```
+
+Result: all client-to-server key hits for the 12 created rows later targeted by
+item actions are big-endian generated requests shaped
+`0x0193 <runtime-key> 00` at payload offset `0x2`. There are no additional
+client packets carrying the runtime keys, and no little-endian hits.
+
+Interpretation: the client request mapped by this capture is
+`0x0193 <item-runtime-key> 00`, and its selected-character response moves
+slot/container metadata. If hover or inspection clears a persistent shimmer bit
+without equip/apply, that behavior is not visible in the primary capture as a
+distinct client-to-server key-bearing packet. The three Sterling rows remain
+good acquisition/new-item notification candidates, but not hover/equip clear
+evidence.
+
+Verification:
+
+- `python3 -m py_compile tools/analyze_inventory_lifecycle.py`

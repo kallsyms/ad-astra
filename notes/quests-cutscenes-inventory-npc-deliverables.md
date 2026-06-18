@@ -237,6 +237,16 @@ dated `progress_logs/` entry.
   `per-trigger` or paced variant; it needs either early multi-row
   chunks/suffix isolation, or replay compatibility that keeps the live
   selected-account request stream beyond the terminal short `0x15`.
+- Live Xander suffix isolation
+  `.d1/runlogs/xander-state-window84-suffix15-pertrigger-from27-20260618/`
+  started the same bundle at captured frame `77275`/ctx `153`, so old all-84
+  packet 18 became pushed row 4. The server sent all 20 suffix rows
+  (`push_index=20`, `push_count=20`), including old packet 18 and the two
+  large kind-`0x18` rows, with no push write failure and no
+  `0000c802000000000000` selector. The client later reset to `porpoise`, but
+  only after the full suffix was admitted. This rules out old packet 18 as an
+  individually toxic row; remaining Xander probes should isolate later
+  suffixes or solve the replay timing/branch divergence.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

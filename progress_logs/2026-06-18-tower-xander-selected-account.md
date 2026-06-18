@@ -1469,3 +1469,78 @@ The all-84 blocker is now replay-branch opportunity/timing, not just socket
 write admission. The next useful test should be early multi-row chunks, suffix
 isolation, or replay compatibility work that keeps or restores the captured
 selected-account request stream beyond the terminal short `0x15`.
+
+## Addendum: Packet-18 Suffix Isolation
+
+Live run directory:
+
+- `.d1/runlogs/xander-state-window84-suffix15-pertrigger-from27-20260618/`
+
+This run isolated the prior packet-18 boundary without changing server code.
+The pushed bundle was extracted with:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:24.65 --end 17:12:34.0 \
+  --conn-index 20 --id 0x09 --max-count 20 --join
+```
+
+Because frame `77275` carries multiple selected-account rows at the same
+timestamp, this starts at old all-84 packet 15 rather than exactly packet 18.
+That is still a useful suffix control: old packet 18 is pushed as row 4.
+
+The wrapper used live selected-account token rewrite, trigger
+`post-id-0x08-from-27`, and cadence `per-trigger`. The first attempt to run
+`select_titan_tower_launch_panel.yml` wedged in the review-screenshot helper
+around macOS window-bound capture, while the game itself remained responsive.
+From the stable orbit `SET DESTINATION` screen, rerunning
+`tools/input_examples/orbit_launch_tower.yml --full-screen` completed with
+`status: ok` and avoided the window-bound screenshot path.
+
+The plan built at `09:57:46.429` for remote `127.0.0.1:58826` with
+`push_count=20`:
+
+```text
+#1 len=19  old all-84 #15
+#2 len=218 old all-84 #16
+#3 len=21  old all-84 #17
+#4 len=82  old all-84 #18, frame 77275 ctx 156 kind 0x05
+#5 len=1793
+#14 len=1555
+#16 len=1555
+#17 len=1555
+#20 len=61
+```
+
+The server sent the complete suffix:
+
+```text
+pushes_sent="#1:bap=0x9(selected-account)/len=19 ... #20:bap=0x9(selected-account)/len=61"
+push_index=20 push_count=20
+rg -c "bap push sent" .d1/runlogs/xander-state-window84-suffix15-pertrigger-from27-20260618/d1-server.log
+20
+```
+
+There was no `bap push write failed` line and no selected-account request
+containing the unique Xander selector `0000c802000000000000`. The activity
+connection reset after all 20 rows were sent:
+
+```text
+time=2026-06-18T09:58:30.751-07:00 level=WARN msg="bap client read failed" remote=127.0.0.1:58826 err="read tcp 127.0.0.1:30001->127.0.0.1:58826: read: connection reset by peer"
+```
+
+Screenshots:
+
+- `.d1/runlogs/xander-state-window84-suffix15-pertrigger-from27-20260618/current-after-suffix-run.png`
+  shows the ship/loading scene with rendering artifacts before reset.
+- `.d1/runlogs/xander-state-window84-suffix15-pertrigger-from27-20260618/current-after-reset.png`
+  shows `porpoise`.
+
+Interpretation: the old packet-18 row is not individually toxic. The prior
+paced all-84 failure at packet 18 was a bundle/branch/timing boundary, not a
+specific rejection of frame `77275` ctx `156`. Since this suffix also included
+the next large kind-`0x0b` row and both large kind-`0x18` rows before
+resetting only after the full 20 rows were sent, the next useful isolation
+tests should move to later suffix windows or attack the replay branch
+divergence directly.

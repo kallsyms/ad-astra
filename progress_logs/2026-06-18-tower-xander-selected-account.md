@@ -2177,3 +2177,47 @@ selected-account/world-state row class. It still does not identify the Tower
 overhead marker as a single bit or prove server-side visible toggling, but it
 turns the next proof into a field-level row mutation instead of another static
 suffix replay.
+
+## Addendum: Byte-Level Boundary Diff
+
+Extended `tools/analyze_selected_account_state_rows.py` with `--diff-by-byte`
+and `--max-byte-offset` so the Xander before/after row comparison reports the
+actual changing bytes and bit masks, not only 32-bit word groups.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x40 \
+  --diff-by-offset --diff-by-byte --max-byte-offset 0x40
+```
+
+Focused result for the candidate state byte:
+
+```text
++0x0b mask=0x0c 0x0b | 0x0b | 0x07
+```
+
+The two pre-offer rows keep `body[0x0b] = 0x0b` and both lead to the unique
+Xander `0x15/c802` selector; the post-accept counterpart has
+`body[0x0b] = 0x07` and leads to the ordinary 13-byte `a803a2c8` selector.
+The other non-rolling candidate bytes are:
+
+```text
++0x27 mask=0x08 0x82 | 0x82 | 0x8a
++0x28 mask=0xc0 0x82 | 0xc2 | 0x02
++0x2c mask=0x02 0x20 | 0x20 | 0x22
++0x2d mask=0x70 0xca | 0xda | 0xaa
+```
+
+Offsets `+0x04`, `+0x05`, `+0x12`, `+0x17`, and the final two bytes still look
+rolling/time-like in this comparison. The practical next mutation should start
+with the branch-state byte at `+0x0b` and the stable status/flag region around
+`+0x24..0x2d`, while preserving the row spine and live selected-account token.
+This is a stronger field-level candidate, not a completed visible Xander
+toggle proof.

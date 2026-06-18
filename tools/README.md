@@ -767,8 +767,13 @@ python3 tools/analyze_selected_account_state_rows.py \
   --kind 0x05 \
   --frame-order 79542 --frame-order 79684 --frame-order 84406 \
   --show-next-client --next-client-kind 0x15 --next-client-window 5 \
-  --show-words --max-word-offset 0x50 --diff-by-offset
+  --show-words --max-word-offset 0x50 \
+  --diff-by-offset --diff-by-byte --max-byte-offset 0x50
 ```
+
+For that boundary, `--diff-by-byte` highlights the current strongest
+field-level candidate: `body[0x0b]` is `0x0b` on the two pre-offer rows and
+`0x07` on the post-accept ordinary-branch row.
 
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the

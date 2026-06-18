@@ -97,6 +97,12 @@ def word_at(data: bytes, offset: int) -> str:
     return "-"
 
 
+def byte_at(data: bytes, offset: int) -> str:
+    if offset < len(data):
+        return f"0x{data[offset]:02x}"
+    return "-"
+
+
 def branch_suffix(body: bytes) -> str:
     return body[-12:].hex() if len(body) >= 12 else body.hex()
 
@@ -212,6 +218,36 @@ def print_diff(rows: list[StateRow], max_word_offset: int | None) -> None:
         print(f"  ... truncated at +0x{max_word_offset:x}; longest body is 0x{longest:x} bytes")
 
 
+def print_byte_diff(rows: list[StateRow], max_byte_offset: int | None) -> None:
+    if len(rows) < 2:
+        return
+    max_len = max(len(row.body) for row in rows)
+    if max_byte_offset is not None:
+        max_len = min(max_len, max_byte_offset)
+    print()
+    print("byte diff:")
+    labels = [
+        f"{frame_clock(row.frame)}/ctx{row.frame.context}/fo{row.frame.frame_order}"
+        for row in rows
+    ]
+    print("  rows: " + " | ".join(labels))
+    for offset in range(max_len):
+        raw_values = [row.body[offset] if offset < len(row.body) else None for row in rows]
+        if len(set(raw_values)) == 1:
+            continue
+        present = [value for value in raw_values if value is not None]
+        diff_mask = 0
+        if present:
+            baseline = present[0]
+            for value in present[1:]:
+                diff_mask |= baseline ^ value
+        values = [byte_at(row.body, offset) for row in rows]
+        print(f"  +0x{offset:02x} mask=0x{diff_mask:02x} " + " | ".join(values))
+    longest = max(len(row.body) for row in rows)
+    if max_byte_offset is not None and longest > max_byte_offset:
+        print(f"  ... truncated at +0x{max_byte_offset:x}; longest body is 0x{longest:x} bytes")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", type=Path)
@@ -251,6 +287,11 @@ def main() -> int:
         help="only report the next same-connection client request with this selected-account kind",
     )
     parser.add_argument("--diff-by-offset", action="store_true")
+    parser.add_argument(
+        "--diff-by-byte",
+        action="store_true",
+        help="print only differing byte offsets, with an ORed xor mask against the first present value",
+    )
     parser.add_argument("--tail-len", type=int, default=12)
     parser.add_argument(
         "--max-word-offset",
@@ -258,9 +299,17 @@ def main() -> int:
         default=0x100,
         help="maximum body offset for --show-words/--diff-by-offset; use 0 for full body",
     )
+    parser.add_argument(
+        "--max-byte-offset",
+        type=parse_int,
+        default=0x100,
+        help="maximum body offset for --diff-by-byte; use 0 for full body",
+    )
     args = parser.parse_args()
     if args.max_word_offset == 0:
         args.max_word_offset = None
+    if args.max_byte_offset == 0:
+        args.max_byte_offset = None
 
     frames = load_frames(args.jsonl)
     rows = iter_state_rows(frames, args)
@@ -271,6 +320,8 @@ def main() -> int:
         print_rows(rows, frames, args)
     if args.diff_by_offset:
         print_diff(rows, args.max_word_offset)
+    if args.diff_by_byte:
+        print_byte_diff(rows, args.max_byte_offset)
     return 0
 
 

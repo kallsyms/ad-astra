@@ -1288,6 +1288,15 @@ dated `progress_logs/` entry.
   from `0x4670/0x47e0` to `0x75b0`. The immediate pre-offer row `79684`
   still has the strongest timing relation: the unique `0x15/c802` selector
   follows 25.2 ms later.
+- The same analyzer now has `--diff-by-byte`, which narrows the cleanest
+  in-capture state candidate to byte `+0x0b`: pre-offer rows `79542` and
+  `79684` have `body[0x0b] = 0x0b`, while post-accept ordinary-branch row
+  `84406` has `body[0x0b] = 0x07` (`xor mask 0x0c`). The adjacent
+  non-rolling candidate region remains `+0x24..0x2d`
+  (`0x20000082/0x82100000/0x20ca0575` or
+  `0x20000082/0xc2100000/0x20da0575` before accept versus
+  `0x2000008a/0x02100000/0x22aa0575` after accept). Treat this as the next
+  field-level mutation target, not as a proven single-bit overhead marker.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

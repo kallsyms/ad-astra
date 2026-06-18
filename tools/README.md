@@ -504,6 +504,23 @@ specified. `--bap-push-rewrite-selected-account-token` rewrites BAP `0x09`
 selected-account service tokens in the static push payload to the current live
 activity token before sending.
 
+Use `tools/analyze_bap_activity_launches.py` to summarize protobuf-like
+`0x2a/0x2b` director/activity selection pairs. This is useful for cutscene and
+launch correlation because it extracts the subtype, dynamic token, nested
+field-11 selection body, paired `0x2b` state body, and nearby activity BAP
+handoff:
+
+```sh
+python3 tools/analyze_bap_activity_launches.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl
+```
+
+In the June 16 captures, the Moon launches share subtype-4 selection
+`f1=0xa4e2dee90d f2=0xf4b3a6a406`. Other Earth/Old Russia mission launches
+share the same paired `0x2b` response-state hash, so the request selection body
+is the cleaner destination discriminator.
+
 For the Xander Tower NPC affordance probe, frame order `79684` from
 `20260616-161919` is the immediate selected-account `0x09` kind-`0x05` state
 row before the unique Xander `0x15`/`c802` offer selector. On the current

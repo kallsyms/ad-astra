@@ -642,13 +642,19 @@ dated `progress_logs/` entry.
   selected-account `0x05` rows. The `17:25:23` skip in the comparison run
   produces the clear transition burst after the skip, not before it.
 - Direct payload extraction makes the launch/state candidate more concrete.
-  The two independent Moon launches share the `0x2a` launch prefix
-  `0802100418` and the stable suffix `0c08a4e2dee90d10f4b3a6a406` after
-  run-specific route/session bytes. Their `0x2b` launch responses differ in
-  the same early route/session area but share the 176-byte activity/launch tail
-  beginning `22ad010a190899a293e7091006181e200...`. This repeated launch
-  metadata is a better trigger target than the generic cutscene-time polling
-  rows.
+  `tools/analyze_bap_activity_launches.py` parses the subtype-4 `0x2a/0x2b`
+  director/activity selection envelope. The two independent Moon launches
+  share request selection `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406` in the nested
+  field-11 body (`20260616-161919` at `17:18:54.022`,
+  `20260616-172247` at `17:24:38.390`). That selection tuple is the clearest
+  packet-side Moon destination discriminator found so far.
+- The paired subtype-4 `0x2b` state body is launch-relevant but not
+  Moon-specific. The Moon launches share `state_sha=465a24eb`, but the
+  primary capture's Old Russia/Earth launch at `16:29:17.233` and The Dark
+  Within launch at `16:44:02.387` share the same response-state hash with
+  different request selection values. Future cutscene probes should target the
+  Moon subtype-4 request selection tuple plus subsequent activity
+  selected-account state, not the generic subtype-4 response body alone.
 - Server audit on the cleaned research branch found no dedicated cutscene
   trigger hook. The available replay experiment is the generic captured
   launch/activity path: `0x2a` subtype-3 handling, `0x10/0x11` activity

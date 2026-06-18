@@ -504,3 +504,42 @@ This command was not executed as a live cutscene proof in this pass. It still
 needs either a deterministic Moon Director launch path on a compatible
 Moon-unlocked main state, or a proper Moon-unlocked main replay alias that does
 not hit the all-`20260616-172247` direct-fixture `weasel` boundary.
+
+## Addendum: Subtype-4 Launch Selection Contrast
+
+Added `tools/analyze_bap_activity_launches.py` to parse the protobuf-like
+`0x2a/0x2b` director/activity selection envelope and summarize the nested
+field-11 request body plus paired `0x2b` response state:
+
+```sh
+python3 tools/analyze_bap_activity_launches.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl
+```
+
+Important rows from `20260616-161919`:
+
+| LOG event | BAP time | Request selection | `0x2b` state hash | Activity handoff |
+| --- | --- | --- | --- | --- |
+| Tower launch, `16:24:13` | `16:24:14.575` | `f1=0xfbf5a0f90d`, `f2=0xc8cb80f605` | `d3e69c9f` | no `0x1e` within 3s |
+| Old Russia/Earth, `16:29:17` | `16:29:17.233` | `f1=0xc395f3cf0b`, `f2=0xf4b3a6a406` | `465a24eb` | `16:29:18.167`, conn `2` |
+| The Dark Within, `16:44:04` | `16:44:02.387` | `f1=0xc295f3cf0b`, `f2=0xf4b3a6a406` | `465a24eb` | `16:44:03.322`, conn `9` |
+| Moon/The Dark Beyond, `17:18:54` | `17:18:54.022` | `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406` | `465a24eb` | `17:18:54.957`, conn `23` |
+
+The independent Moon-unlocked comparison run `20260616-172247` has the same
+Moon selection tuple at launch:
+
+```text
+17:24:38.390 0x2a subtype=4 selection f1=0xa4e2dee90d f2=0xf4b3a6a406
+17:24:38.409 0x2b state_sha=465a24eb
+17:24:39.324 activity 0x1e conn=1
+```
+
+Interpretation: the Moon launch request selection body is now a concrete
+destination discriminator. The earlier observation that both Moon launches
+share a large `0x2b` response tail is still true, but that response state is
+not Moon-specific: Old Russia/Earth and The Dark Within launches in the same
+primary capture share `state_sha=465a24eb`. Future cutscene tests should
+therefore target the subtype-4 request selection tuple
+`a4e2dee90d/f4b3a6a406` plus subsequent activity selected-account state, not a
+generic subtype-4 response body alone.

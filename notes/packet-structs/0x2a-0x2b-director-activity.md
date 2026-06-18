@@ -251,6 +251,21 @@ replay tests also require subtype `4` matching by subtype even when the token
 and payload differ (`internal/bap/replay_test.go:1517`,
 `internal/bap/replay_test.go:1533`).
 
+June 16 launch/cutscene correlation makes the nested subtype-4 request
+selection body useful as a destination discriminator:
+
+| Capture/log event | `0x2a` time | Selection body | Paired `0x2b` state |
+| --- | --- | --- | --- |
+| Tower launch, `20260616-161919` `16:24:13` | `16:24:14.575` | `f1=0xfbf5a0f90d`, `f2=0xc8cb80f605` | `state_sha=d3e69c9f` |
+| Old Russia/Earth, `20260616-161919` `16:29:17` | `16:29:17.233` | `f1=0xc395f3cf0b`, `f2=0xf4b3a6a406` | `state_sha=465a24eb` |
+| The Dark Within, `20260616-161919` `16:44:04` | `16:44:02.387` | `f1=0xc295f3cf0b`, `f2=0xf4b3a6a406` | `state_sha=465a24eb` |
+| Moon/The Dark Beyond, `20260616-161919` `17:18:54` | `17:18:54.022` | `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406` | `state_sha=465a24eb` |
+| Moon/The Dark Beyond, `20260616-172247` `17:24:37` | `17:24:38.390` | `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406` | `state_sha=465a24eb` |
+
+The Moon-specific launch value in these rows is the request selection tuple,
+not the whole subtype-4 response state. Several non-Moon activity launches
+share the same paired `0x2b` state hash.
+
 ## Subtype 2: Peer Setup Handle
 
 Subtype `2` requests carry the common fields, a local/global key, peer setup

@@ -37,6 +37,22 @@ def parse_int(text: str) -> int:
     return int(text, 0)
 
 
+def expand_jsonl_inputs(paths: list[Path]) -> list[Path]:
+    expanded: list[Path] = []
+    for path in paths:
+        if path.is_dir():
+            expanded.extend(
+                sorted(
+                    candidate
+                    for candidate in path.rglob("decrypted_bap.jsonl")
+                    if candidate.parent.name == "decrypted"
+                )
+            )
+        else:
+            expanded.append(path)
+    return expanded
+
+
 def latest_generated_request_before(frames: list[Frame], frame: Frame, *, max_seconds: float) -> Frame | None:
     if frame.frame_ts is None:
         return None
@@ -144,7 +160,12 @@ def print_candidate(candidate: Candidate) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", nargs="+", type=Path)
+    parser.add_argument(
+        "jsonl",
+        nargs="+",
+        type=Path,
+        help="decrypted BAP JSONL files or directories containing decrypted_bap.jsonl files",
+    )
     parser.add_argument("--kind-min", type=parse_int, default=0x8000)
     parser.add_argument("--kind-max", type=parse_int, default=0x95FF)
     parser.add_argument("--length", type=parse_int, default=155)
@@ -160,12 +181,15 @@ def main() -> int:
         help="only print created items with non-0x0193/multiple client key hits",
     )
     args = parser.parse_args()
+    jsonl_paths = expand_jsonl_inputs(args.jsonl)
+    if not jsonl_paths:
+        raise SystemExit("no decrypted_bap.jsonl files found")
 
     total_created = 0
     total_with_hits = 0
     total_suspicious = 0
     printed = 0
-    for path in args.jsonl:
+    for path in jsonl_paths:
         candidates = collect_candidates(
             path,
             kind_min=args.kind_min,

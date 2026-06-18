@@ -1174,7 +1174,9 @@ dated `progress_logs/` entry.
   client-to-server key-bearing payloads, and every one is the known
   `0x0193 <runtime-key> 00` equip/apply shape. There are zero repeated or
   non-`0x0193` key-bearing candidates for a hover/inspect seen clear in the
-  tracked corpus.
+  tracked corpus. This now reproduces directly with a root-level
+  `captures/ps3/traffic --suspicious-only` invocation; the exact command is in
+  the inventory progress log.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static

@@ -1137,3 +1137,28 @@ before their later `0x0193 <runtime-key> 00` equip/apply requests. The Sterling
 rows also emit immediate kind-only incidents but no runtime-key client packet.
 Treat these incidents as post-acquisition client reports analogous to the
 post-quest-mutation incidents, not as persistent new/shimmer state.
+
+## Addendum: Root-Level Seen-Candidate Corpus Scan
+
+Updated `tools/find_inventory_seen_candidates.py` so directory inputs expand
+to canonical `decrypted/decrypted_bap.jsonl` files. This makes the durable
+capture corpus scan reproducible without shell glob expansion:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --suspicious-only
+```
+
+Result summary:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+```
+
+Interpretation: across the canonical tracked PS3 capture set, every created
+selected item row that later appears in a client-to-server key-bearing packet
+uses the known `0x0193 <runtime-key> 00` equip/apply shape. There are still
+zero repeated-key or non-`0x0193` candidates for a hover/inspect seen-clear
+request.

@@ -1675,3 +1675,48 @@ It is still not a full semantic replay of the all-84 Tower state slice. The
 next useful probe should isolate the boundary immediately after the committed
 first 20 rows, or run smaller chunks around rows `#21..#24` before returning to
 the prepared suffix `#35..#57` window.
+
+## Addendum: Exact Chunked Boundary Rows
+
+Added 1-based match-index slicing to `tools/extract_bap_push_hex.py` so the
+ordered all-84 selected-account window can be cut deterministically without
+shell filtering. The extractor now accepts `--match-index-start` and
+`--match-index-end` after the normal filters; `--summary` preserves the
+original match ordinals.
+
+The precise boundary command is:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 \
+  --match-index-start 21 --match-index-end 25 --summary
+```
+
+It identifies the five-row chunk after the first 20 committed rows:
+
+- `#021`: `17:12:25.050`, frame `77304`, ctx `159`, kind `0x0b`, payload
+  len `39`, body len `22`, tail `00040000000000000000`.
+- `#022`: same frame, ctx `160`, kind `0x01`, payload len `319`, body len
+  `302`, tail `80808080808080808080`.
+- `#023`: same frame, ctx `161`, kind `0x02`, payload len `22`, body len
+  `5`, tail `a164000000`.
+- `#024`: same frame, ctx `162`, kind `0x05`, payload len `76`, body len
+  `59`, tail `0000000a5060000cbe00`.
+- `#025`: `17:12:25.364`, frame `77324`, ctx `163`, kind `0x1d`, payload len
+  `21`, body len `4`, tail `80000010`.
+
+Cross-checking the live run log shows sequence `45` wrote row `#021` and
+sequence `46` wrote row `#022`; sequence `47` failed with `broken pipe` before
+the server could log the next push. Therefore the immediate write/admission
+boundary is row `#023`, not the old paced-run packet `#018`. The next live
+probe should isolate row `#023` alone or rows `#023..#025` with a later/lower
+stress cadence before retrying larger chunks.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/extract_bap_push_hex.py
+python3 tools/extract_bap_push_hex.py ... --match-index-start 23 --match-index-end 23 --summary
+```

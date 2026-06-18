@@ -260,8 +260,11 @@ dated `progress_logs/` entry.
   summary shows `push_index=20`, `push_count=84` because the failing five-row
   chunk was not committed complete. No `0000c802000000000000` Xander selector
   was observed. This crosses the old 17-row boundary but does not complete the
-  all-84 replay; the next focused probe should isolate rows `#21..#24` or use
-  a smaller chunk around that boundary before returning to later suffix windows.
+  all-84 replay. Follow-up extraction pins the boundary more tightly: live
+  seq `45`/`46` wrote all-84 rows `#021`/`#022`, and seq `47` failed before
+  row `#023` could be logged. Row `#023` is kind `0x02`, body len `5`, tail
+  `a164000000`; the next focused probe should isolate `#023` alone or
+  `#023..#025` before returning to later suffix windows.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1278,9 +1281,11 @@ dated `progress_logs/` entry.
   either: `from-40` stalled before injection, and `from-27` sent 17 of 84 rows
   before the client reset while packet 18 was being written. The corrected
   `chunk:5` all-84 follow-up crossed that boundary and logged 22 pushed rows,
-  but failed on the next write with `broken pipe`. The next useful probe is
-  smaller chunk/suffix isolation around rows `#21..#24`, or a captured-timing
-  replay path that reaches the real `post-id-0x08-52+` selector region.
+  but failed on the next write with `broken pipe`. Exact ordinal extraction
+  shows rows `#021` and `#022` were written and row `#023` is the first
+  unsent boundary row. The next useful probe is row `#023` or `#023..#025`
+  isolation, or a captured-timing replay path that reaches the real
+  `post-id-0x08-52+` selector region.
 - The server now supports `-bap-push-cadence chunk:<n>` for that split replay:
   each matching trigger sends up to `n` remaining pushes. This provides a
   middle path between the failed all-at-once burst and the too-slow one-row
@@ -1303,5 +1308,6 @@ dated `progress_logs/` entry.
   summary shows `push_index=20`, `push_count=84` because the failing five-row
   chunk was not committed complete. No `0000c802000000000000` Xander selector
   was observed. This crosses the old 17-row boundary but does not complete the
-  all-84 replay; the next focused probe should isolate rows `#21..#24` or use
-  a smaller chunk around that boundary before returning to later suffix windows.
+  all-84 replay. Deterministic match-index extraction now shows rows `#021`
+  and `#022` were logged as sent, while row `#023` is the first unsent
+  boundary row; isolate `#023` or `#023..#025` next.

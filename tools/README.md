@@ -491,7 +491,9 @@ Use `--all` to print each matching entry with metadata instead of failing on a
 multi-match window, `--max-count N` to trim an ordered match set, and
 `--summary` to print counts/frame metadata without dumping push hex. Summary
 frame rows are numbered `#001`, `#002`, etc., which is useful when planning
-suffix probes from a larger selected-account window.
+suffix probes from a larger selected-account window. Use
+`--match-index-start N --match-index-end M` to keep a 1-based inclusive range
+after the other filters; summaries preserve the original match ordinals.
 
 For the Moon fly-in cutscene negative control, the cutscene-time server frame
 from `20260616-172247` is selected-account BAP `0x09` frame order `459`; the
@@ -638,6 +640,16 @@ python3 tools/extract_bap_push_hex.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
   --start 17:12:23.6 --end 17:13:04.3 \
   --conn-index 20 --id 0x09 --summary
+```
+
+Slice a planned ordinal range from that same window with:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 \
+  --match-index-start 21 --match-index-end 25 --summary
 ```
 
 For split/chunked replay of that broader slice, `-bap-push-cadence chunk:<n>`

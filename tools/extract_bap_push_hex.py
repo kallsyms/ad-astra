@@ -97,7 +97,7 @@ def print_entries(matches: list[Frame], args: argparse.Namespace) -> int:
     return 0
 
 
-def print_summary(matches: list[Frame]) -> int:
+def print_summary(matches: list[Frame], *, match_index_offset: int = 0) -> int:
     id_counts: Counter[tuple[str, int]] = Counter((frame.direction, frame.id) for frame in matches)
     selected_account_counts: Counter[tuple[int, int, int]] = Counter()
     total_payload_bytes = 0
@@ -129,11 +129,31 @@ def print_summary(matches: list[Frame]) -> int:
                 f"body_len={len(env.body)} tail={tail}{trailer}"
             )
         print(
-            f"  #{index:03d} {frame_clock(frame)} frame_order={frame.frame_order} "
+            f"  #{index + match_index_offset:03d} {frame_clock(frame)} frame_order={frame.frame_order} "
             f"conn={frame.conn_index} ctx={frame.context} id=0x{frame.id:x} {frame.direction} "
             f"payload_len={len(frame.payload)}{extra}"
         )
     return 0
+
+
+def match_index_offset(args: argparse.Namespace) -> int:
+    if args.match_index_start is None:
+        return 0
+    return args.match_index_start - 1
+
+
+def slice_matches_by_match_index(matches: list[Frame], args: argparse.Namespace) -> list[Frame]:
+    if args.match_index_start is None and args.match_index_end is None:
+        return matches
+    start = args.match_index_start if args.match_index_start is not None else 1
+    end = args.match_index_end if args.match_index_end is not None else len(matches)
+    if start < 1:
+        raise ValueError("--match-index-start must be >= 1")
+    if end < 1:
+        raise ValueError("--match-index-end must be >= 1")
+    if end < start:
+        raise ValueError("--match-index-end must be >= --match-index-start")
+    return matches[start - 1 : end]
 
 
 def main() -> int:
@@ -156,6 +176,16 @@ def main() -> int:
         help="filter selected-account frames by envelope kind",
     )
     parser.add_argument("--max-count", type=parse_int, help="limit the number of matched frames")
+    parser.add_argument(
+        "--match-index-start",
+        type=parse_int,
+        help="1-based first match ordinal to keep after filtering",
+    )
+    parser.add_argument(
+        "--match-index-end",
+        type=parse_int,
+        help="1-based last match ordinal to keep after filtering",
+    )
     parser.add_argument(
         "--join",
         action="store_true",
@@ -180,6 +210,8 @@ def main() -> int:
         or args.end is not None
         or args.selected_account_kind is not None
         or args.max_count is not None
+        or args.match_index_start is not None
+        or args.match_index_end is not None
         or args.join
     )
 
@@ -195,13 +227,17 @@ def main() -> int:
             for frame in frames
             if frame_matches_extended(frame, args=args, start_ts=start_ts, end_ts=end_ts)
         ]
+        try:
+            matches = slice_matches_by_match_index(matches, args)
+        except ValueError as exc:
+            parser.error(str(exc))
         if args.max_count is not None:
             matches = matches[: args.max_count]
         if not matches:
             print("no matching BAP frame", file=sys.stderr)
             return 1
         if args.summary:
-            return print_summary(matches)
+            return print_summary(matches, match_index_offset=match_index_offset(args))
         if len(matches) > 1 and not args.all and not args.join:
             print(f"{len(matches)} matching BAP frames; use --all, --join, or narrow filters", file=sys.stderr)
             return 1

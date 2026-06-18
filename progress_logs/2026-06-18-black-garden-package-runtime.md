@@ -1159,3 +1159,206 @@ identity mapping, or missing state outside the active quest reference cluster.
 Cleanup: RPCS3 was stopped with `tools/rpcs3ctl.py stop`, the server was
 interrupted, `tools/rpcs3ctl.py status` reported no RPCS3 process, and the
 checked local server ports had no listeners.
+
+## Addendum: Parent-Table Record-Class Check
+
+Rechecked the Black Garden package parent-table lead against known observed
+runtime kinds instead of treating the `0x80801ab5` table class as automatically
+non-runtime.
+
+Focused Black Garden parent summary:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b7 --show-records
+```
+
+Key output:
+
+```text
+record_group start=0x100 stride=0x24 records=60 unique_tags=17
+record@0x16c 80aa94b7 ffff0005 0000000f 0000007c 00000008 0000ffff 00000006 00200008 01000000
+record@0x190 80aa94b7 ffff0005 0000008c 00000133 0000003a 0000ffff 00000008 00200004 01000000
+record@0x1b4 80aa94b7 ffff0005 000001c0 00000133 0000003a 0000ffff 0000000a 00200000 01000000
+```
+
+The adjacent `0x80aa94b6..94b9` child rows confirm only `0x80aa94b7` carries
+Black Garden family `0x000001da`; the neighbors carry other family words:
+
+```text
+0x94b6: w0c/w70=0x0000008e
+0x94b7: w0c/w70=0x000001da, two_part_tail_candidate=0x188f
+0x94b8: w0c/w70=0x0000027e
+0x94b9: w0c/w70=0x00000132, two_part_tail_candidate=0x0e0f
+```
+
+Control check against known observed inventory kinds:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa954b --target-tag 0x80aa954f --show-records
+```
+
+This shows the same `0x80801ab5` record-table class contains observed runtime
+item compact kinds:
+
+```text
+record_group start=0x2d0 stride=0x24 records=64 unique_tags=14
+record_tag=0x80aa954b count=4
+record_tag=0x80aa954f count=4
+```
+
+`tools/item_kind_catalog.py captures/ps3/traffic` confirms `0x954b` and
+`0x954f` appear in selected-character runtime traffic, while `0x94b6`,
+`0x94b7`, `0x94b8`, and `0x94b9` do not appear in durable captures.
+
+Interpretation: the `0x80801ab5` parent-table class does not disqualify a child
+low word from being a runtime compact kind; known inventory kinds use it. The
+Black Garden lead is therefore still plausibly `0x94b7`, but the failed live
+Quest-card result is not explained by choosing the wrong adjacent child:
+`0x94b7` is the only sibling with the Black Garden family word. The three
+parent-table records are now the concrete missing-state lead. The next Black
+Garden attempt should investigate whether those record words or their implied
+substate are represented in selected-character history/objective fields,
+rather than repeating adjacent-kind or `0x94b7/0x188f` tuple probes.
+
+## Addendum: Parent Records Are Not Direct Runtime Or Selected Fields
+
+Added `tools/analyze_pkg_record_runtime_links.py` to connect parent-table
+records to decrypted BAP evidence. The tool extracts target `0x80aa....`
+records from `0x24`-stride parent tables, then reports:
+
+- observed `0x0eb6ac38` runtime rows whose `root.3` compact kind matches the
+  target low word;
+- sparse selected-reference entries whose `entry.0` kind matches that low word;
+- byte-aligned record-word hits in matching runtime row bodies;
+- direct record-word matches against selected-reference slot/metadata values.
+
+Black Garden run:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b7 \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --ignore-word 0x00000004 --ignore-word 0x00000006 \
+  --ignore-word 0x00000008 --ignore-word 0x0000000a \
+  --ignore-word 0x00200000 --ignore-word 0x00200004 \
+  --ignore-word 0x00200008
+```
+
+Result:
+
+```text
+records=3 target_tags=1 runtime_rows=257 selected_refs=95
+tag=0x80aa94b7 kind=0x94b7 record_count=3
+  runtime_rows=0
+  selected_refs=0
+  record_word_hits=none-in-runtime-bodies
+  record_word_selected_hits=none-in-slot-or-metadata
+```
+
+Control run for known observed runtime item kinds:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa954b --target-tag 0x80aa954f \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --ignore-word 0x00000004 --ignore-word 0x00000006 \
+  --ignore-word 0x00000008 --ignore-word 0x0000000a \
+  --ignore-word 0x00200000 --ignore-word 0x00200004 \
+  --ignore-word 0x00200007 --ignore-word 0x00200009
+```
+
+Control result summary:
+
+```text
+0x954b: runtime_rows=6, selected_refs=2, tails=0xfffb
+       selected refs slot/meta: 58 / 1,106,- and 59 / 1,109,-
+0x954f: runtime_rows=2, selected_refs=1, tails=0xfffb
+       selected ref slot/meta: 45 / 1,103,-
+```
+
+After filtering generic small words and `0x0020000x` record flags, the
+distinctive `0x954b`/`0x954f` parent-record words do not appear in matching
+runtime row bodies, and none match selected-reference slot or metadata values.
+The unfiltered run only found low-information hits such as `0x00000006`,
+`0x00000032`, and `0x00200000`.
+
+Interpretation: even for known observed compact kinds that live under an
+`0x80801ab5` parent table, parent-record columns are not copied directly into
+the runtime row body or sparse selected-reference metadata. For Black Garden,
+that means the three `0x80aa94b7` parent records remain a real package-side
+lead, but not a direct recipe for constructing `0x0eb6ac38` or `eb4b8439`
+fields. The next mapping step should look for the client-side materialization
+path from parent-table record to runtime/quest state, or for an active Black
+Garden capture, rather than pushing those record words as selected metadata.
+
+## Addendum: All-Durable-Capture Parent-Record Link Check
+
+Extended `tools/analyze_pkg_record_runtime_links.py` with two reproducibility
+options:
+
+- `--traffic-root <dir>` recursively adds every `decrypted_bap.jsonl` under a
+  capture root.
+- `--ignore-small-word-max <n>` suppresses generic tiny record constants during
+  record-word hit checks.
+
+Re-ran the Black Garden parent-table candidate across every durable decrypted
+BAP capture:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b6 --target-tag 0x80aa94b7 \
+  --target-tag 0x80aa94b8 --target-tag 0x80aa94b9 \
+  --traffic-root captures/ps3/traffic \
+  --ignore-small-word-max 0xff \
+  --max-rows 2
+```
+
+Summary:
+
+```text
+records=12 target_tags=4 jsonl_paths=22 runtime_rows=625 selected_refs=113
+0x94b6: runtime_rows=0 selected_refs=0
+0x94b7: runtime_rows=0 selected_refs=0
+0x94b8: runtime_rows=0 selected_refs=0
+0x94b9: runtime_rows=0 selected_refs=0
+```
+
+The calibrated control over observed `0x80801ab5` child kinds:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa954b --target-tag 0x80aa954f \
+  --traffic-root captures/ps3/traffic \
+  --ignore-word 0x00200000 --ignore-word 0x00200004 \
+  --ignore-word 0x00200008 \
+  --ignore-small-word-max 0xff \
+  --max-rows 2
+```
+
+Summary:
+
+```text
+records=8 target_tags=2 jsonl_paths=22 runtime_rows=625 selected_refs=113
+0x954b: runtime_rows=15 selected_refs=2 tails=0xfffb
+0x954f: runtime_rows=2 selected_refs=1 tails=0xfffb
+record_word_hits=none-in-runtime-bodies
+record_word_selected_hits=none-in-slot-or-metadata
+```
+
+Interpretation: the absence of `0x94b7` is now full-durable-corpus evidence,
+not just a June 16 comparison. The control proves the tool sees real runtime
+rows and sparse selected refs for observed `0x80801ab5` child kinds, while the
+filtered record-word check still finds no distinctive parent-record fields
+copied into runtime row bodies or selected-reference slot/metadata values.
+This keeps `0x80aa94b7` as a package-side candidate that lacks observed
+materialized runtime state; it still does not provide a direct wire recipe.

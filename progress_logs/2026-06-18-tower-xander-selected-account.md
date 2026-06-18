@@ -258,6 +258,56 @@ Focused on `17:13:00..17:13:05`, there is exactly one `0x15` branch:
   `0x0b`, len `1701`, sha `8519d66a`, tail
   `030000000040000811c9dc50`.
 
+## Addendum: Materializer Diff Tool
+
+Added `tools/analyze_selected_account_materializers.py` to list and compare
+selected-account `0x09` kind `0x0b` materializer rows. The focused Xander
+comparison used:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 74812 --frame-order 79696 --frame-order 84695 \
+  --focus-frame-order 79696 \
+  --control-frame-order 74812 --control-frame-order 84695 \
+  --preview-bytes 24 --show-words --word-diff \
+  --word-diff-limit 0x40 --min-block 0x80 --max-blocks 8
+```
+
+Evidence:
+
+- `17:12:04.656`, frame `74812`, ctx `72`, len `1691`, sha `f1d6ce92`,
+  class `ordinary-tail`, starts
+  `800000ba0000000105401d1640aff800000006204a000000`, ends
+  `0c0000000100002047277140`.
+- `17:13:04.448`, frame `79696`, ctx `223`, len `1701`, sha `8519d66a`,
+  class `offer-tail`, starts
+  `800000c58000000105401d1640aff8000000064010000000`, ends
+  `030000000040000811c9dc50`.
+- `17:14:21.757`, frame `84695`, ctx `31`, len `1691`, sha `a5eb3ce0`,
+  class `ordinary-tail`, starts
+  `800000d20000000105401d1640aff800000006204a000000`, ends
+  `0c0000000100002047277140`.
+- The Xander focus row has sequence-match ratio `0.960` against frame `74812`
+  and `0.958` against frame `84695`. In both comparisons, the largest shared
+  block starts at focus offset `0x61` and control offset `0x80`, length
+  `0x60e`, so the shared center is shifted `-31` bytes in the offer row.
+- Early word differences are consistent against both controls:
+  ordinary rows have `+0x10=0x00000620`, `+0x14=0x4a000000`,
+  `+0x1c=0x60000000`; the Xander offer row has
+  `+0x10=0x00000640`, `+0x14=0x10000000`, `+0x1c=0x00082280`.
+- Filtering all materializers by the offer tail
+  `030000000040000811c9dc50` found 11 rows in the primary capture. Xander is
+  the only one in the same `05401d16/40aff800` target family and is still the
+  only materializer paired with the `c802` selector.
+
+Interpretation: the Xander materializer is a full branch variant, not an
+ordinary same-target row with only the terminal tail changed. The most useful
+second-layer live probe is to inject/replay the complete frame-`79696`
+materializer, or to build a controlled mutation that preserves the early
+offer-header words and shifted body layout. A tail-only mutation is unlikely to
+be a good state-coherent test.
+
 The `17:13:04.261` row is one of three nearby 62-byte
 `86c0a00*` state rows:
 

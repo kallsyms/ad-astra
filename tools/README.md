@@ -247,6 +247,37 @@ python3 tools/analyze_pkg_support_parent_tables.py \
   --target-tag 0x80aa94b7 --show-records
 ```
 
+`tools/analyze_pkg_record_runtime_links.py` compares those parent-table
+records against observed `0x0eb6ac38` runtime rows and sparse selected-reference
+entries from decrypted captures. Use it after a parent-table candidate looks
+plausible but live runtime-row cloning fails:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b6 --target-tag 0x80aa94b7 \
+  --target-tag 0x80aa94b8 --target-tag 0x80aa94b9 \
+  --traffic-root captures/ps3/traffic \
+  --ignore-small-word-max 0xff \
+  --max-rows 2
+```
+
+Use `--traffic-root` for all durable decrypted captures, and use
+`--ignore-small-word-max` plus `--ignore-word` for calibrated controls where
+generic tiny constants or `0x0020000x` flags should not count as distinctive
+record-word hits:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa954b --target-tag 0x80aa954f \
+  --traffic-root captures/ps3/traffic \
+  --ignore-word 0x00200000 --ignore-word 0x00200004 \
+  --ignore-word 0x00200008 \
+  --ignore-small-word-max 0xff \
+  --max-rows 2
+```
+
 `tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
 support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
 `+0x48`, and `+0x70`, exact target-word hits, and the diagnostic two-part tail
@@ -337,6 +368,35 @@ python3 tools/analyze_quest_tail_selectors.py \
 Treat that `0x188f` value as a live-test candidate until a Black Garden active
 quest capture or UI proof confirms it.
 
+`tools/build_selected_ref_push.py` builds a narrow selected-character
+`0xeb4b8439.root.0.3.1` sparse delta and wraps it as a BAP `0x7b` resource-list
+payload accepted by `d1-server -bap-push-hex`. Use it for controlled
+row-admission probes when you already know the selected-reference slot, compact
+kind, runtime key, count/high-water value, and optional metadata fields:
+
+```sh
+python3 tools/build_selected_ref_push.py \
+  --check \
+  --sequence 0x345 \
+  --count 94 \
+  --entry 283:0x94b7:0x60000019d5b194b7:1,93,-
+```
+
+Pass `--bare` when assigning the payload to a shell variable for wrapper/server
+push runs. A static inventory experiment clearing the first metadata field for
+slot `44` used:
+
+```sh
+python3 tools/build_selected_ref_push.py \
+  --check --bare \
+  --sequence 0x240 \
+  --count 98 \
+  --entry 44:0x8145:0x60000019d5aac2d8:-,1,0
+```
+
+That exact inventory shape produced `porpoise` in live replay, so treat it as
+a negative static-clear probe rather than a proven shimmer/seen-state toggle.
+
 For the current Black Garden add-quest diagnostic, `d1-server` has a narrow
 push mode that emits the candidate `0x94b7/0x188f` p4 runtime row plus a
 selected-character reference using the live connection's next p4 sequence:
@@ -363,7 +423,8 @@ vary only this tuple without reintroducing the broad exploratory mutation hook:
 -bap-push-mode 'black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0'
 ```
 
-Accepted keys are `key`, `kind`, `tail`, `slot`, `count`, and `meta`.
+Accepted keys are `key`, `kind`, `tail`, `slot`, `count`, `meta`, and
+`cluster`.
 `meta` is a comma-separated set of the three optional selected-reference
 metadata fields; use `-`/`nil`/`none` to omit a field. Live runs under
 `.d1/runlogs/black-garden-meta0-20260618-continue1/` and
@@ -371,6 +432,13 @@ metadata fields; use `-`/`nil`/`none` to omit a field. Live runs under
 `meta=1,93,0` and `tail=0x188b&meta=1,93,0`. Both admitted the same third
 Quest card but still rendered `Gloves of the Jade Rabbit`, so those tuple
 variants should not be repeated as Black Garden candidates.
+
+For surrounding-state probes, use `cluster=observed` to emit the captured
+Moon-unlocked high-slot quest cluster, or `cluster=replace-98f3` to emit that
+cluster with slot `283` replaced by the diagnostic Black Garden row. The
+`replace-98f3` live run admitted a `7/32` Quest page but still rendered
+`Gloves of the Jade Rabbit` for the replacement row, so do not repeat it as a
+Black Garden proof without changing the runtime identity or surrounding state.
 
 `tools/extract_bap_push_hex.py` prints a captured BAP frame payload in the
 format accepted by `d1-server -bap-push-hex`. Use it for narrow replay/push
@@ -503,6 +571,25 @@ python3 tools/analyze_selected_account_state_rows.py \
   --start 17:12:58 --end 17:13:05 --body-len 62 \
   --show-words --diff-by-offset --tail-len 14
 ```
+
+`tools/analyze_selected_account_materializers.py` lists and compares
+selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the
+1701-byte offer-tail materializer against same-target ordinary controls:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 74812 --frame-order 79696 --frame-order 84695 \
+  --focus-frame-order 79696 \
+  --control-frame-order 74812 --control-frame-order 84695 \
+  --preview-bytes 24 --show-words --word-diff \
+  --word-diff-limit 0x40 --min-block 0x80 --max-blocks 8
+```
+
+Frame `79696` is the Xander offer materializer. It shares a `0x60e`-byte
+central block with ordinary controls `74812` and `84695`, shifted from control
+offset `0x80` to focus offset `0x61`, and differs in early header words plus
+the final offer tail. Use this before trying a tail-only materializer mutation.
 
 `tools/analyze_inventory_lifecycle.py` correlates `0x0eb6ac38` runtime item
 rows, selected-character reference metadata, generated `0x0193` item-key

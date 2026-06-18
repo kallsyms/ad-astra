@@ -324,3 +324,72 @@ after `0x0193` equip/apply actions, while `entry.3` tracks slot/container
 movement. The capture still supports replaying acquisition bundles to reproduce
 "new item received" state, but it does not identify a persistent shimmer/seen
 bit or a hover-only client request.
+
+## Addendum: Static Selected-Reference Clear Live Probe
+
+Added `tools/build_selected_ref_push.py`, a narrow offline payload builder for
+selected-character `0xeb4b8439.root.0.3.1` sparse deltas wrapped as a BAP
+`0x7b` resource-list payload. It is meant for controlled row-admission probes
+without adding another bespoke live mutation hook.
+
+Validation examples:
+
+```sh
+python3 tools/build_selected_ref_push.py \
+  --check --sequence 0x345 --count 94 \
+  --entry 283:0x94b7:0x60000019d5b194b7:1,93,-
+```
+
+The Black Garden-shaped example round-trips through the `0x7b` parser as one
+selected child with count `94`, slot `283`, kind `0x94b7`, key
+`0x60000019d5b194b7`, and metadata `1/93/-`.
+
+For the inventory control, generated several selected-reference payloads:
+
+- Sterling current: slot `59`, kind `0x954b`, key
+  `0x60000019d5b18807`, count `110`, metadata `1/109/0`, payload len `270`.
+- Sterling clear-first-metadata candidate: same row with metadata `-/109/0`,
+  payload len `266`.
+- Equipped control current: slot `44`, kind `0x8145`, key
+  `0x60000019d5aac2d8`, count `98`, metadata `1/1/0`, payload len `270`.
+- Equipped control clear-first-metadata candidate: same row with metadata
+  `-/1/0`, payload len `266`.
+
+Live RPCS3 probes used the wrapper with BAP/HTTP on `127.0.0.1`, STUN on
+`127.0.0.2`, no tcpdump, and
+`tools/input_examples/select_titan_inventory_primary.yml` for the deterministic
+UI path.
+
+First run:
+`.d1/runlogs/inventory-selected-ref-entry2-clear-primary-20260618/`
+
+- Payload: equipped control slot `44`, metadata `-/1/0`.
+- Trigger: `post-keepalive-45`.
+- Result: invalid setup run. The main connection reached only keepalive index
+  `23` before teardown, so `push_count=0` and the selected-reference clear was
+  never sent.
+
+Second run:
+`.d1/runlogs/inventory-selected-ref-entry2-clear-primary-post10-20260618/`
+
+- Payload: same equipped control slot `44`, metadata `-/1/0`.
+- Trigger: `post-keepalive-10`.
+- Server log shows the trigger fired exactly once. The sent packet was BAP
+  `0x7b`, seq `31`, payload len `266`, SHA prefix `bba6ac3987f1feee`, and
+  resource-list head `00000001000000044000000007bad13f`.
+- The client replied with BAP `0xab` context `31`, len `557`, for which the
+  server had no replay match, then disconnected about five seconds later.
+- UI screenshots show `porpoise` rather than a usable loadout before/after
+  comparison.
+
+Interpretation: a blind static sparse selected-reference delta clearing the
+first metadata field for a known equipped control item is not a safe server-side
+shimmer toggle. The push path and payload shape are useful for row-admission
+experiments, but this result strengthens the negative around `entry.2` as a
+standalone seen bit. The next proof needs either a state-coherent
+acquisition/selected-reference bundle or a capture with a true hover-only
+seen/clear action.
+
+Additional verification:
+
+- `python3 -m py_compile tools/build_selected_ref_push.py`

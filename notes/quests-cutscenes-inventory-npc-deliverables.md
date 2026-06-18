@@ -139,13 +139,27 @@ dated `progress_logs/` entry.
 - Added `tools/analyze_selected_account_offers.py` to group selected-account
   `0x15` query/offer selectors with nearby server state rows and following
   `0x0b` materializer responses.
+- Added `tools/analyze_selected_account_materializers.py` to compare
+  selected-account `0x0b` materializer rows; it shows the Xander offer row is
+  a full header/body-layout/tail branch variant, not an ordinary same-target
+  materializer with only a swapped offer tail.
 - Added `tools/analyze_inventory_lifecycle.py` to correlate runtime item rows,
   selected-reference creation metadata, generated `0x0193` item-key actions,
   and later full-snapshot selected-reference metadata.
+- Added `tools/build_selected_ref_push.py`, a narrow offline builder for
+  selected-character `0xeb4b8439.root.0.3.1` sparse deltas in the
+  `d1-server -bap-push-hex` format. Use it for controlled row-admission
+  probes without adding another live mutation hook.
 - Live orbit push verification on the cleaned branch proved the generic
   encrypted BAP push path works, but replaying the captured `Nothing Left...`
   progression bundle verbatim is rejected by the current Titan state and
   disconnects with `porpoise`.
+- Live inventory probing with a generated sparse selected-reference delta
+  cleared `entry.2` for the known equipped control item
+  `0x60000019d5aac2d8` at slot `44`. The push fired once on the encrypted
+  path, then the client sent BAP `0xab` and disconnected to `porpoise`.
+  Treat this as a negative for a blind static `entry.2` clear as a safe
+  shimmer toggle; it does not provide UI proof of the actual seen bit.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and
@@ -416,6 +430,40 @@ dated `progress_logs/` entry.
   group. That makes the failed live packet a negative for "single cloned
   `0x98f3`-shaped row plus selected reference", not a negative for the broader
   Black Garden support-table path.
+- A control check shows the `0x80801ab5` table class does not disqualify child
+  low words as runtime compact kinds: known observed inventory kinds
+  `0x954b` and `0x954f` are entries in `0x80aa9530`, another
+  `0x80801ab5` record table. Therefore `0x94b7` remains a plausible Black
+  Garden runtime/support kind, but adjacent-kind guessing is weak:
+  `0x94b7` is the only `0x80aa94b6..94c6` child with Black Garden family
+  `0x000001da`, while siblings `0x94b6`, `0x94b8`, and `0x94b9` carry other
+  family words. The concrete missing-state lead is now the three
+  `0x80aa94b7` parent-table records:
+  `(0x0000000f,0x0000007c,0x00000008)`,
+  `(0x0000008c,0x00000133,0x0000003a)`, and
+  `(0x000001c0,0x00000133,0x0000003a)` in the variable columns.
+- `tools/analyze_pkg_record_runtime_links.py` now compares parent-table
+  records against observed BAP runtime rows and sparse selected-reference
+  entries. In the two June 16 captures, `0x94b7` has no runtime rows and no
+  sparse selected refs. Control kinds `0x954b` and `0x954f` do have observed
+  runtime rows and sparse selected refs, but after filtering generic small
+  words and `0x0020000x` flags, their distinctive `0x80801ab5` record words
+  do not appear in the 155-byte runtime row bodies or selected slot/metadata
+  values. This weakens the idea that the Black Garden parent-table record
+  columns can be copied directly into `0x0eb6ac38` or `eb4b8439`; the missing
+  state is likely an indirect package/materialized-state relation.
+- The same parent-table/runtime-link check now supports `--traffic-root` and
+  has been widened across all 22 decrypted BAP captures under
+  `captures/ps3/traffic` (`625` parsed `0x0eb6ac38` runtime rows and `113`
+  sparse selected refs). Parent-table siblings `0x94b6`, `0x94b7`,
+  `0x94b8`, and `0x94b9` have zero runtime rows and zero sparse selected refs
+  across that full durable set. The calibrated `0x80aa9530` control still
+  finds observed `0x954b` (`15` rows) and `0x954f` (`2` rows), and after
+  filtering small constants (`<= 0xff`) plus `0x0020000x` flags, still has no
+  distinctive parent-record word hits in runtime bodies or selected metadata.
+  This makes the absence of `0x94b7` evidence stronger while also confirming
+  that even observed `0x80801ab5` child kinds do not expose a direct
+  parent-record-to-runtime copy rule.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed
@@ -711,6 +759,17 @@ dated `progress_logs/` entry.
   `0x60000019d5b18807` stays `1/109/0`. These are still good candidates for
   reproducing acquisition/new-item notification state, but not for proving a
   hover/equip clear.
+- A live static clear probe generated with `tools/build_selected_ref_push.py`
+  sent a sparse selected-reference delta for the known equipped control item
+  `0x60000019d5aac2d8`: slot `44`, kind `0x8145`, count `98`, metadata
+  `-/1/0` instead of the later full-snapshot `1/1/0`. The valid run
+  `.d1/runlogs/inventory-selected-ref-entry2-clear-primary-post10-20260618/`
+  fired at main keepalive index `10` and sent one `0x7b` payload, but the
+  client answered with BAP `0xab` and showed `porpoise` before a usable
+  inventory screenshot. This strengthens the current negative: `entry.2` is
+  not a standalone server-side shimmer toggle. A future live proof needs a
+  state-coherent acquisition/selected-reference bundle or a capture with a
+  true hover-only seen action.
 - The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
   is the reusable UI path for shimmer proof. It selects the Titan, opens the
   inventory with Start, moves to the primary weapon slot, captures the hover
@@ -765,6 +824,22 @@ dated `progress_logs/` entry.
   `030000000040000811c9dc50`. That 1701-byte body is the best concrete
   replay/mutation target for vendor-offer UI, even though the prior overhead
   Tower marker remains unresolved.
+- `tools/analyze_selected_account_materializers.py` makes the materializer
+  diff reproducible. Comparing focus frame `79696` against same-target
+  ordinary controls `74812` and `84695` shows the common block starts at
+  focus offset `0x61` and control offset `0x80` (`0x60e` bytes, shift `-31`).
+  The Xander row also changes early words from ordinary
+  `+0x10=0x00000620`, `+0x14=0x4a000000`, `+0x1c=0x60000000` to
+  `+0x10=0x00000640`, `+0x14=0x10000000`, `+0x1c=0x00082280`, and replaces
+  the ordinary tail with the offer tail. This makes a blind tail-only mutation
+  a poor control; the full 1701-byte materializer or a deliberately rebuilt
+  header/tail variant is the safer second-layer probe.
+- Whole-capture materializer filtering finds 11 selected-account kind `0x0b`
+  rows ending in `030000000040000811c9dc50`. Xander frame `79696` is one of
+  that generic offer-tail family but has the `05401d16/40aff800` same-target
+  family prefix and length `1701`; other offer-tail rows carry different
+  target families such as `aa00408e4ee2bfff`, `ac00811c9dc57fff`, or
+  `30180000008000c0`.
 - The same `a803a2c8` selected-account target appears again after accept at
   `17:14:21.563` on connection `21`, but then the request is the ordinary
   13-byte form `00000010a803a2c815ff000000` with trailer `00c40940`, followed

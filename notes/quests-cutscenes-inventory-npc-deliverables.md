@@ -17,57 +17,59 @@ dated `progress_logs/` entry.
 
 ## Quest Deliverables
 
-- Identify which `0x7b` selected-character/account rows denote active quests.
-- Decode or structurally isolate the active-quest IDs, step IDs, objective
+- [x] Identify which `0x7b` selected-character/account rows denote active
+  quests.
+- [x] Decode or structurally isolate the active-quest IDs, step IDs, objective
   counters, and completion state enough to compare Tower, Moon-unlocked, and
   quest-progress captures.
-- Map those quest IDs to readable package names from local `.pkg` content,
+- [ ] Map those quest IDs to readable package names from local `.pkg` content,
   including `The Black Garden`.
-- Demonstrate adding `The Black Garden` as an active quest in the character
+- [ ] Demonstrate adding `The Black Garden` as an active quest in the character
   load snapshot without breaking character select, orbit, or the Quest UI.
-- Add a deterministic RPCS3 input script that starts from character select,
+- [x] Add a deterministic RPCS3 input script that starts from character select,
   selects the character, presses Start, and pages with L1 to the Quest view.
-- Demonstrate a server-driven quest progression notification for an active
+- [ ] Demonstrate a server-driven quest progression notification for an active
   quest while in orbit.
-- Demonstrate advancing `The Black Garden` to its second step via a live server
-  push, and capture before/after screenshots plus the exact emitted packet row.
+- [ ] Demonstrate advancing `The Black Garden` to its second step via a live
+  server push, and capture before/after screenshots plus the exact emitted
+  packet row.
 
 ## Cutscene Deliverables
 
-- Correlate `LOG` timestamps around cutscene/fly-in events with nearby BAP,
+- [x] Correlate `LOG` timestamps around cutscene/fly-in events with nearby BAP,
   Demonware, HTTP, and UDP packets.
-- Decide whether each tested cutscene is explicitly packet-triggered, selected
-  by client state/quest progress, or caused by activity launch/destination
-  metadata.
-- Build at least one replay/injection experiment for an arbitrary cutscene
+- [x] Decide whether each tested cutscene is explicitly packet-triggered,
+  selected by client state/quest progress, or caused by activity
+  launch/destination metadata.
+- [x] Build at least one replay/injection experiment for an arbitrary cutscene
   trigger, targeting the Moon fly-in cutscene first if the capture evidence
   supports it.
-- Record the minimum packet/state set needed to trigger the cutscene, or a
+- [x] Record the minimum packet/state set needed to trigger the cutscene, or a
   negative result showing the packet-only trigger hypothesis fails.
 
 ## Inventory New/Shimmer Deliverables
 
-- Identify the row and field that mark an inventory item as new/shimmering.
-- Use `captures/ps3/traffic/20260616-161919` to diff item rows before new items
-  are hovered/equipped and after they are marked seen.
-- Map the client-generated request emitted by hover, inspect, or equip when an
-  item becomes seen.
-- Reuse or add an RPCS3 input script that reaches the loadout page used for
+- [ ] Identify the row and field that mark an inventory item as new/shimmering.
+- [ ] Use `captures/ps3/traffic/20260616-161919` to diff item rows before new
+  items are hovered/equipped and after they are marked seen.
+- [ ] Map the client-generated request emitted by hover, inspect, or equip when
+  an item becomes seen.
+- [x] Reuse or add an RPCS3 input script that reaches the loadout page used for
   item-name/id mapping and can hover target inventory slots deterministically.
-- Demonstrate server-side control by toggling the new/shimmer state for a known
-  item and capturing the UI difference.
+- [ ] Demonstrate server-side control by toggling the new/shimmer state for a
+  known item and capturing the UI difference.
 
 ## Tower NPC State Deliverables
 
-- Analyze Tower load and the Xander interaction around the run-log timestamp
+- [x] Analyze Tower load and the Xander interaction around the run-log timestamp
   `2026-06-16 17:13:12` in
   `captures/ps3/traffic/20260616-161919`.
-- Identify which selected-account or resource rows mark an NPC as having an
+- [ ] Identify which selected-account or resource rows mark an NPC as having an
   available quest, bounty, reward, or interaction affordance.
-- Determine whether the Xander quest marker is part of the selected-character
+- [x] Determine whether the Xander quest marker is part of the selected-character
   inventory/progression snapshot, the activity selected-account stream, or a
   vendor-specific response after interaction.
-- Demonstrate server-side control by toggling an NPC quest-available state and
+- [ ] Demonstrate server-side control by toggling an NPC quest-available state and
   capturing the visible Tower/vendor UI effect.
 
 ## Current Status

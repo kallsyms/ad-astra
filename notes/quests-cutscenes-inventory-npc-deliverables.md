@@ -106,6 +106,15 @@ dated `progress_logs/` entry.
   `1,93,-` sparse shape and `1,93,0` full-snapshot shape. The remaining
   candidate gaps are the real Black Garden compact kind/tail, surrounding
   selected-reference cluster/history state, or an active Black Garden capture.
+- Added `tools/analyze_quest_support_mapping.py`, which joins selected refs,
+  runtime tails, package support child rows, and parent-table membership in one
+  table. The focused Black Garden run shows the contrast directly: observed
+  active `0x98b5/0x98ba/0x98c1/0x98f3` rows have selected refs, runtime rows,
+  and flat-parent `0x80aa9895` membership, while candidate `0x94b7` has
+  package-family `0x01da` and tail candidate `0x188f` but no observed runtime
+  row or selected ref and only the `0x80aa94a3` record-table parent. This
+  strengthens the package-side lead while weakening direct `0x94b7` active-row
+  pushes as the next useful path.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime
@@ -656,6 +665,15 @@ dated `progress_logs/` entry.
   lead remains the three-record `0x80aa94b7` group under
   `0x80aa94a3/ref=0x80801ab5`. Treat that as a materialization-path clue, not
   as permission to keep pushing direct `0x94b7/0x188f` active-quest rows.
+- The synthesis table now makes that contrast reproducible in one command.
+  `tools/analyze_quest_support_mapping.py` reports for `0x94b7`: no selected
+  refs, no runtime rows, support row `0x80aa94b7/ref=0x80801b4c`, family words
+  `w0c/w70=0x000001da`, tail candidate `0x188f`, and three record-table
+  memberships under `0x80aa94a3/ref=0x80801ab5`. By comparison, observed
+  active support rows `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` all have
+  selected/runtime evidence and flat-parent `0x80aa9895/ref=0x80801b37`
+  membership. This is a stronger "do not repeat direct 0x94b7 push" result,
+  not a Black Garden runtime identity solution.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed

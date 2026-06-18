@@ -338,6 +338,28 @@ Use `--event-token 0x0388 --event-context <request-context>` for narrow
 quest-accept/progression exchanges, or omit those flags to scan the known
 `0x0388` and `0x0321` generated-update tokens.
 
+`tools/analyze_quest_support_mapping.py` joins the selected-reference/runtime
+view to extracted package support rows and support parent tables. Use it when
+checking whether a package-side support candidate, such as Black Garden
+`0x94b7`, has matching runtime rows, selected refs, family words, a derived
+tail candidate, and parent-table membership:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 \
+  --kind 0x972c --kind 0x9775 --kind 0x97c2 --kind 0x9887 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3
+```
+
+Observed active `0x98xx` quest support rows resolve under flat parent
+`0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and
+derived tail candidate but no observed runtime rows or selected refs.
+
 `tools/summarize_runtime_rows.py` summarizes `0x0eb6ac38` runtime rows without
 dumping the full schema tree. It reports the child key, bit-packed embedded
 runtime key match, `root.3` compact kind at bit `0xd9`, and the empirical

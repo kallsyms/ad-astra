@@ -1585,3 +1585,65 @@ Interpretation: this closes the obvious adjacent-child guess. Testing
 `0x94b9`, `0x94ba`, `0x94bb`, `0x94bc`, or `0x94c5` as Black Garden would be
 less grounded than the already-failed `0x94b7` direct push because their fixed
 family words do not match `0x01da`.
+
+## Addendum: Quest Support Mapping Synthesis
+
+Added `tools/analyze_quest_support_mapping.py` to join the previously separate
+views:
+
+- selected-character `eb4b8439.root.0.3.1` refs,
+- `0x0eb6ac38` runtime rows and tail selectors,
+- extracted `0x80aa....` support child rows,
+- extracted support parent-table membership.
+
+Focused command:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 \
+  --kind 0x972c --kind 0x9775 --kind 0x97c2 --kind 0x9887 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3
+```
+
+High-signal rows:
+
+- `0x94b7`: label `Black Garden package candidate; live-negative/Jade Rabbit`;
+  selected refs `-`; runtime rows `-`; support row
+  `0x80aa94b7/ref=0x80801b4c/len=0x25a`, `w04=2`,
+  `w0c=0x000001da`, `w70=0x000001da`, tail candidate `0x188f`;
+  parent membership is three records under `0x80aa94a3/ref=0x80801ab5` at
+  offsets `0x16c`, `0x190`, and `0x1b4`.
+- `0x98b5`: selected slot `278`, metadata `-/61/-`; one runtime row, tail
+  `0x1b3b`; support row `0x80aa98b5/ref=0x80801b4c/len=0x198`,
+  `w0c/w70=0x00000118`; flat parent `0x80aa9895/ref=0x80801b37` index
+  `16/81`.
+- `0x98ba`: selected slot `278`, later full metadata `1/100/2`; two runtime
+  rows, tail `0x1b6b`; support row `0x80aa98ba/ref=0x80801b4c/len=0x198`,
+  `w0c/w70=0x00000118`; flat parent `0x80aa9895` index `21/81`.
+- `0x98c1`: selected slot `280`, later full metadata `1/90/0`; two runtime
+  rows, tail `0x1ba3`; support row `0x80aa98c1/ref=0x80801b4c/len=0x198`,
+  `w0c/w70=0x00000118`; flat parent `0x80aa9895` index `28/81`.
+- `0x98f3`: selected slot `283`, later full metadata `1/93/0`; two runtime
+  rows, tail `0x1d8b`; support row `0x80aa98f3/ref=0x80801b4c/len=0x2c2`,
+  `w04=2`, `w0c/w70=0x00000242`, tail candidate `0x1d8b`; flat parent
+  `0x80aa9895` index `78/81`.
+
+Interpretation: this does not solve the Black Garden runtime identity. It does
+make the negative sharper: the best package-side Black Garden candidate has a
+good support child row and a plausible tail candidate, but it lacks the two
+things every observed active quest support kind in this table has: selected
+refs and runtime rows. It also sits under the `0x80aa94a3` `0x80801ab5`
+record table, while observed active `0x98xx` support rows sit under flat
+parent `0x80aa9895/ref=0x80801b37`. The next useful package path is following
+the `0x80aa94a3` materialization relation into an observed active-quest
+support row, not repeating a direct cloned `0x94b7/0x188f` push.
+
+Verification:
+
+- `python3 -m py_compile tools/analyze_quest_support_mapping.py`
+- `git diff --check`

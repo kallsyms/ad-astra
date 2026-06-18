@@ -1370,6 +1370,16 @@ dated `progress_logs/` entry.
   --diff-by-offset` for the focused Xander window, or with `--contains
   86c0a00b` to enumerate all same-word selected-account rows across the
   capture.
+- `tools/analyze_xander_offer_state_delta.py` now reproduces the Xander
+  first-layer state target in one command. It finds the unique
+  `0x15/c802` selector, its immediate predecessor `0x09` kind-`0x05`
+  frame `79684` (`sha bedcd8fe`), the closest same-class non-immediate
+  control frame `79542` (`sha 5bca814b`), and the following offer-tail
+  materializer frame `79696`. The same-class pre-offer delta is limited to
+  word offsets `+0x04`, `+0x10`, `+0x14`, `+0x28`, `+0x2c`, and the final
+  halfword, so later live mutation should target those fields or the broader
+  `+0x24..0x2d` status/flag region rather than replaying unrelated Xander
+  suffix windows.
 - Follow-up run
   `.d1/runlogs/xander-state-probe-live-token-20260618-021302/` attempted that
   token-rewritten `post-id-0x08-52` probe but never reached orbit/activity:

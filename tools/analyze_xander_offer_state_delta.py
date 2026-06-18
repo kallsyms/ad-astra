@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Focus the Xander offer-selector state-row delta.
+
+This helper is intentionally narrower than the generic selected-account row
+summaries. It finds the unique Xander long offer selector, the immediate
+server kind-0x05 row that precedes it, and the closest earlier same-class row
+for comparison. The resulting byte/word delta is the current best offline
+target for NPC affordance-state work.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import hashlib
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from diff_bap_capture import (  # noqa: E402
+    Frame,
+    frame_clock,
+    load_frames,
+    selected_account_envelope,
+)
+
+
+DEFAULT_SELECTOR_SUFFIX = "000000c80200000000000000"
+
+
+@dataclass(frozen=True)
+class Focus:
+    request: Frame
+    previous: Frame
+    control: Frame | None
+    response: Frame | None
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
+def sha8(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:8]
+
+
+def word_at(data: bytes, offset: int) -> str:
+    if offset + 4 <= len(data):
+        return f"0x{int.from_bytes(data[offset:offset + 4], 'big'):08x}"
+    if offset < len(data):
+        return "0x" + data[offset:].hex()
+    return "-"
+
+
+def find_previous_server(frames: list[Frame], request: Frame, kind: int, lookback: float) -> Frame | None:
+    if request.frame_ts is None:
+        return None
+    for frame in reversed(frames):
+        if frame.frame_ts is None or frame.frame_ts >= request.frame_ts:
+            continue
+        if request.frame_ts - frame.frame_ts > lookback:
+            return None
+        if frame.conn_index != request.conn_index:
+            continue
+        if frame.direction != "server_to_client" or frame.id != 0x09:
+            continue
+        env = selected_account_envelope(frame)
+        if env is not None and env.kind == kind:
+            return frame
+    return None
+
+
+def find_following_server(frames: list[Frame], request: Frame, kind: int, lookahead: float) -> Frame | None:
+    if request.frame_ts is None:
+        return None
+    for frame in frames:
+        if frame.frame_ts is None or frame.frame_ts <= request.frame_ts:
+            continue
+        if frame.frame_ts - request.frame_ts > lookahead:
+            return None
+        if frame.conn_index != request.conn_index:
+            continue
+        if frame.direction != "server_to_client" or frame.id != 0x09:
+            continue
+        env = selected_account_envelope(frame)
+        if env is not None and env.kind == kind:
+            return frame
+    return None
+
+
+def same_class(a: Frame, b: Frame, offsets: tuple[int, ...]) -> bool:
+    aenv = selected_account_envelope(a)
+    benv = selected_account_envelope(b)
+    if aenv is None or benv is None:
+        return False
+    if aenv.kind != benv.kind or len(aenv.body) != len(benv.body):
+        return False
+    return all(word_at(aenv.body, offset) == word_at(benv.body, offset) for offset in offsets)
+
+
+def find_control(frames: list[Frame], focus_previous: Frame, offsets: tuple[int, ...]) -> Frame | None:
+    for frame in reversed(frames):
+        if frame is focus_previous:
+            continue
+        if frame.frame_ts is None or focus_previous.frame_ts is None:
+            continue
+        if frame.frame_ts >= focus_previous.frame_ts:
+            continue
+        if frame.conn_index != focus_previous.conn_index:
+            continue
+        if frame.direction != "server_to_client" or frame.id != 0x09:
+            continue
+        if same_class(frame, focus_previous, offsets):
+            return frame
+    return None
+
+
+def find_focuses(frames: list[Frame], selector_suffix: bytes, args: argparse.Namespace) -> list[Focus]:
+    focuses: list[Focus] = []
+    for frame in frames:
+        env = selected_account_envelope(frame)
+        if env is None:
+            continue
+        if frame.direction != "client_to_server" or frame.id != 0x08 or env.kind != args.request_kind:
+            continue
+        if not env.body.endswith(selector_suffix):
+            continue
+        previous = find_previous_server(frames, frame, args.previous_kind, args.lookback_seconds)
+        if previous is None:
+            continue
+        control = find_control(frames, previous, tuple(args.class_word_offset))
+        response = find_following_server(frames, frame, args.response_kind, args.lookahead_seconds)
+        focuses.append(Focus(request=frame, previous=previous, control=control, response=response))
+    return focuses
+
+
+def describe_frame(frame: Frame | None, label: str) -> None:
+    if frame is None:
+        print(f"{label}: -")
+        return
+    env = selected_account_envelope(frame)
+    if env is None:
+        print(f"{label}: {frame_clock(frame)} fo={frame.frame_order} ctx={frame.context} not-selected-account")
+        return
+    tail = env.body[-12:].hex() if len(env.body) >= 12 else env.body.hex()
+    print(
+        f"{label}: {frame_clock(frame)} conn={frame.conn_index} fo={frame.frame_order} "
+        f"ctx={frame.context} id=0x{frame.id:02x} kind=0x{env.kind:02x} "
+        f"body_len={len(env.body)} trailer={env.trailer.hex() or '-'} sha={sha8(env.body)} "
+        f"w08={word_at(env.body, 0x08)} w0c={word_at(env.body, 0x0c)} tail12={tail}"
+    )
+
+
+def print_word_diff(control: Frame, focus: Frame, max_offset: int | None) -> None:
+    control_env = selected_account_envelope(control)
+    focus_env = selected_account_envelope(focus)
+    if control_env is None or focus_env is None:
+        return
+    max_len = max(len(control_env.body), len(focus_env.body))
+    if max_offset is not None:
+        max_len = min(max_len, max_offset)
+    print("word_diffs:")
+    for offset in range(0, max_len, 4):
+        left = word_at(control_env.body, offset)
+        right = word_at(focus_env.body, offset)
+        if left != right:
+            print(f"  +0x{offset:02x}: control={left} focus={right}")
+
+
+def print_byte_diff(control: Frame, focus: Frame, max_offset: int | None) -> None:
+    control_env = selected_account_envelope(control)
+    focus_env = selected_account_envelope(focus)
+    if control_env is None or focus_env is None:
+        return
+    max_len = max(len(control_env.body), len(focus_env.body))
+    if max_offset is not None:
+        max_len = min(max_len, max_offset)
+    print("byte_diffs:")
+    for offset in range(max_len):
+        left = control_env.body[offset] if offset < len(control_env.body) else None
+        right = focus_env.body[offset] if offset < len(focus_env.body) else None
+        if left == right:
+            continue
+        left_text = "-" if left is None else f"0x{left:02x}"
+        right_text = "-" if right is None else f"0x{right:02x}"
+        mask = 0 if left is None or right is None else left ^ right
+        print(f"  +0x{offset:02x}: control={left_text} focus={right_text} xor=0x{mask:02x}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("--selector-suffix", default=DEFAULT_SELECTOR_SUFFIX)
+    parser.add_argument("--request-kind", type=parse_int, default=0x15)
+    parser.add_argument("--previous-kind", type=parse_int, default=0x05)
+    parser.add_argument("--response-kind", type=parse_int, default=0x0B)
+    parser.add_argument("--lookback-seconds", type=float, default=0.5)
+    parser.add_argument("--lookahead-seconds", type=float, default=1.2)
+    parser.add_argument(
+        "--class-word-offset",
+        action="append",
+        type=parse_int,
+        default=[0x08, 0x0C],
+        help="word offsets that define same-class prior control rows",
+    )
+    parser.add_argument("--max-diff-offset", type=parse_int, default=0x80, help="0 means full body")
+    args = parser.parse_args()
+    max_diff_offset = None if args.max_diff_offset == 0 else args.max_diff_offset
+
+    selector_suffix = bytes.fromhex(args.selector_suffix)
+    frames = load_frames(args.jsonl)
+    focuses = find_focuses(frames, selector_suffix, args)
+    print(f"{args.jsonl}: selector_suffix={selector_suffix.hex()} focuses={len(focuses)}")
+    for index, focus in enumerate(focuses, 1):
+        print()
+        print(f"focus {index}:")
+        describe_frame(focus.request, "request")
+        describe_frame(focus.previous, "previous_state")
+        describe_frame(focus.control, "same_class_control")
+        describe_frame(focus.response, "following_materializer")
+        if focus.control is not None:
+            print_word_diff(focus.control, focus.previous, max_diff_offset)
+            print_byte_diff(focus.control, focus.previous, max_diff_offset)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

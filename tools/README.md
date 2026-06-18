@@ -222,6 +222,18 @@ Use `tools/input_examples/select_titan_quests_page.yml` for quest-state
 verification; it selects the Titan, opens the character screen with Start,
 presses L1 once, and captures the resulting Quest page.
 
+`tools/analyze_xander_offer_state_delta.py` is the focused Tower/Xander
+selected-account comparator. It finds the unique Xander long offer selector in
+`captures/ps3/traffic/20260616-161919`, reports the immediate preceding
+kind-`0x05` state row, picks the closest same-class control row, and prints the
+word/byte deltas that are the current field-level mutation target for NPC
+offer-state work:
+
+```sh
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
 `tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
 32-bit row/tag references. Use it to test whether a package-row corpus embeds a
 known quest/title family or activity anchor before treating a package-side ID as

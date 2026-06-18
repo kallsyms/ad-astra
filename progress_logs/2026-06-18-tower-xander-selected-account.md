@@ -2221,3 +2221,40 @@ with the branch-state byte at `+0x0b` and the stable status/flag region around
 `+0x24..0x2d`, while preserving the row spine and live selected-account token.
 This is a stronger field-level candidate, not a completed visible Xander
 toggle proof.
+
+## Addendum: Focused Xander Delta Comparator
+
+Added `tools/analyze_xander_offer_state_delta.py` so the Xander first-layer
+state target is reproducible from one command instead of combining the generic
+offer and state-row analyzers by hand.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_xander_offer_state_delta.py
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
+Result:
+
+- Exactly one focus selector was found:
+  `17:13:04.286`, selected-account `0x08` kind `0x15`, body len `23`,
+  trailer `00010450`, suffix `000000c80200000000000000`.
+- Its immediate predecessor is frame `79684`, selected-account `0x09`
+  kind `0x05`, body len `62`, sha `bedcd8fe`, `w08=0x86c0a00b`,
+  `w0c=0xc000000f`, tail `029418000347e0`.
+- The closest same-class control row is frame `79542`, also kind `0x05`,
+  body len `62`, sha `5bca814b`, `w08=0x86c0a00b`,
+  `w0c=0xc000000f`, tail `02941800034670`.
+- The following materializer is frame `79696`, selected-account `0x09`
+  kind `0x0b`, body len `1701`, sha `8519d66a`, tail
+  `030000000040000811c9dc50`.
+- The same-class word deltas are limited to `+0x04`, `+0x10`, `+0x14`,
+  `+0x28`, `+0x2c`, and the final halfword. Byte deltas are `+0x04`,
+  `+0x05`, `+0x12`, `+0x17`, `+0x28`, `+0x2d`, `+0x3c`, and `+0x3d`.
+
+Interpretation: this helper does not change the current verdict. It makes the
+next NPC-state mutation target concrete and reproducible, but the deliverable
+remains open until a live server-side toggle produces the visible Tower/vendor
+UI effect.

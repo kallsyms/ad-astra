@@ -1746,3 +1746,40 @@ Interpretation: no new runtime identity candidate surfaced. The corrected
 command strengthens the existing blocker: direct `0x94b7/0x188f` active-quest
 pushes are not worth repeating without either a decoded materialization path
 from `0x80aa94a3` or a capture where Black Garden is genuinely active.
+
+## Addendum: Support-Row Static String Walk Depth Check
+
+Ran Docker-backed QuickTag `static_item_name` against the hard-linked merged
+package mirror for observed active support tags and the Black Garden
+candidate:
+
+```sh
+./static_item_name /packages \
+  0x80aa98ba 0x80aa9775 0x80aa98c1 0x80aa97c2 \
+  0x80aa972c 0x80aa98f3 0x80aa9887 0x80aa94b7 \
+  --depth <0|1|2|3>
+```
+
+Depth `0` and `1` emitted zero localized string rows for all eight tags.
+Depth `2` did not reach any quest-card title or objective strings:
+
+- `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98f3` reached only generic
+  inventory/economy strings such as `Space Bucks` and `Light`.
+- `0x80aa9775` reached broad blank/location/control strings such as blank
+  space, `Mars`, `Ishtar Sink, Venus`, `Ride Sparrow`, `Flip Sparrow`, weapon
+  type labels, and `Hard`.
+- `0x80aa97c2`, `0x80aa972c`, `0x80aa9887`, and `0x80aa94b7` emitted no
+  localized rows at depth `2`.
+
+Depth `3` is too broad for quest-name mapping. For example, starting from
+`0x80aa9775` walks into large shared graphs with dozens of Black Garden
+dialogue strings even though the accepted UI card for slot `279` renders
+`Patrols 101 / A Lay of the Land`. Treat depth-3 localized hits as shared
+content reachability, not a one-to-one runtime-kind-to-readable-title bridge.
+
+Interpretation: QuickTag graph walking still does not directly map the active
+`0x97xx/0x98xx` runtime support tags to their Quest UI names, and it does not
+explain the failed `0x94b7` row's `Gloves of the Jade Rabbit` objective text.
+The strongest package-readable mapping remains exact localized-title lookup
+plus live UI rendering for observed active rows; Black Garden remains
+package-side only until the active runtime row/materialization path is found.

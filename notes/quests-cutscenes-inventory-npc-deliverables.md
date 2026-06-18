@@ -462,6 +462,13 @@ dated `progress_logs/` entry.
   399 hits because they share localized hash `0x9b331752` across the same
   row set; do not use that hash alone as a readable-title-to-runtime mapping.
   `Gloves of the Jade Rabbit` has zero exact package hits in the same scan.
+- QuickTag `static_item_name` graph walks from the active support tags do not
+  close the readable-name mapping. Depths `0` and `1` emit no localized rows;
+  depth `2` reaches only generic/shared labels such as `Space Bucks`, `Light`,
+  blank space, locations, controls, weapon types, and `Hard`; depth `3` is too
+  broad and can reach Black Garden dialogue from unrelated active tags such as
+  `0x80aa9775`. Treat static string walking as a negative for direct
+  support-row-to-title mapping, not as evidence that `0x9775` is Black Garden.
 - Direct byte scans of those seven later quest-like runtime row bodies find no
   big- or little-endian occurrences of Black Garden's current package/title
   anchors (`0x01da0000`, `0x000001da`, `0x80a616cb`, `0x55f93db5`,

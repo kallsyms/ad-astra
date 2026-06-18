@@ -2366,3 +2366,108 @@ mutated Xander row. The client and server stayed stable enough to return to
 orbit and keep main BAP keepalives flowing, but the Tower launch automation did
 not enter the activity selected-account stream, so the configured push trigger
 never fired.
+
+## Addendum: Validated Mutated-Row Activity Push Rerun
+
+Reran the mutated post-accept field candidate in
+`.d1/runlogs/xander-state-mutated-postaccept-fields-rerun-20260618/` with the
+separate research server binary `.d1/bin/d1-server-research-xander`, keeping
+the clean main-built `.d1/bin/d1-server-current` untouched.
+
+Wrapper shape:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/xander-state-mutated-postaccept-fields-rerun-20260618 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --server-bin .d1/bin/d1-server-research-xander \
+  --no-rebuild-server \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture tower-solo-gold \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --compat-profile tower-20260605-flags \
+  --bap-push-hex '0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a00bc000000f0d082270000000df1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000375b0' \
+  --bap-push-trigger post-id-0x08-from-27 \
+  --bap-push-cadence burst \
+  --bap-push-rewrite-selected-account-token \
+  --activity-selected-account-terminal minimal-poll-post15-state
+```
+
+Input automation result:
+
+- `tools/input_examples/select_titan_orbit.yml` failed at its character-select
+  `wait_image` checkpoint because the flow helper could not capture the RPCS3
+  window bounds during a black loading screen. The later screenshot
+  `current-after-title-flow-fail.png` showed character select, so this was a
+  tooling/window-bound failure rather than a game-state failure.
+- `tools/input_examples/charselect_titan_orbit.yml` then completed from
+  character select to orbit. The flow summary reported `status: ok`; the orbit
+  prompt matched `repeat-02be-after-first-fallback.png` with
+  `similarity=0.924259`.
+- The existing `tools/input_examples/orbit_launch_tower.yml` attempt reached
+  orbit and captured the start checkpoint, then stalled while cursor-clicking
+  `SET DESTINATION`. Manual pad input showed the deterministic replacement:
+  `pad stick left --x -0.8 --y 0.6 --duration 0.7` landed on
+  `SET DESTINATION` (`after-setdest-nudge1.png`), Cross opened the Director,
+  another Cross opened the Tower panel, and the calibrated launch-button
+  sequence reached `tower-launch-button-before-press.png`.
+- Pressing Cross on the Tower Launch button opened the activity stream; after
+  the server-side push and later disconnect, the screen showed `porpoise`
+  (`current-after-porpoise.png`).
+
+Server evidence:
+
+```text
+time=2026-06-18T15:49:12.570-07:00 level=INFO msg="bap push plan built" remote=127.0.0.1:65516 mode=hex push_count=1 plan="#1:bap=0x9(selected-account)/len=79" payloads="#1:0x9(selected-account)/len=79/sha256_8=a672931bff3fb1e2/head=010000f1376a2e088e00000005000000/tail=0575fc810800000000029418000375b0"
+time=2026-06-18T15:49:12.570-07:00 level=INFO msg="bap push sent" remote=127.0.0.1:65516 mode=hex trigger=post-id-0x08-from-27 bap_id=9 bap_name=selected-account seq=25 payload_len=79 payload_sha256_8=7c2d61e5188f7b82 payload_head=010000f1376a2dc72800000005000000 payload_tail=0575fc810800000000029418000375b0 selected_account_token_rewritten=true
+time=2026-06-18T15:49:33.221-07:00 level=INFO msg="bap session summary" remote=127.0.0.1:65516 pushes_sent="#1:bap=0x9(selected-account)/len=79" push_index=1 push_count=1
+```
+
+The activity selected-account sequence around the push was:
+
+- contexts `23`, `24`, `26`, and `27`: repeated kind `0x0f` deferred polls at
+  the preserved responding-`0x24` branch.
+- context `28`: kind `0x15`, body len `2`, trailer `0000a1a0`, answered with
+  the captured short kind-`0x05` response.
+- context `29`: kind `0x0f` deferred poll; the mutated row push fired
+  immediately after this request.
+- context `30`: large kind `0x25` request, deferred.
+- contexts `31..40`: repeated kind `0x0f` deferred polls.
+- context `41`: terminal short kind `0x15`, body len `3`, trailer
+  `00ee0000`, answered with the captured short kind-`0x05` response, then the
+  selected-account client disconnected.
+
+Interpretation: this run is now a valid live push-delivery test for the
+minimal mutated post-accept row candidate. The captured selected-account token
+`0000f1376a2e088e` was rewritten to the live activity token
+`0000f1376a2dc728`, and the activity session summary confirms the push was
+sent exactly once. It still did not produce the Xander `0x15/c802` selector or
+a visible Tower/Xander quest affordance, and the client ended at `porpoise`.
+Treat it as a negative for this specific row mutation as delivered/paced here,
+not as a negative for all selected-account world-state candidates.
+
+Follow-up script maintenance:
+
+- Updated `tools/input_examples/orbit_launch_tower.yml` to remove the stalled
+  cursor-click step and use the calibrated `SET DESTINATION` stick nudge plus
+  the already-tested Tower launch-button calibration.
+- Added `tools/input_examples/select_titan_orbit.yml` and
+  `tools/input_examples/charselect_titan_orbit.yml` to split title-to-orbit and
+  character-select-to-orbit setup for future reruns.
+
+Verification:
+
+```sh
+uv run tools/rpcs3ctl.py flow tools/input_examples/orbit_launch_tower.yml --dry-run
+uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_orbit.yml --dry-run
+uv run tools/rpcs3ctl.py flow tools/input_examples/charselect_titan_orbit.yml --dry-run
+```

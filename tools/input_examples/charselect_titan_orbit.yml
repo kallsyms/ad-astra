@@ -1,0 +1,52 @@
+name: charselect-titan-orbit
+
+defaults:
+  timeout: 120
+  screenshot_interval: 1.0
+  similarity_threshold: 0.90
+
+steps:
+  - wait_image:
+      image: ../../.d1/runlogs/fixed-sidecar-charselect.png
+      region: {x: 720, y: 260, width: 380, height: 240}
+      threshold: 0.92
+      timeout: 60
+      interval: 1.0
+
+  - wait: 2.0
+
+  - stick:
+      stick: left
+      x: 0.85
+      y: -0.45
+      duration: 1.2
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 0.45
+      duration: 0.35
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait_image:
+      images:
+        - ../../.d1/runlogs/repeat-02be-after-first-fallback.png
+        - ../../.d1/runlogs/item-kind-probes/rpcs3-equipped-8e17-to-8e0e-hoverproof/manual-before-button.png
+        - ../../.d1/runlogs/rpcs3-tower-20260611-wcb/orbit-before-set-destination.png
+      region: {x: 60, y: 545, width: 310, height: 90}
+      threshold: 0.82
+      timeout: 180
+      interval: 1.0
+
+  - screenshot: ../../.d1/runlogs/charselect-titan-orbit-ready.png

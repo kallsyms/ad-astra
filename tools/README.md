@@ -221,6 +221,13 @@ primary-weapon slot, press Cross on that slot, and capture review screenshots.
 Use `tools/input_examples/select_titan_quests_page.yml` for quest-state
 verification; it selects the Titan, opens the character screen with Start,
 presses L1 once, and captures the resulting Quest page.
+For Tower activity probes that need staged reruns, use
+`tools/input_examples/select_titan_orbit.yml` from the title screen,
+`tools/input_examples/charselect_titan_orbit.yml` when the game is already at
+character select, then `tools/input_examples/orbit_launch_tower.yml` from
+orbit. The orbit-to-Tower flow uses calibrated stick input rather than Destiny
+cursor detection for `SET DESTINATION`, selects the Tower node, moves to the
+Launch button, and captures review checkpoints.
 
 `tools/analyze_xander_offer_state_delta.py` is the focused Tower/Xander
 selected-account comparator. It finds the unique Xander long offer selector in

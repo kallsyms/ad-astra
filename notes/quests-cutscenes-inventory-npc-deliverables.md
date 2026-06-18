@@ -1631,3 +1631,22 @@ dated `progress_logs/` entry.
   `SET DESTINATION`. The BAP session summary had `pushes_sent=""`,
   `push_index=0`, and `push_count=0`, with no activity selected-account
   connection. Treat this only as an invalid setup/run-control note.
+- Valid rerun
+  `.d1/runlogs/xander-state-mutated-postaccept-fields-rerun-20260618/`
+  corrected the setup far enough to exercise the candidate on the real Tower
+  activity selected-account stream. `charselect_titan_orbit.yml` selected the
+  Titan and reached orbit (`similarity=0.924259` against the orbit prompt);
+  the old cursor-based orbit-to-Tower step then stalled, but manual calibrated
+  pad input opened the Director, selected Tower, and pressed the Launch button.
+  The activity selected-account connection opened on `127.0.0.1:65516`, and
+  the server sent exactly one mutated kind-`0x05` row at
+  `post-id-0x08-from-27`: `pushes_sent="#1:bap=0x9(selected-account)/len=79"`,
+  `push_index=1`, `push_count=1`. The selected-account token was rewritten
+  from captured `0000f1376a2e088e` to live `0000f1376a2dc728`
+  (`payload_head=010000f1376a2dc728...`). The client continued through kind
+  `0x25`, repeated deferred kind-`0x0f` polls, then the terminal short
+  kind-`0x15` path and showed `porpoise`; no unique Xander
+  `0000c802000000000000` selector or visible Tower/Xander proof was observed.
+  This is a valid negative for the minimal mutated post-accept row candidate as
+  delivered and paced here, not a negative for all Xander selected-account
+  world-state candidates.

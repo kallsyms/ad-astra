@@ -1187,6 +1187,61 @@ cluster and materializes every observed row with stable visible names, but the
 candidate replacement for slot `283` resolves to the Jade Rabbit objective, not
 `The Black Garden`.
 
+## Addendum: Cluster Card Text Package Lookup
+
+Ran the Docker-backed QuickTag `find_localized_values` example against the
+visible card titles/objectives from the live cluster screenshot. The merged
+package directory is a symlink farm, so the successful Docker invocation needed
+three read-only mounts: `.d1/merged-packages` as `/packages` plus the base and
+`a0000001` RPCS3 package directories at their original absolute symlink target
+paths. Earlier attempts that mounted only `/packages` failed because those
+symlinks were broken inside the container.
+
+The successful run scanned `903390` tags and produced these summaries:
+
+```text
+Nothing Left but the Fall: 399 hits
+The Last Array: 3 hits
+Patrols 101: 399 hits
+A Lay of the Land: 2 hits
+Legend of the Titan: 399 hits
+Front Lines: 6 hits
+Path of the Striker: 399 hits
+Slay Enemies: 6 hits
+Bounty Hunter: 399 hits
+Complete a Bounty: 1 hit
+Against the Hive: 399 hits
+The Dark Beyond: 9 hits
+Gloves of the Jade Rabbit: 0 hits
+```
+
+Representative exact rows for the less-ambiguous objective strings:
+
+```text
+The Last Array -> 0x80a615e4 offset 0x34 hash 0x76211e37
+The Last Array -> 0x80a5e1b5 offset 0x69fc hash 0x1cd146de
+A Lay of the Land -> 0x80a60531 offset 0x34 hash 0xe414fc74
+A Lay of the Land -> 0x80a5e9a5 offset 0x84 hash 0xe414fc74
+Front Lines -> 0x80a604bf/0x80a60486/0x80a601d1 offset 0x34 hash 0xcb0bc1a7
+Front Lines -> 0x80a58b4e/0x80a5fa85/0x80a606e4 hash 0x90da9011
+Slay Enemies -> 0x80a604b6/0x80a6052e/0x80a6163e/0x80a60511/0x80a60522/0x80a604ff hash 0x923483ac
+Complete a Bounty -> 0x80a6048f offset 0x34 hash 0x5363dcee
+The Dark Beyond -> 0x80a61604 offset 0x34 hash 0x4a6b8e46
+The Dark Beyond -> 0x80a584a5 and 0x80a5e1b5 hash 0x42393807
+```
+
+The title strings in the six observed real cards are not uniquely resolved by
+this exact lookup. `Nothing Left but the Fall`, `Patrols 101`,
+`Legend of the Titan`, `Path of the Striker`, `Bounty Hunter`, and
+`Against the Hive` all report the same broad `399`-hit row set with localized
+hash `0x9b331752`. This is useful evidence that the rendered title text is
+bank/container-dependent, but it is not a one-to-one package row mapping.
+
+`Gloves of the Jade Rabbit` still has zero exact package hits, now confirmed
+with the full visible phrase from the live wrong card. That keeps the wrong
+`0x94b7` rendering unexplained by a direct localized string row on the
+candidate support child or the merged package text corpus.
+
 ## Addendum: Parent-Table Record-Class Check
 
 Rechecked the Black Garden package parent-table lead against known observed

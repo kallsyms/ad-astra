@@ -250,6 +250,18 @@ dated `progress_logs/` entry.
   card with objective text `Gloves of the Jade Rabbit`, so the current
   `0x94b7/0x188f` row is admitted by the Quest UI but is not a Black Garden
   identity proof.
+- QuickTag exact-text lookup over the merged package view maps several
+  rendered objective strings to package rows, but the card titles are still
+  bank/hash-ambiguous. `The Last Array` hits row `0x80a615e4` and global table
+  `0x80a5e1b5`; `A Lay of the Land` hits `0x80a60531` and `0x80a5e9a5`;
+  `Complete a Bounty` hits only `0x80a6048f`; `The Dark Beyond` hits
+  `0x80a61604`, `0x80a584a5`, and global table `0x80a5e1b5`. `Front Lines`
+  and `Slay Enemies` each have six exact hits. The high-level titles
+  `Nothing Left but the Fall`, `Patrols 101`, `Legend of the Titan`,
+  `Path of the Striker`, `Bounty Hunter`, and `Against the Hive` each produce
+  399 hits because they share localized hash `0x9b331752` across the same
+  row set; do not use that hash alone as a readable-title-to-runtime mapping.
+  `Gloves of the Jade Rabbit` has zero exact package hits in the same scan.
 - Direct byte scans of those seven later quest-like runtime row bodies find no
   big- or little-endian occurrences of Black Garden's current package/title
   anchors (`0x01da0000`, `0x000001da`, `0x80a616cb`, `0x55f93db5`,

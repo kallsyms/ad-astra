@@ -20,6 +20,7 @@ from diff_bap_capture import (  # noqa: E402
     generated_request_token,
     generated_response,
     load_frames,
+    parse_time_hms,
 )
 from summarize_runtime_rows import (  # noqa: E402
     COMPACT_KIND_BIT,
@@ -326,6 +327,49 @@ def fmt_client_key_hit(hit: ClientKeyHit) -> str:
     )
 
 
+def fmt_key_short(key: int) -> str:
+    return f"0x{key:016x}"
+
+
+def fmt_action_times(actions: list[ItemAction]) -> str:
+    if not actions:
+        return "-"
+    return ",".join(frame_clock(action.request) for action in actions)
+
+
+def fmt_client_hit_summary(hits: list[ClientKeyHit]) -> str:
+    if not hits:
+        return "-"
+    parts: list[str] = []
+    for hit in hits:
+        token = generated_request_token(hit.frame)
+        token_text = "-" if token is None else f"0x{token:04x}"
+        parts.append(
+            f"{frame_clock(hit.frame)}:{token_text}:off0x{hit.offset:x}:{hit.endian}"
+        )
+    return ",".join(parts)
+
+
+def print_summary(
+    lifecycles: list[Lifecycle],
+    client_hits_by_key: dict[int, list[ClientKeyHit]],
+) -> None:
+    header = (
+        "time ctx key kind slot create_meta later_meta "
+        "actions action_times client_key_hits"
+    )
+    print(header)
+    for lifecycle in lifecycles:
+        create = lifecycle.create
+        print(
+            f"{frame_clock(create.frame)} {create.frame.context} {fmt_key_short(create.key)} "
+            f"{fmt_kind(create.kind)} {fmt_slot(create.selected_entry)} "
+            f"{fmt_meta(create.selected_entry)} {fmt_meta(lifecycle.later_hit)} "
+            f"{len(lifecycle.actions)} {fmt_action_times(lifecycle.actions)} "
+            f"{fmt_client_hit_summary(client_hits_by_key.get(create.key, []))}"
+        )
+
+
 def print_lifecycle(lifecycle: Lifecycle) -> None:
     create = lifecycle.create
     entry = create.selected_entry
@@ -359,10 +403,28 @@ def main() -> int:
     parser.add_argument("--length", type=parse_int, default=155)
     parser.add_argument("--key", action="append", type=parse_int)
     parser.add_argument("--kind", action="append", type=parse_int)
+    parser.add_argument(
+        "--start",
+        help="only include runtime rows created at or after HH:MM:SS[.sss]",
+    )
+    parser.add_argument(
+        "--end",
+        help="only include runtime rows created at or before HH:MM:SS[.sss]",
+    )
     parser.add_argument("--only-targeted", action="store_true")
     parser.add_argument("--only-untargeted", action="store_true")
+    parser.add_argument(
+        "--only-created-with-selected-entry",
+        action="store_true",
+        help="only include runtime rows whose creation context also contains a selected-reference entry",
+    )
     parser.add_argument("--later-full-jsonl", type=Path)
     parser.add_argument("--later-context", type=parse_int, default=2)
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="print one compact row per lifecycle instead of verbose per-item blocks",
+    )
     parser.add_argument(
         "--scan-client-key-payloads",
         action="store_true",
@@ -385,10 +447,28 @@ def main() -> int:
         actions_by_key.setdefault(action.key, []).append(action)
 
     keys = set(creates)
+    start_ts = parse_time_hms(args.start, frames) if args.start else None
+    end_ts = parse_time_hms(args.end, frames) if args.end else None
+    if start_ts is not None:
+        keys = {
+            key
+            for key in keys
+            if creates[key].frame.frame_ts is not None
+            and creates[key].frame.frame_ts >= start_ts
+        }
+    if end_ts is not None:
+        keys = {
+            key
+            for key in keys
+            if creates[key].frame.frame_ts is not None
+            and creates[key].frame.frame_ts <= end_ts
+        }
     if args.key:
         keys &= set(args.key)
     if args.kind:
         keys = {key for key in keys if creates[key].kind in set(args.kind)}
+    if args.only_created_with_selected_entry:
+        keys = {key for key in keys if creates[key].selected_entry is not None}
     if args.only_targeted:
         keys = {key for key in keys if key in actions_by_key}
     if args.only_untargeted:
@@ -401,6 +481,9 @@ def main() -> int:
     client_key_hits: list[ClientKeyHit] = []
     if args.scan_client_key_payloads:
         client_key_hits = collect_client_key_hits(frames, keys)
+    client_hits_by_key: dict[int, list[ClientKeyHit]] = {}
+    for hit in client_key_hits:
+        client_hits_by_key.setdefault(hit.key, []).append(hit)
 
     lifecycles = [
         Lifecycle(
@@ -416,8 +499,11 @@ def main() -> int:
         f"item_actions_0193={len(actions)} selected={len(lifecycles)} "
         f"targeted_created={sum(1 for key in creates if key in actions_by_key)}"
     )
-    for lifecycle in lifecycles:
-        print_lifecycle(lifecycle)
+    if args.summary:
+        print_summary(lifecycles, client_hits_by_key)
+    else:
+        for lifecycle in lifecycles:
+            print_lifecycle(lifecycle)
     untargeted_actions = [action for action in actions if action.key not in creates]
     if untargeted_actions:
         print("preexisting_or_uncreated_0x0193_targets:")

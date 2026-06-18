@@ -916,6 +916,16 @@ dated `progress_logs/` entry.
   `0x60000019d5b18807` stays `1/109/0`. These are still good candidates for
   reproducing acquisition/new-item notification state, but not for proving a
   hover/equip clear.
+- The concise repro command for the key inventory window is:
+  `tools/analyze_inventory_lifecycle.py ... --kind-max 0x95ff --start 17:15:30
+  --end 17:18:20 --only-created-with-selected-entry --summary
+  --scan-client-key-payloads`. It reduces the window to five item-looking
+  rows: two controls (`0x8164` and `0x8145`) that both have exactly one
+  big-endian `0x0193 <runtime-key> 00` client hit, and three Sterling rows
+  (`0x954f`, `0x954b`, `0x954b`) with no client key hits. The controls change
+  later metadata from `1/96/- -> 1/5/0` and `1/98/- -> 1/1/0`; Sterling stays
+  `1/103/0`, `1/106/0`, and `1/109/0`. This is the cleanest current falsifier
+  for `entry.2` as the persistent shimmer/seen bit.
 - A live static clear probe generated with `tools/build_selected_ref_push.py`
   sent a sparse selected-reference delta for the known equipped control item
   `0x60000019d5aac2d8`: slot `44`, kind `0x8145`, count `98`, metadata

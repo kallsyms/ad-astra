@@ -686,6 +686,12 @@ exactly big-endian generated requests shaped `0x0193 <runtime-key> 00`; the
 Sterling-created keys at `17:17:50..17:18:14` have no client-to-server key hits
 in that capture.
 
+Use `--start`, `--end`, `--only-created-with-selected-entry`, and `--summary`
+for compact window checks. For the Sterling/new-item window, add
+`--kind-max 0x95ff` to exclude the quest/objective-shaped `0x97xx`/`0x98xx`
+rows and show only the two equipped controls plus the three Sterling item
+creations.
+
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:
 

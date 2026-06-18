@@ -497,3 +497,47 @@ evidence.
 Verification:
 
 - `python3 -m py_compile tools/analyze_inventory_lifecycle.py`
+
+## Addendum: Compact Inventory-Only Window Summary
+
+Extended `tools/analyze_inventory_lifecycle.py` with `--start`, `--end`,
+`--only-created-with-selected-entry`, and `--summary`. This gives a concise
+view of the high-signal new/equip window without replaying the full verbose
+lifecycle output.
+
+Focused command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-max 0x95ff \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads
+```
+
+Result: after excluding quest/objective-shaped `0x97xx`/`0x98xx` rows, the
+window contains only five item-looking creations:
+
+- `17:15:53.769`, key `0x60000019d5b19e20`, kind `0x8164`, slot `85`,
+  metadata `1/96/- -> 1/5/0`, one client hit:
+  `17:16:17.014:0x0193:off0x2:be`.
+- `17:15:57.905`, key `0x60000019d5aac2d8`, kind `0x8145`, slot `44`,
+  metadata `1/98/- -> 1/1/0`, one client hit:
+  `17:16:05.619:0x0193:off0x2:be`.
+- `17:17:50.153`, key `0x60000019d5b180f4`, kind `0x954f`, slot `45`,
+  metadata `1/103/- -> 1/103/0`, no client key hit.
+- `17:18:07.501`, key `0x60000019d5a3ede0`, kind `0x954b`, slot `58`,
+  metadata `1/106/- -> 1/106/0`, no client key hit.
+- `17:18:14.978`, key `0x60000019d5b18807`, kind `0x954b`, slot `59`,
+  metadata `1/109/- -> 1/109/0`, no client key hit.
+
+Interpretation: this is the cleanest current item-only falsifier for
+`entry.2` as the persistent new/shimmer/seen bit. The created-then-equipped
+controls retain `entry.2 = 1` in the later full snapshot, while only
+`entry.3` moves to the equipped/container value. The Sterling-created rows are
+good acquisition/new-item notification candidates, but the capture does not
+show them being hovered, equipped, inspected, or cleared.

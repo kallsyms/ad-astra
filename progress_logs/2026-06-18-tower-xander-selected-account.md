@@ -2570,3 +2570,44 @@ two are the immediate Xander pre-offer rows that lead to the long
 `0x15/c802` branch. Interpretation: `body+0x24` is a better first mutation
 target than the earlier broad `+0x24..+0x2d` bundle, but it is not by itself a
 completed visible NPC-affordance proof.
+
+## Addendum: One-Word Xander Mutation Candidate
+
+Generated the narrower post-accept Xander-family mutation that copies only the
+current-ELF kind-`0x05` lookup word at body offset `+0x24` from pre-offer
+frame `79684` into post-accept same-spine frame `84406`:
+
+```sh
+python3 -m py_compile tools/mutate_selected_account_push.py
+python3 tools/mutate_selected_account_push.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 84406 \
+  --copy-from-frame-order 79684 \
+  --direction server_to_client \
+  --id 0x09 \
+  --selected-account-kind 0x05 \
+  --copy-word 0x24
+```
+
+Result:
+
+```text
+copied +0x24/4: 0x2000008a -> 0x20000082
+body_diffs:
+  +0x27: 0x8a -> 0x82 xor=0x08
+words:
+  +0x24: 0x2000008a -> 0x20000082
+```
+
+Push entry:
+
+```text
+0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a007c000000f0d082270000000df1986286c0e009800000158d1200000820210000022aa0575fc810800000000029418000375b0
+```
+
+Interpretation: this is the next live Xander/NPC probe candidate. It preserves
+the post-accept row envelope, `w08=0x86c0a007`, `+0x28/+0x2c`, and rolling
+tail, while changing only the lookup index from post-accept `0x8a` to
+pre-offer `0x82`. A successful proof still requires live delivery plus the
+client choosing the `0x15/c802` offer branch or showing a visible Xander
+affordance.

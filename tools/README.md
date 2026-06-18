@@ -524,8 +524,9 @@ known to match the currently selected character.
 `0x08`/`0x09` frame, mutates selected-account body-relative bytes, halfwords,
 or words, and emits a `-bap-push-hex` entry. Use it for NPC/Tower probes where
 only a few candidate state-row fields should change while preserving the rest
-of the captured envelope. For example, this builds a post-accept Xander-family
-state row with the pre-offer branch/status words copied from frame `79684`:
+of the captured envelope. For example, this builds the current narrow
+post-accept Xander-family candidate by copying only the current-ELF kind-`0x05`
+lookup word from pre-offer frame `79684` into post-accept frame `84406`:
 
 ```sh
 python3 tools/mutate_selected_account_push.py \
@@ -533,8 +534,14 @@ python3 tools/mutate_selected_account_push.py \
   --frame-order 84406 \
   --copy-from-frame-order 79684 \
   --selected-account-kind 0x05 \
-  --copy-word 0x08 --copy-word 0x24 --copy-word 0x28 --copy-word 0x2c
+  --copy-word 0x24
 ```
+
+That changes exactly `body+0x27`, turning raw lookup word
+`0x2000008a` into `0x20000082` while preserving the post-accept row envelope,
+tail, and adjacent correlated words. The older broader Xander candidate also
+copied `+0x08`, `+0x28`, and `+0x2c`; that live probe was a valid negative,
+so prefer the one-word candidate next.
 
 For selected-account window probes, the same extractor can filter by connection
 index, clock window, selected-account response kind, and emit one

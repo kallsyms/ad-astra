@@ -1664,12 +1664,20 @@ dated `progress_logs/` entry.
 - Added `tools/mutate_selected_account_push.py` for field-level NPC/Tower
   probes. It can copy selected-account body fields from one captured row into
   another and emit a `-bap-push-hex` entry without hand-editing payload hex.
-  The concrete Xander candidate now starts from the post-accept same-spine row
-  frame `84406` and copies only pre-offer frame `79684` words `+0x08`,
+  The first concrete Xander candidate starts from the post-accept same-spine
+  row frame `84406` and copies pre-offer frame `79684` words `+0x08`,
   `+0x24`, `+0x28`, and `+0x2c`. That changes exactly the status-looking
   bytes `+0x0b`, `+0x27`, `+0x28`, `+0x2c`, and `+0x2d` while preserving the
-  post-accept row envelope and rolling tail. This is the next minimal live
-  toggle candidate, not a completed visible Xander proof.
+  post-accept row envelope and rolling tail. The valid live rerun below makes
+  that broader candidate a negative as delivered/paced.
+- After current-ELF handler narrowing, the next concrete Xander candidate is
+  now a one-word mutation: base frame `84406`, source frame `79684`,
+  `--copy-word 0x24`. It changes only byte `body+0x27`
+  (`0x8a -> 0x82`), making the post-accept row decode to
+  `raw=0x20000082/group=0/index=0x82` while preserving the post-accept row's
+  envelope, tail, `w08=0x86c0a007`, and correlated `+0x28/+0x2c` words. This
+  is the next minimal live toggle candidate, not a completed visible Xander
+  proof.
 - Live no-RSP attempt
   `.d1/runlogs/xander-state-mutated-postaccept-fields-20260618/` did not
   test that candidate. The corrected wrapper used a separate research binary

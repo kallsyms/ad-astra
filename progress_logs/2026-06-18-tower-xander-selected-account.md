@@ -1118,3 +1118,77 @@ kind-`0x05` rows from `17:12:23.6..17:13:04.3`, then all 84 selected-account
 `0x09` rows from the same window if needed. A captured-timing path that reaches
 the real `post-id-0x08-52+` selector region remains the cleaner control if
 selected-account replay compatibility can be improved.
+
+## Addendum: Broader 61-Row Kind-0x05 Burst Probe
+
+Live run directory:
+`.d1/runlogs/xander-state-window61-burst-20260618/`.
+
+This wrapper-managed run tested the broader connection-20 kind-`0x05`
+selected-account state slice from `17:12:23.6..17:13:04.3`, while still
+excluding the non-`0x05` setup/materializer rows. It used the same corrected
+local RPCS3 wrapper shape as the strict 17-row run: DNS on port `1053`,
+`--stun-listen-ip 127.0.0.2`, `--activity-state-udp-endpoint none`,
+`--compat-profile tower-20260605-flags`, selected-account token rewriting, and
+trigger `post-id-0x08-from-40`. The push cadence was `burst` with
+`--bap-push-delay 20ms` so the 61-row packet-admission test would finish before
+the activity selected-account stream tore down.
+
+The extracted bundle summary was:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --summary
+```
+
+Result:
+
+- 61 selected-account `0x09`/kind-`0x05` rows, total payload bytes `5719`.
+- Shape counts included the large setup/state row at frame `77206`
+  (`payload_len=1614`, body len `1597`), two payload len `39` rows, fifteen
+  len `57` rows, and the full strict 17-row lookback through frame `79684`.
+- The first row was `17:12:23.860`, frame `77206`, ctx `144`, tail
+  `003bcd8858060000cbb0`; the last row was `17:13:04.261`, frame `79684`,
+  ctx `222`, tail `000000029418000347e0`.
+
+The deterministic flow
+`tools/input_examples/select_titan_tower_launch_panel.yml` completed with
+`status: ok`. The flow's final checkpoint
+`.d1/runlogs/xander-state-window61-burst-20260618/flow-select-titan-tower/036-screenshot.png`
+shows the normal ship/loading scene.
+
+The activity selected-account stream built a 61-packet push plan at
+`09:00:01.621` and sent all 61 token-rewritten rows. The session summary for
+remote `127.0.0.1:58011` reports:
+
+```text
+push_index=61 push_count=61
+```
+
+The sent payload lengths were the expected ordered kind-`0x05` sequence:
+
+```text
+1614, 57, 82, 57, 76, 103, 57, 112, 57, 76, 61, 70, 76, 57, 116, 57, 62, 61, 62, 61, 62, 60, 61, 60, 57, 79, 61, 57, 62, 39, 39, 155, 61, 62, 57, 61, 60, 57, 61, 62, 61, 61, 62, 70, 97, 57, 76, 79, 57, 62, 57, 76, 79, 91, 57, 57, 71, 76, 83, 64, 79
+```
+
+Post-push checks:
+
+- no selected-account request body contained
+  `0000c802000000000000`;
+- after the burst, the live activity stream sent a kind `0x2f`, several large
+  kind `0x25` bodies, repeated kind `0x0f` polls, and finally only the
+  terminal short kind `0x15`, body `000000`, trailer `00ee0000`;
+- the activity stream disconnected and the final flow checkpoint remained in
+  ship/loading rather than Tower or a vendor UI.
+
+Interpretation: the broader 61-row kind-`0x05` connection-20 state slice is
+also packet-admitted with live token rewrite, but it is still a negative for
+making the client choose the unique Xander `c802` offer selector or exposing a
+visible Xander quest affordance at this early replay timing. The next defined
+Xander live probe is the full 84-row selected-account `0x09` slice from the
+same `17:12:23.6..17:13:04.3` window, including the large non-`0x05`
+setup/materializer rows. A captured-timing replay path that reaches the real
+`post-id-0x08-52+` selector region remains the cleaner control if replay
+compatibility can be improved.

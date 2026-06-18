@@ -855,6 +855,13 @@ in that capture.
 388-byte `0x0193` response summaries, where targeted item keys appear in a
 byte-aligned key table at offsets such as `0xd9`, `0xf9`, and `0x101`.
 
+`--scan-client-kind-incidents` scans client selected-account kind-`0x12`
+incident bodies for the selected compact item kinds. This catches the
+post-acquisition reports that carry only a compact kind, such as Sterling
+`0x954b`/`0x954f` at body offset `0xcf`, and uses a two-second per-item summary
+window by default so same-kind duplicate acquisitions are easier to separate.
+These hits are kind-only and are not runtime-key seen-clear proof.
+
 Use `--start`, `--end`, `--only-created-with-selected-entry`, and `--summary`
 for compact window checks. For the Sterling/new-item window, add
 `--kind-max 0x95ff` to exclude the quest/objective-shaped `0x97xx`/`0x98xx`

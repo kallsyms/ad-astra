@@ -1067,6 +1067,16 @@ dated `progress_logs/` entry.
   incident bodies include the acquired compact kind at body offset `0xcf`
   (`0x954f` or `0x954b`) but not the acquired runtime item keys. Treat these
   as post-acquisition client reports, not as server-side shimmer/seen state.
+- `tools/analyze_inventory_lifecycle.py --scan-client-kind-incidents` now
+  makes that selected-account incident pattern reproducible and shows it is
+  not Sterling-specific. The created-then-equipped controls also emit
+  acquisition-adjacent kind-only incidents before their later `0x0193`
+  equip/apply requests: `0x8164` at body offset `0xcc` about 0.206s after
+  creation, and `0x8145` at body offset `0xcc` about 0.274s after creation.
+  The Sterling rows emit `0x954f`/`0x954b` at body offset `0xcf` about
+  0.306..0.409s after creation and still have no runtime-key client hit.
+  These incidents are useful acquisition reports, but they do not identify a
+  persistent new/shimmer clear.
 - The Sterling acquisition deltas are structurally different from the equip
   deltas. Contexts `753..755` create selected-reference entries for slots
   `45`, `58`, and `59` with `entry.2 = 1`, and also include

@@ -21,6 +21,7 @@ from diff_bap_capture import (  # noqa: E402
     generated_response,
     load_frames,
     parse_time_hms,
+    selected_account_envelope,
 )
 from summarize_runtime_rows import (  # noqa: E402
     COMPACT_KIND_BIT,
@@ -80,6 +81,16 @@ class ClientKeyHit:
     key: int
     offset: int
     endian: str
+
+
+@dataclass(frozen=True)
+class ClientKindHit:
+    frame: Frame
+    kind: int
+    body_offset: int
+    endian: str
+    selected_account_kind: int
+    body_len: int
 
 
 @dataclass(frozen=True)
@@ -291,6 +302,44 @@ def collect_client_key_hits(frames: list[Frame], keys: set[int]) -> list[ClientK
     return hits
 
 
+def collect_client_kind_incident_hits(
+    frames: list[Frame],
+    kinds: set[int],
+    *,
+    selected_account_kind: int,
+) -> list[ClientKindHit]:
+    needles: list[tuple[int, bytes, str]] = []
+    for kind in sorted(kinds):
+        needles.append((kind, kind.to_bytes(2, "big"), "be"))
+        needles.append((kind, kind.to_bytes(2, "little"), "le"))
+
+    hits: list[ClientKindHit] = []
+    for frame in frames:
+        if frame.direction != "client_to_server" or frame.id != 0x08:
+            continue
+        envelope = selected_account_envelope(frame)
+        if envelope is None or envelope.kind != selected_account_kind:
+            continue
+        for kind, needle, endian in needles:
+            start = 0
+            while True:
+                offset = envelope.body.find(needle, start)
+                if offset < 0:
+                    break
+                hits.append(
+                    ClientKindHit(
+                        frame=frame,
+                        kind=kind,
+                        body_offset=offset,
+                        endian=endian,
+                        selected_account_kind=envelope.kind,
+                        body_len=len(envelope.body),
+                    )
+                )
+                start = offset + 1
+    return hits
+
+
 def collect_selected_child_key_hits(
     frames: list[Frame],
     keys: set[int],
@@ -412,13 +461,62 @@ def fmt_client_hit_summary(hits: list[ClientKeyHit]) -> str:
     return ",".join(parts)
 
 
+def hit_in_create_window(create: RuntimeCreate, hit: ClientKindHit, window_seconds: float | None) -> bool:
+    if hit.frame.frame_ts is None or create.frame.frame_ts is None:
+        return True
+    delta = hit.frame.frame_ts - create.frame.frame_ts
+    if delta < 0:
+        return False
+    return window_seconds is None or delta <= window_seconds
+
+
+def fmt_client_kind_hit_summary(
+    create: RuntimeCreate,
+    hits: list[ClientKindHit],
+    *,
+    window_seconds: float | None,
+) -> str:
+    filtered = [hit for hit in hits if hit_in_create_window(create, hit, window_seconds)]
+    if not filtered:
+        return "-"
+    parts: list[str] = []
+    for hit in filtered:
+        parts.append(
+            f"{frame_clock(hit.frame)}:kind0x{hit.selected_account_kind:02x}:"
+            f"body0x{hit.body_offset:x}:{hit.endian}:len{hit.body_len}"
+        )
+    return ",".join(parts)
+
+
+def fmt_client_kind_hit(hit: ClientKindHit, create: RuntimeCreate, *, window_seconds: float | None) -> str:
+    if hit.frame.frame_ts is None or create.frame.frame_ts is None:
+        relation = "time_unknown"
+    elif hit.frame.frame_ts >= create.frame.frame_ts:
+        delta = hit.frame.frame_ts - create.frame.frame_ts
+        if window_seconds is None or delta <= window_seconds:
+            relation = f"after_create+{delta:.3f}s"
+        else:
+            relation = f"after_create_outside_window+{delta:.3f}s"
+    else:
+        relation = "before_create"
+    return (
+        f"{frame_clock(hit.frame)} conn={hit.frame.conn_index} frame_order={hit.frame.frame_order} "
+        f"ctx={hit.frame.context} sa_kind=0x{hit.selected_account_kind:02x} "
+        f"item_kind={fmt_kind(hit.kind)} body_offset=0x{hit.body_offset:x} "
+        f"endian={hit.endian} body_len={hit.body_len} relation={relation}"
+    )
+
+
 def print_summary(
     lifecycles: list[Lifecycle],
     client_hits_by_key: dict[int, list[ClientKeyHit]],
+    client_kind_hits_by_kind: dict[int, list[ClientKindHit]],
+    *,
+    client_kind_window_seconds: float | None,
 ) -> None:
     header = (
         "time ctx key kind slot create_meta later_meta "
-        "actions action_times client_key_hits"
+        "actions action_times client_key_hits client_kind_incident_hits"
     )
     print(header)
     for lifecycle in lifecycles:
@@ -428,13 +526,16 @@ def print_summary(
             f"{fmt_kind(create.kind)} {fmt_slot(create.selected_entry)} "
             f"{fmt_meta(create.selected_entry)} {fmt_meta(lifecycle.later_hit)} "
             f"{len(lifecycle.actions)} {fmt_action_times(lifecycle.actions)} "
-            f"{fmt_client_hit_summary(client_hits_by_key.get(create.key, []))}"
+            f"{fmt_client_hit_summary(client_hits_by_key.get(create.key, []))} "
+            f"{fmt_client_kind_hit_summary(create, client_kind_hits_by_kind.get(create.kind or -1, []), window_seconds=client_kind_window_seconds)}"
         )
 
 
 def print_lifecycle(
     lifecycle: Lifecycle,
     selected_hits_by_key: dict[int, list[SelectedChildKeyHit]] | None = None,
+    client_kind_hits_by_kind: dict[int, list[ClientKindHit]] | None = None,
+    client_kind_window_seconds: float | None = None,
 ) -> None:
     create = lifecycle.create
     entry = create.selected_entry
@@ -465,6 +566,13 @@ def print_lifecycle(
             print("    -")
         for hit in hits:
             print(f"    {fmt_selected_child_key_hit(hit, lifecycle)}")
+    if client_kind_hits_by_kind is not None:
+        hits = client_kind_hits_by_kind.get(create.kind or -1, [])
+        print("  client_kind_incident_hits:")
+        if not hits:
+            print("    -")
+        for hit in hits:
+            print(f"    {fmt_client_kind_hit(hit, create, window_seconds=client_kind_window_seconds)}")
 
 
 def main() -> int:
@@ -501,6 +609,17 @@ def main() -> int:
         "--scan-client-key-payloads",
         action="store_true",
         help="scan all client-to-server BAP payloads for selected runtime item keys",
+    )
+    parser.add_argument(
+        "--scan-client-kind-incidents",
+        action="store_true",
+        help="scan client selected-account kind-0x12 incident bodies for selected compact item kinds",
+    )
+    parser.add_argument(
+        "--client-kind-window-seconds",
+        type=float,
+        default=2.0,
+        help="per-item summary window after creation for compact-kind incident hits; 0 disables the window",
     )
     parser.add_argument(
         "--scan-selected-key-payloads",
@@ -562,6 +681,18 @@ def main() -> int:
     for hit in client_key_hits:
         client_hits_by_key.setdefault(hit.key, []).append(hit)
 
+    client_kind_hits: list[ClientKindHit] = []
+    if args.scan_client_kind_incidents:
+        kinds = {creates[key].kind for key in keys if creates[key].kind is not None}
+        client_kind_hits = collect_client_kind_incident_hits(
+            frames,
+            {kind for kind in kinds if kind is not None},
+            selected_account_kind=0x12,
+        )
+    client_kind_hits_by_kind: dict[int, list[ClientKindHit]] = {}
+    for hit in client_kind_hits:
+        client_kind_hits_by_kind.setdefault(hit.kind, []).append(hit)
+
     selected_key_hits: list[SelectedChildKeyHit] = []
     if args.scan_selected_key_payloads:
         selected_key_hits = collect_selected_child_key_hits(frames, keys)
@@ -584,12 +715,21 @@ def main() -> int:
         f"targeted_created={sum(1 for key in creates if key in actions_by_key)}"
     )
     if args.summary:
-        print_summary(lifecycles, client_hits_by_key)
+        print_summary(
+            lifecycles,
+            client_hits_by_key,
+            client_kind_hits_by_kind,
+            client_kind_window_seconds=None
+            if args.client_kind_window_seconds == 0
+            else args.client_kind_window_seconds,
+        )
     else:
         for lifecycle in lifecycles:
             print_lifecycle(
                 lifecycle,
                 selected_hits_by_key if args.scan_selected_key_payloads else None,
+                client_kind_hits_by_kind if args.scan_client_kind_incidents else None,
+                None if args.client_kind_window_seconds == 0 else args.client_kind_window_seconds,
             )
     untargeted_actions = [action for action in actions if action.key not in creates]
     if untargeted_actions:
@@ -606,6 +746,17 @@ def main() -> int:
             print("  -")
         for hit in client_key_hits:
             print(f"  {fmt_client_key_hit(hit)}")
+    if args.scan_client_kind_incidents:
+        print("client_to_server_kind_incident_hits:")
+        if not client_kind_hits:
+            print("  -")
+        for hit in client_kind_hits:
+            print(
+                f"  {frame_clock(hit.frame)} conn={hit.frame.conn_index} "
+                f"frame_order={hit.frame.frame_order} ctx={hit.frame.context} "
+                f"sa_kind=0x{hit.selected_account_kind:02x} item_kind={fmt_kind(hit.kind)} "
+                f"body_offset=0x{hit.body_offset:x} endian={hit.endian} body_len={hit.body_len}"
+            )
     return 0
 
 

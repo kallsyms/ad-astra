@@ -1083,3 +1083,57 @@ The new component-string anchor changes the interpretation of the static lead.
 container. With zero durable `0x0194` packets and no UI proof, this should be
 tracked as an unobserved progression/reward item-container action candidate,
 not as a proven ordinary hover/inspect seen-clear path.
+
+## Addendum: Compact-Kind Incident Scan
+
+Extended `tools/analyze_inventory_lifecycle.py` with
+`--scan-client-kind-incidents`, which scans client selected-account kind-`0x12`
+incident bodies for the compact item kind of each selected runtime row. This
+is deliberately separate from `--scan-client-key-payloads`: kind-only hits are
+ambiguous for duplicate item kinds and are not runtime-key seen-clear proof.
+The per-item summary defaults to a two-second post-create window to reduce
+same-kind duplicate noise.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_inventory_lifecycle.py
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads \
+  --scan-client-kind-incidents
+```
+
+Focused result:
+
+```text
+17:15:53.769 0x8164 key 0x60000019d5b19e20
+  key hit: 17:16:17.014 0x0193 offset 0x2
+  kind incident: 17:15:53.975 selected-account kind 0x12 body+0xcc
+17:15:57.905 0x8145 key 0x60000019d5aac2d8
+  key hit: 17:16:05.619 0x0193 offset 0x2
+  kind incident: 17:15:58.179 selected-account kind 0x12 body+0xcc
+17:17:50.153 0x954f key 0x60000019d5b180f4
+  no key hit
+  kind incident: 17:17:50.459 selected-account kind 0x12 body+0xcf
+17:18:07.501 0x954b key 0x60000019d5a3ede0
+  no key hit
+  kind incident: 17:18:07.910 selected-account kind 0x12 body+0xcf
+17:18:14.978 0x954b key 0x60000019d5b18807
+  no key hit
+  kind incident: 17:18:15.387 selected-account kind 0x12 body+0xcf
+```
+
+Interpretation: selected-account kind-`0x12` incidents are not a
+Sterling-specific hover or seen-clear path. The two created-then-equipped
+controls emit the same kind-only incident pattern immediately after creation,
+before their later `0x0193 <runtime-key> 00` equip/apply requests. The Sterling
+rows also emit immediate kind-only incidents but no runtime-key client packet.
+Treat these incidents as post-acquisition client reports analogous to the
+post-quest-mutation incidents, not as persistent new/shimmer state.

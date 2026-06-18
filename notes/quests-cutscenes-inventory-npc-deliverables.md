@@ -175,6 +175,14 @@ dated `progress_logs/` entry.
   `0000c802000000000000` Xander offer selector and screenshots remained in
   orbit/ship/loading. Treat this as a negative for that early-timed focused
   window, not for earlier/larger Tower selected-account state generally.
+- Offline Xander follow-up now makes the next larger probes concrete. The
+  strict captured lookback before the Xander selector is 17 kind-`0x05` rows
+  from `17:12:56.9..17:13:04.3`, not the 16 rows already tested; the omitted
+  row is frame `79226`/ctx `206`, body len `80`. The broader connection-20
+  pre-Xander selected-account response slice from `17:12:23.6..17:13:04.3`
+  contains 84 `0x09` rows (`18813` payload bytes), including a kind-`0x05`
+  len-`1597` row, large `0x0b` materializers, and 61 total kind-`0x05` state
+  rows.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -1120,8 +1128,14 @@ dated `progress_logs/` entry.
   continued repeated kind-`0x0f` polling and ended with only the short kind
   `0x15` body `000000`, trailer `00ee0000`. It did not emit the unique
   `0000c802000000000000` selector, and screenshots stayed in orbit/ship/loading.
+  This is no longer the full captured lookback: the strict 8-second lookback is
+  17 rows from `17:12:56.9..17:13:04.3`, and the broader conn-20 pre-Xander
+  response slice is 84 selected-account `0x09` rows from
+  `17:12:23.6..17:13:04.3`.
 - Current status: the Xander candidate row set and materializer are
   packet-admitted, but the visible quest-marker state remains unproven. The next
-  useful probe is an earlier/broader pre-Xander selected-account world-state
-  slice, or a captured-timing replay path that reaches the real
-  `post-id-0x08-52+` selector region before injecting the same rows.
+  useful probes are now exact: first replay the 17-row kind-`0x05` strict
+  lookback, then the 61-row kind-`0x05` conn-20 pre-Xander slice, then the full
+  84-row conn-20 `0x09` slice if needed. A captured-timing replay path that
+  reaches the real `post-id-0x08-52+` selector region remains better than early
+  lowered-trigger injection.

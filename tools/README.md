@@ -471,7 +471,8 @@ python3 tools/extract_bap_push_hex.py \
 ```
 
 Use `--all` to print each matching entry with metadata instead of failing on a
-multi-match window, and `--max-count N` to trim an ordered match set.
+multi-match window, `--max-count N` to trim an ordered match set, and
+`--summary` to print counts/frame metadata without dumping push hex.
 
 For the Moon fly-in cutscene negative control, the cutscene-time server frame
 from `20260616-172247` is selected-account BAP `0x09` frame order `459`; the
@@ -578,6 +579,30 @@ token-rewritten rows with `post-id-0x08-from-40` and `per-trigger` cadence, but
 the client did not emit the Xander `0000c802000000000000` selector and stayed
 in ship/loading. Treat that as a negative for this early-timed focused window,
 not as a reason to drop earlier/broader selected-account state probes.
+
+The strict captured lookback before the Xander selector is actually 17
+kind-`0x05` rows from `17:12:56.9..17:13:04.3`; the 16-row run above omitted
+frame `79226`/ctx `206`, a len-`80` row. Summarize or extract that candidate
+with:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --summary
+```
+
+The broader connection-20 pre-Xander response slice starts at the selected
+account setup/materializer burst around `17:12:23.6`. It contains 84
+selected-account `0x09` rows, including one kind-`0x05` len-`1597` row,
+large kind-`0x0b` materializers, and the later 61 kind-`0x05` state rows:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --summary
+```
 
 `tools/analyze_selected_account_offers.py` groups selected-account `0x15`
 query/offer selector requests with the preceding same-connection server rows

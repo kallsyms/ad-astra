@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import sys
@@ -96,6 +97,45 @@ def print_entries(matches: list[Frame], args: argparse.Namespace) -> int:
     return 0
 
 
+def print_summary(matches: list[Frame]) -> int:
+    id_counts: Counter[tuple[str, int]] = Counter((frame.direction, frame.id) for frame in matches)
+    selected_account_counts: Counter[tuple[int, int, int]] = Counter()
+    total_payload_bytes = 0
+    for frame in matches:
+        total_payload_bytes += len(frame.payload)
+        env = selected_account_envelope(frame)
+        if env is not None:
+            selected_account_counts[(env.kind, len(env.body), len(frame.payload))] += 1
+
+    print(f"matches={len(matches)} total_payload_bytes={total_payload_bytes}")
+    print("ids:")
+    for (direction, msg_id), count in sorted(id_counts.items()):
+        print(f"  {count:3d} {direction} id=0x{msg_id:x}")
+    if selected_account_counts:
+        print("selected-account shapes:")
+        for (kind, body_len, payload_len), count in sorted(
+            selected_account_counts.items(), key=lambda item: (item[0][0], item[0][1], item[0][2])
+        ):
+            print(f"  {count:3d} kind=0x{kind:02x} body_len={body_len} payload_len={payload_len}")
+    print("frames:")
+    for frame in matches:
+        env = selected_account_envelope(frame)
+        extra = ""
+        if env is not None:
+            trailer = f" trailer={env.trailer.hex()}" if env.trailer else ""
+            tail = env.body[-min(10, len(env.body)) :].hex() if env.body else ""
+            extra = (
+                f" kind=0x{env.kind:02x} declared_len={env.declared_len} "
+                f"body_len={len(env.body)} tail={tail}{trailer}"
+            )
+        print(
+            f"  {frame_clock(frame)} frame_order={frame.frame_order} conn={frame.conn_index} "
+            f"ctx={frame.context} id=0x{frame.id:x} {frame.direction} "
+            f"payload_len={len(frame.payload)}{extra}"
+        )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", type=Path)
@@ -127,6 +167,11 @@ def main() -> int:
         action="store_true",
         help="print only the push entry without a flag/example prefix",
     )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="print counts and frame metadata instead of push hex",
+    )
     args = parser.parse_args()
 
     extended_filters = (
@@ -155,6 +200,8 @@ def main() -> int:
         if not matches:
             print("no matching BAP frame", file=sys.stderr)
             return 1
+        if args.summary:
+            return print_summary(matches)
         if len(matches) > 1 and not args.all and not args.join:
             print(f"{len(matches)} matching BAP frames; use --all, --join, or narrow filters", file=sys.stderr)
             return 1
@@ -169,6 +216,20 @@ def main() -> int:
     if not matches:
         print("no matching BAP frame", file=sys.stderr)
         return 1
+    if args.summary:
+        frames = load_frames(args.jsonl)
+        selected = [
+            frame
+            for frame in frames
+            if any(
+                frame.frame_order == doc.get("frame_order")
+                and frame.context == int(doc.get("context", -1))
+                and frame.id == int(doc.get("id", -1))
+                and frame.direction == doc.get("direction")
+                for _, doc in matches
+            )
+        ]
+        return print_summary(selected)
     if len(matches) > 1 and not args.all:
         print(f"{len(matches)} matching BAP frames; use --all or narrow filters", file=sys.stderr)
         return 1

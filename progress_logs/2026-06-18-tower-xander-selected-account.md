@@ -972,3 +972,78 @@ quest affordance. The next useful Xander tests are either a larger/earlier
 selected-account world-state slice, or a capture-faithful replay path that
 reaches the real captured selector timing before injecting the same window and
 frame-`79696` materializer.
+
+## Addendum: Broader Pre-Xander Slice Audit
+
+Added `--summary` to `tools/extract_bap_push_hex.py` so multi-frame replay
+windows can be checked without dumping the full `-bap-push-hex` string. The
+new mode prints total payload bytes, selected-account shape counts, and ordered
+frame metadata.
+
+The exact same-connection lookback printed by
+`tools/analyze_selected_account_offers.py --start 17:09:40 --end 17:13:05
+--all --lookback-seconds 8.0 --focus-suffix 0000c802000000000000` shows that
+the captured Xander `0x15`/`c802` selector is preceded by 17 selected-account
+kind-`0x05` rows, not the 16 rows in the already-tested
+`17:12:58.6..17:13:04.3` bundle. The missing row is frame `79226`, ctx `206`,
+time `17:12:56.953`, kind `0x05`, body len `80`, tail
+`00000000a5060000d0d0`.
+
+Summary command:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --selected-account-kind 0x05 --summary
+```
+
+Result:
+
+- 17 selected-account `0x09`/kind-`0x05` rows, total payload bytes `1218`.
+- Shape counts: five len-`40`, three len-`59`, three len-`62`, and one each
+  len `45/47/54/66/74/80`.
+- The known tails `029418000344d0`, `02941800034670`, and `029418000347e0`
+  are still the three 62-byte rows inside this stricter lookback.
+
+Broader connection-20 audit:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --summary
+```
+
+Result:
+
+- 84 selected-account server rows, total payload bytes `18813`.
+- This window starts at frame `77188`, ctx `139`, a kind-`0x0b` len-`1722`
+  row, and includes the selected-account setup/materializer burst through
+  `17:12:25.764`.
+- It includes one kind-`0x05` len-`1597` state row at frame `77206`, ctx
+  `144`, plus large kind-`0x0b` materializers of body len `1705`, `1706`,
+  `1722`, and `1776`, and `0x17`/`0x18` rows of body len `1538`.
+- Filtering this same window to kind `0x05` gives 61 rows, total payload bytes
+  `5719`, including all 17 strict-lookback rows.
+
+Separate `86c0a00b` scan across `17:09:40..17:13:05` found five server
+kind-`0x05` rows containing that byte sequence: two large len-`11383` rows on
+the earlier connection `18` at `17:09:45.861` and `17:09:59.559`, a
+conn-`20` len-`59` row at `17:12:27.060`, and the two immediate Xander
+len-`62` rows at `17:13:02.061` and `17:13:04.261`. The huge snapshot rows
+are not on the same selected-account connection as Xander, so they are useful
+for pattern comparison but not a direct conn-`20` replay slice.
+
+Interpretation update: the admitted 16-row probe is now scoped more narrowly
+as a negative for the late `17:12:58.6..17:13:04.3` kind-`0x05` window at
+early replay timing. It did not include the full captured 8-second lookback,
+and it did not include the earlier conn-`20` setup/materializer burst. The next
+offline-defined live probes are therefore:
+
+1. replay the strict 17-row kind-`0x05` lookback, preferably at a
+   capture-faithful post-`0x08` index if replay compatibility reaches it; and
+2. if that still fails, replay a broader conn-`20` slice starting
+   `17:12:23.6`, first as the 61 kind-`0x05` rows and then, if needed, as all
+   84 selected-account `0x09` rows including the large setup/materializer
+   responses.

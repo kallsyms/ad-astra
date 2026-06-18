@@ -82,6 +82,17 @@ class ClientKeyHit:
     endian: str
 
 
+@dataclass(frozen=True)
+class SelectedChildKeyHit:
+    frame: Frame
+    sequence: int
+    child_index: int
+    key: int
+    offset: int
+    endian: str
+    payload_len: int
+
+
 def parse_int(text: str) -> int:
     return int(text, 0)
 
@@ -280,6 +291,43 @@ def collect_client_key_hits(frames: list[Frame], keys: set[int]) -> list[ClientK
     return hits
 
 
+def collect_selected_child_key_hits(
+    frames: list[Frame],
+    keys: set[int],
+) -> list[SelectedChildKeyHit]:
+    needles: list[tuple[int, bytes, str]] = []
+    for key in sorted(keys):
+        needles.append((key, key.to_bytes(8, "big"), "be"))
+        needles.append((key, key.to_bytes(8, "little"), "le"))
+
+    hits: list[SelectedChildKeyHit] = []
+    for frame in frames:
+        if frame.direction != "server_to_client" or frame.id != 0x7B:
+            continue
+        for parent, child in iter_resource_children(frame) or []:
+            if child.token != SELECTED_TOKEN or child.key != SELECTED_KEY:
+                continue
+            for key, needle, endian in needles:
+                start = 0
+                while True:
+                    offset = child.payload.find(needle, start)
+                    if offset < 0:
+                        break
+                    hits.append(
+                        SelectedChildKeyHit(
+                            frame=frame,
+                            sequence=parent.sequence,
+                            child_index=child.child_index,
+                            key=key,
+                            offset=offset,
+                            endian=endian,
+                            payload_len=len(child.payload),
+                        )
+                    )
+                    start = offset + 1
+    return hits
+
+
 def fmt_kind(kind: int | None) -> str:
     if kind is None:
         return "-"
@@ -327,6 +375,20 @@ def fmt_client_key_hit(hit: ClientKeyHit) -> str:
     )
 
 
+def fmt_selected_child_key_hit(hit: SelectedChildKeyHit, lifecycle: Lifecycle) -> str:
+    if hit.frame.context == lifecycle.create.frame.context:
+        relation = "create_selected"
+    elif any(hit.frame.context in action.selected_contexts for action in lifecycle.actions):
+        relation = "action_selected"
+    else:
+        relation = "selected_other"
+    return (
+        f"{frame_clock(hit.frame)} ctx={hit.frame.context} seq=0x{hit.sequence:x} "
+        f"child={hit.child_index} relation={relation} key=0x{hit.key:016x} "
+        f"offset=0x{hit.offset:x} endian={hit.endian} payload_len={hit.payload_len}"
+    )
+
+
 def fmt_key_short(key: int) -> str:
     return f"0x{key:016x}"
 
@@ -370,7 +432,10 @@ def print_summary(
         )
 
 
-def print_lifecycle(lifecycle: Lifecycle) -> None:
+def print_lifecycle(
+    lifecycle: Lifecycle,
+    selected_hits_by_key: dict[int, list[SelectedChildKeyHit]] | None = None,
+) -> None:
     create = lifecycle.create
     entry = create.selected_entry
     print(
@@ -393,6 +458,13 @@ def print_lifecycle(lifecycle: Lifecycle) -> None:
             print(f"  0x0193 {fmt_action(action, create.key)}")
     else:
         print("  0x0193 -")
+    if selected_hits_by_key is not None:
+        hits = selected_hits_by_key.get(create.key, [])
+        print("  selected_child_key_hits:")
+        if not hits:
+            print("    -")
+        for hit in hits:
+            print(f"    {fmt_selected_child_key_hit(hit, lifecycle)}")
 
 
 def main() -> int:
@@ -429,6 +501,11 @@ def main() -> int:
         "--scan-client-key-payloads",
         action="store_true",
         help="scan all client-to-server BAP payloads for selected runtime item keys",
+    )
+    parser.add_argument(
+        "--scan-selected-key-payloads",
+        action="store_true",
+        help="scan selected-character eb4b8439 child payloads for selected runtime item keys",
     )
     args = parser.parse_args()
 
@@ -485,6 +562,13 @@ def main() -> int:
     for hit in client_key_hits:
         client_hits_by_key.setdefault(hit.key, []).append(hit)
 
+    selected_key_hits: list[SelectedChildKeyHit] = []
+    if args.scan_selected_key_payloads:
+        selected_key_hits = collect_selected_child_key_hits(frames, keys)
+    selected_hits_by_key: dict[int, list[SelectedChildKeyHit]] = {}
+    for hit in selected_key_hits:
+        selected_hits_by_key.setdefault(hit.key, []).append(hit)
+
     lifecycles = [
         Lifecycle(
             create=creates[key],
@@ -503,7 +587,10 @@ def main() -> int:
         print_summary(lifecycles, client_hits_by_key)
     else:
         for lifecycle in lifecycles:
-            print_lifecycle(lifecycle)
+            print_lifecycle(
+                lifecycle,
+                selected_hits_by_key if args.scan_selected_key_payloads else None,
+            )
     untargeted_actions = [action for action in actions if action.key not in creates]
     if untargeted_actions:
         print("preexisting_or_uncreated_0x0193_targets:")

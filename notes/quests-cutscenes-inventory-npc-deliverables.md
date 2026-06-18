@@ -164,6 +164,15 @@ dated `progress_logs/` entry.
   path, then the client sent BAP `0xab` and disconnected to `porpoise`.
   Treat this as a negative for a blind static `entry.2` clear as a safe
   shimmer toggle; it does not provide UI proof of the actual seen bit.
+- Inventory selected-summary scanning now shows where `0x0193` equip/apply
+  responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
+  `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds
+  byte-aligned big-endian key-table hits at stable offsets such as `0xd9`,
+  `0xf9`, and `0x101`. The two focused created-then-equipped controls enter
+  that table in their `0x0193` responses, while the three Sterling-created
+  rows have no selected-summary key-table hits in the primary capture. This
+  supports the model that `0x0193` is equipment/container summary movement,
+  not a standalone hover/seen clear.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and
@@ -1011,6 +1020,18 @@ dated `progress_logs/` entry.
   not a standalone server-side shimmer toggle. A future live proof needs a
   state-coherent acquisition/selected-reference bundle or a capture with a
   true hover-only seen action.
+- Selected-summary payload scanning adds one more concrete negative around the
+  alleged item-seen path. With
+  `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads`, all
+  created items later touched by `0x0193` appear as big-endian runtime keys
+  inside 388-byte selected-character summary rows at stable byte offsets
+  (`0xd9`, `0xe1`, `0xe9`, `0xf1`, `0xf9`, `0x101`, `0x109`). The key remains
+  at the same offset in later summary rows until displaced by later equipment
+  changes. In the focused `17:15:30..17:18:20` window, the two
+  created-then-equipped controls appear in those summary rows, while the three
+  Sterling-created rows have no selected-summary key-table hits. This supports
+  interpreting `0x0193` as equip/apply/container state reflected in the
+  selected-character summary table, not as a persistent new/shimmer clear.
 - The existing loadout script `tools/input_examples/select_titan_inventory_primary.yml`
   is the reusable UI path for shimmer proof. It selects the Titan, opens the
   inventory with Start, moves to the primary weapon slot, captures the hover

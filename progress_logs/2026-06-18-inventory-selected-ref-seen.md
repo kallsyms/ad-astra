@@ -541,3 +541,77 @@ controls retain `entry.2 = 1` in the later full snapshot, while only
 `entry.3` moves to the equipped/container value. The Sterling-created rows are
 good acquisition/new-item notification candidates, but the capture does not
 show them being hovered, equipped, inspected, or cleared.
+
+## Addendum: Selected-Summary Key Table Scan
+
+Extended `tools/analyze_inventory_lifecycle.py` with
+`--scan-selected-key-payloads`, which scans server-to-client selected-character
+`eb4b8439` child payloads for selected runtime item keys in both big- and
+little-endian byte order. This targets the 388-byte selected-summary rows sent
+after `0x0193` item actions.
+
+Focused command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --scan-client-key-payloads \
+  --scan-selected-key-payloads \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl
+```
+
+Result:
+
+- Created-then-equipped control `0x60000019d5aac2d8` appears in its
+  `0x0193` response selected-summary row at `17:16:05.644`, context `737`,
+  sequence `0x17d`, payload len `388`, byte offset `0xd9`, big-endian. It
+  remains at the same offset in later 388-byte selected-summary rows at
+  contexts `739`, `741`, and `743`.
+- Created-then-equipped control `0x60000019d5b19e20` appears in its
+  `0x0193` response selected-summary row at `17:16:17.038`, context `743`,
+  sequence `0x180`, payload len `388`, byte offset `0xf9`, big-endian.
+- Sterling-created rows `0x60000019d5b180f4`, `0x60000019d5a3ede0`, and
+  `0x60000019d5b18807` have no selected-summary key-table hits in the primary
+  capture, matching their lack of later `0x0193` client key requests.
+
+Whole targeted-created scan:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-max 0x95ff \
+  --only-targeted \
+  --only-created-with-selected-entry \
+  --scan-selected-key-payloads \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl
+```
+
+Result: action-response selected-summary hits appear only as big-endian keys
+inside the 388-byte `eb4b8439` rows, at stable table-like offsets
+`0xd9`, `0xe1`, `0xe9`, `0xf1`, `0xf9`, `0x101`, and `0x109`. Keys persist at
+the same offset in later selected-summary rows until displaced by later
+equipment/container changes. Example offsets:
+
+- `0x60000019d5b19eee`: offset `0xe1`.
+- `0x60000019d593af0b`: offset `0x101`.
+- `0x60000019d5a3ea3b`: offset `0xe9`.
+- `0x60000019d5b191fc`: offset `0xf9`.
+- `0x60000019d5b17c05`: offset `0x109`.
+- `0x60000019d5b179f9`: offset `0xf1`.
+- `0x60000019d5aac2d8`: offset `0xd9`.
+
+Interpretation: `0x0193 <runtime-key> 00` responses update a selected-character
+summary key table for equip/apply/container state. This is separate from the
+bit-packed selected-reference creation metadata and does not identify a
+standalone persistent shimmer/seen bit. Together with the later full-snapshot
+metadata, this makes the current capture a stronger negative for `0x0193` as a
+hover-only seen clear. A positive shimmer proof still needs either a true
+hover-only capture or a state-coherent acquisition/new-item bundle that can be
+replayed into the UI.
+
+Verification:
+
+- `python3 -m py_compile tools/analyze_inventory_lifecycle.py`

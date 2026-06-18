@@ -745,6 +745,11 @@ exactly big-endian generated requests shaped `0x0193 <runtime-key> 00`; the
 Sterling-created keys at `17:17:50..17:18:14` have no client-to-server key hits
 in that capture.
 
+`--scan-selected-key-payloads` scans server-to-client selected-character
+`eb4b8439` child payloads for those runtime keys. This is useful for the
+388-byte `0x0193` response summaries, where targeted item keys appear in a
+byte-aligned key table at offsets such as `0xd9`, `0xf9`, and `0x101`.
+
 Use `--start`, `--end`, `--only-created-with-selected-entry`, and `--summary`
 for compact window checks. For the Sterling/new-item window, add
 `--kind-max 0x95ff` to exclude the quest/objective-shaped `0x97xx`/`0x98xx`

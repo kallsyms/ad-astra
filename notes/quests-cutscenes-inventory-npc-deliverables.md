@@ -1255,3 +1255,10 @@ dated `progress_logs/` entry.
   probe is a split/chunked all-84 replay of the `17:12:23.6..17:13:04.3`
   slice, or a captured-timing replay path that reaches the real
   `post-id-0x08-52+` selector region.
+- `tools/extract_bap_push_hex.py --summary` now prints row ordinals for these
+  selected-account windows. The valid suffix-15 run admitted old all-84 rows
+  `#15..#34`; therefore the next defined suffix isolation target is rows
+  `#35..#57`, extracted with `--start 17:12:27.0 --end 17:12:45.7`
+  plus `--conn-index 20 --id 0x09`. That window is 23 small kind-`0x05` rows
+  (`1537` payload bytes) and avoids the giant setup/materializer rows already
+  admitted in the prior suffix control.

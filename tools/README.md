@@ -472,7 +472,9 @@ python3 tools/extract_bap_push_hex.py \
 
 Use `--all` to print each matching entry with metadata instead of failing on a
 multi-match window, `--max-count N` to trim an ordered match set, and
-`--summary` to print counts/frame metadata without dumping push hex.
+`--summary` to print counts/frame metadata without dumping push hex. Summary
+frame rows are numbered `#001`, `#002`, etc., which is useful when planning
+suffix probes from a larger selected-account window.
 
 For the Moon fly-in cutscene negative control, the cutscene-time server frame
 from `20260616-172247` is selected-account BAP `0x09` frame order `459`; the

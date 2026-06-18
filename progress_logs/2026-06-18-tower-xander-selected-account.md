@@ -1544,3 +1544,49 @@ the next large kind-`0x0b` row and both large kind-`0x18` rows before
 resetting only after the full 20 rows were sent, the next useful isolation
 tests should move to later suffix windows or attack the replay branch
 divergence directly.
+
+## Addendum: Ordinal Summary And Next Suffix Target
+
+Extended `tools/extract_bap_push_hex.py --summary` so each matched frame is
+printed with an ordinal (`#001`, `#002`, ...). This avoids hand-counting when
+planning suffix probes from the 84-row Xander selected-account slice.
+
+Re-ran the full window summary:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:23.6 --end 17:13:04.3 \
+  --conn-index 20 --id 0x09 --summary
+```
+
+Key ordinal boundaries:
+
+- `#001..#017`: the prefix that per-trigger all-84 sent before terminal
+  short-`0x15` branch shutdown.
+- `#015..#034`: the valid suffix-15 run admitted this range completely,
+  including old packet `#018` (`frame 77275`, ctx `156`, kind `0x05`, payload
+  len `82`) and the large `0x0b`/`0x17`/`0x18` setup rows through `#031`.
+- `#035..#057`: next useful suffix isolation window; not covered by the valid
+  suffix-15 run and avoids the giant setup/materializer rows.
+- `#058..#084`: late focused kind-`0x05` window that includes the strict
+  17-row Xander pre-selector lookback at `#068..#084`.
+
+Prepared the next suffix target:
+
+```sh
+python3 tools/extract_bap_push_hex.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:27.0 --end 17:12:45.7 \
+  --conn-index 20 --id 0x09 --summary
+```
+
+This window returns 23 selected-account `0x09` rows, all kind `0x05`, with
+`1537` total payload bytes. It starts at captured all-84 row `#035`
+(`17:12:27.060`, frame `77440`, ctx `173`) and ends at row `#057`
+(`17:12:45.649`, frame `78540`, ctx `195`). The corresponding live probe
+should use the same window with `--join`, selected-account token rewriting,
+`--bap-push-trigger post-id-0x08-from-27`, and
+`--bap-push-cadence per-trigger`. The earlier suffix-35 attempt is invalid
+because it never built or sent a push plan, so it does not count against this
+target.

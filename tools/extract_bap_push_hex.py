@@ -118,7 +118,7 @@ def print_summary(matches: list[Frame]) -> int:
         ):
             print(f"  {count:3d} kind=0x{kind:02x} body_len={body_len} payload_len={payload_len}")
     print("frames:")
-    for frame in matches:
+    for index, frame in enumerate(matches, 1):
         env = selected_account_envelope(frame)
         extra = ""
         if env is not None:
@@ -129,8 +129,8 @@ def print_summary(matches: list[Frame]) -> int:
                 f"body_len={len(env.body)} tail={tail}{trailer}"
             )
         print(
-            f"  {frame_clock(frame)} frame_order={frame.frame_order} conn={frame.conn_index} "
-            f"ctx={frame.context} id=0x{frame.id:x} {frame.direction} "
+            f"  #{index:03d} {frame_clock(frame)} frame_order={frame.frame_order} "
+            f"conn={frame.conn_index} ctx={frame.context} id=0x{frame.id:x} {frame.direction} "
             f"payload_len={len(frame.payload)}{extra}"
         )
     return 0

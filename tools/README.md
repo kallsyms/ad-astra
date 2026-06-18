@@ -739,6 +739,18 @@ python3 tools/analyze_selected_account_state_rows.py \
   --show-words --diff-by-offset --tail-len 14
 ```
 
+Use `--show-next-client` to annotate each server state row with the next
+same-connection selected-account client request. This is useful for checking
+whether a candidate state row actually precedes a branch choice such as
+Xander's long `0x15/c802` offer selector:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:04.3 \
+  --kind 0x05 --show-next-client --next-client-window 0.5
+```
+
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the
 1701-byte offer-tail materializer against same-target ordinary controls:

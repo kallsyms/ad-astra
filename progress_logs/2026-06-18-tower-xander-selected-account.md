@@ -2003,3 +2003,56 @@ original Tower overhead marker bit or prove server-side visible control.
 The next useful path is captured-timing replay compatibility or decoding the
 Tower world-state row class well enough to mutate the `86c0a00b` state
 instead of replaying static suffix windows.
+
+## Addendum: State Row To Next Client Branch
+
+Extended `tools/analyze_selected_account_state_rows.py` with
+`--show-next-client` and `--next-client-window` so candidate server state rows
+can be tied to the following same-connection selected-account client request.
+
+Broad `86c0a00b` scan:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --contains 86c0a00b --show-next-client --next-client-window 1.0 \
+  --tail-len 14
+```
+
+Relevant results:
+
+- `17:12:27.060`, frame `77440`, len `59`, `w08=0x86c0a00b`, is followed
+  840.1 ms later by client kind `0x0f`, not an offer selector.
+- `17:13:02.061`, frame `79542`, len `62`, sha `5bca814b`,
+  `w08=0x86c0a00b`, tail `fc81080000000002941800034670`, is followed
+  24.5 ms later by client kind `0x0f`, not an offer selector.
+- `17:13:04.261`, frame `79684`, len `62`, sha `bedcd8fe`,
+  `w08=0x86c0a00b`, tail `fc810800000000029418000347e0`, is followed
+  25.2 ms later by the unique Xander offer selector: client kind `0x15`,
+  body len `23`, trailer `00010450`, suffix
+  `000000c80200000000000000`.
+
+Strict pre-Xander lookback:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:04.3 --kind 0x05 \
+  --show-next-client --next-client-window 0.5 --tail-len 14
+```
+
+That window contains 17 kind-`0x05` rows. Only three have a same-connection
+client request within 500 ms:
+
+- frame `79413` -> `0x0f` poll after 30.8 ms;
+- frame `79542` -> `0x0f` poll after 24.5 ms;
+- frame `79684` -> `0x15/c802` Xander offer selector after 25.2 ms.
+
+Interpretation: `86c0a00b` by itself is not the Xander affordance bit. The
+final `bedcd8fe` row is still the best immediate pre-selector candidate, but
+the earlier same-subtype row proves that the row class alone is insufficient.
+The discriminating fields among the two adjacent 62-byte rows are the rolling
+counter/time words and small deltas around offsets `0x10`, `0x14`, `0x28`,
+`0x2c`, and the final tail. A future mutation test should target those fields
+or replay captured timing/state coherently, not simply replay any
+`86c0a00b` row.

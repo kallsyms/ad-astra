@@ -95,6 +95,44 @@ def word_at(data: bytes, offset: int) -> str:
     return "-"
 
 
+def branch_suffix(body: bytes) -> str:
+    return body[-12:].hex() if len(body) >= 12 else body.hex()
+
+
+def next_client_request(row: StateRow, frames: list[Frame], window_seconds: float) -> Frame | None:
+    if row.frame.frame_ts is None:
+        return None
+    for frame in frames:
+        if frame.frame_ts is None or frame.frame_ts <= row.frame.frame_ts:
+            continue
+        if frame.frame_ts - row.frame.frame_ts > window_seconds:
+            return None
+        if frame.conn_index != row.frame.conn_index:
+            continue
+        if frame.direction != "client_to_server" or frame.id != 0x08:
+            continue
+        if selected_account_envelope(frame) is None:
+            continue
+        return frame
+    return None
+
+
+def summarize_client_request(frame: Frame | None, row: StateRow) -> str:
+    if frame is None:
+        return "next_client=-"
+    env = selected_account_envelope(frame)
+    if env is None:
+        return "next_client=not-selected-account"
+    delta_ms = "-"
+    if frame.frame_ts is not None and row.frame.frame_ts is not None:
+        delta_ms = f"{(frame.frame_ts - row.frame.frame_ts) * 1000:.1f}ms"
+    return (
+        f"next_client=+{delta_ms}:fo{frame.frame_order}:ctx{frame.context}:"
+        f"kind=0x{env.kind:02x}:body_len={len(env.body)}:"
+        f"trailer={env.trailer.hex() or '-'}:suffix={branch_suffix(env.body)}"
+    )
+
+
 def print_summary(rows: list[StateRow]) -> None:
     print("lengths:")
     for length, count in sorted(Counter(len(row.body) for row in rows).items()):
@@ -114,16 +152,20 @@ def iter_word_offsets(data: bytes, max_word_offset: int | None) -> range:
     return range(0, limit, 4)
 
 
-def print_rows(rows: list[StateRow], args: argparse.Namespace) -> None:
+def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespace) -> None:
     for row in rows:
         frame = row.frame
-        print(
+        line = (
             f"{frame_clock(frame)} frame_order={frame.frame_order} conn={frame.conn_index} "
             f"ctx={frame.context} len={len(row.body)} sha={sha8(row.body)} "
             f"w00={word_at(row.body, 0x00)} w04={word_at(row.body, 0x04)} "
             f"w08={word_at(row.body, 0x08)} w0c={word_at(row.body, 0x0c)} "
             f"tail{args.tail_len}={tail_text(row.body, args.tail_len)}"
         )
+        if args.show_next_client:
+            next_frame = next_client_request(row, frames, args.next_client_window)
+            line += " " + summarize_client_request(next_frame, row)
+        print(line)
         if args.show_words:
             chunks: list[str] = []
             for offset in iter_word_offsets(row.body, args.max_word_offset):
@@ -170,6 +212,17 @@ def main() -> int:
     )
     parser.add_argument("--summary-only", action="store_true")
     parser.add_argument("--show-words", action="store_true")
+    parser.add_argument(
+        "--show-next-client",
+        action="store_true",
+        help="append the next same-connection selected-account client request after each row",
+    )
+    parser.add_argument(
+        "--next-client-window",
+        type=float,
+        default=1.0,
+        help="seconds after each row to search for --show-next-client",
+    )
     parser.add_argument("--diff-by-offset", action="store_true")
     parser.add_argument("--tail-len", type=int, default=12)
     parser.add_argument(
@@ -188,7 +241,7 @@ def main() -> int:
     print_summary(rows)
     if not args.summary_only:
         print()
-        print_rows(rows, args)
+        print_rows(rows, frames, args)
     if args.diff_by_offset:
         print_diff(rows, args.max_word_offset)
     return 0

@@ -337,6 +337,14 @@ dated `progress_logs/` entry.
   `1701`, sha `8519d66a`, header family `05401d16/40aff800`. This is a
   deterministic classifier for the Xander offer path, but not yet the original
   Tower overhead marker bit or a server-side visible toggle proof.
+- `tools/analyze_selected_account_state_rows.py --show-next-client` now ties
+  candidate state rows to the following client branch. In the strict Xander
+  lookback, only three rows have same-connection client requests within
+  500 ms: frame `79413` and frame `79542` lead to ordinary `0x0f` polls, while
+  frame `79684` leads 25.2 ms later to the unique `0x15/c802` Xander offer
+  selector. This narrows the pre-selector candidate to the exact `bedcd8fe`
+  row and its late field deltas, while proving `86c0a00b` alone is not the
+  affordance bit.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

@@ -615,3 +615,57 @@ replayed into the UI.
 Verification:
 
 - `python3 -m py_compile tools/analyze_inventory_lifecycle.py`
+
+## Addendum: Checklist Closure For Capture Diff And Client Request Shape
+
+Re-ran the focused Sterling/control lifecycle summary:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads
+```
+
+The two created-then-equipped controls are the useful before/after diff:
+
+- `0x60000019d5b19e20`: created at `17:15:53.769`, kind `0x8164`, slot `85`,
+  selected metadata `1/96/-`; later full snapshot metadata is `1/5/0`.
+  The only key-bearing client payload is `17:16:17.014:0x0193:off0x2:be`.
+- `0x60000019d5aac2d8`: created at `17:15:57.905`, kind `0x8145`, slot `44`,
+  selected metadata `1/98/-`; later full snapshot metadata is `1/1/0`.
+  The only key-bearing client payload is `17:16:05.619:0x0193:off0x2:be`.
+
+The three Sterling-created rows are acquisition controls, not seen-clear
+examples in this capture:
+
+- `0x60000019d5b180f4`: metadata `1/103/- -> 1/103/0`, no client key hit.
+- `0x60000019d5a3ede0`: metadata `1/106/- -> 1/106/0`, no client key hit.
+- `0x60000019d5b18807`: metadata `1/109/- -> 1/109/0`, no client key hit.
+
+Also re-ran the generated-request window:
+
+```sh
+python3 tools/diff_bap_capture.py exchange \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:17:30 --end 17:18:55 --scan-keys
+```
+
+The post-Sterling main-BAP sequence contains `0x0192` acquisitions,
+`0x0195` claim/receive actions, `0x02be` refreshes, launch/activity setup
+tokens, and generated completion statuses, but no `0x0193` and no
+Sterling-runtime-key-bearing client payload. Therefore the active checklist can
+close the capture-diff and equip/apply request-shape bullets with a negative
+caveat:
+
+- The mapped client request for equipped/applied created items is
+  `0x0193 <runtime-key> 00`.
+- This capture does not contain a separate hover/inspect-only seen request.
+- The persistent shimmer/new bit is still not identified. The `entry.2` theory
+  remains falsified by the created-then-equipped controls retaining
+  `entry.2 = 1` in the later full snapshot.

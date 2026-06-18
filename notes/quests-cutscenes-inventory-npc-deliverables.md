@@ -50,10 +50,14 @@ dated `progress_logs/` entry.
 ## Inventory New/Shimmer Deliverables
 
 - [ ] Identify the row and field that mark an inventory item as new/shimmering.
-- [ ] Use `captures/ps3/traffic/20260616-161919` to diff item rows before new
-  items are hovered/equipped and after they are marked seen.
-- [ ] Map the client-generated request emitted by hover, inspect, or equip when
-  an item becomes seen.
+- [x] Use `captures/ps3/traffic/20260616-161919` to diff item rows before
+  created items are equipped/applied and after the later full snapshot. Result:
+  created-then-equipped controls keep `entry.2 = 1`; only `entry.3` moves, and
+  the Sterling-created rows are not later targeted in this capture.
+- [x] Map the client-generated request emitted by equip/apply for created items
+  in this capture. Result: every key-bearing client hit is
+  `0x0193 <runtime-key> 00`; no separate hover/inspect-only seen packet and no
+  post-Sterling key-bearing clear request appears in this capture.
 - [x] Reuse or add an RPCS3 input script that reaches the loadout page used for
   item-name/id mapping and can hover target inventory slots deterministically.
 - [ ] Demonstrate server-side control by toggling the new/shimmer state for a

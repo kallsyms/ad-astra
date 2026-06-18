@@ -124,3 +124,39 @@ entry for `NPUB31202`, but no separate enabled-patch state or per-game custom
 config was found under the RPCS3 config directory. The default `EBOOT.BIN`
 already has repo-local SignOn routing baked in, so the catalogue entry being
 present is not by itself evidence of an active runtime patch.
+
+## Addendum: No-RSP Stability Smoke
+
+To separate the prior RSP breakpoint crash from ordinary server/client
+stability, I ran a clean local replay smoke without GDB/RSP breakpoints or
+live memory hooks. The server used the current branch binary with
+`-bap-replay-capture titan-light8`, no peer UDP endpoint, and wrote:
+
+- `.d1/runlogs/no-rsp-stability-smoke-20260618/decrypted_bap.jsonl`
+- `.d1/runlogs/no-rsp-stability-smoke-20260618/flow/`
+
+The deterministic flow was:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_primary.yml \
+  --output-dir .d1/runlogs/no-rsp-stability-smoke-20260618/flow
+```
+
+Result:
+
+- The flow completed with status `ok`.
+- It reached character select, opened the Titan loadout, hovered the primary
+  slot, and opened the primary item detail path.
+- `tools/rpcs3ctl.py status` still reported Destiny running through PINE after
+  the flow completed.
+- The BAP trace contained 117 decrypted records by shutdown.
+- The server logged a normal BAP client disconnect and session summary after
+  RPCS3 was stopped.
+
+The local `.d1/rpcs3.log` tail still contains the earlier 14:09 RSP crash
+signature (`SPU` segfaults plus `cond_free` verification failure), but those
+fatal lines precede the later Destiny-running marker in that log and are not
+evidence for the 14:19 no-RSP smoke. The clean smoke gives positive evidence
+that the default marker-free local-bootstrap EBOOT and current replay server
+can survive a normal inventory UI path when RSP breakpoints are not armed.

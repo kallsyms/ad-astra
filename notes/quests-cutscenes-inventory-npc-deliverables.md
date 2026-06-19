@@ -1716,6 +1716,21 @@ dated `progress_logs/` entry.
   The next NPC-state proof needs either a no-peer Xander comparator capture, a
   replay that preserves the peer/world Tower branch, or a direct peerful versus
   no-peer Tower comparison.
+- The strongest current offline Xander/NPC offer signature is now exact, but
+  still not a live-visible toggle. The long Xander selector
+  `0x15/c802` at frame `79687` is immediately preceded by selected-account
+  `sensor_auth_update` row frame `79684`/context `222`: kind `0x05`, len `62`,
+  SHA `bedcd8fe`, `w08=0x86c0a00b`, `w0c=0xc000000f`,
+  descriptor field `body+0x24=0x20000082` -> static index `0x82`
+  (`actions` schema, first routine `0x00e3e54c`), and tail
+  `029418000347e0`. A root-level durable-corpus scan for kind `0x05`, len
+  `62`, and that exact tail finds this row only in
+  `captures/ps3/traffic/20260616-161919`. The prior same-class row
+  `79542` shares `0x86c0a00b`/index `0x82` but leads to an ordinary `0x0f`
+  poll, so the exact late-row deltas and tail matter. Keep this as the
+  selected-account offer-state signature; the visible Tower affordance still
+  needs a peer-compatible replay or no-peer comparator capture before it can
+  be called server-toggle proof.
 - Focused offer-branch aggregation gives a stronger pre-selector candidate:
   the Xander `0x15` offer selector is preceded by selected-account kind `0x05`
   context `222`, len `62`, sha `bedcd8fe`, body

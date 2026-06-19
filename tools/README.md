@@ -257,6 +257,11 @@ python3 tools/analyze_xander_offer_state_delta.py \
 For the current Xander capture this reports only two same-shape rows:
 frame `79542`, which is followed by an ordinary `0x0f` poll, and frame
 `79684`, which is followed by the unique `0x15/c802` offer selector.
+The exact final-row tail `029418000347e0` is stricter: a root-level
+`analyze_selected_account_state_rows.py --traffic-root` scan with kind `0x05`,
+body length `62`, and `--contains 029418000347e0` finds only frame `79684` in
+the durable corpus. Use the exact tail plus descriptor index `0x82` as the
+current offline signature, not `86c0a00b` alone.
 
 `tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
 32-bit row/tag references. Use it to test whether a package-row corpus embeds a

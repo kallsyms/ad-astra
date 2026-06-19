@@ -3222,3 +3222,89 @@ Next proof paths:
   the same Tower state before injecting candidate BAP rows, or
 - build a direct comparator across peerful and no-peer Tower captures before
   treating simple selected-account row injections as semantic negatives.
+
+## Addendum: Exact Xander Pre-Selector Signature Recheck
+
+Reran the focused selected-account classifiers after the peer/window caveat to
+separate the strongest offline signature from the still-open live toggle proof.
+
+Offer branch table:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --table \
+  --focus-suffix 0000c802000000000000 \
+  --only-response-class offer-tail
+```
+
+The Xander branch remains the only `0x15/c802` offer selector in the primary
+capture:
+
+```text
+17:13:04.286 req fo=79687 kind=0x15 len=23 trailer=00010450 suffix=000000c80200000000000000
+  prev fo=79684 kind=0x05 len=62 sha=bedcd8fe w08=0x86c0a00b w0c=0xc000000f w24=0x20000082 tail14=fc810800000000029418000347e0
+  response fo=79696 kind=0x0b len=1701 sha=8519d66a head=05401d16/40aff800 tail=030000000040000811c9dc50
+```
+
+State-row and descriptor check:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --summary-only --show-words --decode-kind05-lookup \
+  --show-next-client --next-client-window 3 --next-client-kind 0x15 \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Focused result:
+
+```text
+rows=3 len=62
+word@0x08: 2x 0x86c0a00b, 1x 0x86c0a007
+body+0x24:
+  2x raw=0x20000082 index=0x82 -> table[0x82] first_entry=0x00e3e54c/0x01891798 schema0=actions
+  1x raw=0x2000008a index=0x8a -> table[0x8a] first_entry=0x00e3ce00/0x01891798 schema0=actions
+```
+
+The narrow delta helper still shows why the final row matters:
+
+```sh
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --same-class-report --max-diff-offset 0
+```
+
+The prior same-class row `79542` shares `w08=0x86c0a00b`,
+`w0c=0xc000000f`, and descriptor index `0x82`, but its next same-connection
+client branch is an ordinary `0x0f` poll after `24.5 ms`. The focus row
+`79684` differs at `+0x04`, `+0x10`, `+0x14`, `+0x28`, `+0x2c`, and
+`+0x3c..0x3d`; its next client branch is the long `0x15/c802` selector after
+`25.2 ms`.
+
+Exact-tail corpus scan:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 \
+  --contains 029418000347e0 \
+  --summary-only --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Only `captures/ps3/traffic/20260616-161919` reports one row:
+
+```text
+len=62, w08=0x86c0a00b, kind05_lookup24=raw=0x20000082 index=0x82
+```
+
+Interpretation: the final `sensor_auth_update` row `79684` is the best current
+selected-account signature for the Xander offer/quest branch. It is exact
+within the durable corpus when the tail `029418000347e0` is included, and it
+is followed immediately by the unique long Xander selector. Prior live
+selected-account injections did not produce the visible Tower affordance in
+the local no-peer branch, so this remains an offline offer-state signature,
+not a completed server-side NPC quest-marker toggle.

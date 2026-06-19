@@ -2368,3 +2368,66 @@ the selected-character runtime/support tags do not exact-reference their
 localized title rows in the extracted package corpus. The currently missing
 mapping is an indirect package/runtime materialization relation, not just one
 undiscovered 32-bit title pointer near the active support tags.
+
+## Addendum: Support Parent And Active-Row Family Control
+
+Re-ran the support mapping with the exact Black Garden parent table and the
+observed active controls in one view:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 \
+  --kind 0x94b6 --kind 0x94b7 --kind 0x94b8 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind 0x972c --kind 0x9887
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618 \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --target-kind 0x94b7 \
+  --traffic-root captures/ps3/traffic
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 \
+  --kind 0x94b6 --kind 0x94b7 --kind 0x94b8
+```
+
+Key rows:
+
+```text
+0x94b6: support 0x80aa94b6 family w0c/w70=0x008e, no runtime rows, no selected refs,
+  parent 0x80aa94a3 records at 0x100/0x124/0x148
+0x94b7: support 0x80aa94b7 family w0c/w70=0x01da, tail candidate 0x188f,
+  no runtime rows, no selected refs,
+  parent 0x80aa94a3 records at 0x16c/0x190/0x1b4
+0x94b8: support 0x80aa94b8 family w0c/w70=0x027e, no runtime rows, no selected refs,
+  parent 0x80aa94a3 records at 0x1d8/0x1fc/0x220
+0x98b5: support 0x80aa98b5 family w0c/w70=0x0118, selected/runtime present,
+  flat parent 0x80aa9895 index 16
+0x98ba: support 0x80aa98ba family w0c/w70=0x0118, selected/runtime present,
+  flat parent 0x80aa9895 index 21
+0x98c1: support 0x80aa98c1 family w0c/w70=0x0118, selected/runtime present,
+  flat parent 0x80aa9895 index 28
+0x98f3: support 0x80aa98f3 family w0c/w70=0x0242, tail 0x1d8b,
+  selected/runtime present, flat parent 0x80aa9895 index 78
+```
+
+Interpretation: the parent-table/ordinal control does not provide a new Black
+Garden runtime kind. It sharpens the existing split:
+
+- `0x94b7` remains the only `0x80aa94a3` child with the Black Garden family
+  word `0x01da`, but it has zero durable BAP materialization across the 22
+  tracked captures.
+- Adjacent parent siblings such as `0x94b6` and `0x94b8` are weaker candidates,
+  not alternates to try, because their fixed support-family words differ and
+  they also have no selected/runtime evidence.
+- Observed active support rows that do materialize (`0x98b5`, `0x98ba`,
+  `0x98c1`, `0x98f3`) sit under the flat active parent `0x80aa9895` and carry
+  selected/runtime rows in the same command output. Black Garden's support row
+  is still package-readable evidence, not a solved active runtime identity.

@@ -143,6 +143,17 @@ dated `progress_logs/` entry.
   rows, title hashes, active parent `0x80aa9895`, or observed active support
   tags. The only Black Garden-family hit in that focused support graph remains
   `0x80aa94b7` itself at offsets `0x0c` and `0x70`.
+- Parent-record controls now rule out a simple ordinal/sibling substitution
+  around the Black Garden support lead. Under exact parent
+  `0x80aa94a3/ref=0x80801ab5`, sibling `0x94b6` has support family
+  `0x008e`, `0x94b7` has Black Garden family `0x01da` and tail candidate
+  `0x188f`, and `0x94b8` has family `0x027e`; all three have zero selected
+  refs and zero runtime rows across the tracked captures. By contrast,
+  materialized active support rows such as `0x98b5`, `0x98ba`, `0x98c1`, and
+  `0x98f3` sit under flat parent `0x80aa9895` and show selected/runtime
+  evidence in the same support-mapping command. This keeps `0x94b7` as the
+  best package-side Black Garden clue but not as a solved runtime identity or
+  as permission to try adjacent siblings.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

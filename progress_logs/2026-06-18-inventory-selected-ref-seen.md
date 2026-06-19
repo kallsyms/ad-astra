@@ -1762,3 +1762,48 @@ shape and some neighboring generated item-family requests, but still no
 `0x0194` packets. This strengthens the negative for `0x0194` as an ordinary
 hover/inspect seen-clear path; keep it as an unobserved progression/reward
 container action until a capture exercises it.
+
+## Addendum: Compact-Kind Client Payload Scan
+
+Extended `tools/find_inventory_seen_candidates.py` with optional
+`--scan-kind-payloads` and `--kind-hit-window`. The existing runtime-key scan
+remains the main seen-clear signal; this new mode only reports later
+client-to-server payloads containing the created row's 16-bit compact kind, so
+it can catch keyless reports without treating common short-word hits as item
+instance proof.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-min 0x954b --kind-max 0x954f \
+  --scan-kind-payloads \
+  --kind-hit-window 90
+```
+
+Focused Sterling result:
+
+```text
+created_selected=3 with_later_client_key_hits=0 suspicious=0
+17:17:50.153 key=0x60000019d5b180f4 kind=0x954f kind_hits=1
+  17:17:50.459 selected-account 0x08 ctx403 kind=0x954f off=0xe0
+17:18:07.501 key=0x60000019d5a3ede0 kind=0x954b kind_hits=2
+  17:18:07.910 selected-account 0x08 ctx425 kind=0x954b off=0xe0
+  17:18:15.387 selected-account 0x08 ctx437 kind=0x954b off=0xe0
+17:18:14.978 key=0x60000019d5b18807 kind=0x954b kind_hits=1
+  17:18:15.387 selected-account 0x08 ctx437 kind=0x954b off=0xe0
+```
+
+These kind-only hits are the same post-acquisition selected-account incident
+reports already noted from the timeline; they do not carry the Sterling
+runtime keys and are not a hover/equip/inspect clear. The duplicate
+`0x954b` hit at `17:18:15.387` naturally matches both same-kind Sterling
+creations, which is why compact-kind hits are weaker than runtime-key hits for
+per-item seen-state mapping.
+
+Current interpretation: the primary capture has compact-kind client reports
+after Sterling acquisition, but still no item-instance key-bearing packet and
+no later selected-reference/runtime-row mutation that would isolate a
+persistent shimmer clear. The shimmer/new positive remains unresolved.

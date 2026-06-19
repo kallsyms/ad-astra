@@ -32,12 +32,21 @@ class Candidate:
     create: RuntimeCreate
     create_token: int | None
     hits: tuple[ClientKeyHit, ...]
+    kind_hits: tuple["ClientKindHit", ...] = ()
 
 
 @dataclass(frozen=True)
 class TokenSummary:
     counts: Counter[int]
     lengths: dict[int, Counter[int]]
+
+
+@dataclass(frozen=True)
+class ClientKindHit:
+    frame: Frame
+    kind: int
+    offset: int
+    endian: str
 
 
 def parse_int(text: str) -> int:
@@ -84,6 +93,17 @@ def hit_after_create(hit: ClientKeyHit, create: RuntimeCreate) -> bool:
     return hit.frame.frame_ts >= create.frame.frame_ts
 
 
+def kind_hit_after_create(hit: ClientKindHit, create: RuntimeCreate, *, window_seconds: float | None) -> bool:
+    if hit.frame.frame_ts is None or create.frame.frame_ts is None:
+        return True
+    delta = hit.frame.frame_ts - create.frame.frame_ts
+    if delta < 0:
+        return False
+    if window_seconds is not None and delta > window_seconds:
+        return False
+    return True
+
+
 def keep_candidate(candidate: Candidate, *, suspicious_only: bool) -> bool:
     if not suspicious_only:
         return True
@@ -108,6 +128,40 @@ def format_hit(hit: ClientKeyHit) -> str:
     )
 
 
+def format_kind_hit(hit: ClientKindHit) -> str:
+    token = generated_request_token(hit.frame)
+    return (
+        f"{frame_clock(hit.frame)}:conn{hit.frame.conn_index}:ctx{hit.frame.context}:"
+        f"id=0x{hit.frame.id:02x}:tok={format_token(token)}:"
+        f"kind=0x{hit.kind:04x}:off=0x{hit.offset:x}:{hit.endian}:len={len(hit.frame.payload)}"
+    )
+
+
+def find_kind_hits_in_payload(payload: bytes, kind: int) -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    needles = ((kind.to_bytes(2, "big"), "be"), (kind.to_bytes(2, "little"), "le"))
+    for needle, endian in needles:
+        start = 0
+        while True:
+            offset = payload.find(needle, start)
+            if offset < 0:
+                break
+            out.append((offset, endian))
+            start = offset + 1
+    return sorted(set(out))
+
+
+def collect_client_kind_hits(frames: list[Frame], kinds: set[int]) -> dict[int, list[ClientKindHit]]:
+    hits: dict[int, list[ClientKindHit]] = defaultdict(list)
+    for frame in frames:
+        if frame.direction != "client_to_server":
+            continue
+        for kind in kinds:
+            for offset, endian in find_kind_hits_in_payload(frame.payload, kind):
+                hits[kind].append(ClientKindHit(frame=frame, kind=kind, offset=offset, endian=endian))
+    return hits
+
+
 def collect_candidates(
     path: Path,
     *,
@@ -115,6 +169,8 @@ def collect_candidates(
     kind_max: int,
     length: int,
     creation_request_window: float,
+    scan_kind_payloads: bool,
+    kind_hit_window: float | None,
 ) -> list[Candidate]:
     frames = load_frames(path)
     selected_by_context = collect_selected_entries_by_context(frames)
@@ -133,6 +189,11 @@ def collect_candidates(
         if create is None or not hit_after_create(hit, create):
             continue
         hits_by_key.setdefault(hit.key, []).append(hit)
+    kind_hits_by_kind = (
+        collect_client_kind_hits(frames, {create.kind for create in creates.values() if create.selected_entry is not None})
+        if scan_kind_payloads
+        else {}
+    )
 
     candidates: list[Candidate] = []
     for key in sorted(keys, key=lambda item: (creates[item].frame.frame_ts or 0.0, item)):
@@ -148,6 +209,11 @@ def collect_candidates(
                 create=create,
                 create_token=generated_request_token(request) if request is not None else None,
                 hits=tuple(hits_by_key.get(key, [])),
+                kind_hits=tuple(
+                    hit
+                    for hit in kind_hits_by_kind.get(create.kind, [])
+                    if kind_hit_after_create(hit, create, window_seconds=kind_hit_window)
+                ),
             )
         )
     return candidates
@@ -187,11 +253,15 @@ def print_candidate(candidate: Candidate) -> None:
     create = candidate.create
     entry = create.selected_entry
     hit_text = ";".join(format_hit(hit) for hit in candidate.hits) or "-"
+    kind_hit_text = ";".join(format_kind_hit(hit) for hit in candidate.kind_hits[:6]) or "-"
+    if len(candidate.kind_hits) > 6:
+        kind_hit_text += f";+{len(candidate.kind_hits) - 6}"
     print(
         f"{candidate.path} {frame_clock(create.frame)} ctx={create.frame.context} "
         f"create_tok={format_token(candidate.create_token)} key=0x{create.key:016x} "
         f"kind={fmt_kind(create.kind)} slot={fmt_slot(entry)} meta={fmt_meta(entry)} "
-        f"hits={len(candidate.hits)} {hit_text}"
+        f"hits={len(candidate.hits)} {hit_text} "
+        f"kind_hits={len(candidate.kind_hits)} {kind_hit_text}"
     )
 
 
@@ -229,6 +299,17 @@ def main() -> int:
         default=[],
         help="generated request token to include in --token-summary; defaults to 0x0192..0x0195",
     )
+    parser.add_argument(
+        "--scan-kind-payloads",
+        action="store_true",
+        help="also scan later client payloads for the created row's 16-bit compact kind",
+    )
+    parser.add_argument(
+        "--kind-hit-window",
+        type=float,
+        default=None,
+        help="only keep --scan-kind-payloads hits within this many seconds after creation",
+    )
     args = parser.parse_args()
     jsonl_paths = expand_jsonl_inputs(args.jsonl)
     if not jsonl_paths:
@@ -257,6 +338,8 @@ def main() -> int:
             kind_max=args.kind_max,
             length=args.length,
             creation_request_window=args.creation_request_window,
+            scan_kind_payloads=args.scan_kind_payloads,
+            kind_hit_window=args.kind_hit_window,
         )
         suspicious = [candidate for candidate in candidates if keep_candidate(candidate, suspicious_only=True)]
         total_created += len(candidates)

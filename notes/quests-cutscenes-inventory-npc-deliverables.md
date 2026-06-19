@@ -301,6 +301,13 @@ dated `progress_logs/` entry.
   repeated or non-`0x0193` key-bearing seen-clear candidate. In the primary
   capture specifically, the three Sterling acquisition rows still have zero
   later client key hits.
+- Optional compact-kind scanning in `tools/find_inventory_seen_candidates.py`
+  now confirms the Sterling rows do have later client-side kind-only hits, but
+  only in selected-account incident reports immediately after acquisition:
+  `0x954f` at `17:17:50.459` and `0x954b` at `17:18:07.910`/`17:18:15.387`.
+  These packets do not carry the Sterling runtime keys, and duplicate same-kind
+  rows share the `0x954b` hit, so they are acquisition/report evidence rather
+  than per-item hover/equip/seen-clear proof.
 - The post-Sterling window in `20260616-161919` has now been rechecked without
   assuming the three new runtime keys are enough to prove seen-clear behavior.
   The run log records the Sterling use at `17:17:50` and Moon launch at

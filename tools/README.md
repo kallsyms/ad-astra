@@ -944,6 +944,20 @@ set. The current root-level corpus run reports `0x0192=3`, `0x0193=17`,
 `0x0194=0`, and `0x0195=7`, making the absence of durable `0x0194` packets
 directly reproducible.
 
+Add `--scan-kind-payloads` when checking whether later client packets contain
+the created row's compact kind without carrying the runtime key. For focused
+windows, pair it with a compact-kind range and `--kind-hit-window`:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-min 0x954b --kind-max 0x954f \
+  --scan-kind-payloads --kind-hit-window 90
+```
+
+Those hits are 16-bit kind-only matches, so use them as incident/report
+evidence rather than as item-instance seen-clear proof.
+
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer
 finding. The decoded v1.24 dispatcher window updates task bitmasks at

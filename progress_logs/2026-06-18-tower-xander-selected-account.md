@@ -2965,8 +2965,8 @@ bundles still have not produced the visible Xander state.
 
 Extended `tools/analyze_selected_account_state_rows.py --decode-kind05-lookup`
 with optional `--elf`, so the existing `body+0x24` split can also resolve the
-current-ELF static table entry used by the handler. This uses the table at
-`0x01898168`.
+current-ELF pointer-table entry used by the handler. This uses the shared
+selected-account pointer-table region at `0x01898168`.
 
 Verification:
 
@@ -3004,3 +3004,87 @@ only the same three pre-Xander rows. This tightens the row descriptor evidence
 for the Xander offer path, but the visible NPC affordance/toggle deliverable
 remains open because the one-word and packet-bundle live probes have not
 produced the visible Xander state.
+
+## Addendum: Kind-0x05 Descriptor Table Slice
+
+Extended `tools/analyze_selected_account_state_rows.py` with
+`--dump-kind05-static-range START[:END]`. It can print current-ELF static
+selected-account pointer-table entries without requiring a decrypted JSONL
+input, which makes the Xander `index=0x82` and post-accept `index=0x8a` slots
+easier to inspect in context.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  --dump-kind05-static-range 0x00:0x38
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  --dump-kind05-static-range 0x7c:0x90
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  --summary-only
+```
+
+The `0x00:0x38` control range confirms the base is the selected-account
+pointer-table region documented elsewhere: indices `0x00..0x30` are the known
+kind-name strings from `entity_slots_allocated` through
+`refresh_inspirations`, indices `0x31..0x33` are null, and helper/descriptor
+vectors begin at `index=0x34`.
+
+Pointer-table slice around the Xander boundary:
+
+```text
+index=0x7c ptr=0x01850eb0 first_entry=0x00e3e120/0x01891798
+index=0x7d ptr=0x01850eb8 first_entry=0x00e3e214/0x01891798
+index=0x7e ptr=0x01850ec0 first_entry=0x0007ddb0/0x01891798
+index=0x7f ptr=0x01850ec8 first_entry=0x0007ddb0/0x01891798
+index=0x80 ptr=0x01850ed0 first_entry=0x00e3e2dc/0x01891798
+index=0x81 ptr=0x01850ed8 first_entry=0x00e3d790/0x01891798
+index=0x82 ptr=0x01850ee0 first_entry=0x00e3e54c/0x01891798
+index=0x83 ptr=0x01850ee8 first_entry=0x00e3e62c/0x01891798
+index=0x84 ptr=0x01850ef0 first_entry=0x00e3d8dc/0x01891798
+index=0x85 ptr=0x01850ef8 first_entry=0x00e3d910/0x01891798
+index=0x86 ptr=0x01850f00 first_entry=0x00e3d948/0x01891798
+index=0x87 ptr=0x01850f08 first_entry=0x00e3e71c/0x01891798
+index=0x88 ptr=0x01850f10 first_entry=0x00e3cd74/0x01891798
+index=0x89 ptr=0x01850f18 first_entry=0x00e3cdb8/0x01891798
+index=0x8a ptr=0x01850f20 first_entry=0x00e3ce00/0x01891798
+index=0x8b ptr=0x01850f28 first_entry=0x00e3ce1c/0x01891798
+index=0x8c ptr=0x01850f30 first_entry=0x00e3ce40/0x01891798
+index=0x8d ptr=0x01850f38 first_entry=0x000dfa98/0x01891798
+index=0x8e ptr=0x01850f40 first_entry=0x001da944/0x01891798
+index=0x8f ptr=0x01850f48 first_entry=0x00e3ce00/0x01891798
+index=0x90 ptr=0x01850f50 first_entry=0x00e3ce64/0x01891798
+```
+
+The focused capture lookup still reports:
+
+```text
+2 kind05_lookup24=raw=0x20000082:group=0x0:index=0x82:static=table[0x82]@0x01898370=0x01850ee0:first_entry=0x00e3e54c/0x01891798
+1 kind05_lookup24=raw=0x2000008a:group=0x0:index=0x8a:static=table[0x8a]@0x01898390=0x01850f20:first_entry=0x00e3ce00/0x01891798
+```
+
+Ghidra decompilation of the first descriptor functions in the current
+`EBOOT.1.24.elf` clarifies the table role:
+
+- `0x00e3e54c` and nearby `0x00e3e62c` are thunks into `FUN_010a2198`, which
+  currently decompiles as an empty return.
+- `0x00e3ce00`, `0x00e3ce1c`, and `0x00e3ce40` are byte, signed-char, and
+  short comparator helpers.
+- The second descriptor word is the same `0x01891798` across these table
+  entries.
+
+Interpretation: `body+0x24` is selecting a descriptor/comparator vector. It is
+still the strongest first-layer Xander offer-path discriminator, but this table
+slice weakens the idea that the field is a direct "NPC has quest" bit. Since
+both the one-word live mutation and expanded post-accept mutation were
+negative as delivered, further proof should focus on how the selected-account
+world-state machine builds/uses this descriptor choice, or on captured-timing
+replay that reaches the Xander branch, not on repeating isolated field flips.

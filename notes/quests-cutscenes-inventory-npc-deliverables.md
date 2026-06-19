@@ -1659,14 +1659,31 @@ dated `progress_logs/` entry.
   delivered/paced, so `+0x28/+0x2c`, timing, or a larger state window remain
   possible requirements.
 - With `--elf` pointed at the current RPCS3 1.24 `EBOOT.BIN`, the same
-  analyzer now resolves the static table entry used by that lookup. The
-  pre-offer `index=0x82` rows resolve through table slot
+  analyzer now resolves the pointer-table entry used by that lookup. The base
+  at `0x01898168` starts with the selected-account kind-name string pointers
+  through `index=0x30`, then adjacent helper/descriptor vectors begin at
+  `index=0x34`. The pre-offer `index=0x82` rows resolve through table slot
   `0x01898370 -> 0x01850ee0`, whose first descriptor pair is
   `0x00e3e54c/0x01891798`; the post-accept ordinary row's `index=0x8a`
   resolves through `0x01898390 -> 0x01850f20`, first descriptor pair
   `0x00e3ce00/0x01891798`. A recursive `--traffic-root captures/ps3/traffic
   --body-len 62 --contains 20000082` check still finds that descriptor only
   in the three pre-Xander rows from `20260616-161919`.
+- `tools/analyze_selected_account_state_rows.py --dump-kind05-static-range`
+  now prints that current-ELF pointer-table region without needing a capture
+  input. A control range `0x00:0x38` reproduces the documented kind-name
+  strings through `refresh_inspirations`, then shows the helper-vector region;
+  the Xander range shows `index=0x82 -> 0x01850ee0` sits among adjacent
+  descriptor vectors, while `index=0x8a -> 0x01850f20` points at a
+  byte-comparator vector. Ghidra decompilation of the first descriptor
+  functions confirms `0x00e3e54c` and `0x00e3e62c` are thunks to an
+  empty-return helper, while `0x00e3ce00`, `0x00e3ce1c`, and `0x00e3ce40`
+  are byte/char/short comparator helpers.
+  Current interpretation: `body+0x24` selects a descriptor/comparator vector,
+  not a direct "NPC has quest" bit. This strengthens the Xander offer-path
+  discriminator but keeps the visible NPC affordance/toggle deliverables open;
+  the next proof needs selected-account state-machine semantics or captured
+  timing, not another isolated `+0x24` flip.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

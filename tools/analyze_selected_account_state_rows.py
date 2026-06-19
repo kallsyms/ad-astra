@@ -75,6 +75,18 @@ def parse_int(text: str) -> int:
     return int(text, 0)
 
 
+def parse_index_range(text: str) -> tuple[int, int]:
+    if ":" not in text:
+        value = parse_int(text)
+        return value, value
+    start_text, end_text = text.split(":", 1)
+    start = parse_int(start_text)
+    end = parse_int(end_text)
+    if end < start:
+        raise argparse.ArgumentTypeError(f"range end before start: {text}")
+    return start, end
+
+
 def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
     seen: set[Path] = set()
     out: list[Path] = []
@@ -214,6 +226,34 @@ def describe_kind05_static_index(
             f"first_entry=0x{first:08x}/0x{second:08x}"
         )
     return f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}"
+
+
+def static_index_row(elf: ElfLookup, table_va: int, index: int) -> str:
+    entry_va = table_va + index * 4
+    value = elf.read_u32(entry_va)
+    if value is None:
+        return f"index=0x{index:02x} entry_va=0x{entry_va:08x} ptr=unmapped"
+
+    text = elf.read_c_string(value)
+    first = elf.read_u32(value)
+    second = elf.read_u32(value + 4)
+    parts = [
+        f"index=0x{index:02x}",
+        f"entry_va=0x{entry_va:08x}",
+        f"ptr=0x{value:08x}",
+    ]
+    if text is not None:
+        parts.append(f"name={text}")
+    elif first is not None and second is not None:
+        parts.append(f"first_entry=0x{first:08x}/0x{second:08x}")
+    return " ".join(parts)
+
+
+def print_kind05_static_ranges(elf: ElfLookup, table_va: int, ranges: list[tuple[int, int]]) -> None:
+    print(f"kind05_pointer_table base=0x{table_va:08x}")
+    for start, end in ranges:
+        for index in range(start, end + 1):
+            print(static_index_row(elf, table_va, index))
 
 
 def fmt_kind05_lookup(data: bytes, elf: ElfLookup | None = None, table_va: int = DEFAULT_KIND05_TABLE_VA) -> str:
@@ -420,7 +460,15 @@ def main() -> int:
         "--kind05-table-va",
         type=parse_int,
         default=DEFAULT_KIND05_TABLE_VA,
-        help="static descriptor table VA used by the kind-0x05 lookup decoder",
+        help="selected-account pointer-table VA used by the kind-0x05 lookup decoder",
+    )
+    parser.add_argument(
+        "--dump-kind05-static-range",
+        action="append",
+        type=parse_index_range,
+        default=[],
+        metavar="START[:END]",
+        help="print selected-account pointer-table entries by index; requires --elf and may be used without JSONL input",
     )
     parser.add_argument(
         "--show-next-client",
@@ -464,8 +512,15 @@ def main() -> int:
         args.max_byte_offset = None
     elf = load_elf_lookup(args.elf)
 
+    if args.dump_kind05_static_range:
+        if elf is None:
+            parser.error("--dump-kind05-static-range requires --elf")
+        print_kind05_static_ranges(elf, args.kind05_table_va, args.dump_kind05_static_range)
+
     jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
     if not jsonl_paths:
+        if args.dump_kind05_static_range:
+            return 0
         parser.error("provide at least one jsonl path or --traffic-root")
 
     for index, jsonl_path in enumerate(jsonl_paths):

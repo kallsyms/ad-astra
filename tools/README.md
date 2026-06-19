@@ -887,11 +887,22 @@ differences, including `body[0x0b] = 0x0b` before offer versus `0x07`
 post-accept.
 
 Pass `--elf /path/to/current/EBOOT.BIN` with `--decode-kind05-lookup` to also
-resolve that low index through the static table at `0x01898168`. In the
-current 1.24 ELF, the Xander pre-offer `index=0x82` table slot resolves to
-`0x01850ee0` with first descriptor entry `0x00e3e54c/0x01891798`; the
-post-accept ordinary branch `index=0x8a` resolves to `0x01850f20` with first
-descriptor entry `0x00e3ce00/0x01891798`.
+resolve that low index through the selected-account pointer-table region at
+`0x01898168`. In the current 1.24 ELF, indices `0x00..0x30` are the known
+kind-name strings, while the adjacent helper vectors begin at `0x34`. The
+Xander pre-offer `index=0x82` slot resolves to `0x01850ee0` with first
+descriptor entry `0x00e3e54c/0x01891798`; the post-accept ordinary branch
+`index=0x8a` resolves to `0x01850f20` with first descriptor entry
+`0x00e3ce00/0x01891798`.
+
+Use `--dump-kind05-static-range START[:END]` with `--elf` to inspect the
+current-ELF pointer-table region directly, without a JSONL input:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf "/path/to/EBOOT.BIN" \
+  --dump-kind05-static-range 0x7c:0x90
+```
 
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the

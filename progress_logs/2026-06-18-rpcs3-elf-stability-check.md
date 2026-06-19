@@ -160,3 +160,70 @@ fatal lines precede the later Destiny-running marker in that log and are not
 evidence for the 14:19 no-RSP smoke. The clean smoke gives positive evidence
 that the default marker-free local-bootstrap EBOOT and current replay server
 can survive a normal inventory UI path when RSP breakpoints are not armed.
+
+## Addendum: Current Clean-ELF / Hook Recheck
+
+Rechecked the active boot target after a later frozen-at-title report during a
+Tower/Xander compatibility probe.
+
+`tools/rpcs3ctl.py discover` still resolves Destiny to the installed game-id
+target:
+
+```text
+/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN
+```
+
+The running RPCS3 command used the game id path, not an explicit alternate
+diagnostic ELF:
+
+```text
+.../rpcs3 --no-gui --input-config Default %RPCS3_GAMEID%:NPUB31202
+```
+
+The active `EBOOT.BIN` is a decrypted PowerPC ELF and byte-matches the named
+marker-free local-bootstrap build:
+
+```text
+81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c  EBOOT.BIN
+81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c  EBOOT.1.24.signon8443.signedmanifest.elf
+cmp result: identical
+```
+
+The matching sidecar
+`EBOOT.1.24.signon8443.signedmanifest.elf.patches.json` still lists only the
+three expected non-diagnostic local-bootstrap patches:
+
+- force netctl connected-state return value
+- route SignOn HTTPS URL format to local port `8443`
+- keep the SignOn request path absolute after moving `/` out of the URL format
+
+Current RPCS3 config has the invasive hook/debug toggles disabled:
+
+```text
+Assume External Debugger: false
+Hook static functions: false
+PPU Debug: false
+SPU Debug: false
+PPU Decoder: Interpreter (static)
+SPU Decoder: Interpreter (dynamic)
+```
+
+Only the expected custom RPCS3 source-tree modifications were found: the remote
+pad overlay in `rpcs3/Input/pad_thread.cpp`, plus RSX invalid fragment-shader
+fail-soft edits in the fragment-program assembler/decompiler files. No
+evidence was found of a diagnostic EBOOT, active static-function hook, or
+enabled per-game runtime patch being used by the default Destiny boot path.
+
+The frozen compatibility run
+`.d1/runlogs/xander-compat-flags-nopush-20260619/` never advanced beyond title
+screen/NAT traffic. The screenshot
+`.d1/runlogs/xander-compat-flags-nopush-20260619/current-after-spu-fatal.png`
+shows the title screen. The server log contains only Demonware NAT probe and
+keepalive packets; no useful BAP/Tower selected-account stream was produced.
+The local `.d1/rpcs3.log` still shows the same SPU segfault plus `cond_free`
+verification-failure signature, so this run is invalid for NPC-state evidence.
+
+RPCS3 and the server wrapper were stopped after the check. `tools/rpcs3ctl.py
+status` reported no tracked PID and no detected RPCS3 processes, and a final
+`pgrep` found no remaining `d1-server`, `ps3_custom_server_capture.py`, or
+`rpcs3` process.

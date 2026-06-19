@@ -2736,3 +2736,61 @@ candidate. It adds `+0x10/+0x14` to the already-tested
 `+0x08/+0x24/+0x28/+0x2c` field set, but still preserves the post-accept row
 envelope and rolling tail. It remains unproven until a live run shows either
 the `0000c802000000000000` selector or visible Tower/Xander affordance state.
+
+## Addendum: Expanded Post-Accept Xander Mutation Live Negative
+
+The first expanded-field attempt
+`.d1/runlogs/xander-state-mutated-expanded-fields-20260619/` is invalid as a
+semantic test. It reached the Tower Launch panel, but the cursor was not on the
+Launch button for the first press. After manual recovery and a delayed launch,
+the client hit `porpoise` without opening the activity selected-account
+connection; the server summary had `push_count=0`.
+
+The fresh rerun
+`.d1/runlogs/xander-state-mutated-expanded-fields-fresh-20260618-182632/`
+validly exercised the expanded candidate:
+
+- Server wrapper used the expanded `-bap-push-hex` from the previous addendum,
+  `--bap-push-trigger post-id-0x08-from-27`, `--bap-push-cadence burst`,
+  `--bap-push-rewrite-selected-account-token`, and
+  `--activity-selected-account-terminal minimal-poll-post15-state`.
+- `uv run tools/rpcs3ctl.py flow
+  tools/input_examples/select_titan_tower_pre_launch_press.yml --output-dir
+  .d1/runlogs/xander-state-mutated-expanded-fields-fresh-20260618-182632/flow-pre-launch`
+  completed successfully. The final review screenshot
+  `.d1/runlogs/xander-state-mutated-expanded-fields-fresh-20260618-182632/flow-pre-launch/034-screenshot.png`
+  shows the cursor on the Tower `LAUNCH` button.
+- Manual `cross` from that state launched the activity. The final screenshot
+  `.d1/runlogs/xander-state-mutated-expanded-fields-fresh-20260618-182632/after-launch-60s.png`
+  shows `porpoise`.
+
+Server evidence:
+
+- Main BAP connection opened at `18:28:46.902` as remote `127.0.0.1:52360`.
+- Activity selected-account BAP connection opened at `18:31:21.191` as remote
+  `127.0.0.1:52378`.
+- The activity selected-account session summary recorded exactly one pushed
+  selected-account row:
+  `pushes_sent="#1:bap=0x9(selected-account)/len=79"`,
+  `push_index=1`, `push_count=1`.
+- The live activity token was rewritten to `0000f1376a2dc728`.
+- The client continued with ordinary repeated kind-`0x0f` polls, then the
+  short terminal kind-`0x15` request at context `41`:
+  `selected_account_request_kind=21`, declared len `3`, body `000000`,
+  trailer `00ee0000`.
+- A targeted search found no Xander selector:
+
+```sh
+rg -n "0000c802000000000000" \
+  .d1/runlogs/xander-state-mutated-expanded-fields-fresh-20260618-182632/d1-server.log
+```
+
+Interpretation: copying words `+0x08`, `+0x10`, `+0x14`, `+0x24`, `+0x28`,
+and `+0x2c` from pre-offer frame `79684` into post-accept frame `84406` is not
+sufficient, as delivered and paced here, to make the client choose the unique
+Xander `0x15/c802` offer branch or show a visible Tower/Xander affordance. It
+also reproduces the same post-push `porpoise` pattern seen in the narrower
+field-level probes, so further Xander work should switch from this
+post-accept-row mutation family to captured-timing replay compatibility,
+materializer sequencing, or decoding the selected-account world-state row
+semantics.

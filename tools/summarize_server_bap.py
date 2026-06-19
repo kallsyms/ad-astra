@@ -33,6 +33,25 @@ class Entry:
     text: str
 
 
+@dataclass
+class GeneratedStat:
+    count: int = 0
+    key_hits: int = 0
+    contexts: list[int] | None = None
+
+    def add(self, context: int, hit_count: int) -> None:
+        self.count += 1
+        self.key_hits += hit_count
+        if self.contexts is None:
+            self.contexts = []
+        if len(self.contexts) < 8:
+            self.contexts.append(context)
+
+
+def parse_int(text: str) -> int:
+    return int(text, 0)
+
+
 def attr(line: str, key: str) -> str | None:
     match = re.search(rf"\b{re.escape(key)}=\"?([^\" ]*)\"?", line)
     return match.group(1) if match else None
@@ -46,6 +65,26 @@ def generated_token_from_plaintext(hex_text: str) -> int | None:
     if len(raw) < 8:
         return None
     return int.from_bytes(raw[6:8], "big")
+
+
+def key_hits_in_plaintext(hex_text: str, keys: set[int]) -> list[str]:
+    if not keys:
+        return []
+    try:
+        raw = bytes.fromhex(hex_text)
+    except ValueError:
+        return []
+    hits: list[str] = []
+    for key in sorted(keys):
+        be = key.to_bytes(8, "big")
+        le = key.to_bytes(8, "little")
+        offset = raw.find(be)
+        if offset >= 0:
+            hits.append(f"0x{key:016x}@be+0x{offset:x}")
+        offset = raw.find(le)
+        if offset >= 0:
+            hits.append(f"0x{key:016x}@le+0x{offset:x}")
+    return hits
 
 
 def selected_account_kind_from_plaintext(hex_text: str) -> tuple[int, int, str] | None:
@@ -62,7 +101,7 @@ def selected_account_kind_from_plaintext(hex_text: str) -> tuple[int, int, str] 
     return kind, len(body), body[:8].hex()
 
 
-def describe_client(msg_id: int, line: str, hex_text: str) -> str:
+def describe_client(msg_id: int, line: str, hex_text: str, keys: set[int]) -> str:
     context = attr(line, "context") or "?"
     name = attr(line, "name") or ""
     payload_len = attr(line, "payload_len") or "?"
@@ -76,6 +115,9 @@ def describe_client(msg_id: int, line: str, hex_text: str) -> str:
         if selected is not None:
             kind, body_len, head = selected
             extra = f" kind=0x{kind:02x} body={body_len} head={head}"
+    hits = key_hits_in_plaintext(hex_text, keys)
+    if hits:
+        extra += " keyhit=" + ",".join(hits)
     return f"C>S id=0x{msg_id:x} {name} ctx={context} len={payload_len}{extra}"
 
 
@@ -109,7 +151,7 @@ def describe_server(msg_id: int, line: str) -> str:
     return f"S>C id=0x{msg_id:x} {name} ctx={context} len={payload_len}{extra}"
 
 
-def load_entries(path: Path) -> dict[str, list[Entry]]:
+def load_entries(path: Path, keys: set[int]) -> dict[str, list[Entry]]:
     streams: dict[str, list[Entry]] = defaultdict(list)
     with path.open("r", encoding="utf-8", errors="replace") as handle:
         for line in handle:
@@ -121,7 +163,11 @@ def load_entries(path: Path) -> dict[str, list[Entry]]:
             if match := CLIENT_RE.search(line):
                 msg_id = int(match.group("id"))
                 streams[match.group("remote")].append(
-                    Entry(match.group("time"), match.group("remote"), describe_client(msg_id, line, match.group("hex")))
+                    Entry(
+                        match.group("time"),
+                        match.group("remote"),
+                        describe_client(msg_id, line, match.group("hex"), keys),
+                    )
                 )
                 continue
             if match := SERVER_RE.search(line):
@@ -135,12 +181,56 @@ def load_entries(path: Path) -> dict[str, list[Entry]]:
     return streams
 
 
+def generated_summary(path: Path, keys: set[int]) -> dict[str, dict[tuple[int | None, int], GeneratedStat]]:
+    streams: dict[str, dict[tuple[int | None, int], GeneratedStat]] = defaultdict(
+        lambda: defaultdict(GeneratedStat)
+    )
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            match = CLIENT_RE.search(line)
+            if match is None or int(match.group("id")) != 0x0A:
+                continue
+            hex_text = match.group("hex")
+            token = generated_token_from_plaintext(hex_text)
+            payload_len = int(attr(line, "payload_len") or "0")
+            context = int(match.group("context"))
+            hits = key_hits_in_plaintext(hex_text, keys)
+            streams[match.group("remote")][(token, payload_len)].add(context, len(hits))
+    return streams
+
+
+def print_generated_summary(path: Path, keys: set[int], remotes: list[str]) -> None:
+    streams = generated_summary(path, keys)
+    for remote, stats in sorted(streams.items()):
+        if remotes and not any(needle in remote for needle in remotes):
+            continue
+        print(f"\n{remote} generated-completion-summary")
+        for (token, payload_len), stat in sorted(
+            stats.items(),
+            key=lambda item: (
+                -item[1].key_hits,
+                -item[1].count,
+                -1 if item[0][0] is None else item[0][0],
+                item[0][1],
+            ),
+        ):
+            token_text = "-" if token is None else f"0x{token:04x}"
+            contexts = ",".join(str(context) for context in (stat.contexts or []))
+            print(
+                f"  token={token_text} len={payload_len} count={stat.count} "
+                f"key_hits={stat.key_hits} contexts={contexts}"
+            )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("--remote", action="append", default=[], help="only show remotes containing this text")
     parser.add_argument("--limit", type=int, default=0, help="max entries per remote; 0 means all")
     parser.add_argument("--ids", default="", help="comma-separated message ids to include, e.g. 0x0a,0x0b,0x7b")
+    parser.add_argument("--key", action="append", type=parse_int, default=[], help="u64 runtime key to scan in client plaintext")
+    parser.add_argument("--generated-summary", action="store_true", help="summarize generated-completion client tokens")
+    parser.add_argument("--summary-only", action="store_true", help="only print requested summaries, not the timeline")
     args = parser.parse_args()
 
     wanted_ids: set[int] = set()
@@ -149,7 +239,13 @@ def main() -> int:
         if item:
             wanted_ids.add(int(item, 0))
 
-    streams = load_entries(args.log)
+    keys = set(args.key)
+    if args.generated_summary:
+        print_generated_summary(args.log, keys, args.remote)
+        if args.summary_only:
+            return 0
+
+    streams = load_entries(args.log, keys)
     for remote, entries in sorted(streams.items()):
         if args.remote and not any(needle in remote for needle in args.remote):
             continue

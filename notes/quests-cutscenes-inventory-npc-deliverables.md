@@ -464,6 +464,12 @@ dated `progress_logs/` entry.
   `0x02be` request body was unchanged. This rules out hover over this newly
   acquired material as a packet-emitted seen clear, but still does not identify
   the persistent shimmer/seen bit.
+- `tools/summarize_server_bap.py` now makes that live-run negative
+  reproducible from `d1-server.log` alone. Running it with
+  `--key 0x60000019d5b18807 --generated-summary --summary-only` reports
+  `key_hits=0` for every generated-token group, including eight `0x02be`
+  refreshes after acquisition/hover. This keeps the hover result grounded even
+  though that run has no `decrypted_bap.jsonl` sidecar.
 - Added `-bap-push-mode inventory-acquisition-meta3-diagnostic` as the next
   field-level live probe for the optional third selected-reference metadata
   hypothesis. It emits the accepted Sterling acquisition bundle, then emits a

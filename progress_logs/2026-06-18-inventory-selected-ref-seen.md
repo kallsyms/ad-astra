@@ -2535,3 +2535,55 @@ be used as acquisition-report evidence, not as proof that a hover/equip
 seen-clear packet is absent after a known hover/equip action. The separate live
 `inventory-acquisition-hover-new-material-20260619` probe remains the cleaner
 negative for hover over a newly inserted Materials stack.
+
+## Addendum: Server-Log Summary For Fresh Hover Negative
+
+Extended `tools/summarize_server_bap.py` with:
+
+- `--key <u64>` to scan client plaintext for a runtime key in both byte orders;
+- `--generated-summary` to group generated-completion client requests by token
+  and payload length;
+- `--summary-only` to suppress the full timeline.
+
+This makes live RPCS3 runs without a decrypted BAP sidecar easier to cite. The
+fresh material hover run has no `decrypted_bap.jsonl`, so the authoritative
+packet evidence is the server log plus screenshots.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/summarize_server_bap.py
+
+python3 tools/summarize_server_bap.py \
+  .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
+  --key 0x60000019d5b18807 \
+  --generated-summary --summary-only
+```
+
+Result:
+
+```text
+127.0.0.1:52887 generated-completion-summary
+  token=0x02be len=2403 count=8 key_hits=0 contexts=16,22,36,46,56,68,78,89
+  token=0x0068 len=3 count=1 key_hits=0 contexts=25
+  token=0x00cd len=3 count=1 key_hits=0 contexts=17
+  token=0x00ce len=11 count=1 key_hits=0 contexts=5
+  token=0x01f7 len=47 count=1 key_hits=0 contexts=4
+  token=0x01f8 len=11 count=1 key_hits=0 contexts=15
+```
+
+Timeline check:
+
+```sh
+python3 tools/summarize_server_bap.py \
+  .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
+  --key 0x60000019d5b18807 \
+  --ids 0x0a --limit 20
+```
+
+The filtered timeline lists every client `0x0a` generated request from setup
+through hover and disconnect, with no `keyhit=` annotations. This does not
+identify the persistent shimmer bit, but it makes the hover negative
+reproducible: after server-driven insertion of the `YELLOW CHROMA` stack and a
+deterministic hover over it, the client emitted only normal generated refreshes
+and no key-bearing seen-clear request.

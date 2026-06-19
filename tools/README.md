@@ -1203,6 +1203,23 @@ for compact window checks. For the Sterling/new-item window, add
 rows and show only the two equipped controls plus the three Sterling item
 creations.
 
+For live RPCS3 runs that only have `d1-server.log`, use
+`tools/summarize_server_bap.py` to get a compact BAP timeline or generated
+token summary. Add `--key <runtime-key>` to scan client plaintext for a target
+item instance in both byte orders:
+
+```sh
+python3 tools/summarize_server_bap.py \
+  .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
+  --key 0x60000019d5b18807 \
+  --generated-summary --summary-only
+```
+
+For the fresh material hover probe this reports eight `0x02be` refresh
+requests plus the normal setup tokens and `key_hits=0` for every token/length
+group, making the no-hover-clear result reproducible even without a
+`decrypted_bap.jsonl` sidecar.
+
 `tools/find_inventory_seen_candidates.py` scans decrypted BAP captures for
 created selected-character item rows whose runtime keys appear in later
 client-to-server packets. Inputs may be individual JSONL files or capture

@@ -102,6 +102,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="extracted .bin row files or directories")
     parser.add_argument(
+        "--kind",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="low 16-bit compact kind/tag to include; may be repeated",
+    )
+    parser.add_argument(
+        "--tag",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="full 32-bit package tag to include; may be repeated",
+    )
+    parser.add_argument(
         "--target",
         action="append",
         type=parse_int,
@@ -111,7 +125,18 @@ def main() -> int:
     args = parser.parse_args()
 
     targets = [target & 0xFFFFFFFF for target in args.target]
+    kinds = {kind & 0xFFFF for kind in args.kind}
+    tags = {tag & 0xFFFFFFFF for tag in args.tag}
     for path in iter_bins(args.paths):
+        parsed = parse_row_name(path)
+        if kinds or tags:
+            if parsed is None:
+                continue
+            tag, _ = parsed
+            if kinds and (tag & 0xFFFF) not in kinds:
+                continue
+            if tags and tag not in tags:
+                continue
         summarize_path(path, targets)
     return 0
 

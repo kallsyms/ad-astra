@@ -325,6 +325,7 @@ group such as Black Garden's `0x80aa94b6..94c6`:
 ```sh
 python3 tools/analyze_pkg_support_child_rows.py \
   .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --kind 0x94b7 \
   --target 0x000001da --target 0x55f93db5 --target 0x679f807e
 ```
 

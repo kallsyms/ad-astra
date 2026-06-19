@@ -2117,3 +2117,50 @@ Interpretation: this makes the "no active Black Garden runtime identity in the
 durable corpus" claim easier to reproduce, but it does not change the
 deliverable status. The Black Garden readable/package mapping is strong; the
 live selected-character runtime kind/body/tail remains unresolved.
+
+## Addendum: Focused Support-Child Row Recheck
+
+Added `--kind` and `--tag` filters to
+`tools/analyze_pkg_support_child_rows.py` so focused support-child comparisons
+do not dump the full extracted row directories.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_support_child_rows.py
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --kind 0x94b7 --kind 0x98b5 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --kind 0x972c --kind 0x9887 \
+  --target 0x55f93db5 --target 0x679f807e --target 0x8639835c \
+  --target 0x000001da --target 0x000001ec \
+  --target 0x00000242 --target 0x00000118
+```
+
+Focused result:
+
+- `0x80aa94b7/ref=0x80801b4c` remains the Black Garden support lead:
+  len `0x25a`, `w04=2`, `w0c/w70=0x000001da`, diagnostic tail
+  `0x188f`, and exact `0x000001da` hits only at offsets `0x0c` and `0x70`.
+- Observed active support rows `0x80aa98b5`, `0x80aa98ba`, and
+  `0x80aa98c1` remain the one-part `0x80801b4c` family with
+  `w0c/w70=0x00000118`; `0x80aa98f3` remains the two-part family with
+  `w0c/w70=0x00000242` and tail candidate `0x1d8b`.
+- None of the focused support rows contains Black Garden title hashes
+  `0x55f93db5`, `0x679f807e`, or `0x8639835c`, and none contains the captured
+  known-title family word `0x000001ec`.
+
+Sibling-filter rerun over
+`.d1/quest-analysis/black-garden-94a3-child-rows-20260618` keeps the same
+contrast: `0x94b7` is the only inspected `0x94a3` child with fixed
+`0x000001da` family hits; adjacent siblings have other family words
+(`0x008e`, `0x027e`, `0x0132`, `0x0176`, `0x018c`, `0x026c`, `0x00d4`) and no
+Black Garden title/hash/activity hits.
+
+Interpretation: this makes the support-child negative easier to reproduce but
+does not change the state of the quest deliverables. The package-side readable
+mapping is solid, and `0x94b7` is still the best Black Garden support-row
+candidate, but the selected-character runtime compact kind/body/tail and
+selected-reference metadata needed for a live Black Garden Quest card remain
+unresolved.

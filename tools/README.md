@@ -339,10 +339,11 @@ parent.
 
 `tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
 support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
-`+0x48`, and `+0x70`, exact target-word hits, and the diagnostic two-part tail
-candidate used by the quest runtime-row analysis when the row has the two-part
-marker `+0x04 = 2`. This is useful after a parent-table row identifies a child
-group such as Black Garden's `0x80aa94b6..94c6`:
+`+0x48`, and `+0x70`, fixed support-family hits at `+0x0c/+0x70`, exact
+target-word hits, and the diagnostic two-part tail candidate used by the quest
+runtime-row analysis when the row has the two-part marker `+0x04 = 2`. This is
+useful after a parent-table row identifies a child group such as Black Garden's
+`0x80aa94b6..94c6`:
 
 ```sh
 python3 tools/analyze_pkg_support_child_rows.py \
@@ -353,6 +354,9 @@ python3 tools/analyze_pkg_support_child_rows.py \
 
 Add `--only-target-hits` when scanning a broad extracted corpus and only rows
 containing at least one `--target` value should be printed.
+Use `--family <value> --only-family-hits` when the question is specifically a
+support-family match at `+0x0c/+0x70`; this avoids false positives where the
+same value appears as an unrelated word such as a row size.
 
 `tools/analyze_quest_support_children.py` follows the main child-reference
 slots inside quest-like `0x80801b4c` support rows (`+0x18`, `+0x1c`, `+0x60`,

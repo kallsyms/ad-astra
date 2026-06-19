@@ -2942,3 +2942,59 @@ untried adjacent `0x98xx/0x99xx` active-parent sibling carrying Black Garden
 family in the current extracted corpus, and it makes direct `0x94b7/0x188f`
 pushes even less attractive without a new package-to-runtime bridge or an
 active Black Garden capture.
+
+## Addendum: Full `ps3_globals_0154_5` Support-Family Scan
+
+Extracted every `ref=0x80801b4c` support-row payload from
+`ps3_globals_0154_5.pkg` under
+`.d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c/`.
+The package index listed 1,593 matching rows and the Oodle-backed extractor
+wrote 1,593 `.bin` files.
+
+The broad raw target scan:
+
+```sh
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --target 0x000001da --target 0x01da0000 \
+  --only-target-hits
+```
+
+finds two rows:
+
+- `0x80aa8e07/ref=0x80801b4c`, len `0x1da`, with raw `0x000001da`
+  only at offset `+0x00`;
+- `0x80aa94b7/ref=0x80801b4c`, len `0x25a`, with `0x000001da`
+  at offsets `+0x0c` and `+0x70`.
+
+`0x80aa8e07` is a false positive for Black Garden support-family matching:
+its first word equals the row length (`0x1da`), while the fixed support-family
+slots are `w0c=0x0000014a` and `w70=0`. Following its children
+(`0x80aa8e58`, `0x80aa8e5a`, `0x80aac8b4`, `0x80aa8e53`) and their referenced
+rows found no Black Garden title/global rows or title hashes.
+
+Added `--family` and `--only-family-hits` to
+`tools/analyze_pkg_support_child_rows.py` so fixed-family scans do not count
+unrelated raw words. The precise support-family command:
+
+```sh
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --family 0x000001da --only-family-hits
+```
+
+prints only:
+
+```text
+0x80aa94b7/ref=0x80801b4c len=0x25a kind=0x94b7
+w0c=0x000001da w70=0x000001da tail_candidate=0x188f
+family_hits=+0xc=0x000001da,+0x70=0x000001da
+```
+
+Current interpretation: this makes the package-side Black Garden support lead
+more exclusive, not more live-proven. Across the complete local
+`ps3_globals_0154_5.pkg` `0x80801b4c` support payload set, `0x80aa94b7` is
+the only row with Black Garden's `0x01da` in the fixed support-family fields.
+Because direct `0x94b7/0x188f` pushes already render Jade Rabbit/blank, the
+remaining blocker is still the package-to-runtime materialization bridge,
+required surrounding state, or an active Black Garden capture.

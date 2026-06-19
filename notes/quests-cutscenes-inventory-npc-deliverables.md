@@ -196,6 +196,16 @@ dated `progress_logs/` entry.
   be treated as proof of the BAP tail selector. This strengthens the readable
   package mapping while leaving the selected-character runtime kind/body/tail
   unresolved.
+- A full package-local support-family scan strengthens the exclusivity of the
+  package-side Black Garden lead without solving runtime identity. Extracting
+  all 1,593 `ref=0x80801b4c` rows from `ps3_globals_0154_5.pkg` and scanning
+  fixed support-family offsets `+0x0c/+0x70` for `0x000001da` finds only
+  `0x80aa94b7/ref=0x80801b4c`. A broad raw-word scan also finds
+  `0x80aa8e07`, but that is a false positive: its first word is the row length
+  `0x1da`, while its fixed family slots are `w0c=0x0000014a` and `w70=0`.
+  Following `0x8e07` children finds no Black Garden title/global/hash anchors.
+  `tools/analyze_pkg_support_child_rows.py` now has
+  `--family ... --only-family-hits` for this fixed-offset check.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

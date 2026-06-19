@@ -72,11 +72,31 @@ def target_hit_texts(data: bytes, targets: Iterable[int]) -> list[str]:
     return hit_texts
 
 
-def summarize_path(path: Path, targets: Iterable[int], only_target_hits: bool) -> None:
+def family_hit_text(data: bytes, families: Iterable[int]) -> str:
+    family_set = {family & 0xFFFFFFFF for family in families}
+    hits = []
+    for offset in (0x0C, 0x70):
+        value = word_at(data, offset)
+        if value in family_set:
+            hits.append(f"+0x{offset:x}=0x{value:08x}")
+    return ",".join(hits) if hits else "-"
+
+
+def summarize_path(
+    path: Path,
+    targets: Iterable[int],
+    families: Iterable[int],
+    *,
+    only_target_hits: bool,
+    only_family_hits: bool,
+) -> None:
     parsed = parse_row_name(path)
     data = path.read_bytes()
     hit_texts = target_hit_texts(data, targets)
     if only_target_hits and not hit_texts:
+        return
+    family_hits = family_hit_text(data, families)
+    if only_family_hits and family_hits == "-":
         return
 
     tag_text = "tag=- ref=-"
@@ -102,7 +122,7 @@ def summarize_path(path: Path, targets: Iterable[int], only_target_hits: bool) -
         f"w34={format_word(word_at(data, 0x34))} "
         f"w48={format_word(word_at(data, 0x48))} "
         f"w70={format_word(word_at(data, 0x70))} "
-        f"{tail_text} hits={hits}"
+        f"{tail_text} family_hits={family_hits} hits={hits}"
     )
 
 
@@ -131,15 +151,30 @@ def main() -> int:
         help="32-bit value to search for in each row; may be repeated",
     )
     parser.add_argument(
+        "--family",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="32-bit support family value to match at fixed support offsets +0x0c/+0x70; may be repeated",
+    )
+    parser.add_argument(
         "--only-target-hits",
         action="store_true",
         help="print only rows that contain at least one --target value",
+    )
+    parser.add_argument(
+        "--only-family-hits",
+        action="store_true",
+        help="print only rows whose fixed support family offsets match at least one --family value",
     )
     args = parser.parse_args()
 
     targets = [target & 0xFFFFFFFF for target in args.target]
     if args.only_target_hits and not targets:
         parser.error("--only-target-hits requires at least one --target")
+    families = [family & 0xFFFFFFFF for family in args.family]
+    if args.only_family_hits and not families:
+        parser.error("--only-family-hits requires at least one --family")
 
     kinds = {kind & 0xFFFF for kind in args.kind}
     tags = {tag & 0xFFFFFFFF for tag in args.tag}
@@ -153,7 +188,13 @@ def main() -> int:
                 continue
             if tags and tag not in tags:
                 continue
-        summarize_path(path, targets, args.only_target_hits)
+        summarize_path(
+            path,
+            targets,
+            families,
+            only_target_hits=args.only_target_hits,
+            only_family_hits=args.only_family_hits,
+        )
     return 0
 
 

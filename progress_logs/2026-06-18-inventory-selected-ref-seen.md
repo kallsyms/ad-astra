@@ -2741,3 +2741,64 @@ path: the wrapper still has no caller outside the
 capture sends it, and the known new-item hover run did not exercise it. This
 narrows the remaining inventory proof to a future capture/live UI action that
 actually emits `0x0194`, or a different UI/local-state shimmer mechanism.
+
+## Addendum: Runtime-Body Snapshot Equality
+
+Added `tools/compare_inventory_runtime_snapshots.py` to compare created
+inventory `0x0eb6ac38` runtime item bodies against a later full snapshot while
+also carrying selected-reference metadata and `0x0193` action counts. This
+turns the previous spot checks into a reproducible full-table comparison.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/compare_inventory_runtime_snapshots.py
+
+python3 tools/compare_inventory_runtime_snapshots.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 --only-created-with-selected-entry --only-targeted
+
+python3 tools/compare_inventory_runtime_snapshots.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 --only-created-with-selected-entry
+```
+
+Targeted-only result:
+
+```text
+compared=10 targeted=10 untargeted=0 body_diffs=0 later_context=2
+```
+
+All surviving created selected-item rows:
+
+```text
+compared=28 targeted=10 untargeted=18 body_diffs=0 later_context=2
+```
+
+The ten targeted controls are the created rows later touched by
+`0x0193 <runtime-key> 00`, including:
+
+```text
+0x60000019d5aac2d8 kind=0x8145 create_meta=1,98,- later_meta=1,1,0 body_equal=True
+0x60000019d5b179f9 kind=0x8149 create_meta=-,91,- later_meta=1,4,0 body_equal=True
+0x60000019d5b19e20 kind=0x8164 create_meta=1,96,- later_meta=1,5,0 body_equal=True
+```
+
+The untargeted set includes the Sterling rows:
+
+```text
+0x60000019d5b180f4 kind=0x954f create_meta=1,103,- later_meta=1,103,0 body_equal=True
+0x60000019d5a3ede0 kind=0x954b create_meta=1,106,- later_meta=1,106,0 body_equal=True
+0x60000019d5b18807 kind=0x954b create_meta=1,109,- later_meta=1,109,0 body_equal=True
+```
+
+Interpretation: this is now a raw-body equality result, not just a normalized
+comparison. Across every created selected item from the primary capture that
+survives into the later full snapshot, the `0x0eb6ac38` runtime body is
+byte-identical. The known equip/apply controls and passive Sterling acquisition
+rows therefore do not move a persistent runtime-row shimmer bit. The remaining
+inventory possibilities are selected-reference state not captured by these
+metadata fields, an unobserved packet path such as `0x0194`, or a UI-local
+shimmer state.

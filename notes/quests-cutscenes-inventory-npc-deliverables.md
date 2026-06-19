@@ -1747,6 +1747,15 @@ dated `progress_logs/` entry.
   persist into the later full snapshot unchanged after normalizing embedded
   key, compact kind, and tail selector, leaving no `0x0eb6ac38` runtime-body
   clear field in this evidence.
+- `tools/compare_inventory_runtime_snapshots.py` now makes that runtime-body
+  negative exact and broader. Comparing primary capture `20260616-161919`
+  against later full snapshot `20260616-172247` context `2` finds `28`
+  surviving created selected-item rows, including `10` later targeted by
+  `0x0193 <runtime-key> 00` and `18` untargeted rows such as the Sterling
+  `0x954f/0x954b` creations. All `28` have `body_equal=True` with zero byte
+  diffs in their raw `0x0eb6ac38` runtime bodies. The known equip/apply
+  controls and passive acquisition rows therefore do not move a persistent
+  runtime-body shimmer bit.
 - A follow-up live hover probe on the actually newly inserted Materials stack
   is also negative for packet-emitted seen clear. Run
   `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/` shows

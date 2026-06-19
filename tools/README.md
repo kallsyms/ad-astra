@@ -1335,6 +1335,23 @@ selected-reference timeline entry in the primary capture; their later
 `meta2=0` values only appear in the later full snapshot. Treat that as a
 normal full-snapshot materialization clue, not as a captured hover/seen clear.
 
+`tools/compare_inventory_runtime_snapshots.py` compares created
+`0x0eb6ac38` runtime item bodies against a later full snapshot. This checks
+whether equip/apply or passive full-snapshot materialization changes the
+persistent runtime row body, independent of selected-reference metadata:
+
+```sh
+python3 tools/compare_inventory_runtime_snapshots.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 --only-created-with-selected-entry
+```
+
+Add `--only-targeted` to limit the table to created rows later targeted by
+`0x0193 <runtime-key> 00`. In the June 16 comparison, all surviving created
+selected item rows have `body_equal=True`, so the known equip/apply and
+Sterling acquisition controls do not move a persistent `0x0eb6ac38` body bit.
+
 Use `--start`, `--end`, `--only-created-with-selected-entry`, and `--summary`
 for compact window checks. For the Sterling/new-item window, add
 `--kind-max 0x95ff` to exclude the quest/objective-shaped `0x97xx`/`0x98xx`

@@ -227,3 +227,52 @@ RPCS3 and the server wrapper were stopped after the check. `tools/rpcs3ctl.py
 status` reported no tracked PID and no detected RPCS3 processes, and a final
 `pgrep` found no remaining `d1-server`, `ps3_custom_server_capture.py`, or
 `rpcs3` process.
+
+## Addendum: 2026-06-19 Main Revert And Boot Target Recheck
+
+After the later suspicion that the bad state may be in exploratory server code
+rather than the client, preserved the current research tips and verified the
+reverted main branch:
+
+- `main` is at `684ff92 Revert "WIP v2 destination research"` and is clean.
+- Preserved exploratory branch tips:
+  - `exploratory/current-research-tip-20260619-full` -> `e02f258`
+  - `exploratory/current-research-tip-20260619` -> `4488e22`
+- Continued ongoing RE work on
+  `research/quests-cutscenes-inventory-npc-20260618`.
+
+Re-ran non-invasive RPCS3 checks:
+
+```sh
+python3 tools/rpcs3ctl.py discover
+python3 tools/rpcs3ctl.py status
+python3 tools/rpcs3ctl.py network
+```
+
+Results:
+
+- RPCS3 is not running: no tracked PID, no detected RPCS3 process, and PINE
+  reports `RPCS3 is not running.`
+- `discover` still resolves Destiny `NPUB31202` to default boot target
+  `/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN`.
+- `EBOOT.BIN` is byte-identical to
+  `EBOOT.1.24.signon8443.signedmanifest.elf`:
+  `81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`.
+- The raw/decrypted `EBOOT.elf` is a different older/local baseline hash:
+  `e14e1cedaf85a10ef08a3d4b86d86ff942f222cd27fde9a68d612947169846c6`.
+- The matching `EBOOT.1.24.signon8443.signedmanifest.elf.patches.json` still
+  lists only the expected three local-bootstrap patches: netctl connected
+  state, SignOn HTTPS port `8443`, and SignOn path slash.
+- RPCS3's patch catalogue contains a Destiny `HTTPS Bypass` definition, but no
+  enabled patch state or separate per-game custom config was found. The GUI
+  persistent settings strings only mention `NPUB31202` timestamps/ids.
+- Network redirection is the expected local-server setup: general Destiny
+  hosts to `127.0.0.1`, STUN-specific hosts to `127.0.0.2`, DNS
+  `127.0.0.1`, PSN `RPCN`.
+
+Conclusion: the default game ELF is not retail-stock, but it remains the known
+marker-free local-bootstrap ELF and not a diagnostic hook build. I found no
+currently running RPCS3 process, no active static-function/debug hook config,
+and no enabled RPCS3 patch entry affecting the default boot target. The safer
+stability suspect remains exploratory server behavior; `main` now preserves
+the revert while the exploratory work is available on side branches.

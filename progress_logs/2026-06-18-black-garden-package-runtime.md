@@ -4239,3 +4239,69 @@ in the active `0x80aa9895/ref=0x80801b37` flat run that contains observed
 active quest controls. This strengthens the current negative for direct
 `0x94b7/0x188f` active-quest pushes and does not solve the Black Garden
 runtime identity.
+
+## Addendum: Same-Reference Active Parent-Class Sweep
+
+Broadened the previous `0x80aa9895/ref=0x80801b37` active-band check from the
+single known parent row to the `0x80aa...` subset of rows sharing that parent
+class in the merged package set.
+
+First, `tag_meta --same-reference` from active parent row `0x80aa9895` reports
+`643` rows in class `0x80801b37`; filtering the listing to `0x80aa...` tags
+gives `50` relevant parent rows:
+
+```sh
+.d1/tiger-pkg/target/debug/examples/tag_meta \
+  .d1/runlogs/pkg-merged-packages-hard 80aa9895 \
+  -v d1_ttk -p ps3 --same-reference |
+  rg -c '^    .*tag=0x80aa'
+```
+
+Extracted those 50 parent rows to
+`.d1/quest-analysis/active-parent-sameref-80aa-20260619/` with the
+Docker/Oodle `tag_meta` path, then added
+`tools/analyze_pkg_support_parent_tables.py --child-tags-only` to derive the
+support-child extraction set from flat runs and record groups:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_support_parent_tables.py
+
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --child-tags-only | wc -w
+```
+
+That prints `2916`. Extracting those 2,916 children to
+`.d1/quest-analysis/active-parent-sameref-child-support-20260619/` succeeded
+and produced 11 MB of local support-row payloads.
+
+The target-family checks are both empty:
+
+```sh
+python3 tools/analyze_pkg_support_parent_families.py \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --target-family 0x000001da --only-target-family
+
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --family 0x000001da --only-family-hits
+```
+
+The first command prints only:
+
+```text
+support_rows=2916 parent_rows=50 target_families=0x000001da
+```
+
+The second command prints no rows. Raw target-word scanning for
+`0x000001da`/`0x01da0000` over the same child set also prints zero rows.
+
+Interpretation: the currently extracted `0x80aa.../0x80801b37`
+active-parent-class row family does not contain a Black Garden-family support
+child. This is broader than the earlier `0x80aa9895` band check and closes the
+obvious sibling-parent route in the merged package set. It still does not
+solve Black Garden's selected-character runtime kind/body/tail; it makes an
+active Black Garden capture, a different package materialization class, or a
+non-`0x80801b37` mapping route more likely than another direct `0x94b7`
+variant.

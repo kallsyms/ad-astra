@@ -317,6 +317,16 @@ python3 tools/analyze_pkg_support_parent_tables.py \
   --only-target-hits --show-records
 ```
 
+Use `--child-tags-only` to print the unique support-child tags referenced by
+flat runs and record groups. This is useful for targeted `tag_meta` extraction
+of child rows after broad same-reference parent extraction:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --child-tags-only
+```
+
 `tools/analyze_pkg_record_runtime_links.py` compares those parent-table
 records against observed `0x0eb6ac38` runtime rows and sparse selected-reference
 entries from decrypted captures. Use it after a parent-table candidate looks
@@ -410,6 +420,23 @@ The current Black Garden contrast is: `0x80aa9895/ref=0x80801b37` has 81
 children, all family `0x0118` or `0x0242`, with zero `0x01da` hits; the only
 `0x01da` child in the scanned parent rows is `0x80aa94b7`, under
 `0x80aa94a3/ref=0x80801ab5`.
+
+The broader active-parent-class check uses `tag_meta --same-reference` from
+`0x80aa9895` to filter and extract the 50 `0x80aa.../ref=0x80801b37` parent
+rows, then extracts all 2,916 unique support children reported by
+`--child-tags-only`. Re-running the parent-family join with those children:
+
+```sh
+python3 tools/analyze_pkg_support_parent_families.py \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --target-family 0x000001da --only-target-family
+```
+
+prints only the header (`support_rows=2916 parent_rows=50 ...`), and
+`analyze_pkg_support_child_rows.py --family 0x000001da --only-family-hits`
+prints no rows. Current evidence therefore has no Black Garden-family support
+child under any extracted `0x80aa.../0x80801b37` active-parent-class row.
 
 `tools/analyze_quest_support_children.py` follows the main child-reference
 slots inside quest-like `0x80801b4c` support rows (`+0x18`, `+0x1c`, `+0x60`,

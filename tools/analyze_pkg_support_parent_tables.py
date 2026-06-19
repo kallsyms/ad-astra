@@ -112,6 +112,15 @@ def format_tag_list(tags: Iterable[int]) -> str:
     return ",".join(f"0x{tag:08x}" for tag in tags)
 
 
+def child_tags(data: bytes) -> set[int]:
+    children: set[int] = set()
+    for run in flat_runs(tag_hits(data)):
+        children.update(hit.tag for hit in run)
+    for group in record_groups(data):
+        children.update(words[0] for _, words in group.records)
+    return children
+
+
 def has_target(
     parsed: tuple[int, int] | None,
     hits: list[TagHit],
@@ -202,9 +211,21 @@ def main() -> int:
         action="store_true",
         help="print only rows whose filename tag, embedded tag refs, or record tags match --target-tag",
     )
+    parser.add_argument(
+        "--child-tags-only",
+        action="store_true",
+        help="print unique flat-run/record child tags as space-separated 8-digit hex values and exit",
+    )
     args = parser.parse_args()
 
     target_tags = {tag & 0xFFFFFFFF for tag in args.target_tag}
+    if args.child_tags_only:
+        tags: set[int] = set()
+        for path in iter_bins(args.paths):
+            tags.update(child_tags(path.read_bytes()))
+        print(" ".join(f"{tag:08x}" for tag in sorted(tags)))
+        return 0
+
     for path in iter_bins(args.paths):
         summarize_path(
             path,

@@ -1312,6 +1312,20 @@ dated `progress_logs/` entry.
   extracts also finds only `0x80aa94a3 -> 0x80aa94b7`. This makes the current
   `0x94b7` path a confirmed package-side/entity-model-side lead outside the
   active flat parent band, not a working Black Garden active-quest ID.
+- A broader active-parent-class extraction now closes the obvious sibling-band
+  route in the current merged package set. `tag_meta --same-reference` from
+  active parent row `0x80aa9895` reports `643` same-`0x80801b37` rows; the
+  relevant `0x80aa...` subset has `50` parent rows. Extracting those parents
+  and using `tools/analyze_pkg_support_parent_tables.py --child-tags-only`
+  yields `2,916` unique flat-run/record support children; extracting those
+  children and rerunning the fixed-family join gives
+  `support_rows=2916 parent_rows=50` with no printed `--only-target-family`
+  groups for `0x01da`. A direct fixed-family scan over the same child rows
+  also prints zero rows. Current evidence therefore has no Black Garden-family
+  support child under any
+  extracted `0x80aa.../ref=0x80801b37` active-parent-class row. This
+  strengthens the conclusion that the Black Garden runtime identity is not a
+  nearby sibling of the observed active support-parent class.
 - `tools/analyze_pkg_support_parent_tables.py --only-target-hits` now makes the
   parent-table split reproducible over broad extracted-row directories without
   dumping unrelated rows. The focused target scan still finds only the known

@@ -143,6 +143,12 @@ dated `progress_logs/` entry.
   rows, title hashes, active parent `0x80aa9895`, or observed active support
   tags. The only Black Garden-family hit in that focused support graph remains
   `0x80aa94b7` itself at offsets `0x0c` and `0x70`.
+  `tools/analyze_quest_support_children.py` now makes that support-child
+  comparison reproducible and also resolves one terminal referenced row for
+  each main child slot. The same negative holds through those terminal rows:
+  no Black Garden title/global/string rows, title hashes, Mars activity rows,
+  active title-control rows, active parent `0x80aa9895`, or `0x80aa94b7`
+  anchors appear outside the `0x80aa94b7` support row's family words.
 - Parent-record controls now rule out a simple ordinal/sibling substitution
   around the Black Garden support lead. Under exact parent
   `0x80aa94a3/ref=0x80801ab5`, sibling `0x94b6` has support family

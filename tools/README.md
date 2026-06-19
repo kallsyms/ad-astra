@@ -346,6 +346,24 @@ python3 tools/analyze_pkg_support_child_rows.py \
   --target 0x000001da --target 0x55f93db5 --target 0x679f807e
 ```
 
+`tools/analyze_quest_support_children.py` follows the main child-reference
+slots inside quest-like `0x80801b4c` support rows (`+0x18`, `+0x1c`, `+0x60`,
+and `+0x64`) and resolves one extra referenced row when it is already present
+in local extracts. Use it to compare observed active quest support rows against
+Black Garden candidates and check whether known title/activity anchors appear
+in the support row, immediate child rows, or resolved terminal rows:
+
+```sh
+python3 tools/analyze_quest_support_children.py \
+  .d1/quest-analysis \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind 0x94b7 \
+  --anchor 0x80a616cb --anchor 0x80a5e1b5 --anchor 0x80a580dd \
+  --anchor 0x55f93db5 --anchor 0x8639835c --anchor 0x679f807e \
+  --anchor 0x80d00005 --anchor 0x80d000a4
+```
+
 `tools/decode_bap_schema_bits.py` decodes v1.24 inline array-wrapper schemas
 by default. Use it to inspect selected-character `0xeb4b8439` quest/item
 reference slots such as `root.0.3.1[282]`; pass `--no-decode-arrays` only when

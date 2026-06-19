@@ -2725,3 +2725,55 @@ placing it immediately after the known high-slot cluster. Black Garden remains
 open: the package-side readable mapping and `0x80aa94b7` support lead are
 strong, but the active selected-character runtime kind/body/tail or required
 history state is still missing.
+
+## Addendum: Support Child Graph Analyzer
+
+Added `tools/analyze_quest_support_children.py`, a read-only package helper
+that follows the main child-reference slots in quest-like `0x80801b4c`
+support rows:
+
+- `+0x18` and `+0x1c`, the first two support-row child references;
+- `+0x60` and `+0x64`, the later child references used by the larger
+  two-part rows;
+- one additional resolved row from each child, when that referenced row is
+  already available in the local extract cache.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_quest_support_children.py
+python3 tools/analyze_quest_support_children.py \
+  .d1/quest-analysis \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind 0x94b7 \
+  --anchor 0x80a616cb --anchor 0x80a5e1b5 --anchor 0x80a580dd \
+  --anchor 0x55f93db5 --anchor 0x8639835c --anchor 0x679f807e \
+  --anchor 0x80d00005 --anchor 0x80d000a4 --anchor 0x80aa9895 \
+  --anchor 0x80aa94b7 --anchor 0x80a615e4 --anchor 0x80a60531 \
+  --anchor 0x80a6048f --anchor 0x80a61604 --anchor 0x80a584a5
+```
+
+Focused result:
+
+- Observed active rows `0x98b5`, `0x98ba`, and `0x98c1` share the one-part
+  support shape (`len=0x198`, `w04=1`, `w0c/w70=0x0118`) and resolve through
+  active child rows such as `0x80aad68a`, `0x80aad6af`,
+  `0x80aad6b1`, `0x80aad6b7`, and `0x80aac7ed`.
+- Observed active row `0x98f3` has the two-part support shape
+  (`len=0x2c2`, `w04=2`, `w0c/w70=0x0242`, tail candidate `0x1d8b`) and
+  resolves child rows `0x80aad693`, `0x80aad714`, `0x80aad731`, and
+  `0x80aac7ed`.
+- Black Garden support lead `0x94b7` has the analogous two-part support shape
+  (`len=0x25a`, `w04=2`, `w0c/w70=0x01da`, tail candidate `0x188f`) and
+  resolves child rows `0x80aa94d3`, `0x80aad57e`, `0x80aa94d1`, and
+  `0x80aa94d2`.
+- None of those immediate children or resolved terminal rows contains the
+  Black Garden title/global/string rows, Black Garden title hashes, Mars
+  activity rows, known rendered active title rows, active parent
+  `0x80aa9895`, or `0x80aa94b7` as exact payload anchors.
+
+Interpretation: the missing active-quest mapping is still indirect. The
+support-child graph exposes parallel active-vs-Black-Garden presentation/effect
+descriptors, but it does not bridge a support row to a readable quest title or
+produce a different active runtime compact kind.

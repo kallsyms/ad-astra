@@ -2266,6 +2266,18 @@ dated `progress_logs/` entry.
   why the live `0x8a -> 0x82` one-word mutation was accepted but did not make
   the client emit the `0x15/c802` Xander offer selector: it swaps descriptor
   class without reconstructing the selected-account state-machine inputs.
+- A filtered Tower offer-branch pass makes the Xander branch uniqueness
+  reproducible without the broad 359-row selected-account `0x15` table. In
+  the focused `17:10:00..17:18:45` Tower window, exactly one selected-account
+  branch has an `offer-tail` materializer: the Xander selector at
+  `17:13:04.286`, request body suffix `000000c80200000000000000`, previous
+  state frame `79684`/sha `bedcd8fe`, and materializer frame `79696`/sha
+  `8519d66a`. The later logged `17:16:something` Zavala/Ikora clue did not
+  produce another offer-tail branch, and the immediate `17:15:30..17:17:00`
+  selected-account window has zero server `sensor_sense_update` (`0x06`) or
+  `sensor_message` (`0x07`) rows. This keeps Xander's affordance on the
+  selected-account `sensor_auth_update`/offer-selector path, but does not yet
+  identify a general one-bit NPC marker or server-side visible toggle.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

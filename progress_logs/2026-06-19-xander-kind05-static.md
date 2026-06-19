@@ -126,3 +126,54 @@ either follow the custom descriptor routine inputs for index `0x82`, improve
 captured-timing replay enough to reach the real Xander selected-account branch,
 or capture another NPC affordance transition with the same static decoder in
 hand.
+
+## Addendum: Offer-Tail Uniqueness And 17:16 Check
+
+I rechecked the Tower selected-account offer branches around Xander and the
+later run-log note that a quest appeared from Ikora after Zavala/Titan upgrade
+activity.
+
+Commands:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:18:45 \
+  --table --only-response-class offer-tail \
+  --focus-suffix 000000c80200000000000000
+
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --same-class-report --same-class-next-window 0.5
+
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x06 --start 17:15:30 --end 17:17:00 \
+  --show-words --show-next-client --next-client-window 0.5
+
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x07 --start 17:15:30 --end 17:17:00 \
+  --show-words --show-next-client --next-client-window 0.5
+```
+
+Result:
+
+- The focused Tower window has exactly one `offer-tail` branch. It is the
+  known Xander request at `17:13:04.286`, frame `79687`, body suffix
+  `000000c80200000000000000`, previous kind-`0x05` state row
+  frame `79684`/sha `bedcd8fe`, and materializer frame `79696`/sha
+  `8519d66a`.
+- The same-shape comparison remains two rows: frame `79542` leads 24.5 ms
+  later to an ordinary `0x0f` poll, while frame `79684` leads 25.2 ms later
+  to the long `0x15/c802` selector.
+- The later `17:15:30..17:17:00` selected-account window has zero server
+  `sensor_sense_update` (`0x06`) rows and zero server `sensor_message`
+  (`0x07`) rows.
+
+Interpretation: this strengthens the claim that the visible Xander path is a
+selected-account `sensor_auth_update` state transition that makes the client
+derive the `0x15/c802` offer selector locally. The 17:16 Ikora/Zavala clue did
+not expose a second comparable offer-tail or sensor-message transition in the
+existing capture. The open deliverable remains open because this still is not a
+decoded general NPC quest-marker bit and not a live server-side visible toggle.

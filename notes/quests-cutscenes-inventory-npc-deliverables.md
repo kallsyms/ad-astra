@@ -126,6 +126,20 @@ dated `progress_logs/` entry.
   runtime row for `0x94b7`. No extracted package row currently bridges the
   Black Garden title/activity/support anchors to the observed active
   quest-support parent `0x80aa9895`.
+- Re-ran the package-name/support split on the clean research branch.
+  `summarize_localized_query_hits.py` over saved QuickTag logs maps observed
+  active quest objective strings to package rows and maps `The Black Garden` to
+  `0x80a616cb@0x34/0x8639835c` plus
+  `0x80a5e1b5@0x6c60/0x55f93db5`; exact lookup for
+  `Gloves of the Jade Rabbit` has zero hits in those logs. The package
+  definition pass confirms Black Garden `0x01da` rows `0x80a61334`,
+  `0x80a61346`, `0x80a61769`, and display row `0x80a616cb`.
+  `analyze_quest_support_children.py` finds only `0x01da` family anchors in
+  `0x80aa94b7` and its one/two-hop child graph, with no readable
+  title/hash/activity anchors. `summarize_runtime_rows.py --traffic-root`
+  still finds no `0x94b7` or `0x8e07` runtime rows. This makes the
+  package-side readable mapping reproducible but keeps the runtime ID portion
+  of the mapping deliverable open.
 - A rendered active-quest title control shows this is not unique to Black
   Garden. Exact-reference scans over observed active support tags
   (`0x80aa98ba`, `0x80aa9775`, `0x80aa98c1`, `0x80aa972c`,

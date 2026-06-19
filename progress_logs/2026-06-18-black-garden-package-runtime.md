@@ -3306,3 +3306,115 @@ runtime selector than the already live-negative `0x94b7`, and it weakens
 package-local Black Garden support clue, but require either an observed active
 Black Garden capture or a separate materialization bridge before another
 live add-quest push.
+
+## Addendum: Reproducible Package/Runtime Split Controls
+
+Re-ran the narrow package-name/support split after restoring `main` and
+continuing on `research/quests-cutscenes-inventory-npc-20260618`.
+
+Package definition rows:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --kind 0x15de --kind 0x15e1 --kind 0x1604 --kind 0x1607 \
+  --kind 0x16cb --kind 0x1334 --kind 0x1346 --kind 0x1769
+```
+
+Result: the readable Black Garden package side is still reproducible. The
+definition rows are `0x80a61334/ref=0x80801806`,
+`0x80a61346/ref=0x80801806`, and `0x80a61769/ref=0x80801806`, all carrying
+family `0x000001da`. The display/title row is
+`0x80a616cb/ref=0x80803484` with title family `0x01da0000`, title hash
+`0x8639835c` (`The Black Garden`), and type hash `0xbbf83b1e`
+(`Quest Step/Quest`). The definition rows expose neighboring
+quest-index-like values `0x19c3..0x19c5`, `0x19fc..0x19fe`, and
+`0x1d4a..0x1d4c`, but these are not proven runtime selectors.
+
+Localized lookup summaries over saved QuickTag logs:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-cluster-20260618/find-localized-values.txt \
+  --max-examples 6
+
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/black-garden-localized-lookup-20260619.txt \
+  --max-examples 8
+```
+
+Result: observed active objective strings map to specific package rows, while
+the high-level title strings in the cluster remain weak package anchors
+because each has 399 hits under shared hash `0x9b331752`. `The Black Garden`
+maps to `0x80a616cb@0x34/0x8639835c` and
+`0x80a5e1b5@0x6c60/0x55f93db5`. `Gloves of the Jade Rabbit` has zero exact
+localized hits in these saved logs, so the wrong live UI text from the
+`0x94b7` diagnostic push is not explained by a direct package-localized row
+named that way.
+
+Support/runtime mapping rerun:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 \
+  --kind 0x972c --kind 0x9775 --kind 0x97c2 --kind 0x9887 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3
+```
+
+Result: observed active kinds `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3`
+all have selected-reference evidence, parsed `0x0eb6ac38` runtime rows, tail
+selectors, and flat parent `0x80aa9895` membership. Candidate `0x94b7` has
+support row `0x80aa94b7/ref=0x80801b4c`, `w0c/w70=0x000001da`, and derived
+tail candidate `0x188f`, but zero selected refs and zero runtime rows across
+the durable capture corpus. Its parent evidence remains the
+`0x80aa94a3/ref=0x80801ab5` entity-model context, not the observed active
+flat-parent band.
+
+Immediate/two-hop child controls:
+
+```sh
+python3 tools/analyze_quest_support_children.py \
+  .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --kind 0x94b7 --kind 0x98f3 --kind 0x98ba --kind 0x98c1 \
+  --anchor 0x80a616cb --anchor 0x8639835c --anchor 0x55f93db5 \
+  --anchor 0x679f807e --anchor 0x80a615e4 --anchor 0x80a60531 \
+  --anchor 0x80a6048f --anchor 0x80a61604 --anchor 0x01da0000 \
+  --anchor 0x000001da --depth 2
+```
+
+Result: `0x80aa94b7` itself contains only the `0x01da` family anchors
+(`0x01da0000` at `+0x0e`, `0x000001da` at `+0x0c` and `+0x70`). Its resolved
+one-hop/two-hop child rows, including `0x80aa94d1 -> 0x80aa94e6`,
+`0x80aa94d2 -> 0x80aa94e7`, `0x80aa94d3 -> 0x80aa94e8`, and
+`0x80aad57e -> 0x80aad57f`, do not contain the Black Garden title hashes,
+readable title rows, known active objective/title rows, or observed active
+support anchors. The same negative holds for the checked observed active
+support children.
+
+Runtime corpus control:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x94b7 --kind 0x8e07 \
+  --kind 0x98f3 --kind 0x98ba --kind 0x98c1 --kind 0x98b5
+```
+
+Result: durable runtime rows appear for observed `0x98b5`, `0x98ba`,
+`0x98c1`, and `0x98f3`, including the known `20260616-161919` Quest-page
+cluster and `20260616-172247` full snapshot. No runtime row appears for
+`0x94b7` or `0x8e07`.
+
+Current interpretation: package-side readable mapping for `The Black Garden`
+is reproducible, but the runtime selector/body that the client will render as
+that quest is still unsolved. The `0x94b7` support lead should remain a package
+clue, not a proven active quest ID.

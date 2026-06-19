@@ -473,6 +473,17 @@ Observed active `0x98xx` quest support rows resolve under flat parent
 `0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and
 derived tail candidate but no observed runtime rows or selected refs.
 
+For package-readable mapping rechecks, combine
+`tools/analyze_quest_definition_rows.py`,
+`tools/summarize_localized_query_hits.py`,
+`tools/analyze_quest_support_children.py`, and
+`tools/summarize_runtime_rows.py --traffic-root`. Saved QuickTag lookup logs
+under `.d1/runlogs/` can distinguish readable package evidence, such as
+`The Black Garden` title rows, from runtime selector proof. Treat
+package-side support clues with no selected refs or runtime rows as unresolved
+until a live capture or separate materialization bridge connects them to the
+client's active quest rows.
+
 `tools/summarize_runtime_rows.py` summarizes `0x0eb6ac38` runtime rows without
 dumping the full schema tree. It reports the child key, bit-packed embedded
 runtime key match, `root.3` compact kind at bit `0xd9`, and the empirical

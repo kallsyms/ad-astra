@@ -20,6 +20,13 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from item_kind_catalog import KindTableHit, detect_kind_table_row  # noqa: E402
+from analyze_quest_support_mapping import (  # noqa: E402
+    DEFAULT_RUNTIME_LENGTH,
+    collect_runtime_observations,
+    collect_selected_observations,
+    iter_jsonl_paths,
+    runtime_keys,
+)
 from scan_pkg_row_refs import iter_bins, parse_row_name, ref_label  # noqa: E402
 
 
@@ -129,6 +136,34 @@ def kind_table_hits_by_row_tag(path: Path | None) -> dict[int, list[KindTableHit
     return hits
 
 
+def runtime_observation_counts_by_kind(
+    jsonl_paths: list[Path],
+    *,
+    length: int | None,
+    kind_min: int,
+    kind_max: int,
+) -> tuple[dict[int, int], dict[int, int]]:
+    if not jsonl_paths:
+        return {}, {}
+    keys = runtime_keys(jsonl_paths, length)
+    selected = collect_selected_observations(
+        jsonl_paths,
+        keys,
+        kind_min=kind_min,
+        kind_max=kind_max,
+    )
+    runtime = collect_runtime_observations(
+        jsonl_paths,
+        length=length,
+        kind_min=kind_min,
+        kind_max=kind_max,
+    )
+    return (
+        {kind: len(observations) for kind, observations in selected.items()},
+        {kind: len(observations) for kind, observations in runtime.items()},
+    )
+
+
 def iter_rows(paths: list[Path]) -> list[Row]:
     rows: list[Row] = []
     for path in iter_bins(paths):
@@ -186,7 +221,13 @@ def quest_index_block(data: bytes) -> tuple[int, int, list[int], int | None] | N
     return None
 
 
-def summarize_inv_item(row: Row, kind_hits: list[KindTableHit] | None = None) -> None:
+def summarize_inv_item(
+    row: Row,
+    kind_hits: list[KindTableHit] | None = None,
+    *,
+    selected_counts: dict[int, int] | None = None,
+    runtime_counts: dict[int, int] | None = None,
+) -> None:
     data = row.data
     quest_indices = quest_index_block(data)
     print(f"row {row_label(row)} len=0x{len(data):x}")
@@ -200,11 +241,13 @@ def summarize_inv_item(row: Row, kind_hits: list[KindTableHit] | None = None) ->
     if kind_hits is not None:
         if kind_hits:
             rendered_hits = " ".join(
-                "raw_kind=0x{kind:04x}:decoded=0x{decoded:04x}:public_hash=0x{public:08x}:offset=0x{offset:x}".format(
+                "raw_kind=0x{kind:04x}:decoded=0x{decoded:04x}:public_hash=0x{public:08x}:offset=0x{offset:x}:selected_refs={selected}:runtime_rows={runtime}".format(
                     kind=hit.compact_kind,
                     decoded=hit.decoded_index,
                     public=hit.public_hash,
                     offset=hit.offset,
+                    selected=(selected_counts or {}).get(hit.compact_kind, 0),
+                    runtime=(runtime_counts or {}).get(hit.compact_kind, 0),
                 )
                 for hit in kind_hits
             )
@@ -304,6 +347,38 @@ def main() -> int:
         type=Path,
         help="optional extracted active 0x80a5f178 row; annotates rows present in the raw compact-kind table",
     )
+    parser.add_argument(
+        "--jsonl",
+        action="append",
+        type=Path,
+        default=[],
+        help="decrypted BAP JSONL to scan for selected/runtime observations of package-side raw kinds",
+    )
+    parser.add_argument(
+        "--traffic-root",
+        action="append",
+        type=Path,
+        default=[],
+        help="traffic root to scan for selected/runtime observations of package-side raw kinds",
+    )
+    parser.add_argument(
+        "--traffic-kind-min",
+        type=parse_int,
+        default=0x8000,
+        help="minimum raw kind to include when scanning traffic observations",
+    )
+    parser.add_argument(
+        "--traffic-kind-max",
+        type=parse_int,
+        default=0x98FF,
+        help="maximum raw kind to include when scanning traffic observations",
+    )
+    parser.add_argument(
+        "--runtime-length",
+        type=parse_int,
+        default=DEFAULT_RUNTIME_LENGTH,
+        help="runtime row body length to count for traffic observations; use -1 for all lengths",
+    )
     args = parser.parse_args()
 
     rows = iter_rows(args.paths)
@@ -313,6 +388,14 @@ def main() -> int:
     if args.all_u16_arrays:
         targets = set()
     kind_hits_by_tag = kind_table_hits_by_row_tag(args.kind_table_row)
+    runtime_length = None if args.runtime_length < 0 else args.runtime_length
+    jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    selected_counts, runtime_counts = runtime_observation_counts_by_kind(
+        jsonl_paths,
+        length=runtime_length,
+        kind_min=args.traffic_kind_min,
+        kind_max=args.traffic_kind_max,
+    )
     seen_tag_refs: set[tuple[int | None, int | None]] = set()
 
     for row in sorted(rows, key=lambda item: str(item.path)):
@@ -329,7 +412,12 @@ def main() -> int:
             kind_hits = None
             if args.kind_table_row is not None and row.tag is not None:
                 kind_hits = kind_hits_by_tag.get(row.tag, [])
-            summarize_inv_item(row, kind_hits=kind_hits)
+            summarize_inv_item(
+                row,
+                kind_hits=kind_hits,
+                selected_counts=selected_counts,
+                runtime_counts=runtime_counts,
+            )
         elif row.ref == DISPLAY_REF:
             summarize_display(row)
         elif args.all_u16_arrays or targets:

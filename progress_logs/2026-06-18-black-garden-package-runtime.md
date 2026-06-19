@@ -4305,3 +4305,72 @@ solve Black Garden's selected-character runtime kind/body/tail; it makes an
 active Black Garden capture, a different package materialization class, or a
 non-`0x80801b37` mapping route more likely than another direct `0x94b7`
 variant.
+
+## Addendum: Package Raw Kind vs Active Runtime Join
+
+Extended `tools/analyze_quest_definition_rows.py` so `--kind-table-row` can be
+paired with `--traffic-root` or `--jsonl`. The active kind-table annotation now
+prints selected-reference and runtime-row counts for each package-side raw kind
+resolved through `0x80a5f178`.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_quest_definition_rows.py
+
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/black-garden-idda-family-20260618 \
+  .d1/quest-analysis/black-garden-kind-table-targets-20260619 \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  .d1/quest-analysis/observed-kind-definition-tags \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 \
+  --tag 0x80a616cb \
+  --tag 0x80a619c3 --tag 0x80a619c4 --tag 0x80a619c5 \
+  --tag 0x80a619fc --tag 0x80a619fd --tag 0x80a619fe \
+  --tag 0x80a61d4a --tag 0x80a61d4b --tag 0x80a61d4c \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic
+
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/nothing-left-idec-family-20260618 \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  --tag 0x80a60f5b --tag 0x80a61463 --tag 0x80a61493 \
+  --tag 0x80a614a0 --tag 0x80a61ba6 --tag 0x80a615e4 \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --kind-min 0x8000 --kind-max 0x98ff \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind 0x94b7
+```
+
+Focused Black Garden rows:
+
+```text
+0x80a61334 -> raw_kind=0x8bf7 selected_refs=0 runtime_rows=0
+0x80a61346 -> raw_kind=0x8c09 selected_refs=0 runtime_rows=0
+0x80a61769 -> raw_kind=0x9016 selected_refs=0 runtime_rows=0
+0x80a619c3..0x80a619c5 -> raw_kind=0x9270..0x9272 selected_refs=0 runtime_rows=0
+0x80a619fc..0x80a619fe -> raw_kind=0x92c6..0x92c8 selected_refs=0 runtime_rows=0
+```
+
+Known rendered `Nothing Left but the Fall` controls resolve package-side raw
+kinds `0x881e`, `0x8d26`, `0x8d56`, `0x8d63`, and `0x93dd`; each also reports
+`selected_refs=0` and `runtime_rows=0`.
+
+The support/runtime join keeps the contrast sharp: the package-side Black
+Garden and known rendered package raw kinds have no selected/runtime evidence,
+while observed active runtime kinds `0x98b5`, `0x98ba`, `0x98c1`, and
+`0x98f3` still have selected refs, runtime rows, and flat
+`0x80aa9895/ref=0x80801b37` parent membership. Interpretation: the active
+`0x80a5f178` table identifies package/investment rows for quests, not the
+selected-character active quest runtime IDs the server must emit. Future Black
+Garden work should look for a materialization bridge or an active capture, not
+try package raw kinds as direct active quest IDs.

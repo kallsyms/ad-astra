@@ -273,6 +273,19 @@ dated `progress_logs/` entry.
   `0x8bf7/0x8c09/0x9016/0x9270..0x9272/0x92c6..0x92c8` set as readable
   package/investment evidence for Black Garden, not as working active quest
   runtime IDs.
+- `tools/analyze_quest_definition_rows.py` can now join those package-side raw
+  kind-table hits to selected-reference and runtime-row counts from tracked
+  captures with `--traffic-root`. Re-running it over the exact Black Garden
+  definition/display/index tags reports zero selected refs and zero
+  `0x0eb6ac38` runtime rows for every package-side raw kind
+  (`0x8bf7`, `0x8c09`, `0x9016`, `0x9270..0x9272`, and
+  `0x92c6..0x92c8`). A known rendered control is the same shape:
+  `Nothing Left but the Fall` package rows resolve to raw kinds
+  `0x881e`, `0x8d26`, `0x8d56`, `0x8d63`, and `0x93dd`, also with zero
+  selected/runtime observations, while the observed active runtime kinds
+  `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` still have selected refs,
+  runtime rows, and active support-parent membership. This closes the current
+  "try the active kind-table raw package IDs as active quest IDs" route.
 - A known rendered quest control now shows the same split is not Black
   Garden-specific. `Nothing Left but the Fall` package definition rows
   `0x80a60f5b`, `0x80a61463`, `0x80a61493`, `0x80a614a0`, and

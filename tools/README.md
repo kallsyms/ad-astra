@@ -480,9 +480,20 @@ the Black Garden definition/display rows:
 python3 tools/analyze_quest_definition_rows.py \
   .d1/quest-analysis .d1/runlogs \
   --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic \
   --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 --tag 0x80a616cb \
   --dedupe-tags
 ```
+
+When `--traffic-root` or `--jsonl` is provided alongside `--kind-table-row`,
+the `active_kind_table=` annotation also includes selected-reference and
+runtime-row counts for each package-side raw kind. Current Black Garden
+definition/index raw kinds (`0x8bf7`, `0x8c09`, `0x9016`,
+`0x9270..0x9272`, and `0x92c6..0x92c8`) all report
+`selected_refs=0:runtime_rows=0` across the tracked corpus; known rendered
+quest package rows such as `Nothing Left but the Fall` show the same zero
+counts. Treat these as package/investment IDs, not selected-character active
+quest runtime IDs.
 
 Use it to keep readable package-name/package-row evidence separate from the
 selected-character runtime compact kind and tail-selector problem.

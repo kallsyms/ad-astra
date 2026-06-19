@@ -3222,3 +3222,87 @@ the readable package side maps to `The Black Garden` rows
 `0x80a616cb@0x34/0x8639835c` and `0x80a5e1b5@0x6c60/0x55f93db5`, while no
 observed selected-character runtime row/body/tail maps those package rows to
 an active Black Garden quest.
+
+## Addendum: Package-Wide `0x01da` Support-Family Scan
+
+Rechecked the fixed support-family lead against the full hard-linked merged
+package set through the Docker/Oodle path. The host `search_tag_payloads`
+binary still fails to load Oodle, so the successful run used the linux/amd64
+example binary already built under `.d1/tiger-pkg/target-linux-amd64`:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/tiger-pkg/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/tiger-pkg/target-linux-amd64/debug/examples/search_tag_payloads \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  -v d1_ttk -p ps3 --entry-type 16 --min-size 400 --max-size 800 \
+  --word 1da
+```
+
+Calibration detail: `--word` wants bare hex-like text. Passing `--word 474`
+searched for `0x00000474`, not decimal `474`/`0x01da`.
+
+The corrected package-wide scan produced 742 data rows. Restricting those rows
+to `ref=0x80801b4c`, size `0x25a`, and paired big-endian hits at fixed
+support-family offsets `+0x0c` and `+0x70` yields 165 unique package rows /
+low-word selector candidates. Examples include:
+
+```text
+0x809de691,0x00ef,0x0691,0x80801b4c,0x25a,+0xc,+0x70
+0x80aa94b7,0x0154,0x14b7,0x80801b4c,0x25a,+0xc,+0x70
+0x80b9fb3c,0x01cf,0x1b3c,0x80801b4c,0x25a,+0xc,+0x70
+0x80ca08d8,0x0250,0x08d8,0x80801b4c,0x25a,+0xc,+0x70
+```
+
+That means `0x80aa94b7` is unique only inside `ps3_globals_0154_5.pkg`; the
+fixed `0x01da` support-family shape is not globally unique in the merged
+package view.
+
+Checked all 165 low-word candidates against every durable traffic
+`decrypted_bap.jsonl` file for selected-character references:
+
+```sh
+bash -lc 'kinds=$(awk -F, '\''NR>1 && $4=="0x80801b4c" && $7=="0x25a" && $9=="be" && ($10=="0xc" || $10=="0x70") {key=$1; count[key]++} END {for (k in count) if (count[k]==2) print "--kind 0x" substr(k,length(k)-3)}'\'' .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv | sort -u); find captures/ps3/traffic -name decrypted_bap.jsonl -print | sort | while read -r f; do hits=$(python3 tools/summarize_selected_refs.py "$f" --raw-scan-runtime-keys $kinds | rg -A2 -B1 "raw_hits=[1-9]|kind=0x" || true); if [ -n "$hits" ]; then echo "==== $f"; printf "%s\n" "$hits"; fi; done'
+```
+
+Result: no output. None of the 165 selectors appears as a selected-character
+reference across the 22 durable traffic captures.
+
+Checked the same selector set against parsed `0x0eb6ac38` runtime rows:
+
+```sh
+bash -lc 'kinds=$(awk -F, '\''NR>1 && $4=="0x80801b4c" && $7=="0x25a" && $9=="be" && ($10=="0xc" || $10=="0x70") {key=$1; count[key]++} END {for (k in count) if (count[k]==2) print "--kind 0x" substr(k,length(k)-3)}'\'' .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv | sort -u); python3 tools/summarize_runtime_rows.py --traffic-root captures/ps3/traffic --length 155 $kinds'
+```
+
+Result: no output. None of the 165 selectors appears as a length-155
+`0x0eb6ac38` runtime row across the 22 durable traffic captures.
+
+Also checked Black Garden title/description hash co-occurrence in the same
+type/size window:
+
+```sh
+search_tag_payloads ... --entry-type 16 --min-size 400 --max-size 800 \
+  --word 8639835c
+search_tag_payloads ... --entry-type 16 --min-size 400 --max-size 800 \
+  --word 55f93db5
+search_tag_payloads ... --entry-type 16 --min-size 400 --max-size 800 \
+  --word 679f807e
+```
+
+Results:
+
+```text
+0x8639835c: no rows
+0x55f93db5: 0x80a58447/ref=0x8080035a at +0xf8
+0x679f807e: 0x80a58447/ref=0x8080035a at +0x118
+```
+
+Current interpretation: package-wide scanning does not surface a better
+runtime selector than the already live-negative `0x94b7`, and it weakens
+`family word == runtime identity` as a rule. Keep `0x80aa94b7` as a
+package-local Black Garden support clue, but require either an observed active
+Black Garden capture or a separate materialization bridge before another
+live add-quest push.

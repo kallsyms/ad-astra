@@ -210,6 +210,17 @@ dated `progress_logs/` entry.
   Following `0x8e07` children finds no Black Garden title/global/hash anchors.
   `tools/analyze_pkg_support_child_rows.py` now has
   `--family ... --only-family-hits` for this fixed-offset check.
+- A package-wide Docker/Oodle scan corrects the scope of that exclusivity:
+  fixed-slot `0x01da` support rows are not globally unique. Across the merged
+  package view, `ref=0x80801b4c`, size-`0x25a` rows with paired `+0x0c/+0x70`
+  family hits produce 165 low-word selector candidates, including `0x94b7`.
+  None of those 165 selector lows appears as selected-character refs or
+  `0x0eb6ac38` runtime rows across the 22 durable decrypted PS3 captures.
+  The same support-row size window has no Black Garden title hash
+  `0x8639835c`, and only the older `0x80a58447/ref=0x8080035a` presentation
+  row carries title/description hashes `0x55f93db5`/`0x679f807e`. Treat
+  `0x80aa94b7` as a package-local Black Garden support clue, not a proven
+  runtime identity.
 - Live probe `.d1/runlogs/black-garden-tail1d4c-meta0-20260619/` rules out
   the simplest use of readable definition/index value `0x1d4c` as the BAP tail
   selector. The push

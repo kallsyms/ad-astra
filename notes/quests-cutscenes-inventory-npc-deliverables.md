@@ -257,6 +257,20 @@ dated `progress_logs/` entry.
   `0x8bf7/0x8c09/0x9016/0x9270..0x9272/0x92c6..0x92c8` set as readable
   package/investment evidence for Black Garden, not as working active quest
   runtime IDs.
+- A known rendered quest control now shows the same split is not Black
+  Garden-specific. `Nothing Left but the Fall` package definition rows
+  `0x80a60f5b`, `0x80a61463`, `0x80a61493`, `0x80a614a0`, and
+  `0x80a61ba6` are active `0x80a5f178` entries with package-side raw kinds
+  `0x881e`, `0x8d26`, `0x8d56`, `0x8d63`, and `0x93dd`; the title/display
+  row `0x80a615e4` is not in that table. A widened
+  `analyze_quest_support_mapping.py --kind-min 0x8000` join across all
+  durable decrypted captures shows those package-side raw kinds have no
+  selected refs or `0x0eb6ac38` runtime rows, while rendered active runtime
+  kinds `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` still have selected refs,
+  runtime rows, and flat `0x80aa9895` parent membership. Therefore
+  `0x80a5f178` currently identifies package investment/definition rows for
+  quests, not the selected-character active quest runtime IDs the server must
+  emit.
 - A package-wide Docker/Oodle scan corrects the scope of that exclusivity:
   fixed-slot `0x01da` support rows are not globally unique. Across the merged
   package view, `ref=0x80801b4c`, size-`0x25a` rows with paired `+0x0c/+0x70`

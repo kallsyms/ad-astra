@@ -3744,3 +3744,78 @@ also shows those candidates are not the observed selected-character active
 quest runtime ID class. Do not treat `0x8bf7/0x8c09/0x9016` or
 `0x9270..0x9272`/`0x92c6..0x92c8` as working active quest IDs until a capture
 or live UI probe proves selected refs plus runtime rows for them.
+
+## Addendum: Known Rendered Quest Control Also Splits Package Raw Kinds From Runtime IDs
+
+Checked whether the active kind-table result above is a Black-Garden-only
+artifact by applying the same `0x80a5f178` lookup to known rendered
+`Nothing Left but the Fall` package rows.
+
+Command:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis .d1/runlogs \
+  --kind 0x0f5b --kind 0x1463 --kind 0x1493 --kind 0x14a0 \
+  --kind 0x1ba6 --kind 0x15e4 \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin
+```
+
+Result:
+
+```text
+0x80a60f5b/ref=0x80801806 -> raw kind 0x881e, public hash 0xbca036d5
+0x80a61463/ref=0x80801806 -> raw kind 0x8d26, public hash 0xec1801d1
+0x80a61493/ref=0x80801806 -> raw kind 0x8d56, public hash 0x2b978d53
+0x80a614a0/ref=0x80801806 -> raw kind 0x8d63, public hash 0xe75f54ac
+0x80a61ba6/ref=0x80801806 -> raw kind 0x93dd, public hash 0x91e0b931
+0x80a615e4/ref=0x80803484 -> not an active kind-table row
+```
+
+None of those package-side raw kinds appears as a durable runtime row:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x881e --kind 0x8d26 --kind 0x8d56 --kind 0x8d63 --kind 0x93dd
+```
+
+That command produced no rows.
+
+Widened support-mapping join:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --kind-min 0x8000 --kind-max 0x98ff \
+  --kind 0x881e --kind 0x8d26 --kind 0x8d56 --kind 0x8d63 --kind 0x93dd \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/nothing-left-idec-family-20260618 \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --pkg-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more
+```
+
+The table makes the split explicit:
+
+```text
+0x881e, 0x8bf7, 0x8c09, 0x8d63, 0x9016, 0x9271, 0x9272:
+  no selected refs, no runtime rows, no support-row evidence in the supplied corpus
+
+0x8d26, 0x8d56, 0x9270, 0x92c6, 0x92c7, 0x92c8, 0x93dd:
+  package/support-row evidence only; no selected refs or runtime rows
+
+0x98b5, 0x98ba, 0x98c1, 0x98f3:
+  selected refs, runtime rows, support rows, and flat 0x80aa9895 parent membership
+```
+
+Current interpretation: active kind table `0x80a5f178` maps quest package
+definition rows to raw item/investment kinds, but those are still not the
+selected-character active quest runtime IDs. This control makes the Black
+Garden result more general: even for a rendered known quest, package definition
+raw kinds are not what the Quest UI active-state rows use on BAP.

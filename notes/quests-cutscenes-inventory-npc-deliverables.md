@@ -282,6 +282,18 @@ dated `progress_logs/` entry.
   row carries title/description hashes `0x55f93db5`/`0x679f807e`. Treat
   `0x80aa94b7` as a package-local Black Garden support clue, not a proven
   runtime identity.
+- Added `tools/analyze_pkg_family_scan_csv.py` so the package-wide support
+  family result is reproducible from saved CSV artifacts. Running it over
+  `type10-size400-800-word1da.csv` with `--traffic-root captures/ps3/traffic`
+  reports the same 165 fixed-slot candidates across 29 packages, with
+  `runtime_kinds=0` and `selected_kinds=0`. This makes the global negative
+  explicit and keeps `0x94b7` classified as one member of a broad package-side
+  family set, not a unique Black Garden runtime selector.
+- The same CSV helper checked the nearby `ref=0x80801b4c`, size-`0x26a`,
+  paired `+0x0c/+0x80` variant. It produces only three package-side
+  candidates, including `0x80a6a557` near the Black Garden definition package
+  band, but again `runtime_kinds=0` and `selected_kinds=0` across the durable
+  BAP corpus. Treat this as another package-family clue, not a runtime bridge.
 - Live probe `.d1/runlogs/black-garden-tail1d4c-meta0-20260619/` rules out
   the simplest use of readable definition/index value `0x1d4c` as the BAP tail
   selector. The push

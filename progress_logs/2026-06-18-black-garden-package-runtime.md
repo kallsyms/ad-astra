@@ -3819,3 +3819,101 @@ definition rows to raw item/investment kinds, but those are still not the
 selected-character active quest runtime IDs. This control makes the Black
 Garden result more general: even for a rendered known quest, package definition
 raw kinds are not what the Quest UI active-state rows use on BAP.
+
+## Addendum: Reproducible Package-Wide 0x01da Family CSV Join
+
+Added `tools/analyze_pkg_family_scan_csv.py` to turn the saved package-wide
+family-word CSV scan into a reproducible support-candidate table and join the
+candidate low-word kinds against observed selected refs and runtime rows.
+
+Command:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --summary-only
+```
+
+Result:
+
+```text
+candidates=165 pkgs=29 sizes=0x25a:165 runtime_kinds=0 selected_kinds=0
+candidate_counts_by_pkg:
+  0x00ef: 1
+  0x0154: 1
+  0x01cf: 1
+  0x0250: 2
+  0x0261: 1
+  0x0265: 27
+  0x0268: 1
+  0x026d: 2
+  0x0270: 7
+  0x0271: 3
+  0x0272: 1
+  0x0277: 5
+  0x0284: 28
+  0x0292: 9
+  0x0295: 3
+  0x02af: 27
+  0x02b2: 1
+  0x030b: 2
+  0x0341: 1
+  0x0369: 1
+  0x0384: 1
+  0x03fa: 28
+  0x0496: 1
+  0x052e: 1
+  0x0538: 1
+  0x054f: 2
+  0x0561: 4
+  0x05c5: 2
+  0x05f9: 1
+```
+
+`--only-observed` prints no candidate rows, confirming that none of the 165
+low-word candidate kinds appears as a selected ref or 155-byte `0x0eb6ac38`
+runtime row anywhere under `captures/ps3/traffic`.
+
+A short candidate sample shows the old lead is just the one `ps3_globals_0154`
+member of this broader fixed-slot family:
+
+```text
+tag=0x809de691 pkg=0x00ef index=0x0691 kind=0xe691 ...
+tag=0x80aa94b7 pkg=0x0154 index=0x14b7 kind=0x94b7 ...
+tag=0x80b9fb3c pkg=0x01cf index=0x1b3c kind=0xfb3c ...
+```
+
+Current interpretation: paired `0x01da` words at support-row offsets
+`+0x0c/+0x70` are a package-side family classifier, not a runtime identity
+bridge. This weakens direct `0x94b7` Black Garden pushes further: it remains a
+local package clue, but no longer has global uniqueness even among rows with
+the exact same `0x80801b4c`/`0x25a` support shape.
+
+Checked the nearby paired-offset variant visible in the same CSV:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --size 0x26a --require-offset 0xc --require-offset 0x80 \
+  --traffic-root captures/ps3/traffic
+```
+
+Result:
+
+```text
+candidates=3 pkgs=3 sizes=0x26a:3 runtime_kinds=0 selected_kinds=0
+candidate_counts_by_pkg:
+  0x0135: 1
+  0x0156: 1
+  0x065b: 1
+candidates:
+  tag=0x80a6a557 pkg=0x0135 index=0x0557 kind=0xa557 ...
+  tag=0x80aac6eb pkg=0x0156 index=0x06eb kind=0xc6eb ...
+  tag=0x814b6ac1 pkg=0x065b index=0x0ac1 kind=0x6ac1 ...
+```
+
+The first row is close to the Black Garden definition-package band, so it is a
+reasonable package-side lead to record. It still has no selected-reference or
+runtime-row evidence, so it should not be tested as a live active quest ID
+without an additional materialization bridge.

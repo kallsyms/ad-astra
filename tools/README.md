@@ -485,6 +485,25 @@ Observed active `0x98xx` quest support rows resolve under flat parent
 `0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and
 derived tail candidate but no observed runtime rows or selected refs.
 
+`tools/analyze_pkg_family_scan_csv.py` summarizes package-wide raw family-word
+CSV scans, such as the Black Garden `0x01da` scan, and joins the resulting
+candidate low-word kinds against selected refs and runtime rows:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --summary-only
+```
+
+By default it filters for `ref=0x80801b4c`, size `0x25a`, and paired
+big-endian `+0x0c/+0x70` family hits. Use this before treating a family-word
+support row as a runtime selector: in the current Black Garden scan, the fixed
+`0x01da` shape produces 165 package-side candidates and none of their low-word
+kinds appears in the durable decrypted BAP corpus. Pass explicit
+`--size`/`--require-offset` values to check nearby support-row variants such as
+the `0x26a` rows with paired `+0x0c/+0x80` hits.
+
 For package-readable mapping rechecks, combine
 `tools/analyze_quest_definition_rows.py`,
 `tools/summarize_localized_query_hits.py`,

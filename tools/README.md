@@ -884,6 +884,13 @@ kind-`0x05` handler's `body+0x24` split. The Xander pre-offer rows decode as
 differences, including `body[0x0b] = 0x0b` before offer versus `0x07`
 post-accept.
 
+Pass `--elf /path/to/current/EBOOT.BIN` with `--decode-kind05-lookup` to also
+resolve that low index through the static table at `0x01898168`. In the
+current 1.24 ELF, the Xander pre-offer `index=0x82` table slot resolves to
+`0x01850ee0` with first descriptor entry `0x00e3e54c/0x01891798`; the
+post-accept ordinary branch `index=0x8a` resolves to `0x01850f20` with first
+descriptor entry `0x00e3ce00/0x01891798`.
+
 `tools/analyze_selected_account_materializers.py` lists and compares
 selected-account `0x09` kind-`0x0b` materializer rows. For Xander, compare the
 1701-byte offer-tail materializer against same-target ordinary controls:

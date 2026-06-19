@@ -26,12 +26,49 @@ from diff_bap_capture import (  # noqa: E402
     parse_time_hms,
     selected_account_envelope,
 )
+from elf_ppc_refs import parse_sections  # noqa: E402
+
+
+DEFAULT_KIND05_TABLE_VA = 0x01898168
 
 
 @dataclass(frozen=True)
 class StateRow:
     frame: Frame
     body: bytes
+
+
+@dataclass(frozen=True)
+class ElfLookup:
+    data: bytes
+    sections: tuple
+
+    def offset_for_va(self, va: int) -> int | None:
+        for section in self.sections:
+            if section.addr <= va < section.addr + section.size:
+                return section.offset + (va - section.addr)
+        return None
+
+    def read_u32(self, va: int) -> int | None:
+        offset = self.offset_for_va(va)
+        if offset is None or offset + 4 > len(self.data):
+            return None
+        return int.from_bytes(self.data[offset : offset + 4], "big")
+
+    def read_c_string(self, va: int, max_len: int = 96) -> str | None:
+        offset = self.offset_for_va(va)
+        if offset is None:
+            return None
+        raw = self.data[offset : min(len(self.data), offset + max_len)]
+        end = raw.find(b"\0")
+        if end < 0:
+            return None
+        text = raw[:end]
+        if not text:
+            return None
+        if any(byte < 0x20 or byte > 0x7e for byte in text):
+            return None
+        return text.decode("ascii", errors="replace")
 
 
 def parse_int(text: str) -> int:
@@ -146,7 +183,40 @@ def kind05_lookup_key(data: bytes, offset: int = 0x24) -> tuple[int, int, int, i
     return raw, group, index, group << 6
 
 
-def fmt_kind05_lookup(data: bytes) -> str:
+def load_elf_lookup(path: Path | None) -> ElfLookup | None:
+    if path is None:
+        return None
+    data = path.read_bytes()
+    return ElfLookup(data=data, sections=tuple(parse_sections(data)))
+
+
+def describe_kind05_static_index(
+    elf: ElfLookup | None,
+    table_va: int,
+    index: int,
+) -> str:
+    if elf is None:
+        return ""
+    entry_va = table_va + index * 4
+    value = elf.read_u32(entry_va)
+    if value is None:
+        return f":static=table[0x{index:x}]@0x{entry_va:08x}=unmapped"
+
+    text = elf.read_c_string(value)
+    if text is not None:
+        return f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}:name={text}"
+
+    first = elf.read_u32(value)
+    second = elf.read_u32(value + 4)
+    if first is not None and second is not None:
+        return (
+            f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}:"
+            f"first_entry=0x{first:08x}/0x{second:08x}"
+        )
+    return f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}"
+
+
+def fmt_kind05_lookup(data: bytes, elf: ElfLookup | None = None, table_va: int = DEFAULT_KIND05_TABLE_VA) -> str:
     decoded = kind05_lookup_key(data)
     if decoded is None:
         return "kind05_lookup24=-"
@@ -154,6 +224,7 @@ def fmt_kind05_lookup(data: bytes) -> str:
     return (
         f"kind05_lookup24=raw=0x{raw:08x}:"
         f"group=0x{group:x}:index=0x{index:x}:table_off=0x{table_offset:x}"
+        f"{describe_kind05_static_index(elf, table_va, index)}"
     )
 
 
@@ -203,7 +274,7 @@ def summarize_client_request(frame: Frame | None, row: StateRow) -> str:
     )
 
 
-def print_summary(rows: list[StateRow], args: argparse.Namespace) -> None:
+def print_summary(rows: list[StateRow], args: argparse.Namespace, elf: ElfLookup | None) -> None:
     print("lengths:")
     for length, count in sorted(Counter(len(row.body) for row in rows).items()):
         print(f"  len={length}: {count}")
@@ -215,7 +286,9 @@ def print_summary(rows: list[StateRow], args: argparse.Namespace) -> None:
     if args.kind == 0x05 or args.decode_kind05_lookup:
         print()
         print("kind05 lookup@0x24 groups:")
-        lookup_groups: Counter[str] = Counter(fmt_kind05_lookup(row.body) for row in rows)
+        lookup_groups: Counter[str] = Counter(
+            fmt_kind05_lookup(row.body, elf, args.kind05_table_va) for row in rows
+        )
         for value, count in lookup_groups.most_common():
             print(f"  {count:3d} {value}")
 
@@ -228,7 +301,7 @@ def iter_word_offsets(data: bytes, max_word_offset: int | None) -> range:
     return range(0, limit, 4)
 
 
-def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespace) -> None:
+def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespace, elf: ElfLookup | None) -> None:
     for row in rows:
         frame = row.frame
         line = (
@@ -247,7 +320,7 @@ def print_rows(rows: list[StateRow], frames: list[Frame], args: argparse.Namespa
             )
             line += " " + summarize_client_request(next_frame, row)
         if args.decode_kind05_lookup:
-            line += " " + fmt_kind05_lookup(row.body)
+            line += " " + fmt_kind05_lookup(row.body, elf, args.kind05_table_va)
         print(line)
         if args.show_words:
             chunks: list[str] = []
@@ -339,6 +412,17 @@ def main() -> int:
         help="append the current-ELF kind-0x05 body+0x24 group/index split",
     )
     parser.add_argument(
+        "--elf",
+        type=Path,
+        help="current 1.24 ELF/EBOOT for resolving --decode-kind05-lookup table entries",
+    )
+    parser.add_argument(
+        "--kind05-table-va",
+        type=parse_int,
+        default=DEFAULT_KIND05_TABLE_VA,
+        help="static descriptor table VA used by the kind-0x05 lookup decoder",
+    )
+    parser.add_argument(
         "--show-next-client",
         action="store_true",
         help="append the next same-connection selected-account client request after each row",
@@ -378,6 +462,7 @@ def main() -> int:
         args.max_word_offset = None
     if args.max_byte_offset == 0:
         args.max_byte_offset = None
+    elf = load_elf_lookup(args.elf)
 
     jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
     if not jsonl_paths:
@@ -389,10 +474,10 @@ def main() -> int:
         frames = load_frames(jsonl_path)
         rows = iter_state_rows(frames, args)
         print(f"{jsonl_path}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
-        print_summary(rows, args)
+        print_summary(rows, args, elf)
         if not args.summary_only:
             print()
-            print_rows(rows, frames, args)
+            print_rows(rows, frames, args, elf)
         if args.diff_by_offset:
             print_diff(rows, args.max_word_offset)
         if args.diff_by_byte:

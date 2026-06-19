@@ -2960,3 +2960,47 @@ delta already documented (`+0x10`, `+0x14`, `+0x28`, `+0x2c`, with `+0x04`
 and tail behaving like rolling/order fields). This does not complete the NPC
 affordance toggle deliverable because live field mutations and simple replay
 bundles still have not produced the visible Xander state.
+
+## Addendum: Kind-0x05 Static Table Decode
+
+Extended `tools/analyze_selected_account_state_rows.py --decode-kind05-lookup`
+with optional `--elf`, so the existing `body+0x24` split can also resolve the
+current-ELF static table entry used by the handler. This uses the table at
+`0x01898168`.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x50 \
+  --diff-by-offset --diff-by-byte --max-byte-offset 0x50 \
+  --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 --contains 20000082 \
+  --summary-only --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Focused result:
+
+```text
+frame 79542: raw=0x20000082 index=0x82 static=0x01898370 -> 0x01850ee0 first_entry=0x00e3e54c/0x01891798 -> long 0x15/c802 after 2225.2 ms
+frame 79684: raw=0x20000082 index=0x82 static=0x01898370 -> 0x01850ee0 first_entry=0x00e3e54c/0x01891798 -> long 0x15/c802 after 25.2 ms
+frame 84406: raw=0x2000008a index=0x8a static=0x01898390 -> 0x01850f20 first_entry=0x00e3ce00/0x01891798 -> ordinary 13-byte 0x15 after 4002.2 ms
+```
+
+Recursive corpus result: across decrypted BAP captures under
+`captures/ps3/traffic`, `--body-len 62 --contains 20000082` finds matching
+selected-account kind-`0x05` rows only in
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`, and
+only the same three pre-Xander rows. This tightens the row descriptor evidence
+for the Xander offer path, but the visible NPC affordance/toggle deliverable
+remains open because the one-word and packet-bundle live probes have not
+produced the visible Xander state.

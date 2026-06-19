@@ -4374,3 +4374,73 @@ while observed active runtime kinds `0x98b5`, `0x98ba`, `0x98c1`, and
 selected-character active quest runtime IDs the server must emit. Future Black
 Garden work should look for a materialization bridge or an active capture, not
 try package raw kinds as direct active quest IDs.
+
+## Addendum: Package CSV Parent-Group Join
+
+Extended `tools/analyze_pkg_family_scan_csv.py` with:
+
+- repeated `--parent-row-dir` to join saved package-wide CSV candidate kinds
+  against extracted support parent rows;
+- repeated `--mark-kind` to mark parent groups that contain observed active
+  quest controls;
+- `--only-parented` and `--only-parent-with-mark` filters for focused output.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_family_scan_csv.py
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --word 0x1da --any-ref --any-size --no-required-offsets --endian any \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x9775 \
+  --mark-kind 0x98c1 --mark-kind 0x98f3 --mark-kind 0x972c \
+  --mark-kind 0x9887 \
+  --summary-only
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --ref 0x80801b4c --size 0x25a --word 0x1da --endian be \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x9775 \
+  --mark-kind 0x98c1 --mark-kind 0x98f3 --mark-kind 0x972c \
+  --mark-kind 0x9887 \
+  --only-parent-with-mark --limit 20
+```
+
+Results:
+
+```text
+# Broad raw 0x01da scan
+candidates=456 pkgs=108 ... runtime_kinds=0 selected_kinds=0 parent_kinds=23 marked_parent_kinds=0
+
+# Fixed support-row filter
+candidates=165 pkgs=29 sizes=0x25a:165 runtime_kinds=0 selected_kinds=0 parent_kinds=2 marked_parent_kinds=0
+candidates:
+```
+
+Printing `--only-parented` confirms that `0x80aa94b7` still appears only in
+the `0x80aa94a3/ref=0x80801ab5` SEntityModel record group, with no marked
+active quest controls in that group:
+
+```text
+tag=0x80aa94b7 pkg=0x0154 index=0x14b7 kind=0x94b7
+  parent=record:0x80aa94a3/0x80801ab5(D1 SEntityModel/B51A8080):...:marks=-
+```
+
+Interpretation: broadening from the fixed Black Garden support lead to every
+saved package-wide `0x01da` candidate, then joining those candidates to the
+currently extracted parent-table rows, still finds no candidate that shares a
+parent group with observed active quest runtime controls
+`0x98b5/0x98ba/0x9775/0x98c1/0x98f3/0x972c/0x9887`. This closes the current
+"same parent group as an active quest control" route for the saved extracts;
+it does not solve the missing active Black Garden runtime ID.

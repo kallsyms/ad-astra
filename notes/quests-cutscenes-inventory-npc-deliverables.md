@@ -328,6 +328,18 @@ dated `progress_logs/` entry.
   another obvious low-word candidate route; the remaining Black Garden path is
   still an uncaptured materialization bridge or a true active-Black-Garden
   capture.
+- `tools/analyze_pkg_family_scan_csv.py` now also joins saved package-wide
+  CSV candidates to extracted support parent rows. Rechecking the broad
+  Black Garden `0x01da` scan against
+  `.d1/quest-analysis/support-parent-tables-20260618*` and the active
+  `0x80801b37` parent extracts finds `parent_kinds=23` but
+  `marked_parent_kinds=0` when marking observed active quest kinds
+  `0x98b5`, `0x98ba`, `0x9775`, `0x98c1`, `0x98f3`, `0x972c`, and
+  `0x9887`. The fixed `ref=0x80801b4c`, size-`0x25a`, `+0x0c/+0x70`
+  support-row filter has only two parented candidate kinds and still
+  `marked_parent_kinds=0`; `0x80aa94b7` remains only under the
+  `0x80801ab5` SEntityModel parent, not in an active quest-control parent
+  group.
 - Added `tools/analyze_pkg_scan_cooccurrence.py` to join saved package-wide
   scan CSVs by full row tag and package. Rechecking the fixed `0x01da`
   support candidates against the Black Garden title/description hash scans

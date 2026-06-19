@@ -620,6 +620,30 @@ still zero observed selected/runtime kinds. The saved `0x0474` scan similarly
 has 13 broad candidates and zero selected/runtime observations, with no
 `0x80801b4c` support-row candidates.
 
+The same helper can join those CSV candidates to extracted support parent rows
+and mark parent groups that also contain observed active quest kinds:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --word 0x1da --any-ref --any-size --no-required-offsets --endian any \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x9775 \
+  --mark-kind 0x98c1 --mark-kind 0x98f3 --mark-kind 0x972c \
+  --mark-kind 0x9887 \
+  --summary-only
+```
+
+Current result: broad `0x01da` candidates have `parent_kinds=23` but
+`marked_parent_kinds=0`; the fixed support-row filter has `parent_kinds=2`
+and `marked_parent_kinds=0`. `0x80aa94b7` still appears only under the
+`0x80801ab5` SEntityModel parent group, not in a parent group with the active
+quest controls.
+
 `tools/analyze_pkg_scan_cooccurrence.py` joins package-wide scan CSVs by full
 row tag and package. Use it to test whether a filtered support-family candidate
 set co-occurs with title/hash rows before treating a package clue as a readable

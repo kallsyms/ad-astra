@@ -2032,3 +2032,72 @@ same pattern appears around ordinary acquisitions before any equip/apply
 action. The best current packet model remains acquisition bundle plus optional
 `0x0193` equip/apply; the persistent inventory shimmer/new bit remains
 unidentified.
+
+## Addendum: Expanded Current-ELF Reward Action Table And `0x0196`
+
+Updated `tools/analyze_item_action_dispatch.py` to cover the full current
+boot-ELF `cui::c_item_progression_reward_item_container` action table instead
+of only cases `5..7`.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+python3 tools/find_inventory_seen_candidates.py captures/ps3/traffic \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 \
+  --suspicious-only
+```
+
+The clean installed boot ELF still matches SHA-256
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`.
+The expanded table maps action codes:
+
+```text
+0 -> 0x0385
+1 -> 0x0387
+2 -> 0x0389
+3/4 -> 0x0192
+5 -> 0x0193
+6 -> 0x0194
+7 -> 0x0195
+8/9/11/12 -> 0x0196
+10 -> 0x0388
+13/14 -> 0x0709
+```
+
+Corpus token summary:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+The six `0x0196` packets all come from `20260616-161919`:
+
+```text
+16:28:41.362 ctx=125 payload=0196b000000cead2057b4c5ac000000100
+16:36:47.211 ctx=254 payload=0196b000000cead8cfe2cc5b4000000100
+16:43:32.113 ctx=514 payload=0196b000000cead8c32f4c5bc000000100
+17:05:11.201 ctx=874 payload=0196b000000ceacdd9d14c5c4000000100
+17:15:57.979 ctx=1123 payload=0196b000000cead55657cc5cc000000100
+17:17:15.991 ctx=1145 payload=0196b000000cead8c921cc5d4000000100
+```
+
+Each response is a compact `00c8 0196` acknowledgement plus a p4
+`0xeb4b8439/0x200000000ef35ec8` selected-character summary row. The first
+response summary has body length `224`; the other five have body length `207`.
+None includes a `0x0eb6ac38` runtime item row, and
+`summarize_selected_refs.py --raw-scan-runtime-keys` finds no selected-reference
+runtime-key hits in those response contexts.
+
+Interpretation: `0x0196` is a real observed neighbor in the reward/progression
+item-container table, but the primary-capture timestamps put it after quest
+tracking/reward/accept moments and its server response is selected-summary
+only. It is not a persistent per-item hover/new/shimmer clear in current
+evidence. The open inventory proof remains unchanged: find the persistent
+new/shimmer field or get a live UI-visible toggle.

@@ -990,8 +990,10 @@ Add `--token-summary` to also count selected generated request tokens across
 the same input set. By default it summarizes the item-family neighborhood
 `0x0192..0x0195`; pass `--summary-token 0xNNNN` to choose a different token
 set. The current root-level corpus run reports `0x0192=3`, `0x0193=17`,
-`0x0194=0`, and `0x0195=7`, making the absence of durable `0x0194` packets
-directly reproducible.
+`0x0194=0`, `0x0195=7`, `0x0196=6`, `0x0389=0`, and `0x0709=0` when the
+expanded current-ELF reward/action table tokens are requested, making the
+absence of durable `0x0194`, `0x0389`, and `0x0709` packets directly
+reproducible.
 
 Add `--scan-kind-payloads` when checking whether later client packets contain
 the created row's compact kind without carrying the runtime key. For focused
@@ -1022,8 +1024,9 @@ python3 tools/analyze_item_action_dispatch.py
 
 It checks the installed RPCS3 `EBOOT.BIN` hash, the
 `cui::c_item_progression_reward_item_container` string at `0x0133ec0c`, the
-`row+0x64` switch key, and the case `5`/`6`/`7` mappings to
-`0x0193`/`0x0194`/`0x0195`. It also prints the nearby
+`row+0x64` switch key, and the case `0..14` mappings to
+`0x0385`, `0x0387`, `0x0389`, `0x0192`, `0x0193`, `0x0194`, `0x0195`,
+`0x0196`, `0x0388`, and `0x0709`. It also prints the nearby
 `cui::c_investment_item_widget` and
 `c_cui_loot_pickup_item_server_message_component` enum/display tables so those
 UI-only state tables are not mistaken for generated item requests.
@@ -1035,6 +1038,10 @@ dispatcher uses row action code `5` (`row+0x64`) for observed
 `0x0194` wrapper, which appears to serialize `0x0194 <runtime-key> 00`. The
 progression/reward item-container component string means this is not yet a
 plain hover/seen-clear candidate without packet or UI proof.
+The observed neighbor `0x0196` is not a shimmer clear in current evidence: the
+six durable primary-capture examples use 17-byte non-runtime-item-key bodies
+and are followed only by compact acknowledgements plus `0xeb4b8439`
+selected-summary rows.
 `tools/rpcs3_rsp_probe.py` probe `generated-request-builder-v124` now includes
 the `0x0192..0x0195` token load/submit breakpoints plus the action-code
 `5`/`6` wrapper callsites.

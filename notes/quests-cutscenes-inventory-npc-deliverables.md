@@ -1455,10 +1455,11 @@ dated `progress_logs/` entry.
   `captures/ps3/traffic --suspicious-only` invocation; the exact command is in
   the inventory progress log.
 - The same scanner now has `--token-summary` for generated request-token
-  counts. The root-level durable corpus summary is `0x0192=3[len=17:3]`,
-  `0x0193=17[len=11:17]`, `0x0194=0`, and `0x0195=7[len=19:7]`, so the
-  absence of `0x0194` is a direct scanner result rather than a one-off static
-  or focused-window observation.
+  counts. The root-level durable corpus summary for the item/reward
+  neighborhood is `0x0192=3[len=17:3]`, `0x0193=17[len=11:17]`,
+  `0x0194=0`, `0x0195=7[len=19:7]`, `0x0196=6[len=17:6]`, `0x0389=0`,
+  and `0x0709=0`. This makes the absence of `0x0194` a direct scanner result
+  rather than a one-off static or focused-window observation.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static
@@ -1480,6 +1481,17 @@ dated `progress_logs/` entry.
   negative for `0x0194` as an ordinary hover/inspect seen-clear path; keep it
   as an unobserved progression/reward-container action until a capture emits
   it.
+- Expanded current-boot-ELF static checking covers the whole
+  `cui::c_item_progression_reward_item_container` action table: cases
+  `0..14` map to generated tokens `0x0385`, `0x0387`, `0x0389`, `0x0192`,
+  `0x0193`, `0x0194`, `0x0195`, `0x0196`, `0x0388`, and `0x0709`.
+  The newly rechecked observed neighbor `0x0196` appears six times in
+  `20260616-161919` with 17-byte bodies and compact acknowledgements. Its
+  server side only pushes `0xeb4b8439/0x200000000ef35ec8` selected-summary
+  rows of length `207` or `224`, with no runtime item row and no selected
+  item-key mutation. Its timestamps cluster after quest tracking/reward/accept
+  moments, so treat it as reward/progression acknowledgement state, not as a
+  persistent per-item new/shimmer clear.
 - A live `0x0194` RSP follow-up was invalid. The probe armed only the current
   item-family breakpoints and item action-code `5`/`6` callsites, but RPCS3
   closed the GDB/RSP connection immediately after continue and exited with SPU

@@ -39,6 +39,12 @@ TOKEN_LOADS = {
     0x0193: 0x00471CA4,
     0x0194: 0x00471F0C,
     0x0195: 0x00472048,
+    0x0196: 0x00472180,
+    0x0385: 0x00472F90,
+    0x0387: 0x00473348,
+    0x0388: 0x004730D8,
+    0x0389: 0x0047320C,
+    0x0709: 0x00472C34,
 }
 
 
@@ -53,9 +59,21 @@ class ActionCase:
 
 
 ACTION_CASES = [
+    ActionCase(0, 0x007E13C8, 0x00472F50, 0x0385, 0x007E148C, "observed Eververse/vendor purchase action"),
+    ActionCase(1, 0x007E1544, 0x00473304, 0x0387, 0x007E1594, "unobserved adjacent reward-container action"),
+    ActionCase(2, 0x007E15A0, 0x004731D0, 0x0389, 0x007E162C, "unobserved adjacent reward-container action"),
+    ActionCase(3, 0x007E1638, 0x00471D9C, 0x0192, 0x007E1660, "observed reward package use/acquisition action"),
+    ActionCase(4, 0x007E1638, 0x00471D9C, 0x0192, 0x007E1660, "same reward package use/acquisition branch as action code 3"),
     ActionCase(5, 0x007E166C, 0x00471C6C, 0x0193, 0x007E167C, "observed equip/apply item-key action"),
     ActionCase(6, 0x007E1688, 0x00471ED4, 0x0194, 0x007E1698, "unobserved adjacent item-key action"),
     ActionCase(7, 0x007E16A4, 0x00472004, 0x0195, 0x007E16D4, "observed item/container claim or transfer family"),
+    ActionCase(8, 0x007E16E0, 0x00472140, 0x0196, 0x007E1754, "observed reward/progression acknowledgement action"),
+    ActionCase(9, 0x007E16E0, 0x00472140, 0x0196, 0x007E1754, "same reward/progression acknowledgement branch as action code 8"),
+    ActionCase(10, 0x007E1760, 0x00473088, 0x0388, 0x007E17A4, "observed vendor/quest/reward acceptance action"),
+    ActionCase(11, 0x007E16E0, 0x00472140, 0x0196, 0x007E1754, "same reward/progression acknowledgement branch as action code 8"),
+    ActionCase(12, 0x007E16E0, 0x00472140, 0x0196, 0x007E1754, "same reward/progression acknowledgement branch as action code 8"),
+    ActionCase(13, 0x007E17AC, 0x00472BF8, 0x0709, 0x007E17E4, "unobserved adjacent reward-container action"),
+    ActionCase(14, 0x007E17B0, 0x00472BF8, 0x0709, 0x007E17E4, "same adjacent reward-container branch as action code 13"),
 ]
 
 
@@ -148,7 +166,7 @@ def main() -> int:
         "--dump-table-cases",
         nargs="*",
         type=parse_int,
-        default=[5, 6, 7],
+        default=list(range(15)),
         help="jump-table action codes to print",
     )
     args = parser.parse_args()
@@ -190,7 +208,7 @@ def main() -> int:
             failures += 1
 
     print("action_cases:")
-    wrapper_callers_by_token: dict[int, list[int]] = {}
+    wrapper_callers_by_token: dict[int, set[int]] = {}
     for action in ACTION_CASES:
         table_entry = read_u32(data, sections, JUMP_TABLE + action.code * 4)
         entry_ok = table_entry == action.entry
@@ -213,23 +231,23 @@ def main() -> int:
             f"branches to wrapper 0x{action.wrapper:08x} token 0x{action.token:04x}"
         )
         callers = sorted(source for source, _link, _absolute, _word, _name in wrapper_hits)
-        wrapper_callers_by_token[action.token] = callers
+        wrapper_callers_by_token.setdefault(action.token, set()).update(callers)
         print(f"       callers: {format_addrs(callers)}")
         print(f"       meaning: {action.meaning}")
 
     print("wrapper_callers_outside_action_table:")
-    for action in ACTION_CASES:
-        callers = wrapper_callers_by_token.get(action.token, [])
+    for token in sorted(wrapper_callers_by_token):
+        callers = sorted(wrapper_callers_by_token[token])
         outside = [source for source in callers if source not in ACTION_CASE_CALLSITES]
-        print(f"  token 0x{action.token:04x}: {format_addrs(outside)}")
+        print(f"  token 0x{token:04x}: {format_addrs(outside)}")
 
     submit_hits = find_branch_hits(data, sections, SUBMIT_HELPER)
     interesting_submits = [
         source
         for source, _link, _absolute, _word, _name in submit_hits
-        if 0x00471B00 <= source <= 0x00472100
+        if 0x00471000 <= source <= 0x00473850
     ]
-    print("item-family submit-helper callsites: " + ", ".join(f"0x{source:08x}" for source in interesting_submits))
+    print("reward/action-family submit-helper callsites: " + ", ".join(f"0x{source:08x}" for source in interesting_submits))
 
     print("nearby_ui_state_tables:")
     investment_widget = read_cstr(data, sections, INVESTMENT_WIDGET_STRING)
@@ -244,9 +262,10 @@ def main() -> int:
     print(
         "  action code 6 is a real item-action dispatcher branch to token 0x0194, "
         "but the nearby component string is a progression reward item container. "
-        "Token 0x0193 also has a direct caller outside this action table, while "
-        "0x0194 currently does not. Without a captured 0x0194 request or UI proof, "
-        "this is not a proven ordinary hover/seen-clear path."
+        "The table also covers observed reward/acquisition/progression tokens "
+        "0x0192, 0x0195, 0x0196, 0x0385, and 0x0388 plus unobserved neighbors. "
+        "Without a captured 0x0194 request or UI proof, 0x0194 is not a proven "
+        "ordinary hover/seen-clear path."
     )
 
     return 1 if failures else 0

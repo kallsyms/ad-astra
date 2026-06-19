@@ -447,6 +447,7 @@ shape but not yet decoded enough for structured generation:
 | `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
 | `0x0194` | Current v1.24 item-action dispatcher maps action code `6` at row `+0x64` to this wrapper, adjacent to action code `5` -> observed `0x0193 <runtime-key> 00`. Static wrapper shape appears to be `0x0194 <runtime-key> 00`, but the jump table sits after `cui::c_item_progression_reward_item_container`; unlike `0x0193`, no direct caller outside that action table is currently known. Treat it as a progression/reward item-container action candidate rather than a proven ordinary hover/seen clear. No durable decrypted capture currently sends this token. |
 | `0x0195` | Generic item/container transfer, claim, or receive completion. Vault examples in `20260609-154432` use `u16 token`, `u16 transfer_op`, `u64 item_key`, `7-byte tail`; a postmaster claim in `20260604-192149` uses the same token with a zero item-key slot. Paired server rows update p4 `b5df2907`/`eb4b8439` container state. |
+| `0x0196` | Observed six times in `20260616-161919` as a 17-byte reward/progression acknowledgement body, usually after quest tracking, reward, or accept moments. Responses are compact `00c8 0196` acknowledgements plus a p4 `0xeb4b8439` selected-character summary row (`len=207` or `224`); no `0x0eb6ac38` runtime item row or selected-reference item key is updated. Static current-ELF action codes `8`, `9`, `11`, and `12` in the progression reward item-container table branch here. Treat this as a reward/progression summary action, not a per-item hover/seen clear. |
 | `0x0259` | June 16 Eververse/vendor-style creation path; observed as a 19-byte generated request that creates selected-character item rows and sometimes `b5df2907` account/container deltas. |
 | `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
 | `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
@@ -455,6 +456,8 @@ shape but not yet decoded enough for structured generation:
 | `0x0385` | Eververse/vendor purchase path; creates item rows. |
 | `0x0387` | Static v1.24 generated-request wrapper exists, but no durable decrypted capture currently sends this token. |
 | `0x0388` | Vendor/quest/reward acceptance path; creates and tombstones item rows. |
+| `0x0389` | Static current-ELF progression reward item-container action code `2`; no durable decrypted capture currently sends this token. |
+| `0x0709` | Static current-ELF progression reward item-container action codes `13`/`14`; no durable decrypted capture currently sends this token. |
 
 Static anchors in the v1.24 ELF:
 
@@ -463,11 +466,14 @@ Static anchors in the v1.24 ELF:
   around `0x00471d3c`, then submits the generated request.
 - Current boot-ELF item-action table: component string
   `cui::c_item_progression_reward_item_container` at `0x0133ec0c`, jump table
-  at `0x0133ec40`, switch key `lwz r7,0x64(r27)` at `0x007e1394`, case `5`
-  -> `0x0193`, case `6` -> `0x0194`, and case `7` -> `0x0195`. Reproduce
-  with `python3 tools/analyze_item_action_dispatch.py`. The same script now
-  reports wrapper callers outside that action table: `0x0193` has extra caller
-  `0x007755d4`, while `0x0194` and `0x0195` currently have none.
+  at `0x0133ec40`, switch key `lwz r7,0x64(r27)` at `0x007e1394`. The table
+  maps case `0` -> `0x0385`, `1` -> `0x0387`, `2` -> `0x0389`, `3`/`4` ->
+  `0x0192`, `5` -> `0x0193`, `6` -> `0x0194`, `7` -> `0x0195`, `8`/`9`/`11`/`12`
+  -> `0x0196`, `10` -> `0x0388`, and `13`/`14` -> `0x0709`. Reproduce with
+  `python3 tools/analyze_item_action_dispatch.py`. The same script reports
+  wrapper callers outside that action table: `0x0193` has extra caller
+  `0x007755d4`, `0x0196` has `0x008537dc`, `0x0388` has `0x007fae48`,
+  `0x0709` has `0x0077acc8`, while `0x0194` still has none.
 - `0x01f8` wrapper loads token `0x01f8` at runtime `0x00472420`; captured
   bodies carry the selected character row key.
 - `0x01f9` wrapper around runtime `0x00472e0c`: loads token `0x01f9` at

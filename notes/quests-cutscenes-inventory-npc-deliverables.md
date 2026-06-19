@@ -310,6 +310,18 @@ dated `progress_logs/` entry.
   further rules out repeating direct `0x94b7/0x188f` pushes as Black Garden
   proof; keep `0x80aa94b7` only as package-side support evidence until a
   materialization bridge or active Black Garden capture is found.
+- The current observed active-quest runtime table is now reproducible with
+  `tools/analyze_quest_support_mapping.py` over the 22 durable captures plus
+  extracted support/parent rows. It maps the known selected/runtime kinds to
+  readable labels and packet evidence as follows: `0x972c = Bounty Hunter /
+  Complete a Bounty`, `0x9775 = Patrols 101 / A Lay of the Land`,
+  `0x97c2 = Path of the Striker / Slay Enemies`, `0x9887 = Against the Hive /
+  The Dark Beyond`, `0x98b5/0x98ba = Nothing Left but the Fall / The Last
+  Array`, and `0x98c1 = Legend of the Titan / Front Lines`. The table also
+  keeps `0x975b`, `0x9773`, `0x98b9`, and `0x98f3` as observed but not fully
+  readable-name-proven active rows. This improves the observed-ID mapping, but
+  the deliverable remains open because no selected/runtime row is proven for
+  `The Black Garden`.
 - A package-wide Docker/Oodle scan corrects the scope of that exclusivity:
   fixed-slot `0x01da` support rows are not globally unique. Across the merged
   package view, `ref=0x80801b4c`, size-`0x25a` rows with paired `+0x0c/+0x70`

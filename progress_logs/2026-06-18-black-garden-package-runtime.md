@@ -4505,3 +4505,59 @@ materialize item-like/Jade Rabbit content and further weakens the direct
 `0x80aa94b7/ref=0x80801b4c` as package-side Black Garden support evidence,
 but do not treat raw `0x94b7` as the selected-character Black Garden runtime
 kind without a materialization bridge or an active Black Garden capture.
+
+## Addendum: Observed Active-Quest Runtime Mapping Table
+
+Re-ran the active support/runtime join for the current observed quest-like
+runtime kinds:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --kind 0x94b7 --kind 0x972c --kind 0x975b --kind 0x9773 \
+  --kind 0x9775 --kind 0x97c2 --kind 0x9887 --kind 0x98b5 \
+  --kind 0x98b9 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind-min 0x9400 --kind-max 0x98ff
+```
+
+Focused result:
+
+```text
+0x94b7 Black Garden package candidate; live-negative/Jade Rabbit
+  selected_refs=- runtime_rows=- support=0x80aa94b7/ref=0x80801b4c parent=0x80aa94a3/ref=0x80801ab5
+0x972c Bounty Hunter / Complete a Bounty
+  selected_refs=ctx697 slot282 meta1,92,- plus full snapshot runtime_rows=2 tails=0x0d93
+0x975b initial selected snapshot quest-like unknown
+  selected_refs=raw initial rows runtime_rows=10 tails=0x0f43
+0x9773 initial selected snapshot quest-like unknown
+  selected_refs=raw initial rows runtime_rows=10 tails=0x1003 support=0x80aa9773/ref=0x80801b4c
+0x9775 Patrols 101 / A Lay of the Land
+  selected_refs=ctx731 slot279 meta-,95,- plus full snapshot runtime_rows=2 tails=0x1013
+0x97c2 Path of the Striker / Slay Enemies
+  selected_refs=ctx729 slot281 meta-,94,- plus full snapshot runtime_rows=2 tails=0x129b
+0x9887 Against the Hive / The Dark Beyond
+  selected_refs=ctx735 slot284 meta1,99,- plus full snapshot runtime_rows=2 tails=0x1974
+0x98b5 Nothing Left but the Fall progression row
+  selected_refs=ctx24 slot278 meta-,61,- runtime_rows=1 tails=0x1b3b support=0x80aa98b5 parent=0x80aa9895
+0x98b9 observed transient slot-278 quest-like row before 0x98ba
+  selected_refs=ctx733 slot278 meta-,97,0 runtime_rows=1 tails=0x1b63 support=0x80aa98b9 parent=0x80aa9895
+0x98ba Nothing Left but the Fall / The Last Array
+  selected_refs=ctx748 slot278 meta-,100,0 plus full snapshot runtime_rows=2 tails=0x1b6b support=0x80aa98ba parent=0x80aa9895
+0x98c1 Legend of the Titan / Front Lines
+  selected_refs=ctx607 slot280 meta-,90,- plus full snapshot runtime_rows=2 tails=0x1ba3 support=0x80aa98c1 parent=0x80aa9895
+0x98f3 observed high-slot unknown; not proven Black Garden
+  selected_refs=ctx726 slot283 meta1,93,- plus full snapshot runtime_rows=2 tails=0x1d8b support=0x80aa98f3 parent=0x80aa9895
+```
+
+Interpretation: the active runtime side is clearer for observed quests than it
+is for Black Garden. The readable mapping for several active runtime kinds is
+supported by selected-reference/runtime observations and, for the `0x98xx`
+band, active parent membership under `0x80aa9895/ref=0x80801b37`. Black Garden
+still lacks the required selected/runtime observation; its package support lead
+remains `0x80aa94b7`, while direct low-word `0x94b7` is now both unobserved in
+retail active state and contaminated by active item-kind resolution.

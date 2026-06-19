@@ -241,6 +241,23 @@ python3 tools/analyze_xander_offer_state_delta.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
 ```
 
+Use `--traffic-root captures/ps3/traffic` to confirm whether the Xander
+selector suffix appears anywhere else in the durable corpus. Add
+`--same-class-report` with explicit class offsets to show all same-shape
+predecessor rows and the client branch that follows each one:
+
+```sh
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --class-word-offset 0x08 --class-word-offset 0x0c \
+  --class-word-offset 0x24 \
+  --same-class-report --same-class-next-window 0.5
+```
+
+For the current Xander capture this reports only two same-shape rows:
+frame `79542`, which is followed by an ordinary `0x0f` poll, and frame
+`79684`, which is followed by the unique `0x15/c802` offer selector.
+
 `tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
 32-bit row/tag references. Use it to test whether a package-row corpus embeds a
 known quest/title family or activity anchor before treating a package-side ID as

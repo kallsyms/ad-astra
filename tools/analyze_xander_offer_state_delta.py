@@ -47,6 +47,21 @@ def sha8(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()[:8]
 
 
+def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        if path not in seen:
+            seen.add(path)
+            out.append(path)
+    for root in traffic_roots:
+        for path in sorted(root.rglob("decrypted_bap.jsonl")):
+            if path not in seen:
+                seen.add(path)
+                out.append(path)
+    return out
+
+
 def word_at(data: bytes, offset: int) -> str:
     if offset + 4 <= len(data):
         return f"0x{int.from_bytes(data[offset:offset + 4], 'big'):08x}"
@@ -91,6 +106,31 @@ def find_following_server(frames: list[Frame], request: Frame, kind: int, lookah
     return None
 
 
+def next_client_request(
+    frames: list[Frame],
+    row: Frame,
+    window_seconds: float,
+    kind_filter: int | None,
+) -> Frame | None:
+    if row.frame_ts is None:
+        return None
+    for frame in frames:
+        if frame.frame_ts is None or frame.frame_ts <= row.frame_ts:
+            continue
+        if frame.frame_ts - row.frame_ts > window_seconds:
+            return None
+        if frame.conn_index != row.conn_index:
+            continue
+        if frame.direction != "client_to_server" or frame.id != 0x08:
+            continue
+        env = selected_account_envelope(frame)
+        if env is None:
+            continue
+        if kind_filter is not None and env.kind != kind_filter:
+            continue
+        return frame
+
+
 def same_class(a: Frame, b: Frame, offsets: tuple[int, ...]) -> bool:
     aenv = selected_account_envelope(a)
     benv = selected_account_envelope(b)
@@ -99,6 +139,24 @@ def same_class(a: Frame, b: Frame, offsets: tuple[int, ...]) -> bool:
     if aenv.kind != benv.kind or len(aenv.body) != len(benv.body):
         return False
     return all(word_at(aenv.body, offset) == word_at(benv.body, offset) for offset in offsets)
+
+
+def same_class_rows(frames: list[Frame], focus_previous: Frame, offsets: tuple[int, ...]) -> list[Frame]:
+    rows: list[Frame] = []
+    focus_env = selected_account_envelope(focus_previous)
+    if focus_env is None:
+        return rows
+    for frame in frames:
+        if frame.direction != "server_to_client" or frame.id != 0x09:
+            continue
+        env = selected_account_envelope(frame)
+        if env is None:
+            continue
+        if env.kind != focus_env.kind or len(env.body) != len(focus_env.body):
+            continue
+        if same_class(frame, focus_previous, offsets):
+            rows.append(frame)
+    return rows
 
 
 def find_control(frames: list[Frame], focus_previous: Frame, offsets: tuple[int, ...]) -> Frame | None:
@@ -154,6 +212,56 @@ def describe_frame(frame: Frame | None, label: str) -> None:
     )
 
 
+def describe_client_branch(frame: Frame | None, row: Frame) -> str:
+    if frame is None:
+        return "next_client=-"
+    env = selected_account_envelope(frame)
+    if env is None:
+        return "next_client=not-selected-account"
+    delta_ms = "-"
+    if frame.frame_ts is not None and row.frame_ts is not None:
+        delta_ms = f"{(frame.frame_ts - row.frame_ts) * 1000:.1f}ms"
+    return (
+        f"next_client=+{delta_ms}:fo{frame.frame_order}:ctx{frame.context}:"
+        f"kind=0x{env.kind:02x}:body_len={len(env.body)}:"
+        f"trailer={env.trailer.hex() or '-'}:suffix={env.body[-12:].hex() if len(env.body) >= 12 else env.body.hex()}"
+    )
+
+
+def print_same_class_rows(
+    frames: list[Frame],
+    focus: Focus,
+    offsets: tuple[int, ...],
+    window_seconds: float,
+    kind_filter: int | None,
+) -> None:
+    rows = same_class_rows(frames, focus.previous, offsets)
+    print(
+        "same_class_rows: "
+        f"count={len(rows)} offsets={','.join(f'0x{offset:x}' for offset in offsets)}"
+    )
+    for row in rows:
+        env = selected_account_envelope(row)
+        if env is None:
+            continue
+        next_frame = next_client_request(frames, row, window_seconds, kind_filter)
+        marker = ""
+        if row is focus.previous:
+            marker = " focus_previous"
+        elif focus.control is not None and row is focus.control:
+            marker = " same_class_control"
+        print(
+            f"  {frame_clock(row)} conn={row.conn_index} fo={row.frame_order} "
+            f"ctx={row.context} sha={sha8(env.body)} "
+            f"w04={word_at(env.body, 0x04)} w08={word_at(env.body, 0x08)} "
+            f"w0c={word_at(env.body, 0x0c)} w10={word_at(env.body, 0x10)} "
+            f"w14={word_at(env.body, 0x14)} w24={word_at(env.body, 0x24)} "
+            f"w28={word_at(env.body, 0x28)} w2c={word_at(env.body, 0x2c)} "
+            f"tail12={env.body[-12:].hex() if len(env.body) >= 12 else env.body.hex()} "
+            f"{describe_client_branch(next_frame, row)}{marker}"
+        )
+
+
 def print_word_diff(control: Frame, focus: Frame, max_offset: int | None) -> None:
     control_env = selected_account_envelope(control)
     focus_env = selected_account_envelope(focus)
@@ -192,7 +300,8 @@ def print_byte_diff(control: Frame, focus: Frame, max_offset: int | None) -> Non
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("jsonl", nargs="*", type=Path)
+    parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--selector-suffix", default=DEFAULT_SELECTOR_SUFFIX)
     parser.add_argument("--request-kind", type=parse_int, default=0x15)
     parser.add_argument("--previous-kind", type=parse_int, default=0x05)
@@ -203,27 +312,60 @@ def main() -> int:
         "--class-word-offset",
         action="append",
         type=parse_int,
-        default=[0x08, 0x0C],
+        default=None,
         help="word offsets that define same-class prior control rows",
     )
     parser.add_argument("--max-diff-offset", type=parse_int, default=0x80, help="0 means full body")
+    parser.add_argument(
+        "--same-class-report",
+        action="store_true",
+        help="list all same-class rows and their next client branch for each focus",
+    )
+    parser.add_argument(
+        "--same-class-next-window",
+        type=float,
+        default=0.5,
+        help="seconds after each same-class row to search for --same-class-report",
+    )
+    parser.add_argument(
+        "--same-class-next-kind",
+        type=parse_int,
+        help="only report a following client request of this selected-account kind",
+    )
     args = parser.parse_args()
     max_diff_offset = None if args.max_diff_offset == 0 else args.max_diff_offset
+    if args.class_word_offset is None:
+        args.class_word_offset = [0x08, 0x0C]
 
     selector_suffix = bytes.fromhex(args.selector_suffix)
-    frames = load_frames(args.jsonl)
-    focuses = find_focuses(frames, selector_suffix, args)
-    print(f"{args.jsonl}: selector_suffix={selector_suffix.hex()} focuses={len(focuses)}")
-    for index, focus in enumerate(focuses, 1):
-        print()
-        print(f"focus {index}:")
-        describe_frame(focus.request, "request")
-        describe_frame(focus.previous, "previous_state")
-        describe_frame(focus.control, "same_class_control")
-        describe_frame(focus.response, "following_materializer")
-        if focus.control is not None:
-            print_word_diff(focus.control, focus.previous, max_diff_offset)
-            print_byte_diff(focus.control, focus.previous, max_diff_offset)
+    jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not jsonl_paths:
+        parser.error("provide at least one jsonl path or --traffic-root")
+
+    for path_index, jsonl_path in enumerate(jsonl_paths):
+        if path_index:
+            print()
+        frames = load_frames(jsonl_path)
+        focuses = find_focuses(frames, selector_suffix, args)
+        print(f"{jsonl_path}: selector_suffix={selector_suffix.hex()} focuses={len(focuses)}")
+        for index, focus in enumerate(focuses, 1):
+            print()
+            print(f"focus {index}:")
+            describe_frame(focus.request, "request")
+            describe_frame(focus.previous, "previous_state")
+            describe_frame(focus.control, "same_class_control")
+            describe_frame(focus.response, "following_materializer")
+            if focus.control is not None:
+                print_word_diff(focus.control, focus.previous, max_diff_offset)
+                print_byte_diff(focus.control, focus.previous, max_diff_offset)
+            if args.same_class_report:
+                print_same_class_rows(
+                    frames,
+                    focus,
+                    tuple(args.class_word_offset),
+                    args.same_class_next_window,
+                    args.same_class_next_kind,
+                )
     return 0
 
 

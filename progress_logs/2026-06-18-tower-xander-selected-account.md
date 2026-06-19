@@ -2911,3 +2911,52 @@ unrelated longer state rows, and their materializers use the other target
 families already documented (`aa00408e/4ee2bfff` or
 `ac00811c/9dc57fff`). This strengthens frame `79684` as the row-level Xander
 offer boundary, but it is still not a visible NPC-affordance toggle proof.
+
+## Addendum: Focused Xander Analyzer Corpus Mode
+
+Extended `tools/analyze_xander_offer_state_delta.py` so it accepts multiple
+JSONL files or `--traffic-root`, and so it can print all same-class state rows
+with the following client selected-account branch. This folds the prior
+one-off corpus and same-shape checks into the Xander-focused tool.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_xander_offer_state_delta.py
+python3 tools/analyze_xander_offer_state_delta.py \
+  --traffic-root captures/ps3/traffic \
+  --max-diff-offset 0x40
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --class-word-offset 0x08 --class-word-offset 0x0c \
+  --class-word-offset 0x24 \
+  --same-class-report --same-class-next-window 0.5 \
+  --max-diff-offset 0x40
+```
+
+The recursive run finds the Xander selector suffix
+`000000c80200000000000000` only in
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`. The
+focus is still:
+
+```text
+request:        17:13:04.286 fo=79687 kind=0x15 suffix=000000c80200000000000000
+previous_state: 17:13:04.261 fo=79684 kind=0x05 len=62 sha=bedcd8fe
+materializer:   17:13:04.448 fo=79696 kind=0x0b len=1701 sha=8519d66a
+```
+
+With class offsets `+0x08`, `+0x0c`, and `+0x24`, the same-class report has
+exactly two rows:
+
+```text
+17:13:02.061 fo=79542 sha=5bca814b w10=0x0d082270 w14=0x000000fb w28=0x82100000 w2c=0x20ca0575 next_client=0x0f poll
+17:13:04.261 fo=79684 sha=bedcd8fe w10=0x0d081270 w14=0x000000ff w28=0xc2100000 w2c=0x20da0575 next_client=0x15/c802 selector
+```
+
+Interpretation is unchanged but easier to reproduce: frame `79684` remains the
+best row-level Xander offer boundary, while frame `79542` is the same-class
+negative control. The branch split is now concentrated in the same word/byte
+delta already documented (`+0x10`, `+0x14`, `+0x28`, `+0x2c`, with `+0x04`
+and tail behaving like rolling/order fields). This does not complete the NPC
+affordance toggle deliverable because live field mutations and simple replay
+bundles still have not produced the visible Xander state.

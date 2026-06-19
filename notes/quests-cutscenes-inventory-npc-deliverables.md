@@ -469,6 +469,12 @@ dated `progress_logs/` entry.
   inventory tab, but the acquisition-only control already shows the same stable
   fifth-stack presentation. Treat this as another negative for a proven visible
   shimmer/seen toggle; keep the field unidentified.
+- Visual crop checks over the same meta3 inventory-tab run keep that negative
+  bounded. Comparing the Materials tile regions before and after the
+  selected-only `meta=1,109,- -> 1,109,0` follow-up shows the inserted fifth
+  tile changes no more than the existing first four tiles; the visible
+  difference is a row-wide animation/cursor-light phase, not a fifth-tile-only
+  server-toggle effect.
 - Added `-bap-push-mode inventory-gear-acquisition-diagnostic` for the
   captured gear grant from `20260616-161919` context `733`: selected slot
   `44`, compact kind `0x8145`, runtime key `0x60000019d5aac2d8`, metadata
@@ -1606,6 +1612,14 @@ dated `progress_logs/` entry.
   but the acquisition-only control run shows the same fifth-stack presentation
   without a meta3 follow-up, so this does not identify the visible
   new/shimmer/seen field.
+- A crop-level visual check of the meta3 inventory-tab screenshots supports the
+  same conclusion. Using the repo PNG decoder to compare the Materials tile
+  crops from `after-acquisition-before-meta3-clear.png` to
+  `after-meta3-clear.png` and `after-meta3-clear-late.png`, the inserted fifth
+  tile's mean absolute RGB delta (`25.1` immediate, `24.5` late) is in the
+  same range as the existing tiles (`25.5..32.4` immediate, `24.6..31.5`
+  late). That makes the visible change row-wide animation/lighting, not a
+  fifth-tile-specific shimmer clear caused by the selected-reference follow-up.
 - Cross-capture calibration now closes the optional third metadata field as a
   persistent shimmer candidate. Comparing `20260616-161919` creations to the
   next full selected-character snapshot in `20260616-172247` shows the three

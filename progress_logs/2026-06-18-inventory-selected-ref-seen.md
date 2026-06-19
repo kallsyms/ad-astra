@@ -2369,3 +2369,75 @@ Interpretation is unchanged: the kind-only matches are selected-account
 incident/report echoes immediately after acquisition-like item creation. They
 do not carry runtime item keys, and the durable corpus still has zero
 suspicious key-bearing seen-clear candidates.
+
+## Addendum: Meta3 Inventory-Tab Visual Crop Check
+
+Rechecked the accepted `inventory-acquisition-meta3-diagnostic` run with the
+Materials inventory tab already visible:
+
+- `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-acquisition-before-meta3-clear.png`
+- `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-meta3-clear.png`
+- `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-meta3-clear-late.png`
+
+The candidate server-side follow-up was the selected-only
+`meta=1,109,- -> 1,109,0` update for slot `59` /
+`0x60000019d5b18807` after the accepted acquisition packet inserted the fifth
+Materials tile.
+
+Using `tools/rpcs3ctl.py`'s built-in PNG decoder, I compared the tile crops from
+the pre-clear frame to the immediate and late post-clear frames. Tile boxes were
+the five Materials cells across `x=270..610`, `y=245..314`.
+
+```text
+tile1 after mean_abs=29.984 nonzero=3095/4692 max_channel=161
+tile1 late  mean_abs=29.115 nonzero=2978/4692 max_channel=161
+tile2 after mean_abs=32.377 nonzero=3095/4692 max_channel=159
+tile2 late  mean_abs=31.508 nonzero=2978/4692 max_channel=159
+tile3 after mean_abs=25.470 nonzero=3095/4692 max_channel=159
+tile3 late  mean_abs=24.602 nonzero=2978/4692 max_channel=159
+tile4 after mean_abs=31.467 nonzero=3095/4692 max_channel=159
+tile4 late  mean_abs=30.598 nonzero=2978/4692 max_channel=159
+tile5 after mean_abs=25.121 nonzero=3071/4692 max_channel=159
+tile5 late  mean_abs=24.505 nonzero=2861/4692 max_channel=159
+```
+
+The inserted fifth tile changes no more than the existing tiles. The visible
+difference is therefore consistent with row-wide animation/cursor-light phase,
+not a fifth-tile-only shimmer clear caused by the selected-reference meta3
+follow-up. This is additional negative evidence for `entry.4`/the optional
+third selected-reference metadata field as a server-controlled persistent
+new/shimmer bit.
+
+I also re-ran the focused packet scanner:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads \
+  --scan-client-kind-incidents \
+  --client-kind-window-seconds 2.0
+
+python3 tools/find_inventory_seen_candidates.py captures/ps3/traffic \
+  --kind-max 0x95ff \
+  --suspicious-only \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 --summary-token 0x0194 \
+  --summary-token 0x0195 --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 \
+  --scan-kind-payloads \
+  --kind-hit-window 2.0
+```
+
+The focused scan still reduces to the two `0x0193` equip/apply controls and
+three Sterling acquisition rows. Corpus total is unchanged:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
+```

@@ -2020,3 +2020,71 @@ Black Garden's `0x01da` family word, but even a depth-3 static graph walk does
 not bridge that support child to the readable Black Garden title rows or title
 hashes. This is another negative for direct package-graph mapping and does not
 provide a new live active-quest tuple to push.
+
+## Addendum: Title-Side Quest Step Graph Recheck
+
+Ran the Docker-backed QuickTag graph walk in the opposite direction, starting
+from the readable Black Garden title row instead of the support-row candidate:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/quicktag-src/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/quicktag-src/target-linux-amd64/debug/examples/static_item_name \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  0x80a616cb \
+  --depth 2
+```
+
+The row itself is a real Quest-step presentation row:
+
+- `0x80a616cb/ref=0x80803484`, title hash `0x8639835c`,
+  localized title `The Black Garden`.
+- Offset `0x3c` resolves to `Quest Step`/`Quest`.
+- Offsets `0x30`, `0x40`, `0x48`, and `0xa0` carry family word
+  `0x01da0000`.
+
+The depth-2 title-side walk also exposes the readable Black Garden quest-chain
+family under the same `0x01da0000` word, including rows such as:
+
+- `0x80a616c5` `The Awoken`
+- `0x80a61643` `A Stranger's Call`
+- `0x80a6058e` `Eye of a Gatelord`
+- `0x80a6058f` `A Key Awaits`
+- `0x80a60590` `Exclusion Zone`
+- `0x80a616c9` `The Garden's Spire`
+- `0x80a616cb` `The Black Garden`
+
+Then filtered a depth-3 title-side graph for the candidate and observed
+runtime-support tag ranges:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/quicktag-src/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/quicktag-src/target-linux-amd64/debug/examples/static_item_name \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  0x80a616cb \
+  --depth 3 |
+  rg "80aa94|80aa98|80aa97|80aa96|80aa95|80aa8e07|0x94b7|0x98f3|0x972c"
+```
+
+Result: the filter produced no runtime-support hits after QuickTag scanned
+`903390` tags. A separate exact co-occurrence scan over the extracted
+`.d1/quest-analysis`, `.d1/runlogs/black-garden-jade-package-20260618`, and
+`.d1/runlogs/destination-unlock` row corpora also found
+`cooccurrence_rows=0` when requiring any readable title row/tag/hash/family
+anchor and any active or candidate support tag in the same row.
+
+Interpretation: the package-readable side is now stronger, not weaker:
+`The Black Garden` is definitely a Quest-step row in family `0x01da`, and the
+title graph exposes the surrounding Black Garden quest chain. The unresolved
+piece is still the materialization bridge from those `0x80a....` presentation
+rows to a selected-character `0x0eb6ac38` runtime kind/body/tail. The depth-3
+title graph does not reach `0x80aa94b7`, `0x80aa98f3`, or the other observed
+active support tags, so this still does not provide a corrected live
+Black Garden active-quest tuple.

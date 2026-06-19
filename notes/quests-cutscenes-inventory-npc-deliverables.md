@@ -860,6 +860,18 @@ dated `progress_logs/` entry.
   `0x80aa94b7` emits many generic destination/UI localized rows but no
   `The Black Garden` title hashes (`0x8639835c` or `0x55f93db5`), so the
   package graph still does not bridge the support child to the readable title.
+- The reverse QuickTag walk from readable title row `0x80a616cb` confirms the
+  package side more strongly: `The Black Garden` is a `Quest Step`/`Quest` row
+  in family `0x01da0000`, and the depth-2 title graph includes the surrounding
+  Black Garden quest-chain rows (`The Awoken`, `A Stranger's Call`,
+  `Eye of a Gatelord`, `A Key Awaits`, `Exclusion Zone`,
+  `The Garden's Spire`, and `The Black Garden`). A depth-3 title-side filter
+  for `80aa94xx`/`80aa98xx`/nearby runtime-support tags still finds no
+  support-row hits after `903390` scanned tags, and an extracted-row
+  co-occurrence scan requiring both title/family anchors and support tags found
+  `cooccurrence_rows=0`. This makes the readable quest package mapping firmer,
+  but the selected-character runtime ID/body/tail for Black Garden remains
+  unresolved.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed

@@ -3139,3 +3139,40 @@ the `+0x10/+0x14/+0x28/+0x2c` focus-row deltas." It remains an offline
 signature only: live late-injection mutations and simple packet-window replays
 have not produced the visible Xander quest affordance or the unique
 `0x15/c802` selector.
+
+## Addendum: Descriptor Schema Field Annotation
+
+Updated `tools/analyze_selected_account_state_rows.py` so `--elf` output also
+decodes the first schema field behind the descriptor pair's second pointer.
+This makes the Xander `index=0x82` versus post-accept `index=0x8a` static
+lookup easier to audit without manual hex dumps.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  --dump-kind05-static-range 0x7c:0x90
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --summary-only --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Focused result:
+
+```text
+index=0x82 entry_va=0x01898370 ptr=0x01850ee0 first_entry=0x00e3e54c/0x01891798 schema0=kind=0x16140000:offset=0x3c:name=actions
+index=0x8a entry_va=0x01898390 ptr=0x01850f20 first_entry=0x00e3ce00/0x01891798 schema0=kind=0x16140000:offset=0x3c:name=actions
+```
+
+Interpretation: both the pre-Xander descriptor index `0x82` and the
+post-accept ordinary descriptor index `0x8a` point into the same `actions`
+schema field at offset `0x3c`; the discriminating static difference is the
+first descriptor routine (`0x00e3e54c` custom/empty-return family versus
+`0x00e3ce00` byte-comparator family), not a different schema-field name. This
+keeps `body+0x24` classified as descriptor selection for sensor/action state,
+not a direct NPC quest-available bit.

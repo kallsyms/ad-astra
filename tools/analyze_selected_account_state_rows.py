@@ -221,9 +221,11 @@ def describe_kind05_static_index(
     first = elf.read_u32(value)
     second = elf.read_u32(value + 4)
     if first is not None and second is not None:
+        schema = describe_schema_field(elf, second)
+        schema_suffix = f":{schema}" if schema else ""
         return (
             f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}:"
-            f"first_entry=0x{first:08x}/0x{second:08x}"
+            f"first_entry=0x{first:08x}/0x{second:08x}{schema_suffix}"
         )
     return f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}"
 
@@ -255,7 +257,24 @@ def static_index_row(elf: ElfLookup, table_va: int, index: int) -> str:
         parts.append(f"name={text}")
     elif first is not None and second is not None:
         parts.append(f"first_entry=0x{first:08x}/0x{second:08x}")
+        schema = describe_schema_field(elf, second)
+        if schema:
+            parts.append(schema)
     return " ".join(parts)
+
+
+def describe_schema_field(elf: ElfLookup | None, va: int) -> str:
+    if elf is None:
+        return ""
+    kind = elf.read_u32(va)
+    offset = elf.read_u32(va + 4)
+    name_ptr = elf.read_u32(va + 0x0C)
+    if kind is None or offset is None or name_ptr is None:
+        return ""
+    name = elf.read_c_string(name_ptr)
+    if name is None:
+        return ""
+    return f"schema0=kind=0x{kind:08x}:offset=0x{offset:x}:name={name}"
 
 
 def print_kind05_static_ranges(elf: ElfLookup, table_va: int, ranges: list[tuple[int, int]]) -> None:

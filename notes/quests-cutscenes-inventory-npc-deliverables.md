@@ -1740,6 +1740,11 @@ dated `progress_logs/` entry.
   functions confirms `0x00e3e54c` and `0x00e3e62c` are thunks to an
   empty-return helper, while `0x00e3ce00`, `0x00e3ce1c`, and `0x00e3ce40`
   are byte/char/short comparator helpers.
+  A later analyzer update resolves the shared second descriptor pointer:
+  both `index=0x82` and post-accept `index=0x8a` carry
+  `schema0=kind=0x16140000:offset=0x3c:name=actions`. The Xander split is
+  therefore the descriptor routine selected for the same `actions` schema
+  field, not a different schema-field name.
   Current interpretation: `body+0x24` selects a descriptor/comparator vector,
   not a direct "NPC has quest" bit. This strengthens the Xander offer-path
   discriminator but keeps the visible NPC affordance/toggle deliverables open;

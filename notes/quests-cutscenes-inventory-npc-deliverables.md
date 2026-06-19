@@ -1337,6 +1337,13 @@ dated `progress_logs/` entry.
   to serialize `0194 <runtime-key> 00`, but that context weakens it as an
   ordinary hover/seen-clear hypothesis. No durable capture sends `0x0194`,
   and the Sterling window has no later key-bearing clear.
+- `tools/analyze_item_action_dispatch.py` now reports wrapper callers outside
+  that progression reward-container table. The observed `0x0193` equip/apply
+  wrapper has an extra direct caller at `0x007755d4`, while `0x0194` has no
+  direct caller outside the action-table case `6` path. This strengthens the
+  negative for `0x0194` as an ordinary hover/inspect seen-clear path; keep it
+  as an unobserved progression/reward-container action until a capture emits
+  it.
 - A live `0x0194` RSP follow-up was invalid. The probe armed only the current
   item-family breakpoints and item action-code `5`/`6` callsites, but RPCS3
   closed the GDB/RSP connection immediately after continue and exited with SPU

@@ -59,6 +59,9 @@ ACTION_CASES = [
 ]
 
 
+ACTION_CASE_CALLSITES = {action.callsite for action in ACTION_CASES}
+
+
 def parse_int(text: str) -> int:
     return int(text, 0)
 
@@ -124,6 +127,10 @@ def print_table(data: bytes, sections: list[Section], label: str, va: int, count
         print(f"  case {index:2d} -> 0x{entry:08x}")
 
 
+def format_addrs(addrs: list[int]) -> str:
+    return ", ".join(f"0x{addr:08x}" for addr in addrs) or "<none>"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", nargs="?", type=Path, default=DEFAULT_EBOOT)
@@ -183,6 +190,7 @@ def main() -> int:
             failures += 1
 
     print("action_cases:")
+    wrapper_callers_by_token: dict[int, list[int]] = {}
     for action in ACTION_CASES:
         table_entry = read_u32(data, sections, JUMP_TABLE + action.code * 4)
         entry_ok = table_entry == action.entry
@@ -204,9 +212,16 @@ def main() -> int:
             f"  {call_status}: case {action.code} callsite 0x{action.callsite:08x} "
             f"branches to wrapper 0x{action.wrapper:08x} token 0x{action.token:04x}"
         )
-        callers = ", ".join(f"0x{source:08x}" for source, _link, _absolute, _word, _name in wrapper_hits)
-        print(f"       callers: {callers or '<none>'}")
+        callers = sorted(source for source, _link, _absolute, _word, _name in wrapper_hits)
+        wrapper_callers_by_token[action.token] = callers
+        print(f"       callers: {format_addrs(callers)}")
         print(f"       meaning: {action.meaning}")
+
+    print("wrapper_callers_outside_action_table:")
+    for action in ACTION_CASES:
+        callers = wrapper_callers_by_token.get(action.token, [])
+        outside = [source for source in callers if source not in ACTION_CASE_CALLSITES]
+        print(f"  token 0x{action.token:04x}: {format_addrs(outside)}")
 
     submit_hits = find_branch_hits(data, sections, SUBMIT_HELPER)
     interesting_submits = [
@@ -229,8 +244,9 @@ def main() -> int:
     print(
         "  action code 6 is a real item-action dispatcher branch to token 0x0194, "
         "but the nearby component string is a progression reward item container. "
-        "Without a captured 0x0194 request or UI proof, this is not a proven "
-        "ordinary hover/seen-clear path."
+        "Token 0x0193 also has a direct caller outside this action table, while "
+        "0x0194 currently does not. Without a captured 0x0194 request or UI proof, "
+        "this is not a proven ordinary hover/seen-clear path."
     )
 
     return 1 if failures else 0

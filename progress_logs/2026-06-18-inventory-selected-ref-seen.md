@@ -1547,6 +1547,38 @@ stable generated `0x02be` refresh body. This is a fresh negative for
 hover-driven packet clearing, not a positive identification of the persistent
 new/shimmer/seen field.
 
+## Addendum: Static Item-Action Caller Split
+
+Extended `tools/analyze_item_action_dispatch.py` so it reports callers of the
+item-key generated-request wrappers that sit outside the
+`cui::c_item_progression_reward_item_container` action jump table.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The current boot ELF still matches the expected marker-free hash
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`.
+The new caller split is:
+
+```text
+wrapper_callers_outside_action_table:
+  token 0x0193: 0x007755d4
+  token 0x0194: <none>
+  token 0x0195: <none>
+```
+
+Interpretation: `0x0194` is still a real item-key wrapper, but all currently
+known direct callers enter it through the progression reward-container action
+table. The observed equip/apply wrapper `0x0193` has both that table path and
+an additional direct caller outside the table. This strengthens the negative
+for `0x0194` as an ordinary hover/inspect seen-clear path; keep it as an
+unobserved progression/reward-container action until a capture actually emits
+`0194 <runtime-key> 00`.
+
 ## Addendum: Gear Acquisition Packet-Admission Proof
 
 Added a second narrow acquisition push mode:

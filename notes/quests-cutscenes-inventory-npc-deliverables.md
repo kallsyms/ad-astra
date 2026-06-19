@@ -2592,6 +2592,21 @@ dated `progress_logs/` entry.
   header anchors `w10=0x00000640`, `w1c=0x00082280`, and offer tail are also
   unique. This tightens the selected-account offer-state signature, but it is
   still not a general one-bit NPC marker or live visible-toggle proof.
+- `tools/analyze_selected_account_state_rows.py` now has `--global-summary`,
+  repeated `--summary-word-offset`, and `--only-nonempty` so kind-`0x05`
+  Xander candidate fields can be counted across the durable corpus directly.
+  Across all tracked captures, selected-account server kind `0x05`
+  (`sensor_auth_update`) rows with len `62` include three
+  `body+0x24 = 0x20000082` descriptor-index rows, all in
+  `20260616-161919`: frame `79358` has no immediate next client request,
+  frame `79542` leads 24.5 ms later to an ordinary `0x0f` poll, and frame
+  `79684` leads 25.2 ms later to the unique long `0x15/c802` Xander selector.
+  Filtering the corpus for final-row tail `9418000347e0` or word
+  `+0x2c = 0x20da0575` leaves exactly one row, frame `79684`, with
+  `+0x08 = 0x86c0a00b`, `+0x24 = 0x20000082`, and
+  `+0x28 = 0xc2100000`. This makes the final Xander pre-selector state
+  corpus-unique while keeping it classified as an offer-path signature, not a
+  proven overhead marker toggle.
 - `tools/analyze_selected_account_materializers.py --family-summary` now
   makes the same-family materializer context reproducible. In the focused
   Tower window, family `0x05401d16/0x40aff800` has four rows: ordinary

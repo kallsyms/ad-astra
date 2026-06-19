@@ -1125,6 +1125,28 @@ python3 tools/analyze_selected_account_state_rows.py \
 Use `--traffic-root captures/ps3/traffic` for corpus checks. The per-capture
 clock filters still apply to each individual capture, so leave `--start` and
 `--end` off when checking whether a row shape appears anywhere.
+Use `--global-summary` to aggregate matching rows across all inputs instead of
+printing one block per capture, and repeat `--summary-word-offset` when several
+candidate fields should be counted. `--only-nonempty` suppresses empty
+per-capture blocks for focused row listings.
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 \
+  --global-summary \
+  --summary-word-offset 0x08 --summary-word-offset 0x24 \
+  --summary-word-offset 0x28 --summary-word-offset 0x2c \
+  --decode-kind05-lookup \
+  --elf "/path/to/EBOOT.BIN"
+```
+
+Current Xander corpus check: len-62 `sensor_auth_update` rows with
+`body+0x24 = 0x20000082` appear three times, all in
+`20260616-161919`. The final pre-selector row is unique when filtered by tail
+`9418000347e0` or by `+0x2c = 0x20da0575`; it has
+`+0x08 = 0x86c0a00b`, `+0x24 = 0x20000082`, `+0x28 = 0xc2100000`, and leads
+25.2 ms later to the long `0x15/c802` selector.
 
 Use `--show-next-client` to annotate each server state row with the next
 same-connection selected-account client request. Add `--next-client-kind` when

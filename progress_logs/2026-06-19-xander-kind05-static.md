@@ -489,3 +489,87 @@ rolling tail `029418000347e0`, followed by the unique `0x15/c802` selector
 and unique same-family offer materializer. This still does not close the
 visible NPC affordance toggle deliverable because live no-peer injections have
 not made the client render or select that branch.
+
+## Addendum: Corpus-Level Kind-`0x05` Field Counts
+
+Extended `tools/analyze_selected_account_state_rows.py` with:
+
+- `--global-summary` to aggregate matching selected-account rows across all
+  input captures;
+- repeated `--summary-word-offset` to group arbitrary body words in summaries;
+- `--only-nonempty` to suppress empty per-capture blocks during focused row
+  listings.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 \
+  --global-summary \
+  --summary-word-offset 0x08 --summary-word-offset 0x24 \
+  --summary-word-offset 0x28 --summary-word-offset 0x2c \
+  --decode-kind05-lookup --summary-only \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 --contains 20000082 \
+  --show-next-client --next-client-window 0.5 \
+  --decode-kind05-lookup --show-words --max-word-offset 0x40 \
+  --only-nonempty \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 --contains 9418000347e0 \
+  --global-summary \
+  --summary-word-offset 0x08 --summary-word-offset 0x24 \
+  --summary-word-offset 0x28 --summary-word-offset 0x2c \
+  --decode-kind05-lookup --summary-only \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Corpus summary for all len-62 `sensor_auth_update` rows:
+
+```text
+GLOBAL: selected-account server kind=0x05 name=sensor_auth_update captures=22 rows=83
+word@0x24 groups:
+    3 0x20000082
+kind05 lookup@0x24 groups:
+    3 kind05_lookup24=raw=0x20000082:...:index=0x82:...:schema0=...:name=actions
+```
+
+The three descriptor-index rows are all in the Xander capture:
+
+```text
+17:12:59.158 fo=79358 w08=0x86c0a008 w24=0x20000082 w28=0x42100000 w2c=0x20ba0575 tail=...344d0 next_client=-
+17:13:02.061 fo=79542 w08=0x86c0a00b w24=0x20000082 w28=0x82100000 w2c=0x20ca0575 tail=...34670 next_client=+24.5ms kind=0x0f
+17:13:04.261 fo=79684 w08=0x86c0a00b w24=0x20000082 w28=0xc2100000 w2c=0x20da0575 tail=...347e0 next_client=+25.2ms kind=0x15 suffix=000000c80200000000000000
+```
+
+Filtering the whole durable corpus by final-row tail `9418000347e0` leaves one
+row:
+
+```text
+GLOBAL: selected-account server kind=0x05 name=sensor_auth_update captures=22 rows=1
+word@0x08 groups:
+    1 0x86c0a00b
+word@0x24 groups:
+    1 0x20000082
+word@0x28 groups:
+    1 0xc2100000
+word@0x2c groups:
+    1 0x20da0575
+```
+
+Interpretation: `body+0x24 = 0x20000082` is a three-row Xander-branch
+descriptor class, not the final marker by itself. The final pre-selector row
+is corpus-unique in current durable captures when keyed by its late-state word
+`+0x2c = 0x20da0575` or rolling tail `029418000347e0`, and it is the only one
+that immediately leads to the long `0x15/c802` selector. This is a stronger
+NPC offer-path classifier, but still not a checked visible Tower marker/toggle;
+live replay has not yet reconstructed the backing action/vector state needed
+for the client to derive that branch in the local no-peer path.

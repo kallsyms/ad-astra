@@ -346,11 +346,12 @@ def print_summary(rows: list[StateRow], args: argparse.Namespace, elf: ElfLookup
     print("lengths:")
     for length, count in sorted(Counter(len(row.body) for row in rows).items()):
         print(f"  len={length}: {count}")
-    print()
-    print("word@0x08 groups:")
-    groups: Counter[str] = Counter(word_at(row.body, 0x08) for row in rows)
-    for value, count in groups.most_common():
-        print(f"  {count:3d} {value}")
+    for offset in args.summary_word_offset:
+        print()
+        print(f"word@0x{offset:02x} groups:")
+        groups: Counter[str] = Counter(word_at(row.body, offset) for row in rows)
+        for value, count in groups.most_common():
+            print(f"  {count:3d} {value}")
     if args.kind == 0x05 or args.decode_kind05_lookup:
         print()
         print("kind05 lookup@0x24 groups:")
@@ -473,6 +474,23 @@ def main() -> int:
         help="hex byte sequence that must occur in the body; may be repeated",
     )
     parser.add_argument("--summary-only", action="store_true")
+    parser.add_argument(
+        "--global-summary",
+        action="store_true",
+        help="aggregate matching rows across all inputs and print one summary",
+    )
+    parser.add_argument(
+        "--only-nonempty",
+        action="store_true",
+        help="suppress per-capture output when no rows match",
+    )
+    parser.add_argument(
+        "--summary-word-offset",
+        action="append",
+        type=parse_int,
+        default=None,
+        help="body word offset to group in summaries; may be repeated",
+    )
     parser.add_argument("--show-words", action="store_true")
     parser.add_argument(
         "--decode-kind05-lookup",
@@ -534,6 +552,8 @@ def main() -> int:
         help="maximum body offset for --diff-by-byte; use 0 for full body",
     )
     args = parser.parse_args()
+    if args.summary_word_offset is None:
+        args.summary_word_offset = [0x08]
     if args.max_word_offset == 0:
         args.max_word_offset = None
     if args.max_byte_offset == 0:
@@ -551,11 +571,29 @@ def main() -> int:
             return 0
         parser.error("provide at least one jsonl path or --traffic-root")
 
-    for index, jsonl_path in enumerate(jsonl_paths):
-        if index:
-            print()
+    if args.global_summary:
+        rows: list[StateRow] = []
+        for jsonl_path in jsonl_paths:
+            frames = load_frames(jsonl_path)
+            rows.extend(iter_state_rows(frames, args))
+        name = selected_account_kind_name(elf, args.kind05_table_va, args.kind)
+        name_suffix = f" name={name}" if name is not None else ""
+        print(
+            f"GLOBAL: selected-account server kind=0x{args.kind:02x}{name_suffix} "
+            f"captures={len(jsonl_paths)} rows={len(rows)}"
+        )
+        print_summary(rows, args, elf)
+        return 0
+
+    printed_any = False
+    for jsonl_path in jsonl_paths:
         frames = load_frames(jsonl_path)
         rows = iter_state_rows(frames, args)
+        if args.only_nonempty and not rows:
+            continue
+        if printed_any:
+            print()
+        printed_any = True
         name = selected_account_kind_name(elf, args.kind05_table_va, args.kind)
         name_suffix = f" name={name}" if name is not None else ""
         print(f"{jsonl_path}: selected-account server kind=0x{args.kind:02x}{name_suffix} rows={len(rows)}")

@@ -58,6 +58,19 @@ uses a `.pb` extension.
 
 Current selected-account terminal examples:
 
+- Xander's current NPC offer-path signature in
+  `captures/ps3/traffic/20260616-161919` is selected-account, not a
+  selected-character quest row. The final pre-selector server row is
+  `0x09 kind=0x05` (`sensor_auth_update`), len `62`, frame `79684`, with
+  `body+0x24 = 0x20000082` resolving through the current ELF to descriptor
+  index `0x82`/schema `actions`, plus late-state word
+  `body+0x2c = 0x20da0575` and tail `029418000347e0`. Across current durable
+  captures there are three len-62 `kind=0x05` rows with descriptor
+  `0x20000082`, all in the Xander capture; only frame `79684` has the
+  `0x20da0575`/`...347e0` final-row state and it leads 25.2 ms later to the
+  unique client `0x08 kind=0x15` body suffix `000000c80200000000000000`.
+  Treat this as a corpus-unique Xander offer-path classifier, not a proven
+  visible overhead-marker toggle.
 - May 28 Tower-load activity terminal kind `0x0e` body:
   `00000000000000000000001400248d7586d40000`, trailer `03cfbb27`.
 - May 29 Tower-launch activity terminal kind `0x0e` body:

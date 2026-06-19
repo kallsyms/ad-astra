@@ -2490,3 +2490,159 @@ are to find an observed active Black Garden quest capture, decode the
 package/materialization layer that converts this support group into live
 selected-character state, or find another non-exact runtime bridge outside the
 current extracted row corpus.
+
+## Addendum: Definition-Row Bridge And ELF Literal Check
+
+Rechecked the package definition rows and the clean/current v1.24 ELFs before
+doing another runtime push.
+
+Definition-row summary command:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import re, struct
+roots = [
+    Path('.d1/quest-analysis/nothing-left-idec-family-20260618'),
+    Path('.d1/quest-analysis/black-garden-idda-family-20260618'),
+    Path('.d1/quest-analysis/observed-kind-definition-tags'),
+    Path('.d1/runlogs/black-garden-jade-package-20260618/rows-merged'),
+    Path('.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617'),
+]
+want = {'80a60f5b','80a61463','80a61493','80a614a0','80a61ba6',
+        '80a61334','80a61346','80a61769'}
+rows = []
+for root in roots:
+    if not root.exists():
+        continue
+    for p in root.rglob('*_ref-80801806_*.bin'):
+        m = re.match(r'([0-9a-fA-F]{8})_', p.name)
+        if not m or m.group(1).lower() not in want:
+            continue
+        data = p.read_bytes()
+        words = [struct.unpack('>I', data[i:i+4])[0]
+                 for i in range(0, min(len(data), 64), 4)]
+        rows.append((m.group(1).lower(), len(data), words, p))
+for tag, length, words, p in sorted(rows):
+    print(f'0x{tag}: len=0x{length:x} '
+          f'w00=0x{words[0]:08x} w28=0x{words[10]:08x} path={p}')
+PY
+```
+
+Result:
+
+```text
+0x80a60f5b: len=0x242 w00=0x00000242 w28=0x000001ec
+0x80a61463: len=0x242 w00=0x00000242 w28=0x000001ec
+0x80a61493: len=0x242 w00=0x00000242 w28=0x000001ec
+0x80a614a0: len=0x242 w00=0x00000242 w28=0x000001ec
+0x80a61ba6: len=0x242 w00=0x00000242 w28=0x000001ec
+0x80a61334: len=0x1da w00=0x000001da w28=0x00000000
+0x80a61346: len=0x1da w00=0x000001da w28=0x00000000
+0x80a61769: len=0x1da w00=0x000001da w28=0x00000000
+```
+
+The observed `Nothing Left but the Fall` definition rows are `0x0242`
+definitions with the known readable title family `0x01ec` in the secondary
+word at payload offset `0x28`. The Black Garden definition rows are smaller
+`0x01da` definitions and have zero at `+0x28`. That confirms the `0x0242`
+support family is not itself the `Nothing Left...` title family; it bridges to
+`0x01ec` through this package definition-row field. The equivalent Black Garden
+definition rows do not expose a second family word to try as a selected runtime
+kind.
+
+Checked the clean/current v1.24 ELFs for hard-coded package refs/tags:
+
+```sh
+rabin2 -I .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -nn \
+  -c '/x 80801b4c' -c '/x 80801ab5' -c '/x 80801b37' \
+  -c '/x 80aa94b7' -c '/x 80aa98f3' -c '/x 80a616cb' \
+  -c '/x 000001da' -c '/x 00000242' -c q \
+  .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -nn \
+  -c '/x 80801b4c' -c '/x 80801ab5' -c '/x 80801b37' \
+  -c '/x 80aa94b7' -c '/x 80aa98f3' -c '/x 80a616cb' \
+  -c '/x 000001da' -c '/x 00000242' -c q \
+  .d1/ps3-dump/NPUB31202/USRDIR/EBOOT.elf
+```
+
+Result: both ELFs are PPC64 big-endian. Neither ELF contains exact 32-bit hits
+for the package refs/tags `0x80801b4c`, `0x80801ab5`, `0x80801b37`,
+`0x80aa94b7`, `0x80aa98f3`, or `0x80a616cb`. Small family constants
+`0x000001da` and `0x00000242` do appear, but only as generic constants/data.
+
+Aligned PPC materialization scan:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+import struct
+
+def reg_lis(insn):
+    if (insn >> 26) == 15 and ((insn >> 16) & 0x1f) == 0:
+        return ((insn >> 21) & 0x1f, insn & 0xffff)
+    return None
+
+def low_imm_for_reg(insn):
+    op = insn >> 26
+    imm = insn & 0xffff
+    if op == 24:
+        rs = (insn >> 21) & 0x1f
+        ra = (insn >> 16) & 0x1f
+        if rs == ra:
+            return ra, imm
+    if op == 14:
+        rd = (insn >> 21) & 0x1f
+        ra = (insn >> 16) & 0x1f
+        if rd == ra:
+            return rd, imm
+    return None
+
+targets = {
+    0x8080: {0x1b4c, 0x1ab5, 0x1b37},
+    0x80aa: {0x94b7, 0x98f3, 0x9895, 0x94a3},
+    0x80a6: {0x16cb, 0x1334, 0x1346, 0x1769},
+}
+for path in [Path('.d1/ps3-capture/EBOOT.1.24.elf'),
+             Path('.d1/ps3-dump/NPUB31202/USRDIR/EBOOT.elf')]:
+    data = path.read_bytes()
+    words = [struct.unpack('>I', data[i:i+4])[0]
+             for i in range(0, len(data)-3, 4)]
+    matches = []
+    lis_count = 0
+    for i, insn in enumerate(words):
+        lis = reg_lis(insn)
+        if not lis:
+            continue
+        reg, hi = lis
+        if hi not in targets:
+            continue
+        lis_count += 1
+        for j in range(i + 1, min(i + 9, len(words))):
+            low = low_imm_for_reg(words[j])
+            if low and low[0] == reg and low[1] in targets[hi]:
+                matches.append((i * 4, j * 4, hi, low[1]))
+    print(path)
+    print(f'  aligned_lis_with_target_hi={lis_count}')
+    print(f'  materialized_target_refs={len(matches)}')
+PY
+```
+
+Result:
+
+```text
+.d1/ps3-capture/EBOOT.1.24.elf
+  aligned_lis_with_target_hi=7
+  materialized_target_refs=0
+.d1/ps3-dump/NPUB31202/USRDIR/EBOOT.elf
+  aligned_lis_with_target_hi=7
+  materialized_target_refs=0
+```
+
+Interpretation: there is no static evidence that the client hard-codes the
+candidate support tags, parent refs, or title rows in simple literal form or
+direct `lis` plus low-immediate address materializations. The package-to-BAP
+runtime mapping is still most likely data-driven through parsed package rows or
+a table layer not yet extracted, rather than a client constant lookup for
+`0x80aa94b7` or the Black Garden title row.

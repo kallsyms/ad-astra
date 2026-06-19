@@ -164,6 +164,17 @@ dated `progress_logs/` entry.
   contains observed selected/runtime kinds (`0x954b`, `0x954f`), so the broad
   absence is specific to this Black Garden support group rather than to the
   `0x80801ab5` table class.
+- Definition-row and clean-ELF checks narrow the remaining Black Garden path.
+  Observed `Nothing Left but the Fall` package definition rows
+  (`ref=0x80801806`) are `0x0242` rows that bridge to the readable title
+  family `0x01ec` at payload offset `0x28`; the Black Garden
+  `0x80801806` rows are smaller `0x01da` rows with zero at `+0x28`, so they
+  do not expose a second family word to try as a runtime kind. The clean v1.24
+  ELFs contain no exact 32-bit hits or aligned PPC `lis` plus low-immediate
+  materializations for `0x80801b4c`, `0x80801ab5`, `0x80801b37`,
+  `0x80aa94b7`, `0x80aa98f3`, or `0x80a616cb`. This points back to a
+  data-driven package/materialization table rather than a simple client-side
+  constant lookup.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

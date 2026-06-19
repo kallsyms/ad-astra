@@ -225,6 +225,7 @@ def collect_runtime_observations(
 
 def collect_parent_memberships(paths: list[Path]) -> dict[int, list[ParentMembership]]:
     by_kind: dict[int, list[ParentMembership]] = defaultdict(list)
+    seen: set[ParentMembership] = set()
     for path in iter_bins(paths):
         parsed = parse_row_name(path)
         if parsed is None:
@@ -234,27 +235,34 @@ def collect_parent_memberships(paths: list[Path]) -> dict[int, list[ParentMember
         hits = tag_hits(data)
         for run in flat_runs(hits):
             for index, hit in enumerate(run):
-                by_kind[hit.tag & 0xFFFF].append(
-                    ParentMembership(
-                        parent_tag=parent_tag,
-                        parent_ref=parent_ref,
-                        kind=hit.tag & 0xFFFF,
-                        shape="flat",
-                        detail=f"index={index}/{len(run)} offset=0x{hit.offset:x}",
-                    )
+                membership = ParentMembership(
+                    parent_tag=parent_tag,
+                    parent_ref=parent_ref,
+                    kind=hit.tag & 0xFFFF,
+                    shape="flat",
+                    detail=f"index={index}/{len(run)} offset=0x{hit.offset:x}",
                 )
+                if membership in seen:
+                    continue
+                seen.add(membership)
+                by_kind[membership.kind].append(membership)
         for group in record_groups(data):
             for offset, words in group.records:
                 tag = words[0]
-                by_kind[tag & 0xFFFF].append(
-                    ParentMembership(
-                        parent_tag=parent_tag,
-                        parent_ref=parent_ref,
-                        kind=tag & 0xFFFF,
-                        shape="record",
-                        detail=f"offset=0x{offset:x} words=" + "/".join(f"{word:08x}" for word in words[2:7]),
-                    )
+                membership = ParentMembership(
+                    parent_tag=parent_tag,
+                    parent_ref=parent_ref,
+                    kind=tag & 0xFFFF,
+                    shape="record",
+                    detail=(
+                        f"offset=0x{offset:x} words="
+                        + "/".join(f"{word:08x}" for word in words[2:7])
+                    ),
                 )
+                if membership in seen:
+                    continue
+                seen.add(membership)
+                by_kind[membership.kind].append(membership)
     return by_kind
 
 

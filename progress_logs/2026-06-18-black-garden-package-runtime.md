@@ -2164,3 +2164,43 @@ mapping is solid, and `0x94b7` is still the best Black Garden support-row
 candidate, but the selected-character runtime compact kind/body/tail and
 selected-reference metadata needed for a live Black Garden Quest card remain
 unresolved.
+
+## Addendum: Quest-Support Parent Membership De-Dupe
+
+Tightened `tools/analyze_quest_support_mapping.py` so parent-table memberships
+are de-duplicated by parent tag/ref/kind/shape/detail. The same extracted
+parent rows can exist in multiple `.d1` row directories, and the previous
+synthesis output could show artificial `+N` suffixes for duplicate
+memberships. This was only presentation noise, but it made the Black Garden
+candidate row harder to read.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_quest_support_mapping.py
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/observed-rows \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --candidate-kind 0x94b7 --candidate-kind 0x98b5 \
+  --candidate-kind 0x98ba --candidate-kind 0x98c1 \
+  --candidate-kind 0x98f3 --candidate-kind 0x972c \
+  --candidate-kind 0x9887
+```
+
+The `0x94b7` row now reports exactly the three `0x80aa94a3/ref=0x80801ab5`
+record memberships:
+
+```text
+offset=0x16c words=0000000f/0000007c/00000008/0000ffff/00000006
+offset=0x190 words=0000008c/00000133/0000003a/0000ffff/00000008
+offset=0x1b4 words=000001c0/00000133/0000003a/0000ffff/0000000a
+```
+
+The semantic result is unchanged: `0x94b7` still has no selected refs and no
+runtime rows anywhere under `captures/ps3/traffic`, while observed active
+quest controls retain selected/runtime evidence and, for the `0x98xx` rows,
+flat-parent membership under `0x80aa9895/ref=0x80801b37`.

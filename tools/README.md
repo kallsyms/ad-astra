@@ -397,6 +397,8 @@ python3 tools/analyze_quest_support_mapping.py \
 Use `--traffic-root captures/ps3/traffic` when the question is whether a
 candidate appears anywhere in the durable decrypted BAP corpus. Explicit JSONL
 paths and recursive roots can be combined; duplicate paths are ignored.
+Parent-table memberships are de-duplicated by parent tag/ref/kind/shape/detail
+so repeated extracted row directories do not inflate the membership count.
 
 Observed active `0x98xx` quest support rows resolve under flat parent
 `0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and

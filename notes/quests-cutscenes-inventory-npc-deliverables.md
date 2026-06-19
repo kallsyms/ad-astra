@@ -2218,6 +2218,17 @@ dated `progress_logs/` entry.
   unsent boundary row. The next useful probe is row `#023` or `#023..#025`
   isolation, or a captured-timing replay path that reaches the real
   `post-id-0x08-52+` selector region.
+- Comparator audit: durable capture `LOG` files only mention Xander in
+  `captures/ps3/traffic/20260616-161919/LOG`, and a root
+  `analyze_xander_offer_state_delta.py --traffic-root captures/ps3/traffic`
+  scan finds the `000000c80200000000000000` selector only in that capture.
+  The broader offer-tail corpus still has other vendor/offer branches, but
+  none share Xander's `c802` selector, `0x05401d16/0x40aff800` materializer
+  family, and immediate `0x05`/len-62 `0x20000082` predecessor. There is
+  therefore no existing no-peer Xander comparator to close the visible-toggle
+  deliverable offline; the remaining proof must come from a new comparator
+  capture, a peer/world-compatible replay, or isolating the first unsent
+  84-row lookback boundary row.
 - The server now supports `-bap-push-cadence chunk:<n>` for that split replay:
   each matching trigger sends up to `n` remaining pushes. This provides a
   middle path between the failed all-at-once burst and the too-slow one-row

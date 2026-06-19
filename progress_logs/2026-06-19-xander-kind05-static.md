@@ -348,3 +348,48 @@ exist, but they are selected by different request suffixes and different
 predecessor shapes. The next useful NPC work remains either decoding the
 action-vector backing state for descriptor index `0x82` or reaching captured
 Tower timing so the client can derive the `0x15/c802` selector naturally.
+
+## Addendum: Comparator Gap Audit
+
+I rechecked the tracked capture logs and the decrypted BAP corpus for another
+Xander/no-peer comparator before planning further live probes.
+
+Commands:
+
+```sh
+rg -n -i 'xander|bounty|quest|vendor|tower|sterling|ikora|zavala' \
+  captures/ps3/traffic/*/LOG \
+  captures/ps3/traffic/*/*.log \
+  captures/ps3/traffic/*/*.jsonl
+
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --table --only-response-class offer-tail \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+
+python3 tools/analyze_xander_offer_state_delta.py \
+  --traffic-root captures/ps3/traffic \
+  --same-class-report --same-class-next-window 0.5
+```
+
+Result:
+
+- The durable `LOG` files only mention Xander in
+  `captures/ps3/traffic/20260616-161919/LOG`.
+- The exact Xander selector suffix
+  `000000c80200000000000000` appears as a focused branch only in
+  `20260616-161919`.
+- The broader corpus does contain other `offer-tail` materializer branches,
+  including `20260601-195044` and eight non-Xander branches in the primary
+  capture, but none combine Xander's selector suffix, materializer family
+  `0x05401d16/0x40aff800`, and immediate kind-`0x05`/len-62
+  `0x20000082` predecessor.
+- The same-class Xander predecessor report still has only the two rows on
+  connection 20: frame `79542` leads to an ordinary `0x0f` poll, and frame
+  `79684` leads 25.2 ms later to the `0x15/c802` selector.
+
+Interpretation: the existing tracked corpus cannot close the NPC visible-toggle
+deliverable with a no-peer before/after comparator. The next useful proof path
+is a new comparator capture, a replay branch that reaches the captured
+`post-id-0x08-52+` timing, or isolation of the first unsent full-lookback row
+around row `#023` from the 84-row conn-20 pre-Xander slice.

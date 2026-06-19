@@ -1675,6 +1675,15 @@ dated `progress_logs/` entry.
   later metadata from `1/96/- -> 1/5/0` and `1/98/- -> 1/1/0`; Sterling stays
   `1/103/0`, `1/106/0`, and `1/109/0`. This is the cleanest current falsifier
   for `entry.2` as the persistent shimmer/seen bit.
+- The primary run log now bounds what the Sterling window can prove. It logs
+  `17:17:50 use "sterling treasure" mystery bag to get item`, then
+  `17:18:54 launch to moon`, with no logged hover/equip/inspect step for the
+  three Sterling-created items. A tight capture scan over `17:17:50..17:18:54`
+  finds only those three `0x0192` creations and compact-kind-only
+  selected-account `0x12` reports; no client-to-server packet carries any of
+  the new runtime keys and no `0x0193` equip/apply request occurs. Treat the
+  primary Sterling window as acquisition-report evidence, not as a captured
+  hover/equip seen-clear attempt.
 - A live static clear probe generated with `tools/build_selected_ref_push.py`
   sent a sparse selected-reference delta for the known equipped control item
   `0x60000019d5aac2d8`: slot `44`, kind `0x8145`, count `98`, metadata

@@ -2494,3 +2494,44 @@ current ELF has no matching direct "seen/shimmer/new/hover/viewed" string and
 no direct `0x0194` caller outside the progression/reward action table. Treat
 the static/string path as a negative for an ordinary hover/inspect seen-clear
 mechanism, not as the persistent inventory shimmer bit.
+
+## Addendum: Primary LOG Bounds Sterling Seen-Clear Evidence
+
+Rechecked the human run log against the focused Sterling packet window. The
+only relevant LOG lines after the Xander/Zavala work are:
+
+```text
+17:17:50 use "sterling treasure" mystery bag to get item
+17:18:54 launch to moon for mission "the dark beyond"
+```
+
+The LOG does not record a post-Sterling hover, inspect, or equip step for the
+three newly created Sterling rows. A tight packet scan over that interval:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-max 0x95ff \
+  --start 17:17:50 --end 17:18:54 \
+  --summary \
+  --scan-client-key-payloads \
+  --scan-client-kind-incidents \
+  --client-kind-window-seconds 65
+```
+
+reduces to the three Sterling creations:
+
+```text
+17:17:50.153 key=0x60000019d5b180f4 kind=0x954f slot=45 meta=1,103,- actions=0 client_key_hits=-
+17:18:07.501 key=0x60000019d5a3ede0 kind=0x954b slot=58 meta=1,106,- actions=0 client_key_hits=-
+17:18:14.978 key=0x60000019d5b18807 kind=0x954b slot=59 meta=1,109,- actions=0 client_key_hits=-
+```
+
+The only client-side correlations are compact-kind-only selected-account
+`0x12` incidents at body offset `0xcf`; no client-to-server payload carries
+any of the three Sterling runtime keys, and no `0x0193` equip/apply request
+occurs after the Sterling bag. This means the primary Sterling window should
+be used as acquisition-report evidence, not as proof that a hover/equip
+seen-clear packet is absent after a known hover/equip action. The separate live
+`inventory-acquisition-hover-new-material-20260619` probe remains the cleaner
+negative for hover over a newly inserted Materials stack.

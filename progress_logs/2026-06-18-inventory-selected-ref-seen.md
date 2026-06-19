@@ -2205,3 +2205,76 @@ Therefore the server-side persistent inventory shimmer/seen field remains
 unidentified. The only server-driven control proven so far is acquisition/new
 item admission (`Materials 4/20 -> 5/20` with the `YELLOW CHROMA` stack), not a
 visible seen/unseen toggle.
+
+## Addendum: Acquisition-Adjacent Kind Incidents Reproduced
+
+Re-ran the focused primary-capture inventory window with selected-account
+kind-only incident scanning enabled:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads \
+  --scan-client-kind-incidents \
+  --client-kind-window-seconds 2.0
+```
+
+The five item-looking creations still reduce to the two equip/apply controls
+and three Sterling rows:
+
+```text
+17:15:53.769 0x60000019d5b19e20 kind=0x8164 slot=85 meta 1,96,- -> 1,5,0   key hit 0x0193 at 17:16:17.014
+17:15:57.905 0x60000019d5aac2d8 kind=0x8145 slot=44 meta 1,98,- -> 1,1,0   key hit 0x0193 at 17:16:05.619
+17:17:50.153 0x60000019d5b180f4 kind=0x954f slot=45 meta 1,103,- -> 1,103,0 no key hit
+17:18:07.501 0x60000019d5a3ede0 kind=0x954b slot=58 meta 1,106,- -> 1,106,0 no key hit
+17:18:14.978 0x60000019d5b18807 kind=0x954b slot=59 meta 1,109,- -> 1,109,0 no key hit
+```
+
+Every row has an acquisition-adjacent selected-account kind `0x12` incident
+within the two-second window:
+
+```text
+0x8164 at +0.206s, body offset 0xcc, body len 217
+0x8145 at +0.274s, body offset 0xcc, body len 217
+0x954f at +0.306s, body offset 0xcf, body len 220
+0x954b at +0.409s, body offset 0xcf, body len 220
+0x954b at +0.409s, body offset 0xcf, body len 220
+```
+
+This keeps the compact-kind-only incident hits classified as acquisition/report
+traffic rather than per-item persistent seen state. The controls and Sterling
+rows share the incident pattern, but only the controls later send the
+key-bearing `0x0193` equip/apply requests.
+
+The root-level durable-corpus scanner with kind-payload scanning still reports
+no suspicious key-bearing seen-clear candidates:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py captures/ps3/traffic \
+  --kind-max 0x95ff \
+  --suspicious-only \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 --summary-token 0x0194 \
+  --summary-token 0x0195 --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 \
+  --scan-kind-payloads \
+  --kind-hit-window 2.0
+```
+
+Corpus total:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Current interpretation is unchanged but more tightly bounded: compact-kind
+incidents are acquisition reports, key-bearing requests are only the known
+`0x0193` equip/apply shape, and no durable capture currently exposes a
+server-visible hover/seen-clear packet.

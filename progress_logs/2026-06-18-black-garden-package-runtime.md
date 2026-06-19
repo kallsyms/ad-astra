@@ -3073,3 +3073,85 @@ rules out the simplest use of the `0x80a61769` step-2 quest-index value as
 the BAP tail selector. The remaining blocker is still the selected-character
 runtime identity/materialization bridge, not transport, sequence, slot, or
 Quest-page admission.
+
+## Addendum: `0x94a3` Sibling Recheck Against Runtime Corpus
+
+Re-ran the package child-row and runtime/selected-ref controls for the
+`0x80aa94a3` sibling set to verify that no adjacent row is a stronger Black
+Garden runtime identity than the already-tested `0x94b7`.
+
+Child-row summary command:
+
+```sh
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --target 0x000001da --target 0x01da0000 \
+  --target 0x55f93db5 --target 0x679f807e --target 0x8639835c \
+  --target 0x80d00005 --target 0x80d000a4
+```
+
+Result: `0x80aa94b7/ref=0x80801b4c` remains the only sibling with Black
+Garden's `0x01da` marker. It carries `0x000001da` at offsets `0x0c` and
+`0x70`, plus the derived two-part tail candidate `0x188f`. The adjacent
+siblings carry other support families (`0x008e`, `0x027e`, `0x0132`,
+`0x0176`, and so on) and no Black Garden title hashes or Mars activity tags.
+
+Runtime/selected-ref corpus checks:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --kind-min 0x94b0 --kind-max 0x94c8 --length 155
+
+python3 tools/summarize_runtime_rows.py \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl \
+  --length 155 \
+  --kind 0x94b6 --kind 0x94b7 --kind 0x94b8 --kind 0x94b9 \
+  --kind 0x94ba --kind 0x94bb --kind 0x94bc --kind 0x94bd \
+  --kind 0x94be --kind 0x94bf --kind 0x94c0 --kind 0x94c1 \
+  --kind 0x94c2 --kind 0x94c3 --kind 0x94c4 --kind 0x94c5 \
+  --kind 0x94c6 --group-by-kind-tail
+```
+
+The support-mapping join prints only the header for this band, and
+`summarize_runtime_rows.py` emits no rows. The sibling set therefore has zero
+observed 155-byte `0x0eb6ac38` runtime rows across the durable decrypted PS3
+corpus.
+
+Parent-record/runtime-link control:
+
+```sh
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618 \
+  .d1/quest-analysis/support-parent-tables-20260618-more \
+  --traffic-root captures/ps3/traffic \
+  --target-tag 0x80aa94b7 --target-tag 0x80aa98f3 \
+  --target-tag 0x80aa98b5 --target-tag 0x80aa98ba \
+  --target-tag 0x80aa98c1 --target-tag 0x80aa972c \
+  --target-tag 0x80aa9887 \
+  --ignore-small-word-max 0xff --max-rows 8
+```
+
+Result summary:
+
+```text
+records=3 target_tags=1 jsonl_paths=22 runtime_rows=625 selected_refs=113
+tag=0x80aa94b7 kind=0x94b7 record_count=3
+  runtime_rows=0
+  selected_refs=0
+  record_word_hits=none-in-runtime-bodies
+  record_word_selected_hits=none-in-slot-or-metadata
+```
+
+The important control is that structured `0x24` parent records were found only
+for the Black Garden candidate row among this target set. Observed active
+quest controls such as `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` calibrate
+through other parent shapes, especially flat parent `0x80aa9895`, not through
+the `0x80801ab5` record table. This keeps `0x94b7` as the best package-side
+Black Garden support-row lead while weakening the idea that the surrounding
+`0x94a3` record table alone provides the selected-character runtime identity.

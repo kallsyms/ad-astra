@@ -170,6 +170,10 @@ dated `progress_logs/` entry.
   word. The stronger remaining package-side lead is still
   `0x80aa94b7/ref=0x80801b4c`, because it carries Black Garden family words
   at `w0c/w70=0x01da` and the derived tail candidate `0x188f`.
+  A reproduced `analyze_pkg_record_runtime_links.py` control finds structured
+  parent records only for `0x80aa94b7` among the tested active/Black-Garden
+  tags; observed active quest rows calibrate through other parent shapes such
+  as flat `0x80aa9895`, not this `0x80801ab5` record table.
 - Definition-row and clean-ELF checks narrow the remaining Black Garden path.
   Observed `Nothing Left but the Fall` package definition rows
   (`ref=0x80801806`) are `0x0242` rows that bridge to the readable title
@@ -1523,6 +1527,13 @@ dated `progress_logs/` entry.
   `0x0194=0`, `0x0195=7[len=19:7]`, `0x0196=6[len=17:6]`, `0x0389=0`,
   and `0x0709=0`. This makes the absence of `0x0194` a direct scanner result
   rather than a one-off static or focused-window observation.
+- Re-running the focused `17:15:30..17:18:20` window with
+  `--scan-client-kind-incidents` confirms the compact-kind-only selected-account
+  `0x12` reports are acquisition-adjacent for both classes of rows: the two
+  controls report `0x8164/0x8145` about 0.2..0.3s after creation, and the
+  Sterling rows report `0x954f/0x954b` about 0.3..0.4s after creation. Since
+  only the controls later emit key-bearing `0x0193` requests, these incident
+  bodies are report correlation, not a persistent per-item seen clear.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static

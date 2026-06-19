@@ -1670,17 +1670,20 @@ rows:
 ```sh
 python3 tools/analyze_pkg_row_graph.py \
   .d1/quest-analysis .d1/runlogs \
-  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
-  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --source 0x80aa94b7 \
   --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
   --target 0x80aa98c1 --target 0x80aa98f3 \
-  --max-depth 8 --undirected --show-reachable-targets
+  --max-depth 10 --undirected --show-reachable-targets
 ```
 
-For the current Black Garden quest work, this confirms that the extracted row
-corpus has no path from readable Black Garden/title/support anchors to the
-observed active quest support parent band. That is a materialization-bridge
-negative, not a proof that the readable package mapping is wrong.
+For the current Black Garden quest work, this finds an indirect support-graph
+path from the package support lead `0x80aa94b7` into the observed active parent
+band: `0x80aa94b7 -> 0x80aa94a3 -> 0x80aa94b8 -> 0x80aac83d ->
+0x80aaa050/0x80aaa06b -> 0x80aad7e5/0x80aad7e6 ->
+0x80aa98b9/0x80aa98d4 -> 0x80aa9895`. The readable Black Garden title rows
+such as `0x80a616cb` and `0x80a5e1b5` still do not reach that support band in
+the current extracted graph. Treat this as a package support-family bridge,
+not a solved active Black Garden runtime identity.
 
 If you also have the extracted `0x80801806` investment item row and base
 `0x80a58060` public-list row, pass them to test additional resolver

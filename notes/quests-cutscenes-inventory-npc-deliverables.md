@@ -161,18 +161,20 @@ dated `progress_logs/` entry.
   still finds no `0x94b7` or `0x8e07` runtime rows. This makes the
   package-side readable mapping reproducible but keeps the runtime ID portion
   of the mapping deliverable open.
-- Added `tools/analyze_pkg_row_graph.py` and ran it over all extracted package
-  row `.bin` files under `.d1/quest-analysis` and `.d1/runlogs`. Using Black
-  Garden title/definition/support anchors as sources and the observed active
-  quest support parent/tag set (`0x80aa9895`, `0x80aa98b5`,
-  `0x80aa98ba`, `0x80aa98c1`, `0x80aa98f3`) as targets found zero directed
-  or undirected paths through depth `8` across `3,141` unique row tags. The
-  only undirected path from `0x80aa94b7` reached `0x80aa94a3/ref=0x80801ab5`,
-  the entity-model parent already classified as package context. A known
-  rendered `Nothing Left...` family control also failed to path to its active
-  support row, so this is best read as "the current extracted rows do not
-  include the package materialization bridge", not as a Black-Garden-only
-  anomaly.
+- Added `tools/analyze_pkg_row_graph.py` and reran it over the current extracted
+  package row `.bin` files under `.d1/quest-analysis` and `.d1/runlogs`.
+  Readable Black Garden title/display rows such as `0x80a616cb` and
+  `0x80a5e1b5` still have zero paths to the observed active support band
+  through depth `12`. The package support lead `0x80aa94b7`, however, is not
+  isolated: it reaches active parent `0x80aa9895` at graph depth `7` through
+  `0x80aa94a3 -> 0x80aa94b8 -> 0x80aac83d ->
+  0x80aaa050/0x80aaa06b -> 0x80aad7e5/0x80aad7e6 ->
+  0x80aa98b9/0x80aa98d4`, and reaches observed active children such as
+  `0x80aa98b9`, `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98f3` at depth `8`.
+  This is a support-family/materialization lead, not a solved Black Garden
+  runtime identity: `0x94b7` and `0x94b8` still have zero durable selected refs
+  or runtime rows; `0x98b9` is an observed transient slot-278 quest-like row;
+  `0x98d4` has package support but no durable runtime row.
 - A rendered active-quest title control shows this is not unique to Black
   Garden. Exact-reference scans over observed active support tags
   (`0x80aa98ba`, `0x80aa9775`, `0x80aa98c1`, `0x80aa972c`,

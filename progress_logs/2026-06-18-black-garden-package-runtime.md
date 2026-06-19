@@ -4688,3 +4688,112 @@ Interpretation: the readable package-name layer is now well separated from the
 runtime active-quest layer. Existing durable captures map several active
 runtime kinds to readable labels, but Black Garden remains package-only
 evidence without a selected-character runtime identity.
+
+## Addendum: Support-Graph Bridge From `0x80aa94b7`
+
+Revisited the package row graph after noticing the README's older graph
+negative was too broad. The current extracted graph has `5,337` unique rows
+from `.d1/quest-analysis` and `.d1/runlogs`.
+
+Readable Black Garden title/display rows still do not bridge to the active
+support band:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 \
+  --target 0x80aa94b7 --target 0x80aa94b8 \
+  --target 0x80aa98b9 --target 0x80aa98d4 --target 0x80aa9895 \
+  --max-depth 12 --max-paths 10 --undirected --show-reachable-targets
+```
+
+Result:
+
+```text
+rows=5337 graph_edges=17956 sources=2 targets=5 mode=undirected scan=aligned
+shortest_paths=0 max_depth=12
+reachable_targets=0
+```
+
+But the Black Garden support lead does have a support-graph path into the
+observed active parent band:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80aa94b7 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 10 --max-paths 10 --undirected --show-reachable-targets
+```
+
+Shortest path examples:
+
+```text
+0x80aa94b7/ref=0x80801b4c
+  --reverse:be@0x16c--> 0x80aa94a3/ref=0x80801ab5
+  --be@0x1d8--> 0x80aa94b8/ref=0x80801b4c
+  --be@0x60--> 0x80aac83d/ref=0x80aac83e
+  --reverse:be@0x64--> 0x80aaa050/ref=0x80801b4c
+  --be@0x1c--> 0x80aad7e5/ref=0x80aad7e7
+  --reverse:be@0x1c--> 0x80aa98b9/ref=0x80801b4c
+  --reverse:be@0xd0--> 0x80aa9895/ref=0x80801b37
+
+0x80aa94b7/ref=0x80801b4c
+  --reverse:be@0x16c--> 0x80aa94a3/ref=0x80801ab5
+  --be@0x1d8--> 0x80aa94b8/ref=0x80801b4c
+  --be@0x60--> 0x80aac83d/ref=0x80aac83e
+  --reverse:be@0x64--> 0x80aaa06b/ref=0x80801b4c
+  --be@0x1c--> 0x80aad7e6/ref=0x80aad7e8
+  --reverse:be@0x1c--> 0x80aa98d4/ref=0x80801b4c
+  --reverse:be@0x13c--> 0x80aa9895/ref=0x80801b37
+```
+
+The explicit reachable-target check reports:
+
+```text
+reachable_targets=5
+  depth=7 0x80aa9895/ref=0x80801b37
+  depth=8 0x80aa98b5/ref=0x80801b4c
+  depth=8 0x80aa98ba/ref=0x80801b4c
+  depth=8 0x80aa98c1/ref=0x80801b4c
+  depth=8 0x80aa98f3/ref=0x80801b4c
+```
+
+Support/runtime check for the bridge rows:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --kind 0x94b7 --kind 0x94b8 --kind 0x98b9 --kind 0x98d4 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3
+```
+
+Relevant output:
+
+```text
+0x94b7 Black_Garden_package_candidate;_live-negative/Jade_Rabbit
+  selected_refs=- runtime_rows=- support=0x80aa94b7 ... tail_candidate=0x188f
+  parent=record:0x80aa94a3/0x80801ab5 offsets 0x16c/0x190/0x1b4
+0x94b8
+  selected_refs=- runtime_rows=- support=0x80aa94b8 ... w0c/w70=0x0000027e
+  parent=record:0x80aa94a3/0x80801ab5 offsets 0x1d8/0x1fc/0x220
+0x98b9 observed_transient_slot-278_quest-like_row_before_0x98ba
+  selected_refs=ctx733 slot278 meta-,97,0 runtime_rows=1 tail=0x1b63
+  parent=flat:0x80aa9895/0x80801b37 index=20 offset=0xd0
+0x98d4
+  selected_refs=- runtime_rows=- support=0x80aa98d4
+  parent=flat:0x80aa9895/0x80801b37 index=47 offset=0x13c
+```
+
+Interpretation: this is the first extracted-row bridge from the Black Garden
+support lead into the active quest support family, but it is not a readable
+title bridge and not yet an active Black Garden runtime identity. It suggests
+future Black Garden probes should inspect the `0x94b8 -> 0x98b9/0x98d4`
+support-family relation and the `0x80aac83d`/`0x80aad7e5`/`0x80aad7e6`
+materializer-like rows, rather than repeating direct `0x94b7` pushes.

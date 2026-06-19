@@ -284,3 +284,67 @@ family/header/tail materializer as a second-layer replay target, not a
 tail-only mutation. It still does not decode or toggle the original overhead
 NPC marker because the decisive `c802` selector is client-derived before the
 materializer response.
+
+## Addendum: Offer Branches With Descriptor Decode Across Corpus
+
+Extended `tools/analyze_selected_account_offers.py` so it can scan multiple
+JSONLs or `--traffic-root`, and so `--elf` appends the same kind-`0x05`
+`body+0x24` descriptor decode used by
+`tools/analyze_selected_account_state_rows.py`.
+
+Focused Xander command:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:18:45 \
+  --table --only-response-class offer-tail \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+The single focused row is still:
+
+```text
+17:13:04.286 req_len=23 trailer=00010450 suffix=000000c80200000000000000
+  prev fo79684 kind=0x05 len=62 sha=bedcd8fe
+  prev_w08=0x86c0a00b prev_w0c=0xc000000f prev_w24=0x20000082
+  kind05_lookup24=raw=0x20000082:group=0:index=0x82
+  static=table[0x82]@0x01898370=0x01850ee0
+  first_entry=0x00e3e54c/0x01891798
+  schema0=kind=0x16140000:offset=0x3c:name=actions
+  response fo79696 kind=0x0b len=1701 sha=8519d66a
+  response family w08/w0c=0x05401d16/0x40aff800
+```
+
+Corpus command:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --table --only-response-class offer-tail \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+Relevant corpus result:
+
+- Older Tower capture `20260601-195044` has one offer-tail branch. Its request
+  is a 33-byte `0000000200408e4ee2bfffff` selector, and the immediate
+  predecessor is kind `0x05`, len `45`, descriptor raw `0x00005283`
+  (`group=0x2,index=0x1283`) with no resolved static entry.
+- Primary capture `20260616-161919` has nine offer-tail branches in the
+  decrypted corpus scan. Eight are non-Xander offer families such as
+  `aa00408e/4ee2bfff` and `ac00811c/9dc57fff`; their immediate predecessors
+  are mixed short/long kind rows and do not use the `index=0x82 actions`
+  descriptor.
+- Xander remains the only offer-tail branch with request suffix
+  `000000c80200000000000000`, materializer family
+  `0x05401d16/0x40aff800`, and immediate kind-`0x05`, len-`62`,
+  `body+0x24 = 0x20000082` resolving to `actions` descriptor index `0x82`.
+
+Interpretation: this upgrades the Xander row from a same-window lead to a
+corpus-discriminating branch signature for that specific offer path. It still
+does not identify a general NPC overhead-marker bit: other offer-tail branches
+exist, but they are selected by different request suffixes and different
+predecessor shapes. The next useful NPC work remains either decoding the
+action-vector backing state for descriptor index `0x82` or reaching captured
+Tower timing so the client can derive the `0x15/c802` selector naturally.

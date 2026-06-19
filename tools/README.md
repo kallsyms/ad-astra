@@ -945,6 +945,21 @@ python3 tools/analyze_selected_account_offers.py \
   --only-response-class offer-tail --table
 ```
 
+Pass `--elf .d1/ps3-capture/EBOOT.1.24.elf` to append the decoded
+kind-`0x05` predecessor `body+0x24` descriptor lookup, and
+`--traffic-root captures/ps3/traffic` to scan the durable decrypted corpus:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --table --only-response-class offer-tail \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+In the current corpus, Xander is the only offer-tail branch with the
+`0x15/c802` request suffix and an immediate kind-`0x05`, len-`62`
+`actions` predecessor resolving to descriptor index `0x82`.
+
 `tools/analyze_selected_account_state_rows.py` summarizes selected-account
 server `0x09` state rows, with filters for row kind, clock window, body length,
 and contained hex bytes. Use it to compare candidate Tower/world-state rows

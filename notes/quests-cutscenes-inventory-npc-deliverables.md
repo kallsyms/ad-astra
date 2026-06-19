@@ -706,6 +706,15 @@ dated `progress_logs/` entry.
   `86c0a00b`/`body+0x24=0x20000082` from a same-window lead to a
   corpus-unique Xander-state signature, but prior live injections still make it
   an unproven affordance toggle rather than a checked NPC-state deliverable.
+- `tools/analyze_selected_account_offers.py` now also accepts
+  `--traffic-root` and can append the static kind-`0x05` descriptor decode via
+  `--elf`. A corpus offer-tail scan keeps Xander unique: it is the only
+  offer-tail branch with request suffix `000000c80200000000000000`,
+  materializer family `0x05401d16/0x40aff800`, and an immediate kind-`0x05`,
+  len-`62` predecessor whose `body+0x24=0x20000082` resolves to `actions`
+  descriptor index `0x82`. Other offer-tail branches use different request
+  suffixes and different or unresolved predecessor descriptors, so this is a
+  strong Xander offer-path signature, not a decoded general NPC marker bit.
 - The descriptor-index `0x82` sequence has three same-sized rows before
   Xander. Immediate unfiltered next-client checks show frame `79358` has no
   selected-account request within 500 ms, frame `79542` is followed by an

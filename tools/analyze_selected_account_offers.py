@@ -21,6 +21,11 @@ from diff_bap_capture import (  # noqa: E402
     parse_time_hms,
     selected_account_envelope,
 )
+from analyze_selected_account_state_rows import (  # noqa: E402
+    DEFAULT_KIND05_TABLE_VA,
+    fmt_kind05_lookup,
+    load_elf_lookup,
+)
 
 
 OFFER_TAIL = bytes.fromhex("030000000040000811c9dc50")
@@ -47,7 +52,8 @@ def parse_int(text: str) -> int:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("jsonl", nargs="*", type=Path)
+    parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--start", help="HH:MM:SS[.sss] start clock")
     parser.add_argument("--end", help="HH:MM:SS[.sss] end clock")
     parser.add_argument(
@@ -86,7 +92,35 @@ def parse_args() -> argparse.Namespace:
         metavar="CLASS",
         help="limit printed branch rows to a response class, e.g. offer-tail",
     )
+    parser.add_argument(
+        "--elf",
+        type=Path,
+        help="current 1.24 ELF/EBOOT for resolving kind-0x05 predecessor descriptor table entries",
+    )
+    parser.add_argument(
+        "--kind05-table-va",
+        type=parse_int,
+        default=DEFAULT_KIND05_TABLE_VA,
+        help="selected-account pointer-table VA used by the kind-0x05 lookup decoder",
+    )
     return parser.parse_args()
+
+
+def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        children = sorted(path.rglob("decrypted_bap.jsonl")) if path.is_dir() else [path]
+        for child in children:
+            if child not in seen:
+                seen.add(child)
+                out.append(child)
+    for root in traffic_roots:
+        for child in sorted(root.rglob("decrypted_bap.jsonl")):
+            if child not in seen:
+                seen.add(child)
+                out.append(child)
+    return out
 
 
 def selected_account_frames(frames: list[Frame]) -> list[Frame]:
@@ -209,7 +243,16 @@ def branch_suffix(branch: Branch) -> bytes:
     return branch.body[-12:] if len(branch.body) >= 12 else branch.body
 
 
-def print_summary(branches: list[Branch]) -> None:
+def previous_lookup(frame: Frame | None, args: argparse.Namespace, elf: object | None) -> str:
+    if frame is None:
+        return "-"
+    env = selected_account_envelope(frame)
+    if env is None or env.kind != 0x05:
+        return "-"
+    return fmt_kind05_lookup(env.body, elf, args.kind05_table_va)
+
+
+def print_summary(branches: list[Branch], args: argparse.Namespace, elf: object | None) -> None:
     class_counts: Counter[str] = Counter()
     suffix_counts: Counter[tuple[str, int, str, str]] = Counter()
     previous_counts: dict[str, Counter[str]] = defaultdict(Counter)
@@ -226,7 +269,9 @@ def print_summary(branches: list[Branch]) -> None:
                     f"kind=0x{prev_env.kind:02x} len={len(prev_env.body)} "
                     f"sha={sha8(prev_env.body)} w08={word_be(prev_env.body, 0x08)} "
                     f"w0c={word_be(prev_env.body, 0x0c)} "
-                    f"w24={word_be(prev_env.body, 0x24)} tail={compact_tail(prev_env.body)}"
+                    f"w24={word_be(prev_env.body, 0x24)} "
+                    f"{previous_lookup(prev, args, elf)} "
+                    f"tail={compact_tail(prev_env.body)}"
                 ] += 1
         else:
             previous_counts[cls]["none"] += 1
@@ -248,7 +293,13 @@ def print_summary(branches: list[Branch]) -> None:
             print(f"    {count:3d} {sig}")
 
 
-def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classes: set[str]) -> None:
+def print_table(
+    branches: list[Branch],
+    focus_suffixes: list[bytes],
+    only_classes: set[str],
+    args: argparse.Namespace,
+    elf: object | None,
+) -> None:
     fields = [
         "focus",
         "time",
@@ -273,6 +324,7 @@ def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classe
         "prev_w1c",
         "prev_w20",
         "prev_w24",
+        "prev_kind05_lookup",
         "prev_w28",
         "prev_w2c",
         "prev_w30",
@@ -326,6 +378,7 @@ def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classe
             word_be(prev_env.body, 0x1C) if prev_env else "-",
             word_be(prev_env.body, 0x20) if prev_env else "-",
             word_be(prev_env.body, 0x24) if prev_env else "-",
+            previous_lookup(prev, args, elf),
             word_be(prev_env.body, 0x28) if prev_env else "-",
             word_be(prev_env.body, 0x2C) if prev_env else "-",
             word_be(prev_env.body, 0x30) if prev_env else "-",
@@ -373,29 +426,36 @@ def print_branch(branch: Branch, focus_suffixes: list[bytes]) -> None:
 
 def main() -> int:
     args = parse_args()
-    frames = load_frames(args.jsonl)
-    branches = iter_branches(frames, args)
+    paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not paths:
+        raise SystemExit("provide at least one jsonl path or --traffic-root")
+    elf = load_elf_lookup(args.elf)
     focus_suffixes = [bytes.fromhex(item) for item in args.focus_suffix]
-    print(f"{args.jsonl}: selected-account 0x15 branches={len(branches)}")
-    if args.summary_only:
-        print_summary(branches)
-        return 0
     only_classes = set(args.only_response_class)
-    if args.table:
-        print_table(branches, focus_suffixes, only_classes)
-        return 0
-
-    print_summary(branches)
-
-    for branch in branches:
-        focused = any(branch.body.endswith(item) for item in focus_suffixes)
-        cls = branch_response_class(branch)
-        if only_classes and cls not in only_classes:
+    for path_index, path in enumerate(paths):
+        if path_index:
+            print()
+        frames = load_frames(path)
+        branches = iter_branches(frames, args)
+        print(f"{path}: selected-account 0x15 branches={len(branches)}")
+        if args.summary_only:
+            print_summary(branches, args, elf)
             continue
-        if not args.all and not focused and cls != "offer-tail":
+        if args.table:
+            print_table(branches, focus_suffixes, only_classes, args, elf)
             continue
-        print()
-        print_branch(branch, focus_suffixes)
+
+        print_summary(branches, args, elf)
+
+        for branch in branches:
+            focused = any(branch.body.endswith(item) for item in focus_suffixes)
+            cls = branch_response_class(branch)
+            if only_classes and cls not in only_classes:
+                continue
+            if not args.all and not focused and cls != "offer-tail":
+                continue
+            print()
+            print_branch(branch, focus_suffixes)
     return 0
 
 

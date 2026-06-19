@@ -842,6 +842,13 @@ dated `progress_logs/` entry.
   table `0x80a5e1b5`. The active runtime mapping remains incomplete because
   no observed selected-character row maps Black Garden's package title/support
   evidence to a real compact kind/body/tail tuple.
+- Docker-backed QuickTag rechecks over the hard-linked merged package set keep
+  the same split. `find_localized_values` resolves `The Black Garden` only to
+  `0x80a616cb`/`0x80a5e1b5`, and still reports zero exact hits for
+  `Gloves of the Jade Rabbit`. A depth-3 `static_item_name` walk from
+  `0x80aa94b7` emits many generic destination/UI localized rows but no
+  `The Black Garden` title hashes (`0x8639835c` or `0x55f93db5`), so the
+  package graph still does not bridge the support child to the readable title.
 - Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
   not the runtime support-row class itself. `tag_meta --same-reference` for
   `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed

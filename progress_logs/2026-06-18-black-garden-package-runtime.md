@@ -1958,3 +1958,65 @@ title/activity/support anchors and the observed active support parent
 `0x01da` hits, such as `0x80aa8e07`, `0x80d001d8`, and `0x80d001da`, remain
 activity/support-family evidence rather than observed selected-character
 runtime selectors.
+
+## Addendum: Docker QuickTag Recheck From 0x94b7
+
+Re-ran the Docker-backed Linux QuickTag examples against the hard-linked merged
+package mirror after the parent/runtime-link checks, using the saved raw lookup
+output for deterministic summaries:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/quicktag-src/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/quicktag-src/target-linux-amd64/debug/examples/find_localized_values \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  "The Black Garden" "Nothing Left but the Fall" "The Last Array" \
+  "A Lay of the Land" "The Dark Beyond" "Gloves of the Jade Rabbit" \
+  > .d1/runlogs/black-garden-localized-lookup-20260619.txt
+
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/black-garden-localized-lookup-20260619.txt \
+  --max-examples 6
+```
+
+Summary:
+
+- `The Black Garden`: 3 hits, including
+  `0x80a616cb@0x34/0x8639835c` and
+  `0x80a5e1b5@0x6c60/0x55f93db5`.
+- `Gloves of the Jade Rabbit`: 0 hits.
+- `The Last Array`: 3 hits, including `0x80a615e4@0x34/0x76211e37`.
+- `A Lay of the Land`: 2 hits, including `0x80a60531@0x34/0xe414fc74`.
+- `The Dark Beyond`: 9 hits, including `0x80a61604@0x34/0x4a6b8e46`.
+- `Nothing Left but the Fall`: 399 hits, all using hash `0x9b331752`.
+
+Then ran the support-row graph walk from the Black Garden candidate:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/quicktag-src/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/quicktag-src/target-linux-amd64/debug/examples/static_item_name \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  0x80aa94b7 \
+  --depth 3 \
+  > .d1/runlogs/black-garden-static-94b7-depth3-20260619.txt
+```
+
+The saved walk has `10987` lines and `emitted_string_rows=591`, but no matches
+for `The Black Garden`, `0x8639835c`, or `0x55f93db5`. The localized output is
+a broad shared-content graph with generic destination/UI rows such as `Phobos`,
+`Dreadnaught, Rings of Saturn`, `Ishtar Sink, Venus`, `Meridian Bay, Mars`,
+`Space Bucks`, `Quest: Disciples of Crota`, `The Devils' Lair`,
+`Court of Oryx`, `Detain`, `The First Curse`, and `Skyburner Keep`.
+
+Interpretation: `0x80aa94b7` remains the best package-side support child for
+Black Garden's `0x01da` family word, but even a depth-3 static graph walk does
+not bridge that support child to the readable Black Garden title rows or title
+hashes. This is another negative for direct package-graph mapping and does not
+provide a new live active-quest tuple to push.

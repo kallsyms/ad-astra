@@ -104,6 +104,22 @@ class SelectedChildKeyHit:
     payload_len: int
 
 
+@dataclass(frozen=True)
+class SelectedRefTimelineHit:
+    frame: Frame
+    sequence: int
+    child_index: int
+    payload_len: int
+    source: str
+    match: str
+    slot: int | None
+    kind: int | None
+    key: int | None
+    meta: tuple[int | None, int | None, int | None]
+    start_bit: int
+    end_bit: int
+
+
 def parse_int(text: str) -> int:
     return int(text, 0)
 
@@ -377,6 +393,89 @@ def collect_selected_child_key_hits(
     return hits
 
 
+def collect_selected_ref_timeline(
+    frames: list[Frame],
+    keys: set[int],
+    *,
+    slots_by_key: dict[int, set[int]],
+    kind_min: int,
+    kind_max: int,
+) -> dict[int, list[SelectedRefTimelineHit]]:
+    out: dict[int, list[SelectedRefTimelineHit]] = {key: [] for key in keys}
+    keys_by_slot: dict[int, set[int]] = {}
+    for key, slots in slots_by_key.items():
+        for slot in slots:
+            keys_by_slot.setdefault(slot, set()).add(key)
+    for frame in frames:
+        if frame.direction != "server_to_client" or frame.id != 0x7B:
+            continue
+        for parent, child in iter_resource_children(frame) or []:
+            if child.token != SELECTED_TOKEN or child.key != SELECTED_KEY:
+                continue
+            structured_hits = False
+            try:
+                _, entries, _ = parse_selected_refs(child.payload)
+            except (EOFError, ValueError):
+                entries = []
+            for entry in entries:
+                matched_keys: set[int] = set()
+                match = "key"
+                if entry.key in keys:
+                    matched_keys.add(entry.key)
+                if entry.slot in keys_by_slot:
+                    matched_keys.update(keys_by_slot[entry.slot])
+                    if entry.key not in keys:
+                        match = "slot"
+                    elif entry.key in keys_by_slot[entry.slot]:
+                        match = "key+slot"
+                if not matched_keys:
+                    continue
+                structured_hits = True
+                for matched_key in matched_keys:
+                    out.setdefault(matched_key, []).append(
+                        SelectedRefTimelineHit(
+                            frame=frame,
+                            sequence=parent.sequence,
+                            child_index=child.child_index,
+                            payload_len=len(child.payload),
+                            source="structured",
+                            match=match,
+                            slot=entry.slot,
+                            kind=entry.kind,
+                            key=entry.key,
+                            meta=entry.meta,
+                            start_bit=entry.start_bit,
+                            end_bit=entry.end_bit,
+                        )
+                    )
+            if structured_hits:
+                continue
+            for hit in scan_raw_selected_refs(
+                child.payload,
+                keys,
+                kind_min=kind_min,
+                kind_max=kind_max,
+                show_invalid=False,
+            ):
+                out.setdefault(hit.key, []).append(
+                    SelectedRefTimelineHit(
+                        frame=frame,
+                        sequence=parent.sequence,
+                        child_index=child.child_index,
+                        payload_len=len(child.payload),
+                        source="raw",
+                        match="key",
+                        slot=None,
+                        kind=hit.kind,
+                        key=hit.key,
+                        meta=hit.meta,
+                        start_bit=hit.bit,
+                        end_bit=hit.end_bit,
+                    )
+                )
+    return out
+
+
 def fmt_kind(kind: int | None) -> str:
     if kind is None:
         return "-"
@@ -461,6 +560,23 @@ def fmt_client_hit_summary(hits: list[ClientKeyHit]) -> str:
     return ",".join(parts)
 
 
+def fmt_selected_timeline_hit(hit: SelectedRefTimelineHit, lifecycle: Lifecycle) -> str:
+    if hit.frame.context == lifecycle.create.frame.context:
+        relation = "create"
+    elif any(hit.frame.context in action.selected_contexts for action in lifecycle.actions):
+        relation = "0x0193_response"
+    else:
+        relation = "other"
+    slot = "-" if hit.slot is None else str(hit.slot)
+    key = "-" if hit.key is None else f"0x{hit.key:016x}"
+    return (
+        f"{frame_clock(hit.frame)} ctx={hit.frame.context} seq=0x{hit.sequence:x} "
+        f"child={hit.child_index} relation={relation} source={hit.source} match={hit.match} "
+        f"slot={slot} kind={fmt_kind(hit.kind)} key={key} meta={fmt_meta(hit)} "
+        f"bit=0x{hit.start_bit:x}..0x{hit.end_bit:x} payload_len={hit.payload_len}"
+    )
+
+
 def hit_in_create_window(create: RuntimeCreate, hit: ClientKindHit, window_seconds: float | None) -> bool:
     if hit.frame.frame_ts is None or create.frame.frame_ts is None:
         return True
@@ -536,6 +652,7 @@ def print_lifecycle(
     selected_hits_by_key: dict[int, list[SelectedChildKeyHit]] | None = None,
     client_kind_hits_by_kind: dict[int, list[ClientKindHit]] | None = None,
     client_kind_window_seconds: float | None = None,
+    selected_ref_timeline: dict[int, list[SelectedRefTimelineHit]] | None = None,
 ) -> None:
     create = lifecycle.create
     entry = create.selected_entry
@@ -573,6 +690,13 @@ def print_lifecycle(
             print("    -")
         for hit in hits:
             print(f"    {fmt_client_kind_hit(hit, create, window_seconds=client_kind_window_seconds)}")
+    if selected_ref_timeline is not None:
+        hits = selected_ref_timeline.get(create.key, [])
+        print("  selected_ref_timeline:")
+        if not hits:
+            print("    -")
+        for hit in hits:
+            print(f"    {fmt_selected_timeline_hit(hit, lifecycle)}")
 
 
 def main() -> int:
@@ -625,6 +749,17 @@ def main() -> int:
         "--scan-selected-key-payloads",
         action="store_true",
         help="scan selected-character eb4b8439 child payloads for selected runtime item keys",
+    )
+    parser.add_argument(
+        "--timeline",
+        action="store_true",
+        help="print chronological selected-reference appearances for each selected runtime key",
+    )
+    parser.add_argument(
+        "--timeline-neighbor-slots",
+        type=int,
+        default=0,
+        help="also show metadata-only selected-reference entries within this many slots of the created item slot",
     )
     args = parser.parse_args()
 
@@ -700,6 +835,28 @@ def main() -> int:
     for hit in selected_key_hits:
         selected_hits_by_key.setdefault(hit.key, []).append(hit)
 
+    selected_ref_timeline: dict[int, list[SelectedRefTimelineHit]] = {}
+    if args.timeline:
+        timeline_slots_by_key: dict[int, set[int]] = {}
+        for key in keys:
+            entry = creates[key].selected_entry
+            if entry is None:
+                continue
+            timeline_slots_by_key.setdefault(key, set()).update(
+                slot
+                for slot in range(
+                    max(0, entry.slot - args.timeline_neighbor_slots),
+                    min(0x140, entry.slot + args.timeline_neighbor_slots + 1),
+                )
+            )
+        selected_ref_timeline = collect_selected_ref_timeline(
+            frames,
+            keys,
+            slots_by_key=timeline_slots_by_key,
+            kind_min=args.kind_min,
+            kind_max=args.kind_max,
+        )
+
     lifecycles = [
         Lifecycle(
             create=creates[key],
@@ -730,6 +887,7 @@ def main() -> int:
                 selected_hits_by_key if args.scan_selected_key_payloads else None,
                 client_kind_hits_by_kind if args.scan_client_kind_incidents else None,
                 None if args.client_kind_window_seconds == 0 else args.client_kind_window_seconds,
+                selected_ref_timeline if args.timeline else None,
             )
     untargeted_actions = [action for action in actions if action.key not in creates]
     if untargeted_actions:

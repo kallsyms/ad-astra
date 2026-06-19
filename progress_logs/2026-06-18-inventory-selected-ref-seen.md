@@ -2278,3 +2278,59 @@ Current interpretation is unchanged but more tightly bounded: compact-kind
 incidents are acquisition reports, key-bearing requests are only the known
 `0x0193` equip/apply shape, and no durable capture currently exposes a
 server-visible hover/seen-clear packet.
+
+## Addendum: Selected-Reference Slot Timeline Mode
+
+Added `--timeline` and `--timeline-neighbor-slots` to
+`tools/analyze_inventory_lifecycle.py` so selected-character reference
+appearances can be checked chronologically, including metadata-only slot
+updates that do not repeat the runtime key.
+
+Focused command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5b180f4 \
+  --key 0x60000019d5a3ede0 \
+  --key 0x60000019d5b18807 \
+  --key 0x60000019d5aac2d8 \
+  --key 0x60000019d5b19e20 \
+  --scan-client-key-payloads \
+  --scan-client-kind-incidents \
+  --client-kind-window-seconds 120 \
+  --timeline --timeline-neighbor-slots 1
+```
+
+The two equipped controls show the `0x0193` selected-response slot movement
+without repeating the runtime key:
+
+```text
+0x60000019d5aac2d8:
+  create ctx=733 slot=44 key=0x60000019d5aac2d8 meta=1,98,-
+  0x0193 response ctx=737 slot=43 key=- meta=-,98,-
+  0x0193 response ctx=737 slot=44 key=- meta=-,1,-
+  later full snapshot slot=44 meta=1,1,0
+
+0x60000019d5b19e20:
+  create ctx=731 slot=85 key=0x60000019d5b19e20 meta=1,96,-
+  0x0193 response ctx=743 slot=84 key=- meta=-,96,-
+  0x0193 response ctx=743 slot=85 key=- meta=-,5,-
+  later full snapshot slot=85 meta=1,5,0
+```
+
+The three Sterling-created rows have no post-create selected-reference
+timeline entry in the primary capture:
+
+```text
+0x60000019d5b180f4 create ctx=753 slot=45 meta=1,103,- later_full=1,103,0
+0x60000019d5a3ede0 create ctx=754 slot=58 meta=1,106,- later_full=1,106,0
+0x60000019d5b18807 create ctx=755 slot=59 meta=1,109,- later_full=1,109,0
+```
+
+This makes the `meta2=0` later-full-snapshot pattern weaker as a seen-clear
+candidate: it appears after equip/apply, but it also appears for passive
+Sterling rows that have no captured key-bearing request and no selected slot
+update after creation. The visible shimmer field remains unidentified.

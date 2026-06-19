@@ -1034,6 +1034,27 @@ post-acquisition reports that carry only a compact kind, such as Sterling
 window by default so same-kind duplicate acquisitions are easier to separate.
 These hits are kind-only and are not runtime-key seen-clear proof.
 
+`--timeline` prints the chronological selected-reference appearances for each
+created runtime key. Add `--timeline-neighbor-slots 1` when checking equip/apply
+or seen-state candidates, because captured `0x0193` responses can update the
+created slot with metadata-only entries and also touch the preceding slot:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5b18807 \
+  --timeline --timeline-neighbor-slots 1
+```
+
+In the focused Sterling/control window, the two equipped controls get
+metadata-only `0x0193` response entries such as `slot44:-,1,-` and
+`slot85:-,5,-`. The three Sterling-created rows have no post-create
+selected-reference timeline entry in the primary capture; their later
+`meta2=0` values only appear in the later full snapshot. Treat that as a
+normal full-snapshot materialization clue, not as a captured hover/seen clear.
+
 Use `--start`, `--end`, `--only-created-with-selected-entry`, and `--summary`
 for compact window checks. For the Sterling/new-item window, add
 `--kind-max 0x95ff` to exclude the quest/objective-shaped `0x97xx`/`0x98xx`

@@ -445,6 +445,14 @@ dated `progress_logs/` entry.
   `root.0.4.1 = 67/70/73`, `root.0.10.0 = 45/48/51`) and touch a
   16-entry `root.0.4.2` ring. Treat these fields as claim/acquisition history
   counters, not per-item persistent new/shimmer bits.
+- `tools/analyze_inventory_lifecycle.py --timeline` now checks chronological
+  selected-reference appearances, including metadata-only slot updates near
+  the created slot. The two equipped controls get `0x0193` response entries
+  such as `slot44:-,1,-` and `slot85:-,5,-` without repeating the runtime key;
+  the three Sterling rows have no post-create selected-reference timeline
+  update in the primary capture. Their later `meta2=0` values appear only in
+  the later full snapshot, so that pattern is weaker as a seen/shimmer clear
+  candidate and remains unproven.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and

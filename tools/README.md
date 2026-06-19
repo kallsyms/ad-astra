@@ -369,6 +369,23 @@ python3 tools/analyze_quest_support_children.py \
   --anchor 0x80d00005 --anchor 0x80d000a4
 ```
 
+`tools/analyze_quest_definition_rows.py` summarizes package-side quest
+definition rows without treating them as BAP runtime selectors. It reports D1
+`0x80801806` inventory/quest-definition family words, the variable
+`0x808018ea` quest-index block, `0x80803484` display-row string hash fields,
+and compact u16 arrays in rows such as `0x81060798`:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --kind 0x1334 --kind 0x1346 --kind 0x1769 \
+  --target-u16 0x01da --target-u16 0x1d4c --target-u16 0x188f
+```
+
+Use it to keep readable package-name/family evidence separate from the
+selected-character runtime compact kind and tail-selector problem.
+
 `tools/decode_bap_schema_bits.py` decodes v1.24 inline array-wrapper schemas
 by default. Use it to inspect selected-character `0xeb4b8439` quest/item
 reference slots such as `root.0.3.1[282]`; pass `--no-decode-arrays` only when

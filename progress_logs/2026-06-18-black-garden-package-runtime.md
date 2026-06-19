@@ -2832,3 +2832,54 @@ Tooling update:
   `ref=0x80801806(D1 InventoryItemDefinition/06188080)` in summaries. This
   makes future output less likely to overinterpret entity-model rows as quest
   materialization parents.
+
+## Addendum: Quest Definition Row Analyzer
+
+Added `tools/analyze_quest_definition_rows.py`, a read-only helper for keeping
+package readable-name/family evidence separate from BAP runtime identity. It
+summarizes:
+
+- D1 `0x80801806` inventory/quest-definition rows, including the family word
+  at `+0x00` and the variable `0x808018ea` quest-index block;
+- `0x80803484` display rows, including the title/type/description hash words;
+- compact u16-array rows such as `0x81060798`.
+
+Validation:
+
+```sh
+python3 -m py_compile tools/analyze_quest_definition_rows.py
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618/80a61334_ref-80801806_type-10_subtype-00.bin \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618/80a61346_ref-80801806_type-10_subtype-00.bin \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618/80a61769_ref-80801806_type-10_subtype-00.bin \
+  .d1/quest-analysis/black-garden-idda-family-20260618/80a616cb_ref-80803484_type-10_subtype-00.bin \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618/81060798_ref-80800148_type-10_subtype-00.bin \
+  --target-u16 0x01da --target-u16 0x1d4c --target-u16 0x188f
+```
+
+Focused result:
+
+- Black Garden `0x80801806` rows:
+  - `0x80a61334`: family `0x01da`, `0x808018ea` quest-index block
+    `0x010019c4`, `0x000019c3`, `0x020019c5`.
+  - `0x80a61346`: family `0x01da`, quest-index block
+    `0x010019fd`, `0x000019fc`, `0x020019fe`.
+  - `0x80a61769`: family `0x01da`, quest-index block
+    `0x01001d4b`, `0x00001d4a`, `0x02001d4c`.
+- Black Garden display row `0x80a616cb/ref=0x80803484` reports
+  `title hash=0x8639835c(The Black Garden)` and
+  `type hash=0xbbf83b1e(Quest Step/Quest)`.
+- Compact-list row `0x81060798/ref=0x80800148` has u16 arrays containing
+  `0x01da`, `0x1d4c`, and a larger 33-entry list ending
+  `... 0x1774 0x188f 0x1890`.
+- Docker-backed QuickTag `static_item_name` resolved `0x80a6188f` as
+  `Siphoning Strike`, so the `0x188f` value in title/list contexts is a
+  collision with a different title row and must not be treated as proof that
+  package row `0x81060798` contains the BAP runtime tail selector.
+
+Comparison with the observed `Nothing Left...` definition family shows the
+row shape varies by family: those `0x80801806` rows are family `0x0242`,
+length `0x242`, and their `0x808018ea` quest-index blocks have two entries
+with lanes `5` and `6`. Black Garden's three-entry lanes `0`, `1`, and `2`
+are therefore meaningful package-definition structure, but they still do not
+identify the selected-character `0x0eb6ac38` compact kind/body/tail.

@@ -181,6 +181,21 @@ dated `progress_logs/` entry.
   `0x80aa94b7`, `0x80aa98f3`, or `0x80a616cb`. This points back to a
   data-driven package/materialization table rather than a simple client-side
   constant lookup.
+- Added `tools/analyze_quest_definition_rows.py` to keep package readable-name
+  evidence reproducible and separate from BAP runtime identity. For Black
+  Garden, the tool reports `0x80801806` definition rows
+  `0x80a61334`, `0x80a61346`, and `0x80a61769` with family `0x01da` and
+  three-entry `0x808018ea` quest-index blocks
+  `0x19c3..0x19c5`, `0x19fc..0x19fe`, and `0x1d4a..0x1d4c`. The readable
+  display row `0x80a616cb/ref=0x80803484` carries title hash
+  `0x8639835c = The Black Garden` and type hash
+  `0xbbf83b1e = Quest Step/Quest`. The compact-list row
+  `0x81060798/ref=0x80800148` has u16 arrays containing `0x01da` and
+  `0x1d4c`; it also contains `0x188f`, but QuickTag resolves
+  `0x80a6188f` as `Siphoning Strike`, so that `0x188f` collision should not
+  be treated as proof of the BAP tail selector. This strengthens the readable
+  package mapping while leaving the selected-character runtime kind/body/tail
+  unresolved.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

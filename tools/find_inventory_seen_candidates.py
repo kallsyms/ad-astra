@@ -293,6 +293,65 @@ def print_candidate(candidate: Candidate) -> None:
     )
 
 
+def sorted_counter_items(counter: Counter[object]) -> list[tuple[object, int]]:
+    return sorted(counter.items(), key=lambda item: (-item[1], str(item[0])))
+
+
+def format_counter(counter: Counter[object], *, formatter=str, limit: int = 8) -> str:
+    if not counter:
+        return "-"
+    items = sorted_counter_items(counter)
+    parts = [f"{formatter(key)}:{count}" for key, count in items[:limit]]
+    if len(items) > limit:
+        parts.append(f"+{len(items) - limit}")
+    return ",".join(parts)
+
+
+def format_meta_tuple(meta: tuple[int | None, int | None, int | None]) -> str:
+    return ",".join("-" if value is None else str(value) for value in meta)
+
+
+def print_creation_summary(label: Path, candidates: list[Candidate]) -> None:
+    print(f"{label}: creation_summary")
+    if not candidates:
+        print("  -")
+        return
+    groups: dict[int | None, list[Candidate]] = defaultdict(list)
+    for candidate in candidates:
+        groups[candidate.create_token].append(candidate)
+
+    print(
+        "  create_tok created with_key_hits key_hit_tokens with_kind_hits "
+        "kinds slots metas suspicious"
+    )
+    for create_token in sorted(groups, key=lambda item: (-1 if item is None else item)):
+        group = groups[create_token]
+        key_hit_tokens: Counter[int | None] = Counter()
+        kinds: Counter[int | None] = Counter()
+        slots: Counter[int | None] = Counter()
+        metas: Counter[tuple[int | None, int | None, int | None]] = Counter()
+        suspicious = 0
+        for candidate in group:
+            kinds[candidate.create.kind] += 1
+            entry = candidate.create.selected_entry
+            slots[entry.slot if entry is not None else None] += 1
+            metas[entry.meta if entry is not None else (None, None, None)] += 1
+            if keep_candidate(candidate, suspicious_only=True):
+                suspicious += 1
+            for hit in candidate.hits:
+                key_hit_tokens[generated_request_token(hit.frame)] += 1
+        print(
+            f"  {format_token(create_token)} {len(group)} "
+            f"{sum(1 for item in group if item.hits)} "
+            f"{format_counter(key_hit_tokens, formatter=format_token)} "
+            f"{sum(1 for item in group if item.kind_hits)} "
+            f"{format_counter(kinds, formatter=fmt_kind)} "
+            f"{format_counter(slots, formatter=lambda item: '-' if item is None else str(item))} "
+            f"{format_counter(metas, formatter=format_meta_tuple)} "
+            f"{suspicious}"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -338,6 +397,11 @@ def main() -> int:
         default=None,
         help="only keep --scan-kind-payloads hits within this many seconds after creation",
     )
+    parser.add_argument(
+        "--creation-summary",
+        action="store_true",
+        help="group created selected item rows by the generated request that preceded creation",
+    )
     args = parser.parse_args()
     jsonl_paths = expand_jsonl_inputs(args.jsonl)
     if not jsonl_paths:
@@ -350,6 +414,7 @@ def main() -> int:
     total_created = 0
     total_with_hits = 0
     total_suspicious = 0
+    total_candidates: list[Candidate] = []
     printed = 0
     for path in jsonl_paths:
         frames = load_frames(path)
@@ -373,11 +438,14 @@ def main() -> int:
         total_created += len(candidates)
         total_with_hits += sum(1 for candidate in candidates if candidate.hits)
         total_suspicious += len(suspicious)
+        total_candidates.extend(candidates)
         print(
             f"{path}: created_selected={len(candidates)} "
             f"with_later_client_key_hits={sum(1 for candidate in candidates if candidate.hits)} "
             f"suspicious={len(suspicious)}"
         )
+        if args.creation_summary:
+            print_creation_summary(path, candidates)
         for candidate in candidates:
             if keep_candidate(candidate, suspicious_only=args.suspicious_only):
                 print_candidate(candidate)
@@ -392,6 +460,8 @@ def main() -> int:
             TokenSummary(counts=total_token_counts, lengths=dict(total_token_lengths)),
             summary_tokens,
         )
+    if args.creation_summary and len(jsonl_paths) > 1:
+        print_creation_summary(Path("TOTAL"), total_candidates)
     return 0
 
 

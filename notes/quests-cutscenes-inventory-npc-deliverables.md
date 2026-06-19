@@ -1783,6 +1783,17 @@ dated `progress_logs/` entry.
   body offset `0xcc`, while the Sterling `0x954f`/`0x954b` reports use body
   offset `0xcf`. This is a tooling clarification, not a new shimmer
   candidate.
+- `tools/find_inventory_seen_candidates.py --creation-summary` now groups
+  selected item creations by the generated request immediately preceding the
+  runtime row. The focused `20260616-161919` summary separates the three
+  Sterling `0x0192` creations (`0x954f`/`0x954b`, slots `45/58/59`,
+  meta `1,103/1,106/1,109`) from the equip/apply controls: those three rows
+  have zero later key-bearing client hits and three compact-kind incident
+  hits, while every later key-bearing hit in the capture remains
+  `0x0193 <runtime-key> 00`. The corpus-level summary remains
+  `24` selected item creations, `10` later key-bearing hits, and `0`
+  suspicious hover/inspect seen-clear candidates. This narrows the acquisition
+  report profile but still does not identify a persistent new/shimmer bit.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static

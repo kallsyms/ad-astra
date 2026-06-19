@@ -2639,3 +2639,51 @@ runtime item key, and do not identify a persistent selected/runtime item-row
 shimmer bit. The static packet-emitting lead remains the unobserved
 progression/reward `0x0194` action branch; current evidence keeps it negative
 for ordinary hover/inspect seen-clear behavior.
+
+## Addendum: Created-Item Request-Token Grouping
+
+Extended `tools/find_inventory_seen_candidates.py` with `--creation-summary`.
+The scanner now groups selected item creations by the generated request token
+immediately preceding the runtime row, plus later key-bearing hits, compact-kind
+incident hits, item kinds, slots, and selected metadata.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --token-summary --scan-kind-payloads --kind-hit-window 30 \
+  --creation-summary --suspicious-only
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --scan-kind-payloads --kind-hit-window 30 \
+  --creation-summary --suspicious-only
+```
+
+Focused `20260616-161919` result:
+
+```text
+created_selected=22 with_later_client_key_hits=10 suspicious=0
+create_tok created with_key_hits key_hit_tokens with_kind_hits kinds slots metas suspicious
+0x0192 3 0 - 3 0x954b/5451:2,0x954f/5455:1 45:1,58:1,59:1 1,103,-:1,1,106,-:1,1,109,-:1 0
+0x0388 3 2 0x0193:2 3 0x8145/325:1,0x8164/356:1,0x8dbe/3518:1 123:1,44:1,85:1 1,96,-:1,1,98,-:1,-,60,-:1 0
+```
+
+Corpus-level result:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: creation_summary
+0x0192 3 0 - 3 0x954b/5451:2,0x954f/5455:1 45:1,58:1,59:1 1,103,-:1,1,106,-:1,1,109,-:1 0
+```
+
+Interpretation: the three Sterling `0x0192` creations are now cleanly separated
+from the equip/apply controls. They have no later key-bearing client payloads,
+but they do have compact-kind-only selected-account incident reports. Every
+later key-bearing hit in the focused capture and durable corpus remains the
+known `0x0193 <runtime-key> 00` shape. This narrows the acquisition-report
+profile and keeps the hover/inspect seen-clear and persistent shimmer-bit
+deliverables open.

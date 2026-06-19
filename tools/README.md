@@ -1283,6 +1283,23 @@ the selected-account envelope body offset (`sa_kind=...:body_off=...`), which
 matches the offsets used by `analyze_inventory_lifecycle.py
 --scan-client-kind-incidents`.
 
+Add `--creation-summary` to group selected item creations by the generated
+request token immediately preceding the runtime row. This is useful for
+separating acquisition-style creations from later equip/apply traffic without
+reading every verbose row:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --token-summary --scan-kind-payloads --kind-hit-window 30 \
+  --creation-summary --suspicious-only
+```
+
+In the June 16 capture, the three Sterling `0x0192` creations group together
+with zero later key-bearing client hits and three compact-kind incident hits.
+Corpus-wide, the selected item creations still have zero suspicious key-bearing
+seen-clear candidates.
+
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer
 finding. The decoded v1.24 dispatcher window updates task bitmasks at

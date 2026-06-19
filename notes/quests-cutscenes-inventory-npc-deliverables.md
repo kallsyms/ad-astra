@@ -697,6 +697,25 @@ dated `progress_logs/` entry.
   card with objective text `Gloves of the Jade Rabbit`, so the current
   `0x94b7/0x188f` row is admitted by the Quest UI but is not a Black Garden
   identity proof.
+- Consolidated observed runtime-to-readable mapping is now UI-derived and
+  package-backed for the objective strings, but still not a solved package
+  materialization table. The high-slot cluster maps as:
+  `0x98ba -> Nothing Left but the Fall / The Last Array`
+  (`The Last Array`: `0x80a615e4@0x34/0x76211e37`);
+  `0x9775 -> Patrols 101 / A Lay of the Land`
+  (`A Lay of the Land`: `0x80a60531@0x34/0xe414fc74`);
+  `0x98c1 -> Legend of the Titan / Front Lines`
+  (`Front Lines`: representative `0x80a604bf@0x34/0xcb0bc1a7`);
+  `0x97c2 -> Path of the Striker / Slay Enemies`
+  (`Slay Enemies`: representative `0x80a604b6@0x34/0x923483ac`);
+  `0x972c -> Bounty Hunter / Complete a Bounty`
+  (`Complete a Bounty`: `0x80a6048f@0x34/0x5363dcee`);
+  and `0x9887 -> Against the Hive / The Dark Beyond`
+  (`The Dark Beyond`: `0x80a61604@0x34/0x4a6b8e46`). The visible title
+  strings in this cluster are weaker package keys because they share the
+  repeated localized hash `0x9b331752` across many rows. This table is enough
+  to name the observed active runtime IDs from the Quest UI, but it does not
+  derive names from `.pkg` rows alone.
 - QuickTag exact-text lookup over the merged package view maps several
   rendered objective strings to package rows, but the card titles are still
   bank/hash-ambiguous. `The Last Array` hits row `0x80a615e4` and global table

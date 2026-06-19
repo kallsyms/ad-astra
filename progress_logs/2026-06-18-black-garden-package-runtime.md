@@ -3155,3 +3155,70 @@ through other parent shapes, especially flat parent `0x80aa9895`, not through
 the `0x80801ab5` record table. This keeps `0x94b7` as the best package-side
 Black Garden support-row lead while weakening the idea that the surrounding
 `0x94a3` record table alone provides the selected-character runtime identity.
+
+## Addendum: Consolidated Observed Runtime To Readable Mapping
+
+Consolidated the live UI mapping from the high-slot cluster run with the
+saved QuickTag localized-name summary. This is not a package-derived
+materialization table, but it is the strongest current mapping from observed
+selected-character runtime IDs to readable Quest UI names.
+
+Localized package summary command:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-cluster-20260618/find-localized-values.txt \
+  --query "Nothing Left but the Fall" --query "The Last Array" \
+  --query "Patrols 101" --query "A Lay of the Land" \
+  --query "Legend of the Titan" --query "Front Lines" \
+  --query "Path of the Striker" --query "Slay Enemies" \
+  --query "Bounty Hunter" --query "Complete a Bounty" \
+  --query "Against the Hive" --query "The Dark Beyond" \
+  --query "Gloves of the Jade Rabbit" --max-examples 4
+```
+
+Runtime/UI/package table:
+
+```text
+slot 278 kind=0x98ba key=0x60000019d5b19243 tail=0x1b6b
+  UI: Nothing Left but the Fall / The Last Array
+  package objective: The Last Array -> 0x80a615e4@0x34 hash 0x76211e37
+
+slot 279 kind=0x9775 key=0x60000019d5b19e1f tail=0x1013
+  UI: Patrols 101 / A Lay of the Land
+  package objective: A Lay of the Land -> 0x80a60531@0x34 hash 0xe414fc74
+
+slot 280 kind=0x98c1 key=0x60000019d5b18597 tail=0x1ba3
+  UI: Legend of the Titan / Front Lines
+  package objective: Front Lines -> representative 0x80a604bf@0x34 hash 0xcb0bc1a7
+
+slot 281 kind=0x97c2 key=0x60000019d5b19b57 tail=0x129b
+  UI: Path of the Striker / Slay Enemies
+  package objective: Slay Enemies -> representative 0x80a604b6@0x34 hash 0x923483ac
+
+slot 282 kind=0x972c key=0x60000019d5b18973 tail=0x0d93
+  UI: Bounty Hunter / Complete a Bounty
+  package objective: Complete a Bounty -> 0x80a6048f@0x34 hash 0x5363dcee
+
+slot 284 kind=0x9887 key=0x60000019d5b17f56 tail=0x1974
+  UI: Against the Hive / The Dark Beyond
+  package objective: The Dark Beyond -> 0x80a61604@0x34 hash 0x4a6b8e46
+
+slot 283 replacement kind=0x94b7 key=0x60000019d5b194b7 tail=0x188f/0x188b/0x1d4c variants
+  UI: blank title / Gloves of the Jade Rabbit
+  package lookup: Gloves of the Jade Rabbit -> 0 exact hits
+```
+
+The visible high-level title strings in the cluster (`Nothing Left but the
+Fall`, `Patrols 101`, `Legend of the Titan`, `Path of the Striker`,
+`Bounty Hunter`, and `Against the Hive`) are weaker package anchors because
+the saved QuickTag lookup gives each 399 hits under shared hash `0x9b331752`.
+The objective strings are less ambiguous and provide the package-row anchors
+shown above.
+
+Interpretation: observed active runtime IDs now have a concise readable UI
+mapping with package-backed objective-string rows. Black Garden remains open:
+the readable package side maps to `The Black Garden` rows
+`0x80a616cb@0x34/0x8639835c` and `0x80a5e1b5@0x6c60/0x55f93db5`, while no
+observed selected-character runtime row/body/tail maps those package rows to
+an active Black Garden quest.

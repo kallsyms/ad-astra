@@ -889,10 +889,12 @@ post-accept.
 Pass `--elf /path/to/current/EBOOT.BIN` with `--decode-kind05-lookup` to also
 resolve that low index through the selected-account pointer-table region at
 `0x01898168`. In the current 1.24 ELF, indices `0x00..0x30` are the known
-kind-name strings, while the adjacent helper vectors begin at `0x34`. The
-Xander pre-offer `index=0x82` slot resolves to `0x01850ee0` with first
-descriptor entry `0x00e3e54c/0x01891798`; the post-accept ordinary branch
-`index=0x8a` resolves to `0x01850f20` with first descriptor entry
+kind-name strings, while the adjacent helper vectors begin at `0x34`. With
+`--elf`, the summary header also prints the selected-account kind name; for
+the current Xander row class, kind `0x05` is `sensor_auth_update`. The Xander
+pre-offer `index=0x82` slot resolves to `0x01850ee0` with first descriptor
+entry `0x00e3e54c/0x01891798`; the post-accept ordinary branch `index=0x8a`
+resolves to `0x01850f20` with first descriptor entry
 `0x00e3ce00/0x01891798`.
 
 Use `--dump-kind05-static-range START[:END]` with `--elf` to inspect the

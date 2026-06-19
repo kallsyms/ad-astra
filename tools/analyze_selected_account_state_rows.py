@@ -228,6 +228,15 @@ def describe_kind05_static_index(
     return f":static=table[0x{index:x}]@0x{entry_va:08x}=0x{value:08x}"
 
 
+def selected_account_kind_name(elf: ElfLookup | None, table_va: int, kind: int) -> str | None:
+    if elf is None:
+        return None
+    value = elf.read_u32(table_va + kind * 4)
+    if value is None:
+        return None
+    return elf.read_c_string(value)
+
+
 def static_index_row(elf: ElfLookup, table_va: int, index: int) -> str:
     entry_va = table_va + index * 4
     value = elf.read_u32(entry_va)
@@ -528,7 +537,9 @@ def main() -> int:
             print()
         frames = load_frames(jsonl_path)
         rows = iter_state_rows(frames, args)
-        print(f"{jsonl_path}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
+        name = selected_account_kind_name(elf, args.kind05_table_va, args.kind)
+        name_suffix = f" name={name}" if name is not None else ""
+        print(f"{jsonl_path}: selected-account server kind=0x{args.kind:02x}{name_suffix} rows={len(rows)}")
         print_summary(rows, args, elf)
         if not args.summary_only:
             print()

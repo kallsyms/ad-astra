@@ -1702,6 +1702,16 @@ dated `progress_logs/` entry.
   discriminator but keeps the visible NPC affordance/toggle deliverables open;
   the next proof needs selected-account state-machine semantics or captured
   timing, not another isolated `+0x24` flip.
+- The Xander pre-selector row class is now tied to the client's own
+  selected-account kind name. With `--elf`, the analyzer resolves kind `0x05`
+  to `sensor_auth_update`; the immediate `17:12:56.9..17:13:05` Xander branch
+  window contains zero `sensor_sense_update` (`0x06`) rows and zero
+  `sensor_message` (`0x07`) rows. Static disassembly shows `0x002767e0` is the
+  simple kind-name lookup over `0x01898168`, while the broader
+  `0x0027673c -> 0x00278b90` path feeds the `body+0x24` descriptor key through
+  a generic schema/descriptor walker. Treat the current Xander signature as a
+  `sensor_auth_update` descriptor-state transition, not a decoded one-bit NPC
+  marker.
 - The server-to-client selected-account payloads do not contain the Xander
   client offer-selector bytes `0000c802000000000000`, and only one
   server-to-client row contains the generic `a803a2c8` target bytes. This

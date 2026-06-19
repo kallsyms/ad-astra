@@ -3088,3 +3088,54 @@ both the one-word live mutation and expanded post-accept mutation were
 negative as delivered, further proof should focus on how the selected-account
 world-state machine builds/uses this descriptor choice, or on captured-timing
 replay that reaches the Xander branch, not on repeating isolated field flips.
+
+## Addendum: Sensor-Auth Row Label And Adjacent Sensor Check
+
+Updated `tools/analyze_selected_account_state_rows.py` so `--elf` also prints
+the selected-account kind name from the same pointer table at `0x01898168`.
+This ties the Xander row class to the client's own message names instead of
+only the numeric kind.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_state_rows.py
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --summary-only --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:05 --kind 0x06
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:56.9 --end 17:13:05 --kind 0x07
+```
+
+Focused result:
+
+```text
+selected-account server kind=0x05 name=sensor_auth_update rows=3
+2 kind05_lookup24=raw=0x20000082 ... index=0x82 ... first_entry=0x00e3e54c/0x01891798
+1 kind05_lookup24=raw=0x2000008a ... index=0x8a ... first_entry=0x00e3ce00/0x01891798
+```
+
+The immediate Xander branch window has zero selected-account server
+`sensor_sense_update` (`0x06`) rows and zero `sensor_message` (`0x07`) rows.
+All adjacent state rows in the useful `17:12:56.9..17:13:05` slice are
+`sensor_auth_update` (`0x05`) rows.
+
+Static follow-up also confirms the helper at `0x002767e0` is a simple
+selected-account kind-name lookup over `0x01898168`, while the broader
+`0x0027673c` path passes the `body+0x24` descriptor key into the generic
+schema/descriptor walker at `0x00278b90`. That makes the Xander state row a
+sensor-auth/schema descriptor transition, not a decoded one-bit NPC marker.
+
+Current interpretation: the strongest offline Xander affordance signature is
+now "sensor_auth_update row with class `0x86c0a00b`, lookup index `0x82`, and
+the `+0x10/+0x14/+0x28/+0x2c` focus-row deltas." It remains an offline
+signature only: live late-injection mutations and simple packet-window replays
+have not produced the visible Xander quest affordance or the unique
+`0x15/c802` selector.

@@ -1841,6 +1841,15 @@ dated `progress_logs/` entry.
   negative for `0x0194` as an ordinary hover/inspect seen-clear path; keep it
   as an unobserved progression/reward-container action until a capture emits
   it.
+- `tools/analyze_item_action_dispatch.py` now also groups generated-request
+  wrappers by normalized instruction template. After normalizing branch
+  displacements and the token immediate, observed `0x0193` and unobserved
+  `0x0194` are the same serializer shape and both stage a u64 argument from
+  `r27/r28`; this confirms the static body shape as
+  `0x0194 <runtime-key> 00` rather than only "appears to serialize". The
+  negative is therefore not the request body shape; it is that `0x0194` still
+  has no caller outside the progression/reward item-container table and
+  appears zero times in the durable decrypted corpus.
 - Expanded current-boot-ELF static checking covers the whole
   `cui::c_item_progression_reward_item_container` action table: cases
   `0..14` map to generated tokens `0x0385`, `0x0387`, `0x0389`, `0x0192`,

@@ -1379,8 +1379,11 @@ It checks the installed RPCS3 `EBOOT.BIN` hash, the
 `0x0196`, `0x0388`, and `0x0709`. It also prints the nearby
 `cui::c_investment_item_widget` and
 `c_cui_loot_pickup_item_server_message_component` enum/display tables so those
-UI-only state tables are not mistaken for generated item requests. The decoded
-UI tables are local byte stores: investment item widget cases store
+UI-only state tables are not mistaken for generated item requests. It also
+groups generated-request wrappers by normalized instruction template; in the
+current boot ELF, `0x0193` and `0x0194` share one template and both stage a
+u64 argument from `r27/r28`. The decoded UI tables are local byte stores:
+investment item widget cases store
 `state_byte` values `2,0,2,1,0,3` with `stb r5,0(r3)`, loot pickup state cases
 store `state_byte` values `0..4` with `stb r6,1(r31)`, and loot pickup display
 cases store `display_byte` values `0,1,1,2,2` with `stb r3,0(r31)`. They do
@@ -1390,9 +1393,11 @@ For future hover/inspect captures, the useful static item-family neighbor is
 generated request token `0x0194`. In the current boot ELF, the item-action
 dispatcher uses row action code `5` (`row+0x64`) for observed
 `0x0193 <runtime-key> 00` equip/apply and action code `6` for the adjacent
-`0x0194` wrapper, which appears to serialize `0x0194 <runtime-key> 00`. The
-progression/reward item-container component string means this is not yet a
-plain hover/seen-clear candidate without packet or UI proof.
+`0x0194` wrapper. The normalized wrapper-template grouping confirms the body
+shape is the same u64-key serializer as `0x0193`, so the expected packet is
+`0x0194 <runtime-key> 00`. The progression/reward item-container component
+string and absence of any `0x0194` caller outside that action table mean this
+is not a plain hover/seen-clear candidate without packet or UI proof.
 The observed neighbor `0x0196` is not a shimmer clear in current evidence: the
 six durable primary-capture examples use 17-byte non-runtime-item-key bodies
 and are followed only by compact acknowledgements plus `0xeb4b8439`

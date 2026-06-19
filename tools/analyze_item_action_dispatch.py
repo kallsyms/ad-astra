@@ -27,6 +27,7 @@ COMPONENT_STRING = 0x0133EC0C
 JUMP_TABLE = 0x0133EC40
 SWITCH_KEY_LOAD = 0x007E1394
 SUBMIT_HELPER = 0x0047676C
+WRAPPER_TEMPLATE_LEN = 0x130
 
 INVESTMENT_WIDGET_STRING = 0x0133E6B4
 INVESTMENT_WIDGET_STATE_TABLE = 0x0133E8A0
@@ -204,6 +205,85 @@ def format_addrs(addrs: list[int]) -> str:
     return ", ".join(f"0x{addr:08x}" for addr in addrs) or "<none>"
 
 
+def normalize_branch_word(word: int) -> int:
+    opcode = word >> 26
+    if opcode == 18:
+        # b/bl: preserve opcode, AA, and LK; normalize relative displacement.
+        return word & 0xFC000003
+    if opcode == 16:
+        # bc/bcl: preserve opcode, BO/BI, AA, and LK; normalize displacement.
+        return word & 0xFFFF0003
+    return word
+
+
+def normalized_wrapper_template(
+    data: bytes,
+    sections: list[Section],
+    action: ActionCase,
+    *,
+    length: int = WRAPPER_TEMPLATE_LEN,
+) -> tuple[int, ...]:
+    words: list[int] = []
+    for offset in range(0, length, 4):
+        va = action.wrapper + offset
+        word = read_u32(data, sections, va)
+        if va == TOKEN_LOADS[action.token]:
+            # Normalize ``li r5,<token>`` so wrappers can be compared by
+            # serializer shape instead of by generated request token.
+            word = 0x38A00000
+        else:
+            word = normalize_branch_word(word)
+        words.append(word)
+    return tuple(words)
+
+
+def wrapper_stack_shape(data: bytes, sections: list[Section], action: ActionCase) -> str:
+    marker_words = []
+    for offset in range(0, WRAPPER_TEMPLATE_LEN, 4):
+        word = read_u32(data, sections, action.wrapper + offset)
+        if word in (0x93610048, 0x9381004C, 0xE8C10048, 0x9BE10088, 0x9BE10098, 0x9BE100A0):
+            marker_words.append(f"+0x{offset:03x}:0x{word:08x}")
+    if (
+        read_u32(data, sections, action.wrapper + 0xD0) == 0x93610048
+        and read_u32(data, sections, action.wrapper + 0xEC) == 0x9381004C
+        and read_u32(data, sections, action.wrapper + 0xF4) == 0xE8C10048
+    ):
+        return "u64_arg_from_r27_r28 " + ",".join(marker_words)
+    return "other " + ",".join(marker_words)
+
+
+def print_wrapper_template_groups(data: bytes, sections: list[Section]) -> None:
+    groups: dict[tuple[int, ...], list[ActionCase]] = {}
+    seen_wrappers: set[tuple[int, int]] = set()
+    for action in ACTION_CASES:
+        key = (action.wrapper, action.token)
+        if key in seen_wrappers:
+            continue
+        seen_wrappers.add(key)
+        groups.setdefault(normalized_wrapper_template(data, sections, action), []).append(action)
+
+    ordered_groups = sorted(groups.values(), key=lambda values: min(action.token for action in values))
+    print("wrapper_template_groups:")
+    for index, actions in enumerate(ordered_groups, start=1):
+        sorted_actions = sorted(actions, key=lambda action: action.token)
+        tokens = ",".join(f"0x{action.token:04x}" for action in sorted_actions)
+        wrappers = ",".join(f"0x{action.wrapper:08x}" for action in sorted_actions)
+        shapes = sorted({wrapper_stack_shape(data, sections, action).split(" ", 1)[0] for action in actions})
+        print(f"  group {index}: tokens={tokens} wrappers={wrappers} stack_shapes={','.join(shapes)}")
+
+    token_to_group: dict[int, int] = {}
+    for index, actions in enumerate(ordered_groups, start=1):
+        for action in actions:
+            token_to_group[action.token] = index
+    if token_to_group.get(0x0193) == token_to_group.get(0x0194):
+        print(
+            "  note: tokens 0x0193 and 0x0194 share the same normalized wrapper "
+            "template and both stage a u64 argument from r27/r28"
+        )
+    else:
+        print("  note: tokens 0x0193 and 0x0194 do not share a normalized wrapper template")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", nargs="?", type=Path, default=DEFAULT_EBOOT)
@@ -296,6 +376,8 @@ def main() -> int:
         outside = [source for source in callers if source not in ACTION_CASE_CALLSITES]
         print(f"  token 0x{token:04x}: {format_addrs(outside)}")
 
+    print_wrapper_template_groups(data, sections)
+
     submit_hits = find_branch_hits(data, sections, SUBMIT_HELPER)
     interesting_submits = [
         source
@@ -320,6 +402,9 @@ def main() -> int:
         "but the nearby component string is a progression reward item container. "
         "The table also covers observed reward/acquisition/progression tokens "
         "0x0192, 0x0195, 0x0196, 0x0385, and 0x0388 plus unobserved neighbors. "
+        "The 0x0194 wrapper has the same normalized serializer template as "
+        "observed 0x0193 and stages the same u64 argument shape, but it still "
+        "has no caller outside this action table. "
         "Without a captured 0x0194 request or UI proof, 0x0194 is not a proven "
         "ordinary hover/seen-clear path."
     )

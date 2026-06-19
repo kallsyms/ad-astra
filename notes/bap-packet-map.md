@@ -445,7 +445,7 @@ shape but not yet decoded enough for structured generation:
 | Token | Observed role |
 | --- | --- |
 | `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
-| `0x0194` | Current v1.24 item-action dispatcher maps action code `6` at row `+0x64` to this wrapper, adjacent to action code `5` -> observed `0x0193 <runtime-key> 00`. Static wrapper shape appears to be `0x0194 <runtime-key> 00`, but the jump table sits after `cui::c_item_progression_reward_item_container`; unlike `0x0193`, no direct caller outside that action table is currently known. Treat it as a progression/reward item-container action candidate rather than a proven ordinary hover/seen clear. No durable decrypted capture currently sends this token. |
+| `0x0194` | Current v1.24 item-action dispatcher maps action code `6` at row `+0x64` to this wrapper, adjacent to action code `5` -> observed `0x0193 <runtime-key> 00`. Static wrapper-template comparison confirms `0x0194` has the same normalized serializer shape as `0x0193` and stages the same u64 runtime-key argument, so the likely body shape is `0x0194 <runtime-key> 00`. The jump table sits after `cui::c_item_progression_reward_item_container`; unlike `0x0193`, no direct caller outside that action table is currently known. Treat it as a progression/reward item-container action candidate rather than a proven ordinary hover/seen clear. No durable decrypted capture currently sends this token. |
 | `0x0195` | Generic item/container transfer, claim, or receive completion. Vault examples in `20260609-154432` use `u16 token`, `u16 transfer_op`, `u64 item_key`, `7-byte tail`; a postmaster claim in `20260604-192149` uses the same token with a zero item-key slot. Paired server rows update p4 `b5df2907`/`eb4b8439` container state. |
 | `0x0196` | Observed six times in `20260616-161919` as a 17-byte reward/progression acknowledgement body, usually after quest tracking, reward, or accept moments. Responses are compact `00c8 0196` acknowledgements plus a p4 `0xeb4b8439` selected-character summary row (`len=207` or `224`); no `0x0eb6ac38` runtime item row or selected-reference item key is updated. Static current-ELF action codes `8`, `9`, `11`, and `12` in the progression reward item-container table branch here. Treat this as a reward/progression summary action, not a per-item hover/seen clear. |
 | `0x0259` | June 16 Eververse/vendor-style creation path; observed as a 19-byte generated request that creates selected-character item rows and sometimes `b5df2907` account/container deltas. |
@@ -473,7 +473,9 @@ Static anchors in the v1.24 ELF:
   `python3 tools/analyze_item_action_dispatch.py`. The same script reports
   wrapper callers outside that action table: `0x0193` has extra caller
   `0x007755d4`, `0x0196` has `0x008537dc`, `0x0388` has `0x007fae48`,
-  `0x0709` has `0x0077acc8`, while `0x0194` still has none.
+  `0x0709` has `0x0077acc8`, while `0x0194` still has none. Its normalized
+  wrapper-template grouping places `0x0193` and `0x0194` together and reports
+  `u64_arg_from_r27_r28` for that group.
 - `0x01f8` wrapper loads token `0x01f8` at runtime `0x00472420`; captured
   bodies carry the selected character row key.
 - `0x01f9` wrapper around runtime `0x00472e0c`: loads token `0x01f9` at

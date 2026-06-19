@@ -2687,3 +2687,57 @@ later key-bearing hit in the focused capture and durable corpus remains the
 known `0x0193 <runtime-key> 00` shape. This narrows the acquisition-report
 profile and keeps the hover/inspect seen-clear and persistent shimmer-bit
 deliverables open.
+
+## Addendum: `0x0194` Wrapper Template Check
+
+Extended `tools/analyze_item_action_dispatch.py` with normalized
+generated-request wrapper grouping. The helper now normalizes branch
+displacements and the token immediate inside each static wrapper body, then
+groups wrappers by serializer template and reports a simple stack-shape marker.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 \
+  --suspicious-only
+```
+
+New static grouping:
+
+```text
+wrapper_template_groups:
+  group 1: tokens=0x0192,0x0196 wrappers=0x00471d9c,0x00472140 stack_shapes=other
+  group 2: tokens=0x0193,0x0194 wrappers=0x00471c6c,0x00471ed4 stack_shapes=u64_arg_from_r27_r28
+  group 3: tokens=0x0195 wrappers=0x00472004 stack_shapes=other
+  group 4: tokens=0x0385 wrappers=0x00472f50 stack_shapes=other
+  group 5: tokens=0x0387 wrappers=0x00473304 stack_shapes=other
+  group 6: tokens=0x0388 wrappers=0x00473088 stack_shapes=other
+  group 7: tokens=0x0389 wrappers=0x004731d0 stack_shapes=other
+  group 8: tokens=0x0709 wrappers=0x00472bf8 stack_shapes=other
+  note: tokens 0x0193 and 0x0194 share the same normalized wrapper template and both stage a u64 argument from r27/r28
+```
+
+The corpus token summary still has no `0x0194` requests:
+
+```text
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Interpretation: the static `0x0194` body shape is now confirmed rather than
+inferred. It is the same u64-key serializer shape as observed
+`0x0193 <runtime-key> 00`, so the expected request body is
+`0x0194 <runtime-key> 00`. That does not make it a hover/inspect seen-clear
+path: the wrapper still has no caller outside the
+`cui::c_item_progression_reward_item_container` action table, no durable
+capture sends it, and the known new-item hover run did not exercise it. This
+narrows the remaining inventory proof to a future capture/live UI action that
+actually emits `0x0194`, or a different UI/local-state shimmer mechanism.

@@ -1775,6 +1775,15 @@ dated `progress_logs/` entry.
   call the common submit helper. This rules them out as packet-emitting
   hover/seen-clear paths; the remaining static item-family lead is still the
   unobserved progression/reward-container `0x0194` branch.
+- Current-ELF string probing does not expose an obvious named item-seen path.
+  A focused scan for `seen`/`unseen`/`shimmer`/`new item`/`hover`/`inspect`/
+  `viewed` only finds reward/progression/loot/investment component names plus
+  unrelated inspection text. Re-running
+  `tools/analyze_item_action_dispatch.py` on the current default RPCS3
+  `EBOOT.BIN` still verifies the clean hash, maps action code `6` to
+  `0x0194`, and reports `token 0x0194: <none>` under callers outside the
+  action table. This makes the current static/string path a negative for an
+  ordinary hover/inspect seen-clear mechanism, not a solved shimmer bit.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window

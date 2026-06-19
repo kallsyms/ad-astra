@@ -2441,3 +2441,56 @@ three Sterling acquisition rows. Corpus total is unchanged:
 TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
 TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
 ```
+
+## Addendum: Current ELF String And Dispatch Recheck
+
+Rechecked the current default RPCS3 boot ELF without running the emulator:
+
+```sh
+strings -a "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" |
+  rg -i "seen|unseen|shimmer|new item|new_item|newitem|hover|inspect|viewed|viewed_item|item.*seen|seen.*item|reward_item|progression_reward|loot_pickup|investment_item"
+
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The string probe found no direct `seen`/`unseen`/`shimmer`/`new item`/
+`hover`/`viewed` item-state names. The only relevant current-ELF component
+names in that probe were:
+
+```text
+investment_item_definition_loader
+c_cui_loot_pickup_item_server_message_component
+cui::c_currency_reward_item_container
+cui::c_investment_item_lock_event_handler
+cui::c_investment_item_widget
+cui::c_item_progression_reward_item_container
+cui::c_loot_reward_item_container
+cui::c_progression_reward_item_container
+cui::c_quest_step_reward_item_container
+cui::c_record_completion_reward_item_container
+cui::c_reward_item_container
+```
+
+The dispatch analyzer still verifies the installed ELF as clean:
+
+```text
+sha256: 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+ok: sha256 matches current default RPCS3 boot ELF
+```
+
+It also reproduces the important negative around the remaining static lead:
+
+```text
+case 6 callsite 0x007e1698 branches to wrapper 0x00471ed4 token 0x0194
+meaning: unobserved adjacent item-key action
+wrapper_callers_outside_action_table:
+  token 0x0193: 0x007755d4
+  token 0x0194: <none>
+```
+
+Interpretation is unchanged but tighter: `0x0194` remains a real generated
+item-key action under `cui::c_item_progression_reward_item_container`, but the
+current ELF has no matching direct "seen/shimmer/new/hover/viewed" string and
+no direct `0x0194` caller outside the progression/reward action table. Treat
+the static/string path as a negative for an ordinary hover/inspect seen-clear
+mechanism, not as the persistent inventory shimmer bit.

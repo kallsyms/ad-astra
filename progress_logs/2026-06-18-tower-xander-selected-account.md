@@ -3458,3 +3458,62 @@ The durable LOG search still finds Xander only in
 `17:13:12 talk to xander 99-40`. No current durable capture provides a
 no-peer Xander comparator. This keeps the Xander row sequence as a precise
 offline offer-path signature, not a checked visible Tower marker/toggle.
+
+## Addendum: Corpus Materializer Family Filter
+
+Extended `tools/analyze_selected_account_materializers.py` with directory and
+corpus inputs:
+
+- positional directories and `--traffic-root` expand to canonical
+  `decrypted/decrypted_bap.jsonl` files;
+- `--only-family WORD/WORD` filters by materializer body words `+0x08/+0x0c`;
+- `--only-nonempty` suppresses captures with no matching materializer rows.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_materializers.py
+
+python3 tools/analyze_selected_account_materializers.py \
+  --traffic-root captures/ps3/traffic \
+  --only-family 0x05401d16/0x40aff800 \
+  --family-summary --summary-only --only-nonempty
+
+python3 tools/analyze_selected_account_materializers.py \
+  --traffic-root captures/ps3/traffic \
+  --only-family 0x05401d16/0x40aff800 \
+  --tail-class offer-tail \
+  --family-summary --summary-only --only-nonempty
+
+python3 tools/analyze_selected_account_materializers.py \
+  --traffic-root captures/ps3/traffic \
+  --tail-class offer-tail \
+  --family-summary --summary-only --only-nonempty
+```
+
+Corpus result for Xander's same-target family:
+
+```text
+20260601-195044: family=0x05401d16/0x40aff800 count=1 classes=other-tail:1
+20260616-161919: family=0x05401d16/0x40aff800 count=4 classes=offer-tail:1,ordinary-tail:3
+```
+
+Adding `--tail-class offer-tail` leaves only:
+
+```text
+captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl:
+family=0x05401d16/0x40aff800 count=1 classes=offer-tail:1
+  17:13:04.448/fo79696/ctx223 len=1701 sha=8519d66a
+  w10=0x00000640 w14=0x10000000 w1c=0x00082280
+  prev_client kind=0x15 body_len=23 suffix=000000c80200000000000000
+```
+
+The broader offer-tail corpus pass still finds other offer materializer
+families, including `0xaa00408e/0x4ee2bfff` and
+`0xac00811c/0x9dc57fff`, but none share Xander's same-target family. This
+strengthens the second-layer Xander offer-path signature: the Xander
+materializer is not only a generic offer-tail row, it is the only offer-tail
+row in the `0x05401d16/0x40aff800` materializer family across current durable
+captures. It still does not complete the visible Tower marker/toggle
+deliverable, because live local injections have not made the client show the
+Xander affordance.

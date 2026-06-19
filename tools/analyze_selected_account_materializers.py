@@ -48,6 +48,30 @@ def parse_hex(text: str) -> bytes:
     return bytes.fromhex(text)
 
 
+def parse_family_filter(text: str) -> str:
+    if "/" not in text:
+        raise argparse.ArgumentTypeError("family must be WORD/WORD, e.g. 0x05401d16/0x40aff800")
+    left, right = text.split("/", 1)
+    return f"0x{int(left, 0):08x}/0x{int(right, 0):08x}"
+
+
+def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        children = sorted(path.rglob("decrypted_bap.jsonl")) if path.is_dir() else [path]
+        for child in children:
+            if child not in seen:
+                seen.add(child)
+                out.append(child)
+    for root in traffic_roots:
+        for child in sorted(root.rglob("decrypted_bap.jsonl")):
+            if child not in seen:
+                seen.add(child)
+                out.append(child)
+    return out
+
+
 def in_clock_window(frame: Frame, frames: list[Frame], args: argparse.Namespace) -> bool:
     if frame.frame_ts is None:
         return False
@@ -125,6 +149,7 @@ def iter_materializers(frames: list[Frame], args: argparse.Namespace) -> list[Ma
     focus_orders = set(args.frame_order)
     tokens = {parse_hex(item) for item in args.selected_account_token}
     contains = [parse_hex(item) for item in args.contains]
+    family_filters = set(args.only_family)
 
     for frame in frames:
         env = selected_account_envelope(frame)
@@ -141,6 +166,8 @@ def iter_materializers(frames: list[Frame], args: argparse.Namespace) -> list[Ma
         if args.body_len is not None and len(env.body) != args.body_len:
             continue
         if args.tail_class != "any" and tail_class(env.body) != args.tail_class:
+            continue
+        if family_filters and family_key(env.body) not in family_filters:
             continue
         if any(needle not in env.body and needle not in env.trailer for needle in contains):
             continue
@@ -284,13 +311,22 @@ def print_comparison(focus: MaterializerRow, control: MaterializerRow, args: arg
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("jsonl", nargs="*", type=Path)
+    parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--start", help="HH:MM:SS[.sss] start clock")
     parser.add_argument("--end", help="HH:MM:SS[.sss] end clock")
     parser.add_argument("--selected-account-token", action="append", default=[], help="hex token filter")
     parser.add_argument("--frame-order", type=parse_int, action="append", default=[], help="exact frame_order filter")
     parser.add_argument("--body-len", type=int)
     parser.add_argument("--tail-class", choices=("any", "offer-tail", "ordinary-tail", "other-tail"), default="any")
+    parser.add_argument(
+        "--only-family",
+        action="append",
+        type=parse_family_filter,
+        default=[],
+        metavar="WORD/WORD",
+        help="only include materializers whose body words 0x08/0x0c match this family",
+    )
     parser.add_argument("--contains", action="append", default=[], help="hex sequence in body/trailer")
     parser.add_argument("--focus-frame-order", type=parse_int, help="frame_order to compare from")
     parser.add_argument("--control-frame-order", type=parse_int, action="append", default=[], help="frame_order to compare to")
@@ -310,60 +346,80 @@ def main() -> int:
         help="seconds before each materializer for --family-summary previous request",
     )
     parser.add_argument("--summary-only", action="store_true", help="print aggregate summaries without per-row dumps")
+    parser.add_argument("--only-nonempty", action="store_true", help="suppress capture paths with zero matching rows")
     args = parser.parse_args()
 
-    frames = load_frames(args.jsonl)
-    rows = iter_materializers(frames, args)
-    by_order = {row.frame.frame_order: row for row in rows}
+    paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not paths:
+        raise SystemExit("provide at least one jsonl path, directory, or --traffic-root")
 
-    if args.focus_frame_order is not None and args.focus_frame_order not in by_order:
-        for frame in frames:
-            env = selected_account_envelope(frame)
-            if (
-                env is not None
-                and frame.frame_order == args.focus_frame_order
-                and frame.direction == "server_to_client"
-                and frame.id == 0x09
-                and env.kind == 0x0B
-            ):
-                by_order[frame.frame_order] = MaterializerRow(frame=frame, token=env.token, body=env.body, trailer=env.trailer)
-                break
-    for order in args.control_frame_order:
-        if order in by_order:
+    printed_any = False
+    for path in paths:
+        frames = load_frames(path)
+        rows = iter_materializers(frames, args)
+        if args.only_nonempty and not rows:
             continue
-        for frame in frames:
-            env = selected_account_envelope(frame)
-            if (
-                env is not None
-                and frame.frame_order == order
-                and frame.direction == "server_to_client"
-                and frame.id == 0x09
-                and env.kind == 0x0B
-            ):
-                by_order[frame.frame_order] = MaterializerRow(frame=frame, token=env.token, body=env.body, trailer=env.trailer)
-                break
+        by_order = {row.frame.frame_order: row for row in rows}
 
-    rows = sorted(by_order.values(), key=lambda row: row.frame.frame_ts or 0.0)
-    print(f"{args.jsonl}: selected-account 0x0b materializers={len(rows)}")
-    if not args.summary_only:
-        for row in rows:
-            print_row(row, args)
+        if args.focus_frame_order is not None and args.focus_frame_order not in by_order:
+            for frame in frames:
+                env = selected_account_envelope(frame)
+                if (
+                    env is not None
+                    and frame.frame_order == args.focus_frame_order
+                    and frame.direction == "server_to_client"
+                    and frame.id == 0x09
+                    and env.kind == 0x0B
+                ):
+                    row = MaterializerRow(frame=frame, token=env.token, body=env.body, trailer=env.trailer)
+                    if not args.only_family or family_key(row.body) in set(args.only_family):
+                        by_order[frame.frame_order] = row
+                    break
+        for order in args.control_frame_order:
+            if order in by_order:
+                continue
+            for frame in frames:
+                env = selected_account_envelope(frame)
+                if (
+                    env is not None
+                    and frame.frame_order == order
+                    and frame.direction == "server_to_client"
+                    and frame.id == 0x09
+                    and env.kind == 0x0B
+                ):
+                    row = MaterializerRow(frame=frame, token=env.token, body=env.body, trailer=env.trailer)
+                    if not args.only_family or family_key(row.body) in set(args.only_family):
+                        by_order[frame.frame_order] = row
+                    break
 
-    if args.family_summary:
-        print_family_summary(rows, frames, args)
+        rows = sorted(by_order.values(), key=lambda row: row.frame.frame_ts or 0.0)
+        if printed_any:
+            print()
+        printed_any = True
+        print(f"{path}: selected-account 0x0b materializers={len(rows)}")
+        if not args.summary_only:
+            for row in rows:
+                print_row(row, args)
 
-    if args.focus_frame_order is None:
-        return 0
-    focus = by_order.get(args.focus_frame_order)
-    if focus is None:
-        raise SystemExit(f"focus frame_order {args.focus_frame_order} was not found")
+        if args.family_summary:
+            print_family_summary(rows, frames, args)
 
-    if args.control_frame_order:
-        controls = [by_order[order] for order in args.control_frame_order if order in by_order and order != args.focus_frame_order]
-    else:
-        controls = [row for row in rows if row.frame.frame_order != args.focus_frame_order]
-    for control in controls:
-        print_comparison(focus, control, args)
+        if args.focus_frame_order is None:
+            continue
+        focus = by_order.get(args.focus_frame_order)
+        if focus is None:
+            if len(paths) == 1:
+                raise SystemExit(f"focus frame_order {args.focus_frame_order} was not found")
+            continue
+
+        if args.control_frame_order:
+            controls = [by_order[order] for order in args.control_frame_order if order in by_order and order != args.focus_frame_order]
+        else:
+            controls = [row for row in rows if row.frame.frame_order != args.focus_frame_order]
+        for control in controls:
+            print_comparison(focus, control, args)
+    if args.only_nonempty and not printed_any:
+        print("no captures matched selected-account 0x0b materializer filters")
     return 0
 
 

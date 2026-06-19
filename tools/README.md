@@ -1162,6 +1162,19 @@ The `0x05401d16/0x40aff800` family has ordinary materializers before and after
 Xander, while frame `79696` is the single same-family offer-tail row and is
 preceded by the long `0x15/c802` selector.
 
+The same helper accepts directories or `--traffic-root`, plus `--only-family`
+and `--only-nonempty`, for corpus checks:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  --traffic-root captures/ps3/traffic \
+  --only-family 0x05401d16/0x40aff800 \
+  --family-summary --summary-only --only-nonempty
+```
+
+Add `--tail-class offer-tail` to prove that the same-target Xander offer-tail
+materializer appears only in `20260616-161919` among the durable capture set.
+
 `tools/analyze_inventory_lifecycle.py` correlates `0x0eb6ac38` runtime item
 rows, selected-character reference metadata, generated `0x0193` item-key
 actions, and optional later full-snapshot metadata. Use it when checking

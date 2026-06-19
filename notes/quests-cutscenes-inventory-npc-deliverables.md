@@ -2554,6 +2554,18 @@ dated `progress_logs/` entry.
   `w10=0x00000640`, `w14=0x10000000`, `w1c=0x00082280`, with the generic
   offer tail. This strengthens the second-layer vendor-offer target, while
   keeping the original overhead NPC marker/toggle unresolved.
+- The same materializer helper now supports `--traffic-root`,
+  `--only-family`, and `--only-nonempty`, making the Xander family check
+  corpus-reproducible. Across durable captures, the same-target family
+  `0x05401d16/0x40aff800` appears in `20260601-195044` once as an
+  `other-tail` row and in `20260616-161919` four times
+  (`3` ordinary, `1` offer-tail). Adding `--tail-class offer-tail` leaves only
+  the Xander `20260616-161919` materializer at frame `79696`, body len
+  `1701`, sha `8519d66a`, preceded by the long `0x15/c802` selector. A
+  broader offer-tail corpus pass shows other offer families
+  (`0xaa00408e/0x4ee2bfff`, `0xac00811c/0x9dc57fff`, etc.), but none share
+  Xander's same-target family. This strengthens the second-layer Xander
+  offer-path signature; it is still not the visible Tower quest-marker toggle.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

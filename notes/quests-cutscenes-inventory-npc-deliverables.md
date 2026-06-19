@@ -224,6 +224,16 @@ dated `progress_logs/` entry.
   (`0x60000019d5b18807`) from `meta=1,109,-` to `meta=1,109,0`. This is not a
   checked shimmer proof until a live UI run shows a visible new/shimmer
   difference.
+- Live run `.d1/runlogs/inventory-meta3-diagnostic-20260619/` sent that
+  two-packet probe at keepalive `75`. The server logged the accepted
+  acquisition push (`0x7b`, payload len `518`, sha256 prefix
+  `535f8881af86025d`, live p4 sequence `101`) and the selected-only follow-up
+  (`0x7b`, payload len `298`, sha256 prefix `4d0121b2282524c2`, live p4
+  sequence `102`). The client stayed connected through later keepalives and
+  generated refreshes, but the pre/post screenshots showed no visible change
+  on the character/loadout screen. Treat this as a negative for the isolated
+  `meta=1,109,- -> 1,109,0` follow-up as a visible loadout shimmer toggle; the
+  persistent inventory new/shimmer bit remains unidentified.
 - Inventory selected-summary scanning now shows where `0x0193` equip/apply
   responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
   `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds
@@ -1171,8 +1181,11 @@ dated `progress_logs/` entry.
   same row as `meta=1,109,0`. The new
   `inventory-acquisition-meta3-diagnostic` mode preserves the other sparse
   entries and sends only that `- -> 0` follow-up after the accepted acquisition
-  bundle. Evidence is still insufficient to call this the shimmer bit until
-  the live UI changes.
+  bundle. Live run
+  `.d1/runlogs/inventory-meta3-diagnostic-20260619/` proves this two-packet
+  shape is accepted with live p4 sequencing, but the visible loadout UI did not
+  change after the push. This weakens the optional-third-metadata hypothesis
+  for visible loadout shimmer and keeps the inventory proof open.
 - The concise repro command for the key inventory window is:
   `tools/analyze_inventory_lifecycle.py ... --kind-max 0x95ff --start 17:15:30
   --end 17:18:20 --only-created-with-selected-entry --summary

@@ -1281,3 +1281,69 @@ The next live run should use
 `-bap-push-mode inventory-acquisition-meta3-diagnostic` and the deterministic
 inventory flow, then compare before/acquisition/follow-up screenshots for the
 target item or any inventory new/shimmer marker.
+
+## Addendum: Live Meta3 Follow-Up Diagnostic
+
+Ran the `inventory-acquisition-meta3-diagnostic` live probe against RPCS3 with
+the local capture wrapper output in
+`.d1/runlogs/inventory-meta3-diagnostic-20260619/`.
+
+Command shape:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/inventory-meta3-diagnostic-20260619 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture titan-light8 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --bap-push-mode inventory-acquisition-meta3-diagnostic \
+  --bap-push-trigger post-keepalive-75
+```
+
+Input script:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_primary.yml \
+  --output-dir .d1/runlogs/inventory-meta3-diagnostic-20260619/flow
+```
+
+Result:
+
+- The deterministic flow completed successfully and produced the expected
+  primary-slot hover/open screenshots.
+- The push fired exactly at keepalive `75`.
+- Server log lines `443` through `445` show the two-packet plan and both sent
+  frames:
+  - acquisition `0x7b`, payload len `518`, sha256 prefix
+    `535f8881af86025d`, live p4 sequence `101`;
+  - selected-only follow-up `0x7b`, payload len `298`, sha256 prefix
+    `4d0121b2282524c2`, live p4 sequence `102`.
+- The BAP session remained alive through keepalive `78` and later generated
+  refresh traffic, then was stopped manually. The session summary records
+  `pushes_sent="#1:bap=0x7b(record-list)/len=518 #2:bap=0x7b(record-list)/len=298"`.
+- Screenshots:
+  - pre-trigger idle:
+    `.d1/runlogs/inventory-meta3-diagnostic-20260619/idle-keepalive-check.png`
+  - post-trigger:
+    `.d1/runlogs/inventory-meta3-diagnostic-20260619/post-trigger.png`
+
+Visual outcome: the visible character/loadout screen did not change between
+the idle and post-trigger captures. No obvious new/shimmer marker appeared on
+the visible equipment grid.
+
+Interpretation: this is a useful negative for the isolated
+`slot 59 meta=1,109,- -> meta=1,109,0` selected-reference follow-up as a
+visible loadout shimmer toggle. It does prove the two-packet acquisition plus
+follow-up shape is accepted by the client with live p4 sequencing. The
+persistent inventory new/shimmer bit remains unidentified.

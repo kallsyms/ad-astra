@@ -134,6 +134,24 @@ def find_be32_hits(data: bytes, sections: list[Section], target: int):
     return hits
 
 
+def find_be64_hits(data: bytes, sections: list[Section], target: int):
+    pattern = struct.pack(">Q", target & 0xFFFFFFFFFFFFFFFF)
+    hits = []
+    start = 0
+    while True:
+        offset = data.find(pattern, start)
+        if offset < 0:
+            break
+        section = section_for_offset(sections, offset)
+        va = section.file_offset_to_va(offset) if section else None
+        name = section.name if section else "<file>"
+        flags = section.flags if section else 0
+        if section is None or flags & SHF_ALLOC:
+            hits.append((offset, va, name))
+        start = offset + 1
+    return hits
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", type=Path)
@@ -163,6 +181,14 @@ def main() -> int:
             print(f"    {va_text} file=0x{offset:x} section={name}")
         if len(word_hits) > args.limit:
             print(f"    ... {len(word_hits) - args.limit} more")
+
+        qword_hits = find_be64_hits(data, sections, target)
+        print(f"  be64_hits={len(qword_hits)}")
+        for offset, va, name in qword_hits[: args.limit]:
+            va_text = f"0x{va:08x}" if va is not None else "<unmapped>"
+            print(f"    {va_text} file=0x{offset:x} section={name}")
+        if len(qword_hits) > args.limit:
+            print(f"    ... {len(qword_hits) - args.limit} more")
 
     return 0
 

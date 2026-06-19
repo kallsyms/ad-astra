@@ -1347,3 +1347,57 @@ Interpretation: this is a useful negative for the isolated
 visible loadout shimmer toggle. It does prove the two-packet acquisition plus
 follow-up shape is accepted by the client with live p4 sequencing. The
 persistent inventory new/shimmer bit remains unidentified.
+
+## Addendum: Neighbor UI Tables Are Not Generated Requests
+
+Extended the current-ELF item-action check so the neighboring UI callback
+tables are printed by the same reproducible command:
+
+```sh
+python3 tools/analyze_item_action_dispatch.py
+```
+
+Verification still uses the current RPCS3 boot ELF:
+
+```text
+sha256 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+```
+
+The extra tables are:
+
+```text
+0x0133e8a0  cui::c_investment_item_widget nearby table
+  case 0 -> 0x007d6fc8
+  case 1 -> 0x007d6fd0
+  case 2 -> 0x007d6fd8
+  case 3 -> 0x007d6fe0
+  case 4 -> 0x007d6fd0
+  case 5 -> 0x007d6fe8
+
+0x0133a6c0  c_cui_loot_pickup_item_server_message_component nearby table
+  case 0 -> 0x00776034
+  case 1 -> 0x00776040
+  case 2 -> 0x0077604c
+  case 3 -> 0x00776058
+  case 4 -> 0x00776064
+  case 5 -> 0x00000000
+
+0x0133a6e0  loot-pickup display/state table
+  case 0 -> 0x00776094
+  case 1 -> 0x007760a0
+  case 2 -> 0x007760a0
+  case 3 -> 0x007760ac
+  case 4 -> 0x007760ac
+```
+
+Manual disassembly of those targets shows local UI enum/display state writes
+such as `stb r5,0(r3)`, `stb r6,1(r31)`, and `stb r3,0(r31)`. They do not load
+generated request tokens and do not call the common submit helper
+`0x0047676c`. This makes them useful false leads to rule out: the nearby
+investment item widget and loot-pickup tables are not packet-emitting
+hover/seen-clear paths.
+
+`tools/elf_ppc_refs.py` now also reports allocated big-endian 64-bit
+literal/pointer hits (`be64_hits`) in addition to direct branch and 32-bit
+word hits. That helped distinguish pointer-table data around the UI strings
+from executable generated-request wrappers.

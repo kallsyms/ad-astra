@@ -28,6 +28,12 @@ JUMP_TABLE = 0x0133EC40
 SWITCH_KEY_LOAD = 0x007E1394
 SUBMIT_HELPER = 0x0047676C
 
+INVESTMENT_WIDGET_STRING = 0x0133E6B4
+INVESTMENT_WIDGET_STATE_TABLE = 0x0133E8A0
+LOOT_PICKUP_STRING = 0x0133A684
+LOOT_PICKUP_STATE_TABLE = 0x0133A6C0
+LOOT_PICKUP_DISPLAY_TABLE = 0x0133A6E0
+
 TOKEN_LOADS = {
     0x0192: 0x00471DDC,
     0x0193: 0x00471CA4,
@@ -109,6 +115,13 @@ def expect_word(data: bytes, sections: list[Section], va: int, expected: int, la
     status = "ok" if ok else "MISMATCH"
     print(f"{status}: {label} at 0x{va:08x}: word=0x{actual:08x} expected=0x{expected:08x}")
     return ok
+
+
+def print_table(data: bytes, sections: list[Section], label: str, va: int, count: int) -> None:
+    entries = [read_u32(data, sections, va + index * 4) for index in range(count)]
+    print(f"{label}: 0x{va:08x}")
+    for index, entry in enumerate(entries):
+        print(f"  case {index:2d} -> 0x{entry:08x}")
 
 
 def main() -> int:
@@ -202,6 +215,15 @@ def main() -> int:
         if 0x00471B00 <= source <= 0x00472100
     ]
     print("item-family submit-helper callsites: " + ", ".join(f"0x{source:08x}" for source in interesting_submits))
+
+    print("nearby_ui_state_tables:")
+    investment_widget = read_cstr(data, sections, INVESTMENT_WIDGET_STRING)
+    loot_pickup = read_cstr(data, sections, LOOT_PICKUP_STRING)
+    print(f"  0x{INVESTMENT_WIDGET_STRING:08x} {investment_widget!r}")
+    print_table(data, sections, "  investment_item_widget_state_table", INVESTMENT_WIDGET_STATE_TABLE, 6)
+    print(f"  0x{LOOT_PICKUP_STRING:08x} {loot_pickup!r}")
+    print_table(data, sections, "  loot_pickup_state_table", LOOT_PICKUP_STATE_TABLE, 6)
+    print_table(data, sections, "  loot_pickup_display_table", LOOT_PICKUP_DISPLAY_TABLE, 5)
 
     print("interpretation:")
     print(

@@ -1261,6 +1261,13 @@ dated `progress_logs/` entry.
   `0x00cd`, and `0x0068`). Treat this as a packet-negative control for
   already-visible primary-slot hover/open, not as a persistent shimmer/seen-bit
   result.
+- Static follow-up checked the neighboring current-ELF UI tables around
+  `cui::c_investment_item_widget` and
+  `c_cui_loot_pickup_item_server_message_component`. Those tables only map to
+  local enum/display-state writes and do not load generated request tokens or
+  call the common submit helper. This rules them out as packet-emitting
+  hover/seen-clear paths; the remaining static item-family lead is still the
+  unobserved progression/reward-container `0x0194` branch.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window

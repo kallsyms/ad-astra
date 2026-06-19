@@ -944,7 +944,10 @@ python3 tools/analyze_item_action_dispatch.py
 It checks the installed RPCS3 `EBOOT.BIN` hash, the
 `cui::c_item_progression_reward_item_container` string at `0x0133ec0c`, the
 `row+0x64` switch key, and the case `5`/`6`/`7` mappings to
-`0x0193`/`0x0194`/`0x0195`.
+`0x0193`/`0x0194`/`0x0195`. It also prints the nearby
+`cui::c_investment_item_widget` and
+`c_cui_loot_pickup_item_server_message_component` enum/display tables so those
+UI-only state tables are not mistaken for generated item requests.
 
 For future hover/inspect captures, the useful static item-family neighbor is
 generated request token `0x0194`. In the current boot ELF, the item-action
@@ -956,6 +959,16 @@ plain hover/seen-clear candidate without packet or UI proof.
 `tools/rpcs3_rsp_probe.py` probe `generated-request-builder-v124` now includes
 the `0x0192..0x0195` token load/submit breakpoints plus the action-code
 `5`/`6` wrapper callsites.
+
+For quick current-ELF reference checks without Ghidra,
+`tools/elf_ppc_refs.py` reports direct PPC branch targets plus allocated
+big-endian 32-bit and 64-bit literal/pointer hits:
+
+```sh
+python3 tools/elf_ppc_refs.py \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  0x00471ed4 0x0133ec40
+```
 
 Use `tools/item_kind_catalog.py` to inventory observed runtime item compact
 kinds from decrypted captures:

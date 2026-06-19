@@ -2248,3 +2248,75 @@ in the focused row set, with `w0c/w70=0x000001da` and tail candidate
 `0x95ba` rows have no support-child row in these extracts and no Black Garden
 title/hash hits. Treat them as unrelated runtime noise, not adjacent Black
 Garden active-quest candidates.
+
+## Addendum: Immediate Support-Child Graph Scan
+
+Rechecked the immediate child tags referenced by the observed active support
+rows and by the Black Garden support lead. The focused tags were:
+
+- active support children: `0x80aad68a`, `0x80aad6af`, `0x80aad6b1`,
+  `0x80aad6b7`, `0x80aad714`, `0x80aad731`, and `0x80aac7ed`;
+- Black Garden support children: `0x80aa94d1`, `0x80aa94d2`,
+  `0x80aa94d3`, and `0x80aad57e`;
+- their extracted `ref` rows where present, such as `0x80aa94e6`,
+  `0x80aa94e7`, `0x80aa94e8`, `0x80aad57f`, `0x80aad72d`,
+  `0x80aad730`, and `0x80aac7ee`.
+
+Verification:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/quest-analysis/runtime-support-child-tags-20260618 \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  .d1/runlogs/destination-unlock/pkg-extract-98-family-children-20260617 \
+  --target 0x9b331752 --target 0x76211e37 \
+  --target 0xe414fc74 --target 0x4a6b8e46 \
+  --target 0x8639835c --target 0x55f93db5 \
+  --target 0x80a60565 --target 0x80a615e4 \
+  --target 0x80a60531 --target 0x80a61604 \
+  --target 0x80a616cb --target 0x80a5e1b5 \
+  --target 0x80aa94b7 --target 0x80aa9895 \
+  --target 0x80aa98f3 --target 0x80aa98ba \
+  --target 0x80aa98b5 --target 0x000001da \
+  --target 0x00000118 --target 0x00000242 \
+  --max-offsets 16
+
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/runtime-support-child-tags-20260618 \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  .d1/runlogs/destination-unlock/pkg-extract-98-family-children-20260617 \
+  --tag 0x80aad68a --tag 0x80aad6af --tag 0x80aad6b1 \
+  --tag 0x80aad6b7 --tag 0x80aad714 --tag 0x80aa94d3 \
+  --tag 0x80aad57e --tag 0x80aa94d1 --tag 0x80aa94d2 \
+  --tag 0x80aad731 --tag 0x80aac7ed \
+  --target 0x9b331752 --target 0x76211e37 \
+  --target 0xe414fc74 --target 0x4a6b8e46 \
+  --target 0x8639835c --target 0x55f93db5 \
+  --target 0x000001da --target 0x00000118 \
+  --target 0x00000242
+```
+
+Result:
+
+- The immediate support-child rows do not contain the known readable title
+  hashes, known title row tags, Black Garden title rows, active parent
+  `0x80aa9895`, or observed active support tags.
+- The short `type-20/subtype-09` identity-looking rows are only 12 bytes long:
+  active rows such as `0x80aad6af`/`0x80aad6b1` carry `w04=0x00004105`,
+  while active `0x80aad6b7`/`0x80aad714` carry `w04=0x0000410d`.
+  Black Garden `0x80aad57e` also carries `w04=0x00004105`.
+- The `type-20/subtype-01` rows distinguish local structure but not readable
+  names: active shared `0x80aac7ed` has `w04=0x0000aae4`,
+  active `0x80aad731` has `w04=0x0000aa6c`, and Black Garden
+  `0x80aa94d1`/`0x80aa94d2` have `w04=0x0000aae4`/`0x0000090c`.
+- The one Black Garden-specific family hit in this focused graph remains the
+  original support row `0x80aa94b7` at offsets `0x0c` and `0x70`; broader
+  family rows such as `0x80d001d8`/`0x80d001da` still do not co-occur with
+  observed active parent/tag anchors.
+
+Interpretation: the missing selected-character Black Garden runtime identity
+is not in the immediate support-child/ref graph as an exact package reference.
+The current split remains: readable Black Garden title/package rows are known,
+`0x80aa94b7` remains the best package-side support lead, and observed active
+quest support rows remain under `0x80aa9895`, but the bridge from package
+support to live runtime kind/body/tail is still absent.

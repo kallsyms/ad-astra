@@ -126,6 +126,14 @@ dated `progress_logs/` entry.
   runtime row for `0x94b7`. No extracted package row currently bridges the
   Black Garden title/activity/support anchors to the observed active
   quest-support parent `0x80aa9895`.
+- Focused immediate-child graph scans keep that split intact. The child tags
+  referenced by active support rows (`0x80aad68a`, `0x80aad6af`,
+  `0x80aad6b1`, `0x80aad6b7`, `0x80aad714`, `0x80aad731`,
+  `0x80aac7ed`) and by the Black Garden support lead (`0x80aa94d1`,
+  `0x80aa94d2`, `0x80aa94d3`, `0x80aad57e`) contain no exact known-title
+  rows, title hashes, active parent `0x80aa9895`, or observed active support
+  tags. The only Black Garden-family hit in that focused support graph remains
+  `0x80aa94b7` itself at offsets `0x0c` and `0x70`.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

@@ -4797,3 +4797,48 @@ title bridge and not yet an active Black Garden runtime identity. It suggests
 future Black Garden probes should inspect the `0x94b8 -> 0x98b9/0x98d4`
 support-family relation and the `0x80aac83d`/`0x80aad7e5`/`0x80aad7e6`
 materializer-like rows, rather than repeating direct `0x94b7` pushes.
+
+## Addendum: Re-run Support Bridge And `0x98d4` Candidate
+
+Re-ran the row graph and runtime/support mapping after the current tracker
+updates:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80aa94b7 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --target 0x80aa98ba --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 10 --undirected --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --max-depth 12 --undirected --show-reachable-targets
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x94b7 --kind 0x94b8 --kind 0x98b9 --kind 0x98d4 \
+  --pkg-row-dir .d1/quest-analysis --pkg-row-dir .d1/runlogs \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619
+```
+
+Current result:
+
+- `0x80aa94b7` reaches `0x80aa98b9` and `0x80aa98d4` at graph depth `6`,
+  and reaches active flat parent `0x80aa9895` at depth `7`.
+- The readable Black Garden title rows `0x80a616cb` and `0x80a5e1b5` still
+  reach zero active support targets through depth `12`.
+- Support mapping still shows no durable selected refs or runtime rows for
+  `0x94b7`, `0x94b8`, or `0x98d4`. `0x98b9` remains the only observed bridge
+  row in that local band, with a transient selected ref/runtime row and tail
+  `0x1b63`.
+
+Interpretation: `0x98d4` is now the most precise support-family runtime probe
+candidate produced by the package graph, but it is not a solved Black Garden
+runtime identity. The Black Garden add-quest deliverables stay open until a
+runtime row/title mapping or live UI proof exists.

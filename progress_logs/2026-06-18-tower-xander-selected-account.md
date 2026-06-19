@@ -3517,3 +3517,49 @@ row in the `0x05401d16/0x40aff800` materializer family across current durable
 captures. It still does not complete the visible Tower marker/toggle
 deliverable, because live local injections have not made the client show the
 Xander affordance.
+
+## Addendum: Final Pre-Selector Marker Row Identified
+
+Reproduced the corpus and frame-level selected-account checks:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --focus-suffix 000000c80200000000000000 \
+  --family-summary --only-response-class offer-tail --aggregate
+
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 --contains 20000082 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x40 --decode-kind05-lookup \
+  --only-nonempty
+
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 --contains 20da0575 \
+  --show-next-client --next-client-kind 0x15 --next-client-window 5 \
+  --show-words --max-word-offset 0x40 --decode-kind05-lookup \
+  --only-nonempty
+```
+
+Current result:
+
+- Xander's `0x15/c802` offer selector remains a unique durable offer branch:
+  request len `23`, trailer `00010450`, suffix
+  `000000c80200000000000000`, followed by `0x0b` materializer frame `79696`.
+- The immediate server-side predecessor is selected-account `0x09` kind `0x05`
+  len `62` frame `79684` at `17:13:04.261`, sha `bedcd8fe`.
+- That row has `body+0x24 = 0x20000082`, decoded as kind-`0x05` descriptor
+  index `0x82`; `body+0x28 = 0xc2100000`; `body+0x2c = 0x20da0575`; and tail
+  `9418000347e0`.
+- There are three durable `0x20000082` rows, all in
+  `20260616-161919`. Filtering by `0x20da0575` or tail `9418000347e0`
+  isolates only frame `79684`.
+
+Interpretation: the Xander selected-account marker row is now identified
+well enough for the tracker: the row that marks the final interaction/offer
+affordance is frame `79684`, with descriptor index `0x82` and the final
+`0x20da0575`/`9418000347e0` state. The remaining open work is server-side
+control: replaying or mutating this state so the client visibly shows the
+Tower/vendor affordance on demand.

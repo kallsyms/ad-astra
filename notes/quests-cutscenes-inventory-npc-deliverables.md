@@ -68,7 +68,7 @@ dated `progress_logs/` entry.
 - [x] Analyze Tower load and the Xander interaction around the run-log timestamp
   `2026-06-16 17:13:12` in
   `captures/ps3/traffic/20260616-161919`.
-- [ ] Identify which selected-account or resource rows mark an NPC as having an
+- [x] Identify which selected-account or resource rows mark an NPC as having an
   available quest, bounty, reward, or interaction affordance.
 - [x] Determine whether the Xander quest marker is part of the selected-character
   inventory/progression snapshot, the activity selected-account stream, or a
@@ -256,6 +256,30 @@ dated `progress_logs/` entry.
   exact-tag set is `0x80a61334`, `0x80a61346`, `0x80a61769`, and
   `0x80a616cb`, optionally with the active `0x80a5f178` table row for
   package-side raw-kind annotation.
+- Re-ran the Black Garden support graph against the current extracted row
+  corpus. The support lead `0x80aa94b7` reaches active-family support rows
+  `0x80aa98b9` and `0x80aa98d4` at graph depth `6` and reaches the active flat
+  parent `0x80aa9895` at depth `7`; readable title rows `0x80a616cb` and
+  `0x80a5e1b5` still reach zero active support targets through depth `12`.
+  `0x98d4` is therefore a precise next runtime probe candidate, but it has no
+  durable selected ref or runtime row, so the Black Garden add-quest
+  deliverables remain open.
+- Re-ran inventory seen-state corpus checks. Across 22 durable captures,
+  selected item creations have zero suspicious key-bearing later client hits;
+  token counts remain `0x0192=3`, `0x0193=17`, `0x0194=0`, `0x0195=7`,
+  `0x0196=6`, `0x0389=0`, and `0x0709=0`. In the primary June 16 capture,
+  every key-bearing equip/apply hit is still exactly `0x0193 <runtime-key> 00`,
+  and targeted created item runtime bodies are unchanged in the later full
+  snapshot. This keeps the shimmer/new-state field unidentified.
+- Identified the Xander selected-account interaction marker row. The unique
+  durable `0x15/c802` offer selector is immediately preceded by selected-account
+  `0x09` kind `0x05` len `62` frame `79684` at `17:13:04.261`
+  (`sha=bedcd8fe`), with `body+0x24 = 0x20000082` decoded as kind-`0x05`
+  descriptor index `0x82`, `body+0x28 = 0xc2100000`,
+  `body+0x2c = 0x20da0575`, and tail `9418000347e0`. The broader corpus has
+  three `0x20000082` rows, all in `20260616-161919`; filtering by either
+  `0x20da0575` or tail `9418000347e0` isolates only this final pre-selector
+  row. Server-side NPC toggle proof remains open.
 - A full package-local support-family scan strengthens the exclusivity of the
   package-side Black Garden lead without solving runtime identity. Extracting
   all 1,593 `ref=0x80801b4c` rows from `ps3_globals_0154_5.pkg` and scanning

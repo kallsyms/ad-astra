@@ -23,7 +23,13 @@ from analyze_inventory_lifecycle import (  # noqa: E402
     fmt_meta,
     fmt_slot,
 )
-from diff_bap_capture import Frame, frame_clock, generated_request_token, load_frames  # noqa: E402
+from diff_bap_capture import (  # noqa: E402
+    Frame,
+    frame_clock,
+    generated_request_token,
+    load_frames,
+    selected_account_envelope,
+)
 
 
 @dataclass(frozen=True)
@@ -45,8 +51,10 @@ class TokenSummary:
 class ClientKindHit:
     frame: Frame
     kind: int
-    offset: int
+    payload_offset: int
     endian: str
+    selected_account_kind: int | None = None
+    selected_account_body_offset: int | None = None
 
 
 def parse_int(text: str) -> int:
@@ -130,10 +138,15 @@ def format_hit(hit: ClientKeyHit) -> str:
 
 def format_kind_hit(hit: ClientKindHit) -> str:
     token = generated_request_token(hit.frame)
+    selected_account_text = ""
+    if hit.selected_account_kind is not None:
+        body_offset = "-" if hit.selected_account_body_offset is None else f"0x{hit.selected_account_body_offset:x}"
+        selected_account_text = f":sa_kind=0x{hit.selected_account_kind:02x}:body_off={body_offset}"
     return (
         f"{frame_clock(hit.frame)}:conn{hit.frame.conn_index}:ctx{hit.frame.context}:"
         f"id=0x{hit.frame.id:02x}:tok={format_token(token)}:"
-        f"kind=0x{hit.kind:04x}:off=0x{hit.offset:x}:{hit.endian}:len={len(hit.frame.payload)}"
+        f"kind=0x{hit.kind:04x}:off=0x{hit.payload_offset:x}:{hit.endian}"
+        f"{selected_account_text}:len={len(hit.frame.payload)}"
     )
 
 
@@ -156,9 +169,24 @@ def collect_client_kind_hits(frames: list[Frame], kinds: set[int]) -> dict[int, 
     for frame in frames:
         if frame.direction != "client_to_server":
             continue
+        envelope = selected_account_envelope(frame)
+        body_start = 17 if envelope is not None else None
+        body_end = body_start + len(envelope.body) if body_start is not None and envelope is not None else None
         for kind in kinds:
             for offset, endian in find_kind_hits_in_payload(frame.payload, kind):
-                hits[kind].append(ClientKindHit(frame=frame, kind=kind, offset=offset, endian=endian))
+                body_offset = None
+                if body_start is not None and body_end is not None and body_start <= offset < body_end:
+                    body_offset = offset - body_start
+                hits[kind].append(
+                    ClientKindHit(
+                        frame=frame,
+                        kind=kind,
+                        payload_offset=offset,
+                        endian=endian,
+                        selected_account_kind=envelope.kind if envelope is not None else None,
+                        selected_account_body_offset=body_offset,
+                    )
+                )
     return hits
 
 

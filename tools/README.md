@@ -1110,7 +1110,11 @@ python3 tools/find_inventory_seen_candidates.py \
 ```
 
 Those hits are 16-bit kind-only matches, so use them as incident/report
-evidence rather than as item-instance seen-clear proof.
+evidence rather than as item-instance seen-clear proof. For selected-account
+`0x08`/`0x09` frames, the scanner prints both the full BAP payload offset and
+the selected-account envelope body offset (`sa_kind=...:body_off=...`), which
+matches the offsets used by `analyze_inventory_lifecycle.py
+--scan-client-kind-incidents`.
 
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer

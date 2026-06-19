@@ -2334,3 +2334,38 @@ This makes the `meta2=0` later-full-snapshot pattern weaker as a seen-clear
 candidate: it appears after equip/apply, but it also appears for passive
 Sterling rows that have no captured key-bearing request and no selected slot
 update after creation. The visible shimmer field remains unidentified.
+
+## Addendum: Kind-Payload Offset Clarification
+
+Updated `tools/find_inventory_seen_candidates.py --scan-kind-payloads` so
+kind-only client hits report both the full BAP payload offset and, for
+selected-account `0x08`/`0x09` envelopes, the selected-account kind/body
+offset. This makes its output line up with
+`tools/analyze_inventory_lifecycle.py --scan-client-kind-incidents`.
+
+Commands:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-max 0x95ff \
+  --scan-kind-payloads \
+  --kind-hit-window 3
+```
+
+Focused result:
+
+```text
+17:15:53.769 control 0x8164 -> 17:15:53.975 sa_kind=0x12 body_off=0xcc
+17:15:57.905 control 0x8145 -> 17:15:58.179 sa_kind=0x12 body_off=0xcc
+17:17:50.153 Sterling 0x954f -> 17:17:50.459 sa_kind=0x12 body_off=0xcf
+17:18:07.501 Sterling 0x954b -> 17:18:07.910 sa_kind=0x12 body_off=0xcf
+17:18:14.978 Sterling 0x954b -> 17:18:15.387 sa_kind=0x12 body_off=0xcf
+```
+
+Interpretation is unchanged: the kind-only matches are selected-account
+incident/report echoes immediately after acquisition-like item creation. They
+do not carry runtime item keys, and the durable corpus still has zero
+suspicious key-bearing seen-clear candidates.

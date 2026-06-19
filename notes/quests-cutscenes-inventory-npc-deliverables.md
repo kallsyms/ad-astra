@@ -1579,6 +1579,13 @@ dated `progress_logs/` entry.
   Sterling rows report `0x954f/0x954b` about 0.3..0.4s after creation. Since
   only the controls later emit key-bearing `0x0193` requests, these incident
   bodies are report correlation, not a persistent per-item seen clear.
+- `tools/find_inventory_seen_candidates.py --scan-kind-payloads` now annotates
+  selected-account envelope offsets as well as full BAP payload offsets. The
+  focused rerun confirms those compact-kind-only hits are the same incident
+  rows as the lifecycle analyzer: pre-Sterling controls use selected-account
+  body offset `0xcc`, while the Sterling `0x954f`/`0x954b` reports use body
+  offset `0xcf`. This is a tooling clarification, not a new shimmer
+  candidate.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static

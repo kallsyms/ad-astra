@@ -3505,3 +3505,95 @@ Current interpretation: this closes another simple package-graph route to a
 Black Garden runtime kind. The next useful path is still a real active Black
 Garden capture or a different package extraction/materialization class, not
 another direct `0x94b7/0x188f` push.
+
+## Addendum: Mars Activity Anchor Extraction
+
+Extracted the previously missing Mars activity anchors from the hard-linked
+merged package set with a direct Docker `tag_meta` run, bypassing the helper's
+copy-on-itself Oodle path:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -e CARGO_TARGET_DIR=/work/target-linux-amd64 \
+  -v /Users/nickgregory/dev/d1/.d1/tiger-pkg:/work \
+  -v /Users/nickgregory/dev/d1/.d1/runlogs/pkg-merged-packages-hard:/packages:ro \
+  -v /Users/nickgregory/dev/d1/.d1/quest-analysis/black-garden-activity-rows-20260619:/out \
+  -w /work d1-tiger-pkg-amd64 \
+  bash -lc 'set -euo pipefail; export PATH=/usr/local/cargo/bin:$PATH; cargo build --examples; cp -f liblinoodle3.so target-linux-amd64/debug/examples/; cp -f oo2core_3_win64.dll target-linux-amd64/debug/examples/; ./target-linux-amd64/debug/examples/tag_meta /packages 80d00005 80d000a4 80d00161 80d00162 80d00163 -v d1_ttk -p ps3 --refs-to-tag --extract-dir /out'
+```
+
+Output rows:
+
+```text
+0x80d00005 ref=0x81062d8e size=0x38  name=act_mars_m07_lowergarden
+0x80d000a4 ref=0x81062d97 size=0xb7d name=act_mars_m07_lowergarden:scenario_client
+0x80d00161 ref=0x81062d9c size=0x24  name=act_mars_m01_valley:spaceflight_filler
+0x80d00162 ref=0x81062d9d size=0x24  name=act_mars_m01_valley:spaceflight_out
+0x80d00163 ref=0x81062d9e size=0x24  name=act_mars_m01_valley:same_dest_filler
+```
+
+The exact reference scan over the new rows shows only the activity-local
+scenario/common-map links:
+
+```text
+0x80d00005/ref=0x81062d8e: 0x80d000a4:be@0x30
+0x80d00005/ref=0x81062d8e: 0x80d0000a:be@0x34
+0x80d0000a/ref=0x80800499: 0x80d00161:be@0x8, 0x80d00162:be@0xc, 0x80d00163:be@0x14
+```
+
+Reran the graph with title/global/support/activity anchors as sources and the
+observed active support parent/tags as targets:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
+  --source 0x80d00005 --source 0x80d000a4 --source 0x80d00161 \
+  --source 0x80d00162 --source 0x80d00163 \
+  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --source-row-dir .d1/quest-analysis/black-garden-activity-rows-20260619 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 8 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
+  --source 0x80d00005 --source 0x80d000a4 --source 0x80d00161 \
+  --source 0x80d00162 --source 0x80d00163 \
+  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --source-row-dir .d1/quest-analysis/black-garden-activity-rows-20260619 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 8 --undirected --show-reachable-targets
+```
+
+Results:
+
+```text
+rows=3146 graph_edges=4685 sources=25 targets=5 mode=directed scan=aligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+
+rows=3146 graph_edges=9370 sources=25 targets=5 mode=undirected scan=aligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+
+rows=3146 graph_edges=9392 sources=25 targets=5 mode=undirected scan=unaligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+```
+
+Adding nearby common row `0x80d0000a` as an activity-side source also produced
+zero paths to active support rows:
+
+```text
+rows=3146 graph_edges=9370 sources=26 targets=5 mode=undirected scan=aligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+```
+
+Current interpretation: the Black Garden Mars rows now participate in the
+local extracted-row graph, and they stay isolated in activity-content space.
+They do not bridge readable package content or `0x80aa94b7` to the observed
+selected-character active quest support parent/tag band.

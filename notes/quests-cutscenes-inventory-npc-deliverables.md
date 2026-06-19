@@ -1167,6 +1167,19 @@ dated `progress_logs/` entry.
   the active flat-parent band, under `0x80aa94a3/ref=0x80801ab5`
   entity-model context, and still has no observed selected refs or runtime
   rows.
+- Extracting the Mars activity anchors closes the last simple row-graph gap
+  without changing the runtime verdict. `tag_meta` over the merged package set
+  extracts `0x80d00005` (`act_mars_m07_lowergarden`), `0x80d000a4`
+  (`scenario_client`), and shared Mars spaceflight rows
+  `0x80d00161..0x80d00163` from
+  `ps3_mars_activities_activityo_0280_5.pkg`. Exact refs show only
+  `0x80d00005 -> 0x80d000a4` and `0x80d00005 -> 0x80d0000a`, with
+  `0x80d0000a` referencing the shared spaceflight rows. Including all of those
+  activity rows as sources in `tools/analyze_pkg_row_graph.py` still finds zero
+  directed, undirected, or unaligned paths to active support parent
+  `0x80aa9895` or active tags `0x80aa98b5/98ba/98c1/98f3`. Treat the Mars
+  rows as activity-content anchors, not as the missing selected-character
+  Black Garden runtime mapping.
 
 ### Quest Notifications
 

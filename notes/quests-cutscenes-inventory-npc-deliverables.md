@@ -1338,6 +1338,11 @@ dated `progress_logs/` entry.
   tracked corpus. This now reproduces directly with a root-level
   `captures/ps3/traffic --suspicious-only` invocation; the exact command is in
   the inventory progress log.
+- The same scanner now has `--token-summary` for generated request-token
+  counts. The root-level durable corpus summary is `0x0192=3[len=17:3]`,
+  `0x0193=17[len=11:17]`, `0x0194=0`, and `0x0195=7[len=19:7]`, so the
+  absence of `0x0194` is a direct scanner result rather than a one-off static
+  or focused-window observation.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static

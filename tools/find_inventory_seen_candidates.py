@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 import sys
@@ -31,6 +32,12 @@ class Candidate:
     create: RuntimeCreate
     create_token: int | None
     hits: tuple[ClientKeyHit, ...]
+
+
+@dataclass(frozen=True)
+class TokenSummary:
+    counts: Counter[int]
+    lengths: dict[int, Counter[int]]
 
 
 def parse_int(text: str) -> int:
@@ -146,6 +153,36 @@ def collect_candidates(
     return candidates
 
 
+def collect_generated_token_summary(frames: list[Frame], tokens: set[int]) -> TokenSummary:
+    counts: Counter[int] = Counter()
+    lengths: dict[int, Counter[int]] = defaultdict(Counter)
+    for frame in frames:
+        if frame.direction != "client_to_server" or frame.id != 0x0A:
+            continue
+        token = generated_request_token(frame)
+        if token is None or token not in tokens:
+            continue
+        counts[token] += 1
+        lengths[token][len(frame.payload)] += 1
+    return TokenSummary(counts=counts, lengths=dict(lengths))
+
+
+def format_length_counts(counts: Counter[int]) -> str:
+    if not counts:
+        return "-"
+    return ",".join(f"{length}:{count}" for length, count in sorted(counts.items()))
+
+
+def print_token_summary(path: Path, summary: TokenSummary, tokens: list[int]) -> None:
+    pieces: list[str] = []
+    for token in tokens:
+        pieces.append(
+            f"0x{token:04x}={summary.counts.get(token, 0)}"
+            f"[len={format_length_counts(summary.lengths.get(token, Counter()))}]"
+        )
+    print(f"{path}: generated_token_summary " + " ".join(pieces))
+
+
 def print_candidate(candidate: Candidate) -> None:
     create = candidate.create
     entry = create.selected_entry
@@ -180,16 +217,40 @@ def main() -> int:
         action="store_true",
         help="only print created items with non-0x0193/multiple client key hits",
     )
+    parser.add_argument(
+        "--token-summary",
+        action="store_true",
+        help="also summarize selected generated 0x0a request token counts per capture and in total",
+    )
+    parser.add_argument(
+        "--summary-token",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="generated request token to include in --token-summary; defaults to 0x0192..0x0195",
+    )
     args = parser.parse_args()
     jsonl_paths = expand_jsonl_inputs(args.jsonl)
     if not jsonl_paths:
         raise SystemExit("no decrypted_bap.jsonl files found")
+
+    summary_tokens = sorted(set(args.summary_token or [0x0192, 0x0193, 0x0194, 0x0195]))
+    total_token_counts: Counter[int] = Counter()
+    total_token_lengths: dict[int, Counter[int]] = defaultdict(Counter)
 
     total_created = 0
     total_with_hits = 0
     total_suspicious = 0
     printed = 0
     for path in jsonl_paths:
+        frames = load_frames(path)
+        if args.token_summary:
+            token_summary = collect_generated_token_summary(frames, set(summary_tokens))
+            print_token_summary(path, token_summary, summary_tokens)
+            total_token_counts.update(token_summary.counts)
+            for token, counts in token_summary.lengths.items():
+                total_token_lengths[token].update(counts)
+
         candidates = collect_candidates(
             path,
             kind_min=args.kind_min,
@@ -214,6 +275,12 @@ def main() -> int:
         f"TOTAL created_selected={total_created} with_later_client_key_hits={total_with_hits} "
         f"suspicious={total_suspicious} printed={printed}"
     )
+    if args.token_summary:
+        print_token_summary(
+            Path("TOTAL"),
+            TokenSummary(counts=total_token_counts, lengths=dict(total_token_lengths)),
+            summary_tokens,
+        )
     return 0
 
 

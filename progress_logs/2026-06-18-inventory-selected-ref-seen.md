@@ -1733,3 +1733,32 @@ state-delta candidate, not a proven shimmer/new field. The live run proves the
 two-packet acquisition plus `meta=1,109,- -> 1,109,0` sequence is packet-safe
 on the inventory tab and persists through generated refreshes, but it does not
 isolate a visible server-side seen/new toggle.
+
+## Addendum: Corpus Generated Token Summary
+
+Added `--token-summary` to `tools/find_inventory_seen_candidates.py` so the
+item-family generated request token inventory can be reproduced from the same
+created-item corpus scan instead of from one-off packet searches.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --suspicious-only \
+  --token-summary
+```
+
+The standard durable capture expansion printed:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7]
+```
+
+Interpretation: durable captures contain the observed `0x0193` equip/apply
+shape and some neighboring generated item-family requests, but still no
+`0x0194` packets. This strengthens the negative for `0x0194` as an ordinary
+hover/inspect seen-clear path; keep it as an unobserved progression/reward
+container action until a capture exercises it.

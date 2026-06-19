@@ -936,6 +936,13 @@ python3 tools/find_inventory_seen_candidates.py \
   --suspicious-only
 ```
 
+Add `--token-summary` to also count selected generated request tokens across
+the same input set. By default it summarizes the item-family neighborhood
+`0x0192..0x0195`; pass `--summary-token 0xNNNN` to choose a different token
+set. The current root-level corpus run reports `0x0192=3`, `0x0193=17`,
+`0x0194=0`, and `0x0195=7`, making the absence of durable `0x0194` packets
+directly reproducible.
+
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer
 finding. The decoded v1.24 dispatcher window updates task bitmasks at

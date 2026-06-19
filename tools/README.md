@@ -801,7 +801,7 @@ python3 tools/analyze_selected_account_offers.py \
 
 Use `--table` and `--only-response-class offer-tail` when you need a compact
 one-row-per-branch report with the request selector, immediate predecessor row,
-and following materializer fingerprints:
+predecessor timing/word columns, and following materializer fingerprints:
 
 ```sh
 python3 tools/analyze_selected_account_offers.py \

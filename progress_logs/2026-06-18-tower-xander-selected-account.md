@@ -2877,3 +2877,37 @@ corpus-unique Xander-state signature in the tracked captures, not just a local
 same-window curiosity. It still is not the completed Tower affordance bit:
 the prior live injections admitted the candidate rows but did not make the
 client emit the unique `0x15/c802` selector or show visible Xander state.
+
+## Addendum: Offer Table Predecessor Columns
+
+Extended `tools/analyze_selected_account_offers.py --table` to include the
+immediate predecessor row delta in milliseconds, word offsets `+0x08..+0x38`,
+and a 14-byte tail. The summary output also now includes predecessor
+`w08`, `w0c`, `w24`, and tail in the response-class aggregate.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_offers.py
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --table \
+  --focus-suffix 0000c802000000000000 \
+  --only-response-class offer-tail
+```
+
+The rerun keeps the same semantic result but makes it easier to audit from one
+TSV row. Xander is still the only offer-tail branch with request len `23`,
+trailer `00010450`, and suffix `000000c80200000000000000`. Its predecessor is
+`17:13:04.261`, frame `79684`, ctx `222`, kind `0x05`, len `62`, sha
+`bedcd8fe`, only `25.2 ms` before the request, with
+`w08=0x86c0a00b`, `w0c=0xc000000f`, `w10=0x0d081270`,
+`w14=0x000000ff`, `w24=0x20000082`, `w28=0xc2100000`,
+`w2c=0x20da0575`, and tail `fc810800000000029418000347e0`.
+
+The eight non-Xander offer-tail branches do not share that predecessor shape:
+their immediate predecessors are short kind-`0x02`/kind-`0x05` rows or
+unrelated longer state rows, and their materializers use the other target
+families already documented (`aa00408e/4ee2bfff` or
+`ac00811c/9dc57fff`). This strengthens frame `79684` as the row-level Xander
+offer boundary, but it is still not a visible NPC-affordance toggle proof.

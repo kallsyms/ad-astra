@@ -126,6 +126,12 @@ def word_be(data: bytes, offset: int) -> str:
     return f"0x{int.from_bytes(data[offset : offset + 4], 'big'):08x}"
 
 
+def delta_ms(later: Frame, earlier: Frame | None) -> str:
+    if earlier is None or later.frame_ts is None or earlier.frame_ts is None:
+        return "-"
+    return f"{(later.frame_ts - earlier.frame_ts) * 1000.0:.1f}"
+
+
 def frame_order(frame: Frame | None) -> str:
     if frame is None or frame.frame_order is None:
         return "-"
@@ -217,7 +223,10 @@ def print_summary(branches: list[Branch]) -> None:
             prev_env = selected_account_envelope(prev)
             if prev_env is not None:
                 previous_counts[cls][
-                    f"kind=0x{prev_env.kind:02x} len={len(prev_env.body)} sha={sha8(prev_env.body)}"
+                    f"kind=0x{prev_env.kind:02x} len={len(prev_env.body)} "
+                    f"sha={sha8(prev_env.body)} w08={word_be(prev_env.body, 0x08)} "
+                    f"w0c={word_be(prev_env.body, 0x0c)} "
+                    f"w24={word_be(prev_env.body, 0x24)} tail={compact_tail(prev_env.body)}"
                 ] += 1
         else:
             previous_counts[cls]["none"] += 1
@@ -251,13 +260,25 @@ def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classe
         "req_suffix",
         "response_class",
         "prev_order",
+        "prev_delta_ms",
         "prev_ctx",
         "prev_kind",
         "prev_len",
         "prev_sha",
         "prev_w08",
         "prev_w0c",
-        "prev_tail10",
+        "prev_w10",
+        "prev_w14",
+        "prev_w18",
+        "prev_w1c",
+        "prev_w20",
+        "prev_w24",
+        "prev_w28",
+        "prev_w2c",
+        "prev_w30",
+        "prev_w34",
+        "prev_w38",
+        "prev_tail14",
         "resp_order",
         "resp_ctx",
         "resp_len",
@@ -292,13 +313,25 @@ def print_table(branches: list[Branch], focus_suffixes: list[bytes], only_classe
             branch_suffix(branch).hex(),
             cls,
             frame_order(prev),
+            delta_ms(branch.request, prev) if prev else "-",
             str(prev.context) if prev else "-",
             f"0x{prev_env.kind:02x}" if prev_env else "-",
             str(len(prev_env.body)) if prev_env else "-",
             sha8(prev_env.body) if prev_env else "-",
             word_be(prev_env.body, 0x08) if prev_env else "-",
             word_be(prev_env.body, 0x0C) if prev_env else "-",
-            compact_tail(prev_env.body) if prev_env else "-",
+            word_be(prev_env.body, 0x10) if prev_env else "-",
+            word_be(prev_env.body, 0x14) if prev_env else "-",
+            word_be(prev_env.body, 0x18) if prev_env else "-",
+            word_be(prev_env.body, 0x1C) if prev_env else "-",
+            word_be(prev_env.body, 0x20) if prev_env else "-",
+            word_be(prev_env.body, 0x24) if prev_env else "-",
+            word_be(prev_env.body, 0x28) if prev_env else "-",
+            word_be(prev_env.body, 0x2C) if prev_env else "-",
+            word_be(prev_env.body, 0x30) if prev_env else "-",
+            word_be(prev_env.body, 0x34) if prev_env else "-",
+            word_be(prev_env.body, 0x38) if prev_env else "-",
+            compact_tail(prev_env.body, 14) if prev_env else "-",
             frame_order(response),
             str(response.context) if response else "-",
             str(len(response_env.body)) if response_env else "-",

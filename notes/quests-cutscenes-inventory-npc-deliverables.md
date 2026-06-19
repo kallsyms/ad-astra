@@ -154,6 +154,16 @@ dated `progress_logs/` entry.
   evidence in the same support-mapping command. This keeps `0x94b7` as the
   best package-side Black Garden clue but not as a solved runtime identity or
   as permission to try adjacent siblings.
+- A full `0x80aa94a3` parent-record pass makes that negative broader: all 60
+  records in the parent group, covering children `0x94b6..0x94c6`, have zero
+  selected-reference hits and zero `0x0eb6ac38` runtime rows across the 22
+  durable decrypted captures. Several siblings have diagnostic tail candidates
+  (`0x94b9 -> 0x0e0f`, `0x94ba -> 0x100d`, `0x94bb -> 0x110e`,
+  `0x94bc -> 0x1f0e`, `0x94c5 -> 0x0a0a`), but each carries a non-Black-Garden
+  support family word. The control parent `0x80aa9530/ref=0x80801ab5` still
+  contains observed selected/runtime kinds (`0x954b`, `0x954f`), so the broad
+  absence is specific to this Black Garden support group rather than to the
+  `0x80801ab5` table class.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

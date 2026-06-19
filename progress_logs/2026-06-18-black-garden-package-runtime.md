@@ -2431,3 +2431,62 @@ Garden runtime kind. It sharpens the existing split:
   `0x98c1`, `0x98f3`) sit under the flat active parent `0x80aa9895` and carry
   selected/runtime rows in the same command output. Black Garden's support row
   is still package-readable evidence, not a solved active runtime identity.
+
+## Addendum: Full 0x80aa94a3 Parent-Group Materialization Check
+
+Expanded the parent-record check from the nearest siblings to the entire
+`0x80aa94a3/ref=0x80801ab5` record group and kept a same-reference parent-table
+control in the same run:
+
+```sh
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --traffic-root captures/ps3/traffic \
+  --target-kind 0x94b6 --target-kind 0x94b7 --target-kind 0x94b8 \
+  --target-kind 0x954b --target-kind 0x954f --show-all
+
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --traffic-root captures/ps3/traffic \
+  --show-all
+
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --target 0x000001da --target 0x01da0000 \
+  --target 0x80a616cb --target 0x55f93db5 \
+  --target 0x679f807e --target 0x8639835c \
+  --target 0x80d00005 --target 0x80d000a4 \
+  --target 0x80d00161 --target 0x80d00162 \
+  --target 0x80d00163
+```
+
+Result:
+
+- The Black Garden parent has 60 parsed `0x24`-byte records. Every child under
+  that group, covering the extracted `0x80aa94b6..0x80aa94c6` support rows, has
+  zero selected-reference hits and zero `0x0eb6ac38` runtime rows across the 22
+  durable decrypted captures.
+- The same command keeps the `0x80801ab5` control honest: parent
+  `0x80aa9530` contains observed kinds `0x954b` and `0x954f`, with `0x954b`
+  showing 15 runtime rows / 2 selected refs and `0x954f` showing 2 runtime rows
+  / 1 selected ref. The `0x80801ab5` class itself can contain materialized
+  runtime kinds; the absence is specific to the `0x80aa94a3` Black Garden
+  support group in the durable corpus.
+- Several non-Black-Garden siblings have diagnostic two-part tails
+  (`0x94b9 -> 0x0e0f`, `0x94ba -> 0x100d`, `0x94bb -> 0x110e`,
+  `0x94bc -> 0x1f0e`, `0x94c5 -> 0x0a0a`), but none carry the `0x01da`
+  family word. Only `0x94b7` carries Black Garden family `0x000001da` at the
+  fixed support-row offsets, and it still has no observed runtime/selected
+  materialization.
+
+Interpretation: the next Black Garden attempt should not be another direct
+`0x94b7` or adjacent `0x94b6..0x94c6` runtime push. The useful remaining paths
+are to find an observed active Black Garden quest capture, decode the
+package/materialization layer that converts this support group into live
+selected-character state, or find another non-exact runtime bridge outside the
+current extracted row corpus.

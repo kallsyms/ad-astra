@@ -997,6 +997,20 @@ Frame `79696` is the Xander offer materializer. It shares a `0x60e`-byte
 central block with ordinary controls `74812` and `84695`, shifted from control
 offset `0x80` to focus offset `0x61`, and differs in early header words plus
 the final offer tail. Use this before trying a tail-only materializer mutation.
+Use `--family-summary --summary-only` to group materializers by body words
+`+0x08/+0x0c` and show the preceding selected-account client request. For the
+Xander window:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:14:30 --contains 05401d16 \
+  --family-summary --summary-only
+```
+
+The `0x05401d16/0x40aff800` family has ordinary materializers before and after
+Xander, while frame `79696` is the single same-family offer-tail row and is
+preceded by the long `0x15/c802` selector.
 
 `tools/analyze_inventory_lifecycle.py` correlates `0x0eb6ac38` runtime item
 rows, selected-character reference metadata, generated `0x0193` item-key

@@ -2289,6 +2289,16 @@ dated `progress_logs/` entry.
   for an action-object descriptor graph; the probable missing live ingredient
   is the backing materialized action/vector state, not just the raw
   `body+0x24` index or the adjacent scalar words.
+- `tools/analyze_selected_account_materializers.py --family-summary` now
+  makes the same-family materializer context reproducible. In the focused
+  Tower window, family `0x05401d16/0x40aff800` has four rows: ordinary
+  materializers at `17:11:03`, `17:12:04`, and `17:14:21`, and the single
+  Xander offer-tail materializer at `17:13:04`. The Xander row is the only one
+  preceded by the long `0x15/c802` selector and flips the same-family header
+  from ordinary `w10=0x00000620`, `w14=0x4a000000`, `w1c=0x60000000` to
+  `w10=0x00000640`, `w14=0x10000000`, `w1c=0x00082280`, with the generic
+  offer tail. This strengthens the second-layer vendor-offer target, while
+  keeping the original overhead NPC marker/toggle unresolved.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

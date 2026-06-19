@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 import hashlib
@@ -75,6 +76,50 @@ def word_at(data: bytes, offset: int) -> str:
     return "-"
 
 
+def family_key(body: bytes) -> str:
+    if len(body) < 0x10:
+        return "-"
+    return f"{word_at(body, 0x08)}/{word_at(body, 0x0C)}"
+
+
+def branch_suffix(body: bytes) -> str:
+    return body[-12:].hex() if len(body) >= 12 else body.hex()
+
+
+def previous_client_request(frames: list[Frame], row: MaterializerRow, window_seconds: float) -> Frame | None:
+    if row.frame.frame_ts is None:
+        return None
+    for frame in reversed(frames):
+        if frame.frame_ts is None or frame.frame_ts >= row.frame.frame_ts:
+            continue
+        if row.frame.frame_ts - frame.frame_ts > window_seconds:
+            return None
+        if frame.conn_index != row.frame.conn_index:
+            continue
+        if frame.direction != "client_to_server" or frame.id != 0x08:
+            continue
+        if selected_account_envelope(frame) is None:
+            continue
+        return frame
+    return None
+
+
+def summarize_client_request(frame: Frame | None, row: MaterializerRow) -> str:
+    if frame is None:
+        return "prev_client=-"
+    env = selected_account_envelope(frame)
+    if env is None:
+        return "prev_client=not-selected-account"
+    delta_ms = "-"
+    if frame.frame_ts is not None and row.frame.frame_ts is not None:
+        delta_ms = f"{(row.frame.frame_ts - frame.frame_ts) * 1000:.1f}ms"
+    return (
+        f"prev_client=-{delta_ms}:fo{frame.frame_order}:ctx{frame.context}:"
+        f"kind=0x{env.kind:02x}:body_len={len(env.body)}:"
+        f"trailer={env.trailer.hex() or '-'}:suffix={branch_suffix(env.body)}"
+    )
+
+
 def iter_materializers(frames: list[Frame], args: argparse.Namespace) -> list[MaterializerRow]:
     rows: list[MaterializerRow] = []
     focus_orders = set(args.frame_order)
@@ -114,7 +159,7 @@ def print_row(row: MaterializerRow, args: argparse.Namespace) -> None:
     tail = body[-args.preview_bytes :].hex() if body else ""
     print(
         f"{row_label(row)} conn={row.frame.conn_index} token={row.token.hex()} "
-        f"len={len(body)} sha={sha8(body)} class={tail_class(body)} "
+        f"len={len(body)} sha={sha8(body)} family={family_key(body)} class={tail_class(body)} "
         f"trailer={row.trailer.hex() or '-'}"
     )
     print(f"  head={head}")
@@ -127,6 +172,36 @@ def print_row(row: MaterializerRow, args: argparse.Namespace) -> None:
                 continue
             chunks.append(f"+0x{offset:04x}={word_at(body, offset)}")
         print("  words " + " ".join(chunks))
+
+
+def print_family_summary(rows: list[MaterializerRow], frames: list[Frame], args: argparse.Namespace) -> None:
+    groups: dict[str, list[MaterializerRow]] = defaultdict(list)
+    for row in rows:
+        groups[family_key(row.body)].append(row)
+
+    print()
+    print("family summary:")
+    for family, family_rows in sorted(
+        groups.items(),
+        key=lambda item: (-(len(item[1])), item[0]),
+    ):
+        if len(family_rows) < args.family_min_count:
+            continue
+        classes = Counter(tail_class(row.body) for row in family_rows)
+        class_text = ",".join(f"{key}:{classes[key]}" for key in sorted(classes))
+        print(f"family={family} count={len(family_rows)} classes={class_text}")
+        for row in sorted(family_rows, key=lambda item: item.frame.frame_ts or 0.0):
+            prev = previous_client_request(frames, row, args.previous_client_window)
+            print(
+                f"  {row_label(row)} conn={row.frame.conn_index} "
+                f"len={len(row.body)} class={tail_class(row.body)} sha={sha8(row.body)} "
+                f"w00={word_at(row.body, 0x00)} w04={word_at(row.body, 0x04)} "
+                f"w10={word_at(row.body, 0x10)} w14={word_at(row.body, 0x14)} "
+                f"w1c={word_at(row.body, 0x1C)} w20={word_at(row.body, 0x20)} "
+                f"w24={word_at(row.body, 0x24)} w28={word_at(row.body, 0x28)} "
+                f"w2c={word_at(row.body, 0x2C)} "
+                f"{summarize_client_request(prev, row)}"
+            )
 
 
 def common_prefix_len(left: bytes, right: bytes) -> int:
@@ -226,6 +301,15 @@ def main() -> int:
     parser.add_argument("--show-words", action="store_true")
     parser.add_argument("--word-diff", action="store_true")
     parser.add_argument("--word-diff-limit", type=parse_int, default=0x80)
+    parser.add_argument("--family-summary", action="store_true", help="group rows by body words 0x08/0x0c")
+    parser.add_argument("--family-min-count", type=int, default=1)
+    parser.add_argument(
+        "--previous-client-window",
+        type=float,
+        default=1.2,
+        help="seconds before each materializer for --family-summary previous request",
+    )
+    parser.add_argument("--summary-only", action="store_true", help="print aggregate summaries without per-row dumps")
     args = parser.parse_args()
 
     frames = load_frames(args.jsonl)
@@ -261,8 +345,12 @@ def main() -> int:
 
     rows = sorted(by_order.values(), key=lambda row: row.frame.frame_ts or 0.0)
     print(f"{args.jsonl}: selected-account 0x0b materializers={len(rows)}")
-    for row in rows:
-        print_row(row, args)
+    if not args.summary_only:
+        for row in rows:
+            print_row(row, args)
+
+    if args.family_summary:
+        print_family_summary(rows, frames, args)
 
     if args.focus_frame_order is None:
         return 0

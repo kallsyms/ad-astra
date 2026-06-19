@@ -227,3 +227,60 @@ were likely missing the materialized action-vector/backing state that the
 client-side descriptor graph expects. The next useful Xander control path is
 to trace or replay that backing action-vector state, not to keep flipping the
 same raw index.
+
+## Addendum: Materializer Family Timeline
+
+I extended `tools/analyze_selected_account_materializers.py` with
+`--family-summary`, which groups selected-account kind-`0x0b` materializers by
+body words `+0x08/+0x0c` and prints the preceding same-connection
+selected-account client request.
+
+Commands:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:14:30 \
+  --family-summary --summary-only --family-min-count 1
+
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --tail-class offer-tail \
+  --family-summary --summary-only --family-min-count 1
+
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:14:30 --contains 05401d16 \
+  --family-summary --summary-only --family-min-count 1
+```
+
+Focused result for family `0x05401d16/0x40aff800`:
+
+```text
+17:11:03.856 fo70391 ordinary-tail len=1691
+  prev kind=0x15 body_len=13 suffix=000011a803a2c815ff000000
+  w10=0x00000620 w14=0x4a000000 w1c=0x60000000
+17:12:04.656 fo74812 ordinary-tail len=1691
+  prev kind=0x06 body_len=43 suffix=000000000600000800000040
+  w10=0x00000620 w14=0x4a000000 w1c=0x60000000
+17:13:04.448 fo79696 offer-tail len=1701
+  prev kind=0x15 body_len=23 suffix=000000c80200000000000000
+  w10=0x00000640 w14=0x10000000 w1c=0x00082280
+17:14:21.757 fo84695 ordinary-tail len=1691
+  prev kind=0x06 body_len=43 suffix=000000000600000800000050
+  w10=0x00000620 w14=0x4a000000 w1c=0x60000000
+```
+
+The full offer-tail grouping also shows Xander is the only offer-tail row in
+this capture with family `0x05401d16/0x40aff800`. The common families
+`0xaa00408e/0x4ee2bfff` and `0xac00811c/0x9dc57fff` each have several
+offer-tail instances with different selectors and request kinds.
+
+Interpretation: this makes the second-layer vendor-offer target sharper. The
+same Xander family appears as ordinary materializers before and after the
+quest-offer interaction; the `17:13:04` row is the one that flips to the
+offer-tail template and changes the early header. This supports using the full
+family/header/tail materializer as a second-layer replay target, not a
+tail-only mutation. It still does not decode or toggle the original overhead
+NPC marker because the decisive `c802` selector is client-derived before the
+materializer response.

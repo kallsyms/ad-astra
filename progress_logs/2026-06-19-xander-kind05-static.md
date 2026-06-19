@@ -649,3 +649,45 @@ The few large type-`0x05` hits look like broad binary fragments, especially
 because the adjacent Xander ramp/tail constants are absent or extremely common.
 This keeps Xander classified as selected-account/action-vector runtime state,
 not a readable package-definition mapping problem.
+
+## Addendum: Local Runlog Xander Selector Sweep
+
+Rechecked whether any ignored live runlog naturally reached the exact Xander
+offer selector branch.
+
+Commands:
+
+```sh
+find .d1/runlogs -name decrypted_bap.jsonl | wc -l
+rg -l "000000c80200000000000000" .d1/runlogs --glob 'decrypted_bap.jsonl'
+rg -l "000000c80200000000000000" captures/ps3/traffic --glob 'decrypted_bap.jsonl'
+```
+
+Results:
+
+```text
+506
+# local runlogs: no matches
+captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
+I also re-ran the selected-account offer family summary over durable captures:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --focus-suffix 000000c80200000000000000 \
+  --family-summary --only-response-class offer-tail
+```
+
+That reproduces the known result: the focused `c802` branch appears once, at
+`20260616-161919` frame order `79687`, preceded by the kind-`0x05` row
+`79684` and followed by the `0x0b` materializer `79696`.
+
+Interpretation: the local Xander live probes did not make the client emit the
+captured `0x15/c802` selector. Their visible-negative results therefore remain
+branch-reachability negatives, not proof that the NPC affordance bit is absent
+from the candidate state rows. The current strongest packet-side Xander marker
+is still the selected-account state-machine transition ending in row `79684`
+and client selector `79687`; the general visible NPC marker/toggle remains
+unproven.

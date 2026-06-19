@@ -2692,6 +2692,14 @@ dated `progress_logs/` entry.
   `0x82100000`, and `0x42100000` are too common to classify NPC state. Treat
   Xander's marker as selected-account/action-vector runtime state until a
   better package/materialization bridge is found.
+- A local-runlog selector sweep adds a useful boundary: exact search for the
+  Xander client selector suffix `000000c80200000000000000` finds it in only
+  `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl` and in
+  none of 506 ignored `.d1/runlogs/**/decrypted_bap.jsonl` traces. This means
+  the local Xander injection/probe runs never made the client naturally choose
+  the captured Xander offer branch; their visible-negative results are branch
+  reachability negatives, not proof that the underlying NPC marker state has
+  been decoded.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

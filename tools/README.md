@@ -297,6 +297,24 @@ python3 tools/analyze_pkg_record_runtime_links.py \
   --max-rows 2
 ```
 
+`tools/analyze_pkg_parent_record_columns.py` is the column-visible companion
+for the same parent-table work. It preserves every `0x24`-byte record word,
+groups records by parent/group offset, and joins each child tag to extracted
+support-row fixed words plus runtime/selected counts from decrypted captures.
+Use it when a candidate needs to be compared against observed controls in the
+same parent-table class:
+
+```sh
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --traffic-root captures/ps3/traffic \
+  --target-kind 0x94b7 --target-kind 0x954b --target-kind 0x954f \
+  --show-all
+```
+
 `tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
 support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
 `+0x48`, and `+0x70`, exact target-word hits, and the diagnostic two-part tail

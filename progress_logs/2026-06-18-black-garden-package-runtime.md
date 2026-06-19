@@ -1867,3 +1867,54 @@ Interpretation: the current extracted package corpus still has no credible
 evidence to the observed active runtime support class. The next Black Garden
 proof needs either the decoded materialization path or a capture with the
 quest genuinely active.
+
+## Addendum: Parent Record Column Join Check
+
+Added `tools/analyze_pkg_parent_record_columns.py` as a column-visible
+companion to the runtime-link and support-mapping helpers. The tool keeps the
+full `0x24`-byte parent-table record words visible, groups by parent/group
+offset, and joins each child tag to extracted `0x80801b4c` support-row fixed
+words plus runtime and sparse selected-reference counts from decrypted BAP
+captures.
+
+Focused command:
+
+```sh
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --support-row-dir .d1/runlogs/item-kind-probes/pkg-extract-observed-compact-tags \
+  --support-row-dir .d1/runlogs/destination-unlock/pkg-extract-moon-high-20260617 \
+  --traffic-root captures/ps3/traffic \
+  --target-kind 0x94b7 --target-kind 0x954b --target-kind 0x954f \
+  --show-all
+```
+
+Result summary:
+
+- Parsed `132` parent-table records, `51` support rows, and `22` durable
+  decrypted BAP captures. The BAP corpus contained `68` observed runtime kinds
+  and `45` observed sparse selected-reference kinds.
+- Control parent `0x80aa9530/ref=0x80801ab5` keeps observed `0x954b` and
+  `0x954f` entries in a 64-record group at `0x2d0`. `0x954b` has `15`
+  runtime rows and `2` sparse selected refs; `0x954f` has `2` runtime rows
+  and `1` sparse selected ref. Both use one-part `0x80801b4c` support rows,
+  and their record groups include the four `word7` states
+  `0x00200009`, `0x00200007`, `0x00200004`, and `0x00200000`.
+- Black Garden parent `0x80aa94a3/ref=0x80801ab5` has a 60-record group at
+  `0x100`; its `word7` states are only `0x00200008`, `0x00200004`, and
+  `0x00200000`. Candidate `0x94b7` appears in three records and has support
+  row `0x80aa94b7/ref=0x80801b4c`, len `0x25a`, `w04=2`,
+  `w0c/w70=0x000001da`, `w34=0x01600002`, `w48=0x01b00007`, and diagnostic
+  tail `0x188f`.
+- Across the same durable capture corpus, `0x94b7` still has zero runtime rows
+  and zero sparse selected refs.
+
+Interpretation: the check strengthens the distinction between package-only
+Black Garden evidence and observed materialized state. The same parent-table
+class can contain real runtime compact kinds (`0x954b`/`0x954f`), but the
+Black Garden `0x94b7` record group still has no durable BAP materialization.
+This keeps `0x94b7` as a package-side materialization-path clue, not a
+completed active-quest runtime selector.

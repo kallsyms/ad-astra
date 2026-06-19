@@ -13,9 +13,26 @@ ROW_NAME_RE = re.compile(
     r"^(?P<tag>[0-9a-fA-F]{8})_ref-(?P<ref>[0-9a-fA-F]{8})_type-"
 )
 
+REF_LABELS = {
+    # Cross-checked against the local Charm D1 Rise of Iron schema source.
+    0x80801AB5: "D1 SEntityModel/B51A8080",
+    0x80801806: "D1 InventoryItemDefinition/06188080",
+    0x80801933: "D1 InventoryItemDefinition table/33198080",
+    0x808016BD: "D1 InventoryItemDefinition entry/BD168080",
+    0x80803484: "D1 string/display data/84348080",
+    0x808034C7: "D1 string table/C7348080",
+}
+
 
 def parse_int(text: str) -> int:
     return int(text, 0)
+
+
+def ref_label(ref: int | None) -> str:
+    if ref is None:
+        return ""
+    label = REF_LABELS.get(ref)
+    return f"({label})" if label else ""
 
 
 def parse_row_name(path: Path) -> tuple[int, int] | None:

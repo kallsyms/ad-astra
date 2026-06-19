@@ -150,26 +150,26 @@ dated `progress_logs/` entry.
   active title-control rows, active parent `0x80aa9895`, or `0x80aa94b7`
   anchors appear outside the `0x80aa94b7` support row's family words.
 - Parent-record controls now rule out a simple ordinal/sibling substitution
-  around the Black Garden support lead. Under exact parent
-  `0x80aa94a3/ref=0x80801ab5`, sibling `0x94b6` has support family
-  `0x008e`, `0x94b7` has Black Garden family `0x01da` and tail candidate
-  `0x188f`, and `0x94b8` has family `0x027e`; all three have zero selected
-  refs and zero runtime rows across the tracked captures. By contrast,
-  materialized active support rows such as `0x98b5`, `0x98ba`, `0x98c1`, and
-  `0x98f3` sit under flat parent `0x80aa9895` and show selected/runtime
-  evidence in the same support-mapping command. This keeps `0x94b7` as the
-  best package-side Black Garden clue but not as a solved runtime identity or
-  as permission to try adjacent siblings.
-- A full `0x80aa94a3` parent-record pass makes that negative broader: all 60
-  records in the parent group, covering children `0x94b6..0x94c6`, have zero
-  selected-reference hits and zero `0x0eb6ac38` runtime rows across the 22
-  durable decrypted captures. Several siblings have diagnostic tail candidates
-  (`0x94b9 -> 0x0e0f`, `0x94ba -> 0x100d`, `0x94bb -> 0x110e`,
-  `0x94bc -> 0x1f0e`, `0x94c5 -> 0x0a0a`), but each carries a non-Black-Garden
-  support family word. The control parent `0x80aa9530/ref=0x80801ab5` still
-  contains observed selected/runtime kinds (`0x954b`, `0x954f`), so the broad
-  absence is specific to this Black Garden support group rather than to the
-  `0x80801ab5` table class.
+  around the Black Garden support lead, but the schema label changes how the
+  result should be read. Local Charm D1 ROI schema identifies
+  `0x80801ab5` as `SEntityModel/B51A8080`; therefore
+  `0x80aa94a3/ref=0x80801ab5` is best treated as model/asset table evidence
+  and a likely false-positive materialization-parent lead, not a quest
+  materialization table. Its sibling rows still show useful package context:
+  `0x94b6` has support family `0x008e`, `0x94b7` has Black Garden family
+  `0x01da` and tail candidate `0x188f`, and `0x94b8` has family `0x027e`;
+  all have zero selected refs and zero runtime rows across the tracked
+  captures.
+- A full `0x80aa94a3` pass makes that negative broader but no longer
+  strengthens the runtime-identity claim. All 60 records in the group,
+  covering children `0x94b6..0x94c6`, have zero selected-reference hits and
+  zero `0x0eb6ac38` runtime rows across the 22 durable decrypted captures.
+  Several siblings have diagnostic tail candidates (`0x94b9 -> 0x0e0f`,
+  `0x94ba -> 0x100d`, `0x94bb -> 0x110e`, `0x94bc -> 0x1f0e`,
+  `0x94c5 -> 0x0a0a`), but each carries a non-Black-Garden support family
+  word. The stronger remaining package-side lead is still
+  `0x80aa94b7/ref=0x80801b4c`, because it carries Black Garden family words
+  at `w0c/w70=0x01da` and the derived tail candidate `0x188f`.
 - Definition-row and clean-ELF checks narrow the remaining Black Garden path.
   Observed `Nothing Left but the Fall` package definition rows
   (`ref=0x80801806`) are `0x0242` rows that bridge to the readable title
@@ -875,18 +875,15 @@ dated `progress_logs/` entry.
   group. That makes the failed live packet a negative for "single cloned
   `0x98f3`-shaped row plus selected reference", not a negative for the broader
   Black Garden support-table path.
-- A control check shows the `0x80801ab5` table class does not disqualify child
-  low words as runtime compact kinds: known observed inventory kinds
-  `0x954b` and `0x954f` are entries in `0x80aa9530`, another
-  `0x80801ab5` record table. Therefore `0x94b7` remains a plausible Black
-  Garden runtime/support kind, but adjacent-kind guessing is weak:
-  `0x94b7` is the only `0x80aa94b6..94c6` child with Black Garden family
-  `0x000001da`, while siblings `0x94b6`, `0x94b8`, and `0x94b9` carry other
-  family words. The concrete missing-state lead is now the three
-  `0x80aa94b7` parent-table records:
-  `(0x0000000f,0x0000007c,0x00000008)`,
-  `(0x0000008c,0x00000133,0x0000003a)`, and
-  `(0x000001c0,0x00000133,0x0000003a)` in the variable columns.
+- A later schema cross-check changes the `0x80801ab5` control interpretation:
+  local Charm source labels it as D1 `SEntityModel/B51A8080`, not as a quest
+  parent/materialization class. Known observed inventory kinds `0x954b` and
+  `0x954f` do appear in another `SEntityModel` row (`0x80aa9530`), so these
+  rows can co-occur with observed runtime kinds, but the parent-record columns
+  should not be copied or promoted as quest runtime metadata. `0x94b7` remains
+  the best package-side Black Garden support clue because it is the only
+  `0x80aa94b6..94c6` child with family word `0x000001da`, not because its
+  `SEntityModel` parent proves a runtime identity.
 - `tools/analyze_pkg_record_runtime_links.py` now compares parent-table
   records against observed BAP runtime rows and sparse selected-reference
   entries. In the two June 16 captures, `0x94b7` has no runtime rows and no
@@ -910,14 +907,15 @@ dated `progress_logs/` entry.
   that even observed `0x80801ab5` child kinds do not expose a direct
   parent-record-to-runtime copy rule.
 - A parent-reference contrast weakens direct-active-quest confidence for
-  `0x94b7` even though it strengthens the package-side Black Garden link. In
-  the current local extracts, observed active quest support tags
+  `0x94b7` even though it keeps the package-side Black Garden support lead
+  visible. In the current local extracts, observed active quest support tags
   `0x80aa98b5`, `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98f3` are referenced
   from flat-list parent `0x80aa9895/ref=0x80801b37`; `0x80aa972c` is
   referenced from small parent `0x80aa9701/ref=0x8080080a`. The Black Garden
-  lead remains the three-record `0x80aa94b7` group under
-  `0x80aa94a3/ref=0x80801ab5`. Treat that as a materialization-path clue, not
-  as permission to keep pushing direct `0x94b7/0x188f` active-quest rows.
+  lead appears in the `0x80aa94a3/ref=0x80801ab5` entity-model table, which is
+  weaker evidence than a quest/materialization parent. Treat it as package
+  context only, not as permission to keep pushing direct `0x94b7/0x188f`
+  active-quest rows.
 - The synthesis table now makes that contrast reproducible in one command.
   `tools/analyze_quest_support_mapping.py` reports for `0x94b7`: no selected
   refs, no runtime rows, support row `0x80aa94b7/ref=0x80801b4c`, family words
@@ -994,15 +992,16 @@ dated `progress_logs/` entry.
   `cooccurrence_rows=0`. This makes the readable quest package mapping firmer,
   but the selected-character runtime ID/body/tail for Black Garden remains
   unresolved.
-- Same-reference metadata confirms `0x80801ab5` is a broad parent-table class,
-  not the runtime support-row class itself. `tag_meta --same-reference` for
-  `0x80aa94a3` returns 129 `0x80aa` rows / 128 unique rows, while observed
-  active runtime-support tags `0x80aa98b5`, `0x80aa98f3`, `0x80aa972c`, and
-  candidate child `0x80aa94b7` are absent from that same-reference set. In the
-  current extracted corpus, the only `0x80801ab5` rows are `0x80aa94a3`,
-  `0x80aa97a5`, and small `0x80aa9822`; `0x80aa97a5` has later
-  `0x24`-record groups with unrelated child tags, which supports treating
-  `0x80aa94a3` as one parent-table instance rather than the whole mapping.
+- Same-reference metadata plus Charm schema labels confirm `0x80801ab5` is a
+  D1 entity-model row class, not the runtime support-row class or a solved
+  quest parent class. `tag_meta --same-reference` for `0x80aa94a3` returns
+  129 `0x80aa` rows / 128 unique rows, while observed active runtime-support
+  tags `0x80aa98b5`, `0x80aa98f3`, `0x80aa972c`, and candidate child
+  `0x80aa94b7` are absent from that same-reference set. In the current
+  extracted corpus, the only `0x80801ab5` rows are `0x80aa94a3`,
+  `0x80aa97a5`, and small `0x80aa9822`; this supports treating
+  `0x80aa94a3` as local asset/model context rather than the missing
+  package-to-runtime mapping.
 - Extracting all 17 child rows referenced by `0x80aa94a3` (`0x80aa94b6`
   through `0x80aa94c6`) shows they are all `ref=0x80801b4c` support rows.
   `0x80aa94b7` is the only child with Black Garden family word

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from scan_pkg_row_refs import iter_bins, parse_row_name
+from scan_pkg_row_refs import iter_bins, parse_row_name, ref_label
 
 
 def parse_int(text: str) -> int:
@@ -119,7 +119,7 @@ def summarize_path(path: Path, target_tags: set[int], *, show_records: bool) -> 
         print(f"path={path} len=0x{len(data):x}")
     else:
         tag, ref = parsed
-        print(f"path={path} tag=0x{tag:08x} ref=0x{ref:08x} len=0x{len(data):x}")
+        print(f"path={path} tag=0x{tag:08x} ref=0x{ref:08x}{ref_label(ref)} len=0x{len(data):x}")
 
     hits = tag_hits(data)
     print(f"  tag_refs={len(hits)}")

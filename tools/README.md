@@ -332,6 +332,11 @@ python3 tools/analyze_pkg_parent_record_columns.py \
   --show-all
 ```
 
+Known package refs are annotated when local schema names are available. Treat
+labels such as `ref=0x80801ab5(D1 SEntityModel/B51A8080)` as a warning that
+the row is model/asset context, not automatically a quest materialization
+parent.
+
 `tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
 support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
 `+0x48`, and `+0x70`, exact target-word hits, and the diagnostic two-part tail

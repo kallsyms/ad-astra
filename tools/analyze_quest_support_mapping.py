@@ -24,7 +24,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from analyze_pkg_support_parent_tables import flat_runs, record_groups, tag_hits  # noqa: E402
 from analyze_quest_state_refs import KIND_LABELS, SLOT_HINT_BY_KIND  # noqa: E402
 from analyze_quest_tail_selectors import SupportRow, index_support_rows  # noqa: E402
-from scan_pkg_row_refs import iter_bins, parse_row_name  # noqa: E402
+from scan_pkg_row_refs import iter_bins, parse_row_name, ref_label  # noqa: E402
 from summarize_runtime_rows import iter_runtime_rows  # noqa: E402
 from summarize_selected_refs import (  # noqa: E402
     BIAS16,
@@ -296,7 +296,8 @@ def summarize_parent(memberships: list[ParentMembership]) -> str:
     parts: list[str] = []
     for member in memberships[:4]:
         parts.append(
-            f"{member.shape}:0x{member.parent_tag:08x}/0x{member.parent_ref:08x}:{member.detail}"
+            f"{member.shape}:0x{member.parent_tag:08x}/0x{member.parent_ref:08x}"
+            f"{ref_label(member.parent_ref)}:{member.detail}"
         )
     if len(memberships) > 4:
         parts.append(f"+{len(memberships) - 4}")
@@ -308,7 +309,7 @@ def summarize_support(row: SupportRow | None) -> str:
         return "-"
     candidate = row.two_part_tail_candidate
     return (
-        f"0x{row.tag:08x}/ref=0x{row.ref:08x}/len=0x{row.length:x}"
+        f"0x{row.tag:08x}/ref=0x{row.ref:08x}{ref_label(row.ref)}/len=0x{row.length:x}"
         f"/w04={fmt_support_word(row, 0x04)}"
         f"/w0c={fmt_support_word(row, 0x0c)}"
         f"/w70={fmt_support_word(row, 0x70)}"

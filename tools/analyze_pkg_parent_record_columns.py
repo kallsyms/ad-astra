@@ -28,7 +28,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from analyze_pkg_support_child_rows import SUPPORT_REF, tail_candidate, word_at as support_word_at  # noqa: E402
 from analyze_pkg_support_parent_tables import record_groups  # noqa: E402
-from scan_pkg_row_refs import iter_bins, parse_row_name  # noqa: E402
+from scan_pkg_row_refs import iter_bins, parse_row_name, ref_label  # noqa: E402
 from summarize_runtime_rows import iter_runtime_rows  # noqa: E402
 from summarize_selected_refs import iter_selected_bodies, parse_selected_refs  # noqa: E402
 
@@ -227,7 +227,7 @@ def main() -> int:
     for (path, parent_tag, parent_ref, group_start), group_records in sorted(by_parent.items(), key=lambda item: (str(item[0][0]), item[0][3])):
         parent = "-"
         if parent_tag is not None and parent_ref is not None:
-            parent = f"0x{parent_tag:08x}/ref=0x{parent_ref:08x}"
+            parent = f"0x{parent_tag:08x}/ref=0x{parent_ref:08x}{ref_label(parent_ref)}"
         print(f"path={path} parent={parent} group_start=0x{group_start:x}")
         print_column_summary(group_records)
         for record in sorted(group_records, key=lambda item: item.offset):

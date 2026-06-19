@@ -2777,3 +2777,58 @@ Interpretation: the missing active-quest mapping is still indirect. The
 support-child graph exposes parallel active-vs-Black-Garden presentation/effect
 descriptors, but it does not bridge a support row to a readable quest title or
 produce a different active runtime compact kind.
+
+## Addendum: `0x80801ab5` Schema-Class Correction
+
+Local Charm D1 Rise of Iron schema source changes the interpretation of the
+`0x80aa94a3/ref=0x80801ab5` parent-record lead:
+
+- `.d1/charm-eof/Tiger/Schema/Entity/EntityStructs.cs` labels
+  `B51A8080` as `SEntityModel`, which corresponds to row ref
+  `0x80801ab5`.
+- `.d1/charm-eof/Tiger/Schema/Investment/InvestmentStructs.cs` labels
+  `06188080` as the D1 inventory item definition row class, corresponding to
+  row ref `0x80801806`. That keeps the Black Garden readable title/definition
+  rows classified as package quest/item-definition rows.
+- The same local source labels `33198080`, `BD168080`, `84348080`, and
+  `C7348080` as the surrounding inventory-definition/string table classes used
+  by the package title scan tooling.
+
+The payload shape agrees with the schema label. The Black Garden parent row
+starts with model/asset-like data before the repeated child-record area:
+
+```text
+00000000: 00000970 00000000 00000001 00000034
+00000010: 46ef3964 46ef3965 4695a55e 4695a55c
+...
+00000080: 80aa94af 80aa94b0 ffffffff ffffffff
+...
+00000100: 80aa94b6 ffff0005 00000000 00000004
+00000124: 80aa94b6 ffff0005 00000005 00000004
+```
+
+Interpretation update:
+
+- `0x80aa94a3/ref=0x80801ab5` should now be treated as
+  `SEntityModel`/asset-table context and a likely false-positive
+  materialization-parent lead, not as a semantically strong quest
+  materialization table.
+- `0x80aa9530/ref=0x80801ab5` still contains observed `0x954b`/`0x954f`
+  inventory runtime kinds, so `SEntityModel` rows can co-occur with observed
+  runtime compact tags. That does not make the entity-model record columns a
+  direct runtime metadata source.
+- `0x80aa94b7/ref=0x80801b4c` remains the narrower package-side Black Garden
+  support lead because it is a quest-like support row carrying
+  `w0c/w70=0x000001da` and the derived two-part tail candidate `0x188f`.
+  The active runtime identity still remains unsolved because no durable capture
+  contains selected refs or `0x0eb6ac38` runtime rows for `0x94b7`.
+
+Tooling update:
+
+- `tools/scan_pkg_row_refs.py` now carries a small local `REF_LABELS` table
+  for the schema classes above.
+- The parent/support analyzers import that table and print labels such as
+  `ref=0x80801ab5(D1 SEntityModel/B51A8080)` and
+  `ref=0x80801806(D1 InventoryItemDefinition/06188080)` in summaries. This
+  makes future output less likely to overinterpret entity-model rows as quest
+  materialization parents.

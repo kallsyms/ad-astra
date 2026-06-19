@@ -21,7 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from analyze_pkg_support_child_rows import tail_candidate  # noqa: E402
-from scan_pkg_row_refs import iter_bins  # noqa: E402
+from scan_pkg_row_refs import iter_bins, ref_label  # noqa: E402
 
 
 ROW_NAME_RE = re.compile(
@@ -109,7 +109,7 @@ def row_label(row: Row | None) -> str:
     if row is None:
         return "-"
     return (
-        f"0x{row.tag:08x}/ref=0x{row.ref:08x}/type=0x{row.row_type:02x}/"
+        f"0x{row.tag:08x}/ref=0x{row.ref:08x}{ref_label(row.ref)}/type=0x{row.row_type:02x}/"
         f"sub=0x{row.subtype:02x}/len=0x{len(row.data):x}/sha={row.sha8}"
     )
 

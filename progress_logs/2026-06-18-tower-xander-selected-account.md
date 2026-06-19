@@ -3176,3 +3176,49 @@ first descriptor routine (`0x00e3e54c` custom/empty-return family versus
 `0x00e3ce00` byte-comparator family), not a different schema-field name. This
 keeps `body+0x24` classified as descriptor selection for sensor/action state,
 not a direct NPC quest-available bit.
+
+## Addendum: Xander Window UDP Branch Context
+
+Checked the raw pcap around the logged Xander interaction because live local
+selected-account injections were negative despite matching the captured BAP row
+shape.
+
+Command:
+
+```sh
+/opt/homebrew/bin/tshark -r captures/ps3/traffic/20260616-161919/traffic.pcap \
+  -Y 'udp && frame.time >= "2026-06-16 17:12:50" && frame.time <= "2026-06-16 17:14:30"' \
+  -T fields -e ip.src -e udp.srcport -e ip.dst -e udp.dstport |
+  sort | uniq -c | sort -nr | head -n 40
+```
+
+Top flows in the Xander window:
+
+```text
+2731 192.168.1.195 3074 -> 73.66.82.134 3074
+2617 73.66.82.134 3074 -> 192.168.1.195 3074
+  58 192.168.1.195 1001 -> 3.237.246.205 3074
+  16 192.168.1.195 3074 -> 68.38.108.158 3074
+  16 192.168.1.195 3074 -> 10.0.0.29 3074
+```
+
+Additional tcpdump tail checks show the PS3 sending UDP from source port
+`1001` to `3.237.246.205:3074` at `17:14:21.698847` and
+`17:14:22.232246`, near the post-accept ordinary same-target branch.
+
+Interpretation: `20260616-161919` is not a clean BAP-only or no-peer Tower
+capture during the Xander interaction. The selected-account `0x15/c802`
+selector and the `0x05` pre-selector rows are still real BAP evidence, but
+local no-peer replay negatives should be treated as branch/context negatives,
+not as proof that those rows are unrelated to the visible Xander affordance.
+The marker may depend on peer/world UDP state or on a Tower branch that the
+current local replay does not reproduce.
+
+Next proof paths:
+
+- capture a no-peer Tower/Xander visit and compare whether the selected-account
+  `0x05 -> 0x15/c802 -> 0x0b` branch still appears,
+- preserve/replay the peer/world branch enough to make the local client enter
+  the same Tower state before injecting candidate BAP rows, or
+- build a direct comparator across peerful and no-peer Tower captures before
+  treating simple selected-account row injections as semantic negatives.

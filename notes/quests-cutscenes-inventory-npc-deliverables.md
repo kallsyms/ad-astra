@@ -1676,6 +1676,17 @@ dated `progress_logs/` entry.
   arrives after the client has already chosen the unique 23-byte offer selector
   and its offer tail is a generic materializer pattern. It is likely carried by
   earlier Tower selected-account/world state.
+- Raw pcap review adds an important branch caveat for the Xander capture. The
+  `17:12:50..17:14:30` interaction window is peer/world UDP heavy, dominated
+  by `192.168.1.195:3074 <-> 73.66.82.134:3074` traffic
+  (`2731` outbound and `2617` inbound UDP packets), with additional activity
+  UDP to `3.237.246.205:3074`. The selected-account `0x15/c802` selector and
+  pre-selector `0x05` rows are still real BAP evidence, but local no-peer
+  injections that fail to show the visible Xander affordance should be treated
+  as branch/context negatives, not proof that the candidate rows are unrelated.
+  The next NPC-state proof needs either a no-peer Xander comparator capture, a
+  replay that preserves the peer/world Tower branch, or a direct peerful versus
+  no-peer Tower comparison.
 - Focused offer-branch aggregation gives a stronger pre-selector candidate:
   the Xander `0x15` offer selector is preceded by selected-account kind `0x05`
   context `222`, len `62`, sha `bedcd8fe`, body

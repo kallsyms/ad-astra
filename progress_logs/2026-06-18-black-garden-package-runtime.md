@@ -3597,3 +3597,48 @@ Current interpretation: the Black Garden Mars rows now participate in the
 local extracted-row graph, and they stay isolated in activity-content space.
 They do not bridge readable package content or `0x80aa94b7` to the observed
 selected-character active quest support parent/tag band.
+
+## Addendum: Focused Parent-Table Target Filter
+
+Added `--only-target-hits` to `tools/analyze_pkg_support_parent_tables.py` so
+broad extracted-row scans can suppress unrelated package rows and show only
+rows whose filename tag, embedded `0x80aa....` references, or record-table tags
+match the supplied targets.
+
+Concise rerun:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis/support-parent-tables-20260618 \
+  .d1/quest-analysis/runtime-support-child-tags-20260618 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --target-tag 0x80aa94b7 --target-tag 0x80aa8e07 \
+  --target-tag 0x80aa9895 --target-tag 0x80aa98b5 \
+  --target-tag 0x80aa98ba --target-tag 0x80aa98c1 \
+  --target-tag 0x80aa98f3 \
+  --only-target-hits --show-records
+```
+
+Relevant output:
+
+```text
+0x80aa8df6/ref=0x80801c40 contains target 0x80aa8e07 at +0x10.
+
+0x80aa94a3/ref=0x80801ab5 contains target 0x80aa94b7 in a 60-record
+0x24-stride table at +0x16c, +0x190, and +0x1b4.
+
+0x80aa9895/ref=0x80801b37 contains an 81-tag flat run
+0x80aa98a5..0x80aa98f5. Observed active tags are in that run:
+0x80aa98b5 at +0xc0, 0x80aa98ba at +0xd4, 0x80aa98c1 at +0xf0, and
+0x80aa98f3 at +0x1b8.
+```
+
+The same current extracted corpus fixed-family scan still reports only
+duplicate copies of `0x80aa94b7` for support rows whose fixed family fields
+`+0x0c/+0x70` equal `0x000001da`.
+
+Current interpretation: the focused parent-table view reproduces the existing
+split with less noise. It did not find a parent row that puts the Black Garden
+support clue inside the observed active quest flat-parent band, so it does not
+advance the active Black Garden runtime identity.

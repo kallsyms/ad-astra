@@ -112,16 +112,42 @@ def format_tag_list(tags: Iterable[int]) -> str:
     return ",".join(f"0x{tag:08x}" for tag in tags)
 
 
-def summarize_path(path: Path, target_tags: set[int], *, show_records: bool) -> None:
+def has_target(
+    parsed: tuple[int, int] | None,
+    hits: list[TagHit],
+    groups: list[RecordGroup],
+    target_tags: set[int],
+) -> bool:
+    if not target_tags:
+        return True
+    if parsed is not None and parsed[0] in target_tags:
+        return True
+    if any(hit.tag in target_tags for hit in hits):
+        return True
+    return any(words[0] in target_tags for group in groups for _, words in group.records)
+
+
+def summarize_path(
+    path: Path,
+    target_tags: set[int],
+    *,
+    show_records: bool,
+    only_target_hits: bool,
+) -> None:
     data = path.read_bytes()
     parsed = parse_row_name(path)
+    hits = tag_hits(data)
+    runs = flat_runs(hits)
+    groups = record_groups(data)
+    if only_target_hits and not has_target(parsed, hits, groups, target_tags):
+        return
+
     if parsed is None:
         print(f"path={path} len=0x{len(data):x}")
     else:
         tag, ref = parsed
         print(f"path={path} tag=0x{tag:08x} ref=0x{ref:08x}{ref_label(ref)} len=0x{len(data):x}")
 
-    hits = tag_hits(data)
     print(f"  tag_refs={len(hits)}")
     if hits:
         counts = Counter(hit.tag for hit in hits)
@@ -133,7 +159,6 @@ def summarize_path(path: Path, target_tags: set[int], *, show_records: bool) -> 
                 offset_text += f",...(+{len(offsets) - 12})"
             print(f"    tag=0x{tag:08x} count={count} offsets={offset_text}{marker}")
 
-    runs = flat_runs(hits)
     for run in runs:
         print(
             "  flat_run "
@@ -141,7 +166,6 @@ def summarize_path(path: Path, target_tags: set[int], *, show_records: bool) -> 
             f"first=0x{run[0].tag:08x} last=0x{run[-1].tag:08x}"
         )
 
-    groups = record_groups(data)
     for group in groups[:4]:
         counts = Counter(words[0] for _, words in group.records)
         print(
@@ -173,11 +197,21 @@ def main() -> int:
         action="store_true",
         help="print record words for target records; if no targets are supplied, print all records",
     )
+    parser.add_argument(
+        "--only-target-hits",
+        action="store_true",
+        help="print only rows whose filename tag, embedded tag refs, or record tags match --target-tag",
+    )
     args = parser.parse_args()
 
     target_tags = {tag & 0xFFFFFFFF for tag in args.target_tag}
     for path in iter_bins(args.paths):
-        summarize_path(path, target_tags, show_records=args.show_records)
+        summarize_path(
+            path,
+            target_tags,
+            show_records=args.show_records,
+            only_target_hits=args.only_target_hits,
+        )
     return 0
 
 

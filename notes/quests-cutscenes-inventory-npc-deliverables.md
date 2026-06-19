@@ -1167,6 +1167,14 @@ dated `progress_logs/` entry.
   the active flat-parent band, under `0x80aa94a3/ref=0x80801ab5`
   entity-model context, and still has no observed selected refs or runtime
   rows.
+- `tools/analyze_pkg_support_parent_tables.py --only-target-hits` now makes the
+  parent-table split reproducible over broad extracted-row directories without
+  dumping unrelated rows. The focused target scan still finds only the known
+  split: `0x80aa94b7` appears in `0x80aa94a3/ref=0x80801ab5` entity-model
+  records, observed active tags `0x80aa98b5/98ba/98c1/98f3` appear in the
+  `0x80aa9895/ref=0x80801b37` flat run, and weaker `0x80aa8e07` appears under
+  `0x80aa8df6/ref=0x80801c40`. No scanned parent row connects the Black Garden
+  support clue to the active flat-parent band.
 - Extracting the Mars activity anchors closes the last simple row-graph gap
   without changing the runtime verdict. `tag_meta` over the merged package set
   extracts `0x80d00005` (`act_mars_m07_lowergarden`), `0x80d000a4`

@@ -288,6 +288,16 @@ python3 tools/analyze_pkg_support_parent_tables.py \
   --target-tag 0x80aa94b7 --show-records
 ```
 
+Add `--only-target-hits` when scanning broad extracted-row directories so
+unrelated rows are suppressed:
+
+```sh
+python3 tools/analyze_pkg_support_parent_tables.py \
+  .d1/quest-analysis .d1/runlogs \
+  --target-tag 0x80aa94b7 --target-tag 0x80aa9895 \
+  --only-target-hits --show-records
+```
+
 `tools/analyze_pkg_record_runtime_links.py` compares those parent-table
 records against observed `0x0eb6ac38` runtime rows and sparse selected-reference
 entries from decrypted captures. Use it after a parent-table candidate looks

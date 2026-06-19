@@ -72,6 +72,23 @@ def fmt_opt_hex(value: int | None, width: int) -> str:
     return f"0x{value:0{width}x}"
 
 
+def iter_jsonl_paths(paths: Iterable[Path], traffic_roots: Iterable[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        if path in seen:
+            continue
+        seen.add(path)
+        out.append(path)
+    for root in traffic_roots:
+        for path in sorted(root.rglob("decrypted_bap.jsonl")):
+            if path in seen:
+                continue
+            seen.add(path)
+            out.append(path)
+    return out
+
+
 def iter_runtime_rows(paths: Iterable[Path], contexts: set[int] | None) -> Iterable[RuntimeRow]:
     for path in paths:
         with path.open("r", encoding="utf-8") as infile:
@@ -158,7 +175,14 @@ def print_groups(rows: list[RuntimeRow]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", nargs="+", type=Path, help="decrypted_bap.jsonl capture(s)")
+    parser.add_argument("jsonl", nargs="*", type=Path, help="decrypted_bap.jsonl capture(s)")
+    parser.add_argument(
+        "--traffic-root",
+        action="append",
+        type=Path,
+        default=[],
+        help="recursively scan decrypted_bap.jsonl files under this capture root",
+    )
     parser.add_argument("--context", action="append", type=parse_int)
     parser.add_argument("--key", action="append", type=parse_int)
     parser.add_argument("--kind", action="append", type=parse_int)
@@ -171,9 +195,12 @@ def main() -> int:
     parser.add_argument("--show-hex", action="store_true")
     parser.add_argument("--group-by-kind-tail", action="store_true")
     args = parser.parse_args()
+    jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not jsonl_paths:
+        parser.error("provide at least one jsonl path or --traffic-root")
 
     contexts = set(args.context) if args.context else None
-    rows = [row for row in iter_runtime_rows(args.jsonl, contexts) if keep_row(row, args)]
+    rows = [row for row in iter_runtime_rows(jsonl_paths, contexts) if keep_row(row, args)]
     if args.group_by_kind_tail:
         print_groups(rows)
         return 0

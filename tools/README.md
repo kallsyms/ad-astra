@@ -434,7 +434,9 @@ python3 tools/summarize_runtime_rows.py \
 ```
 
 Use `--group-by-kind-tail` when checking whether a compact kind has a stable
-tail selector across captures.
+tail selector across captures. Pass `--traffic-root captures/ps3/traffic` to
+run the same check across the durable decrypted capture corpus without listing
+each JSONL explicitly.
 
 `tools/analyze_runtime_row_templates.py` groups `0x0eb6ac38` runtime rows
 after normalizing known variable fields: embedded runtime key, compact kind,

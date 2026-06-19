@@ -2204,3 +2204,47 @@ The semantic result is unchanged: `0x94b7` still has no selected refs and no
 runtime rows anywhere under `captures/ps3/traffic`, while observed active
 quest controls retain selected/runtime evidence and, for the `0x98xx` rows,
 flat-parent membership under `0x80aa9895/ref=0x80801b37`.
+
+## Addendum: Recursive Runtime False-Lead Check
+
+Extended `tools/summarize_runtime_rows.py` with `--traffic-root`, matching the
+newer recursive corpus scanners.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/summarize_runtime_rows.py
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x94b7 --kind 0x94f5 --kind 0x954b \
+  --kind 0x954f --kind 0x95ba --kind 0x8e07 \
+  --group-by-kind-tail
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x94b7 --length 155
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --kind 0x94b7 --kind 0x94f5 --kind 0x954b \
+  --kind 0x954f --kind 0x95ba --kind 0x8e07 \
+  --target 0x000001da --target 0x55f93db5 \
+  --target 0x679f807e --target 0x8639835c
+```
+
+Runtime result:
+
+```text
+0x94b7: no rows
+0x8e07: no rows
+0x94f5: tail16=0xfffb len=155 rows=18
+0x954b: tail16=0xfffb len=155 rows=15
+0x954f: tail16=0xfffb len=155 rows=2
+0x95ba: tail16=0xfffb len=155 rows=11
+```
+
+Focused support-child scan result: only `0x80aa94b7/ref=0x80801b4c` appears
+in the focused row set, with `w0c/w70=0x000001da` and tail candidate
+`0x188f`. The runtime-observed nearby `0x94f5`, `0x954b`, `0x954f`, and
+`0x95ba` rows have no support-child row in these extracts and no Black Garden
+title/hash hits. Treat them as unrelated runtime noise, not adjacent Black
+Garden active-quest candidates.

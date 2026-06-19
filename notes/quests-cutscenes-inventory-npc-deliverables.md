@@ -948,6 +948,13 @@ dated `progress_logs/` entry.
   `0x3c1c619b`/row `0x80a6081a`, not as the Black Garden string row. Raw
   `0x8447` and `0x8920` are likewise only weak low-word candidates from
   presentation rows, not observed quest runtime kinds.
+- `tools/summarize_runtime_rows.py --traffic-root` now makes the runtime-row
+  absence check direct. Across durable decrypted captures, `0x94b7` and
+  weaker `0x8e07` have no `0x0eb6ac38` runtime rows. Nearby `0x94xx/0x95xx`
+  runtime rows such as `0x94f5`, `0x954b`, `0x954f`, and `0x95ba` do exist,
+  but they all group under tail `0xfffb` and focused support-child scanning
+  finds no Black Garden package support rows for them. This keeps those rows
+  as unrelated runtime noise, not adjacent Black Garden candidates.
 - Destination/progression probes already covered the accepted
   `0x9700..0x9910` compact-kind neighborhood by cloning Moon-shaped runtime
   rows plus selected references. Those probes were accepted by the client but

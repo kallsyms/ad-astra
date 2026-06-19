@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 from pathlib import Path
 import sys
@@ -91,6 +91,11 @@ def parse_args() -> argparse.Namespace:
         help="print compact grouped branch signatures instead of verbose branch blocks",
     )
     parser.add_argument(
+        "--aggregate",
+        action="store_true",
+        help="merge branches from all input paths before printing one report",
+    )
+    parser.add_argument(
         "--only-response-class",
         action="append",
         default=[],
@@ -130,6 +135,17 @@ def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]
 
 def selected_account_frames(frames: list[Frame]) -> list[Frame]:
     return [frame for frame in frames if selected_account_envelope(frame) is not None]
+
+
+def capture_label(path: Path) -> str:
+    if path.name == "decrypted_bap.jsonl" and path.parent.name.startswith("decrypted"):
+        return path.parent.parent.name
+    return path.parent.name
+
+
+def load_labeled_frames(path: Path) -> list[Frame]:
+    label = capture_label(path)
+    return [replace(frame, run=label) for frame in load_frames(path)]
 
 
 def in_clock_window(frame: Frame, frames: list[Frame], args: argparse.Namespace) -> bool:
@@ -175,6 +191,12 @@ def frame_order(frame: Frame | None) -> str:
     if frame is None or frame.frame_order is None:
         return "-"
     return str(frame.frame_order)
+
+
+def frame_location(frame: Frame | None) -> str:
+    if frame is None:
+        return "-"
+    return f"{frame.run}:{frame_clock(frame)}/fo{frame_order(frame)}"
 
 
 def compact_tail(data: bytes, length: int = 10) -> str:
@@ -328,7 +350,7 @@ def print_family_summary(
         example = examples[key]
         print(
             f"  count={count} class={cls} req_len={req_len} trailer={trailer} "
-            f"suffix={suffix}{marker} example={frame_clock(example.request)}/fo{frame_order(example.request)}"
+            f"suffix={suffix}{marker} example={frame_location(example.request)}"
         )
         print(f"    {prev_sig}")
         print(f"    {response_sig}")
@@ -384,6 +406,7 @@ def print_table(
 ) -> None:
     fields = [
         "focus",
+        *([] if not args.aggregate else ["source"]),
         "time",
         "conn",
         "req_ctx",
@@ -438,6 +461,7 @@ def print_table(
 
         row = [
             "yes" if focused else "",
+            *([] if not args.aggregate else [branch.request.run]),
             frame_clock(branch.request),
             str(branch.request.conn_index),
             str(branch.request.context),
@@ -514,10 +538,45 @@ def main() -> int:
     elf = load_elf_lookup(args.elf)
     focus_suffixes = [bytes.fromhex(item) for item in args.focus_suffix]
     only_classes = set(args.only_response_class)
+    if args.aggregate:
+        all_branches: list[Branch] = []
+        paths_with_branches = 0
+        for path in paths:
+            frames = load_labeled_frames(path)
+            branches = iter_branches(frames, args)
+            if branches:
+                paths_with_branches += 1
+            all_branches.extend(branches)
+        print(
+            f"AGGREGATE paths={len(paths)} paths_with_branches={paths_with_branches} "
+            f"selected-account 0x15 branches={len(all_branches)}"
+        )
+        if args.summary_only:
+            print_summary(all_branches, args, elf)
+            return 0
+        if args.family_summary:
+            print_family_summary(all_branches, focus_suffixes, only_classes, args, elf)
+            return 0
+        if args.table:
+            print_table(all_branches, focus_suffixes, only_classes, args, elf)
+            return 0
+
+        print_summary(all_branches, args, elf)
+        for branch in all_branches:
+            focused = any(branch.body.endswith(item) for item in focus_suffixes)
+            cls = branch_response_class(branch)
+            if only_classes and cls not in only_classes:
+                continue
+            if not args.all and not focused and cls != "offer-tail":
+                continue
+            print()
+            print_branch(branch, focus_suffixes)
+        return 0
+
     for path_index, path in enumerate(paths):
         if path_index:
             print()
-        frames = load_frames(path)
+        frames = load_labeled_frames(path)
         branches = iter_branches(frames, args)
         print(f"{path}: selected-account 0x15 branches={len(branches)}")
         if args.summary_only:

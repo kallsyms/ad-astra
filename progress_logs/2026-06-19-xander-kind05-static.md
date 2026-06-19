@@ -691,3 +691,58 @@ from the candidate state rows. The current strongest packet-side Xander marker
 is still the selected-account state-machine transition ending in row `79684`
 and client selector `79687`; the general visible NPC marker/toggle remains
 unproven.
+
+## Addendum: Aggregate Offer-Family Mode
+
+Added `--aggregate` to `tools/analyze_selected_account_offers.py` so broad
+corpus checks can merge selected-account `0x15` branches into one report
+instead of printing one report per `decrypted_bap.jsonl`. The family-summary
+example now labels the capture directory, which matters once multiple paths are
+combined.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_offers.py
+
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --focus-suffix 000000c80200000000000000 \
+  --family-summary --only-response-class offer-tail --aggregate
+
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root .d1/runlogs \
+  --focus-suffix 000000c80200000000000000 \
+  --family-summary --only-response-class offer-tail --aggregate
+```
+
+Durable corpus result:
+
+```text
+AGGREGATE paths=22 paths_with_branches=15 selected-account 0x15 branches=608
+...
+count=1 class=offer-tail req_len=23 trailer=00010450
+suffix=000000c80200000000000000 focus=yes
+example=20260616-161919:17:13:04.286/fo79687
+  prev=fo79684:ctx222:kind=0x05:len=62:sha=bedcd8fe:
+  w08=0x86c0a00b:w0c=0xc000000f:w24=0x20000082:
+  kind05_lookup24=raw=0x20000082:group=0x0:index=0x82:table_off=0x0:
+  tail=fc810800000000029418000347e0
+  response=fo79696:ctx223:len=1701:sha=8519d66a:
+  family=0x05401d16/0x40aff800:tail=030000000040000811c9dc50
+```
+
+Local runlog result:
+
+```text
+AGGREGATE paths=506 paths_with_branches=127 selected-account 0x15 branches=916
+branch_family_summary:
+  -
+```
+
+Interpretation: the broad durable corpus still has exactly one focused
+Xander `c802` offer-tail family, and it is the known hardware interaction in
+`20260616-161919`. The ignored local runlogs contain many selected-account
+`0x15` branches, but no offer-tail materializer branches under the same
+default branch window, so the prior visible-negative Xander probes did not
+exercise the captured offer materializer path.

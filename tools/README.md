@@ -1119,6 +1119,17 @@ python3 tools/analyze_selected_account_offers.py \
   --elf .d1/ps3-capture/EBOOT.1.24.elf
 ```
 
+Add `--aggregate` when scanning more than one path or a `--traffic-root`; this
+merges the branches into one grouped report and labels examples with their
+capture directory:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --focus-suffix 000000c80200000000000000 \
+  --family-summary --only-response-class offer-tail --aggregate
+```
+
 Pass `--elf .d1/ps3-capture/EBOOT.1.24.elf` to append the decoded
 kind-`0x05` predecessor `body+0x24` descriptor lookup, and
 `--traffic-root captures/ps3/traffic` to scan the durable decrypted corpus:

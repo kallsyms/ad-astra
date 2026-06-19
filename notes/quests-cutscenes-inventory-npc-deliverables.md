@@ -2708,6 +2708,15 @@ dated `progress_logs/` entry.
   the captured Xander offer branch; their visible-negative results are branch
   reachability negatives, not proof that the underlying NPC marker state has
   been decoded.
+- An aggregate selected-account offer-family scan makes the same boundary
+  easier to audit. Across `captures/ps3/traffic`, the analyzer saw 22
+  decrypted BAP files, 608 selected-account `0x15` branches, and exactly one
+  focused `offer-tail` family with suffix `000000c80200000000000000`: the
+  `20260616-161919` Xander chain `79684 -> 79687 -> 79696`. Across 506 local
+  `.d1/runlogs` files, the same aggregate scan saw 916 selected-account `0x15`
+  branches and no `offer-tail` materializer branches under the default
+  lookahead. This confirms the local live probes did not enter the captured
+  Xander offer materializer path.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

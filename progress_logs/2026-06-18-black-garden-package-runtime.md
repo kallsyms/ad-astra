@@ -4561,3 +4561,60 @@ band, active parent membership under `0x80aa9895/ref=0x80801b37`. Black Garden
 still lacks the required selected/runtime observation; its package support lead
 remains `0x80aa94b7`, while direct low-word `0x94b7` is now both unobserved in
 retail active state and contaminated by active item-kind resolution.
+
+## Addendum: Local Runlog Black Garden Candidate Join
+
+Re-ran the package-wide fixed support-family join over both durable captures
+and ignored local runlogs:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --ref 0x80801b4c --size 0x25a --word 0x1da --endian be \
+  --traffic-root captures/ps3/traffic --summary-only
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --ref 0x80801b4c --size 0x25a --word 0x1da --endian be \
+  --traffic-root .d1/runlogs --summary-only
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --ref 0x80801b4c --size 0x25a --word 0x1da --endian be \
+  --traffic-root .d1/runlogs --only-observed --limit 20
+
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root .d1/runlogs --kind 0x94b7 --length 155
+```
+
+Durable capture result stays fully negative:
+
+```text
+candidates=165 pkgs=29 sizes=0x25a:165 runtime_kinds=0 selected_kinds=0 parent_kinds=0 marked_parent_kinds=0
+```
+
+Local runlogs show one observed candidate:
+
+```text
+candidates=165 pkgs=29 sizes=0x25a:165 runtime_kinds=1 selected_kinds=1 parent_kinds=0 marked_parent_kinds=0
+candidates:
+  tag=0x80aa94b7 pkg=0x0154 index=0x14b7 kind=0x94b7 ref=0x80801b4c size=0x25a word=0x000001da offsets=be@0xc,be@0x70 label=Black_Garden_package_candidate;_live-negative_Jade_Rabbit runtime=rows=7 tails=0x188b,0x188f,0x1d4c selected=sparse:ctx61:slot285;raw:ctx61:slot-;sparse:ctx61:slot283;+11 parent=-
+```
+
+Those runtime rows are exactly the known synthetic diagnostic rows:
+
+```text
+.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188f key=0x60000019d5b194b7
+.d1/runlogs/black-garden-cluster-replace98f3-20260618/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188f key=0x60000019d5b194b7
+.d1/runlogs/black-garden-diagnostic-20260618-014904/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188f key=0x60000019d5b194b7
+.d1/runlogs/black-garden-diagnostic-slot283-20260618-030934/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188f key=0x60000019d5b194b7
+.d1/runlogs/black-garden-meta0-20260618-continue1/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188f key=0x60000019d5b194b7
+.d1/runlogs/black-garden-tail188b-meta0-20260618-continue1/decrypted_bap.jsonl: kind=0x94b7 tail16=0x188b key=0x60000019d5b194b7
+.d1/runlogs/black-garden-tail1d4c-meta0-20260619/decrypted_bap.jsonl: kind=0x94b7 tail16=0x1d4c key=0x60000019d5b194b7
+```
+
+Interpretation: broadening the Black Garden support-family join to local
+runlogs does not reveal an active Black Garden capture or an alternate
+candidate. It only rediscovers our synthetic `0x94b7` probes, which are
+already live-negative or diagnostic. The Black Garden runtime identity remains
+unproven.

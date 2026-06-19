@@ -350,6 +350,14 @@ dated `progress_logs/` entry.
   another obvious low-word candidate route; the remaining Black Garden path is
   still an uncaptured materialization bridge or a true active-Black-Garden
   capture.
+- Extending the fixed Black Garden `0x01da` support-family join from durable
+  captures to 506 ignored local runlog traces adds no new retail-like active
+  evidence. The only local selected/runtime hits among the 165 fixed
+  `ref=0x80801b4c`, size-`0x25a` candidates are `0x80aa94b7/kind=0x94b7`,
+  and every matching `0x0eb6ac38` row comes from the known synthetic
+  Black-Garden diagnostic runlogs (`tail=0x188f`, `0x188b`, or `0x1d4c`, key
+  `0x60000019d5b194b7`). Treat local `0x94b7` hits as probe provenance only,
+  not as an observed active Black Garden runtime identity.
 - `tools/analyze_pkg_family_scan_csv.py` now also joins saved package-wide
   CSV candidates to extracted support parent rows. Rechecking the broad
   Black Garden `0x01da` scan against

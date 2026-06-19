@@ -531,6 +531,21 @@ kinds appears in the durable decrypted BAP corpus. Pass explicit
 `--size`/`--require-offset` values to check nearby support-row variants such as
 the `0x26a` rows with paired `+0x0c/+0x80` hits.
 
+For a broader negative/triage pass over every raw row in a saved scan, disable
+the default support-row filters:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --any-ref --any-size --no-required-offsets --endian any --only-observed
+```
+
+The current broad `0x01da` pass has 456 raw candidates across 108 packages and
+still zero observed selected/runtime kinds. The saved `0x0474` scan similarly
+has 13 broad candidates and zero selected/runtime observations, with no
+`0x80801b4c` support-row candidates.
+
 `tools/analyze_pkg_scan_cooccurrence.py` joins package-wide scan CSVs by full
 row tag and package. Use it to test whether a filtered support-family candidate
 set co-occurs with title/hash rows before treating a package clue as a readable

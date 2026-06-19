@@ -310,7 +310,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="+", type=Path, help="package-wide scan CSV(s)")
     parser.add_argument("--ref", type=parse_int, default=0x80801B4C)
+    parser.add_argument(
+        "--any-ref",
+        action="store_true",
+        help="do not filter candidates by package row ref",
+    )
     parser.add_argument("--size", type=parse_int, default=0x25A)
+    parser.add_argument(
+        "--any-size",
+        action="store_true",
+        help="do not filter candidates by package row size",
+    )
     parser.add_argument("--word", type=parse_int, default=None)
     parser.add_argument(
         "--require-offset",
@@ -319,7 +329,12 @@ def main() -> int:
         default=[],
         help="offset that must contain the scan word; may be repeated",
     )
-    parser.add_argument("--endian", choices=("be", "le"), default="be")
+    parser.add_argument(
+        "--no-required-offsets",
+        action="store_true",
+        help="do not require the default +0x0c/+0x70 support-row offsets",
+    )
+    parser.add_argument("--endian", choices=("be", "le", "any"), default="be")
     parser.add_argument("jsonl", nargs="*", type=Path)
     parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--runtime-length", type=parse_int, default=155)
@@ -330,14 +345,18 @@ def main() -> int:
 
     candidates = filter_candidates(
         parse_csvs(args.csv),
-        ref=args.ref,
-        size=args.size,
+        ref=None if args.any_ref else args.ref,
+        size=None if args.any_size else args.size,
         word=args.word,
         required_offsets={
             offset & 0xFFFFFFFF
-            for offset in (args.require_offset if args.require_offset else [0x0C, 0x70])
+            for offset in (
+                []
+                if args.no_required_offsets
+                else (args.require_offset if args.require_offset else [0x0C, 0x70])
+            )
         },
-        endian=args.endian,
+        endian=None if args.endian == "any" else args.endian,
     )
     kinds = {candidate.kind for candidate in candidates}
     jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)

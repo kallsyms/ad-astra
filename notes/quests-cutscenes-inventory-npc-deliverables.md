@@ -305,6 +305,16 @@ dated `progress_logs/` entry.
   `runtime_kinds=0` and `selected_kinds=0`. This makes the global negative
   explicit and keeps `0x94b7` classified as one member of a broad package-side
   family set, not a unique Black Garden runtime selector.
+- The same helper can now disable the default ref/size/offset/endian filters
+  for a broad raw-scan join. With `--any-ref --any-size
+  --no-required-offsets --endian any`, the saved Black Garden `0x01da` scan
+  produces 456 raw candidates across 108 packages and still has
+  `runtime_kinds=0` and `selected_kinds=0` across `captures/ps3/traffic`. The
+  nearby saved `0x0474` scan has 13 broad candidates, zero selected/runtime
+  observations, and no `0x80801b4c` support-row candidates. This removes
+  another obvious low-word candidate route; the remaining Black Garden path is
+  still an uncaptured materialization bridge or a true active-Black-Garden
+  capture.
 - Added `tools/analyze_pkg_scan_cooccurrence.py` to join saved package-wide
   scan CSVs by full row tag and package. Rechecking the fixed `0x01da`
   support candidates against the Black Garden title/description hash scans

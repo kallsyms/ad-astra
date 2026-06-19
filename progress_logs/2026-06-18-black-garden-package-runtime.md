@@ -4009,6 +4009,68 @@ not prove no materialization bridge exists elsewhere, but it closes the obvious
 "same row or same package as title hash" route for the fixed `0x01da` support
 candidates and the nearby `0x26a` lead.
 
+## Addendum: Broad Raw Family-Scan BAP Join
+
+Extended `tools/analyze_pkg_family_scan_csv.py` with `--any-ref`,
+`--any-size`, `--no-required-offsets`, and `--endian any` so the saved raw
+package scans can be joined against BAP observations without the default
+`ref=0x80801b4c`, size-`0x25a`, `+0x0c/+0x70` support-row filter. This keeps
+the fixed support-row check as the default, but allows a corpus-wide sanity
+check for other low-word candidates in the same saved scan.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_family_scan_csv.py
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --summary-only
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --any-ref --any-size --no-required-offsets --endian any --only-observed
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word474.csv \
+  --traffic-root captures/ps3/traffic \
+  --any-ref --any-size --no-required-offsets --endian any --only-observed
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word474.csv \
+  --traffic-root captures/ps3/traffic \
+  --ref 0x80801b4c --any-size --no-required-offsets --endian any --only-observed
+```
+
+Results:
+
+```text
+# Fixed default 0x01da support-row filter
+candidates=165 pkgs=29 sizes=0x25a:165 runtime_kinds=0 selected_kinds=0
+
+# Broad raw 0x01da scan
+candidates=456 pkgs=108 sizes=... runtime_kinds=0 selected_kinds=0
+candidates:
+
+# Broad raw 0x0474 scan
+candidates=13 pkgs=12 sizes=... runtime_kinds=0 selected_kinds=0
+candidates:
+
+# 0x0474 restricted back to ref=0x80801b4c
+candidates=0 pkgs=0 sizes= runtime_kinds=0 selected_kinds=0
+candidates:
+```
+
+Interpretation: broadening the saved `0x01da` package scan from the fixed
+support-row shape to every raw row in the CSV still finds no low-word kind that
+appears as a selected-character ref or 155-byte `0x0eb6ac38` runtime row in
+the durable PS3 BAP corpus. The nearby saved `0x0474` scan also has no BAP
+observation and no `0x80801b4c` support-row candidate. This does not solve the
+Black Garden runtime identity, but it removes another obvious low-word
+candidate route from the saved package-wide scan window.
+
 ## Addendum: Raw Selected-Load Quest Window Comparator
 
 Added `tools/compare_selected_ref_windows.py` to compare raw selected-character

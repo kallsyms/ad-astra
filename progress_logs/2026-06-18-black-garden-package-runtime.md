@@ -2320,3 +2320,51 @@ The current split remains: readable Black Garden title/package rows are known,
 `0x80aa94b7` remains the best package-side support lead, and observed active
 quest support rows remain under `0x80aa9895`, but the bridge from package
 support to live runtime kind/body/tail is still absent.
+
+## Addendum: Rendered Active-Quest Title Bridge Control
+
+Ran a narrower exact-reference scan that included the active Quest UI controls,
+not only Black Garden. Targets included the observed active support parent and
+support tags (`0x80aa9895`, `0x80aa98ba`, `0x80aa9775`, `0x80aa98c1`,
+`0x80aa97c2`, `0x80aa972c`, `0x80aa98f3`, `0x80aa9887`) plus package rows
+and title hashes for rendered objective/title strings (`The Last Array`,
+`A Lay of the Land`, `The Dark Beyond`, and `Complete a Bounty`).
+
+Verification:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  .d1/quest-analysis \
+  --target 0x80aa9895 --target 0x80aa98ba \
+  --target 0x80aa9775 --target 0x80aa98c1 \
+  --target 0x80aa97c2 --target 0x80aa972c \
+  --target 0x80aa98f3 --target 0x80aa9887 \
+  --target 0x80a615e4 --target 0x80a60531 \
+  --target 0x80a61604 --target 0x80a6048f \
+  --target 0x76211e37 --target 0xe414fc74 \
+  --target 0x4a6b8e46 --max-offsets 32
+```
+
+Result:
+
+- Active package support remains local to support rows and parents:
+  `0x80aa9895/ref=0x80801b37` references `0x80aa98ba` at offset `0xd4`,
+  `0x80aa98c1` at `0xf0`, and `0x80aa98f3` at `0x1b8`; small parent
+  `0x80aa9701/ref=0x8080080a` references Xander kind `0x80aa972c` at
+  `0x50`.
+- Known rendered title/objective package rows remain local to the title/global
+  table side. `0x80a5e1cb/ref=0x808034c7` references rows for
+  `Complete a Bounty` (`0x80a6048f`), `A Lay of the Land` (`0x80a60531`),
+  `The Last Array` (`0x80a615e4`), and `The Dark Beyond`
+  (`0x80a61604`).
+- No scanned row co-contained an active support anchor and one of those known
+  rendered package title/objective rows or title hashes.
+
+Interpretation: the absence of a Black Garden exact bridge now has a stronger
+control. Even for active Quest cards whose rendered text is known from the UI,
+the selected-character runtime/support tags do not exact-reference their
+localized title rows in the extracted package corpus. The currently missing
+mapping is an indirect package/runtime materialization relation, not just one
+undiscovered 32-bit title pointer near the active support tags.

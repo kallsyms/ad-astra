@@ -126,6 +126,15 @@ dated `progress_logs/` entry.
   runtime row for `0x94b7`. No extracted package row currently bridges the
   Black Garden title/activity/support anchors to the observed active
   quest-support parent `0x80aa9895`.
+- A rendered active-quest title control shows this is not unique to Black
+  Garden. Exact-reference scans over observed active support tags
+  (`0x80aa98ba`, `0x80aa9775`, `0x80aa98c1`, `0x80aa972c`,
+  `0x80aa98f3`, `0x80aa9887`) and known rendered package rows for
+  `The Last Array`, `A Lay of the Land`, `Complete a Bounty`, and
+  `The Dark Beyond` found no row that co-contained an active support anchor
+  and the corresponding localized title/objective rows or title hashes. The
+  missing mapping is therefore an indirect package-to-runtime materialization
+  path, not simply a nearby exact 32-bit title reference.
 - Focused immediate-child graph scans keep that split intact. The child tags
   referenced by active support rows (`0x80aad68a`, `0x80aad6af`,
   `0x80aad6b1`, `0x80aad6b7`, `0x80aad714`, `0x80aad731`,

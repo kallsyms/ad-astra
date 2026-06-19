@@ -2802,3 +2802,52 @@ rows therefore do not move a persistent runtime-row shimmer bit. The remaining
 inventory possibilities are selected-reference state not captured by these
 metadata fields, an unobserved packet path such as `0x0194`, or a UI-local
 shimmer state.
+
+## Addendum: Local Runlog Seen-Clear Sweep
+
+Extended `tools/find_inventory_seen_candidates.py` so directory inputs recurse
+over any `decrypted_bap.jsonl` file, not only the tracked
+`decrypted/decrypted_bap.jsonl` capture layout. Added `--totals-only` to keep
+wide corpus checks readable.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/find_inventory_seen_candidates.py
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic --kind-max 0x95ff --suspicious-only \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 --totals-only
+
+python3 tools/find_inventory_seen_candidates.py \
+  .d1/runlogs --kind-max 0x95ff --suspicious-only \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 --totals-only
+```
+
+Durable capture result:
+
+```text
+TOTAL files=22 created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Ignored local runlog result:
+
+```text
+TOTAL files=506 created_selected=10 with_later_client_key_hits=0 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=0[len=-] 0x0193=0[len=-] 0x0194=0[len=-] 0x0195=0[len=-] 0x0196=0[len=-] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Interpretation: the local live-runlog corpus does not contain a missed
+key-bearing hover/seen clear or an exercised `0x0194` path. It adds ten local
+created selected item rows to the packet-negative set, all with no later
+client key hits. This broadens the negative result but still leaves the
+persistent visible shimmer field unidentified.

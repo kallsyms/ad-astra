@@ -1378,15 +1378,17 @@ group, making the no-hover-clear result reproducible even without a
 `tools/find_inventory_seen_candidates.py` scans decrypted BAP captures for
 created selected-character item rows whose runtime keys appear in later
 client-to-server packets. Inputs may be individual JSONL files or capture
-directories; directory inputs expand to canonical
-`decrypted/decrypted_bap.jsonl` files. Use `--suspicious-only` to suppress the
-known equip/apply shape and print only rows with repeated hits or a packet
-other than `0x0193 <runtime-key> 00`:
+directories; directory inputs recursively expand to any
+`decrypted_bap.jsonl` files, including ignored live runlogs. Use
+`--suspicious-only` to suppress the known equip/apply shape and print only rows
+with repeated hits or a packet other than `0x0193 <runtime-key> 00`. Add
+`--totals-only` for wide corpus checks where per-capture summaries are too
+noisy:
 
 ```sh
 python3 tools/find_inventory_seen_candidates.py \
   captures/ps3/traffic \
-  --suspicious-only
+  --suspicious-only --totals-only
 ```
 
 Add `--token-summary` to also count selected generated request tokens across
@@ -1432,6 +1434,22 @@ In the June 16 capture, the three Sterling `0x0192` creations group together
 with zero later key-bearing client hits and three compact-kind incident hits.
 Corpus-wide, the selected item creations still have zero suspicious key-bearing
 seen-clear candidates.
+
+The ignored live-runlog corpus can be checked the same way:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  .d1/runlogs \
+  --kind-max 0x95ff --suspicious-only --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0389 \
+  --summary-token 0x0709 --totals-only
+```
+
+The current local-runlog scan covers 506 JSONLs, finds 10 created selected
+item rows, and still reports zero key-bearing hits, zero suspicious candidates,
+and zero item-family generated request tokens in this set.
 
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer

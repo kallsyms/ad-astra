@@ -1839,6 +1839,14 @@ dated `progress_logs/` entry.
   `0x0194=0`, `0x0195=7[len=19:7]`, `0x0196=6[len=17:6]`, `0x0389=0`,
   and `0x0709=0`. This makes the absence of `0x0194` a direct scanner result
   rather than a one-off static or focused-window observation.
+- `tools/find_inventory_seen_candidates.py` now also recurses over arbitrary
+  `decrypted_bap.jsonl` layouts and has `--totals-only` for ignored runlog
+  sweeps. Re-running the same suspicious/key-bearing scan over 506 local
+  `.d1/runlogs` traces finds 10 created selected item rows, zero later
+  key-bearing client hits, zero suspicious candidates, and zero generated
+  `0x0192/0x0193/0x0194/0x0195/0x0196/0x0389/0x0709` item-family requests.
+  This broadens the packet negative to the local live probes as well; it still
+  does not identify the persistent visible shimmer field.
 - Re-running the focused `17:15:30..17:18:20` window with
   `--scan-client-kind-incidents` confirms the compact-kind-only selected-account
   `0x12` reports are acquisition-adjacent for both classes of rows: the two

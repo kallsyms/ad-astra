@@ -65,13 +65,7 @@ def expand_jsonl_inputs(paths: list[Path]) -> list[Path]:
     expanded: list[Path] = []
     for path in paths:
         if path.is_dir():
-            expanded.extend(
-                sorted(
-                    candidate
-                    for candidate in path.rglob("decrypted_bap.jsonl")
-                    if candidate.parent.name == "decrypted"
-                )
-            )
+            expanded.extend(sorted(path.rglob("decrypted_bap.jsonl")))
         else:
             expanded.append(path)
     return expanded
@@ -402,6 +396,11 @@ def main() -> int:
         action="store_true",
         help="group created selected item rows by the generated request that preceded creation",
     )
+    parser.add_argument(
+        "--totals-only",
+        action="store_true",
+        help="suppress per-capture summaries and print only candidates plus totals",
+    )
     args = parser.parse_args()
     jsonl_paths = expand_jsonl_inputs(args.jsonl)
     if not jsonl_paths:
@@ -420,7 +419,8 @@ def main() -> int:
         frames = load_frames(path)
         if args.token_summary:
             token_summary = collect_generated_token_summary(frames, set(summary_tokens))
-            print_token_summary(path, token_summary, summary_tokens)
+            if not args.totals_only:
+                print_token_summary(path, token_summary, summary_tokens)
             total_token_counts.update(token_summary.counts)
             for token, counts in token_summary.lengths.items():
                 total_token_lengths[token].update(counts)
@@ -439,20 +439,22 @@ def main() -> int:
         total_with_hits += sum(1 for candidate in candidates if candidate.hits)
         total_suspicious += len(suspicious)
         total_candidates.extend(candidates)
-        print(
-            f"{path}: created_selected={len(candidates)} "
-            f"with_later_client_key_hits={sum(1 for candidate in candidates if candidate.hits)} "
-            f"suspicious={len(suspicious)}"
-        )
-        if args.creation_summary:
+        if not args.totals_only:
+            print(
+                f"{path}: created_selected={len(candidates)} "
+                f"with_later_client_key_hits={sum(1 for candidate in candidates if candidate.hits)} "
+                f"suspicious={len(suspicious)}"
+            )
+        if args.creation_summary and not args.totals_only:
             print_creation_summary(path, candidates)
         for candidate in candidates:
             if keep_candidate(candidate, suspicious_only=args.suspicious_only):
                 print_candidate(candidate)
                 printed += 1
     print(
-        f"TOTAL created_selected={total_created} with_later_client_key_hits={total_with_hits} "
-        f"suspicious={total_suspicious} printed={printed}"
+        f"TOTAL files={len(jsonl_paths)} created_selected={total_created} "
+        f"with_later_client_key_hits={total_with_hits} suspicious={total_suspicious} "
+        f"printed={printed}"
     )
     if args.token_summary:
         print_token_summary(

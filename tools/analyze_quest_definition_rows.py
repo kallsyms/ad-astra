@@ -19,6 +19,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from item_kind_catalog import KindTableHit, detect_kind_table_row  # noqa: E402
 from scan_pkg_row_refs import iter_bins, parse_row_name, ref_label  # noqa: E402
 
 
@@ -75,6 +76,14 @@ def fmt_u16(value: int | None) -> str:
     return f"0x{value:04x}"
 
 
+def shape_word_text(data: bytes) -> str:
+    value = word_at(data, 0x00)
+    text = fmt_word(value)
+    if value == len(data):
+        text += "(matches_len)"
+    return text
+
+
 def triplet_part(value: int | None) -> str:
     if value is None:
         return "-"
@@ -94,6 +103,30 @@ def row_label(row: Row) -> str:
     if row.tag is None or row.ref is None:
         return str(row.path)
     return f"0x{row.tag:08x}/ref=0x{row.ref:08x}{ref_label(row.ref)}"
+
+
+def kind_table_hits_by_row_tag(path: Path | None) -> dict[int, list[KindTableHit]]:
+    if path is None:
+        return {}
+    data = path.read_bytes()
+    row_base, count, entries_start = detect_kind_table_row(data)
+    hits: dict[int, list[KindTableHit]] = {}
+    for decoded_index in range(count):
+        offset = entries_start + decoded_index * 12
+        public_hash = int.from_bytes(data[offset : offset + 4], "big")
+        middle = int.from_bytes(data[offset + 4 : offset + 8], "big")
+        row_tag = int.from_bytes(data[offset + 8 : offset + 12], "big")
+        hit = KindTableHit(
+            compact_kind=decoded_index | 0x8000,
+            decoded_index=decoded_index,
+            public_hash=public_hash,
+            middle=middle,
+            row_tag=row_tag,
+            offset=offset,
+            row_base=row_base,
+        )
+        hits.setdefault(row_tag, []).append(hit)
+    return hits
 
 
 def iter_rows(paths: list[Path]) -> list[Row]:
@@ -153,17 +186,31 @@ def quest_index_block(data: bytes) -> tuple[int, int, list[int], int | None] | N
     return None
 
 
-def summarize_inv_item(row: Row) -> None:
+def summarize_inv_item(row: Row, kind_hits: list[KindTableHit] | None = None) -> None:
     data = row.data
     quest_indices = quest_index_block(data)
     print(f"row {row_label(row)} len=0x{len(data):x}")
     print(
         "  "
-        f"family={fmt_word(word_at(data, 0x00))} "
+        f"shape_or_size_00={shape_word_text(data)} "
         f"hash_or_id_30={fmt_word(word_at(data, 0x30))} "
         f"hash_or_id_34={fmt_word(word_at(data, 0x34))} "
         f"word70={fmt_word(word_at(data, 0x70))}"
     )
+    if kind_hits is not None:
+        if kind_hits:
+            rendered_hits = " ".join(
+                "raw_kind=0x{kind:04x}:decoded=0x{decoded:04x}:public_hash=0x{public:08x}:offset=0x{offset:x}".format(
+                    kind=hit.compact_kind,
+                    decoded=hit.decoded_index,
+                    public=hit.public_hash,
+                    offset=hit.offset,
+                )
+                for hit in kind_hits
+            )
+            print(f"  active_kind_table={rendered_hits}")
+        else:
+            print("  active_kind_table=-")
     if quest_indices is None:
         print("  quest_index_block=-")
     else:
@@ -240,6 +287,11 @@ def main() -> int:
         default=[],
         help="only include rows whose low 16-bit tag matches this value; may be repeated",
     )
+    parser.add_argument(
+        "--kind-table-row",
+        type=Path,
+        help="optional extracted active 0x80a5f178 row; annotates rows present in the raw compact-kind table",
+    )
     args = parser.parse_args()
 
     rows = iter_rows(args.paths)
@@ -247,12 +299,16 @@ def main() -> int:
     targets = {value & 0xFFFF for value in args.target_u16}
     if args.all_u16_arrays:
         targets = set()
+    kind_hits_by_tag = kind_table_hits_by_row_tag(args.kind_table_row)
 
     for row in sorted(rows, key=lambda item: str(item.path)):
         if kinds and (row.tag is None or (row.tag & 0xFFFF) not in kinds):
             continue
         if row.ref == INV_ITEM_REF:
-            summarize_inv_item(row)
+            kind_hits = None
+            if args.kind_table_row is not None and row.tag is not None:
+                kind_hits = kind_hits_by_tag.get(row.tag, [])
+            summarize_inv_item(row, kind_hits=kind_hits)
         elif row.ref == DISPLAY_REF:
             summarize_display(row)
         elif args.all_u16_arrays or targets:

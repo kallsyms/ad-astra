@@ -214,8 +214,8 @@ dated `progress_logs/` entry.
 - Added `tools/analyze_quest_definition_rows.py` to keep package readable-name
   evidence reproducible and separate from BAP runtime identity. For Black
   Garden, the tool reports `0x80801806` definition rows
-  `0x80a61334`, `0x80a61346`, and `0x80a61769` with family `0x01da` and
-  three-entry `0x808018ea` quest-index blocks
+  `0x80a61334`, `0x80a61346`, and `0x80a61769` with shape/size word `0x01da`
+  and three-entry `0x808018ea` quest-index blocks
   `0x19c3..0x19c5`, `0x19fc..0x19fe`, and `0x1d4a..0x1d4c`. The readable
   display row `0x80a616cb/ref=0x80803484` carries title hash
   `0x8639835c = The Black Garden` and type hash
@@ -236,6 +236,27 @@ dated `progress_logs/` entry.
   Following `0x8e07` children finds no Black Garden title/global/hash anchors.
   `tools/analyze_pkg_support_child_rows.py` now has
   `--family ... --only-family-hits` for this fixed-offset check.
+- The Black Garden `0x808018ea` quest-index blocks now have package-side
+  active kind-table resolution, but this still does not solve the active
+  selected-character quest ID. Extracting rows
+  `0x80a619c3..0x80a619c5`, `0x80a619fc..0x80a619fe`, and
+  `0x80a61d4a..0x80a61d4c` from the merged package view shows the first six
+  are `ref=0x80801806` rows and the last three are `ref=0x808008be` rows.
+  `tools/analyze_quest_definition_rows.py --kind-table-row` maps the parent
+  Black Garden definition rows to raw active-table kinds `0x8bf7`,
+  `0x8c09`, and `0x9016`; the first two quest-index triples map to raw kinds
+  `0x9270..0x9272` and `0x92c6..0x92c8`; `0x1d4a..0x1d4c` do not appear in
+  the active `0x80a5f178` table. Across the durable decrypted PS3 capture
+  corpus, `summarize_runtime_rows.py` finds no `0x0eb6ac38` runtime rows for
+  those nine package-side raw kinds, and selected-reference range scans of the
+  June 16 quest captures show nearby inventory kinds but none of those exact
+  Black Garden package-side kinds. Observed active quest runtime kinds
+  `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` remain absent from
+  `0x80a5f178` and still calibrate through selected refs, runtime rows, and
+  the flat `0x80aa9895` support-parent band instead. Treat the new
+  `0x8bf7/0x8c09/0x9016/0x9270..0x9272/0x92c6..0x92c8` set as readable
+  package/investment evidence for Black Garden, not as working active quest
+  runtime IDs.
 - A package-wide Docker/Oodle scan corrects the scope of that exclusivity:
   fixed-slot `0x01da` support rows are not globally unique. Across the merged
   package view, `ref=0x80801b4c`, size-`0x25a` rows with paired `+0x0c/+0x70`

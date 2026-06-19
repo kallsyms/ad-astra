@@ -3642,3 +3642,105 @@ Current interpretation: the focused parent-table view reproduces the existing
 split with less noise. It did not find a parent row that puts the Black Garden
 support clue inside the observed active quest flat-parent band, so it does not
 advance the active Black Garden runtime identity.
+
+## Addendum: Black Garden Quest-Index Rows In Active Kind Table
+
+Extracted the Black Garden quest-index target rows from the merged package view:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -e CARGO_TARGET_DIR=/work/target-linux-amd64 \
+  -v /Users/nickgregory/dev/d1/.d1/tiger-pkg:/work \
+  -v /Users/nickgregory/dev/d1/.d1/runlogs/pkg-merged-packages-hard:/packages:ro \
+  -v /Users/nickgregory/dev/d1/.d1/quest-analysis/black-garden-kind-table-targets-20260619:/out \
+  -w /work d1-tiger-pkg-amd64 \
+  bash -lc 'set -euo pipefail; export PATH=/usr/local/cargo/bin:$PATH; cargo build --examples; cp -f liblinoodle3.so target-linux-amd64/debug/examples/; cp -f oo2core_3_win64.dll target-linux-amd64/debug/examples/; ./target-linux-amd64/debug/examples/tag_meta /packages 80a619c3 80a619c4 80a619c5 80a619fc 80a619fd 80a619fe 80a61d4a 80a61d4b 80a61d4c -v d1_ttk -p ps3 --refs-to-tag --extract-dir /out'
+```
+
+Extraction result:
+
+```text
+0x80a619c3/ref=0x80801806 size=0x108
+0x80a619c4/ref=0x80801806 size=0x108
+0x80a619c5/ref=0x80801806 size=0x108
+0x80a619fc/ref=0x80801806 size=0x0c0
+0x80a619fd/ref=0x80801806 size=0x0c0
+0x80a619fe/ref=0x80801806 size=0x0c0
+0x80a61d4a/ref=0x808008be size=0x818
+0x80a61d4b/ref=0x808008be size=0x560
+0x80a61d4c/ref=0x808008be size=0x1b78
+```
+
+Updated `tools/analyze_quest_definition_rows.py` to label `0x80801806`
+word `+0x00` as `shape_or_size_00` instead of `family`, because it matches the
+row length for the relevant Black Garden rows (`0x1da`, `0x108`, etc.). The
+tool can now annotate rows present in active kind table `0x80a5f178`:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/black-garden-broader-row-hits-20260618 \
+  .d1/quest-analysis/black-garden-kind-table-targets-20260619 \
+  --kind 0x1334 --kind 0x1346 --kind 0x1769 \
+  --kind 0x19c3 --kind 0x19c4 --kind 0x19c5 \
+  --kind 0x19fc --kind 0x19fd --kind 0x19fe \
+  --kind 0x1d4a --kind 0x1d4b --kind 0x1d4c \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin
+```
+
+Relevant active kind-table mapping:
+
+```text
+0x80a61334 -> raw kind 0x8bf7, public hash 0x487e56bd
+0x80a61346 -> raw kind 0x8c09, public hash 0xd6800f92
+0x80a61769 -> raw kind 0x9016, public hash 0xe4ff884a
+0x80a619c3 -> raw kind 0x9270, public hash 0x6448776b
+0x80a619c4 -> raw kind 0x9271, public hash 0x12d8d4b3
+0x80a619c5 -> raw kind 0x9272, public hash 0x70578ed9
+0x80a619fc -> raw kind 0x92c6, public hash 0x3092dcc6
+0x80a619fd -> raw kind 0x92c7, public hash 0x3092dcd3
+0x80a619fe -> raw kind 0x92c8, public hash 0x48bcc8f1
+0x80a61d4a/0x80a61d4b/0x80a61d4c -> not found in 0x80a5f178
+```
+
+Runtime checks:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8
+```
+
+This produced no output: there are no `0x0eb6ac38` runtime rows for those nine
+package-side raw kinds in the durable decrypted PS3 capture corpus.
+
+Selected-reference range scans of the June 16 quest captures:
+
+```sh
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --raw-scan-runtime-keys --raw-kind-min 0x8bf7 --raw-kind-max 0x92c8
+
+python3 tools/summarize_selected_refs.py \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --raw-scan-runtime-keys --raw-kind-min 0x8bf7 --raw-kind-max 0x92c8
+```
+
+Those scans show nearby inventory/equipment kinds such as `0x8e0e`, `0x8e17`,
+`0x8dbe`, `0x8dc9`, `0x8d70`, and `0x9176`, but no exact hit for
+`0x8bf7`, `0x8c09`, `0x9016`, `0x9270`, `0x9271`, `0x9272`, `0x92c6`,
+`0x92c7`, or `0x92c8`.
+
+Control lookup through the same `0x80a5f178` table for observed active quest
+runtime kinds `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` returns
+`kind_table_hits=0`, while the capture runtime rows and selected references for
+those active quest kinds remain present and still calibrate through support
+parent `0x80aa9895`.
+
+Current interpretation: this strengthens the readable package/investment side
+of the Black Garden map and gives concrete package raw-kind candidates, but it
+also shows those candidates are not the observed selected-character active
+quest runtime ID class. Do not treat `0x8bf7/0x8c09/0x9016` or
+`0x9270..0x9272`/`0x92c6..0x92c8` as working active quest IDs until a capture
+or live UI probe proves selected refs plus runtime rows for them.

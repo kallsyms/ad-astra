@@ -296,6 +296,13 @@ dated `progress_logs/` entry.
   `runtime_kinds=0` and `selected_kinds=0`. This makes the global negative
   explicit and keeps `0x94b7` classified as one member of a broad package-side
   family set, not a unique Black Garden runtime selector.
+- Added `tools/analyze_pkg_scan_cooccurrence.py` to join saved package-wide
+  scan CSVs by full row tag and package. Rechecking the fixed `0x01da`
+  support candidates against the Black Garden title/description hash scans
+  finds no same-tag and no same-package co-occurrence for `0x55f93db5`,
+  `0x679f807e`, or `0x8639835c`. The nearby `0x26a` paired-offset variant is
+  also negative. This further weakens a direct support-row-to-title bridge in
+  the currently saved scan window.
 - The same CSV helper checked the nearby `ref=0x80801b4c`, size-`0x26a`,
   paired `+0x0c/+0x80` variant. It produces only three package-side
   candidates, including `0x80a6a557` near the Black Garden definition package

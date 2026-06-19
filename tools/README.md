@@ -518,6 +518,23 @@ kinds appears in the durable decrypted BAP corpus. Pass explicit
 `--size`/`--require-offset` values to check nearby support-row variants such as
 the `0x26a` rows with paired `+0x0c/+0x80` hits.
 
+`tools/analyze_pkg_scan_cooccurrence.py` joins package-wide scan CSVs by full
+row tag and package. Use it to test whether a filtered support-family candidate
+set co-occurs with title/hash rows before treating a package clue as a readable
+quest bridge:
+
+```sh
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --secondary title55=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc679=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv
+```
+
+The current saved Black Garden scans have no same-tag and no same-package
+co-occurrence between the fixed `0x01da` support candidates and the known title
+or description hash hits.
+
 For package-readable mapping rechecks, combine
 `tools/analyze_quest_definition_rows.py`,
 `tools/summarize_localized_query_hits.py`,

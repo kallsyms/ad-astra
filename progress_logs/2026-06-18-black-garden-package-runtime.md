@@ -3950,3 +3950,61 @@ This is a reproducible package/readable-name mapping only. It does not change
 the active selected-character runtime conclusion: those package raw kinds still
 have no durable selected refs or `0x0eb6ac38` runtime rows in the PS3 capture
 corpus.
+
+## Addendum: Package Scan Title/Support Co-Occurrence Check
+
+Added `tools/analyze_pkg_scan_cooccurrence.py` to join the saved package-wide
+scan CSVs by full row tag and by package. This checks whether the fixed
+support-family candidates also carry, or at least sit in the same package as,
+known Black Garden title/description hash hits.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_scan_cooccurrence.py
+
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --secondary title55=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc679=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv \
+  --secondary word474=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word474.csv
+
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --primary-size 0x26a --primary-require-offset 0xc --primary-require-offset 0x80 \
+  --secondary title55=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc679=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv \
+  --secondary word474=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word474.csv
+```
+
+Fixed `ref=0x80801b4c`, size-`0x25a`, `+0x0c/+0x70` primary result:
+
+```text
+primary_rows=165 primary_pkgs=29 source_rows=456
+title55: rows=1 tag_intersections=0 pkg_intersections=0
+desc679: rows=1 tag_intersections=0 pkg_intersections=0
+title863: rows=0 tag_intersections=0 pkg_intersections=0
+word474: rows=13 tag_intersections=0 pkg_intersections=1 pkg_intersection_rows=2
+```
+
+The only same-package `word474` hits are unrelated rows in package `0x0272`;
+there are still no same-tag hits and no title/description hash package
+co-occurrences.
+
+Nearby size-`0x26a`, `+0x0c/+0x80` variant:
+
+```text
+primary_rows=3 primary_pkgs=3 source_rows=456
+title55: tag_intersections=0 pkg_intersections=0
+desc679: tag_intersections=0 pkg_intersections=0
+title863: tag_intersections=0 pkg_intersections=0
+word474: tag_intersections=0 pkg_intersections=0
+```
+
+Current interpretation: the saved package-wide scan window has no direct
+support-family row/title-hash co-occurrence bridge for Black Garden. This does
+not prove no materialization bridge exists elsewhere, but it closes the obvious
+"same row or same package as title hash" route for the fixed `0x01da` support
+candidates and the nearby `0x26a` lead.

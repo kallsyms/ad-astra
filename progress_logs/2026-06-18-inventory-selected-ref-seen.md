@@ -2587,3 +2587,55 @@ identify the persistent shimmer bit, but it makes the hover negative
 reproducible: after server-driven insertion of the `YELLOW CHROMA` stack and a
 deterministic hover over it, the client emitted only normal generated refreshes
 and no key-bearing seen-clear request.
+
+## Addendum: Current-ELF UI State Table Decode
+
+Extended `tools/analyze_item_action_dispatch.py` so the nearby
+`cui::c_investment_item_widget` and
+`c_cui_loot_pickup_item_server_message_component` tables decode beyond raw
+entry addresses. This makes the previous UI-table negative reproducible from
+the current boot ELF.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The run still verifies the default RPCS3 boot ELF hash
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`,
+maps item action code `6` to the unobserved `0x0194` wrapper, and reports no
+direct `0x0194` callers outside the progression/reward action table.
+
+New decoded UI-table output:
+
+```text
+nearby_ui_state_decodes:
+  investment_item_widget_state_table:
+    case  0 -> 0x007d6fc8 state_byte=0x02 via stb r5,0(r3)
+    case  1 -> 0x007d6fd0 state_byte=0x00 via stb r5,0(r3)
+    case  2 -> 0x007d6fd8 state_byte=0x02 via stb r5,0(r3)
+    case  3 -> 0x007d6fe0 state_byte=0x01 via stb r5,0(r3)
+    case  4 -> 0x007d6fd0 state_byte=0x00 via stb r5,0(r3)
+    case  5 -> 0x007d6fe8 state_byte=0x03 via stb r5,0(r3)
+  loot_pickup_state_table:
+    case  0 -> 0x00776034 state_byte=0x00 via stb r6,1(r31)
+    case  1 -> 0x00776040 state_byte=0x01 via stb r6,1(r31)
+    case  2 -> 0x0077604c state_byte=0x02 via stb r6,1(r31)
+    case  3 -> 0x00776058 state_byte=0x03 via stb r6,1(r31)
+    case  4 -> 0x00776064 state_byte=0x04 via stb r6,1(r31)
+  loot_pickup_display_table:
+    case  0 -> 0x00776094 display_byte=0x00 via stb r3,0(r31)
+    case  1 -> 0x007760a0 display_byte=0x01 via stb r3,0(r31)
+    case  2 -> 0x007760a0 display_byte=0x01 via stb r3,0(r31)
+    case  3 -> 0x007760ac display_byte=0x02 via stb r3,0(r31)
+    case  4 -> 0x007760ac display_byte=0x02 via stb r3,0(r31)
+```
+
+Interpretation: these nearby investment/loot UI tables are local byte
+enum/display stores. They are not generated request builders, do not carry a
+runtime item key, and do not identify a persistent selected/runtime item-row
+shimmer bit. The static packet-emitting lead remains the unobserved
+progression/reward `0x0194` action branch; current evidence keeps it negative
+for ordinary hover/inspect seen-clear behavior.

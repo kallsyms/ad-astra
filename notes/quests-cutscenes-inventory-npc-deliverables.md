@@ -507,6 +507,13 @@ dated `progress_logs/` entry.
   tile changes no more than the existing first four tiles; the visible
   difference is a row-wide animation/cursor-light phase, not a fifth-tile-only
   server-toggle effect.
+- `tools/analyze_item_action_dispatch.py` now decodes the nearby
+  `cui::c_investment_item_widget` and
+  `c_cui_loot_pickup_item_server_message_component` UI tables into local byte
+  stores. The investment table writes `state_byte` values `2,0,2,1,0,3`; loot
+  pickup writes state bytes `0..4` and display bytes `0,1,1,2,2`. These are
+  local enum/display state updates, not generated request builders or a
+  persistent selected/runtime item-row shimmer field.
 - Added `-bap-push-mode inventory-gear-acquisition-diagnostic` for the
   captured gear grant from `20260616-161919` context `733`: selected slot
   `44`, compact kind `0x8145`, runtime key `0x60000019d5aac2d8`, metadata
@@ -1824,9 +1831,13 @@ dated `progress_logs/` entry.
   `cui::c_investment_item_widget` and
   `c_cui_loot_pickup_item_server_message_component`. Those tables only map to
   local enum/display-state writes and do not load generated request tokens or
-  call the common submit helper. This rules them out as packet-emitting
-  hover/seen-clear paths; the remaining static item-family lead is still the
-  unobserved progression/reward-container `0x0194` branch.
+  call the common submit helper. The current checker now decodes the exact
+  stores: investment item widget cases write byte values `2,0,2,1,0,3` to
+  `0(r3)`, loot pickup state writes `0..4` to `1(r31)`, and loot pickup
+  display writes `0,1,1,2,2` to `0(r31)`. This rules them out as
+  packet-emitting hover/seen-clear paths or persistent item-row fields; the
+  remaining static item-family lead is still the unobserved
+  progression/reward-container `0x0194` branch.
 - Current-ELF string probing does not expose an obvious named item-seen path.
   A focused scan for `seen`/`unseen`/`shimmer`/`new item`/`hover`/`inspect`/
   `viewed` only finds reward/progression/loot/investment component names plus

@@ -145,6 +145,61 @@ def print_table(data: bytes, sections: list[Section], label: str, va: int, count
         print(f"  case {index:2d} -> 0x{entry:08x}")
 
 
+def decode_li(word: int, register: int) -> int | None:
+    # addi rD,r0,imm is the PPC "li" pseudo-instruction.
+    if (word & 0xFFFF0000) != (0x38000000 | (register << 21)):
+        return None
+    value = word & 0xFFFF
+    if value & 0x8000:
+        value -= 0x10000
+    return value
+
+
+def decode_investment_widget_state(data: bytes, sections: list[Section], entry: int) -> str:
+    first = read_u32(data, sections, entry)
+    value = decode_li(first, 5)
+    store = read_u32(data, sections, 0x007D6FEC)
+    if value is not None and store == 0x98A30000:
+        return f"state_byte=0x{value & 0xff:02x} via stb r5,0(r3)"
+    return "unclassified"
+
+
+def decode_loot_pickup_state(data: bytes, sections: list[Section], entry: int) -> str:
+    first = read_u32(data, sections, entry)
+    second = read_u32(data, sections, entry + 4)
+    value = decode_li(first, 6)
+    if value is not None and second == 0x98DF0001:
+        return f"state_byte=0x{value & 0xff:02x} via stb r6,1(r31)"
+    return "unclassified"
+
+
+def decode_loot_pickup_display(data: bytes, sections: list[Section], entry: int) -> str:
+    first = read_u32(data, sections, entry)
+    second = read_u32(data, sections, entry + 4)
+    value = decode_li(first, 3)
+    if value is not None and second == 0x987F0000:
+        return f"display_byte=0x{value & 0xff:02x} via stb r3,0(r31)"
+    return "unclassified"
+
+
+def print_ui_table_decodes(data: bytes, sections: list[Section]) -> None:
+    print("nearby_ui_state_decodes:")
+    investment_entries = [read_u32(data, sections, INVESTMENT_WIDGET_STATE_TABLE + index * 4) for index in range(6)]
+    print("  investment_item_widget_state_table:")
+    for index, entry in enumerate(investment_entries):
+        print(f"    case {index:2d} -> 0x{entry:08x} {decode_investment_widget_state(data, sections, entry)}")
+
+    loot_state_entries = [read_u32(data, sections, LOOT_PICKUP_STATE_TABLE + index * 4) for index in range(5)]
+    print("  loot_pickup_state_table:")
+    for index, entry in enumerate(loot_state_entries):
+        print(f"    case {index:2d} -> 0x{entry:08x} {decode_loot_pickup_state(data, sections, entry)}")
+
+    loot_display_entries = [read_u32(data, sections, LOOT_PICKUP_DISPLAY_TABLE + index * 4) for index in range(5)]
+    print("  loot_pickup_display_table:")
+    for index, entry in enumerate(loot_display_entries):
+        print(f"    case {index:2d} -> 0x{entry:08x} {decode_loot_pickup_display(data, sections, entry)}")
+
+
 def format_addrs(addrs: list[int]) -> str:
     return ", ".join(f"0x{addr:08x}" for addr in addrs) or "<none>"
 
@@ -257,6 +312,7 @@ def main() -> int:
     print(f"  0x{LOOT_PICKUP_STRING:08x} {loot_pickup!r}")
     print_table(data, sections, "  loot_pickup_state_table", LOOT_PICKUP_STATE_TABLE, 6)
     print_table(data, sections, "  loot_pickup_display_table", LOOT_PICKUP_DISPLAY_TABLE, 5)
+    print_ui_table_decodes(data, sections)
 
     print("interpretation:")
     print(
@@ -266,6 +322,10 @@ def main() -> int:
         "0x0192, 0x0195, 0x0196, 0x0385, and 0x0388 plus unobserved neighbors. "
         "Without a captured 0x0194 request or UI proof, 0x0194 is not a proven "
         "ordinary hover/seen-clear path."
+    )
+    print(
+        "  The nearby investment/loot UI state tables decode as local byte enum/display "
+        "stores, not generated request builders."
     )
 
     return 1 if failures else 0

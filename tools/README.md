@@ -1298,7 +1298,12 @@ It checks the installed RPCS3 `EBOOT.BIN` hash, the
 `0x0196`, `0x0388`, and `0x0709`. It also prints the nearby
 `cui::c_investment_item_widget` and
 `c_cui_loot_pickup_item_server_message_component` enum/display tables so those
-UI-only state tables are not mistaken for generated item requests.
+UI-only state tables are not mistaken for generated item requests. The decoded
+UI tables are local byte stores: investment item widget cases store
+`state_byte` values `2,0,2,1,0,3` with `stb r5,0(r3)`, loot pickup state cases
+store `state_byte` values `0..4` with `stb r6,1(r31)`, and loot pickup display
+cases store `display_byte` values `0,1,1,2,2` with `stb r3,0(r31)`. They do
+not look like generated request builders or persistent item-row state fields.
 
 For future hover/inspect captures, the useful static item-family neighbor is
 generated request token `0x0194`. In the current boot ELF, the item-action

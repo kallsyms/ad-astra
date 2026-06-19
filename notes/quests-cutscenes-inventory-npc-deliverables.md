@@ -744,6 +744,15 @@ dated `progress_logs/` entry.
   descriptor index `0x82`. Other offer-tail branches use different request
   suffixes and different or unresolved predecessor descriptors, so this is a
   strong Xander offer-path signature, not a decoded general NPC marker bit.
+- `tools/analyze_selected_account_offers.py --family-summary` now makes that
+  corpus contrast readable without the full TSV table. The focused Tower
+  window reduces to one Xander offer-tail group:
+  `req_len=23/trailer=00010450/suffix=000000c80200000000000000`,
+  predecessor `fo79684 ctx222 kind=0x05 len=62 sha=bedcd8fe`,
+  descriptor `index=0x82/actions`, and response
+  `fo79696 ctx223 len=1701 sha=8519d66a family=0x05401d16/0x40aff800`.
+  The broader corpus still has other offer-tail groups, but none share that
+  combined selector/predecessor/materializer signature.
 - The descriptor-index `0x82` sequence has three same-sized rows before
   Xander. Immediate unfiltered next-client checks show frame `79358` has no
   selected-account request within 500 ms, frame `79542` is followed by an

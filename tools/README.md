@@ -989,6 +989,18 @@ python3 tools/analyze_selected_account_offers.py \
   --only-response-class offer-tail --table
 ```
 
+Use `--family-summary` for a grouped branch-family report. This is easier to
+read during corpus checks because it groups by response class, request suffix,
+immediate predecessor signature, and materializer family:
+
+```sh
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --family-summary --only-response-class offer-tail \
+  --focus-suffix 000000c80200000000000000 \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
 Pass `--elf .d1/ps3-capture/EBOOT.1.24.elf` to append the decoded
 kind-`0x05` predecessor `body+0x24` descriptor lookup, and
 `--traffic-root captures/ps3/traffic` to scan the durable decrypted corpus:

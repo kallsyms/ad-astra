@@ -393,3 +393,53 @@ deliverable with a no-peer before/after comparator. The next useful proof path
 is a new comparator capture, a replay branch that reaches the captured
 `post-id-0x08-52+` timing, or isolation of the first unsent full-lookback row
 around row `#023` from the 84-row conn-20 pre-Xander slice.
+
+## Addendum: Grouped Offer-Tail Family Summary
+
+Added `--family-summary` to `tools/analyze_selected_account_offers.py`. It
+groups selected-account `0x15` branches by response class, request
+suffix/trailer, immediate predecessor signature, and `0x0b` materializer
+family so the Xander branch can be checked without reading a full TSV table.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_selected_account_offers.py
+
+python3 tools/analyze_selected_account_offers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:10:00 --end 17:18:45 \
+  --family-summary --only-response-class offer-tail \
+  --focus-suffix 000000c80200000000000000 \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+python3 tools/analyze_selected_account_offers.py \
+  --traffic-root captures/ps3/traffic \
+  --family-summary --only-response-class offer-tail \
+  --focus-suffix 000000c80200000000000000 \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Focused result:
+
+```text
+count=1 class=offer-tail req_len=23 trailer=00010450
+  suffix=000000c80200000000000000 focus=yes example=17:13:04.286/fo79687
+  prev=fo79684:ctx222:kind=0x05:len=62:sha=bedcd8fe:
+    w08=0x86c0a00b:w0c=0xc000000f:w24=0x20000082:
+    kind05_lookup24=...index=0x82...schema0=...name=actions:
+    tail=fc810800000000029418000347e0
+  response=fo79696:ctx223:len=1701:sha=8519d66a:
+    family=0x05401d16/0x40aff800:
+    tail=030000000040000811c9dc50
+```
+
+The corpus summary still finds the older `20260601-195044` offer-tail branch
+and eight non-Xander offer-tail groups in the primary capture, but none share
+the combined Xander selector, predecessor descriptor, and materializer family.
+
+Interpretation: this makes the offline Xander offer-path signature easier to
+reproduce and compare. It does not close the visible NPC toggle deliverable:
+the unique signature still begins after the client has derived the long
+`0x15/c802` selector, and live selected-account injections have not yet made
+the current replay branch produce that selector or a visible Xander marker.

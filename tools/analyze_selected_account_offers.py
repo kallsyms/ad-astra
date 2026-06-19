@@ -86,6 +86,11 @@ def parse_args() -> argparse.Namespace:
         help="print a compact TSV branch table instead of verbose branch blocks",
     )
     parser.add_argument(
+        "--family-summary",
+        action="store_true",
+        help="print compact grouped branch signatures instead of verbose branch blocks",
+    )
+    parser.add_argument(
         "--only-response-class",
         action="append",
         default=[],
@@ -250,6 +255,83 @@ def previous_lookup(frame: Frame | None, args: argparse.Namespace, elf: object |
     if env is None or env.kind != 0x05:
         return "-"
     return fmt_kind05_lookup(env.body, elf, args.kind05_table_va)
+
+
+def branch_previous_signature(
+    branch: Branch,
+    args: argparse.Namespace,
+    elf: object | None,
+) -> str:
+    if not branch.previous_server:
+        return "prev=-"
+    prev = branch.previous_server[-1]
+    prev_env = selected_account_envelope(prev)
+    if prev_env is None:
+        return "prev=not-selected-account"
+    return (
+        f"prev=fo{frame_order(prev)}:ctx{prev.context}:kind=0x{prev_env.kind:02x}:"
+        f"len={len(prev_env.body)}:sha={sha8(prev_env.body)}:"
+        f"w08={word_be(prev_env.body, 0x08)}:"
+        f"w0c={word_be(prev_env.body, 0x0c)}:"
+        f"w24={word_be(prev_env.body, 0x24)}:"
+        f"{previous_lookup(prev, args, elf)}:"
+        f"tail={compact_tail(prev_env.body, 14)}"
+    )
+
+
+def branch_response_signature(branch: Branch) -> str:
+    response = branch.response_0b
+    response_env = selected_account_envelope(response) if response else None
+    if response is None or response_env is None:
+        return "response=-"
+    return (
+        f"response=fo{frame_order(response)}:ctx{response.context}:"
+        f"len={len(response_env.body)}:sha={sha8(response_env.body)}:"
+        f"family={word_be(response_env.body, 0x08)}/{word_be(response_env.body, 0x0c)}:"
+        f"tail={compact_tail(response_env.body, 12)}"
+    )
+
+
+def print_family_summary(
+    branches: list[Branch],
+    focus_suffixes: list[bytes],
+    only_classes: set[str],
+    args: argparse.Namespace,
+    elf: object | None,
+) -> None:
+    grouped: Counter[tuple[str, int, str, str, str, str, bool]] = Counter()
+    examples: dict[tuple[str, int, str, str, str, str, bool], Branch] = {}
+    for branch in branches:
+        cls = branch_response_class(branch)
+        if only_classes and cls not in only_classes:
+            continue
+        focused = any(branch.body.endswith(item) for item in focus_suffixes)
+        key = (
+            cls,
+            len(branch.body),
+            branch.trailer.hex() or "-",
+            branch_suffix(branch).hex(),
+            branch_previous_signature(branch, args, elf),
+            branch_response_signature(branch),
+            focused,
+        )
+        grouped[key] += 1
+        examples.setdefault(key, branch)
+
+    print("branch_family_summary:")
+    if not grouped:
+        print("  -")
+        return
+    for key, count in sorted(grouped.items(), key=lambda item: (-item[1], item[0])):
+        cls, req_len, trailer, suffix, prev_sig, response_sig, focused = key
+        marker = " focus=yes" if focused else ""
+        example = examples[key]
+        print(
+            f"  count={count} class={cls} req_len={req_len} trailer={trailer} "
+            f"suffix={suffix}{marker} example={frame_clock(example.request)}/fo{frame_order(example.request)}"
+        )
+        print(f"    {prev_sig}")
+        print(f"    {response_sig}")
 
 
 def print_summary(branches: list[Branch], args: argparse.Namespace, elf: object | None) -> None:
@@ -440,6 +522,9 @@ def main() -> int:
         print(f"{path}: selected-account 0x15 branches={len(branches)}")
         if args.summary_only:
             print_summary(branches, args, elf)
+            continue
+        if args.family_summary:
+            print_family_summary(branches, focus_suffixes, only_classes, args, elf)
             continue
         if args.table:
             print_table(branches, focus_suffixes, only_classes, args, elf)

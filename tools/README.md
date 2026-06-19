@@ -407,6 +407,18 @@ python3 tools/analyze_quest_definition_rows.py \
   --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin
 ```
 
+Use repeated `--tag <full-row-tag> --dedupe-tags` for exact package-row
+checks when several row directories contain duplicate extracts, for example
+the Black Garden definition/display rows:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis .d1/runlogs \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 --tag 0x80a616cb \
+  --dedupe-tags
+```
+
 Use it to keep readable package-name/package-row evidence separate from the
 selected-character runtime compact kind and tail-selector problem.
 

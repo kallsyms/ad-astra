@@ -3917,3 +3917,36 @@ The first row is close to the Black Garden definition-package band, so it is a
 reasonable package-side lead to record. It still has no selected-reference or
 runtime-row evidence, so it should not be tested as a live active quest ID
 without an additional materialization bridge.
+
+## 2026-06-19 Exact Definition-Row Filter
+
+Added repeated `--tag <full-row-tag>` filtering and opt-in `--dedupe-tags` to
+`tools/analyze_quest_definition_rows.py` so exact package definition/display
+rows can be reproduced from mixed row directories without relying on low-word
+kind filters.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_quest_definition_rows.py
+
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis .d1/runlogs \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 --tag 0x80a616cb \
+  --dedupe-tags
+```
+
+Result:
+
+```text
+row 0x80a61334/ref=0x80801806 len=0x1da raw_kind=0x8bf7 public_hash=0x487e56bd quest_index=0x19c3..0x19c5
+row 0x80a61346/ref=0x80801806 len=0x1da raw_kind=0x8c09 public_hash=0xd6800f92 quest_index=0x19fc..0x19fe
+row 0x80a61769/ref=0x80801806 len=0x1da raw_kind=0x9016 public_hash=0xe4ff884a quest_index=0x1d4a..0x1d4c
+row 0x80a616cb/ref=0x80803484 title_hash=0x8639835c(The Black Garden) type_hash=0xbbf83b1e(Quest Step/Quest)
+```
+
+This is a reproducible package/readable-name mapping only. It does not change
+the active selected-character runtime conclusion: those package raw kinds still
+have no durable selected refs or `0x0eb6ac38` runtime rows in the PS3 capture
+corpus.

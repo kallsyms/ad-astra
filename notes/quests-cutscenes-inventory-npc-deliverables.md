@@ -226,6 +226,13 @@ dated `progress_logs/` entry.
   be treated as proof of the BAP tail selector. This strengthens the readable
   package mapping while leaving the selected-character runtime kind/body/tail
   unresolved.
+- `tools/analyze_quest_definition_rows.py` now also accepts repeated
+  `--tag <full-row-tag>` filters plus optional `--dedupe-tags`, so the exact
+  Black Garden definition/display evidence can be reproduced from mixed row
+  directories without relying on low-word `--kind` collisions. The canonical
+  exact-tag set is `0x80a61334`, `0x80a61346`, `0x80a61769`, and
+  `0x80a616cb`, optionally with the active `0x80a5f178` table row for
+  package-side raw-kind annotation.
 - A full package-local support-family scan strengthens the exclusivity of the
   package-side Black Garden lead without solving runtime identity. Extracting
   all 1,593 `ref=0x80801b4c` rows from `ps3_globals_0154_5.pkg` and scanning

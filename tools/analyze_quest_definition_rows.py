@@ -288,6 +288,18 @@ def main() -> int:
         help="only include rows whose low 16-bit tag matches this value; may be repeated",
     )
     parser.add_argument(
+        "--tag",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="only include rows whose full 32-bit tag matches this value; may be repeated",
+    )
+    parser.add_argument(
+        "--dedupe-tags",
+        action="store_true",
+        help="print only the first matching row for each full tag/ref pair",
+    )
+    parser.add_argument(
         "--kind-table-row",
         type=Path,
         help="optional extracted active 0x80a5f178 row; annotates rows present in the raw compact-kind table",
@@ -296,14 +308,23 @@ def main() -> int:
 
     rows = iter_rows(args.paths)
     kinds = {kind & 0xFFFF for kind in args.kind}
+    tags = {tag & 0xFFFFFFFF for tag in args.tag}
     targets = {value & 0xFFFF for value in args.target_u16}
     if args.all_u16_arrays:
         targets = set()
     kind_hits_by_tag = kind_table_hits_by_row_tag(args.kind_table_row)
+    seen_tag_refs: set[tuple[int | None, int | None]] = set()
 
     for row in sorted(rows, key=lambda item: str(item.path)):
+        if tags and (row.tag is None or row.tag not in tags):
+            continue
         if kinds and (row.tag is None or (row.tag & 0xFFFF) not in kinds):
             continue
+        if args.dedupe_tags:
+            key = (row.tag, row.ref)
+            if key in seen_tag_refs:
+                continue
+            seen_tag_refs.add(key)
         if row.ref == INV_ITEM_REF:
             kind_hits = None
             if args.kind_table_row is not None and row.tag is not None:

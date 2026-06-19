@@ -2641,6 +2641,18 @@ dated `progress_logs/` entry.
   (`0xaa00408e/0x4ee2bfff`, `0xac00811c/0x9dc57fff`, etc.), but none share
   Xander's same-target family. This strengthens the second-layer Xander
   offer-path signature; it is still not the visible Tower quest-marker toggle.
+- Package-side scans do not expose a direct Xander affordance definition row.
+  `tools/scan_pkg_row_refs.py` over `8,905` extracted package rows found zero
+  hits for the distinctive final/pre-final Xander constants
+  `0x20da0575`, `0x20ca0575`, `0x20ba0575`, `0x02941800`,
+  `0x94180003`, or `0x000347e0`. Docker `search_tag_payloads` over the merged
+  package set likewise found no definition-sized type-`0x10` hits for those
+  distinctive words. The only non-definition hits were broad little-endian
+  fragments in large type-`0x05` blobs (`0x20da0575` in five rows and
+  `0x94180003` in two rows), while ramp words such as `0xc2100000`,
+  `0x82100000`, and `0x42100000` are too common to classify NPC state. Treat
+  Xander's marker as selected-account/action-vector runtime state until a
+  better package/materialization bridge is found.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

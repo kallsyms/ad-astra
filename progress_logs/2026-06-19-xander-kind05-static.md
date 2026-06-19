@@ -573,3 +573,79 @@ that immediately leads to the long `0x15/c802` selector. This is a stronger
 NPC offer-path classifier, but still not a checked visible Tower marker/toggle;
 live replay has not yet reconstructed the backing action/vector state needed
 for the client to derive that branch in the local no-peer path.
+
+## Addendum: Package-Side Xander Constant Scan
+
+I checked whether the distinctive Xander pre-selector constants are directly
+visible in extracted package rows or quest-definition-shaped package payloads.
+This was intended to decide whether the NPC marker should be chased through
+package readable rows, like the quest-title work, or through runtime
+selected-account/action-vector state.
+
+Extracted row scan:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/quest-analysis .d1/runlogs \
+  --target 0x20da0575 --target 0x20ca0575 --target 0x20ba0575 \
+  --target 0x02941800 --target 0x94180003 --target 0x000347e0 \
+  --max-offsets 20
+```
+
+Result:
+
+```text
+scanned_files=8905 targets=6 hit_files=0
+```
+
+I also ran Docker/Oodle package-wide exact-word scans over the merged package
+set, saving the CSV outputs under
+`.d1/runlogs/xander-package-wide-scan-20260619/`.
+
+For the large type-`0x05`, subtype-`0x01`, size-`0x20000` entries:
+
+```text
+word        csv_lines  actual_hits
+000347e0    1          0
+02941800    1          0
+20ba0575    1          0
+20ca0575    1          0
+20da0575    6          5
+94180003    3          2
+c2100000  267        266
+82100000 95953      95952
+42100000  133        132
+```
+
+The `0x20da0575` hits are all little-endian fragments at the same offset in
+large type-`0x05` blobs:
+
+```text
+0x808c93b9 pkg=0x0064 index=0x13b9 offset=0x1d375
+0x8092e7c3 pkg=0x0097 index=0x07c3 offset=0x1d375
+0x80ce9b63 pkg=0x0274 index=0x1b63 offset=0x1d375
+0x81012310 pkg=0x0409 index=0x0310 offset=0x1d375
+0x812a0632 pkg=0x0550 index=0x0632 offset=0x1d375
+```
+
+For the Black-Garden-style definition slice, type `0x10`, size `400..800`:
+
+```text
+word        csv_lines  actual_hits
+000347e0    1          0
+02941800    1          0
+20ba0575    1          0
+20ca0575    1          0
+20da0575    1          0
+94180003    1          0
+c2100000  121        120
+82100000   16         15
+42100000  298        297
+```
+
+Interpretation: the distinctive Xander constants do not appear in the current
+extracted package row corpus or in quest-definition-sized type-`0x10` payloads.
+The few large type-`0x05` hits look like broad binary fragments, especially
+because the adjacent Xander ramp/tail constants are absent or extremely common.
+This keeps Xander classified as selected-account/action-vector runtime state,
+not a readable package-definition mapping problem.

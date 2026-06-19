@@ -110,6 +110,18 @@ dated `progress_logs/` entry.
   `1,93,-` sparse shape and `1,93,0` full-snapshot shape. The remaining
   candidate gaps are the real Black Garden compact kind/tail, surrounding
   selected-reference cluster/history state, or an active Black Garden capture.
+- Current active quest/runtime map from durable captures:
+  `0x98b5` is `Nothing Left but the Fall` progression row
+  (`slot278`, tail `0x1b3b`); `0x98ba` is `Nothing Left but the Fall` /
+  `The Last Array` (`slot278`, tail `0x1b6b`); `0x98c1` is
+  `Legend of the Titan` / `Front Lines` (`slot280`, tail `0x1ba3`);
+  `0x98f3` is an observed high-slot quest-like row (`slot283`, tail
+  `0x1d8b`) but still not proven Black Garden. Readable Black Garden package
+  rows resolve to title row `0x80a616cb` (`The Black Garden`) and package raw
+  kinds `0x8bf7`, `0x8c09`, `0x9016`, `0x9270..0x9272`, and
+  `0x92c6..0x92c8`; all have `selected_refs=0` and `runtime_rows=0` across
+  the durable captures. This keeps the package-name map partially solved, but
+  the Black Garden active runtime ID remains unproven.
 - Added `tools/compare_selected_ref_windows.py` to compare raw selected-load
   reference windows when full snapshots leave `root.0.3.1` in the residual
   body. Comparing initial context `2` to the Moon-unlocked context `2` shows

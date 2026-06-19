@@ -4618,3 +4618,73 @@ runlogs does not reveal an active Black Garden capture or an alternate
 candidate. It only rediscovers our synthetic `0x94b7` probes, which are
 already live-negative or diagnostic. The Black Garden runtime identity remains
 unproven.
+
+## Addendum: Current Runtime-Kind Name Map Rerun
+
+Re-ran the package definition and support/runtime joins that separate readable
+package rows from selected-character active quest runtime rows.
+
+Commands:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/black-garden-idda-family-20260618 \
+  .d1/quest-analysis/black-garden-kind-table-targets-20260619 \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  .d1/quest-analysis/observed-kind-definition-tags \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 \
+  --tag 0x80a616cb \
+  --tag 0x80a619c3 --tag 0x80a619c4 --tag 0x80a619c5 \
+  --tag 0x80a619fc --tag 0x80a619fd --tag 0x80a619fe \
+  --tag 0x80a61d4a --tag 0x80a61d4b --tag 0x80a61d4c \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic
+
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/nothing-left-idec-family-20260618 \
+  .d1/quest-analysis/known-quest-title-tags-20260618 \
+  --tag 0x80a60f5b --tag 0x80a61463 --tag 0x80a61493 \
+  --tag 0x80a614a0 --tag 0x80a61ba6 --tag 0x80a615e4 \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --kind-min 0x8000 --kind-max 0x98ff \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --kind 0x94b7
+```
+
+Readable Black Garden package rows still resolve cleanly:
+
+```text
+0x80a616cb title hash 0x8639835c = The Black Garden
+0x80a61334 -> raw_kind=0x8bf7 selected_refs=0 runtime_rows=0
+0x80a61346 -> raw_kind=0x8c09 selected_refs=0 runtime_rows=0
+0x80a61769 -> raw_kind=0x9016 selected_refs=0 runtime_rows=0
+0x80a619c3..0x80a619c5 -> raw_kind=0x9270..0x9272 selected_refs=0 runtime_rows=0
+0x80a619fc..0x80a619fe -> raw_kind=0x92c6..0x92c8 selected_refs=0 runtime_rows=0
+```
+
+Known rendered package rows such as `Nothing Left but the Fall` likewise map
+through active `0x80a5f178` to package raw kinds (`0x881e`, `0x8d26`,
+`0x8d56`, `0x8d63`, `0x93dd`) with zero selected refs/runtime rows. The
+support/runtime join still maps the observed active rows instead:
+
+```text
+0x98b5 Nothing Left but the Fall progression row slot278 tail=0x1b3b
+0x98ba Nothing Left but the Fall / The Last Array slot278 tail=0x1b6b
+0x98c1 Legend of the Titan / Front Lines slot280 tail=0x1ba3
+0x98f3 observed high-slot unknown; not proven Black Garden slot283 tail=0x1d8b
+0x94b7 Black Garden package candidate; live-negative/Jade Rabbit selected_refs=0 runtime_rows=0
+```
+
+Interpretation: the readable package-name layer is now well separated from the
+runtime active-quest layer. Existing durable captures map several active
+runtime kinds to readable labels, but Black Garden remains package-only
+evidence without a selected-character runtime identity.

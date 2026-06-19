@@ -1615,3 +1615,89 @@ Result:
 Interpretation: the gear acquisition bundle is accepted when fired early
 enough, and `post-keepalive-10` is the reliable trigger for this flow. This
 does not identify or toggle the persistent inventory new/shimmer bit.
+
+## Addendum: Inventory-Tab Meta3 Follow-Up
+
+Ran the two-packet `inventory-acquisition-meta3-diagnostic` probe again, this
+time with the inventory tab already open and a 20 second delay between the
+accepted acquisition bundle and the selected-only metadata follow-up. This
+tested whether the optional third selected-reference metadata field has an
+inventory-tab visible effect that was missed by the earlier loadout-screen
+probe.
+
+Setup:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/inventory-meta3-inventory-tab-delay-20260619 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture titan-light8 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --bap-push-mode inventory-acquisition-meta3-diagnostic \
+  --bap-push-trigger post-keepalive-20 \
+  --bap-push-delay 20s
+```
+
+RPCS3 was started through the default installed `EBOOT.BIN`, which byte-matches
+the marker-free local-bootstrap
+`EBOOT.1.24.signon8443.signedmanifest.elf` (`sha256
+81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`).
+The flow command was:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_tab.yml \
+  --output-dir .d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/flow
+```
+
+Result:
+
+- The flow completed with status `ok` and reached the inventory tab.
+- Pre-push screenshot
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/pre-push-inventory-tab.png`
+  shows Materials `4/20`.
+- The first push fired at keepalive `20` at `20:01:53.600`. Server log line
+  `186` records BAP `0x7b`, local sequence `41`, payload len `518`, sha256
+  prefix `535f8881af86025d`, captured context `755`, captured sequence `395`,
+  item key `0x60000019d5b18807`.
+- Intermediate screenshot
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-acquisition-before-meta3-clear.png`
+  was captured at `20:02:10`, before the second push, and shows Materials
+  `5/20` with the fifth `YELLOW CHROMA` stack count `3`.
+- The selected-only metadata follow-up fired at `20:02:13.602`. Server log
+  line `188` records BAP `0x7b`, local sequence `42`, payload len `298`,
+  sha256 prefix `4d0121b2282524c2`, changing the slot-`59`
+  `0x60000019d5b18807` sparse selected ref from `meta=1,109,-` to
+  `meta=1,109,0`.
+- Final screenshots
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-meta3-clear.png`
+  and
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/after-meta3-clear-late.png`
+  were captured at `20:02:44` and `20:04:42`; both show the same Materials
+  `5/20` state.
+- The client stayed connected through later generated `0x02be` refreshes and
+  keepalive `67`; it disconnected only when RPCS3/server teardown began.
+
+Pixel comparison of the inventory screenshots shows `pre -> acquisition`
+changes in the Materials count and fifth slot, as expected. `acquisition ->
+meta3` changes the Materials strip, but the acquisition-only control run
+`.d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/inventory-tab-post-push.png`
+already shows the same stable fifth-stack presentation without any meta3
+follow-up. The stable `meta3 -> late` diff is small and localized to normal
+UI/cursor/text antialiasing.
+
+Interpretation: the optional third metadata field is still only an accepted
+state-delta candidate, not a proven shimmer/new field. The live run proves the
+two-packet acquisition plus `meta=1,109,- -> 1,109,0` sequence is packet-safe
+on the inventory tab and persists through generated refreshes, but it does not
+isolate a visible server-side seen/new toggle.

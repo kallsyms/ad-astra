@@ -260,6 +260,19 @@ dated `progress_logs/` entry.
   on the character/loadout screen. Treat this as a negative for the isolated
   `meta=1,109,- -> 1,109,0` follow-up as a visible loadout shimmer toggle; the
   persistent inventory new/shimmer bit remains unidentified.
+- Live inventory-tab follow-up
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/` repeated the
+  same two-packet probe while the Materials page was visible, with a 20 second
+  delay between acquisition and the selected-only `meta=1,109,- -> 1,109,0`
+  packet. The first push fired at keepalive `20` (`0x7b`, payload len `518`,
+  sha256 prefix `535f8881af86025d`, local seq `41`) and changed Materials
+  `4/20 -> 5/20`; the second push fired at `20:02:13.602` (`0x7b`, payload
+  len `298`, sha256 prefix `4d0121b2282524c2`, local seq `42`). The client
+  stayed connected through later `0x02be` refreshes. Screenshots before,
+  between, and after the pushes prove packet-safe state admission on the
+  inventory tab, but the acquisition-only control already shows the same stable
+  fifth-stack presentation. Treat this as another negative for a proven visible
+  shimmer/seen toggle; keep the field unidentified.
 - Added `-bap-push-mode inventory-gear-acquisition-diagnostic` for the
   captured gear grant from `20260616-161919` context `733`: selected slot
   `44`, compact kind `0x8145`, runtime key `0x60000019d5aac2d8`, metadata
@@ -1251,6 +1264,15 @@ dated `progress_logs/` entry.
   shape is accepted with live p4 sequencing, but the visible loadout UI did not
   change after the push. This weakens the optional-third-metadata hypothesis
   for visible loadout shimmer and keeps the inventory proof open.
+- The inventory-tab delayed follow-up
+  `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/` also keeps the
+  proof open. With the inventory tab already visible, the accepted acquisition
+  packet changed Materials `4/20 -> 5/20`, then the selected-only
+  `meta=1,109,- -> 1,109,0` packet was admitted and the client stayed
+  connected through later `0x02be` refreshes. The final screenshots are stable,
+  but the acquisition-only control run shows the same fifth-stack presentation
+  without a meta3 follow-up, so this does not identify the visible
+  new/shimmer/seen field.
 - A follow-up live hover probe on the actually newly inserted Materials stack
   is also negative for packet-emitted seen clear. Run
   `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/` shows

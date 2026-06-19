@@ -2075,6 +2075,15 @@ dated `progress_logs/` entry.
   expanded live mutation, so this strengthens the row/field candidate while
   confirming that the current late post-accept mutation route is not a visible
   NPC-affordance proof.
+- Static kind-`0x05` follow-up reclassifies `body+0x24` as a
+  descriptor/comparator index rather than a direct NPC marker bit. The
+  pre-Xander value `0x20000082` selects table index `0x82`, first entry
+  `0x00e3e54c`, a custom descriptor routine that embeds immediate `0x1f4`.
+  The post-accept value `0x2000008a` selects index `0x8a`, first entry
+  `0x00e3ce00`, in the simple byte-comparator routine family. This explains
+  why the live `0x8a -> 0x82` one-word mutation was accepted but did not make
+  the client emit the `0x15/c802` Xander offer selector: it swaps descriptor
+  class without reconstructing the selected-account state-machine inputs.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

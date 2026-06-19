@@ -1,0 +1,128 @@
+# 2026-06-19 Xander Kind-0x05 Descriptor Static Check
+
+## Inputs
+
+- Tracker:
+  `notes/quests-cutscenes-inventory-npc-deliverables.md`
+- Primary capture:
+  `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+- Current clean v1.24 ELF used for static lookup:
+  `.d1/ps3-capture/EBOOT.1.24.elf`
+
+## Work Performed
+
+- Re-ran the selected-account kind-`0x05` Xander window analysis with static
+  table lookup enabled.
+- Dumped the current-ELF pointer-table region around the pre-offer
+  `body+0x24` index `0x82` and the post-accept index `0x8a`.
+- Disassembled the first descriptor/comparator functions for the relevant
+  table entries with radare2 color disabled.
+
+## Evidence
+
+Focused Xander state rows:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --body-len 62 \
+  --start 17:12:56.0 --end 17:14:23.0 \
+  --show-words --diff-by-offset --decode-kind05-lookup \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+Key result:
+
+- Pre-offer rows `79358`, `79542`, and `79684` carry
+  `body+0x24 = 0x20000082`, which decodes to group `0`, index `0x82`,
+  table slot `0x01898370 -> 0x01850ee0`.
+- Post-accept same-spine row `84406` carries
+  `body+0x24 = 0x2000008a`, which decodes to group `0`, index `0x8a`,
+  table slot `0x01898390 -> 0x01850f20`.
+- The immediate pre-offer row `79684` is still the strongest timing candidate:
+  the unique long `0x15/c802` selector follows 25.2 ms later.
+
+Static pointer-table dump:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf \
+  --dump-kind05-static-range 0x70:0x95
+```
+
+Relevant rows:
+
+```text
+index=0x82 entry_va=0x01898370 ptr=0x01850ee0 first_entry=0x00e3e54c/0x01891798
+index=0x83 entry_va=0x01898374 ptr=0x01850ee8 first_entry=0x00e3e62c/0x01891798
+index=0x8a entry_va=0x01898390 ptr=0x01850f20 first_entry=0x00e3ce00/0x01891798
+index=0x8b entry_va=0x01898394 ptr=0x01850f28 first_entry=0x00e3ce1c/0x01891798
+index=0x8c entry_va=0x01898398 ptr=0x01850f30 first_entry=0x00e3ce40/0x01891798
+```
+
+Descriptor/comparator disassembly:
+
+```sh
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 36 @ 0x00e3e54c' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 36 @ 0x00e3e62c' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 28 @ 0x00e3ce00' -c q .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+The pre-offer index `0x82` first-entry routine at `0x00e3e54c` is not a plain
+byte/word comparator. Its early setup builds a descriptor-like buffer with
+embedded immediate `0x1f4`:
+
+```text
+0x00e3e55c li r5, -2
+0x00e3e568 li r6, 0x1f4
+0x00e3e57c rlwimi r4, r6, 4, 0xe, 0x1b
+0x00e3e5b0 addic r3, r1, 0x78
+0x00e3e5b8 li r5, 0x40
+0x00e3e5bc bl 0x9a746c
+```
+
+The adjacent index `0x83` routine at `0x00e3e62c` has the same shape with
+immediate `0x800` and a larger zeroed temporary:
+
+```text
+0x00e3e648 li r6, 0x800
+0x00e3e65c rlwimi r4, r6, 4, 0xe, 0x1b
+0x00e3e690 addic r3, r1, 0x78
+0x00e3e698 li r5, 0x100
+0x00e3e69c bl 0x9a746c
+```
+
+By contrast, post-accept index `0x8a` points into the simple comparator run.
+`0x00e3ce00` compares two unsigned bytes at the supplied pointers and returns
+a boolean-like result; `0x00e3ce1c` is the signed-byte variant and
+`0x00e3ce40` is the signed-halfword variant.
+
+```text
+0x00e3ce00 lbz r3, 0(r3)
+0x00e3ce04 lbz r4, 0(r4)
+0x00e3ce08 subfc r3, r4, r3
+0x00e3ce0c cntlzw r3, r3
+0x00e3ce14 xori r3, r3, 1
+0x00e3ce18 blr
+```
+
+## Interpretation
+
+`body+0x24` on selected-account kind `0x05` is better described as a
+descriptor/comparator index than as a direct NPC quest-marker bit. The
+pre-Xander `index=0x82` branch selects a custom descriptor routine with
+immediate `0x1f4`; the post-accept ordinary branch selects a byte-comparator
+routine family at `index=0x8a`. This explains why the one-word live
+`0x8a -> 0x82` mutation was accepted but did not by itself make the client
+choose the `0x15/c802` Xander offer selector: it changes the descriptor class
+without reconstructing the selected-account state machine inputs that feed that
+descriptor.
+
+The next useful NPC path is not another isolated `body+0x24` flip. It should
+either follow the custom descriptor routine inputs for index `0x82`, improve
+captured-timing replay enough to reach the real Xander selected-account branch,
+or capture another NPC affordance transition with the same static decoder in
+hand.

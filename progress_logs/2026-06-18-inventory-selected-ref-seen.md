@@ -1162,3 +1162,70 @@ selected item row that later appears in a client-to-server key-bearing packet
 uses the known `0x0193 <runtime-key> 00` equip/apply shape. There are still
 zero repeated-key or non-`0x0193` candidates for a hover/inspect seen-clear
 request.
+
+## Addendum: State-Coherent Sterling Acquisition Diagnostic Mode
+
+Added a narrow server push mode for the remaining live UI proof path:
+`inventory-acquisition-diagnostic`. The mode preserves the captured Sterling
+Treasure acquisition resource list from
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`, BAP
+`0x7b` context `755` at `17:18:14.978`, but rewrites the p4 parent sequence
+from the live session before sending.
+
+Captured packet shape:
+
+```text
+parent type=4 key=0x4000000007bad13f captured_seq=0x18b children=2
+  child0 token=0xeb4b8439 key=0x200000000ef35ec8 len=0x132
+    selected slot=59 kind=0x954b key=0x60000019d5b18807 meta=1,109,-
+  child1 token=0x0eb6ac38 key=0x60000019d5b18807 len=0x9b
+    runtime kind=0x954b
+```
+
+Implementation:
+
+- Added `internal/bap/inventory_acquisition.go` with the captured payload and
+  live `state.nextResourceSequence(...)` rewrite.
+- Wired the explicit `-bap-push-mode inventory-acquisition-diagnostic` mode in
+  `internal/bap/server.go`.
+- Added `internal/bap/inventory_acquisition_test.go` to pin the two-child
+  resource-list shape, runtime item kind/key, and live sequence rewrite.
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+Result:
+
+```text
+ok  	github.com/kallsyms/d1-server/internal/bap	1.102s
+```
+
+Live follow-up:
+
+- Ran `.d1/bin/d1-server-current` with
+  `-bap-push-mode inventory-acquisition-diagnostic`,
+  `-bap-push-trigger post-keepalive-75`, replay baseline `titan-light8`, and
+  trace output
+  `.d1/runlogs/inventory-acquisition-diagnostic-20260618/decrypted_bap.jsonl`.
+- Drove `tools/input_examples/select_titan_inventory_primary.yml` to the
+  inventory hover/open screenshots, then let the keepalive trigger fire.
+- The server built and sent exactly one BAP `0x7b` acquisition push at
+  keepalive `75`, local context `101`, payload len `518`, sha256 prefix
+  `535f8881af86025d`, rewritten live p4 sequence `97`, item key
+  `0x60000019d5b18807`.
+- The client stayed connected after the push, continued sending keepalives, and
+  later emitted normal large `0x0a` generated-completion refresh requests; no
+  immediate `porpoise` or write-side disconnect occurred before manual
+  shutdown.
+- Captured screenshots:
+  `.d1/runlogs/inventory-acquisition-diagnostic-20260618/pre-push.png` and
+  `.d1/runlogs/inventory-acquisition-diagnostic-20260618/post-push.png`.
+
+Interpretation: this is not a solved shimmer/new bit. It gives the next live
+run a safer way to replay the complete captured acquisition/new-item bundle
+without stale p4 sequencing, and the first live run shows that packet is
+accepted without immediate session failure. The positive proof still requires
+isolating which field controls the persistent shimmer/seen presentation.

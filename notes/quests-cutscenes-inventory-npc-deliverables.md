@@ -119,6 +119,13 @@ dated `progress_logs/` entry.
   row or selected ref and only the `0x80aa94a3` record-table parent. This
   strengthens the package-side lead while weakening direct `0x94b7` active-row
   pushes as the next useful path.
+- Current Black Garden package mapping status remains open. Local package
+  string scans resolve readable `The Black Garden` title/description rows, and
+  support row `0x80aa94b7` remains the best package-side lead, but scans across
+  all 22 durable decrypted PS3 captures still find no active selected ref or
+  runtime row for `0x94b7`. No extracted package row currently bridges the
+  Black Garden title/activity/support anchors to the observed active
+  quest-support parent `0x80aa9895`.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime
@@ -195,6 +202,20 @@ dated `progress_logs/` entry.
   `0x0194` requests. This is a clean negative for already-visible primary-slot
   hover/open as a key-bearing item action, but not a shimmer-clear proof
   because the target item was not newly acquired/unseen.
+- Added a narrow, disabled-by-default server push mode
+  `-bap-push-mode inventory-acquisition-diagnostic`. It replays the captured
+  Sterling Treasure acquisition bundle from `20260616-161919` context `755`
+  (`0xeb4b8439` selected child plus `0x0eb6ac38` runtime item
+  `0x60000019d5b18807`) while rewriting the p4 parent sequence from the live
+  session. This gives the next UI run a state-coherent "new item received"
+  packet without claiming the persistent shimmer/seen bit is known.
+- Live run `.d1/runlogs/inventory-acquisition-diagnostic-20260618/` sent that
+  acquisition packet at keepalive `75` on the encrypted path. The server
+  logged one BAP `0x7b` push, local context `101`, payload len `518`,
+  sha256 prefix `535f8881af86025d`, rewritten p4 sequence `97`, and the client
+  continued sending keepalives/generated refreshes until manual shutdown. This
+  proves the state-coherent acquisition bundle is accepted, but still does not
+  identify or toggle the persistent shimmer/seen bit.
 - Inventory selected-summary scanning now shows where `0x0193` equip/apply
   responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
   `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds

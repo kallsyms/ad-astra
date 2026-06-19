@@ -1,0 +1,107 @@
+package bap
+
+import (
+	"encoding/hex"
+	"fmt"
+)
+
+const (
+	inventoryAcquisitionDiagnosticPushMode = "inventory-acquisition-diagnostic"
+
+	// Captured from captures/ps3/traffic/20260616-161919 at 17:18:14.978,
+	// BAP 0x7b context 755. This is the third Sterling Treasure item grant.
+	inventoryAcquisitionCapturedContext  = 755
+	inventoryAcquisitionCapturedSequence = 0x18b
+	inventoryAcquisitionFallbackSequence = inventoryAcquisitionCapturedSequence
+	inventoryAcquisitionItemKey          = 0x60000019d5b18807
+	inventoryAcquisitionItemKind         = 0x954b
+	inventoryAcquisitionSelectedSlot     = 59
+	inventoryAcquisitionSelectedCount    = 112
+	inventoryAcquisitionSelectedMeta2    = 1
+	inventoryAcquisitionSelectedMeta3    = 109
+	inventoryAcquisitionSelectedBodyLen  = 0x132
+	inventoryAcquisitionItemBodyLen      = 0x9b
+
+	inventoryAcquisitionCapturedPayloadHex = "" +
+		"00000001000000044000000007bad13f0000018b0000000002" +
+		"eb4b8439200000000ef35ec800000132" +
+		"1c00000384000180000003c0000037819623600000007000000dc0000000" +
+		"00000000002fffec00000006000000000000000000000000000000000000" +
+		"00000000000000000006552ec0000033ab63100f80000001c00000368000" +
+		"000000000000000000000000000000000000000000000000000000000000" +
+		"000000000000000000000000000000000000000000000000000000000000" +
+		"000000000000000000000000000000000000000000000000000000000000" +
+		"000000000000000000000000000000000000000000000000000000000000" +
+		"000000000000000000000000000000000000000000000000000000000000" +
+		"00000000000000000000038009c024c000003008d8000006da3008f80000" +
+		"06ea300918000006f400000000980001ad2c000065b400000001a8c79f18" +
+		"700000066000" +
+		"0eb6ac3860000019d5b188070000009b" +
+		"b000000cead8c403c0000000000000001e00000003000000518000caa5f8" +
+		"0000000c000000060000000300117f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc2" +
+		"1f4040000000000040400000000000000000000000000000000000000000" +
+		"0000000000000032d0a02020004000100bfffbfffbfffbfffbfffbfffbff" +
+		"fbfffe000000020000000200000002000000020000000200000002000000" +
+		"0200000000"
+)
+
+func inventoryAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
+	sequence := uint32(inventoryAcquisitionFallbackSequence)
+	if state != nil {
+		sequence = state.nextResourceSequence(demoVaultResourceParentType, demoVaultResourceParentKey, inventoryAcquisitionFallbackSequence)
+	}
+	payload, err := inventoryAcquisitionDiagnosticPayload(sequence)
+	if err != nil {
+		return nil, err
+	}
+	return []appPush{{bapID: 0x7b, payload: payload}}, nil
+}
+
+func inventoryAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
+	payload, err := hex.DecodeString(inventoryAcquisitionCapturedPayloadHex)
+	if err != nil {
+		return nil, fmt.Errorf("decode inventory acquisition diagnostic payload: %w", err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, fmt.Errorf("parse inventory acquisition diagnostic payload: %w", err)
+	}
+	if err := validateInventoryAcquisitionDiagnosticList(list); err != nil {
+		return nil, err
+	}
+	list.Parents[0].Sequence = sequence
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return nil, fmt.Errorf("marshal inventory acquisition diagnostic payload: %w", err)
+	}
+	return out, nil
+}
+
+func validateInventoryAcquisitionDiagnosticList(list ResourceList) error {
+	if len(list.Parents) != 1 {
+		return fmt.Errorf("inventory acquisition diagnostic parent count = %d, want 1", len(list.Parents))
+	}
+	parent := list.Parents[0]
+	if parent.Type != demoVaultResourceParentType || parent.Key != demoVaultResourceParentKey {
+		return fmt.Errorf("inventory acquisition diagnostic parent = type %#x key %#x, want type %#x key %#x",
+			parent.Type, parent.Key, uint32(demoVaultResourceParentType), uint64(demoVaultResourceParentKey))
+	}
+	if parent.Sequence != inventoryAcquisitionCapturedSequence {
+		return fmt.Errorf("inventory acquisition diagnostic captured sequence = %#x, want %#x",
+			parent.Sequence, uint32(inventoryAcquisitionCapturedSequence))
+	}
+	if len(parent.Children) != 2 {
+		return fmt.Errorf("inventory acquisition diagnostic child count = %d, want 2", len(parent.Children))
+	}
+	selected := parent.Children[0]
+	if selected.Token != demoVaultSelectedToken || selected.Key != demoVaultCapturedWeaponSelectedChildKey || len(selected.Body) != inventoryAcquisitionSelectedBodyLen {
+		return fmt.Errorf("inventory acquisition diagnostic selected child = token %#x key %#x len %#x, want token %#x key %#x len %#x",
+			selected.Token, selected.Key, len(selected.Body), uint32(demoVaultSelectedToken), uint64(demoVaultCapturedWeaponSelectedChildKey), inventoryAcquisitionSelectedBodyLen)
+	}
+	item := parent.Children[1]
+	if item.Token != demoVaultItemToken || item.Key != inventoryAcquisitionItemKey || len(item.Body) != inventoryAcquisitionItemBodyLen {
+		return fmt.Errorf("inventory acquisition diagnostic item child = token %#x key %#x len %#x, want token %#x key %#x len %#x",
+			item.Token, item.Key, len(item.Body), uint32(demoVaultItemToken), uint64(inventoryAcquisitionItemKey), inventoryAcquisitionItemBodyLen)
+	}
+	return nil
+}

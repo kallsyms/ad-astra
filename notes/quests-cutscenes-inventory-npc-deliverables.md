@@ -300,6 +300,16 @@ dated `progress_logs/` entry.
   `0x80a5f178` currently identifies package investment/definition rows for
   quests, not the selected-character active quest runtime IDs the server must
   emit.
+- The direct low-word `0x94b7` candidate is now known to collide with active
+  item-kind resolution. `tools/item_kind_catalog.py --lookup-compact-kind
+  0x94b7` resolves it through the active `0x80a5f178` kind table to
+  `0x80a625ef/ref=0x80801806` with public hash `0x4b7a2b71`. Extracting and
+  decoding that row identifies it as a `D1 InventoryItemDefinition`-shaped
+  row, not a selected-character quest runtime row. This explains why live
+  `0x94b7` Quest UI probes can render item-like/Jade Rabbit content and
+  further rules out repeating direct `0x94b7/0x188f` pushes as Black Garden
+  proof; keep `0x80aa94b7` only as package-side support evidence until a
+  materialization bridge or active Black Garden capture is found.
 - A package-wide Docker/Oodle scan corrects the scope of that exclusivity:
   fixed-slot `0x01da` support rows are not globally unique. Across the merged
   package view, `ref=0x80801b4c`, size-`0x25a` rows with paired `+0x0c/+0x70`

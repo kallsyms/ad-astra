@@ -4444,3 +4444,64 @@ parent group with observed active quest runtime controls
 `0x98b5/0x98ba/0x9775/0x98c1/0x98f3/0x972c/0x9887`. This closes the current
 "same parent group as an active quest control" route for the saved extracts;
 it does not solve the missing active Black Garden runtime ID.
+
+## Addendum: `0x94b7` Active Item-Kind Collision
+
+Checked the direct low-word Black Garden candidate against the active item-kind
+table:
+
+```sh
+python3 tools/item_kind_catalog.py \
+  --lookup-compact-kind 0x94b7 \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin
+```
+
+Result:
+
+```text
+compact_kind=0x94b7
+schema_decoded_package_entry_value=0x14b7
+candidate_globals_tag=0x80aa94b7
+candidate_globals_package=0x0154
+candidate_globals_entry_index=0x14b7
+kind_table_hits=1
+  row_offset=0xf8b4 row_base=0x4 decoded_index=0x14b7
+  compact_kind_raw=0x94b7 public_hash=0x4b7a2b71 row_tag=0x80a625ef
+observed_runtime_keys=0 captures=0
+```
+
+Extracted the resolved row with `tag_meta`:
+
+```text
+ps3_investment_globals_0131_5.pkg 305:05ef tag=0x80a625ef ref=0x80801806 type=0x10 subtype=0x00 block=62 offset=0x20270 size=0x152/338
+  referenced-by count=0
+  extracted 338 bytes to /repo/.d1/quest-analysis/item-kind-94b7/80a625ef_ref-80801806_type-10_subtype-00.bin
+```
+
+Then decoded it with the quest-definition helper:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/item-kind-94b7 \
+  --tag 0x80a625ef --dedupe-tags \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic
+```
+
+Focused output:
+
+```text
+row 0x80a625ef/ref=0x80801806(D1 InventoryItemDefinition/06188080) len=0x152
+  shape_or_size_00=0x00000152(matches_len) hash_or_id_30=0x4b7a2b71 hash_or_id_34=0x811c9dc5 word70=0xb2084c93
+  active_kind_table=raw_kind=0x94b7:decoded=0x14b7:public_hash=0x4b7a2b71:offset=0xf8b4:selected_refs=0:runtime_rows=0
+```
+
+Interpretation: low-word `0x94b7` is not a clean active-quest selector. It is
+a real active item-kind-table entry resolving to an
+`InventoryItemDefinition`-shaped row (`0x80a625ef`) with public hash
+`0x4b7a2b71`. That collision explains why live `0x94b7` Quest UI probes can
+materialize item-like/Jade Rabbit content and further weakens the direct
+`0x94b7/0x188f` and `0x94b7/0x188b` push route. Keep
+`0x80aa94b7/ref=0x80801b4c` as package-side Black Garden support evidence,
+but do not treat raw `0x94b7` as the selected-character Black Garden runtime
+kind without a materialization bridge or an active Black Garden capture.

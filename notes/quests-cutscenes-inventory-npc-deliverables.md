@@ -260,6 +260,17 @@ dated `progress_logs/` entry.
   on the character/loadout screen. Treat this as a negative for the isolated
   `meta=1,109,- -> 1,109,0` follow-up as a visible loadout shimmer toggle; the
   persistent inventory new/shimmer bit remains unidentified.
+- Added `-bap-push-mode inventory-gear-acquisition-diagnostic` for the
+  captured gear grant from `20260616-161919` context `733`: selected slot
+  `44`, compact kind `0x8145`, runtime key `0x60000019d5aac2d8`, metadata
+  `1,98,-`, plus its `0x0eb6ac38` runtime item child. Live run
+  `.d1/runlogs/inventory-gear-acquisition-trigger10-20260619/` proves the
+  packet is accepted when fired at `post-keepalive-10`: the server emitted one
+  BAP `0x7b`, payload len `437`, sha256 prefix `0050e05fdc396caf`, and the
+  client continued through keepalives `11..19` plus a later `0x02be` refresh.
+  The saved screenshots show only the character/loadout screen, not the
+  carried-item list, so this is packet-admission/stability evidence rather
+  than a visible new/shimmer proof.
 - Inventory selected-summary scanning now shows where `0x0193` equip/apply
   responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
   `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds

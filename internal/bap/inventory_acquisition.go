@@ -8,6 +8,7 @@ import (
 const (
 	inventoryAcquisitionDiagnosticPushMode      = "inventory-acquisition-diagnostic"
 	inventoryAcquisitionMeta3DiagnosticPushMode = "inventory-acquisition-meta3-diagnostic"
+	inventoryGearAcquisitionDiagnosticPushMode  = "inventory-gear-acquisition-diagnostic"
 
 	// Captured from captures/ps3/traffic/20260616-161919 at 17:18:14.978,
 	// BAP 0x7b context 755. This is the third Sterling Treasure item grant.
@@ -23,6 +24,20 @@ const (
 	inventoryAcquisitionSelectedMeta4    = 0
 	inventoryAcquisitionSelectedBodyLen  = 0x132
 	inventoryAcquisitionItemBodyLen      = 0x9b
+
+	// Captured from captures/ps3/traffic/20260616-161919 at 17:15:57.905,
+	// BAP 0x7b context 733. This is a gear grant later targeted by 0x0193.
+	inventoryGearAcquisitionCapturedContext  = 733
+	inventoryGearAcquisitionCapturedSequence = 0x17a
+	inventoryGearAcquisitionFallbackSequence = inventoryGearAcquisitionCapturedSequence
+	inventoryGearAcquisitionItemKey          = 0x60000019d5aac2d8
+	inventoryGearAcquisitionItemKind         = 0x8145
+	inventoryGearAcquisitionSelectedSlot     = 44
+	inventoryGearAcquisitionSelectedCount    = 99
+	inventoryGearAcquisitionSelectedMeta2    = 1
+	inventoryGearAcquisitionSelectedMeta3    = 98
+	inventoryGearAcquisitionItemBodyLen      = 0x9b
+	inventoryRuntimeItemKeyBit               = 0x1
 
 	inventoryAcquisitionCapturedPayloadHex = "" +
 		"00000001000000044000000007bad13f0000018b0000000002" +
@@ -45,6 +60,13 @@ const (
 		"0000000000000032d0a02020004000100bfffbfffbfffbfffbfffbfffbff" +
 		"fbfffe000000020000000200000002000000020000000200000002000000" +
 		"0200000000"
+
+	inventoryGearAcquisitionItemBodyHex = "" +
+		"b000000cead5616c40000000000000001e00000017000000058000c0a2f800" +
+		"00000c0000000600000003000f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc01340" +
+		"00808000000000000000000000000000000000000000000000000000000000" +
+		"000000002bc0168000000000100bfffbfffbfffbfffbfffbfffbfffbfffe00" +
+		"00000200000002000000020000000200000002000000020000000200000000"
 )
 
 func inventoryAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
@@ -72,11 +94,27 @@ func inventoryAcquisitionMeta3DiagnosticPushes(state *bapConnState) ([]appPush, 
 	}, nil
 }
 
+func inventoryGearAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
+	sequence := inventoryGearAcquisitionNextSequence(state)
+	payload, err := inventoryGearAcquisitionDiagnosticPayload(sequence)
+	if err != nil {
+		return nil, err
+	}
+	return []appPush{{bapID: 0x7b, payload: payload}}, nil
+}
+
 func inventoryAcquisitionNextSequence(state *bapConnState) uint32 {
 	if state != nil {
 		return state.nextResourceSequence(demoVaultResourceParentType, demoVaultResourceParentKey, inventoryAcquisitionFallbackSequence)
 	}
 	return uint32(inventoryAcquisitionFallbackSequence)
+}
+
+func inventoryGearAcquisitionNextSequence(state *bapConnState) uint32 {
+	if state != nil {
+		return state.nextResourceSequence(demoVaultResourceParentType, demoVaultResourceParentKey, inventoryGearAcquisitionFallbackSequence)
+	}
+	return uint32(inventoryGearAcquisitionFallbackSequence)
 }
 
 func inventoryAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
@@ -106,6 +144,63 @@ func inventoryAcquisitionMeta3Payload(sequence uint32) ([]byte, error) {
 		int32Value(inventoryAcquisitionSelectedMeta3),
 		&meta3,
 	})
+}
+
+func inventoryGearAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
+	selectedBody, err := inventoryGearAcquisitionSelectedBody()
+	if err != nil {
+		return nil, err
+	}
+	itemBody, err := inventoryGearAcquisitionItemBody()
+	if err != nil {
+		return nil, err
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type:     demoVaultResourceParentType,
+		Key:      demoVaultResourceParentKey,
+		Sequence: sequence,
+		Flags:    0,
+		Children: []ResourceChild{{
+			Token: demoVaultSelectedToken,
+			Key:   demoVaultCapturedWeaponSelectedChildKey,
+			Body:  selectedBody,
+		}, {
+			Token: demoVaultItemToken,
+			Key:   inventoryGearAcquisitionItemKey,
+			Body:  itemBody,
+		}},
+	}}}
+	return list.MarshalPayload()
+}
+
+func inventoryGearAcquisitionSelectedBody() ([]byte, error) {
+	kind := uint16(inventoryGearAcquisitionItemKind)
+	key := uint64(inventoryGearAcquisitionItemKey)
+	meta2 := int32(inventoryGearAcquisitionSelectedMeta2)
+	meta3 := int32(inventoryGearAcquisitionSelectedMeta3)
+	return selectedReferenceDeltaBody(inventoryGearAcquisitionSelectedCount, []selectedReferenceEntry{{
+		Slot: inventoryGearAcquisitionSelectedSlot,
+		Kind: &kind,
+		Key:  &key,
+		Meta: [3]*int32{&meta2, &meta3, nil},
+	}})
+}
+
+func inventoryGearAcquisitionItemBody() ([]byte, error) {
+	body, err := hex.DecodeString(inventoryGearAcquisitionItemBodyHex)
+	if err != nil {
+		return nil, fmt.Errorf("decode inventory gear acquisition item body: %w", err)
+	}
+	if len(body) != inventoryGearAcquisitionItemBodyLen {
+		return nil, fmt.Errorf("inventory gear acquisition item body len = %#x, want %#x", len(body), inventoryGearAcquisitionItemBodyLen)
+	}
+	if got := readMSBUintBits(body, inventoryRuntimeItemKeyBit, 64); got != inventoryGearAcquisitionItemKey {
+		return nil, fmt.Errorf("inventory gear acquisition item key = %#x, want %#x", got, uint64(inventoryGearAcquisitionItemKey))
+	}
+	if got := readMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); got != inventoryGearAcquisitionItemKind {
+		return nil, fmt.Errorf("inventory gear acquisition item kind = %#x, want %#x", got, uint16(inventoryGearAcquisitionItemKind))
+	}
+	return body, nil
 }
 
 func inventoryAcquisitionSelectedDeltaPayload(sequence uint32, slot59Meta [3]*int32) ([]byte, error) {

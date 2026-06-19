@@ -2018,6 +2018,31 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 		state.pushSent = true
 		return
 	}
+	if mode == inventoryGearAcquisitionDiagnosticPushMode {
+		pushes, err := inventoryGearAcquisitionDiagnosticPushes(state)
+		if err != nil {
+			slog.Warn("bap inventory gear acquisition diagnostic push build failed", "remote", remote, "err", err)
+			state.pushSent = true
+			return
+		}
+		slog.Info("bap inventory gear acquisition diagnostic push plan built",
+			"remote", remote,
+			"mode", mode,
+			"trigger", triggerName,
+			"push_count", len(pushes),
+			"plan", describePushes(pushes),
+			"payloads", describePushPayloads(pushes),
+			"captured_context", inventoryGearAcquisitionCapturedContext,
+			"captured_sequence", inventoryGearAcquisitionCapturedSequence,
+			"item_key", fmt.Sprintf("0x%016x", uint64(inventoryGearAcquisitionItemKey)),
+		)
+		if !s.writePushes(conn, remote, state, mode, triggerName, pushes) {
+			state.pushSent = true
+			return
+		}
+		state.pushSent = true
+		return
+	}
 	if pushes, planName, handled := triggerSpecificPushes(mode, triggerName); handled {
 		if len(pushes) == 0 {
 			slog.Warn("bap trigger-specific push skipped", "remote", remote, "mode", mode, "trigger", triggerName, "plan", planName)
@@ -2781,6 +2806,9 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	}
 	if mode == inventoryAcquisitionMeta3DiagnosticPushMode {
 		return inventoryAcquisitionMeta3DiagnosticPushes(nil)
+	}
+	if mode == inventoryGearAcquisitionDiagnosticPushMode {
+		return inventoryGearAcquisitionDiagnosticPushes(nil)
 	}
 	if key, ok, err := parseStage20ParamKeyField3EarlyMode(mode); ok || err != nil {
 		if err != nil {

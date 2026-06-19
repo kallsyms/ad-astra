@@ -1546,3 +1546,72 @@ not emit a key-bearing seen-clear request in this run, and does not change the
 stable generated `0x02be` refresh body. This is a fresh negative for
 hover-driven packet clearing, not a positive identification of the persistent
 new/shimmer/seen field.
+
+## Addendum: Gear Acquisition Packet-Admission Proof
+
+Added a second narrow acquisition push mode:
+`inventory-gear-acquisition-diagnostic`. It reconstructs the captured gear
+grant from `captures/ps3/traffic/20260616-161919`, BAP `0x7b` context `733`
+at `17:15:57.905`, using live p4 sequencing:
+
+```text
+selected slot=44 kind=0x8145 key=0x60000019d5aac2d8 meta=1,98,-
+runtime item child token=0x0eb6ac38 key=0x60000019d5aac2d8 len=0x9b
+```
+
+Static lookup through the active `0x80a5f178` kind table maps raw compact kind
+`0x8145` to decoded index `0x0145`, public hash `0xc19e7409`, and investment
+row `0x80a60882`; the readable item label is not resolved yet.
+
+The first live attempt used `post-keepalive-20` and did not fire before the
+session was stopped, so it is not evidence. The valid follow-up used:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/inventory-gear-acquisition-trigger10-20260619 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture titan-light8 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --bap-push-mode inventory-gear-acquisition-diagnostic \
+  --bap-push-trigger post-keepalive-10
+```
+
+Input flow:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_primary.yml \
+  --output-dir .d1/runlogs/inventory-gear-acquisition-trigger10-20260619/flow
+```
+
+Result:
+
+- The flow completed with status `ok`.
+- The push fired at keepalive `10`. Server log lines `142..145` show one
+  BAP `0x7b` push, payload len `437`, sha256 prefix `0050e05fdc396caf`,
+  captured context `733`, captured sequence `378`, and item key
+  `0x60000019d5aac2d8`.
+- The client continued after the push through keepalives `11..19`, sent a
+  later generated `0x02be` refresh at context `43`, and then disconnected only
+  after the scripted flow ended and the run was stopped.
+- Session summary records
+  `pushes_sent="#1:bap=0x7b(record-list)/len=437"`.
+- Screenshots
+  `.d1/runlogs/inventory-gear-acquisition-trigger10-20260619/flow/017-screenshot.png`
+  and `flow/024-screenshot.png` show the character/loadout screen. They do
+  not expose the carried-item list for slot `44`, so this run is packet
+  admission/stability proof, not visible shimmer proof.
+
+Interpretation: the gear acquisition bundle is accepted when fired early
+enough, and `post-keepalive-10` is the reliable trigger for this flow. This
+does not identify or toggle the persistent inventory new/shimmer bit.

@@ -792,6 +792,15 @@ dated `progress_logs/` entry.
   observed active support tags. This strengthens the current negative that the
   missing Black Garden runtime identity is not one more exact 32-bit package
   reference away in the extracted corpus.
+- A wider recheck over 1,274 extracted rows under `.d1/quest-analysis`,
+  `.d1/runlogs/black-garden-jade-package-20260618`, and
+  `.d1/runlogs/destination-unlock` produced the same split. The scan found
+  Black Garden title/family rows, the `0x80aa94b7` support lead, and active
+  `0x80aa9895 -> 0x80aa98f3` parent evidence, but no row containing a credible
+  exact bridge between those groups. Extra `0x01da` hits such as
+  `0x80aa8e07`, `0x80d001d8`, and `0x80d001da` remain package
+  activity/support-family evidence, not observed active quest runtime
+  selectors.
 - A follow-up aligned 16-bit package scan also failed to produce a credible
   bridge. The only apparent active/Black Garden overlap worth inspecting was
   row `0x80a5fa9a/ref=0x8080189f`, but the surrounding words show `0x01da`

@@ -1918,3 +1918,43 @@ class can contain real runtime compact kinds (`0x954b`/`0x954f`), but the
 Black Garden `0x94b7` record group still has no durable BAP materialization.
 This keeps `0x94b7` as a package-side materialization-path clue, not a
 completed active-quest runtime selector.
+
+## Addendum: Workspace-Wide Black Garden Anchor Recheck
+
+Re-ran a broader exact-reference scan over the extracted package workspace to
+make sure the current negative was not an artifact of using only the smaller
+destination-unlock row corpus:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/quest-analysis \
+  .d1/runlogs/black-garden-jade-package-20260618 \
+  .d1/runlogs/destination-unlock \
+  --target 0x000001da --target 0x01da0000 \
+  --target 0x80a616cb --target 0x55f93db5 \
+  --target 0x679f807e --target 0x8639835c \
+  --target 0x80d00005 --target 0x80d000a4 \
+  --target 0x80aa94b7 --target 0x80aa9895 \
+  --target 0x80aa98f3 --max-offsets 4
+```
+
+Result: `scanned_files=1274`, `targets=11`, `hit_files=57`.
+
+The hits still split by role:
+
+- Black Garden title/family rows:
+  `0x80a616cb`, `0x80a5e1b5`, `0x80a61334`, `0x80a61346`,
+  `0x80a61769`, and related `0x80803484` title rows.
+- Black Garden package-support lead:
+  `0x80aa94b7/ref=0x80801b4c`, with `0x000001da` at offsets `0x0c`
+  and `0x70`, and parent-table refs from `0x80aa94a3`.
+- Observed active support path:
+  `0x80aa9895/ref=0x80801b37`, carrying `0x80aa98f3` at offset
+  `0x1b8`.
+
+No scanned row contains a credible exact bridge between the Black Garden
+title/activity/support anchors and the observed active support parent
+`0x80aa9895` or active runtime tag `0x80aa98f3`. The broader rows with
+`0x01da` hits, such as `0x80aa8e07`, `0x80d001d8`, and `0x80d001da`, remain
+activity/support-family evidence rather than observed selected-character
+runtime selectors.

@@ -1807,3 +1807,47 @@ Current interpretation: the primary capture has compact-kind client reports
 after Sterling acquisition, but still no item-instance key-bearing packet and
 no later selected-reference/runtime-row mutation that would isolate a
 persistent shimmer clear. The shimmer/new positive remains unresolved.
+
+## Addendum: Non-BAP Surface Check For Sterling Seen State
+
+Rechecked the other durable artifacts in the primary Sterling capture before
+continuing to treat BAP as the only useful protocol surface for item-seen state.
+
+Commands:
+
+```sh
+wc -l \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_demonware210.jsonl \
+  captures/ps3/traffic/20260616-161919/https_chunks.jsonl \
+  captures/ps3/traffic/20260616-161919/https_flows.jsonl \
+  captures/ps3/traffic/20260616-161919/dns.jsonl \
+  captures/ps3/traffic/20260616-161919/LOG
+rg -n "d5b180f4|d5a3ede0|d5b18807|954f|954b|Sterling|hover|seen|equip|equipped|inspect|item" \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_demonware210.jsonl \
+  captures/ps3/traffic/20260616-161919/https_chunks.jsonl \
+  captures/ps3/traffic/20260616-161919/https_flows.jsonl \
+  captures/ps3/traffic/20260616-161919/dns.jsonl \
+  captures/ps3/traffic/20260616-161919/LOG
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:17:40 --end 17:18:40 \
+  --only-created-with-selected-entry \
+  --summary --scan-client-key-payloads --scan-client-kind-incidents \
+  --client-kind-window-seconds 90
+```
+
+Result:
+
+- `decrypted_demonware210.jsonl` has zero lines.
+- HTTPS has one SignOn flow/two chunks from `16:20:01`, before gameplay and
+  unrelated to Sterling/inventory seen state.
+- Only the human `LOG` mentions Sterling or equip text outside BAP.
+- The BAP lifecycle rerun still shows the three Sterling creations at
+  `17:17:50.153`, `17:18:07.501`, and `17:18:14.978` with zero
+  client-to-server runtime-key hits and only the selected-account kind-`0x12`
+  compact-kind incidents.
+
+Current interpretation: this specific capture does not hide a decrypted
+Demonware/HTTPS item-seen request. For Sterling, the unresolved seen/shimmer
+state must be local client state, BAP state already inspected, or a server
+field that is not exercised by this run.

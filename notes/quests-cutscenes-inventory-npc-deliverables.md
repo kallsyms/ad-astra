@@ -308,6 +308,11 @@ dated `progress_logs/` entry.
   These packets do not carry the Sterling runtime keys, and duplicate same-kind
   rows share the `0x954b` hit, so they are acquisition/report evidence rather
   than per-item hover/equip/seen-clear proof.
+- Non-BAP surfaces in the primary Sterling capture do not add an item-seen
+  path: `decrypted_demonware210.jsonl` is empty, HTTPS contains only the
+  SignOn/content bootstrap, and targeted searches for the Sterling runtime keys
+  and compact kinds outside BAP find no payload hits. The remaining observable
+  protocol evidence for that run is the BAP lifecycle above.
 - The post-Sterling window in `20260616-161919` has now been rechecked without
   assuming the three new runtime keys are enough to prove seen-clear behavior.
   The run log records the Sterling use at `17:17:50` and Moon launch at

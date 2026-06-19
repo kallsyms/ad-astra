@@ -229,6 +229,19 @@ dated `progress_logs/` entry.
   sha256 prefix `535f8881af86025d`, item key `0x60000019d5b18807`, local seq
   `41`. This is a live UI proof for server-driven item acquisition/new-item
   admission, not yet proof of the persistent shimmer/seen bit.
+- Live run `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/`
+  repeated the accepted acquisition while already on the inventory tab, then
+  hovered the newly inserted fifth Materials stack. Clean screenshot
+  `inventory-hover-new-material.png` shows the `YELLOW CHROMA` tooltip for
+  item key `0x60000019d5b18807`. Server log lines `182..183` record the exact
+  emitted BAP `0x7b`: payload len `518`, sha256 prefix
+  `535f8881af86025d`, captured context `755`, captured sequence `395`, local
+  seq `41`. After the hover, the client sent only keepalives and periodic
+  generated-completion refreshes; no request contained the new item key, no
+  `0x0193`/`0x0194`/similar item action appeared, and the stable post-hover
+  `0x02be` request body was unchanged. This rules out hover over this newly
+  acquired material as a packet-emitted seen clear, but still does not identify
+  the persistent shimmer/seen bit.
 - Added `-bap-push-mode inventory-acquisition-meta3-diagnostic` as the next
   field-level live probe for the optional third selected-reference metadata
   hypothesis. It emits the accepted Sterling acquisition bundle, then emits a
@@ -1208,6 +1221,14 @@ dated `progress_logs/` entry.
   shape is accepted with live p4 sequencing, but the visible loadout UI did not
   change after the push. This weakens the optional-third-metadata hypothesis
   for visible loadout shimmer and keeps the inventory proof open.
+- A follow-up live hover probe on the actually newly inserted Materials stack
+  is also negative for packet-emitted seen clear. Run
+  `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/` shows
+  `YELLOW CHROMA` hovering in `inventory-hover-new-material.png`; after that
+  hover, generated requests stayed on normal refresh tokens and no plaintext
+  request carried `0x60000019d5b18807`. The repeated post-hover `0x02be`
+  bodies were stable, so any UI-local hover state did not surface as a
+  key-bearing BAP action or a changed generated refresh body in this run.
 - The concise repro command for the key inventory window is:
   `tools/analyze_inventory_lifecycle.py ... --kind-max 0x95ff --start 17:15:30
   --end 17:18:20 --only-created-with-selected-entry --summary

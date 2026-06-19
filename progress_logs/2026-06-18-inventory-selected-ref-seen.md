@@ -1459,3 +1459,90 @@ state-coherent Sterling acquisition bundle and cause the inventory page to
 admit a new material item. It still does not identify the persistent
 new/shimmer/seen bit. The visible change is item acquisition/count admission,
 not a demonstrated toggle between unseen and seen states for an existing item.
+
+## Addendum: Fresh Material Hover Negative
+
+Ran a follow-up live probe to hover the newly admitted material stack after the
+accepted Sterling acquisition bundle, using the deterministic inventory-tab
+flow:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_tab.yml \
+  --output-dir .d1/runlogs/inventory-acquisition-hover-new-material-20260619/flow
+```
+
+Server wrapper:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/inventory-acquisition-hover-new-material-20260619 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture titan-light8 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --bap-push-mode inventory-acquisition-diagnostic \
+  --bap-push-trigger post-keepalive-20
+```
+
+Result:
+
+- The flow completed with status `ok` and reached the inventory tab before the
+  push.
+- The push fired at keepalive `20`. Server log lines `182..183` record the
+  built and sent BAP `0x7b` record-list push: payload len `518`, sha256 prefix
+  `535f8881af86025d`, captured context `755`, captured sequence `395`, item
+  key `0x60000019d5b18807`, local sequence `41`.
+- Pre-push screenshot
+  `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/inventory-before-acquisition-push.png`
+  shows the inventory page before the extra material stack.
+- Post-push screenshot
+  `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/inventory-after-acquisition-push-before-hover.png`
+  shows Materials `5/20` with the fifth stack inserted.
+- Hover screenshot
+  `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/inventory-hover-new-material.png`
+  shows the fifth stack hovered with the `YELLOW CHROMA` tooltip and stack
+  count `3`.
+- After the hover, the client stayed connected until manual shutdown. RPCS3
+  and the wrapper were stopped cleanly.
+
+Parsed every client `generated-completion-request` in the server log. None
+contained the newly acquired item key:
+
+```text
+18:59:07 ctx=4 token=0x01f7 len=47 keyhit=false
+18:59:07 ctx=5 token=0x00ce len=11 keyhit=false
+18:59:41 ctx=15 token=0x01f8 len=11 keyhit=false
+18:59:43 ctx=16 token=0x02be len=2403 keyhit=false
+18:59:44 ctx=17 token=0x00cd len=3 keyhit=false
+18:59:48 ctx=22 token=0x02be len=2403 keyhit=false
+18:59:53 ctx=25 token=0x0068 len=3 keyhit=false
+19:00:40 ctx=36 token=0x02be len=2403 keyhit=false
+19:01:28 ctx=46 token=0x02be len=2403 keyhit=false
+19:02:17 ctx=56 token=0x02be len=2403 keyhit=false
+19:03:17 ctx=68 token=0x02be len=2403 keyhit=false
+19:04:07 ctx=78 token=0x02be len=2403 keyhit=false
+19:05:00 ctx=89 token=0x02be len=2403 keyhit=false
+```
+
+The post-acquisition/post-hover `0x02be` refresh bodies were stable across the
+hover window. Contexts `46`, `56`, `68`, and `78` all had the same normalized
+body sha256 prefix `d3418326f3a4b608`; context `89` only changed later refresh
+data and still had no key hit. The BAP session summary likewise showed only
+normal keepalives and generated refreshes after the push, with no
+`0x0193`/`0x0194` item action for `0x60000019d5b18807`.
+
+Interpretation: hover over the newly acquired `YELLOW CHROMA` material does
+not emit a key-bearing seen-clear request in this run, and does not change the
+stable generated `0x02be` refresh body. This is a fresh negative for
+hover-driven packet clearing, not a positive identification of the persistent
+new/shimmer/seen field.

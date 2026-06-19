@@ -2250,6 +2250,15 @@ dated `progress_logs/` entry.
   deliverable offline; the remaining proof must come from a new comparator
   capture, a peer/world-compatible replay, or isolating the first unsent
   84-row lookback boundary row.
+- `tools/analyze_xander_offer_state_delta.py --only-focuses` now keeps that
+  root corpus proof concise by suppressing zero-match captures. Re-running it
+  over `captures/ps3/traffic` still emits exactly one focus: the
+  `20260616-161919` `17:13:04.286` client `0x15/c802` selector, immediate
+  `17:13:04.261` kind-`0x05` predecessor (`sha=bedcd8fe`), prior same-class
+  control `17:13:02.061` (`sha=5bca814b`), and following 1701-byte
+  materializer (`sha=8519d66a`). The same-class branch split remains
+  `79542 -> 0x0f poll` versus `79684 -> 0x15/c802`, so this is still an
+  exact offer-path signature, not a visible Tower marker/toggle proof.
 - The server now supports `-bap-push-cadence chunk:<n>` for that split replay:
   each matching trigger sends up to `n` remaining pushes. This provides a
   middle path between the failed all-at-once burst and the too-slow one-row

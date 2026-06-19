@@ -322,6 +322,11 @@ def main() -> int:
         help="list all same-class rows and their next client branch for each focus",
     )
     parser.add_argument(
+        "--only-focuses",
+        action="store_true",
+        help="suppress capture paths that do not contain the target selector focus",
+    )
+    parser.add_argument(
         "--same-class-next-window",
         type=float,
         default=0.5,
@@ -342,11 +347,15 @@ def main() -> int:
     if not jsonl_paths:
         parser.error("provide at least one jsonl path or --traffic-root")
 
-    for path_index, jsonl_path in enumerate(jsonl_paths):
-        if path_index:
-            print()
+    printed_any = False
+    for jsonl_path in jsonl_paths:
         frames = load_frames(jsonl_path)
         focuses = find_focuses(frames, selector_suffix, args)
+        if args.only_focuses and not focuses:
+            continue
+        if printed_any:
+            print()
+        printed_any = True
         print(f"{jsonl_path}: selector_suffix={selector_suffix.hex()} focuses={len(focuses)}")
         for index, focus in enumerate(focuses, 1):
             print()
@@ -366,6 +375,8 @@ def main() -> int:
                     args.same_class_next_window,
                     args.same_class_next_kind,
                 )
+    if args.only_focuses and not printed_any:
+        print(f"no captures contained selector_suffix={selector_suffix.hex()}")
     return 0
 
 

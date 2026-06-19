@@ -241,14 +241,16 @@ python3 tools/analyze_xander_offer_state_delta.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
 ```
 
-Use `--traffic-root captures/ps3/traffic` to confirm whether the Xander
-selector suffix appears anywhere else in the durable corpus. Add
-`--same-class-report` with explicit class offsets to show all same-shape
-predecessor rows and the client branch that follows each one:
+Use `--traffic-root captures/ps3/traffic --only-focuses` to confirm whether
+the Xander selector suffix appears anywhere else in the durable corpus without
+printing every zero-match capture. Add `--same-class-report` with explicit
+class offsets to show all same-shape predecessor rows and the client branch
+that follows each one:
 
 ```sh
 python3 tools/analyze_xander_offer_state_delta.py \
-  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --traffic-root captures/ps3/traffic \
+  --only-focuses \
   --class-word-offset 0x08 --class-word-offset 0x0c \
   --class-word-offset 0x24 \
   --same-class-report --same-class-next-window 0.5

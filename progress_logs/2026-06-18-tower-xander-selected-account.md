@@ -3415,3 +3415,46 @@ but only `79684` directly precedes the long Xander offer selector. The
 late-state field changes `+0x10`, `+0x14`, `+0x28`, `+0x2c`, and tail
 `+0x3c..0x3d` remain the best current reducer from same-class context to the
 final pre-selector state.
+
+## Addendum: Concise Xander Focus Corpus Recheck
+
+Added `--only-focuses` to `tools/analyze_xander_offer_state_delta.py` so root
+corpus scans suppress zero-match captures while preserving the existing focus
+matching logic.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_xander_offer_state_delta.py
+
+python3 tools/analyze_xander_offer_state_delta.py \
+  --traffic-root captures/ps3/traffic \
+  --only-focuses \
+  --same-class-report --same-class-next-window 0.5 \
+  --max-diff-offset 0x50
+
+find captures/ps3/traffic -maxdepth 2 -type f \
+  \( -name LOG -o -name '*.log' -o -name '*.txt' \) -print0 |
+  xargs -0 rg -n "Xander|xander"
+```
+
+Current result:
+
+```text
+captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl: selector_suffix=000000c80200000000000000 focuses=1
+
+request:          17:13:04.286 fo=79687 kind=0x15 suffix=000000c80200000000000000
+previous_state:   17:13:04.261 fo=79684 kind=0x05 len=62 sha=bedcd8fe tail=...029418000347e0
+same_class_control: 17:13:02.061 fo=79542 kind=0x05 len=62 sha=5bca814b tail=...02941800034670
+following_materializer: 17:13:04.448 fo=79696 kind=0x0b len=1701 sha=8519d66a tail=030000000040000811c9dc50
+
+same_class_rows:
+  fo=79542 -> next_client +24.5ms kind=0x0f suffix=00
+  fo=79684 -> next_client +25.2ms kind=0x15 suffix=000000c80200000000000000
+```
+
+The durable LOG search still finds Xander only in
+`captures/ps3/traffic/20260616-161919/LOG` at
+`17:13:12 talk to xander 99-40`. No current durable capture provides a
+no-peer Xander comparator. This keeps the Xander row sequence as a precise
+offline offer-path signature, not a checked visible Tower marker/toggle.

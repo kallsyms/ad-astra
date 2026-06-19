@@ -454,6 +454,19 @@ python3 tools/summarize_selected_refs.py \
   --context 2 --raw-scan-runtime-keys --kind 0x972c
 ```
 
+`tools/compare_selected_ref_windows.py` compares those raw-hit windows between
+two selected-load snapshots. It is useful when checking whether a later quest
+cluster came with nearby raw companion state outside the parsed sparse
+selected-reference entries:
+
+```sh
+python3 tools/compare_selected_ref_windows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --left-label initial --right-label moon \
+  --left-context 2 --right-context 2
+```
+
 `tools/analyze_quest_state_refs.py` is the quest-focused wrapper around the
 selected-ref and runtime-row helpers. It prints full selected-load quest-like
 refs, sparse selected deltas from generated quest/update exchanges, 155-byte

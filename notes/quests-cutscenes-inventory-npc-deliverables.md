@@ -110,6 +110,15 @@ dated `progress_logs/` entry.
   `1,93,-` sparse shape and `1,93,0` full-snapshot shape. The remaining
   candidate gaps are the real Black Garden compact kind/tail, surrounding
   selected-reference cluster/history state, or an active Black Garden capture.
+- Added `tools/compare_selected_ref_windows.py` to compare raw selected-load
+  reference windows when full snapshots leave `root.0.3.1` in the residual
+  body. Comparing initial context `2` to the Moon-unlocked context `2` shows
+  the same raw bit band grows from two quest-like hits in a `0x6c`-byte window
+  to seven hits in a `0xdd`-byte window (`0x98ba`, `0x9775`, `0x98c1`,
+  `0x97c2`, `0x972c`, `0x98f3`, `0x9887`). The full selected bodies have
+  thousands of unrelated byte diffs, so this narrows the missing
+  selected-history question to that raw ref-table window and the real runtime
+  tuple, not a simple top-level `root.0.4/0.5/0.7/0.8` sparse field omission.
 - Added `tools/analyze_quest_support_mapping.py`, which joins selected refs,
   runtime tails, package support child rows, and parent-table membership in one
   table. The focused Black Garden run shows the contrast directly: observed

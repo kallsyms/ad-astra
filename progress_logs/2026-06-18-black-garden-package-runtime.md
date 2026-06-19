@@ -4008,3 +4008,54 @@ support-family row/title-hash co-occurrence bridge for Black Garden. This does
 not prove no materialization bridge exists elsewhere, but it closes the obvious
 "same row or same package as title hash" route for the fixed `0x01da` support
 candidates and the nearby `0x26a` lead.
+
+## Addendum: Raw Selected-Load Quest Window Comparator
+
+Added `tools/compare_selected_ref_windows.py` to compare raw selected-character
+reference windows between two full selected-load snapshots. This is for the
+full-load case where `decode_bap_schema_bits.py` leaves the compact
+`root.0.3.1` reference table in the residual body and
+`tools/summarize_selected_refs.py --raw-scan-runtime-keys` is the reliable
+path.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/compare_selected_ref_windows.py
+
+python3 tools/compare_selected_ref_windows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --left-label initial --right-label moon \
+  --left-context 2 --right-context 2 \
+  --max-diff-spans 8
+```
+
+Focused result:
+
+```text
+initial: ctx=2 seq=0x3 len=20338 raw_hits=2
+  bit=0xc60b byte=0x18c1 kind=0x975b meta=1,31,0
+  bit=0xc6c0 byte=0x18d8 kind=0x9773 meta=1,20,0
+moon: ctx=2 seq=0x1af len=20416 raw_hits=7
+  bit=0xc60b byte=0x18c1 kind=0x98ba meta=1,100,2
+  bit=0xc6c0 byte=0x18d8 kind=0x9775 meta=1,95,0
+  bit=0xc775 byte=0x18ee kind=0x98c1 meta=1,90,0
+  bit=0xc82a byte=0x1905 kind=0x97c2 meta=1,94,0
+  bit=0xc8df byte=0x191b kind=0x972c meta=1,92,0
+  bit=0xc994 byte=0x1932 kind=0x98f3 meta=1,93,0
+  bit=0xca49 byte=0x1949 kind=0x9887 meta=1,99,0
+diff: spans=4157 common_len=20338 right_extra=78
+initial_window: bytes=0x18a1..0x190d len=0x6c
+moon_window: bytes=0x18a1..0x197e len=0xdd
+```
+
+Interpretation: the Moon-unlocked snapshot's high-slot quest cluster lives in
+the same raw bit band as the initial two quest-like refs and expands that local
+window from `0x6c` to `0xdd` bytes. The full selected bodies differ in 4,157
+small byte spans plus a 78-byte longer right tail, so a broad body diff is too
+noisy to identify a simple top-level history field. This narrows the remaining
+Black Garden "selected history" hypothesis: the direct clone attempts are not
+missing an obvious decoded sparse `root.0.4/0.5/0.7/0.8` companion field in
+these full loads; the unresolved state is either the real runtime tuple, raw
+ref-table/window contents, or an active Black Garden capture.

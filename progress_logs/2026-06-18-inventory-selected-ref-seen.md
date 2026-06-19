@@ -1924,3 +1924,61 @@ the item was later equipped/applied, passively carried, or Sterling-created
 with no client key hit. The runtime row body also does not expose a Sterling
 clear field in these captures. This leaves the shimmer positive unresolved
 but removes the strongest remaining selected-reference metadata candidate.
+
+## Addendum: Acquisition History Ring Decode
+
+Decoded the selected-character child with the actual selected key
+`0x200000000ef35ec8` and schema handle `0x80801743`. This was a control for
+the remaining top-level acquisition/history-looking groups in `eb4b8439`.
+
+Commands:
+
+```sh
+python3 tools/decode_bap_schema_bits.py \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --context 753 --context 754 --context 755 \
+  --child-token 0xeb4b8439 --child-key 0x200000000ef35ec8 \
+  --handle 0x80801743 --array-entry-limit 330 | \
+  rg "^==|root\\.0\\.3\\.0|root\\.0\\.3\\.1\\[[0-9]+\\]\\.[0-4]|root\\.0\\.4\\.[0-2]|root\\.0\\.4\\.2\\[[0-9]+\\]\\.[0-4]|root\\.0\\.9\\.[0-7]|root\\.0\\.10\\.0|end_bit"
+
+python3 tools/decode_bap_schema_bits.py \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --context 750 --context 751 \
+  --child-token 0xeb4b8439 --child-key 0x200000000ef35ec8 \
+  --handle 0x80801743 --array-entry-limit 330 | \
+  rg "^==|root\\.0\\.3\\.0|root\\.0\\.3\\.1\\[[0-9]+\\]\\.[0-4]|root\\.0\\.4\\.[0-2]|root\\.0\\.4\\.2\\[[0-9]+\\]\\.[0-4]|root\\.0\\.9\\.[0-7]|root\\.0\\.10\\.0|end_bit"
+
+python3 tools/decode_bap_schema_bits.py \
+  --jsonl captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --context 737 --context 743 \
+  --child-token 0xeb4b8439 --child-key 0x200000000ef35ec8 \
+  --handle 0x80801743 --array-entry-limit 330 | \
+  rg "^==|root\\.0\\.3\\.0|root\\.0\\.3\\.1\\[[0-9]+\\]\\.[0-4]|root\\.0\\.4|root\\.0\\.5|root\\.0\\.7|root\\.0\\.9|root\\.0\\.10|end_bit"
+```
+
+Result:
+
+- Equip/apply contexts `737` and `743` carry no `root.0.4`, `root.0.9`, or
+  `root.0.10`. They move only `root.0.3.1[*].entry.3` for the affected
+  slots and include `root.0.5/root.0.7` summary state.
+- `0x0195` claim contexts `750` and `751` do carry the same
+  `root.0.4/root.0.9/root.0.10` family even though they create no runtime item
+  row. Their `root.0.4.0` values are `15` then `0`, `root.0.4.1` values are
+  `63` then `64`, `root.0.4.2` touches ring entries `14` then `15`, and
+  `root.0.10.0` values are `41` then `42`.
+- Sterling acquisition contexts `753`, `754`, and `755` continue the same
+  event stream: `root.0.4.0` is `3/6/9`, `root.0.4.1` is `67/70/73`,
+  `root.0.4.2` touches ring entries `0..2`, `3..5`, and `6..8`, and
+  `root.0.10.0` is `45/48/51`. The created material rows remain ordinary
+  `root.0.3.1` entries: slots `45`, `58`, and `59` with metadata
+  `1,103,-`, `1,106,-`, and `1,109,-`.
+- The `root.0.9` fields also advance monotonically across claim/acquisition
+  contexts, for example `root.0.9.4` moves from `0x6a31e7a1`/`a2` in the
+  `0x0195` claim pair to `0x6a31e7ae`/`bf`/`c6` in the Sterling triplet.
+
+Interpretation: `root.0.4`, `root.0.9`, and `root.0.10` are acquisition or
+claim history/counter state, not a per-item persistent new/shimmer bit. The
+ring behavior explains why they accompany new-item admission packets and still
+rules them out as a hover/equip seen-clear field. The open shimmer proof still
+needs either a capture with a true hover-only state transition or a live packet
+that visibly toggles the UI.

@@ -340,6 +340,16 @@ dated `progress_logs/` entry.
   `756/759/761/763` have `root.0.3.1` entries `0` and no later key-bearing
   `0x0193`. Treat the Sterling rows as acquisition-only evidence in this
   capture; they do not currently prove a hover/inspect/equip seen-clear path.
+- Full selected-child schema decode with key `0x200000000ef35ec8` and handle
+  `0x80801743` makes the acquisition/history-looking groups less promising as
+  shimmer candidates. `0x0195` claim contexts `750/751` carry the same
+  `root.0.4/root.0.9/root.0.10` group family without creating item rows
+  (`root.0.4.0 = 15 -> 0`, `root.0.4.1 = 63 -> 64`,
+  `root.0.10.0 = 41 -> 42`), while Sterling acquisition contexts
+  `753..755` continue that stream (`root.0.4.0 = 3/6/9`,
+  `root.0.4.1 = 67/70/73`, `root.0.10.0 = 45/48/51`) and touch a
+  16-entry `root.0.4.2` ring. Treat these fields as claim/acquisition history
+  counters, not per-item persistent new/shimmer bits.
 - Xander probing now has a live admission proof for the three-row pre-selector
   state burst (`79358`, `79542`, `79684`). With wrapper-managed RPCS3,
   `--stun-listen-ip 127.0.0.2`, selected-account continuation flags, and
@@ -1275,6 +1285,15 @@ dated `progress_logs/` entry.
   `root.0.5` and `root.0.7` are absent. That makes the
   `root.0.4`/`0.9`/`0.10` bundle an acquisition/claim/history marker, not a
   Sterling-specific shimmer or hover-clear bit.
+- The decoded values make that history-marker interpretation sharper.
+  `0x0195` contexts `750/751` create no runtime item row but update a
+  wraparound-looking `root.0.4.2` ring entry `14 -> 15` with
+  `root.0.4.0 = 15 -> 0`, `root.0.4.1 = 63 -> 64`, and
+  `root.0.10.0 = 41 -> 42`. The three Sterling acquisitions continue the
+  same stream by touching ring entries `0..2`, `3..5`, and `6..8`, with
+  `root.0.4.0 = 3/6/9`, `root.0.4.1 = 67/70/73`, and
+  `root.0.10.0 = 45/48/51`. Because the same fields advance for non-item
+  claim packets, they are not good per-item persistent shimmer bits.
 - Runtime-row controls rule out a simple per-item shimmer bit in
   `0x0eb6ac38` for this capture. The two Sterling-created `0x954b` rows
   `0x60000019d5a3ede0` and `0x60000019d5b18807` decode the same as the

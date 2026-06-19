@@ -1300,6 +1300,18 @@ dated `progress_logs/` entry.
   the active flat-parent band, under `0x80aa94a3/ref=0x80801ab5`
   entity-model context, and still has no observed selected refs or runtime
   rows.
+- `tools/analyze_pkg_support_parent_families.py` now makes that active-band
+  contrast a single reproducible join. With the 1,593 extracted
+  `ref=0x80801b4c` support rows, parent `0x80aa9895/ref=0x80801b37` reports
+  one flat run of 81 children, `54` in family `0x0118` and `27` in family
+  `0x0242`, with `0` hits for Black Garden family `0x01da`; the marked active
+  controls `0x98b5/0x98ba/0x98c1/0x98f3` all live in that run. Parent
+  `0x80aa94a3/ref=0x80801ab5` reports a record group with 17 unique support
+  children and exactly one `0x01da` hit, `0x80aa94b7`, with tail candidate
+  `0x188f`. A broader `--only-target-family` scan over current parent-table
+  extracts also finds only `0x80aa94a3 -> 0x80aa94b7`. This makes the current
+  `0x94b7` path a confirmed package-side/entity-model-side lead outside the
+  active flat parent band, not a working Black Garden active-quest ID.
 - `tools/analyze_pkg_support_parent_tables.py --only-target-hits` now makes the
   parent-table split reproducible over broad extracted-row directories without
   dumping unrelated rows. The focused target scan still finds only the known

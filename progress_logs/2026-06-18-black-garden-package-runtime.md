@@ -4184,3 +4184,58 @@ existing `runtime_kinds=0` and `selected_kinds=0` corpus joins, this keeps
 `0x94b7` as a package-side lead only. The saved scans still do not expose the
 package-to-active-runtime materialization bridge needed to add Black Garden as
 a real active quest.
+
+## Addendum: Parent-Band Support Family Join
+
+Added `tools/analyze_pkg_support_parent_families.py` to join parent-table
+memberships to extracted `ref=0x80801b4c` support child-row family fields. This
+turns the active-band contrast into one reproducible command instead of
+combining parent-table and support-child outputs manually.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_support_parent_families.py
+
+python3 tools/analyze_pkg_support_parent_families.py \
+  --support-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-tag 0x80aa9895 --parent-tag 0x80aa94a3 \
+  --target-family 0x000001da \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x98c1 \
+  --mark-kind 0x98f3 --mark-kind 0x94b7
+
+python3 tools/analyze_pkg_support_parent_families.py \
+  --support-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --target-family 0x000001da --only-target-family
+```
+
+Focused result:
+
+```text
+support_rows=1593 parent_rows=2 target_families=0x000001da
+parent=0x80aa94a3/ref=0x80801ab5(D1 SEntityModel/B51A8080)
+  record_group start=0x100 stride=0x24 unique_children=17 records=60
+  support_rows=17 missing=0 target_family_hits=1 marked_hits=1
+  target_children 0x80aa94b7
+  marked_children 0x80aa94b7
+parent=0x80aa9895/ref=0x80801b37
+  flat_run start=0x80 count=81 first=0x80aa98a5 last=0x80aa98f5
+  unique_children=81 records=81 support_rows=81 missing=0
+  target_family_hits=0 marked_hits=4
+  family_counts 0x00000118/0x00000118:54,0x00000242/0x00000242:27
+  marked_children 0x80aa98b5,0x80aa98ba,0x80aa98c1,0x80aa98f3
+```
+
+The broad target-family scan over both current parent-table directories also
+finds only `0x80aa94a3 -> 0x80aa94b7` for fixed family `0x01da`.
+
+Interpretation: the active flat parent band has no Black Garden-family support
+row. `0x80aa94b7` remains the only current parent-table child with fixed
+`0x01da` family fields, but it sits in `0x80801ab5` entity-model context, not
+in the active `0x80aa9895/ref=0x80801b37` flat run that contains observed
+active quest controls. This strengthens the current negative for direct
+`0x94b7/0x188f` active-quest pushes and does not solve the Black Garden
+runtime identity.

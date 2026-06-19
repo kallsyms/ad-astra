@@ -1500,6 +1500,14 @@ dated `progress_logs/` entry.
   Sterling-created rows have no selected-summary key-table hits. This supports
   interpreting `0x0193` as equip/apply/container state reflected in the
   selected-character summary table, not as a persistent new/shimmer clear.
+- Byte-window extraction around those selected-summary key hits shows a
+  contiguous key table, not an adjacent per-key flag slot. For example, control
+  key `0x60000019d5aac2d8` sits at offset `0xd9` in 388-byte contexts
+  `737/739/741/743` beside other `0x60000019...` keys, and the later full
+  snapshot context `2` carries the same key table around offsets
+  `0x1cf6/0x1d16`. The three Sterling-created keys have no byte-aligned hits
+  in that later full selected-child table. This closes the last current
+  selected-summary candidate as a persistent per-item shimmer/seen bit.
 - Corpus scanning with `tools/find_inventory_seen_candidates.py` extends that
   negative across all durable decrypted BAP captures. The scanner finds 24
   created selected item rows in the `0x8000..0x95ff` item range; 10 later have

@@ -2101,3 +2101,107 @@ tracking/reward/accept moments and its server response is selected-summary
 only. It is not a persistent per-item hover/new/shimmer clear in current
 evidence. The open inventory proof remains unchanged: find the persistent
 new/shimmer field or get a live UI-visible toggle.
+
+## Addendum: Selected-Summary Key Table Windows
+
+Rechecked the remaining 388-byte selected-summary possibility by extracting
+bytes around the created item runtime keys. This was the last plausible
+server-visible place where `0x0193` could have carried a per-key seen flag
+without changing the `root.0.3.1` selected-reference entry or the
+`0x0eb6ac38` runtime item row.
+
+Focused lifecycle command:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --kind-max 0x95ff \
+  --start 17:15:30 --end 17:18:20 \
+  --only-created-with-selected-entry \
+  --summary \
+  --scan-client-key-payloads \
+  --scan-selected-key-payloads
+```
+
+The window still reduces to five item-looking creations:
+
+```text
+17:15:53.769 0x60000019d5b19e20 kind=0x8164 slot=85 create_meta=1,96,- later_meta=1,5,0 action=0x0193
+17:15:57.905 0x60000019d5aac2d8 kind=0x8145 slot=44 create_meta=1,98,- later_meta=1,1,0 action=0x0193
+17:17:50.153 0x60000019d5b180f4 kind=0x954f slot=45 create_meta=1,103,- later_meta=1,103,0 action=-
+17:18:07.501 0x60000019d5a3ede0 kind=0x954b slot=58 create_meta=1,106,- later_meta=1,106,0 action=-
+17:18:14.978 0x60000019d5b18807 kind=0x954b slot=59 create_meta=1,109,- later_meta=1,109,0 action=-
+```
+
+Verbose checks for the two controls:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5aac2d8 \
+  --scan-client-key-payloads \
+  --scan-selected-key-payloads
+
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --key 0x60000019d5b19e20 \
+  --scan-client-key-payloads \
+  --scan-selected-key-payloads
+```
+
+Results:
+
+```text
+0x60000019d5aac2d8:
+  0x0193 17:16:05.619 ctx=1126 p0_len=60 selected_ctx=737 touched=slot43:-,98,- slot44:-,1,-
+  selected_child_key_hits at ctx=737/739/741/743 offset=0xd9 in 388-byte selected summaries
+
+0x60000019d5b19e20:
+  0x0193 17:16:17.014 ctx=1130 p0_len=42 selected_ctx=743 touched=slot84:-,96,- slot85:-,5,-
+  selected_child_key_hit at ctx=743 offset=0xf9 in the same 388-byte selected summary
+```
+
+Raw byte windows around the key hits show a contiguous key table:
+
+```text
+ctx=737 key=0x60000019d5aac2d8 off=0xd9
+  ...000000000000000160000019d42416a960000019d5aac2d860000019d5b19eee60000019d5a3ea3b
+ctx=743 key=0x60000019d5b19e20 off=0xf9
+  ...60000019d5a3ea3b60000019d5b179f960000019d5b19e2060000019d5aa9eee60000019d5b17c05
+```
+
+The later full selected-character snapshot in
+`20260616-172247` context `2` carries the same kind of key table:
+
+```text
+0x60000019d5aac2d8 off=0x1cf6
+  ...cd4960000019d42416a960000019d5aac2d860000019d5aa9d5060000019d5a3ea3b60000019d5b179f9
+0x60000019d5b19e20 off=0x1d16
+  ...60000019d5aa9d5060000019d5a3ea3b60000019d5b179f960000019d5b19e2060000019d5aa9eee...
+```
+
+The three Sterling-created keys have no byte-aligned hits in that later full
+selected-child payload. Combined with the earlier live material-hover negative
+and the corpus `0x0194=0` result, this makes the current inventory conclusion
+stricter:
+
+- no `0x0eb6ac38` runtime-body field differs for the Sterling new material;
+- `root.0.3.1` `entry.2` and optional `entry.4` are not visible
+  server-controlled shimmer toggles in live probes;
+- `0x0193` is equipment/container state, reflected by a selected-summary key
+  table and metadata movement, not a persistent per-item seen clear;
+- no durable capture has a repeated or non-`0x0193` key-bearing seen-clear
+  request, and no durable capture sends the static neighbor `0x0194`;
+- hovering the newly inserted material stack produced no key-bearing BAP
+  action and no changed generated refresh body.
+
+Therefore the server-side persistent inventory shimmer/seen field remains
+unidentified. The only server-driven control proven so far is acquisition/new
+item admission (`Materials 4/20 -> 5/20` with the `YELLOW CHROMA` stack), not a
+visible seen/unseen toggle.

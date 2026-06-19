@@ -1018,6 +1018,9 @@ in that capture.
 `eb4b8439` child payloads for those runtime keys. This is useful for the
 388-byte `0x0193` response summaries, where targeted item keys appear in a
 byte-aligned key table at offsets such as `0xd9`, `0xf9`, and `0x101`.
+Raw byte windows around those hits show contiguous runtime-key table entries,
+not adjacent per-key seen flags; Sterling-created keys have no byte-aligned
+hits in the later full selected-child table.
 
 `--scan-client-kind-incidents` scans client selected-account kind-`0x12`
 incident bodies for the selected compact item kinds. This catches the

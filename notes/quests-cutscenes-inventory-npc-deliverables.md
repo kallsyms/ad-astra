@@ -1300,6 +1300,18 @@ dated `progress_logs/` entry.
   but the acquisition-only control run shows the same fifth-stack presentation
   without a meta3 follow-up, so this does not identify the visible
   new/shimmer/seen field.
+- Cross-capture calibration now closes the optional third metadata field as a
+  persistent shimmer candidate. Comparing `20260616-161919` creations to the
+  next full selected-character snapshot in `20260616-172247` shows the three
+  Sterling rows move from sparse `1,103/-`, `1,106/-`, and `1,109/-` to full
+  `1,103/0`, `1,106/0`, and `1,109/0` without any key-bearing client request.
+  The same sparse-absent-to-full-zero transition also happens for equipped
+  controls after `0x0193` and for passive untargeted rows with no item action,
+  so `entry.4 = 0` is best treated as full-snapshot/default materialization,
+  not a seen/shimmer clear. The Sterling `0x954b`/`0x954f` runtime bodies also
+  persist into the later full snapshot unchanged after normalizing embedded
+  key, compact kind, and tail selector, leaving no `0x0eb6ac38` runtime-body
+  clear field in this evidence.
 - A follow-up live hover probe on the actually newly inserted Materials stack
   is also negative for packet-emitted seen clear. Run
   `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/` shows

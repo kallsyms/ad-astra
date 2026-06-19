@@ -1851,3 +1851,76 @@ Current interpretation: this specific capture does not hide a decrypted
 Demonware/HTTPS item-seen request. For Sterling, the unresolved seen/shimmer
 state must be local client state, BAP state already inspected, or a server
 field that is not exercised by this run.
+
+## Addendum: Later Full-Snapshot Metadata Calibration
+
+Rechecked the strongest selected-reference metadata candidate against the next
+full selected-character snapshot instead of only within the acquisition capture.
+The important comparison is between the Sterling acquisition rows in
+`captures/ps3/traffic/20260616-161919` and the later initial load in
+`captures/ps3/traffic/20260616-172247`.
+
+Commands:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:17:40 --end 17:18:40 \
+  --only-created-with-selected-entry \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --summary --scan-client-key-payloads --scan-client-kind-incidents \
+  --client-kind-window-seconds 90
+
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 16:36:00 --end 17:16:30 \
+  --only-created-with-selected-entry --only-targeted \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --summary --scan-client-key-payloads
+
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 16:36:00 --end 17:18:40 \
+  --only-created-with-selected-entry --only-untargeted \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 \
+  --summary --scan-client-key-payloads
+
+python3 tools/analyze_runtime_row_templates.py \
+  captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl \
+  --kind 0x954b --kind 0x954f \
+  --show-examples --example-limit 20 --show-group-diffs
+```
+
+Focused Sterling result:
+
+```text
+17:17:50.153 key=0x60000019d5b180f4 kind=0x954f slot=45 create_meta=1,103,- later_meta=1,103,0 actions=0 client_key_hits=-
+17:18:07.501 key=0x60000019d5a3ede0 kind=0x954b slot=58 create_meta=1,106,- later_meta=1,106,0 actions=0 client_key_hits=-
+17:18:14.978 key=0x60000019d5b18807 kind=0x954b slot=59 create_meta=1,109,- later_meta=1,109,0 actions=0 client_key_hits=-
+```
+
+Controls:
+
+- Created-then-equipped rows also move from sparse selected-reference
+  `entry.4 = -` to later full-snapshot `entry.4 = 0`, while carrying the
+  expected `0x0193 <runtime-key> 00` key-bearing request.
+- Passive untargeted rows with no key-bearing item action do the same
+  sparse-absent to full-zero transition when they survive into the later full
+  snapshot.
+- The three Sterling runtime rows reappear in the later `20260616-172247`
+  full snapshot with the same normalized runtime bodies as acquisition time.
+  Across the durable corpus, `0x60000019d5a3ede0`,
+  `0x60000019d5b18807`, and `0x60000019d5b180f4` each keep their own
+  normalized `0x0eb6ac38` template after embedded key, compact kind, and
+  tail selector are normalized.
+
+Interpretation: selected-reference `entry.4 = 0` is not a persistent
+new/shimmer/seen clear. It is the normal full-snapshot/default representation
+for rows that were sparse-created with `entry.4` absent, regardless of whether
+the item was later equipped/applied, passively carried, or Sterling-created
+with no client key hit. The runtime row body also does not expose a Sterling
+clear field in these captures. This leaves the shimmer positive unresolved
+but removes the strongest remaining selected-reference metadata candidate.

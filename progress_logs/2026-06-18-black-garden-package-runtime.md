@@ -2920,6 +2920,23 @@ the active `0x98a5..0x9946` flat-parent band. The Black Garden lead remains
 `0x188f`, but it is outside the observed active parent band and still has no
 selected refs or `0x0eb6ac38` runtime rows in the durable captures.
 
+Added `--only-target-hits` to `tools/analyze_pkg_support_child_rows.py` to
+make this absence check direct:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_support_child_rows.py
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --target 0x000001da --target 0x01da0000 \
+  --target 0x55f93db5 --target 0x679f807e --target 0x8639835c \
+  --only-target-hits
+```
+
+The active-support corpus printed no rows for those targets. Running the same
+filtered scan over `.d1/runlogs/black-garden-jade-package-20260618/rows-merged`
+printed exactly `0x80aa94b7/ref=0x80801b4c`, with `w0c/w70=0x000001da` and
+tail candidate `0x188f`.
+
 Current interpretation: this narrows the search space. It argues against an
 untried adjacent `0x98xx/0x99xx` active-parent sibling carrying Black Garden
 family in the current extracted corpus, and it makes direct `0x94b7/0x188f`

@@ -351,6 +351,9 @@ python3 tools/analyze_pkg_support_child_rows.py \
   --target 0x000001da --target 0x55f93db5 --target 0x679f807e
 ```
 
+Add `--only-target-hits` when scanning a broad extracted corpus and only rows
+containing at least one `--target` value should be printed.
+
 `tools/analyze_quest_support_children.py` follows the main child-reference
 slots inside quest-like `0x80801b4c` support rows (`+0x18`, `+0x1c`, `+0x60`,
 and `+0x64`) and resolves one extra referenced row when it is already present

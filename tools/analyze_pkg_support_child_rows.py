@@ -60,9 +60,25 @@ def tail_candidate(ref: int | None, data: bytes) -> int | None:
     return ((((w34 >> 16) & 0xFFFF) + ((w48 >> 16) & 0xFFFF) + 1) << 3) | (w48 & 0x7)
 
 
-def summarize_path(path: Path, targets: Iterable[int]) -> None:
+def target_hit_texts(data: bytes, targets: Iterable[int]) -> list[str]:
+    hit_texts: list[str] = []
+    for target in targets:
+        be_offsets = find_offsets(data, target.to_bytes(4, "big"))
+        le_offsets = find_offsets(data, target.to_bytes(4, "little"))
+        if be_offsets:
+            hit_texts.append(f"0x{target:08x}:be@" + ",".join(f"0x{o:x}" for o in be_offsets[:8]))
+        if le_offsets and target.to_bytes(4, "little") != target.to_bytes(4, "big"):
+            hit_texts.append(f"0x{target:08x}:le@" + ",".join(f"0x{o:x}" for o in le_offsets[:8]))
+    return hit_texts
+
+
+def summarize_path(path: Path, targets: Iterable[int], only_target_hits: bool) -> None:
     parsed = parse_row_name(path)
     data = path.read_bytes()
+    hit_texts = target_hit_texts(data, targets)
+    if only_target_hits and not hit_texts:
+        return
+
     tag_text = "tag=- ref=-"
     kind_text = "kind=-"
     ref: int | None = None
@@ -77,14 +93,6 @@ def summarize_path(path: Path, targets: Iterable[int]) -> None:
     else:
         tail_text = f"two_part_tail_candidate=0x{tail:04x} index=0x{tail >> 3:04x} flags=0x{tail & 7:x}"
 
-    hit_texts: list[str] = []
-    for target in targets:
-        be_offsets = find_offsets(data, target.to_bytes(4, "big"))
-        le_offsets = find_offsets(data, target.to_bytes(4, "little"))
-        if be_offsets:
-            hit_texts.append(f"0x{target:08x}:be@" + ",".join(f"0x{o:x}" for o in be_offsets[:8]))
-        if le_offsets and target.to_bytes(4, "little") != target.to_bytes(4, "big"):
-            hit_texts.append(f"0x{target:08x}:le@" + ",".join(f"0x{o:x}" for o in le_offsets[:8]))
     hits = ";".join(hit_texts) if hit_texts else "-"
 
     print(
@@ -122,9 +130,17 @@ def main() -> int:
         default=[],
         help="32-bit value to search for in each row; may be repeated",
     )
+    parser.add_argument(
+        "--only-target-hits",
+        action="store_true",
+        help="print only rows that contain at least one --target value",
+    )
     args = parser.parse_args()
 
     targets = [target & 0xFFFFFFFF for target in args.target]
+    if args.only_target_hits and not targets:
+        parser.error("--only-target-hits requires at least one --target")
+
     kinds = {kind & 0xFFFF for kind in args.kind}
     tags = {tag & 0xFFFFFFFF for tag in args.tag}
     for path in iter_bins(args.paths):
@@ -137,7 +153,7 @@ def main() -> int:
                 continue
             if tags and tag not in tags:
                 continue
-        summarize_path(path, targets)
+        summarize_path(path, targets, args.only_target_hits)
     return 0
 
 

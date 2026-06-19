@@ -1064,11 +1064,13 @@ dated `progress_logs/` entry.
   (`0x98a5..0x98da`, `0x98f6..0x992b`) and two-part `0x0242` rows of size
   `0x2c2` (`0x98db..0x98f5`, `0x992c..0x9946`). The current extracted active
   support corpus has no `0x01da` Black Garden-family row in that active
-  parent band. Candidate `0x80aa94b7/ref=0x80801b4c` remains the best
-  package-side Black Garden support lead (`w0c/w70=0x01da`, tail candidate
-  `0x188f`), but it is outside the active flat-parent band, under
-  `0x80aa94a3/ref=0x80801ab5` entity-model context, and still has no observed
-  selected refs or runtime rows.
+  parent band; `tools/analyze_pkg_support_child_rows.py --only-target-hits`
+  now makes that absence check direct. Candidate
+  `0x80aa94b7/ref=0x80801b4c` remains the best package-side Black Garden
+  support lead (`w0c/w70=0x01da`, tail candidate `0x188f`), but it is outside
+  the active flat-parent band, under `0x80aa94a3/ref=0x80801ab5`
+  entity-model context, and still has no observed selected refs or runtime
+  rows.
 
 ### Quest Notifications
 

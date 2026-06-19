@@ -209,6 +209,10 @@ dated `progress_logs/` entry.
   `0x60000019d5b18807`) while rewriting the p4 parent sequence from the live
   session. This gives the next UI run a state-coherent "new item received"
   packet without claiming the persistent shimmer/seen bit is known.
+- Added deterministic inventory-tab verification flow:
+  `tools/input_examples/select_titan_inventory_tab.yml`. It starts at title,
+  selects the Titan, opens the Start menu, pages to the `inventory` tab with
+  `R1`, and captures the open inventory-tab screenshot.
 - Live run `.d1/runlogs/inventory-acquisition-diagnostic-20260618/` sent that
   acquisition packet at keepalive `75` on the encrypted path. The server
   logged one BAP `0x7b` push, local context `101`, payload len `518`,
@@ -216,6 +220,15 @@ dated `progress_logs/` entry.
   continued sending keepalives/generated refreshes until manual shutdown. This
   proves the state-coherent acquisition bundle is accepted, but still does not
   identify or toggle the persistent shimmer/seen bit.
+- Live run
+  `.d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/` drove
+  the deterministic inventory-tab flow, then sent the same state-coherent
+  acquisition bundle at keepalive `20`. The visible inventory page changed
+  from Materials `4/20` to `5/20` and inserted the new material stack. Server
+  log lines `183..184` record the exact emitted BAP `0x7b`: payload len `518`,
+  sha256 prefix `535f8881af86025d`, item key `0x60000019d5b18807`, local seq
+  `41`. This is a live UI proof for server-driven item acquisition/new-item
+  admission, not yet proof of the persistent shimmer/seen bit.
 - Added `-bap-push-mode inventory-acquisition-meta3-diagnostic` as the next
   field-level live probe for the optional third selected-reference metadata
   hypothesis. It emits the accepted Sterling acquisition bundle, then emits a

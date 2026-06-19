@@ -1401,3 +1401,61 @@ hover/seen-clear paths.
 literal/pointer hits (`be64_hits`) in addition to direct branch and 32-bit
 word hits. That helped distinguish pointer-table data around the UI strings
 from executable generated-request wrappers.
+
+## Addendum: Inventory-Tab Acquisition UI Proof
+
+Added a deterministic inventory-tab flow:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/select_titan_inventory_tab.yml \
+  --output-dir .d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/flow
+```
+
+The flow starts at title, selects the Titan, opens the Start menu, presses
+`R1`, and captures the inventory tab. Dry-run parsing passed before the live
+probe, and the live `flow-summary.json` completed with status `ok`.
+
+Live probe:
+
+```sh
+python3 tools/ps3_custom_server_capture.py \
+  --listen-ip 127.0.0.1 \
+  --stun-listen-ip 127.0.0.2 \
+  --out-dir .d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619 \
+  --no-timestamped-out-dir \
+  --dns-port 1053 \
+  --no-tcpdump \
+  --http-port 8080 \
+  --https-port 8443 \
+  --lobby-port 3074 \
+  --bap-port 7501 \
+  --activity-port 30001 \
+  --replay-capture titan-light8 \
+  --peer-udp-endpoint none \
+  --activity-state-udp-endpoint none \
+  --bap-push-mode inventory-acquisition-diagnostic \
+  --bap-push-trigger post-keepalive-20
+```
+
+Result:
+
+- The inventory tab was visible before the push. Screenshot
+  `.d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/flow/020-screenshot.png`
+  shows Materials `4/20`, Consumables `0/20`, Mission `0/10`.
+- The push fired exactly at keepalive `20`. Server log lines `183..184` show
+  the built and sent BAP `0x7b` record-list push: payload len `518`, sha256
+  prefix `535f8881af86025d`, captured context `755`, captured sequence `395`,
+  item key `0x60000019d5b18807`, local sequence `41`.
+- Post-push screenshot
+  `.d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/inventory-tab-post-push.png`
+  shows Materials `5/20`; the Materials row now contains one additional stack.
+- The client continued through later keepalives and generated refreshes until
+  manual shutdown. RPCS3 and the capture wrapper were stopped cleanly after
+  the screenshots and log evidence were captured.
+
+Interpretation: this is a live UI proof that the server can send the
+state-coherent Sterling acquisition bundle and cause the inventory page to
+admit a new material item. It still does not identify the persistent
+new/shimmer/seen bit. The visible change is item acquisition/count admission,
+not a demonstrated toggle between unseen and seen states for an existing item.

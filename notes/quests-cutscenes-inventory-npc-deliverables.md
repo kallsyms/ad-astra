@@ -1870,6 +1870,20 @@ dated `progress_logs/` entry.
   exhausts the current post-accept-row field-mutation family; further Xander
   work should focus on captured-timing replay compatibility, materializer
   sequencing, or decoding selected-account world-state semantics.
+- A same-shape in-capture recheck narrows the pre-selector row fields without
+  changing the live conclusion. Only two primary-capture rows share the exact
+  Xander pre-selector shape (`len=62`, `w08=0x86c0a00b`,
+  `w0c=0xc000000f`, `body+0x24=0x20000082`): frame `79542`, which leads
+  24.5 ms later to an ordinary `0x0f` poll, and frame `79684`, which leads
+  25.2 ms later to the unique `0x15/c802` selector. Their non-counter word
+  deltas are `+0x10: 0x0d082270 -> 0x0d081270`,
+  `+0x14: 0x000000fb -> 0x000000ff`,
+  `+0x28: 0x82100000 -> 0xc2100000`, and
+  `+0x2c: 0x20ca0575 -> 0x20da0575`; `+0x04` and tail `+0x3c` still look
+  rolling/order-like. Those candidate fields overlap the already-negative
+  expanded live mutation, so this strengthens the row/field candidate while
+  confirming that the current late post-accept mutation route is not a visible
+  NPC-affordance proof.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

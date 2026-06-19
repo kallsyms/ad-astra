@@ -2794,3 +2794,57 @@ field-level probes, so further Xander work should switch from this
 post-accept-row mutation family to captured-timing replay compatibility,
 materializer sequencing, or decoding the selected-account world-state row
 semantics.
+
+## Addendum: Same-Shape Pre-Selector Row Narrowing
+
+Re-ran the selected-account row analyzer over the exact row class that precedes
+the unique Xander selector:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --contains 86c0a00bc000000f \
+  --show-next-client \
+  --next-client-window 0.2 \
+  --decode-kind05-lookup \
+  --show-words \
+  --max-word-offset 0x44
+```
+
+This finds only four same-`w08/w0c` rows in the primary capture, and only two
+with the exact Xander pre-selector `len=62` shape and lookup
+`body+0x24 = 0x20000082`:
+
+```text
+17:13:02.061 frame 79542 ctx 214 sha 5bca814b
+  next client: +24.5 ms kind 0x0f poll
+  w04=0x33319862 w10=0x0d082270 w14=0x000000fb
+  w24=0x20000082 w28=0x82100000 w2c=0x20ca0575 tail=0x4670
+
+17:13:04.261 frame 79684 ctx 222 sha bedcd8fe
+  next client: +25.2 ms kind 0x15 body_len 23 trailer 00010450
+  suffix 000000c80200000000000000
+  w04=0x3eb19862 w10=0x0d081270 w14=0x000000ff
+  w24=0x20000082 w28=0xc2100000 w2c=0x20da0575 tail=0x47e0
+```
+
+The same-class delta is therefore:
+
+```text
++0x04: 0x33319862 -> 0x3eb19862
++0x10: 0x0d082270 -> 0x0d081270
++0x14: 0x000000fb -> 0x000000ff
++0x28: 0x82100000 -> 0xc2100000
++0x2c: 0x20ca0575 -> 0x20da0575
++0x3c: 0x4670     -> 0x47e0
+```
+
+`+0x04` and `+0x3c` continue to behave like rolling/order fields across the
+selected-account stream, so the non-counter discriminants left by this
+in-capture pair are `+0x10`, `+0x14`, `+0x28`, and `+0x2c`. The already-run
+expanded post-accept live mutation copied `+0x10`, `+0x14`, `+0x28`, and
+`+0x2c` from frame `79684` (plus the class/lookup words) into the post-accept
+base row and still did not produce `0x15/c802`. Treat this as a tighter
+offline row/field candidate and a negative for the current late-injection
+mutation family, not as a completed NPC affordance toggle proof.

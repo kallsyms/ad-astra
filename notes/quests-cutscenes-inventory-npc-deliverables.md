@@ -206,6 +206,17 @@ dated `progress_logs/` entry.
   Following `0x8e07` children finds no Black Garden title/global/hash anchors.
   `tools/analyze_pkg_support_child_rows.py` now has
   `--family ... --only-family-hits` for this fixed-offset check.
+- Live probe `.d1/runlogs/black-garden-tail1d4c-meta0-20260619/` rules out
+  the simplest use of readable definition/index value `0x1d4c` as the BAP tail
+  selector. The push
+  `black-garden-quest-diagnostic?tail=0x1d4c&meta=1,93,0` fired at keepalive
+  45 and decoded as context `63`, sequence `0x107`, selected/runtime key
+  `0x60000019d5b194b7`, kind `0x94b7`, tail `0x1d4c`, selected metadata
+  `1,93,0`, and payload SHA prefix `0167998de49297e8`. The Quest page
+  accepted it structurally (`2/32` to `3/32`) but rendered the same
+  blank-title/`Gloves of the Jade Rabbit` card, not `The Black Garden`.
+  Treat `0x1d4c` as a negative tail variant for kind `0x94b7`, not as a
+  working Black Garden identity.
 - Added a second narrow diagnostic shape for the surrounding-state hypothesis:
   `black-garden-quest-diagnostic?cluster=replace-98f3&meta=1,93,0` emits the
   later Moon-unlocked high-slot quest cluster (`278..284`) with runtime

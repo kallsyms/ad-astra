@@ -2998,3 +2998,78 @@ the only row with Black Garden's `0x01da` in the fixed support-family fields.
 Because direct `0x94b7/0x188f` pushes already render Jade Rabbit/blank, the
 remaining blocker is still the package-to-runtime materialization bridge,
 required surrounding state, or an active Black Garden capture.
+
+## Addendum: Live Probe With Definition-Index Tail `0x1d4c`
+
+Ran a narrow follow-up using the readable Black Garden definition/index lead
+instead of the package support-row tail candidate:
+
+```sh
+.d1/bin/d1-server-current \
+  -https-accept-cleartext \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -signon-retail-content-config \
+  -signon-retail-content-base-url http://127.0.0.1:8080/retail/v1 \
+  -content-manifest-file captures/ps3/content/cdn-manifest-51273.pb \
+  -stun 127.0.0.2:3478,127.0.0.2:3074,127.0.0.2:3075 \
+  -lobby-tcp 127.0.0.1:3074 \
+  -bap-replay-capture titan-light8 \
+  -bap-replay-peer-udp-endpoint none \
+  -bap-push-mode 'black-garden-quest-diagnostic?tail=0x1d4c&meta=1,93,0' \
+  -bap-push-trigger post-keepalive-45 \
+  -bap-trace-jsonl .d1/runlogs/black-garden-tail1d4c-meta0-20260619/decrypted_bap.jsonl
+```
+
+The deterministic Quest-page flow succeeded:
+
+```sh
+uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_quests_page.yml \
+  --output-dir .d1/runlogs/black-garden-tail1d4c-meta0-20260619/flow-select-titan-quests
+```
+
+Before the push, the Quest page showed the original two cards:
+`A Titan Rises / Retrieve Your Ship` and
+`Legend of the Titan / Early Days`
+(`.d1/runlogs/black-garden-tail1d4c-meta0-20260619/post-push-quests.png` was
+captured before the deferred trigger fired). The push fired at keepalive 45:
+
+```text
+bap black garden quest diagnostic push plan built ... mode="black-garden-quest-diagnostic?tail=0x1d4c&meta=1,93,0" ... #1:bap=0x7b(record-list)/len=441
+bap push sent ... bap_id=123 bap_name=record-list ... payload_len=441 payload_sha256_8=0167998de49297e8
+```
+
+Trace decoding confirms the pushed row:
+
+```sh
+python3 tools/summarize_runtime_rows.py \
+  .d1/runlogs/black-garden-tail1d4c-meta0-20260619/decrypted_bap.jsonl \
+  --kind 0x94b7 --show-hex
+python3 tools/summarize_selected_refs.py \
+  .d1/runlogs/black-garden-tail1d4c-meta0-20260619/decrypted_bap.jsonl \
+  --kind 0x94b7 --raw-scan-runtime-keys --raw-kind-min 0x9000 --raw-kind-max 0x9fff
+python3 tools/analyze_quest_support_mapping.py \
+  .d1/runlogs/black-garden-tail1d4c-meta0-20260619/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --candidate-kind 0x94b7 --kind 0x94b7
+```
+
+Focused decoded result:
+
+```text
+runtime ctx=63 seq=0x107 key=0x60000019d5b194b7 len=155 kind=0x94b7 tail16=0x1d4c sha=795cef7a
+selected ctx=63 seq=0x107 kind=0x94b7 key=0x60000019d5b194b7 meta=1,93,0 runtime_refs=ctx=63/seq=0x107/len=155
+support 0x80aa94b7/ref=0x80801b4c w0c=0x000001da w70=0x000001da tail_candidate=0x188f
+```
+
+After the push, the Quest page changed from `2/32` to `3/32`, proving the
+packet was structurally admitted, but the new card again rendered an empty
+title with objective text `Gloves of the Jade Rabbit`:
+`.d1/runlogs/black-garden-tail1d4c-meta0-20260619/post-push-quests-final.png`.
+
+Current interpretation: `0x1d4c` is not the missing Black Garden runtime tail
+when paired with compact kind `0x94b7` and selected metadata `1,93,0`. This
+rules out the simplest use of the `0x80a61769` step-2 quest-index value as
+the BAP tail selector. The remaining blocker is still the selected-character
+runtime identity/materialization bridge, not transport, sequence, slot, or
+Quest-page admission.

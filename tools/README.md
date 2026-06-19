@@ -617,6 +617,16 @@ slot `283` kind `0x98f3`, and appended slot `285` kind `0x94b7` key
 still rendered the appended row as the blank/Jade Rabbit card, not
 `The Black Garden`.
 
+The readable Black Garden definition/index value is also a negative tail
+variant for this compact kind. Live run
+`.d1/runlogs/black-garden-tail1d4c-meta0-20260619/` used
+`black-garden-quest-diagnostic?tail=0x1d4c&meta=1,93,0`; it decoded as
+context `63`, sequence `0x107`, selected/runtime key
+`0x60000019d5b194b7`, kind `0x94b7`, tail `0x1d4c`, selected metadata
+`1,93,0`, and payload SHA prefix `0167998de49297e8`. The Quest UI accepted
+the row (`2/32` to `3/32`) but again rendered the blank/Jade Rabbit card. Do
+not repeat `tail=0x1d4c` with kind `0x94b7` as a Black Garden proof.
+
 `tools/extract_bap_push_hex.py` prints a captured BAP frame payload in the
 format accepted by `d1-server -bap-push-hex`. Use it for narrow replay/push
 experiments where the server should send one already-captured resource-list

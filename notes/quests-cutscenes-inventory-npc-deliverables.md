@@ -1057,6 +1057,18 @@ dated `progress_logs/` entry.
   did not unlock additional Director destinations, which means the Black
   Garden add/progression work needs either the real runtime compact kind/row
   shape or an observed active-quest capture rather than a broad low-word sweep.
+- Package-local metadata for `ps3_globals_0154_5.pkg` now narrows the active
+  support-row band. Observed active controls sit under flat parent
+  `0x80aa9895/ref=0x80801b37` in the `0x80aa98a5..0x80aa9946`
+  `ref=0x80801b4c` bands: one-part `0x0118` rows of size `0x198`
+  (`0x98a5..0x98da`, `0x98f6..0x992b`) and two-part `0x0242` rows of size
+  `0x2c2` (`0x98db..0x98f5`, `0x992c..0x9946`). The current extracted active
+  support corpus has no `0x01da` Black Garden-family row in that active
+  parent band. Candidate `0x80aa94b7/ref=0x80801b4c` remains the best
+  package-side Black Garden support lead (`w0c/w70=0x01da`, tail candidate
+  `0x188f`), but it is outside the active flat-parent band, under
+  `0x80aa94a3/ref=0x80801ab5` entity-model context, and still has no observed
+  selected refs or runtime rows.
 
 ### Quest Notifications
 

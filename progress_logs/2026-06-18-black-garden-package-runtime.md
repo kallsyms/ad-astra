@@ -2883,3 +2883,45 @@ length `0x242`, and their `0x808018ea` quest-index blocks have two entries
 with lanes `5` and `6`. Black Garden's three-entry lanes `0`, `1`, and `2`
 are therefore meaningful package-definition structure, but they still do not
 identify the selected-character `0x0eb6ac38` compact kind/body/tail.
+
+## Addendum: Package-Local Active Support Bands
+
+Rechecked the support-row class at package scope instead of using an
+unfiltered same-reference scan. `tag_meta --same-reference` for
+`0x80801b4c` is too broad for this question: it reports 197,645 entries
+across the package set, so future queries need package/range/shape filters.
+
+Focused listing of `ps3_globals_0154_5.pkg` with
+`.d1/tiger-pkg/examples/list_pkg_entries` shows the observed active support
+area is a structured `0x80aa98xx/0x80aa99xx` band:
+
+```text
+0x80aa98a5..0x80aa98da: ref=0x80801b4c, len=0x198, family w0c/w70=0x0118
+0x80aa98db..0x80aa98f5: ref=0x80801b4c, len=0x2c2, family w0c/w70=0x0242
+0x80aa98f6..0x80aa992b: ref=0x80801b4c, len=0x198, family w0c/w70=0x0118
+0x80aa992c..0x80aa9946: ref=0x80801b4c, len=0x2c2, family w0c/w70=0x0242
+0x80aa9895 and 0x80aa989d: ref=0x80801b37, len=0x1c4 flat-list parents
+```
+
+Known active controls line up with that band:
+
+- `0x98ba` and `0x98c1` are selected/runtime-observed one-part
+  `0x0118` rows under flat parent `0x80aa9895`.
+- `0x98f3` is the selected/runtime-observed two-part `0x0242` row under the
+  same flat parent, with tail candidate `0x1d8b`.
+- Other rows in the same two-part band, such as `0x98db`, `0x98dc`,
+  `0x98dd`, `0x992c`, and `0x9930`, share the `0x0242` family/tail shape
+  but are not selected/runtime-observed in the checked Moon-unlocked capture.
+
+The existing extracted active-support corpus contains many `0x80aa98xx`
+rows, but this recheck did not surface a `0x01da` Black Garden-family row in
+the active `0x98a5..0x9946` flat-parent band. The Black Garden lead remains
+`0x80aa94b7/ref=0x80801b4c`, with `w0c/w70=0x000001da` and tail candidate
+`0x188f`, but it is outside the observed active parent band and still has no
+selected refs or `0x0eb6ac38` runtime rows in the durable captures.
+
+Current interpretation: this narrows the search space. It argues against an
+untried adjacent `0x98xx/0x99xx` active-parent sibling carrying Black Garden
+family in the current extracted corpus, and it makes direct `0x94b7/0x188f`
+pushes even less attractive without a new package-to-runtime bridge or an
+active Black Garden capture.

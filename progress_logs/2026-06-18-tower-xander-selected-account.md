@@ -3308,3 +3308,80 @@ is followed immediately by the unique long Xander selector. Prior live
 selected-account injections did not produce the visible Tower affordance in
 the local no-peer branch, so this remains an offline offer-state signature,
 not a completed server-side NPC quest-marker toggle.
+
+## Addendum: Final Pre-Offer Field Combination Is Corpus-Unique
+
+Ran a stricter field-combination scan for the final pre-offer Xander
+`sensor_auth_update` row rather than only the tail or descriptor index. The
+target bytes cover the stable same-target/action spine and the final-row
+status fields:
+
+```text
+86c0a00b c000000f 0d081270 000000ff 1986286c 0e009800
+000158d1 20000082 c2100000 20da0575
+```
+
+Corpus command:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 --body-len 62 \
+  --contains 86c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575 \
+  --show-next-client --next-client-window 3 --next-client-kind 0x15 \
+  --decode-kind05-lookup --summary-only \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Only `captures/ps3/traffic/20260616-161919` reports a hit, and it reports one
+row. Focused command:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --body-len 62 \
+  --contains 86c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575 \
+  --show-next-client --next-client-window 3 --next-client-kind 0x15 \
+  --decode-kind05-lookup \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Focused result:
+
+```text
+17:13:04.261 frame_order=79684 conn=20 ctx=222 len=62 sha=bedcd8fe
+w08=0x86c0a00b w0c=0xc000000f
+next_client=+25.2ms:fo79687:ctx89:kind=0x15:body_len=23:trailer=00010450:suffix=000000c80200000000000000
+kind05_lookup24=raw=0x20000082:index=0x82:static=table[0x82]...schema0=actions
+```
+
+Diffing the two pre-offer rows against the post-accept ordinary row:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 \
+  --frame-order 79542 --frame-order 79684 --frame-order 84406 \
+  --show-words --diff-by-byte --diff-by-offset \
+  --decode-kind05-lookup \
+  --show-next-client --next-client-window 3 --next-client-kind 0x15 \
+  --elf "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+```
+
+Key byte/word split:
+
+```text
++0x08: 0x86c0a00b | 0x86c0a00b | 0x86c0a007
++0x24: 0x20000082 | 0x20000082 | 0x2000008a
++0x28: 0x82100000 | 0xc2100000 | 0x02100000
++0x2c: 0x20ca0575 | 0x20da0575 | 0x22aa0575
++0x3c: 0x4670     | 0x47e0     | 0x75b0
+```
+
+Interpretation: the offline signature is now stricter than a tail-only match.
+The `79542 -> 79684 -> 0x15/c802` sequence is the best current selected-account
+offer-state model. `+0x08` and descriptor field `+0x24` separate pre-offer
+from post-accept ordinary state; `+0x28/+0x2c/+0x3c` are correlated late-state
+fields that make the final row corpus-unique. This still does not complete the
+NPC deliverable because no server-side injection has produced a visible
+Xander affordance in the local replay branch.

@@ -1742,6 +1742,16 @@ dated `progress_logs/` entry.
   selected-account offer-state signature; the visible Tower affordance still
   needs a peer-compatible replay or no-peer comparator capture before it can
   be called server-toggle proof.
+- A stricter field-combination scan narrows that offline signature to a single
+  corpus row. Searching all durable decrypted captures for the final pre-offer
+  `sensor_auth_update` spine
+  `86c0a00b c000000f 0d081270 000000ff 1986286c 0e009800
+  000158d1 20000082 c2100000 20da0575` finds only frame `79684` in
+  `20260616-161919`, and that row is followed 25.2 ms later by the unique
+  `0x15/c802` Xander selector. The two-row pre-offer state (`79542` then
+  `79684`) remains the best offline affordance-state sequence; `+0x08` and
+  `+0x24` split pre-offer from the post-accept ordinary row, while
+  `+0x28/+0x2c/+0x3c` appear to carry late state/progression/timing fields.
 - Focused offer-branch aggregation gives a stronger pre-selector candidate:
   the Xander `0x15` offer selector is preceded by selected-account kind `0x05`
   context `222`, len `62`, sha `bedcd8fe`, body

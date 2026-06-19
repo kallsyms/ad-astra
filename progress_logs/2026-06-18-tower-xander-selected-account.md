@@ -3385,3 +3385,33 @@ from post-accept ordinary state; `+0x28/+0x2c/+0x3c` are correlated late-state
 fields that make the final row corpus-unique. This still does not complete the
 NPC deliverable because no server-side injection has produced a visible
 Xander affordance in the local replay branch.
+
+## Addendum: Immediate Branch Check For The Index-0x82 Sequence
+
+Rechecked the three body-len-62 `sensor_auth_update` rows with descriptor
+index `0x82` without filtering the next client request to `0x15`:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind 0x05 --body-len 62 --contains 20000082 \
+  --show-next-client --next-client-window 0.5 \
+  --show-words --max-word-offset 0x50 --decode-kind05-lookup
+```
+
+Immediate branch result:
+
+```text
+17:12:59.158 fo=79358 ctx=209 w08=0x86c0a008 w0c=0x4000000f next_client=-
+17:13:02.061 fo=79542 ctx=214 w08=0x86c0a00b w0c=0xc000000f next_client=+24.5ms kind=0x0f
+17:13:04.261 fo=79684 ctx=222 w08=0x86c0a00b w0c=0xc000000f next_client=+25.2ms kind=0x15 suffix=000000c80200000000000000
+```
+
+If the next-client scan filters only for `0x15` and uses a multi-second
+window, row `79542` also appears to lead to the final Xander selector because
+the same selector happens 2.225 seconds later. The immediate unfiltered check
+keeps the branch boundary stricter: `79542` is same-class pre-offer context,
+but only `79684` directly precedes the long Xander offer selector. The
+late-state field changes `+0x10`, `+0x14`, `+0x28`, `+0x2c`, and tail
+`+0x3c..0x3d` remain the best current reducer from same-class context to the
+final pre-selector state.

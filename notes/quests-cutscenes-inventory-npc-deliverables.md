@@ -622,6 +622,13 @@ dated `progress_logs/` entry.
   `86c0a00b`/`body+0x24=0x20000082` from a same-window lead to a
   corpus-unique Xander-state signature, but prior live injections still make it
   an unproven affordance toggle rather than a checked NPC-state deliverable.
+- The descriptor-index `0x82` sequence has three same-sized rows before
+  Xander. Immediate unfiltered next-client checks show frame `79358` has no
+  selected-account request within 500 ms, frame `79542` is followed by an
+  ordinary `0x0f` poll after 24.5 ms, and only frame `79684` is followed by
+  the long `0x15/c802` selector after 25.2 ms. Treat `79542` as same-class
+  context and `79684` as the final pre-selector state; a filtered multi-second
+  `next 0x15` scan can otherwise over-associate `79542` with the later branch.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live

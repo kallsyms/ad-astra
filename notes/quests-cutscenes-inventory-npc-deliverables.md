@@ -472,6 +472,14 @@ dated `progress_logs/` entry.
   selector. This narrows the pre-selector candidate to the exact `bedcd8fe`
   row and its late field deltas, while proving `86c0a00b` alone is not the
   affordance bit.
+- `tools/analyze_selected_account_state_rows.py` now supports `--traffic-root`.
+  A recursive corpus check for selected-account kind `0x05`, body len `62`,
+  and body bytes `86c0a00b` finds the exact Xander pre-selector row class only
+  in `captures/ps3/traffic/20260616-161919`; every other durable decrypted
+  BAP JSONL under `captures/ps3/traffic` has zero matching rows. This upgrades
+  `86c0a00b`/`body+0x24=0x20000082` from a same-window lead to a
+  corpus-unique Xander-state signature, but prior live injections still make it
+  an unproven affordance toggle rather than a checked NPC-state deliverable.
 - The cutscene packet-only negative control has now been live-tested on the
   stable Tower replay baseline. Injecting the Moon cutscene-time
   selected-account `0x09` status row from `20260616-172247` frame `459` at live
@@ -825,6 +833,13 @@ dated `progress_logs/` entry.
   selected/runtime evidence and flat-parent `0x80aa9895/ref=0x80801b37`
   membership. This is a stronger "do not repeat direct 0x94b7 push" result,
   not a Black Garden runtime identity solution.
+- `tools/analyze_quest_support_mapping.py` now supports `--traffic-root`, and
+  a recursive rerun over `captures/ps3/traffic` reproduces the same split:
+  `0x94b7` has package support and parent-table evidence but still no selected
+  refs or runtime rows anywhere in the durable decrypted BAP corpus, while the
+  observed active controls retain selected/runtime evidence. This makes the
+  absence of an active Black Garden runtime identity easier to verify, but it
+  does not close the add/progression deliverables.
 - Corrected synthesis rerun path: include package rows from
   `.d1/runlogs/black-garden-jade-package-20260618/rows-merged` and
   `.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617`, plus

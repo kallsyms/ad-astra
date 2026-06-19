@@ -38,6 +38,21 @@ def parse_int(text: str) -> int:
     return int(text, 0)
 
 
+def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        if path not in seen:
+            seen.add(path)
+            out.append(path)
+    for root in traffic_roots:
+        for path in sorted(root.rglob("decrypted_bap.jsonl")):
+            if path not in seen:
+                seen.add(path)
+                out.append(path)
+    return out
+
+
 def sha8(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()[:8]
 
@@ -297,7 +312,8 @@ def print_byte_diff(rows: list[StateRow], max_byte_offset: int | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
+    parser.add_argument("jsonl", nargs="*", type=Path)
+    parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--kind", type=parse_int, default=0x05, help="selected-account response kind")
     parser.add_argument("--start", help="HH:MM:SS[.sss] start clock")
     parser.add_argument("--end", help="HH:MM:SS[.sss] end clock")
@@ -363,17 +379,24 @@ def main() -> int:
     if args.max_byte_offset == 0:
         args.max_byte_offset = None
 
-    frames = load_frames(args.jsonl)
-    rows = iter_state_rows(frames, args)
-    print(f"{args.jsonl}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
-    print_summary(rows, args)
-    if not args.summary_only:
-        print()
-        print_rows(rows, frames, args)
-    if args.diff_by_offset:
-        print_diff(rows, args.max_word_offset)
-    if args.diff_by_byte:
-        print_byte_diff(rows, args.max_byte_offset)
+    jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not jsonl_paths:
+        parser.error("provide at least one jsonl path or --traffic-root")
+
+    for index, jsonl_path in enumerate(jsonl_paths):
+        if index:
+            print()
+        frames = load_frames(jsonl_path)
+        rows = iter_state_rows(frames, args)
+        print(f"{jsonl_path}: selected-account server kind=0x{args.kind:02x} rows={len(rows)}")
+        print_summary(rows, args)
+        if not args.summary_only:
+            print()
+            print_rows(rows, frames, args)
+        if args.diff_by_offset:
+            print_diff(rows, args.max_word_offset)
+        if args.diff_by_byte:
+            print_byte_diff(rows, args.max_byte_offset)
     return 0
 
 

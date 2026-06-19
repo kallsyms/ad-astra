@@ -2848,3 +2848,32 @@ expanded post-accept live mutation copied `+0x10`, `+0x14`, `+0x28`, and
 base row and still did not produce `0x15/c802`. Treat this as a tighter
 offline row/field candidate and a negative for the current late-injection
 mutation family, not as a completed NPC affordance toggle proof.
+
+## Addendum: Corpus Check For The Xander Pre-Selector Row Class
+
+Updated `tools/analyze_selected_account_state_rows.py` with `--traffic-root`,
+then checked whether the exact Xander pre-selector row class appears anywhere
+else in the durable decrypted BAP corpus:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --kind 0x05 \
+  --body-len 62 \
+  --contains 86c0a00b \
+  --summary-only \
+  --decode-kind05-lookup
+```
+
+Result: only `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+contains matching rows. That capture has exactly two rows after the filters,
+both with `w08=0x86c0a00b` and `body+0x24=0x20000082`
+(`group=0,index=0x82`). Every other recursive `decrypted_bap.jsonl` under
+`captures/ps3/traffic` reports zero matching len-62 selected-account kind
+`0x05` rows.
+
+Interpretation: the `86c0a00b`/`0x20000082` pre-selector class is now a
+corpus-unique Xander-state signature in the tracked captures, not just a local
+same-window curiosity. It still is not the completed Tower affordance bit:
+the prior live injections admitted the candidate rows but did not make the
+client emit the unique `0x15/c802` selector or show visible Xander state.

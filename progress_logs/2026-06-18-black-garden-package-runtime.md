@@ -2088,3 +2088,32 @@ rows to a selected-character `0x0eb6ac38` runtime kind/body/tail. The depth-3
 title graph does not reach `0x80aa94b7`, `0x80aa98f3`, or the other observed
 active support tags, so this still does not provide a corrected live
 Black Garden active-quest tuple.
+
+## Addendum: Recursive Quest-Support Synthesis Check
+
+Updated `tools/analyze_quest_support_mapping.py` with `--traffic-root`, then
+reran the synthesis table across the recursive durable capture corpus instead
+of only the two June 16 focus captures:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --kind 0x94b7 --kind 0x98f3 --kind 0x98b5 --kind 0x98ba \
+  --kind 0x98c1 --kind 0x972c --kind 0x9887
+```
+
+Result: the wider synthesis still reports no selected refs and no runtime rows
+for `0x94b7`. It does preserve the package evidence:
+`0x80aa94b7/ref=0x80801b4c`, `w0c/w70=0x000001da`, tail candidate `0x188f`,
+and three parent-table records under `0x80aa94a3/ref=0x80801ab5`. Observed
+active controls still carry selected/runtime evidence and, for the `0x98xx`
+controls, flat-list parent membership under `0x80aa9895/ref=0x80801b37`.
+
+Interpretation: this makes the "no active Black Garden runtime identity in the
+durable corpus" claim easier to reproduce, but it does not change the
+deliverable status. The Black Garden readable/package mapping is strong; the
+live selected-character runtime kind/body/tail remains unresolved.

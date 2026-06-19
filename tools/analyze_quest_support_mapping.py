@@ -76,6 +76,21 @@ def parse_int(text: str) -> int:
     return int(text, 0)
 
 
+def iter_jsonl_paths(paths: list[Path], traffic_roots: list[Path]) -> list[Path]:
+    seen: set[Path] = set()
+    out: list[Path] = []
+    for path in paths:
+        if path not in seen:
+            seen.add(path)
+            out.append(path)
+    for root in traffic_roots:
+        for path in sorted(root.rglob("decrypted_bap.jsonl")):
+            if path not in seen:
+                seen.add(path)
+                out.append(path)
+    return out
+
+
 def fmt_hex(value: int | None, width: int) -> str:
     if value is None:
         return "-"
@@ -320,7 +335,8 @@ def print_table(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", nargs="+", type=Path)
+    parser.add_argument("jsonl", nargs="*", type=Path)
+    parser.add_argument("--traffic-root", action="append", type=Path, default=[])
     parser.add_argument("--pkg-row-dir", action="append", type=Path, default=[])
     parser.add_argument("--parent-row-dir", action="append", type=Path, default=[])
     parser.add_argument("--candidate-kind", action="append", type=parse_int, default=[])
@@ -330,15 +346,19 @@ def main() -> int:
     parser.add_argument("--length", type=parse_int, default=DEFAULT_RUNTIME_LENGTH)
     args = parser.parse_args()
 
-    keys = runtime_keys(args.jsonl, args.length)
+    jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
+    if not jsonl_paths:
+        parser.error("provide at least one jsonl path or --traffic-root")
+
+    keys = runtime_keys(jsonl_paths, args.length)
     selected = collect_selected_observations(
-        args.jsonl,
+        jsonl_paths,
         keys,
         kind_min=args.kind_min,
         kind_max=args.kind_max,
     )
     runtime = collect_runtime_observations(
-        args.jsonl,
+        jsonl_paths,
         length=args.length,
         kind_min=args.kind_min,
         kind_max=args.kind_max,

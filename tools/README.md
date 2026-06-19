@@ -393,6 +393,10 @@ python3 tools/analyze_quest_support_mapping.py \
   --kind 0x98b5 --kind 0x98ba --kind 0x98c1 --kind 0x98f3
 ```
 
+Use `--traffic-root captures/ps3/traffic` when the question is whether a
+candidate appears anywhere in the durable decrypted BAP corpus. Explicit JSONL
+paths and recursive roots can be combined; duplicate paths are ignored.
+
 Observed active `0x98xx` quest support rows resolve under flat parent
 `0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and
 derived tail candidate but no observed runtime rows or selected refs.
@@ -818,6 +822,10 @@ python3 tools/analyze_selected_account_state_rows.py \
   --start 17:12:58 --end 17:13:05 --body-len 62 \
   --show-words --diff-by-offset --tail-len 14
 ```
+
+Use `--traffic-root captures/ps3/traffic` for corpus checks. The per-capture
+clock filters still apply to each individual capture, so leave `--start` and
+`--end` off when checking whether a row shape appears anywhere.
 
 Use `--show-next-client` to annotate each server state row with the next
 same-connection selected-account client request. Add `--next-client-kind` when

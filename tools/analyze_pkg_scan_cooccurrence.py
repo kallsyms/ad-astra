@@ -135,6 +135,30 @@ def print_rows(title: str, rows: list[RowHits], limit: int) -> None:
         print(f"  ... +{len(rows) - limit}")
 
 
+def print_nearest_pairs(primary: dict[int, RowHits], secondary: dict[int, RowHits], limit: int) -> None:
+    print("nearest_pairs_by_pkg_index:")
+    if not primary or not secondary:
+        print("  -")
+        return
+    pairs: list[tuple[int, int, int, RowHits, RowHits]] = []
+    for primary_row in primary.values():
+        p = primary_row.first
+        for secondary_row in secondary.values():
+            s = secondary_row.first
+            pkg_delta = abs(p.pkg - s.pkg)
+            index_delta = abs(p.index - s.index)
+            tag_delta = abs(p.tag - s.tag)
+            pairs.append((pkg_delta, index_delta, tag_delta, primary_row, secondary_row))
+    for pkg_delta, index_delta, tag_delta, primary_row, secondary_row in sorted(pairs)[:limit]:
+        p = primary_row.first
+        s = secondary_row.first
+        print(
+            f"  pkg_delta=0x{pkg_delta:x} index_delta=0x{index_delta:x} tag_delta=0x{tag_delta:x} "
+            f"primary=0x{p.tag:08x}/pkg=0x{p.pkg:04x}/idx=0x{p.index:04x}/ref=0x{p.ref:08x} "
+            f"secondary=0x{s.tag:08x}/pkg=0x{s.pkg:04x}/idx=0x{s.index:04x}/ref=0x{s.ref:08x}/word=0x{s.word:08x}"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("primary_csv", type=Path)
@@ -158,6 +182,7 @@ def main() -> int:
     )
     parser.add_argument("--primary-endian", choices=("be", "le"), default="be")
     parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("--nearest", type=int, default=0, help="print N nearest primary/secondary pairs by package and row index")
     args = parser.parse_args()
 
     primary_all = load_scan(args.primary_csv)
@@ -202,6 +227,8 @@ def main() -> int:
         )
         print_rows("same_tag_rows:", tag_hits, args.limit)
         print_rows("same_pkg_rows:", pkg_hit_rows, args.limit)
+        if args.nearest:
+            print_nearest_pairs(primary, secondary, args.nearest)
     return 0
 
 

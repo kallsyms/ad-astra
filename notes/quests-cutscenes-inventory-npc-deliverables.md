@@ -322,6 +322,13 @@ dated `progress_logs/` entry.
   `0x679f807e`, or `0x8639835c`. The nearby `0x26a` paired-offset variant is
   also negative. This further weakens a direct support-row-to-title bridge in
   the currently saved scan window.
+- `tools/analyze_pkg_scan_cooccurrence.py --nearest` now makes that negative
+  more explicit. The nearest fixed-slot `0x01da` support-family row to the
+  saved Black Garden title/description hash row `0x80a58447/pkg=0x012c` is
+  still `0x80aa94b7/pkg=0x0154`, with package distance `0x28` and index
+  distance `0x1070`. It is the nearest saved support clue, but it is not in
+  the same package/row as the readable title/description hashes and still has
+  zero selected/runtime observations.
 - The same CSV helper checked the nearby `ref=0x80801b4c`, size-`0x26a`,
   paired `+0x0c/+0x80` variant. It produces only three package-side
   candidates, including `0x80a6a557` near the Black Garden definition package

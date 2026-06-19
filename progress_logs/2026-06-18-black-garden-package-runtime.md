@@ -4121,3 +4121,66 @@ Black Garden "selected history" hypothesis: the direct clone attempts are not
 missing an obvious decoded sparse `root.0.4/0.5/0.7/0.8` companion field in
 these full loads; the unresolved state is either the real runtime tuple, raw
 ref-table/window contents, or an active Black Garden capture.
+
+## Addendum: Package-Scan Nearest Pair Check
+
+Extended `tools/analyze_pkg_scan_cooccurrence.py` with `--nearest`. The helper
+already reported exact same-row and same-package joins between a filtered
+primary scan and secondary title/hash scans; the new mode reports nearest
+primary/secondary pairs by package id and row index, which helps determine
+whether a negative exact join still leaves an obvious adjacent package clue.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_pkg_scan_cooccurrence.py
+
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --primary-word 0x1da \
+  --secondary title=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --secondary title2=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv \
+  --nearest 8 --limit 5
+```
+
+Focused result:
+
+```text
+primary_rows=165 primary_pkgs=29 source_rows=456
+
+secondary=title rows=1 pkgs=1 tag_intersections=0 pkg_intersections=0 pkg_intersection_rows=0
+nearest_pairs_by_pkg_index:
+  pkg_delta=0x28 index_delta=0x1070 tag_delta=0x51070 primary=0x80aa94b7/pkg=0x0154/idx=0x14b7/ref=0x80801b4c secondary=0x80a58447/pkg=0x012c/idx=0x0447/ref=0x8080035a/word=0x55f93db5
+
+secondary=desc rows=1 pkgs=1 tag_intersections=0 pkg_intersections=0 pkg_intersection_rows=0
+nearest_pairs_by_pkg_index:
+  pkg_delta=0x28 index_delta=0x1070 tag_delta=0x51070 primary=0x80aa94b7/pkg=0x0154/idx=0x14b7/ref=0x80801b4c secondary=0x80a58447/pkg=0x012c/idx=0x0447/ref=0x8080035a/word=0x679f807e
+
+secondary=title2 rows=0 pkgs=0 tag_intersections=0 pkg_intersections=0 pkg_intersection_rows=0
+```
+
+I also rechecked the saved `0x0474` low-word scan:
+
+```sh
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word474.csv \
+  --primary-word 0x474 \
+  --primary-ref 0x80801b4c --primary-size 0x25a \
+  --primary-require-offset 0x0c --primary-require-offset 0x70 \
+  --secondary title=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --nearest 5 --limit 5
+```
+
+That restricted `0x0474` pass has `primary_rows=0`, so there are no nearest
+support/title pairs for that candidate.
+
+Interpretation: `0x80aa94b7` remains the nearest fixed-slot `0x01da`
+support-family clue to the saved Black Garden title/description hash row, but
+it is still in a different package (`0x0154` versus `0x012c`) and the helper
+finds no same-tag or same-package title/hash co-occurrence. Combined with the
+existing `runtime_kinds=0` and `selected_kinds=0` corpus joins, this keeps
+`0x94b7` as a package-side lead only. The saved scans still do not expose the
+package-to-active-runtime materialization bridge needed to add Black Garden as
+a real active quest.

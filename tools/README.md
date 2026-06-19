@@ -573,12 +573,17 @@ python3 tools/analyze_pkg_scan_cooccurrence.py \
   .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
   --secondary title55=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
   --secondary desc679=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
-  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv
+  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv \
+  --nearest 8
 ```
 
 The current saved Black Garden scans have no same-tag and no same-package
 co-occurrence between the fixed `0x01da` support candidates and the known title
-or description hash hits.
+or description hash hits. With `--nearest`, the closest fixed support-family
+row to the saved Black Garden title/description hash row is still
+`0x80aa94b7` in package `0x0154`, at package distance `0x28` from title row
+`0x80a58447` in package `0x012c`; it remains a package-side clue, not a
+runtime/materialization bridge.
 
 For package-readable mapping rechecks, combine
 `tools/analyze_quest_definition_rows.py`,

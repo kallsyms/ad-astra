@@ -2278,6 +2278,17 @@ dated `progress_logs/` entry.
   `sensor_message` (`0x07`) rows. This keeps Xander's affordance on the
   selected-account `sensor_auth_update`/offer-selector path, but does not yet
   identify a general one-bit NPC marker or server-side visible toggle.
+- Static follow-up on descriptor routine `0x00e3e54c` explains why the
+  selected-account row-field mutations have not become a visible Xander
+  toggle. Index `0x82` first builds a temporary descriptor span with constant
+  `0x1f4`, extracts an action-object tuple from object offsets `+0x54`,
+  `+0x56`, and flag byte `+0x58`, then calls `0x00e3e318`. That predicate
+  first compares the tuple, then resolves a nested descriptor/vector through
+  the global descriptor table and calls `0x002783e8`/`0x00e33690`-class
+  vector comparison. The pre-selector payload field is therefore a selector
+  for an action-object descriptor graph; the probable missing live ingredient
+  is the backing materialized action/vector state, not just the raw
+  `body+0x24` index or the adjacent scalar words.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

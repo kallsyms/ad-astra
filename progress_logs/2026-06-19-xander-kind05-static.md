@@ -177,3 +177,53 @@ derive the `0x15/c802` offer selector locally. The 17:16 Ikora/Zavala clue did
 not expose a second comparable offer-tail or sensor-message transition in the
 existing capture. The open deliverable remains open because this still is not a
 decoded general NPC quest-marker bit and not a live server-side visible toggle.
+
+## Addendum: Index 0x82 Descriptor Routine Shape
+
+I disassembled the custom descriptor routines and their immediate callees:
+
+```sh
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 80 @ 0x00e3e54c' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 90 @ 0x00e3e318' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 50 @ 0x00253a94' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 50 @ 0x002539c8' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 60 @ 0x00253a60' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 120 @ 0x00e3e3f0' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 80 @ 0x002783e8' -c q .d1/ps3-capture/EBOOT.1.24.elf
+r2 -q -a ppc -b 64 -e cfg.bigendian=true -e scr.color=false \
+  -c 'pd 80 @ 0x00e33690' -c q .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+Key static facts:
+
+- `0x00e3e54c` is not a plain scalar comparator. It constructs a temporary
+  descriptor span on the stack. The span encodes constant `0x1f4`, points at a
+  zeroed `0x40`-byte temporary, then extracts fields from the current object
+  before comparing.
+- The extraction helpers show the tuple source:
+  `0x00253a94` copies object byte `+0x54` and halfword `+0x56`;
+  `0x002539c8` returns bit 1 of object byte `+0x58`;
+  `0x00253a60` maps signed byte `+0x54` through a global descriptor table.
+- `0x00e3e318` first compares the small tuple (`byte 0` plus the
+  byte/halfword pair at tuple `+0x02`) using `0x00289e7c`. Only after that
+  tuple matches does it resolve a nested descriptor table entry and call the
+  vector/descriptor comparison path at `0x002783e8`/`0x00e33690`.
+- `0x00e33690` iterates descriptor/vector rows, dispatching per-row comparator
+  functions from a table rather than comparing one scalar. This matches the
+  earlier schema resolution that both index `0x82` and `0x8a` are for the
+  `actions` field.
+
+Interpretation: the selected-account payload's `body+0x24 = 0x20000082` should
+be treated as a selector for an action-object descriptor graph. The failed live
+mutations that copied `+0x24` and adjacent scalar words into a post-accept row
+were likely missing the materialized action-vector/backing state that the
+client-side descriptor graph expects. The next useful Xander control path is
+to trace or replay that backing action-vector state, not to keep flipping the
+same raw index.

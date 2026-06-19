@@ -1982,3 +1982,53 @@ ring behavior explains why they accompany new-item admission packets and still
 rules them out as a hover/equip seen-clear field. The open shimmer proof still
 needs either a capture with a true hover-only state transition or a live packet
 that visibly toggles the UI.
+
+## Addendum: Broad Compact-Kind Scan Negative
+
+Re-ran the corpus scanner with compact-kind payload matching enabled over the
+whole item-kind range so the Sterling-focused result is not overfit to the
+`0x954b/0x954f` rows.
+
+Commands:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --kind-min 0x8000 --kind-max 0x95ff \
+  --scan-kind-payloads \
+  --suspicious-only \
+  --token-summary
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --kind-min 0x8000 --kind-max 0x95ff \
+  --scan-kind-payloads
+```
+
+Corpus result:
+
+```text
+TOTAL created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7]
+```
+
+The primary capture prints all 22 created selected-item rows. The key-bearing
+hits are still only the known `0x0193 <runtime-key> 00` equip/apply shape.
+Compact-kind-only hits are noisy:
+
+- Sterling rows have only selected-account incident hits immediately after
+  acquisition: `0x954f` at `17:17:50.459` and `0x954b` at
+  `17:18:07.910`/`17:18:15.387`.
+- Created-then-equipped controls also have acquisition-adjacent kind-only
+  selected-account incidents before their later `0x0193` requests, for
+  example `0x8164` at `17:15:53.975` and `0x8145` at `17:15:58.179`.
+- Other common item kinds appear in broad world/vendor traffic, sometimes many
+  times and long after creation, without the runtime item key.
+
+Interpretation: kind-only client payloads are useful for finding reports that
+mention the same compact kind, but they are not per-instance seen-clear proof.
+They do not carry item runtime keys, duplicate same-kind rows collide, and the
+same pattern appears around ordinary acquisitions before any equip/apply
+action. The best current packet model remains acquisition bundle plus optional
+`0x0193` equip/apply; the persistent inventory shimmer/new bit remains
+unidentified.

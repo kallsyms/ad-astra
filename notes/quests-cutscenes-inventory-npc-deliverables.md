@@ -336,6 +336,13 @@ dated `progress_logs/` entry.
   These packets do not carry the Sterling runtime keys, and duplicate same-kind
   rows share the `0x954b` hit, so they are acquisition/report evidence rather
   than per-item hover/equip/seen-clear proof.
+- The broad compact-kind scan over primary capture item kinds reinforces that
+  negative. Created-then-equipped controls also emit acquisition-adjacent
+  kind-only selected-account incidents before their later `0x0193` requests
+  (`0x8164` at `17:15:53.975`, `0x8145` at `17:15:58.179`), and common item
+  kinds appear repeatedly in unrelated world/vendor traffic. Compact-kind
+  payload hits are therefore report correlation, not per-instance
+  shimmer/seen-clear state.
 - Non-BAP surfaces in the primary Sterling capture do not add an item-seen
   path: `decrypted_demonware210.jsonl` is empty, HTTPS contains only the
   SignOn/content bootstrap, and targeted searches for the Sterling runtime keys

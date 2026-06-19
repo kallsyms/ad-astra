@@ -2646,3 +2646,82 @@ direct `lis` plus low-immediate address materializations. The package-to-BAP
 runtime mapping is still most likely data-driven through parsed package rows or
 a table layer not yet extracted, rather than a client constant lookup for
 `0x80aa94b7` or the Black Garden title row.
+
+## Addendum: Append-Cluster Live Probe
+
+Added an `append` cluster mode to the narrow Black Garden diagnostic push
+instead of replacing an observed quest row. The new mode emits the captured
+Moon-unlocked high-slot cluster, preserves the observed `0x98f3` slot `283`
+entry, and appends the current `0x94b7/0x188f` candidate as a new selected
+reference. Unit coverage:
+
+```sh
+go test ./internal/bap -run 'TestBlackGardenQuest|TestKnownPushModesIncludesBlackGardenDiagnostic' -count=1
+```
+
+The live run used a direct cleaned-branch server because the wrapper defaults
+to HTTPS `:443` while the current RPCS3 ELF connects to `127.0.0.1:8443` for
+SignOn. The accepted run directory is:
+
+```text
+.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/
+```
+
+Command shape:
+
+```sh
+.d1/bin/d1-server-current \
+  -https-accept-cleartext \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -signon-retail-content-config \
+  -signon-retail-content-base-url http://127.0.0.1:8080/retail/v1 \
+  -content-manifest-file captures/ps3/content/cdn-manifest-51273.pb \
+  -stun 127.0.0.2:3478,127.0.0.2:3074,127.0.0.2:3075 \
+  -lobby-tcp 127.0.0.1:3074 \
+  -bap-replay-capture titan-light8 \
+  -bap-replay-peer-udp-endpoint none \
+  -bap-push-mode 'black-garden-quest-diagnostic?cluster=append&slot=285&meta=1,100,0' \
+  -bap-push-trigger post-keepalive-45 \
+  -bap-trace-jsonl .d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/decrypted_bap.jsonl
+```
+
+The deterministic Quest-page flow reached orbit and captured the pre-push
+Quest UI at
+`.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/flow-select-titan-quests/020-screenshot.png`.
+It showed `2/32` with the baseline `A Titan Rises` and `Legend of the Titan`
+cards. The push fired at keepalive `45` as BAP `0x7b`, payload len `1792`,
+sha256 prefix `057e67c66b491bcc`.
+
+Decoded selected-character rows:
+
+```text
+ctx=61 seq=0x107 len=383 count=101 entries=8
+  slot=278 kind=0x98ba key=0x60000019d5b19243 meta=1,100,2
+  slot=279 kind=0x9775 key=0x60000019d5b19e1f meta=1,95,0
+  slot=280 kind=0x98c1 key=0x60000019d5b18597 meta=1,90,0
+  slot=281 kind=0x97c2 key=0x60000019d5b19b57 meta=1,94,0
+  slot=282 kind=0x972c key=0x60000019d5b18973 meta=1,92,0
+  slot=283 kind=0x98f3 key=0x60000019d5aac2d9 meta=1,93,0
+  slot=284 kind=0x9887 key=0x60000019d5b17f56 meta=1,99,0
+  slot=285 kind=0x94b7 key=0x60000019d5b194b7 meta=1,100,0
+```
+
+Runtime row summary for the appended candidate:
+
+```text
+ctx=61 seq=0x107 child=8 key=0x60000019d5b194b7 len=155 kind=0x94b7 tail16=0x188f
+```
+
+UI result:
+
+- `post-trigger-current.png` shows the Quest page at `8/32`, so the client
+  accepted and materialized the appended cluster.
+- The appended card still renders as a blank-title/`Gloves of the Jade Rabbit`
+  row, not `The Black Garden`.
+
+Interpretation: the current `0x94b7/0x188f` runtime tuple is not saved by
+placing it immediately after the known high-slot cluster. Black Garden remains
+open: the package-side readable mapping and `0x80aa94b7` support lead are
+strong, but the active selected-character runtime kind/body/tail or required
+history state is still missing.

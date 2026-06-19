@@ -561,6 +561,14 @@ cluster with slot `283` replaced by the diagnostic Black Garden row. The
 `replace-98f3` live run admitted a `7/32` Quest page but still rendered
 `Gloves of the Jade Rabbit` for the replacement row, so do not repeat it as a
 Black Garden proof without changing the runtime identity or surrounding state.
+Use `cluster=append&slot=285&meta=1,100,0` to preserve the same observed
+high-slot cluster and append the candidate row after `Against the Hive`. Live
+run `.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/`
+decoded as context `61`, sequence `0x107`, selected count `101`, retained
+slot `283` kind `0x98f3`, and appended slot `285` kind `0x94b7` key
+`0x60000019d5b194b7`. The Quest UI accepted the packet (`2/32` to `8/32`) but
+still rendered the appended row as the blank/Jade Rabbit card, not
+`The Black Garden`.
 
 `tools/extract_bap_push_hex.py` prints a captured BAP frame payload in the
 format accepted by `d1-server -bap-push-hex`. Use it for narrow replay/push

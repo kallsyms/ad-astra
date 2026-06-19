@@ -282,6 +282,76 @@ func TestBlackGardenQuestDiagnosticClusterReplace98F3Mode(t *testing.T) {
 	}
 }
 
+func TestBlackGardenQuestDiagnosticClusterAppendMode(t *testing.T) {
+	mode := blackGardenQuestDiagnosticPushMode + "?cluster=append&slot=285&meta=1,100,0"
+	pushes, err := buildPushes(mode, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := list.Parents[0]
+	if got, want := len(parent.Children), 9; got != want {
+		t.Fatalf("child count = %d, want %d", got, want)
+	}
+	selected := parent.Children[0]
+	count, entries, _ := parseSelectedReferenceBodyForTest(t, selected.Body)
+	if count == nil || *count != 101 {
+		t.Fatalf("selected count = %v, want 101", count)
+	}
+	if got, want := len(entries), 8; got != want {
+		t.Fatalf("selected entries = %d, want %d", got, want)
+	}
+	var appended *selectedReferenceEntry
+	foundOriginal98F3 := false
+	for i := range entries {
+		if entries[i].Slot == 283 && entries[i].Kind != nil && *entries[i].Kind == 0x98f3 {
+			foundOriginal98F3 = true
+		}
+		if entries[i].Slot == 285 {
+			appended = &entries[i]
+		}
+	}
+	if !foundOriginal98F3 {
+		t.Fatal("captured slot 283 0x98f3 entry missing")
+	}
+	if appended == nil {
+		t.Fatal("appended slot 285 entry missing")
+	}
+	if appended.Kind == nil || *appended.Kind != blackGardenQuestRawKind {
+		t.Fatalf("appended kind = %v, want %#x", appended.Kind, blackGardenQuestRawKind)
+	}
+	if appended.Key == nil || *appended.Key != blackGardenQuestRuntimeKey {
+		t.Fatalf("appended key = %v, want %#x", appended.Key, uint64(blackGardenQuestRuntimeKey))
+	}
+	if appended.Meta[0] == nil || *appended.Meta[0] != 1 || appended.Meta[1] == nil || *appended.Meta[1] != 100 || appended.Meta[2] == nil || *appended.Meta[2] != 0 {
+		t.Fatalf("appended meta = %v, want 1,100,0", appended.Meta)
+	}
+
+	foundAppendedRuntime := false
+	foundOriginal98F3Runtime := false
+	for _, child := range parent.Children[1:] {
+		kind := uint16(readMSBUintBits(child.Body, blackGardenQuestCompactKindBit, 16))
+		switch kind {
+		case blackGardenQuestRawKind:
+			foundAppendedRuntime = true
+			if child.Key != blackGardenQuestRuntimeKey {
+				t.Fatalf("appended runtime key = %#x, want %#x", child.Key, uint64(blackGardenQuestRuntimeKey))
+			}
+		case 0x98f3:
+			foundOriginal98F3Runtime = true
+		}
+	}
+	if !foundAppendedRuntime {
+		t.Fatal("appended runtime child missing")
+	}
+	if !foundOriginal98F3Runtime {
+		t.Fatal("captured 0x98f3 runtime child missing")
+	}
+}
+
 func TestBlackGardenQuestDiagnosticRejectsBadCluster(t *testing.T) {
 	_, err := buildPushes(blackGardenQuestDiagnosticPushMode+"?cluster=nope", "")
 	if err == nil {

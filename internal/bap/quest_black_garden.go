@@ -33,6 +33,7 @@ const (
 	blackGardenQuestClusterNone        = ""
 	blackGardenQuestClusterObserved    = "observed"
 	blackGardenQuestClusterReplace98F3 = "replace-98f3"
+	blackGardenQuestClusterAppend      = "append"
 )
 
 type blackGardenQuestDiagnosticOptions struct {
@@ -156,6 +157,17 @@ func blackGardenQuestRuntimeChildrenWithOptions(options blackGardenQuestDiagnost
 			Body:  body,
 		})
 	}
+	if options.Cluster == blackGardenQuestClusterAppend {
+		body, err := blackGardenQuestRuntimeBodyWithOptions(options)
+		if err != nil {
+			return nil, err
+		}
+		children = append(children, ResourceChild{
+			Token: demoVaultItemToken,
+			Key:   options.RuntimeKey,
+			Body:  body,
+		})
+	}
 	return children, nil
 }
 
@@ -242,6 +254,16 @@ func blackGardenQuestSelectedEntriesWithOptions(options blackGardenQuestDiagnost
 			Kind: &kind,
 			Key:  &key,
 			Meta: meta,
+		})
+	}
+	if options.Cluster == blackGardenQuestClusterAppend {
+		kind := options.RawKind
+		key := options.RuntimeKey
+		entries = append(entries, selectedReferenceEntry{
+			Slot: options.Slot,
+			Kind: &kind,
+			Key:  &key,
+			Meta: options.Meta,
 		})
 	}
 	return entries
@@ -361,7 +383,7 @@ func parseBlackGardenQuestDiagnosticMode(mode string) (blackGardenQuestDiagnosti
 			options.Meta = meta
 		case "cluster":
 			switch value {
-			case blackGardenQuestClusterObserved, blackGardenQuestClusterReplace98F3:
+			case blackGardenQuestClusterObserved, blackGardenQuestClusterReplace98F3, blackGardenQuestClusterAppend:
 				options.Cluster = value
 			default:
 				return options, true, fmt.Errorf("unknown black garden diagnostic cluster %q", value)

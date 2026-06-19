@@ -185,6 +185,16 @@ dated `progress_logs/` entry.
   still does not render `The Black Garden`: the replaced row appears as
   `Gloves of the Jade Rabbit`, and page 2 contains only
   `Against the Hive / The Dark Beyond`.
+- Added `cluster=append` for the same diagnostic mode to preserve the observed
+  high-slot cluster and append the candidate row as slot `285`. Live run
+  `.d1/runlogs/black-garden-cluster-append-slot285-direct-20260619/` emitted
+  context `61`, sequence `0x107`, count `101`, slots `278..285`, including
+  retained slot `283` kind `0x98f3` and appended slot `285` kind `0x94b7`,
+  key `0x60000019d5b194b7`, metadata `1,100,0`. The Quest page changed from
+  `2/32` to `8/32`, so the packet was accepted structurally, but the appended
+  row still rendered as the blank/Jade Rabbit card instead of
+  `The Black Garden`. This rules out simple post-`Against the Hive` slot
+  append with the current `0x94b7/0x188f` runtime tuple.
 - Added a deterministic no-cursor orbit-to-Tower launch flow:
   `tools/input_examples/orbit_launch_tower.yml`. It starts from orbit,
   presses `SET DESTINATION`, selects Tower, launches, and captures staged

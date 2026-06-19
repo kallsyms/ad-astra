@@ -1317,6 +1317,26 @@ This parser does not run QuickTag itself; it summarizes a saved QuickTag log.
 Keep durable conclusions in `notes/` or `progress_logs/`, because `.d1`
 runlogs are local ignored state.
 
+`tools/analyze_pkg_row_graph.py` builds a reference graph among extracted
+package row `.bin` files. Use it when exact co-occurrence scans fail and you
+need to know whether two row sets are connected indirectly through extracted
+rows:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
+  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 8 --undirected --show-reachable-targets
+```
+
+For the current Black Garden quest work, this confirms that the extracted row
+corpus has no path from readable Black Garden/title/support anchors to the
+observed active quest support parent band. That is a materialization-bridge
+negative, not a proof that the readable package mapping is wrong.
+
 If you also have the extracted `0x80801806` investment item row and base
 `0x80a58060` public-list row, pass them to test additional resolver
 hypotheses:

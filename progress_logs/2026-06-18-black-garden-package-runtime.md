@@ -3418,3 +3418,90 @@ Current interpretation: package-side readable mapping for `The Black Garden`
 is reproducible, but the runtime selector/body that the client will render as
 that quest is still unsolved. The `0x94b7` support lead should remain a package
 clue, not a proven active quest ID.
+
+## Addendum: Extracted Row Graph Reachability Check
+
+Added `tools/analyze_pkg_row_graph.py` to build a reference graph from
+extracted package row `.bin` files. The script scans payloads for 32-bit row
+tags already present in the extracted corpus and adds filename `ref` edges when
+the referenced row tag is also extracted. It can search directed or undirected
+paths between explicit row tags or all row tags in a directory.
+
+Primary Black Garden to active-support check:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
+  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 8 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a616cb --source 0x80a5e1b5 --source 0x80aa94b7 \
+  --source-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
+  --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
+  --target 0x80aa98c1 --target 0x80aa98f3 \
+  --max-depth 8 --undirected --show-reachable-targets
+```
+
+Results:
+
+```text
+rows=3141 graph_edges=4680 sources=20 targets=5 mode=directed scan=aligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+
+rows=3141 graph_edges=9360 sources=20 targets=5 mode=undirected scan=aligned
+shortest_paths=0 max_depth=8
+reachable_targets=0
+```
+
+The smaller focused corpus under `.d1/quest-analysis`,
+`.d1/runlogs/black-garden-jade-package-20260618`, and
+`.d1/runlogs/destination-unlock` gave the same result (`955` unique row tags,
+zero directed/undirected paths through depth `6`). Unaligned scanning on that
+focused corpus also produced zero paths through depth `8`. The Mars activity
+anchors `0x80d00005` and `0x80d000a4` are not currently extracted anywhere
+under `.d1`, so they cannot participate in this row-graph check yet.
+
+Specific support-lead sanity check:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80aa94b7 \
+  --target 0x80aa94a3 --target 0x80aa9895 --target 0x80aa98f3 \
+  --target 0x80a616cb --target 0x80a5e1b5 \
+  --max-depth 6 --undirected --show-reachable-targets
+```
+
+Result: the only reached target is the known entity-model parent
+`0x80aa94a3/ref=0x80801ab5`, reached by three reverse payload references at
+offsets `0x16c`, `0x190`, and `0x1b4`. No path reaches the active
+`0x80aa9895` parent, active support `0x80aa98f3`, or readable title/global
+rows.
+
+Known rendered quest-family control:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80a615de \
+  --source-row-dir .d1/quest-analysis/nothing-left-idec-family-20260618 \
+  --target 0x80aa98ba --target 0x80aa98b5 --target 0x80aa9895 \
+  --max-depth 8 --undirected --show-reachable-targets
+```
+
+Result: zero paths. This matters because `0x98ba` is a rendered active control
+for `Nothing Left but the Fall / The Last Array`. The graph negative is
+therefore not unique to Black Garden; it says the currently extracted rows do
+not include the indirect materialization table from readable quest/title
+content to active selected-character support rows.
+
+Current interpretation: this closes another simple package-graph route to a
+Black Garden runtime kind. The next useful path is still a real active Black
+Garden capture or a different package extraction/materialization class, not
+another direct `0x94b7/0x188f` push.

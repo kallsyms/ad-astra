@@ -140,6 +140,18 @@ dated `progress_logs/` entry.
   still finds no `0x94b7` or `0x8e07` runtime rows. This makes the
   package-side readable mapping reproducible but keeps the runtime ID portion
   of the mapping deliverable open.
+- Added `tools/analyze_pkg_row_graph.py` and ran it over all extracted package
+  row `.bin` files under `.d1/quest-analysis` and `.d1/runlogs`. Using Black
+  Garden title/definition/support anchors as sources and the observed active
+  quest support parent/tag set (`0x80aa9895`, `0x80aa98b5`,
+  `0x80aa98ba`, `0x80aa98c1`, `0x80aa98f3`) as targets found zero directed
+  or undirected paths through depth `8` across `3,141` unique row tags. The
+  only undirected path from `0x80aa94b7` reached `0x80aa94a3/ref=0x80801ab5`,
+  the entity-model parent already classified as package context. A known
+  rendered `Nothing Left...` family control also failed to path to its active
+  support row, so this is best read as "the current extracted rows do not
+  include the package materialization bridge", not as a Black-Garden-only
+  anomaly.
 - A rendered active-quest title control shows this is not unique to Black
   Garden. Exact-reference scans over observed active support tags
   (`0x80aa98ba`, `0x80aa9775`, `0x80aa98c1`, `0x80aa972c`,

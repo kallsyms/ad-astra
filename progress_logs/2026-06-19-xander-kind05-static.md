@@ -443,3 +443,49 @@ reproduce and compare. It does not close the visible NPC toggle deliverable:
 the unique signature still begins after the client has derived the long
 `0x15/c802` selector, and live selected-account injections have not yet made
 the current replay branch produce that selector or a visible Xander marker.
+
+## Addendum: Focused Occurrence Counts For Final Xander Row
+
+Extended `tools/analyze_xander_offer_state_delta.py` with
+`--occurrence-report`. It counts the immediate pre-selector row words, exact
+tail, client selector suffix, and following materializer anchors inside a
+chosen selected-account clock window.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_xander_offer_state_delta.py
+
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --occurrence-report \
+  --occurrence-start 17:10:00 --occurrence-end 17:14:30 \
+  --only-focuses
+```
+
+Focused results:
+
+- `previous_w08=86c0a00b` appears three times in the Tower window, so it is
+  still too broad by itself.
+- `previous_w24=20000082` appears three times, exactly the same
+  descriptor-index `0x82/actions` pre-Xander sequence already identified.
+- `previous_w28=c2100000` appears twice; the second hit is a later kind-`0x05`
+  row that does not produce the Xander selector.
+- `previous_w2c=20da0575`, `previous_tail12=0800000000029418000347e0`, and
+  `previous_tail6=9418000347e0` each appear exactly once: the immediate
+  pre-selector frame `79684`.
+- `request_selector_suffix=000000c80200000000000000` also appears exactly
+  once: the Xander client `0x15` selector at frame `79687`.
+- The following `0x0b` materializer family words `05401d16/40aff800` appear
+  four times in ordinary/offer materializers, but the Xander offer header
+  anchors `response_w10=00000640`, `response_w1c=00082280`, and
+  `response_tail12=030000000040000811c9dc50` each appear exactly once.
+
+Interpretation: the packet-side Xander offer-state signature is now stricter
+than the earlier `86c0a00b`/descriptor-index lead. The best row-level marker
+for the client deriving the Xander offer selector is the immediate
+`sensor_auth_update` frame `79684`, especially `+0x2c=0x20da0575` plus the
+rolling tail `029418000347e0`, followed by the unique `0x15/c802` selector
+and unique same-family offer materializer. This still does not close the
+visible NPC affordance toggle deliverable because live no-peer injections have
+not made the client render or select that branch.

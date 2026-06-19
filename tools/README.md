@@ -264,6 +264,23 @@ The exact final-row tail `029418000347e0` is stricter: a root-level
 body length `62`, and `--contains 029418000347e0` finds only frame `79684` in
 the durable corpus. Use the exact tail plus descriptor index `0x82` as the
 current offline signature, not `86c0a00b` alone.
+Add `--occurrence-report` to count the final pre-selector row words, selector
+suffix, and following materializer anchors in a focused clock window:
+
+```sh
+python3 tools/analyze_xander_offer_state_delta.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --occurrence-report \
+  --occurrence-start 17:10:00 --occurrence-end 17:14:30 \
+  --only-focuses
+```
+
+For the current Tower window, the final pre-selector `previous_w2c=20da0575`,
+`previous_tail12=0800000000029418000347e0`, and the client
+`request_selector_suffix=000000c80200000000000000` each appear exactly once.
+The Xander `0x0b` materializer family words `05401d16/40aff800` appear four
+times in ordinary/offer rows, but its offer header anchors `w10=00000640`,
+`w1c=00082280`, and tail `030000000040000811c9dc50` appear exactly once.
 
 `tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
 32-bit row/tag references. Use it to test whether a package-row corpus embeds a
@@ -756,7 +773,7 @@ known to match the currently selected character.
 `0x08`/`0x09` frame, mutates selected-account body-relative bytes, halfwords,
 or words, and emits a `-bap-push-hex` entry. Use it for NPC/Tower probes where
 only a few candidate state-row fields should change while preserving the rest
-of the captured envelope. The current next Xander candidate copies the
+of the captured envelope. One already-tested Xander candidate copies the
 pre-offer row's kind-`0x05` row class, adjacent status words, lookup word, and
 correlated flag words from frame `79684` into post-accept frame `84406`:
 

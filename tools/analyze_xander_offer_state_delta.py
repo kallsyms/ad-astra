@@ -24,6 +24,7 @@ from diff_bap_capture import (  # noqa: E402
     Frame,
     frame_clock,
     load_frames,
+    parse_time_hms,
     selected_account_envelope,
 )
 
@@ -298,6 +299,83 @@ def print_byte_diff(control: Frame, focus: Frame, max_offset: int | None) -> Non
         print(f"  +0x{offset:02x}: control={left_text} focus={right_text} xor=0x{mask:02x}")
 
 
+def add_word_needles(labels: dict[str, bytes], prefix: str, data: bytes, offsets: tuple[int, ...]) -> None:
+    for offset in offsets:
+        if offset + 4 <= len(data):
+            labels[f"{prefix}_w{offset:02x}"] = data[offset : offset + 4]
+
+
+def add_tail_needles(labels: dict[str, bytes], prefix: str, data: bytes) -> None:
+    if len(data) >= 12:
+        labels[f"{prefix}_tail12"] = data[-12:]
+    if len(data) >= 6:
+        labels[f"{prefix}_tail6"] = data[-6:]
+
+
+def frame_in_occurrence_window(
+    frame: Frame,
+    start: float | None,
+    end: float | None,
+) -> bool:
+    if frame.frame_ts is None:
+        return False
+    if start is not None and frame.frame_ts < start:
+        return False
+    if end is not None and frame.frame_ts > end:
+        return False
+    return True
+
+
+def print_occurrence_report(frames: list[Frame], focus: Focus, args: argparse.Namespace) -> None:
+    previous_env = selected_account_envelope(focus.previous)
+    request_env = selected_account_envelope(focus.request)
+    response_env = selected_account_envelope(focus.response) if focus.response is not None else None
+    if previous_env is None or request_env is None:
+        return
+    start = parse_time_hms(args.occurrence_start, frames) if args.occurrence_start else None
+    end = parse_time_hms(args.occurrence_end, frames) if args.occurrence_end else None
+
+    needles: dict[str, bytes] = {}
+    add_word_needles(
+        needles,
+        "previous",
+        previous_env.body,
+        tuple(args.occurrence_word_offset),
+    )
+    add_tail_needles(needles, "previous", previous_env.body)
+    if len(request_env.body) >= len(args.selector_suffix) // 2:
+        needles["request_selector_suffix"] = bytes.fromhex(args.selector_suffix)
+    if response_env is not None:
+        add_word_needles(needles, "response", response_env.body, (0x08, 0x0C, 0x10, 0x14, 0x1C))
+        add_tail_needles(needles, "response", response_env.body)
+
+    print("occurrence_report:")
+    for label, needle in needles.items():
+        if not needle:
+            continue
+        hits: list[str] = []
+        total = 0
+        for frame in frames:
+            if not frame_in_occurrence_window(frame, start, end):
+                continue
+            env = selected_account_envelope(frame)
+            if env is None:
+                continue
+            haystack = env.body + env.trailer
+            offset = haystack.find(needle)
+            if offset < 0:
+                continue
+            total += 1
+            if len(hits) < args.occurrence_limit:
+                direction = "C>S" if frame.direction == "client_to_server" else "S>C"
+                hits.append(
+                    f"{frame_clock(frame)}:{direction}:fo{frame.frame_order}:ctx{frame.context}:"
+                    f"kind=0x{env.kind:02x}:len={len(env.body)}:+0x{offset:x}"
+                )
+        examples = " ".join(hits) if hits else "-"
+        print(f"  {label}={needle.hex()} count={total} examples={examples}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", nargs="*", type=Path)
@@ -337,10 +415,32 @@ def main() -> int:
         type=parse_int,
         help="only report a following client request of this selected-account kind",
     )
+    parser.add_argument(
+        "--occurrence-report",
+        action="store_true",
+        help="count selected-account occurrences of focus row/materializer anchor fields",
+    )
+    parser.add_argument("--occurrence-start", help="HH:MM:SS[.sss] occurrence scan start")
+    parser.add_argument("--occurrence-end", help="HH:MM:SS[.sss] occurrence scan end")
+    parser.add_argument(
+        "--occurrence-limit",
+        type=int,
+        default=8,
+        help="max examples printed per occurrence needle",
+    )
+    parser.add_argument(
+        "--occurrence-word-offset",
+        action="append",
+        type=parse_int,
+        default=None,
+        help="previous-state body word offsets to include in --occurrence-report",
+    )
     args = parser.parse_args()
     max_diff_offset = None if args.max_diff_offset == 0 else args.max_diff_offset
     if args.class_word_offset is None:
         args.class_word_offset = [0x08, 0x0C]
+    if args.occurrence_word_offset is None:
+        args.occurrence_word_offset = [0x08, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x2C]
 
     selector_suffix = bytes.fromhex(args.selector_suffix)
     jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
@@ -375,6 +475,8 @@ def main() -> int:
                     args.same_class_next_window,
                     args.same_class_next_kind,
                 )
+            if args.occurrence_report:
+                print_occurrence_report(frames, focus, args)
     if args.only_focuses and not printed_any:
         print(f"no captures contained selector_suffix={selector_suffix.hex()}")
     return 0

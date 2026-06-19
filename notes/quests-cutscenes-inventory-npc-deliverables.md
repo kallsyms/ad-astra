@@ -769,6 +769,15 @@ dated `progress_logs/` entry.
   `fo79696 ctx223 len=1701 sha=8519d66a family=0x05401d16/0x40aff800`.
   The broader corpus still has other offer-tail groups, but none share that
   combined selector/predecessor/materializer signature.
+- `tools/analyze_xander_offer_state_delta.py --occurrence-report` now makes
+  the final Xander pre-selector row stricter than the earlier
+  `86c0a00b`/descriptor-index lead. In the focused `17:10:00..17:14:30`
+  Tower window, `previous_w2c=20da0575`, the exact final-row tail
+  `0800000000029418000347e0`, the client selector suffix
+  `000000c80200000000000000`, and the Xander offer materializer header/tail
+  anchors each appear exactly once. The materializer family
+  `05401d16/40aff800` still appears four times, so the unique proof is the
+  final pre-selector row plus branch/materializer chain, not the family alone.
 - The descriptor-index `0x82` sequence has three same-sized rows before
   Xander. Immediate unfiltered next-client checks show frame `79358` has no
   selected-account request within 500 ms, frame `79542` is followed by an
@@ -2499,6 +2508,13 @@ dated `progress_logs/` entry.
   for an action-object descriptor graph; the probable missing live ingredient
   is the backing materialized action/vector state, not just the raw
   `body+0x24` index or the adjacent scalar words.
+- The focused Xander occurrence report makes the strongest row-level marker
+  exact inside the Tower window: `+0x2c=0x20da0575` and the final
+  `029418000347e0` tail occur only on frame `79684`, immediately before the
+  unique `0x15/c802` selector; the following same-family offer materializer's
+  header anchors `w10=0x00000640`, `w1c=0x00082280`, and offer tail are also
+  unique. This tightens the selected-account offer-state signature, but it is
+  still not a general one-bit NPC marker or live visible-toggle proof.
 - `tools/analyze_selected_account_materializers.py --family-summary` now
   makes the same-family materializer context reproducible. In the focused
   Tower window, family `0x05401d16/0x40aff800` has four rows: ordinary

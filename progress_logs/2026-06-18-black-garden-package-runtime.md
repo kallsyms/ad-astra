@@ -4842,3 +4842,66 @@ Interpretation: `0x98d4` is now the most precise support-family runtime probe
 candidate produced by the package graph, but it is not a solved Black Garden
 runtime identity. The Black Garden add-quest deliverables stay open until a
 runtime row/title mapping or live UI proof exists.
+
+## Addendum: `0x98d4` Support-Child And Tail Recheck
+
+Compared `0x98d4` against nearby observed active-family support rows:
+
+```sh
+python3 tools/analyze_quest_support_children.py \
+  .d1/quest-analysis .d1/runlogs \
+  --kind 0x98b9 --kind 0x98d4 --kind 0x98ba --kind 0x98c1 --kind 0x98f3 \
+  --anchor 0x80a616cb --anchor 0x80a5e1b5 --anchor 0x8639835c \
+  --anchor 0x55f93db5 --anchor 0x679f807e --anchor 0x80aa94b7 \
+  --depth 2
+
+python3 tools/analyze_quest_tail_selectors.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir .d1/quest-analysis --pkg-row-dir .d1/runlogs \
+  --candidate-kind 0x98d4 --candidate-kind 0x98b9 \
+  --candidate-kind 0x98ba --candidate-kind 0x98c1 --candidate-kind 0x98f3
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80aa98d4 \
+  --target 0x80a616cb --target 0x80a5e1b5 --target 0x80d00005 \
+  --target 0x80d000a4 --target 0x80aa94b7 --target 0x80aa94b8 \
+  --max-depth 8 --undirected --show-reachable-targets
+```
+
+Current result:
+
+- `0x80aa98d4` is a `0x198`-byte `0x80801b4c` support row with
+  `w0c/w70=0x118`, matching the normal active-family `0x98b9/0x98ba/0x98c1`
+  support shape.
+- Its main children are `0x80aad68d`, `0x80aad7e6`, and shared
+  `0x80aac7ed`; none contain the known Black Garden title rows/hashes or
+  `0x80aa94b7` as an immediate anchor.
+- The row graph from `0x80aa98d4` reaches `0x80aa94b8` at depth `4` and
+  `0x80aa94b7` at depth `6`, confirming the support-family bridge is
+  bidirectional in the extracted graph but still indirect.
+- Observed tail selectors in the durable captures place `0x98b9`, `0x98ba`,
+  and `0x98c1` in a `kind - (tail >> 3) = 0x954d` band with low flags `3`.
+  If `0x98d4` follows that band, the runtime tail hypothesis is `0x1c3b`.
+
+Ignored local runlogs already contain synthetic `0x98d4` rows, but they are
+not usable identity evidence:
+
+```sh
+find .d1/runlogs -path '*decrypted_bap.jsonl' -print0 |
+  xargs -0 python3 tools/summarize_runtime_rows.py \
+    --kind 0x98d4 --length 155
+```
+
+Those rows come from June 17 destination-unlock synthetic/focused sweeps such
+as `v2-dest-unlock-synthetic-98b0-98da-20260617` and
+`v2-dest-unlock-broad-family-sweep-20260617-055328`. They use artificial keys
+like `0x60000019d60098d4` and tail `0x1ba3`, so they are diagnostic history,
+not a durable active Black Garden capture.
+
+Interpretation: the next targeted Black Garden probe should use the package
+support-family candidate `kind=0x98d4` with a tail grounded in the observed
+selector band (`0x1c3b` hypothesis), not the earlier synthetic sweep tail
+`0x1ba3`. This remains a hypothesis until live Quest UI proof or a real active
+Black Garden capture confirms the readable title.

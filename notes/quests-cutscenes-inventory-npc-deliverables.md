@@ -264,6 +264,15 @@ dated `progress_logs/` entry.
   `0x98d4` is therefore a precise next runtime probe candidate, but it has no
   durable selected ref or runtime row, so the Black Garden add-quest
   deliverables remain open.
+- Focused support-child and tail-selector rechecks narrow the `0x98d4`
+  hypothesis without solving it. `0x80aa98d4` is a normal `0x198`-byte
+  `0x80801b4c` active-family support row with no immediate title/hash anchors;
+  its `+0x1c` child reaches back to Black Garden package lead `0x80aa94b7`
+  through `0x80aa94b8` in the package row graph. If it follows the observed
+  `kind - (tail>>3) = 0x954d` band used by `0x98b9/0x98ba/0x98c1`, the
+  runtime tail hypothesis is `0x1c3b`. Ignored local runlogs contain only
+  synthetic `0x98d4` sweep rows with artificial keys and tail `0x1ba3`, so
+  they are negative/diagnostic history, not proof of Black Garden identity.
 - Re-ran inventory seen-state corpus checks. Across 22 durable captures,
   selected item creations have zero suspicious key-bearing later client hits;
   token counts remain `0x0192=3`, `0x0193=17`, `0x0194=0`, `0x0195=7`,

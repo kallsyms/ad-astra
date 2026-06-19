@@ -1747,6 +1747,15 @@ dated `progress_logs/` entry.
   lookup-index flip as delivered/paced here. It does not disprove correlated
   fields `+0x28/+0x2c`, a materializer row, captured timing, or larger
   state-window requirements.
+- The next concrete field-level Xander candidate is now the expanded
+  post-accept mutation from frame `84406` using pre-offer frame `79684` words
+  `+0x08`, `+0x10`, `+0x14`, `+0x24`, `+0x28`, and `+0x2c`. This incorporates
+  the two status-looking words that were not included in the earlier valid
+  negative for `+0x08/+0x24/+0x28/+0x2c`, while preserving the post-accept
+  row envelope and rolling tail. The generated push entry is
+  `0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000375b0`.
+  A proof still requires live delivery plus the client choosing the unique
+  `0x15/c802` branch or showing a visible Tower/Xander affordance.
 - The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
   still needs retuning for the current orbit cursor state: it can stall after
   the first `SET DESTINATION` press with the cursor off target. The manual

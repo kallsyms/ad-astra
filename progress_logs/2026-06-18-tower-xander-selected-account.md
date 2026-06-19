@@ -2686,3 +2686,53 @@ make the client choose the captured Xander `0x15/c802` offer branch or show a
 visible Tower/Xander quest affordance. This does not rule out the correlated
 `+0x28/+0x2c` fields, the following materializer row, captured timing, or a
 larger selected-account state window.
+
+## Addendum: Expanded Post-Accept Xander Mutation Candidate
+
+Rechecked all len-62 selected-account kind-`0x05` rows in
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl` with
+`--decode-kind05-lookup --show-next-client --next-client-kind 0x15`. The
+`w08=0x86c0a00b` / lookup `0x20000082` class appears only twice in the capture
+(frames `79542` and `79684`), and both rows are followed by the unique long
+`0x15/c802` Xander selector. The earlier frame `79358` also has lookup
+`0x20000082`, but its row class is `w08=0x86c0a008` / `w0c=0x4000000f`, and
+it has no same-window `0x15` branch.
+
+Direct comparison of the captured pre-offer row `79684` against the
+post-accept row `84406` used for mutation shows additional status-looking
+differences that the prior field mutation did not copy:
+
+```text
++0x08: 0x86c0a007 -> 0x86c0a00b
++0x10: 0x0d082270 -> 0x0d081270
++0x14: 0x000000df -> 0x000000ff
++0x24: 0x2000008a -> 0x20000082
++0x28: 0x02100000 -> 0xc2100000
++0x2c: 0x22aa0575 -> 0x20da0575
+```
+
+Generated next-candidate command:
+
+```sh
+python3 tools/mutate_selected_account_push.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --frame-order 84406 \
+  --copy-from-frame-order 79684 \
+  --direction server_to_client \
+  --id 0x09 \
+  --selected-account-kind 0x05 \
+  --copy-word 0x08 --copy-word 0x10 --copy-word 0x14 \
+  --copy-word 0x24 --copy-word 0x28 --copy-word 0x2c
+```
+
+The resulting push entry is:
+
+```text
+0x9:010000f1376a2e088e000000050000003e0000001bad31986286c0a00bc000000f0d081270000000ff1986286c0e009800000158d120000082c210000020da0575fc810800000000029418000375b0
+```
+
+Interpretation: this is now the next focused live Xander/NPC affordance
+candidate. It adds `+0x10/+0x14` to the already-tested
+`+0x08/+0x24/+0x28/+0x2c` field set, but still preserves the post-accept row
+envelope and rolling tail. It remains unproven until a live run shows either
+the `0000c802000000000000` selector or visible Tower/Xander affordance state.

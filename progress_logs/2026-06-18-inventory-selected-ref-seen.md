@@ -1229,3 +1229,55 @@ run a safer way to replay the complete captured acquisition/new-item bundle
 without stale p4 sequencing, and the first live run shows that packet is
 accepted without immediate session failure. The positive proof still requires
 isolating which field controls the persistent shimmer/seen presentation.
+
+## Addendum: Optional Third Metadata Follow-Up Diagnostic
+
+Added a second narrow inventory push mode for the next live UI proof:
+`inventory-acquisition-meta3-diagnostic`. This mode keeps the accepted
+Sterling acquisition bundle from context `755`, then follows it with a
+selected-only `0xeb4b8439` sparse delta using the next p4 resource sequence.
+
+The follow-up preserves the four selected-reference entries from captured
+context `755`:
+
+```text
+slot 3   kind=-      key=-                  meta=3,111,-
+slot 5   kind=0x9623 key=-                  meta=1,110,-
+slot 20  kind=0x7fff key=-                  meta=0,0,-
+slot 59  kind=0x954b key=0x60000019d5b18807 meta=1,109,0
+```
+
+The only semantic change relative to the captured acquisition selected row is
+slot `59`'s optional third metadata field: `meta=1,109,-` becomes
+`meta=1,109,0`. This matches the later full selected-character snapshot for
+the same row while preserving `entry.2` and `entry.3`.
+
+Implementation:
+
+- Added mode constant `inventory-acquisition-meta3-diagnostic`.
+- `inventoryAcquisitionMeta3DiagnosticPushes` emits two BAP `0x7b` pushes:
+  acquisition at live p4 sequence `N`, then selected-only metadata follow-up
+  at sequence `N+1`.
+- The selected-only child body is `0x101` bytes and contains no duplicate
+  runtime item row.
+- Wired the mode through state-aware push handling so both packets use the
+  live connection's p4 sequence tracker, not fixed raw-hex sequence values.
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+Result:
+
+```text
+ok  	github.com/kallsyms/d1-server/internal/bap	1.036s
+```
+
+Interpretation: this is still not a completed shimmer/new proof. It makes the
+`entry.4 absent vs zero` hypothesis runnable with a state-coherent packet pair.
+The next live run should use
+`-bap-push-mode inventory-acquisition-meta3-diagnostic` and the deterministic
+inventory flow, then compare before/acquisition/follow-up screenshots for the
+target item or any inventory new/shimmer marker.

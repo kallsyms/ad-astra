@@ -6,7 +6,8 @@ import (
 )
 
 const (
-	inventoryAcquisitionDiagnosticPushMode = "inventory-acquisition-diagnostic"
+	inventoryAcquisitionDiagnosticPushMode      = "inventory-acquisition-diagnostic"
+	inventoryAcquisitionMeta3DiagnosticPushMode = "inventory-acquisition-meta3-diagnostic"
 
 	// Captured from captures/ps3/traffic/20260616-161919 at 17:18:14.978,
 	// BAP 0x7b context 755. This is the third Sterling Treasure item grant.
@@ -19,6 +20,7 @@ const (
 	inventoryAcquisitionSelectedCount    = 112
 	inventoryAcquisitionSelectedMeta2    = 1
 	inventoryAcquisitionSelectedMeta3    = 109
+	inventoryAcquisitionSelectedMeta4    = 0
 	inventoryAcquisitionSelectedBodyLen  = 0x132
 	inventoryAcquisitionItemBodyLen      = 0x9b
 
@@ -46,15 +48,35 @@ const (
 )
 
 func inventoryAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
-	sequence := uint32(inventoryAcquisitionFallbackSequence)
-	if state != nil {
-		sequence = state.nextResourceSequence(demoVaultResourceParentType, demoVaultResourceParentKey, inventoryAcquisitionFallbackSequence)
-	}
+	sequence := inventoryAcquisitionNextSequence(state)
 	payload, err := inventoryAcquisitionDiagnosticPayload(sequence)
 	if err != nil {
 		return nil, err
 	}
 	return []appPush{{bapID: 0x7b, payload: payload}}, nil
+}
+
+func inventoryAcquisitionMeta3DiagnosticPushes(state *bapConnState) ([]appPush, error) {
+	sequence := inventoryAcquisitionNextSequence(state)
+	acquisitionPayload, err := inventoryAcquisitionDiagnosticPayload(sequence)
+	if err != nil {
+		return nil, err
+	}
+	meta3Payload, err := inventoryAcquisitionMeta3Payload(sequence + 1)
+	if err != nil {
+		return nil, err
+	}
+	return []appPush{
+		{bapID: 0x7b, payload: acquisitionPayload},
+		{bapID: 0x7b, payload: meta3Payload},
+	}, nil
+}
+
+func inventoryAcquisitionNextSequence(state *bapConnState) uint32 {
+	if state != nil {
+		return state.nextResourceSequence(demoVaultResourceParentType, demoVaultResourceParentKey, inventoryAcquisitionFallbackSequence)
+	}
+	return uint32(inventoryAcquisitionFallbackSequence)
 }
 
 func inventoryAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
@@ -75,6 +97,70 @@ func inventoryAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
 		return nil, fmt.Errorf("marshal inventory acquisition diagnostic payload: %w", err)
 	}
 	return out, nil
+}
+
+func inventoryAcquisitionMeta3Payload(sequence uint32) ([]byte, error) {
+	meta3 := int32(inventoryAcquisitionSelectedMeta4)
+	return inventoryAcquisitionSelectedDeltaPayload(sequence, [3]*int32{
+		int32Value(inventoryAcquisitionSelectedMeta2),
+		int32Value(inventoryAcquisitionSelectedMeta3),
+		&meta3,
+	})
+}
+
+func inventoryAcquisitionSelectedDeltaPayload(sequence uint32, slot59Meta [3]*int32) ([]byte, error) {
+	slot3Meta0 := int32(3)
+	slot3Meta1 := int32(111)
+	slot5Kind := uint16(0x9623)
+	slot5Meta0 := int32(1)
+	slot5Meta1 := int32(110)
+	slot20Kind := uint16(0x7fff)
+	slot20Meta0 := int32(0)
+	slot20Meta1 := int32(0)
+	slot59Kind := uint16(inventoryAcquisitionItemKind)
+	slot59Key := uint64(inventoryAcquisitionItemKey)
+
+	body, err := selectedReferenceDeltaBody(inventoryAcquisitionSelectedCount, []selectedReferenceEntry{
+		{
+			Slot: 3,
+			Meta: [3]*int32{&slot3Meta0, &slot3Meta1, nil},
+		},
+		{
+			Slot: 5,
+			Kind: &slot5Kind,
+			Meta: [3]*int32{&slot5Meta0, &slot5Meta1, nil},
+		},
+		{
+			Slot: 20,
+			Kind: &slot20Kind,
+			Meta: [3]*int32{&slot20Meta0, &slot20Meta1, nil},
+		},
+		{
+			Slot: inventoryAcquisitionSelectedSlot,
+			Kind: &slot59Kind,
+			Key:  &slot59Key,
+			Meta: slot59Meta,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type:     demoVaultResourceParentType,
+		Key:      demoVaultResourceParentKey,
+		Sequence: sequence,
+		Flags:    0,
+		Children: []ResourceChild{{
+			Token: demoVaultSelectedToken,
+			Key:   demoVaultCapturedWeaponSelectedChildKey,
+			Body:  body,
+		}},
+	}}}
+	return list.MarshalPayload()
+}
+
+func int32Value(value int32) *int32 {
+	return &value
 }
 
 func validateInventoryAcquisitionDiagnosticList(list ResourceList) error {

@@ -216,6 +216,14 @@ dated `progress_logs/` entry.
   continued sending keepalives/generated refreshes until manual shutdown. This
   proves the state-coherent acquisition bundle is accepted, but still does not
   identify or toggle the persistent shimmer/seen bit.
+- Added `-bap-push-mode inventory-acquisition-meta3-diagnostic` as the next
+  field-level live probe for the optional third selected-reference metadata
+  hypothesis. It emits the accepted Sterling acquisition bundle, then emits a
+  selected-only follow-up at the next live p4 sequence preserving the four
+  sparse entries from captured context `755` while changing slot `59`
+  (`0x60000019d5b18807`) from `meta=1,109,-` to `meta=1,109,0`. This is not a
+  checked shimmer proof until a live UI run shows a visible new/shimmer
+  difference.
 - Inventory selected-summary scanning now shows where `0x0193` equip/apply
   responses put targeted item keys in the 388-byte `eb4b8439` summary rows.
   `tools/analyze_inventory_lifecycle.py --scan-selected-key-payloads` finds
@@ -1156,6 +1164,15 @@ dated `progress_logs/` entry.
   `0x60000019d5b18807` stays `1/109/0`. These are still good candidates for
   reproducing acquisition/new-item notification state, but not for proving a
   hover/equip clear.
+- The optional third metadata field is now a concrete live-test candidate
+  rather than just an observation. Captured Sterling context `755` has four
+  sparse selected-reference entries with slot `59`
+  `0x60000019d5b18807` at `meta=1,109,-`; the later full snapshot shows the
+  same row as `meta=1,109,0`. The new
+  `inventory-acquisition-meta3-diagnostic` mode preserves the other sparse
+  entries and sends only that `- -> 0` follow-up after the accepted acquisition
+  bundle. Evidence is still insufficient to call this the shimmer bit until
+  the live UI changes.
 - The concise repro command for the key inventory window is:
   `tools/analyze_inventory_lifecycle.py ... --kind-max 0x95ff --start 17:15:30
   --end 17:18:20 --only-created-with-selected-entry --summary

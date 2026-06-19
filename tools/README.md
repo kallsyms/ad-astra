@@ -476,6 +476,23 @@ python3 tools/build_selected_ref_push.py \
 That exact inventory shape produced `porpoise` in live replay, so treat it as
 a negative static-clear probe rather than a proven shimmer/seen-state toggle.
 
+For the optional third selected-reference metadata hypothesis, `d1-server` has
+a narrow two-packet inventory diagnostic mode:
+
+```sh
+-bap-push-mode inventory-acquisition-meta3-diagnostic \
+-bap-push-trigger post-keepalive-75
+```
+
+It first emits the captured Sterling acquisition bundle for item
+`0x60000019d5b18807` using the live p4 sequence, then emits a selected-only
+follow-up at the next p4 sequence. The follow-up preserves the four sparse
+selected-reference entries from capture context `755` but changes slot `59`
+from `meta=1,109,-` to `meta=1,109,0`. Use it with
+`tools/input_examples/select_titan_inventory_primary.yml` as a live UI probe;
+until that run shows a visible shimmer/new difference, this is only a field
+hypothesis.
+
 For the current Black Garden add-quest diagnostic, `d1-server` has a narrow
 push mode that emits the candidate `0x94b7/0x188f` p4 runtime row plus a
 selected-character reference using the live connection's next p4 sequence:

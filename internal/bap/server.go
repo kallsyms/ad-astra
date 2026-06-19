@@ -1993,6 +1993,31 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 		state.pushSent = true
 		return
 	}
+	if mode == inventoryAcquisitionMeta3DiagnosticPushMode {
+		pushes, err := inventoryAcquisitionMeta3DiagnosticPushes(state)
+		if err != nil {
+			slog.Warn("bap inventory acquisition meta3 diagnostic push build failed", "remote", remote, "err", err)
+			state.pushSent = true
+			return
+		}
+		slog.Info("bap inventory acquisition meta3 diagnostic push plan built",
+			"remote", remote,
+			"mode", mode,
+			"trigger", triggerName,
+			"push_count", len(pushes),
+			"plan", describePushes(pushes),
+			"payloads", describePushPayloads(pushes),
+			"captured_context", inventoryAcquisitionCapturedContext,
+			"captured_sequence", inventoryAcquisitionCapturedSequence,
+			"item_key", fmt.Sprintf("0x%016x", uint64(inventoryAcquisitionItemKey)),
+		)
+		if !s.writePushes(conn, remote, state, mode, triggerName, pushes) {
+			state.pushSent = true
+			return
+		}
+		state.pushSent = true
+		return
+	}
 	if pushes, planName, handled := triggerSpecificPushes(mode, triggerName); handled {
 		if len(pushes) == 0 {
 			slog.Warn("bap trigger-specific push skipped", "remote", remote, "mode", mode, "trigger", triggerName, "plan", planName)
@@ -2395,6 +2420,7 @@ var knownPushModes = []string{
 	"direct-7b-type4-childschema-full",
 	blackGardenQuestDiagnosticPushMode,
 	inventoryAcquisitionDiagnosticPushMode,
+	inventoryAcquisitionMeta3DiagnosticPushMode,
 	"direct-bootstrap-valid",
 	"direct-bootstrap-valid-14-zero",
 	"direct-bootstrap-valid-app1d1e-14-zero",
@@ -2752,6 +2778,9 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	}
 	if mode == inventoryAcquisitionDiagnosticPushMode {
 		return inventoryAcquisitionDiagnosticPushes(nil)
+	}
+	if mode == inventoryAcquisitionMeta3DiagnosticPushMode {
+		return inventoryAcquisitionMeta3DiagnosticPushes(nil)
 	}
 	if key, ok, err := parseStage20ParamKeyField3EarlyMode(mode); ok || err != nil {
 		if err != nil {

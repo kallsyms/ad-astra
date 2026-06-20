@@ -392,7 +392,15 @@ def main() -> int:
                         by_order[frame.frame_order] = row
                     break
 
-        rows = sorted(by_order.values(), key=lambda row: row.frame.frame_ts or 0.0)
+        if args.focus_frame_order is not None and args.control_frame_order:
+            wanted_orders = [args.focus_frame_order, *args.control_frame_order]
+            rows = [
+                by_order[order]
+                for order in wanted_orders
+                if order in by_order
+            ]
+        else:
+            rows = sorted(by_order.values(), key=lambda row: row.frame.frame_ts or 0.0)
         if printed_any:
             print()
         printed_any = True

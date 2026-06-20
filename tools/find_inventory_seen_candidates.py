@@ -356,7 +356,12 @@ def main() -> int:
     )
     parser.add_argument("--kind-min", type=parse_int, default=0x8000)
     parser.add_argument("--kind-max", type=parse_int, default=0x95FF)
-    parser.add_argument("--length", type=parse_int, default=155)
+    parser.add_argument(
+        "--length",
+        type=parse_int,
+        default=155,
+        help="runtime row payload length to keep; pass 0 to accept all lengths",
+    )
     parser.add_argument(
         "--creation-request-window",
         type=float,

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 import re
 from pathlib import Path
 from typing import Iterable
@@ -67,6 +68,12 @@ def format_offsets(offsets: list[int]) -> str:
     return ",".join(f"0x{offset:x}" for offset in offsets)
 
 
+def format_ref(ref: int | None) -> str:
+    if ref is None:
+        return "<unparsed>"
+    return f"0x{ref:08x}{ref_label(ref)}"
+
+
 def collect_target_values(args: argparse.Namespace) -> list[int]:
     targets: dict[int, None] = {}
     for value in args.target or []:
@@ -100,6 +107,17 @@ def main() -> int:
         default=8,
         help="maximum payload offsets to print per endian/value hit",
     )
+    parser.add_argument(
+        "--summary-only",
+        action="store_true",
+        help="suppress per-file hit lines and print target/ref hit summaries",
+    )
+    parser.add_argument(
+        "--ref-summary-limit",
+        type=int,
+        default=12,
+        help="maximum refs to print per target in summary mode",
+    )
     args = parser.parse_args()
 
     targets = collect_target_values(args)
@@ -108,16 +126,21 @@ def main() -> int:
 
     scanned = 0
     hit_files = 0
+    target_hit_files: Counter[int] = Counter()
+    target_ref_counts: dict[int, Counter[int | None]] = defaultdict(Counter)
     for path in iter_bins(args.paths):
         scanned += 1
         parsed = parse_row_name(path)
         row_hits: list[str] = []
+        hit_targets: set[int] = set()
         if parsed is not None:
             tag, ref = parsed
             if tag in targets:
                 row_hits.append(f"filename-tag=0x{tag:08x}")
+                hit_targets.add(tag)
             if ref in targets:
                 row_hits.append(f"filename-ref=0x{ref:08x}")
+                hit_targets.add(ref)
 
         data = path.read_bytes()
         payload_hits: list[str] = []
@@ -126,15 +149,28 @@ def main() -> int:
             le = find_offsets(data, target.to_bytes(4, "little"), max_offsets=args.max_offsets)
             if be:
                 payload_hits.append(f"0x{target:08x}:be@{format_offsets(be)}")
+                hit_targets.add(target)
             if le and target.to_bytes(4, "little") != target.to_bytes(4, "big"):
                 payload_hits.append(f"0x{target:08x}:le@{format_offsets(le)}")
+                hit_targets.add(target)
 
         if row_hits or payload_hits:
             hit_files += 1
+            parsed_ref = parsed[1] if parsed is not None else None
+            for target in hit_targets:
+                target_hit_files[target] += 1
+                target_ref_counts[target][parsed_ref] += 1
             detail = "; ".join(row_hits + payload_hits)
-            print(f"{path}: {detail}")
+            if not args.summary_only:
+                print(f"{path}: {detail}")
 
     print(f"scanned_files={scanned} targets={len(targets)} hit_files={hit_files}")
+    if args.summary_only:
+        print("target_hit_summary:")
+        for target in targets:
+            print(f"  0x{target:08x}: hit_files={target_hit_files[target]}")
+            for ref, count in target_ref_counts[target].most_common(args.ref_summary_limit):
+                print(f"    ref={format_ref(ref)} hit_files={count}")
     return 0
 
 

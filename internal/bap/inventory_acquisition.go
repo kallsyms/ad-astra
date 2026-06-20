@@ -3,11 +3,14 @@ package bap
 import (
 	"encoding/hex"
 	"fmt"
+	"strconv"
+	"strings"
 )
 
 const (
 	inventoryAcquisitionDiagnosticPushMode      = "inventory-acquisition-diagnostic"
 	inventoryAcquisitionMeta3DiagnosticPushMode = "inventory-acquisition-meta3-diagnostic"
+	inventoryAcquisitionSelectedPushMode        = "inventory-acquisition-selected-diagnostic"
 	inventoryGearAcquisitionDiagnosticPushMode  = "inventory-gear-acquisition-diagnostic"
 
 	// Captured from captures/ps3/traffic/20260616-161919 at 17:18:14.978,
@@ -69,6 +72,21 @@ const (
 		"00000200000002000000020000000200000002000000020000000200000000"
 )
 
+type inventoryAcquisitionSelectedOptions struct {
+	Meta               [3]*int32
+	IncludeAcquisition bool
+}
+
+func defaultInventoryAcquisitionSelectedOptions() inventoryAcquisitionSelectedOptions {
+	meta0 := int32(inventoryAcquisitionSelectedMeta2)
+	meta1 := int32(inventoryAcquisitionSelectedMeta3)
+	meta2 := int32(inventoryAcquisitionSelectedMeta4)
+	return inventoryAcquisitionSelectedOptions{
+		Meta:               [3]*int32{&meta0, &meta1, &meta2},
+		IncludeAcquisition: true,
+	}
+}
+
 func inventoryAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
 	sequence := inventoryAcquisitionNextSequence(state)
 	payload, err := inventoryAcquisitionDiagnosticPayload(sequence)
@@ -79,19 +97,26 @@ func inventoryAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error
 }
 
 func inventoryAcquisitionMeta3DiagnosticPushes(state *bapConnState) ([]appPush, error) {
+	return inventoryAcquisitionSelectedPushes(state, defaultInventoryAcquisitionSelectedOptions())
+}
+
+func inventoryAcquisitionSelectedPushes(state *bapConnState, options inventoryAcquisitionSelectedOptions) ([]appPush, error) {
 	sequence := inventoryAcquisitionNextSequence(state)
-	acquisitionPayload, err := inventoryAcquisitionDiagnosticPayload(sequence)
+	var pushes []appPush
+	if options.IncludeAcquisition {
+		acquisitionPayload, err := inventoryAcquisitionDiagnosticPayload(sequence)
+		if err != nil {
+			return nil, err
+		}
+		pushes = append(pushes, appPush{bapID: 0x7b, payload: acquisitionPayload})
+		sequence++
+	}
+	selectedPayload, err := inventoryAcquisitionSelectedDeltaPayload(sequence, options.Meta)
 	if err != nil {
 		return nil, err
 	}
-	meta3Payload, err := inventoryAcquisitionMeta3Payload(sequence + 1)
-	if err != nil {
-		return nil, err
-	}
-	return []appPush{
-		{bapID: 0x7b, payload: acquisitionPayload},
-		{bapID: 0x7b, payload: meta3Payload},
-	}, nil
+	pushes = append(pushes, appPush{bapID: 0x7b, payload: selectedPayload})
+	return pushes, nil
 }
 
 func inventoryGearAcquisitionDiagnosticPushes(state *bapConnState) ([]appPush, error) {
@@ -256,6 +281,73 @@ func inventoryAcquisitionSelectedDeltaPayload(sequence uint32, slot59Meta [3]*in
 
 func int32Value(value int32) *int32 {
 	return &value
+}
+
+func parseInventoryAcquisitionSelectedMode(mode string) (inventoryAcquisitionSelectedOptions, bool, error) {
+	mode = strings.TrimSpace(mode)
+	if mode == inventoryAcquisitionSelectedPushMode {
+		return defaultInventoryAcquisitionSelectedOptions(), true, nil
+	}
+	prefix := inventoryAcquisitionSelectedPushMode + "?"
+	if !strings.HasPrefix(mode, prefix) {
+		return inventoryAcquisitionSelectedOptions{}, false, nil
+	}
+
+	options := defaultInventoryAcquisitionSelectedOptions()
+	query := strings.TrimPrefix(mode, prefix)
+	if strings.TrimSpace(query) == "" {
+		return options, true, nil
+	}
+	for _, part := range strings.Split(query, "&") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		key, value, ok := strings.Cut(part, "=")
+		if !ok {
+			return options, true, fmt.Errorf("inventory acquisition selected option %q must be key=value", part)
+		}
+		key = strings.TrimSpace(key)
+		value = strings.TrimSpace(value)
+		switch key {
+		case "meta":
+			meta, err := parseInventoryAcquisitionSelectedMetaOption(value)
+			if err != nil {
+				return options, true, err
+			}
+			options.Meta = meta
+		case "acquisition", "include-acquisition":
+			parsed, err := strconv.ParseBool(value)
+			if err != nil {
+				return options, true, fmt.Errorf("invalid inventory acquisition selected acquisition option %q: %w", value, err)
+			}
+			options.IncludeAcquisition = parsed
+		default:
+			return options, true, fmt.Errorf("unknown inventory acquisition selected option %q", key)
+		}
+	}
+	return options, true, nil
+}
+
+func parseInventoryAcquisitionSelectedMetaOption(value string) ([3]*int32, error) {
+	var out [3]*int32
+	parts := strings.Split(value, ",")
+	if len(parts) > len(out) {
+		return out, fmt.Errorf("inventory acquisition selected meta has %d fields, want at most 3", len(parts))
+	}
+	for i, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" || part == "-" || strings.EqualFold(part, "nil") || strings.EqualFold(part, "none") {
+			continue
+		}
+		parsed, err := strconv.ParseInt(part, 0, 32)
+		if err != nil {
+			return out, fmt.Errorf("invalid inventory acquisition selected meta field %d %q: %w", i, part, err)
+		}
+		value := int32(parsed)
+		out[i] = &value
+	}
+	return out, nil
 }
 
 func validateInventoryAcquisitionDiagnosticList(list ResourceList) error {

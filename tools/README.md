@@ -112,7 +112,10 @@ binary; when running under `sudo`, it tries to build as `SUDO_USER` to avoid
 root-owned local artifacts. Capture metadata records the binary mtime. It signs
 the HTTPS leaf certificate with
 `.d1/ps3-capture-ca/ca.pem`, so the PS3 must be running an EBOOT patched to
-trust that capture CA. By default this now uses
+trust that capture CA. For RPCS3 runs that already trust a fixed local SignOn
+certificate, pass `--server-cert` and `--server-key` together to reuse that
+certificate directly instead of generating a new leaf from `--ca-cert`; the
+capture metadata records `server_cert_mode=fixed`. By default this now uses
 `-bap-replay-capture tower-solo-gold`, which resolves to the confirmed no-peer
 June 8 capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
 The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354` are
@@ -227,7 +230,10 @@ For Tower activity probes that need staged reruns, use
 character select, then `tools/input_examples/orbit_launch_tower.yml` from
 orbit. The orbit-to-Tower flow uses calibrated stick input rather than Destiny
 cursor detection for `SET DESTINATION`, selects the Tower node, moves to the
-Launch button, and captures review checkpoints.
+Launch button, and captures review checkpoints. It now includes the final
+launch-button nudge that matched the latest manual recovery path; dry-run still
+only proves YAML parsing, so treat live screenshot checkpoints as the authority
+for a Tower-launch attempt.
 
 `tools/analyze_xander_offer_state_delta.py` is the focused Tower/Xander
 selected-account comparator. It finds the unique Xander long offer selector in
@@ -281,6 +287,25 @@ For the current Tower window, the final pre-selector `previous_w2c=20da0575`,
 The Xander `0x0b` materializer family words `05401d16/40aff800` appear four
 times in ordinary/offer rows, but its offer header anchors `w10=00000640`,
 `w1c=00082280`, and tail `030000000040000811c9dc50` appear exactly once.
+Use `tools/analyze_selected_account_materializers.py` when comparing the
+second-layer `0x0b` response itself. With an explicit focus frame and controls,
+the tool now limits the row dump to those rows before printing pairwise diffs:
+
+```sh
+python3 tools/analyze_selected_account_materializers.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --focus-frame-order 79696 \
+  --control-frame-order 70391 \
+  --control-frame-order 74812 \
+  --control-frame-order 84695 \
+  --word-diff --word-diff-limit 0x180 \
+  --min-block 24 --max-blocks 12 --preview-bytes 48
+```
+
+For Xander, that concise diff shows the offer materializer is a
+branch-specific header/body-layout/tail variant after the client has already
+chosen `0x15/c802`: the shared body aligns at `focus+0x61` to `control+0x80`,
+not at the start of the same-family row.
 
 `tools/scan_pkg_row_refs.py` scans extracted package row `.bin` files for exact
 32-bit row/tag references. Use it to test whether a package-row corpus embeds a
@@ -293,6 +318,11 @@ python3 tools/scan_pkg_row_refs.py \
   --target-row-dir .d1/quest-analysis/black-garden-idda-family-20260618 \
   --target 0x01da0000 --target 0x000001da
 ```
+
+Use `--summary-only` when a target is expected to be broad and the per-file
+output would be too noisy. The summary prints hit-file counts per target and
+groups those hits by parsed row `ref`, which is useful for checking whether a
+bridge row is specific or just a common support connector.
 
 `tools/analyze_pkg_support_parent_tables.py` summarizes extracted package
 support parent-table rows. It reports embedded `0x80aa....` tag references,
@@ -379,7 +409,10 @@ python3 tools/analyze_pkg_parent_record_columns.py \
 Known package refs are annotated when local schema names are available. Treat
 labels such as `ref=0x80801ab5(D1 SEntityModel/B51A8080)` as a warning that
 the row is model/asset context, not automatically a quest materialization
-parent.
+parent. For the current Black Garden parent table, target `0x94b7` has no
+runtime rows or selected refs, while same-parent controls `0x954b/0x954f`
+do have runtime/selected observations but still do not copy parent-record words
+into runtime bodies or selected metadata.
 
 `tools/analyze_pkg_support_child_rows.py` summarizes extracted `0x80aa`
 support child rows. It prints fixed words `+0x04`, `+0x0c`, `+0x34`,
@@ -485,6 +518,11 @@ python3 tools/analyze_quest_definition_rows.py \
   --dedupe-tags
 ```
 
+Exact tag probes also print a generic summary for rows whose `ref` is not one
+of the currently decoded definition/display classes. This keeps direct-tail
+checks observable for rows such as `0x80801963` and `0x808008be`, instead of
+silently omitting them when no recognized u16-array wrapper is present.
+
 When `--traffic-root` or `--jsonl` is provided alongside `--kind-table-row`,
 the `active_kind_table=` annotation also includes selected-reference and
 runtime-row counts for each package-side raw kind. Current Black Garden
@@ -585,6 +623,80 @@ so repeated extracted row directories do not inflate the membership count.
 Observed active `0x98xx` quest support rows resolve under flat parent
 `0x80aa9895`; Black Garden candidate `0x94b7` has the package-family words and
 derived tail candidate but no observed runtime rows or selected refs.
+Use repeated `--support-word-offset` values to add compact support-row columns
+when comparing candidate rows against observed controls:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis --pkg-row-dir .d1/runlogs \
+  --parent-row-dir .d1/quest-analysis --parent-row-dir .d1/runlogs \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --kind 0x94b7 \
+  --support-word-offset 0x14 --support-word-offset 0x18 \
+  --support-word-offset 0x1c --support-word-offset 0x28 \
+  --support-word-offset 0x2c --support-word-offset 0x30 \
+  --support-word-offset 0x34 --support-word-offset 0x48 \
+  --support-word-offset 0x60 --support-word-offset 0x64
+```
+
+For Black Garden, this shows `0x94b7` shares the two-part support-row class
+with observed high-slot row `0x98f3` (`w04=2`, `w2c=0x206`) but has different
+child refs, different parent membership, and still no runtime/selected
+observations.
+
+Use `--include-support-range` with `--kind-min/--kind-max` when the question is
+whether unobserved support rows in a range carry useful anchors. For the active
+quest band, this prints all loaded `0x98a5..0x98ff` support rows instead of
+only the observed selected/runtime rows:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --kind-min 0x98a5 --kind-max 0x98ff \
+  --include-support-range \
+  --support-word-offset 0x04 --support-word-offset 0x0c \
+  --support-word-offset 0x34 --support-word-offset 0x48 \
+  --support-word-offset 0x70
+```
+
+`tools/audit_black_garden_bridge.py` is the compact reproducibility command
+for the current Black Garden proof boundary. It prints the readable display
+row, definition-row active kind-table hits, zero selected/runtime counts for
+package-side raw kinds, the `0x94b7` support lead, the active
+`0x80aa9895/ref=0x80801b37` flat parent band, a broader all-`0x80801b37`
+active-parent family scan, and observed active controls in one table:
+
+```sh
+python3 tools/audit_black_garden_bridge.py \
+  --row-dir .d1/quest-analysis \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --traffic-root captures/ps3/traffic \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --extra-kind 0x972c --extra-kind 0x9775 --extra-kind 0x97c2 --extra-kind 0x9887
+```
+
+Current output keeps the Black Garden add/progression boxes open:
+`0x8bf7/0x8c09/0x9016` and index-derived raw kinds have zero selected/runtime
+observations, `0x94b7` has package support and parent records but zero
+selected/runtime observations, and observed active controls still calibrate
+through runtime rows plus selected refs. The active parent-band section also
+reports `family_counts 0x0118:54, 0x0242:27` and
+`black_garden_anchor_check family_0x01da_children=0 anchor_word_children=0`,
+so the current active band itself has no obvious Black Garden family,
+definition, display, title-hash, or description-hash anchor.
+The all-active-parent scan broadens that check across every extracted
+`0x80801b37` parent row and reports parent/run/child counts plus whether any
+joined support child carries fixed family `0x01da` or the current Black Garden
+anchors. A zero there is still negative boundary evidence, not a substitute for
+an active Black Garden runtime tuple.
 
 `tools/analyze_pkg_family_scan_csv.py` summarizes package-wide raw family-word
 CSV scans, such as the Black Garden `0x01da` scan, and joins the resulting
@@ -642,7 +754,11 @@ Current result: broad `0x01da` candidates have `parent_kinds=23` but
 `marked_parent_kinds=0`; the fixed support-row filter has `parent_kinds=2`
 and `marked_parent_kinds=0`. `0x80aa94b7` still appears only under the
 `0x80801ab5` SEntityModel parent group, not in a parent group with the active
-quest controls.
+quest controls. The current fixed scan also exposes a low-word collision:
+package row `0x80d09309` has a Black-Garden-family `0x01da` hit, but the
+active-parent row with the same low word is `0x80aa9309`, whose support family
+is `0x00de` and which has zero selected/runtime observations. Do not treat
+low-word-only co-occurrence as a package-to-active bridge.
 
 `tools/analyze_pkg_scan_cooccurrence.py` joins package-wide scan CSVs by full
 row tag and package. Use it to test whether a filtered support-family candidate
@@ -704,6 +820,20 @@ python3 tools/analyze_runtime_row_templates.py \
   captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
   captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
   --non-default-tail --show-examples --show-group-diffs
+```
+
+`tools/analyze_quest_runtime_selector_indices.py` correlates runtime selector
+halfwords from the full `0x6b` selector run with structured package rows,
+including quest-index blocks and recognized u16 arrays. Use `--only-targets`
+for focused audits such as checking whether Black Garden package indices ever
+appear as runtime selectors:
+
+```sh
+python3 tools/analyze_quest_runtime_selector_indices.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis \
+  --target 0x188f --target 0x1d4a --target 0x1d4b --target 0x1d4c \
+  --only-targets --hide-runs
 ```
 
 `tools/analyze_quest_tail_selectors.py` correlates non-default 155-byte
@@ -775,6 +905,24 @@ from `meta=1,109,-` to `meta=1,109,0`. Use it with
 until that run shows a visible shimmer/new difference, this is only a field
 hypothesis.
 
+For controlled follow-ups after the same captured Sterling acquisition bundle,
+use the parameterized selected-reference mode:
+
+```sh
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,109,0'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=-,109,-'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=0,109,-'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,-,-'
+```
+
+Accepted options are `meta=a,b,c` for the three optional selected-reference
+metadata fields, using `-`/`nil`/`none` for absent fields, and
+`acquisition=false` to emit only the selected-reference follow-up. The default
+is equivalent to the old meta3 probe: acquisition bundle first, then slot `59`
+/ key `0x60000019d5b18807` with `meta=1,109,0`. This is for live
+field-matrix probes of the visible new/shimmer affordance; a checkbox should
+not be marked until screenshots show an isolated before/after difference.
+
 For the current Black Garden add-quest diagnostic, `d1-server` has a narrow
 push mode that emits the candidate `0x94b7/0x188f` p4 runtime row plus a
 selected-character reference using the live connection's next p4 sequence:
@@ -799,10 +947,14 @@ vary only this tuple without reintroducing the broad exploratory mutation hook:
 
 ```sh
 -bap-push-mode 'black-garden-quest-diagnostic?tail=0x188b&meta=1,93,0'
+-bap-push-mode 'black-garden-quest-diagnostic?cluster=replace-98f3&tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c&meta=1,93,0'
 ```
 
-Accepted keys are `key`, `kind`, `tail`, `slot`, `count`, `meta`, and
-`cluster`.
+Accepted keys are `key`, `kind`, `tail`, `tail-run`/`tails`, `slot`, `count`,
+`meta`, and `cluster`.
+`tail-run` is a comma-separated set of one to seven halfwords written at the
+runtime selector run starting at body offset `0x6b`; use it only for adjacent
+selector-run probes such as captured `0x9887`-style rows.
 `meta` is a comma-separated set of the three optional selected-reference
 metadata fields; use `-`/`nil`/`none` to omit a field. Live runs under
 `.d1/runlogs/black-garden-meta0-20260618-continue1/` and
@@ -980,7 +1132,7 @@ the first matching trigger:
 XANDER_PRE0=$(
   python3 tools/extract_bap_push_hex.py \
     captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
-    --frame-order 79358 --id 0x09 --bare
+    --frame-order 79358 --context 209 --id 0x09 --bare
 )
 XANDER_PRE1=$(
   python3 tools/extract_bap_push_hex.py \
@@ -999,8 +1151,25 @@ sudo python3 tools/ps3_custom_server_capture.py \
   --ps3-ip <ps3-or-rpcs3-ip> \
   --bap-push-hex "$XANDER_PRE0,$XANDER_PRE1,$XANDER_STATE" \
   --bap-push-rewrite-selected-account-token \
-  --bap-push-trigger post-id-0x08-52
+  --bap-push-trigger post-id-0x08-from-27 \
+  --bap-push-delays 2903ms,2200ms
 ```
+
+Frame `79358` has two captured selected-account rows with the same frame order;
+context `209` is the len-`62` pre-Xander row whose tail ends in `344d0`. The
+two delays match `79358 -> 79542 -> 79684` in the hardware capture. The older
+`--bap-push-delay` flag still applies one fixed fallback delay between pushes;
+`--bap-push-delays` is for row-specific timing probes. The current deterministic
+Tower flow has repeatedly ended before late `post-id-0x08-52` or
+`post-id-0x08-from-40` triggers fire; use `post-id-0x08-from-27` for early
+packet-admission checks unless you are explicitly testing a changed replay
+path that reaches the later captured timing.
+
+Run `.d1/runlogs/xander-state-three-row-captured-delays-from27-20260619-092056/`
+sent all three rows with captured spacing and selected-account token rewriting,
+but the client continued to the ordinary short kind-`0x15` terminal path rather
+than the decoded Xander `0x15/c802` branch. Treat this as a valid negative for
+captured-spacing replay of the three rows, not a visible NPC-toggle proof.
 
 For the focused larger pre-selector window tested on 2026-06-18, generate the
 16-row bundle directly:
@@ -1164,6 +1333,9 @@ Use `--global-summary` to aggregate matching rows across all inputs instead of
 printing one block per capture, and repeat `--summary-word-offset` when several
 candidate fields should be counted. `--only-nonempty` suppresses empty
 per-capture blocks for focused row listings.
+Pass `--any-kind` to scan all selected-account server row kinds, and use
+repeated `--lookup-low` values when checking whether `body+0x24` low-index
+descriptor selectors appear anywhere in the corpus.
 
 ```sh
 python3 tools/analyze_selected_account_state_rows.py \
@@ -1175,6 +1347,93 @@ python3 tools/analyze_selected_account_state_rows.py \
   --decode-kind05-lookup \
   --elf "/path/to/EBOOT.BIN"
 ```
+
+Current `actions.vectorConversion` companion-selector corpus check:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --traffic-root captures/ps3/traffic \
+  --any-kind \
+  --lookup-low 0x82 --lookup-low 0x8a \
+  --lookup-low 0x1a8 --lookup-low 0x1d2 \
+  --lookup-low 0x2a4 --lookup-low 0x2f8 \
+  --global-summary --summary-word-offset 0x24 \
+  --decode-kind05-lookup --decode-action-vector-wire \
+  --lookup-branch-summary --next-client-window 3 \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+Across the durable captures this finds six rows, all kind `0x05`. The Xander
+rows are the three `raw=0x20000082` hits in `20260616-161919`; the only
+companion hit is one `raw=0x000022a4` row in `20260604-192525`, followed by an
+ordinary `0x0f` poll. There are no `body+0x24` hits for `0x1a8`, `0x1d2`, or
+`0x2f8`. A focused `0x28c/0x2a4/0x2b4` scan shows that the `0x2a4` row is
+between same-shape `actions.vectorConversion` rows that now decode as
+`copy_f64` and `copy_u64`, so treat the trio as a descriptor-family state
+update, not a direct branch trigger.
+
+With `--lookup-branch-summary`, the same focused corpus command groups each
+descriptor row by the next same-connection selected-account client request:
+the three `raw=0x20000082` rows split into two ordinary `0x0f` polls and one
+long `0x15/c802` Xander selector; `raw=0x00000082` also leads to an ordinary
+`0x0f` poll, `raw=0x000022a4` leads to an ordinary `0x0f` poll, and
+`raw=0x2000008a` leads to a `0x12` report. That keeps the final
+`0x20000082` row as the only durable row in this descriptor family that
+precedes the Xander branch.
+
+For the Xander capture, the three `raw=0x20000082` rows are a short
+action-vector ramp, not a one-bit quest marker. Only the final row is followed
+by the unique durable `0x15/c802` branch:
+
+```text
+frame 79358: w28=0x42100000 w2c=0x20ba0575 tail=...344d0 next=0x0f poll
+frame 79542: w28=0x82100000 w2c=0x20ca0575 tail=...34670 next=0x0f poll
+frame 79684: w28=0xc2100000 w2c=0x20da0575 tail=...347e0 next=0x15/c802
+```
+
+With `--decode-action-vector-wire`, the same three rows expose the packed
+after-selector ramp as `wire_b0_hi2=1/2/3` and `wire_b2d_hi=0xb/0xc/0xd`;
+the final pre-selector packed payload is
+`c210000020da0575fc810800000000029418000347e0`. This output is the
+selected-account wire payload after the descriptor selector, not the decoded
+action object consumed by the client comparator helper.
+
+This keeps `body+0x24 = 0x20000082` as an `actions.vectorConversion`
+comparator selector, not a visible NPC-toggle proof by itself.
+
+Use `tools/analyze_selected_account_bursts.py` when branch outcome matters more
+than individual rows. It groups selected-account server responses by
+same-connection client request and prints the next selected-account client
+branch:
+
+```sh
+python3 tools/analyze_selected_account_bursts.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:12:54 --end 17:13:05 \
+  --lookup-low 0x82 \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf
+```
+
+For the Xander window this shows three `index=0x82` bursts. Phases 1 and 2
+lead to ordinary `0x0f` polls; phase 3 is a one-row burst at frame `79684`,
+then the client emits the unique long `0x15/c802` selector 25.2 ms later.
+Across the durable traffic root, `--lookup-low 0x82 --branch-kind 0x15`
+prints only that final Xander burst.
+
+Use `--dump-vectorconversion-static` when the backing descriptor/helper state
+needs to be audited without manual disassembly:
+
+```sh
+python3 tools/analyze_selected_account_state_rows.py \
+  --elf .d1/ps3-capture/EBOOT.1.24.elf \
+  --dump-vectorconversion-static --static-ref-limit 8
+```
+
+The dump prints the tuple helper cluster (`0x00253800..0x00253a94`) and the
+selected-account descriptor entries for `0x82`, `0x83`, `0x1a8`, `0x1d2`,
+`0x2a4`, and `0x2f8`. This is for narrowing the decoded
+`actions.vectorConversion` backing-state path; broad helper caller counts mean
+these routines are not standalone NPC marker bits.
 
 Current Xander corpus check: len-62 `sensor_auth_update` rows with
 `body+0x24 = 0x20000082` appear three times, all in
@@ -1210,7 +1469,7 @@ python3 tools/analyze_selected_account_state_rows.py \
   --show-next-client --next-client-kind 0x15 --next-client-window 5 \
   --show-words --max-word-offset 0x50 \
   --diff-by-offset --diff-by-byte --max-byte-offset 0x50 \
-  --decode-kind05-lookup
+  --decode-kind05-lookup --decode-action-vector-wire
 ```
 
 For that boundary, `--decode-kind05-lookup` applies the current-ELF
@@ -1233,6 +1492,14 @@ resolves to `0x01850f20` with first descriptor entry
 descriptor pointer's first schema field when available; for this Xander slice,
 both entries report `schema0=kind=0x16140000:offset=0x3c:name=actions`, so the
 meaningful split is the first descriptor routine, not a different schema field.
+The current static classifier labels `0x00e3e54c` as
+`build_compare_action_vectorConversion_span_0x1f4`: it builds a generated
+byte/u16/u16 action-vector tuple and compares it through `0x00e3e318`. Treat
+that as a comparator over backing action/vector state, not as a direct
+wire-field copy or passive quest-marker bit. The compare helper uses decoded
+object offsets (`+0x54/+0x56`, bit 1 of `+0x58`, and nested state at decoded
+object `+0x10`), so copying the raw selected-account bytes after `body+0x24`
+is not expected to reconstruct the visible Xander branch by itself.
 
 Use `--dump-kind05-static-range START[:END]` with `--elf` to inspect the
 current-ELF pointer-table region directly, without a JSONL input:
@@ -1346,6 +1613,28 @@ selected-reference timeline entry in the primary capture; their later
 `meta2=0` values only appear in the later full snapshot. Treat that as a
 normal full-snapshot materialization clue, not as a captured hover/seen clear.
 
+`tools/analyze_inventory_action_responses.py` summarizes the server rows
+returned for generated `0x0193 <runtime-key> 00` equip/apply requests. Use it
+to check whether the response carries a runtime item row, a target compact
+kind, or only equipment/container movement deltas:
+
+```sh
+python3 tools/analyze_inventory_action_responses.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --key 0x60000019d5aac2d8 \
+  --key 0x60000019d5b19e20
+
+python3 tools/analyze_inventory_action_responses.py \
+  --traffic-root captures/ps3/traffic \
+  --summary-only
+```
+
+Across the durable corpus, all 17 observed `0x0193` responses include a p0
+`0x30d274d2` child and zero `0x0eb6ac38` runtime item children; none of the
+p0 bodies contain the compact item kind. The June 16 created gear controls do
+not carry their full target keys in p0 either. Treat these responses as
+equip/container movement evidence, not a proven new/shimmer clear.
+
 `tools/compare_inventory_runtime_snapshots.py` compares created
 `0x0eb6ac38` runtime item bodies against a later full snapshot. This checks
 whether equip/apply or passive full-snapshot materialization changes the
@@ -1372,19 +1661,32 @@ creations.
 For live RPCS3 runs that only have `d1-server.log`, use
 `tools/summarize_server_bap.py` to get a compact BAP timeline or generated
 token summary. Add `--key <runtime-key>` to scan client plaintext for a target
-item instance in both byte orders:
+item instance in both byte orders. Add `--generated-body-summary <token>` when
+you need per-request payload hashes, successive byte diffs, and optional
+`--needle-hex`/`--needle-ascii` payload scans:
 
 ```sh
 python3 tools/summarize_server_bap.py \
   .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
   --key 0x60000019d5b18807 \
   --generated-summary --summary-only
+
+python3 tools/summarize_server_bap.py \
+  .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
+  --generated-body-summary 0x02be \
+  --needle-hex 60000019d5b18807 \
+  --needle-hex 954b \
+  --needle-ascii "YELLOW CHROMA" \
+  --summary-only
 ```
 
 For the fresh material hover probe this reports eight `0x02be` refresh
 requests plus the normal setup tokens and `key_hits=0` for every token/length
-group, making the no-hover-clear result reproducible even without a
-`decrypted_bap.jsonl` sidecar.
+group. The body summary shows the acquisition refresh changes only offsets
+`+0x0429/+0x042a`, later pre-hover refreshes stay byte-identical, and the
+post-hover refresh changes only `+0x0429`; the inserted item key, compact kind,
+and name have zero payload hits. That makes the no-hover-clear result
+reproducible even without a `decrypted_bap.jsonl` sidecar.
 
 `tools/find_inventory_seen_candidates.py` scans decrypted BAP captures for
 created selected-character item rows whose runtime keys appear in later
@@ -1394,11 +1696,14 @@ directories; directory inputs recursively expand to any
 `--suspicious-only` to suppress the known equip/apply shape and print only rows
 with repeated hits or a packet other than `0x0193 <runtime-key> 00`. Add
 `--totals-only` for wide corpus checks where per-capture summaries are too
-noisy:
+noisy. By default the scanner keeps the known 155-byte runtime item row shape;
+pass `--length 0` to accept every `0x0eb6ac38` runtime payload length when
+checking whether quest/progression or other selected rows were skipped:
 
 ```sh
 python3 tools/find_inventory_seen_candidates.py \
   captures/ps3/traffic \
+  --length 0 --kind-min 0x8000 --kind-max 0xffff \
   --suspicious-only --totals-only
 ```
 
@@ -1443,7 +1748,11 @@ python3 tools/find_inventory_seen_candidates.py \
 
 In the June 16 capture, the three Sterling `0x0192` creations group together
 with zero later key-bearing client hits and three compact-kind incident hits.
-Corpus-wide, the selected item creations still have zero suspicious key-bearing
+With `--length 0 --kind-max 0xffff`, the June 16 scan widens from 22 to 38
+selected runtime rows, mostly adding quest/progression rows, and the durable
+corpus widens from 24 to 41 rows. The key-bearing result is unchanged:
+corpus-wide, every later item-key hit is still the ordinary
+`0x0193 <runtime-key> 00` action, and there are zero suspicious key-bearing
 seen-clear candidates.
 
 The ignored live-runlog corpus can be checked the same way:
@@ -1461,6 +1770,10 @@ python3 tools/find_inventory_seen_candidates.py \
 The current local-runlog scan covers 506 JSONLs, finds 10 created selected
 item rows, and still reports zero key-bearing hits, zero suspicious candidates,
 and zero item-family generated request tokens in this set.
+The widened `--length 0 --kind-max 0xffff` local scan currently covers 507
+JSONLs, finds 35 selected runtime rows, and still reports zero later key hits
+and zero `0x0192/0x0193/0x0194/0x0195/0x0196/0x0388/0x0389/0x0709` generated
+requests in that set.
 
 Do not treat the `rpcs3_rsp_probe.py` `task18-dispatch-row1c-gate` breakpoint
 label "generic row dispatch marks row seen" as an inventory hover/shimmer
@@ -1491,6 +1804,46 @@ investment item widget cases store
 store `state_byte` values `0..4` with `stb r6,1(r31)`, and loot pickup display
 cases store `display_byte` values `0,1,1,2,2` with `stb r3,0(r31)`. They do
 not look like generated request builders or persistent item-row state fields.
+
+The analyzer also prints `investment_widget_static_path`, which preserves the
+deeper `cui::c_investment_item_widget` render/update path. Current v1.24
+anchors are render/update `0x007d70a8`, state mapper `0x007d6fa0`, flag helper
+`0x00470554`, status helper `0x004704e0`, fallback item lookup `0x004703c4`,
+and deferred item-id status/cache update `0x007d7358 -> 0x0046ff4c`.
+Instruction checks pin the local flag-helper bit ORs and the widget
+`+0x72`/`+0x70` deferred item-id stores, the later reload/clear of `+0x72`,
+the status-helper read from item/status byte `+0x50d0`, the local classifier
+that maps that byte to display enum `1` or `2`, and the flag-helper predicates
+that set bits through local/global UI checks including selector/hash
+`0x01ad5da4`.
+
+The same run also prints `investment_flag_helper_caller_contexts`, which pins
+every direct caller of `0x00470554`. The verified callers are
+`0x007a9fec`, `0x007ad46c`, `0x007c2fb4`, `0x007d7118`, and `0x007df528`.
+Their anchored instruction checks show the helper output being reloaded from a
+caller-local stack byte and projected into object bytes `+0x8b/+0x8c`, render
+resource selection, the main investment item widget display path, or local
+object halfword flags `+0x5c`. This keeps the two-bit flag-helper path in the
+client presentation/object-state bucket; it is not a generated request builder
+and does not identify a persistent server row/field for shimmer.
+
+The same analyzer prints `investment_status_byte_static_path` for the
+`+0x50d0` item/status byte. It separates all 19 executable low-16-bit
+`0x50d0` hits from the 12 actual memory uses (`lbz=5`, `lwz=3`, `stw=3`,
+`stb=1`) and verifies the only direct byte store:
+
+```text
+0x00c44700 stb r3,+0x50d0(r26) word=0x987a50d0
+```
+
+That store writes constant enum `5` inside the local status aggregation
+routine `0x00c44204`. The same routine increments local `+0x50cc/+0x50d4`
+counters, copies the status enum into a local event byte, maps it through
+table `0x013c27b0`, and emits the event through `0x00c4fdc4`. A separate
+comparison path checks the byte against enum `4`, and the `0x0046ff4c` branch
+target remains an item-id status/cache sync helper, not a proven seen-clear
+mutator. This is useful for client UI RE, but it is not yet a server-side
+selected-reference or runtime-item shimmer field.
 
 For future hover/inspect captures, the useful static item-family neighbor is
 generated request token `0x0194`. In the current boot ELF, the item-action
@@ -1673,7 +2026,7 @@ python3 tools/analyze_pkg_row_graph.py \
   --source 0x80aa94b7 \
   --target 0x80aa9895 --target 0x80aa98b5 --target 0x80aa98ba \
   --target 0x80aa98c1 --target 0x80aa98f3 \
-  --max-depth 10 --undirected --show-reachable-targets
+  --max-depth 10 --undirected --show-reachable-targets --show-paths
 ```
 
 For the current Black Garden quest work, this finds an indirect support-graph
@@ -1684,6 +2037,10 @@ band: `0x80aa94b7 -> 0x80aa94a3 -> 0x80aa94b8 -> 0x80aac83d ->
 such as `0x80a616cb` and `0x80a5e1b5` still do not reach that support band in
 the current extracted graph. Treat this as a package support-family bridge,
 not a solved active Black Garden runtime identity.
+Use `--show-paths` when the provenance matters: the current bridge appears
+only in undirected mode and uses ignored `.d1/runlogs` extracts plus reverse
+edges through shared support-neighborhood rows, while directed reachability and
+the curated `.d1/quest-analysis` graph both remain zero.
 
 If you also have the extracted `0x80801806` investment item row and base
 `0x80a58060` public-list row, pass them to test additional resolver

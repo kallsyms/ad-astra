@@ -22,8 +22,13 @@ dated `progress_logs/` entry.
 - [x] Decode or structurally isolate the active-quest IDs, step IDs, objective
   counters, and completion state enough to compare Tower, Moon-unlocked, and
   quest-progress captures.
-- [ ] Map those quest IDs to readable package names from local `.pkg` content,
-  including `The Black Garden`.
+- [x] Map observed active quest runtime IDs from durable captures to readable
+  Quest UI labels and package-backed objective rows.
+- [x] Map readable `The Black Garden` package rows from local `.pkg` content
+  without treating package raw kinds as active runtime selectors.
+- [ ] Resolve the package-to-active materialization bridge for `The Black
+  Garden`: runtime compact kind, tail selector, selected slot/key, and
+  metadata shape.
 - [ ] Demonstrate adding `The Black Garden` as an active quest in the character
   load snapshot without breaking character select, orbit, or the Quest UI.
 - [x] Add a deterministic RPCS3 input script that starts from character select,
@@ -76,6 +81,201 @@ dated `progress_logs/` entry.
 - [ ] Demonstrate server-side control by toggling an NPC quest-available state and
   capturing the visible Tower/vendor UI effect.
 
+## Open Proof Boundaries
+
+- Black Garden package readability is strong, but active runtime identity is
+  still unsolved. `0x80a616cb/ref=0x80803484` resolves to title hash
+  `0x8639835c = The Black Garden`, and `0x80aa94b7/ref=0x80801b4c` remains the
+  best package-local `0x01da` support lead. However `0x94b7` has zero durable
+  selected refs/runtime rows, direct `0x94b7` pushes rendered non-Black-Garden
+  cards, and observed active quest runtime rows calibrate through flat
+  `0x80801b37` parent bands. Current curated row extracts do not bridge
+  readable Black Garden rows to that active band; the older graph bridge only
+  reappears when ignored non-durable bridge extracts are included, and it is
+  still broad support-neighborhood evidence. Do not check the add/progression
+  boxes until a new durable package materialization bridge or active Black
+  Garden capture supplies the emitted selected/runtime tuple.
+  A full local graph can bridge `0x80aa94b7` into the active support band only
+  in undirected mode through rows such as `0x80aac83d` and `0x80aad7e5/e6`;
+  directed reachability remains zero through depth `8`, and the curated
+  `.d1/quest-analysis` graph has zero undirected active-target paths through
+  the same depth. Those connector rows are broad support-neighborhood rows
+  (`0x80aac83d` appears in 83 local row files; `0x80aad7e5/e6` in 42 each),
+  not specific Black Garden materializers. A parent-record control rerun also
+  shows the
+  `0x80aa94a3/ref=0x80801ab5` record words for `0x94b7` do not appear in
+  durable runtime bodies or selected metadata; same-parent controls `0x954b`
+  and `0x954f` have observed runtime/selected rows, but their record words do
+  not materialize directly either. A compact support-column comparison now
+  shows `0x94b7` shares the two-part support-row class with observed high-slot
+  row `0x98f3` (`w04=2`, `w2c=0x206`), but it diverges in family/child refs
+  (`w0c=w70=0x01da`, `w60=0x80aa94d1`, `w64=0x80aa94d2`) and still lacks
+  `0x80aa9895` flat-parent membership plus selected/runtime observations. The
+  active `0x80aa9895/ref=0x80801b37` band now has a direct anchor check: its
+  81 children are all family `0x0118` or `0x0242`, with zero `0x01da`
+  children and zero hits for Black Garden definition/display tags or
+  title/description hashes. The broader all-active-parent scan is also
+  negative: across 50 extracted `0x80801b37` parent rows, 57 flat runs, and
+  2,997 joined support children, zero children carry fixed Black Garden family
+  `0x01da` and zero children carry the current Black Garden
+  title/definition/hash anchors. A full `0x98a5..0x98ff` support-range join
+  now prints unobserved active-parent siblings as well as observed rows:
+  `0x98a5..0x98da` are uniform `0x0118` support rows, `0x98db..0x98f5`
+  are uniform `0x0242` two-part rows with the same derived tail candidate
+  `0x1d8b`, and only `0x98f3` has selected/runtime observations in that
+  high-slot band. Exact scans of those support rows find no Black Garden
+  family `0x01da`, title hash `0x8639835c`, display row `0x80a616cb`, or
+  definition-index low word `0x1d4c`. A rendered-control graph check also failed
+  to recover known package-to-active mappings such as
+  `The Last Array -> 0x98ba`, `Complete a Bounty -> 0x972c`, and
+  `The Dark Beyond -> 0x9887`; therefore the package-row graph negative is a
+  proof boundary, not a materialization oracle. A follow-up package-wide CSV
+  join found a tempting low-word collision at `0x9309`: package row
+  `0x80d09309` has a `0x01da` family hit, while active-parent child
+  `0x80aa9309` shares only the low word.
+  The actual `0x80aa9309` support row has family `0x00de`, length `0x15e`, no
+  tail candidate, zero selected/runtime observations, and no parent group
+  containing observed active quest controls. Treat low-word-only package/active
+  co-occurrence as unsafe.
+  Runtime-template grouping adds one narrower caveat to the live negatives:
+  most observed quest-like rows share the same normalized 155-byte template,
+  but captured `0x9887/0x1974` carries secondary selector halfwords
+  `0x197c,0x1984,0x198c,0x1994,0x199b` after the primary tail, and
+  `0x98b7/0x1b4c` carries secondary halfword `0x1b53`. The current diagnostic
+  push can now probe those adjacent selector-run bytes with `tail-run=...`,
+  but no live `tail-run` probe has demonstrated Black Garden, and no open
+  quest box should be checked from this capability alone.
+  A structured selector/package correlation pass now keeps that caveat from
+  becoming a false bridge: across `captures/ps3/traffic`, Black Garden
+  candidate selector values `0x188f` and `0x1d4a..0x1d4c` have package hits
+  but zero runtime selector uses, while the observed `0x9887` secondary
+  selector run `0x1974,0x197c,0x1984,0x198c,0x1994,0x199b` has runtime uses
+  but zero structured package hits in the current row extracts. Exact u16
+  package/index co-occurrence is therefore not a materialization bridge.
+- Inventory new/shimmer state remains unidentified. The corpus has no
+  suspicious key-bearing hover/seen clear request; all key-bearing item actions
+  are `0x0193 <runtime-key> 00` equip/apply movements. Created-then-equipped
+  controls keep selected-reference `entry.2 = 1`, runtime item bodies are
+  unchanged in later snapshots, and the `meta=1,109,- -> 1,109,0` and
+  `meta=-,109,-` live selected-reference follow-up probes did not show a
+  visible fifth-tile-only shimmer change. Local acquisition
+  hover/meta3 runlogs also show the added `YELLOW CHROMA` stack appearing and
+  remaining hoverable without any generated `0x0193`/`0x0194` or key-bearing
+  seen-clear request; the repeated `0x02be` refresh bodies changed only tiny
+  generic bytes and carried no item key, compact kind, or item name. A refreshed
+  ignored local scan now covers 507 decrypted runlog JSONLs and still finds
+  zero item-family generated requests
+  (`0x0192/0x0193/0x0194/0x0195/0x0196/0x0388/0x0389/0x0709`) and zero later
+  key hits for local created selected rows. Static
+  `cui::c_investment_item_widget` analysis now
+  identifies a client-local presentation/update path at `0x007d70a8`, a
+  two-bit flag helper at `0x00470554`, and an item-id keyed deferred
+  status/cache update path through `0x007d7358 -> 0x0046ff4c`, but no
+  server-controlled selected-reference field or `0x0eb6ac38` runtime-row bit.
+  The static helper path now pins the status enum to an item/status object byte
+  at `+0x50d0`, and the two presentation flag bits to local/global UI
+  predicates, including global selector/hash `0x01ad5da4`. The reusable
+  analyzer now also pins all five direct `0x00470554` flag-helper callers:
+  they project the helper bits into object bytes `+0x8b/+0x8c`, render
+  resource selection, the main investment item widget display path, or local
+  object halfword flags `+0x5c`, not a generated request builder. The same
+  analyzer separates all 19 executable low-16-bit `0x50d0` hits from the 12
+  actual memory uses (`lbz=5`, `lwz=3`, `stw=3`, `stb=1`), and the only direct
+  byte store is still `0x00c44700`, which writes constant enum `5` in a local
+  status aggregation path. That path also increments local `+0x50cc/+0x50d4`
+  counters, checks local progress/search branches, writes enum `5` only when
+  the local match/progress flag is clear, copies the enum into an event byte,
+  and calls `0x00c4fdc4`; another local comparison path checks enum `4`. This
+  is still not a BAP row-field write, and `0x0046ff4c` is not a proven
+  seen-clear mutator. A focused `0x0193` action-response audit also keeps the
+  known equip/apply path from becoming a seen-clear bridge: across all durable
+  captures, 17 observed `0x0193` responses include p0 `0x30d274d2` deltas and
+  zero `0x0eb6ac38` runtime item children; none of the p0 bodies contain the
+  compact item kind, and the June 16 created gear controls do not carry their
+  full target keys in p0. Their p4 selected updates are metadata-only
+  equipment/container movement rows such as `slot44:-,1,-` and `slot85:-,5,-`.
+  A widened scanner pass using all `0x0eb6ac38` runtime payload lengths and
+  kind range `0x8000..0xffff` increases the June 16 selected runtime row set
+  from 22 to 38 and the durable corpus set from 24 to 41, mostly adding
+  quest/progression rows, but the packet result is unchanged: all later
+  key-bearing client hits are ordinary `0x0193 <runtime-key> 00`, durable
+  `0x0194/0x0389/0x0709` remain zero, and 507 ignored local runlog JSONLs have
+  zero item-family generated requests or later key hits.
+  A checkable proof now needs either a capture with a true newly acquired item
+  hover/inspect event or a live server toggle that visibly changes one known
+  item's new affordance.
+- Xander/NPC state has a strong selected-account offer-path signature but no
+  visible toggle. The final pre-selector row is frame `79684`, selected-account
+  `0x09` kind `0x05` len `62`, followed 25.2 ms later by the unique
+  `0x15/c802` selector. Replaying strict/broad/suffix/chunked row windows and
+  scalar mutations was packet-admitted but did not make the client select the
+  Xander branch. Static descriptor work shows `body+0x24 = 0x20000082` selects
+  an `actions` descriptor whose metadata names `actions@0x3c`,
+  `targetPlatform@0x48`, and `vectorConversion@0x54`; the custom routine at
+  `0x00e3e54c` builds a generated byte/u16/u16 action-vector tuple for span
+  `0x1f4` and compares it through helper `0x00e3e318` rather than copying a
+  wire field directly. That helper consumes decoded action-object state, while
+  the bytes after the selected-account `body+0x24` selector are still packed
+  wire bytes. A focused rerun shows the `0xc802` branch tail is unique across
+  durable captures and follows only the third pre-Xander `0x20000082` row:
+  the three rows step through `w28=0x42100000/0x82100000/0xc2100000`,
+  `w2c=0x20ba0575/0x20ca0575/0x20da0575`, and tails
+  `0x344d0/0x34670/0x347e0`; the first two are followed by ordinary `0x0f`
+  polls, and the final row is followed 25.2 ms later by `0x15/c802`. The
+  packed-wire decoder shows the same ramp as `wire_b0_hi2=1/2/3` and
+  `wire_b2d_hi=0xb/0xc/0xd`, with the final after-selector payload
+  `c210000020da0575fc810800000000029418000347e0`. Prior live field
+  mutations copied those raw final payload words into admitted rows and still
+  failed to produce a visible Xander branch, so the open proof needs decoded
+  backing state rather than another raw selected-account suffix copy.
+  A corrected captured-spacing live run now makes the three-row replay
+  boundary explicit. The earlier `post-id-0x08-from-40` attempt was invalid
+  because the selected-account stream ended at context `35` before any push
+  fired. The rerun with `post-id-0x08-from-27` and
+  `--bap-push-delays 2903ms,2200ms` sent all three token-rewritten rows on the
+  activity selected-account stream at contexts `25..27`, but the client did
+  not emit the decoded Xander `0x15/c802` selector; it continued to the
+  ordinary short kind-`0x15` body `000000`/trailer `00ee0000` and ended at
+  `porpoise`. This is a valid negative for captured-spacing replay of the
+  three pre-selector rows, not a visible NPC-toggle proof. A checkable proof
+  now needs a no-peer Xander comparator or decoded/injected backing
+  `actions.vectorConversion`/vector state rather than another unchanged
+  row-window replay. The durable selected-account corpus has one ordinary
+  `body+0x24` companion hit for `0x2a4`
+  (`copy_action_vectorConversion_then_dispatch`) but no wire hits for
+  `0x1a8`, `0x1d2`, or `0x2f8`. A branch-outcome summary now makes the same
+  boundary stricter: the three `raw=0x20000082` rows split into two ordinary
+  `0x0f` polls and one final `0x15/c802` Xander selector, while
+  `raw=0x00000082` and `raw=0x000022a4` both lead to ordinary `0x0f` polls
+  and post-accept `raw=0x2000008a` leads to a `0x12` report. This keeps
+  `0x2a4` as a selector-encoding control, not a visible NPC-toggle proof. A
+  concise same-family materializer diff now shows the following Xander `0x0b`
+  row is also second-layer evidence: frame
+  `79696` changes the family `0x05401d16/0x40aff800` header to
+  `w10=0x00000640/w14=0x10000000/w1c=0x00082280`, while ordinary same-family
+  controls use `0x620/0x4a000000/0x60000000`; the long shared body aligns only
+  after a `focus+0x61` to `control+0x80` shift. This materializer is reached
+  after the client has already chosen `0x15/c802`, so it is not a passive
+  Tower-load marker or visible NPC-toggle proof. A post-revert live-surface
+  audit confirmed the current branch has only narrow diagnostic modes plus raw
+  push plumbing; the broad exploratory mutation hook is not available. The
+  static `actions.vectorConversion` helper cluster is now reproducible with
+  `tools/analyze_selected_account_state_rows.py --dump-vectorconversion-static`:
+  it prints the tuple init/set/copy/compare helpers and the descriptor-table
+  entries `0x82`, `0x83`, `0x1a8`, `0x1d2`, `0x2a4`, and `0x2f8`.
+  Broad helper caller counts keep those routines as backing-state machinery,
+  not standalone NPC marker bits. The orbit-to-Tower flow was retuned with the
+  extra final launch-button nudge and dry-runs cleanly, but it still needs a
+  live screenshot-verified pass before being used as Tower-launch proof. A
+  clean-main no-peer comparator run on June 19 reached Tower launch and opened
+  the activity BAP connection, but activity selected-account replay disconnected
+  at context `12` and the client showed `porpoise`, so it is a clean negative
+  for the reverted server surface rather than a no-peer Xander proof. A second
+  clean-main run with `tower-20260605-flags` reached the Tower launch button
+  via manual remote-pad input, but never emitted `application-wrapper` or opened
+  activity BAP; it deferred a post-launch `0xab` at context `175` and also
+  ended in `porpoise`.
+
 ## Current Status
 
 - Tracker seeded and first capture pass complete.
@@ -84,6 +284,26 @@ dated `progress_logs/` entry.
 - Reused the existing deterministic inventory/loadout verification flow:
   `tools/input_examples/select_titan_inventory_primary.yml`; dry-run parsing
   succeeds and the flow reaches the primary-slot hover/open screenshots.
+- Added parameterized live probe mode
+  `inventory-acquisition-selected-diagnostic?meta=a,b,c` for the Sterling
+  acquisition selected-reference follow-up. It can test first/second/third
+  metadata-field variants after the known visible `YELLOW CHROMA` insertion,
+  but it is not a completed shimmer proof until a variant produces an isolated
+  before/after UI difference.
+- Fixed-cert RPCS3 server runs should use
+  `.d1/certs/capture-local/signon-wildcard.crt` and `.key` through
+  `tools/ps3_custom_server_capture.py --server-cert/--server-key`; the wrapper
+  generated leaf path reproduced TLS trust failures, while the fixed cert path
+  reached SignOn, content manifest fetch, and BAP. The valid isolated run is
+  `.d1/runlogs/inventory-selected-meta0-clear-strongorbit-20260619/`: it held
+  the Materials inventory at `4/20` before trigger, sent the accepted
+  acquisition push at keepalive `45` (`sha=535f8881af86025d`) to reach `5/20`,
+  then sent the selected-only `meta=-,109,-` follow-up 35 seconds later
+  (`sha=8a7e242b0faf7f71`). The post-follow-up screenshot is visually stable,
+  so this is a negative for that metadata tuple as a visible shimmer/seen
+  clear. Earlier fixed-cert runs either reached the inventory page after both
+  pushes or froze on character select before the trigger, so they remain
+  invalid as before/after shimmer proofs.
 - Added array-wrapper decoding to `tools/decode_bap_schema_bits.py`, which
   decodes the selected-character `root.0.3.1` reference array instead of
   relying only on raw bit scans.
@@ -96,6 +316,11 @@ dated `progress_logs/` entry.
   selected-character reference, using the live connection's next p4 sequence.
   This makes the add-quest hypothesis runnable without restoring the reverted
   broad mutation patch.
+- The same diagnostic mode now accepts an opt-in runtime selector run override:
+  `tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c` writes the contiguous halfword run
+  starting at runtime body offset `0x6b`, while leaving the default packet
+  unchanged. This is only a live-probe surface for captured rows that differ
+  after the primary tail, not a solved Black Garden tuple.
 - Live follow-up runs with the parameterized diagnostic mode prove the two
   narrow identity variants are negative. Both
   `.d1/runlogs/black-garden-meta0-20260618-continue1/` and
@@ -110,18 +335,37 @@ dated `progress_logs/` entry.
   `1,93,-` sparse shape and `1,93,0` full-snapshot shape. The remaining
   candidate gaps are the real Black Garden compact kind/tail, surrounding
   selected-reference cluster/history state, or an active Black Garden capture.
+- Added `tools/audit_black_garden_bridge.py` as the one-command current proof
+  boundary for the Black Garden bridge. Against 22 durable decrypted captures,
+  it shows readable Black Garden display/definition rows and package raw kinds
+  `0x8bf7/0x8c09/0x9016/0x9270..0x9272/0x92c6..0x92c8` have zero
+  selected/runtime observations; support lead `0x94b7` has
+  `0x80aa94b7/ref=0x80801b4c`, family `0x01da`, and tail candidate `0x188f`
+  but still zero selected/runtime observations; observed active controls keep
+  selected refs, runtime rows, tails, and active-parent evidence. The audit now
+  also prints the active `0x80aa9895` band plus an all-`0x80801b37`
+  active-parent family scan. The focused band and the 50-parent broader scan
+  both have zero Black Garden family/title/definition/hash anchors. This is a
+  reproducible negative boundary, not a completed materialization bridge.
 - Current active quest/runtime map from durable captures:
   `0x98b5` is `Nothing Left but the Fall` progression row
   (`slot278`, tail `0x1b3b`); `0x98ba` is `Nothing Left but the Fall` /
   `The Last Array` (`slot278`, tail `0x1b6b`); `0x98c1` is
   `Legend of the Titan` / `Front Lines` (`slot280`, tail `0x1ba3`);
   `0x98f3` is an observed high-slot quest-like row (`slot283`, tail
-  `0x1d8b`) but still not proven Black Garden. Readable Black Garden package
-  rows resolve to title row `0x80a616cb` (`The Black Garden`) and package raw
-  kinds `0x8bf7`, `0x8c09`, `0x9016`, `0x9270..0x9272`, and
-  `0x92c6..0x92c8`; all have `selected_refs=0` and `runtime_rows=0` across
-  the durable captures. This keeps the package-name map partially solved, but
-  the Black Garden active runtime ID remains unproven.
+  `0x1d8b`) but still not proven Black Garden. The observed runtime-to-readable
+  mapping is now checked separately from Black Garden runtime materialization:
+  objective strings such as `The Last Array`, `A Lay of the Land`,
+  `Front Lines`, `Complete a Bounty`, and `The Dark Beyond` have reproducible
+  package rows, and readable Black Garden package rows resolve to title row
+  `0x80a616cb` (`The Black Garden`) plus definition rows `0x80a61334`,
+  `0x80a61346`, and `0x80a61769`. The Black Garden package raw kinds
+  `0x8bf7`, `0x8c09`, `0x9016`, `0x9270..0x9272`, and `0x92c6..0x92c8` still
+  have `selected_refs=0` and `runtime_rows=0` across durable captures, so the
+  active runtime ID remains unproven. The ignored `.d1/runlogs` corpus likewise
+  has no 155-byte runtime rows for those package raw-kind candidates; its
+  `0x94b7` and `0x98d4` hits are the named synthetic Black Garden probes or
+  broad destination-unlock sweeps, not a captured active Black Garden tuple.
 - Added `tools/compare_selected_ref_windows.py` to compare raw selected-load
   reference windows when full snapshots leave `root.0.3.1` in the residual
   body. Comparing initial context `2` to the Moon-unlocked context `2` shows
@@ -273,6 +517,87 @@ dated `progress_logs/` entry.
   runtime tail hypothesis is `0x1c3b`. Ignored local runlogs contain only
   synthetic `0x98d4` sweep rows with artificial keys and tail `0x1ba3`, so
   they are negative/diagnostic history, not proof of Black Garden identity.
+- Live run `.d1/runlogs/black-garden-98d4-tail1c3b-append-20260619/` tested
+  that support-family candidate directly with
+  `black-garden-quest-diagnostic?cluster=append&kind=0x98d4&tail=0x1c3b&slot=285&meta=1,100,0`.
+  The emitted BAP `0x7b` packet was structurally accepted (`payload_len=1792`,
+  sha256 prefix `dd4c0c4c13c94db3`, selected slot `285`, key
+  `0x60000019d5b194b7`, runtime tail `0x1c3b`) and expanded the Quest UI to
+  `8/32`. It did not render `The Black Garden`; the visible page-1 result is
+  consistent with the appended `0x98d4` row materializing as
+  `Crucible Forged / Staking a Claim`. Treat `0x98d4/0x1c3b` as another live
+  negative for Black Garden runtime identity, not as a freeze/stability issue.
+  A follow-up localized-row control resolves `Staking a Claim` uniquely to
+  `0x80a605a1@0x34/0x97c7c189` and extracts that row plus representative
+  broad `Crucible Forged` rows into
+  `.d1/quest-analysis/crucible-98d4-title-extracts-20260619/`. Re-running the
+  package graph with those title rows included still finds zero directed or
+  undirected paths from `0x80aa98d4` to `0x80a605a1` through depth `10`.
+  The refreshed support mapping keeps `0x98d4` as an active-flat-parent
+  support row (`0x80aa9895` index `47`, `w0c=w70=0x0118`) with zero durable
+  selected refs and zero durable runtime rows. This makes the live `0x98d4`
+  render a useful negative control, not a reusable package-title bridge for
+  Black Garden.
+- Regenerated package/runtime mapping checks on the restored research branch
+  leave the Black Garden data gap unchanged. Exact-tag definition analysis maps
+  readable `The Black Garden` to definition rows `0x80a61334`,
+  `0x80a61346`, `0x80a61769` and display row `0x80a616cb`; their raw active
+  kind-table entries `0x8bf7`, `0x8c09`, and `0x9016` still have zero selected
+  refs and zero runtime rows across the 22 durable captures. The
+  support-mapping table still shows `0x94b7` as package-only
+  `0x80aa94b7/ref=0x80801b4c/len=0x25a/w0c=w70=0x01da`, while `0x98d4` has
+  active-parent support membership but no durable selected ref/runtime row.
+  A package-wide fixed-family scan for `0x01da` at `+0x0c/+0x70` produces
+  165 candidates across 29 package IDs with no observed runtime/selected refs,
+  so the fixed family word is not a unique runtime selector. Do not repeat
+  direct `0x94b7`, `0x98d4`, or broad `0x01da` probes without a new bridge or
+  active Black Garden capture.
+- A parent-family bridge check further narrows the missing Black Garden
+  materialization path. The only package-local `0x01da` support row,
+  `0x80aa94b7`, is contained by `0x80aa94a3/ref=0x80801ab5` as three
+  structured records and still has zero selected refs/runtime rows. Observed
+  active quest rows such as `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3`
+  instead calibrate through flat `0x80801b37` parent bands such as
+  `0x80aa9895`. This separates the readable package support lead from the
+  active selected-character runtime materialization path; another direct
+  `0x94b7` push is not justified without a new bridge.
+- `tools/summarize_selected_refs.py` now supports directory/multi-input scans
+  plus `--only-hits`, so selected-reference absence is directly reproducible
+  against `captures/ps3/traffic`. A concise raw selected-ref rerun prints only
+  observed active controls (`0x98b9`, `0x98ba`, `0x98c1`, `0x98f3`) and still
+  prints no hits for Black Garden package/support candidates `0x94b7`,
+  `0x94b8`, `0x98d4`, or raw definition/kind-table candidates `0x8bf7`,
+  `0x8c09`, `0x9016`, `0x9270..0x9272`, and `0x92c6..0x92c8`.
+- Direct-tail package-row extraction does not solve the bridge. Observed
+  runtime tail selectors do have corresponding `0x80a6....` package rows, but
+  those rows are package-side data, not active selected-character runtime
+  tuples: observed-tail rows such as `0x80a61b3b`/`0x80a61ba3` still have
+  `selected_refs=0` and `runtime_rows=0` in the active kind table, the
+  `0x98ba` direct row `0x80a61b6b/ref=0x80801963` is all zeroes, and the
+  `0x98f3`/Black-Garden-index rows `0x80a61d8b` and `0x80a61d4c` are large
+  `0x808008be` rows with no direct target hits for the tail/family values
+  `0x1d8b`, `0x1d4c`, `0x01da`, `0x0242`, or `0x0118`. The direct Black
+  Garden support-tail collision `0x188f` remains a readable display row for
+  `Siphoning Strike`, not a proven BAP tail selector.
+- The package graph bridge from `0x80aa94b7` into the active support band is
+  broad rather than a unique Black Garden materializer. Shared row
+  `0x80aac83d` appears in 83 scanned hit lines, and shared children
+  `0x80aad7e5/0x80aad7e6` appear in 42 each. Bridge siblings
+  `0xa050/0xa06b` have no durable selected/runtime rows, while observed
+  evidence in the neighborhood remains limited to `0x98b9`, `0x98ba`,
+  `0x98c1`, and `0x98f3`; `0x98d4` remains support-only in durable captures.
+  Do not repeat direct `0x94b7`, `0x94b8`, `0x98d4`, `0xa050`, or `0xa06b`
+  selected/runtime pushes without a new semantic bridge or an active Black
+  Garden capture.
+- Rechecking graph provenance weakens that bridge as current proof. With only
+  the curated `.d1/quest-analysis` row corpus, readable Black Garden
+  title/display/definition rows have no path to `0x80aa94b7`,
+  `0x80aa9895`, `0x80aa98b9`, or `0x80aa98d4`, and `0x80aa94b7` itself has
+  no path to the active support band. The earlier depth-6/7 bridge reappears
+  only after adding ignored bridge extracts from `.d1/runlogs`, and it still
+  reaches broad `0x0118` active-band rows rather than a readable Black Garden
+  materialization. Treat it as non-durable package-neighborhood context, not a
+  runtime identity.
 - Re-ran inventory seen-state corpus checks. Across 22 durable captures,
   selected item creations have zero suspicious key-bearing later client hits;
   token counts remain `0x0192=3`, `0x0193=17`, `0x0194=0`, `0x0195=7`,
@@ -280,6 +605,13 @@ dated `progress_logs/` entry.
   every key-bearing equip/apply hit is still exactly `0x0193 <runtime-key> 00`,
   and targeted created item runtime bodies are unchanged in the later full
   snapshot. This keeps the shimmer/new-state field unidentified.
+- Re-ran `tools/analyze_item_action_dispatch.py` against the installed RPCS3
+  boot EBOOT (`sha256=81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`).
+  The static `0x0194` lead remains a real adjacent item-key action under
+  `cui::c_item_progression_reward_item_container`, with the same normalized u64
+  runtime-key wrapper shape as observed `0x0193`, but it has no caller outside
+  the action table and no durable captured requests. Treat it as an unmapped
+  reward-container item action, not a proven ordinary hover/seen clear.
 - Identified the Xander selected-account interaction marker row. The unique
   durable `0x15/c802` offer selector is immediately preceded by selected-account
   `0x09` kind `0x05` len `62` frame `79684` at `17:13:04.261`
@@ -289,6 +621,59 @@ dated `progress_logs/` entry.
   three `0x20000082` rows, all in `20260616-161919`; filtering by either
   `0x20da0575` or tail `9418000347e0` isolates only this final pre-selector
   row. Server-side NPC toggle proof remains open.
+- A global kind-`0x05` descriptor rerun over 22 durable decrypted BAP captures
+  found 83 `sensor_auth_update` len-62 rows. `body+0x24 = 0x20000082`
+  appears only on the three pre-Xander rows in `20260616-161919`, resolving to
+  table index `0x82` and the `actions` descriptor pair
+  `0x00e3e54c/0x01891798`; the post-accept same-spine control
+  `0x2000008a` appears once at frame `84406` and resolves to the byte
+  comparator pair `0x00e3ce00/0x01891798`. This strengthens the Xander
+  offer-state classifier but still leaves the visible toggle proof open.
+- `tools/analyze_selected_account_state_rows.py` now classifies the first
+  descriptor routine in `--decode-kind05-lookup` and
+  `--dump-kind05-static-range`. The Xander pre-offer `index=0x82/actions`
+  rows print
+  `schema_hint=actions@0x3c,targetPlatform@0x48,vectorConversion@0x54` and
+  `descriptor_fn=build_compare_action_vectorConversion_span_0x1f4:generated_tuple=byte,u16,u16:compare_helper=0x00e3e318`;
+  post-accept `index=0x8a/actions` has the same schema hint but prints
+  `descriptor_fn=u8_nonzero_diff`. This makes the action-vector/comparator
+  split reproducible from the tool and reinforces that the missing NPC proof is
+  backing selected-account `actions.vectorConversion`/vector state, not an
+  isolated `body+0x24` bit flip.
+- The same static decoder now labels companion `actions.vectorConversion`
+  descriptor-table entries: `index=0x1a8` builds from input with flag `0`,
+  `index=0x1d2` builds from input with flag `1`, `index=0x2a4` copies then
+  dispatches the vectorConversion span, and `index=0x2f8` resolves then
+  compares the span. These routines have descriptor-table pointer hits but no
+  direct branch callers, so the next NPC proof path is materializing or
+  replaying a compatible action descriptor entry/span rather than another
+  scalar mutation of the `0x82` comparator selector.
+- A durable selected-account corpus scan for those descriptor low indices at
+  `body+0x24` finds only six rows across 22 captures, all kind `0x05`.
+  `raw=0x20000082` appears only on the three pre-Xander rows in
+  `20260616-161919`; `raw=0x2000008a` appears once as the post-accept control;
+  `raw=0x00000082` appears once as an ordinary 40-byte row; and the only
+  companion selector observed on the wire is `raw=0x000022a4` in
+  `20260604-192525`, followed by an ordinary `0x0f` poll. No
+  `body+0x24` rows use companion indices `0x1a8`, `0x1d2`, or `0x2f8`. This
+  gives one wire-encoding control for `copy_action_vectorConversion_then_dispatch`
+  but still does not prove a visible NPC affordance toggle.
+- Expanding the same corpus scan to include companion compare descriptor
+  `0x83` finds 18 rows, still all kind `0x05`. The extra rows are
+  `build_compare_action_vectorConversion_span_0x800` cases and branch to
+  ordinary polls/reports or unrelated requests, not the Xander `0x15/c802`
+  selector. This keeps the proof boundary on the decoded backing
+  `actions.vectorConversion` state for the final `0x82` row, not on merely
+  finding any vectorConversion descriptor-family row.
+- The lone `0x2a4` wire hit is ordinary in its original capture context. In
+  `20260604-192525` it sits between same-shape kind-`0x05` len-40 rows with
+  `body+0x24 = 0x0000228c` and `0x000022b4`, all under the same `actions`
+  descriptor metadata family. The analyzer now resolves those adjacent table
+  entries as `0x28c=copy_f64` and `0x2b4=copy_u64`, while `0x2a4` remains
+  `copy_action_vectorConversion_then_dispatch`. The next client request is a
+  normal `0x0f` poll, and the nearby `0x15` branch requests occur before this
+  trio. Treat `0x2a4` as a descriptor-encoding control, not a direct NPC branch
+  trigger.
 - A full package-local support-family scan strengthens the exclusivity of the
   package-side Black Garden lead without solving runtime identity. Extracting
   all 1,593 `ref=0x80801b4c` rows from `ps3_globals_0154_5.pkg` and scanning
@@ -357,6 +742,14 @@ dated `progress_logs/` entry.
   further rules out repeating direct `0x94b7/0x188f` pushes as Black Garden
   proof; keep `0x80aa94b7` only as package-side support evidence until a
   materialization bridge or active Black Garden capture is found.
+- The newer support-graph bridge from `0x80aa94b7` into active-band rows is
+  now bounded. `0x80aad7e5` and `0x80aad7e6` directly connect to
+  `0x80aa98b9` and `0x80aa98d4`, and the graph reaches active parent
+  `0x80aa9895`, but `scan_pkg_row_refs.py --summary-only` shows the bridge
+  connectors are generic: `0x80aac83d` hits 83 local row files and
+  `0x80aad7e5/e6` hit 42 each. The tiny `0x80aad7e5/e6` rows are identical
+  12-byte payloads, so this is broad support-neighborhood context, not a
+  specific Black Garden materialization bridge.
 - The current observed active-quest runtime table is now reproducible with
   `tools/analyze_quest_support_mapping.py` over the 22 durable captures plus
   extracted support/parent rows. It maps the known selected/runtime kinds to
@@ -569,16 +962,21 @@ dated `progress_logs/` entry.
   `535f8881af86025d`, captured context `755`, captured sequence `395`, local
   seq `41`. After the hover, the client sent only keepalives and periodic
   generated-completion refreshes; no request contained the new item key, no
-  `0x0193`/`0x0194`/similar item action appeared, and the stable post-hover
-  `0x02be` request body was unchanged. This rules out hover over this newly
-  acquired material as a packet-emitted seen clear, but still does not identify
-  the persistent shimmer/seen bit.
+  `0x0193`/`0x0194`/similar item action appeared, and the `0x02be` body diff
+  was generic rather than item-keyed. The acquisition refresh changed only
+  `+0x0429/+0x042a`, pre-hover refreshes were byte-identical, the post-hover
+  refresh changed only `+0x0429`, and searches for key `0x60000019d5b18807`,
+  kind `0x954b`, and `YELLOW CHROMA` had zero hits. This rules out hover over
+  this newly acquired material as a packet-emitted seen clear, but still does
+  not identify the persistent shimmer/seen bit.
 - `tools/summarize_server_bap.py` now makes that live-run negative
   reproducible from `d1-server.log` alone. Running it with
   `--key 0x60000019d5b18807 --generated-summary --summary-only` reports
   `key_hits=0` for every generated-token group, including eight `0x02be`
-  refreshes after acquisition/hover. This keeps the hover result grounded even
-  though that run has no `decrypted_bap.jsonl` sidecar.
+  refreshes after acquisition/hover. Running
+  `--generated-body-summary 0x02be` prints the same one/two-byte generic
+  refresh diffs and zero key/kind/name needle hits. This keeps the hover result
+  grounded even though that run has no `decrypted_bap.jsonl` sidecar.
 - Added `-bap-push-mode inventory-acquisition-meta3-diagnostic` as the next
   field-level live probe for the optional third selected-reference metadata
   hypothesis. It emits the accepted Sterling acquisition bundle, then emits a
@@ -623,6 +1021,21 @@ dated `progress_logs/` entry.
   pickup writes state bytes `0..4` and display bytes `0,1,1,2,2`. These are
   local enum/display state updates, not generated request builders or a
   persistent selected/runtime item-row shimmer field.
+- The same analyzer now preserves the deeper investment-widget static path:
+  render/update entry `0x007d70a8`, state mapper `0x007d6fa0`, flag helper
+  `0x00470554`, status helper `0x004704e0`, fallback item lookup
+  `0x004703c4`, and deferred item-id status/cache update
+  `0x007d7358 -> 0x0046ff4c`.
+  Instruction checks confirm the widget sets a deferred flag at byte `+0x72`
+  and item id at halfword `+0x70`, reloads that item id, calls the local
+  status/cache update helper, and then clears `+0x72`. The status helper reads
+  byte `+0x50d0` from the item/status object and maps it through a local
+  classifier; the flag helper only ORs bits into a local stack byte from
+  client-global/UI predicates. The only direct byte store to `+0x50d0` found
+  in the checked static slice writes constant enum `5` from a status
+  aggregation routine, not a decoded item-row value. The `0x0046ff4c` target is
+  a status/cache update helper, not a proven seen-clear mutator. This is a
+  narrowed static presentation path, not a solved server-side shimmer field.
 - Added `-bap-push-mode inventory-gear-acquisition-diagnostic` for the
   captured gear grant from `20260616-161919` context `733`: selected slot
   `44`, compact kind `0x8145`, runtime key `0x60000019d5aac2d8`, metadata
@@ -984,6 +1397,11 @@ dated `progress_logs/` entry.
   card with objective text `Gloves of the Jade Rabbit`, so the current
   `0x94b7/0x188f` row is admitted by the Quest UI but is not a Black Garden
   identity proof.
+- Appending support-family candidate slot `285`/`0x98d4` with runtime tail
+  `0x1c3b` is also admitted and expands the Quest UI to `8/32`, but it does
+  not show `The Black Garden`. The visible added main-grid card is
+  `Crucible Forged / Staking a Claim`, making `0x98d4` an ordinary active
+  quest candidate rather than the Black Garden runtime row.
 - Consolidated observed runtime-to-readable mapping is now UI-derived and
   package-backed for the objective strings, but still not a solved package
   materialization table. The high-slot cluster maps as:
@@ -1838,9 +2256,11 @@ dated `progress_logs/` entry.
   `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/` shows
   `YELLOW CHROMA` hovering in `inventory-hover-new-material.png`; after that
   hover, generated requests stayed on normal refresh tokens and no plaintext
-  request carried `0x60000019d5b18807`. The repeated post-hover `0x02be`
-  bodies were stable, so any UI-local hover state did not surface as a
-  key-bearing BAP action or a changed generated refresh body in this run.
+  request carried `0x60000019d5b18807`. The repeated `0x02be` bodies changed
+  only generic bytes (`+0x0429/+0x042a` around acquisition and `+0x0429` after
+  hover), with zero hits for the key, kind `0x954b`, or `YELLOW CHROMA`, so any
+  UI-local hover state did not surface as an item-keyed BAP action or
+  item-identity generated refresh body in this run.
 - The concise repro command for the key inventory window is:
   `tools/analyze_inventory_lifecycle.py ... --kind-max 0x95ff --start 17:15:30
   --end 17:18:20 --only-created-with-selected-entry --summary
@@ -1934,11 +2354,13 @@ dated `progress_logs/` entry.
   Sterling `0x0192` creations (`0x954f`/`0x954b`, slots `45/58/59`,
   meta `1,103/1,106/1,109`) from the equip/apply controls: those three rows
   have zero later key-bearing client hits and three compact-kind incident
-  hits, while every later key-bearing hit in the capture remains
-  `0x0193 <runtime-key> 00`. The corpus-level summary remains
-  `24` selected item creations, `10` later key-bearing hits, and `0`
-  suspicious hover/inspect seen-clear candidates. This narrows the acquisition
-  report profile but still does not identify a persistent new/shimmer bit.
+  reports, while the controls have exactly `0x0193 <runtime-key> 00` hits.
+  The latest rerun also includes generated-token totals with `0x0388`:
+  primary capture `0x0192=3`, `0x0193=13`, `0x0194=0`, `0x0195=2`,
+  `0x0196=6`, `0x0388=10`, `0x0389=0`; durable corpus `0x0192=3`,
+  `0x0193=17`, `0x0194=0`, `0x0195=7`, `0x0196=6`, `0x0388=10`,
+  `0x0389=0`. This keeps `0x0194` unobserved and leaves the
+  new/shimmer field unidentified.
 - Static v1.24 token-wrapper scanning shows an adjacent generated item-family
   token `0x0194` between `0x0193` and `0x0195`, but durable decrypted captures
   currently contain zero `0x0194` requests. Treat it as an unmapped static
@@ -2019,6 +2441,19 @@ dated `progress_logs/` entry.
   `0x0194`, and reports `token 0x0194: <none>` under callers outside the
   action table. This makes the current static/string path a negative for an
   ordinary hover/inspect seen-clear mechanism, not a solved shimmer bit.
+- Follow-up static analysis of `cui::c_investment_item_widget` now has
+  reproducible tool output. The render/update path at `0x007d70a8` calls the
+  flag helper `0x00470554`, which ORs bits into a local stack byte from
+  client-global/UI predicates, and stages a deferred item-id update by storing
+  byte `+0x72 = 1` plus halfword `+0x70 = item_id`; the tick path
+  `0x007d7358 -> 0x0046ff4c` consumes that item id through a status/cache
+  update helper and clears the deferred flag. The same tool now pins the status
+  enum source to item/status byte `+0x50d0` and the flag bits to local/global UI
+  predicates rather than a selected-reference or runtime-row field. It also
+  pins the only direct `+0x50d0` byte store as a local enum-`5` fallback after
+  progress/search loops fail. This narrows a likely local presentation/update
+  path, but still does not expose a packet-emitted hover clear,
+  selected-reference field, or `0x0eb6ac38` runtime-row bit.
 - The old `tools/rpcs3_rsp_probe.py` label
   `task18-dispatch-row1c-gate` / "generic row dispatch marks row seen" is not
   an inventory shimmer finding. Disassembly of the v1.24 ELF window
@@ -2032,6 +2467,24 @@ dated `progress_logs/` entry.
   inventory with Start, moves to the primary weapon slot, captures the hover
   state, presses Cross, and captures the opened item card. It dry-runs cleanly
   through `uv run tools/rpcs3ctl.py flow ... --dry-run`.
+- Local inventory acquisition visual controls now add another negative
+  boundary. In `.d1/runlogs/inventory-acquisition-hover-new-material-20260619/`
+  and `.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/`, the server
+  push visibly adds the fifth Materials stack (`YELLOW CHROMA`) and the tile is
+  hoverable, but neither hover nor the sparse `meta=1,109,- -> 1,109,0`
+  follow-up produces an isolated shimmer clear. Server generated-request
+  summaries for the related local inventory runs show only normal `0x02be`
+  refresh/startup tokens and no generated `0x0193`, `0x0194`, or key-bearing
+  seen-clear request. This is a local UI/packet negative, not a solved
+  new/shimmer field.
+- The fixed-cert strong-orbit run
+  `.d1/runlogs/inventory-selected-meta0-clear-strongorbit-20260619/` adds a
+  second isolated negative. The Materials page stayed at `4/20` before the
+  trigger, the first live `0x7b` acquisition push added the fifth
+  `YELLOW CHROMA` stack, and the delayed selected-only `meta=-,109,-`
+  follow-up was admitted while the page stayed visible. The manual screenshot
+  after the follow-up is unchanged from the acquisition-only state, so this
+  tuple is not the visible new/shimmer/seen field either.
 
 ### Tower NPC State
 
@@ -2683,14 +3136,15 @@ dated `progress_logs/` entry.
 - Static follow-up on descriptor routine `0x00e3e54c` explains why the
   selected-account row-field mutations have not become a visible Xander
   toggle. Index `0x82` first builds a temporary descriptor span with constant
-  `0x1f4`, extracts an action-object tuple from object offsets `+0x54`,
-  `+0x56`, and flag byte `+0x58`, then calls `0x00e3e318`. That predicate
-  first compares the tuple, then resolves a nested descriptor/vector through
-  the global descriptor table and calls `0x002783e8`/`0x00e33690`-class
-  vector comparison. The pre-selector payload field is therefore a selector
-  for an action-object descriptor graph; the probable missing live ingredient
-  is the backing materialized action/vector state, not just the raw
-  `body+0x24` index or the adjacent scalar words.
+  `0x1f4`, extracts the `actions.vectorConversion` tuple from action-object
+  offsets `+0x54`, `+0x56`, and flag bit 1 of byte `+0x58`, then calls
+  `0x00e3e318`. That predicate first compares the tuple, then resolves a
+  nested descriptor/vector through the global descriptor table and calls
+  `0x002783e8`/`0x00e33690`-class vector comparison. The pre-selector payload
+  field is therefore a selector for an action-object descriptor graph; the
+  probable missing live ingredient is the backing materialized
+  `actions.vectorConversion`/vector state, not just the raw `body+0x24` index
+  or the adjacent scalar words.
 - The focused Xander occurrence report makes the strongest row-level marker
   exact inside the Tower window: `+0x2c=0x20da0575` and the final
   `029418000347e0` tail occur only on frame `79684`, immediately before the
@@ -2764,9 +3218,28 @@ dated `progress_logs/` entry.
   branches and no `offer-tail` materializer branches under the default
   lookahead. This confirms the local live probes did not enter the captured
   Xander offer materializer path.
-- The latest run also shows `tools/input_examples/orbit_launch_tower.yml`
-  still needs retuning for the current orbit cursor state: it can stall after
-  the first `SET DESTINATION` press with the cursor off target. The manual
-  recovery that worked was a left-stick nudge toward `SET DESTINATION`,
-  Cross, Tower Cross, then a final launch-button nudge before Cross; keep
-  using screenshots to verify until the flow is recalibrated.
+- The current no-peer Tower replay baseline `tower-solo-gold`
+  (`20260608-231701`) does not contain the Xander materializer family
+  `0x05401d16/0x40aff800` at all: the selected-account materializer helper
+  finds 11 materializer rows, zero with that family, and a focused
+  `--only-family 0x05401d16/0x40aff800` filter returns no matches. The peerful
+  `20260616-161919` capture still has exactly one Xander-family `offer-tail`
+  row, frame `79696`, reached only after the long `0x15/c802` selector. This
+  rules out another passive solo-Tower load-time materializer swap as a useful
+  visible-toggle proof; the next proof needs a real Xander/vendor interaction
+  branch or response substitution keyed to a matching live request.
+- `tools/input_examples/orbit_launch_tower.yml` has been retuned with the
+  final launch-button nudge from the manual recovery path and now dry-runs as
+  a valid 27-step YAML flow. This only proves the script shape and intended
+  input sequence; keep using screenshots to verify the next live Tower launch
+  until the retuned flow has a successful runtime pass.
+- `tools/analyze_selected_account_bursts.py` now groups selected-account
+  server rows by the following same-connection selected-account client request.
+  In the focused `20260616-161919` Xander window, the three `index=0x82`
+  bursts resolve to phases `1`, `2`, and `3`: phases `1` and `2` are followed
+  by ordinary `0x0f` polls, while phase `3` is the single frame `79684` row and
+  is followed 25.2 ms later by the unique long `0x15/c802` selector. A durable
+  corpus run with `--lookup-low 0x82 --branch-kind 0x15` prints only that
+  final Xander burst. This is a stronger branch-outcome classifier, but it
+  still leaves the visible server-side NPC toggle open because raw selected
+  row replay/mutation has not made the client derive the selector.

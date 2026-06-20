@@ -29,6 +29,7 @@ type Server struct {
 	PushTrigger                                                     string
 	PushStartDelay                                                  time.Duration
 	PushDelay                                                       time.Duration
+	PushDelays                                                      string
 	PushCadence                                                     string
 	PushRewriteSelectedAccountToken                                 bool
 	ZeroAResponse                                                   string
@@ -1968,6 +1969,36 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 		state.pushSent = true
 		return
 	}
+	if options, ok, err := parseInventoryAcquisitionSelectedMode(mode); ok {
+		if err != nil {
+			slog.Warn("bap inventory acquisition selected diagnostic mode parse failed", "remote", remote, "mode", mode, "err", err)
+			state.pushSent = true
+			return
+		}
+		pushes, err := inventoryAcquisitionSelectedPushes(state, options)
+		if err != nil {
+			slog.Warn("bap inventory acquisition selected diagnostic push build failed", "remote", remote, "err", err)
+			state.pushSent = true
+			return
+		}
+		slog.Info("bap inventory acquisition selected diagnostic push plan built",
+			"remote", remote,
+			"mode", mode,
+			"trigger", triggerName,
+			"push_count", len(pushes),
+			"plan", describePushes(pushes),
+			"payloads", describePushPayloads(pushes),
+			"captured_context", inventoryAcquisitionCapturedContext,
+			"captured_sequence", inventoryAcquisitionCapturedSequence,
+			"item_key", fmt.Sprintf("0x%016x", uint64(inventoryAcquisitionItemKey)),
+		)
+		if !s.writePushes(conn, remote, state, mode, triggerName, pushes) {
+			state.pushSent = true
+			return
+		}
+		state.pushSent = true
+		return
+	}
 	if mode == inventoryAcquisitionDiagnosticPushMode {
 		pushes, err := inventoryAcquisitionDiagnosticPushes(state)
 		if err != nil {
@@ -2108,6 +2139,11 @@ func (s *Server) maybeSendPush(conn net.Conn, remote string, state *bapConnState
 }
 
 func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, mode string, triggerName string, pushes []appPush) bool {
+	pushDelays, err := parsePushDelayList(s.PushDelays)
+	if err != nil {
+		slog.Warn("bap push delay list parse failed", "remote", remote, "delays", s.PushDelays, "err", err)
+		pushDelays = nil
+	}
 	if state.nextPushSeq == 0 {
 		state.nextPushSeq = 1
 		if s.PushStartDelay > 0 {
@@ -2116,8 +2152,8 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 		}
 	}
 	for i, push := range pushes {
-		if i > 0 && s.PushDelay > 0 {
-			time.Sleep(s.PushDelay)
+		if delay := pushDelayBeforeIndex(s.PushDelay, pushDelays, i); delay > 0 {
+			time.Sleep(delay)
 		}
 		rewrittenSelectedAccountToken := false
 		if s.PushRewriteSelectedAccountToken {
@@ -2164,6 +2200,41 @@ func (s *Server) writePushes(conn net.Conn, remote string, state *bapConnState, 
 		)
 	}
 	return true
+}
+
+func parsePushDelayList(raw string) ([]time.Duration, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	parts := strings.Split(raw, ",")
+	delays := make([]time.Duration, 0, len(parts))
+	for i, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			return nil, fmt.Errorf("delay %d is empty", i+1)
+		}
+		delay, err := time.ParseDuration(part)
+		if err != nil {
+			return nil, fmt.Errorf("delay %d %q: %w", i+1, part, err)
+		}
+		if delay < 0 {
+			return nil, fmt.Errorf("delay %d %q is negative", i+1, part)
+		}
+		delays = append(delays, delay)
+	}
+	return delays, nil
+}
+
+func pushDelayBeforeIndex(defaultDelay time.Duration, delays []time.Duration, pushIndex int) time.Duration {
+	if pushIndex <= 0 {
+		return 0
+	}
+	delayIndex := pushIndex - 1
+	if delayIndex < len(delays) {
+		return delays[delayIndex]
+	}
+	return defaultDelay
 }
 
 func rewritePushSelectedAccountToken(state *bapConnState, push appPush) (appPush, bool) {
@@ -2446,6 +2517,7 @@ var knownPushModes = []string{
 	blackGardenQuestDiagnosticPushMode,
 	inventoryAcquisitionDiagnosticPushMode,
 	inventoryAcquisitionMeta3DiagnosticPushMode,
+	inventoryAcquisitionSelectedPushMode,
 	"direct-bootstrap-valid",
 	"direct-bootstrap-valid-14-zero",
 	"direct-bootstrap-valid-app1d1e-14-zero",
@@ -2800,6 +2872,12 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 			return nil, err
 		}
 		return blackGardenQuestDiagnosticPushesWithOptions(nil, options)
+	}
+	if options, ok, err := parseInventoryAcquisitionSelectedMode(mode); ok {
+		if err != nil {
+			return nil, err
+		}
+		return inventoryAcquisitionSelectedPushes(nil, options)
 	}
 	if mode == inventoryAcquisitionDiagnosticPushMode {
 		return inventoryAcquisitionDiagnosticPushes(nil)

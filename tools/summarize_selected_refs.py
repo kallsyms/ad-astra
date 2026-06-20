@@ -67,6 +67,16 @@ def parse_int(text: str) -> int:
     return int(text, 0)
 
 
+def expand_jsonl_inputs(paths: list[Path]) -> list[Path]:
+    expanded: list[Path] = []
+    for path in paths:
+        if path.is_dir():
+            expanded.extend(sorted(path.rglob("decrypted_bap.jsonl")))
+        else:
+            expanded.append(path)
+    return expanded
+
+
 def read_msb_uint_at(data: bytes, bit: int, width: int) -> int:
     value = 0
     for offset in range(width):
@@ -252,7 +262,12 @@ def format_raw_hit(hit: RawSelectedRefHit, runtime_contexts: list[tuple[int, int
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
+    parser.add_argument(
+        "jsonl",
+        nargs="+",
+        type=Path,
+        help="decrypted BAP JSONL files or directories containing decrypted_bap.jsonl files",
+    )
     parser.add_argument("--context", action="append", type=parse_int)
     parser.add_argument("--slot", action="append", type=parse_int)
     parser.add_argument("--kind", action="append", type=parse_int)
@@ -272,49 +287,65 @@ def main() -> None:
         action="store_true",
         help="show raw key hits even when presence bits or compact-kind range do not look like selected refs",
     )
+    parser.add_argument(
+        "--only-hits",
+        action="store_true",
+        help="suppress selected-reference bodies with no matching structured/raw hits",
+    )
     args = parser.parse_args()
 
     contexts = set(args.context) if args.context else None
-    runtime_key_contexts: dict[int, list[tuple[int, int, int]]] = {}
-    if args.raw_scan_runtime_keys:
-        if args.key is not None:
-            runtime_key_contexts = {key: [] for key in args.key}
-        else:
-            runtime_key_contexts = collect_runtime_key_contexts(args.jsonl)
+    paths = expand_jsonl_inputs(args.jsonl)
+    if not paths:
+        raise SystemExit("no decrypted_bap.jsonl files found")
 
-    for context, sequence, body in iter_selected_bodies(args.jsonl, contexts):
+    show_path = len(paths) > 1
+    for path in paths:
+        prefix = f"{path}: " if show_path else ""
+        runtime_key_contexts: dict[int, list[tuple[int, int, int]]] = {}
         if args.raw_scan_runtime_keys:
-            hits = scan_raw_selected_refs(
-                body,
-                set(runtime_key_contexts),
-                kind_min=args.raw_kind_min,
-                kind_max=args.raw_kind_max,
-                show_invalid=args.raw_show_invalid,
-            )
-            if args.kind is not None:
-                hits = [hit for hit in hits if hit.kind in args.kind]
             if args.key is not None:
-                hits = [hit for hit in hits if hit.key in args.key]
-            print(f"ctx={context} seq=0x{sequence:x} len={len(body)} raw_hits={len(hits)}")
-            for hit in hits:
-                print(f"  {format_raw_hit(hit, runtime_key_contexts.get(hit.key, []))}")
-            continue
+                runtime_key_contexts = {key: [] for key in args.key}
+            else:
+                runtime_key_contexts = collect_runtime_key_contexts(path)
 
-        try:
-            count, entries, end_bit = parse_selected_refs(body)
-        except ValueError as exc:
-            print(f"ctx={context} seq=0x{sequence:x} len={len(body)} error={exc}")
-            continue
-        shown = [entry for entry in entries if keep_entry(entry, args)]
-        if args.slot is None and args.kind is None and args.key is None:
-            shown = entries
-        print(
-            f"ctx={context} seq=0x{sequence:x} len={len(body)} "
-            f"count={count if count is not None else '-'} entries={len(entries)} "
-            f"end_bit=0x{end_bit:x} remaining_bits=0x{len(body) * 8 - end_bit:x}"
-        )
-        for entry in shown:
-            print(f"  {format_entry(entry)}")
+        for context, sequence, body in iter_selected_bodies(path, contexts):
+            if args.raw_scan_runtime_keys:
+                hits = scan_raw_selected_refs(
+                    body,
+                    set(runtime_key_contexts),
+                    kind_min=args.raw_kind_min,
+                    kind_max=args.raw_kind_max,
+                    show_invalid=args.raw_show_invalid,
+                )
+                if args.kind is not None:
+                    hits = [hit for hit in hits if hit.kind in args.kind]
+                if args.key is not None:
+                    hits = [hit for hit in hits if hit.key in args.key]
+                if args.only_hits and not hits:
+                    continue
+                print(f"{prefix}ctx={context} seq=0x{sequence:x} len={len(body)} raw_hits={len(hits)}")
+                for hit in hits:
+                    print(f"  {format_raw_hit(hit, runtime_key_contexts.get(hit.key, []))}")
+                continue
+
+            try:
+                count, entries, end_bit = parse_selected_refs(body)
+            except (EOFError, ValueError) as exc:
+                print(f"{prefix}ctx={context} seq=0x{sequence:x} len={len(body)} error={exc}")
+                continue
+            shown = [entry for entry in entries if keep_entry(entry, args)]
+            if args.slot is None and args.kind is None and args.key is None:
+                shown = entries
+            if args.only_hits and not shown:
+                continue
+            print(
+                f"{prefix}ctx={context} seq=0x{sequence:x} len={len(body)} "
+                f"count={count if count is not None else '-'} entries={len(entries)} "
+                f"end_bit=0x{end_bit:x} remaining_bits=0x{len(body) * 8 - end_bit:x}"
+            )
+            for entry in shown:
+                print(f"  {format_entry(entry)}")
 
 
 if __name__ == "__main__":

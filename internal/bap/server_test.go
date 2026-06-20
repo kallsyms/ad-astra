@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"io"
 	"net"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -6180,6 +6181,42 @@ func TestPushCadenceChunk(t *testing.T) {
 		if got[i].id != wantIDs[i] || got[i].context != wantContexts[i] {
 			t.Fatalf("message %d = id %#x context %d, want id %#x context %d",
 				i, got[i].id, got[i].context, wantIDs[i], wantContexts[i])
+		}
+	}
+}
+
+func TestParsePushDelayList(t *testing.T) {
+	delays, err := parsePushDelayList("2903ms, 2200ms,0")
+	if err != nil {
+		t.Fatalf("parsePushDelayList returned error: %v", err)
+	}
+	want := []time.Duration{2903 * time.Millisecond, 2200 * time.Millisecond, 0}
+	if !reflect.DeepEqual(delays, want) {
+		t.Fatalf("delays = %v, want %v", delays, want)
+	}
+
+	for _, raw := range []string{"1s,,2s", "-1ms", "nope"} {
+		if _, err := parsePushDelayList(raw); err == nil {
+			t.Fatalf("parsePushDelayList(%q) succeeded, want error", raw)
+		}
+	}
+}
+
+func TestPushDelayBeforeIndexUsesListThenFallback(t *testing.T) {
+	delays := []time.Duration{3 * time.Millisecond, 2 * time.Millisecond}
+	fallback := 10 * time.Millisecond
+	cases := []struct {
+		index int
+		want  time.Duration
+	}{
+		{index: 0, want: 0},
+		{index: 1, want: 3 * time.Millisecond},
+		{index: 2, want: 2 * time.Millisecond},
+		{index: 3, want: fallback},
+	}
+	for _, tc := range cases {
+		if got := pushDelayBeforeIndex(fallback, delays, tc.index); got != tc.want {
+			t.Fatalf("pushDelayBeforeIndex(index=%d) = %v, want %v", tc.index, got, tc.want)
 		}
 	}
 }

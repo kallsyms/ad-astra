@@ -71,7 +71,25 @@ def index_support_rows(paths: list[Path]) -> dict[int, SupportRow]:
         data = path.read_bytes()
         words = {
             offset: value
-            for offset in (0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x28, 0x2C, 0x30, 0x34, 0x40, 0x48, 0x70)
+            for offset in (
+                0x00,
+                0x04,
+                0x08,
+                0x0C,
+                0x10,
+                0x14,
+                0x18,
+                0x1C,
+                0x28,
+                0x2C,
+                0x30,
+                0x34,
+                0x40,
+                0x48,
+                0x60,
+                0x64,
+                0x70,
+            )
             if (value := word_at(data, offset)) is not None
         }
         rows.setdefault(

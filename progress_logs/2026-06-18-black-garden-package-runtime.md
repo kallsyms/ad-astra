@@ -4905,3 +4905,1257 @@ support-family candidate `kind=0x98d4` with a tail grounded in the observed
 selector band (`0x1c3b` hypothesis), not the earlier synthetic sweep tail
 `0x1ba3`. This remains a hypothesis until live Quest UI proof or a real active
 Black Garden capture confirms the readable title.
+
+## Addendum: Live `0x98d4` Append Result
+
+Ran the next support-family candidate live from a clean stopped RPCS3/server
+state. The run directory was:
+
+```text
+.d1/runlogs/black-garden-98d4-tail1c3b-append-20260619/
+```
+
+Server mode:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?cluster=append&kind=0x98d4&tail=0x1c3b&slot=285&meta=1,100,0'
+-bap-push-trigger post-keepalive-45
+-bap-trace-jsonl .d1/runlogs/black-garden-98d4-tail1c3b-append-20260619/decrypted_bap.jsonl
+```
+
+Transport result:
+
+- The deterministic Quest-page flow reached the baseline `2/32` Quest page.
+- The push fired at keepalive `45` as BAP `0x7b`, payload len `1792`, sha256
+  prefix `dd4c0c4c13c94db3`, local context `60`, sequence `0x107`.
+- RPCS3 and the client stayed connected through later keepalives until manual
+  shutdown. This candidate is packet-safe; it is not a freeze trigger.
+
+Decoded selected-character rows from the emitted packet:
+
+```text
+ctx=60 seq=0x107 len=383 count=101 entries=8
+  slot=278 kind=0x98ba key=0x60000019d5b19243 meta=1,100,2
+  slot=279 kind=0x9775 key=0x60000019d5b19e1f meta=1,95,0
+  slot=280 kind=0x98c1 key=0x60000019d5b18597 meta=1,90,0
+  slot=281 kind=0x97c2 key=0x60000019d5b19b57 meta=1,94,0
+  slot=282 kind=0x972c key=0x60000019d5b18973 meta=1,92,0
+  slot=283 kind=0x98f3 key=0x60000019d5aac2d9 meta=1,93,0
+  slot=284 kind=0x9887 key=0x60000019d5b17f56 meta=1,99,0
+  slot=285 kind=0x98d4 key=0x60000019d5b194b7 meta=1,100,0
+```
+
+Runtime children decoded from the same push:
+
+```text
+0x98ba key=0x60000019d5b19243 tail=0x1b6b sha=466072d5
+0x9775 key=0x60000019d5b19e1f tail=0x1013 sha=255b4038
+0x98c1 key=0x60000019d5b18597 tail=0x1ba3 sha=dc7e30dc
+0x97c2 key=0x60000019d5b19b57 tail=0x129b sha=667c192d
+0x972c key=0x60000019d5b18973 tail=0x0d93 sha=98662788
+0x98f3 key=0x60000019d5aac2d9 tail=0x1d8b sha=daa45571
+0x9887 key=0x60000019d5b17f56 tail=0x1974 sha=e4e0364c
+0x98d4 key=0x60000019d5b194b7 tail=0x1c3b sha=b46f8e59
+```
+
+UI result:
+
+- `current-screen.png` shows the pre-push baseline `2/32` Quest page with
+  `A Titan Rises / Retrieve Your Ship` and
+  `Legend of the Titan / Early Days`.
+- `post-push-quests.png` shows the Quest page at `8/32`, page `1/2`. It adds
+  accepted cards including `House of Wolves / Talk to Petra`,
+  `Nothing Left but the Fall / The Last Array`,
+  `Patrols 101 / A Lay of the Land`,
+  `Legend of the Titan / Front Lines`,
+  `Path of the Striker / Slay Enemies`,
+  `Crucible Forged / Staking a Claim`, and the side bounty overlay
+  `Bounty Hunter / Complete a Bounty`.
+- The final cursor probe hovered `Legend of the Titan / Front Lines`; page 2
+  was not successfully captured in this run. The candidate append is still a
+  live negative for `The Black Garden` because no visible page-1 card, tooltip,
+  or notification showed that title, and the new bottom-right main-grid card is
+  consistent with the appended `0x98d4` row rendering as
+  `Crucible Forged / Staking a Claim`.
+
+Verdict: the `0x98d4/0x1c3b` support-family append is structurally accepted
+and appears to render an ordinary Crucible quest card, not `The Black Garden`.
+The support graph bridge through `0x80aa98d4` is therefore useful package
+context, but still not the active Black Garden runtime identity.
+
+## Addendum: Regenerated Package/Runtime Constraint Check
+
+After returning `main` to the clean reverted server state, I restored this
+research branch and reran the package/runtime analyzers against the current
+local extracts and the 22 durable decrypted traffic captures.
+
+Commands:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis .d1/runlogs \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 \
+  --tag 0x80a616cb --tag 0x80a5f178 --dedupe-tags \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic \
+  --traffic-kind-min 0x8bf0 --traffic-kind-max 0x9900 \
+  --target-u16 0x01da --target-u16 0x188f --target-u16 0x1d4c \
+  --target-u16 0x94b7 --target-u16 0x98d4 \
+  --target-u16 0x98ba --target-u16 0x98c1 --target-u16 0x98f3
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --candidate-kind 0x94b7 --candidate-kind 0x98d4 \
+  --candidate-kind 0x98ba --candidate-kind 0x98c1 --candidate-kind 0x98f3 \
+  --kind-min 0x9400 --kind-max 0x9900 --length 155
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --ref 0x80801b4c --size 0x25a --word 0x000001da \
+  --require-offset 0x0c --require-offset 0x70 \
+  --traffic-root captures/ps3/traffic --runtime-length 155 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --mark-kind 0x98ba --mark-kind 0x98c1 --mark-kind 0x98f3 \
+  --mark-kind 0x98d4 --mark-kind 0x94b7 --limit 80
+
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  .d1/quest-analysis/support-parent-tables-20260618-more \
+  --traffic-root captures/ps3/traffic \
+  --target-tag 0x80aa94b7 --target-tag 0x80aa98d4 \
+  --target-tag 0x80aa98ba --target-tag 0x80aa98c1 \
+  --target-tag 0x80aa98f3 --ignore-small-word-max 0xff \
+  --max-rows 20 --max-hits 12
+```
+
+Regenerated results:
+
+- The exact Black Garden readable/package rows are still reproducible:
+  `0x80a61334`, `0x80a61346`, and `0x80a61769` are
+  `0x80801806` definition rows with shape/size word `0x01da`, raw active
+  kind-table entries `0x8bf7`, `0x8c09`, and `0x9016`, and zero selected refs
+  or runtime rows in the durable corpus. Display row
+  `0x80a616cb/ref=0x80803484` still carries title hash `0x8639835c =
+  The Black Garden`.
+- The active support mapping still separates observed active rows from the
+  Black Garden package lead. `0x98ba`, `0x98c1`, and `0x98f3` have selected
+  refs, runtime rows, and active flat-parent membership. `0x94b7` has only
+  support row `0x80aa94b7/ref=0x80801b4c/len=0x25a` with family words
+  `0x01da`; it has zero selected refs and zero runtime rows. `0x98d4` has
+  active flat-parent membership through `0x80aa98d4`, but still has zero
+  selected refs and zero durable runtime rows.
+- The saved package-wide fixed-family scan for `0x000001da` at offsets
+  `+0x0c/+0x70` is broad at corpus scope: 165 size-`0x25a`
+  `ref=0x80801b4c` candidates across 29 package IDs. None has observed
+  runtime or selected refs; only one candidate is parented in the supplied
+  parent rows, and no candidate shares a parent group with the marked active
+  kinds. This confirms that `0x80aa94b7` is a strong package-local lead, but
+  the fixed `0x01da` pattern is not globally unique enough to become a runtime
+  selector.
+- `analyze_pkg_record_runtime_links.py` found zero structured parent records
+  in the supplied active/support parent directories for the target set. That
+  keeps the missing bridge unchanged: the current extracts do not connect
+  Black Garden's readable/package rows to a proven active selected-character
+  runtime row.
+
+Current interpretation: no new live candidate is justified by these reruns.
+The next Black Garden proof still needs an active Black Garden capture, a
+deeper package materialization bridge, or a different selected-reference
+cluster/history model; repeating `0x94b7`, `0x98d4`, or the direct
+`0x01da` fixed-family scan as an active quest ID would be redundant.
+
+## Addendum: Parent-Family Bridge Constraint
+
+Re-ran the parent/support table helpers with the Black Garden family
+`0x000001da`, observed active families `0x00000118` and `0x00000242`, the
+known Black Garden support lead `0x80aa94b7`, and observed active quest runtime
+kinds.
+
+Commands:
+
+```sh
+python3 tools/analyze_pkg_support_parent_families.py \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --target-family 0x000001da --target-family 0x00000118 \
+  --target-family 0x00000242 \
+  --mark-kind 0x94b7 --mark-kind 0x98d4 --mark-kind 0x98b5 \
+  --mark-kind 0x98ba --mark-kind 0x98c1 --mark-kind 0x98f3 \
+  --only-target-family --show-children
+
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618 \
+  .d1/quest-analysis/support-parent-tables-20260618-more \
+  .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-family-scan-20260619/support-0154-80801b4c \
+  --traffic-root captures/ps3/traffic \
+  --target-kind 0x94b7 --target-kind 0x98d4 --target-kind 0x98b5 \
+  --target-kind 0x98ba --target-kind 0x98c1 --target-kind 0x98f3 --show-all
+
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618 \
+  .d1/quest-analysis/support-parent-tables-20260618-more \
+  .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --traffic-root captures/ps3/traffic \
+  --target-tag 0x80aa94b7 --target-tag 0x80aa98d4 \
+  --target-tag 0x80aa98b5 --target-tag 0x80aa98ba \
+  --target-tag 0x80aa98c1 --target-tag 0x80aa98f3 \
+  --ignore-small-word-max 0xff --max-rows 6 --max-hits 8
+```
+
+Important results:
+
+- `0x80aa94b7` is the only `0x000001da` child in parent
+  `0x80aa94a3/ref=0x80801ab5`. It appears as three 0x24-byte records at
+  offsets `0x16c`, `0x190`, and `0x1b4`, with word7 values
+  `0x00200008`, `0x00200004`, and `0x00200000`.
+- The same records still have zero selected refs, zero runtime rows, and no
+  nontrivial record words copied into observed runtime bodies or
+  selected-reference slot/metadata fields.
+- Observed active quest runtime kinds such as `0x98b5`, `0x98ba`,
+  `0x98c1`, and `0x98f3` calibrate through flat
+  `0x80801b37` parent bands such as `0x80aa9895`, not through the
+  `0x80801ab5` record parent shape that contains `0x94b7`.
+- `0x98d4` is in the same active flat parent band as the observed
+  `0x98xx` controls, but it is family `0x0118`, not Black Garden family
+  `0x01da`, and its direct live append already rendered
+  `Crucible Forged / Staking a Claim`.
+
+Interpretation: the current extracted parent tables separate two things that
+earlier probes were conflating. `0x94b7` is a strong package-local Black Garden
+support row, but it lives in a record-parent family that does not appear to be
+the selected-character active-quest runtime materialization path. The observed
+active quest IDs live in flat `0x80801b37` parent bands. This makes another
+direct `0x94b7` selected-ref/runtime push redundant unless a new bridge shows
+how the `0x80801ab5` records are consumed or a real active Black Garden capture
+provides the emitted runtime row.
+
+## Addendum: Support-Graph Bridge Provenance Recheck
+
+Re-ran the package-row graph checks to separate the current curated extracts
+from older ignored bridge-row extracts:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  --source 0x80a616cb --source 0x80a5e1b5 \
+  --source 0x80a61334 --source 0x80a61346 --source 0x80a61769 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --target 0x80aa94b7 \
+  --undirected --unaligned --max-depth 10 --max-paths 12 \
+  --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  --source 0x80aa94b7 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --undirected --max-depth 8 --max-paths 12 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/runlogs/black-garden-family-scan-20260619/8e07-children \
+  .d1/runlogs/destination-unlock/pkg-extract-98-family-children-20260617 \
+  --source 0x80aa94b7 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --target 0x80aa98ba --target 0x80aa98c1 --target 0x80aa98f3 \
+  --undirected --max-depth 8 --max-paths 12 --show-reachable-targets
+```
+
+Results:
+
+- Using only the current curated `.d1/quest-analysis` row corpus
+  (`3,094` parsed rows), readable Black Garden rows and definitions have
+  zero path to `0x80aa94b7`, `0x80aa9895`, `0x80aa98b9`, or
+  `0x80aa98d4`, even with unaligned 32-bit reference scanning. The same
+  curated-only graph also finds no path from `0x80aa94b7` to the active
+  support band.
+- Adding the two older ignored bridge-row extracts reproduces the earlier
+  support-family path. `0x80aa94b7 -> 0x80aa94a3 -> 0x80aa94b8 ->
+  0x80aac83d -> 0x80aaa050/0x80aaa06b -> 0x80aad7e5/0x80aad7e6` reaches
+  `0x80aa98b9` and `0x80aa98d4` at graph depth `6`, active parent
+  `0x80aa9895` at depth `7`, and observed active rows `0x80aa98ba`,
+  `0x80aa98c1`, and `0x80aa98f3` at depth `8`.
+- The readable Black Garden title/display/definition rows still do not reach
+  either the package support lead or active support band, even when those
+  ignored bridge extracts are included.
+- The active-support comparison remains structurally split: `0x94b7` is the
+  lone `0x01da` child under `0x80aa94a3/ref=0x80801ab5`, while
+  `0x98b9`, `0x98ba`, `0x98c1`, and `0x98d4` are `0x0118` children in
+  flat `0x80aa9895/ref=0x80801b37`; `0x98f3` is a larger `0x0242`
+  child with an observed tail candidate.
+
+Interpretation: the graph bridge is real only when non-durable ignored
+bridge extracts are in the input set, and it remains broad package-neighborhood
+evidence rather than a readable-title or runtime-materialization proof. It
+should not justify another direct `0x94b7`, `0x94b8`, `0x98d4`,
+`0xa050`, or `0xa06b` push without a regenerated durable bridge or an active
+Black Garden capture.
+
+## Addendum: Bridge Connector Genericity Check
+
+Extended `tools/scan_pkg_row_refs.py` with `--summary-only` so broad package
+connector rows can be counted without dumping every per-file hit.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/scan_pkg_row_refs.py
+
+python3 tools/scan_pkg_row_refs.py \
+  .d1/quest-analysis .d1/runlogs \
+  --target 0x80aac83d --target 0x80aad7e5 --target 0x80aad7e6 \
+  --target 0x80aaa050 --target 0x80aaa06b \
+  --target 0x80aa94b7 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --summary-only --ref-summary-limit 8
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis .d1/runlogs \
+  --source 0x80aac83d --source 0x80aad7e5 --source 0x80aad7e6 \
+  --source 0x80aaa050 --source 0x80aaa06b \
+  --target 0x80a616cb --target 0x80a5e1b5 --target 0x80aa94b7 \
+  --target 0x80aa9895 --target 0x80aa98b9 --target 0x80aa98d4 \
+  --max-depth 5 --undirected --show-reachable-targets
+```
+
+Focused counts across `.d1/quest-analysis` plus `.d1/runlogs`:
+
+```text
+scanned_files=8906 targets=8 hit_files=178
+0x80aac83d: hit_files=83 (82 ref=0x80801b4c, 1 own row)
+0x80aad7e5: hit_files=42 (41 ref=0x80801b4c, 1 own row)
+0x80aad7e6: hit_files=42 (41 ref=0x80801b4c, 1 own row)
+0x80aa94b7: hit_files=7
+0x80aa98b9: hit_files=10
+0x80aa98d4: hit_files=10
+0x80aaa050: hit_files=2
+0x80aaa06b: hit_files=2
+```
+
+Raw row checks show the broad connector shape directly:
+
+- `0x80aad7e5` and `0x80aad7e6` are both the identical 12-byte payload
+  `00000000 00004105 00000000`.
+- `0x80aac83d/ref=0x80aac83e` is a compact 0x58-byte type-20 child row used
+  by many `0x80801b4c` support rows.
+- `0x80aaa050` and `0x80aaa06b` are ordinary broad `0x80801b4c` support rows
+  under another active flat parent (`0x80aaa030`) and reference
+  `0x80aac83d` plus the generic `0x80aad7e5/e6` pair.
+
+The graph check still reaches `0x80aa98b9` and `0x80aa98d4` immediately from
+`0x80aad7e5/e6`, active parent `0x80aa9895` at depth 2, and `0x80aa94b7` at
+depth 3. The new count summary changes how that bridge should be read:
+`0x80aac83d` and `0x80aad7e5/e6` are broad support connectors, not specific
+Black Garden materialization rows.
+
+Interpretation: the support graph bridge remains useful package-neighborhood
+context, but its connector rows are too generic to justify another direct
+runtime push. The next Black Garden proof still needs either an active Black
+Garden capture or a materialization bridge that is specific to the readable
+Black Garden title/support rows and to observed active selected-character
+runtime rows.
+
+## Addendum: Quest Mapping Deliverable Split
+
+Re-ran the compact package-readable and runtime/support joins used by the
+deliverables tracker:
+
+```sh
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-cluster-20260618/find-localized-values.txt \
+  --query "The Last Array" --query "A Lay of the Land" \
+  --query "Front Lines" --query "Slay Enemies" \
+  --query "Complete a Bounty" --query "The Dark Beyond" \
+  --query "Gloves of the Jade Rabbit" --max-examples 3
+
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/black-garden-localized-lookup-20260619.txt \
+  --query "The Black Garden" --query "The Last Array" \
+  --query "The Dark Beyond" --max-examples 4
+
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis .d1/runlogs \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic \
+  --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 \
+  --tag 0x80a616cb --dedupe-tags
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis --pkg-row-dir .d1/runlogs \
+  --parent-row-dir .d1/quest-analysis --parent-row-dir .d1/runlogs \
+  --candidate-kind 0x94b7 --candidate-kind 0x94b8 \
+  --candidate-kind 0x98d4 \
+  --kind 0x972c --kind 0x9775 --kind 0x97c2 \
+  --kind 0x9887 --kind 0x98b5 --kind 0x98ba \
+  --kind 0x98c1 --kind 0x98f3 \
+  --kind-min 0x9000 --kind-max 0x98ff
+
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root captures/ps3/traffic --length 155 \
+  --kind 0x94b7 --kind 0x94b8 --kind 0x98d4 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --group-by-kind-tail
+```
+
+Results:
+
+- Observed quest objective rows remain package-readable:
+  `The Last Array -> 0x80a615e4@0x34/0x76211e37`,
+  `A Lay of the Land -> 0x80a60531@0x34/0xe414fc74`,
+  `Front Lines -> 0x80a604bf@0x34/0xcb0bc1a7`,
+  `Complete a Bounty -> 0x80a6048f@0x34/0x5363dcee`, and
+  `The Dark Beyond -> 0x80a61604@0x34/0x4a6b8e46`.
+- Black Garden is package-readable:
+  `The Black Garden -> 0x80a616cb@0x34/0x8639835c`, with the same lookup also
+  hitting global table `0x80a5e1b5@0x6c60/0x55f93db5`.
+- Black Garden definition rows `0x80a61334`, `0x80a61346`, and
+  `0x80a61769` map through the active kind table to raw package kinds
+  `0x8bf7`, `0x8c09`, and `0x9016`, each with `selected_refs=0` and
+  `runtime_rows=0`.
+- Durable runtime rows still exist for active controls
+  `0x98b5/tail=0x1b3b`, `0x98ba/tail=0x1b6b`,
+  `0x98c1/tail=0x1ba3`, and `0x98f3/tail=0x1d8b`.
+  No durable runtime rows were found for `0x94b7`, `0x94b8`, or `0x98d4`.
+- The support join keeps `0x94b7` package-only:
+  support row `0x80aa94b7/ref=0x80801b4c`, family `0x01da`, diagnostic tail
+  candidate `0x188f`, and only `0x80801ab5` model/asset parent membership.
+  It still has no selected refs and no runtime rows.
+
+I split the quest mapping deliverable accordingly: observed active runtime IDs
+to readable UI/package objective rows is checked; readable Black Garden
+package rows are checked; the Black Garden package-to-active runtime bridge is
+still open.
+
+## Addendum: Ignored Local Runtime-Candidate Scan
+
+Scanned all ignored local decrypted BAP logs for Black Garden package raw-kind
+candidates and the known support candidates:
+
+```sh
+find .d1/runlogs -path '*/decrypted_bap.jsonl' -type f | wc -l
+
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root .d1/runlogs --length 155 \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8 \
+  --kind 0x94b7 --kind 0x94b8 --kind 0x98d4 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --group-by-kind-tail
+
+python3 tools/summarize_runtime_rows.py \
+  --traffic-root .d1/runlogs --length 155 \
+  --kind 0x94b7 --kind 0x98d4 \
+  --kind 0x8bf7 --kind 0x8c09 --kind 0x9016 \
+  --kind 0x9270 --kind 0x9271 --kind 0x9272 \
+  --kind 0x92c6 --kind 0x92c7 --kind 0x92c8
+```
+
+The local tree has `507` decrypted BAP logs. The package raw-kind candidates
+`0x8bf7`, `0x8c09`, `0x9016`, `0x9270..0x9272`, and `0x92c6..0x92c8` produced
+no 155-byte runtime rows. The only `0x94b7` rows are the named Black Garden
+diagnostic probes:
+
+```text
+black-garden-cluster-append-slot285-direct-20260619: 0x94b7/0x188f
+black-garden-cluster-replace98f3-20260618: 0x94b7/0x188f
+black-garden-diagnostic-20260618-014904: 0x94b7/0x188f
+black-garden-diagnostic-slot283-20260618-030934: 0x94b7/0x188f
+black-garden-meta0-20260618-continue1: 0x94b7/0x188f
+black-garden-tail188b-meta0-20260618-continue1: 0x94b7/0x188b
+black-garden-tail1d4c-meta0-20260619: 0x94b7/0x1d4c
+```
+
+The only `0x98d4/0x1c3b` row is the explicit
+`black-garden-98d4-tail1c3b-append-20260619` probe. Other local `0x98d4`
+rows are older synthetic destination-unlock sweeps with artificial keys and
+tail `0x1ba3`.
+
+Interpretation: even the ignored local runlog corpus does not contain an
+accidental active Black Garden tuple. It only records synthetic probes and
+known active controls, so the remaining bridge still requires new semantic
+package materialization evidence or an actual active Black Garden capture.
+
+## Addendum: Package-Wide Co-occurrence Rerun
+
+Re-ran the saved package-wide CSV joins to check whether any Black Garden
+support-family hit co-occurs with title/hash rows or active-parent groups:
+
+```sh
+python3 tools/analyze_pkg_scan_cooccurrence.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --secondary title55=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word55f93db5.csv \
+  --secondary desc679=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word679f807e.csv \
+  --secondary title863=.d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word8639835c.csv \
+  --nearest 8
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --word 0x1da --any-ref --any-size --no-required-offsets --endian any \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x9775 \
+  --mark-kind 0x98c1 --mark-kind 0x98f3 --mark-kind 0x972c \
+  --mark-kind 0x9887 \
+  --summary-only
+```
+
+Results are unchanged:
+
+- Fixed `0x01da` support-family candidates: `primary_rows=165`,
+  `primary_pkgs=29`, zero same-tag and zero same-package intersections with
+  saved title/description hash scans. The closest saved title/description hash
+  row to a fixed support-family row is still `0x80aa94b7/pkg=0x0154`, at
+  package distance `0x28` from `0x80a58447/pkg=0x012c`.
+- Broad `0x01da` candidates: `candidates=456`, `pkgs=108`,
+  `runtime_kinds=0`, `selected_kinds=0`, `parent_kinds=23`, and
+  `marked_parent_kinds=0`.
+
+Interpretation: the saved package-wide scans still do not supply a
+Black-Garden-specific materialization bridge. The active runtime tuple remains
+blocked on new package semantics or an active Black Garden capture.
+
+## Addendum: Parent-Record Control Join Rerun
+
+Re-ran the `0x80801ab5` parent-record column/link tools against the Black
+Garden parent table and observed same-parent-class controls:
+
+```sh
+python3 tools/analyze_pkg_parent_record_columns.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/runlogs/black-garden-jade-package-20260618/rows-merged \
+  --traffic-root captures/ps3/traffic \
+  --target-kind 0x94b7 --target-kind 0x954b --target-kind 0x954f \
+  --show-all
+
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618/80aa94a3_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa94b6 --target-tag 0x80aa94b7 \
+  --target-tag 0x80aa94b8 --target-tag 0x80aa94b9 \
+  --traffic-root captures/ps3/traffic \
+  --ignore-small-word-max 0xff --max-rows 4
+
+python3 tools/analyze_pkg_record_runtime_links.py \
+  .d1/quest-analysis/support-parent-tables-20260618-more/80aa9530_ref-80801ab5_type-10_subtype-00.bin \
+  --target-tag 0x80aa954b --target-tag 0x80aa954f \
+  --traffic-root captures/ps3/traffic \
+  --ignore-word 0x00200000 --ignore-word 0x00200004 \
+  --ignore-word 0x00200008 \
+  --ignore-small-word-max 0xff --max-rows 4
+```
+
+Result:
+
+- `0x80aa94b7` has three records in `0x80aa94a3`, with record payload words
+  `0000000f/0000007c/00000008/0000ffff/00000006`,
+  `0000008c/00000133/0000003a/0000ffff/00000008`, and
+  `000001c0/00000133/0000003a/0000ffff/0000000a`.
+- Siblings `0x94b6`, `0x94b7`, `0x94b8`, and `0x94b9` still have
+  `runtime_rows=0`, `selected_refs=0`, and no filtered parent-record word hits
+  in durable runtime bodies or selected metadata.
+- Same parent-ref controls `0x954b` and `0x954f` do have durable runtime rows
+  and selected refs, but all of their observed runtime tails are `0xfffb`, and
+  their parent-record words likewise do not appear in runtime bodies or
+  selected metadata.
+
+Interpretation: the `0x80aa94a3/ref=0x80801ab5` record-table words are not a
+direct selected-character active quest metadata bridge. This further argues
+against another direct `0x94b7` selected/runtime push; the missing Black Garden
+materialization is still outside the currently decoded parent-record columns.
+
+## Addendum: Compact Support-Column Comparison
+
+Extended `tools/analyze_quest_support_mapping.py` with repeated
+`--support-word-offset` columns and extended the shared support-row indexer in
+`tools/analyze_quest_tail_selectors.py` to retain child-pointer words
+`+0x60/+0x64`. This gives one compact selected/runtime/package table for
+observed controls and the Black Garden support lead:
+
+```sh
+python3 -m py_compile \
+  tools/analyze_quest_support_mapping.py \
+  tools/analyze_quest_tail_selectors.py
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis --pkg-row-dir .d1/runlogs \
+  --parent-row-dir .d1/quest-analysis --parent-row-dir .d1/runlogs \
+  --candidate-kind 0x94b7 --candidate-kind 0x98f3 \
+  --candidate-kind 0x98b5 --candidate-kind 0x98ba \
+  --candidate-kind 0x98c1 \
+  --kind 0x98b5 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --kind 0x94b7 \
+  --support-word-offset 0x14 --support-word-offset 0x18 \
+  --support-word-offset 0x1c --support-word-offset 0x28 \
+  --support-word-offset 0x2c --support-word-offset 0x30 \
+  --support-word-offset 0x34 --support-word-offset 0x48 \
+  --support-word-offset 0x60 --support-word-offset 0x64
+```
+
+Result:
+
+- Observed one-part active controls `0x98b5`, `0x98ba`, and `0x98c1` have
+  `w04=1`, `w0c=w70=0x0118`, `w2c=0x104`, shared `w60=0x80aac7ed`,
+  and flat parent `0x80aa9895/ref=0x80801b37` membership.
+- Observed high-slot row `0x98f3` has selected/runtime evidence, flat
+  `0x80aa9895` membership, and a two-part row shape:
+  `w04=2`, `w0c=w70=0x0242`, `w2c=0x206`,
+  `w60=0x80aad731`, `w64=0x80aac7ed`, tail `0x1d8b`.
+- Black Garden support lead `0x94b7` also has the two-part row shape
+  (`w04=2`, `w2c=0x206`) but diverges in family and child refs:
+  `w0c=w70=0x01da`, `w60=0x80aa94d1`, `w64=0x80aa94d2`, tail candidate
+  `0x188f`, and only record parent `0x80aa94a3/ref=0x80801ab5` membership.
+  It still has no selected refs and no runtime rows.
+
+Interpretation: `0x94b7` is structurally closer to a two-part/high-slot
+support row than to the one-part active quest rows, but the comparison does
+not produce a materialization bridge. The missing Black Garden identity is not
+just the two-part support-row class; it still needs the active flat parent
+membership or a captured selected/runtime tuple.
+
+## Addendum: One-Command Bridge Audit
+
+Added `tools/audit_black_garden_bridge.py` as a focused synthesis command for
+the remaining package-to-active gap. It prints the readable Black Garden
+display row, the three package definition rows and their active kind-table raw
+kinds, zero selected/runtime counts for package-side raw kinds, the
+`0x80aa94b7` support lead, and observed active controls in one output.
+
+Command:
+
+```sh
+python3 tools/audit_black_garden_bridge.py \
+  --row-dir .d1/quest-analysis \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --traffic-root captures/ps3/traffic \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --extra-kind 0x972c --extra-kind 0x9775 \
+  --extra-kind 0x97c2 --extra-kind 0x9887
+```
+
+Result across 22 durable decrypted BAP captures:
+
+- Display row `0x80a616cb/ref=0x80803484` still resolves to
+  `title_family=0x01da0000`, `title_hash=0x8639835c`.
+- Definition rows `0x80a61334`, `0x80a61346`, and `0x80a61769` map through the
+  active kind table to raw package kinds `0x8bf7`, `0x8c09`, and `0x9016`;
+  each has `selected=0` and `runtime=0`.
+- The package-side raw kind set `0x8bf7`, `0x8c09`, `0x9016`,
+  `0x9270..0x9272`, and `0x92c6..0x92c8` still has zero selected refs and
+  zero runtime rows.
+- Support lead `0x94b7` reports
+  `support=0x80aa94b7/ref=0x80801b4c`, `w0c=w70=0x000001da`, tail candidate
+  `0x188f`, and the three `0x80aa94a3/ref=0x80801ab5` parent records, but
+  still has zero selected refs and zero runtime rows.
+- Observed controls such as `0x98ba`, `0x98c1`, and `0x98f3` still have
+  selected refs, runtime rows, runtime tails, and active parent evidence.
+
+Interpretation: the audit does not close the Black Garden add/progression
+deliverables, but it makes the current split reproducible. Package definition
+IDs, the unique `0x01da` support lead, and observed active selected-character
+runtime rows remain three separate evidence channels. The next closing proof
+still needs a new materialization bridge or an active Black Garden capture,
+not another direct `0x94b7` or package-raw-kind push.
+
+## Addendum: Active Parent-Band Anchor Check
+
+Extended `tools/audit_black_garden_bridge.py` so the same one-command bridge
+audit also summarizes the active `0x80aa9895/ref=0x80801b37` flat parent band
+and searches every child support row in that band for Black Garden anchors.
+The command is the same bridge audit, with `--extra-kind 0x98d4` included to
+keep the already-negative active-band candidate visible:
+
+```sh
+python3 -m py_compile tools/audit_black_garden_bridge.py
+
+python3 tools/audit_black_garden_bridge.py \
+  --row-dir .d1/quest-analysis \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --traffic-root captures/ps3/traffic \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --extra-kind 0x98d4
+```
+
+New active-band output:
+
+```text
+active_parent_band:
+  parent=0x80aa9895/ref=0x80801b37 run_start=0x80 count=81 first=0x80aa98a5 last=0x80aa98f5 support_missing=0
+    family_counts 0x00000118/0x00000118:54,0x00000242/0x00000242:27
+    black_garden_anchor_check family_0x01da_children=0 anchor_word_children=0
+```
+
+The observed active children in that band remain the durable controls:
+`0x98b4..0x98c1` style rows with family `0x0118`, plus high-slot `0x98f3`
+with family `0x0242`; requested-but-unobserved `0x98d4` is also family
+`0x0118`. No child support row in the active flat parent band contains the
+Black Garden family word `0x01da`, definition tags `0x80a61334`,
+`0x80a61346`, `0x80a61769`, display row `0x80a616cb`, or known Black Garden
+title/description hashes.
+
+Interpretation: the active flat parent band itself does not hide an obvious
+Black Garden package anchor. This strengthens the boundary between the
+readable package chain (`0x01da` / `0x80a61334` / `0x80a61769`), the package
+support lead (`0x94b7` under record parent `0x80aa94a3`), and the observed
+active selected-character band (`0x98a5..0x98f5` under flat parent
+`0x80aa9895`). It still does not close the materialization bridge; the next
+positive proof needs a decoded cross-table materializer or an active Black
+Garden capture.
+
+## Addendum: 0x9309 Low-Word Collision Check
+
+Rechecked the saved package-wide Black Garden `0x01da` scan against the active
+parent-band extracts to avoid missing a lower active-band candidate. The fixed
+support-row filter still returns 165 package-side candidates and no durable
+selected/runtime observations, but one row deserves an explicit warning:
+`0x80d09309` is a package-wide `0x01da` hit with low word `0x9309`, and the
+same low word has an active-parent membership through `0x80aa9309`.
+
+Commands:
+
+```sh
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x98c1 \
+  --mark-kind 0x98f3 --mark-kind 0x98d4 \
+  --only-parented --limit 120
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --pkg-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --candidate-kind 0x9309 --candidate-kind 0x94b7 \
+  --candidate-kind 0x98d4 --candidate-kind 0x98ba \
+  --candidate-kind 0x98c1 --candidate-kind 0x98f3 \
+  --kind-min 0x9300 --kind-max 0x9900 --length 155 \
+  --support-word-offset 0x04 --support-word-offset 0x0c \
+  --support-word-offset 0x2c --support-word-offset 0x34 \
+  --support-word-offset 0x38 --support-word-offset 0x70
+
+python3 tools/analyze_pkg_family_scan_csv.py \
+  .d1/runlogs/black-garden-package-wide-scan-20260619/type10-size400-800-word1da.csv \
+  --any-ref --any-size --no-required-offsets --endian any \
+  --traffic-root captures/ps3/traffic \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80aa-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618-more \
+  --mark-kind 0x98b5 --mark-kind 0x98ba --mark-kind 0x98c1 \
+  --mark-kind 0x98f3 --mark-kind 0x98d4 \
+  --summary-only
+```
+
+Focused results:
+
+- Fixed support-row filter: `candidates=165`, `runtime_kinds=0`,
+  `selected_kinds=0`, `parent_kinds=2`, and `marked_parent_kinds=0`.
+- The only active-parent-looking low-word collision is
+  `tag=0x80d09309 pkg=0x0284 kind=0x9309 ref=0x80801b4c size=0x25a
+  word=0x000001da`, which joins by low word to active-parent child
+  `0x80aa9309`.
+- The actual active-parent support row `0x80aa9309/ref=0x80801b4c` has
+  `len=0x15e`, `w0c=w70=0x000000de`, no derived tail candidate, and zero
+  selected/runtime observations. It is under
+  `0x80aaf119/ref=0x80801b37`, not under the observed active
+  `0x80aa9895/ref=0x80801b37` quest band.
+- Broad raw `0x01da` scan with no ref/size/offset/endian filter:
+  `candidates=456`, `runtime_kinds=0`, `selected_kinds=0`,
+  `parent_kinds=23`, and `marked_parent_kinds=0`.
+
+Interpretation: `0x9309` is a low-word collision between a package-side
+Black-Garden-family row and a different active-parent support row. It should
+not be live-pushed as a new Black Garden candidate without a fuller
+materialization bridge. More generally, low 16-bit co-occurrence between a
+package scan row and an active-parent child is not enough; the full package
+tag/high word and support-row family must agree.
+
+## Addendum: All-Active-Parent And Rendered-Control Graph Check
+
+After restoring the research WIP in an isolated worktree, reran the compact
+Black Garden audit with the new all-`0x80801b37` active-parent family scan:
+
+```sh
+python3 tools/audit_black_garden_bridge.py \
+  --row-dir .d1/quest-analysis \
+  --support-row-dir .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  --support-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --support-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --traffic-root captures/ps3/traffic \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --extra-kind 0x98d4
+```
+
+Focused output:
+
+```text
+all_active_parent_family_scan:
+  parent_rows=0x32 flat_runs=0x39 children=0xbb5 support_missing=0x0 observed_or_requested_children=0xb
+  black_garden_anchor_check family_0x01da_parent_rows=0 family_0x01da_children=0 anchor_word_parent_rows=0 anchor_word_children=0
+```
+
+Interpretation: the negative is broader than the single observed
+`0x80aa9895` band. Across 50 distinct extracted `0x80801b37` active-parent
+rows, 57 flat runs, and 2,997 joined support children, none carries the fixed
+Black Garden family `0x01da` or the current Black Garden title/definition/hash
+anchors. This strengthens the proof boundary, but it is still not a positive
+materialization bridge.
+
+Also extracted missing rendered-control title rows into the ignored local
+analysis directory with the Docker-backed `tag_meta` workflow:
+
+```sh
+PACKAGES=.d1/runlogs/pkg-merged-packages-hard \
+OUT=.d1/quest-analysis/control-title-extracts-20260619 \
+OODLE3_DLL=.d1/oodle-copy/oo2core_3_win64.dll \
+  .d1/tiger-pkg/d1-tiger-docker.sh \
+  80a615e4 80a6048f 80a61604 80a60531 80a604bf 80a604b6
+```
+
+Then reran package-row graph checks with known rendered controls and observed
+active support rows in the same corpus:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/quest-analysis/control-title-extracts-20260619 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --source 0x80a615e4 --target 0x80aa98ba \
+  --undirected --unaligned --max-depth 12 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/quest-analysis/control-title-extracts-20260619 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --source 0x80a6048f --target 0x80aa972c \
+  --undirected --unaligned --max-depth 12 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/quest-analysis/control-title-extracts-20260619 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --source 0x80a61604 --target 0x80aa9887 \
+  --undirected --unaligned --max-depth 12 --show-reachable-targets
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/quest-analysis/control-title-extracts-20260619 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --source 0x80a616cb \
+  --target 0x80aa94b7 --target 0x80aa9895 --target 0x80aa98d4 \
+  --undirected --unaligned --max-depth 12 --show-reachable-targets
+```
+
+Each check had `shortest_paths=0` and `reachable_targets=0`. This means the
+current exact-reference/unaligned graph cannot recover even known rendered
+control mappings such as `The Last Array -> 0x98ba`, `Complete a Bounty ->
+0x972c`, or `The Dark Beyond -> 0x9887`. The absence of a Black Garden graph
+path is therefore useful as a boundary, but the graph method is not a positive
+materialization oracle.
+
+The support-row structure comparison stayed consistent with that split:
+
+```sh
+python3 tools/analyze_pkg_support_child_rows.py \
+  .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  .d1/quest-analysis/black-garden-94a3-child-rows-20260618 \
+  .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --tag 0x80aa94b7 --tag 0x80aa98ba --tag 0x80aa98c1 \
+  --tag 0x80aa98d4 --tag 0x80aa98f3 --tag 0x80aa972c \
+  --tag 0x80aa9775 --tag 0x80aa9887
+```
+
+Focused rows:
+
+- `0x80aa98ba`, `0x80aa98c1`, and `0x80aa98d4` are same-shape active-family
+  rows: `ref=0x80801b4c`, `len=0x198`, `w04=1`, `w0c=w70=0x0118`.
+- `0x80aa98f3` is an observed two-part active-family row:
+  `len=0x2c2`, `w04=2`, `w0c=w70=0x0242`, tail candidate `0x1d8b`.
+- `0x80aa94b7` remains a different two-part package-side row:
+  `len=0x25a`, `w04=2`, `w0c=w70=0x01da`, tail candidate `0x188f`, with no
+  selected refs or runtime rows.
+
+Interpretation: `0x94b7` is still the best package-side Black Garden support
+lead, but its support-row class differs from the observed active quest rows
+that the client actually materializes. Repeating direct `0x94b7` or graph-only
+candidate pushes remains unjustified without a new semantic bridge or an
+active Black Garden capture.
+
+## Addendum: Direct Tail-Selector Package Rows
+
+Extracted direct `0x80a6....` package rows for the observed quest-tail values
+and Black Garden candidates into the ignored local analysis directory
+`.d1/quest-analysis/tail-selector-direct-rows-20260619/`:
+
+```sh
+PACKAGES=.d1/runlogs/pkg-merged-packages-hard \
+OUT=.d1/quest-analysis/tail-selector-direct-rows-20260619 \
+OODLE3_DLL=.d1/oodle-copy/oo2core_3_win64.dll \
+  .d1/tiger-pkg/d1-tiger-docker.sh \
+  80a60d93 80a60f43 80a61013 80a6129b 80a61974 80a61b3b \
+  80a61b6b 80a61ba3 80a61d8b 80a6188f 80a61d4c
+```
+
+Then updated `tools/analyze_quest_definition_rows.py` so exact `--tag` probes
+print a generic summary for unknown row refs instead of silently skipping
+them. The focused rerun was:
+
+```sh
+python3 tools/analyze_quest_definition_rows.py \
+  .d1/quest-analysis/tail-selector-direct-rows-20260619 \
+  --tag 0x80a60d93 --tag 0x80a60f43 --tag 0x80a61013 \
+  --tag 0x80a6129b --tag 0x80a61974 --tag 0x80a61b3b \
+  --tag 0x80a61b6b --tag 0x80a61ba3 --tag 0x80a61d8b \
+  --tag 0x80a6188f --tag 0x80a61d4c --dedupe-tags \
+  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --traffic-root captures/ps3/traffic \
+  --traffic-kind-min 0x8000 --traffic-kind-max 0x9fff \
+  --target-u16 0x1b3b --target-u16 0x1b6b --target-u16 0x1ba3 \
+  --target-u16 0x1d8b --target-u16 0x188f --target-u16 0x1d4c \
+  --target-u16 0x01da --target-u16 0x01ec --target-u16 0x0242 \
+  --target-u16 0x0118
+```
+
+Result:
+
+- Observed direct rows such as `0x80a61b3b` and `0x80a61ba3` are package-side
+  `0x80801806` rows with active kind-table entries, but still report
+  `selected_refs=0` and `runtime_rows=0`.
+- `0x80a61b6b/ref=0x80801963`, the direct package row for observed runtime
+  tail `0x1b6b`, is all zeroes.
+- `0x80a61d8b/ref=0x808008be` and `0x80a61d4c/ref=0x808008be` are large
+  table-like rows. Neither contains direct u16 hits for `0x1d8b`, `0x1d4c`,
+  `0x01da`, `0x0242`, or `0x0118`.
+- `0x80a6188f/ref=0x80803484` is still a readable Quest display row, and the
+  prior QuickTag lookup resolves it as `Siphoning Strike`, so the `0x188f`
+  collision from the Black Garden support lead is not a BAP runtime-tail
+  proof.
+
+Interpretation: runtime tail selectors can coincide with package row lows, but
+the direct `0x80a6....` row is not the selected-character active quest tuple.
+This closes another Black Garden false lead; the materialization bridge,
+add-quest proof, and Black Garden step-progression proof remain open.
+
+## Addendum: `0x98d4` Rendered-Title Graph Control
+
+I checked whether the live `0x98d4/0x1c3b` append's visible
+`Crucible Forged / Staking a Claim` result could become a positive
+package-title bridge control for the support-row graph.
+
+First, I resolved the rendered title strings with QuickTag:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1:/repo \
+  -w /repo \
+  -e LD_LIBRARY_PATH=/repo/.d1/quicktag-src/target-linux-amd64/debug/examples \
+  ubuntu:24.04 \
+  /repo/.d1/quicktag-src/target-linux-amd64/debug/examples/find_localized_values \
+  /repo/.d1/runlogs/pkg-merged-packages-hard \
+  "Crucible Forged" "Staking a Claim" "The Black Garden" \
+  > /repo/.d1/runlogs/quest-localized-crucible-98d4-20260619.txt
+
+python3 tools/summarize_localized_query_hits.py \
+  .d1/runlogs/quest-localized-crucible-98d4-20260619.txt \
+  --max-examples 12
+```
+
+Summary:
+
+- `Staking a Claim` resolves uniquely to
+  `0x80a605a1@0x34/0x97c7c189`.
+- `Crucible Forged` is broad, with `399` hits under hash `0x9b331752`.
+- `The Black Garden` remains the known title/global pair
+  `0x80a616cb@0x34/0x8639835c` and `0x80a5e1b5@0x6c60/0x55f93db5`.
+
+Then I extracted the unique `Staking a Claim` row plus representative
+`Crucible Forged` rows from the merged package mirror:
+
+```sh
+docker run --rm --platform linux/amd64 \
+  -v /Users/nickgregory/dev/d1/.d1/tiger-pkg:/work \
+  -v /Users/nickgregory/dev/d1/.d1/runlogs/pkg-merged-packages-hard:/packages:ro \
+  -v /Users/nickgregory/dev/d1/.d1/quest-analysis/crucible-98d4-title-extracts-20260619:/out \
+  -v /Users/nickgregory/dev/d1/.d1/tiger-pkg/oo2core_3_win64.dll:/oodle/oo2core_3_win64.dll:ro \
+  -w /work d1-tiger-pkg-amd64 \
+  bash -lc 'set -euo pipefail; cp -f /oodle/oo2core_3_win64.dll target-linux-amd64/debug/examples/; cp -f liblinoodle3.so target-linux-amd64/debug/examples/; LD_LIBRARY_PATH=target-linux-amd64/debug/examples ./target-linux-amd64/debug/examples/tag_meta /packages "$@" -v d1_ttk -p ps3 --extract-dir /out' \
+  bash 80a605a1 80a60565 80a605de 80a604c9
+```
+
+The exact-reference scan with those title rows included shows separate
+title/support hits:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  .d1/quest-analysis \
+  .d1/runlogs/destination-unlock \
+  .d1/runlogs/black-garden-jade-package-20260618 \
+  .d1/quest-analysis/crucible-98d4-title-extracts-20260619 \
+  --target 0x80a605a1 --target 0x97c7c189 \
+  --target 0x9b331752 --target 0x80aa98d4 \
+  --summary-only --max-offsets 12
+```
+
+Result:
+
+- `0x80a605a1` has three hit files after extraction, only in string/display
+  rows.
+- `0x97c7c189` has two string/display hit files.
+- `0x80aa98d4` still has nine support/parent hit files:
+  five `ref=0x80801b37` and four `ref=0x80801b4c`.
+
+Graph checks with the new title rows included:
+
+```sh
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/runlogs/destination-unlock \
+  .d1/runlogs/black-garden-jade-package-20260618 \
+  .d1/quest-analysis/crucible-98d4-title-extracts-20260619 \
+  --source 0x80aa98d4 --target 0x80a605a1 \
+  --max-depth 10 --max-paths 20 --show-paths
+
+python3 tools/analyze_pkg_row_graph.py \
+  .d1/quest-analysis \
+  .d1/runlogs/destination-unlock \
+  .d1/runlogs/black-garden-jade-package-20260618 \
+  .d1/quest-analysis/crucible-98d4-title-extracts-20260619 \
+  --source 0x80aa98d4 --target 0x80a605a1 \
+  --undirected --max-depth 10 --max-paths 20 --show-paths
+```
+
+Both report `sources=1 targets=1` and `shortest_paths=0`. A representative
+`Crucible Forged` title row (`0x80a60565`) also has zero undirected paths from
+`0x80aa98d4` through depth `10`.
+
+Finally, the support mapping still keeps `0x98d4` as a package/support-only
+active-band sibling:
+
+```sh
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir .d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir .d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --kind 0x98d4 --kind 0x98b9 --kind 0x98ba --kind 0x98c1 \
+  --kind 0x98f3 --support-word-offset 0x0c --support-word-offset 0x70
+```
+
+`0x98d4` reports support row `0x80aa98d4/ref=0x80801b4c/len=0x198`,
+`w0c=w70=0x0118`, active parent `0x80aa9895/ref=0x80801b37` index `47`, and
+zero durable selected refs/runtime rows.
+
+Interpretation: the live `0x98d4` render is a useful negative control but not
+a package-title materialization oracle. Even when the rendered `Staking a
+Claim` title row is present in the graph corpus, it does not connect to the
+`0x80aa98d4` support row. This reinforces the current Black Garden boundary:
+support-row graph proximity and live title rendering do not by themselves
+provide the selected-character runtime tuple.
+
+## Addendum: Full Active-Band Support Range
+
+I added `--include-support-range` to `tools/analyze_quest_support_mapping.py`
+so the support/runtime join can include unobserved support rows inside the
+requested kind range, not only observed selected/runtime rows or explicitly
+listed candidates.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_quest_support_mapping.py
+
+python3 tools/analyze_quest_support_mapping.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  --parent-row-dir /Users/nickgregory/dev/d1/.d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
+  --kind-min 0x98a5 --kind-max 0x98ff \
+  --include-support-range \
+  --support-word-offset 0x04 --support-word-offset 0x0c \
+  --support-word-offset 0x34 --support-word-offset 0x48 \
+  --support-word-offset 0x70
+```
+
+Result:
+
+- `0x98a5..0x98da` are uniform `0x80801b4c` support rows with
+  `w04=1`, `w0c=w70=0x0118`, and active parent membership under
+  `0x80aa9895/ref=0x80801b37`.
+- `0x98db..0x98f5` are uniform `0x80801b4c` two-part support rows with
+  `w04=2`, `w0c=w70=0x0242`, `w34=0x01b00002`,
+  `w48=0x0200000b`, and the current diagnostic tail candidate `0x1d8b`.
+- Only `0x98f3` in the two-part high-slot band has selected refs and runtime
+  rows across the durable captures: slot `283`, metadata `1,93,-/0`, tail
+  `0x1d8b`.
+- Neighbor `0x98eb` has the same two-part support words and active-parent
+  membership as `0x98f3`, but zero selected refs and zero runtime rows.
+  `0x98f6` begins the next `0x0118` support run and is not in the active
+  parent row.
+
+I also checked the same support-row corpus for Black Garden anchors:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  /Users/nickgregory/dev/d1/.d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --target 0x00001d4c --target 0x000001da \
+  --target 0x8639835c --target 0x80a616cb \
+  --summary-only --max-offsets 20
+```
+
+Result: zero hit files for all four targets. A control scan for the observed
+high-slot support anchor finds `0x80aa98f3` only in support/parent rows and no
+direct `0x1d8b`, `0x98f3`, or `0x80a61d8b` hits:
+
+```sh
+python3 tools/scan_pkg_row_refs.py \
+  /Users/nickgregory/dev/d1/.d1/quest-analysis/active-parent-sameref-child-support-20260619 \
+  /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --target 0x00001d8b --target 0x80a61d8b \
+  --target 0x000098f3 --target 0x80aa98f3 \
+  --summary-only --max-offsets 20
+```
+
+Interpretation: the full active-parent support range does not expose a hidden
+Black Garden sibling. The `0x0242` high-slot band is a broad support class
+where the observed `0x98f3` row is one selected/runtime-active member; sharing
+that support shape is not enough to infer Black Garden identity.
+
+## Addendum: Diagnostic Tail-Run Probe Surface
+
+The runtime-template grouping split means the old primary-tail-only diagnostic
+surface is too narrow for one captured control: `0x9887/0x1974` carries
+secondary selector halfwords `0x197c,0x1984,0x198c,0x1994,0x199b` after the
+primary tail, while most observed quest-like rows retain `0xfffb` defaults
+there. I extended the narrow Black Garden diagnostic push mode with an opt-in
+`tail-run=` query option that rewrites the contiguous halfword run starting at
+runtime body offset `0x6b`.
+
+Example candidate shape:
+
+```sh
+-bap-push-mode 'black-garden-quest-diagnostic?cluster=replace-98f3&tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c&meta=1,93,0'
+```
+
+This keeps the default diagnostic packet unchanged and only gives the next
+live probe a way to test adjacent selector-run hypotheses. It is not evidence
+that `0x94b7` is the active Black Garden runtime identity.
+
+Verification:
+
+```sh
+gofmt -w internal/bap/quest_black_garden.go internal/bap/quest_black_garden_test.go
+go test ./internal/bap
+```
+
+Result: `go test ./internal/bap` passed.
+
+## Addendum: Selector-Run Package Correlation
+
+Added `tools/analyze_quest_runtime_selector_indices.py` to correlate the
+runtime selector halfword run at body offset `0x6b` with structured package
+rows. The helper reports runtime selector use by index and structured package
+hits in quest-index blocks or recognized u16 arrays.
+
+Focused run:
+
+```sh
+python3 tools/analyze_quest_runtime_selector_indices.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/quest-analysis \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/black-garden-jade-package-20260618 \
+  --kind 0x9887 --kind 0x98b7 --kind 0x98f3 \
+  --target 0x188f --target 0x1d4a --target 0x1d4b --target 0x1d4c \
+  --target 0x1974 --target 0x197c --target 0x1984 --target 0x198c --target 0x1994 --target 0x199b \
+  --target 0x1b4c --target 0x1b53 \
+  --max-hits-per-target 10
+```
+
+Result:
+
+- `0x9887` has selector run
+  `0x1974,0x197c,0x1984,0x198c,0x1994,0x199b,0xfffb` in two rows, but those
+  six non-default values have zero structured package hits in the scanned row
+  extracts.
+- `0x98b7` has selector run
+  `0x1b4c,0x1b53,0xfffb,0xfffb,0xfffb,0xfffb,0xfffb` in one row, with zero
+  structured package hits for `0x1b4c` or `0x1b53`.
+- Black Garden package values `0x1d4a`, `0x1d4b`, and `0x1d4c` hit the
+  quest-index block in `0x80a61769/ref=0x80801806`; `0x1d4c` and `0x188f`
+  also hit the `0x81060798/ref=0x80800148` u16 array. None have runtime uses
+  in the two June 16 captures.
+
+Durable-corpus Black Garden audit:
+
+```sh
+python3 tools/analyze_quest_runtime_selector_indices.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/quest-analysis \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/black-garden-jade-package-20260618 \
+  --target 0x188f --target 0x1d4a --target 0x1d4b --target 0x1d4c \
+  --only-targets --hide-runs \
+  --max-hits-per-target 8
+```
+
+Result: all four Black Garden candidate selector values still have
+`runtime_uses=0` across the tracked PS3 traffic corpus, while retaining the
+package hits listed above.
+
+Control durable-corpus audit:
+
+```sh
+python3 tools/analyze_quest_runtime_selector_indices.py \
+  --traffic-root captures/ps3/traffic \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/quest-analysis \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/destination-unlock/pkg-extract-97-99-support-20260617 \
+  --pkg-row-dir /Users/nickgregory/dev/d1/.d1/runlogs/black-garden-jade-package-20260618 \
+  --target 0x1974 --target 0x197c --target 0x1984 --target 0x198c --target 0x1994 --target 0x199b \
+  --only-targets --hide-runs \
+  --max-hits-per-target 8
+```
+
+Result: each `0x9887` selector-run value has two runtime uses under kind
+`0x9887` and zero structured package hits. Interpretation: exact package u16
+co-occurrence is not the active-runtime materialization bridge; it can produce
+both package-only Black Garden values and runtime-only observed selector
+values.

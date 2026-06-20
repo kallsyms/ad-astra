@@ -120,6 +120,71 @@ func TestInventoryAcquisitionMeta3DiagnosticPushesUseSequentialLiveResourceSeque
 	}
 }
 
+func TestInventoryAcquisitionSelectedDiagnosticPushesDefaultMeta(t *testing.T) {
+	state := &bapConnState{}
+	state.noteResourceListSequences(ResourceList{Parents: []ResourceParent{{
+		Type:     demoVaultResourceParentType,
+		Key:      demoVaultResourceParentKey,
+		Sequence: 0x400,
+	}}})
+
+	pushes, err := inventoryAcquisitionSelectedPushes(state, defaultInventoryAcquisitionSelectedOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(pushes); got != 2 {
+		t.Fatalf("push count = %d, want 2", got)
+	}
+	first, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ParseResourceListPayload(pushes[1].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := first.Parents[0].Sequence; got != 0x401 {
+		t.Fatalf("first sequence = %#x, want 0x401", got)
+	}
+	if got := second.Parents[0].Sequence; got != 0x402 {
+		t.Fatalf("second sequence = %#x, want 0x402", got)
+	}
+	_, entries, _ := parseSelectedReferenceBodyForTest(t, second.Parents[0].Children[0].Body)
+	entry := findSelectedReferenceEntryForTest(entries, inventoryAcquisitionSelectedSlot)
+	if entry == nil {
+		t.Fatalf("slot %d missing from selected follow-up", inventoryAcquisitionSelectedSlot)
+	}
+	assertInventorySelectedMetaForTest(t, entry, [3]*int32{
+		int32Value(inventoryAcquisitionSelectedMeta2),
+		int32Value(inventoryAcquisitionSelectedMeta3),
+		int32Value(inventoryAcquisitionSelectedMeta4),
+	})
+}
+
+func TestBuildPushesInventoryAcquisitionSelectedDiagnosticModeWithMetaOptions(t *testing.T) {
+	pushes, err := buildPushes(inventoryAcquisitionSelectedPushMode+"?meta=-,109,-&acquisition=false", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(pushes); got != 1 {
+		t.Fatalf("push count = %d, want 1", got)
+	}
+	list, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := list.Parents[0].Sequence; got != inventoryAcquisitionFallbackSequence {
+		t.Fatalf("fallback sequence = %#x, want %#x", got, uint32(inventoryAcquisitionFallbackSequence))
+	}
+	_, entries, _ := parseSelectedReferenceBodyForTest(t, list.Parents[0].Children[0].Body)
+	entry := findSelectedReferenceEntryForTest(entries, inventoryAcquisitionSelectedSlot)
+	if entry == nil {
+		t.Fatalf("slot %d missing from selected follow-up", inventoryAcquisitionSelectedSlot)
+	}
+	wantMeta1 := int32(inventoryAcquisitionSelectedMeta3)
+	assertInventorySelectedMetaForTest(t, entry, [3]*int32{nil, &wantMeta1, nil})
+}
+
 func TestInventoryGearAcquisitionDiagnosticPayloadShape(t *testing.T) {
 	payload, err := inventoryGearAcquisitionDiagnosticPayload(0x345)
 	if err != nil {
@@ -228,6 +293,30 @@ func TestBuildPushesInventoryAcquisitionMeta3DiagnosticMode(t *testing.T) {
 	}
 }
 
+func TestBuildPushesInventoryAcquisitionSelectedDiagnosticMode(t *testing.T) {
+	pushes, err := buildPushes(inventoryAcquisitionSelectedPushMode, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(pushes); got != 2 {
+		t.Fatalf("push count = %d, want 2", got)
+	}
+	first, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := ParseResourceListPayload(pushes[1].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := first.Parents[0].Sequence; got != inventoryAcquisitionFallbackSequence {
+		t.Fatalf("first fallback sequence = %#x, want %#x", got, uint32(inventoryAcquisitionFallbackSequence))
+	}
+	if got := second.Parents[0].Sequence; got != inventoryAcquisitionFallbackSequence+1 {
+		t.Fatalf("second fallback sequence = %#x, want %#x", got, uint32(inventoryAcquisitionFallbackSequence+1))
+	}
+}
+
 func TestBuildPushesInventoryGearAcquisitionDiagnosticMode(t *testing.T) {
 	pushes, err := buildPushes(inventoryGearAcquisitionDiagnosticPushMode, "")
 	if err != nil {
@@ -242,5 +331,32 @@ func TestBuildPushesInventoryGearAcquisitionDiagnosticMode(t *testing.T) {
 	}
 	if got := list.Parents[0].Sequence; got != inventoryGearAcquisitionFallbackSequence {
 		t.Fatalf("fallback sequence = %#x, want %#x", got, uint32(inventoryGearAcquisitionFallbackSequence))
+	}
+}
+
+func findSelectedReferenceEntryForTest(entries []selectedReferenceEntry, slot int) *selectedReferenceEntry {
+	for i := range entries {
+		if entries[i].Slot == slot {
+			return &entries[i]
+		}
+	}
+	return nil
+}
+
+func assertInventorySelectedMetaForTest(t *testing.T, entry *selectedReferenceEntry, want [3]*int32) {
+	t.Helper()
+	for i := range want {
+		if want[i] == nil {
+			if entry.Meta[i] != nil {
+				t.Fatalf("meta[%d] = %d, want nil", i, *entry.Meta[i])
+			}
+			continue
+		}
+		if entry.Meta[i] == nil {
+			t.Fatalf("meta[%d] = nil, want %d", i, *want[i])
+		}
+		if *entry.Meta[i] != *want[i] {
+			t.Fatalf("meta[%d] = %d, want %d", i, *entry.Meta[i], *want[i])
+		}
 	}
 }

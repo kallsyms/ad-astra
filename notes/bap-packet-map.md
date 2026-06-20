@@ -735,6 +735,13 @@ May 29 equipment captures add useful delta semantics:
 
 - Clean `0x0193` equipment swaps reply with a p0 `0x30d274d2` row delta and a
   p4 `0xeb4b8439` row delta, then the compact `0x0b` generated status.
+- A June 19 corpus audit with `tools/analyze_inventory_action_responses.py`
+  found 17 durable `0x0193` responses. Every response had a p0 `0x30d274d2`
+  delta, none carried a `0x0eb6ac38` runtime item child, and none of the p0
+  deltas contained the compact item kind. Some p0 deltas contain the full item
+  key, but the June 16 newly created gear controls
+  `0x60000019d5aac2d8` and `0x60000019d5b19e20` do not. Treat these p0 rows
+  as equipment/character-state response deltas, not a proven seen-clear row.
 - The clean p4 `0xeb4b8439` 388-byte row includes currently equipped
   inventory item instance keys at stable byte offsets. Observed so far:
   - offset `0xe9`: chest armor

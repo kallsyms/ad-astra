@@ -205,7 +205,9 @@ def collect_runtime_creates(
         if frame.id != 0x7B or frame.direction != "server_to_client":
             continue
         for parent, child in iter_resource_children(frame) or []:
-            if child.token != RUNTIME_TOKEN or len(child.payload) != length:
+            if child.token != RUNTIME_TOKEN:
+                continue
+            if length > 0 and len(child.payload) != length:
                 continue
             kind = runtime_kind(child.payload)
             if kind is None or not (kind_min <= kind <= kind_max):
@@ -704,7 +706,12 @@ def main() -> int:
     parser.add_argument("jsonl", type=Path)
     parser.add_argument("--kind-min", type=parse_int, default=0x8000)
     parser.add_argument("--kind-max", type=parse_int, default=0x9FFF)
-    parser.add_argument("--length", type=parse_int, default=155)
+    parser.add_argument(
+        "--length",
+        type=parse_int,
+        default=155,
+        help="runtime row payload length to keep; pass 0 to accept all lengths",
+    )
     parser.add_argument("--key", action="append", type=parse_int)
     parser.add_argument("--kind", action="append", type=parse_int)
     parser.add_argument(

@@ -308,6 +308,43 @@ def summarize_u16_arrays(row: Row, targets: set[int]) -> None:
         print(f"  array@0x{offset:x} count={count} hits={hit_text} values={rendered}")
 
 
+def target_u16_hits(data: bytes, targets: set[int], *, max_hits: int = 24) -> list[tuple[int, int]]:
+    if not targets:
+        return []
+    hits: list[tuple[int, int]] = []
+    for offset in range(0, len(data) - 1, 2):
+        value = u16_at(data, offset)
+        if value in targets:
+            hits.append((offset, value))
+            if len(hits) >= max_hits:
+                break
+    return hits
+
+
+def summarize_generic(row: Row, targets: set[int]) -> None:
+    data = row.data
+    print(f"row {row_label(row)} len=0x{len(data):x}")
+    first_words = []
+    for offset in range(0, min(len(data), 0x40), 4):
+        first_words.append(f"+0x{offset:02x}={fmt_word(word_at(data, offset))}")
+    print(f"  first_words={' '.join(first_words) if first_words else '-'}")
+
+    hits = target_u16_hits(data, targets)
+    if targets:
+        rendered_hits = " ".join(f"0x{value:04x}@0x{offset:x}" for offset, value in hits)
+        print(f"  target_u16_hits={rendered_hits if rendered_hits else '-'}")
+
+    refs = []
+    for offset in range(0, len(data) - 3, 4):
+        value = word_at(data, offset)
+        if value is not None and 0x80800000 <= value <= 0x81FFFFFF:
+            refs.append((offset, value))
+    rendered_refs = " ".join(
+        f"+0x{offset:x}=0x{value:08x}{ref_label(value)}" for offset, value in refs[:16]
+    )
+    print(f"  embedded_refs={rendered_refs if rendered_refs else '-'}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="row files or directories")
@@ -422,6 +459,10 @@ def main() -> int:
             summarize_display(row)
         elif args.all_u16_arrays or targets:
             summarize_u16_arrays(row, targets)
+            if tags or kinds:
+                summarize_generic(row, targets)
+        elif tags or kinds:
+            summarize_generic(row, targets)
     return 0
 
 

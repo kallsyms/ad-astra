@@ -14,7 +14,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-from elf_ppc_refs import Section, find_branch_hits, parse_sections
+from elf_ppc_refs import Section, find_be32_hits, find_be64_hits, find_branch_hits, parse_sections
 
 
 DEFAULT_EBOOT = (
@@ -34,6 +34,116 @@ INVESTMENT_WIDGET_STATE_TABLE = 0x0133E8A0
 LOOT_PICKUP_STRING = 0x0133A684
 LOOT_PICKUP_STATE_TABLE = 0x0133A6C0
 LOOT_PICKUP_DISPLAY_TABLE = 0x0133A6E0
+
+INVESTMENT_WIDGET_RENDER = 0x007D70A8
+INVESTMENT_WIDGET_STATE_MAPPER = 0x007D6FA0
+INVESTMENT_WIDGET_HASH_INIT = 0x007D7000
+INVESTMENT_WIDGET_ITEM_BY_BYTE = 0x004703C4
+INVESTMENT_WIDGET_STATUS_HELPER = 0x004704E0
+INVESTMENT_WIDGET_FLAG_HELPER = 0x00470554
+INVESTMENT_WIDGET_STATUS_SYNC_HELPER = 0x0046FF4C
+INVESTMENT_WIDGET_DEFERRED_ITEM_UPDATE = 0x007D7304
+INVESTMENT_STATUS_MEMBERSHIP_HELPER = 0x00C44060
+INVESTMENT_STATUS_EVENT_BUILDER = 0x00C440F8
+INVESTMENT_STATUS_AGGREGATION = 0x00C44204
+INVESTMENT_STATUS_TABLE = 0x013C27B0
+
+INVESTMENT_WIDGET_HASH_GLOBALS = {
+    0x01B42D20: 0x6AD8705F,
+    0x01B42D24: 0x32C68F1D,
+    0x01B42D28: 0xF2A68546,
+    0x01B42D2C: 0x27CA77B0,
+    0x01B42D30: 0xE948ADB6,
+    0x01B42D34: 0xD77D16F5,
+}
+
+INVESTMENT_WIDGET_KEY_INSTRUCTIONS = [
+    (0x007D70F8, 0x4BC992CD, "fallback byte-to-item lookup calls 0x004703c4"),
+    (0x007D7118, 0x4BC9943D, "presentation flag helper call 0x00470554"),
+    (0x007D713C, 0x8BC10928, "load flag byte from stack +0x928"),
+    (0x007D7140, 0x57C307FE, "test flag bit 0"),
+    (0x007D7178, 0x57C307BC, "test flag bit 1"),
+    (0x007D71B8, 0x4BC99329, "status helper call 0x004704e0"),
+    (0x007D71C4, 0x4BFFFDDD, "status enum mapper call 0x007d6fa0"),
+    (0x007D72F0, 0x38600001, "stage deferred item-id status/update flag"),
+    (0x007D72F4, 0x987E0072, "store deferred flag at widget +0x72"),
+    (0x007D72F8, 0xB39E0070, "store deferred item id at widget +0x70"),
+    (0x007D7324, 0x887F0072, "deferred path tests widget +0x72 flag"),
+    (0x007D7350, 0xA07F0070, "deferred path reloads widget +0x70 item id"),
+    (0x007D7358, 0x4BC98BF5, "deferred item status/update path calls 0x0046ff4c"),
+    (0x007D7360, 0x987F0072, "deferred path clears widget +0x72 flag"),
+    (0x0047049C, 0x88640040, "byte-to-item lookup reads definition byte +0x40"),
+    (0x004704A4, 0x7C1F1800, "byte-to-item lookup compares requested byte"),
+    (0x00470510, 0x8BE350D0, "status helper reads item/status byte +0x50d0"),
+    (0x00470518, 0x480215B9, "status helper calls mode/range classifier 0x00491ad0"),
+    (0x0047053C, 0x3BE00001, "status helper maps classifier range to enum 1"),
+    (0x00470544, 0x3BE00002, "status helper maps classifier range to enum 2"),
+    (0x0047F7E0, 0x887850D0, "status comparison path reads item/status byte +0x50d0"),
+    (0x0047F7E8, 0x3063FFFC, "status comparison path checks +0x50d0 against enum 4"),
+    (0x00C446FC, 0x38600005, "status aggregation prepares enum 5"),
+    (0x00C44700, 0x987A50D0, "status aggregation stores enum 5 at +0x50d0"),
+    (0x00470584, 0x4BEC2639, "flag helper builds local predicate object"),
+    (0x0047058C, 0x4BCC0A9D, "flag helper predicate sets bit 0 when true"),
+    (0x004705B4, 0x4BE324D1, "flag helper checks global/client state before bit 1"),
+    (0x004705C4, 0x4BE37CC5, "flag helper checks selector 4 before bit 1"),
+    (0x004705D8, 0x80A55DA4, "flag helper reads global hash/selector 0x01ad5da4"),
+    (0x004705E0, 0x487ECB49, "flag helper predicate sets bit 1 when true"),
+    (0x00470578, 0x987F0000, "flag helper initializes output byte"),
+    (0x004705AC, 0x60630001, "flag helper ORs bit 0"),
+    (0x00470600, 0x60630002, "flag helper ORs bit 1"),
+    (0x00481DAC, 0x4BFEE87D, "item status builder calls compare helper for primary item def"),
+    (0x00481DEC, 0x4BFEE83D, "item status builder calls compare helper for secondary item def"),
+]
+
+INVESTMENT_STATUS_AGGREGATION_KEY_INSTRUCTIONS = [
+    (0x00C44204, 0x7C0802A6, "status aggregation function prologue"),
+    (0x00C44244, 0x809A50CC, "status aggregation reads status/object change counter +0x50cc"),
+    (0x00C44258, 0x907A50CC, "status aggregation increments status/object change counter +0x50cc"),
+    (0x00C44354, 0x887A50D0, "status aggregation tests previous local status enum +0x50d0"),
+    (0x00C44370, 0x408200A4, "status aggregation skips prior-status notification unless enum was 3"),
+    (0x00C44414, 0x807250D4, "status aggregation reads per-status progress counter +0x50d4"),
+    (0x00C44420, 0x408002E4, "status aggregation skips work when progress counter is complete"),
+    (0x00C44468, 0x807F0000, "status aggregation loads completion count before copying into +0x50d4"),
+    (0x00C44544, 0x807F0000, "status aggregation loads completion count after emitted chunk"),
+    (0x00C445A4, 0x48000158, "status aggregation falls through to enum-5 store after partial progress"),
+    (0x00C446DC, 0x807250D4, "status aggregation reads per-status counter +0x50d4"),
+    (0x00C446E4, 0x907250D4, "status aggregation increments per-status counter +0x50d4"),
+    (0x00C446F4, 0x2C130000, "status aggregation tests local match/progress flag before enum-5 fallback"),
+    (0x00C446F8, 0x4082000C, "status aggregation skips enum-5 store when local match/progress flag is set"),
+    (0x00C446FC, 0x38600005, "status aggregation prepares local status enum 5"),
+    (0x00C44700, 0x987A50D0, "status aggregation stores enum 5 at +0x50d0"),
+    (0x00C4470C, 0x887A50D0, "status aggregation reloads +0x50d0 for event copy"),
+    (0x00C44710, 0x986F0010, "status aggregation copies status enum to event byte +0x10"),
+    (0x00C44714, 0x89FA50D0, "status aggregation reloads +0x50d0 for enum table"),
+    (0x00C44720, 0x280F0005, "status aggregation bounds status enum table to 0..5"),
+    (0x00C44730, 0x306327B0, "status aggregation selects table 0x013c27b0"),
+    (0x00C44774, 0x92810184, "status aggregation stores mapped display enum in event body"),
+    (0x00C44778, 0x4800B64D, "status aggregation emits local status/event update via 0x00c4fdc4"),
+]
+
+STATUS_LOW16_OWNER_OVERRIDES = {
+    0x002A0970: "global_init_0x01ab50d0",
+    0x002A1ED8: "global_pointer_table_read_0x018e50d0",
+    0x00890F94: "bulk_buffer_copy_loop",
+    0x00890FA8: "bulk_buffer_copy_loop",
+    0x008C27D8: "global_init_0x01b950d0",
+    0x00EF3BC8: "global_table_read_0x018a50d0",
+}
+
+PPC_DFORM_MNEMONICS = {
+    32: "lwz",
+    34: "lbz",
+    36: "stw",
+    38: "stb",
+    40: "lhz",
+    42: "lha",
+    44: "sth",
+    46: "lmw",
+    47: "stmw",
+    58: "ld",
+    62: "std",
+}
+PPC_MEMORY_DFORM_OPCODES = set(PPC_DFORM_MNEMONICS)
 
 TOKEN_LOADS = {
     0x0192: 0x00471DDC,
@@ -59,6 +169,14 @@ class ActionCase:
     meaning: str
 
 
+@dataclass(frozen=True)
+class CallerContext:
+    label: str
+    callsite: int
+    checks: tuple[tuple[int, int, str], ...]
+    interpretation: str
+
+
 ACTION_CASES = [
     ActionCase(0, 0x007E13C8, 0x00472F50, 0x0385, 0x007E148C, "observed Eververse/vendor purchase action"),
     ActionCase(1, 0x007E1544, 0x00473304, 0x0387, 0x007E1594, "unobserved adjacent reward-container action"),
@@ -79,6 +197,85 @@ ACTION_CASES = [
 
 
 ACTION_CASE_CALLSITES = {action.callsite for action in ACTION_CASES}
+
+FLAG_HELPER_CALLER_CONTEXTS = [
+    CallerContext(
+        "object_property_dirty_flags",
+        0x007A9FEC,
+        (
+            (0x007A9FE8, 0x30610070, "flag helper output stack byte at +0x70"),
+            (0x007A9FEC, 0x4BCC6569, "call 0x00470554 flag helper"),
+            (0x007AA010, 0x9899008B, "store projected bit 0 at object +0x8b"),
+            (0x007AA01C, 0x38800001, "dirty/invalidate mask 1 for bit 0"),
+            (0x007AA024, 0x88610070, "reload output flag byte from stack +0x70"),
+            (0x007AA058, 0x9899008C, "store projected bit 1 at object +0x8c"),
+            (0x007AA064, 0x38800001, "dirty/invalidate mask 1 for bit 1"),
+        ),
+        "projects helper bits into local object bytes and invalidates UI state",
+    ),
+    CallerContext(
+        "render_object_build",
+        0x007AD46C,
+        (
+            (0x007AD468, 0x306101A1, "flag helper output stack byte at +0x1a1"),
+            (0x007AD46C, 0x4BCC30E9, "call 0x00470554 flag helper"),
+            (0x007AD474, 0x386000A0, "allocate/render-object size 0xa0"),
+            (0x007AD47C, 0x4856D465, "call allocator/constructor path"),
+            (0x007AD484, 0x8BA101A1, "reload output flag byte from stack +0x1a1"),
+            (0x007AD4C4, 0x57A307BC, "test helper bit 1"),
+            (0x007AD52C, 0x4BFFC131, "call local render-object setup"),
+        ),
+        "uses helper bits while building local render/UI objects",
+    ),
+    CallerContext(
+        "display_resource_select",
+        0x007C2FB4,
+        (
+            (0x007C2FB0, 0x306100A6, "flag helper output stack byte at +0xa6"),
+            (0x007C2FB4, 0x4BCAD5A1, "call 0x00470554 flag helper"),
+            (0x007C2FC0, 0x888100A6, "reload output flag byte from stack +0xa6"),
+            (0x007C2FC4, 0x548307FE, "test helper bit 0"),
+            (0x007C2FE4, 0x80E62D2C, "bit 0 display global 0x01b42d2c"),
+            (0x007C2FF8, 0x548307BC, "test helper bit 1"),
+            (0x007C301C, 0x80E72D30, "bit 1 display global 0x01b42d30"),
+            (0x007C3044, 0x4BCAD49D, "fallback status helper call 0x004704e0"),
+            (0x007C3050, 0x48013F51, "fallback status mapper call 0x007d6fa0"),
+        ),
+        "selects local display resources from helper bits or local status enum",
+    ),
+    CallerContext(
+        "investment_item_widget_render",
+        0x007D7118,
+        (
+            (0x007D7114, 0x30610928, "flag helper output stack byte at +0x928"),
+            (0x007D7118, 0x4BC9943D, "call 0x00470554 flag helper"),
+            (0x007D713C, 0x8BC10928, "reload output flag byte from stack +0x928"),
+            (0x007D7140, 0x57C307FE, "test helper bit 0"),
+            (0x007D715C, 0x80A52D28, "bit 0 display global 0x01b42d28"),
+            (0x007D7178, 0x57C307BC, "test helper bit 1"),
+            (0x007D7194, 0x80A52D30, "bit 1 display global 0x01b42d30"),
+            (0x007D71B8, 0x4BC99329, "fallback status helper call 0x004704e0"),
+            (0x007D71C4, 0x4BFFFDDD, "fallback status mapper call 0x007d6fa0"),
+        ),
+        "main investment item widget render/update chooses local affordance display",
+    ),
+    CallerContext(
+        "object_flag_projection",
+        0x007DF528,
+        (
+            (0x007DF520, 0x6063AC92, "build dynamic stack address low half 0xac92"),
+            (0x007DF524, 0x7C611814, "add dynamic flag-output address"),
+            (0x007DF528, 0x4BC9102D, "call 0x00470554 flag helper"),
+            (0x007DF538, 0x7CA128AE, "reload dynamic output flag byte"),
+            (0x007DF540, 0xA0D9005C, "load object halfword flags +0x5c"),
+            (0x007DF544, 0x60C60040, "set object flag bit 0x40 when helper succeeded"),
+            (0x007DF554, 0x54A307BC, "test helper bit 1"),
+            (0x007DF568, 0x60C50080, "set object flag bit 0x80 from helper bit 1"),
+            (0x007DF570, 0xB0B9005C, "store object halfword flags +0x5c"),
+        ),
+        "projects helper result into local object flag bits, not a generated request",
+    ),
+]
 
 
 def parse_int(text: str) -> int:
@@ -203,6 +400,204 @@ def print_ui_table_decodes(data: bytes, sections: list[Section]) -> None:
 
 def format_addrs(addrs: list[int]) -> str:
     return ", ".join(f"0x{addr:08x}" for addr in addrs) or "<none>"
+
+
+def format_branch_callers(data: bytes, sections: list[Section], target: int) -> str:
+    callers = sorted(source for source, _link, _absolute, _word, _name in find_branch_hits(data, sections, target))
+    return format_addrs(callers)
+
+
+def iter_displacement_hits(
+    data: bytes,
+    sections: list[Section],
+    displacement: int,
+) -> list[tuple[int, str, int, int, int]]:
+    hits: list[tuple[int, str, int, int, int]] = []
+    for section in sections:
+        if not (section.flags & 0x2 and section.flags & 0x4):
+            continue
+        end = section.offset + section.size
+        for offset in range(section.offset, end - 3, 4):
+            word = struct.unpack_from(">I", data, offset)[0]
+            if (word & 0xFFFF) != displacement:
+                continue
+            opcode = word >> 26
+            mnemonic = PPC_DFORM_MNEMONICS.get(opcode, f"op{opcode}")
+            rt = (word >> 21) & 0x1F
+            ra = (word >> 16) & 0x1F
+            hits.append((section.file_offset_to_va(offset), mnemonic, rt, ra, word))
+    return hits
+
+
+def format_dform_hit(hit: tuple[int, str, int, int, int]) -> str:
+    va, mnemonic, rt, ra, word = hit
+    return f"0x{va:08x} {mnemonic} r{rt},+0x50d0(r{ra}) word=0x{word:08x}"
+
+
+def inventory_status_hit_owner(va: int) -> str:
+    if va in STATUS_LOW16_OWNER_OVERRIDES:
+        return STATUS_LOW16_OWNER_OVERRIDES[va]
+    if 0x004704E0 <= va < 0x00470554:
+        return "investment_status_helper"
+    if 0x0047F7D0 <= va < 0x0047F8A0:
+        return "status_compare_or_membership_caller"
+    if 0x00C44204 <= va < 0x00C4478C:
+        return "status_aggregation"
+    return "unclassified"
+
+
+def format_pointer_hits(
+    data: bytes,
+    sections: list[Section],
+    target: int,
+) -> str:
+    hits = []
+    for _offset, va, name in find_be32_hits(data, sections, target):
+        if va is not None:
+            hits.append(f"0x{va:08x}({name})")
+    for _offset, va, name in find_be64_hits(data, sections, target):
+        if va is not None:
+            hits.append(f"0x{va:08x}({name},qword)")
+    return ", ".join(hits) if hits else "<none>"
+
+
+def print_investment_widget_static_path(data: bytes, sections: list[Section]) -> int:
+    print("investment_widget_static_path:")
+    print(f"  render_or_update: 0x{INVESTMENT_WIDGET_RENDER:08x}")
+    print(f"  state_mapper: 0x{INVESTMENT_WIDGET_STATE_MAPPER:08x}")
+    print(f"  hash_initializer: 0x{INVESTMENT_WIDGET_HASH_INIT:08x}")
+    print("  helper_callers:")
+    helpers = [
+        ("render_or_update", INVESTMENT_WIDGET_RENDER),
+        ("state_mapper", INVESTMENT_WIDGET_STATE_MAPPER),
+        ("fallback_item_lookup", INVESTMENT_WIDGET_ITEM_BY_BYTE),
+        ("status_helper", INVESTMENT_WIDGET_STATUS_HELPER),
+        ("flag_helper", INVESTMENT_WIDGET_FLAG_HELPER),
+        ("deferred_item_status_sync_helper", INVESTMENT_WIDGET_STATUS_SYNC_HELPER),
+        ("deferred_item_update_path", INVESTMENT_WIDGET_DEFERRED_ITEM_UPDATE),
+    ]
+    for label, target in helpers:
+        print(f"    {label}: target=0x{target:08x} callers={format_branch_callers(data, sections, target)}")
+
+    print("  runtime_hash_globals:")
+    for addr, value in sorted(INVESTMENT_WIDGET_HASH_GLOBALS.items()):
+        print(f"    0x{addr:08x} <- 0x{value:08x}")
+
+    failures = 0
+    print("  key_instruction_checks:")
+    for va, expected, label in INVESTMENT_WIDGET_KEY_INSTRUCTIONS:
+        if not expect_word(data, sections, va, expected, label):
+            failures += 1
+
+    print(
+        "  note: this path is a client-local investment widget presentation/update "
+        "path. Its flag helper writes a two-bit stack byte from global/UI "
+        "predicates, while the deferred +0x72/+0x70 path is item-id keyed "
+        "and clears the deferred flag after a local status/cache sync. "
+        "The 0x0046ff4c branch target is a status/cache update helper, not "
+        "a proven seen-clear mutator. "
+        "It does not by itself identify a server-controlled selected-reference "
+        "or runtime item-row shimmer bit."
+    )
+    return failures
+
+
+def print_investment_flag_helper_caller_contexts(data: bytes, sections: list[Section]) -> int:
+    print("investment_flag_helper_caller_contexts:")
+    callers = sorted(
+        source for source, _link, _absolute, _word, _name in find_branch_hits(data, sections, INVESTMENT_WIDGET_FLAG_HELPER)
+    )
+    expected_callers = sorted(context.callsite for context in FLAG_HELPER_CALLER_CONTEXTS)
+    print(f"  direct_callers: {format_addrs(callers)}")
+    failures = 0
+    if callers != expected_callers:
+        failures += 1
+        print(f"MISMATCH: expected direct callers {format_addrs(expected_callers)}")
+
+    for context in FLAG_HELPER_CALLER_CONTEXTS:
+        print(f"  {context.label}: callsite=0x{context.callsite:08x}")
+        for va, expected, label in context.checks:
+            if not expect_word(data, sections, va, expected, label):
+                failures += 1
+        print(f"    interpretation: {context.interpretation}")
+
+    print(
+        "  note: all direct flag-helper callers re-read a caller-local stack byte "
+        "or dynamic stack byte and then project the two helper bits into render "
+        "resources, object properties, or local object flags. These anchored "
+        "contexts do not contain a direct generated-request submit path and do "
+        "not identify a persistent inventory-row shimmer field."
+    )
+    return failures
+
+
+def print_investment_status_byte_static_path(data: bytes, sections: list[Section]) -> int:
+    print("investment_status_byte_static_path:")
+    print(f"  membership_helper: 0x{INVESTMENT_STATUS_MEMBERSHIP_HELPER:08x}")
+    print(f"  event_builder: 0x{INVESTMENT_STATUS_EVENT_BUILDER:08x}")
+    print(f"  status_aggregation: 0x{INVESTMENT_STATUS_AGGREGATION:08x}")
+    print(f"  status_enum_table: 0x{INVESTMENT_STATUS_TABLE:08x}")
+    print("  direct_callers:")
+    helpers = [
+        ("membership_helper", INVESTMENT_STATUS_MEMBERSHIP_HELPER),
+        ("event_builder", INVESTMENT_STATUS_EVENT_BUILDER),
+        ("status_aggregation", INVESTMENT_STATUS_AGGREGATION),
+    ]
+    for label, target in helpers:
+        print(f"    {label}: target=0x{target:08x} callers={format_branch_callers(data, sections, target)}")
+
+    hits = iter_displacement_hits(data, sections, 0x50D0)
+    memory_hits = [hit for hit in hits if (hit[4] >> 26) in PPC_MEMORY_DFORM_OPCODES]
+    by_mnemonic: dict[str, int] = {}
+    for _va, mnemonic, _rt, _ra, _word in memory_hits:
+        by_mnemonic[mnemonic] = by_mnemonic.get(mnemonic, 0) + 1
+    print(f"  direct_low16_0x50d0_scan: total={len(hits)} memory_uses={len(memory_hits)}")
+    summary = " ".join(f"{mnemonic}={count}" for mnemonic, count in sorted(by_mnemonic.items()))
+    print(f"    memory_by_mnemonic: {summary}")
+    print("    memory_hits:")
+    for hit in memory_hits:
+        print(f"      {format_dform_hit(hit)} owner={inventory_status_hit_owner(hit[0])}")
+    byte_stores = [hit for hit in memory_hits if hit[1] == "stb"]
+    print("    byte_stores:")
+    for hit in byte_stores:
+        print(f"      {format_dform_hit(hit)}")
+    print(
+        "    status_aggregation_pointer_refs: "
+        + format_pointer_hits(data, sections, INVESTMENT_STATUS_AGGREGATION)
+    )
+
+    failures = 0
+    if len(hits) != 19:
+        failures += 1
+        print(f"MISMATCH: expected 19 direct +0x50d0 executable hits, found {len(hits)}")
+    expected_byte_store = [(0x00C44700, "stb", 3, 26, 0x987A50D0)]
+    if byte_stores != expected_byte_store:
+        failures += 1
+        print(
+            "MISMATCH: expected only the local enum-5 status aggregation "
+            f"byte store, found {', '.join(format_dform_hit(hit) for hit in byte_stores) or '<none>'}"
+        )
+
+    print("  key_instruction_checks:")
+    for va, expected, label in INVESTMENT_STATUS_AGGREGATION_KEY_INSTRUCTIONS:
+        if not expect_word(data, sections, va, expected, label):
+            failures += 1
+
+    print(
+        "  note: the only direct byte store to +0x50d0 is inside the local "
+        "status aggregation routine. That routine also increments local "
+        "+0x50cc/+0x50d4 counters and copies the status enum into a local "
+        "event body before calling 0x00c4fdc4. This is not evidence of a "
+        "BAP-selected-reference or runtime-item row field."
+    )
+    print(
+        "  flow: the enum-5 write is reached from local progress/search loops: "
+        "the routine reads +0x50d4 counters, tries local chunk/progress paths, "
+        "tests a local match/progress flag at 0x00c446f4, and only stores "
+        "status enum 5 when that local flag is clear. The stored byte is then "
+        "reloaded into an event payload and emitted through 0x00c4fdc4."
+    )
+    return failures
 
 
 def normalize_branch_word(word: int) -> int:
@@ -395,6 +790,9 @@ def main() -> int:
     print_table(data, sections, "  loot_pickup_state_table", LOOT_PICKUP_STATE_TABLE, 6)
     print_table(data, sections, "  loot_pickup_display_table", LOOT_PICKUP_DISPLAY_TABLE, 5)
     print_ui_table_decodes(data, sections)
+    failures += print_investment_widget_static_path(data, sections)
+    failures += print_investment_flag_helper_caller_contexts(data, sections)
+    failures += print_investment_status_byte_static_path(data, sections)
 
     print("interpretation:")
     print(
@@ -411,6 +809,18 @@ def main() -> int:
     print(
         "  The nearby investment/loot UI state tables decode as local byte enum/display "
         "stores, not generated request builders."
+    )
+    print(
+        "  The deeper investment widget presentation path narrows possible visible "
+        "new-item affordance handling to client-local flag/status helpers and an "
+        "item-id keyed deferred update, but it still does not expose a proven "
+        "server row/field that controls shimmer/new state."
+    )
+    print(
+        "  The +0x50d0 status byte remains a local item/status-object enum in "
+        "current static evidence. The direct store writes constant enum 5 from "
+        "the aggregation path; it is not currently tied to BAP decode or a "
+        "persistent inventory seen/shimmer row field."
     )
 
     return 1 if failures else 0

@@ -148,20 +148,23 @@ def reachable(graph: dict[int, list[Edge]], starts: set[int], *, max_depth: int)
     return seen
 
 
-def fmt_tag(rows: dict[int, Row], tag: int) -> str:
+def fmt_tag(rows: dict[int, Row], tag: int, *, show_path: bool = False) -> str:
     row = rows.get(tag)
     if row is None:
         return f"0x{tag:08x}"
-    return f"0x{tag:08x}/ref=0x{row.ref:08x}{ref_label(row.ref)}"
+    text = f"0x{tag:08x}/ref=0x{row.ref:08x}{ref_label(row.ref)}"
+    if show_path:
+        text += f" path={row.path}"
+    return text
 
 
-def print_path(rows: dict[int, Row], path: list[Edge]) -> None:
+def print_path(rows: dict[int, Row], path: list[Edge], *, show_paths: bool = False) -> None:
     if not path:
         return
     print(f"path depth={len(path)}")
-    print(f"  {fmt_tag(rows, path[0].source)}")
+    print(f"  {fmt_tag(rows, path[0].source, show_path=show_paths)}")
     for edge in path:
-        print(f"    --{edge.detail}--> {fmt_tag(rows, edge.target)}")
+        print(f"    --{edge.detail}--> {fmt_tag(rows, edge.target, show_path=show_paths)}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -176,6 +179,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-depth", type=int, default=4)
     parser.add_argument("--max-paths", type=int, default=8)
     parser.add_argument("--show-reachable-targets", action="store_true")
+    parser.add_argument("--show-paths", action="store_true", help="include row file paths in path output")
     return parser.parse_args()
 
 
@@ -218,14 +222,14 @@ def main() -> int:
     paths = shortest_paths(graph, sources, targets, max_depth=args.max_depth, max_paths=args.max_paths)
     print(f"shortest_paths={len(paths)} max_depth={args.max_depth}")
     for path in paths:
-        print_path(rows, path)
+        print_path(rows, path, show_paths=args.show_paths)
 
     if args.show_reachable_targets:
         reached = reachable(graph, sources, max_depth=args.max_depth)
         reached_targets = sorted((tag, reached[tag]) for tag in targets if tag in reached)
         print(f"reachable_targets={len(reached_targets)}")
         for tag, depth in reached_targets[: args.max_paths]:
-            print(f"  depth={depth} {fmt_tag(rows, tag)}")
+            print(f"  depth={depth} {fmt_tag(rows, tag, show_path=args.show_paths)}")
     return 0
 
 

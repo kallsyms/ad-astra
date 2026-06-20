@@ -317,27 +317,47 @@ def summarize_support(row: SupportRow | None) -> str:
     )
 
 
+def summarize_support_words(row: SupportRow | None, offsets: list[int]) -> str:
+    if not offsets:
+        return ""
+    if row is None:
+        return "-"
+    return "/".join(
+        f"w{offset:02x}={fmt_support_word(row, offset)}" for offset in offsets
+    )
+
+
 def print_table(
     kinds: list[int],
     selected: dict[int, list[SelectedObservation]],
     runtime: dict[int, list[RuntimeObservation]],
     support_rows: dict[int, SupportRow],
     parent_memberships: dict[int, list[ParentMembership]],
+    support_word_offsets: list[int],
 ) -> None:
-    print(
-        "kind label selected_refs runtime_rows support_row parent_membership"
-    )
+    columns = ["kind", "label", "selected_refs", "runtime_rows"]
+    if support_word_offsets:
+        columns.append("support_words")
+    columns.extend(["support_row", "parent_membership"])
+    print(" ".join(columns))
     for kind in kinds:
         label = KIND_LABELS.get(kind, "")
         if not label and kind in SLOT_HINT_BY_KIND:
             label = f"slot_hint_{SLOT_HINT_BY_KIND[kind]}"
         label = label.replace(" ", "_") if label else "-"
+        support_row = support_rows.get(kind)
+        support_words = (
+            f"{summarize_support_words(support_row, support_word_offsets)} "
+            if support_word_offsets
+            else ""
+        )
         print(
             f"0x{kind:04x}/{kind - BIAS16} "
             f"{label} "
             f"{summarize_selected(selected.get(kind, []))} "
             f"{summarize_runtime(runtime.get(kind, []))} "
-            f"{summarize_support(support_rows.get(kind))} "
+            f"{support_words}"
+            f"{summarize_support(support_row)} "
             f"{summarize_parent(parent_memberships.get(kind, []))}"
         )
 
@@ -353,6 +373,18 @@ def main() -> int:
     parser.add_argument("--kind-min", type=parse_int, default=0x9400)
     parser.add_argument("--kind-max", type=parse_int, default=0x98FF)
     parser.add_argument("--length", type=parse_int, default=DEFAULT_RUNTIME_LENGTH)
+    parser.add_argument(
+        "--include-support-range",
+        action="store_true",
+        help="include every loaded support row whose kind is inside --kind-min/--kind-max",
+    )
+    parser.add_argument(
+        "--support-word-offset",
+        action="append",
+        type=parse_int,
+        default=[],
+        help="extra support-row word offset to print as a compact comparison column; may be repeated",
+    )
     args = parser.parse_args()
 
     jsonl_paths = iter_jsonl_paths(args.jsonl, args.traffic_root)
@@ -379,10 +411,19 @@ def main() -> int:
         kind_set = set(args.kind) | set(args.candidate_kind)
     else:
         kind_set = set(args.candidate_kind) | set(selected) | set(runtime)
+    if args.include_support_range:
+        kind_set.update(support_rows)
     # Include package-only candidates under the requested range when they were
     # supplied via --candidate-kind, but avoid dumping the entire support corpus.
     kinds = sorted(kind for kind in kind_set if args.kind_min <= kind <= args.kind_max)
-    print_table(kinds, selected, runtime, support_rows, parent_memberships)
+    print_table(
+        kinds,
+        selected,
+        runtime,
+        support_rows,
+        parent_memberships,
+        args.support_word_offset,
+    )
     return 0
 
 

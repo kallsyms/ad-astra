@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass
+import hashlib
 from pathlib import Path
 import re
 
@@ -48,6 +49,21 @@ class GeneratedStat:
             self.contexts.append(context)
 
 
+@dataclass(frozen=True)
+class GeneratedBody:
+    time: str
+    remote: str
+    context: int
+    token: int | None
+    payload: bytes
+
+
+@dataclass(frozen=True)
+class Needle:
+    label: str
+    data: bytes
+
+
 def parse_int(text: str) -> int:
     return int(text, 0)
 
@@ -58,13 +74,20 @@ def attr(line: str, key: str) -> str | None:
 
 
 def generated_token_from_plaintext(hex_text: str) -> int | None:
+    payload = generated_payload_from_plaintext(hex_text)
+    if payload is None or len(payload) < 2:
+        return None
+    return int.from_bytes(payload[:2], "big")
+
+
+def generated_payload_from_plaintext(hex_text: str) -> bytes | None:
     try:
         raw = bytes.fromhex(hex_text)
     except ValueError:
         return None
-    if len(raw) < 8:
+    if len(raw) < 6:
         return None
-    return int.from_bytes(raw[6:8], "big")
+    return raw[6:]
 
 
 def key_hits_in_plaintext(hex_text: str, keys: set[int]) -> list[str]:
@@ -199,6 +222,115 @@ def generated_summary(path: Path, keys: set[int]) -> dict[str, dict[tuple[int | 
     return streams
 
 
+def sha8(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:8]
+
+
+def collect_generated_bodies(path: Path) -> dict[str, list[GeneratedBody]]:
+    streams: dict[str, list[GeneratedBody]] = defaultdict(list)
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            match = CLIENT_RE.search(line)
+            if match is None or int(match.group("id")) != 0x0A:
+                continue
+            payload = generated_payload_from_plaintext(match.group("hex"))
+            if payload is None:
+                continue
+            streams[match.group("remote")].append(
+                GeneratedBody(
+                    time=match.group("time"),
+                    remote=match.group("remote"),
+                    context=int(match.group("context")),
+                    token=generated_token_from_plaintext(match.group("hex")),
+                    payload=payload,
+                )
+            )
+    return streams
+
+
+def diff_bytes(previous: bytes, current: bytes, *, limit: int) -> tuple[int, list[str]]:
+    changed: list[str] = []
+    count = 0
+    common = min(len(previous), len(current))
+    for offset in range(common):
+        if previous[offset] == current[offset]:
+            continue
+        count += 1
+        if len(changed) < limit:
+            changed.append(f"+0x{offset:04x}:{previous[offset]:02x}->{current[offset]:02x}")
+    if len(previous) != len(current):
+        count += abs(len(previous) - len(current))
+        start = common
+        longer = current if len(current) > len(previous) else previous
+        marker = "add" if len(current) > len(previous) else "del"
+        for offset in range(start, len(longer)):
+            if len(changed) >= limit:
+                break
+            changed.append(f"+0x{offset:04x}:{marker}:{longer[offset]:02x}")
+    return count, changed
+
+
+def parse_hex_needle(text: str) -> Needle:
+    cleaned = re.sub(r"[^0-9a-fA-F]", "", text)
+    if len(cleaned) % 2 != 0 or not cleaned:
+        raise argparse.ArgumentTypeError(f"invalid hex needle {text!r}")
+    try:
+        data = bytes.fromhex(cleaned)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid hex needle {text!r}") from exc
+    return Needle(f"hex:{cleaned.lower()}", data)
+
+
+def parse_ascii_needle(text: str) -> Needle:
+    return Needle(f"ascii:{text}", text.encode("utf-8"))
+
+
+def print_generated_body_summary(
+    path: Path,
+    *,
+    tokens: set[int],
+    remotes: list[str],
+    diff_limit: int,
+    needles: list[Needle],
+) -> None:
+    streams = collect_generated_bodies(path)
+    for remote, bodies in sorted(streams.items()):
+        if remotes and not any(needle in remote for needle in remotes):
+            continue
+        token_values = sorted(tokens) if tokens else sorted({body.token for body in bodies if body.token is not None})
+        for token in token_values:
+            selected = [body for body in bodies if body.token == token]
+            if not selected:
+                continue
+            print(f"\n{remote} generated-body-summary token=0x{token:04x} count={len(selected)}")
+            previous: GeneratedBody | None = None
+            for index, body in enumerate(selected):
+                diff_text = ""
+                if previous is not None:
+                    diff_count, first = diff_bytes(previous.payload, body.payload, limit=diff_limit)
+                    diff_text = f" diff_prev={diff_count}"
+                    if first:
+                        diff_text += " first=" + ",".join(first)
+                print(
+                    f"  [{index:03}] {body.time} ctx={body.context} "
+                    f"len={len(body.payload)} sha={sha8(body.payload)}{diff_text}"
+                )
+                previous = body
+            for needle in needles:
+                hits: list[str] = []
+                for body in selected:
+                    start = 0
+                    while True:
+                        offset = body.payload.find(needle.data, start)
+                        if offset < 0:
+                            break
+                        hits.append(f"ctx={body.context}+0x{offset:x}")
+                        start = offset + 1
+                preview = ",".join(hits[:16])
+                suffix = "" if len(hits) <= 16 else f",...(+{len(hits) - 16})"
+                print(f"  needle {needle.label} hits={len(hits)} {preview}{suffix}".rstrip())
+
+
 def print_generated_summary(path: Path, keys: set[int], remotes: list[str]) -> None:
     streams = generated_summary(path, keys)
     for remote, stats in sorted(streams.items()):
@@ -230,6 +362,22 @@ def main() -> int:
     parser.add_argument("--ids", default="", help="comma-separated message ids to include, e.g. 0x0a,0x0b,0x7b")
     parser.add_argument("--key", action="append", type=parse_int, default=[], help="u64 runtime key to scan in client plaintext")
     parser.add_argument("--generated-summary", action="store_true", help="summarize generated-completion client tokens")
+    parser.add_argument(
+        "--generated-body-summary",
+        action="append",
+        type=parse_int,
+        default=[],
+        metavar="TOKEN",
+        help="print per-request payload hashes and successive byte diffs for generated token; repeatable",
+    )
+    parser.add_argument(
+        "--generated-body-diff-limit",
+        type=int,
+        default=16,
+        help="max changed byte offsets to print per generated-body diff",
+    )
+    parser.add_argument("--needle-hex", action="append", type=parse_hex_needle, default=[], help="hex payload needle for generated-body summaries")
+    parser.add_argument("--needle-ascii", action="append", type=parse_ascii_needle, default=[], help="ASCII payload needle for generated-body summaries")
     parser.add_argument("--summary-only", action="store_true", help="only print requested summaries, not the timeline")
     args = parser.parse_args()
 
@@ -242,6 +390,16 @@ def main() -> int:
     keys = set(args.key)
     if args.generated_summary:
         print_generated_summary(args.log, keys, args.remote)
+        if args.summary_only:
+            return 0
+    if args.generated_body_summary:
+        print_generated_body_summary(
+            args.log,
+            tokens=set(args.generated_body_summary),
+            remotes=args.remote,
+            diff_limit=max(0, args.generated_body_diff_limit),
+            needles=[*args.needle_hex, *args.needle_ascii],
+        )
         if args.summary_only:
             return 0
 

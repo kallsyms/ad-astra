@@ -1534,18 +1534,19 @@ contained the newly acquired item key:
 19:05:00 ctx=89 token=0x02be len=2403 keyhit=false
 ```
 
-The post-acquisition/post-hover `0x02be` refresh bodies were stable across the
-hover window. Contexts `46`, `56`, `68`, and `78` all had the same normalized
-body sha256 prefix `d3418326f3a4b608`; context `89` only changed later refresh
-data and still had no key hit. The BAP session summary likewise showed only
-normal keepalives and generated refreshes after the push, with no
-`0x0193`/`0x0194` item action for `0x60000019d5b18807`.
+The post-acquisition `0x02be` refresh bodies were stable before the hover.
+Contexts `46`, `56`, `68`, and `78` all had the same normalized body sha256
+prefix `d3418326f3a4b608`; context `89` changed only one generic refresh byte
+after hover and still had no key hit. The later byte-level helper pins this as
+`+0x0429:0b->09`. The BAP session summary likewise showed only normal
+keepalives and generated refreshes after the push, with no `0x0193`/`0x0194`
+item action for `0x60000019d5b18807`.
 
 Interpretation: hover over the newly acquired `YELLOW CHROMA` material does
-not emit a key-bearing seen-clear request in this run, and does not change the
-stable generated `0x02be` refresh body. This is a fresh negative for
-hover-driven packet clearing, not a positive identification of the persistent
-new/shimmer/seen field.
+not emit a key-bearing seen-clear request in this run, and the generated
+`0x02be` changes do not carry the item key or identity. This is a fresh
+negative for hover-driven packet clearing, not a positive identification of
+the persistent new/shimmer/seen field.
 
 ## Addendum: Static Item-Action Caller Split
 
@@ -2543,6 +2544,10 @@ Extended `tools/summarize_server_bap.py` with:
 - `--key <u64>` to scan client plaintext for a runtime key in both byte orders;
 - `--generated-summary` to group generated-completion client requests by token
   and payload length;
+- `--generated-body-summary <token>` to print per-request generated payload
+  hashes and successive byte diffs;
+- `--needle-hex` and `--needle-ascii` to search those generated payload bodies
+  for item keys, compact kinds, names, or other probes;
 - `--summary-only` to suppress the full timeline.
 
 This makes live RPCS3 runs without a decrypted BAP sidecar easier to cite. The
@@ -2558,6 +2563,14 @@ python3 tools/summarize_server_bap.py \
   .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
   --key 0x60000019d5b18807 \
   --generated-summary --summary-only
+
+python3 tools/summarize_server_bap.py \
+  .d1/runlogs/inventory-acquisition-hover-new-material-20260619/d1-server.log \
+  --generated-body-summary 0x02be \
+  --needle-hex 60000019d5b18807 \
+  --needle-hex 954b \
+  --needle-ascii "YELLOW CHROMA" \
+  --summary-only
 ```
 
 Result:
@@ -2587,6 +2600,23 @@ identify the persistent shimmer bit, but it makes the hover negative
 reproducible: after server-driven insertion of the `YELLOW CHROMA` stack and a
 deterministic hover over it, the client emitted only normal generated refreshes
 and no key-bearing seen-clear request.
+
+The generated-body summary also makes the prior manual byte comparison
+reproducible:
+
+```text
+ctx=36 -> ctx=46: diff_prev=2 at +0x0429:03->0b and +0x042a:c0->c2
+ctx=46 -> ctx=56 -> ctx=68 -> ctx=78: byte-identical
+ctx=78 -> ctx=89: diff_prev=1 at +0x0429:0b->09
+needle hex:60000019d5b18807 hits=0
+needle hex:954b hits=0
+needle ascii:YELLOW CHROMA hits=0
+```
+
+Interpretation: the post-acquisition and post-hover `0x02be` requests carry a
+tiny generic refresh change, not an item-keyed seen-clear or item-identity
+payload. Hover over the inserted material remains a useful negative, but it
+does not identify the persistent shimmer field.
 
 ## Addendum: Current-ELF UI State Table Decode
 
@@ -2890,3 +2920,762 @@ Interpretation: the packet/runtime evidence remains negative for a simple
 server-side seen-clear bit. The shimmer/new-state row/field is still
 unidentified and needs either a true hover/inspect-only capture or a live UI
 toggle that changes visible shimmer without causing an equip/apply movement.
+
+## Addendum: Focused June 16 Window Re-run With Kind Incidents
+
+Re-ran the focused `17:15:30..17:18:20` item window after restoring the
+research branch, including client key scans, selected-account compact-kind
+incident scans, selected-summary key scans, and the later full selected
+snapshot comparison:
+
+```sh
+python3 tools/analyze_inventory_lifecycle.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --start 17:15:30 --end 17:18:20 \
+  --summary --scan-client-key-payloads \
+  --scan-client-kind-incidents --client-kind-window-seconds 5 \
+  --scan-selected-key-payloads \
+  --later-full-jsonl captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --later-context 2 --only-created-with-selected-entry
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --creation-summary --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 \
+  --scan-kind-payloads --kind-hit-window 8
+
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic --suspicious-only --totals-only \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 \
+  --scan-kind-payloads --kind-hit-window 8
+```
+
+Focused results:
+
+- The window has 11 selected created rows. The two item controls that later
+  get user-applied are still the only key-bearing client hits:
+  `0x60000019d5aac2d8` at `17:16:05.619` and
+  `0x60000019d5b19e20` at `17:16:17.014`, both exactly
+  `0x0193 <runtime-key> 00`.
+- The three Sterling rows created by `0x0192` at `17:17:50.153`,
+  `17:18:07.501`, and `17:18:14.978` have no later client key hits and no
+  selected-summary key-table hits in this capture window. Their later full
+  snapshot metadata stays `1,103,0`, `1,106,0`, and `1,109,0`.
+- Compact-kind-only selected-account kind-`0x12` incidents still follow both
+  controls and Sterling rows: the controls use body offset `0xcc`; the
+  Sterling rows use body offset `0xcf`. Since only the controls later emit
+  `0x0193`, these incidents are acquisition/report correlation, not a
+  persistent seen clear.
+- The primary capture token summary is now `0x0192=3`, `0x0193=13`,
+  `0x0194=0`, `0x0195=2`, `0x0196=6`, `0x0388=10`, and `0x0389=0`.
+  Across all durable captures the corresponding totals are `0x0192=3`,
+  `0x0193=17`, `0x0194=0`, `0x0195=7`, `0x0196=6`, `0x0388=10`, and
+  `0x0389=0`.
+
+Interpretation: this rerun keeps the same boundary. The durable corpus still
+has no generated `0x0194` request and no non-`0x0193` key-bearing packet that
+could be a hover/inspect seen clear. The selected-account compact-kind
+incidents are useful acquisition reports, but they do not carry runtime keys
+or isolate a persistent shimmer field. The inventory deliverables remain open
+until a visible shimmer toggle or a true hover/inspect-only capture exposes a
+server-controllable field.
+
+## Addendum: Local Inventory Visual/Server-Log Rerun
+
+Rechecked the local inventory acquisition and meta3-clear runlogs that were
+captured to test visible shimmer behavior:
+
+```text
+.d1/runlogs/inventory-acquisition-hover-new-material-20260619/
+.d1/runlogs/inventory-acquisition-inventory-tab-20260619/
+.d1/runlogs/inventory-acquisition-inventory-tab-trigger20-20260619/
+.d1/runlogs/inventory-gear-acquisition-trigger10-20260619/
+.d1/runlogs/inventory-meta3-inventory-tab-delay-20260619/
+```
+
+Screenshot review shows the server-side acquisition push working: the
+Materials grid changes from four entries to five entries, and the added
+`YELLOW CHROMA` stack is hoverable. The before/after hover screenshots in
+`inventory-acquisition-hover-new-material-20260619` do not show a distinct
+new/shimmer affordance clearing on hover. The delayed meta3-clear screenshots
+in `inventory-meta3-inventory-tab-delay-20260619` likewise show the fifth
+Materials tile remaining visually stable after the sparse selected-reference
+follow-up; the visible changes match row-wide screen lighting/transition
+rather than a fifth-tile-only clear.
+
+The local BAP logs match that visual negative. A focused suspicious/key scan
+over the acquisition/no-RSP traces found only one created selected item row and
+no later client key hits:
+
+```text
+inventory-0194-action-probe-20260618: token counts all 0, created_selected=0
+inventory-acquisition-diagnostic-20260618: token counts all 0,
+  created_selected=1, with_key_hits=0, suspicious=0
+inventory-no-rsp-hover-open-20260618: token counts all 0, created_selected=0
+TOTAL files=3 created_selected=1, with_later_client_key_hits=0, suspicious=0
+```
+
+Lifecycle analysis of
+`.d1/runlogs/inventory-acquisition-diagnostic-20260618/decrypted_bap.jsonl`
+found the created row at `17:14:36.415`, context `97`, runtime key
+`0x60000019d5b18807`, kind `0x954b/5451`, slot `59`, and metadata
+`1,109,-`, with no `0x0193` action, no client key hit, and no selected-account
+kind incident. Running `tools/summarize_server_bap.py --generated-summary
+--summary-only` against the five server logs above showed only normal
+`0x02be` refreshes plus startup/selection tokens
+`0x0068/0x00cd/0x00ce/0x01f7/0x01f8`; none generated `0x0193`, `0x0194`, or
+a key-bearing seen-clear request.
+
+Interpretation: these local UI and packet controls prove the acquisition
+bundle can add a visible inventory stack, but they do not expose a
+server-controllable persistent shimmer bit. The inventory deliverables stay
+open until a capture shows a true hover/inspect-only clear or a live mutation
+produces an unambiguous before/after shimmer UI difference.
+
+## Addendum: Investment Widget Static Presentation Path
+
+Extended `tools/analyze_item_action_dispatch.py` again so the static inventory
+UI path is preserved in tooling rather than only in ad hoc disassembly notes.
+The script now reports the deeper `cui::c_investment_item_widget`
+presentation/update path, helper callers, runtime-initialized UI hash globals,
+and key instruction checks.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The installed boot ELF still matches the expected clean hash
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`.
+The new static output pins these anchors:
+
+```text
+investment_widget_static_path:
+  render_or_update: 0x007d70a8
+  state_mapper: 0x007d6fa0
+  hash_initializer: 0x007d7000
+  helper_callers:
+    render_or_update: target=0x007d70a8 callers=<none>
+    state_mapper: target=0x007d6fa0 callers=0x007ad298, 0x007baf14, 0x007c3050, 0x007d71c4, 0x007df4c8
+    fallback_item_lookup: target=0x004703c4 callers=0x007ad270, 0x007d70f8
+    status_helper: target=0x004704e0 callers=0x007ad28c, 0x007baf08, 0x007c3044, 0x007d71b8, 0x007df4bc, 0x00827cc8
+    flag_helper: target=0x00470554 callers=0x007a9fec, 0x007ad46c, 0x007c2fb4, 0x007d7118, 0x007df528
+    deferred_clear_helper: target=0x0046ff4c callers=0x007d7358
+    deferred_clear_tick: target=0x007d7304 callers=<none>
+```
+
+The render/update routine calls `0x00470554`, which writes a two-bit stack
+flag byte from client-global/UI predicates; tests of that byte select UI
+resources through runtime-initialized hashes at `0x01b42d20..0x01b42d34`.
+The routine also stages a deferred item-id update by setting widget byte
+`+0x72 = 1` and halfword `+0x70 = item_id`; the later tick path
+`0x007d7358 -> 0x0046ff4c` consumes that item id.
+
+Interpretation: this narrows a plausible client-local presentation/update path
+for visible investment item affordances, but it still does not identify a
+server-controlled selected-reference field or `0x0eb6ac38` runtime-row bit.
+The inventory new/shimmer deliverables remain open.
+
+## Addendum: Investment Widget Helper Label Correction
+
+Rechecked the apparent contradiction between a radare2 window and
+`tools/analyze_item_action_dispatch.py` for the current installed boot ELF:
+
+```sh
+python3 tools/analyze_item_action_dispatch.py
+
+python3 tools/elf_ppc_refs.py \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN" \
+  0x0046ff4c 0x007d7358 0x0046ff4c
+```
+
+The analyzer still verifies the clean installed ELF hash
+`81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`, and
+the branch scanner reports one direct branch hit:
+
+```text
+target 0x0046ff4c
+  direct_branch_hits=1
+    0x007d7358 bl word=0x4bc98bf5 section=
+```
+
+So the `0x007d7358 -> 0x0046ff4c` edge is real in the current EBOOT. The
+tooling label was too strong, though: the surrounding `0x0046fdc0..0x00470060`
+code is an item/status cache synchronization path keyed by item id, not a
+proven persistent hover/seen-clear mutator. I renamed the analyzer output from
+`deferred_clear_helper`/`deferred clear/update` to neutral
+`deferred_item_status_sync_helper`/`deferred item status/update`. The static
+finding remains useful as a client-local investment widget presentation path,
+but it still does not solve the server-controlled shimmer/new field.
+
+## Addendum: Investment Widget Helper Internals
+
+Traced the installed clean EBOOT helper windows around the investment-widget
+presentation path:
+
+```sh
+r2 -q -e scr.color=false -c 'pd 90 @ 0x00470554' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+r2 -q -e scr.color=false -c 'pd 90 @ 0x004704e0' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+r2 -q -e scr.color=false -c 'pd 90 @ 0x004703c4' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+r2 -q -e scr.color=false -c 'pd 100 @ 0x007d7284' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+python3 tools/analyze_item_action_dispatch.py
+```
+
+`tools/analyze_item_action_dispatch.py` now pins the relevant internal words
+directly. The new verified checks show:
+
+- `0x004704e0` reads byte `+0x50d0` from an item/status object, calls local
+  classifier `0x00491ad0`, and maps classifier ranges to display enum `1` or
+  `2`.
+- `0x00470554` initializes an output byte and sets bit `0` through a local
+  predicate object (`0x332bbc -> 0x131028`). It sets bit `1` only after global
+  client/UI gates (`0x2a2a84`, `0x2a8288(4)`) and selector/hash
+  `0x01ad5da4` pass through `0x00c5d128`.
+- The widget deferred path stores `+0x72 = 1` and `+0x70 = item_id`; the later
+  path at `0x007d7304` tests `+0x72`, reloads `+0x70`, calls
+  `0x0046ff4c`, then clears `+0x72`.
+- `0x00470628`, reached from item status builder call sites
+  `0x00481dac` and `0x00481dec`, compares item-definition/status structures
+  loaded via the item-definition manager calls around `0x2a2930` and
+  `0x2a2fc8`.
+
+Interpretation: this static path now looks even more client-local. It explains
+how the item widget chooses local display resources and refreshes an item-id
+status cache, but it still does not identify a BAP selected-reference field,
+`0x0eb6ac38` row bit, or generated hover/inspect seen-clear packet. The
+inventory new/shimmer proof remains open.
+
+## Addendum: Direct `+0x50d0` Status-Byte Write Check
+
+Scanned the clean installed EBOOT for direct instructions using displacement
+`0x50d0` and then disassembled the direct write/read sites:
+
+```sh
+python3 -c "... scan text words whose low 16 bits are 0x50d0 ..."
+
+r2 -q -e scr.color=false -c 'pd 100 @ 0x00c44680' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+r2 -q -e scr.color=false -c 'pd 100 @ 0x0047f760' -c q \
+  "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN"
+
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The direct-displacement scan found 19 words using `0x50d0`. The only direct
+byte store in that set is:
+
+```text
+0x00c446fc li r3,5
+0x00c44700 stb r3,0x50d0(r26)
+```
+
+The nearby code is a local status aggregation path; it increments
+`+0x50d4` counters and, when an internal loop has no matching result, stores
+status enum `5` to `+0x50d0`. A separate comparison path reads the same byte
+and checks enum `4`:
+
+```text
+0x0047f7e0 lbz r3,0x50d0(r24)
+0x0047f7e8 addic r3,r3,-4
+```
+
+`tools/analyze_item_action_dispatch.py` now checks those words alongside the
+investment-widget helper words.
+
+Interpretation: this weakens `+0x50d0` as the server-controlled inventory
+new/shimmer field. The direct byte store visible in the static slice writes a
+local constant status enum, not a value decoded from a BAP item row. Indirect
+copies may still move the status object around, but this is not a positive
+selected-reference or runtime-row shimmer bit.
+
+## Addendum: Current Corpus Seen-Candidate Refresh
+
+Re-ran the focused seen-candidate scanners against the current durable and
+ignored local corpora:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --suspicious-only --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 --summary-token 0x0709 \
+  --totals-only
+
+python3 tools/find_inventory_seen_candidates.py \
+  .d1/runlogs --kind-max 0x95ff \
+  --suspicious-only --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 --summary-token 0x0709 \
+  --totals-only
+```
+
+Durable result:
+
+```text
+TOTAL files=22 created_selected=24 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0388=10[len=12:10] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Ignored local result:
+
+```text
+TOTAL files=507 created_selected=10 with_later_client_key_hits=0 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=0[len=-] 0x0193=0[len=-] 0x0194=0[len=-] 0x0195=0[len=-] 0x0196=0[len=-] 0x0388=0[len=-] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Interpretation: the current local corpus count is now 507 decrypted JSONLs,
+but the item-seen result did not change. There is still no suspicious
+key-bearing hover/inspect clear, no observed `0x0194`, `0x0389`, or `0x0709`
+item-family request, and no server-controlled shimmer field.
+
+## Addendum: `+0x50d0` Status-Byte Provenance In Tooling
+
+Extended `tools/analyze_item_action_dispatch.py` so the `+0x50d0` status-byte
+negative is reproducible without re-running ad hoc disassembly. The analyzer
+now reports `investment_status_byte_static_path` in addition to the widget
+presentation path:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The installed default RPCS3 boot ELF still matches:
+
+```text
+sha256: 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+ok: sha256 matches current default RPCS3 boot ELF
+```
+
+The new static report separates the broad low-16-bit scan from true memory
+uses:
+
+```text
+investment_status_byte_static_path:
+  membership_helper: 0x00c44060
+  event_builder: 0x00c440f8
+  status_aggregation: 0x00c44204
+  status_enum_table: 0x013c27b0
+  direct_callers:
+    membership_helper: target=0x00c44060 callers=0x0047f878, 0x007baee0, 0x007df498, 0x00c3df1c, 0x00c3e8c8, 0x00c3ef1c, 0x00c3f03c, 0x00c3f2d0
+    event_builder: target=0x00c440f8 callers=0x00c3e9a4, 0x00c3eff8, 0x00c3f33c
+    status_aggregation: target=0x00c44204 callers=<none>
+  direct_low16_0x50d0_scan: total=19 memory_uses=12
+    memory_by_mnemonic: lbz=5 lwz=3 stb=1 stw=3
+    byte_stores:
+      0x00c44700 stb r3,+0x50d0(r26) word=0x987a50d0
+```
+
+Pinned instruction checks confirm the store at `0x00c44700` writes constant
+enum `5` inside local status aggregation. The same routine increments local
+`+0x50cc/+0x50d4` counters, reloads `+0x50d0`, copies the enum to an event
+byte at `+0x10`, maps it through table `0x013c27b0`, stores the mapped display
+enum in the event body, and emits the event through `0x00c4fdc4`.
+
+Interpretation: this further weakens `+0x50d0` as a server-controlled
+inventory new/shimmer bit. It behaves like a local item/status-object enum and
+event/cache presentation path in current static evidence. The positive
+shimmer proof still needs either a true newly acquired hover/inspect capture or
+a live mutation that visibly changes one known item's new affordance.
+
+## Addendum: Flag-Helper Caller Context Provenance
+
+Extended `tools/analyze_item_action_dispatch.py` again so the caller context
+for the two-bit investment-widget flag helper is reproducible from the clean
+installed boot ELF.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The analyzer confirms the same clean boot hash:
+
+```text
+sha256: 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+ok: sha256 matches current default RPCS3 boot ELF
+```
+
+The new `investment_flag_helper_caller_contexts` section verifies that the
+only direct callers of `0x00470554` are:
+
+```text
+0x007a9fec, 0x007ad46c, 0x007c2fb4, 0x007d7118, 0x007df528
+```
+
+Pinned checks classify those contexts as:
+
+- `0x007a9fec`: stores projected helper bits into local object bytes
+  `+0x8b` and `+0x8c` and invalidates local UI/object state.
+- `0x007ad46c`: uses the helper output while allocating/building local render
+  objects.
+- `0x007c2fb4`: selects local display resources from helper bits or falls back
+  through the local status helper and state mapper.
+- `0x007d7118`: main `cui::c_investment_item_widget` render/update path,
+  choosing local affordance display globals or the local status enum.
+- `0x007df528`: projects helper success/bit state into local object halfword
+  flags at `+0x5c`.
+
+Interpretation: this keeps the two-bit flag-helper path on the client-local
+presentation/object-state side. It explains visible affordance selection, but
+does not expose a generated hover/inspect request, a BAP selected-reference
+field, or a persistent `0x0eb6ac38` runtime-item shimmer bit. The inventory
+new/shimmer deliverable remains open.
+
+## Addendum: Parameterized Acquisition Selected-Reference Probe Surface
+
+Added a narrow parameterized live probe for the remaining
+selected-reference-metadata hypotheses without restoring broad replay mutation
+hooks.
+
+New mode:
+
+```sh
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,109,0'
+```
+
+Behavior:
+
+- Emits the same captured Sterling acquisition bundle used by
+  `inventory-acquisition-diagnostic` for item
+  `0x60000019d5b18807`, kind `0x954b`, selected slot `59`.
+- Emits a second selected-character-only `0x7b` resource-list at the next live
+  p4 sequence, preserving the sparse context-`755` selected-reference cluster
+  while setting slot `59` to the requested three-field `meta=` tuple.
+- Accepts `-`/`nil`/`none` for absent metadata fields and
+  `acquisition=false` for follow-up-only packet construction checks.
+
+Useful next live variants:
+
+```sh
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=-,109,-'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=0,109,-'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,-,-'
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=1,0,-'
+```
+
+Verification:
+
+```sh
+go test ./internal/bap
+```
+
+The tests parse the emitted selected-reference body and confirm the default
+mode is equivalent to the old accepted meta3 probe
+`meta=1,109,0`, while the parameterized form can emit a follow-up-only
+`meta=-,109,-` packet. This is an enabling probe surface only. The prior
+`meta=1,109,- -> 1,109,0` live screenshots remain negative for a visible
+fifth-tile-only shimmer clear, and no inventory deliverable checkbox should be
+marked until one of these variants produces an isolated before/after UI
+difference or a new capture exposes the real hover/inspect clear.
+
+## Addendum: Invalid Live Probe Due SignOn Cert Mismatch
+
+Tried to run the first parameterized live variant in
+`.d1/runlogs/inventory-selected-meta0-clear-20260619`:
+
+```sh
+-bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=-,109,-'
+```
+
+This run is invalid as inventory evidence. RPCS3 reached the Destiny SignOn
+attention dialog before character select, and the local server never accepted a
+BAP connection. The server log repeatedly showed:
+
+```text
+http: TLS handshake error ... remote error: tls: unknown certificate
+```
+
+The wrapper used the default `.d1/ps3-capture-ca/ca.pem` capture CA to generate
+the run leaf certificate, while the current clean/default RPCS3 boot ELF only
+works with the patched local HTTPS/cert pairing documented in
+`notes/private-server.md`. No `0x7b` selected-reference push reached the client,
+so this does not prove or disprove any `meta=` tuple.
+
+## Addendum: Fixed-Cert RPCS3 Live Diagnostic Runs
+
+- Added `tools/ps3_custom_server_capture.py --server-cert/--server-key` so
+  RPCS3 runs can reuse the fixed local SignOn TLS certificate instead of a
+  wrapper-generated leaf. This fixed the earlier TLS `unknown certificate`
+  blocker for the default installed RPCS3 EBOOT:
+  `81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c`.
+- Run
+  `.d1/runlogs/inventory-selected-meta0-clear-fixedcert-20260619/` reached
+  SignOn, content manifest fetch, and BAP. It sent the
+  `inventory-acquisition-selected-diagnostic?meta=-,109,-` bundle for
+  `0x60000019d5b18807` as two `0x7b` pushes at `12:48:14` and `12:48:34`
+  (`sha=535f8881af86025d` and `sha=8a7e242b0faf7f71`). The deterministic
+  UI flow reached the inventory tab only after those pushes had already been
+  delivered, so the screenshot set is not an isolated before/after proof.
+- Delayed retry
+  `.d1/runlogs/inventory-selected-meta0-clear-delayed30-20260619/` reached
+  SignOn and BAP, then stopped making BAP progress on character select after
+  keepalive 15 at `12:55:35`. The screenshots named
+  `inventory-before-push.png`, `inventory-after-first-window.png`, and
+  `inventory-after-followup.png` all show character select, not inventory.
+  Because the configured `post-keepalive-30` trigger never fired, the session
+  summary has `push_count=0` and `pushes_sent=""`.
+
+Current interpretation: fixed-cert RPCS3 networking is repaired, and the
+selected-reference diagnostic push can be delivered live, but there is still
+no server-side proof of a visible new/shimmer toggle. The delayed run is
+evidence for the current character-select freeze path, not an inventory
+state result.
+
+## Addendum: Strong-Orbit Fixed-Cert `meta=-,109,-` Live Probe
+
+Run:
+
+```sh
+.d1/runlogs/inventory-selected-meta0-clear-strongorbit-20260619/
+```
+
+Used the fixed local SignOn certificate pair with:
+
+```sh
+--server-cert .d1/certs/capture-local/signon-wildcard.crt \
+--server-key .d1/certs/capture-local/signon-wildcard.key \
+--bap-push-mode 'inventory-acquisition-selected-diagnostic?meta=-,109,-' \
+--bap-push-trigger post-keepalive-45 \
+--bap-push-delay 35s
+```
+
+The deterministic title-to-inventory flow reached character select, selected
+the character, waited on a stronger orbit `Set Destination` region, opened the
+inventory page, and captured `inventory-before-push.png` before the trigger.
+That screenshot shows the Materials inventory at `4/20` with the selector away
+from the material tiles. The early `inventory-after-acquisition-window.png`
+was also before the trigger and still shows `4/20`.
+
+Server-side timing:
+
+- `13:15:32.527` keepalive `45` fired the trigger and built a two-push plan for
+  item `0x60000019d5b18807`.
+- `13:15:32.531` sent the accepted acquisition `0x7b` push, payload len `518`,
+  live p4 sequence `61`, sha256 prefix `535f8881af86025d`.
+- `13:16:07.533` sent the delayed selected-only `0x7b` follow-up with
+  `meta=-,109,-`, payload len `290`, live p4 sequence `62`, sha256 prefix
+  `8a7e242b0faf7f71`.
+- The client stayed connected through later keepalives and disconnected only
+  when RPCS3 was stopped. The session summary lists both pushed `0x7b`
+  payloads.
+
+UI result:
+
+- `inventory-after-followup-window.png` was taken after the first push but
+  before the delayed follow-up. It shows Materials `5/20` and the inserted
+  fifth `YELLOW CHROMA` stack with count `3`.
+- `inventory-after-second-push-manual.png` was captured after the delayed
+  selected-only follow-up. It still shows the same `5/20` fifth-stack
+  presentation and no isolated visible clear/change on that tile.
+
+Interpretation: this is a valid isolated live negative for the
+`meta=-,109,-` selected-reference follow-up as the visible new/shimmer/seen
+toggle. Together with the earlier `meta=1,109,- -> 1,109,0` inventory-tab
+negative, the selected-reference optional metadata tuple remains unlikely to
+be the UI shimmer clear field. The inventory deliverable stays open until a
+variant produces a visible before/after difference or a capture exposes a real
+hover/inspect/equip seen-clear request for a newly acquired item.
+
+## Addendum: `+0x50d0` Enum-5 Store Flow Provenance
+
+Extended `tools/analyze_item_action_dispatch.py` again so the status-byte
+negative covers the control-flow path into the only direct `+0x50d0` byte
+store, not just the store instruction itself.
+
+Verification:
+
+```sh
+python3 -m py_compile tools/analyze_item_action_dispatch.py
+python3 tools/analyze_item_action_dispatch.py
+```
+
+The analyzer still runs against the clean installed RPCS3 boot ELF:
+
+```text
+sha256: 81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c
+ok: sha256 matches current default RPCS3 boot ELF
+```
+
+New pinned checks include the surrounding local flow:
+
+```text
+0x00c44354 lbz r3,+0x50d0(r26)
+0x00c44370 skip prior-status notification unless enum was 3
+0x00c44414 lwz r3,+0x50d4(r18)
+0x00c44420 skip work when progress counter is complete
+0x00c445a4 branch to enum-5 fallback after partial progress
+0x00c446f4 test local match/progress flag
+0x00c446f8 skip enum-5 store when that flag is set
+0x00c446fc li r3,5
+0x00c44700 stb r3,+0x50d0(r26)
+0x00c4470c reload +0x50d0 for event copy
+0x00c44778 emit local status/event update via 0x00c4fdc4
+```
+
+Interpretation: the `+0x50d0 = 5` write is a local fallback/status path after
+progress/search loops fail. It is then copied into a local event payload and
+sent through a local event/update helper. This makes `+0x50d0` weaker, not
+stronger, as a server-controlled inventory shimmer bit: the static evidence
+still does not tie it to BAP decode, selected-reference metadata, or an
+`0x0eb6ac38` runtime-item row field. The inventory deliverable remains open.
+
+## Addendum: `0x0193` Action Response Row Audit
+
+Added `tools/analyze_inventory_action_responses.py` to summarize the server
+rows returned after generated `0x0193 <runtime-key> 00` item actions. This
+checks the remaining possibility that the seen/new clear rides in the p0
+`0x30d274d2` response row rather than the p4 selected-reference delta.
+
+Focused June 16 controls:
+
+```sh
+python3 tools/analyze_inventory_action_responses.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --key 0x60000019d5aac2d8 \
+  --key 0x60000019d5b19e20 \
+  --key 0x60000019d5b18807
+```
+
+Result:
+
+- Created gear key `0x60000019d5aac2d8` has a later `0x0193` action at
+  `17:16:05.619`. The response has p0 `0x30d274d2` len `60`, sha
+  `5ee67aec`, no full target key, no target key low32, no compact kind, no
+  runtime item children, and p4 selected metadata-only updates
+  `slot43:-,98,-` and `slot44:-,1,-`.
+- Created gear key `0x60000019d5b19e20` has a later `0x0193` action at
+  `17:16:17.014`. The response has p0 `0x30d274d2` len `42`, sha
+  `fd0f28b5`, no full target key, no target key low32, no compact kind, no
+  runtime item children, and p4 selected metadata-only updates
+  `slot84:-,96,-` and `slot85:-,5,-`.
+- Sterling material key `0x60000019d5b18807` has no `0x0193` action in this
+  capture.
+
+Durable corpus summary:
+
+```sh
+python3 tools/analyze_inventory_action_responses.py \
+  --traffic-root captures/ps3/traffic \
+  --summary-only
+```
+
+Result:
+
+```text
+TOTAL: action_responses=17 created_targets=10 p0_30d274d2_children=17 p0_with_full_key=9 p0_with_kind=0 responses_with_runtime_children=0
+```
+
+Interpretation: observed `0x0193` responses consistently pair a p0
+`0x30d274d2` character-state delta with p4 selected-reference movement, not a
+runtime item row update. The p0 row is not a good current seen-clear field
+candidate because it never carries the compact item kind, never creates or
+updates an `0x0eb6ac38` runtime item child, and the two newly created gear
+controls do not even carry their full target key in p0. This keeps the
+new/shimmer field open.
+
+## Addendum: Widened Runtime-Row Scanner Pass
+
+Updated `tools/analyze_inventory_lifecycle.py` and
+`tools/find_inventory_seen_candidates.py` so `--length 0` accepts all
+`0x0eb6ac38` runtime payload lengths instead of only the known 155-byte item
+row shape. This checks whether the prior seen/shimmer scan missed item-like
+rows because of the length filter.
+
+Focused primary command:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --length 0 --kind-min 0x8000 --kind-max 0xffff \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 --summary-token 0x0709 \
+  --creation-summary --suspicious-only
+```
+
+Result:
+
+```text
+created_selected=38 with_later_client_key_hits=10 suspicious=0
+0x0192=3 0x0193=13 0x0194=0 0x0195=2 0x0196=6 0x0388=10 0x0389=0 0x0709=0
+```
+
+The widened June 16 set adds quest/progression-like selected rows such as
+`0x972c`, `0x9775`, `0x97c2`, `0x9887`, and `0x98xx`, but no new
+key-bearing client packet shape. The only later key hits remain the ordinary
+`0x0193 <runtime-key> 00` actions.
+
+Durable corpus command:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  captures/ps3/traffic \
+  --length 0 --kind-min 0x8000 --kind-max 0xffff \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 --summary-token 0x0709 \
+  --suspicious-only --totals-only
+```
+
+Result:
+
+```text
+TOTAL files=22 created_selected=41 with_later_client_key_hits=10 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=3[len=17:3] 0x0193=17[len=11:17] 0x0194=0[len=-] 0x0195=7[len=19:7] 0x0196=6[len=17:6] 0x0388=10[len=12:10] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Ignored local runlog command:
+
+```sh
+python3 tools/find_inventory_seen_candidates.py \
+  /Users/nickgregory/dev/d1/.d1/runlogs \
+  --length 0 --kind-min 0x8000 --kind-max 0xffff \
+  --token-summary \
+  --summary-token 0x0192 --summary-token 0x0193 \
+  --summary-token 0x0194 --summary-token 0x0195 \
+  --summary-token 0x0196 --summary-token 0x0388 \
+  --summary-token 0x0389 --summary-token 0x0709 \
+  --suspicious-only --totals-only
+```
+
+Result:
+
+```text
+TOTAL files=507 created_selected=35 with_later_client_key_hits=0 suspicious=0 printed=0
+TOTAL: generated_token_summary 0x0192=0[len=-] 0x0193=0[len=-] 0x0194=0[len=-] 0x0195=0[len=-] 0x0196=0[len=-] 0x0388=0[len=-] 0x0389=0[len=-] 0x0709=0[len=-]
+```
+
+Interpretation: the previous inventory packet negative was not an artifact of
+the 155-byte item-row length filter. Widening to all runtime payload lengths
+finds more selected runtime rows, but no hover/inspect-shaped key-bearing
+clear, no observed `0x0194`, and no server-controlled shimmer field. The
+inventory deliverables remain open.

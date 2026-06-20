@@ -24,6 +24,8 @@ const (
 
 	blackGardenQuestRuntimeKeyBit  = 0x1
 	blackGardenQuestCompactKindBit = 0xd9
+	blackGardenQuestTailRunOffset  = 0x6b
+	blackGardenQuestMaxTailRunLen  = 7
 	blackGardenQuestFallbackSeq    = 0x200
 
 	blackGardenQuestTemplateRuntimeKey = 0x60000019d5aac2d9
@@ -40,6 +42,7 @@ type blackGardenQuestDiagnosticOptions struct {
 	RuntimeKey uint64
 	RawKind    uint16
 	Tail       uint16
+	TailRun    []uint16
 	Slot       int
 	Count      uint32
 	Meta       [3]*int32
@@ -138,6 +141,7 @@ func blackGardenQuestRuntimeChildrenWithOptions(options blackGardenQuestDiagnost
 			rowOptions.RuntimeKey = options.RuntimeKey
 			rowOptions.RawKind = options.RawKind
 			rowOptions.Tail = options.Tail
+			rowOptions.TailRun = options.TailRun
 			exactBodyHex = ""
 		}
 
@@ -188,12 +192,16 @@ func blackGardenQuestRuntimeBodyWithOptions(options blackGardenQuestDiagnosticOp
 	if got := readMSBUintBits(body, blackGardenQuestCompactKindBit, 16); got != blackGardenQuestTemplateRawKind {
 		return nil, fmt.Errorf("black garden runtime template kind = %#x, want %#x", got, uint16(blackGardenQuestTemplateRawKind))
 	}
-	if got := binary.BigEndian.Uint16(body[0x6b:0x6d]); got != blackGardenQuestTemplateTail {
+	if got := binary.BigEndian.Uint16(body[blackGardenQuestTailRunOffset : blackGardenQuestTailRunOffset+2]); got != blackGardenQuestTemplateTail {
 		return nil, fmt.Errorf("black garden runtime template tail = %#x, want %#x", got, uint16(blackGardenQuestTemplateTail))
 	}
 	writeMSBUintBits(body, blackGardenQuestRuntimeKeyBit, 64, options.RuntimeKey)
 	writeMSBUintBits(body, blackGardenQuestCompactKindBit, 16, uint64(options.RawKind))
-	binary.BigEndian.PutUint16(body[0x6b:0x6d], options.Tail)
+	binary.BigEndian.PutUint16(body[blackGardenQuestTailRunOffset:blackGardenQuestTailRunOffset+2], options.Tail)
+	for i, tail := range options.TailRun {
+		offset := blackGardenQuestTailRunOffset + i*2
+		binary.BigEndian.PutUint16(body[offset:offset+2], tail)
+	}
 	return body, nil
 }
 
@@ -208,7 +216,7 @@ func blackGardenQuestRuntimeBodyFromHex(bodyHex string, key uint64, kind uint16,
 	if got := readMSBUintBits(body, blackGardenQuestCompactKindBit, 16); got != uint64(kind) {
 		return nil, fmt.Errorf("cluster runtime template kind = %#x, want %#x", got, kind)
 	}
-	if got := binary.BigEndian.Uint16(body[0x6b:0x6d]); got != tail {
+	if got := binary.BigEndian.Uint16(body[blackGardenQuestTailRunOffset : blackGardenQuestTailRunOffset+2]); got != tail {
 		return nil, fmt.Errorf("cluster runtime template tail = %#x, want %#x", got, tail)
 	}
 	return body, nil
@@ -362,6 +370,13 @@ func parseBlackGardenQuestDiagnosticMode(mode string) (blackGardenQuestDiagnosti
 				return options, true, fmt.Errorf("invalid black garden tail %q: %w", value, err)
 			}
 			options.Tail = uint16(parsed)
+		case "tail-run", "tails":
+			tails, err := parseBlackGardenQuestTailRunOption(value)
+			if err != nil {
+				return options, true, err
+			}
+			options.TailRun = tails
+			options.Tail = tails[0]
 		case "slot":
 			parsed, err := strconv.ParseInt(value, 0, 32)
 			if err != nil {
@@ -396,6 +411,26 @@ func parseBlackGardenQuestDiagnosticMode(mode string) (blackGardenQuestDiagnosti
 		options.Count = 101
 	}
 	return options, true, nil
+}
+
+func parseBlackGardenQuestTailRunOption(value string) ([]uint16, error) {
+	parts := strings.Split(value, ",")
+	if len(parts) == 0 || len(parts) > blackGardenQuestMaxTailRunLen {
+		return nil, fmt.Errorf("black garden tail-run has %d fields, want 1..%d", len(parts), blackGardenQuestMaxTailRunLen)
+	}
+	out := make([]uint16, len(parts))
+	for i, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			return nil, fmt.Errorf("black garden tail-run field %d is empty", i)
+		}
+		parsed, err := strconv.ParseUint(part, 0, 16)
+		if err != nil {
+			return nil, fmt.Errorf("invalid black garden tail-run field %d %q: %w", i, part, err)
+		}
+		out[i] = uint16(parsed)
+	}
+	return out, nil
 }
 
 func parseBlackGardenQuestMetaOption(value string) ([3]*int32, error) {

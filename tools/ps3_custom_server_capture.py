@@ -270,6 +270,8 @@ def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) ->
         cmd.extend(["-bap-push-start-delay", args.bap_push_start_delay])
     if args.bap_push_delay and args.bap_push_delay != "0":
         cmd.extend(["-bap-push-delay", args.bap_push_delay])
+    if args.bap_push_delays:
+        cmd.extend(["-bap-push-delays", args.bap_push_delays])
     if args.bap_push_rewrite_selected_account_token:
         cmd.append("-bap-push-rewrite-selected-account-token")
 
@@ -380,6 +382,7 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
         "demo_vault_item_kind": args.demo_vault_item_kind,
         "world_udp_listener": f"{args.listen_ip}:{local_activity_state_udp_port(args)}" if local_activity_state_udp_port(args) else "",
         "world_udp_port": args.world_udp_port,
+        "server_cert_mode": "fixed" if args.server_cert else "generated-ca",
         "ca_cert": str(args.ca_cert),
         "server_cert": str(cert_path),
         "server_bin": str(server_bin) if server_bin else "",
@@ -406,24 +409,36 @@ async def run(args: argparse.Namespace) -> int:
         raise SystemExit("--interface is required unless --no-tcpdump is used")
     if args.content_manifest_file and not args.content_manifest_file.exists():
         raise SystemExit(f"content manifest does not exist: {args.content_manifest_file}")
+    if bool(args.server_cert) != bool(args.server_key):
+        raise SystemExit("--server-cert and --server-key must be provided together")
+    fixed_cert_path = args.server_cert.expanduser() if args.server_cert else None
+    fixed_key_path = args.server_key.expanduser() if args.server_key else None
+    if fixed_cert_path is not None and not fixed_cert_path.exists():
+        raise SystemExit(f"server cert does not exist: {fixed_cert_path}")
+    if fixed_key_path is not None and not fixed_key_path.exists():
+        raise SystemExit(f"server key does not exist: {fixed_key_path}")
 
     ensure_default_server_binary(args)
 
     if args.print_server_command:
-        cert_path = out_dir / "leaf-certs" / "d1-custom-server.crt"
-        key_path = out_dir / "leaf-certs" / "d1-custom-server.key"
+        cert_path = fixed_cert_path or out_dir / "leaf-certs" / "d1-custom-server.crt"
+        key_path = fixed_key_path or out_dir / "leaf-certs" / "d1-custom-server.key"
         command = [] if args.no_server else server_command(args, cert_path, key_path)
         print(" ".join(command))
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    ca = CertificateAuthority(
-        cert_path=args.ca_cert.expanduser(),
-        key_path=args.ca_key.expanduser(),
-        leaf_dir=out_dir / "leaf-certs",
-    )
-    ca.ensure()
-    cert_path, key_path = ca.ensure_leaf("d1-custom-server", list(args.cert_name))
+    ca: CertificateAuthority | None = None
+    if fixed_cert_path is not None and fixed_key_path is not None:
+        cert_path, key_path = fixed_cert_path, fixed_key_path
+    else:
+        ca = CertificateAuthority(
+            cert_path=args.ca_cert.expanduser(),
+            key_path=args.ca_key.expanduser(),
+            leaf_dir=out_dir / "leaf-certs",
+        )
+        ca.ensure()
+        cert_path, key_path = ca.ensure_leaf("d1-custom-server", list(args.cert_name))
     command = [] if args.no_server else server_command(args, cert_path, key_path)
 
     write_metadata(out_dir, args, cert_path, command)
@@ -480,7 +495,10 @@ async def run(args: argparse.Namespace) -> int:
         print(f"compatibility profile: {args.compat_profile}")
         print(f"0x2b peer UDP endpoint policy: {args.peer_udp_endpoint}")
         print(f"0x12d activity/world UDP endpoint: {resolved_activity_state_udp_endpoint(args)}")
-        print(f"server TLS cert signed by capture CA: {ca.cert_path}")
+        if ca is not None:
+            print(f"server TLS cert signed by capture CA: {ca.cert_path}")
+        else:
+            print(f"server TLS cert: {cert_path}")
         await stop.wait()
     finally:
         if dns_transport is not None:
@@ -525,6 +543,18 @@ def main() -> int:
     parser.add_argument("--no-timestamped-out-dir", dest="timestamped_out_dir", action="store_false")
     parser.add_argument("--ca-cert", type=Path, default=Path(".d1/ps3-capture-ca/ca.pem"))
     parser.add_argument("--ca-key", type=Path, default=Path(".d1/ps3-capture-ca/ca.key"))
+    parser.add_argument(
+        "--server-cert",
+        type=Path,
+        default=None,
+        help="fixed TLS certificate passed directly to d1-server instead of generating a leaf from --ca-cert",
+    )
+    parser.add_argument(
+        "--server-key",
+        type=Path,
+        default=None,
+        help="fixed TLS private key passed directly to d1-server with --server-cert",
+    )
     parser.add_argument("--dns-port", type=int, default=53)
     parser.add_argument("--dns-upstream", default="8.8.8.8")
     parser.add_argument("--no-dns-forward", action="store_true", help="return NXDOMAIN for unmatched DNS names")
@@ -659,6 +689,11 @@ def main() -> int:
         "--bap-push-delay",
         default="0",
         help="Go duration for d1-server -bap-push-delay",
+    )
+    parser.add_argument(
+        "--bap-push-delays",
+        default="",
+        help="comma-separated Go durations for d1-server -bap-push-delays",
     )
     parser.add_argument(
         "--bap-push-rewrite-selected-account-token",

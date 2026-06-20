@@ -144,10 +144,45 @@ func TestParameterizedBlackGardenQuestDiagnosticMode(t *testing.T) {
 	}
 }
 
+func TestParameterizedBlackGardenQuestDiagnosticTailRun(t *testing.T) {
+	mode := blackGardenQuestDiagnosticPushMode + "?tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c&meta=1,93,0"
+	pushes, err := buildPushes(mode, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runtime := list.Parents[0].Children[1]
+	wantRun := []uint16{0x188f, 0x1d4a, 0x1d4b, 0x1d4c}
+	for i, want := range wantRun {
+		offset := (blackGardenQuestTailRunOffset + i*2) * 8
+		if got := readMSBUintBits(runtime.Body, offset, 16); got != uint64(want) {
+			t.Fatalf("tail-run[%d] = %#x, want %#x", i, got, want)
+		}
+	}
+	if got := readMSBUintBits(runtime.Body, (blackGardenQuestTailRunOffset+len(wantRun)*2)*8, 16); got != 0xfffb {
+		t.Fatalf("tail-run terminator-adjacent default = %#x, want 0xfffb", got)
+	}
+}
+
 func TestParameterizedBlackGardenQuestDiagnosticRejectsBadMeta(t *testing.T) {
 	_, err := buildPushes(blackGardenQuestDiagnosticPushMode+"?meta=1,2,3,4", "")
 	if err == nil {
 		t.Fatal("bad meta built successfully, want error")
+	}
+}
+
+func TestParameterizedBlackGardenQuestDiagnosticRejectsBadTailRun(t *testing.T) {
+	_, err := buildPushes(blackGardenQuestDiagnosticPushMode+"?tail-run=0x188f,", "")
+	if err == nil {
+		t.Fatal("bad tail-run built successfully, want error")
+	}
+
+	_, err = buildPushes(blackGardenQuestDiagnosticPushMode+"?tail-run=1,2,3,4,5,6,7,8", "")
+	if err == nil {
+		t.Fatal("oversized tail-run built successfully, want error")
 	}
 }
 
@@ -279,6 +314,37 @@ func TestBlackGardenQuestDiagnosticClusterReplace98F3Mode(t *testing.T) {
 	}
 	if !found9887ExactTailRun {
 		t.Fatal("captured 0x9887 exact runtime child missing")
+	}
+}
+
+func TestBlackGardenQuestDiagnosticClusterReplace98F3TailRun(t *testing.T) {
+	mode := blackGardenQuestDiagnosticPushMode + "?cluster=replace-98f3&tail-run=0x188f,0x1d4a,0x1d4b,0x1d4c&meta=1,93,0"
+	pushes, err := buildPushes(mode, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(pushes[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := list.Parents[0]
+	foundReplacementRuntime := false
+	for _, child := range parent.Children[1:] {
+		kind := uint16(readMSBUintBits(child.Body, blackGardenQuestCompactKindBit, 16))
+		if kind != blackGardenQuestRawKind {
+			continue
+		}
+		foundReplacementRuntime = true
+		wantRun := []uint16{0x188f, 0x1d4a, 0x1d4b, 0x1d4c}
+		for i, want := range wantRun {
+			offset := (blackGardenQuestTailRunOffset + i*2) * 8
+			if got := readMSBUintBits(child.Body, offset, 16); got != uint64(want) {
+				t.Fatalf("replacement tail-run[%d] = %#x, want %#x", i, got, want)
+			}
+		}
+	}
+	if !foundReplacementRuntime {
+		t.Fatal("replacement runtime child missing")
 	}
 }
 

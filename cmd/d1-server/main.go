@@ -59,6 +59,7 @@ func main() {
 		bapPushTrigger                                   = flag.String("bap-push-trigger", "post-nat", "when to send experimental BAP pushes: post-nat, post-generated-ack, first-keepalive, post-keepalive[-N|-from-N], post-stage20-generated[-N|-from-N], post-id-<bap-id>[-N|-from-N]; comma/+ lists are accepted")
 		bapPushStartDelay                                = flag.Duration("bap-push-start-delay", 0, "delay before the first experimental BAP push after its trigger; useful for attaching GDB")
 		bapPushDelay                                     = flag.Duration("bap-push-delay", 0, "delay between experimental BAP pushes in a multi-push mode")
+		bapPushDelays                                    = flag.String("bap-push-delays", "", "comma-separated Go durations before push 2, push 3, etc.; entries not listed fall back to -bap-push-delay")
 		bapPushCadence                                   = flag.String("bap-push-cadence", "burst", "experimental BAP multi-push cadence: burst, per-trigger, chunk:<n>, or repeat-burst")
 		bapPushRewriteSAToken                            = flag.Bool("bap-push-rewrite-selected-account-token", false, "with BAP id 0x09 pushes, rewrite captured selected-account service tokens to the current live selected-account service token")
 		bap0AResponse                                    = flag.String("bap-0a-response", "off", "response mode for encrypted BAP id 0x0a requests; known modes: "+strings.Join(bap.KnownZeroAResponseModes(), ", "))
@@ -392,6 +393,7 @@ func main() {
 					PushTrigger:                              *bapPushTrigger,
 					PushStartDelay:                           *bapPushStartDelay,
 					PushDelay:                                *bapPushDelay,
+					PushDelays:                               *bapPushDelays,
 					PushCadence:                              *bapPushCadence,
 					PushRewriteSelectedAccountToken:          *bapPushRewriteSAToken,
 					ZeroAResponse:                            *bap0AResponse,

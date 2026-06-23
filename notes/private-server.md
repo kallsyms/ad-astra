@@ -89,6 +89,109 @@ Current reference inputs:
 - packet map/current RE: `notes/bap-packet-map.md`
 - schema bitstream: `notes/bap-schema-bitstream.md`
 
+Current v2 debug HTTP endpoints:
+
+- `POST /debug/item_received`: live-verified item grant/feed path. It supports
+  dry-run, persistent DB item creation, selected-reference persistence,
+  deterministic runtime-key generation, and an opt-in `item_received_bundle`
+  dispatch using the embedded June 16 Sterling acquisition p4 `0x7b` bundle.
+  The packet path covers the runtime `0x0eb6ac38` row plus targeted key/kind
+  rewrites inside the `0xeb4b8439` selected-character reference body, without
+  runtime capture reads. It also supports
+  `selected_reference_mode:"typed_sparse"` to replace the embedded
+  `0xeb4b8439` body with the v2 sparse selected-reference builder for A/B
+  tests, but that typed variant is not live-accepted yet. After fixing p4
+  resource sequence observation, the 2026-06-20 live run sent the embedded
+  bundle out-of-band with live p4 sequence `0x3c`, BAP context `83`, payload
+  len `518`, and SHA-256
+  `57fb7b513a3d36767a58fd4806f6a3fb7a45f7fb6ea5116be500423673c5c541`; the
+  client stayed connected, showed the right-side feed containing
+  `Yellow Chroma`, and displayed the item in Materials. A fresh reload against
+  the same SQLite DB still showed the material, while the DB retained
+  `stack_count=3`. The endpoint still lacks proven independent
+  acquisition/history counters and has not separated notification-only behavior
+  from inventory admission. Separately, main BAP now has an in-flow
+  generated `0x0192` package-use handler for the captured Sterling cadence:
+  when the client sends `019200000000000000004af14000000080` (package key
+  `0`, tail `4af14000000080`), v2 persists a new `0x954b` item plus the same
+  selected-reference sidecar used by `/debug/item_received`, sends the
+  item-admission p4 bundle first, then sends the zero-sequence generated
+  completion on the client request context. The durable corpus only has three
+  `0x0192` requests, all keyless Sterling opens with 17-byte payloads. This
+  path is mechanically tested but not yet live-proven to show the transient
+  toast. The current v2 seed also does not expose the Sterling package UI
+  state that makes the client send `0x0192`; the capture shows repeated
+  `0x0195` claim/container requests before the keyless `0x0192` requests, and
+  `0x4af1` appears in the generated request tail rather than as a proven
+  insertable runtime item row. v2 now recognizes that exact zero-key `0x0195`
+  claim/container shape (`operation=0x9495`, tail `96158000000100`) and answers
+  with the embedded p4 `b5df2907`/`eb4b8439` container delta plus generated
+  completion instead of routing it through the generic vault item-move path.
+  `/debug/item_received` also has an experimental
+  `dispatch_generated_completion` flag that appends the captured `0x0192`
+  completion to the out-of-band push; the 2026-06-20 live run still closed
+  main BAP and showed `weasel`, so this does not replace the missing real
+  client request context.
+- `POST /debug/quest_progression`: supports the live-proven
+  `initial_975b_to_98b4` marker. It persists
+  `progression_json.quest_progression_debug` and dispatches the embedded p4
+  BAP `0x7b` bundle from June 16 frame `1280`, with parent sequence defaulted
+  to `0x107` for dry-run/template plans and overrideable through `sequence`;
+  live dispatch with no `sequence` uses the session's next p4 resource
+  sequence. Debug dispatch normally sends the captured p0 companion row before
+  p4, and `skip_companion_state:true` reproduces the earlier p4-only raw push
+  shape. The raw marker is proven by the
+  earlier `.d1/runlogs/quest-push-initial-975b-seq107-20260618/` run, but the
+  current v2 endpoint retests in
+  `.d1/runlogs/v2-debug-live-20260620-quest-progress/` and
+  `.d1/runlogs/v2-debug-live-20260620-quest-p0p4/` both got client `0x00ab`
+  and ended in `porpoise`. The closest v2 retest to the earlier raw push,
+  `.d1/runlogs/v2-debug-live-20260620-quest-p4only-signon8443/`, reached the
+  Quest page, sent p4-only context `41` with live sequence `0x38`, got client
+  `0x00ab` on context `41`, and showed `porpoise` within one second. Later
+  trace comparison showed that run used a stale p4 sequence: replayed fixture
+  resources had already sent p4 sequences `0x39`, `0x3a`, and `0x3b`. v2 now
+  observes outbound p4 `0x7b` fixture sequences and makes resource allocation
+  honor higher seeds, so omitted debug sequences allocate after the latest
+  client-visible p4. The fixed retest in
+  `.d1/runlogs/v2-debug-live-20260620-quest-p4only-seqfix/` is positive:
+  v2 sent p4-only context `51`, sequence `0x3c`, payload len `5630`,
+  SHA-256 `d333dc45c2c33faa0657e3500b61966dda32f4f0b2cab2f3eb5e838db9887d09`;
+  the client sent a normal `0x02be` poll instead of `0x00ab`, stayed
+  connected, and the Quest UI advanced to `Nothing Left but the Fall / Talk to
+  Zavala` with the visible progression notification. Treat the endpoint as
+  live-accepted for this known marker, but still not solved for Black Garden.
+  Separately, main
+  BAP now has a narrow in-flow generated `0x0388` handler for request
+  `038896800180008000004400`: it persists the same progression patch, sends
+  the captured p0 companion row, sends the p4 quest bundle, and finishes with
+  a generated completion sequence derived from the p4 sequence. The debug
+  endpoint can now append the same completion with
+  `dispatch_generated_completion:true` and optional `generated_context`; this
+  is mechanically tested, but the 2026-06-20 live p0+p4+completion A/B run
+  still closed main BAP about `200ms` after dispatch and showed `weasel`.
+- `POST /debug/rahool_decrypt`: supports the proven
+  `rahool_0x0385_engram_to_8149` marker. It persists the decryption state by
+  deleting the engram row, granting the decoded `0x8149` item, recording
+  `progression_json.rahool_decryption_debug`, and dispatching the embedded p4
+  BAP `0x7b` bundle from June 16 frame `78639`. Main BAP also has a narrow
+  in-flow generated `0x0385` handler for request
+  `0385918071800000003518f33e80`; it applies the same state mutation, sends
+  the p4 bundle, then sends generated completion with sequence
+  `p4_sequence << 4`.
+- `POST /debug/last_destination`: persistent state knob for
+  `progression_json.last_destination` / `orbit_background`. For `moon`, v2 now
+  consumes that state during the next selected-character inventory projection
+  and sends the coherent Moon-unlocked selected-inventory `0x7b` snapshot from
+  `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl` frame
+  `153`. The 2026-06-20 scalar-only relog stayed on the Earth backdrop, but the
+  later Moon-projection relog sent payload len `28184` and rendered the Moon
+  orbit backdrop. Other destinations remain persisted but not live-projected.
+- `POST /debug/cutscene_play`: explicit unsupported response for standalone
+  packet-triggered cutscenes. The Moon fly-in evidence points to
+  Director/activity launch state, and packet-only cutscene-time injection has a
+  live negative control.
+
 `titan-light8` replays the May 29 hardware capture where the Titan is level 2,
 light level 8, and the first-run cinematics are already marked played. The
 checked-in replay uses the known-good May 27 clear BAP preface/login records

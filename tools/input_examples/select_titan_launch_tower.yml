@@ -147,21 +147,23 @@ steps:
 
   - wait: 0.15
 
-  - press:
-      button: cross
-      duration: 1.00
-
-  - wait: 0.40
-
-  - press:
-      button: cross
-      duration: 0.30
-
-  - wait: 0.60
+  - wait_image:
+      image: ../../.d1/runlogs/rpcs3-tower-20260610-cleanlaunch-calibrated/before-launch-press.png
+      region: {x: 900, y: 535, width: 295, height: 80}
+      threshold: 0.84
+      timeout: 10
+      interval: 0.5
 
   - press:
       button: cross
-      duration: 0.30
+      duration: 0.75
+
+  - wait_not_image:
+      image: ../../.d1/runlogs/rpcs3-tower-20260610-cleanlaunch-calibrated/before-launch-press.png
+      region: {x: 900, y: 535, width: 295, height: 80}
+      threshold: 0.84
+      timeout: 10
+      interval: 0.5
 
   - wait: 5.0
 

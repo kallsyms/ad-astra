@@ -3,6 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
@@ -11,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"net"
 	"strconv"
 	"strings"
@@ -457,6 +459,12 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 	}
 	copied := make([]outboundMessage, len(batch))
 	for i, msg := range batch {
+		if msg.frameKind == FrameKindEncrypted {
+			s.reserveAppContextAfter(msg.context)
+		}
+		if msg.msgID == MsgResourceList {
+			s.observeOutboundResourcePayload(ctx, msg.payload)
+		}
 		msg.payload = append([]byte(nil), msg.payload...)
 		copied[i] = msg
 	}
@@ -547,6 +555,7 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 
 func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	s.recordClientMessage(plain.ID)
+	s.reserveAppContextAfter(plain.Context)
 	s.traceClient(FrameKindEncrypted, plain)
 	slog.Info("v2 bap encrypted message",
 		"session_id", s.id,
@@ -656,6 +665,28 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	}
 	if s.server != nil && s.server.Store != nil {
 		switch token {
+		case GeneratedTokenUseRewardPackage:
+			if req, ok := ParseUseRewardPackageRequest(plain.Payload); ok {
+				slog.Info("v2 generated package-use request",
+					"session_id", s.id,
+					"context", plain.Context,
+					"package_key", fmt.Sprintf("0x%016x", req.PackageKey),
+					"tail", fmt.Sprintf("0x%x", req.Tail))
+			}
+		case GeneratedTokenQuestProgression:
+			if req, ok := ParseQuestProgressionRequest(plain.Payload); ok && req.Marker != "" {
+				slog.Info("v2 generated quest progression request",
+					"session_id", s.id,
+					"context", plain.Context,
+					"marker", req.Marker)
+			}
+		case GeneratedTokenRahoolDecryption:
+			if req, ok := ParseRahoolDecryptionRequest(plain.Payload); ok && req.Marker != "" {
+				slog.Info("v2 generated Rahool decryption request",
+					"session_id", s.id,
+					"context", plain.Context,
+					"marker", req.Marker)
+			}
 		case GeneratedTokenSelectCharacter:
 			if req, ok := ParseSelectCharacterRequest(plain.Payload); ok {
 				if err := s.selectCharacterByRuntimeKey(ctx, req.CharacterKey); err != nil {
@@ -676,11 +707,13 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 			}
 		case GeneratedTokenVaultTransfer:
 			if req, ok := ParseVaultTransferRequest(plain.Payload); ok {
-				if err := s.moveItemByRuntimeKey(ctx, req.ItemKey, "vault"); err != nil {
-					return err
-				}
-				if err := s.pushCharacterInventory(ctx); err != nil {
-					return err
+				if !IsCapturedContainerClaim0195(req) {
+					if err := s.moveItemByRuntimeKey(ctx, req.ItemKey, "vault"); err != nil {
+						return err
+					}
+					if err := s.pushCharacterInventory(ctx); err != nil {
+						return err
+					}
 				}
 			}
 		}
@@ -712,6 +745,20 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 			return nil
 		}
 		return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
+	case GeneratedTokenUseRewardPackage:
+		return s.sendItemReceivedForGeneratedPackageUse(ctx, plain)
+	case GeneratedTokenVaultTransfer:
+		if req, ok := ParseVaultTransferRequest(plain.Payload); ok && IsCapturedContainerClaim0195(req) {
+			return s.sendContainerClaimForGeneratedRequest(ctx, plain, req)
+		}
+	case GeneratedTokenQuestProgression:
+		if req, ok := ParseQuestProgressionRequest(plain.Payload); ok && req.Marker != "" {
+			return s.sendQuestProgressionForGeneratedRequest(ctx, plain, req.Marker)
+		}
+	case GeneratedTokenRahoolDecryption:
+		if req, ok := ParseRahoolDecryptionRequest(plain.Payload); ok && req.Marker != "" {
+			return s.sendRahoolDecryptionForGeneratedRequest(ctx, plain, req.Marker)
+		}
 	}
 	return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 }
@@ -1799,6 +1846,49 @@ func (s *Session) nextResourceSeq(ctx context.Context) uint32 {
 	return seq
 }
 
+func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []byte) {
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		slog.Warn("v2 bap outbound resource sequence observation failed", "session_id", s.id, "err", err)
+		return
+	}
+	for _, parent := range list.Parents {
+		if parent.Type != 4 || parent.Key != defaultAccountParentKey {
+			continue
+		}
+		s.reserveResourceSequenceAfter(parent.Sequence)
+	}
+}
+
+func (s *Session) reserveResourceSequenceAfter(sequence uint32) {
+	if sequence == math.MaxUint32 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.nextResourceSequence <= sequence {
+		s.nextResourceSequence = sequence + 1
+	}
+}
+
+func (s *Session) nextResourceSeqForParent(ctx context.Context, parentType uint32, parentKey uint64, seed uint32) uint32 {
+	if seed == 0 {
+		seed = 1
+	}
+	if s.server != nil && s.server.Store != nil {
+		seq, err := s.server.Store.NextResourceSequence(ctx, s.id, parentType, fmt.Sprintf("%016x", parentKey), seed)
+		if err == nil {
+			return seq
+		}
+		slog.Warn("v2 bap typed resource sequence persistence failed",
+			"session_id", s.id,
+			"parent_type", parentType,
+			"parent_key", fmt.Sprintf("0x%016x", parentKey),
+			"err", err)
+	}
+	return seed
+}
+
 func (s *Session) peekResourceSequence() uint32 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1827,6 +1917,17 @@ func (s *Session) peekAppSequence() uint32 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.nextAppSequence
+}
+
+func (s *Session) reserveAppContextAfter(context uint32) {
+	if context == math.MaxUint32 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.nextAppSequence <= context {
+		s.nextAppSequence = context + 1
+	}
 }
 
 func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey uint64) error {
@@ -1881,6 +1982,262 @@ func (s *Session) pushCharacterInventory(ctx context.Context) error {
 		return err
 	}
 	return s.sendEncrypted(ctx, MsgResourceList, 2, payload)
+}
+
+func (s *Session) pushConstructedCharacterInventory(ctx context.Context, characterID string) error {
+	if strings.TrimSpace(characterID) == "" {
+		var err error
+		characterID, err = s.selectedCharacterID(ctx)
+		if err != nil {
+			return err
+		}
+	}
+	sequence := s.nextResourceSeq(ctx)
+	payload, err := ProjectCharacterInventoryWithOptions(ctx, s.server.Store, characterID, sequence, ProjectionOptions{
+		UseFixture: false,
+	})
+	if err != nil {
+		return err
+	}
+	list, parseErr := ParseResourceListPayload(payload)
+	sum := sha256.Sum256(payload)
+	sendContext := s.nextAppSeq(ctx)
+	if parseErr != nil {
+		slog.Warn("v2 bap constructed inventory payload parse failed",
+			"session_id", s.id,
+			"character_id", characterID,
+			"bap_id", "0x7b",
+			"context", sendContext,
+			"payload_len", len(payload),
+			"payload_sha256", hex.EncodeToString(sum[:]),
+			"err", parseErr)
+	} else {
+		slog.Info("v2 bap sending constructed inventory resource",
+			"session_id", s.id,
+			"character_id", characterID,
+			"bap_id", "0x7b",
+			"context", sendContext,
+			"parent_count", list.ParentCount(),
+			"child_count", list.ChildCount(),
+			"payload_len", len(payload),
+			"payload_sha256", hex.EncodeToString(sum[:]),
+			"children", resourceChildLogSummaries(list))
+	}
+	return s.sendEncrypted(ctx, MsgResourceList, sendContext, payload)
+}
+
+func (s *Session) sendContainerClaimForGeneratedRequest(ctx context.Context, plain Plaintext, req VaultTransferRequest) error {
+	parentKeyHex := fmt.Sprintf("%016x", defaultAccountParentKey)
+	if s.server != nil && s.server.Store != nil {
+		if account, _, err := s.server.Store.SelectedAccount(ctx); err == nil && strings.TrimSpace(account.ParentKeyHex) != "" {
+			parentKeyHex = account.ParentKeyHex
+		}
+	}
+	sequence := s.nextResourceSeq(ctx)
+	payload, list, err := BuildContainerClaimBundle(ContainerClaimBundleInput{
+		ParentKeyHex: parentKeyHex,
+		Sequence:     sequence,
+		Marker:       ContainerClaimSterling0195,
+	})
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	resourceContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending generated container claim bundle",
+		"session_id", s.id,
+		"generated_context", plain.Context,
+		"operation", fmt.Sprintf("0x%04x", req.Operation),
+		"tail", fmt.Sprintf("0x%x", req.Tail),
+		"bap_id", "0x7b",
+		"context", resourceContext,
+		"sequence", sequence,
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	completion := NewGeneratedStatus(GeneratedTokenVaultTransfer, sequence<<4).Marshal()
+	return s.enqueueBatch(ctx, []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
+	})
+}
+
+func (s *Session) sendItemReceivedForGeneratedPackageUse(ctx context.Context, plain Plaintext) error {
+	if s.server == nil || s.server.Store == nil {
+		return s.sendGeneratedCompletion(ctx, GeneratedTokenUseRewardPackage, 1, plain.Context)
+	}
+	account, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	runtimeKeyHex, err := s.server.Store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		return err
+	}
+	const rawKind = 0x954b
+	meta0 := itemReceivedSterling954BMeta0
+	meta1 := itemReceivedSterling954BMeta1
+	item, err := s.server.Store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: account.ID,
+		CharacterID:    character.ID,
+		RuntimeKeyHex:  runtimeKeyHex,
+		RawBAPKind:     rawKind,
+		Name:           "debug-generated-sterling-0x954b",
+		Bucket:         "materials",
+		Container:      "backpack",
+		StackCount:     1,
+		SelectedRef: &db.SelectedItemReferenceInput{
+			CharacterID:   character.ID,
+			RuntimeKeyHex: runtimeKeyHex,
+			RawBAPKind:    rawKind,
+			Slot:          itemReceivedSterling954BSelectedSlot,
+			SelectedCount: itemReceivedSterling954BSelectedCount,
+			Meta0:         &meta0,
+			Meta1:         &meta1,
+			Source:        ItemReceivedSterling954B,
+		},
+	})
+	if err != nil {
+		return err
+	}
+	sequence := s.nextResourceSeq(ctx)
+	payload, list, err := BuildItemReceivedBundle(ItemReceivedBundleInput{
+		ParentKeyHex:  account.ParentKeyHex,
+		Sequence:      sequence,
+		RuntimeKeyHex: item.RuntimeKeyHex,
+		RawBAPKind:    rawKind,
+		Marker:        ItemReceivedSterling954B,
+	})
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	resourceContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending generated package-use item received bundle",
+		"session_id", s.id,
+		"generated_context", plain.Context,
+		"bap_id", "0x7b",
+		"context", resourceContext,
+		"sequence", sequence,
+		"runtime_key", item.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", rawKind),
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	completion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
+	return s.enqueueBatch(ctx, []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
+	})
+}
+
+func (s *Session) sendQuestProgressionForGeneratedRequest(ctx context.Context, plain Plaintext, marker string) error {
+	if s.server == nil || s.server.Store == nil {
+		return s.sendGeneratedCompletion(ctx, GeneratedTokenQuestProgression, 1, plain.Context)
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	p0Sequence := s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 0x3)
+	p4Sequence := s.nextResourceSeq(ctx)
+	p0Payload, p0List, err := BuildQuestProgressionCharacterStateBundle(marker, p0Sequence)
+	if err != nil {
+		return err
+	}
+	p4Payload, p4List, err := BuildQuestProgressionBundle(marker, p4Sequence)
+	if err != nil {
+		return err
+	}
+	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, questProgressionInitial975BTo98B4Patch(p4Sequence))
+	if err != nil {
+		return err
+	}
+	p0Context := s.nextAppSeq(ctx)
+	p4Context := s.nextAppSeq(ctx)
+	p0Sum := sha256.Sum256(p0Payload)
+	p4Sum := sha256.Sum256(p4Payload)
+	completion := NewGeneratedStatus(GeneratedTokenQuestProgression, p4Sequence<<4).Marshal()
+	slog.Info("v2 bap sending generated quest progression bundle",
+		"session_id", s.id,
+		"character_id", updated.ID,
+		"generated_context", plain.Context,
+		"marker", normalizeQuestProgressionMarker(marker),
+		"p0_context", p0Context,
+		"p0_sequence", p0Sequence,
+		"p0_child_count", p0List.ChildCount(),
+		"p0_payload_len", len(p0Payload),
+		"p0_payload_sha256", hex.EncodeToString(p0Sum[:]),
+		"p4_context", p4Context,
+		"p4_sequence", p4Sequence,
+		"p4_child_count", p4List.ChildCount(),
+		"p4_payload_len", len(p4Payload),
+		"p4_payload_sha256", hex.EncodeToString(p4Sum[:]))
+	return s.enqueueBatch(ctx, []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, p0Context, p0Payload),
+		outboundEncryptedMessage(MsgResourceList, p4Context, p4Payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
+	})
+}
+
+func (s *Session) sendRahoolDecryptionForGeneratedRequest(ctx context.Context, plain Plaintext, marker string) error {
+	if s.server == nil || s.server.Store == nil {
+		return s.sendGeneratedCompletion(ctx, GeneratedTokenRahoolDecryption, 1, plain.Context)
+	}
+	account, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	sequence := s.nextResourceSeq(ctx)
+	removed, err := s.server.Store.DeleteItemByRuntimeKey(ctx, "60000019d5b19ad0")
+	if err != nil {
+		return err
+	}
+	item, err := s.server.Store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: account.ID,
+		CharacterID:    character.ID,
+		RuntimeKeyHex:  "60000019d5b179f9",
+		RawBAPKind:     0x8149,
+		Name:           "Rahool decrypted item 0x8149",
+		Bucket:         "decoded",
+		Container:      "backpack",
+		StackCount:     1,
+	})
+	if err != nil {
+		return err
+	}
+	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, rahoolDecryptionEngramTo8149Patch(sequence))
+	if err != nil {
+		return err
+	}
+	payload, list, err := BuildRahoolDecryptionBundle(marker, sequence)
+	if err != nil {
+		return err
+	}
+	resourceContext := s.nextAppSeq(ctx)
+	sum := sha256.Sum256(payload)
+	completion := NewGeneratedStatus(GeneratedTokenRahoolDecryption, sequence<<4).Marshal()
+	slog.Info("v2 bap sending generated Rahool decryption bundle",
+		"session_id", s.id,
+		"character_id", updated.ID,
+		"generated_context", plain.Context,
+		"marker", normalizeRahoolDecryptionMarker(marker),
+		"engram_removed", removed,
+		"decoded_runtime_key", item.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", item.RawBAPKind),
+		"context", resourceContext,
+		"sequence", sequence,
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]))
+	return s.enqueueBatch(ctx, []outboundMessage{
+		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
+	})
 }
 
 func (s *Session) equipItemByRuntimeKey(ctx context.Context, runtimeKey uint64) error {
@@ -2002,11 +2359,234 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		default:
 			return fmt.Errorf("unknown template event %q", req.Name)
 		}
+	case "inventory_resource_constructed":
+		var req struct {
+			CharacterID string `json:"character_id"`
+		}
+		if err := json.Unmarshal(event.Payload, &req); err != nil {
+			return err
+		}
+		return s.pushConstructedCharacterInventory(ctx, req.CharacterID)
+	case "item_received_bundle":
+		var req struct {
+			ParentKeyHex           string `json:"parent_key_hex"`
+			RuntimeKeyHex          string `json:"runtime_key_hex"`
+			RawBAPKind             uint16 `json:"raw_bap_kind"`
+			Marker                 string `json:"marker"`
+			Sequence               uint32 `json:"sequence"`
+			SelectedReferenceMode  string `json:"selected_reference_mode"`
+			SelectedReferenceCount uint32 `json:"selected_reference_count"`
+			SelectedSlot           *int   `json:"selected_slot"`
+			GeneratedCompletion    bool   `json:"generated_completion"`
+			GeneratedContext       uint32 `json:"generated_context"`
+		}
+		if err := json.Unmarshal(event.Payload, &req); err != nil {
+			return err
+		}
+		return s.pushItemReceivedBundle(ctx, req)
+	case "quest_progression_bundle":
+		var req struct {
+			Marker              string `json:"marker"`
+			Sequence            uint32 `json:"sequence"`
+			SkipCompanionState  bool   `json:"skip_companion_state"`
+			GeneratedCompletion bool   `json:"generated_completion"`
+			GeneratedContext    uint32 `json:"generated_context"`
+		}
+		if err := json.Unmarshal(event.Payload, &req); err != nil {
+			return err
+		}
+		return s.pushQuestProgressionBundle(ctx, req)
+	case "rahool_decryption_bundle":
+		var req struct {
+			Marker   string `json:"marker"`
+			Sequence uint32 `json:"sequence"`
+		}
+		if err := json.Unmarshal(event.Payload, &req); err != nil {
+			return err
+		}
+		return s.pushRahoolDecryptionBundle(ctx, req.Marker, req.Sequence)
 	case "grant_item", "equip_item", "move_item":
 		return s.pushCharacterInventory(ctx)
 	default:
 		return nil
 	}
+}
+
+func (s *Session) pushQuestProgressionBundle(ctx context.Context, req struct {
+	Marker              string `json:"marker"`
+	Sequence            uint32 `json:"sequence"`
+	SkipCompanionState  bool   `json:"skip_companion_state"`
+	GeneratedCompletion bool   `json:"generated_completion"`
+	GeneratedContext    uint32 `json:"generated_context"`
+}) error {
+	if req.Sequence == 0 {
+		req.Sequence = s.nextResourceSeq(ctx)
+	}
+	payload, list, err := BuildQuestProgressionBundle(req.Marker, req.Sequence)
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	messages := []outboundMessage{}
+	p0Context := uint32(0)
+	p0Sequence := uint32(0)
+	p0ChildCount := 0
+	p0PayloadLen := 0
+	p0PayloadSHA := ""
+	if !req.SkipCompanionState {
+		p0Sequence = s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 0x3)
+		p0Payload, p0List, err := BuildQuestProgressionCharacterStateBundle(req.Marker, p0Sequence)
+		if err != nil {
+			return err
+		}
+		p0Sum := sha256.Sum256(p0Payload)
+		p0Context = s.nextAppSeq(ctx)
+		p0ChildCount = p0List.ChildCount()
+		p0PayloadLen = len(p0Payload)
+		p0PayloadSHA = hex.EncodeToString(p0Sum[:])
+		messages = append(messages, outboundEncryptedMessage(MsgResourceList, p0Context, p0Payload))
+	}
+	sendContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending quest progression bundle sequence",
+		"session_id", s.id,
+		"marker", normalizeQuestProgressionMarker(req.Marker),
+		"skip_companion_state", req.SkipCompanionState,
+		"p0_context", p0Context,
+		"p0_sequence", p0Sequence,
+		"p0_parent_count", func() int {
+			if req.SkipCompanionState {
+				return 0
+			}
+			return 1
+		}(),
+		"p0_child_count", p0ChildCount,
+		"p0_payload_len", p0PayloadLen,
+		"p0_payload_sha256", p0PayloadSHA,
+		"p4_context", sendContext,
+		"p4_sequence", req.Sequence,
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	messages = append(messages, outboundEncryptedMessage(MsgResourceList, sendContext, payload))
+	if req.GeneratedCompletion {
+		generatedContext := req.GeneratedContext
+		if generatedContext == 0 {
+			generatedContext = s.nextAppSeq(ctx)
+		}
+		completionSequence := req.Sequence << 4
+		completion := NewGeneratedStatus(GeneratedTokenQuestProgression, completionSequence).Marshal()
+		completionSum := sha256.Sum256(completion)
+		slog.Info("v2 bap sending quest progression generated completion",
+			"session_id", s.id,
+			"generated_context", generatedContext,
+			"bap_id", "0x0b",
+			"token", "0x0388",
+			"sequence_ref", fmt.Sprintf("0x%x", completionSequence),
+			"payload_len", len(completion),
+			"payload_sha256", hex.EncodeToString(completionSum[:]))
+		messages = append(messages, outboundEncryptedMessage(MsgGeneratedResponse, generatedContext, completion))
+	}
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) pushItemReceivedBundle(ctx context.Context, req struct {
+	ParentKeyHex           string `json:"parent_key_hex"`
+	RuntimeKeyHex          string `json:"runtime_key_hex"`
+	RawBAPKind             uint16 `json:"raw_bap_kind"`
+	Marker                 string `json:"marker"`
+	Sequence               uint32 `json:"sequence"`
+	SelectedReferenceMode  string `json:"selected_reference_mode"`
+	SelectedReferenceCount uint32 `json:"selected_reference_count"`
+	SelectedSlot           *int   `json:"selected_slot"`
+	GeneratedCompletion    bool   `json:"generated_completion"`
+	GeneratedContext       uint32 `json:"generated_context"`
+}) error {
+	if req.Sequence == 0 {
+		req.Sequence = s.nextResourceSeq(ctx)
+	}
+	payload, list, err := BuildItemReceivedBundle(ItemReceivedBundleInput{
+		ParentKeyHex:           req.ParentKeyHex,
+		Sequence:               req.Sequence,
+		RuntimeKeyHex:          req.RuntimeKeyHex,
+		RawBAPKind:             req.RawBAPKind,
+		Marker:                 req.Marker,
+		SelectedReferenceMode:  req.SelectedReferenceMode,
+		SelectedReferenceCount: req.SelectedReferenceCount,
+		SelectedReferenceSlot:  req.SelectedSlot,
+	})
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	sendContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending item received bundle",
+		"session_id", s.id,
+		"marker", normalizeItemReceivedMarker(req.Marker),
+		"selected_reference_mode", normalizeItemReceivedSelectedReferenceMode(req.SelectedReferenceMode),
+		"runtime_key", req.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", req.RawBAPKind),
+		"bap_id", "0x7b",
+		"context", sendContext,
+		"sequence", req.Sequence,
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	messages := []outboundMessage{outboundEncryptedMessage(MsgResourceList, sendContext, payload)}
+	if req.GeneratedCompletion {
+		generatedContext := req.GeneratedContext
+		if generatedContext == 0 {
+			generatedContext = s.nextAppSeq(ctx)
+		}
+		completion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
+		completionSum := sha256.Sum256(completion)
+		slog.Info("v2 bap sending item received generated completion",
+			"session_id", s.id,
+			"generated_context", generatedContext,
+			"bap_id", "0x0b",
+			"token", "0x0192",
+			"payload_len", len(completion),
+			"payload_sha256", hex.EncodeToString(completionSum[:]))
+		messages = append(messages, outboundEncryptedMessage(MsgGeneratedResponse, generatedContext, completion))
+	}
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) pushRahoolDecryptionBundle(ctx context.Context, marker string, sequence uint32) error {
+	if sequence == 0 {
+		sequence = s.nextResourceSeq(ctx)
+	}
+	payload, list, err := BuildRahoolDecryptionBundle(marker, sequence)
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	sendContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending Rahool decryption bundle",
+		"session_id", s.id,
+		"marker", normalizeRahoolDecryptionMarker(marker),
+		"bap_id", "0x7b",
+		"context", sendContext,
+		"sequence", sequence,
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	return s.sendEncrypted(ctx, MsgResourceList, sendContext, payload)
+}
+
+func resourceChildLogSummaries(list ResourceList) []string {
+	var out []string
+	for parentIndex, parent := range list.Parents {
+		for childIndex, child := range parent.Children {
+			out = append(out, fmt.Sprintf("p%d.c%d token=0x%08x key=0x%016x len=%d", parentIndex, childIndex, child.Token, child.Key, len(child.Body)))
+		}
+	}
+	return out
 }
 
 func parseDebugMsgID(value any) (uint16, error) {

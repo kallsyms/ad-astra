@@ -75,6 +75,41 @@ from that dump. Avoid `--scan-tables` during ordinary live probes; it is a
 speculative pointer scanner and can wedge PINE if it touches bad candidate
 addresses.
 
+Summarize decoded BAP packet families across named local-clock windows:
+
+```sh
+python3 tools/summarize_bap_windows.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
+Pass repeated `--window label=HH:MM:SS..HH:MM:SS` arguments to focus on
+specific LOG anchors. The output groups BAP ids, generated `0x0a`/`0x0b`
+tokens, selected-account `0x08`/`0x09` kinds, and `0x7b` resource-list
+children without dumping full selected-account timelines.
+
+Summarize the known June 16 Tower NPC interaction windows in one pass:
+
+```sh
+python3 tools/summarize_tower_npc_timeline.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
+```
+
+This prints the Rahool generated `0x0385` decryption/resource mutation chain
+and the Xander selected-account offer selector/materializer plus generated
+`0x0388` quest-accept chain. Pass repeated `--window
+label=HH:MM:SS..HH:MM:SS` arguments for adjacent Tower NPC windows.
+
+Summarize raw pcap TCP/UDP conversations over the same style of windows:
+
+```sh
+python3 tools/summarize_pcap_windows.py \
+  captures/ps3/traffic/20260616-161919/traffic.pcap
+```
+
+This uses a small stdlib pcap parser so it works even when `tshark` display
+filters are awkward for timestamp slicing. Use it to check whether candidate
+events align with BAP/TCP only, Demonware/world UDP, or peer traffic.
+
 Route game hostnames to a local server:
 
 ```sh
@@ -1748,6 +1783,11 @@ python3 tools/find_inventory_seen_candidates.py \
 
 In the June 16 capture, the three Sterling `0x0192` creations group together
 with zero later key-bearing client hits and three compact-kind incident hits.
+The root-level durable corpus currently reports exactly three `0x0192`
+requests, all in that Sterling window, all 17 bytes long, all keyless package
+opens. Use `tools/diff_bap_capture.py exchange --token 0x0192 --scan-keys` to
+print the decoded request fields (`package_key=0`, tail bytes), p4 admission
+children, and generated-completion sequence refs for those exchanges.
 With `--length 0 --kind-max 0xffff`, the June 16 scan widens from 22 to 38
 selected runtime rows, mostly adding quest/progression rows, and the durable
 corpus widens from 24 to 41 rows. The key-bearing result is unchanged:
@@ -2350,6 +2390,7 @@ from the YAML file's directory. Supported step forms include:
 ```yaml
 steps:
   - wait_image: {image: reference.png, threshold: 0.93, timeout: 60}
+  - wait_not_image: {image: reference.png, threshold: 0.93, timeout: 10}
   - move_cursor: {x: 842, y: 390, tolerance: 25}
   - assert_text: {contains: "Create New Guardian", timeout: 10}
   - press: cross
@@ -2360,6 +2401,8 @@ steps:
 
 `wait_image` captures into a temporary file once per polling interval and
 compares against the reference with a downsampled Pillow similarity score.
+`wait_not_image` uses the same comparison but succeeds once the best reference
+similarity falls below the threshold.
 `assert_text` uses `tesseract` from `PATH` for OCR when that step is present.
 Polling screenshots are not retained. Passing `--output-dir` writes one review
 PNG after each completed step, a failure PNG for a failed step, and
@@ -2490,14 +2533,19 @@ python3 tools/diff_bap_capture.py compare --limit 30 \
   /tmp/d1-capture-decrypt/20260528-234941/decrypted_bap.jsonl
 python3 tools/diff_bap_capture.py exchange --token 0x0193 --scan-keys \
   captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl
+python3 tools/diff_bap_capture.py exchange --token 0x0192 --scan-keys \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
 python3 tools/diff_bap_capture.py exchange --token 0x01f8 \
   /tmp/d1-capture-decrypt/20260529-001245/decrypted_bap.jsonl
 ```
 
 This tool normalizes away obvious context/sequence noise and is meant for
-differential analysis, not protocol implementation. `compare` includes
-selected-account `0x08`/`0x09` rows by default because they control the current
-Tower activity branch; pass `--exclude-selected-account` only for older
+differential analysis, not protocol implementation. The `exchange` view now
+prints decoded `0x0192` package keys/tails, known `0x0385` and `0x0388`
+markers, and explicit generated-completion sequence references. `compare`
+includes selected-account `0x08`/`0x09` rows by default because they control
+the current Tower activity branch; pass `--exclude-selected-account` only for
+older
 resource-row-focused comparisons. Pass `--strict-payloads` when same-id/same-len
 protobuf-like packets such as `0x2a`, `0x2b`, or `0xab` might differ in body
 content.

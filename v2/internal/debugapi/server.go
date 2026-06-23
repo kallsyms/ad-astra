@@ -2,10 +2,13 @@ package debugapi
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/kallsyms/d1-server/v2/internal/bap"
@@ -28,6 +31,131 @@ type eventRequest struct {
 	Payload   json.RawMessage `json:"payload"`
 }
 
+type cutscenePlayRequest struct {
+	Cutscene  string `json:"cutscene"`
+	SessionID string `json:"session_id"`
+	DryRun    bool   `json:"dry_run"`
+}
+
+type itemReceivedRequest struct {
+	CharacterID                  string              `json:"character_id"`
+	OwnerAccountID               string              `json:"owner_account_id"`
+	RuntimeKeyHex                string              `json:"runtime_key_hex"`
+	PublicHash                   int64               `json:"public_hash"`
+	RawBAPKind                   debugUint16Param    `json:"raw_bap_kind"`
+	CompactItemKind              debugUint16Param    `json:"compact_item_kind"`
+	Name                         string              `json:"name"`
+	Bucket                       string              `json:"bucket"`
+	Container                    string              `json:"container"`
+	PowerLevel                   int                 `json:"power_level"`
+	Quantity                     int                 `json:"quantity"`
+	StackCount                   int                 `json:"stack_count"`
+	Locked                       bool                `json:"locked"`
+	Plugs                        []db.GrantPlugInput `json:"plugs"`
+	Marker                       string              `json:"marker"`
+	Sequence                     debugUint32Param    `json:"sequence"`
+	SelectedReferenceMode        string              `json:"selected_reference_mode"`
+	SelectedReferenceCount       debugUint32Param    `json:"selected_reference_count"`
+	SelectedSlot                 *int                `json:"selected_slot"`
+	DispatchGeneratedCompletion  bool                `json:"dispatch_generated_completion"`
+	GeneratedContext             debugUint32Param    `json:"generated_context"`
+	SessionID                    string              `json:"session_id"`
+	DryRun                       bool                `json:"dry_run"`
+	DispatchConstructedInventory bool                `json:"dispatch_constructed_inventory"`
+}
+
+type lastDestinationRequest struct {
+	CharacterID     string `json:"character_id"`
+	Destination     string `json:"destination"`
+	OrbitBackground string `json:"orbit_background"`
+	DryRun          bool   `json:"dry_run"`
+}
+
+type questProgressionRequest struct {
+	CharacterID                 string           `json:"character_id"`
+	Quest                       string           `json:"quest"`
+	Marker                      string           `json:"marker"`
+	Step                        string           `json:"step"`
+	Sequence                    debugUint32Param `json:"sequence"`
+	SkipCompanionState          bool             `json:"skip_companion_state"`
+	DispatchGeneratedCompletion bool             `json:"dispatch_generated_completion"`
+	GeneratedContext            debugUint32Param `json:"generated_context"`
+	SessionID                   string           `json:"session_id"`
+	DryRun                      bool             `json:"dry_run"`
+}
+
+type rahoolDecryptRequest struct {
+	CharacterID            string           `json:"character_id"`
+	EngramRuntimeKeyHex    string           `json:"engram_runtime_key_hex"`
+	DecryptedRuntimeKeyHex string           `json:"decrypted_runtime_key_hex"`
+	DecryptedRawBAPKind    debugUint16Param `json:"decrypted_raw_bap_kind"`
+	RawBAPKind             debugUint16Param `json:"raw_bap_kind"`
+	PublicHash             int64            `json:"public_hash"`
+	Name                   string           `json:"name"`
+	Bucket                 string           `json:"bucket"`
+	Container              string           `json:"container"`
+	StackCount             int              `json:"stack_count"`
+	Marker                 string           `json:"marker"`
+	Sequence               debugUint32Param `json:"sequence"`
+	SessionID              string           `json:"session_id"`
+	DryRun                 bool             `json:"dry_run"`
+}
+
+type debugUint16Param struct {
+	Value uint16
+	Set   bool
+}
+
+type debugUint32Param struct {
+	Value uint32
+	Set   bool
+}
+
+func (p *debugUint16Param) UnmarshalJSON(raw []byte) error {
+	parsed, set, err := parseDebugUintParam(raw, 16)
+	if err != nil || !set {
+		return err
+	}
+	p.Value = uint16(parsed)
+	p.Set = true
+	return nil
+}
+
+func (p *debugUint32Param) UnmarshalJSON(raw []byte) error {
+	parsed, set, err := parseDebugUintParam(raw, 32)
+	if err != nil || !set {
+		return err
+	}
+	p.Value = uint32(parsed)
+	p.Set = true
+	return nil
+}
+
+func parseDebugUintParam(raw []byte, bitSize int) (uint64, bool, error) {
+	text := strings.TrimSpace(string(raw))
+	if text == "" || text == "null" {
+		return 0, false, nil
+	}
+	var parsed uint64
+	var err error
+	if strings.HasPrefix(text, `"`) {
+		var value string
+		if err := json.Unmarshal(raw, &value); err != nil {
+			return 0, false, err
+		}
+		if strings.TrimSpace(value) == "" {
+			return 0, false, nil
+		}
+		parsed, err = parseFlexibleUint(value, bitSize)
+	} else {
+		parsed, err = strconv.ParseUint(text, 10, bitSize)
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	return parsed, true, nil
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimSuffix(r.URL.Path, "/")
 	switch {
@@ -43,6 +171,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleItems(w, r)
 	case r.Method == http.MethodPost && path == "/debug/events":
 		s.handleEvent(w, r)
+	case r.Method == http.MethodPost && path == "/debug/cutscene_play":
+		s.handleCutscenePlay(w, r)
+	case r.Method == http.MethodPost && path == "/debug/item_received":
+		s.handleItemReceived(w, r)
+	case r.Method == http.MethodPost && path == "/debug/last_destination":
+		s.handleLastDestination(w, r)
+	case r.Method == http.MethodPost && path == "/debug/quest_progression":
+		s.handleQuestProgression(w, r)
+	case r.Method == http.MethodPost && path == "/debug/rahool_decrypt":
+		s.handleRahoolDecrypt(w, r)
 	default:
 		http.NotFound(w, r)
 	}
@@ -117,6 +255,1176 @@ func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.writeJSON(w, http.StatusAccepted, map[string]any{"id": eventID, "status": status, "result": result})
+}
+
+func (s *Server) handleCutscenePlay(w http.ResponseWriter, r *http.Request) {
+	var req cutscenePlayRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	cutscene := strings.TrimSpace(req.Cutscene)
+	if cutscene == "" {
+		cutscene = "moon_fly_in"
+	}
+	result := unsupportedCutscenePlan(cutscene)
+	result["dry_run"] = req.DryRun
+	result["session_id"] = strings.TrimSpace(req.SessionID)
+	result["packets"] = []any{}
+	result["state_mutations"] = []any{}
+	slog.Info("debug cutscene_play unsupported",
+		"cutscene", cutscene,
+		"dry_run", req.DryRun,
+		"reason", result["reason"])
+	s.writeJSON(w, http.StatusUnprocessableEntity, result)
+}
+
+func unsupportedCutscenePlan(cutscene string) map[string]any {
+	return map[string]any{
+		"status":    "unsupported",
+		"supported": false,
+		"cutscene":  cutscene,
+		"reason": "standalone cutscene-time packet injection was live-tested and did not start a fly-in or arbitrary cutscene; " +
+			"current evidence points to Director/activity launch state, not a dedicated server play-cutscene packet",
+		"evidence": []string{
+			"notes/quests-cutscenes-inventory-npc-deliverables.md: packet-only Moon cutscene negative on Tower baseline",
+			"progress_logs/2026-06-18-cutscene-launch-correlation.md: cutscene-packet-only-towerbase-20260618",
+			"captures/ps3/traffic/20260616-161919 LOG 17:18:54 launch / 17:19:25 cutscene",
+			"captures/ps3/traffic/20260616-172247 LOG 17:24:37 launch / 17:25:10 cutscene",
+		},
+		"required_state": []string{
+			"Moon Director subtype-4 request selection tuple",
+			"matching 0x2a/0x2b launch response cluster",
+			"0x10/0x11 activity handoff",
+			"activity selected-account setup/state stream for the Moon activity",
+		},
+	}
+}
+
+func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
+	var req itemReceivedRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	itemInput, parentKeyHex, err := s.prepareItemReceivedInput(r.Context(), req)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	marker := strings.TrimSpace(req.Marker)
+	if marker == "" {
+		marker = bap.ItemReceivedSterling954B
+	}
+	marker = bap.NormalizeItemReceivedMarker(marker)
+	sequence := uint32(0x18b)
+	if req.Sequence.Set {
+		sequence = req.Sequence.Value
+	}
+	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, sequence)
+	selectedReferenceInput := itemReceivedSelectedReferenceInput(itemInput, marker, req)
+	itemInput.SelectedRef = &selectedReferenceInput
+	bundleInput := itemReceivedBundleInput(parentKeyHex, itemInput, marker, sequence, req)
+	packetPlan, err := itemReceivedPacketPlan(bundleInput)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if req.DispatchGeneratedCompletion {
+		packetPlan["generated_completion"] = map[string]any{
+			"transport":                 "bap",
+			"packet_id":                 "0x0b",
+			"context":                   debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
+			"token":                     "0x0192",
+			"payload_hex":               "00c801921800000000",
+			"captured_request_required": true,
+			"experimental_out_of_band":  true,
+		}
+	}
+	if !req.DryRun && !req.Sequence.Set {
+		markItemReceivedPacketPlanLiveAllocated(packetPlan, sequence)
+	}
+	result := map[string]any{
+		"status":           "dry_run",
+		"dry_run":          req.DryRun,
+		"marker":           marker,
+		"sequence":         debugItemReceivedResponseSequenceValue(req.DryRun, req.Sequence.Set, sequence),
+		"packet_plan":      packetPlan,
+		"state_mutations":  []any{itemReceivedStateMutation(itemInput), itemReceivedSelectedReferenceStateMutation(selectedReferenceInput)},
+		"known_incomplete": itemReceivedKnownIncomplete(),
+		"dispatch": map[string]any{
+			"requested": req.DispatchConstructedInventory,
+			"sent":      false,
+			"sequence":  dispatchSequenceValue,
+			"generated_completion": map[string]any{
+				"requested": req.DispatchGeneratedCompletion,
+				"context":   debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
+				"token":     "0x0192",
+				"payload":   "00c801921800000000",
+			},
+		},
+	}
+	if req.DryRun {
+		slog.Info("debug item_received dry-run",
+			"character_id", itemInput.CharacterID,
+			"runtime_key", itemInput.RuntimeKeyHex,
+			"raw_bap_kind", fmt.Sprintf("0x%04x", itemInput.RawBAPKind),
+			"packet_id", "0x7b",
+			"child_tokens", "0xeb4b8439,0x0eb6ac38",
+			"payload_len", packetPlan["payload_len"],
+			"payload_sha256", packetPlan["payload_sha256"])
+		s.writeJSON(w, http.StatusOK, result)
+		return
+	}
+	item, err := s.Store.GrantItem(r.Context(), itemInput)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	result["status"] = "persisted"
+	result["item"] = item
+	if selectedReference, err := s.Store.SelectedItemReference(r.Context(), itemInput.CharacterID, itemInput.RuntimeKeyHex); err == nil {
+		result["selected_reference"] = selectedReference
+	}
+	if req.DispatchConstructedInventory {
+		dispatchSequence := uint32(0)
+		if req.Sequence.Set {
+			dispatchSequence = sequence
+		}
+		payload := map[string]any{
+			"parent_key_hex":           parentKeyHex,
+			"runtime_key_hex":          itemInput.RuntimeKeyHex,
+			"raw_bap_kind":             itemInput.RawBAPKind,
+			"marker":                   marker,
+			"sequence":                 dispatchSequence,
+			"selected_reference_mode":  bundleInput.SelectedReferenceMode,
+			"selected_reference_count": bundleInput.SelectedReferenceCount,
+			"generated_completion":     req.DispatchGeneratedCompletion,
+		}
+		if req.GeneratedContext.Set {
+			payload["generated_context"] = req.GeneratedContext.Value
+		}
+		if bundleInput.SelectedReferenceSlot != nil {
+			payload["selected_slot"] = *bundleInput.SelectedReferenceSlot
+		}
+		dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "item_received_bundle", req.SessionID, payload)
+		dispatch["sequence"] = dispatchSequenceValue
+		result["dispatch"] = dispatch
+		if err != nil {
+			result["status"] = "persisted_dispatch_failed"
+			result["error"] = err.Error()
+			s.writeJSON(w, http.StatusAccepted, result)
+			return
+		}
+	}
+	slog.Info("debug item_received persisted",
+		"character_id", itemInput.CharacterID,
+		"runtime_key", itemInput.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", itemInput.RawBAPKind),
+		"bucket", itemInput.Bucket,
+		"container", itemInput.Container,
+		"dispatch_constructed_inventory", req.DispatchConstructedInventory,
+		"packet_id", "0x7b",
+		"child_tokens", "0xeb4b8439,0x0eb6ac38",
+		"payload_len", packetPlan["payload_len"],
+		"payload_sha256", packetPlan["payload_sha256"])
+	s.writeJSON(w, http.StatusAccepted, result)
+}
+
+func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedRequest) (db.GrantItemInput, string, error) {
+	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
+	if err != nil {
+		return db.GrantItemInput{}, "", err
+	}
+	character := selectedCharacter
+	if strings.TrimSpace(req.CharacterID) != "" {
+		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
+		if err != nil {
+			return db.GrantItemInput{}, "", err
+		}
+	}
+	rawKind, err := req.itemKind()
+	if err != nil {
+		return db.GrantItemInput{}, "", err
+	}
+	runtimeKeyHex, err := normalizeRuntimeKeyHex(req.RuntimeKeyHex)
+	if err != nil {
+		return db.GrantItemInput{}, "", err
+	}
+	if runtimeKeyHex == "" {
+		runtimeKeyHex, err = s.Store.NextItemRuntimeKey(ctx)
+		if err != nil {
+			return db.GrantItemInput{}, "", err
+		}
+	}
+	ownerAccountID := strings.TrimSpace(req.OwnerAccountID)
+	if ownerAccountID == "" {
+		ownerAccountID = character.AccountID
+	}
+	if ownerAccountID == "" {
+		ownerAccountID = selectedAccount.ID
+	}
+	bucket := strings.TrimSpace(req.Bucket)
+	if bucket == "" {
+		bucket = "primary"
+	}
+	container := strings.TrimSpace(req.Container)
+	if container == "" {
+		container = "backpack"
+	}
+	stackCount := req.StackCount
+	if stackCount == 0 {
+		stackCount = req.Quantity
+	}
+	if stackCount == 0 {
+		stackCount = 1
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		name = fmt.Sprintf("debug-item-0x%04x", rawKind)
+	}
+	parentKeyHex := selectedAccount.ParentKeyHex
+	if character.AccountID != "" && character.AccountID != selectedAccount.ID {
+		if account, err := s.Store.Account(ctx, character.AccountID); err == nil && account.ParentKeyHex != "" {
+			parentKeyHex = account.ParentKeyHex
+		}
+	}
+	return db.GrantItemInput{
+		OwnerAccountID: ownerAccountID,
+		CharacterID:    character.ID,
+		RuntimeKeyHex:  runtimeKeyHex,
+		PublicHash:     req.PublicHash,
+		RawBAPKind:     int(rawKind),
+		Name:           name,
+		Bucket:         bucket,
+		Container:      container,
+		PowerLevel:     req.PowerLevel,
+		StackCount:     stackCount,
+		Locked:         req.Locked,
+		Plugs:          req.Plugs,
+	}, parentKeyHex, nil
+}
+
+func (r itemReceivedRequest) itemKind() (uint16, error) {
+	if r.CompactItemKind.Set && r.RawBAPKind.Set && r.CompactItemKind.Value != r.RawBAPKind.Value {
+		return 0, fmt.Errorf("compact_item_kind 0x%04x does not match raw_bap_kind 0x%04x", r.CompactItemKind.Value, r.RawBAPKind.Value)
+	}
+	if r.CompactItemKind.Set {
+		return r.CompactItemKind.Value, nil
+	}
+	if r.RawBAPKind.Set {
+		return r.RawBAPKind.Value, nil
+	}
+	return 0, fmt.Errorf("compact_item_kind or raw_bap_kind is required")
+}
+
+func itemReceivedBundleInput(parentKeyHex string, item db.GrantItemInput, marker string, sequence uint32, req itemReceivedRequest) bap.ItemReceivedBundleInput {
+	input := bap.ItemReceivedBundleInput{
+		ParentKeyHex:          parentKeyHex,
+		Sequence:              sequence,
+		RuntimeKeyHex:         item.RuntimeKeyHex,
+		RawBAPKind:            uint16(item.RawBAPKind),
+		Marker:                marker,
+		SelectedReferenceMode: req.SelectedReferenceMode,
+		SelectedReferenceSlot: req.SelectedSlot,
+	}
+	if req.SelectedReferenceCount.Set {
+		input.SelectedReferenceCount = req.SelectedReferenceCount.Value
+	}
+	return input
+}
+
+func itemReceivedSelectedReferenceInput(item db.GrantItemInput, marker string, req itemReceivedRequest) db.SelectedItemReferenceInput {
+	selectedSlot := 59
+	if req.SelectedSlot != nil {
+		selectedSlot = *req.SelectedSlot
+	}
+	selectedCount := 112
+	if req.SelectedReferenceCount.Set {
+		selectedCount = int(req.SelectedReferenceCount.Value)
+	}
+	meta0 := 1
+	meta1 := 109
+	return db.SelectedItemReferenceInput{
+		CharacterID:   item.CharacterID,
+		RuntimeKeyHex: item.RuntimeKeyHex,
+		RawBAPKind:    item.RawBAPKind,
+		Slot:          selectedSlot,
+		SelectedCount: selectedCount,
+		Meta0:         &meta0,
+		Meta1:         &meta1,
+		Source:        marker,
+	}
+}
+
+func itemReceivedPacketPlan(input bap.ItemReceivedBundleInput) (map[string]any, error) {
+	payload, list, err := bap.BuildItemReceivedBundle(input)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(payload)
+	selectedMode := bap.NormalizeItemReceivedSelectedReferenceMode(input.SelectedReferenceMode)
+	selectedSlot := 59
+	if input.SelectedReferenceSlot != nil {
+		selectedSlot = *input.SelectedReferenceSlot
+	}
+	selectedCount := input.SelectedReferenceCount
+	if selectedCount == 0 {
+		selectedCount = 112
+	}
+	selectedBodyLen := 0
+	runtimeBodyLen := 0
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			switch child.Token {
+			case bap.BAP7BTokenSelectedActivity:
+				selectedBodyLen = len(child.Body)
+			case bap.BAP7BTokenRuntimeItem:
+				runtimeBodyLen = len(child.Body)
+			}
+		}
+	}
+	return map[string]any{
+		"transport":                 "bap",
+		"packet_id":                 "0x7b",
+		"context":                   2,
+		"sequence":                  fmt.Sprintf("0x%x", input.Sequence),
+		"constructed":               true,
+		"uses_runtime_capture_file": false,
+		"embedded_fixture":          true,
+		"marker":                    input.Marker,
+		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=85773",
+		"selected_reference_mode":   selectedMode,
+		"payload_len":               len(payload),
+		"payload_sha256":            hex.EncodeToString(sum[:]),
+		"parent_count":              list.ParentCount(),
+		"child_count":               list.ChildCount(),
+		"parents": []any{map[string]any{
+			"type":         4,
+			"key":          input.ParentKeyHex,
+			"sequence":     fmt.Sprintf("0x%x", input.Sequence),
+			"flags":        0,
+			"child_count":  2,
+			"child_tokens": []string{"0xeb4b8439", "0x0eb6ac38"},
+			"children": []any{map[string]any{
+				"token":             "0xeb4b8439",
+				"key":               "0x200000000ef35ec8",
+				"body_len":          selectedBodyLen,
+				"selected_slot":     selectedSlot,
+				"selected_count":    selectedCount,
+				"selected_metadata": "1,109,-",
+				"raw_bap_kind":      fmt.Sprintf("0x%04x", input.RawBAPKind),
+				"runtime_key_hex":   input.RuntimeKeyHex,
+			}, map[string]any{
+				"token":        "0x0eb6ac38",
+				"key":          input.RuntimeKeyHex,
+				"body_len":     runtimeBodyLen,
+				"raw_bap_kind": fmt.Sprintf("0x%04x", input.RawBAPKind),
+			}},
+		}},
+	}, nil
+}
+
+func itemReceivedStateMutation(item db.GrantItemInput) map[string]any {
+	return map[string]any{
+		"action":           "grant_item",
+		"owner_account_id": item.OwnerAccountID,
+		"character_id":     item.CharacterID,
+		"runtime_key_hex":  item.RuntimeKeyHex,
+		"public_hash":      item.PublicHash,
+		"raw_bap_kind":     fmt.Sprintf("0x%04x", item.RawBAPKind),
+		"name":             item.Name,
+		"bucket":           item.Bucket,
+		"container":        item.Container,
+		"power_level":      item.PowerLevel,
+		"stack_count":      item.StackCount,
+		"locked":           item.Locked,
+	}
+}
+
+func itemReceivedSelectedReferenceStateMutation(ref db.SelectedItemReferenceInput) map[string]any {
+	mutation := map[string]any{
+		"action":          "upsert_selected_item_reference",
+		"character_id":    ref.CharacterID,
+		"runtime_key_hex": ref.RuntimeKeyHex,
+		"raw_bap_kind":    fmt.Sprintf("0x%04x", ref.RawBAPKind),
+		"slot":            ref.Slot,
+		"selected_count":  ref.SelectedCount,
+		"source":          ref.Source,
+	}
+	if ref.Meta0 != nil {
+		mutation["meta0"] = *ref.Meta0
+	}
+	if ref.Meta1 != nil {
+		mutation["meta1"] = *ref.Meta1
+	}
+	if ref.Meta2 != nil {
+		mutation["meta2"] = *ref.Meta2
+	}
+	return mutation
+}
+
+func itemReceivedKnownIncomplete() []string {
+	return []string{
+		"typed_sparse selected-reference construction is available for comparison but is not live-accepted yet",
+		"captured generated-completion cadence is available as an opt-in experiment, but the real retail sequence is tied to an in-flight client 0x0192 request context",
+		"acquisition/history counters are not modeled independently in the DB because no separate counter row has been proven yet",
+		"notification-only behavior without inventory admission has not been separated from the accepted resource bundle",
+	}
+}
+
+func markItemReceivedPacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {
+	templatePayloadSHA, _ := packetPlan["payload_sha256"].(string)
+	packetPlan["sequence"] = "live_next_resource_sequence"
+	packetPlan["payload_sha256"] = "depends_on_live_resource_sequence"
+	packetPlan["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
+	packetPlan["template_payload_sha256"] = templatePayloadSHA
+	if parents, ok := packetPlan["parents"].([]any); ok && len(parents) > 0 {
+		if parent, ok := parents[0].(map[string]any); ok {
+			parent["sequence"] = "live_next_resource_sequence"
+			parent["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
+		}
+	}
+}
+
+func debugItemReceivedResponseSequenceValue(dryRun bool, explicit bool, sequence uint32) any {
+	if dryRun || explicit {
+		return sequence
+	}
+	return "live_next_resource_sequence"
+}
+
+func (s *Server) dispatchAndRecordDebugEvent(ctx context.Context, eventType, sessionID string, payload any) (map[string]any, error) {
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return nil, err
+	}
+	eventID, err := s.Store.InsertDebugEvent(ctx, eventType, sessionID, string(raw))
+	if err != nil {
+		return nil, err
+	}
+	result := map[string]any{
+		"requested": true,
+		"sent":      false,
+		"event_id":  eventID,
+		"type":      eventType,
+	}
+	status := "sent"
+	if s.Dispatcher == nil {
+		result["sessions"] = 0
+	} else {
+		dispatchResult, err := s.Dispatcher.DispatchDebugEvent(ctx, bap.DebugEvent{
+			ID:        eventID,
+			Type:      eventType,
+			SessionID: sessionID,
+			Payload:   raw,
+		})
+		if err != nil {
+			status = "failed"
+			result["error"] = err.Error()
+		} else {
+			result["sent"] = true
+			for key, value := range dispatchResult {
+				result[key] = value
+			}
+		}
+	}
+	resultJSON, _ := json.Marshal(result)
+	if markErr := s.Store.MarkDebugEvent(ctx, eventID, status, string(resultJSON)); markErr != nil {
+		slog.Warn("failed to update debug event", "event_id", eventID, "err", markErr)
+	}
+	if errText, ok := result["error"].(string); ok && errText != "" {
+		return result, fmt.Errorf("%s", errText)
+	}
+	return result, nil
+}
+
+func normalizeRuntimeKeyHex(value string) (string, error) {
+	text := strings.TrimSpace(strings.ToLower(value))
+	if text == "" {
+		return "", nil
+	}
+	text = strings.TrimPrefix(text, "0x")
+	parsed, err := strconv.ParseUint(text, 16, 64)
+	if err != nil {
+		return "", fmt.Errorf("runtime_key_hex: %w", err)
+	}
+	return fmt.Sprintf("%016x", parsed), nil
+}
+
+func parseFlexibleUint(value string, bitSize int) (uint64, error) {
+	text := strings.TrimSpace(strings.ToLower(value))
+	if text == "" {
+		return 0, fmt.Errorf("empty integer")
+	}
+	if strings.HasPrefix(text, "0x") {
+		return strconv.ParseUint(text, 0, bitSize)
+	}
+	base := 10
+	if strings.ContainsAny(text, "abcdef") {
+		base = 16
+	}
+	return strconv.ParseUint(text, base, bitSize)
+}
+
+func debugDispatchSequenceValue(explicit bool, sequence uint32) any {
+	if explicit {
+		return sequence
+	}
+	return "live_next_resource_sequence"
+}
+
+func debugDispatchContextValue(explicit bool, context uint32) any {
+	if explicit {
+		return context
+	}
+	return "live_next_app_context"
+}
+
+func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
+	var req lastDestinationRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	character, destination, patch, err := s.prepareLastDestination(r.Context(), req)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	liveProven := lastDestinationLiveVerified(destination)
+	result := map[string]any{
+		"status":                       "dry_run",
+		"dry_run":                      req.DryRun,
+		"character_id":                 character.ID,
+		"destination":                  destination,
+		"live_orbit_background_proven": liveProven,
+		"state_mutations": []any{map[string]any{
+			"action":       "update_character_progression",
+			"character_id": character.ID,
+			"patch":        patch,
+		}},
+		"packets":        []any{},
+		"evidence":       lastDestinationEvidence(),
+		"projection":     lastDestinationProjection(destination),
+		"required_state": lastDestinationRequiredState(),
+		"reason":         lastDestinationReason(destination),
+	}
+	if req.DryRun {
+		slog.Info("debug last_destination dry-run",
+			"character_id", character.ID,
+			"destination", destination)
+		s.writeJSON(w, http.StatusOK, result)
+		return
+	}
+	updated, err := s.Store.UpdateCharacterProgression(r.Context(), character.ID, patch)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	if liveProven {
+		result["status"] = "persisted_projected_live_verified"
+	} else {
+		result["status"] = "persisted_unverified_live_effect"
+	}
+	result["character"] = updated
+	slog.Info("debug last_destination persisted",
+		"character_id", character.ID,
+		"destination", destination)
+	s.writeJSON(w, http.StatusAccepted, result)
+}
+
+func (s *Server) prepareLastDestination(ctx context.Context, req lastDestinationRequest) (db.Character, string, map[string]any, error) {
+	var character db.Character
+	var err error
+	if strings.TrimSpace(req.CharacterID) == "" {
+		_, character, err = s.Store.SelectedAccount(ctx)
+	} else {
+		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
+	}
+	if err != nil {
+		return db.Character{}, "", nil, err
+	}
+	destination := normalizeDestinationName(req.Destination)
+	if destination == "" {
+		destination = normalizeDestinationName(req.OrbitBackground)
+	}
+	if destination == "" {
+		return db.Character{}, "", nil, fmt.Errorf("destination or orbit_background is required")
+	}
+	patch := map[string]any{
+		"last_destination":           destination,
+		"orbit_background":           destination,
+		"last_destination_debug_set": true,
+	}
+	return character, destination, patch, nil
+}
+
+func normalizeDestinationName(value string) string {
+	text := strings.ToLower(strings.TrimSpace(value))
+	text = strings.ReplaceAll(text, " ", "_")
+	text = strings.ReplaceAll(text, "-", "_")
+	switch text {
+	case "", "none", "null":
+		return ""
+	case "luna", "the_moon":
+		return "moon"
+	case "earth", "old_russia", "cosmodrome":
+		return "earth"
+	case "tower":
+		return "tower"
+	default:
+		return text
+	}
+}
+
+func lastDestinationEvidence() []string {
+	return []string{
+		"captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl frame_order=153: Moon-unlocked selected-character inventory fixture",
+		"notes/v2-debug-api-tower-items-spawns-deliverables.md: full Moon selected-inventory replacement is the positive control; Moon items-only and summary-only probes were negative",
+		".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/: live v2 relog projected the Moon fixture and showed the Moon orbit backdrop",
+	}
+}
+
+func lastDestinationRequiredState() []string {
+	return []string{
+		"coherent init-time selected-character inventory 0x7b snapshot",
+		"0xeb4b8439 selected-character body consistent with target destination/backdrop",
+		"matching destination/progression runtime item rows and selected references",
+		"live relog verification that the projected selected-inventory snapshot changes orbit background",
+	}
+}
+
+func lastDestinationLiveVerified(destination string) bool {
+	return destination == "moon"
+}
+
+func lastDestinationProjection(destination string) map[string]any {
+	if destination != "moon" {
+		return map[string]any{
+			"applies_on": "next character inventory projection",
+			"status":     "unverified_destination",
+		}
+	}
+	return map[string]any{
+		"applies_on":    "next character inventory projection",
+		"fixture":       bap.ResourceFixtureMoonUnlockedInventory,
+		"source":        "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl",
+		"frame_order":   153,
+		"payload_len":   28184,
+		"live_verified": true,
+		"run_dir":       ".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/",
+	}
+}
+
+func lastDestinationReason(destination string) string {
+	if destination == "moon" {
+		return "the persisted Moon destination is consumed during the next selected-character inventory projection; " +
+			"v2 sends the coherent Moon-unlocked selected-inventory 0x7b snapshot, which is live-verified to repaint orbit"
+	}
+	return "only Moon has a live-verified selected-inventory projection; this destination is persisted for future projection work"
+}
+
+func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) {
+	var req questProgressionRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	character, marker, sequence, patch, err := s.prepareQuestProgression(r.Context(), req)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	includeCompanionState := !req.SkipCompanionState
+	packetPlan, err := questProgressionPacketPlan(marker, sequence, includeCompanionState)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if !req.DryRun && !req.Sequence.Set {
+		templatePayloadSHA, _ := packetPlan["payload_sha256"].(string)
+		packetPlan["sequence"] = "live_next_resource_sequence"
+		packetPlan["payload_sha256"] = "depends_on_live_resource_sequence"
+		packetPlan["template_sequence"] = fmt.Sprintf("0x%x", sequence)
+		packetPlan["template_payload_sha256"] = templatePayloadSHA
+		if debugState, ok := patch["quest_progression_debug"].(map[string]any); ok {
+			debugState["p4_sequence"] = "live_next_resource_sequence"
+		}
+	}
+	if req.DispatchGeneratedCompletion {
+		completion := bap.NewGeneratedStatus(bap.GeneratedTokenQuestProgression, sequence<<4).Marshal()
+		completionSum := sha256.Sum256(completion)
+		packetPlan["generated_completion"] = map[string]any{
+			"packet_id":      "0x0b",
+			"token":          "0x0388",
+			"sequence_ref":   fmt.Sprintf("0x%x", sequence<<4),
+			"context":        debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
+			"payload_hex":    hex.EncodeToString(completion),
+			"payload_len":    len(completion),
+			"payload_sha256": hex.EncodeToString(completionSum[:]),
+			"experimental":   true,
+		}
+	}
+	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, sequence)
+	result := map[string]any{
+		"status":       "dry_run",
+		"dry_run":      req.DryRun,
+		"character_id": character.ID,
+		"marker":       marker,
+		"sequence":     debugQuestResponseSequenceValue(req.DryRun, req.Sequence.Set, sequence),
+		"packet_plan":  packetPlan,
+		"state_mutations": []any{map[string]any{
+			"action":       "update_character_progression",
+			"character_id": character.ID,
+			"patch":        patch,
+		}},
+		"dispatch": map[string]any{
+			"requested":                    !req.DryRun,
+			"sent":                         false,
+			"sequence":                     dispatchSequenceValue,
+			"generated_completion":         req.DispatchGeneratedCompletion,
+			"generated_context":            debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value),
+			"generated_completion_warning": "experimental out-of-band completion; live endpoint acceptance is not proven",
+			"companion_state": map[string]any{
+				"included": includeCompanionState,
+				"warning":  "set skip_companion_state=true to reproduce the live-proven p4-only orbit push path",
+			},
+		},
+	}
+	if req.DryRun {
+		slog.Info("debug quest_progression dry-run",
+			"character_id", character.ID,
+			"marker", marker,
+			"sequence", sequence)
+		s.writeJSON(w, http.StatusOK, result)
+		return
+	}
+	updated, err := s.Store.UpdateCharacterProgression(r.Context(), character.ID, patch)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	dispatchSequence := uint32(0)
+	if req.Sequence.Set {
+		dispatchSequence = sequence
+	}
+	eventPayload := map[string]any{
+		"marker":               marker,
+		"sequence":             dispatchSequence,
+		"skip_companion_state": req.SkipCompanionState,
+		"generated_completion": req.DispatchGeneratedCompletion,
+	}
+	if req.GeneratedContext.Set {
+		eventPayload["generated_context"] = req.GeneratedContext.Value
+	}
+	dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "quest_progression_bundle", req.SessionID, eventPayload)
+	dispatch["generated_completion"] = req.DispatchGeneratedCompletion
+	dispatch["generated_context"] = debugDispatchContextValue(req.GeneratedContext.Set, req.GeneratedContext.Value)
+	dispatch["sequence"] = dispatchSequenceValue
+	dispatch["companion_state"] = map[string]any{"included": includeCompanionState}
+	result["dispatch"] = dispatch
+	if err != nil {
+		result["status"] = "persisted_dispatch_failed"
+		result["error"] = err.Error()
+		result["character"] = updated
+		s.writeJSON(w, http.StatusAccepted, result)
+		return
+	}
+	result["status"] = "persisted_dispatched"
+	result["character"] = updated
+	slog.Info("debug quest_progression persisted",
+		"character_id", character.ID,
+		"marker", marker,
+		"sequence", sequence,
+		"packet_id", "0x7b",
+		"payload_len", packetPlan["payload_len"],
+		"payload_sha256", packetPlan["payload_sha256"])
+	s.writeJSON(w, http.StatusAccepted, result)
+}
+
+func (s *Server) prepareQuestProgression(ctx context.Context, req questProgressionRequest) (db.Character, string, uint32, map[string]any, error) {
+	var character db.Character
+	var err error
+	if strings.TrimSpace(req.CharacterID) == "" {
+		_, character, err = s.Store.SelectedAccount(ctx)
+	} else {
+		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
+	}
+	if err != nil {
+		return db.Character{}, "", 0, nil, err
+	}
+	marker := normalizeQuestProgressionMarker(req.Marker)
+	if marker == "" {
+		marker = normalizeQuestProgressionMarker(req.Step)
+	}
+	if marker == "" {
+		marker = "initial_975b_to_98b4"
+	}
+	if marker != "initial_975b_to_98b4" {
+		return db.Character{}, "", 0, nil, fmt.Errorf("unsupported quest progression marker %q", marker)
+	}
+	sequence := uint32(0x107)
+	if req.Sequence.Set {
+		sequence = req.Sequence.Value
+	}
+	quest := strings.TrimSpace(req.Quest)
+	if quest == "" {
+		quest = "A Titan Rises"
+	}
+	patch := map[string]any{
+		"quest_progression_debug": map[string]any{
+			"quest":              quest,
+			"marker":             marker,
+			"from_kind":          "0x975b",
+			"to_kind":            "0x98b4",
+			"to_runtime_key":     "0x60000019d5b1808f",
+			"selected_slot":      278,
+			"selected_metadata":  "-,59,-",
+			"objective_row_key":  "0x60000019d42416a9",
+			"objective_tuple":    "4210/1000/1000",
+			"ui_before":          "A Titan Rises / Retrieve Your Ship",
+			"ui_after":           "Nothing Left but the Fall / Talk to Zavala",
+			"source_capture":     "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+			"source_frame_order": 1280,
+			"p4_sequence":        fmt.Sprintf("0x%x", sequence),
+		},
+	}
+	return character, marker, sequence, patch, nil
+}
+
+func normalizeQuestProgressionMarker(value string) string {
+	text := strings.ToLower(strings.TrimSpace(value))
+	text = strings.ReplaceAll(text, " ", "_")
+	text = strings.ReplaceAll(text, "-", "_")
+	switch text {
+	case "", "default", "a_titan_rises", "a_titan_rises_to_nothing_left", "975b_to_98b4", "initial_975b_to_98b4":
+		return "initial_975b_to_98b4"
+	default:
+		return text
+	}
+}
+
+func debugQuestResponseSequenceValue(dryRun bool, explicit bool, sequence uint32) any {
+	if dryRun || explicit {
+		return sequence
+	}
+	return "live_next_resource_sequence"
+}
+
+func questProgressionPacketPlan(marker string, sequence uint32, includeCompanionState bool) (map[string]any, error) {
+	payload, list, err := bap.BuildQuestProgressionBundle(marker, sequence)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(payload)
+	plan := map[string]any{
+		"supported_for_dispatch":    true,
+		"transport":                 "bap",
+		"packet_id":                 "0x7b",
+		"context":                   2,
+		"sequence":                  fmt.Sprintf("0x%x", sequence),
+		"uses_runtime_capture_file": false,
+		"embedded_fixture":          true,
+		"marker":                    marker,
+		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=1280",
+		"live_verified_rewrite":     "parent p4 sequence 0x0f -> 0x107",
+		"payload_len":               len(payload),
+		"payload_sha256":            hex.EncodeToString(sum[:]),
+		"parent_count":              list.ParentCount(),
+		"child_count":               list.ChildCount(),
+		"companion_state_included":  includeCompanionState,
+		"companion_packets":         []any{},
+		"required_children": []any{
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d4579597", "body_len": 0, "meaning": "tombstone old active quest row"},
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d45798ec", "body_len": 0, "meaning": "tombstone old 0x975b quest row"},
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d42416a9", "body_len": 15, "meaning": "objective/counter row update"},
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b18090", "body_len": 155, "raw_bap_kind": "0x8dbe"},
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b1808f", "body_len": 155, "raw_bap_kind": "0x98b4", "tail_selector": "0x1b33"},
+			map[string]any{"token": "0xeb4b8439", "key": "0x200000000ef35ec8", "body_len": 4844, "selected_slot": 278, "raw_bap_kind": "0x98b4", "metadata": "-,59,-"},
+		},
+		"known_missing": []string{
+			"typed eb4b8439 body builder; the fixture embeds the full captured body for now",
+			"live endpoint verification with screenshot taken immediately after POST",
+			"Black Garden active runtime kind/body/selected-reference tuple",
+		},
+	}
+	if includeCompanionState {
+		p0Payload, p0List, err := bap.BuildQuestProgressionCharacterStateBundle(marker, 0x3)
+		if err != nil {
+			return nil, err
+		}
+		p0Sum := sha256.Sum256(p0Payload)
+		plan["companion_packets"] = []any{
+			map[string]any{
+				"packet_id":      "0x7b",
+				"context_order":  "before_p4",
+				"parent_type":    "p0",
+				"sequence":       "0x3",
+				"source":         "captures/ps3/traffic/20260616-161919 frame_order=1279",
+				"payload_len":    len(p0Payload),
+				"payload_sha256": hex.EncodeToString(p0Sum[:]),
+				"parent_count":   p0List.ParentCount(),
+				"child_count":    p0List.ChildCount(),
+				"children": []any{
+					map[string]any{"token": "0x30d274d2", "key": "0x200000000ef35ec8", "body_len": 46},
+				},
+			},
+		}
+	}
+	return plan, nil
+}
+
+type preparedRahoolDecrypt struct {
+	Character           db.Character
+	EngramRuntimeKeyHex string
+	DecodedItem         db.GrantItemInput
+	Marker              string
+	Sequence            uint32
+	ProgressionPatch    map[string]any
+}
+
+func (s *Server) handleRahoolDecrypt(w http.ResponseWriter, r *http.Request) {
+	var req rahoolDecryptRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	prepared, err := s.prepareRahoolDecrypt(r.Context(), req)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	packetPlan, err := rahoolDecryptPacketPlan(prepared.Marker, prepared.Sequence)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	dispatchSequenceValue := debugDispatchSequenceValue(req.Sequence.Set, prepared.Sequence)
+	result := map[string]any{
+		"status":       "dry_run",
+		"dry_run":      req.DryRun,
+		"character_id": prepared.Character.ID,
+		"marker":       prepared.Marker,
+		"sequence":     prepared.Sequence,
+		"packet_plan":  packetPlan,
+		"state_mutations": []any{
+			map[string]any{
+				"action":          "delete_item",
+				"runtime_key_hex": prepared.EngramRuntimeKeyHex,
+				"meaning":         "consume encrypted engram row",
+			},
+			itemReceivedStateMutation(prepared.DecodedItem),
+			map[string]any{
+				"action":       "update_character_progression",
+				"character_id": prepared.Character.ID,
+				"patch":        prepared.ProgressionPatch,
+			},
+		},
+		"dispatch": map[string]any{
+			"requested": !req.DryRun,
+			"sent":      false,
+			"sequence":  dispatchSequenceValue,
+		},
+	}
+	if req.DryRun {
+		slog.Info("debug rahool_decrypt dry-run",
+			"character_id", prepared.Character.ID,
+			"engram_runtime_key", prepared.EngramRuntimeKeyHex,
+			"decoded_runtime_key", prepared.DecodedItem.RuntimeKeyHex,
+			"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.DecodedItem.RawBAPKind),
+			"sequence", prepared.Sequence)
+		s.writeJSON(w, http.StatusOK, result)
+		return
+	}
+	removed, err := s.Store.DeleteItemByRuntimeKey(r.Context(), prepared.EngramRuntimeKeyHex)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	item, err := s.Store.GrantItem(r.Context(), prepared.DecodedItem)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	updated, err := s.Store.UpdateCharacterProgression(r.Context(), prepared.Character.ID, prepared.ProgressionPatch)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	result["engram_removed"] = removed
+	result["decoded_item"] = item
+	result["character"] = updated
+	dispatchSequence := uint32(0)
+	if req.Sequence.Set {
+		dispatchSequence = prepared.Sequence
+	}
+	dispatch, err := s.dispatchAndRecordDebugEvent(r.Context(), "rahool_decryption_bundle", req.SessionID, map[string]any{
+		"marker":   prepared.Marker,
+		"sequence": dispatchSequence,
+	})
+	dispatch["sequence"] = dispatchSequenceValue
+	result["dispatch"] = dispatch
+	if err != nil {
+		result["status"] = "persisted_dispatch_failed"
+		result["error"] = err.Error()
+		s.writeJSON(w, http.StatusAccepted, result)
+		return
+	}
+	result["status"] = "persisted_dispatched"
+	slog.Info("debug rahool_decrypt persisted",
+		"character_id", prepared.Character.ID,
+		"engram_runtime_key", prepared.EngramRuntimeKeyHex,
+		"decoded_runtime_key", prepared.DecodedItem.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", prepared.DecodedItem.RawBAPKind),
+		"sequence", prepared.Sequence,
+		"packet_id", "0x7b",
+		"payload_len", packetPlan["payload_len"],
+		"payload_sha256", packetPlan["payload_sha256"])
+	s.writeJSON(w, http.StatusAccepted, result)
+}
+
+func (s *Server) prepareRahoolDecrypt(ctx context.Context, req rahoolDecryptRequest) (preparedRahoolDecrypt, error) {
+	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
+	if err != nil {
+		return preparedRahoolDecrypt{}, err
+	}
+	character := selectedCharacter
+	if strings.TrimSpace(req.CharacterID) != "" {
+		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
+		if err != nil {
+			return preparedRahoolDecrypt{}, err
+		}
+	}
+	engramKey, err := normalizeRuntimeKeyHex(req.EngramRuntimeKeyHex)
+	if err != nil {
+		return preparedRahoolDecrypt{}, err
+	}
+	if engramKey == "" {
+		engramKey = "60000019d5b19ad0"
+	}
+	decodedKey, err := normalizeRuntimeKeyHex(req.DecryptedRuntimeKeyHex)
+	if err != nil {
+		return preparedRahoolDecrypt{}, err
+	}
+	if decodedKey == "" {
+		decodedKey = "60000019d5b179f9"
+	}
+	rawKind, err := rahoolDecodedRawKind(req)
+	if err != nil {
+		return preparedRahoolDecrypt{}, err
+	}
+	ownerAccountID := character.AccountID
+	if ownerAccountID == "" {
+		ownerAccountID = selectedAccount.ID
+	}
+	bucket := strings.TrimSpace(req.Bucket)
+	if bucket == "" {
+		bucket = "decoded"
+	}
+	container := strings.TrimSpace(req.Container)
+	if container == "" {
+		container = "backpack"
+	}
+	stackCount := req.StackCount
+	if stackCount == 0 {
+		stackCount = 1
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		name = fmt.Sprintf("Rahool decrypted item 0x%04x", rawKind)
+	}
+	marker := bap.RahoolDecryptionEngramTo8149
+	if strings.TrimSpace(req.Marker) != "" {
+		marker = strings.TrimSpace(req.Marker)
+	}
+	sequence := uint32(0x15f)
+	if req.Sequence.Set {
+		sequence = req.Sequence.Value
+	}
+	decoded := db.GrantItemInput{
+		OwnerAccountID: ownerAccountID,
+		CharacterID:    character.ID,
+		RuntimeKeyHex:  decodedKey,
+		PublicHash:     req.PublicHash,
+		RawBAPKind:     int(rawKind),
+		Name:           name,
+		Bucket:         bucket,
+		Container:      container,
+		StackCount:     stackCount,
+	}
+	patch := map[string]any{
+		"rahool_decryption_debug": map[string]any{
+			"marker":                      bap.NormalizeRahoolDecryptionMarker(marker),
+			"generated_token":             "0x0385",
+			"source_capture":              "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+			"source_request_frame_order":  78638,
+			"source_response_frame_order": 78639,
+			"engram_runtime_key":          "0x" + engramKey,
+			"decoded_runtime_key":         "0x" + decodedKey,
+			"decoded_raw_bap_kind":        fmt.Sprintf("0x%04x", rawKind),
+			"p4_sequence":                 fmt.Sprintf("0x%x", sequence),
+			"selected_ref_metadata":       "-,91,-",
+		},
+	}
+	return preparedRahoolDecrypt{
+		Character:           character,
+		EngramRuntimeKeyHex: engramKey,
+		DecodedItem:         decoded,
+		Marker:              bap.NormalizeRahoolDecryptionMarker(marker),
+		Sequence:            sequence,
+		ProgressionPatch:    patch,
+	}, nil
+}
+
+func rahoolDecodedRawKind(req rahoolDecryptRequest) (uint16, error) {
+	if req.RawBAPKind.Set && req.DecryptedRawBAPKind.Set && req.RawBAPKind.Value != req.DecryptedRawBAPKind.Value {
+		return 0, fmt.Errorf("raw_bap_kind 0x%04x does not match decrypted_raw_bap_kind 0x%04x", req.RawBAPKind.Value, req.DecryptedRawBAPKind.Value)
+	}
+	if req.DecryptedRawBAPKind.Set {
+		return req.DecryptedRawBAPKind.Value, nil
+	}
+	if req.RawBAPKind.Set {
+		return req.RawBAPKind.Value, nil
+	}
+	return 0x8149, nil
+}
+
+func rahoolDecryptPacketPlan(marker string, sequence uint32) (map[string]any, error) {
+	payload, list, err := bap.BuildRahoolDecryptionBundle(marker, sequence)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(payload)
+	return map[string]any{
+		"supported_for_dispatch":    true,
+		"transport":                 "bap",
+		"packet_id":                 "0x7b",
+		"context":                   2,
+		"sequence":                  fmt.Sprintf("0x%x", sequence),
+		"uses_runtime_capture_file": false,
+		"embedded_fixture":          true,
+		"marker":                    bap.NormalizeRahoolDecryptionMarker(marker),
+		"source":                    "captures/ps3/traffic/20260616-161919 frame_order=78639",
+		"captured_context":          690,
+		"captured_generated_token":  "0x0385",
+		"payload_len":               len(payload),
+		"payload_sha256":            hex.EncodeToString(sum[:]),
+		"parent_count":              list.ParentCount(),
+		"child_count":               list.ChildCount(),
+		"required_children": []any{
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b19ad0", "body_len": 0, "meaning": "tombstone encrypted engram runtime row"},
+			map[string]any{"token": "0x0eb6ac38", "key": "0x60000019d5b179f9", "body_len": 155, "raw_bap_kind": "0x8149", "meaning": "created decrypted item row"},
+			map[string]any{"token": "0xb5df2907", "key": "0x4000000007bad13f", "body_len": 24, "meaning": "account/container delta"},
+			map[string]any{"token": "0xeb4b8439", "key": "0x200000000ef35ec8", "body_len": 4389, "raw_bap_kind": "0x8149", "metadata": "-,91,-"},
+		},
+		"known_missing": []string{
+			"typed eb4b8439 body builder; the fixture embeds the full captured body for now",
+			"typed b5df2907 container delta builder",
+			"in-flow generated 0x0385 handler integration; this debug endpoint pushes the resource mutation out of band",
+			"live endpoint verification inside Rahool UI",
+		},
+	}, nil
 }
 
 func (s *Server) applyEvent(ctx context.Context, eventID int64, req eventRequest) (map[string]any, error) {

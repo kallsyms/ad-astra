@@ -135,9 +135,22 @@ def generated_request_token(frame: Frame) -> int | None:
 
 def describe_generated_request(frame: Frame) -> str:
     token = generated_request_token(frame)
+    if token == 0x0192 and len(frame.payload) == 17:
+        package_key = int.from_bytes(frame.payload[2:10], "big")
+        return f" package_key=0x{package_key:016x} tail={frame.payload[10:].hex()}"
     if token == 0x0193 and len(frame.payload) == 11:
         key = int.from_bytes(frame.payload[2:10], "big")
         return f" item_key=0x{key:016x} tail=0x{frame.payload[10]:02x}"
+    if token == 0x0385 and len(frame.payload) == 14:
+        marker = ""
+        if frame.payload.hex() == "0385918071800000003518f33e80":
+            marker = " marker=rahool_0x0385_engram_to_8149"
+        return f" body={frame.payload.hex()}{marker}"
+    if token == 0x0388 and len(frame.payload) == 12:
+        marker = ""
+        if frame.payload.hex() == "038896800180008000004400":
+            marker = " marker=initial_975b_to_98b4"
+        return f" body={frame.payload.hex()}{marker}"
     if token == 0x01F8 and len(frame.payload) == 11:
         key = int.from_bytes(frame.payload[2:10], "big")
         return f" character_key=0x{key:016x} tail=0x{frame.payload[10]:02x}"
@@ -228,7 +241,7 @@ def compact_payload_sig(frame: Frame, *, strict_payloads: bool = True) -> str:
         parsed = generated_response(frame)
         if parsed:
             token, seq = parsed
-            seq_text = "*" if seq is not None else "-"
+            seq_text = f"0x{seq:x}" if seq is not None else "-"
             return f"status=00c8 tok=0x{token:04x} seq={seq_text} len={len(frame.payload)}"
     if not strict_payloads:
         return f"len={len(frame.payload)}"

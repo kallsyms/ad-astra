@@ -3,7 +3,9 @@ package bap
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"path/filepath"
 	"testing"
 
@@ -23,6 +25,123 @@ func TestProjectRuntimeItemRowRewritesKnownBits(t *testing.T) {
 	}
 	if got := readMSBUintBits(body, itemKindBitOffset, 16); got != 0x8e0e {
 		t.Fatalf("item kind bits = 0x%04x, want 0x8e0e", got)
+	}
+}
+
+func TestBuildItemReceivedResourceUpdate(t *testing.T) {
+	payload, err := BuildItemReceivedResourceUpdate(ItemReceivedResourceUpdateInput{
+		ParentKeyHex:  "4000000007bad13f",
+		Sequence:      0x18b,
+		RuntimeKeyHex: "60000019d5b18807",
+		RawBAPKind:    0x954b,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 1 {
+		t.Fatalf("resource counts = parents %d children %d, want 1/1", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x18b || parent.Flags != 1 {
+		t.Fatalf("parent = %+v", parent)
+	}
+	child := parent.Children[0]
+	if child.Token != runtimeItemChildToken || child.Key != 0x60000019d5b18807 || len(child.Body) != itemRowBodyLen {
+		t.Fatalf("child = token 0x%x key 0x%x len %d", child.Token, child.Key, len(child.Body))
+	}
+	if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x954b {
+		t.Fatalf("item kind bits = 0x%04x, want 0x954b", got)
+	}
+}
+
+func TestBuildItemReceivedBundleRewritesSelectedReference(t *testing.T) {
+	payload, list, err := BuildItemReceivedBundle(ItemReceivedBundleInput{
+		ParentKeyHex:  "4000000007bad13f",
+		Sequence:      0x222,
+		RuntimeKeyHex: "60000019d5beef00",
+		RawBAPKind:    0x9550,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(payload) != 518 {
+		t.Fatalf("payload len = %d, want 518", len(payload))
+	}
+	sum := sha256.Sum256(payload)
+	if got := hex.EncodeToString(sum[:]); got != "4c356d9670ba926b7fe9a60f90b6a76c7d57f0909eaa200bff055de12548b182" {
+		t.Fatalf("payload sha256 = %s", got)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 {
+		t.Fatalf("resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x222 {
+		t.Fatalf("parent = %+v", parent)
+	}
+	selected := parent.Children[0]
+	if selected.Token != selectedCharacterSummaryChildToken || selected.Key != 0x200000000ef35ec8 || len(selected.Body) != 306 {
+		t.Fatalf("selected child = token 0x%x key 0x%x len %d", selected.Token, selected.Key, len(selected.Body))
+	}
+	if got := countItemReference(selected.Body, 0x60000019d5beef00, 0x9550); got != 1 {
+		t.Fatalf("rewritten selected refs = %d, want 1", got)
+	}
+	if got := countItemReference(selected.Body, itemReceivedSterling954BSourceKey, itemReceivedSterling954BSourceKind); got != 0 {
+		t.Fatalf("captured selected refs still present = %d", got)
+	}
+	runtime := parent.Children[1]
+	if runtime.Token != runtimeItemChildToken || runtime.Key != 0x60000019d5beef00 || len(runtime.Body) != itemRowBodyLen {
+		t.Fatalf("runtime child = token 0x%x key 0x%x len %d", runtime.Token, runtime.Key, len(runtime.Body))
+	}
+	if got := readMSBUintBits(runtime.Body, itemKindBitOffset, itemKindBitWidth); got != 0x9550 {
+		t.Fatalf("runtime item kind = 0x%04x, want 0x9550", got)
+	}
+}
+
+func TestBuildItemReceivedBundleTypedSelectedReference(t *testing.T) {
+	slot := 59
+	payload, list, err := BuildItemReceivedBundle(ItemReceivedBundleInput{
+		ParentKeyHex:           "4000000007bad13f",
+		Sequence:               0x333,
+		RuntimeKeyHex:          "60000019d5beef01",
+		RawBAPKind:             0x9551,
+		SelectedReferenceMode:  "typed_sparse",
+		SelectedReferenceCount: 112,
+		SelectedReferenceSlot:  &slot,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(payload) >= 518 {
+		t.Fatalf("typed sparse payload len = %d, want smaller than embedded fixture", len(payload))
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 {
+		t.Fatalf("resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Sequence != 0x333 {
+		t.Fatalf("parent sequence = %#x, want 0x333", parent.Sequence)
+	}
+	selected := parent.Children[0]
+	if selected.Token != selectedCharacterSummaryChildToken || selected.Key != selectedCharacterResourceKey {
+		t.Fatalf("selected child = token %#x key %#x", selected.Token, selected.Key)
+	}
+	if len(selected.Body) == 306 {
+		t.Fatal("typed selected reference reused embedded body length")
+	}
+	assertSelectedReferenceHeader(t, selected.Body, 112)
+	if got := countItemReference(selected.Body, 0x60000019d5beef01, 0x9551); got != 1 {
+		t.Fatalf("typed selected refs = %d, want 1", got)
+	}
+	runtime := parent.Children[1]
+	if runtime.Token != runtimeItemChildToken || runtime.Key != 0x60000019d5beef01 {
+		t.Fatalf("runtime child = token %#x key %#x", runtime.Token, runtime.Key)
+	}
+	if got := readMSBUintBits(runtime.Body, itemKindBitOffset, itemKindBitWidth); got != 0x9551 {
+		t.Fatalf("runtime item kind = 0x%04x, want 0x9551", got)
 	}
 }
 
@@ -54,6 +173,21 @@ func TestProjectCharacterInventoryFromDB(t *testing.T) {
 			t.Fatalf("child = token 0x%x body len %d", child.Token, len(child.Body))
 		}
 	}
+}
+
+func countItemReference(body []byte, key uint64, kind uint16) int {
+	bitLen := len(body) * 8
+	count := 0
+	for keyBit := itemReferenceKindBeforeKey; keyBit <= bitLen-64; keyBit++ {
+		if readMSBUintBits(body, keyBit, 64) != key {
+			continue
+		}
+		kindBit := keyBit - itemReferenceKindBeforeKey
+		if readMSBUintBits(body, kindBit, itemKindBitWidth) == uint64(kind) {
+			count++
+		}
+	}
+	return count
 }
 
 func TestProjectCharacterInventoryUsesNamedFixtureAndDBRewrites(t *testing.T) {
@@ -136,6 +270,44 @@ func TestProjectCharacterInventoryUsesNamedFixtureAndDBRewrites(t *testing.T) {
 	}
 	if !foundReference {
 		t.Fatal("fixture-backed projection did not rewrite any non-item Khvostov references")
+	}
+}
+
+func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonUnlockedInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("moon unlocked inventory fixture was not loaded")
+	}
+	if fixture.Name != ResourceFixtureMoonUnlockedInventory ||
+		fixture.SourcePath != moonUnlockedInventoryFixtureSource ||
+		fixture.FrameOrder != moonUnlockedInventoryFixtureFrame {
+		t.Fatalf("moon fixture metadata = %+v", fixture)
+	}
+	if fixture.List.ChildCount() != 47 {
+		t.Fatalf("moon fixture child count = %d, want 47", fixture.List.ChildCount())
+	}
+
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination": "moon",
+		"orbit_background": "moon",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x1af)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(payload, fixture.Payload) {
+		t.Fatal("moon destination projection did not use the Moon-unlocked selected inventory fixture")
 	}
 }
 

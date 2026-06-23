@@ -72,6 +72,20 @@ type ItemPlug struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
+type SelectedItemReference struct {
+	CharacterID   string `json:"character_id"`
+	RuntimeKeyHex string `json:"runtime_key_hex"`
+	RawBAPKind    int    `json:"raw_bap_kind"`
+	Slot          int    `json:"slot"`
+	SelectedCount int    `json:"selected_count"`
+	Meta0         *int   `json:"meta0,omitempty"`
+	Meta1         *int   `json:"meta1,omitempty"`
+	Meta2         *int   `json:"meta2,omitempty"`
+	Source        string `json:"source"`
+	CreatedAt     string `json:"created_at"`
+	UpdatedAt     string `json:"updated_at"`
+}
+
 type DebugEvent struct {
 	ID         int64  `json:"id"`
 	Type       string `json:"type"`
@@ -108,24 +122,37 @@ type ActivitySessionInput struct {
 }
 
 type GrantItemInput struct {
-	OwnerAccountID string           `json:"owner_account_id"`
-	CharacterID    string           `json:"character_id"`
-	RuntimeKeyHex  string           `json:"runtime_key_hex"`
-	PublicHash     int64            `json:"public_hash"`
-	RawBAPKind     int              `json:"raw_bap_kind"`
-	Name           string           `json:"name"`
-	Bucket         string           `json:"bucket"`
-	Container      string           `json:"container"`
-	PowerLevel     int              `json:"power_level"`
-	StackCount     int              `json:"stack_count"`
-	Locked         bool             `json:"locked"`
-	Plugs          []GrantPlugInput `json:"plugs"`
+	OwnerAccountID string                      `json:"owner_account_id"`
+	CharacterID    string                      `json:"character_id"`
+	RuntimeKeyHex  string                      `json:"runtime_key_hex"`
+	PublicHash     int64                       `json:"public_hash"`
+	RawBAPKind     int                         `json:"raw_bap_kind"`
+	Name           string                      `json:"name"`
+	Bucket         string                      `json:"bucket"`
+	Container      string                      `json:"container"`
+	PowerLevel     int                         `json:"power_level"`
+	StackCount     int                         `json:"stack_count"`
+	Locked         bool                        `json:"locked"`
+	Plugs          []GrantPlugInput            `json:"plugs"`
+	SelectedRef    *SelectedItemReferenceInput `json:"selected_reference,omitempty"`
 }
 
 type GrantPlugInput struct {
 	Socket   int   `json:"socket"`
 	PlugHash int64 `json:"plug_hash"`
 	Enabled  bool  `json:"enabled"`
+}
+
+type SelectedItemReferenceInput struct {
+	CharacterID   string `json:"character_id"`
+	RuntimeKeyHex string `json:"runtime_key_hex"`
+	RawBAPKind    int    `json:"raw_bap_kind"`
+	Slot          int    `json:"slot"`
+	SelectedCount int    `json:"selected_count"`
+	Meta0         *int   `json:"meta0,omitempty"`
+	Meta1         *int   `json:"meta1,omitempty"`
+	Meta2         *int   `json:"meta2,omitempty"`
+	Source        string `json:"source"`
 }
 
 type CreateCharacterInput struct {
@@ -466,6 +493,43 @@ WHERE id = ?`, id).Scan(
 	return character, err
 }
 
+func (s *Store) UpdateCharacterProgression(ctx context.Context, characterID string, patch map[string]any) (Character, error) {
+	if characterID == "" {
+		return Character{}, errors.New("character id is required")
+	}
+	character, err := s.Character(ctx, characterID)
+	if err != nil {
+		return Character{}, err
+	}
+	current := map[string]any{}
+	if character.ProgressionJSON != "" {
+		if err := json.Unmarshal([]byte(character.ProgressionJSON), &current); err != nil {
+			return Character{}, fmt.Errorf("progression_json for %s: %w", characterID, err)
+		}
+	}
+	for key, value := range patch {
+		if key == "" {
+			continue
+		}
+		if value == nil {
+			delete(current, key)
+			continue
+		}
+		current[key] = value
+	}
+	encoded, err := json.Marshal(current)
+	if err != nil {
+		return Character{}, err
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	if _, err := s.db.ExecContext(ctx, `
+UPDATE characters SET progression_json = ?, updated_at = ? WHERE id = ?`,
+		string(encoded), now, characterID); err != nil {
+		return Character{}, err
+	}
+	return s.Character(ctx, characterID)
+}
+
 func (s *Store) ItemsForCharacter(ctx context.Context, characterID string) ([]Item, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
@@ -653,6 +717,19 @@ func (s *Store) GrantItem(ctx context.Context, item GrantItemInput) (Item, error
 	return s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
 }
 
+func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback()
+	key, err := nextItemRuntimeKeyTx(ctx, tx)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%016x", key), nil
+}
+
 func grantItemTx(ctx context.Context, tx *sql.Tx, item GrantItemInput, now string) error {
 	if item.StackCount == 0 {
 		item.StackCount = 1
@@ -694,7 +771,51 @@ VALUES (?, ?, ?, ?, ?, ?)`,
 			return err
 		}
 	}
+	if item.SelectedRef != nil {
+		ref := *item.SelectedRef
+		if ref.CharacterID == "" {
+			ref.CharacterID = item.CharacterID
+		}
+		if ref.RuntimeKeyHex == "" {
+			ref.RuntimeKeyHex = item.RuntimeKeyHex
+		}
+		if ref.RawBAPKind == 0 {
+			ref.RawBAPKind = item.RawBAPKind
+		}
+		if err := upsertSelectedItemReferenceTx(ctx, tx, ref, now); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+func upsertSelectedItemReferenceTx(ctx context.Context, tx *sql.Tx, ref SelectedItemReferenceInput, now string) error {
+	if ref.CharacterID == "" {
+		return errors.New("selected reference character id is required")
+	}
+	if ref.RuntimeKeyHex == "" {
+		return errors.New("selected reference runtime key is required")
+	}
+	if ref.RawBAPKind == 0 {
+		return errors.New("selected reference raw BAP kind is required")
+	}
+	if ref.SelectedCount == 0 {
+		ref.SelectedCount = 112
+	}
+	if _, err := tx.ExecContext(ctx, `
+DELETE FROM selected_item_references
+WHERE character_id = ? AND (runtime_key_hex = ? OR slot = ?)`,
+		ref.CharacterID, ref.RuntimeKeyHex, ref.Slot); err != nil {
+		return err
+	}
+	_, err := tx.ExecContext(ctx, `
+INSERT INTO selected_item_references (
+	character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
+	meta0, meta1, meta2, source, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		ref.CharacterID, ref.RuntimeKeyHex, ref.RawBAPKind, ref.Slot, ref.SelectedCount,
+		nullableInt(ref.Meta0), nullableInt(ref.Meta1), nullableInt(ref.Meta2), ref.Source, now, now)
+	return err
 }
 
 func (s *Store) ItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (Item, error) {
@@ -709,6 +830,55 @@ WHERE runtime_key_hex = ?`, runtimeKeyHex).Scan(
 		&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt,
 	)
 	return item, err
+}
+
+func (s *Store) SelectedItemReference(ctx context.Context, characterID string, runtimeKeyHex string) (SelectedItemReference, error) {
+	var ref SelectedItemReference
+	var meta0, meta1, meta2 sql.NullInt64
+	err := s.db.QueryRowContext(ctx, `
+SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
+       meta0, meta1, meta2, source, created_at, updated_at
+FROM selected_item_references
+WHERE character_id = ? AND runtime_key_hex = ?`, characterID, runtimeKeyHex).Scan(
+		&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.SelectedCount,
+		&meta0, &meta1, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
+	)
+	if err != nil {
+		return SelectedItemReference{}, err
+	}
+	ref.Meta0 = nullableIntPtr(meta0)
+	ref.Meta1 = nullableIntPtr(meta1)
+	ref.Meta2 = nullableIntPtr(meta2)
+	return ref, nil
+}
+
+func (s *Store) ListSelectedItemReferences(ctx context.Context, characterID string) ([]SelectedItemReference, error) {
+	rows, err := s.db.QueryContext(ctx, `
+SELECT character_id, runtime_key_hex, raw_bap_kind, slot, selected_count,
+       meta0, meta1, meta2, source, created_at, updated_at
+FROM selected_item_references
+WHERE character_id = ?
+ORDER BY slot`, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []SelectedItemReference
+	for rows.Next() {
+		var ref SelectedItemReference
+		var meta0, meta1, meta2 sql.NullInt64
+		if err := rows.Scan(
+			&ref.CharacterID, &ref.RuntimeKeyHex, &ref.RawBAPKind, &ref.Slot, &ref.SelectedCount,
+			&meta0, &meta1, &meta2, &ref.Source, &ref.CreatedAt, &ref.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		ref.Meta0 = nullableIntPtr(meta0)
+		ref.Meta1 = nullableIntPtr(meta1)
+		ref.Meta2 = nullableIntPtr(meta2)
+		out = append(out, ref)
+	}
+	return out, rows.Err()
 }
 
 func (s *Store) EquipItem(ctx context.Context, characterID string, runtimeKeyHex string, bucket string) error {
@@ -748,6 +918,18 @@ func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container st
 UPDATE items SET container = ?, updated_at = ? WHERE runtime_key_hex = ?`,
 		container, now, runtimeKeyHex)
 	return err
+}
+
+func (s *Store) DeleteItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (bool, error) {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex = ?`, runtimeKeyHex)
+	if err != nil {
+		return false, err
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return rows > 0, nil
 }
 
 func (s *Store) UpsertActivitySession(ctx context.Context, input ActivitySessionInput) (ActivitySession, error) {
@@ -836,6 +1018,9 @@ WHERE id = ? AND next_app_sequence <= 0`, seed, sessionID); err != nil {
 SELECT next_app_sequence FROM activity_sessions WHERE id = ?`, sessionID).Scan(&current); err != nil {
 		return 0, err
 	}
+	if current < seed {
+		current = seed
+	}
 	if _, err := tx.ExecContext(ctx, `
 UPDATE activity_sessions SET next_app_sequence = ?, updated_at = ? WHERE id = ?`,
 		current+1, time.Now().UTC().Format(time.RFC3339Nano), sessionID); err != nil {
@@ -864,6 +1049,9 @@ SELECT next_sequence FROM resource_sequences
 WHERE session_id = ? AND parent_type = ? AND parent_key_hex = ?`,
 		sessionID, parentType, parentKeyHex).Scan(&current); err != nil {
 		return 0, err
+	}
+	if current < seed {
+		current = seed
 	}
 	if _, err := tx.ExecContext(ctx, `
 UPDATE resource_sequences
@@ -900,6 +1088,21 @@ func nullEmpty(value string) any {
 		return nil
 	}
 	return value
+}
+
+func nullableInt(value *int) any {
+	if value == nil {
+		return nil
+	}
+	return *value
+}
+
+func nullableIntPtr(value sql.NullInt64) *int {
+	if !value.Valid {
+		return nil
+	}
+	out := int(value.Int64)
+	return &out
 }
 
 func nextCharacterRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {

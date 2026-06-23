@@ -84,7 +84,9 @@ type SelectedAccountKind uint32
 
 const (
 	SAJoinRequest                    SelectedAccountKind = 0x03
+	SASensorAuthUpdate               SelectedAccountKind = 0x05
 	SAKind06                         SelectedAccountKind = 0x06
+	SAReplicateMembership            SelectedAccountKind = 0x0b
 	SARequestPeerReservation         SelectedAccountKind = 0x0c
 	SAReleasePeerReservation         SelectedAccountKind = 0x0d
 	SAPeerLeaveRequest               SelectedAccountKind = 0x0e

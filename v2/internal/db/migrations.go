@@ -64,6 +64,22 @@ var migrations = []string{
 		updated_at TEXT NOT NULL,
 		UNIQUE(item_id, socket)
 	)`,
+	`CREATE TABLE IF NOT EXISTS selected_item_references (
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		runtime_key_hex TEXT NOT NULL REFERENCES items(runtime_key_hex) ON DELETE CASCADE,
+		raw_bap_kind INTEGER NOT NULL,
+		slot INTEGER NOT NULL,
+		selected_count INTEGER NOT NULL DEFAULT 0,
+		meta0 INTEGER,
+		meta1 INTEGER,
+		meta2 INTEGER,
+		source TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL,
+		PRIMARY KEY(character_id, runtime_key_hex)
+	)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS idx_selected_item_references_character_slot
+		ON selected_item_references(character_id, slot)`,
 	`CREATE TABLE IF NOT EXISTS character_equipment (
 		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
 		bucket TEXT NOT NULL,

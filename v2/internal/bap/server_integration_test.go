@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net"
 	"path/filepath"
 	"testing"
@@ -406,6 +407,515 @@ func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
 	}
 	if len(items) != 12 {
 		t.Fatalf("created item count = %d, want 12", len(items))
+	}
+}
+
+func TestGeneratedUseRewardPackagePersistsAndRespondsWithItemBundle(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 755,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x999,
+		nextResourceSequence: 0x18b,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("019200000000000000004af14000000080")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1161, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 {
+		t.Fatalf("package-use response batch len = %d, want 2", len(batch.messages))
+	}
+	resource := batch.messages[0]
+	if resource.msgID != MsgResourceList || resource.context != 755 {
+		t.Fatalf("first package-use response = id %#x ctx %d, want 0x7b ctx 755", resource.msgID, resource.context)
+	}
+	list, err := ParseResourceListPayload(resource.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 {
+		t.Fatalf("package-use resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x18b {
+		t.Fatalf("package-use parent = %+v", parent)
+	}
+	var runtimeKey uint64
+	for _, child := range parent.Children {
+		switch child.Token {
+		case selectedCharacterSummaryChildToken:
+			if child.Key != selectedCharacterResourceKey {
+				t.Fatalf("selected child key = %#x, want %#x", child.Key, selectedCharacterResourceKey)
+			}
+		case runtimeItemChildToken:
+			runtimeKey = child.Key
+			if len(child.Body) != itemRowBodyLen {
+				t.Fatalf("runtime child body len = %d, want %d", len(child.Body), itemRowBodyLen)
+			}
+			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x954b {
+				t.Fatalf("runtime item kind = %#x, want 0x954b", got)
+			}
+		default:
+			t.Fatalf("unexpected package-use child token %#x", child.Token)
+		}
+	}
+	if runtimeKey == 0 {
+		t.Fatal("runtime item child missing")
+	}
+	item, err := store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", runtimeKey))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.Name != "debug-generated-sterling-0x954b" || item.RawBAPKind != 0x954b || item.Container != "backpack" {
+		t.Fatalf("persisted package-use item = %+v", item)
+	}
+	ref, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref.Slot != 59 || ref.SelectedCount != 112 || ref.RawBAPKind != 0x954b || ref.Source != ItemReceivedSterling954B {
+		t.Fatalf("persisted package-use selected reference = %+v", ref)
+	}
+	completion := batch.messages[1]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 1161 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("package-use completion = id %#x ctx %d payload %x, want id %#x ctx 1161 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+}
+
+func TestGeneratedContainerClaimRespondsWithCapturedCadence(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 751,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x999,
+		nextResourceSequence: 0x187,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("01959495000000000000000096158000000100")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1151, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 {
+		t.Fatalf("container-claim response batch len = %d, want 2", len(batch.messages))
+	}
+	resource := batch.messages[0]
+	if resource.msgID != MsgResourceList || resource.context != 751 {
+		t.Fatalf("container-claim resource = id %#x ctx %d, want 0x7b ctx 751", resource.msgID, resource.context)
+	}
+	list, err := ParseResourceListPayload(resource.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 {
+		t.Fatalf("container-claim resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	}
+	parent := list.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x187 {
+		t.Fatalf("container-claim parent = %+v", parent)
+	}
+	if parent.Children[0].Token != accountSummaryChildToken || parent.Children[1].Token != selectedCharacterSummaryChildToken {
+		t.Fatalf("container-claim children = %#x/%#x, want account + selected summaries", parent.Children[0].Token, parent.Children[1].Token)
+	}
+	completion := batch.messages[1]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenVaultTransfer, 0x1870).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 1151 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("container-claim completion = id %#x ctx %d payload %x, want id %#x ctx 1151 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+}
+
+func TestDebugItemReceivedBundleCanIncludeGeneratedCompletion(t *testing.T) {
+	ctx := context.Background()
+	session := &Session{
+		id:                   "test-session",
+		outbound:             make(chan outboundBatch, 1),
+		nextAppSequence:      83,
+		nextResourceSequence: 0x18b,
+	}
+	payload := json.RawMessage(`{
+		"parent_key_hex":"4000000007bad13f",
+		"runtime_key_hex":"60000019d5b18807",
+		"raw_bap_kind":38219,
+		"marker":"sterling_0x0192_954b",
+		"sequence":395,
+		"generated_completion":true,
+		"generated_context":1161
+	}`)
+	if err := session.dispatchDebugEvent(ctx, DebugEvent{Type: "item_received_bundle", Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 {
+		t.Fatalf("debug item-received batch len = %d, want 2", len(batch.messages))
+	}
+	resource := batch.messages[0]
+	if resource.msgID != MsgResourceList || resource.context != 83 {
+		t.Fatalf("debug item-received resource = id %#x ctx %d, want 0x7b ctx 83", resource.msgID, resource.context)
+	}
+	list, err := ParseResourceListPayload(resource.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 2 || list.Parents[0].Sequence != 0x18b {
+		t.Fatalf("debug item-received resource list = parents %d children %d seq %#x",
+			list.ParentCount(), list.ChildCount(), list.Parents[0].Sequence)
+	}
+	completion := batch.messages[1]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 1161 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("debug item-received completion = id %#x ctx %d payload %x, want id %#x ctx 1161 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+}
+
+func TestGeneratedQuestProgressionPersistsAndRespondsWithCapturedCadence(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 20,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x999,
+		nextResourceSequence: 0x0f,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("038896800180008000004400")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 85, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 3 {
+		t.Fatalf("quest-progression response batch len = %d, want 3", len(batch.messages))
+	}
+	p0 := batch.messages[0]
+	if p0.msgID != MsgResourceList || p0.context != 20 {
+		t.Fatalf("quest p0 response = id %#x ctx %d, want 0x7b ctx 20", p0.msgID, p0.context)
+	}
+	p0List, err := ParseResourceListPayload(p0.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p0List.ParentCount() != 1 || p0List.ChildCount() != 1 || p0List.Parents[0].Type != 0 || p0List.Parents[0].Sequence != 0x3 {
+		t.Fatalf("quest p0 list = %+v", p0List)
+	}
+	if child := p0List.Parents[0].Children[0]; child.Token != BAP7BTokenCharacterState || child.Key != selectedCharacterResourceKey || len(child.Body) != 46 {
+		t.Fatalf("quest p0 child = token %#x key %#x len %d", child.Token, child.Key, len(child.Body))
+	}
+	p4 := batch.messages[1]
+	if p4.msgID != MsgResourceList || p4.context != 21 {
+		t.Fatalf("quest p4 response = id %#x ctx %d, want 0x7b ctx 21", p4.msgID, p4.context)
+	}
+	p4List, err := ParseResourceListPayload(p4.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p4List.ParentCount() != 1 || p4List.ChildCount() != 7 || p4List.Parents[0].Type != 4 || p4List.Parents[0].Sequence != 0x0f {
+		t.Fatalf("quest p4 list = %+v", p4List)
+	}
+	if got := readMSBUintBits(p4List.Parents[0].Children[4].Body, itemKindBitOffset, itemKindBitWidth); got != 0x98b4 {
+		t.Fatalf("quest p4 new item kind = %#x, want 0x98b4", got)
+	}
+	completion := batch.messages[2]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenQuestProgression, 0x0f0).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 85 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("quest completion = id %#x ctx %d payload %x, want id %#x ctx 85 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	debugState, ok := progression["quest_progression_debug"].(map[string]any)
+	if !ok || debugState["marker"] != QuestProgressionInitial975BTo98B4 || debugState["p4_sequence"] != "0xf" {
+		t.Fatalf("quest progression debug state = %#v", progression["quest_progression_debug"])
+	}
+}
+
+func TestDebugQuestProgressionBundleCanIncludeGeneratedCompletion(t *testing.T) {
+	ctx := context.Background()
+	session := &Session{
+		id:                   "test-session",
+		outbound:             make(chan outboundBatch, 1),
+		nextAppSequence:      20,
+		nextResourceSequence: 0x107,
+	}
+	payload := json.RawMessage(`{
+		"marker":"initial_975b_to_98b4",
+		"sequence":263,
+		"generated_completion":true,
+		"generated_context":85
+	}`)
+	if err := session.dispatchDebugEvent(ctx, DebugEvent{Type: "quest_progression_bundle", Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 3 {
+		t.Fatalf("debug quest-progression batch len = %d, want 3", len(batch.messages))
+	}
+	p0 := batch.messages[0]
+	if p0.msgID != MsgResourceList || p0.context != 20 {
+		t.Fatalf("debug quest p0 = id %#x ctx %d, want 0x7b ctx 20", p0.msgID, p0.context)
+	}
+	p4 := batch.messages[1]
+	if p4.msgID != MsgResourceList || p4.context != 21 {
+		t.Fatalf("debug quest p4 = id %#x ctx %d, want 0x7b ctx 21", p4.msgID, p4.context)
+	}
+	list, err := ParseResourceListPayload(p4.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x107 {
+		t.Fatalf("debug quest p4 list = %+v", list)
+	}
+	completion := batch.messages[2]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenQuestProgression, 0x1070).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 85 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("debug quest completion = id %#x ctx %d payload %x, want id %#x ctx 85 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+}
+
+func TestDebugQuestProgressionBundleCanUseP4OnlyLiveSequence(t *testing.T) {
+	ctx := context.Background()
+	session := &Session{
+		id:                   "test-session",
+		outbound:             make(chan outboundBatch, 1),
+		nextAppSequence:      60,
+		nextResourceSequence: 0x39,
+	}
+	payload := json.RawMessage(`{
+		"marker":"initial_975b_to_98b4",
+		"skip_companion_state":true
+	}`)
+	if err := session.dispatchDebugEvent(ctx, DebugEvent{Type: "quest_progression_bundle", Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("debug p4-only quest-progression batch len = %d, want 1", len(batch.messages))
+	}
+	p4 := batch.messages[0]
+	if p4.msgID != MsgResourceList || p4.context != 60 {
+		t.Fatalf("debug p4-only quest = id %#x ctx %d, want 0x7b ctx 60", p4.msgID, p4.context)
+	}
+	list, err := ParseResourceListPayload(p4.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 7 || list.Parents[0].Type != 4 || list.Parents[0].Sequence != 0x39 {
+		t.Fatalf("debug p4-only quest list = %+v", list)
+	}
+}
+
+func TestDebugQuestProgressionBundleAllocatesAfterObservedFixtureSequence(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 60,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 2),
+		nextAppSequence:      60,
+		nextResourceSequence: 0x38,
+	}
+	messages, err := session.resourceFixtureMessages(ResourceFixtureTowerSoloPostDirectorTwo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.enqueueBatch(ctx, messages); err != nil {
+		t.Fatal(err)
+	}
+	if got := session.peekResourceSequence(); got != 0x3c {
+		t.Fatalf("next resource sequence after observed fixture = %#x, want 0x3c", got)
+	}
+
+	payload := json.RawMessage(`{
+		"marker":"initial_975b_to_98b4",
+		"skip_companion_state":true
+	}`)
+	if err := session.dispatchDebugEvent(ctx, DebugEvent{Type: "quest_progression_bundle", Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	<-session.outbound
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("debug p4-only quest-progression batch len = %d, want 1", len(batch.messages))
+	}
+	list, err := ParseResourceListPayload(batch.messages[0].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x3c {
+		t.Fatalf("debug p4-only quest sequence after fixture = %+v", list)
+	}
+}
+
+func TestGeneratedRahoolDecryptionPersistsAndRespondsWithCapturedCadence(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d5b19ad0",
+		RawBAPKind:     0x87af,
+		Name:           "Encrypted Engram",
+		Bucket:         "engram",
+		Container:      "backpack",
+		StackCount:     1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+		ID:              "test-session",
+		AccountID:       "local-account",
+		CharacterID:     "titan-light8",
+		Kind:            "main",
+		NextAppSequence: 690,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "test-session",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		nextGeneratedSeq:     0x999,
+		nextResourceSequence: 0x15f,
+		generatedTokenCounts: make(map[uint16]int),
+	}
+	payload, err := hex.DecodeString("0385918071800000003518f33e80")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1061, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 2 {
+		t.Fatalf("Rahool response batch len = %d, want 2", len(batch.messages))
+	}
+	resource := batch.messages[0]
+	if resource.msgID != MsgResourceList || resource.context != 690 {
+		t.Fatalf("Rahool resource response = id %#x ctx %d, want 0x7b ctx 690", resource.msgID, resource.context)
+	}
+	list, err := ParseResourceListPayload(resource.payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.ChildCount() != 4 || list.Parents[0].Type != 4 || list.Parents[0].Sequence != 0x15f {
+		t.Fatalf("Rahool resource list = %+v", list)
+	}
+	if got := readMSBUintBits(list.Parents[0].Children[1].Body, itemKindBitOffset, itemKindBitWidth); got != 0x8149 {
+		t.Fatalf("Rahool decoded item kind = %#x, want 0x8149", got)
+	}
+	completion := batch.messages[1]
+	wantCompletion := NewGeneratedStatus(GeneratedTokenRahoolDecryption, 0x15f0).Marshal()
+	if completion.msgID != MsgGeneratedResponse || completion.context != 1061 || !bytes.Equal(completion.payload, wantCompletion) {
+		t.Fatalf("Rahool completion = id %#x ctx %d payload %x, want id %#x ctx 1061 payload %x",
+			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b19ad0"); err == nil {
+		t.Fatal("Rahool engram item still exists")
+	}
+	item, err := store.ItemByRuntimeKey(ctx, "60000019d5b179f9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.RawBAPKind != 0x8149 || item.Container != "backpack" {
+		t.Fatalf("Rahool decoded item = %+v", item)
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	debugState, ok := progression["rahool_decryption_debug"].(map[string]any)
+	if !ok || debugState["marker"] != RahoolDecryptionEngramTo8149 || debugState["p4_sequence"] != "0x15f" {
+		t.Fatalf("Rahool debug state = %#v", progression["rahool_decryption_debug"])
 	}
 }
 

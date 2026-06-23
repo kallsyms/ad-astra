@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
 )
@@ -42,6 +43,7 @@ const (
 	ResourceFixtureTowerSoloActivityPrepTwo   = "tower-solo-gold-activity-prep-resource-2"
 	ResourceFixtureTowerSoloActivityPrepThree = "tower-solo-gold-activity-prep-resource-3"
 	ResourceFixtureTowerSoloActivityPrepFour  = "tower-solo-gold-activity-prep-resource-4"
+	ResourceFixtureMoonUnlockedInventory      = "moon-unlocked-selected-character-inventory"
 	ResourceFixtureCreateInitialLoadout       = "create-warlock-0x01f5-initial-loadout"
 	ResourceFixtureCreate02BEFirst            = "create-warlock-0x02be-first-resource"
 	ResourceFixtureCreate0069                 = "create-warlock-0x0069-resource"
@@ -52,6 +54,8 @@ const (
 	fallbackCharacterInventoryFixtureName     = "hardware-20260609-character-select-inventory"
 	fallbackCharacterInventoryFixtureSource   = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
 	fallbackCharacterInventoryFixtureFrame    = 153
+	moonUnlockedInventoryFixtureSource        = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
+	moonUnlockedInventoryFixtureFrame         = 153
 	createCharacterFixtureSource              = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
 	capturedCreateCharacterKey                = 0x200000000ef38648
 )
@@ -59,6 +63,13 @@ const (
 type ProjectionOptions struct {
 	UseFixture  bool
 	FixtureName string
+}
+
+type ItemReceivedResourceUpdateInput struct {
+	ParentKeyHex  string
+	Sequence      uint32
+	RuntimeKeyHex string
+	RawBAPKind    uint16
 }
 
 type ResourceFixture struct {
@@ -142,6 +153,11 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		sourcePath: towerSoloGoldFixtureSource,
 		frameOrder: 307,
 	},
+	ResourceFixtureMoonUnlockedInventory: {
+		name:       ResourceFixtureMoonUnlockedInventory,
+		sourcePath: moonUnlockedInventoryFixtureSource,
+		frameOrder: moonUnlockedInventoryFixtureFrame,
+	},
 	ResourceFixtureCreateInitialLoadout: {
 		name:       ResourceFixtureCreateInitialLoadout,
 		sourcePath: createCharacterFixtureSource,
@@ -181,8 +197,7 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 
 func ProjectCharacterInventory(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
 	return ProjectCharacterInventoryWithOptions(ctx, store, characterID, sequence, ProjectionOptions{
-		UseFixture:  true,
-		FixtureName: DefaultCharacterInventoryFixtureName,
+		UseFixture: true,
 	})
 }
 
@@ -197,7 +212,7 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 	if opts.UseFixture {
 		name := opts.FixtureName
 		if name == "" {
-			name = DefaultCharacterInventoryFixtureName
+			name = characterInventoryFixtureName(ctx, store, characterID)
 		}
 		if fixture, ok, err := LoadNamedResourceFixture(name); err != nil {
 			return nil, err
@@ -227,6 +242,73 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 		})
 	}
 	return ResourceList{Parents: []ResourceParent{parent}}.MarshalPayload()
+}
+
+func characterInventoryFixtureName(ctx context.Context, store *db.Store, characterID string) string {
+	if store == nil || strings.TrimSpace(characterID) == "" {
+		return DefaultCharacterInventoryFixtureName
+	}
+	character, err := store.Character(ctx, characterID)
+	if err != nil {
+		return DefaultCharacterInventoryFixtureName
+	}
+	progression := map[string]any{}
+	if character.ProgressionJSON != "" {
+		if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+			return DefaultCharacterInventoryFixtureName
+		}
+	}
+	if normalizeProjectedDestination(progression["last_destination"]) == "moon" ||
+		normalizeProjectedDestination(progression["orbit_background"]) == "moon" {
+		return ResourceFixtureMoonUnlockedInventory
+	}
+	return DefaultCharacterInventoryFixtureName
+}
+
+func normalizeProjectedDestination(value any) string {
+	text, ok := value.(string)
+	if !ok {
+		return ""
+	}
+	text = strings.ToLower(strings.TrimSpace(text))
+	text = strings.ReplaceAll(text, " ", "_")
+	text = strings.ReplaceAll(text, "-", "_")
+	switch text {
+	case "moon", "luna", "the_moon":
+		return "moon"
+	default:
+		return text
+	}
+}
+
+func BuildItemReceivedResourceUpdate(input ItemReceivedResourceUpdateInput) ([]byte, error) {
+	parentKey := uint64(defaultAccountParentKey)
+	if strings.TrimSpace(input.ParentKeyHex) != "" {
+		parsed, err := parseHexUint64(input.ParentKeyHex)
+		if err != nil {
+			return nil, fmt.Errorf("parent key: %w", err)
+		}
+		parentKey = parsed
+	}
+	runtimeKey, err := parseHexUint64(input.RuntimeKeyHex)
+	if err != nil {
+		return nil, fmt.Errorf("runtime key: %w", err)
+	}
+	if input.RawBAPKind == 0 {
+		return nil, fmt.Errorf("raw BAP kind is required")
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type:     4,
+		Key:      parentKey,
+		Sequence: input.Sequence,
+		Flags:    1,
+		Children: []ResourceChild{{
+			Token: runtimeItemChildToken,
+			Key:   runtimeKey,
+			Body:  projectRuntimeItemRow(runtimeKey, input.RawBAPKind),
+		}},
+	}}}
+	return list.MarshalPayload()
 }
 
 func ProjectCreatedCharacterInitialResources(ctx context.Context, store *db.Store, characterID string, sequence uint32) ([]byte, error) {
@@ -377,6 +459,9 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 	if len(fixture.List.Parents) == 0 {
 		return nil, fmt.Errorf("resource fixture %q has no parents", fixture.Name)
 	}
+	if fixture.Name == ResourceFixtureMoonUnlockedInventory {
+		return projectResourceFixtureListOnly(fixture, sequence)
+	}
 	list := fixture.List.Clone()
 	parent := &list.Parents[0]
 	parent.Type = 4
@@ -440,6 +525,17 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			Key:   key,
 			Body:  body,
 		})
+	}
+	return list.MarshalPayload()
+}
+
+func projectResourceFixtureListOnly(fixture ResourceFixture, sequence uint32) ([]byte, error) {
+	list := fixture.List.Clone()
+	if len(list.Parents) == 0 {
+		return nil, fmt.Errorf("resource fixture %q has no parents", fixture.Name)
+	}
+	for i := range list.Parents {
+		list.Parents[i].Sequence = sequence
 	}
 	return list.MarshalPayload()
 }
@@ -590,6 +686,31 @@ func rewriteResourceListItemReferences(body []byte, targetKey uint64, sourceKind
 			continue
 		}
 		writeMSBUintBits(body, kindBit, itemKindBitWidth, uint64(overrideKind))
+		rewrites++
+	}
+	return rewrites
+}
+
+func rewriteResourceListItemReferenceKeyAndKind(body []byte, sourceKey uint64, targetKey uint64, sourceKind uint16, targetKind uint16) int {
+	bitLen := len(body) * 8
+	if bitLen < 64+itemReferenceKindBeforeKey {
+		return 0
+	}
+
+	rewrites := 0
+	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
+		if readMSBUintBits(body, keyBit, 64) != sourceKey {
+			continue
+		}
+		kindBit := keyBit - itemReferenceKindBeforeKey
+		if kindBit < 0 || kindBit+itemKindBitWidth > bitLen {
+			continue
+		}
+		if current := readMSBUintBits(body, kindBit, itemKindBitWidth); current != uint64(sourceKind) {
+			continue
+		}
+		writeMSBUintBits(body, kindBit, itemKindBitWidth, uint64(targetKind))
+		writeMSBUintBits(body, keyBit, 64, targetKey)
 		rewrites++
 	}
 	return rewrites

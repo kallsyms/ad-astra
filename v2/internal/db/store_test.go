@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -119,6 +120,13 @@ func TestActivitySessionAndSequencePersistence(t *testing.T) {
 	if resourceSeq != 0x63 {
 		t.Fatalf("second resource sequence = %#x, want 0x63", resourceSeq)
 	}
+	resourceSeq, err = store.NextResourceSequence(ctx, "main-1", 4, "4000000007bad13f", 0x70)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resourceSeq != 0x70 {
+		t.Fatalf("resource sequence with higher seed = %#x, want 0x70", resourceSeq)
+	}
 	if _, err := store.UpsertActivitySession(ctx, ActivitySessionInput{
 		ID:                      "main-1",
 		AccountID:               "local-account",
@@ -233,6 +241,14 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 	store := openTestStore(t, ctx)
 	defer store.Close()
 
+	nextKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if nextKey != "60000019d457b198" {
+		t.Fatalf("next item runtime key = %s, want 60000019d457b198", nextKey)
+	}
+
 	item, err := store.GrantItem(ctx, GrantItemInput{
 		OwnerAccountID: "local-account",
 		CharacterID:    "titan-light8",
@@ -249,12 +265,39 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 			PlugHash: 0xabcdef,
 			Enabled:  true,
 		}},
+		SelectedRef: &SelectedItemReferenceInput{
+			Slot:          59,
+			SelectedCount: 112,
+			RawBAPKind:    0x8e0e,
+			Source:        "test-grant",
+		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if item.Container != "backpack" || item.PowerLevel != 40 {
 		t.Fatalf("granted item = %+v", item)
+	}
+	nextKey, err = store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if nextKey != "60000019d499999a" {
+		t.Fatalf("next item runtime key after grant = %s, want 60000019d499999a", nextKey)
+	}
+	ref, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref.Slot != 59 || ref.SelectedCount != 112 || ref.RawBAPKind != 0x8e0e || ref.Source != "test-grant" {
+		t.Fatalf("selected item reference = %+v", ref)
+	}
+	refs, err := store.ListSelectedItemReferences(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(refs) != 1 || refs[0].RuntimeKeyHex != item.RuntimeKeyHex {
+		t.Fatalf("selected item references = %+v", refs)
 	}
 
 	if err := store.EquipItem(ctx, "titan-light8", item.RuntimeKeyHex, "primary"); err != nil {
@@ -284,6 +327,68 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 	}
 	if moved.Container != "vault" {
 		t.Fatalf("moved item container = %q, want vault", moved.Container)
+	}
+
+	deleted, err := store.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !deleted {
+		t.Fatal("DeleteItemByRuntimeKey returned false for existing item")
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
+		t.Fatal("deleted item still exists")
+	}
+	if _, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex); err == nil {
+		t.Fatal("selected item reference survived item delete")
+	}
+	deleted, err = store.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if deleted {
+		t.Fatal("DeleteItemByRuntimeKey returned true for missing item")
+	}
+}
+
+func TestUpdateCharacterProgressionMergesPatch(t *testing.T) {
+	ctx := context.Background()
+	store := openTestStore(t, ctx)
+	defer store.Close()
+
+	updated, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination": "moon",
+		"quest_marker":     map[string]any{"kind": "0x98b4", "step": 2},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(updated.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	if progression["first_run_cinematics_played"] != true {
+		t.Fatalf("existing progression field was not preserved: %s", updated.ProgressionJSON)
+	}
+	if progression["last_destination"] != "moon" {
+		t.Fatalf("last_destination = %#v", progression["last_destination"])
+	}
+	if _, ok := progression["quest_marker"].(map[string]any); !ok {
+		t.Fatalf("quest_marker = %#v", progression["quest_marker"])
+	}
+
+	updated, err = store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination": nil,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	progression = map[string]any{}
+	if err := json.Unmarshal([]byte(updated.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := progression["last_destination"]; ok {
+		t.Fatalf("last_destination was not removed: %s", updated.ProgressionJSON)
 	}
 }
 

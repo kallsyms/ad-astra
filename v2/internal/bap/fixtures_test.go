@@ -44,6 +44,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if name == ResourceFixtureMoonUnlockedInventory {
+			if def.sourcePath != moonUnlockedInventoryFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonUnlockedInventoryFixtureSource)
+			}
+			continue
+		}
 		assertGoldSource(name, def.sourcePath)
 	}
 

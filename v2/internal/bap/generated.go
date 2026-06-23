@@ -1,20 +1,27 @@
 package bap
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 )
 
 const (
-	GeneratedTokenEquipItem       uint16 = 0x0193
-	GeneratedTokenVaultTransfer   uint16 = 0x0195
-	GeneratedTokenCreateCharacter uint16 = 0x01f5
-	GeneratedTokenSelectCharacter uint16 = 0x01f8
-	GeneratedTokenChangeCharacter uint16 = 0x01f9
+	GeneratedTokenUseRewardPackage uint16 = 0x0192
+	GeneratedTokenEquipItem        uint16 = 0x0193
+	GeneratedTokenVaultTransfer    uint16 = 0x0195
+	GeneratedTokenCreateCharacter  uint16 = 0x01f5
+	GeneratedTokenSelectCharacter  uint16 = 0x01f8
+	GeneratedTokenChangeCharacter  uint16 = 0x01f9
+	GeneratedTokenRahoolDecryption uint16 = 0x0385
+	GeneratedTokenQuestProgression uint16 = 0x0388
 
 	identityLookupRequestLen = 40
 	identityLookupParentKey  = 0x4000000007bad13f
 )
+
+var rahoolDecryptionEngramTo8149RequestPayload = []byte{0x03, 0x85, 0x91, 0x80, 0x71, 0x80, 0x00, 0x00, 0x00, 0x35, 0x18, 0xf3, 0x3e, 0x80}
+var questProgressionInitial975BTo98B4RequestPayload = []byte{0x03, 0x88, 0x96, 0x80, 0x01, 0x80, 0x00, 0x80, 0x00, 0x00, 0x44, 0x00}
 
 type CreateCharacterRequest struct {
 	Class   string
@@ -23,9 +30,24 @@ type CreateCharacterRequest struct {
 	RawBody []byte
 }
 
+type QuestProgressionRequest struct {
+	Marker     string
+	RawPayload []byte
+}
+
+type RahoolDecryptionRequest struct {
+	Marker     string
+	RawPayload []byte
+}
+
 type EquipItemRequest struct {
 	ItemKey uint64
 	Tail    byte
+}
+
+type UseRewardPackageRequest struct {
+	PackageKey uint64
+	Tail       []byte
 }
 
 type VaultTransferRequest struct {
@@ -58,6 +80,41 @@ func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
 	return EquipItemRequest{
 		ItemKey: binary.BigEndian.Uint64(payload[2:10]),
 		Tail:    payload[10],
+	}, true
+}
+
+func ParseQuestProgressionRequest(payload []byte) (QuestProgressionRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenQuestProgression {
+		return QuestProgressionRequest{}, false
+	}
+	request := QuestProgressionRequest{RawPayload: append([]byte(nil), payload...)}
+	if bytes.Equal(payload, questProgressionInitial975BTo98B4RequestPayload) {
+		request.Marker = QuestProgressionInitial975BTo98B4
+	}
+	return request, true
+}
+
+func ParseRahoolDecryptionRequest(payload []byte) (RahoolDecryptionRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenRahoolDecryption {
+		return RahoolDecryptionRequest{}, false
+	}
+	request := RahoolDecryptionRequest{RawPayload: append([]byte(nil), payload...)}
+	if bytes.Equal(payload, rahoolDecryptionEngramTo8149RequestPayload) {
+		request.Marker = RahoolDecryptionEngramTo8149
+	}
+	return request, true
+}
+
+func ParseUseRewardPackageRequest(payload []byte) (UseRewardPackageRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenUseRewardPackage || len(payload) != 17 {
+		return UseRewardPackageRequest{}, false
+	}
+	return UseRewardPackageRequest{
+		PackageKey: binary.BigEndian.Uint64(payload[2:10]),
+		Tail:       append([]byte(nil), payload[10:]...),
 	}, true
 }
 
@@ -178,6 +235,21 @@ func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {
 				"generated_gender", request.Gender,
 			)
 		}
+	case GeneratedTokenUseRewardPackage:
+		if request, ok := ParseUseRewardPackageRequest(payload); ok {
+			attrs = append(attrs,
+				"generated_package_key", fmt.Sprintf("0x%016x", request.PackageKey),
+				"generated_tail", fmt.Sprintf("0x%x", request.Tail),
+			)
+		}
+	case GeneratedTokenRahoolDecryption:
+		if request, ok := ParseRahoolDecryptionRequest(payload); ok && request.Marker != "" {
+			attrs = append(attrs, "generated_marker", request.Marker)
+		}
+	case GeneratedTokenQuestProgression:
+		if request, ok := ParseQuestProgressionRequest(payload); ok && request.Marker != "" {
+			attrs = append(attrs, "generated_marker", request.Marker)
+		}
 	case GeneratedTokenEquipItem:
 		if request, ok := ParseEquipItemRequest(payload); ok {
 			attrs = append(attrs,
@@ -192,6 +264,9 @@ func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {
 				"generated_item_key", fmt.Sprintf("0x%016x", request.ItemKey),
 				"generated_tail", fmt.Sprintf("0x%x", request.Tail),
 			)
+			if IsCapturedContainerClaim0195(request) {
+				attrs = append(attrs, "generated_marker", ContainerClaimSterling0195)
+			}
 		}
 	case GeneratedTokenSelectCharacter:
 		if request, ok := ParseSelectCharacterRequest(payload); ok {

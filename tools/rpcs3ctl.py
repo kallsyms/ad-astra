@@ -375,6 +375,26 @@ def write_pid(pid: int) -> None:
     PID_FILE.write_text(f"{pid}\n", encoding="utf-8")
 
 
+def is_rpcs3_process_command(command: str) -> bool:
+    if not command:
+        return False
+
+    try:
+        argv = shlex.split(command)
+    except ValueError:
+        argv = command.split()
+
+    if not argv:
+        return False
+
+    exe = Path(argv[0]).name.lower()
+    if exe in {"rpcs3", "rpcs3.exe"}:
+        return True
+
+    first = argv[0].lower()
+    return "/rpcs3.app/contents/macos/rpcs3" in first
+
+
 def find_rpcs3_pids() -> list[dict[str, Any]]:
     try:
         proc = subprocess.run(
@@ -399,7 +419,7 @@ def find_rpcs3_pids() -> list[dict[str, Any]]:
         command_lower = command.lower()
         if "rpcs3ctl.py" in command_lower:
             continue
-        if "rpcs3" in command_lower and pid != os.getpid():
+        if is_rpcs3_process_command(command) and pid != os.getpid():
             matches.append({"pid": pid, "command": command})
     return matches
 
@@ -1218,7 +1238,7 @@ def cmd_start(args: argparse.Namespace) -> int:
         raise FileNotFoundError(f"RPCS3 binary not found: {rpcs3_bin}")
 
     if args.boot_path:
-        boot_target = str(Path(args.boot_path).expanduser().resolve())
+        boot_target = str(Path(args.boot_path).expanduser().absolute())
     else:
         boot_target = f"%RPCS3_GAMEID%:{args.game_id or default_boot_game_id()}"
 
@@ -1226,7 +1246,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     if args.headless:
         cmd.append("--headless")
     elif not args.gui:
-        cmd.append("--no-gui")
+        cmd.append("--nogui")
     if args.fullscreen:
         cmd.append("--fullscreen")
     input_config = args.input_config
@@ -1835,6 +1855,9 @@ def normalize_flow_action(action: str) -> str:
         "wait_until_image": "wait_image",
         "wait_screen": "wait_image",
         "assert_image": "wait_image",
+        "wait_until_not_image": "wait_not_image",
+        "wait_not_screen": "wait_not_image",
+        "assert_not_image": "wait_not_image",
         "move": "move_cursor",
         "goto": "move_cursor",
         "cursor": "move_cursor",
@@ -2049,6 +2072,8 @@ class FlowRunner:
     def execute_step(self, index: int, action: str, spec: Any) -> dict[str, Any]:
         if action == "wait_image":
             return self.execute_wait_image(index, spec)
+        if action == "wait_not_image":
+            return self.execute_wait_not_image(index, spec)
         if action == "assert_text":
             return self.execute_assert_text(index, spec)
         if action == "move_cursor":
@@ -2108,6 +2133,48 @@ class FlowRunner:
                 break
             time.sleep(max(0.05, min(interval, deadline - time.time())))
         raise TimeoutError(f"image similarity stayed below {threshold}; last={last}")
+
+    def execute_wait_not_image(self, index: int, spec: Any) -> dict[str, Any]:
+        mapping = spec if isinstance(spec, dict) else {}
+        if isinstance(mapping.get("images"), list):
+            references = [self.resolve_path(str(path)) for path in mapping["images"]]
+        else:
+            references = [self.resolve_path(flow_path_value(spec, "wait_not_image"))]
+        if not references:
+            raise ValueError("wait_not_image expects at least one reference image")
+        if not self.args.dry_run:
+            for reference in references:
+                if not reference.is_file():
+                    raise FileNotFoundError(f"reference image not found: {reference}")
+        threshold = float(mapping.get("threshold", self.default("similarity_threshold", 0.94)))
+        timeout = flow_seconds(mapping.get("timeout"), float(self.default("timeout", 30.0)))
+        interval = flow_seconds(mapping.get("interval"), float(self.default("screenshot_interval", 1.0)))
+        region = flow_region(mapping.get("region"))
+        if self.args.dry_run:
+            return {
+                "references": [str(reference) for reference in references],
+                "threshold": threshold,
+                "timeout": timeout,
+                "interval": interval,
+                "region": region,
+            }
+
+        deadline = time.time() + timeout
+        attempts = 0
+        last: dict[str, Any] | None = None
+        poll_path = self.capture_path(f"step-{index:03d}-poll.png")
+        while True:
+            attempts += 1
+            screen = self.capture_screen(poll_path)
+            matches = [image_similarity(screen, reference, region) for reference in references]
+            last = max(matches, key=lambda match: float(match["similarity"]))
+            if float(last["similarity"]) < threshold:
+                last.update({"attempts": attempts, "threshold": threshold})
+                return last
+            if time.time() >= deadline:
+                break
+            time.sleep(max(0.05, min(interval, deadline - time.time())))
+        raise TimeoutError(f"image similarity stayed at or above {threshold}; last={last}")
 
     def execute_assert_text(self, index: int, spec: Any) -> dict[str, Any]:
         mapping = spec if isinstance(spec, dict) else {}

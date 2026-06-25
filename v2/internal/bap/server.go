@@ -2396,6 +2396,25 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 			return err
 		}
 		return s.pushQuestProgressionBundle(ctx, req)
+	case "quest_update_bundle":
+		var req struct {
+			ParentKeyHex             string `json:"parent_key_hex"`
+			Sequence                 uint32 `json:"sequence"`
+			OldRuntimeKeyHex         string `json:"old_runtime_key_hex"`
+			RuntimeKeyHex            string `json:"runtime_key_hex"`
+			RawBAPKind               uint16 `json:"raw_bap_kind"`
+			TailSelector             uint16 `json:"tail_selector"`
+			SelectedReferenceCount   uint32 `json:"selected_reference_count"`
+			SelectedSlot             int    `json:"selected_slot"`
+			Meta0                    *int32 `json:"meta0"`
+			Meta1                    *int32 `json:"meta1"`
+			Meta2                    *int32 `json:"meta2"`
+			IncludeSelectedReference bool   `json:"include_selected_reference"`
+		}
+		if err := json.Unmarshal(event.Payload, &req); err != nil {
+			return err
+		}
+		return s.pushQuestUpdateBundle(ctx, req)
 	case "rahool_decryption_bundle":
 		var req struct {
 			Marker   string `json:"marker"`
@@ -2489,6 +2508,59 @@ func (s *Session) pushQuestProgressionBundle(ctx context.Context, req struct {
 		messages = append(messages, outboundEncryptedMessage(MsgGeneratedResponse, generatedContext, completion))
 	}
 	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) pushQuestUpdateBundle(ctx context.Context, req struct {
+	ParentKeyHex             string `json:"parent_key_hex"`
+	Sequence                 uint32 `json:"sequence"`
+	OldRuntimeKeyHex         string `json:"old_runtime_key_hex"`
+	RuntimeKeyHex            string `json:"runtime_key_hex"`
+	RawBAPKind               uint16 `json:"raw_bap_kind"`
+	TailSelector             uint16 `json:"tail_selector"`
+	SelectedReferenceCount   uint32 `json:"selected_reference_count"`
+	SelectedSlot             int    `json:"selected_slot"`
+	Meta0                    *int32 `json:"meta0"`
+	Meta1                    *int32 `json:"meta1"`
+	Meta2                    *int32 `json:"meta2"`
+	IncludeSelectedReference bool   `json:"include_selected_reference"`
+}) error {
+	if req.Sequence == 0 {
+		req.Sequence = s.nextResourceSeq(ctx)
+	}
+	payload, list, err := BuildQuestUpdateBundle(QuestUpdateBundleInput{
+		ParentKeyHex:             req.ParentKeyHex,
+		Sequence:                 req.Sequence,
+		OldRuntimeKeyHex:         req.OldRuntimeKeyHex,
+		RuntimeKeyHex:            req.RuntimeKeyHex,
+		RawBAPKind:               req.RawBAPKind,
+		TailSelector:             req.TailSelector,
+		SelectedReferenceCount:   req.SelectedReferenceCount,
+		SelectedSlot:             req.SelectedSlot,
+		SelectedMeta:             [3]*int32{req.Meta0, req.Meta1, req.Meta2},
+		IncludeSelectedReference: req.IncludeSelectedReference,
+	})
+	if err != nil {
+		return err
+	}
+	sum := sha256.Sum256(payload)
+	sendContext := s.nextAppSeq(ctx)
+	slog.Info("v2 bap sending quest update bundle",
+		"session_id", s.id,
+		"old_runtime_key", req.OldRuntimeKeyHex,
+		"runtime_key", req.RuntimeKeyHex,
+		"raw_bap_kind", fmt.Sprintf("0x%04x", req.RawBAPKind),
+		"tail_selector", fmt.Sprintf("0x%04x", req.TailSelector),
+		"selected_slot", req.SelectedSlot,
+		"selected_reference_count", req.SelectedReferenceCount,
+		"bap_id", "0x7b",
+		"context", sendContext,
+		"sequence", req.Sequence,
+		"parent_count", list.ParentCount(),
+		"child_count", list.ChildCount(),
+		"payload_len", len(payload),
+		"payload_sha256", hex.EncodeToString(sum[:]),
+		"children", resourceChildLogSummaries(list))
+	return s.enqueueBatch(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, sendContext, payload)})
 }
 
 func (s *Session) pushItemReceivedBundle(ctx context.Context, req struct {

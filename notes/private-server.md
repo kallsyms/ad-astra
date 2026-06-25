@@ -6,6 +6,9 @@ This note is the current server reference. Old Stage20 synthetic-bootstrap
 iteration notes were removed from the live reference set; use the capture and
 replay notes for current protocol direction.
 
+For current local RPCS3 rendering corruption work, see
+`notes/rpcs3-graphics.md`.
+
 ## Development Run
 
 Default unprivileged run:
@@ -170,6 +173,33 @@ Current v2 debug HTTP endpoints:
   `dispatch_generated_completion:true` and optional `generated_context`; this
   is mechanically tested, but the 2026-06-20 live p0+p4+completion A/B run
   still closed main BAP about `200ms` after dispatch and showed `weasel`.
+- `GET /debug/quests` and `POST /debug/quests`: generic persisted quest-step
+  debug surface. `GET` lists quest rows currently represented in v2 as
+  inventory-like `items` plus `selected_item_references`. `POST` supports
+  `action:"add"`, `action:"delete"`, and `action:"next_step"`. Adds can resolve
+  known quest `public_hash` values through the active `0x80a5f241` kind table,
+  or accept an explicit `wire_id`/`raw_bap_kind` plus optional
+  `tail_selector`; `next_step` finds an existing quest by runtime key, selected
+  slot, public hash, name, or wire kind, then creates a replacement runtime row
+  with `wire_id + 1`. Dispatch uses a constructed p4 BAP `0x7b` bundle under
+  `0x4000000007bad13f`: optional old `0x0eb6ac38` tombstone, new 155-byte quest
+  runtime row with compact kind and known/overridden tail selector at
+  `0x6b..0x6c`, and a sparse
+  `0xeb4b8439/0x200000000ef35ec8` selected-reference slot update. Deletes
+  persistently remove the item row and send the runtime tombstone; explicit
+  selected-slot clearing is still unproven. The endpoint does not synthesize
+  objective/counter rows yet, so it is a quest-step row debugger rather than a
+  complete progression simulator. Persisted quest rows are also consumed by
+  selected-character inventory projection before login: a 2026-06-25 RPCS3
+  run with SQLite mutated before boot rewrote runtime key
+  `0x60000019d45798ec` from `0x98b9` to `0x98ba`, emitted the initial
+  selected-character `0x7b` with quest tail `0x1b6b` plus selected slot `278`,
+  and the Quest tab loaded as `Nothing Left but the Fall / The Last Array`.
+  A 2026-06-25 live RPCS3 test of generic
+  `next_step` for `0x98b9 -> 0x98ba` sent the constructed p4-only context `58`,
+  sequence `0x3c`, payload len `453`, received client `0x00ab`, then main BAP
+  closed and the client showed `pony`. Treat generic `/debug/quests` dispatch
+  as not live-accepted yet.
 - `POST /debug/rahool_decrypt`: supports the proven
   `rahool_0x0385_engram_to_8149` marker. It persists the decryption state by
   deleting the engram row, granting the decoded `0x8149` item, recording
@@ -293,9 +323,15 @@ pins this path:
 - `0x001ced44` copies that object to active global `0x01897cec`, stores init
   args, and calls vfunc `+8`.
 - `0x002a1518` initializes the active root from the interface row. The
-  interface row `0x80a58000` points at active manager root `0x80a58001`.
-- The manager vfunc `+0xb4` (`0x001d0b68`) resolves the active root, reads
-  `root+0x144`, and caches/resolves tag `0x80a5f178`.
+  2026-06-25 quest-table pass corrected the compact-kind root selector:
+  the resolver uses `0x80a58000`, not adjacent row `0x80a58001`.
+- The manager vfunc `+0xb4` (`0x001d0b68`, manually disassembled because
+  Ghidra misses the function boundary here) resolves the investment manager
+  root, reads `root+0x144`, caches/resolves the materialized body pointer in
+  `DAT_01a208b8`, and returns `cache+4`. The extracted
+  `0x80a58000/ref=0x8106014c` manager row has `+0x144 = 0x80a5f241`.
+  Adjacent row `0x80a58001/ref=0x80801750` has `+0x144 = 0x80a5f178`, but that
+  is not the active compact-kind table used by this resolver.
 - The manager vfunc `+0x1fc` (`0x001cca50`) calls that accessor, bounds-checks
   the signed kind, and indexes `table + rel + 0x14 + kind*12`. It resolves the
   entry `+8` package tag through the global package table.
@@ -304,7 +340,7 @@ pins this path:
   through vfunc `+0x1fc`. Caller `0x008219cc` builds that descriptor from the
   decoded inventory/card item data.
 
-Extracted tag `0x80a5f178` is a 12-byte entry table:
+Extracted tag `0x80a5f241` is the active 12-byte entry table:
 
 ```
 u32 public_hash
@@ -312,25 +348,38 @@ u32 zero
 u32 investment_item_row_tag
 ```
 
-The file extracted by `tag_meta --extract-dir` has a four-byte prefix; the
-client row starts at file offset `+4`, has count `0x187e`, relative offset
-`0x8`, and entries begin at file offset `0x20`. Entry index `idx` maps to raw
-BAP kind `idx | 0x8000`; the schema-decoded value is `idx`.
+The file extracted by `tag_meta --extract-dir` has count `0x199d`, relative
+offset `0x8`, and entries begin at file offset `0x20`. Entry index `idx` maps
+to raw BAP kind `idx | 0x8000`; the schema-decoded value is `idx`.
+
+The live RSP dump of `DAT_01a208b8` is byte-identical to
+`ps3_investment_globals_012f_4` tag `0x80a5f241`
+(`sha256=e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415`).
+The old `0x80a5f178` row in `ps3_investment_globals_012f_5` is a stale
+`0x187e` table. Comparing quest wire IDs against that stale row creates the
+apparent offset: active `0x80a5f241` already has the quest public hashes and
+active package-manager handles at the wire indices. Some active third-word
+handles such as `0x80a62e14` are beyond the latest
+`ps3_investment_globals_0131_5` entry table, but they are not synthetic:
+`ps3_investment_globals_0131_2.pkg`, `_3.pkg`, and `_4.pkg` contain those entry
+indices. Static `tag_meta` misses them because tiger-pkg indexes only one
+latest package per package id, so inspect lower patch variants before treating
+a live handle as absent.
 
 Important entries in the active 1.24/Taken King package set:
 
 - Raw `0x8e0e` / decoded index `0x0e0e`: public hash `0x1cba8a98`, row tag
-  `0x80a61553`, Khvostov 7G-02.
+  `0x80a61be2`, Khvostov 7G-02.
 - Public hash `0x4bf4be3f`: decoded index `0x0825`, raw BAP kind `0x8825`,
-  row tag `0x80a60f62`, Gjallarhorn.
+  row tag `0x80a615f8`, Gjallarhorn.
 - Public hash `0x6873ae9c`: decoded index `0x07e1`, raw BAP kind `0x87e1`,
-  row tag `0x80a60f1e`. This conflicts with the older empirical label that
+  row tag `0x80a615b4`. This conflicts with the older empirical label that
   `0x8e17` rendered Marshal-A, so treat the `0x8e17` label as a reconciliation
   target, not as the static resolver source.
 
 For server authoring, write the raw 16-bit kind into
 `0x0eb6ac38.root.3` and into matching selected-character/container references.
-Use `tools/item_kind_catalog.py --kind-table-row <extracted-0x80a5f178-row>` to
+Use `tools/item_kind_catalog.py --kind-table-row <extracted-0x80a5f241-row>` to
 resolve public hashes to raw BAP kinds. The older `ps3_globals_0154_0.pkg`
 `0x80aaNNNN` rows remain useful correlations for observed compact kinds, but
 they are no longer the primary public-hash/name resolver.
@@ -382,7 +431,7 @@ statically understood. Rendering those references to English still requires the
 localized string bank/container layer that Charm/QuickTag already handles. The
 2026-06-12 active table resolver also makes `public/API hash -> raw BAP item
 kind` static for the loaded 1.24 package set: look up the public hash in active
-kind table `0x80a5f178`, then emit `decoded_index | 0x8000` in
+kind table `0x80a5f241`, then emit `decoded_index | 0x8000` in
 `0x0eb6ac38.root.3`.
 
 Gjallarhorn's current static identity:
@@ -391,7 +440,7 @@ Gjallarhorn's current static identity:
 - active kind-table decoded index `0x0825`
 - raw BAP item kind `0x8825`
 - active table row offset `0x61dc`
-- active item row tag `0x80a60f62`
+- active item row tag `0x80a615f8`
 - base `0x80a58051` tuple at `0x6164`: `4bf4be3f 00000000 80a5dbf3`
 - base public-index tuple/item index `2075`
 - base item string map `0x80a5801a` entry at `0x40f8`: string row
@@ -408,14 +457,14 @@ Gjallarhorn's current static identity:
 - base investment row stat tail at `0x150`: `0a=0`, `1b=0x14`, `0b=0x28`,
   `10=0x28`, `0f=0x64`, `11=0x32`, `13=0x64`, `16=0x37`, `14=0x3c`,
   `15=0x32`, `19=0x32`, `1a=0x50`
-- in the update package set, public hash `0x4bf4be3f` also appears in
-  `ps3_investment_globals_0130_5.pkg` row `0x80a60f62`, ref/class
-  `0x80801806`, size `0x20e`, at offset `0x30`
+- in the update package set, public hash `0x4bf4be3f` also appears in older
+  comparison row `0x80a60f62`, but the active `0x80a5f241` third word for
+  raw `0x8825` is `0x80a615f8`
 
 Do not derive compact kinds from investment tag deltas, the `0x80a58051` tuple
 index, the packed `0x9c` public-list field, `0x100/0x104` subtype pairs, or the
 `0x150` stat tail. Those hypotheses were useful negative controls, but the
-active `0x80a5f178` table is the static resolver.
+active `0x80a5f241` table is the static resolver.
 
 The 2026-06-11/12 live RPCS3 item-UI table probes were useful evidence, but
 their original raw-index interpretation is superseded by static disassembly.
@@ -440,17 +489,19 @@ Marshal-A in an update-package table. Treat those as additional presentation or
 detail metadata rows, not as the stable compact-kind-to-investment bridge. Their
 payloads also do not contain the known public hashes, investment tags, raw
 compact kinds, or `0x80aa....` compact tags. A cache-bypassed package search of
-the same update package set found public-definition rows for the controls:
-Khvostov `0x80a61553` (`0x1cba8a98` at offset `0x30`) and Marshal-A
-`0x80a60f1e` (`0x6873ae9c` at offset `0x30`). These have the same
-`0x80801806` row class as Gjallarhorn `0x80a60f62`, but no direct payload
-references connect these public-definition rows to the compact metadata rows.
+the same update package set found package-side public-definition control rows,
+including Khvostov `0x80a61553` (`0x1cba8a98` at offset `0x30`) and Marshal-A
+`0x80a60f1e` (`0x6873ae9c` at offset `0x30`). These are useful package-scan
+controls, but the active `0x80a5f241` third words are Khvostov `0x80a61be2`,
+Marshal-A/public `0x6873ae9c` `0x80a615b4`, and Gjallarhorn `0x80a615f8`.
+No direct payload references connect the older package-scan rows to the compact
+metadata rows.
 
 A package scan found no direct full-tag bridge from investment row
 `0x80a5e02f` to candidate globals row `0x80aa8e0e`; that remains true but is no
 longer the resolver path. Current model:
 `public hash/name -> 0x80a58051/indexed string rows` is the labeling path,
-`public hash -> active 0x80a5f178 entry -> raw BAP kind` is the item identity
+`public hash -> active 0x80a5f241 entry -> raw BAP kind` is the item identity
 wire path, and `raw BAP kind -> item object fields -> small runtime selectors`
 is the later client rendering path.
 The Bungie public manifest/API side should be treated as label and investment

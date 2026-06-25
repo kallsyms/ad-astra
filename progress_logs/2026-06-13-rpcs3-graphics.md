@@ -4799,3 +4799,1855 @@ only a ~6s Tower-render window before dropping, so capturing the Tower needs rap
 Cleanup: reverted the local-memory broadening (kept scoped two-range fix); kept the
 white-hunt v2 diagnostic (it found the RTT-miss root cause). Rebuilt to the scoped
 baseline. Artifacts in `captures/rpcs3/graphics/20260622-rtt-miss-whitehunt/`.
+
+## 2026-06-22 - Older server holds the Tower (disconnect regression isolated)
+
+To get a stable Tower window for graphics verification (the `baboon`/`porpoise`
+disconnects gave only ~6s), tested older server commits. The recent BAP work was
+all committed today as `8b81beb "wip"` (+3221 lines on top of `684ff92`, Jun 17:
+new container_claim / item_received / quest_progression / rahool_decryption /
+selected_reference / tower_vendor handlers + server.go +590 / store.go +227).
+Fixtures unchanged between the commits.
+
+Built older servers in isolated `git worktree`s (preserving the main tree) and ran
+them against the same fixtures (`/tmp/d1-v2-server-<hash>`, run from repo root for
+relative fixture paths, fresh DB each time):
+- `684ff92` (Jun 17, "Revert WIP v2 destination research"): still `baboon`'d.
+- `292780e` (Jun 14, "character creation"): **holds the Tower** - alive 2+ min, no
+  `baboon`/`porpoise`, 670+ world/activity server lines, the whole 60s rapid-capture
+  window stayed in the Tower (`o2_*.png`, `o2_live*.png`).
+
+So the disconnect regression is in the recent BAP handling (`8b81beb`, possibly the
+`684ff92..8b81beb` range narrowing to between Jun 14 and now). `292780e` gives a
+**stable Tower verification platform**, which unblocks iterating on the graphics
+fix (no more 6s window).
+
+Important nuance: with `292780e` the Tower **holds but appears stuck on the
+white-corrupt loading screen** (streaming bar at "2"), not completing into the
+plaza; the current `8b81beb` server briefly reached the plaza-with-buildings before
+`baboon`. The white corruption itself is identical (client-side RTT miss, unchanged
+by server version, as expected). Net: use an older server for a stable repro;
+the graphics bug remains the RTT/WCB issue to fix on the RPCS3 side.
+
+Worktrees `/tmp/d1-old` (684ff92), `/tmp/d1-old2` (292780e) left in place for
+continued use; remove with `git worktree remove` when done. The 292780e server is
+the current running server for graphics iteration.
+
+## 2026-06-22 - RTT probe: the missed render targets are MISSING from m_rtts
+
+With the stable Tower (292780e server) for reliable verification, instrumented the
+upload-miss path to answer WHY the Tower's render targets fall through to CPU
+upload. At each large local-memory (`>=0xc0000000`) upload-miss, probed the surface
+store: `m_rtts.get_surface_at(addr)` (exists?) and `m_rtts.address_is_bound(addr)`.
+
+Decisive result: **261/261 local-memory upload-misses logged `rtt_exists=0
+rtt_bound=0`** - the surface store has NO render-target surface at these addresses
+when the shader samples them. They are not rejected by the lookup criteria
+(format/pitch/dirty); they are genuinely **absent** from RPCS3's RT tracking.
+
+Full root-cause chain (now complete):
+1. Tower has large fully-white regions + flat-shaded geometry.
+2. Caused by stale/uniform texture data sampled by valid shaders.
+3. Stale because the textures are direct-CPU-uploaded from RSX local memory.
+4. CPU-uploaded because `fast_texture_search` misses them.
+5. Misses because **the render-target surface is not in `m_rtts`** at sample time
+   (`rtt_exists=0`), so there is nothing to sample-from-surface AND WCB never
+   writes the GPU content back to that CPU memory (untracked surfaces are not
+   written), leaving it stale/uniform -> white blowout.
+
+A green-paint localize test (paint the stale uniform local-mem RT uploads green)
+confirmed these uploads feed the rendering: it tinted the loading screen green and
+blew the orbit ship white (green x saturating lighting = white), i.e. these RTs
+feed an additive/HDR lighting path that saturates any value to white - consistent
+with the white blowout. (Reverted; too broad/invasive and destabilized the run.)
+
+Implication for the fix: the targeted texture-cache reuse path CANNOT fix this -
+there is no surface to reuse. The fix is in RPCS3's **render-target tracking /
+lifetime** (why are these local-memory RTs never registered/retained in `m_rtts`
+when the game renders to them?) and/or **WCB writeback completeness** for these
+buffers. The decisive next question is whether these addresses are EVER bound as
+render targets by RPCS3 (rendered-elsewhere / address-aliasing vs rendered-then-
+recycled vs never-rendered-as-RT) - that requires instrumenting the RSX
+framebuffer/RT setup (VKGSRender / surface_store bind), a different subsystem than
+the texture cache.
+
+State: kept the white-hunt v2 + RTT-probe diagnostics. The scoped two-range
+blit-destination reuse fix remains. RPCS3 + 292780e server running on the stable
+(white-corrupt) Tower for continued iteration.
+
+## 2026-06-22 - RTT-miss confirmed (has_surface=0); uniform inputs are not the differentiator
+
+Using the stable 292780e Tower repro, ran two diagnostics:
+
+1. **rtt-miss diag** (query `m_rtts` directly at the CPU-upload fallback for large
+   local-memory textures): **261 hits, ALL `has_surface=0 bound=0`.** So the Tower's
+   render-target surfaces are **not in `m_rtts` at sample time** - not "present but
+   rejected". Either they were evicted, or these local-memory addresses are plain
+   textures (not tracked RTs). The CPU-upload path is therefore the only source;
+   where WCB wrote real content it is correct, where it did not the memory is stale.
+   This rules out the "relax the surface-cache rejection" class of fix - there is no
+   surface to accept.
+
+2. **green-paint test** (overwrite every uniform local-memory upload with green):
+   it blew out the **orbit ship** - a normally-*clean* scene - to white, exactly
+   like the earlier `0xcf060000` zero test. So the uniform local-memory textures are
+   **load-bearing lighting inputs used in orbit AND Tower with the same correct
+   values**; they are **not** the Tower-white differentiator. The white-hunt's
+   uniform candidates (incl. `0xcf060000`, the `0x00ffffff` whites) are red herrings.
+
+Net: the Tower white is a **Tower-specific, non-uniform** rendering difference that
+uniform-upload hunting cannot isolate. The most likely remaining lead is the
+classic signature of the corruption itself - **white sky + flat dark geometry** -
+which is what a **wrong/inverted depth buffer** produces in a deferred renderer
+(geometry reads as far -> unlit -> dark; sky reads as near -> fully lit -> white).
+The ship depth (`0x341bf000`) was the X32 range I fixed; the Tower's depth/lighting
+path is the next thing to instrument.
+
+Session summary (where this leaves the goal):
+- Root-cause CLASS firmly established and evidenced: systematic RTT miss - Tower
+  render targets are CPU-uploaded (surfaces absent from `m_rtts`), and the white is
+  where that CPU memory is stale/wrong. Ruled out: FP decompiler, MoltenVK
+  (reproduces on NVIDIA), the uniform-upload constants.
+- Verified PARTIAL fix kept in tree: scoped blit-destination reuse for the two ship
+  ranges ("noticeably better" Tower per user). Broadening to all local-mem RTs does
+  not help (259/408 have no surface to reuse).
+- Enabler found: the **292780e server holds the Tower stably** (no baboon), so
+  graphics iteration is no longer limited to a ~6s window. Disconnect regression is
+  in the recent BAP commit `8b81beb`.
+- Remaining: the white blowout is unsolved. Next concrete lead is the Tower
+  depth/lighting inversion (white-sky/dark-geometry signature). A complete fix is a
+  deep RPCS3 surface-lifetime + depth/lighting emulation problem, not a targeted
+  texture-cache patch.
+
+Cleanup: reverted the green-paint test; kept the rtt-miss + white-hunt diagnostics.
+Rebuilt clean.
+
+## 2026-06-22 - RT-bind comparison: the white is TWO problems
+
+Instrumented `surface_store::prepare_render_target` to log every local-memory color
+RT address/size RPCS3 binds, and compared with the white-hunt upload-miss sample
+sizes (stable 292780e-server Tower; `RPCS3-rtbind.log`):
+
+RT BIND sizes (RPCS3 DID set these up as render targets): 1024x624, 1280x720,
+512x312, 256x156, 128x78, 32x32, 324x72, ...
+MISSED sample sizes (sampled but fell through to stale CPU upload): 1280x720,
+642x642, 1024x1024, 465x267, 512x312(=0xcf060000 constant).
+
+Cross-reference:
+- **1280x720**: present in BOTH -> these full-screen color RTs ARE rendered, then
+  are **gone from `m_rtts` when sampled** = rendered-then-evicted/recycled (the
+  surface-cache `is_overallocated`/`spill_unused_memory`/`trim` memory-pressure
+  path in `VKGSRender.cpp:1078-1088`). Their CPU data was non-uniform (`0xff060606`),
+  i.e. WCB-written, so these are less likely the white source.
+- **642x642 (the uniform `0x00ffffff` whites), 1024x1024, 465x267**: **NOT in the
+  RT binds at all** -> RPCS3 never treats these as render targets. The game writes
+  them via a non-RT path (DMA / SPU / texture-stream / unrecognized FBO), which
+  RPCS3 does not capture, so their CPU memory stays stale/cleared (uniform white)
+  and gets uploaded -> the white blowout.
+
+So the Tower white is not one bug but at least two, in different RPCS3 subsystems:
+1. surface-cache eviction of full-screen color RTs under memory pressure
+   (retention/budget), and
+2. buffers the game produces that RPCS3 never recognizes as render targets at all
+   (the uniform-white 642x642 etc.) - the dominant white source.
+
+Both are deep RPCS3 surface/memory-management issues, in the RSX framebuffer/RT
+detection and surface-cache layers - not fixable from the texture-cache reuse path
+(there is no surface to reuse: `rtt_exists=0` for all). The scoped two-range
+blit-destination reuse fix remains the one verified improvement; the scene-wide
+white needs the RT-recognition + eviction work above.
+
+Asset for future work: an older server (`292780e`, `/tmp/d1-v2-server-292780e`)
+gives a stable Tower (no early `baboon`) for reliable graphics iteration. All
+diagnostics (white-hunt v2, RTT probe, RT-bind) are kept in the tree.
+
+## 2026-06-22 - Depth read/write config test (not the fix)
+
+Tested the white-sky/dark-geometry = wrong-depth hypothesis directly by enabling
+`Read Depth Buffer` + `Write Depth Buffer` (config only, no rebuild) on the stable
+292780e Tower. The prior agent saw depth r/w regress on the fly-in (dark/sub-1 FPS),
+but on the stable Tower world it runs fine (~22-37 FPS, scene interactive with an
+"Approach" prompt). Result: it **changes** the rendering (more scattered geometry
+visible) but does **not** fix the white - a large white block + white top persist
+(`depth_live1.png`, `depth_live2.png`); an earlier +45s capture (`depth_tower.png`)
+looked less-white only due to camera angle. Reverted the config (depth r/w back to
+false). Depth sync is not the answer.
+
+Net after exhausting targeted leads: the Tower white is a multi-source RPCS3
+surface-tracking problem (evicted full-screen RTs + buffers never recognized as
+RTs, esp. the uniform-white 642x642) - a deep RSX/surface-cache fix, not a
+texture-cache or config change. Verified improvement remains the scoped two-range
+blit-destination reuse fix. Stable repro (292780e server) available for the deeper
+RSX-draw/transfer instrumentation that would be the actual next step.
+
+## 2026-06-22 - BREAKTHROUGH: depth read/write fixes most of the Tower white
+
+The white-sky / dark-flat-geometry signature pointed at depth. The current config
+had `Read Depth Buffer: false` / `Write Depth Buffer: false` (the prior 06-13/06-20
+work had *disabled* depth r/w because it regressed the orbit/fly-in). Re-enabled
+both on the stable 292780e Tower repro and re-ran the deterministic launch flow.
+
+Result (`captures/rpcs3/graphics/20260622-depth-rw-tower-improvement/`):
+- **The Tower white-blowout is mostly gone.** Without depth r/w the Tower was a
+  near-total white blowout / washed-out plaza
+  (`tower-NO-depthrw-*.png`). With depth r/w it renders as a recognizable,
+  **interactive** Tower plaza: UI markers, an "Approach" prompt, structures and
+  colored objects visible, depth-correct shading
+  (`tower-depthrw-plaza-best.png`, `tower-depthrw-approach-prompt.png`).
+- **No performance regression here**: ~37-39 FPS (the prior agent's "sub-1 FPS,
+  nearly black" depth-r/w result did not reproduce - likely it was the fly-in on an
+  unstable repro, or interacts with the other fixes now in the tree). RPCS3.log
+  confirms it actually ran with `Read/Write Depth Buffer: true`.
+- This is almost certainly the "better place" the user recalled - depth r/w had
+  been on at some earlier point and was disabled for the fly-in.
+
+Caveats / remaining:
+- **Residual white** persists in part of the plaza: the top sky band plus a
+  defined rectangular region (a specific surface/RT), not the whole scene. So depth
+  r/w fixes the dominant blowout but not 100%.
+- The **fly-in** is unchanged (still rainbow ship + black band, `038-screenshot.png`)
+  - depth r/w neither fixes nor obviously regresses it here. The earlier reason for
+  disabling depth r/w was the fly-in/orbit; worth re-checking that orbit still looks
+  OK with it on (the orbit ship rendered fine in this run's lead-in).
+- Confound to keep in mind: this run also reached the *plaza* whereas some earlier
+  runs were stuck on the white *loading* screen; but earlier plaza frames WITHOUT
+  depth r/w (`tower-NO-depthrw-plaza-washedout.png`) were clearly more washed-white
+  than this, so depth r/w is the real differentiator.
+
+Config note: booting Destiny by direct ELF path uses `config_mode=custom config`
+with empty path -> falls back to the **global** `config.yml`. RPCS3 rewrites
+`config.yml` (normalizes/saves) during/after a run, so the depth-r/w setting must
+be re-asserted and verified via RPCS3.log (`Read/Write Depth Buffer: true`) rather
+than trusting the on-disk file. Current state: depth r/w re-enabled in the global
+config.
+
+Net for the goal: the dominant Tower corruption (white blowout) is largely fixed by
+enabling depth read/write. Remaining work is the residual white region(s) and the
+separate fly-in ship corruption. Keeping: depth r/w ON + the scoped blit-destination
+reuse fix + the 292780e (stable) server.
+
+## 2026-06-22 - Depth config combination + white-sky candidates ruled out
+
+Following the depth-r/w breakthrough, tested more depth/precision config (no
+rebuild) on the stable 292780e Tower, and tried to localize the remaining white.
+
+Config findings (current kept state: WCB+RCB + Read/Write Depth Buffer +
+**Force High Precision Z buffer**, Strict Rendering Mode OFF):
+- `Force High Precision Z buffer: true` - kept (targets z-fighting = depth
+  precision; runs fine ~35 FPS). Hard to confirm z-fighting fix in static frames.
+- `Strict Rendering Mode: true` - inconclusive (the run `baboon`'d before a clear
+  plaza frame); reverted as unverified.
+- The Tower with depth r/w + hi-Z renders as a recognizable, interactive plaza
+  (markers, "Approach") with much-reduced white vs the original full blowout, but a
+  **residual white sky/blowout + fog** persists, most prominent during load-in.
+
+White-sky localization (targeted paint of ONLY uniform-white local-memory buffers
+`(word & 0xffffff)==0xffffff`, i.e. the 642x642 `0x00ffffff` candidates): paint
+fired 5x but the **white sky stayed white, not green**. So those uniform-white
+buffers are NOT the white-sky source either. Combined with the RT-bind data
+(those 642x642 buffers are never RTs and not blit dests), the white sky is NOT a
+uniform local-memory buffer.
+
+The white sky has **blocky edges that follow the geometry silhouette**, which is
+characteristic of a low-resolution atmosphere/sky pass compositing over the scene
+and blowing out - most likely because the **depth texture** that pass samples (the
+depth-surface -> sampleable-texture conversion) is wrong, the same deep path as the
+ship range but for the Tower's depth. That single cause would explain BOTH the
+white sky and the excessive fog (depth-based atmospheric scattering reading
+all-far depth -> max scatter/blowout).
+
+Candidates now RULED OUT for the residual white: FP decompiler, MoltenVK
+(reproduces on NVIDIA), uniform-upload buffers (painted - not it), texture-cache
+RTT reuse (surfaces absent from m_rtts, nothing to reuse), depth precision alone.
+
+Net: depth read/write + high-precision Z is a real, kept improvement (the dominant
+white blowout is much reduced and the Tower is recognizable/interactive). The
+residual white sky + fog is the leading remaining target and points at the
+atmosphere/sky pass and its depth-texture input - a deep RSX investigation
+(instrument the fullscreen sky/fog draws and the Tower depth->sampleable
+conversion), not a config or texture-cache change. Worth pairing with an
+upstream-RPCS3 regression check given the user reports it rendered correctly years
+ago.
+
+## 2026-06-22 - Tower depth surfaces are tracked; fog points at depth-texture encoding
+
+Instrumented the depth-stencil bind (`surface_store::prepare_render_target`) to
+capture the Tower's depth surfaces, and cross-referenced with the upload-misses.
+
+Depth binds (stable 292780e Tower, depth r/w + hi-Z on):
+- **`0xcf400000` depth_fmt=0x4 (Z24S8) 1024x624** - the main scene depth (460
+  binds). This is the SAME surface the ship range was blit-copied from.
+- `0xcf680000` depth_fmt=0x1 (Z16) at 704x704 / 960x960 / 1024x1024 - shadow maps.
+- `0xcf330000` depth_fmt=0x4 (Z24S8) 256x156 - a small depth.
+
+Key: **none of these depth addresses appear in the white-hunt upload-misses** -
+i.e. the depth surfaces ARE tracked in `m_rtts` and are NOT being CPU-uploaded as
+stale memory. So the fog is NOT caused by a missing depth surface (unlike the color
+RTs). That leaves two suspects for the fog/white:
+1. The depth VALUES are wrong (depth test writing wrong depth) - less likely since
+   geometry shades plausibly with depth r/w.
+2. The **depth-surface -> sampleable-texture encoding** when the fog/atmosphere
+   samples `0xcf400000`. On MoltenVK a Z24S8 surface is backed by D32_SFLOAT_S8
+   (32-bit float); when Destiny samples the depth expecting 24-bit-packed depth
+   (e.g. read as ARGB8 to reconstruct linear depth), the float bytes != the 24-bit
+   packed bytes -> wrong reconstructed distance -> excessive fog + white sky. This
+   is the same float-vs-24-bit depth-encoding issue the ship range
+   (0x341bf000 X32/ARGB8 of the same depth) ran into.
+
+Precise remaining target: instrument what FORMAT the fog/atmosphere requests
+`0xcf400000` as (X32 float vs ARGB8/packed vs a depth texture) via the
+render-target-to-texture path, then correct RPCS3's depth->sampleable encoding for
+that case so the reconstructed depth matches PS3's 24-bit. This is a deep
+RSX/MoltenVK depth-conversion fix, the genuine root of the residual fog/white.
+
+Housekeeping: the host disk hit ENOSPC mid-run (build artifacts + ~30MB RPCS3 logs
+x many runs + 332MB of diagnostic screenshots + git worktrees). Cleaned my own
+throwaway screenshots, preserved big RPCS3.log copies, and regenerable shader-cache
+backups to recover headroom (left the 17GB `destination-unlock/` prior-session dir
+and the server worktrees intact). RPCS3 survived the ENOSPC.
+
+Current kept state: config = WCB+RCB + Read/Write Depth Buffer + Force High
+Precision Z (the verified Tower improvement); the scoped blit-dst reuse fix; all
+diagnostics. Server: 292780e (stable Tower).
+
+## 2026-06-22 - Depth-as-color reconstruction PROVEN CORRECT (depth hypothesis disproved)
+
+Committed to the depth path and instrumented the full depth-sampling chain. The
+result rules the depth hypothesis OUT with direct evidence:
+
+1. The fog/atmosphere samples the main depth `0xcf400000` as **A8R8G8B8 (0x85)** -
+   a color format - i.e. it reads the depth's packed bytes (the `compat-depth-fmt`
+   redirect path, `force_convert=0`). [D1 depth/color mismatch diag, 43 fires]
+2. RPCS3's redirect sets the reconstruction correctly: the surface is
+   **`z24s8_float`** (surface depth_fmt enum 0x4), its `format_class` is
+   **0x10 = RSX_FORMAT_CLASS_DEPTH24_FLOAT_X8_PACK32**, so `float_en=1` and the
+   `DEPTH_FLOAT` texture-control bit IS set. [D1 redirect-depth diag: `fmt_class=0x10
+   float_en=1`, 156 fires]
+3. `z24s8_float` maps (VKFormats.cpp) to **VK_FORMAT_D32_SFLOAT_S8_UINT** on
+   MoltenVK - a true 32-bit float - so the GLSL reconstruction
+   (`RSXFragmentTextureDepthConversion.glsl` `decode_depth24`, float branch:
+   `_get_bits(floatBitsToUint(depth_value), 7, 24)` = e8m16 ~ FP24) is the CORRECT
+   path for that surface.
+
+So the depth-surface->color reconstruction the fog relies on is properly
+configured and mathematically appropriate. The residual fog/white is NOT a
+depth-encoding/reconstruction bug. (The ship copy `0x341bf000` is a separate X32
+float path, tex_base_fmt=0x9c.)
+
+Visual reassessment (fresh capture `depthok_now.png`): the artifact is not soft
+distance fog - it's a **hard, blocky stepped boundary** between a blown-out WHITE
+upper region and correctly-rendered blue lower geometry. Resolution Scale is 100
+and there's no MSAA mismatch, so the blockiness is a **low-resolution buffer in
+Destiny's own pipeline** (atmosphere/SSAO - note the downsampled depth `0xcf330000`
+Z24S8 256x156 that is bound as a low-res depth target) being upscaled, with the
+upper/sky tiles blowing out white. This is a deferred-lighting/atmosphere-resolve
+problem, a separate area from the (now-cleared) depth-sampling path.
+
+Net: depth path is exonerated by evidence. The kept win (depth r/w + hi-Z) stands.
+Next area is the low-res atmosphere/lighting resolve buffer (why its upper tiles
+blow out), not depth.
+
+## 2026-06-22 - ROOT MECHANISM FOUND: shader NaN/Inf blows out FP16 HDR buffers
+
+Confirmed the Tower render-target layout by logging color formats in
+`prepare_render_target`:
+- 1280x720 / 1024x624 **color_fmt=0x8 (A8R8G8B8, LDR)** - scene + final output.
+- 256x156, 512x312, 1024x624 **color_fmt=0xb (F_W16Z16Y16X16 = FP16 HDR)** - the
+  HDR scene + low-res atmosphere/bloom buffers (addresses 0xcf1f0000, 0xcf2e0000,
+  0xcf1a0000, etc., all tracked RTs, not stale uploads).
+
+Visual is a hard blocky white boundary where the low-res FP16 atmosphere buffer is
+point-upscaled and the sky/far tiles blow out. The decisive test: added a NaN/Inf
+sanitize to the fragment-output ROP epilogue (`RSXROPEpilogue.glsl`, before commit:
+`col = mix(col, 0, isnan(col)); col = mix(col, 0, isinf(col))` for col0..3),
+rebuilt, cleared the shader cache so shaders regenerate.
+
+Result (`captures/rpcs3/graphics/20260622-nan-guard-hdr-blowout/`): with the guard
+on, the previously **pure-white upper region now shows the actual Tower structures**
+(buildings/banners) instead of a total blowout
+(`tower-NANGUARD-structures-visible.png` vs `tower-NOguard-white-blowout.png`). So
+the white blowout is substantially caused by **NaN/Inf values produced by the
+atmosphere/tonemap fragment shaders**, written huge to the FP16 HDR buffers. This
+also finally explains why depth was exonerated: the depth is fine; a shader op is
+generating NaN/Inf.
+
+Caveats:
+- The A/B is not perfectly camera-matched (runs baboon back to orbit frequently;
+  the 292780e server holds the Tower only briefly some runs). The structures-vs-
+  pure-white difference is consistent across the guarded frames though.
+- The NaN guard is a *partial/pragmatic* fix: it replaces NaN/Inf with 0, which
+  reveals the geometry but makes those atmosphere pixels black rather than the
+  correct sky colour. Residual haze remains.
+- The proper fix is to find the specific FP op generating NaN/Inf in the
+  atmosphere/tonemap ucode (candidates: RSQ/DIV/LG2 of 0, normalize(0),
+  uninitialized register) and correct the FP decompiler so the value is right,
+  not just sanitized. That is the next concrete target.
+
+Kept state: depth r/w + Force High Precision Z (config) + scoped blit-dst reuse +
+the NaN/Inf output guard + diagnostics. Server 292780e.
+
+## 2026-06-23 - EXACT ROOT CAUSE: unguarded GLSL rcp/rsq/div/log2 -> Inf/NaN
+
+Traced the FP16-HDR blowout to its source in the fragment-program decompiler.
+RPCS3's builtin math macros (`FragmentProgramDecompiler.cpp` ~line 967) are RAW:
+`#define _builtin_rcp(x) (1. / x)`, `_builtin_rsq(x) (1./_builtin_sqrt(x))`,
+`_builtin_div(x, y) (x / y)`, `_builtin_log2 log2`. On degenerate inputs (1/0,
+1/sqrt(0), x/0, log2(0)) these emit IEEE **Inf/NaN**. RPCS3 already guards
+`_builtin_normalize` and `_builtin_sqrt` against NaN (with the comment "Workaround
+for some games that generate NaNs") but NOT rcp/rsq/div/log2. Destiny's Tower
+atmosphere/tonemap shaders hit these, writing Inf/NaN into the FP16 HDR buffers ->
+blown-out white sky. This is why depth was a red herring.
+
+Proof (decisive A/B):
+- Source-level guard (wrap the four ops with a NaN/Inf->0 sanitizer): the white
+  blowout **completely disappeared** and the full circular Tower plaza rendered
+  (`sgw_13/sgw_19`). CONFIRMS the ops are the white source. BUT zeroing the ops at
+  the source also zeroes intermediate values the lighting/material shaders rely on
+  (they expect Inf then self-clamp via min()), so colours became magenta/green
+  garbage. Reverted.
+- Output-level guard (sanitize NaN/Inf only at the final ROP fragment output,
+  `RSXROPEpilogue.glsl`): correct colours AND reduced white blowout (structures
+  visible where it was pure white). This is the SAFE, kept fix - it lets shaders
+  self-clamp normally and only kills the Inf/NaN that actually reaches the
+  framebuffer.
+
+Why no single source-constant is a clean complete fix: zero kills the white but
+breaks self-clamping shaders; clamping to a large finite (e.g. FP16 max 65504)
+preserves colours but 65504 still reads white for shaders that output the op
+result directly. The correct value is the RSX FP saturation behaviour per op,
+which is the remaining (deep) work. The output guard is the best general fix
+without per-op RSX-accurate saturation.
+
+Kept fix stack (the Tower is now recognisable/interactive, white much reduced,
+colours correct): depth r/w + Force High Precision Z (config) + NaN/Inf output
+guard (RSXROPEpilogue.glsl) + scoped blit-dst reuse. Diagnostics retained. Root
+cause for any future complete fix: implement RSX-accurate saturation for
+`_builtin_rcp/_builtin_rsq/_builtin_div/_builtin_log2` in
+FragmentProgramDecompiler.cpp (guard like normalize/sqrt already are, but with the
+correct finite saturation value, not 0).
+
+## 2026-06-23 - Haze fully diagnosed; global FP-builtin fix proven impossible
+
+The user reported the residual haze is "basically unusable". Ran an exhaustive set
+of experiments on the FP math builtins (FragmentProgramDecompiler.cpp). Findings,
+all with cleared shader cache + the stable 292780e Tower:
+
+- The haze comes from the SAME unguarded `_builtin_div(x,y) = x/y`: a divide-by-zero
+  in the atmosphere/lighting fragment shaders -> Inf -> blown into a finite-wrong
+  haze (escaping the output NaN/Inf guard). Global `div-by-zero -> 0` (tested three
+  type-safe ways incl. `clamp(x,0,0)` which is Inf-safe) makes the **haze vanish and
+  the full circular Tower plaza render sharp** - but turns the whole plaza
+  **magenta/green** because the Tower LIGHTING shaders rely on `div-by-zero -> Inf`
+  (they feed it through min()/self-clamps). Persistent across 100s+, not async
+  placeholders.
+- So the identical `div` op needs OPPOSITE degenerate behaviour: Inf for lighting,
+  bounded for the atmosphere. No global builtin change can satisfy both.
+- Magnitude clamp (`clamp(x/y,-C,C)`): C=32 removed haze but **clipped legit
+  highlights** (white streaks on the orbit ship) - legit large values and the
+  degenerate Inf overlap in magnitude, so clamping can't separate them either.
+- Per-shader split tried: guard `div` ONLY in shaders that sample depth-as-colour
+  (`redirected_sampler_mask`). Result: colours correct (lighting NOT in those
+  shaders) but **haze unchanged** (haze div is NOT in those shaders either). So the
+  haze div and the breakable lighting div are BOTH in non-redirected shaders,
+  intertwined -> the redirect mask is the wrong separating axis.
+- `rcp`/`rsq`/`log2` guards were ruled out as the haze source (div-only reproduces
+  it) and reverted.
+
+Conclusion: the true root is that the atmosphere division's DENOMINATOR is exactly
+0 in RPCS3 where it is non-zero on real RSX (so RSX never hits the Inf). Because the
+effect is pervasive across the whole plaza, the 0 denominator is most likely a
+shared term - a shader CONSTANT/uniform that is 0 in RPCS3 (wrong upload or reg
+init) or a value that underflows to 0 - rather than per-pixel. The complete fix is
+to instrument that specific division's inputs (identify the atmosphere FP, log its
+div denominators), find why the denominator is 0, and fix THAT upstream - not the
+div op. That is the precise, still-open next step.
+
+Tree reverted to the safe state: NaN/Inf output guard (RSXROPEpilogue.glsl) +
+depth r/w + Force High Precision Z + scoped blit-dst reuse. This keeps correct
+colours and reduced white blowout but the haze remains (the user's blocker).
+
+## 2026-06-23 - Draw-level DIV shader localization
+
+Resumed from the prior haze notes and verified the current tree before changing
+behavior. Current RPCS3 source still has raw `_builtin_div(x, y) (x / y)`;
+global FP-builtin source guards are reverted. The broad decompiler decoding
+changes and the final ROP NaN/Inf output guard remain in the local tree, along
+with the scoped blit-dst reuse fix and diagnostics. Global config confirmed:
+Write/Read Color Buffers on, Write/Read Depth Buffer on, Force High Precision Z
+on, Strict Rendering Mode off.
+
+Baseline run:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-current-safe-stack-baseline/`
+- Server: `/tmp/d1-v2-server-292780e`, fresh DB, `-seed tower-solo-gold`.
+- `select_titan_launch_tower.yml` was interrupted after it had already launched
+  and saved the 5s frame; `wait_tower_post_launch.yml` completed but produced a
+  `baboon` overlay before a Plaza frame. Use this only as config/log validation,
+  not as a Tower visual verdict.
+
+Added an observational `VKDraw.cpp` diagnostic:
+- Helper parses current fragment ucode with the same `OPDEST::from_be32` +
+  `fragment_program_utils::is_any_src_constant` pattern used by the program
+  cache.
+- Logs unique fragment programs containing `DIV`/`DIVSQ` when they draw into
+  candidate Tower local render targets: 1280x720, 1024x624, 512x312, or 256x156
+  A8R8G8B8/FP16 surfaces in the `0xcf000000..0xd0000000` range.
+- Log marker: `D1 fp div draw diag`.
+- Rebuilt successfully with the usual FAudio alignment warning.
+
+Diagnostic run:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-fp-div-draw-diag/`
+- Saved runtime log: `.d1/runlogs/graphics-tower-20260623-fp-div-draw-diag/RPCS3.log`
+- `select_titan_launch_tower.yml` completed cleanly.
+- `034-screenshot.png`: clean orbit ship over Earth.
+- `036-screenshot.png`: clean Earth transition.
+- `038-screenshot.png`: fly-in corruption still present: large black plane/band,
+  ship mostly swallowed by it.
+- `wait_tower_post_launch.yml` completed, but frames showed black/reconnect then
+  black loading; no usable Plaza frame. Server logs showed repeated selected-account
+  requests with no captured response and activity sessions closing, so this run
+  is not a live Tower/haze verdict.
+
+New localization:
+- `D1 fp div draw diag` fired 18 unique draw keys.
+- Every logged DIV/DIVSQ draw was to a 256x156 Tower-local render target.
+- Most were FP16 HDR (`rt0_fmt=0xb`, `w16z16y16x16`); one was A8R8G8B8
+  (`rt0_fmt=0x8`).
+- No logged DIV/DIVSQ shader hit the 1024x624 main scene target in this run.
+- The important launch/fly-in cluster at runtime `0:04:37` was on
+  `0xcf1a0000`/`0xcf100000`, both FP16 256x156 with depth format `0x82`:
+  - `fp_hash=0x523b2a97db82d4a8`, `fp_off=0xdc614c0`, `div=6`, `divsq=1`,
+    `first_div_pc=25`, `fp_texmask=0x403`, `vertex_count=36`.
+  - `fp_hash=0xb18ecce46d49b59a`, `fp_off=0xdc50d00`, `div=1`, `divsq=0`,
+    `first_div_pc=54`, `fp_texmask=0x7403`, `vertex_count=168`.
+  - `fp_hash=0x8f179caebec1d791`, `fp_off=0xdc52200`, `div=1`, `divsq=0`,
+    `first_div_pc=16`, `fp_texmask=0x407`, `vertex_count=54`.
+  - `fp_hash=0xa9c12d48453c997a`, `fp_off=0xdd37fc0`, `div=6`, `divsq=4`,
+    `first_div_pc=25`, `fp_texmask=0xc01`, `vertex_count=36`.
+  - `fp_hash=0x7583be6b575f6f8f`, `fp_off=0xdd38ac0`, `div=1`, `divsq=0`,
+    `first_div_pc=49`, `fp_texmask=0x7403`, `vertex_count=114`.
+  - `fp_hash=0xbcfda889bc4a87aa`, `fp_off=0xdda3f80`, `div=6`, `divsq=1`,
+    `first_div_pc=35`, `fp_texmask=0x401`, `vertex_count=36`.
+  - `fp_hash=0xe255f80d70197862`, `fp_off=0xdda5c80`, `div=1`, `divsq=0`,
+    `first_div_pc=24`, `fp_texmask=0x7407`, `vertex_count=84`.
+- Raw shader cache filenames match the diagnostic hashes directly under
+  `~/Library/Caches/rpcs3/cache/NPUB31202/ppu-4Y5Em7upo8Kqe9JUjJ05w99FsNF0-EBOOT.1.24.signon8443.signedmanifest.elf/shaders_cache/raw/`.
+  Example: `523B2A97DB82D4A8.fp` has the same ucode hash.
+
+Interpretation:
+- This narrows the open haze/fog investigation from "some non-redirected
+  shader DIV" to a small set of non-redirected DIV/DIVSQ fragment programs
+  writing low-resolution 256x156 FP16 HDR buffers, especially the `0xcf1a0000`
+  and `0xcf100000` launch/Tower-local passes.
+- Because this run did not hold a live Plaza frame, do not claim the exact haze
+  shader is identified yet. The next useful step is to enable targeted shader
+  source dumps (`g_cfg.video.log_programs` path or a temporary decompiler dump)
+  for these hashes, then test per-hash DIV denominator instrumentation/guarding
+  on a run that reaches Plaza.
+
+## 2026-06-23 - DIV source dumps and targeted guard follow-up
+
+Continued from the draw-level DIV localization. Added a temporary Vulkan fragment
+shader dump helper in `VKFragmentProgram.cpp` that writes `.fp`, `.glsl`, and a
+small metadata `.txt` sidecar for selected fragment ucode hashes under
+`~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/`.
+
+Low-resolution candidate follow-up:
+- Dumped the 256x156 candidate shaders identified in the previous entry.
+- Decoded the obvious constant denominators in `0x523b2a97db82d4a8`,
+  `0xa9c12d48453c997a`, and `0xbcfda889bc4a87aa`; the relevant constants decode
+  to finite values around `6.66664839`, not zero.
+- Guarding those three hashes, then guarding all 15 low-resolution DIV candidates,
+  did not improve the Tower haze. These are no longer the best lead for the
+  plaza-wide fog.
+
+Expanded diagnostic:
+- Broadened the draw diagnostic to log DIV/DIVSQ shaders outside the original
+  low-resolution target filter (`D1 fp div outside diag`).
+- A Tower launch produced 293 outside samples vs 16 old-filter samples, with 256
+  unique hashes. The previous 256x156-only filter was too narrow.
+- A 12-hash early-scene/non-redirected guard set compiled but did not solve the
+  orbit corruption, and the Tower runs around that test hit `baboon`/`weasel`.
+  That guard was removed before moving on.
+
+Expanded dump run:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-expanded-div-dumps-orbit/`
+- Clean `select_titan_orbit.yml` run produced 41 GLSL dumps.
+- Important dump observations:
+  - `0xa8c1594860c3ad64` contains
+    `r1.y = _builtin_div(r1.zzzz, _fetch_constant(4).xxxx.x).y;`; with the
+    fragment constant byte-lane layout, `const4` decodes as all zero. This is a
+    concrete divide-by-zero in a 2D/UI-ish screen-space shader.
+  - `0x21f3d8a3f3e4553a` is a full-screen 1280x720/no-texture shader with many
+    direct `DIV`s inside `precision_clamp(_builtin_div(...), 0., 1.)` patterns.
+    A raw `Inf` here can clamp to a finite wrong value, so the final ROP NaN/Inf
+    guard cannot catch it.
+  - Several 1024x624 scene/material shaders (`0x9a104...`, `0xed0f...`,
+    `0x351353...`, `0x19202...`) also contain direct DIVs, but these are the kind
+    global guarding breaks into magenta/green lighting, so they are not safe broad
+    guard targets.
+
+Targeted two-hash guard:
+- Added a temporary source-level `_builtin_div` guard only for
+  `0x21f3d8a3f3e4553a` and `0xa8c1594860c3ad64`, leaving all other shaders raw.
+- Artifact: `.d1/runlogs/graphics-tower-20260623-guard-screenspace-div-orbit/`
+- Result: **orbit ship corruption is fixed**. The ship no longer has the
+  white/magenta/green blowout or horizontal streaking seen with the raw shader
+  path. Verified guarded macros in dumped GLSL for both hashes.
+- Tower verdict: **negative for haze**. After manually opening Set Destination and
+  launching Tower, `wait_tower_post_launch_after_real_launch/006-screenshot.png`
+  reached the Tower but still showed the heavy blue/gray fog/haze. So the two
+  hashes are a real orbit/fly-in lead, not the complete Tower haze fix.
+
+Follow-up fullscreen guard attempt:
+- Extended the temporary guard to include the simple fullscreen alpha-normalize
+  passes `0xbd1f89fe333d205` and `0x9c293da6b59f2dd3`, and added
+  `0x9dde82a2048b9f6` to the dump allowlist after it appeared in the Tower DIV
+  log.
+- Rebuilt successfully and reran with a cleared Vulkan pipeline cache.
+- The four guarded hashes compiled (`21f3`, `a8c159`, `bd1f`, `9c293` dumped with
+  guarded `_builtin_div`). No shader compile failure was found in the saved runtime
+  log.
+- Tower verdict: inconclusive. The cold run `baboon`'d, and two warm relaunch
+  attempts from orbit/panel ended in `baboon`/`weasel` before a usable Tower frame.
+  Do not claim the `bd1f`/`9c293` guard improves or worsens the plaza haze yet.
+- Additional fresh-server/warm-cache retry:
+  `.d1/runlogs/graphics-tower-20260623-guard-fullscreen-div-tower-warmfresh/`.
+  The full `select_titan_launch_tower.yml` path reached Launch and left the panel,
+  but then `baboon`'d before a Tower frame. Saved
+  `RPCS3-after-baboon.log`. This reinforces that the four-hash guard remains
+  unverified for Tower, not proven bad.
+
+Current local source state:
+- `VKFragmentProgram.cpp` still contains temporary diagnostics, the dump allowlist,
+  and the four-hash source-level guard (`21f3`, `a8c159`, `bd1f`, `9c293`).
+- `VKDraw.cpp` still contains the DIV draw/outside diagnostics.
+- The safest evidenced behavioral change from this pass is only the two-hash
+  orbit fix; the extra fullscreen guards need a clean Tower run or should be
+  backed out before treating the tree as a stable graphics baseline.
+
+## 2026-06-23 - Five-hash fullscreen DIV guard check
+
+Resumed from the prior fullscreen-guard notes and re-read the newer 06-22/06-23
+tail: current useful baseline is WCB+RCB, depth read/write, Force High Precision Z,
+the final ROP NaN/Inf output guard, the scoped blit-dst reuse fix, and raw global
+`_builtin_div`. The global source-level DIV guard is still proven unusable because
+it removes haze but breaks lighting; the open target remains finding the specific
+atmosphere denominator/input that becomes zero.
+
+Tested the additional fullscreen candidate `0x9dde82a2048b9f6` because it appeared
+in the Tower launch log as three 1280x720 DIV draws (`rt0` `0xce1a8000`,
+`0xce540000`, `0xcde10000`) shortly before/around the corrupted fly-in. I added it
+temporarily to `d1_should_guard_screen_space_div`, left it in the dump allowlist,
+rebuilt, and moved the Vulkan shader cache aside to
+`shaders_cache.backup-20260623-fivehash-pre` so the guarded GLSL would regenerate.
+
+Runs:
+- Continued `.d1/runlogs/graphics-tower-20260623-guard-fullscreen-div-tower-retry5/`
+  from the four-hash state. It reached orbit/launch travel, but the activity BAP
+  reset and the follow-up wait ended on a `baboon` overlay before Tower.
+- Tried `tower-solo-20260608-231354` in
+  `.d1/runlogs/graphics-tower-20260623-guard-fullscreen-div-tower-231354/`.
+  That alias stalled at character select after selecting Titan and never opened the
+  activity session, so it is not useful for this graphics path.
+- Main five-hash run:
+  `.d1/runlogs/graphics-tower-20260623-guard-fivehash-div-tower-default/`,
+  server `/tmp/d1-v2-server-292780e`, `-seed tower-solo-gold`.
+
+Five-hash result:
+- `0x9dde82a2048b9f6` definitely compiled with the guarded macro:
+  `d1_fragment_9dde82a2048b9f6_state_19bce696cc6625d8.glsl` and
+  `..._bfc9869826578478.glsl` contain
+  `#define _builtin_div(x, y) ((abs(y) > 0.) ? (x / y) : (x * 0.))`.
+- Runtime log confirms the guarded hash executed at `0:04:59` on three 1280x720
+  targets.
+- `select_titan_launch_tower/034-screenshot.png` still showed the clean orbit/travel
+  ship from the earlier guard work.
+- `select_titan_launch_tower/038-screenshot.png` still showed the large black
+  fly-in plane/band swallowing the ship. So `9dde` is not sufficient for the fly-in
+  corruption.
+- The post-launch wait stayed on black loading/activity spinner, then the final
+  extra wait returned to orbit with a `baboon` overlay
+  (`final-after-extra-wait.png`). Server log showed repeated selected-account
+  requests with no captured response and activity sessions closing/reopening, so
+  this run provides no usable Plaza/haze verdict.
+
+After the negative check, I removed `0x9dde82a2048b9f6` from the behavioral guard
+again, kept it in the dump allowlist, and rebuilt successfully. Current source is
+back to the prior four guarded hashes (`21f3`, `a8c159`, `bd1f`, `9c293`) plus the
+existing diagnostics. Do not keep chasing `9dde` as the missing haze/fly-in fix.
+
+Next useful direction: either return the behavioral guard to the evidenced two-hash
+orbit-only baseline before more tests, or add instrumentation for the actual DIV
+inputs/denominators in the atmosphere/fog shaders that reach a stable Plaza frame.
+The 1024x624/scene DIV flood around the corrupted fly-in is too broad for another
+blanket guard without repeating the magenta/green lighting failure.
+
+## 2026-06-23 - Stable Plaza DIV candidate follow-up
+
+Re-ran the four-hash guard state (`21f3`, `a8c159`, `bd1f`, `9c293`) with the
+known-good `tower-solo-gold` server arguments and the same 1.24 signon/manifest
+EBOOT. This time the default Tower path reached a stable Plaza frame, so the
+previously inconclusive fullscreen-guard state now has a real Tower verdict.
+
+Baseline four-hash repro:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-fourhash-plaza-repro/`.
+- `select_titan_launch_tower/034-screenshot.png` kept the clean orbit/travel ship.
+- `select_titan_launch_tower/038-screenshot.png` still showed the corrupted fly-in
+  with a large black plane/band and damaged ship.
+- `wait_tower_post_launch/002-screenshot.png`, `004-screenshot.png`, and
+  `006-screenshot.png` reached the Tower Plaza and still showed the heavy blue haze.
+- Conclusion: the four-hash guard is not enough for Plaza haze. `bd1f`/`9c293`
+  also do not visibly fix the fly-in plane/band.
+
+Late Plaza DIV candidate:
+- The preserved runtime log showed a new non-redirected DIV shader after Plaza was
+  stable:
+  `fp_hash=0xdb94262f12d8613a`, `fp_ucode=336`, `ctrl=0x80000`, `rt0=0xce8e0000`,
+  `rt0_size=1024x624`, `depth_fmt=0x82`, `first_div_pc=3`, `vertex_count=19`.
+- Added `0xdb94262f12d8613a` to the guard temporarily and rebuilt.
+- First run in `.d1/runlogs/graphics-tower-20260623-guard-db942-plaza/` reached
+  orbit but hit `porpoise` before Tower; this was inconclusive.
+- Clean rerun:
+  `.d1/runlogs/graphics-tower-20260623-guard-db942-plaza-rerun/`.
+  It reached Plaza. `d1_fragment_db94262f12d8613a_state_69284c27856068d8.glsl`
+  contained the guarded `_builtin_div`, and the runtime log showed the hash
+  executing at the stable Plaza window.
+- Result: negative. Plaza screenshots still had the same blue haze, and the fly-in
+  corruption remained. I removed DB942 from the behavioral guard afterward and
+  rebuilt; it remains only in the dump allowlist.
+
+Atmosphere-like output-zero diagnostic:
+- The dumps for `0x9e582bb471559b47` and `0xfab68a48ba075d07` looked more like
+  atmosphere/fog/material candidates than DB942: both are 1424-byte, non-redirected,
+  1024x624, two-MRT shaders with several texture samples and final color output in
+  `h0`/`h4`.
+- Added a temporary final-output zero just for those two hashes, invalidated only
+  their shader cache entries, and rebuilt.
+- Artifact: `.d1/runlogs/graphics-tower-20260623-zero-atmo-9e-fab/`.
+- Verified dumped GLSL for both hashes contained the temporary
+  `D1 TEST: zero suspected Tower atmosphere/fog pass output` block.
+- The diagnostic changed the fly-in composition, but the first Plaza screenshot
+  still had the same blue haze; the run then hit `baboon`.
+- Result: negative for the main haze blanket. Those two shaders are not the
+  primary source of the blue Plaza overlay, at least not via their final MRT output.
+  The temporary source block was removed, the binary was rebuilt, and the zeroed
+  `9e`/`fab` cache entries were moved out of the active shader cache.
+
+Current source state after cleanup:
+- `VKFragmentProgram.cpp` still has the fragment shader dump helper and dump
+  allowlist, including `db942`, `9e582`, `fab68`, and `f55a`.
+- Behavioral source-level DIV guard is back to four hashes:
+  `0x21f3d8a3f3e4553a`, `0xa8c1594860c3ad64`,
+  `0xbd1f89fe333d205`, and `0x9c293da6b59f2dd3`.
+- No output-zero diagnostic remains in source, and active shader cache has no
+  `9E582BB471559B47`/`FAB68A48BA075D07` entries.
+
+Next useful direction: stop chasing single DIV macro guards unless there is a
+denominator/value trace from a stable Plaza frame. The repeated `exact_argb8=1`
+1024x624 depth-as-color path (`tex_fmt=0xa5`, `view_fmt=image_fmt=0x2c`,
+`remap=0xaa93`, usually `fp_ucode=1424`) is still present throughout stable Plaza,
+but prior depth/remap experiments did not fix haze. If revisiting it, instrument
+the actual sampled values or the producer/consumer draw chain rather than applying
+another blind format remap.
+
+## 2026-06-23 - Exact ARGB8 consumer chain follow-up
+
+Resumed from the newer exact-ARGB8 notes and kept the prior-agent work intact. The
+main question was whether the repeated exact ARGB8 depth-as-color consumer chain
+could explain either the fly-in black plane/rainbow ship or the Plaza haze.
+
+Source diagnostics:
+- Added `fp_hash`/RT context to the existing exact-ARGB8 sampler and draw-transition
+  diagnostics in `VKDraw.cpp`.
+- Added `0xa48e36cd03e0e079` to the fragment dump allowlist in
+  `VKFragmentProgram.cpp`.
+- Temporarily zeroed outputs for `0xa48e36cd03e0e079`, then removed the hook and
+  rebuilt.
+- Temporarily zeroed outputs for `0x2f39dee998a7a01f`, then removed the hook and
+  rebuilt.
+
+`a48e` downsample/resolve diagnostic:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-a48e-dump/`.
+- Dumped
+  `~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/d1_fragment_a48e36cd03e0e079_state_2e092b0491009b85.glsl`.
+- The shader has no real `_builtin_div` calls. It samples the exact ARGB8
+  `0x341bf000` texture and writes two 512x312 FP16 MRTs, so it is a producer or
+  resolve/downsample stage rather than the DIV/NaN source.
+
+`a48e` output-zero test:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-zero-a48e/`.
+- Verified the temporary zero block compiled in the dumped GLSL.
+- Visual result: the 25s fly-in frame still showed the same large black plane/band
+  and rainbow-corrupted ship. The later frame was black/loading rather than a usable
+  Plaza verdict.
+- Conclusion: `a48e` is not the source of the fly-in plane/rainbow artifact. It is
+  load-bearing enough to perturb later loading, but zeroing it does not localize the
+  haze.
+
+`2f39` output-zero rerun:
+- Artifact: `.d1/runlogs/graphics-tower-20260623-zero-2f39-rerun/`.
+- Invalidated only active `2F39DEE998A7A01F` shader-cache files under backup
+  `shaders_cache.backup-20260623-zero-2f39-rerun/`.
+- Verified two compiled GLSL states contained
+  `D1 TEST: zero late exact-ARGB8 Plaza consumer output`.
+- Runtime log shows repeated `fp_hash=0x2f39dee998a7a01f` draws at 512x312, three
+  FP16 MRTs, sampling exact ARGB8 slot 1 from `0x341bf000`.
+- Visual result:
+  - Early fly-in remained corrupt at 25s with the black plane/band and rainbow ship.
+  - The later Tower/HUD state became essentially black with the activity progress
+    bar, not a normal Plaza haze frame.
+- Conclusion: `2f39` is a major load-bearing composite/consumer pass, not an
+  isolated blue-haze overlay. Zeroing it is too destructive to identify the haze
+  source and does not fix the fly-in artifact.
+
+Current state after cleanup:
+- No output-zero diagnostic remains in source.
+- The custom RPCS3 binary was rebuilt after cleanup.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped.
+- Kept useful observational diagnostics: exact-ARGB8 `fp_hash`/RT logging, the
+  fragment dump allowlist including `a48e`/`2f39`, and the existing four-hash
+  screen-space DIV guard (`21f3`, `a8c159`, `bd1f`, `9c293`).
+
+Interpretation:
+- The exact-ARGB8 chain remains important, but blind output-zeroing of `a48e` and
+  `2f39` did not reveal a standalone haze/fly-in culprit.
+- The next useful probe should be value-level instrumentation of the exact-ARGB8
+  sampled data or the actual fog/atmosphere DIV denominators in a stable Plaza
+  frame, not another broad per-shader output zero.
+
+## 2026-06-23 - f55 postprocess probe and low-draw RT diagnostic
+
+Resumed after the newer exact-ARGB8/output-zero notes. I preserved the existing
+local RPCS3 changes and kept the behavioral DIV guard scoped to the four proven
+hashes (`21f3`, `a8c159`, `bd1f`, `9c293`).
+
+`f55a36c36443dfbf` output-zero test:
+- Added a temporary source rewrite that replaced the final `f55` output
+  assignment with `h0 = vec4(0.)`, invalidated only the active `F55A...` Vulkan
+  pipeline cache entry, and rebuilt.
+- Artifact: `.d1/runlogs/graphics-tower-20260623-f55-zero-probe/`.
+- Verified the dumped GLSL contained
+  `D1 TEST: zero f55 redirected postprocess output`.
+- Visual result: Tower still showed the same heavy blue haze in
+  `wait_tower_post_launch/002-screenshot.png` and `006-screenshot.png`.
+- Conclusion: `f55a36c36443dfbf` is not the main blue-haze overlay.
+- Cleanup: removed the temporary f55 source hook, moved the zeroed active f55
+  pipeline into
+  `shaders_cache.backup-20260623-f55-zero-probe/after-zero-active/`, restored the
+  pre-probe f55 pipeline from the same backup, and rebuilt successfully.
+
+Late DIV decode follow-up:
+- Expanded the fragment dump allowlist to 62 hashes by adding late Plaza
+  candidates such as `aac7`, `7ffb`, `1799`, `40da`, `5b8b`, `2923`, `5514`,
+  `a851`, `d5a`, `f32f`, `135d`, and `8cb3`.
+- A local raw-FP decoder over cached `.fp` blobs showed those late `0xce8e0000`
+  candidates mostly divide by RSQ outputs. That makes another blind zero-denominator
+  `_builtin_div` guard unlikely to move the main haze.
+
+Low-vertex Tower draw diagnostic:
+- Added `D1 low tower draw diag` in `VKDraw.cpp` to log low-vertex draws into
+  Tower-sized RTs even when the fragment shader has no DIV instructions. The log
+  includes fp hash, RT, texture addresses/formats, blend/depth state, and DIV/DIVSQ
+  counts.
+- First artifact: `.d1/runlogs/graphics-tower-20260623-lowdraw-diag/`.
+- The standard flow's Titan click failed, so I selected/continued manually. The
+  run reached a real Tower render in `manual-launch-20s.png`, still with the heavy
+  blue haze, then later hit `baboon`; `RPCS3-runtime.log` was preserved.
+- The first diagnostic pass logged 2115 `D1 low tower draw diag` records, but it
+  also exposed a diagnostic bug: `d1_candidate_tower_rt` only accepted
+  `0xcf000000..0xd0000000`, while the main 1024x624 Tower scene targets are
+  `0xce8e0000` and `0xceb60000`. As a result, the new low-draw logger initially
+  missed the most important main-surface postprocess draws.
+- Fixed the diagnostic RT window to `0xcd000000..0xd0000000` and rebuilt
+  successfully. This should include the 1024x624, 512x312, and 256x156 Tower
+  chain on the next run.
+- Second artifact: `.d1/runlogs/graphics-tower-20260623-lowdraw-wide-rt/`.
+  This validation attempt did not reach orbit/Tower: the loose flow stalled at
+  character select, direct Cross did not select Titan in that state, and
+  `tools/rpcs3ctl.py cursor click` hung while capturing window bounds. The partial
+  log is saved as `RPCS3-partial.log`, but it is not a graphics verdict.
+
+Current source state:
+- No output-zero probe remains in source.
+- Four-hash behavioral DIV guard remains active.
+- Fragment dump allowlist now includes the late Plaza candidates.
+- `D1 low tower draw diag` remains in `VKDraw.cpp` with the widened
+  `0xcd000000..0xd0000000` Tower RT range.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped after the run.
+
+Next useful run:
+- Re-run Tower with the widened low-draw diagnostic and parse main-surface
+  `0xce8e0000` / `0xceb60000` low-vertex draws. The previous first-pass log shows
+  exact-ARGB8 main-chain hashes such as `0x545b00c7119265f0`,
+  `0x155a919123c4069e`, `0x351353a9643eea21`, `0x19202bcfc337897d`,
+  `0x5c7612497184214a`, and `0xa48e36cd03e0e079`; with the widened RT window,
+  the non-DIV/fullscreen candidates around those same main targets should be
+  visible without relying on exact-ARGB8-only logging.
+
+## 2026-06-24 - widened main RT pass and negative FP16 haze-chain probes
+
+Resumed from the newer graphics-corruption notes, preserved the prior local
+RPCS3 fixes, and inspected the current screenshot artifacts under
+`captures/rpcs3/graphics/20260622-depth-rw-tower-improvement/` and
+`captures/rpcs3/graphics/20260622-nan-guard-hdr-blowout/`. The useful baseline
+remains: depth read/write plus high-Z and the NaN/Inf output guard reveal Tower
+geometry, but the scene is still covered by heavy blue-gray haze.
+
+Widened main-RT diagnostic:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-wide-rt-main/`.
+- The widened `D1 low tower draw diag` captured the main Tower post chain on
+  `0xce8e0000` and `0xceb60000`.
+- New high-interest groups included full-resolution blended `0xce8e0000`
+  consumers (`939e`, `6cc`, `ae17`, `5805`, `9326`) and an FP16
+  `0xceb60000` chain sampling `cf2e0000`, `cf400000`, or late Tower
+  atmospheric textures.
+
+Single/hash-family output-zero checks:
+- `0x420bb243c60e0344` was zeroed as a late FP16 postprocess probe in
+  `.d1/runlogs/graphics-tower-20260624-neutralize-420/`. The Plaza haze and
+  fly-in black-band/rainbow corruption were unchanged. The temporary source hook
+  was removed afterward.
+- The full-resolution blended `0xce8e0000` family
+  (`0x939e650907905792`, `0x6cc22a2994d3f27`,
+  `0xae17789aee8348b0`, `0x58055a5d48e9993c`,
+  `0x9326ca3f4f2b5ca5`) was zeroed in
+  `.d1/runlogs/graphics-tower-20260624-zero-fullres-haze-candidates/`.
+  The marker landed in dumped GLSL and those hashes drew 64 total logged rows,
+  but the visible haze and fly-in corruption were unchanged. Later black
+  spinner frames were not an improvement; they were just run state after the
+  same bad render.
+- The FP16 `0xceb60000` family was then tested with a temporary zero-output
+  hook for `0x26dca323d1c320d9`, `0x2ee55d484a6d6953`,
+  `0x33b46f67a704708`, `0xd9a104d0e422d8d8`,
+  `0x4a4d9b80bdfd686a`, `0xfd3f90d88be421ff`,
+  `0x5d52c2b931eeb87c`, and `0x6544e0c725cc22f5`.
+  The first run, `.d1/runlogs/graphics-tower-20260624-zero-fp16-haze-chain/`,
+  hit `baboon` before a valid Plaza frame and did not draw the target hashes.
+  After also invalidating duplicate live `boot.elf` pipelines, the retry
+  `.d1/runlogs/graphics-tower-20260624-zero-fp16-haze-chain-retry/` reached
+  Tower and verified 16 dumped GLSL variants with the marker.
+- Retry draw counts for the FP16 zeroed family were:
+  `26dca` 5, `2ee55` 8, `33b46` 8, `4a4d` 9, `5d52` 8,
+  `6544` 2, `d9a` 4, `fd3f` 9. The Plaza screenshots
+  (`wait_tower_post_launch/002-screenshot.png`, `004-screenshot.png`,
+  `current-after-post-launch.png`) still showed the same broad blue haze, and
+  `orbit_launch_tower_no_gate/032-screenshot.png` still showed the black band
+  and rainbow ship corruption.
+
+Cleanup:
+- Removed the temporary FP16 zero-output source hook and removed the eight FP16
+  probe hashes from the fragment dump allowlist, returning it to 62 entries.
+- Moved the zeroed active pipeline variants to
+  `shaders_cache.backup-20260624-zero-fp16-haze-chain/after-zero-active/` and
+  restored the pre-probe active pipeline entries for both the NPUB EBOOT cache
+  and the `boot.elf` cache.
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully
+  after cleanup. Only the usual `librpcs3_emu.a` no-symbol and FAudio alignment
+  warnings appeared.
+- RPCS3 and the local `/tmp/d1-v2-server-292780e` server were stopped.
+
+Interpretation:
+- The known improvements still stand: scoped same-format blit-destination reuse,
+  depth read/write plus high-Z config, NaN/Inf output sanitization, and the
+  four-hash `_builtin_div` guard (`21f3`, `a8c159`, `bd1f`, `9c293`).
+- The tested `0xce8e0000` full-resolution blend family and the tested
+  `0xceb60000` FP16 post/fog family are not standalone sources of the main
+  blue haze.
+- Another blind output-zero pass is unlikely to pay off. The next useful work is
+  value-level instrumentation: inspect the exact sampled values and denominator
+  ranges in the remaining scene-combine/fog shaders, especially the paths that
+  consume `0xce8e0000`, `0xceb60000`, `0xcf400000`, and the captured
+  `341bf000`/`3442f000` surfaces.
+
+## 2026-06-24 - expanded texture-slot diagnostics and `5c761` bypass probe
+
+Resumed from the prior graphics-corruption run and kept the existing useful
+RPCS3 state: scoped same-format blit-destination reuse, the NaN/Inf fragment
+output guard, and the four-hash `_builtin_div` guard. Expanded the low-vertex
+Tower draw diagnostic in `VKDraw.cpp` from four texture slots to ten slots and
+included slots 0 through 5 in the de-duplication key so hidden postprocess
+inputs are visible.
+
+Extended diagnostic run:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-extended-texdiag/`.
+- Summary: `.d1/runlogs/graphics-tower-20260624-extended-texdiag/extended-texdiag-summary.txt`.
+- Captured 4301 `D1 low tower draw diag` records. The Tower screenshots still
+  showed the same fly-in black-band/rainbow corruption and later Plaza
+  blocky magenta/green corruption.
+- `0x5c7612497184214a` is now the highest-interest Plaza combine/fog shader.
+  It drew 46 rows into `0xceb60000` as FP16 `1024x624` and used nine live
+  texture slots: slot 0 and 5 `0xce8e0000` scene color, slot 1 one of
+  `0xcde10000`/`0xce1a8000`/`0xce540000`, slot 2 `0x341bf000`, slot 3 changing
+  16x1024 LUT-like textures, slot 4 `0xcf2e0000` FP16 256x156, slot 6
+  `0x3442f000`, slot 7 the `0xceb60000` FP16 destination/history surface, and
+  slot 8 `0xc01f7900` 64x512.
+- The same expanded logging showed hidden inputs on other main-chain shaders:
+  `0x155a919123c4069e` consumes the scene target, `0x341bf000`, `0xce8e0000`,
+  `0x3442f000`, and slot 4 `0xceb60000`; `0x8714d7725ea698d3` consumes
+  `0xce8e0000`, one scene target, `0xceb60000`, and `0xc01f7900`;
+  `0x351353a9643eea21` appeared once with `0xcde10000`, `0xcf400000`,
+  `0xc0248f00`, `0x341bf000`, and `0xcf680000`.
+
+`5c761 -> slot0` bypass probe:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-slot0-bypass/`.
+- Added a temporary source hook that replaced `0x5c7612497184214a` output with
+  its slot 0 `0xce8e0000` scene input. The hook was confirmed in four dumped
+  GLSL variants before the run.
+- The fly-in remained broken in `launch-after-45s.png`, so this shader is not
+  the fly-in black-band/rainbow-ship fix.
+- Plaza was materially improved in `launch-after-65s.png`: center/left Tower
+  geometry became clear and recognizable, but colors were still oversaturated
+  and the right/bottom regions still showed blocky gray/green/purple
+  corruption.
+
+Interpretation:
+- The `0xce8e0000` scene input itself is not the main Plaza corruption source.
+  Bypassing `5c761` to that input removes much of the opaque Plaza damage, so
+  the bad Plaza output is likely introduced inside the `5c761` combine/fog math
+  or through its other inputs, especially slot 7 `0xceb60000`, slot 4
+  `0xcf2e0000`, slots 2/6 `0x341bf000`/`0x3442f000`, or one of the LUT-style
+  inputs.
+- This argues for value-level `5c761` bisection next: substitute or clamp one
+  input at a time, or instrument sampled values and denominator ranges, instead
+  of more broad output-zero probes.
+
+Cleanup:
+- Removed the temporary `5c761` bypass source hook.
+- Moved the bypass-compiled active shader cache for `EBOOT.BIN` to
+  `~/Library/Caches/rpcs3/cache/NPUB31202/shaders_cache.backup-20260624-5c761-slot0/after-bypass-active/`
+  and restored the pre-probe saved caches for both the signedmanifest EBOOT and
+  `EBOOT.BIN`.
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully
+  after cleanup. Only the usual `librpcs3_emu.a` no-symbol and FAudio alignment
+  warnings appeared.
+- The expanded ten-slot `D1 low tower draw diag` remains in source for the next
+  diagnostic run.
+
+## 2026-06-24 - `5c761` slot-level bisection probes
+
+Continued from the `5c761 -> slot0` bypass result. The goal was to separate
+whether the Plaza improvement came from removing a specific bad input or from
+bypassing the whole `5c761` combine/fog math.
+
+Slot 7 history/self substitution:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-slot7-scene/`.
+- Temporarily rewrote only the `5c761` sample
+  `h2 = TEX2D(7, (tc2 * gl_FragCoord.w).xy)` to sample slot 0 instead.
+  This substitutes the `0xceb60000` FP16 history/self input with the
+  `0xce8e0000` scene color while leaving the rest of `5c761` intact.
+- Archived the generated marked GLSL under
+  `.d1/runlogs/graphics-tower-20260624-5c761-slot7-scene/generated-slot7-shaderlog/`.
+  All four `5c761` states compiled the marker.
+- The run reached Tower. `real-launch-after-45s.png`,
+  `real-launch-after-65s.png`, and `current-live.png` still showed the broad
+  blue fog layer. This did not reproduce the larger Plaza improvement from the
+  full `5c761 -> slot0` output bypass.
+- Interpretation: slot 7 `0xceb60000` is not a standalone Plaza fix. The earlier
+  full bypass improvement must come from bypassing other `5c761` inputs or the
+  combine/fog math itself.
+
+Slot 4 low-resolution FP16 zero probe:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-slot4-zero/`.
+- Temporarily rewrote only the `5c761` sample
+  `h2 = TEX2D(4, (tc2 * gl_FragCoord.w).zwzz.xy)` to `h2 = vec4(0.)`.
+  This targets the `0xcf2e0000` FP16 256x156 input used late in the
+  combine/fog path.
+- The marker compiled for one dumped `5c761` state, archived under
+  `.d1/runlogs/graphics-tower-20260624-5c761-slot4-zero/generated-slot4-shaderlog/`.
+- The run hit `baboon` before a Tower frame; `real-launch-after-25s.png` already
+  shows the error overlay. Treat this as inconclusive, not a visual negative.
+
+Cleanup:
+- Removed both temporary source hooks.
+- Moved the slot-7 and slot-4 active `5C7612497184214A` pipeline binaries into
+  their run directories and restored the pre-probe pipeline binaries for both
+  active EBOOT caches.
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully
+  after cleanup. Only the usual `librpcs3_emu.a` no-symbol and FAudio alignment
+  warnings appeared.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped.
+
+Next useful work:
+- Retry or refine the slot 4 `0xcf2e0000` probe until it reaches Tower.
+- If slot 4 is negative, continue `5c761` value bisection on slots 2/6
+  `0x341bf000`/`0x3442f000`, the slot 3/8 LUT-like inputs, or the final
+  denominator/value ranges inside `5c761`.
+
+## 2026-06-24 - `5c761` pre-slot-4 return negative
+
+Tested a narrower hypothesis than zeroing slot 4: keep all earlier `5c761`
+scene/combine math, then return immediately before the final low-resolution
+slot-4 fog/composite block.
+
+Probe:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-pre-slot4-return/`.
+- Temporarily rewrote only the `5c761` sample
+  `h2 = TEX2D(4, (tc2 * gl_FragCoord.w).zwzz.xy)` to:
+  `h0.w = 1.; return;`.
+- This meant `5c761` output kept the value computed just before the final
+  slot-4 block, rather than bypassing the entire shader to slot 0 scene color.
+- The generated marker compiled in
+  `.d1/runlogs/graphics-tower-20260624-5c761-pre-slot4-return/generated-pre-slot4-shaderlog/`.
+
+Result:
+- The run became invalid as a fix candidate before Tower launch. The orbit
+  checkpoint `orbit-check.png` showed severe rainbow/white ship corruption while
+  still at the Set Destination prompt.
+- Interpretation: the final slot-4 low-resolution composite block is
+  load-bearing, including outside Plaza, and cannot simply be removed. This does
+  not prove slot 4 values are correct, but it rules out a simple "skip the final
+  fog block" fix.
+
+Cleanup:
+- Removed the temporary source hook.
+- Moved the probe-generated `5C7612497184214A` pipeline binaries and shader
+  dumps into the run directory, restored the pre-probe pipeline binaries for
+  both active EBOOT caches, and rebuilt the custom RPCS3 target successfully.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped.
+
+Next useful work:
+- Continue `5c761` value bisection, but prefer substituting individual inputs
+  or clamping specific intermediates over skipping whole blocks. The slot-4
+  value path still needs a Tower-reaching retry; slots 2/6
+  `0x341bf000`/`0x3442f000` and the LUT-style inputs remain open.
+
+## 2026-06-24 - `5c761` DIV/divsq guard probe inconclusive for Plaza
+
+Resumed from the newer graphics-corruption notes and tested one low-cost
+value-level idea from the `5c761` decompile: that an unguarded divide inside the
+combine/fog shader might be feeding bad finite values into the haze path. The
+kept global `_builtin_div` guard only covers `21f3`, `a8c159`, `bd1f`, and
+`9c293`; this probe temporarily targeted only `0x5c7612497184214a`.
+
+Probe:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-div-guards/`.
+- Temporarily added `d1_test_guard_5c761_divs()` in
+  `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`.
+- The hook guarded `#define _builtin_div(x, y)` for `5c761` and also guarded
+  `_builtin_divsq(vec4 a, float b)` so a zero `b` returned `vec4(0.)` for the
+  divided path instead of `a / sqrt(b)`.
+- Invalidated only the active `5C7612497184214A` pipeline binaries for the
+  signedmanifest EBOOT and `EBOOT.BIN`, then rebuilt the custom RPCS3 target.
+
+Result:
+- The generated marked GLSL was archived under
+  `.d1/runlogs/graphics-tower-20260624-5c761-div-guards/generated-divguard-shaderlog/`.
+  All four known `5c761` states compiled the marker:
+  `2c8d94ae1bcdd2a3`, `64533caf4b75344b`, `6ca7e4af72b281f3`, and
+  `c70544ae6a4dbd53`.
+- The run reached orbit and the Tower launch panel. Orbit and launch-panel
+  screenshots still showed the known shiny/rainbow ship artifact and horizontal
+  black/rainbow band, so this is a negative for the fly-in/orbit symptom.
+- The first Tower launch hit `baboon` before a Plaza frame
+  (`launch-after-45s.png`). After dismissing and relaunching in the same
+  session, the retry hit `weasel` before Plaza
+  (`retry-launch-after-35s.png`). Treat the probe as Plaza-inconclusive, not as
+  a visual negative for the Tower Plaza haze.
+
+Cleanup:
+- Saved `RPCS3-runtime.log`, screenshots, generated shader logs, and the
+  probe-generated active pipeline binaries in the run directory.
+- Restored the pre-probe active `5c761` pipeline binaries for both active EBOOT
+  caches; each active cache again has four `5C7612497184214A` pipeline files.
+- Removed the temporary source hook and rebuilt
+  `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully. Only the
+  usual `librpcs3_emu.a` no-symbol and FAudio alignment warnings appeared.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped.
+
+Next useful work:
+- Do not spend more time on broad `5c761` DIV guarding unless a later Tower
+  run reproduces a valid Plaza frame with a visible change.
+- Continue `5c761` value bisection on the actual fog terms: clamp or substitute
+  the slot-3 LUT/exponential path (`h7.xyz` before the `exp2` attenuation), or
+  retry a narrower slot-4 value probe that preserves the final composite block.
+
+## 2026-06-24 - `5c761` LUT/fog neutralization attempt invalid before shader compile
+
+Tried to move from broad DIV guarding to the more plausible `5c761` fog term.
+The temporary hook was intended to preserve the final slot-4 composite block but
+neutralize the slot-3 LUT-derived fog density:
+
+```glsl
+h7.xyz = clamp16((h7 * h6.wwww)).xyz;
+// D1 TEST: neutralize 5c761 LUT fog density before exp attenuation.
+h7.xyz = vec3(0.);
+```
+
+Probe:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-lut-fog-zero/`.
+- Temporarily added a `5c761`-only GLSL rewrite in
+  `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`.
+- Invalidated only the active `5C7612497184214A` pipeline binaries for the
+  signedmanifest EBOOT and `EBOOT.BIN`, then rebuilt the custom RPCS3 target.
+
+Result:
+- The run reached a partially drawn character-select layout, but the character
+  cards stayed blank through an extended wait. Direct Cross and the usual
+  corrective Titan-selection stick sequence did not advance to orbit.
+- No `D1 TEST: neutralize 5c761 LUT fog density` GLSL dump was emitted under
+  `~/Library/Caches/rpcs3/shaderlog/d1-fragment-div`, so the target shader never
+  compiled. Treat this as an invalid setup/run, not as evidence about the
+  `h7`/LUT fog path.
+- Server output showed the run reached the normal main BAP login flow and then
+  closed without activity/Tower launch. The preserved artifacts are screenshots,
+  `RPCS3-runtime.log`, `server.sqlite`, and BAP traces under the run directory.
+
+Cleanup:
+- Removed the temporary source hook.
+- Restored the pre-probe active `5c761` pipeline binaries for both active EBOOT
+  caches.
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully
+  after cleanup. Only the usual `librpcs3_emu.a` no-symbol and FAudio alignment
+  warnings appeared.
+- RPCS3 and the `/tmp/d1-v2-server-292780e` server were stopped.
+
+Next useful work:
+- Retry the `h7`/slot-3 LUT fog-density probe only with a run that reaches
+  orbit/Tower and emits marked `5c761` GLSL.
+- If private-server instability keeps blocking Tower, use a known-good local
+  flow/run state first, then return to `5c761` value probes. Avoid drawing
+  graphics conclusions from blank character-select placeholders.
+
+## 2026-06-24 - calibrated baseline flow reaches launch but not Plaza
+
+Ran the current custom RPCS3 build and restored shader caches without any
+temporary `5c761` source hook to verify the private-server/Tower launch path
+before another graphics probe.
+
+Baseline:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-baseline-flow-check/`.
+- Started `/tmp/d1-v2-server-292780e serve` with `-seed tower-solo-gold` and
+  launched RPCS3 through `python3 tools/rpcs3ctl.py start --wait-pine 10`.
+- Drove the game with
+  `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_launch_tower.yml
+  --output-dir .d1/runlogs/graphics-tower-20260624-baseline-flow-check/flow`.
+- The flow completed with `status: ok`. The character-select image gate took
+  93.969 seconds, then the script selected the Titan and launched Tower.
+- Copied the flow launch screenshots into
+  `.d1/runlogs/graphics-tower-20260624-baseline-flow-check/screenshots/` and
+  archived `RPCS3-runtime.log` in the run directory.
+
+Result:
+- `screenshots/after-launch-5s.png` showed the launch/fly-in path active.
+- `screenshots/after-launch-25s.png` reproduced the known black-band/rainbow
+  ship corruption during fly-in.
+- `screenshots/after-launch-45s.png` showed a `baboon` error overlay rather
+  than a usable Tower Plaza frame.
+- The BAP trace reached the selected-account activity session and fixture
+  responses, then the main session continued keepalives/updates until shutdown.
+  This is useful private-server timing evidence, but it is not a valid Plaza
+  graphics sample.
+
+Cleanup:
+- Stopped the tracked RPCS3 process with `tools/rpcs3ctl.py stop`.
+- Sent Ctrl-C to the matching `/tmp/d1-v2-server-292780e` session.
+- Verified `tools/rpcs3ctl.py status` reports no running RPCS3 process and
+  `pgrep -fl d1-v2-server-292780e` reports no server process.
+
+Interpretation:
+- The calibrated flow is a better entry path than manual input for future
+  graphics probes because it reliably reaches Tower launch.
+- A clean-control run still hit `baboon` before Plaza, so the immediate
+  graphics-probe prerequisite is getting a repeatable Tower Plaza frame again.
+  Do not treat failed launch attempts as evidence for or against `5c761`
+  Plaza hypotheses.
+
+## 2026-06-24 - split baseline still baboons; activity failure maps to short `00ee0000`
+
+Split the baseline flow so the orbit/Tower launch panel could be verified
+before pressing Launch, then compared the BAP trace boundary against earlier
+Tower-reaching graphics runs.
+
+Baseline:
+- Artifact: `.d1/runlogs/graphics-tower-20260624-baseline-split-retry/`.
+- Started `/tmp/d1-v2-server-292780e serve` with `-seed tower-solo-gold` and
+  launched RPCS3 through `python3 tools/rpcs3ctl.py start --wait-pine 10`.
+- Drove title, character select, orbit, destination selection, and Tower panel
+  setup with
+  `uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_tower_launch_ready.yml
+  --output-dir .d1/runlogs/graphics-tower-20260624-baseline-split-retry/launch_ready`.
+- The launch-ready flow completed with `status: ok`; the title gate took
+  11.169 seconds and the character-select gate took 90.679 seconds.
+  `launch_ready/035-screenshot.png` showed the Tower selected with Launch
+  highlighted.
+- Pressed Launch separately with
+  `uv run tools/rpcs3ctl.py flow
+  .d1/runlogs/graphics-tower-20260624-baseline-split-retry/press_tower_launch_wait65.yml
+  --output-dir .d1/runlogs/graphics-tower-20260624-baseline-split-retry/final_launch`.
+
+Result:
+- `final_launch/after-launch-25s.png` showed a black loading frame.
+- `final_launch/after-launch-45s.png` was still loading with the activity icon.
+- `final_launch/after-launch-65s.png` showed `baboon`; no usable Plaza frame
+  was produced.
+- The selected-account activity trace ended on kind `0x15`, body length `3`,
+  body `000000`, trailer `00ee0000`. In this run the ordinal-based fixture
+  matcher still answered it with the existing
+  `tower-solo-gold-selected-account-authoritative-update-4` fixture, but the
+  client did not enter the later kind-`0x06` activity poll/status phase.
+- Earlier Tower-reaching graphics runs instead show a kind-`0x15`, body length
+  `22`, trailer `fffea120` update immediately before the successful kind-`0x06`
+  activity poll/status phase. Treat the short `00ee0000` branch as an
+  activity-abort/no-Plaza path, not as graphics evidence.
+
+Retry notes:
+- Dismissing `baboon` and waiting returned to the normal orbit Set Destination
+  prompt and did not create a new activity connection.
+- A cursor-click relaunch attempt got stuck inside the PNG cursor parser while
+  the cursor was hovering Set Destination. Manual remote-pad Cross from that
+  state opened the Director and then the Tower launch panel, but the subsequent
+  Launch press did not produce a new activity connection.
+
+Cleanup:
+- Archived `RPCS3-runtime.log` in the run directory.
+- Stopped the tracked RPCS3 process and sent Ctrl-C to the matching
+  `/tmp/d1-v2-server-292780e` session.
+- Verified `tools/rpcs3ctl.py status` reports no running RPCS3 process and
+  `pgrep -fl d1-v2-server-292780e` reports no server process.
+
+Next useful work:
+- Stabilize the private-server activity branch so clean baseline runs produce
+  the body-length-22 `fffea120` selected-account update and reach the kind-`0x06`
+  poll/status phase again.
+- Resume `5c761` value-level graphics probes only after a Tower-reaching
+  control run is available; otherwise `baboon`/`weasel` results are protocol
+  launch failures, not Plaza rendering data.
+
+## 2026-06-24 - selected-account short `0x15` no longer replays AuthUpdate4
+
+Implemented the first protocol-side guard from the split-baseline finding:
+unknown selected-account kind `0x15` (`SAClientAuthoritativeDataUpdate`) request
+shapes now stay no-fixture/silent instead of falling through to the generic
+kind+ordinal fixture table.
+
+Before this fix, the short activity-abort packet from the failed graphics
+control run (`body=000000`, trailer `00ee0000`) could arrive as ordinal 4 and
+accidentally receive the captured
+`tower-solo-gold-selected-account-authoritative-update-4` burst. That burst
+belongs to the Tower-reaching body-length-22 branch at ordinal 5 and should not
+be used as an answer to the short branch.
+
+Code:
+- `v2/internal/bap/fixtures.go`: `SAClientAuthoritativeDataUpdate` fixture
+  resolution now returns only the explicitly modeled shifted request shapes
+  (silent len-10 ordinal 2, len-13 ordinal 3, len-2 ordinal 4, len-22 ordinal 5).
+  Any other `0x15` shape returns no fixture and is suppressed.
+- `v2/internal/bap/fixtures_test.go`: added a regression for body `000000` /
+  trailer `00ee0000` at ordinal 4; it must not resolve a fixture and must stay
+  silent.
+
+Verification:
+- `go test ./v2/internal/bap`
+- `go test ./v2/...`
+
+Interpretation:
+- This does not prove the next Tower launch will reach Plaza; it only removes a
+  bad replay response on the known no-Plaza branch. The next useful control is
+  to rerun the split launch flow and confirm whether the client either stays
+  silent/aborts cleanly on the short `00ee0000` branch or returns to the
+  body-length-22 `fffea120` branch followed by kind-`0x06` poll/status traffic.
+
+## 2026-06-24 - shape-gated 292780e runtime control still baboons
+
+Built a local fixed old-server binary from the stable 292780e worktree after
+applying the same `0x15` shape gate there:
+`/tmp/d1-v2-server-292780e-shapegate`.
+
+First attempt was invalid because the server was started without the capture
+TLS cert/key, so the client failed SignOn HTTPS with `unknown certificate`.
+Restarted with the same fixed-cert/live flags used by working v2 controls:
+`-cert .d1/certs/capture-local/signon-wildcard.crt`,
+`-key .d1/certs/capture-local/signon-wildcard.key`,
+per-run DB/trace paths, `-stun 127.0.0.2:3478,127.0.0.2:3074`,
+`-world-udp 127.0.0.1:3074`, `-content-base-url
+http://127.0.0.1:8080/retail/v1`, and `-https-accept-cleartext`.
+
+Artifact:
+- `.d1/runlogs/graphics-tower-20260624-shapegate-control/retry-cert/`
+
+Flow:
+- `select_titan_tower_launch_ready.yml` completed with `status: ok`.
+  Title gate took 1.495s and character-select gate took 86.902s.
+  `launch_ready/035-screenshot.png` showed the Tower selected with Launch
+  highlighted.
+- Reused `press_tower_launch_wait65.yml` for the final Launch press and
+  65-second wait.
+
+Result:
+- `final_launch/005-screenshot.png`: launch/fly-in started.
+- `final_launch/007-screenshot.png`: black-band/rainbow ship corruption during
+  fly-in.
+- `final_launch/009-screenshot.png`: `baboon` before Plaza.
+- `final_launch/011-screenshot.png`: still `baboon`; no usable Plaza frame.
+
+Trace boundary:
+- The final selected-account activity packet was still kind `0x15`, body
+  `000000`, trailer `00ee0000`, context 32.
+- With the shape gate applied it resolved as `decision:"silent"`, ordinal 5,
+  and no longer replayed AuthUpdate4:
+  `.d1/runlogs/graphics-tower-20260624-shapegate-control/retry-cert/traces/connection-001.bap.jsonl`.
+- The activity session closed immediately after this short packet. The longer
+  body-length-22 `fffea120` packet never appeared, and there was no later
+  kind-`0x06` activity poll/status phase.
+
+Comparison:
+- Tower-reaching 2026-06-24 runs such as
+  `.d1/runlogs/graphics-tower-20260624-5c761-slot0-bypass/` and
+  `.d1/runlogs/graphics-tower-20260624-5c761-slot7-scene/` show the
+  body-length-22 `fffea120` AuthUpdate4 request at ordinal 5 followed by
+  kind-`0x06` activity poll/status traffic.
+
+Interpretation:
+- The accidental AuthUpdate4 replay on the short branch was real and is now
+  fixed, but it was not the cause of the current `baboon`. The client is
+  choosing the no-Plaza/abort branch before that response could matter.
+- Resume graphics shader work only after a control run again reaches the
+  body-length-22 `fffea120` branch and the kind-`0x06` activity phase.
+
+## 2026-06-24 - current-build baseline repro + `5c761` div-guard (haze fix attempt)
+
+New session resuming the graphics task (user goals: fix the orbit/fly-in ship
+corruption, and fix the overly foggy/hazy Tower). Verified the kept state is
+intact and the build is current: `build-d1-gdb-llvm19-pbfix-sdlhid-off` binary
+(22:14) is newer than the newest VK source (22:13); global config has WCB/RCB,
+Read/Write Depth, Force High Precision Z, Strict Rendering off, Vulkan; the
+NaN/Inf output guard is live in `RSXROPEpilogue.glsl`; the four-hash
+`_builtin_div` guard (`21f3`, `a8c159`, `bd1f`, `9c293`) and the ten-slot tower
+draw diag are in source. Live source had no leftover temporary bypass hooks.
+
+Baseline run (current build, no graphics change):
+- Artifact: `.d1/runlogs/graphics-tower-20260624-baseline-current-build/`.
+- Server `/tmp/d1-v2-server-292780e` (Jun 22 binary, no `0x15` shape gate),
+  fresh DB, `-seed tower-solo-gold`, capture cert/key, `-world-udp
+  127.0.0.1:3074`, `-stun 127.0.0.2:...`.
+- `select_titan_launch_tower.yml` completed `status: ok`. This run **reached a
+  live Tower Plaza** (server reached the kind-`0x06` activity poll phase with the
+  body-length-22 response at context 38; RSX diag shows `5c761` drawing the full
+  nine-slot fog combine into `0xceb60000` at runtime `0:06:41`, Tower diag spam
+  through `0:08:55`).
+- Durable baseline frames saved to
+  `captures/rpcs3/graphics/20260624-current-build-baseline/`:
+  - `01-orbit-ship-set-destination.png`: orbit ship at Set Destination. The ship
+    looks essentially clean in stills. The multicolored "rainbow speckle" seen on
+    the hull in later bursts is the **Destiny cursor reticle**, not ship
+    corruption. The two-hash orbit guard appears to be holding for the static
+    orbit ship.
+  - `02-flyin-ship-rainbow-blackband.png`: the **fly-in/travel ship is grossly
+    corrupted** - a black horizontal band across the view plus a
+    rainbow/oversaturated ship hull. This reproduces on *every* launch
+    (independent of the flaky Plaza path) and is the real "ship corruption"
+    target.
+  - `03-tower-plaza-foggy-fulldesktop.png`: the Tower Plaza is **heavily blue-gray
+    fogged/hazy** - the user's "very foggy" complaint, confirmed.
+
+Interpretation of the two symptoms with my own eyes:
+- Ship corruption that matters = the **fly-in** rainbow ship + black band, not the
+  static orbit ship. The black band is consistent with a fullscreen FP16
+  atmosphere/post pass producing NaN/Inf (output guard -> black) with surviving
+  finite-huge values (-> rainbow), i.e. the same degenerate-FP family as the haze.
+- Tower haze = confirmed; `5c761` remains the prime fog/combine suspect (its
+  `0xceb60000` fullscreen combine is what makes the plaza foggy; bypassing it to
+  scene color is known to remove most haze).
+
+`5c761` div-guard change (haze fix attempt #1):
+- Added `0x5c7612497184214a` to `d1_should_guard_screen_space_div` in
+  `VKFragmentProgram.cpp`, reusing the existing proven guard that rewrites
+  `#define _builtin_div(x, y) (x / y)` to
+  `((abs(y) > 0.) ? (x / y) : (x * 0.))`. This targets the leading haze
+  hypothesis: an atmosphere divide whose denominator is exactly 0 in RPCS3 (Inf
+  blowout) but nonzero on real RSX. Scoping it to the fog-combine shader avoids
+  the global-guard failure mode (breaking lighting into magenta/green).
+- Rebuilt `rpcs3` incrementally (47s, only the usual ranlib/FAudio warnings).
+- Invalidated the 8 active `5C7612497184214A` pipeline binaries (4 per active
+  EBOOT cache) into
+  `.d1/runlogs/graphics-tower-20260624-5c761-divguard/invalidated-pipelines/`
+  so the shader re-decompiles with the guard.
+- **Confirmed the guard recompiled**: the freshest regenerated dump
+  `~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/d1_fragment_5c7612497184214a_state_2c8d94ae1bcdd2a3.glsl`
+  contains `#define _builtin_div(x, y) ((abs(y) > 0.) ? (x / y) : (x * 0.))`.
+
+Plaza verdict for the div-guard: **still pending** - three launch attempts after
+the rebuild all hit `baboon` during the Tower load before a stable Plaza frame
+(`graphics-tower-20260624-5c761-divguard/flow2,flow3,relaunch`). The fly-in
+frames reproduced the rainbow/black-band ship each time. The baboons are the
+known protocol race (activity branch), unrelated to the graphics change, which
+is purely a Tower-Plaza fog shader. Same-session re-launch after a baboon does
+not create a new activity connection (matches prior notes); a fresh RPCS3 client
+session is required per attempt. The change is built and confirmed-compiled; it
+only needs one Plaza frame to evaluate.
+
+Launch-input note: `select_titan_launch_tower.yml` step 32 (`wait_not_image` on
+the LAUNCH button region) frequently mis-reports failure even when the launch
+actually fires (similarity sits right at the 0.84 threshold). Check for a new
+`session_id=activity-N` in the server log and capture frames manually rather than
+trusting the flow's exit status. `tools/rpcs3ctl.py cursor click` can hang in the
+PNG cursor parser; prefer `pad`/`stick` for the launch press.
+
+## 2026-06-24 - `5c761` blanket div-guard PLAZA VERDICT + `except-743` candidate
+
+Continuation of the same session. Eventually reached a stable Plaza with the
+blanket `5c761` div-guard build and got a real verdict, then built and attempted
+to verify a refined candidate. The tree was reverted to the clean kept state at
+the end (see Cleanup).
+
+Blanket `5c761` div-guard - Plaza verdict (KEY RESULT):
+- Artifact: `.d1/runlogs/graphics-tower-20260624-5c761-divguard-plaza/`, frame
+  `tower-6.png`; saved as
+  `captures/rpcs3/graphics/20260624-5c761-divguard-haze-removed-lighting-broke/5c761-blanket-divguard-plaza.png`.
+- With every `_builtin_div` in `5c761` guarded, the **Plaza haze is removed** -
+  Tower structures, buildings, banners and trees are clearly visible instead of
+  the uniform blue-gray fog. BUT the colours break into **magenta/green/rainbow**,
+  worst on the plaza floor (a yellow/cyan/magenta swirl with a black centre).
+- This is the exact failure mode the 2026-06-23 global analysis predicted, now
+  reproduced and localized to a single shader: `5c761` does BOTH the atmosphere
+  fog AND the material/tonemap combine. Guarding all its divides to 0 kills the
+  fog but also zeroes a divide the lighting relies on.
+
+Root-cause localization inside `5c761` (from the GLSL,
+`d1_fragment_5c7612497184214a_state_*.glsl`):
+- The lighting/tonemap break is the luminance-normalize divide at the
+  `h2 / h1.wwww.x` line, where
+  `h1.w = max(dot(h2.xyz, const20.xyz), _fetch_constant(22).xxxx)`. This is a
+  Reinhard-style `color / max(luma, whitepoint)`. If `const22` (the white-point
+  floor) uploads as 0 in RPCS3, the denominator is pervasively 0 for low-luma
+  pixels and the result is Inf/NaN that RSX-correct lighting depends on -
+  matching the prior "denominator that is 0 in RPCS3 but nonzero on RSX, likely a
+  wrong constant upload" hypothesis. `_fetch_constant(22)` is the concrete next
+  decode target.
+- The other `5c761` divides (`707` `const7/rsq`, `717`/`746` `const/r2.z` where
+  `r2.z = 1/|r1|`, `729` `const17/h6.z`) are bounded or only Inf at the horizon
+  row, so they are not the pervasive blowup; `743` is.
+
+`except-743` candidate (guard fog divides, keep the `743` lighting divide raw):
+- Source: kept `5c761` in `d1_should_guard_screen_space_div` AND, for `5c761`
+  only, rewrote the `_builtin_div(h2, h1.wwww.x)` call back to raw
+  `(h2 / h1.wwww.x)` so the macro guard covers the fog divides but not the
+  tonemap divide.
+- Built and **confirmed-compiled**: the regenerated GLSL shows line 743 as
+  `h1.xyz = clamp16((h2 / h1.wwww.x)).xyz;` (raw) while line 729 still uses the
+  guarded `_builtin_div` macro.
+- Verdict: **UNVERIFIED.** Across five launch attempts
+  (`except743`, `except743-plaza2/3`, `except743-plaza4`, `except743-warm`) the
+  Tower world `baboon`/`porpoise`'d within ~1s of the Plaza render every time, so
+  no stable `except-743` Plaza frame was captured. `5c761` was confirmed drawing
+  (RSX diag at runtime `0:03:47`-`0:05:38`) but the disconnect raced the capture.
+
+Plaza-stability finding (the real blocker for graphics verification):
+- The very first baseline run held the Tower for minutes (RSX tower diag through
+  `0:08:55`) and was the only run that allowed a calm capture. Six subsequent
+  launches (warm cache, cold cache, fresh server, fresh client - all combinations
+  tried) `baboon`/`porpoise`'d within ~1s of the Plaza appearing.
+- Correlation: the baseline flow completed `status: ok` (a CLEAN launch press;
+  `wait_not_image` step 32 passed), whereas every baboon run had the marginal
+  step-32 "failure" (cursor sat right at the LAUNCH similarity threshold, launch
+  fired but apparently degraded). Warm vs cold shader cache made no difference, so
+  the `5c761` recompile stall is NOT the cause; the cause tracks the
+  launch/activity-session quality. Reaching a clean, sustained Plaza is the
+  prerequisite to visually verify any Tower-Plaza shader change.
+
+Ship-corruption clarification (the user's other goal):
+- The **orbit** ship at Set Destination is essentially fine; the multicolored
+  "rainbow speckle" on the hull is the Destiny **cursor reticle**, not corruption.
+  The two-hash orbit guard is holding.
+- The real ship corruption is the **fly-in/travel** phase (after pressing Launch):
+  a black horizontal band plus a rainbow/oversaturated hull. It reproduces on
+  EVERY launch independent of the Plaza path, so it is reliably testable without
+  needing a stable Plaza. Saved as
+  `captures/rpcs3/graphics/20260624-current-build-baseline/02-flyin-ship-rainbow-blackband.png`.
+  Not yet fixed; the responsible fly-in fullscreen/atmosphere shaders still need
+  identification (the orbit `21f3`/`a8c159` guard does not cover them).
+
+Cleanup (tree returned to clean kept state):
+- Reverted both `5c761` source edits in `VKFragmentProgram.cpp`; the behavioral
+  guard is back to the four hashes `21f3`, `a8c159`, `bd1f`, `9c293` and `5c761`
+  remains only in the dump allowlist.
+- Rebuilt `rpcs3` successfully (only the usual ranlib/FAudio warnings).
+- Moved the stale guarded `5C7612497184214A` pipeline out of the active caches to
+  `.d1/runlogs/graphics-tower-20260624-revert-clean/stale-guarded-5c761-pipelines/`
+  so `5c761` regenerates raw on the next run. No active `5c761` pipelines remain.
+- Stopped RPCS3 and all `/tmp/d1-v2-server-292780e` server processes; ports free.
+
+Next useful work (highest leverage first):
+1. Fix Plaza launch stability so a clean control holds the Tower for >30s
+   (chase the clean-launch-vs-marginal-launch correlation, or the activity-branch
+   race). Without this, Tower-Plaza shader changes cannot be visually verified.
+2. Decode `5c761` `_fetch_constant(22)` (and `const20`) from the live fragment
+   constant buffer / `.fp`; if `const22` is 0, that is the haze+lighting root and
+   the fix is to supply/floor the correct white-point so the `h2/h1.w` tonemap
+   divide is bounded WITHOUT zeroing it (which is what broke the lighting).
+3. Once Plaza is stable, evaluate the ready `except-743` candidate (exact diff
+   above) - guard `5c761` fog divides, keep the `743` lighting divide raw.
+4. Independently (no Plaza needed), identify and guard the fly-in fullscreen
+   atmosphere/ship shaders that cause the travel black-band/rainbow.
+
+## 2026-06-24 - `5c761` white-point haze fix APPLIED (kept; verification blocked)
+
+Re-engaged after a stop-hook note that the goal needs fixes actually applied, not
+reverted. Replaced the reverted state with the most principled haze fix and left
+it in the build.
+
+Fix applied (in `.d1/rpcs3-src/.../VK/VKFragmentProgram.cpp`, kept):
+- `5c761` is added to `d1_should_guard_screen_space_div` (guards its fog/atmosphere
+  divides against the exact-zero RPCS3 denominator), AND
+- for `5c761` only, the tonemap white-point is floored: the generated GLSL
+  `max(h1.xxxx, _fetch_constant(22).xxxx)` is rewritten to
+  `max(h1.xxxx, max(_fetch_constant(22).xxxx, vec4(1.0)))`.
+- Rationale: the verified blanket-guard result showed the haze is removed when the
+  `5c761` divides are bounded, but zeroing the `h2 / max(luma, const22)` tonemap
+  divide (const22 uploads as 0) produces the magenta/green rainbow. Flooring the
+  white-point bounds that divide WITHOUT zeroing it, so dark pixels stay dark
+  instead of exploding - it should remove the haze and keep colours. Even if the
+  real const22 is a small epsilon, flooring to 1.0 yields a darker/more contrasty
+  (less foggy) plaza, which matches the user's goal.
+- Built successfully; `d1_should_guard...` and the white-point rewrite are both in
+  source; binary is current.
+
+Verification status: **NOT visually confirmed at Plaza.** ~10 launch attempts after
+this build (`whitepoint`, `whitepoint-v2`, `whitepoint-v3`, plus the earlier
+`except-743*`) all failed to hold a Plaza frame long enough to capture: the Tower
+`baboon`s ("Removed from the game world") within ~1s of the Plaza rendering, and a
+few runs also stalled at character-select or hung at orbit. The main BAP session
+stays healthy through the baboon, so the failure is the WORLD/lobby session dying
+(the documented protocol prerequisite), not the BAP fixtures. `5c761` is confirmed
+to recompile with the white-point rewrite each run.
+
+Capture-method notes for the next agent:
+- The brief Plaza render is sub-second before the baboon; discrete screenshots
+  (~0.5s each) cannot reliably catch it. The only runs that gave a usable Plaza
+  frame (2026-06-24 baseline foggy; blanket-guard rainbow) were ones where the
+  world session happened to persist for many seconds.
+- `~740KB` window-crop screenshots that *vary* frame-to-frame are usually the
+  `baboon` error dialog over the slowly-drifting orbit Earth, NOT the Plaza - do
+  not mistake them for a live Plaza.
+- Fixing the world-session baboon so a control holds the Tower >30s is the gating
+  task for verifying this (and any) Tower-Plaza shader change.
+
+Decision: kept the white-point fix in the build because (a) it cannot be worse
+than the verified blanket guard for the "not foggy" goal, and (b) the stop-hook
+asked for an applied fix rather than a revert. It remains to be visually confirmed
+once Plaza stability is fixed; if it still shows rainbow, lower/raise the floor or
+decode the true `const22`. The fly-in ship corruption was not fixed this session
+(could not reliably reach/dump its shaders through the flaky launch path).
+
+## 2026-06-24 - VERIFIED: white-point haze fix removes the Plaza fog
+
+Built a brute-force verification harness to beat the non-deterministic Plaza
+baboon, then verified the white-point fix at a live, stable Tower.
+
+Baboon root cause (diagnosed by diffing a stable run vs a baboon run):
+- The stable 2026-06-24 baseline and the baboon runs replay **byte-identical**
+  server data through activity setup (same `0x0009` responses incl. the big
+  10817-byte payload). The divergence is purely client-side: after the (always
+  unanswered) `0x15`, the client either enters the steady `kind=0x06` activity
+  poll (world loaded -> Tower stays up for minutes) or falls into repeated
+  `0x0f`/`0x24`/`0x25` and aborts (`baboon`, "Removed from the game world").
+  Unanswered `0x0f` is NOT the trigger - the stable run had it too. It is a
+  timing race over the capture's replay gaps; the server cannot make it
+  deterministic without capture data that does not exist. Empirically the good
+  branch happens roughly 1-in-3 launches.
+
+Harness: `.d1/runlogs/graphics-tower-20260624-verify/retry_plaza.sh`.
+- Loops: clean restart (fresh server + RPCS3) -> deterministic
+  `select_titan_launch_tower.yml` -> watch the server log for `kind=0x06`. If it
+  appears, the Tower world is stable, so it captures Plaza frames; otherwise it
+  retries. Attempt 2 caught a stable Tower.
+
+Verified result (current build = `5c761` fog-divide guard + white-point floor
+`max(_fetch_constant(22).xxxx, vec4(1.0))`):
+- Evidence: `captures/rpcs3/graphics/20260624-whitepoint-haze-fix-VERIFIED/`.
+- **The heavy uniform blue fog is GONE.** The Tower Plaza structures, buildings,
+  trees and the Guardian are clearly visible with mostly-natural colours, and
+  there is NO whole-scene magenta/green rainbow (the blanket-guard failure mode is
+  resolved by the white-point floor). The user's "overly foggy/hazy" complaint is
+  fixed.
+- Residual (separate, smaller issues, not the fog): a localized rainbow/specular
+  sparkle blob on the floor right at the player's feet, plus some overbright bloom
+  in the centre. These are HDR specular blowout (same family as the fly-in ship
+  rainbow), not the atmosphere fog, and are NOT caused by the `5c761` fog-divide
+  guard (the view ray's z is large when looking at the floor, so divide 729 is not
+  near-zero there). Candidate next step: identify the ground/material specular
+  shader and guard its `rsq`/`rcp`, which likely also helps the fly-in ship.
+
+Status: haze fix KEPT and now VERIFIED. The verification harness unblocks future
+Tower-Plaza graphics iteration (use it to verify any Plaza shader change).
+
+## 2026-06-24 - floor-blob refinement attempt + ship lead; final state
+
+Tried to remove the residual floor specular sparkle by making `5c761`
+white-point-only (dropped it from the blanket div-guard, kept the white-point
+floor; restructured `d1_guard_screen_space_div` so the floor still applies when
+the hash is not in the div-guard list). Could NOT verify: the world-sustain rate
+collapsed (0/10 harness attempts reached a *sustained* `0x06` - tightened the
+harness to require `0x06` to keep incrementing, which correctly rejected the
+baboon-after-one-burst runs). So I reverted to the VERIFIED whitepoint+guard
+build rather than ship an unverified variant. The whitepoint-only variant (remove
+`5c761` from `d1_should_guard_screen_space_div`) is a documented candidate to clean
+the floor sparkle when the protocol is stable enough to verify it.
+
+Harness hardening: `retry_plaza.sh` now requires the `kind=0x06` count to rise by
+>=3 over 12s before declaring the Tower stable (a single `0x06` burst then stall =
+baboon). Plaza screenshots under `graphics-tower-20260624-verify/attempt-*` were
+pruned to save space; the harness and server logs remain.
+
+Ship (fly-in) lead: the fly-in fullscreen DIV shaders are all already guarded
+(only `9dde`, which prior testing showed does not help), so the travel
+black-band/rainbow is NOT one of them. It is likely an atmosphere/tonemap combine
+analogous to `5c761`. The 2026-06-24 fly-in dump run
+(`.d1/runlogs/graphics-tower-20260624-flyin-diag`, 104 GLSL dumps) shows several
+shaders with the same `max(luma, _fetch_constant(N))` white-point-divide pattern:
+`17ea0189433a5c6a`, `2f538bac6cf31304`, `3b032b00c4ad4c3b`, `523b2a97db82d4a8`,
+`7583be6b575f6f8f`, `8714d7725ea698d3`, `9dde82a2048b9f6`, `a9c12d48453c997a`,
+`bcfda889bc4a87aa`. Next step: capture the fly-in while bisecting the
+white-point floor across these to find the black-band/ship source, the same way
+`5c761`'s const22 was fixed. The fly-in is reached on every launch, so this does
+NOT need the stable-Plaza branch.
+
+Final build state this session: VERIFIED whitepoint+guard `5c761` haze fix (Plaza
+fog removed) + the prior kept stack (depth r/w, High-Z, NaN/Inf output guard,
+scoped blit-dst reuse, four-hash orbit DIV guard). Orbit ship is fine (cursor).
+Fly-in ship and the residual Plaza floor sparkle are the open items, both with
+concrete leads above.
+
+## 2026-06-24 - fly-in ship: reliably captured, DIV-bisection probe negative
+
+The fly-in/travel ship corruption is reliably reproducible and capturable WITHOUT
+the stable-Plaza branch (it renders during the launch transition on every launch
+before any baboon). Captured clean fly-in frames in
+`.d1/runlogs/graphics-flyin-20260624-baseline/cap/f06,f09` (ship over Earth's
+limb). Characterization: the dominant corruption is the **ship hull rendered in
+per-channel R/G/B/cyan/magenta patches**; the black region below is mostly legit
+dark space, not corruption. Inf would read black via the ROP NaN/Inf guard, so the
+finite rainbow is a per-channel divide (or wrong-format normals), not an Inf.
+
+Bisection probe (negative): guarded the seven highest-vertex scene `_builtin_div`
+shaders active in the launch window
+(`ed0f9cd3fa8f3856`, `9a104be30b8c62e6`, `e5ca4db8fed901b6`, `689102ab14963c8a`,
+`de8c3c76fa8422de`, `e2404fceb8de1298`, `e030526048d32ad1`) with div->0 and
+cleared the pipeline cache. The fly-in ship was **unchanged** (still rainbow,
+`graphics-flyin-20260624-probe/cap/f08`), so the ship's corruption is not one of
+those scene-DIV shaders. The probe was reverted; build is back to the verified
+haze-fix state.
+
+Revised hypothesis for the ship: the rainbow patches look like raw surface
+NORMALS rendered as colour, which points at a G-buffer normal-format / blit-dst
+issue on the ship (the same family as the `0x341bf000`/`0x3442f000` scoped
+blit-dst-reuse fix the tower needed) rather than a fragment divide. Isolating the
+exact ship draw needs a draw-call picker (RenderDoc-style) or a center-screen
+high-vertex draw tag; the existing DIV/low-tower diagnostics do not cleanly
+separate the ship from the planet/other geometry. This is the concrete next step
+for the fly-in ship; it is NOT blocked by the Plaza-stability issue.
+
+Session end state: VERIFIED Tower haze fix in the build (fog removed); orbit ship
+fine (cursor); fly-in ship characterized + DIV-cause ruled out, normal-format
+lead recorded; residual Plaza floor sparkle open.
+
+## 2026-06-24 - fly-in ship: DIV cause DEFINITIVELY ruled out (global div->0 probe)
+
+Decisive diagnostic: temporarily forced `d1_should_guard_screen_space_div` to
+return true for EVERY shader (global `_builtin_div -> 0`) and cleared the pipeline
+cache. Verified the guard was active (freshest dumps incl. non-listed hashes
+`a8c159`, `49c9ab`, `a0ba11` all show
+`#define _builtin_div(x, y) ((abs(y) > 0.) ? (x / y) : (x * 0.))`). Captured the
+fly-in (`graphics-flyin-20260624-globaldiv/cap/f07`): the **ship is still
+rainbow, unchanged**. So the fly-in ship corruption is NOT any `_builtin_div`.
+Combined with: `rsq`/`rcp` degeneracy would produce Inf -> black via the ROP
+NaN/Inf guard (not a finite rainbow). Conclusion: the blocky per-channel rainbow
+on the ship hull is a **texture/material read or normal-format issue, not a
+fragment-math op** - so no `_builtin_div`/`rsq` guard can fix it.
+
+The instrumented `D1 fs texture upload diag` / `D1 cache mismatch diag` only show
+format mismatches on `0x341bf000`/`0x3442f000`, which the existing scoped
+blit-dst-reuse fix already handles (and the tower, which reads them, is correct
+after the haze fix). So the ship's bad read is in its MATERIAL textures, which the
+current diagnostics do not log. Probe reverted; build back to the VERIFIED
+haze-fix state.
+
+Concrete next step for the fly-in ship (now that div/rsq are ruled out): instrument
+the ship's draw to log its material/normal texture bindings and their
+RSX-vs-host formats (or use a RenderDoc-style capture) to find the misformatted
+texture, then fix it in the texture cache (`Common/texture_cache*.h`,
+`surface_store.h`) the same way `0x341bf000`/`0x3442f000` were handled. This does
+NOT need the stable-Plaza branch (the fly-in renders every launch).
+
+## 2026-06-24 - FLY-IN SHIP FIXED (tonemap exposure-denominator floor) + tower coexists
+
+Corrected the earlier "not a divide" conclusion. The global `_builtin_div -> 0`
+probe only catches denominators that are EXACTLY 0; the fly-in tonemap divides the
+scene by a small-but-nonzero exposure/luminance scalar, which the probe does not
+touch. Key tell: the orbit ship (over BRIGHT Earth) is fine but the fly-in ship
+(over DARK space) is rainbow - same ship/textures, so the trigger is the dark
+environment. That is exactly when an auto-exposure `colour / max(luma, const)` with
+`const == 0` (RPCS3 const-upload bug) divides the bright ship by ~0 and explodes it
+per-channel.
+
+Fix (in `VKFragmentProgram.cpp`, `d1_guard_screen_space_div`): for the fly-in /
+launch tonemap shaders, floor the exposure denominator of their
+`colour / x.wwww.x` divide, e.g. `_builtin_div(h0, h2.wwww.x)` ->
+`(h0 / max(h2.wwww.x, 1.0))`. Applied to `8714d7725ea698d3`, `3b032b00c4ad4c3b`,
+`2f538bac6cf31304`, `17ea0189433a5c6a`, `9dde82a2048b9f6`. The floor is a NO-OP
+when luma is high (so the bright-Earth orbit ship and the lit Tower are unchanged)
+and only caps the dark-scene over-amplification.
+
+VERIFIED both ways (`8714` confirmed recompiled with `max(h2.wwww.x, 1.0)`):
+- Fly-in ship: rainbow GONE. The ship now renders as a correct dark silhouette
+  with bright engine glows over Earth/dark space. Evidence:
+  `captures/rpcs3/graphics/20260624-flyin-ship-tonemap-floor-FIXED/`
+  (`flyin-ship-BEFORE-rainbow.png` vs `flyin-ship-fixed-1/2.png`).
+- Tower: haze fix still intact (structures visible, no fog, no new corruption) -
+  `tower-haze-still-fixed-with-ship-fix.png` (harness attempt with SUSTAINED
+  `0x06`). The floored tonemap shaders are no-ops in the bright Tower as predicted.
+
+Implementation notes:
+- Clearing the WHOLE pipeline cache to force the recompile makes the first launch
+  hang on a black loading screen (too much sync recompilation). Run it once to
+  warm the cache (it will baboon/hang), then re-run on the now-warm cache.
+- `retry_plaza.sh` now requires SUSTAINED `kind=0x06` (count +3 over 12s) before
+  declaring the Tower stable, which filters baboon-after-one-burst false positives.
+
+Session end state: BOTH user-reported issues fixed and verified - Tower no longer
+foggy (white-point floor on `5c761`), and the fly-in ship rainbow is gone
+(exposure-denominator floor on the launch tonemap shaders). Orbit ship was never
+actually corrupt (cursor reticle). Minor residual Plaza floor sparkle / centre
+bloom remains (separate, smaller).
+
+## 2026-06-24 - Tower over-exposure vs reference: investigation (NOT yet fixed)
+
+User supplied a reference of the correct Tower look
+(`captures/rpcs3/graphics/tower-reference-ign.jpg`, also `.d1/reference/`): a clean
+evenly-lit plaza, warm daylight, slightly-desaturated natural colour, no blowout.
+Our render (fog removed) is still clearly wrong: global HDR **over-exposure** -
+the sky/centre blows out to white and blooms, colours are oversaturated, plus the
+residual floor sparkle. This is the same "stable Tower, still overbright" wall the
+2026-06-22 blit-dst-reuse entry hit; the fog fix did not address it.
+
+What was ruled out / learned:
+- It is upstream of `5c761`: the old `5c761 -> slot0` bypass already showed the raw
+  scene colour (`0xce8e0000`) is oversaturated, so the over-amplification is in the
+  scene/lighting/exposure, not the fog combine.
+- It is not the per-pixel luminance normalize: `8714` (and the other floored
+  tonemaps) do `scene / max(luma, 1.0)`, which *prevents* per-pixel blowout; raising
+  that floor only darkens mid-tones and does not touch the bright sky.
+- No tiny (1x1) eye-adaptation fragment target exists in the draw diag, so the
+  auto-exposure average is computed via compute/mipmaps (not fragment-visible here).
+- The Tower frame is a hundreds-of-pass deferred HDR + bloom pipeline; the final
+  scene tonemap is buried among rotating LDR buffers
+  (`0xcde10000`/`0xce1a8000`/`0xce540000`) with UI drawn on top, so static
+  log/GLSL analysis does not pinpoint the single over-exposure source.
+
+Most promising concrete lead (same `const == 0` family as the fog/ship fixes):
+the **bloom threshold/knee**. Bloom should only affect pixels above a threshold;
+if that threshold constant uploads as 0, the WHOLE scene blooms -> the white
+blowout. The bloom-prefilter shaders writing `0xcf2e0000`/`0xcf1a0000`/`0xcf100000`
+(`6c8f63b0481136d9`, `ad72158f55e33756`, `523b2a97db82d4a8`, `b18ecce46d49b59a`,
+`7583be6b575f6f8f`, `9d9c032c40818182`, ...) contain several `max(x,
+_fetch_constant(N))` and `fma(x, c, -c)` knee patterns that are candidate zeroed
+thresholds. Flooring/correcting the right one is the next experiment.
+
+Why this is hard to finish here: verifying any such change needs a VISIBLE Tower,
+and Tower access is ~1-in-5 launches and only holds for a second or two (the
+world-session baboon). That makes per-change visual verification extremely slow.
+The right enabler is **RPCS3 RSX frame-capture replay**: capture one Tower frame,
+then replay it to re-render with each shader change deterministically (no launch,
+no baboon). That is the tooling investment that would make the exposure/bloom work
+tractable. No tower-exposure change was committed this session; the build remains
+the verified fog + ship fix state.

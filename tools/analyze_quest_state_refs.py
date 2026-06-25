@@ -52,16 +52,17 @@ DEFAULT_COUNTER_TUPLES = ((5210, 2000, 2000), (2000, 2000, 2000))
 KIND_LABELS = {
     0x94B7: "Black Garden package candidate; live-negative/Jade Rabbit",
     0x972C: "Bounty Hunter / Complete a Bounty",
-    0x975B: "initial selected snapshot quest-like unknown",
-    0x9773: "initial selected snapshot quest-like unknown",
-    0x9775: "Patrols 101 / A Lay of the Land",
-    0x97C2: "Path of the Striker / Slay Enemies",
-    0x9887: "Against the Hive / The Dark Beyond",
-    0x98B5: "Nothing Left but the Fall progression row",
+    0x975B: "A Titan Rises / Retrieve Your Ship",
+    0x9773: "Legend of the Titan / Early Days",
+    0x9775: "Front Lines",
+    0x97C2: "Slay Enemies",
+    0x9887: "A Lay of the Land",
+    0x98B4: "Nothing Left but the Fall / Talk to Zavala",
+    0x98B5: "Restoration",
     0x98B9: "observed transient slot-278 quest-like row before 0x98ba",
     0x98BA: "Nothing Left but the Fall / The Last Array",
-    0x98C1: "Legend of the Titan / Front Lines",
-    0x98F3: "observed high-slot unknown; not proven Black Garden",
+    0x98C1: "The Dark Beyond",
+    0x98F3: "Staking a Claim",
 }
 
 KEY_LABELS = {
@@ -69,6 +70,7 @@ KEY_LABELS = {
 }
 
 SLOT_HINT_BY_KIND = {
+    0x98B4: 278,
     0x98B5: 278,
     0x98BA: 278,
     0x9775: 279,

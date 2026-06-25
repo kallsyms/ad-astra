@@ -311,6 +311,201 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	}
 }
 
+func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	dispatcher := &fakeDispatcher{}
+	server := &Server{Store: store, Dispatcher: dispatcher}
+
+	body := bytes.NewBufferString(`{
+		"action":"add",
+		"public_hash":"0x311c2f0e",
+		"selected_reference_count":101,
+		"meta2":0
+	}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["status"] != "persisted_dispatched" || got["action"] != "add" {
+		t.Fatalf("quest add response = %#v", got)
+	}
+	item, err := store.ItemByRuntimeKey(ctx, "60000019d457b198")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.RawBAPKind != 0x98ba || item.PublicHash != 0x311c2f0e || item.Bucket != "quest" || item.Container != "inventory" {
+		t.Fatalf("persisted quest item = %+v", item)
+	}
+	ref, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref.Slot != 278 || ref.SelectedCount != 101 || ref.RawBAPKind != 0x98ba || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+		t.Fatalf("selected quest ref = %+v", ref)
+	}
+	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {
+		t.Fatalf("events = %+v", dispatcher.events)
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(dispatcher.events[0].Payload, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload["runtime_key_hex"] != "60000019d457b198" ||
+		payload["raw_bap_kind"] != float64(0x98ba) ||
+		payload["tail_selector"] != float64(0x1b6b) ||
+		payload["selected_slot"] != float64(278) ||
+		payload["selected_reference_count"] != float64(101) ||
+		payload["include_selected_reference"] != true {
+		t.Fatalf("dispatch payload = %#v", payload)
+	}
+}
+
+func TestDebugAPIQuestsNextStepReplacesWireIDPlusOne(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	meta1 := 97
+	meta2 := 0
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d5aaacaf",
+		PublicHash:     0x05965e79,
+		RawBAPKind:     0x98b9,
+		Name:           "Nothing Left but the Fall transient",
+		Bucket:         "quest",
+		Container:      "inventory",
+		StackCount:     1,
+		SelectedRef: &db.SelectedItemReferenceInput{
+			CharacterID:   "titan-light8",
+			RuntimeKeyHex: "60000019d5aaacaf",
+			RawBAPKind:    0x98b9,
+			Slot:          278,
+			SelectedCount: 99,
+			Meta1:         &meta1,
+			Meta2:         &meta2,
+			Source:        "test",
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	dispatcher := &fakeDispatcher{}
+	server := &Server{Store: store, Dispatcher: dispatcher}
+
+	body := bytes.NewBufferString(`{
+		"action":"next_step",
+		"runtime_key_hex":"60000019d5aaacaf",
+		"new_runtime_key_hex":"60000019d5b19243",
+		"selected_reference_count":101
+	}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5aaacaf"); err == nil {
+		t.Fatal("old quest row still persisted")
+	}
+	item, err := store.ItemByRuntimeKey(ctx, "60000019d5b19243")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.RawBAPKind != 0x98ba || item.PublicHash != 0x311c2f0e {
+		t.Fatalf("next-step item = %+v", item)
+	}
+	ref, err := store.SelectedItemReference(ctx, "titan-light8", "60000019d5b19243")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref.Slot != 278 || ref.SelectedCount != 101 || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+		t.Fatalf("next-step selected ref = %+v", ref)
+	}
+	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {
+		t.Fatalf("events = %+v", dispatcher.events)
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(dispatcher.events[0].Payload, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload["old_runtime_key_hex"] != "60000019d5aaacaf" ||
+		payload["runtime_key_hex"] != "60000019d5b19243" ||
+		payload["raw_bap_kind"] != float64(0x98ba) {
+		t.Fatalf("dispatch payload = %#v", payload)
+	}
+}
+
+func TestDebugAPIQuestsDeleteRemovesPersistedQuest(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	meta0 := 1
+	meta1 := 92
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d5b18973",
+		PublicHash:     0x62c1fca6,
+		RawBAPKind:     0x972c,
+		Name:           "Bounty Hunter / Complete a Bounty",
+		Bucket:         "quest",
+		Container:      "inventory",
+		StackCount:     1,
+		SelectedRef: &db.SelectedItemReferenceInput{
+			CharacterID:   "titan-light8",
+			RuntimeKeyHex: "60000019d5b18973",
+			RawBAPKind:    0x972c,
+			Slot:          282,
+			SelectedCount: 93,
+			Meta0:         &meta0,
+			Meta1:         &meta1,
+			Source:        "test",
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+
+	body := bytes.NewBufferString(`{"action":"delete","selected_slot":282,"dispatch":false}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/quests", body))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["status"] != "persisted" || got["old_runtime_removed"] != true {
+		t.Fatalf("delete response = %#v", got)
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b18973"); err == nil {
+		t.Fatal("deleted quest item still exists")
+	}
+	if _, err := store.SelectedItemReference(ctx, "titan-light8", "60000019d5b18973"); err == nil {
+		t.Fatal("deleted quest selected ref still exists")
+	}
+	plan := got["packet_plan"].(map[string]any)
+	if plan["child_count"] != float64(1) {
+		t.Fatalf("delete packet plan = %#v", plan)
+	}
+}
+
 func TestDebugAPILastDestinationDryRunDoesNotPersist(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")

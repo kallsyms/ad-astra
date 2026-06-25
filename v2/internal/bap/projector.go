@@ -209,6 +209,10 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 	if err != nil {
 		return nil, err
 	}
+	selectedRefs, err := store.ListSelectedItemReferences(ctx, characterID)
+	if err != nil {
+		return nil, err
+	}
 	if opts.UseFixture {
 		name := opts.FixtureName
 		if name == "" {
@@ -217,7 +221,7 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 		if fixture, ok, err := LoadNamedResourceFixture(name); err != nil {
 			return nil, err
 		} else if ok {
-			payload, err := projectCharacterInventoryFromFixture(fixture, items, sequence)
+			payload, err := projectCharacterInventoryFromFixture(fixture, items, selectedRefs, sequence)
 			if err != nil {
 				return nil, err
 			}
@@ -455,7 +459,7 @@ func resolveRepoRelativePath(path string) (string, error) {
 	}
 }
 
-func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.Item, sequence uint32) ([]byte, error) {
+func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.Item, selectedRefs []db.SelectedItemReference, sequence uint32) ([]byte, error) {
 	if len(fixture.List.Parents) == 0 {
 		return nil, fmt.Errorf("resource fixture %q has no parents", fixture.Name)
 	}
@@ -476,6 +480,14 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		}
 		itemsByKey[key] = item
 	}
+	selectedRefsByKey := make(map[uint64]db.SelectedItemReference, len(selectedRefs))
+	for _, ref := range selectedRefs {
+		key, err := parseHexUint64(ref.RuntimeKeyHex)
+		if err != nil {
+			return nil, fmt.Errorf("selected reference %s runtime key: %w", ref.RuntimeKeyHex, err)
+		}
+		selectedRefsByKey[key] = ref
+	}
 
 	fixtureKinds := make(map[uint64]uint16)
 	var itemTemplate []byte
@@ -492,7 +504,7 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			fixtureKinds[child.Key] = uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth))
 		}
 		if item, ok := itemsByKey[child.Key]; ok {
-			rewriteRuntimeItemRow(child.Body, child.Key, uint16(item.RawBAPKind))
+			rewriteRuntimeItemRowForDBItem(child.Body, child.Key, item)
 			existing[child.Key] = true
 		}
 	}
@@ -510,6 +522,9 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			if !ok || sourceKind == 0 || sourceKind == uint16(item.RawBAPKind) {
 				continue
 			}
+			if ref, ok := selectedRefsByKey[key]; ok {
+				rewriteResourceListSelectedReference(child.Body, key, sourceKind, uint16(item.RawBAPKind), ref)
+			}
 			rewriteResourceListItemReferences(child.Body, key, sourceKind, uint16(item.RawBAPKind))
 		}
 	}
@@ -519,12 +534,17 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			continue
 		}
 		body := append([]byte(nil), itemTemplate...)
-		rewriteRuntimeItemRow(body, key, uint16(item.RawBAPKind))
+		rewriteRuntimeItemRowForDBItem(body, key, item)
 		parent.Children = append(parent.Children, ResourceChild{
 			Token: runtimeItemChildToken,
 			Key:   key,
 			Body:  body,
 		})
+	}
+	if child, ok, err := buildSelectedReferenceOverlayChild(selectedRefs); err != nil {
+		return nil, err
+	} else if ok {
+		parent.Children = append(parent.Children, child)
 	}
 	return list.MarshalPayload()
 }
@@ -667,6 +687,81 @@ func rewriteRuntimeItemRow(body []byte, runtimeKey uint64, rawKind uint16) {
 	writeMSBUintBits(body, itemKindBitOffset, itemKindBitWidth, uint64(rawKind))
 }
 
+func rewriteRuntimeItemRowForDBItem(body []byte, runtimeKey uint64, item db.Item) {
+	rawKind := uint16(item.RawBAPKind)
+	rewriteRuntimeItemRow(body, runtimeKey, rawKind)
+	if !isQuestDBItem(item) || len(body) < questRuntimeTailSelectorOffset+2 {
+		return
+	}
+	if def, ok := KnownQuestKindByRawKind(rawKind); ok {
+		binary.BigEndian.PutUint16(body[questRuntimeTailSelectorOffset:questRuntimeTailSelectorOffset+2], def.TailSelector)
+	}
+}
+
+func isQuestDBItem(item db.Item) bool {
+	if strings.EqualFold(item.Bucket, "quest") {
+		return true
+	}
+	_, ok := KnownQuestKindByRawKind(uint16(item.RawBAPKind))
+	return ok
+}
+
+func buildSelectedReferenceOverlayChild(selectedRefs []db.SelectedItemReference) (ResourceChild, bool, error) {
+	if len(selectedRefs) == 0 {
+		return ResourceChild{}, false, nil
+	}
+	entries := make([]SelectedReferenceEntry, 0, len(selectedRefs))
+	count := uint32(0)
+	for _, ref := range selectedRefs {
+		key, err := parseHexUint64(ref.RuntimeKeyHex)
+		if err != nil {
+			return ResourceChild{}, false, fmt.Errorf("selected reference %s runtime key: %w", ref.RuntimeKeyHex, err)
+		}
+		if ref.SelectedCount > 0 && uint32(ref.SelectedCount) > count {
+			count = uint32(ref.SelectedCount)
+		}
+		kind := uint16(ref.RawBAPKind)
+		meta0, err := selectedReferenceMetaInt32(ref.Meta0)
+		if err != nil {
+			return ResourceChild{}, false, fmt.Errorf("selected reference slot %d meta0: %w", ref.Slot, err)
+		}
+		meta1, err := selectedReferenceMetaInt32(ref.Meta1)
+		if err != nil {
+			return ResourceChild{}, false, fmt.Errorf("selected reference slot %d meta1: %w", ref.Slot, err)
+		}
+		meta2, err := selectedReferenceMetaInt32(ref.Meta2)
+		if err != nil {
+			return ResourceChild{}, false, fmt.Errorf("selected reference slot %d meta2: %w", ref.Slot, err)
+		}
+		entries = append(entries, SelectedReferenceEntry{
+			Slot: ref.Slot,
+			Kind: &kind,
+			Key:  &key,
+			Meta: [3]*int32{meta0, meta1, meta2},
+		})
+	}
+	body, err := BuildSelectedReferenceDeltaBody(count, entries)
+	if err != nil {
+		return ResourceChild{}, false, err
+	}
+	return ResourceChild{
+		Token: selectedCharacterSummaryChildToken,
+		Key:   selectedCharacterResourceKey,
+		Body:  body,
+	}, true, nil
+}
+
+func selectedReferenceMetaInt32(value *int) (*int32, error) {
+	if value == nil {
+		return nil, nil
+	}
+	if *value < -selectedReferenceCountBias || *value > selectedReferenceCountBias-1 {
+		return nil, fmt.Errorf("value %d outside biased i32 range", *value)
+	}
+	out := int32(*value)
+	return &out, nil
+}
+
 func rewriteResourceListItemReferences(body []byte, targetKey uint64, sourceKind uint16, overrideKind uint16) int {
 	bitLen := len(body) * 8
 	if bitLen < 64+itemReferenceKindBeforeKey {
@@ -689,6 +784,57 @@ func rewriteResourceListItemReferences(body []byte, targetKey uint64, sourceKind
 		rewrites++
 	}
 	return rewrites
+}
+
+func rewriteResourceListSelectedReference(body []byte, targetKey uint64, sourceKind uint16, overrideKind uint16, ref db.SelectedItemReference) int {
+	bitLen := len(body) * 8
+	if bitLen < 64+itemReferenceKindBeforeKey+1 {
+		return 0
+	}
+
+	rewrites := 0
+	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
+		if readMSBUintBits(body, keyBit, 64) != targetKey {
+			continue
+		}
+		kindBit := keyBit - itemReferenceKindBeforeKey
+		kindPresentBit := kindBit - 1
+		keyPresentBit := keyBit - 1
+		if kindPresentBit < 0 || keyPresentBit < 0 || kindBit+itemKindBitWidth > bitLen {
+			continue
+		}
+		if readMSBUintBits(body, kindPresentBit, 1) != 1 || readMSBUintBits(body, keyPresentBit, 1) != 1 {
+			continue
+		}
+		if current := readMSBUintBits(body, kindBit, itemKindBitWidth); current != uint64(sourceKind) {
+			continue
+		}
+		writeMSBUintBits(body, kindBit, itemKindBitWidth, uint64(overrideKind))
+		metaBit := keyBit + 64
+		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta0)
+		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta1)
+		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta2)
+		rewrites++
+	}
+	return rewrites
+}
+
+func rewriteOptionalSelectedReferenceMeta(body []byte, bitLen int, bit *int, value *int) {
+	if *bit >= bitLen {
+		return
+	}
+	present := readMSBUintBits(body, *bit, 1)
+	*bit++
+	if present == 0 {
+		return
+	}
+	if *bit+32 > bitLen {
+		return
+	}
+	if value != nil {
+		writeMSBUintBits(body, *bit, 32, uint64(uint32(int64(*value)+selectedReferenceCountBias)))
+	}
+	*bit += 32
 }
 
 func rewriteResourceListItemReferenceKeyAndKind(body []byte, sourceKey uint64, targetKey uint64, sourceKind uint16, targetKind uint16) int {

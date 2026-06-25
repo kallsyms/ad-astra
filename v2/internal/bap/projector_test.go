@@ -273,6 +273,92 @@ func TestProjectCharacterInventoryUsesNamedFixtureAndDBRewrites(t *testing.T) {
 	}
 }
 
+func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	meta1 := 100
+	meta2 := 0
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: "local-account",
+		CharacterID:    "titan-light8",
+		RuntimeKeyHex:  "60000019d45798ec",
+		PublicHash:     0x311c2f0e,
+		RawBAPKind:     0x98ba,
+		Name:           "Nothing Left but the Fall / The Last Array",
+		Bucket:         "quest",
+		Container:      "inventory",
+		StackCount:     1,
+		SelectedRef: &db.SelectedItemReferenceInput{
+			CharacterID:   "titan-light8",
+			RuntimeKeyHex: "60000019d45798ec",
+			RawBAPKind:    0x98ba,
+			Slot:          278,
+			SelectedCount: 101,
+			Meta1:         &meta1,
+			Meta2:         &meta2,
+			Source:        "projector-test",
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x3c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := list.Parents[0]
+	if parent.Sequence != 0x3c {
+		t.Fatalf("projected sequence = %#x, want 0x3c", parent.Sequence)
+	}
+	if childCount := len(parent.Children); childCount != 23 {
+		t.Fatalf("fixture-backed child count with selected quest overlay = %d, want 23", childCount)
+	}
+
+	foundRuntime := false
+	foundSelected := false
+	oldSelectedRefs := 0
+	for _, child := range parent.Children {
+		if child.Token == runtimeItemChildToken && child.Key == 0x60000019d45798ec {
+			foundRuntime = true
+			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x98ba {
+				t.Fatalf("rewritten quest kind = %#x, want 0x98ba", got)
+			}
+			if got := binary.BigEndian.Uint16(child.Body[questRuntimeTailSelectorOffset : questRuntimeTailSelectorOffset+2]); got != 0x1b6b {
+				t.Fatalf("rewritten quest tail selector = %#x, want 0x1b6b", got)
+			}
+		}
+		if child.Token != runtimeItemChildToken && hasItemReferenceKind(child.Body, 0x60000019d45798ec, 0x98ba) {
+			foundSelected = true
+		}
+		if child.Token != runtimeItemChildToken {
+			oldSelectedRefs += countItemReference(child.Body, 0x60000019d45798ec, 0x975b)
+		}
+	}
+	if !foundRuntime {
+		t.Fatal("fixture-backed projection did not include rewritten quest runtime row")
+	}
+	if !foundSelected {
+		t.Fatal("fixture-backed projection did not include selected reference for rewritten quest")
+	}
+	if oldSelectedRefs != 0 {
+		t.Fatalf("old 0x975b selected references remained: %d", oldSelectedRefs)
+	}
+	overlay := parent.Children[len(parent.Children)-1]
+	if overlay.Token != selectedCharacterSummaryChildToken || overlay.Key != selectedCharacterResourceKey {
+		t.Fatalf("last child = token %#x key %#x, want selected-reference overlay", overlay.Token, overlay.Key)
+	}
+	assertSelectedReferenceHeader(t, overlay.Body, 101)
+}
+
 func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T) {
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonUnlockedInventory)
 	if err != nil {

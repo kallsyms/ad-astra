@@ -45,6 +45,46 @@ python3 tools/rpcs3ctl.py pine title
 python3 tools/rpcs3ctl.py pine id
 ```
 
+Dump the live investment kind table after the character/inventory UI has
+loaded. This uses the custom RPCS3 GDB/RSP stub and avoids the slow PINE
+word-by-word path:
+
+```sh
+python3 tools/dump_kind_table_rsp.py \
+  --out .d1/runlogs/<run>/kind_table_live.bin \
+  --lookup 0x972c 0x98ba
+```
+
+The dumper reads `DAT_01a208b8` and the table bytes with `mADDR,LEN` packets;
+it does not set breakpoints or continue the target. Stop/restart RPCS3 after
+use if detach leaves the PPU paused.
+
+Compare a complete live dump with the active static package `0x80a5f241` row:
+
+```sh
+python3 tools/resolve_merged_kind_table.py diff \
+  --table .d1/runlogs/<run>/kind_table_live.bin \
+  --package .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin
+```
+
+For the current 1.24/Taken King package set this diff should be empty because
+the live `DAT_01a208b8` dump is byte-identical to
+`ps3_investment_globals_012f_4` tag `0x80a5f241`. Extract that row from a
+package directory where `_012f_4` is the highest `012f` variant; the full mirror
+has a later `_012f_5` entry at the same index with a different ref, and
+latest-only tiger-pkg lookup can pick the wrong row. Diff against the older
+`0x80a5f178` row only when explaining the historical quest-region offset.
+Some live third-word handles will not resolve through static package `tag_meta`
+because the tiger-pkg package index keeps only one latest package per pkg id.
+Inspect all patch variants for the handle's package id before treating it as
+absent:
+
+```sh
+python3 tools/inspect_d1_patch_tag_variants.py \
+  .d1/runlogs/pkg-merged-packages-hard \
+  0x80a62e14 0x80a62f9d 0x80a631d4
+```
+
 Show RPCS3 network redirection settings:
 
 ```sh
@@ -528,7 +568,7 @@ python3 tools/analyze_quest_support_children.py \
 definition rows without treating them as BAP runtime selectors. It reports D1
 `0x80801806` inventory/quest-definition shape/size words, the variable
 `0x808018ea` quest-index block, `0x80803484` display-row string hash fields,
-optional active `0x80a5f178` kind-table hits, and compact u16 arrays in rows
+optional active `0x80a5f241` kind-table hits, and compact u16 arrays in rows
 such as `0x81060798`:
 
 ```sh
@@ -537,7 +577,7 @@ python3 tools/analyze_quest_definition_rows.py \
   .d1/quest-analysis/black-garden-idda-family-20260618 \
   --kind 0x1334 --kind 0x1346 --kind 0x1769 \
   --target-u16 0x01da --target-u16 0x1d4c --target-u16 0x188f \
-  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin
+  --kind-table-row .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin
 ```
 
 Use repeated `--tag <full-row-tag> --dedupe-tags` for exact package-row
@@ -547,7 +587,7 @@ the Black Garden definition/display rows:
 ```sh
 python3 tools/analyze_quest_definition_rows.py \
   .d1/quest-analysis .d1/runlogs \
-  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin \
   --traffic-root captures/ps3/traffic \
   --tag 0x80a61334 --tag 0x80a61346 --tag 0x80a61769 --tag 0x80a616cb \
   --dedupe-tags
@@ -630,6 +670,26 @@ python3 tools/analyze_quest_state_refs.py \
 Use `--event-token 0x0388 --event-context <request-context>` for narrow
 quest-accept/progression exchanges, or omit those flags to scan the known
 `0x0388` and `0x0321` generated-update tokens.
+
+`tools/resolve_quest_step_kinds.py` resolves the character-load quest-step
+compact kinds (the non-`0xfffb`-tail `0x0eb6ac38` rows) to investment identity.
+Each quest step is an inventory item: compact kind `= decoded_index | 0x8000`,
+resolved through the active `0x80a5f241` table. With a complete
+live table dump it reports the `(public_hash, runtime_def_handle)` for each
+quest step. The stale `0x80a5f178`/`0x187e` extract is not authoritative for
+quest-region wire indices.
+
+```sh
+python3 tools/resolve_quest_step_kinds.py \
+  captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  --context 2 \
+  --kind-table-row .d1/runlogs/quest-kind-live-table-20260625/kind_table_live_after_inventory_rsp.bin
+```
+
+Readable step names come from `0x80803484` display rows via the Docker QuickTag
+`static_item_name` example over the merged package mirror
+`.d1/runlogs/pkg-merged-packages-hard`; the def-row -> display-row link is by
+public hash, so it is not traversable in QuickTag's tag graph.
 
 `tools/analyze_quest_support_mapping.py` joins the selected-reference/runtime
 view to extracted package support rows and support parent tables. Use it when
@@ -714,7 +774,7 @@ python3 tools/audit_black_garden_bridge.py \
   --parent-row-dir .d1/quest-analysis/support-parent-tables-20260618 \
   --parent-row-dir .d1/quest-analysis/active-parent-sameref-80801b37-20260619 \
   --traffic-root captures/ps3/traffic \
-  --kind-table-row .d1/quest-analysis/merged-index-tags/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin \
   --extra-kind 0x972c --extra-kind 0x9775 --extra-kind 0x97c2 --extra-kind 0x9887
 ```
 
@@ -1924,7 +1984,7 @@ kind, schema-decoded/package-entry candidate value, candidate base globals tag
 `0x80aa0000 | raw_kind`, candidate globals package/entry index, observed
 runtime keys, and currently proven labels such as raw `0x8e0e`/
 `KHVOSTOV 7G-02` and raw `0x8e17`/`MARSHAL-A`. Pass an extracted active
-`0x80a5f178` row with `--kind-table-row` to resolve public hashes to raw BAP
+`0x80a5f241` row with `--kind-table-row` to resolve public hashes to raw BAP
 kinds statically.
 
 Known empirical labels and public hashes can be queried directly:
@@ -1942,19 +2002,19 @@ If package analysis has already identified a runtime resource entity in the
 `ps3_globals_0154_0.pkg` `0x80aaNNNN` family, `--lookup-resource-tag` still
 prints the legacy wire conversion. Treat that as a correlation for observed
 compact kinds, not as the public-hash resolver. The current static resolver is
-the active investment-manager table `0x80a5f178`.
+the active investment-manager table `0x80a5f241`.
 
 Gjallarhorn now resolves through the active kind table:
 
 ```sh
 python3 tools/item_kind_catalog.py \
   --lookup-public-hash 0x4bf4be3f \
-  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f241_ref-80801933_type-10_subtype-00.bin \
   captures/ps3/traffic
 ```
 
 That command reports decoded index `0x0825`, raw BAP kind `0x8825`, public hash
-`0x4bf4be3f`, and row tag `0x80a60f62`. The stale `0xd43119c4` value should
+`0x4bf4be3f`, and row tag `0x80a615f8`. The stale `0xd43119c4` value should
 not be used for this local D1/Taken King package set.
 
 The same raw kind can be reached from the base public-index investment row tag
@@ -1964,13 +2024,13 @@ or the active kind-table row tag:
 python3 tools/item_kind_catalog.py \
   --lookup-investment-tag 0x80a5dbf3 \
   --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
-  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f241_ref-80801933_type-10_subtype-00.bin \
   captures/ps3/traffic
 
 python3 tools/item_kind_catalog.py \
-  --lookup-kind-row-tag 0x80a60f62 \
+  --lookup-kind-row-tag 0x80a615f8 \
   --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
-  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f241_ref-80801933_type-10_subtype-00.bin \
   captures/ps3/traffic
 ```
 
@@ -1990,13 +2050,13 @@ only confirms the public/API hash side of the lookup, for example Khvostov's
 `0x1cba8a98 -> 0x80a5e02f` investment tag.
 
 To extract the active kind table, use the update package set and tag
-`0x80a5f178`. Keep the extracted rows local under `.d1` or `/tmp`; they are
+`0x80a5f241` from `ps3_investment_globals_012f_4`. Keep the extracted rows local under `.d1` or `/tmp`; they are
 derived game package payloads and should not be committed.
 
 ```sh
 PACKAGES="$HOME/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages" \
 OUT=.d1/runlogs/item-kind-probes/pkg-extract-active-kind-table \
-.d1/tiger-pkg/d1-tiger-docker.sh 80a58001 80a5f178
+.d1/tiger-pkg/d1-tiger-docker.sh 80a5f241
 ```
 
 The `tag_meta --extract-dir` output has a four-byte prefix; the tool detects
@@ -2012,7 +2072,7 @@ item string index row. The tool will compute
 ```sh
 python3 tools/item_kind_catalog.py \
   --lookup-public-hash 0x4bf4be3f \
-  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f178_ref-80801933_type-10_subtype-00.bin \
+  --kind-table-row /tmp/d1-item-static/tag_meta/80a5f241_ref-80801933_type-10_subtype-00.bin \
   --public-index-row .d1/charm-analysis/80a58051_ref-80801933_type-10_subtype-00.bin \
   --item-string-index-row .d1/charm-analysis/80a5801a_ref-808034c7_type-10_subtype-00.bin \
   --item-string-row-dir .d1/charm-analysis \
@@ -2110,7 +2170,7 @@ python3 tools/item_kind_resolver_matrix.py
 It compares Khvostov, Marshal-A, and Gjallarhorn package-side tuple ordinals,
 public-list indices, descriptor lows, stat tails, and known raw compact kinds.
 This is the quickest way to verify that investment tuple/index candidates are
-not the wire IDs. Prefer the active `0x80a5f178` table for current static
+not the wire IDs. Prefer the active `0x80a5f241` table for current static
 public-hash to raw-kind resolution.
 
 If you also have the extracted base `0x80a58003` metadata list row, pass it to
@@ -2130,8 +2190,8 @@ not the public-hash resolver; it is diagnostic evidence for the client runtime
 item-definition path.
 
 Lookups also print the package anchor math. For example, Khvostov wire raw kind
-`0x8e0e` schema-decodes to `0x0e0e`; in active kind table `0x80a5f178`, entry
-`0x0e0e` maps to public hash `0x1cba8a98` and row tag `0x80a61553`.
+`0x8e0e` schema-decodes to `0x0e0e`; in active kind table `0x80a5f241`, entry
+`0x0e0e` maps to public hash `0x1cba8a98` and row tag `0x80a61be2`.
 
 The lookup output includes the 16-bit raw kind to write into
 `0x0eb6ac38.root.3`, the decoded/package-entry candidate value, the candidate

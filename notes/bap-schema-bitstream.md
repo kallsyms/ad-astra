@@ -425,7 +425,7 @@ tractable once we have a public hash or item index. Rendering those references
 to English still requires localized string bank/container resolution, which
 Charm/QuickTag already demonstrates. The BAP compact kind is also now statically
 resolvable for the active 1.24 package set through the investment manager's kind
-table `0x80a5f178`.
+table `0x80a5f241`.
 
 The installed RPCS3 content has base packages under `USRDIR/packages` and
 update packages under `USRDIR/a0000001/packages`. For this ID mapping, the base
@@ -438,24 +438,24 @@ observation that nontrivial values often have candidate `0x80aa0000 |
 compact_kind` rows in `ps3_globals_0154_0.pkg` remains useful as a correlation,
 but the static resolver is the active manager table:
 
-- `0x001d0b68` resolves active root `0x80a58001`, reads `root+0x144`, and
-  returns/caches tag `0x80a5f178`.
-- `0x001cca50` indexes `0x80a5f178` as 12-byte entries
+- `0x001d0b68` resolves investment manager root `0x80a58000`, reads
+  `root+0x144`, and returns/caches tag `0x80a5f241`.
+- `0x001cca50` indexes `0x80a5f241` as 12-byte entries
   `(public_hash, zero, investment_item_row_tag)`.
 - entry index `idx` maps to raw BAP kind `idx | 0x8000`.
 
-Examples from extracted `0x80a5f178`:
+Examples from extracted/live `0x80a5f241`:
 
 - Khvostov: decoded index `0x0e0e`, raw `0x8e0e`, public hash `0x1cba8a98`,
-  row tag `0x80a61553`.
+  row tag `0x80a61be2`.
 - Gjallarhorn: decoded index `0x0825`, raw `0x8825`, public hash
-  `0x4bf4be3f`, row tag `0x80a60f62`.
+  `0x4bf4be3f`, row tag `0x80a615f8`.
 - Public hash `0x6873ae9c` resolves to decoded index `0x07e1`, raw `0x87e1`,
-  row tag `0x80a60f1e`; this conflicts with the older empirical `0x8e17`
+  row tag `0x80a615b4`; this conflicts with the older empirical `0x8e17`
   Marshal-A label and should be reconciled.
 
 In practice this means item control on the wire should use
-`0x80a5f178` for public-hash/name to raw-kind resolution, then write that raw
+`0x80a5f241` for public-hash/name to raw-kind resolution, then write that raw
 16-bit value to `root.3` and matching selected-character/container references.
 Do not substitute Bungie plug/socket hashes or public
 `DestinyInventoryItemDefinition.hash` values into `root.3`. The public manifest
@@ -472,7 +472,7 @@ Additional 2026-06-11 resolver checks denied three specific shortcuts:
   not for Marshal-A, and it does not correlate with `0x8e0e`/`0x8e17`.
 - Known Khvostov and Marshal-A investment rows do not contain their raw compact
   kinds or full `0x80aa....` compact tags in either endian. That negative
-  result is expected now: the active `0x80a5f178` table is the compact-kind
+  result is expected now: the active `0x80a5f241` table is the compact-kind
   resolver, not the investment row payload.
 - Investment row offsets `0x100/0x104` are descriptor/subtype-like pairs, not
   compact IDs. Controls:
@@ -505,7 +505,7 @@ selected item kind; they do not show how a public hash/name becomes that kind.
 This still makes `0x8e0e` a client wire value whose decoded/package-entry value
 is `0x0e0e`. Candidate rows such as `0x80aa8e0e` remain useful static
 correlations, but public hash/name to raw-wire-kind resolution should now use
-the active `0x80a5f178` table.
+the active `0x80a5f241` table.
 The sibling metadata paths remain useful runtime evidence, but their earlier
 raw-kind interpretation is superseded by the static checks below. `0x002a66dc`
 indexes a manager-derived metadata table with 0x18-byte entries after the item
@@ -540,7 +540,7 @@ static row uses alternating zero/tag words. In the known controls,
 `0x80a58088` (Marshal-A metadata) sits at selector slot `0x3d`. The open bridge
 is still how BAP raw values such as `0x8e0e`/`0x8e17` populate those small
 presentation selector slots; this is distinct from the now-known
-public-hash-to-raw-kind table `0x80a5f178`.
+public-hash-to-raw-kind table `0x80a5f241`.
 
 The helper family resolves several static children from the same root: `+0x48`
 for the byte selector path used by `0x002a3980`, `+0x170` for the halfword path
@@ -564,7 +564,7 @@ investment tags. It returned `rows=0`, ruling out the obvious
 co-located-table shape in those package families.
 `tools/dump_item_definition_tables.py` still has `--scan-kind-range` plus
 `--search-word`/`--search-bytes` as diagnostics for loaded UI rows. Use
-`tools/item_kind_catalog.py --kind-table-row <extracted-0x80a5f178-row>` for
+`tools/item_kind_catalog.py --kind-table-row <extracted-0x80a5f241-row>` for
 the raw BAP kind resolver; runtime table dumps are for later presentation
 selectors, not for deriving `root.3`.
 
@@ -589,7 +589,7 @@ Follow-up package graph check:
   `0x80a5e02f`, `0x8e17`, `0x80aa8e17`, or `0x80a5dbb0` occurrence.
 - This reinforces that many public definition/investment graph rows are
   separate from late presentation metadata. The current practical resolver is
-  static: extract active table `0x80a5f178` and run
+  static: extract active table `0x80a5f241` and run
   `tools/item_kind_catalog.py --kind-table-row <row> --lookup-public-hash ...`.
 - Ghidra/raw-ELF checks did not find `0x80aa8e0e`, `0x80aa8e17`,
   `0x80a5e02f`, `0x80a5dbb0`, or the corresponding public hashes as

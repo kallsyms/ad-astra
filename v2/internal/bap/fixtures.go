@@ -343,6 +343,7 @@ func selectedAccountFixtureNamesForRequest(req SelectedAccountRequest, ordinal i
 		case ordinal == 5 && len(req.Body) == 22:
 			return []string{SAFixtureTowerSoloAuthUpdate4}
 		}
+		return nil
 	}
 	if req.Kind == SASendClientHeartbeat {
 		name := selectedAccountFixtureNameFor(req.Kind, ordinal)
@@ -426,6 +427,7 @@ func selectedAccountShouldSuppressResponseForRequest(req SelectedAccountRequest,
 		case ordinal == 5 && len(req.Body) == 22:
 			return false
 		}
+		return true
 	}
 	return selectedAccountShouldSuppressResponse(req.Kind, ordinal)
 }

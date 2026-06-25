@@ -6,7 +6,7 @@ before the active kind table was identified:
 
     public/API item hash or name -> BAP 0x0eb6ac38.root.3 compact kind
 
-The current static resolver is the active 0x80a5f178 kind table. This script
+The current static resolver is the active 0x80a5f241 kind table. This script
 keeps the older denied shortcuts easy to check: public-index tuple ordinals,
 investment-row public-list indices, descriptor lows, and live metadata tag
 arithmetic.
@@ -80,7 +80,7 @@ DEFAULT_ITEMS = (
         ),
         known_raw_kind=0x8825,
         known_runtime_metadata_base=None,
-        notes="active 0x80a5f178 kind table maps public hash 0x4bf4be3f to decoded 0x0825/raw 0x8825",
+        notes="active 0x80a5f241 kind table maps public hash 0x4bf4be3f to decoded 0x0825/raw 0x8825",
     ),
 )
 
@@ -241,7 +241,7 @@ def emit_matrix(args: argparse.Namespace) -> int:
     print("- Investment-row `0x9c` public-list indices do not match known compact kinds.")
     print("- Descriptor lows at `0x100/0x104` do not match known compact kinds; for Gjallarhorn the corrected raw forms `0x8fd3`/`0x8fd4` were empirically rejected.")
     print("- Known investment rows do not embed their proven compact raw kinds or full `0x80aa....` compact tags.")
-    print("- Current static resolver: active table 0x80a5f178 maps public_hash to decoded index; raw BAP kind is decoded_index|0x8000.")
+    print("- Current static resolver: active table 0x80a5f241 maps public_hash to decoded index; raw BAP kind is decoded_index|0x8000.")
     print("- This matrix remains useful as a regression check that the old tuple/list/descriptor shortcuts are not wire IDs.")
     return 0
 

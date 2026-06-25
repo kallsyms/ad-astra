@@ -278,6 +278,79 @@ dated `progress_logs/` entry.
 
 ## Current Status
 
+- 2026-06-24 RESOLVED (authoritative, via live merged kind table + Bungie D1
+  manifest): the character-load quest steps decode to public hashes and names
+  end-to-end. Live merged kind table (RPCS3 `DAT_01a208b8`, count `0x199d`,
+  covers `0x98xx`) -> public hash -> Bungie D1 `InventoryItem`. June 16 names:
+  `0x975b`=Retrieve Your Ship, `0x9773`=Early Days, `0x972c`=Complete a Bounty,
+  `0x9775`=Front Lines, `0x97c2`=Slay Enemies, `0x9887`=A Lay of the Land,
+  `0x98b5`=Restoration, `0x98ba`=The Last Array, `0x98c1`=The Dark Beyond,
+  `0x98f3`=Staking a Claim. This CORRECTS several older empirical support-row
+  labels below (`0x9775`/`0x9887`/`0x98b5`/`0x98c1` were scrambled), and
+  DEFINITIVELY REFUTES `0x98f3` as Black Garden — it is a Crucible "Staking a
+  Claim" step. Session-start active steps were Retrieve Your Ship + Early Days
+  (matches the LOG: talk to Amanda / claim ship). See
+  `.d1/quest-analysis/june16-quest-RESOLVED-names-20260624.md` and
+  `progress_logs/2026-06-24-quest-character-load-encoding.md`.
+- 2026-06-24/25 correction (supersedes the "active quest kinds are absent from
+  `0x80a5f178`" framing below): active quests are encoded on character load as
+  quest-step *inventory items*, resolved through the same investment kind-table
+  mechanism as weapons/armor. The character-load `0x7b` context-2 push carries
+  the selected-character summary `0xeb4b8439` whose `root.0.3.1` sparse array
+  holds one `(compact kind, runtime key, metadata)` entry per active quest
+  (slots 278..284 post-playthrough), plus one 155-byte `0x0eb6ac38` runtime row
+  per quest keyed by the same runtime key (`root.3`=compact kind, trailing tail
+  selector + counters = step/objective state). Quest rows are separable from
+  gear by tail selector: gear carries sentinel `tail16=0xfffb`, quest steps a
+  real tail. The compact kind is `decoded_index | 0x8000`. The authoritative
+  package row is `0x80a5f241` in `ps3_investment_globals_012f_4`; it has
+  `0x199d` entries and is byte-identical to the complete live RSP dump
+  `.d1/runlogs/quest-kind-live-table-20260625/kind_table_live_after_inventory_rsp.bin`.
+  The old `0x80a5f178` row in `ps3_investment_globals_012f_5` is a stale
+  `0x187e` table. Known June 16 quests appear shifted only when comparing wire
+  indices to that stale row; in active `0x80a5f241` they are already at the
+  observed wire indices.
+  Static PPC disassembly pins the consumer path: manager accessor `0x001d0b68`
+  resolves manager root `+0x144` (`0x80a5f241` in extracted
+  `0x80a58000/ref=0x8106014c`), caches the body at `DAT_01a208b8`, and returns
+  `cache+4`; compact-kind resolver `0x001cca50` then bounds-checks the decoded
+  kind and indexes that returned table directly.
+  The active table's third word is a package-manager handle, not a latest-only
+  `tag_meta` verdict; e.g. wire `0x972c` resolves to
+  `(0x62c1fca6, 0, 0x80a62e14)` live while the static package tuple for that
+  public hash is at stale `0x80a5f178` package idx `0x1619` with third word
+  `0x80a6275e`. Handles such as `0x80a62e14` and
+  `0x80a631d4..0x80a631e3` are beyond the latest
+  `ps3_investment_globals_0131_5` entry count, but resolve in lower patch
+  variants (`_0131_2`, `_0131_3`, `_0131_4`). Static `tag_meta` misses them
+  because tiger-pkg keeps one latest package vector per pkg id.
+  `0x80a5e1ec` is not the second kind table for these quests; the older
+  high-index-kind-table interpretation was a package-order vs wire-order
+  mix-up. Readable step names come from
+  `0x80803484` display rows (e.g. `0x80a615e1`=Restoration,
+  `0x80a615e4`=The Last Array, `0x80a61604`=The Dark Beyond); the def-row ->
+  display-row link is by public hash (FNV), not a tag pointer, so QuickTag's
+  graph does not bridge compact kind -> name. Name resolution needs the def
+  row's raw bytes or a Bungie D1 manifest lookup of the public hash. "The Last
+  Array" is `0x98ba` (a post-playthrough step, not session-start), and
+  "The Warmind" has no quest-step display row (mission/destination name only).
+  See `progress_logs/2026-06-24-quest-character-load-encoding.md` and
+  `progress_logs/2026-06-25-quest-kind-table-runtime-reindex-re.md`.
+- 2026-06-25 packet identity: the June 16 "quest step updated" state mutation
+  is a server-to-client p4 `0x7b` resource-list bundle. It is often produced in
+  response to generated request token `0x0388`, but not exclusively:
+  activity/server-driven frames such as `0x98c0` at frame `46570` and
+  `0x98c1` at frame `61594` use the same p4 bundle without a main-BAP
+  generated request. The bundle replaces the quest step as an inventory-like
+  runtime object: tombstone the old
+  `0x0eb6ac38` quest row when advancing an existing step, create a new
+  155-byte `0x0eb6ac38` row with the new compact kind, and update
+  selected-character `0xeb4b8439.root.0.3.1[slot]` to point at the new
+  `(kind, runtime key, metadata)`. The optional `0x60000019d42416a9`
+  child is an objective/counter row; `0x0321` updates this row without changing
+  quest-step runtime rows, so it is objective progress rather than the step
+  replacement packet. See
+  `progress_logs/2026-06-25-quest-step-update-packet.md`.
 - Tracker seeded and first capture pass complete.
 - Added deterministic Quest-page verification flow:
   `tools/input_examples/select_titan_quests_page.yml`.
@@ -498,7 +571,7 @@ dated `progress_logs/` entry.
   Black Garden definition/display evidence can be reproduced from mixed row
   directories without relying on low-word `--kind` collisions. The canonical
   exact-tag set is `0x80a61334`, `0x80a61346`, `0x80a61769`, and
-  `0x80a616cb`, optionally with the active `0x80a5f178` table row for
+  `0x80a616cb`, optionally with the active `0x80a5f241` table row for
   package-side raw-kind annotation.
 - Re-ran the Black Garden support graph against the current extracted row
   corpus. The support lead `0x80aa94b7` reaches active-family support rows
@@ -694,13 +767,13 @@ dated `progress_logs/` entry.
   Black Garden definition rows to raw active-table kinds `0x8bf7`,
   `0x8c09`, and `0x9016`; the first two quest-index triples map to raw kinds
   `0x9270..0x9272` and `0x92c6..0x92c8`; `0x1d4a..0x1d4c` do not appear in
-  the active `0x80a5f178` table. Across the durable decrypted PS3 capture
+  the active `0x80a5f241` table. Across the durable decrypted PS3 capture
   corpus, `summarize_runtime_rows.py` finds no `0x0eb6ac38` runtime rows for
   those nine package-side raw kinds, and selected-reference range scans of the
   June 16 quest captures show nearby inventory kinds but none of those exact
   Black Garden package-side kinds. Observed active quest runtime kinds
   `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` remain absent from
-  `0x80a5f178` and still calibrate through selected refs, runtime rows, and
+  `0x80a5f241` and still calibrate through selected refs, runtime rows, and
   the flat `0x80aa9895` support-parent band instead. Treat the new
   `0x8bf7/0x8c09/0x9016/0x9270..0x9272/0x92c6..0x92c8` set as readable
   package/investment evidence for Black Garden, not as working active quest
@@ -721,7 +794,7 @@ dated `progress_logs/` entry.
 - A known rendered quest control now shows the same split is not Black
   Garden-specific. `Nothing Left but the Fall` package definition rows
   `0x80a60f5b`, `0x80a61463`, `0x80a61493`, `0x80a614a0`, and
-  `0x80a61ba6` are active `0x80a5f178` entries with package-side raw kinds
+  `0x80a61ba6` are active `0x80a5f241` entries with package-side raw kinds
   `0x881e`, `0x8d26`, `0x8d56`, `0x8d63`, and `0x93dd`; the title/display
   row `0x80a615e4` is not in that table. A widened
   `analyze_quest_support_mapping.py --kind-min 0x8000` join across all
@@ -729,12 +802,12 @@ dated `progress_logs/` entry.
   selected refs or `0x0eb6ac38` runtime rows, while rendered active runtime
   kinds `0x98b5`, `0x98ba`, `0x98c1`, and `0x98f3` still have selected refs,
   runtime rows, and flat `0x80aa9895` parent membership. Therefore
-  `0x80a5f178` currently identifies package investment/definition rows for
+  `0x80a5f241` currently identifies package investment/definition rows for
   quests, not the selected-character active quest runtime IDs the server must
   emit.
 - The direct low-word `0x94b7` candidate is now known to collide with active
   item-kind resolution. `tools/item_kind_catalog.py --lookup-compact-kind
-  0x94b7` resolves it through the active `0x80a5f178` kind table to
+  0x94b7` resolves it through the active `0x80a5f241` kind table to
   `0x80a625ef/ref=0x80801806` with public hash `0x4b7a2b71`. Extracting and
   decoding that row identifies it as a `D1 InventoryItemDefinition`-shaped
   row, not a selected-character quest runtime row. This explains why live

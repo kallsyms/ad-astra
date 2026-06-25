@@ -382,7 +382,7 @@ def main() -> int:
     parser.add_argument(
         "--kind-table-row",
         type=Path,
-        help="optional extracted active 0x80a5f178 row; annotates rows present in the raw compact-kind table",
+        help="optional extracted active 0x80a5f241 row; annotates rows present in the raw compact-kind table",
     )
     parser.add_argument(
         "--jsonl",

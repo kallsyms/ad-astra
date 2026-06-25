@@ -1,0 +1,71 @@
+package bap
+
+import "testing"
+
+func TestBuildQuestUpdateBundleEncodesReplacement(t *testing.T) {
+	meta1 := int32(100)
+	meta2 := int32(0)
+	payload, list, err := BuildQuestUpdateBundle(QuestUpdateBundleInput{
+		ParentKeyHex:             "4000000007bad13f",
+		Sequence:                 0x184,
+		OldRuntimeKeyHex:         "60000019d5aaacaf",
+		RuntimeKeyHex:            "60000019d5b19243",
+		RawBAPKind:               0x98ba,
+		SelectedReferenceCount:   101,
+		SelectedSlot:             278,
+		SelectedMeta:             [3]*int32{nil, &meta1, &meta2},
+		IncludeSelectedReference: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if parsed.ParentCount() != list.ParentCount() || parsed.ChildCount() != list.ChildCount() {
+		t.Fatalf("round-trip counts = %d/%d, want %d/%d", parsed.ParentCount(), parsed.ChildCount(), list.ParentCount(), list.ChildCount())
+	}
+	parent := parsed.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x184 || parent.Flags != 0 {
+		t.Fatalf("parent = type %#x key %#x seq %#x flags %#x", parent.Type, parent.Key, parent.Sequence, parent.Flags)
+	}
+	if len(parent.Children) != 3 {
+		t.Fatalf("child count = %d, want 3", len(parent.Children))
+	}
+	tombstone := parent.Children[0]
+	if tombstone.Token != runtimeItemChildToken || tombstone.Key != 0x60000019d5aaacaf || len(tombstone.Body) != 0 {
+		t.Fatalf("tombstone child = token %#x key %#x len %d", tombstone.Token, tombstone.Key, len(tombstone.Body))
+	}
+	runtime := parent.Children[1]
+	if runtime.Token != runtimeItemChildToken || runtime.Key != 0x60000019d5b19243 || len(runtime.Body) != itemRowBodyLen {
+		t.Fatalf("runtime child = token %#x key %#x len %d", runtime.Token, runtime.Key, len(runtime.Body))
+	}
+	if got := readMSBUintBits(runtime.Body, itemKindBitOffset, itemKindBitWidth); got != 0x98ba {
+		t.Fatalf("runtime kind = %#x, want 0x98ba", got)
+	}
+	if got := uint16(runtime.Body[questRuntimeTailSelectorOffset])<<8 | uint16(runtime.Body[questRuntimeTailSelectorOffset+1]); got != 0x1b6b {
+		t.Fatalf("runtime tail selector = %#x, want 0x1b6b", got)
+	}
+	selected := parent.Children[2]
+	if selected.Token != selectedCharacterSummaryChildToken || selected.Key != selectedCharacterResourceKey {
+		t.Fatalf("selected child = token %#x key %#x", selected.Token, selected.Key)
+	}
+	assertSelectedReferenceHeader(t, selected.Body, 101)
+	bit := selectedReferenceArrayStartBit + 278*5
+	assertSelectedPresentUint(t, selected.Body, &bit, 16, 0x98ba)
+	assertSelectedPresentUint(t, selected.Body, &bit, 64, 0x60000019d5b19243)
+	assertSelectedAbsent(t, selected.Body, &bit)
+	assertSelectedPresentUint(t, selected.Body, &bit, 32, selectedReferenceCountBias+100)
+	assertSelectedPresentUint(t, selected.Body, &bit, 32, selectedReferenceCountBias)
+}
+
+func TestKnownQuestKindByPublicHash(t *testing.T) {
+	def, ok := KnownQuestKindByPublicHash(0x311c2f0e)
+	if !ok {
+		t.Fatal("public hash 0x311c2f0e did not resolve")
+	}
+	if def.RawBAPKind != 0x98ba || def.TailSelector != 0x1b6b || def.SelectedSlot != 278 {
+		t.Fatalf("definition = %+v", def)
+	}
+}

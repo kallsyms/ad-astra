@@ -877,6 +877,19 @@ func TestSelectedAccountAuthUpdateShiftedRPCS3Branch(t *testing.T) {
 	if selectedAccountShouldSuppressResponseForRequest(req, 5) {
 		t.Fatal("auth update ordinal 5 len 22 should use shifted response fixture")
 	}
+
+	req = NewSelectedAccountRequest(
+		[8]byte{},
+		SAClientAuthoritativeDataUpdate,
+		[]byte{0x00, 0x00, 0x00},
+		[4]byte{0x00, 0xee, 0x00, 0x00},
+	)
+	if got := selectedAccountFixtureNameForRequest(req, 4, req.Marshal()); got != "" {
+		t.Fatalf("auth update ordinal 4 len 3 fixture = %q, want none", got)
+	}
+	if !selectedAccountShouldSuppressResponseForRequest(req, 4) {
+		t.Fatal("auth update ordinal 4 len 3 should stay silent instead of replaying a shifted fixture")
+	}
 }
 
 func TestSelectedAccountKind06FixtureLookupUsesContent(t *testing.T) {

@@ -1,0 +1,204 @@
+package bap
+
+import (
+	"encoding/binary"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+const questRuntimeTailSelectorOffset = 0x6b
+
+type QuestKindDefinition struct {
+	RawBAPKind   uint16 `json:"raw_bap_kind"`
+	PublicHash   uint32 `json:"public_hash"`
+	Name         string `json:"name"`
+	TailSelector uint16 `json:"tail_selector"`
+	SelectedSlot int    `json:"selected_slot"`
+}
+
+var knownQuestKinds = []QuestKindDefinition{
+	{RawBAPKind: 0x972c, PublicHash: 0x62c1fca6, Name: "Bounty Hunter / Complete a Bounty", TailSelector: 0x0d93, SelectedSlot: 282},
+	{RawBAPKind: 0x975b, PublicHash: 0x170ac85d, Name: "A Titan Rises / Retrieve Your Ship", TailSelector: 0x0f43, SelectedSlot: 278},
+	{RawBAPKind: 0x9773, PublicHash: 0x04c9d6f2, Name: "Legend of the Titan / Early Days", TailSelector: 0x1003, SelectedSlot: 279},
+	{RawBAPKind: 0x9774, PublicHash: 0xf5920218, Name: "Front Lines predecessor", TailSelector: 0x100b, SelectedSlot: 279},
+	{RawBAPKind: 0x9775, PublicHash: 0x80bd66e5, Name: "Front Lines", TailSelector: 0x1013, SelectedSlot: 279},
+	{RawBAPKind: 0x97c1, PublicHash: 0xc0426eaf, Name: "Path of the Striker predecessor", TailSelector: 0x1293, SelectedSlot: 281},
+	{RawBAPKind: 0x97c2, PublicHash: 0x96f3548a, Name: "Path of the Striker / Slay Enemies", TailSelector: 0x129b, SelectedSlot: 281},
+	{RawBAPKind: 0x9887, PublicHash: 0xe878a5ca, Name: "A Lay of the Land", TailSelector: 0x1974, SelectedSlot: 284},
+	{RawBAPKind: 0x98b4, PublicHash: 0xea5192f0, Name: "Nothing Left but the Fall / Talk to Zavala", TailSelector: 0x1b33, SelectedSlot: 278},
+	{RawBAPKind: 0x98b5, PublicHash: 0x311c2f0a, Name: "Restoration", TailSelector: 0x1b3b, SelectedSlot: 278},
+	{RawBAPKind: 0x98b6, PublicHash: 0xea5192f1, Name: "Nothing Left but the Fall intermediate", TailSelector: 0x1b43, SelectedSlot: 278},
+	{RawBAPKind: 0x98b7, PublicHash: 0x22cae56f, Name: "Nothing Left but the Fall intermediate", TailSelector: 0x1b4c, SelectedSlot: 278},
+	{RawBAPKind: 0x98b8, PublicHash: 0xea5192f2, Name: "Nothing Left but the Fall intermediate", TailSelector: 0x1b5b, SelectedSlot: 278},
+	{RawBAPKind: 0x98b9, PublicHash: 0x05965e79, Name: "Nothing Left but the Fall transient", TailSelector: 0x1b63, SelectedSlot: 278},
+	{RawBAPKind: 0x98ba, PublicHash: 0x311c2f0e, Name: "Nothing Left but the Fall / The Last Array", TailSelector: 0x1b6b, SelectedSlot: 278},
+	{RawBAPKind: 0x98c0, PublicHash: 0xad2cc218, Name: "The Dark Beyond predecessor", TailSelector: 0x1b9b, SelectedSlot: 280},
+	{RawBAPKind: 0x98c1, PublicHash: 0x986ee4a3, Name: "The Dark Beyond", TailSelector: 0x1ba3, SelectedSlot: 280},
+	{RawBAPKind: 0x98f3, PublicHash: 0x71d1aeda, Name: "Staking a Claim", TailSelector: 0x1d8b, SelectedSlot: 283},
+}
+
+func KnownQuestKinds() []QuestKindDefinition {
+	out := append([]QuestKindDefinition(nil), knownQuestKinds...)
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].RawBAPKind < out[j].RawBAPKind
+	})
+	return out
+}
+
+func KnownQuestKindByRawKind(rawKind uint16) (QuestKindDefinition, bool) {
+	for _, def := range knownQuestKinds {
+		if def.RawBAPKind == rawKind {
+			return def, true
+		}
+	}
+	return QuestKindDefinition{}, false
+}
+
+func KnownQuestKindByPublicHash(publicHash uint32) (QuestKindDefinition, bool) {
+	for _, def := range knownQuestKinds {
+		if def.PublicHash == publicHash {
+			return def, true
+		}
+	}
+	return QuestKindDefinition{}, false
+}
+
+func KnownQuestKindByName(name string) (QuestKindDefinition, bool) {
+	needle := normalizeQuestKindName(name)
+	if needle == "" {
+		return QuestKindDefinition{}, false
+	}
+	for _, def := range knownQuestKinds {
+		if normalizeQuestKindName(def.Name) == needle {
+			return def, true
+		}
+	}
+	for _, def := range knownQuestKinds {
+		if strings.Contains(normalizeQuestKindName(def.Name), needle) {
+			return def, true
+		}
+	}
+	return QuestKindDefinition{}, false
+}
+
+func normalizeQuestKindName(name string) string {
+	text := strings.ToLower(strings.TrimSpace(name))
+	text = strings.ReplaceAll(text, "_", " ")
+	text = strings.ReplaceAll(text, "-", " ")
+	return strings.Join(strings.Fields(text), " ")
+}
+
+type QuestUpdateBundleInput struct {
+	ParentKeyHex             string
+	Sequence                 uint32
+	OldRuntimeKeyHex         string
+	RuntimeKeyHex            string
+	RawBAPKind               uint16
+	TailSelector             uint16
+	SelectedReferenceCount   uint32
+	SelectedSlot             int
+	SelectedMeta             [3]*int32
+	IncludeSelectedReference bool
+}
+
+func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList, error) {
+	parentKey := uint64(defaultAccountParentKey)
+	if strings.TrimSpace(input.ParentKeyHex) != "" {
+		parsed, err := parseQuestHexUint64(input.ParentKeyHex)
+		if err != nil {
+			return nil, ResourceList{}, fmt.Errorf("parent key: %w", err)
+		}
+		parentKey = parsed
+	}
+
+	children := []ResourceChild{}
+	if strings.TrimSpace(input.OldRuntimeKeyHex) != "" {
+		oldRuntimeKey, err := parseQuestHexUint64(input.OldRuntimeKeyHex)
+		if err != nil {
+			return nil, ResourceList{}, fmt.Errorf("old runtime key: %w", err)
+		}
+		children = append(children, BuildZeroLengthResourceUpdate(runtimeItemChildToken, oldRuntimeKey))
+	}
+
+	var runtimeKey uint64
+	if strings.TrimSpace(input.RuntimeKeyHex) != "" {
+		if input.RawBAPKind == 0 {
+			return nil, ResourceList{}, fmt.Errorf("raw BAP kind is required for new quest runtime row")
+		}
+		parsed, err := parseQuestHexUint64(input.RuntimeKeyHex)
+		if err != nil {
+			return nil, ResourceList{}, fmt.Errorf("runtime key: %w", err)
+		}
+		runtimeKey = parsed
+		body := projectQuestRuntimeRow(runtimeKey, input.RawBAPKind, input.TailSelector)
+		children = append(children, ResourceChild{
+			Token: runtimeItemChildToken,
+			Key:   runtimeKey,
+			Body:  body,
+		})
+	}
+
+	if input.IncludeSelectedReference {
+		if runtimeKey == 0 {
+			return nil, ResourceList{}, fmt.Errorf("runtime key is required for selected quest reference")
+		}
+		kind := input.RawBAPKind
+		body, err := BuildSelectedReferenceDeltaBody(input.SelectedReferenceCount, []SelectedReferenceEntry{{
+			Slot: input.SelectedSlot,
+			Kind: &kind,
+			Key:  &runtimeKey,
+			Meta: input.SelectedMeta,
+		}})
+		if err != nil {
+			return nil, ResourceList{}, err
+		}
+		children = append(children, ResourceChild{
+			Token: selectedCharacterSummaryChildToken,
+			Key:   selectedCharacterResourceKey,
+			Body:  body,
+		})
+	}
+
+	if len(children) == 0 {
+		return nil, ResourceList{}, fmt.Errorf("quest update needs at least one tombstone, runtime row, or selected reference")
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type:     4,
+		Key:      parentKey,
+		Sequence: input.Sequence,
+		Flags:    0,
+		Children: children,
+	}}}
+	payload, err := list.MarshalPayload()
+	if err != nil {
+		return nil, ResourceList{}, err
+	}
+	return payload, list, nil
+}
+
+func projectQuestRuntimeRow(runtimeKey uint64, rawKind uint16, tailSelector uint16) []byte {
+	body := projectRuntimeItemRow(runtimeKey, rawKind)
+	if tailSelector == 0 {
+		if def, ok := KnownQuestKindByRawKind(rawKind); ok {
+			tailSelector = def.TailSelector
+		}
+	}
+	if tailSelector != 0 && len(body) >= questRuntimeTailSelectorOffset+2 {
+		binary.BigEndian.PutUint16(body[questRuntimeTailSelectorOffset:questRuntimeTailSelectorOffset+2], tailSelector)
+	}
+	return body
+}
+
+func parseQuestHexUint64(text string) (uint64, error) {
+	trimmed := strings.TrimSpace(strings.ToLower(text))
+	trimmed = strings.TrimPrefix(trimmed, "0x")
+	if trimmed == "" {
+		return 0, fmt.Errorf("empty hex value")
+	}
+	if len(trimmed) > 16 {
+		return 0, fmt.Errorf("hex value %q exceeds u64", text)
+	}
+	return strconv.ParseUint(trimmed, 16, 64)
+}

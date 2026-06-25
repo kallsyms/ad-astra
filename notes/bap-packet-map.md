@@ -478,11 +478,11 @@ shape but not yet decoded enough for structured generation:
 | `0x0259` | June 16 pickup/drop-style item acquisition path; observed nine times in `20260616-161919` as a 19-byte generated request, with eight responses creating selected-character runtime item rows. Responses are p4 item-admission bundles with `0xeb4b8439` plus a new `0x0eb6ac38` runtime item row, sometimes preceded by p0 `0x30d274d2` and accompanied by p4 `0xb5df2907` account/container deltas; generated completions use sequence ref `p4_sequence << 4`. This is the best current "normal acquisition" model, but still activity-scripted pickup/drop materialization rather than a proven free-roam world pickup protocol independent of mission state. |
 | `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
 | `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
-| `0x0321` | Observed 12-byte objective/progression/item-side action keyed by runtime row `0x60000019d42416a9`; responses can update that `0x0eb6ac38` row and selected-character p0/p4 state. |
+| `0x0321` | Observed 12-byte objective/progression/item-side action keyed by runtime row `0x60000019d42416a9`; responses update that `0x0eb6ac38` objective/counter row and selected-character p0/p4 state. In the June 16 long capture, `0x0321` contexts `120`, `678`, `878`, and `1132` update objective row bodies but do not create/tombstone quest-step runtime rows or change selected quest slots, so treat this as objective/counter progress rather than the quest-step replacement packet. |
 | `0x0322` | Static v1.24 generated-request wrapper exists adjacent to `0x0321`, but no durable decrypted capture currently sends this token. |
 | `0x0385` | Eververse/vendor purchase path; creates item rows. |
 | `0x0387` | Static v1.24 generated-request wrapper exists, but no durable decrypted capture currently sends this token. |
-| `0x0388` | Vendor/quest/reward acceptance path; creates and tombstones item rows. The proven active-quest progression marker is the June 16 frame-1280 p4 `0x7b` bundle: it tombstones `0x975b` rows, updates objective row `0x60000019d42416a9`, creates `0x8dbe/0x60000019d5b18090` plus `0x98b4/0x60000019d5b1808f`, and emits selected-character `0xeb4b8439` slot `278` metadata `-,59,-`. v2 embeds this as `initial_975b_to_98b4` for `/debug/quest_progression`, rewriting only the p4 parent sequence. v2 also recognizes the exact in-flow request `038896800180008000004400` and answers with the captured p0 companion row, p4 bundle, then generated completion sequence `p4_sequence << 4`. The endpoint is live-verified for this marker after fixing p4 sequence observation: p4-only context `51`, sequence `0x3c`, changed the Quest UI to `Nothing Left but the Fall / Talk to Zavala`, produced the visible progression notification, and stayed connected. |
+| `0x0388` | Vendor/quest/reward acceptance path and the common June 16 quest-step replacement trigger. The state update itself is the server p4 `0x7b` resource-list bundle under key `0x4000000007bad13f`: it tombstones an old `0x0eb6ac38` quest runtime row when advancing an existing step, creates a new 155-byte `0x0eb6ac38` row whose `root.3` compact kind is the new step, updates selected-character `0xeb4b8439/0x200000000ef35ec8` so the same quest slot points at the new `(kind,key,metadata)`, and often updates objective row `0x60000019d42416a9`; p0 `0x30d274d2` companion rows and `0x0b` generated completions are cadence/ack pieces, not the durable step state. June 16 `0x0388` examples include `0x975b -> 0x98b4` at frame `1280`, `0x98b4 -> 0x98b5` at frame `1614`, `0x97c1 -> 0x97c2` at frame `85171`, `0x98b9 -> 0x98ba` at frame `85521`, plus quest accepts that create `0x972c`, `0x98f3`, `0x9775`, and `0x9887`. The same p4 `0x7b` step replacement can also be sent outside a generated `0x0388` exchange, e.g. activity-driven `0x98c0` at frame `46570` and `0x98c1` at frame `61594`. v2 embeds the `0x975b -> 0x98b4` marker as `initial_975b_to_98b4` for `/debug/quest_progression`, rewriting only the p4 parent sequence; the live proof changed the Quest UI to `Nothing Left but the Fall / Talk to Zavala` and stayed connected. |
 | `0x0389` | Static current-ELF progression reward item-container action code `2`; no durable decrypted capture currently sends this token. |
 | `0x0709` | Static current-ELF progression reward item-container action codes `13`/`14`; no durable decrypted capture currently sends this token. |
 
@@ -636,8 +636,8 @@ Current inventory item-row model:
   `50`, which supports the model that visible weapon stats come from package
   investment data rather than the BAP runtime item row.
 - Static RE identifies the compact-kind resolver as the active investment
-  manager table `0x80a5f178`, not the older `0x80aaNNNN` correlation.
-  Manager vfunc `+0xb4` (`0x001d0b68`) resolves active root `0x80a58001` and
+  manager table `0x80a5f241`, not the older `0x80aaNNNN` correlation.
+  Manager vfunc `+0xb4` (`0x001d0b68`) resolves manager root `0x80a58000` and
   reads `root+0x144`; manager vfunc `+0x1fc` (`0x001cca50`) indexes the
   resulting table as `(public_hash, zero, investment_item_row_tag)` entries.
   Entry index `idx` maps to raw BAP kind `idx | 0x8000`.
@@ -652,7 +652,7 @@ Current inventory item-row model:
   `0x4bf4be3f` in `0x80a58051`, which maps it to investment tag
   `0x80a5dbf3`; the stale `0xd43119c4` value is absent from the same base
   public-index row and from bounded item/investment package scans. The active
-  `0x80a5f178` table resolves `0x4bf4be3f` to raw compact kind `0x8825`.
+  `0x80a5f241` table resolves `0x4bf4be3f` to raw compact kind `0x8825`.
 - The current denied resolver hypotheses are concrete:
   `0x80a58051` tuple index equals investment same-reference ordinal
   (`Marshal-A=2008`, `Gjallarhorn=2075`, `Khvostov=3159`), not packet compact
@@ -880,7 +880,16 @@ May 29 settings/economy/activity captures add these boundaries:
   the client answered with a normal `0x02be` poll instead of `0x00ab`, stayed
   connected, and the Quest page advanced to `Nothing Left but the Fall / Talk
   to Zavala` with the visible progression notification. This verifies the
-  endpoint for `initial_975b_to_98b4`; Black Garden remains unsolved.
+  endpoint for `initial_975b_to_98b4`; Black Garden remains unsolved. The
+  generic constructed `/debug/quests` `0x98b9 -> 0x98ba` p4-only push is a
+  negative live control as of `.d1/runlogs/v2-debug-quests-live-20260625-130250/`:
+  context `58`, sequence `0x3c`, payload len `453`, client `0x00ab`, then
+  `pony`. Persisted DB-backed quest rows do work for login/load projection:
+  `.d1/runlogs/v2-prelogin-quest-bump-20260625-143844/` mutated runtime key
+  `0x60000019d45798ec` to raw kind `0x98ba` plus selected slot `278` before
+  RPCS3 boot, the selected-character init `0x7b` carried kind `0x98ba` and
+  tail selector `0x1b6b`, and the Quest tab showed `Nothing Left but the Fall /
+  The Last Array`.
 - Character creation uses generated token `0x01f5`. The successful Warlock
   creation run `captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl`
   sends `0x01f5` at frame order `363` when the user finishes customization.

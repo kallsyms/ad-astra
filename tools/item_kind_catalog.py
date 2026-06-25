@@ -2,8 +2,8 @@
 """Catalog BAP runtime item compact kinds from decrypted 0x7b captures.
 
 This began as an empirical capture catalog, but the current static resolver is
-package-backed: the active investment manager resolves root row 0x80a58001,
-reads tag 0x80a5f178 from root+0x144, and indexes that row by the decoded item
+package-backed: the active investment manager resolves root row 0x80a58000,
+reads tag 0x80a5f241 from root+0x144, and indexes that row by the decoded item
 kind. Each 12-byte entry carries (public_hash, zero, investment_row_tag).
 Schema decoding turns raw values such as 0x8e0e into decoded index 0x0e0e; for
 the item-kind table the packet raw value is decoded_index | 0x8000.
@@ -49,9 +49,9 @@ KNOWN_BY_KIND: dict[int, KnownItem] = {
         candidate_globals_tag=0x80AA8E0E,
         runtime_metadata_tag=0x80A58086,
         runtime_metadata_child_tag=0x80A58527,
-        kind_table_row_tag=0x80A61553,
+        kind_table_row_tag=0x80A61BE2,
         kind_table_offset=0x0A8C8,
-        evidence="UI proof plus active 0x80a5f178 kind-table row: decoded index 0x0e0e -> public hash 0x1cba8a98 -> row 0x80a61553",
+        evidence="UI proof plus active 0x80a5f241 kind-table row: decoded index 0x0e0e -> public hash 0x1cba8a98 -> row 0x80a61be2",
     ),
     0x8E17: KnownItem(
         label="MARSHAL-A",
@@ -60,15 +60,15 @@ KNOWN_BY_KIND: dict[int, KnownItem] = {
         candidate_globals_tag=0x80AA8E17,
         runtime_metadata_tag=0x80A58088,
         runtime_metadata_child_tag=0x80A58529,
-        evidence="UI proof from selected-character rewrite. Note: the active 0x80a5f178 table maps public hash 0x6873ae9c to raw 0x87e1, so this label still needs reconciliation against the table path.",
+        evidence="UI proof from selected-character rewrite. Note: the active 0x80a5f241 table maps public hash 0x6873ae9c to raw 0x87e1, so this label still needs reconciliation against the table path.",
     ),
     0x8825: KnownItem(
         label="Gjallarhorn (Year 1)",
         public_hash=0x4BF4BE3F,
         investment_tag=0x80A60F62,
-        kind_table_row_tag=0x80A60F62,
+        kind_table_row_tag=0x80A615F8,
         kind_table_offset=0x061DC,
-        evidence="Static active 0x80a5f178 kind-table proof: public hash 0x4bf4be3f at decoded index 0x0825, raw BAP kind 0x8825, row tag 0x80a60f62.",
+        evidence="Static active 0x80a5f241 kind-table proof: public hash 0x4bf4be3f at decoded index 0x0825, raw BAP kind 0x8825, row tag 0x80a615f8.",
     ),
 }
 
@@ -90,8 +90,8 @@ KNOWN_PUBLIC_ITEMS: tuple[KnownPublicItem, ...] = (
         compact_kind=0x8825,
         evidence=(
             "D1 manifest references identify 0x4bf4be3f as Gjallarhorn. "
-            "The active 0x80a5f178 kind table maps that public hash to decoded index "
-            "0x0825/raw BAP kind 0x8825 and row tag 0x80a60f62."
+            "The active 0x80a5f241 kind table maps that public hash to decoded index "
+            "0x0825/raw BAP kind 0x8825 and row tag 0x80a615f8."
         ),
     ),
 )
@@ -426,7 +426,7 @@ def scan_metadata_list_row(path: Path, tag: int) -> list[MetadataListHit]:
 
 
 def detect_kind_table_row(data: bytes) -> tuple[int, int, int]:
-    """Return (row_base, count, entries_start) for an extracted 0x80a5f178 row.
+    """Return (row_base, count, entries_start) for an extracted kind-table row.
 
     `tag_meta --extract-dir` outputs a four-byte file prefix before the row
     payload, while other extractors may return the payload directly. Accept
@@ -445,7 +445,7 @@ def detect_kind_table_row(data: bytes) -> tuple[int, int, int]:
         if entries_start < 0 or entries_start + count * 12 > len(data):
             continue
         return row_base, count, entries_start
-    raise ValueError("not a recognized 0x80a5f178 item kind table row")
+    raise ValueError("not a recognized item kind table row")
 
 
 def scan_kind_table_row(
@@ -457,8 +457,8 @@ def scan_kind_table_row(
 ) -> list[KindTableHit]:
     """Scan the active item-kind table row resolved by the client.
 
-    Static RE pins this table to active investment root 0x80a58001 offset
-    +0x144, tag 0x80a5f178. Entry `idx` corresponds to raw packet kind
+    Static RE pins this table to active investment root 0x80a58000 offset
+    +0x144, tag 0x80a5f241. Entry `idx` corresponds to raw packet kind
     `idx | 0x8000`.
     """
 
@@ -738,7 +738,7 @@ def emit_kind_table_hits(hits: list[KindTableHit]) -> None:
             f"middle=0x{hit.middle:08x} "
             f"row_tag=0x{hit.row_tag:08x}"
         )
-    print("kind_table_rule=active root 0x80a58001 +0x144 -> 0x80a5f178; entry idx maps to raw packet kind idx|0x8000")
+    print("kind_table_rule=active root 0x80a58000 +0x144 -> 0x80a5f241; entry idx maps to raw packet kind idx|0x8000")
 
 
 def emit_string_index_hits(hits: list[StringIndexHit]) -> None:
@@ -920,7 +920,7 @@ def print_lookup(
         print(f"kind_table_row_tag={fmt_hex(known.kind_table_row_tag)}")
         print(f"kind_table_offset={fmt_hex(known.kind_table_offset)}")
         print(f"evidence={known.evidence}")
-        print("lookup_path=public_hash/name -> active 0x80a5f178 kind table -> raw BAP kind; late UI selector is a separate normalized value")
+        print("lookup_path=public_hash/name -> active 0x80a5f241 kind table -> raw BAP kind; late UI selector is a separate normalized value")
     else:
         if row:
             print("resolver_status=observed_capture_kind_only")
@@ -955,11 +955,11 @@ def print_lookup(
     else:
         print("observed_runtime_keys=0")
         print("captures=0")
-    print("resource_entity_rule=legacy correlation only: some ps3_globals_0154 0x80aaNNNN rows match observed raw kinds, but active item resolution uses 0x80a5f178")
+    print("resource_entity_rule=legacy correlation only: some ps3_globals_0154 0x80aaNNNN rows match observed raw kinds, but active item resolution uses 0x80a5f241")
     print("packet_rule=write compact_kind_raw to 0x0eb6ac38.root.3 at bit 217")
     print("coherency_rule=also rewrite selected-character/container references where the same compact kind appears 17 bits before the target runtime item key")
     print("client_rule=coherent raw-wire writes swap item identity, not plug/socket state; late item-card tables use normalized selector slots")
-    print("resolver_caveat=use the active 0x80a5f178 kind table for public-hash/name to raw-kind resolution when available")
+    print("resolver_caveat=use the active 0x80a5f241 kind table for public-hash/name to raw-kind resolution when available")
     return 0 if known or row or resource_tag_lookup or kind_table_hits else 1
 
 
@@ -1001,7 +1001,7 @@ def print_public_hash_partial(
     print("normalized_selector=-")
     print("candidate_globals_tag=-")
     print("packet_rule=unresolved unless kind_table_hits identifies a raw compact kind")
-    print("resolver_caveat=the active 0x80a5f178 kind table is the static resolver; older public-index rows only resolve investment metadata")
+    print("resolver_caveat=the active 0x80a5f241 kind table is the static resolver; older public-index rows only resolve investment metadata")
     return 0 if hits or kind_table_hits else 1
 
 
@@ -1133,7 +1133,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lookup-name", help="look up a known empirical item label, e.g. Khvostov")
     parser.add_argument("--lookup-public-hash", type=parse_int, help="look up a known public/API item hash")
     parser.add_argument("--lookup-investment-tag", type=parse_int, help="look up a known investment item tag")
-    parser.add_argument("--lookup-kind-row-tag", type=parse_int, help="look up an active 0x80a5f178 item row tag, e.g. 0x80a60f62")
+    parser.add_argument("--lookup-kind-row-tag", type=parse_int, help="look up an active 0x80a5f241 item row tag, e.g. 0x80a615f8")
     parser.add_argument("--lookup-string-row-tag", type=parse_int, help="look up an item string row tag in --item-string-index-row, e.g. 0x80a5ceac")
     parser.add_argument("--lookup-compact-kind", type=parse_int, help="look up a compact kind directly")
     parser.add_argument("--lookup-compact-tag", type=parse_int, help="look up a candidate 0x80aa.... globals tag correlated with a compact kind, e.g. 0x80aa8e0e")
@@ -1151,7 +1151,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--kind-table-row",
         type=Path,
-        help="optional extracted active 0x80a5f178 row; resolves public hashes to decoded indices/raw compact kinds",
+        help="optional extracted active 0x80a5f241 row; resolves public hashes to decoded indices/raw compact kinds",
     )
     parser.add_argument(
         "--investment-row",

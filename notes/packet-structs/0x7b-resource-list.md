@@ -299,11 +299,12 @@ item identity/kind field when kept coherent with selected-character references:
 
 The raw compact kind is the packet representation. For example, raw `0x8e0e`
 schema-decodes to `0x0e0e`; the active investment manager then resolves that
-decoded index through table `0x80a5f178`. Static RE on 2026-06-12 pinned the
-resolver:
+decoded index through table `0x80a5f241`. Static RE on 2026-06-12 pinned the
+resolver shape; the 2026-06-25 quest-table pass corrected the active root/table
+identity:
 
-- manager vfunc `+0xb4` (`0x001d0b68`) resolves active root `0x80a58001`,
-  reads `root+0x144`, and returns/caches table tag `0x80a5f178`;
+- manager vfunc `+0xb4` (`0x001d0b68`) resolves active root `0x80a58000`,
+  reads `root+0x144`, and returns/caches table tag `0x80a5f241`;
 - manager vfunc `+0x1fc` (`0x001cca50`) indexes
   `table + rel + 0x14 + decoded_kind*12` and resolves entry `+8` as the item
   row tag;
@@ -313,22 +314,21 @@ resolver:
 Important active-table mappings:
 
 - Khvostov 7G-02: raw `0x8e0e`, decoded `0x0e0e`, public hash `0x1cba8a98`,
-  row tag `0x80a61553`.
+  row tag `0x80a61be2`.
 - Gjallarhorn: public hash `0x4bf4be3f`, decoded `0x0825`, raw `0x8825`, row
-  tag `0x80a60f62`.
+  tag `0x80a615f8`.
 - Public hash `0x6873ae9c` maps to decoded `0x07e1`/raw `0x87e1`, which
+  resolves active row tag `0x80a615b4` and
   conflicts with the older empirical `0x8e17` Marshal-A label and should be
   reconciled before relying on that label.
 
 Observed non-sentinel values may still have matching candidate globals rows,
 for example `0x80aa8e0e` in `ps3_globals_0154_0.pkg`, but those rows are now
-secondary correlations. Use `0x80a5f178` as the static public-hash/name to
+secondary correlations. Use `0x80a5f241` as the static public-hash/name to
 packet-kind resolver.
-In the update package set, the public-definition rows are:
-Khvostov `0x80a61553`, Marshal-A `0x80a60f1e`, and Gjallarhorn `0x80a60f62`
-in `ps3_investment_globals_0130_5.pkg`, all with ref/class `0x80801806` and
-the public hash at row offset `0x30`. These rows confirm the public-hash side
-but do not contain the compact `root.3` values or `0x80aa....` compact tags.
+The active `0x80a5f241` row maps public hashes to package investment rows, but
+those rows still do not contain the compact `root.3` values or `0x80aa....`
+compact tags.
 Do not derive it from the investment descriptor pair or stat tail either:
 Gjallarhorn has `05000fd3`/`06000fd4` at investment-row offsets `0x100/0x104`
 and stat-like values at `0x150`, but control co-occurrence scans found the

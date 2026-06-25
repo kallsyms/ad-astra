@@ -203,3 +203,62 @@ quest slot, plus the existing `Legend of the Titan / Early Days` row. This is a
 positive live result for pre-login DB-driven quest projection. It does not make
 the out-of-band constructed `/debug/quests` p4 push live-accepted; that remains
 the negative result above.
+
+## 2026-06-25 Capture-backed Runtime `/debug/quests` Fix
+
+Run directory:
+`.d1/runlogs/v2-runtime-quest-update-capturebacked-20260625-150103/`.
+
+The byte comparison that explained the earlier `pony` failure:
+
+- June 16 `0x98b9 -> 0x98ba` frame `85521` / context `748` is a p4
+  `0x7b` payload of len `4596` with children:
+  - `0x0eb6ac38/0x60000019d5aaacaf` len `0`
+  - `0x0eb6ac38/0x60000019d5b19243` len `155`
+  - `0xeb4b8439/0x200000000ef35ec8` len `4368`
+- The earlier generic server packet had the same child ordering but len `453`.
+  Its runtime row was mostly zero-filled and its selected-character child was
+  only the 225-byte sparse typed body.
+- Diffing the captured packet against the capture-backed live packet shows only
+  the parent sequence changed: bytes `0x12..0x13`, `0184 -> 003c`.
+
+Implementation changed the exact known `0x98b9 -> 0x98ba` debug shape to use an
+embedded June 16 p4 template while leaving other generic quest debug updates on
+the synthetic builder. The test
+`TestBuildQuestUpdateBundleEncodesReplacement` now asserts byte-for-byte
+equality with the embedded capture for the captured keys and sequence.
+
+Live setup:
+
+- Started from SQLite state `0x98b9` in selected slot `278`, count `99`,
+  metadata `-,97,0`.
+- RPCS3 opened the Quest tab showing `Nothing Left but the Fall / 6 Talk to
+  Ikora`.
+- Posted `/debug/quests` `next_step` with
+  `new_runtime_key_hex=60000019d5b19243`, `selected_reference_count=101`,
+  metadata `-,100,0`.
+
+Server sent:
+
+```text
+id=0x007b context=46 sequence=0x3c payload_len=4596
+p0.c0 token=0x0eb6ac38 key=0x60000019d5aaacaf len=0
+p0.c1 token=0x0eb6ac38 key=0x60000019d5b19243 len=155
+p0.c2 token=0xeb4b8439 key=0x200000000ef35ec8 len=4368
+```
+
+Trace decoders confirm:
+
+```text
+ctx=46 seq=0x3c frame_order=101 child=1 key=0x60000019d5b19243 len=155 kind=0x98ba tail16=0x1b6b embedded_key_match=true sha=466072d5
+ctx=46 seq=0x3c len=4368 count=101 entries=1
+  slot=278 bit=0x594..0x629 kind=0x98ba/6330 key=0x60000019d5b19243 meta=-,100,0
+```
+
+RPCS3 stayed connected, sent normal `0xfa` keepalives after the update, and
+the Quest tab screenshot
+`.d1/runlogs/v2-runtime-quest-update-capturebacked-20260625-150103/after-next-98ba.png`
+shows `Nothing Left but the Fall / 7 The Last Array`. This is a positive live
+result for runtime quest updating only for the captured `0x98b9 -> 0x98ba`
+shape. Other quest-step transitions still need equivalent captured templates or
+a fuller `eb4b8439` schema encoder.

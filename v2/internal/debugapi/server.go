@@ -1598,21 +1598,42 @@ func questUpdatePacketPlan(input bap.QuestUpdateBundleInput) (map[string]any, er
 		parent["child_tokens"] = childTokens
 		parent["children"] = children
 	}
+	captureBacked := questUpdatePacketPlanIsCaptured98B9To98BA(input, list, len(payload))
+	source := "constructed from active quest compact-kind/public-hash table"
+	if captureBacked {
+		source = "embedded June 16 0x98b9 -> 0x98ba quest-step update template"
+	}
 	return map[string]any{
 		"transport":                 "bap",
 		"packet_id":                 "0x7b",
 		"context":                   2,
 		"sequence":                  fmt.Sprintf("0x%x", input.Sequence),
-		"constructed":               true,
+		"constructed":               !captureBacked,
 		"uses_runtime_capture_file": false,
-		"embedded_fixture":          false,
-		"source":                    "constructed from active quest compact-kind/public-hash table",
+		"embedded_fixture":          captureBacked,
+		"source":                    source,
 		"payload_len":               len(payload),
 		"payload_sha256":            hex.EncodeToString(sum[:]),
 		"parent_count":              list.ParentCount(),
 		"child_count":               list.ChildCount(),
 		"parents":                   []any{parent},
 	}, nil
+}
+
+func questUpdatePacketPlanIsCaptured98B9To98BA(input bap.QuestUpdateBundleInput, list bap.ResourceList, payloadLen int) bool {
+	if input.RawBAPKind != 0x98ba || input.SelectedSlot != 278 || input.SelectedReferenceCount != 101 || payloadLen != 4596 {
+		return false
+	}
+	if len(list.Parents) != 1 || len(list.Parents[0].Children) != 3 {
+		return false
+	}
+	children := list.Parents[0].Children
+	return children[0].Token == bap.BAP7BTokenRuntimeItem &&
+		len(children[0].Body) == 0 &&
+		children[1].Token == bap.BAP7BTokenRuntimeItem &&
+		len(children[1].Body) == 155 &&
+		children[2].Token == bap.BAP7BTokenSelectedActivity &&
+		len(children[2].Body) == 4368
 }
 
 func markQuestUpdatePacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {

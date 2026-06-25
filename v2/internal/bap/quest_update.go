@@ -104,6 +104,10 @@ type QuestUpdateBundleInput struct {
 }
 
 func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList, error) {
+	if payload, list, ok, err := buildCapturedQuestUpdate98B9To98BA(input); ok || err != nil {
+		return payload, list, err
+	}
+
 	parentKey := uint64(defaultAccountParentKey)
 	if strings.TrimSpace(input.ParentKeyHex) != "" {
 		parsed, err := parseQuestHexUint64(input.ParentKeyHex)
@@ -176,6 +180,80 @@ func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList,
 		return nil, ResourceList{}, err
 	}
 	return payload, list, nil
+}
+
+func buildCapturedQuestUpdate98B9To98BA(input QuestUpdateBundleInput) ([]byte, ResourceList, bool, error) {
+	if !isCapturedQuestUpdate98B9To98BAInput(input) {
+		return nil, ResourceList{}, false, nil
+	}
+	oldRuntimeKey, err := parseQuestHexUint64(input.OldRuntimeKeyHex)
+	if err != nil {
+		return nil, ResourceList{}, true, fmt.Errorf("old runtime key: %w", err)
+	}
+	runtimeKey, err := parseQuestHexUint64(input.RuntimeKeyHex)
+	if err != nil {
+		return nil, ResourceList{}, true, fmt.Errorf("runtime key: %w", err)
+	}
+
+	payload, err := decodeEmbeddedHex(questUpdate98B9To98BACapturedPayloadHex)
+	if err != nil {
+		return nil, ResourceList{}, true, err
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, ResourceList{}, true, err
+	}
+	if len(list.Parents) != 1 || len(list.Parents[0].Children) != 3 {
+		return nil, ResourceList{}, true, fmt.Errorf("captured 0x98b9 -> 0x98ba quest update shape changed")
+	}
+	parent := &list.Parents[0]
+	parent.Sequence = input.Sequence
+	parent.Children[0].Key = oldRuntimeKey
+	parent.Children[1].Key = runtimeKey
+	rewriteRuntimeItemRow(parent.Children[1].Body, runtimeKey, input.RawBAPKind)
+	binary.BigEndian.PutUint16(parent.Children[1].Body[questRuntimeTailSelectorOffset:questRuntimeTailSelectorOffset+2], questUpdate98B9To98BATailSelector)
+	if runtimeKey != questUpdate98B9To98BACapturedNewKey {
+		rewrites := rewriteResourceListItemReferenceKeyAndKind(
+			parent.Children[2].Body,
+			questUpdate98B9To98BACapturedNewKey,
+			runtimeKey,
+			questUpdate98B9To98BARawKind,
+			input.RawBAPKind,
+		)
+		if rewrites == 0 {
+			return nil, ResourceList{}, true, fmt.Errorf("captured 0x98b9 -> 0x98ba selected reference did not contain source key")
+		}
+	}
+	rewritten, err := list.MarshalPayload()
+	if err != nil {
+		return nil, ResourceList{}, true, err
+	}
+	return rewritten, list, true, nil
+}
+
+func isCapturedQuestUpdate98B9To98BAInput(input QuestUpdateBundleInput) bool {
+	if input.RawBAPKind != questUpdate98B9To98BARawKind || !input.IncludeSelectedReference {
+		return false
+	}
+	if strings.TrimSpace(input.OldRuntimeKeyHex) == "" || strings.TrimSpace(input.RuntimeKeyHex) == "" {
+		return false
+	}
+	if input.TailSelector != 0 && input.TailSelector != questUpdate98B9To98BATailSelector {
+		return false
+	}
+	if input.SelectedSlot != questUpdate98B9To98BASelectedSlot || input.SelectedReferenceCount != questUpdate98B9To98BASelectedCount {
+		return false
+	}
+	if input.SelectedMeta[0] != nil {
+		return false
+	}
+	if input.SelectedMeta[1] == nil || *input.SelectedMeta[1] != questUpdate98B9To98BAMeta1 {
+		return false
+	}
+	if input.SelectedMeta[2] == nil || *input.SelectedMeta[2] != questUpdate98B9To98BAMeta2 {
+		return false
+	}
+	return true
 }
 
 func projectQuestRuntimeRow(runtimeKey uint64, rawKind uint16, tailSelector uint16) []byte {

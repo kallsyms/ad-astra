@@ -884,7 +884,15 @@ May 29 settings/economy/activity captures add these boundaries:
   generic constructed `/debug/quests` `0x98b9 -> 0x98ba` p4-only push is a
   negative live control as of `.d1/runlogs/v2-debug-quests-live-20260625-130250/`:
   context `58`, sequence `0x3c`, payload len `453`, client `0x00ab`, then
-  `pony`. Persisted DB-backed quest rows do work for login/load projection:
+  `pony`. The failure was structural: the server sent a zero-filled generic
+  runtime row and a 225-byte sparse selected-reference body instead of the
+  capture's real quest runtime row and full 4368-byte selected-character body.
+  `.d1/runlogs/v2-runtime-quest-update-capturebacked-20260625-150103/` fixes
+  that exact case with an embedded June 16 frame-85521 template: live context
+  `46`, sequence `0x3c`, payload len `4596`, only bytes `0x12..0x13`
+  differing from the capture (`0x0184 -> 0x003c`), RPCS3 stayed connected, and
+  the Quest tab advanced to `Nothing Left but the Fall / The Last Array`.
+  Persisted DB-backed quest rows also work for login/load projection:
   `.d1/runlogs/v2-prelogin-quest-bump-20260625-143844/` mutated runtime key
   `0x60000019d45798ec` to raw kind `0x98ba` plus selected slot `278` before
   RPCS3 boot, the selected-character init `0x7b` carried kind `0x98ba` and

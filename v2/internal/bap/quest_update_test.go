@@ -1,6 +1,9 @@
 package bap
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+)
 
 func TestBuildQuestUpdateBundleEncodesReplacement(t *testing.T) {
 	meta1 := int32(100)
@@ -18,6 +21,13 @@ func TestBuildQuestUpdateBundleEncodesReplacement(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	captured, err := decodeEmbeddedHex(questUpdate98B9To98BACapturedPayloadHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(payload, captured) {
+		t.Fatal("captured 0x98b9 -> 0x98ba quest update payload drifted")
 	}
 	parsed, err := ParseResourceListPayload(payload)
 	if err != nil {

@@ -181,25 +181,35 @@ Current v2 debug HTTP endpoints:
   or accept an explicit `wire_id`/`raw_bap_kind` plus optional
   `tail_selector`; `next_step` finds an existing quest by runtime key, selected
   slot, public hash, name, or wire kind, then creates a replacement runtime row
-  with `wire_id + 1`. Dispatch uses a constructed p4 BAP `0x7b` bundle under
-  `0x4000000007bad13f`: optional old `0x0eb6ac38` tombstone, new 155-byte quest
-  runtime row with compact kind and known/overridden tail selector at
-  `0x6b..0x6c`, and a sparse
-  `0xeb4b8439/0x200000000ef35ec8` selected-reference slot update. Deletes
-  persistently remove the item row and send the runtime tombstone; explicit
-  selected-slot clearing is still unproven. The endpoint does not synthesize
-  objective/counter rows yet, so it is a quest-step row debugger rather than a
-  complete progression simulator. Persisted quest rows are also consumed by
+  with `wire_id + 1`. Generic dispatch uses a constructed p4 BAP `0x7b` bundle
+  under `0x4000000007bad13f`: optional old `0x0eb6ac38` tombstone, new
+  155-byte quest runtime row with compact kind and known/overridden tail
+  selector at `0x6b..0x6c`, and a sparse
+  `0xeb4b8439/0x200000000ef35ec8` selected-reference slot update. For the
+  known June 16 `0x98b9 -> 0x98ba` shape, `next_step` now uses an embedded
+  capture-backed p4 template with the real quest runtime row bytes and full
+  4368-byte selected-character body. Deletes persistently remove the item row
+  and send the runtime tombstone; explicit selected-slot clearing is still
+  unproven. The endpoint does not synthesize objective/counter rows except
+  where an embedded template already carries the observed state, so it is a
+  quest-step row debugger rather than a complete progression simulator.
+  Persisted quest rows are also consumed by
   selected-character inventory projection before login: a 2026-06-25 RPCS3
   run with SQLite mutated before boot rewrote runtime key
   `0x60000019d45798ec` from `0x98b9` to `0x98ba`, emitted the initial
   selected-character `0x7b` with quest tail `0x1b6b` plus selected slot `278`,
   and the Quest tab loaded as `Nothing Left but the Fall / The Last Array`.
-  A 2026-06-25 live RPCS3 test of generic
+  The earlier 2026-06-25 live RPCS3 test of generic sparse
   `next_step` for `0x98b9 -> 0x98ba` sent the constructed p4-only context `58`,
   sequence `0x3c`, payload len `453`, received client `0x00ab`, then main BAP
-  closed and the client showed `pony`. Treat generic `/debug/quests` dispatch
-  as not live-accepted yet.
+  closed and the client showed `pony`. The capture-backed retest in
+  `.d1/runlogs/v2-runtime-quest-update-capturebacked-20260625-150103/` sent
+  context `46`, sequence `0x3c`, payload len `4596`; the only byte difference
+  from June 16 frame `85521` was the parent sequence, RPCS3 stayed connected,
+  and the Quest tab advanced from `6 Talk to Ikora` to `7 The Last Array`.
+  Treat only that captured `0x98b9 -> 0x98ba` runtime update as live-accepted;
+  other generic `/debug/quests` dispatches still need equivalent templates or
+  more schema coverage.
 - `POST /debug/rahool_decrypt`: supports the proven
   `rahool_0x0385_engram_to_8149` marker. It persists the decryption state by
   deleting the engram row, granting the decoded `0x8149` item, recording

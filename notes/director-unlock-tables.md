@@ -300,13 +300,23 @@ The local public Bungie manifest is useful for names and semantic checks, but
 it is not the active binary table. Useful joins are:
 
 - `DestinyDirectorBookDefinition.id` / `bookHash` for destination books;
-- `DestinyActivityDefinition.destinationHash` for activities on a destination;
-- public node/activity hashes from the first word of an active node index;
+- `DestinyActivityDefinition.activityHash` and `destinationHash` for named
+  activities on a destination;
+- `DestinyActivityBundleDefinition.bundleHash` and Director-book
+  `activityBundleHashes` for public node/activity hashes from the first word of
+  an active node index (some active hashes join directly to an Activity rather
+  than a `nodeDefinitionHash`);
 - `isVisibleExpression.steps[].flagHash`, translated through `0x80a5f249`.
 
 Public expressions and active compound rows need not be byte-for-byte copies.
 Use a shared flag hash/runtime ID as corroboration, and use the active package
 row plus the EBOOT evaluator for the actual client-side expression.
+
+The generated `notes/director-unlock-slot-catalog.md` applies those joins to
+every selected-character slot currently seen by a Director expression, a
+Director node requirement, or a flag-named public-manifest consumer. It also
+lists Director runtime IDs with no selected-character source-slot join. The
+generator and exact inputs are documented in `tools/README.md`.
 
 ## Reconstruction Checks And Known Boundary
 
@@ -346,6 +356,9 @@ POST /debug/character_unlock_flags
 ```
 
 `GET /debug/unlock_flags` returns all 1,628 rows and their package provenance.
+Rows with known consumers also include an evidence-qualified `name`,
+`usage_count`, and structured `usages`; `used_only=true` filters out unnamed
+rows and `q` searches names, annotations, usage descriptions, and evidence.
 `GET /debug/character_unlock_flags` resolves the character's effective values
 from the actual projected selected-character inventory body and distinguishes
 them from explicit overrides. POST persists source-slot keyed raw three-bit

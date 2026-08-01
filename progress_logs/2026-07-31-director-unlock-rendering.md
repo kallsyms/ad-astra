@@ -236,3 +236,39 @@ reject the node when its child compound expressions produce no visible
 children, and another path may still omit it from the live node set. The next
 probe should target those additional inputs rather than shifting the direct
 simple-requirement slot again.
+
+## 2026-07-31 Addendum: Evidence-Qualified Slot Catalog
+
+The complete active Director expression/node pass was converted into a
+reproducible catalog rather than leaving only a few hand-labelled destination
+slots. `tools/generate_director_unlock_slot_catalog.py` now validates and
+parses:
+
+- all 144 expressions in active row `0x80a5f219`;
+- the two inline expressions in the 22 active `0x80801e7b` Director group-ref
+  rows;
+- 128 simple-requirement records reached from all 338 nodes in active row
+  `0x80a60d9f`; and
+- flag-named consumers in the local Bungie world manifest, excluding the bare
+  `DestinyUnlockFlagDefinition` rows because those contain no semantic names.
+
+Runtime flag operands are joined through the active selected-character source
+map in `0x80a5f249`. Public node hashes are labelled through both
+`DestinyActivityBundleDefinition`/Director books and
+`DestinyActivityDefinition`; this corrected several initially unnamed hashes,
+including The Coming War, Lost to Light, Vault of Glass, and Crota's End.
+
+The generated result labels 339 of the 1,628 selected-character source slots
+with 655 structured usage records. It also preserves 94 runtime IDs referenced
+by active Director expressions but absent from the selected-character mapping;
+those likely come from another merged progression source and are listed in the
+catalog appendix instead of being discarded. The current human-readable table
+is `notes/director-unlock-slot-catalog.md`; the generated server metadata is
+`v2/internal/investment/unlock_flag_usages_generated.go`.
+
+The debug registry now exposes derived `name`, `usage_count`, and `usages`
+fields and supports `used_only=true`. Text search covers names, descriptions,
+and exact evidence strings, so queries such as `q=regicide` find both the
+Regicide node requirements (slots `469`/`470`) and its activity completion flag
+(slot `935`). These labels are explicitly "used by" descriptions, not claims
+that a slot exclusively controls the named feature.

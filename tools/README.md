@@ -101,6 +101,29 @@ The generated registry is normalized metadata, not a copy of the extracted
 package row. The source table has no display-name column; readable annotations
 in `v2/internal/investment/unlock_flags.go` are separate RE joins.
 
+`generate_director_unlock_slot_catalog.py` builds the evidence-qualified names
+and consumer list layered on that registry. It validates and parses all 144
+active compound expressions, the inline expressions in the 22 active Director
+group-reference rows, and all 338 active Activity nodes. It joins mapped
+runtime IDs through the selected-character source table, uses the local Bungie
+world manifest for public activity/book names and other flag-named consumer
+fields, and writes both the Go registry metadata and the readable notes table:
+
+```sh
+python3 tools/generate_director_unlock_slot_catalog.py \
+  .d1/runlogs/director-unlock-package-scan-20260731/active-unlock-tables-4/80a5f249_ref-8080189f_type-10_subtype-00.bin \
+  .d1/runlogs/director-unlock-package-scan-20260731/active-compound-table/80a5f219_ref-808033f3_type-10_subtype-00.bin \
+  .d1/runlogs/director-unlock-package-scan-20260731/active-director-group-refs \
+  .d1/runlogs/director-unlock-package-scan-20260731/active-node-table/80a60d9f_ref-80801915_type-10_subtype-00.bin \
+  .d1/runlogs/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content \
+  v2/internal/investment/unlock_flag_usages_generated.go \
+  notes/director-unlock-slot-catalog.md
+```
+
+The names mean "known to be used by" rather than "exclusively controls."
+Runtime IDs used by Director expressions but absent from the selected-character
+map are retained in the Markdown appendix instead of being silently dropped.
+
 Show RPCS3 network redirection settings:
 
 ```sh

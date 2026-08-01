@@ -25,14 +25,30 @@ const (
 	UnlockFlagRegistrySHA256 = unlockFlagRegistryNormalizedSHA256
 )
 
+// UnlockFlagUsage is one evidence-qualified consumer of an unlock flag. These
+// descriptions are reverse-engineering joins; they are not canonical names
+// stored in the investment source-map row.
+type UnlockFlagUsage struct {
+	Kind        string `json:"kind"`
+	Description string `json:"description"`
+	Evidence    string `json:"evidence"`
+}
+
+type unlockFlagCatalogEntry struct {
+	Name   string
+	Usages []UnlockFlagUsage
+}
+
 // UnlockFlagDefinition is one record from the selected-character source table.
-// SourceSlot is implicit in the package row as the record index. The row does
-// not contain a display name.
+// SourceSlot is implicit in the package row as the record index. Name and
+// Usages are derived joins because the row does not contain display names.
 type UnlockFlagDefinition struct {
 	SourceSlot int
 	PublicHash uint32
 	RuntimeID  uint16
+	Name       string
 	Annotation string
+	Usages     []UnlockFlagUsage
 }
 
 var unlockFlagAnnotations = map[int]string{
@@ -49,25 +65,36 @@ var (
 
 func Definitions() []UnlockFlagDefinition {
 	out := make([]UnlockFlagDefinition, len(unlockFlagDefinitions))
-	copy(out, unlockFlagDefinitions)
+	for index, definition := range unlockFlagDefinitions {
+		out[index] = cloneUnlockFlagDefinition(definition)
+	}
 	return out
+}
+
+func NamedDefinitionCount() int {
+	return len(unlockFlagUsageCatalog)
 }
 
 func DefinitionBySourceSlot(sourceSlot int) (UnlockFlagDefinition, bool) {
 	if sourceSlot < 0 || sourceSlot >= len(unlockFlagDefinitions) {
 		return UnlockFlagDefinition{}, false
 	}
-	return unlockFlagDefinitions[sourceSlot], true
+	return cloneUnlockFlagDefinition(unlockFlagDefinitions[sourceSlot]), true
 }
 
 func DefinitionByPublicHash(publicHash uint32) (UnlockFlagDefinition, bool) {
 	definition, ok := unlockFlagsByHash[publicHash]
-	return definition, ok
+	return cloneUnlockFlagDefinition(definition), ok
 }
 
 func DefinitionByRuntimeID(runtimeID uint16) (UnlockFlagDefinition, bool) {
 	definition, ok := unlockFlagsByRuntime[runtimeID]
-	return definition, ok
+	return cloneUnlockFlagDefinition(definition), ok
+}
+
+func cloneUnlockFlagDefinition(definition UnlockFlagDefinition) UnlockFlagDefinition {
+	definition.Usages = append([]UnlockFlagUsage(nil), definition.Usages...)
+	return definition
 }
 
 // CharacterUnlockFlags decodes explicit per-character overrides from the
@@ -165,11 +192,14 @@ func mustDecodeUnlockFlagDefinitions() []UnlockFlagDefinition {
 		}
 		seenHashes[publicHash] = struct{}{}
 		seenRuntimeIDs[runtimeID] = struct{}{}
+		catalog := unlockFlagUsageCatalog[sourceSlot]
 		definitions[sourceSlot] = UnlockFlagDefinition{
 			SourceSlot: sourceSlot,
 			PublicHash: publicHash,
 			RuntimeID:  runtimeID,
+			Name:       catalog.Name,
 			Annotation: unlockFlagAnnotations[sourceSlot],
+			Usages:     append([]UnlockFlagUsage(nil), catalog.Usages...),
 		}
 	}
 	return definitions

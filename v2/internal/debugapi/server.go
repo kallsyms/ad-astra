@@ -84,26 +84,30 @@ type characterUnlockFlagRequest struct {
 }
 
 type unlockFlagDefinitionView struct {
-	SourceSlot    int     `json:"source_slot"`
-	PublicHash    uint32  `json:"public_hash"`
-	PublicHashHex string  `json:"public_hash_hex"`
-	RuntimeID     uint16  `json:"runtime_id"`
-	RuntimeIDHex  string  `json:"runtime_id_hex"`
-	Name          *string `json:"name"`
-	Annotation    string  `json:"annotation,omitempty"`
+	SourceSlot    int                          `json:"source_slot"`
+	PublicHash    uint32                       `json:"public_hash"`
+	PublicHashHex string                       `json:"public_hash_hex"`
+	RuntimeID     uint16                       `json:"runtime_id"`
+	RuntimeIDHex  string                       `json:"runtime_id_hex"`
+	Name          *string                      `json:"name"`
+	Annotation    string                       `json:"annotation,omitempty"`
+	UsageCount    int                          `json:"usage_count"`
+	Usages        []investment.UnlockFlagUsage `json:"usages,omitempty"`
 }
 
 type characterUnlockFlagView struct {
-	SourceSlot    int     `json:"source_slot"`
-	PublicHash    uint32  `json:"public_hash"`
-	PublicHashHex string  `json:"public_hash_hex"`
-	RuntimeID     uint16  `json:"runtime_id"`
-	RuntimeIDHex  string  `json:"runtime_id_hex"`
-	Name          *string `json:"name"`
-	Annotation    string  `json:"annotation,omitempty"`
-	Effective     uint8   `json:"effective_value"`
-	HasOverride   bool    `json:"has_override"`
-	Override      *uint8  `json:"override_value,omitempty"`
+	SourceSlot    int                          `json:"source_slot"`
+	PublicHash    uint32                       `json:"public_hash"`
+	PublicHashHex string                       `json:"public_hash_hex"`
+	RuntimeID     uint16                       `json:"runtime_id"`
+	RuntimeIDHex  string                       `json:"runtime_id_hex"`
+	Name          *string                      `json:"name"`
+	Annotation    string                       `json:"annotation,omitempty"`
+	UsageCount    int                          `json:"usage_count"`
+	Usages        []investment.UnlockFlagUsage `json:"usages,omitempty"`
+	Effective     uint8                        `json:"effective_value"`
+	HasOverride   bool                         `json:"has_override"`
+	Override      *uint8                       `json:"override_value,omitempty"`
 }
 
 type questProgressionRequest struct {
@@ -300,6 +304,7 @@ func (s *Server) handleUnlockFlags(w http.ResponseWriter, r *http.Request) {
 		"scope":           "selected_character",
 		"count":           len(views),
 		"total_count":     investment.UnlockFlagCount,
+		"named_count":     investment.NamedDefinitionCount(),
 		"source":          unlockFlagSourceResponse(),
 		"value_semantics": unlockFlagValueSemanticsResponse(),
 		"flags":           views,
@@ -365,6 +370,7 @@ func (s *Server) handleGetCharacterUnlockFlags(w http.ResponseWriter, r *http.Re
 		"account_id":              character.AccountID,
 		"count":                   len(views),
 		"total_count":             investment.UnlockFlagCount,
+		"named_count":             investment.NamedDefinitionCount(),
 		"explicit_override_count": len(overrides),
 		"progression_key":         investment.UnlockFlagProgressionKey,
 		"applies_on":              "next selected-character inventory projection (normally character select or relog)",
@@ -507,6 +513,10 @@ func unlockFlagDefinitionsForRequest(r *http.Request) ([]investment.UnlockFlagDe
 		runtimeID = &value
 	}
 	search := strings.ToLower(strings.TrimSpace(query.Get("q")))
+	usedOnly, err := queryBool(r, "used_only")
+	if err != nil {
+		return nil, err
+	}
 	filtered := make([]investment.UnlockFlagDefinition, 0, len(definitions))
 	for _, definition := range definitions {
 		if sourceSlot != nil && definition.SourceSlot != *sourceSlot {
@@ -518,7 +528,10 @@ func unlockFlagDefinitionsForRequest(r *http.Request) ([]investment.UnlockFlagDe
 		if runtimeID != nil && definition.RuntimeID != *runtimeID {
 			continue
 		}
-		if search != "" && !strings.Contains(strings.ToLower(definition.Annotation), search) &&
+		if usedOnly && len(definition.Usages) == 0 {
+			continue
+		}
+		if search != "" && !unlockFlagDefinitionMatchesSearch(definition, search) &&
 			!strings.Contains(strconv.Itoa(definition.SourceSlot), search) &&
 			!strings.Contains(fmt.Sprintf("0x%08x", definition.PublicHash), search) &&
 			!strings.Contains(fmt.Sprintf("0x%04x", definition.RuntimeID), search) {
@@ -527,6 +540,21 @@ func unlockFlagDefinitionsForRequest(r *http.Request) ([]investment.UnlockFlagDe
 		filtered = append(filtered, definition)
 	}
 	return filtered, nil
+}
+
+func unlockFlagDefinitionMatchesSearch(definition investment.UnlockFlagDefinition, search string) bool {
+	if strings.Contains(strings.ToLower(definition.Name), search) ||
+		strings.Contains(strings.ToLower(definition.Annotation), search) {
+		return true
+	}
+	for _, usage := range definition.Usages {
+		if strings.Contains(strings.ToLower(usage.Kind), search) ||
+			strings.Contains(strings.ToLower(usage.Description), search) ||
+			strings.Contains(strings.ToLower(usage.Evidence), search) {
+			return true
+		}
+	}
+	return false
 }
 
 func resolveUnlockFlagDefinition(req characterUnlockFlagRequest) (investment.UnlockFlagDefinition, error) {
@@ -567,14 +595,21 @@ func resolveUnlockFlagDefinition(req characterUnlockFlagRequest) (investment.Unl
 }
 
 func unlockFlagDefinitionResponse(definition investment.UnlockFlagDefinition) unlockFlagDefinitionView {
-	return unlockFlagDefinitionView{
+	view := unlockFlagDefinitionView{
 		SourceSlot:    definition.SourceSlot,
 		PublicHash:    definition.PublicHash,
 		PublicHashHex: fmt.Sprintf("0x%08x", definition.PublicHash),
 		RuntimeID:     definition.RuntimeID,
 		RuntimeIDHex:  fmt.Sprintf("0x%04x", definition.RuntimeID),
 		Annotation:    definition.Annotation,
+		UsageCount:    len(definition.Usages),
+		Usages:        definition.Usages,
 	}
+	if definition.Name != "" {
+		name := definition.Name
+		view.Name = &name
+	}
+	return view
 }
 
 func characterUnlockFlagResponse(definition investment.UnlockFlagDefinition, effective uint8) characterUnlockFlagView {
@@ -587,6 +622,8 @@ func characterUnlockFlagResponse(definition investment.UnlockFlagDefinition, eff
 		RuntimeIDHex:  view.RuntimeIDHex,
 		Name:          view.Name,
 		Annotation:    view.Annotation,
+		UsageCount:    view.UsageCount,
+		Usages:        view.Usages,
 		Effective:     effective,
 	}
 }
@@ -604,7 +641,8 @@ func unlockFlagSourceResponse() map[string]any {
 		"normalized_registry_sha256": investment.UnlockFlagRegistrySHA256,
 		"package_fields":             []string{"source_slot (record index)", "public_hash", "runtime_id"},
 		"package_has_names":          false,
-		"annotation_note":            "annotations are reverse-engineering joins, not display names stored in this package row",
+		"annotation_note":            "name, annotation, and usages are reverse-engineering joins, not display names stored in this package row",
+		"catalog_note":               "derived names identify known consumers and are not claims that a flag exclusively controls that feature",
 	}
 }
 

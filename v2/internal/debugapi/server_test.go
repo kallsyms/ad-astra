@@ -26,6 +26,7 @@ func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
 		Scope          string                     `json:"scope"`
 		Count          int                        `json:"count"`
 		TotalCount     int                        `json:"total_count"`
+		NamedCount     int                        `json:"named_count"`
 		Source         map[string]any             `json:"source"`
 		ValueSemantics map[string]any             `json:"value_semantics"`
 		Flags          []unlockFlagDefinitionView `json:"flags"`
@@ -33,7 +34,8 @@ func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Scope != "selected_character" || got.Count != 1 || got.TotalCount != investment.UnlockFlagCount {
+	if got.Scope != "selected_character" || got.Count != 1 || got.TotalCount != investment.UnlockFlagCount ||
+		got.NamedCount != investment.NamedDefinitionCount() {
 		t.Fatalf("unlock-flag summary = %+v", got)
 	}
 	if got.Source["package"] != investment.UnlockFlagPackageName || got.Source["package_has_names"] != false {
@@ -44,8 +46,30 @@ func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
 	}
 	flag := got.Flags[0]
 	if flag.SourceSlot != 879 || flag.PublicHash != 0x7fce2e45 || flag.PublicHashHex != "0x7fce2e45" ||
-		flag.RuntimeID != 0x0ecf || flag.RuntimeIDHex != "0x0ecf" || flag.Annotation == "" {
+		flag.RuntimeID != 0x0ecf || flag.RuntimeIDHex != "0x0ecf" || flag.Annotation == "" ||
+		flag.Name == nil || !strings.Contains(*flag.Name, "The Dreadnaught") ||
+		flag.UsageCount != len(flag.Usages) || flag.UsageCount == 0 {
 		t.Fatalf("unlock flag = %+v", flag)
+	}
+}
+
+func TestDebugAPIUnlockFlagsFiltersDerivedConsumers(t *testing.T) {
+	server := &Server{}
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/unlock_flags?used_only=true&q=regicide", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got struct {
+		Count int                        `json:"count"`
+		Flags []unlockFlagDefinitionView `json:"flags"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Count != 3 || len(got.Flags) != 3 || got.Flags[0].SourceSlot != 469 ||
+		got.Flags[1].SourceSlot != 470 || got.Flags[2].SourceSlot != 935 {
+		t.Fatalf("Regicide unlock flags = %+v", got)
 	}
 }
 
@@ -99,7 +123,8 @@ func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
 		t.Fatalf("character unlock flags = %+v", got)
 	}
 	flag := got.Flags[0]
-	if flag.SourceSlot != 70 || flag.Effective != 5 || !flag.HasOverride || flag.Override == nil || *flag.Override != 5 {
+	if flag.SourceSlot != 70 || flag.Effective != 5 || !flag.HasOverride || flag.Override == nil || *flag.Override != 5 ||
+		flag.Name == nil || !strings.Contains(*flag.Name, "Meridian Bay, Mars") || flag.UsageCount == 0 {
 		t.Fatalf("character unlock flag = %+v", flag)
 	}
 	if got.ValueSemantics["boolean_coercion"] != false {

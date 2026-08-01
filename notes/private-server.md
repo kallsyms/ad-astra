@@ -99,9 +99,14 @@ Current v2 debug HTTP endpoints:
   `ps3_investment_globals_012f_4`. Each result includes the source slot/record
   index, public hash, and runtime ID in numeric and hex forms. The endpoint
   reports package/tag/reference/SHA provenance and explicitly reports that the
-  source table has no names. Known Venus/Reef, Mars, and Dreadnaught labels are
-  RE annotations, not package display strings. Exact `source_slot`,
-  `public_hash`, and `runtime_id` query filters plus a `q` search are supported.
+  source table has no names. Evidence-qualified `name`, `usage_count`, and
+  structured `usages` fields are derived from active Director expressions,
+  node requirements, and public-manifest consumers; they mean "used by," not
+  "exclusively controls." Live Venus/Reef, Mars, and Dreadnaught conclusions
+  remain separate RE annotations. Exact `source_slot`, `public_hash`, and
+  `runtime_id` query filters, `used_only=true`, and a `q` search over names and
+  usage evidence are supported. The generated readable index is
+  `notes/director-unlock-slot-catalog.md`.
 - `GET /debug/character_unlock_flags` and
   `POST /debug/character_unlock_flags`: inspect and mutate per-character
   selected-character unlock statuses. GET returns the effective projected
@@ -121,6 +126,7 @@ Current v2 debug HTTP endpoints:
 
   ```sh
   curl 'http://127.0.0.1:8080/debug/unlock_flags?source_slot=70'
+  curl 'http://127.0.0.1:8080/debug/unlock_flags?used_only=true&q=regicide'
   curl 'http://127.0.0.1:8080/debug/character_unlock_flags?source_slot=70'
   curl -X POST http://127.0.0.1:8080/debug/character_unlock_flags \
     -H 'Content-Type: application/json' \

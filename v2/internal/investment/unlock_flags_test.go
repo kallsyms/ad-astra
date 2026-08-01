@@ -2,6 +2,7 @@ package investment
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -34,6 +35,54 @@ func TestUnlockFlagDefinitionsMatchKnownRows(t *testing.T) {
 		if byRuntime, ok := DefinitionByRuntimeID(test.runtimeID); !ok || byRuntime.SourceSlot != test.sourceSlot {
 			t.Fatalf("runtime ID 0x%04x = %+v, %v", test.runtimeID, byRuntime, ok)
 		}
+	}
+}
+
+func TestUnlockFlagDefinitionsIncludeDerivedConsumerCatalog(t *testing.T) {
+	if got := NamedDefinitionCount(); got != 339 {
+		t.Fatalf("named definition count = %d, want 339", got)
+	}
+	tests := []struct {
+		sourceSlot       int
+		nameContains     string
+		usageKind        string
+		evidenceContains string
+	}{
+		{62, "Ishtar Sink, Venus", "public_director_book_visibility", "DestinyDirectorBookDefinition"},
+		{70, "Meridian Bay, Mars", "active_director_compound_expression", "expression 116"},
+		{469, "Regicide", "active_director_node_requirement", "node 0x010e"},
+		{879, "The Dreadnaught", "active_director_node_requirement", "node 0x0110"},
+	}
+	for _, test := range tests {
+		definition, ok := DefinitionBySourceSlot(test.sourceSlot)
+		if !ok {
+			t.Fatalf("source slot %d missing", test.sourceSlot)
+		}
+		if !strings.Contains(definition.Name, test.nameContains) {
+			t.Fatalf("source slot %d name = %q", test.sourceSlot, definition.Name)
+		}
+		found := false
+		for _, usage := range definition.Usages {
+			if usage.Kind == test.usageKind && strings.Contains(usage.Evidence, test.evidenceContains) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("source slot %d usages = %+v", test.sourceSlot, definition.Usages)
+		}
+	}
+}
+
+func TestUnlockFlagDefinitionResultsDoNotExposeCatalogSlices(t *testing.T) {
+	definition, ok := DefinitionBySourceSlot(70)
+	if !ok || len(definition.Usages) == 0 {
+		t.Fatalf("source slot 70 = %+v, %v", definition, ok)
+	}
+	definition.Usages[0].Description = "mutated"
+	again, _ := DefinitionBySourceSlot(70)
+	if again.Usages[0].Description == "mutated" {
+		t.Fatal("DefinitionBySourceSlot exposed the registry usage slice")
 	}
 }
 

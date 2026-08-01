@@ -13,6 +13,7 @@ import (
 
 	"github.com/kallsyms/d1-server/v2/internal/bap"
 	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/investment"
 )
 
 type Dispatcher interface {
@@ -68,7 +69,41 @@ type lastDestinationRequest struct {
 	CharacterID     string `json:"character_id"`
 	Destination     string `json:"destination"`
 	OrbitBackground string `json:"orbit_background"`
+	ProjectionMode  string `json:"projection_mode"`
 	DryRun          bool   `json:"dry_run"`
+}
+
+type characterUnlockFlagRequest struct {
+	Action      string           `json:"action"`
+	CharacterID string           `json:"character_id"`
+	SourceSlot  *int             `json:"source_slot"`
+	PublicHash  debugUint32Param `json:"public_hash"`
+	RuntimeID   debugUint16Param `json:"runtime_id"`
+	Value       *int             `json:"value"`
+	DryRun      bool             `json:"dry_run"`
+}
+
+type unlockFlagDefinitionView struct {
+	SourceSlot    int     `json:"source_slot"`
+	PublicHash    uint32  `json:"public_hash"`
+	PublicHashHex string  `json:"public_hash_hex"`
+	RuntimeID     uint16  `json:"runtime_id"`
+	RuntimeIDHex  string  `json:"runtime_id_hex"`
+	Name          *string `json:"name"`
+	Annotation    string  `json:"annotation,omitempty"`
+}
+
+type characterUnlockFlagView struct {
+	SourceSlot    int     `json:"source_slot"`
+	PublicHash    uint32  `json:"public_hash"`
+	PublicHashHex string  `json:"public_hash_hex"`
+	RuntimeID     uint16  `json:"runtime_id"`
+	RuntimeIDHex  string  `json:"runtime_id_hex"`
+	Name          *string `json:"name"`
+	Annotation    string  `json:"annotation,omitempty"`
+	Effective     uint8   `json:"effective_value"`
+	HasOverride   bool    `json:"has_override"`
+	Override      *uint8  `json:"override_value,omitempty"`
 }
 
 type questProgressionRequest struct {
@@ -195,6 +230,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleItems(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests":
 		s.handleQuests(w, r)
+	case r.Method == http.MethodGet && path == "/debug/unlock_flags":
+		s.handleUnlockFlags(w, r)
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/character_unlock_flags":
+		s.handleCharacterUnlockFlags(w, r)
 	case r.Method == http.MethodPost && path == "/debug/events":
 		s.handleEvent(w, r)
 	case r.Method == http.MethodPost && path == "/debug/cutscene_play":
@@ -245,6 +284,349 @@ func (s *Server) handleItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.writeJSON(w, http.StatusOK, items)
+}
+
+func (s *Server) handleUnlockFlags(w http.ResponseWriter, r *http.Request) {
+	definitions, err := unlockFlagDefinitionsForRequest(r)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	views := make([]unlockFlagDefinitionView, 0, len(definitions))
+	for _, definition := range definitions {
+		views = append(views, unlockFlagDefinitionResponse(definition))
+	}
+	s.writeJSON(w, http.StatusOK, map[string]any{
+		"scope":           "selected_character",
+		"count":           len(views),
+		"total_count":     investment.UnlockFlagCount,
+		"source":          unlockFlagSourceResponse(),
+		"value_semantics": unlockFlagValueSemanticsResponse(),
+		"flags":           views,
+	})
+}
+
+func (s *Server) handleCharacterUnlockFlags(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		s.handleGetCharacterUnlockFlags(w, r)
+		return
+	}
+	s.handleSetCharacterUnlockFlag(w, r)
+}
+
+func (s *Server) handleGetCharacterUnlockFlags(w http.ResponseWriter, r *http.Request) {
+	_, character, err := s.questDebugCharacter(r.Context(), r.URL.Query().Get("character_id"))
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	overrides, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	payload, err := bap.ProjectCharacterInventory(r.Context(), s.Store, character.ID, 0)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	effective, err := bap.CharacterUnlockFlagValues(payload)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	definitions, err := unlockFlagDefinitionsForRequest(r)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	explicitOnly, err := queryBool(r, "explicit_only")
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	views := make([]characterUnlockFlagView, 0, len(definitions))
+	for _, definition := range definitions {
+		override, hasOverride := overrides[definition.SourceSlot]
+		if explicitOnly && !hasOverride {
+			continue
+		}
+		view := characterUnlockFlagResponse(definition, effective[definition.SourceSlot])
+		view.HasOverride = hasOverride
+		if hasOverride {
+			value := override
+			view.Override = &value
+		}
+		views = append(views, view)
+	}
+	s.writeJSON(w, http.StatusOK, map[string]any{
+		"scope":                   "selected_character",
+		"character_id":            character.ID,
+		"account_id":              character.AccountID,
+		"count":                   len(views),
+		"total_count":             investment.UnlockFlagCount,
+		"explicit_override_count": len(overrides),
+		"progression_key":         investment.UnlockFlagProgressionKey,
+		"applies_on":              "next selected-character inventory projection (normally character select or relog)",
+		"source":                  unlockFlagSourceResponse(),
+		"value_semantics":         unlockFlagValueSemanticsResponse(),
+		"flags":                   views,
+	})
+}
+
+func (s *Server) handleSetCharacterUnlockFlag(w http.ResponseWriter, r *http.Request) {
+	var req characterUnlockFlagRequest
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	definition, err := resolveUnlockFlagDefinition(req)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	_, character, err := s.questDebugCharacter(r.Context(), req.CharacterID)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	values, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	previous, hadPrevious := values[definition.SourceSlot]
+	action := strings.ToLower(strings.TrimSpace(req.Action))
+	if action == "" {
+		action = "set"
+	}
+	var current *uint8
+	switch action {
+	case "set":
+		if req.Value == nil {
+			s.writeError(w, http.StatusBadRequest, fmt.Errorf("value is required for action set"))
+			return
+		}
+		value := *req.Value
+		if value < 0 || value > 7 {
+			s.writeError(w, http.StatusBadRequest, fmt.Errorf("value %d exceeds the three-bit range 0..7", value))
+			return
+		}
+		encoded := uint8(value)
+		values[definition.SourceSlot] = encoded
+		current = &encoded
+	case "clear", "delete":
+		if req.Value != nil {
+			s.writeError(w, http.StatusBadRequest, fmt.Errorf("value is not valid for action %s", action))
+			return
+		}
+		delete(values, definition.SourceSlot)
+		action = "clear"
+	default:
+		s.writeError(w, http.StatusBadRequest, fmt.Errorf("unsupported action %q; use set or clear", req.Action))
+		return
+	}
+	encoded, err := investment.EncodeCharacterUnlockFlags(values)
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	var progressionValue any = encoded
+	if len(encoded) == 0 {
+		progressionValue = nil
+	}
+	result := map[string]any{
+		"status":          "dry_run",
+		"dry_run":         req.DryRun,
+		"action":          action,
+		"scope":           "selected_character",
+		"character_id":    character.ID,
+		"account_id":      character.AccountID,
+		"flag":            unlockFlagDefinitionResponse(definition),
+		"has_previous":    hadPrevious,
+		"previous_value":  nil,
+		"value":           current,
+		"progression_key": investment.UnlockFlagProgressionKey,
+		"applies_on":      "next selected-character inventory projection (normally character select or relog)",
+		"value_semantics": unlockFlagValueSemanticsResponse(),
+	}
+	if hadPrevious {
+		result["previous_value"] = previous
+	}
+	if req.DryRun {
+		s.writeJSON(w, http.StatusOK, result)
+		return
+	}
+	updated, err := s.Store.UpdateCharacterProgression(r.Context(), character.ID, map[string]any{
+		investment.UnlockFlagProgressionKey: progressionValue,
+	})
+	if err != nil {
+		s.writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	result["status"] = "persisted"
+	result["character"] = updated
+	slog.Info("debug character unlock flag persisted",
+		"character_id", character.ID,
+		"source_slot", definition.SourceSlot,
+		"action", action,
+		"value", current)
+	s.writeJSON(w, http.StatusAccepted, result)
+}
+
+func unlockFlagDefinitionsForRequest(r *http.Request) ([]investment.UnlockFlagDefinition, error) {
+	definitions := investment.Definitions()
+	query := r.URL.Query()
+	var sourceSlot *int
+	if text := strings.TrimSpace(query.Get("source_slot")); text != "" {
+		parsed, err := parseFlexibleUint(text, 16)
+		if err != nil {
+			return nil, fmt.Errorf("source_slot: %w", err)
+		}
+		value := int(parsed)
+		sourceSlot = &value
+	}
+	var publicHash *uint32
+	if text := strings.TrimSpace(query.Get("public_hash")); text != "" {
+		parsed, err := parseFlexibleUint(text, 32)
+		if err != nil {
+			return nil, fmt.Errorf("public_hash: %w", err)
+		}
+		value := uint32(parsed)
+		publicHash = &value
+	}
+	var runtimeID *uint16
+	if text := strings.TrimSpace(query.Get("runtime_id")); text != "" {
+		parsed, err := parseFlexibleUint(text, 16)
+		if err != nil {
+			return nil, fmt.Errorf("runtime_id: %w", err)
+		}
+		value := uint16(parsed)
+		runtimeID = &value
+	}
+	search := strings.ToLower(strings.TrimSpace(query.Get("q")))
+	filtered := make([]investment.UnlockFlagDefinition, 0, len(definitions))
+	for _, definition := range definitions {
+		if sourceSlot != nil && definition.SourceSlot != *sourceSlot {
+			continue
+		}
+		if publicHash != nil && definition.PublicHash != *publicHash {
+			continue
+		}
+		if runtimeID != nil && definition.RuntimeID != *runtimeID {
+			continue
+		}
+		if search != "" && !strings.Contains(strings.ToLower(definition.Annotation), search) &&
+			!strings.Contains(strconv.Itoa(definition.SourceSlot), search) &&
+			!strings.Contains(fmt.Sprintf("0x%08x", definition.PublicHash), search) &&
+			!strings.Contains(fmt.Sprintf("0x%04x", definition.RuntimeID), search) {
+			continue
+		}
+		filtered = append(filtered, definition)
+	}
+	return filtered, nil
+}
+
+func resolveUnlockFlagDefinition(req characterUnlockFlagRequest) (investment.UnlockFlagDefinition, error) {
+	var resolved *investment.UnlockFlagDefinition
+	merge := func(definition investment.UnlockFlagDefinition, ok bool, selector string) error {
+		if !ok {
+			return fmt.Errorf("no active investment unlock flag matches %s", selector)
+		}
+		if resolved != nil && resolved.SourceSlot != definition.SourceSlot {
+			return fmt.Errorf("unlock-flag selectors resolve to different source slots %d and %d", resolved.SourceSlot, definition.SourceSlot)
+		}
+		copy := definition
+		resolved = &copy
+		return nil
+	}
+	if req.SourceSlot != nil {
+		definition, ok := investment.DefinitionBySourceSlot(*req.SourceSlot)
+		if err := merge(definition, ok, fmt.Sprintf("source_slot %d", *req.SourceSlot)); err != nil {
+			return investment.UnlockFlagDefinition{}, err
+		}
+	}
+	if req.PublicHash.Set {
+		definition, ok := investment.DefinitionByPublicHash(req.PublicHash.Value)
+		if err := merge(definition, ok, fmt.Sprintf("public_hash 0x%08x", req.PublicHash.Value)); err != nil {
+			return investment.UnlockFlagDefinition{}, err
+		}
+	}
+	if req.RuntimeID.Set {
+		definition, ok := investment.DefinitionByRuntimeID(req.RuntimeID.Value)
+		if err := merge(definition, ok, fmt.Sprintf("runtime_id 0x%04x", req.RuntimeID.Value)); err != nil {
+			return investment.UnlockFlagDefinition{}, err
+		}
+	}
+	if resolved == nil {
+		return investment.UnlockFlagDefinition{}, fmt.Errorf("source_slot, public_hash, or runtime_id is required")
+	}
+	return *resolved, nil
+}
+
+func unlockFlagDefinitionResponse(definition investment.UnlockFlagDefinition) unlockFlagDefinitionView {
+	return unlockFlagDefinitionView{
+		SourceSlot:    definition.SourceSlot,
+		PublicHash:    definition.PublicHash,
+		PublicHashHex: fmt.Sprintf("0x%08x", definition.PublicHash),
+		RuntimeID:     definition.RuntimeID,
+		RuntimeIDHex:  fmt.Sprintf("0x%04x", definition.RuntimeID),
+		Annotation:    definition.Annotation,
+	}
+}
+
+func characterUnlockFlagResponse(definition investment.UnlockFlagDefinition, effective uint8) characterUnlockFlagView {
+	view := unlockFlagDefinitionResponse(definition)
+	return characterUnlockFlagView{
+		SourceSlot:    view.SourceSlot,
+		PublicHash:    view.PublicHash,
+		PublicHashHex: view.PublicHashHex,
+		RuntimeID:     view.RuntimeID,
+		RuntimeIDHex:  view.RuntimeIDHex,
+		Name:          view.Name,
+		Annotation:    view.Annotation,
+		Effective:     effective,
+	}
+}
+
+func unlockFlagSourceResponse() map[string]any {
+	return map[string]any{
+		"package":                    investment.UnlockFlagPackageName,
+		"tag":                        fmt.Sprintf("0x%08x", investment.UnlockFlagTag),
+		"reference":                  fmt.Sprintf("0x%08x", investment.UnlockFlagReference),
+		"selected_array_offset":      fmt.Sprintf("0x%x", investment.UnlockFlagTableOffset),
+		"record_width":               investment.UnlockFlagRecordWidth,
+		"record_count":               investment.UnlockFlagCount,
+		"wire_capacity":              investment.UnlockFlagCapacity,
+		"source_row_sha256":          investment.UnlockFlagRowSHA256,
+		"normalized_registry_sha256": investment.UnlockFlagRegistrySHA256,
+		"package_fields":             []string{"source_slot (record index)", "public_hash", "runtime_id"},
+		"package_has_names":          false,
+		"annotation_note":            "annotations are reverse-engineering joins, not display names stored in this package row",
+	}
+}
+
+func unlockFlagValueSemanticsResponse() map[string]any {
+	return map[string]any{
+		"encoding":         "raw_selected_character_three_bit_status",
+		"minimum":          0,
+		"maximum":          7,
+		"boolean_coercion": false,
+	}
+}
+
+func queryBool(r *http.Request, name string) (bool, error) {
+	text := strings.TrimSpace(r.URL.Query().Get(name))
+	if text == "" {
+		return false, nil
+	}
+	value, err := strconv.ParseBool(text)
+	if err != nil {
+		return false, fmt.Errorf("%s: %w", name, err)
+	}
+	return value, nil
 }
 
 type questDebugDefinition struct {
@@ -1793,13 +2175,17 @@ func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	liveProven := lastDestinationLiveVerified(destination)
+	orbitProven := lastDestinationLiveVerified(destination, patch["destination_projection_mode"])
+	unlockProven := lastDestinationUnlockVerified(destination, patch["destination_projection_mode"])
+	projection := lastDestinationProjection(destination, patch["destination_projection_mode"])
 	result := map[string]any{
-		"status":                       "dry_run",
-		"dry_run":                      req.DryRun,
-		"character_id":                 character.ID,
-		"destination":                  destination,
-		"live_orbit_background_proven": liveProven,
+		"status":                         "dry_run",
+		"dry_run":                        req.DryRun,
+		"character_id":                   character.ID,
+		"destination":                    destination,
+		"projection_mode":                patch["destination_projection_mode"],
+		"live_orbit_background_proven":   orbitProven,
+		"live_destination_unlock_proven": unlockProven,
 		"state_mutations": []any{map[string]any{
 			"action":       "update_character_progression",
 			"character_id": character.ID,
@@ -1807,7 +2193,7 @@ func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 		}},
 		"packets":        []any{},
 		"evidence":       lastDestinationEvidence(),
-		"projection":     lastDestinationProjection(destination),
+		"projection":     projection,
 		"required_state": lastDestinationRequiredState(),
 		"reason":         lastDestinationReason(destination),
 	}
@@ -1823,7 +2209,8 @@ func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	if liveProven {
+	liveVerified, _ := projection["live_verified"].(bool)
+	if liveVerified {
 		result["status"] = "persisted_projected_live_verified"
 	} else {
 		result["status"] = "persisted_unverified_live_effect"
@@ -1831,7 +2218,8 @@ func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {
 	result["character"] = updated
 	slog.Info("debug last_destination persisted",
 		"character_id", character.ID,
-		"destination", destination)
+		"destination", destination,
+		"projection_mode", patch["destination_projection_mode"])
 	s.writeJSON(w, http.StatusAccepted, result)
 }
 
@@ -1858,6 +2246,17 @@ func (s *Server) prepareLastDestination(ctx context.Context, req lastDestination
 		"orbit_background":           destination,
 		"last_destination_debug_set": true,
 	}
+	if destination != "moon" && destination != "reef" {
+		patch["destination_projection_mode"] = nil
+		return character, destination, patch, nil
+	}
+	if strings.TrimSpace(req.ProjectionMode) != "" {
+		mode, err := bap.NormalizeDestinationProjectionMode(req.ProjectionMode)
+		if err != nil {
+			return db.Character{}, "", nil, err
+		}
+		patch["destination_projection_mode"] = mode
+	}
 	return character, destination, patch, nil
 }
 
@@ -1882,39 +2281,227 @@ func normalizeDestinationName(value string) string {
 func lastDestinationEvidence() []string {
 	return []string{
 		"captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl frame_order=153: Moon-unlocked selected-character inventory fixture",
+		"captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl frame_order=152: post-Dark-Beyond World's Grave selected-character inventory fixture",
+		"captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl frame_order=10848: same-character snapshot later replayed as Reef-positive; do not use it as a negative control",
+		"captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl frame_order=152: clean same-character Reef-unlocked login fixture",
 		"notes/v2-debug-api-tower-items-spawns-deliverables.md: full Moon selected-inventory replacement is the positive control; Moon items-only and summary-only probes were negative",
 		".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/: live v2 relog projected the Moon fixture and showed the Moon orbit backdrop",
+		".d1/runlogs/worldsgrave-20260626-live2/: synthetic 0x98c3 replacement without full post-Dark-Beyond state left Moon absent on the Director",
+		"captures/rpcs3/destinations/20260731-reef-unlock/: selected-character packed entry 57 is live-proven sufficient and necessary for the Venus/Reef Director gate on the Tower/20260731 layout",
+		"captures/rpcs3/destinations/20260731-reef-unlock/: packed entry 65 is live-proven sufficient and necessary for Mars; the historical 0..667 prefix-at-7 test leaves the Dreadnaught absent",
+		"captures/rpcs3/destinations/20260731-reef-unlock/corrected-source-slot-879-dreadnaught-negative.png: corrected source slot 879 at 7 leaves the Director at Earth+Tower",
+		"captures/rpcs3/destinations/20260731-reef-unlock/corrected-taken-king-campaign-slots-dreadnaught-negative.png: corrected source slots 469,470,871..880 at 7 still leave the Director at Earth+Tower",
+		"EBOOT.1.24.elf Ghidra analysis: Director rendering consumes a live top-level node list, simple requirements, and compound child expressions before hiding empty nodes with bit 0x8000",
 	}
 }
 
 func lastDestinationRequiredState() []string {
 	return []string{
 		"coherent init-time selected-character inventory 0x7b snapshot",
-		"0xeb4b8439 selected-character body consistent with target destination/backdrop",
-		"matching destination/progression runtime item rows and selected references",
-		"live relog verification that the projected selected-inventory snapshot changes orbit background",
+		"destination-specific gate state: an exact quest runtime/reference pair is sufficient for proven Moon and Venus gates, but not for Reef",
+		"for Venus/Reef, selected-character packed 3-bit entry 57: value 3 is locked and value 7 is exposed; on 20416-byte bodies it starts at body bit 0x1c18b",
+		"for Mars, packed entry 65: value 3 is locked and value 7 is exposed; on 20416-byte bodies it starts at body bit 0x1c1a3",
+		"the wire schema reserves 2048 three-bit source slots and active 1.24 map 0x80a5f249 consumes 1628; the old 668-entry test saturated only prefix 0..667",
+		"Dreadnaught source slot 879 alone and all known Taken King campaign direct-requirement slots 469,470,871..880 together are insufficient; compound and/or other Director materialization state is still required",
+		"separate live verification for Director availability and orbit-background presentation",
 	}
 }
 
-func lastDestinationLiveVerified(destination string) bool {
-	return destination == "moon"
+func lastDestinationLiveVerified(destination string, modeValue any) bool {
+	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
+	return destination == "moon" && (mode == "" || mode == bap.DestinationProjectionModeMoonInventory)
 }
 
-func lastDestinationProjection(destination string) map[string]any {
-	if destination != "moon" {
+func lastDestinationUnlockVerified(destination string, modeValue any) bool {
+	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
+	switch destination {
+	case "moon":
+		return mode == "" ||
+			mode == bap.DestinationProjectionModeMoonInventory ||
+			mode == bap.DestinationProjectionModeMoonSelected98C1
+	case "reef":
+		return mode == "" ||
+			mode == bap.DestinationProjectionModeReefInventory ||
+			mode == bap.DestinationProjectionModeReefPreUnlock ||
+			mode == bap.DestinationProjectionModeReefWithoutLateQuest ||
+			mode == bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry57 ||
+			mode == bap.DestinationProjectionModeReefTowerSelectedEntry57 ||
+			mode == bap.DestinationProjectionModeReefRevertSelectedEntry65 ||
+			mode == bap.DestinationProjectionModeReefTowerSelectedAllEntries7
+	default:
+		return false
+	}
+}
+
+func lastDestinationProjection(destination string, modeValue any) map[string]any {
+	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
+	if destination == "reef" {
+		if mode == "" {
+			mode = bap.DestinationProjectionModeReefInventory
+		}
+		baseFixture := bap.ResourceFixtureReefUnlockedInventory
+		sourceFixture := bap.ResourceFixtureReefUnlockedInventory
+		source := "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
+		frameOrder := 152
+		payloadLen := 30407
+		result := "projection mode has not been individually live-verified"
+		evidencePath := ""
+		liveVerified := false
+		switch mode {
+		case bap.DestinationProjectionModeReefInventory:
+			result = "Reef exposed and selectable"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/full-reef-snapshot-director.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefPreUnlock:
+			baseFixture = bap.ResourceFixtureReefPreUnlockInventory
+			sourceFixture = bap.ResourceFixtureReefPreUnlockInventory
+			source = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
+			frameOrder = 10848
+			payloadLen = 31868
+			result = "Reef exposed and selectable; despite its historical name, this is not a negative pre-unlock control"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/replayed-20260730-snapshot-reef-selectable.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefQuest98E6:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			payloadLen = 23905
+			result = "Reef absent; exact captured 0x98e6 row is not sufficient"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/exact-98e6-only-director.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefQuestBlock:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			payloadLen = 24760
+			result = "Reef absent; captured post-unlock visible quest block is not sufficient"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/postunlock-quest-block-only-director.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefWithoutLateQuest:
+			sourceFixture = bap.ResourceFixtureReefPreUnlockInventory
+			source = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
+			frameOrder = 10848
+			result = "Reef exposed and selectable after every visible quest slot 278..284 was reverted to pre-unlock state"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-snapshot-preunlock-quest-block-director.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry57:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			payloadLen = 30407
+			result = "Reef exposed and selectable after entry 57 alone is added to the all-reference negative control"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-plus-reef-refs-selected-entry-57-reef-selectable.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedEntry57:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			payloadLen = 23905
+			result = "Tower, Venus, and Reef exposed; only packed entry 57 differs from the Tower snapshot"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-57-reef-selectable.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefRevertSelectedEntry57:
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			result = "Reef and Venus absent after only packed entry 57 is reverted to the Tower value"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-full-revert-selected-entry-57-negative.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedEntry65:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			payloadLen = 23905
+			result = "Mars revealed and Meridian Bay selectable; only packed entry 65 differs from Tower"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-65-mars-selectable.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefRevertSelectedEntry65:
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			result = "Mars absent after only packed entry 65 is reverted to Tower; Venus, Reef, Moon, Earth, Tower, and Vanguard remain"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/reef-full-revert-selected-entry-65-mars-negative.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedAllEntries7:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+			frameOrder = 152
+			payloadLen = 23905
+			result = "Historical packed prefix 0..667 set to 7; Venus and Mars reveal, but the Dreadnaught remains absent"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-all-668-entries-7-director-no-dreadnaught.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedAll2048Entries7:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+			frameOrder = 152
+			payloadLen = 23905
+			result = "Unsafe diagnostic: login accepted all 2,048 schema-capacity slots at 7, replayed the intro cinematic, then rejected the activity with Urchin; no usable Director verdict"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-all-2048-entries-7-activity-rejected-urchin.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedDreadnaughtEntry879:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+			frameOrder = 152
+			payloadLen = 23905
+			result = "Dreadnaught absent; corrected source slot 879 at 7 (historical diagnostic entry 874, body bit 0x1cb1e) leaves the Director at Earth+Tower"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/corrected-source-slot-879-dreadnaught-negative.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerSelectedTakenKingCampaign7:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			sourceFixture = bap.DefaultCharacterInventoryFixtureName
+			source = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+			frameOrder = 152
+			payloadLen = 23905
+			result = "Dreadnaught absent; corrected Taken King campaign source slots 469,470,871..880 at 7 leave the Director at Earth+Tower"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/corrected-taken-king-campaign-slots-dreadnaught-negative.png"
+			liveVerified = true
+		case bap.DestinationProjectionModeReefTowerAddRefsSelectedEntries5859:
+			baseFixture = bap.DefaultCharacterInventoryFixtureName
+			result = "Reef absent when entries 58 and 59 are retained but entry 57 is withheld"
+			evidencePath = "captures/rpcs3/destinations/20260731-reef-unlock/tower-plus-reef-refs-selected-entries-58-59-reef-negative.png"
+			liveVerified = true
+		}
+		unlockVerified := lastDestinationUnlockVerified(destination, mode)
 		return map[string]any{
-			"applies_on": "next character inventory projection",
-			"status":     "unverified_destination",
+			"applies_on":                 "next character inventory projection",
+			"mode":                       mode,
+			"fixture":                    bap.ResourceFixtureReefUnlockedInventory,
+			"base_fixture":               baseFixture,
+			"source_fixture":             sourceFixture,
+			"source":                     source,
+			"frame_order":                frameOrder,
+			"payload_len":                payloadLen,
+			"live_verified":              liveVerified,
+			"live_orbit_background":      false,
+			"live_destination_unlock":    unlockVerified,
+			"result":                     result,
+			"evidence_path":              evidencePath,
+			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
 		}
 	}
+	if destination != "moon" {
+		return map[string]any{
+			"applies_on":                 "next character inventory projection",
+			"status":                     "unverified_destination",
+			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
+		}
+	}
+	if mode == "" {
+		mode = bap.DestinationProjectionModeMoonInventory
+	}
+	fixture := bap.ResourceFixtureMoonUnlockedInventory
+	source := "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
+	frameOrder := 153
+	payloadLen := 28184
+	runDir := ".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/"
+	if mode == bap.DestinationProjectionModeMoonWorldsGrave {
+		fixture = bap.ResourceFixtureMoonWorldsGraveInventory
+		source = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
+		frameOrder = 152
+		payloadLen = 27329
+		runDir = ""
+	}
 	return map[string]any{
-		"applies_on":    "next character inventory projection",
-		"fixture":       bap.ResourceFixtureMoonUnlockedInventory,
-		"source":        "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl",
-		"frame_order":   153,
-		"payload_len":   28184,
-		"live_verified": true,
-		"run_dir":       ".d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/",
+		"applies_on":                 "next character inventory projection",
+		"mode":                       mode,
+		"fixture":                    fixture,
+		"source":                     source,
+		"frame_order":                frameOrder,
+		"payload_len":                payloadLen,
+		"live_verified":              lastDestinationLiveVerified(destination, mode) || lastDestinationUnlockVerified(destination, mode),
+		"live_orbit_background":      lastDestinationLiveVerified(destination, mode),
+		"live_destination_unlock":    lastDestinationUnlockVerified(destination, mode),
+		"run_dir":                    runDir,
+		"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
 	}
 }
 
@@ -1922,6 +2509,10 @@ func lastDestinationReason(destination string) string {
 	if destination == "moon" {
 		return "the persisted Moon destination is consumed during the next selected-character inventory projection; " +
 			"v2 sends the coherent Moon-unlocked selected-inventory 0x7b snapshot, which is live-verified to repaint orbit"
+	}
+	if destination == "reef" {
+		return "Reef and Venus availability are controlled by selected-character packed 3-bit entry 57 (3=locked, 7=exposed on the tested snapshots); " +
+			"Mars is independently controlled by entry 65 with the same values; corrected Dreadnaught source slot 879 alone and all known Taken King campaign direct-requirement slots together are insufficient"
 	}
 	return "only Moon has a live-verified selected-inventory projection; this destination is persisted for future projection work"
 }

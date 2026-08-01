@@ -94,6 +94,41 @@ Current reference inputs:
 
 Current v2 debug HTTP endpoints:
 
+- `GET /debug/unlock_flags`: lists the 1,628 selected-character unlock-flag
+  definitions from active investment row `0x80a5f249` in
+  `ps3_investment_globals_012f_4`. Each result includes the source slot/record
+  index, public hash, and runtime ID in numeric and hex forms. The endpoint
+  reports package/tag/reference/SHA provenance and explicitly reports that the
+  source table has no names. Known Venus/Reef, Mars, and Dreadnaught labels are
+  RE annotations, not package display strings. Exact `source_slot`,
+  `public_hash`, and `runtime_id` query filters plus a `q` search are supported.
+- `GET /debug/character_unlock_flags` and
+  `POST /debug/character_unlock_flags`: inspect and mutate per-character
+  selected-character unlock statuses. GET returns the effective projected
+  three-bit value plus whether a persistent override exists for each row; use
+  `character_id`, the same exact ID filters as the registry endpoint, and
+  `explicit_only=true` as needed. POST selects one canonical row by any
+  consistent combination of `source_slot`, `public_hash`, or `runtime_id` and
+  requires the raw integer `value` in the inclusive range `0..7`. It does not
+  accept or coerce a Boolean `enabled` value: all three serialized bits remain
+  directly controllable for RE work.
+  `action:"clear"` removes the override and restores the underlying captured
+  fixture/destination projection value. Overrides live under
+  `progression_json.unlock_flags` and are applied last to either known full
+  selected-character body layout. They take effect on the next selected-
+  character inventory projection, normally character select or relog; this
+  endpoint does not synthesize an immediate live BAP push.
+
+  ```sh
+  curl 'http://127.0.0.1:8080/debug/unlock_flags?source_slot=70'
+  curl 'http://127.0.0.1:8080/debug/character_unlock_flags?source_slot=70'
+  curl -X POST http://127.0.0.1:8080/debug/character_unlock_flags \
+    -H 'Content-Type: application/json' \
+    -d '{"source_slot":70,"value":5}'
+  curl -X POST http://127.0.0.1:8080/debug/character_unlock_flags \
+    -H 'Content-Type: application/json' \
+    -d '{"action":"clear","source_slot":70}'
+  ```
 - `POST /debug/item_received`: live-verified item grant/feed path. It supports
   dry-run, persistent DB item creation, selected-reference persistence,
   deterministic runtime-key generation, and an opt-in `item_received_bundle`
@@ -226,7 +261,156 @@ Current v2 debug HTTP endpoints:
   `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl` frame
   `153`. The 2026-06-20 scalar-only relog stayed on the Earth backdrop, but the
   later Moon-projection relog sent payload len `28184` and rendered the Moon
-  orbit backdrop. Other destinations remain persisted but not live-projected.
+  orbit backdrop. A 2026-06-25 clean hardware login/select-Titan bootstrap with
+  Moon-unlocked state contained no `0x2a/0x2b` Director exchange, but that
+  capture likely did not open the Director, so it only rules out an eager
+  login/select fetch. Live RPCS3 bisection on 2026-06-26 then pinned the
+  Director Moon unlock to the coherent selected-character `0x98c1` /
+  `The Dark Beyond` quest-progress pair: a `0x0eb6ac38` runtime row keyed by
+  `0x60000019d5b18597` plus the matching `0xeb4b8439` selected-reference slot
+  `280`. Mode `moon_selected_98c1` unlocked the active Moon node
+  (`OCEAN OF STORMS, MOON` tooltip) while the negative control
+  `moon_selected_destrows` projected `0x87e*`, `0x8dbe`, and `0x8dc9` rows/refs
+  but left the Moon node locked/absent. Treat standalone Director fixtures,
+  scalar `last_destination` writes, and the earlier destination-looking support
+  rows as insufficient for map unlocks. The narrow `0x98c1` unlock does not
+  repaint the orbit backdrop, so keep backdrop and Director availability as
+  separate debug effects. The clean 2026-06-26 post-`The Dark Beyond` hardware
+  Director-open capture `captures/ps3/traffic/20260626-112811` contains no
+  `0x2a/0x2b` packets at all; its selected-character init instead replaces the
+  previous Moon slot `0x98c1` / `The Dark Beyond` with `0x98c3` / `The World's
+  Grave` at the same high selected-ref bit (`0xc775`) plus matching runtime key
+  `0x60000019d60feaba`. A narrow synthetic v2 projection that rewrote only the
+  proven `0x98c1` selected reference into `0x98c3` was a live negative: the
+  selected-character init reached the client, but the Moon node remained
+  absent. v2 now has a separate full post-Dark-Beyond fixture mode
+  `moon_worldsgrave_inventory` / `worlds_grave`, backed by
+  `captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl`. A
+  2026-06-26 live retry with that full fixture sent selected-character
+  `0x007b context=2 payload_len=27500`; the client exposed the Moon destination
+  and the Moon detail map showed both `PATROL THE MOON` and a quest/mission LZ.
+  Screenshot evidence:
+  `captures/rpcs3/destinations/20260626-worldsgrave/moon-lz-confirmed.png`.
+  This proves the full captured World's Grave selected-character state, not a
+  minimal quest-only row, because the earlier synthetic `0x98c3` row rewrite was
+  negative. A follow-up selected-inventory bisection narrowed the additional
+  full-Director/LZ requirement to a coherent pair of opaque runtime rows in the
+  same selected-character snapshot: selected slot `46` points to runtime key
+  `0x60000019d616da15` with `root.3=0x8158` and meta `(1,1,0)`, and selected
+  slot `67` points to `0x60000019d616e836` with `root.3=0x8150` and meta
+  `(1,3,0)`. Projecting both rows (`moon_worldsgrave_revert_other_add_81xx`)
+  restored the full Director/Tower/Moon-LZ state; projecting either `0x8150` or
+  `0x8158` alone left the Moon detail map blank of LZ/activity icons, and the
+  nearby `0x954e`/`0x9558` pair was also negative. `item_kind_catalog.py` does
+  not resolve `0x8150`/`0x8158` to public hashes or investment rows; treat them
+  as opaque selected-character destination/progression state until the static
+  package/runtime table story is understood. Bisection screenshots are under
+  `captures/rpcs3/destinations/20260626-worldsgrave-bisect/`. A 2026-06-26 live
+  pre-login `/debug/quests` test then
+  proved the same quest/ref model for Venus: adding `A Stranger's Call`
+  (`public_hash=0x077b61aa`, active raw kind `0x98dc`, selected slot `280`,
+  tail selector `0x1d8b`) to `titan-light8` produced a Venus orbit card and an
+  active Venus node on the Solar System Director map. A follow-up Regicide
+  quest-only probe (`public_hash=0x3b110443`, active raw kind `0x980e`, selected
+  slot `280`) made the quest show correctly in the client but did not unlock any
+  additional Director destinations; do not generalize destination availability
+  from quest presence alone. Screenshot evidence lives under
+  `.d1/runlogs/venus-stranger-call-20260626-094722/`; the Regicide run was
+  `.d1/runlogs/regicide-director-20260626/`. A 2026-07-26 combined follow-up
+  projected seven late/finale active quest rows before login: Chamber of Night
+  (`0x98c5`), Eye of a Gate Lord (`0x98e0`), The Black Garden (`0x98e6`),
+  The Wakening (`0x98af`), Queen's Ransom (`0x98d8`, used for the House of
+  Wolves/Skolas campaign finale), King's Fall (`0x9864`, used as the Oryx quest
+  proxy), and Regicide (`0x980e`). All seven matching runtime keys appeared in
+  the selected-character init, but the Director remained exactly Earth+Tower:
+  `captures/rpcs3/destinations/20260726-terminal-quest-probe/baseline-director.png`
+  versus
+  `captures/rpcs3/destinations/20260726-terminal-quest-probe/combined-terminal-steps-director.png`.
+  This confirms that arbitrary late/completed-looking quest-step presence is
+  not a universal destination-unlock switch. The current model is narrower:
+  the client derives availability from specific gate rows plus whatever
+  coherent supporting progression rows those gates require. `The Dark Beyond`
+  and `A Stranger's Call` are proven gate examples; later rows cannot be
+  substituted for them, and full post-Dark-Beyond Moon LZ state additionally
+  needs the opaque `0x8150`/`0x8158` pair.
+  The Reef is an explicit counterexample to treating the visible active quest
+  rows as the persisted map gate. In
+  `captures/ps3/traffic/20260730-222358`, the user's annotated unlock moment
+  coincides with a Fruit-of-the-Garden progression transition from raw kind
+  `0x98e1` (public hash `0x7f355fc4`) to `0x98e2` (public hash
+  `0x46a22716`), and the character first entered the Reef about a minute later.
+  The next clean login in `captures/ps3/traffic/20260731-002503` persisted a
+  Reef-unlocked selected-character snapshot whose visible late quest was
+  `0x98e6` / The Black Garden. Four live projections bracket the mechanism:
+  the full clean snapshot exposed a selectable Reef; the exact captured
+  `0x98e6` row alone and the full captured post-unlock quest block at selected
+  slots `278..284` both left the Tower baseline at Earth+Tower; and the clean
+  Reef snapshot still exposed and opened the Reef after all seven slots and
+  their runtime rows were replaced with the same character's earlier quest
+  block. The selected-account `0xb5df2907` child is byte-identical before and
+  after (`SHA-256
+  4db2ca4c0759bc8a22fd19ecfbed20f75ce6d4b77dcd7800be424c0f7d42f98f`).
+  Live bit-level bisection isolates the durable Director gate in the
+  selected-character child `0xeb4b8439/0x200000000ef35ec8`. The historically
+  named diagnostic entry `57` is actual source slot `62`; it is `011` (`3`) in
+  Tower/Moon snapshots and `111` (`7`) in Venus and both Reef-positive
+  snapshots. In the 20,416-byte layout it starts at body bit `0x1c18b` (byte
+  `0x3831`, MSB-first mask `0x10`). Changing only that bit on the untouched
+  Tower snapshot exposed selectable Tower, Venus, and Reef; reverting it on
+  the complete 2026-07-31 Reef snapshot removed Venus and Reef while Tower,
+  Moon, Mars, Vanguard, quest rows, and all other captured state remained.
+  This proves sufficiency and necessity on the tested layout. The 20,338-byte
+  Venus/2026-07-30 layout shifts the same packed sequence 78 bytes earlier,
+  placing source slot `62` at bit `0x1bf1b` (byte `0x37e3`, mask `0x10`);
+  static alignment shows value `7` there too. The historically named
+  `reef_20260730_preunlock` fixture is not a negative control: fresh v2 replay
+  exposed a selectable Reef. Fruit-of-the-Garden progression may be the retail
+  event that updates this field, but timing alone does not prove that write.
+
+  The true source-slot-zero anchors are long-layout bit `0x1c0d1` and
+  short-layout bit `0x1be61`. The old code anchors are 15 bits late and begin
+  at source slot `5`, so old diagnostic entry `N` maps to source slot `N+5`.
+  The selected-character schema reserves exactly `2048` three-bit source slots
+  at the corrected anchor, and the active 1.24 unlock-flag map (`0x80a5f249`,
+  `ps3_investment_globals_012f_4`) consumes source slots `0..1627`. Values
+  after old diagnostic entry `667` are real state: Tower-to-Moon differences
+  include `677,682,685,686,696,703,793`, and Tower-to-Reef differences reach
+  old entry `1501`.
+
+  Mars is independently controlled by old diagnostic entry `65`, actual
+  source slot `70`. In the 20,416-byte layout it begins at body bit `0x1c1a3`
+  (byte `0x3834`, MSB-first mask `0x10`); changing only that bit from `3` to
+  `7` on Tower produces the Mars reveal and a selectable Meridian Bay, while
+  reverting it to `3` removes Mars from the full 2026-07-31 snapshot. Source
+  slot `70` maps through public flag `0xc08af40b` to runtime ID `0x00b9`, which
+  appears in the active Director compound-expression set. This closes the
+  binary Mars path. The older whole-byte `0x3834` banner probe was hitting this
+  same gate, not a separate reveal-only field.
+
+  Static node-table joining maps Activity node `0x0110` / `The Dreadnaught`
+  simple requirement `0x0ecf` to actual source slot `879`, but the debug mode
+  named entry `879` originally changed actual slot `884`. A corrected retry
+  changed actual source slot `879` at bit `0x1cb1e` / old diagnostic entry
+  `874`; the 23,905-byte projection loaded cleanly but the Director remained
+  Earth+Tower. Slot `879` is insufficient by itself. A corrected live retry
+  set all known Taken King campaign direct-requirement source slots
+  `469,470,871..880` to `7`; its 23,905-byte projection also loaded cleanly
+  and left the Director at Earth+Tower. The known direct simple gates are
+  therefore insufficient together. The
+  old-anchor blanket `2048=7` diagnostic also left source slots `0..4`
+  unchanged and overwrote five fields after the real array. Its intro-cinematic
+  and Urchin result is invalid rather than a Director verdict.
+
+  `InitializeDirectorNodeModelCont` applies simple requirements and compound
+  child expressions before omitting nodes marked `0x8000`. A separate optional
+  count-plus-six-short-ID array consulted by `RefreshDirectorMapModel` is not
+  the top-level destination list: live PINE reads found it empty for both the
+  Earth+Tower baseline and the Mars-visible source-slot-70 run. Crucible nodes
+  have no simple requirement rows, so their remaining compound/other
+  materialization path is still unresolved. Durable A/B screenshots are in
+  `captures/rpcs3/destinations/20260731-reef-unlock/`. The reproducible
+  package-table reconstruction method, relative-pointer layouts, and postfix
+  opcode decoding are documented in `notes/director-unlock-tables.md`.
 - `POST /debug/cutscene_play`: explicit unsupported response for standalone
   packet-triggered cutscenes. The Moon fly-in evidence points to
   Director/activity launch state, and packet-only cutscene-time injection has a

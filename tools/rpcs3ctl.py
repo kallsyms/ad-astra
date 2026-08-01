@@ -1246,7 +1246,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     if args.headless:
         cmd.append("--headless")
     elif not args.gui:
-        cmd.append("--nogui")
+        cmd.append("--no-gui")
     if args.fullscreen:
         cmd.append("--fullscreen")
     input_config = args.input_config

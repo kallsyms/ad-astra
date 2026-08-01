@@ -1,0 +1,38 @@
+name: from-charselect-titan-orbit-nogate
+# Timing-only continuation from the character select screen. Assumes Titan is
+# visible in the top character slot.
+
+defaults:
+  timeout: 90
+  screenshot_interval: 1.0
+
+steps:
+  - wait: 1.0
+
+  - stick:
+      stick: left
+      x: 0.85
+      y: -0.45
+      duration: 1.2
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 0.45
+      duration: 0.35
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 0.25
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 60.0
+
+  - screenshot: ../../.d1/runlogs/from-charselect-titan-orbit-nogate-ready.png

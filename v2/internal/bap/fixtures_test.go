@@ -24,6 +24,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 
 	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
+		if strings.HasPrefix(name, "venus-20260728-") {
+			if def.source != venusMissionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, venusMissionFixtureSource)
+			}
+			continue
+		}
 		assertGoldSource(name, def.source)
 	}
 	for _, def := range generatedResponseFixtureDefs {
@@ -33,6 +39,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
+		if name == DirectorFixtureWorldMissionSubtype4 {
+			if def.source != venusMissionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, venusMissionFixtureSource)
+			}
+			continue
+		}
 		assertGoldSource(name, def.source)
 	}
 	assertGoldSource(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource)
@@ -44,9 +56,31 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
-		if name == ResourceFixtureMoonUnlockedInventory {
+		if strings.HasPrefix(name, "moon-unlocked-") {
 			if def.sourcePath != moonUnlockedInventoryFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonUnlockedInventoryFixtureSource)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "moon-worldsgrave-") {
+			if def.sourcePath != moonWorldsGraveInventoryFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonWorldsGraveInventoryFixtureSource)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "venus-20260728-") {
+			if def.sourcePath != venusMissionInventoryFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, venusMissionInventoryFixtureSource)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "reef-20260731-") || strings.HasPrefix(name, "reef-20260730-") {
+			want := reefUnlockedInventoryFixtureSource
+			if strings.HasPrefix(name, "reef-20260730-") {
+				want = reefPreUnlockInventoryFixtureSource
+			}
+			if def.sourcePath != want {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, want)
 			}
 			continue
 		}
@@ -62,6 +96,9 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 	found := make(map[SelectedAccountKind]int)
 	for name, def := range selectedAccountFixtureDefs {
+		if strings.HasPrefix(name, "venus-20260728-") {
+			continue
+		}
 		if def.source != towerSoloGoldFixtureSource {
 			t.Fatalf("%s source = %q, want %q", name, def.source, towerSoloGoldFixtureSource)
 		}
@@ -138,6 +175,73 @@ func TestLoadSelectedAccountBurstFixture(t *testing.T) {
 		if fixture.Responses[i].Context != wantContexts[i] {
 			t.Fatalf("response %d context = %d, want %d", i, fixture.Responses[i].Context, wantContexts[i])
 		}
+	}
+}
+
+func TestLoadVenusMissionSelectedAccountFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		kind       SelectedAccountKind
+		kinds      []SelectedAccountKind
+		lens       []int
+	}{
+		{
+			name:       SAFixtureVenusMissionSetup,
+			frameOrder: 13812,
+			context:    3,
+			kind:       SAJoinRequest,
+			kinds:      []SelectedAccountKind{0x04, 0x05, 0x00, 0x0b},
+			lens:       []int{398, 261, 1536, 7297},
+		},
+		{
+			name:       SAFixtureVenusMissionHeartbeatOne,
+			frameOrder: 13826,
+			context:    5,
+			kind:       SASendClientHeartbeat,
+			kinds:      []SelectedAccountKind{0x01, 0x02, 0x05},
+			lens:       []int{342, 5, 339},
+		},
+		{
+			name:       SAFixtureVenusMissionHeartbeatTwo,
+			frameOrder: 13829,
+			context:    8,
+			kind:       SASendClientHeartbeat,
+			kinds:      []SelectedAccountKind{0x05, 0x01, 0x02, 0x0b, 0x01, 0x02, 0x12},
+			lens:       []int{6736, 342, 5, 26, 342, 5, 62},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture, ok, err := LoadSelectedAccountBurstFixture(tc.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("fixture not loaded")
+			}
+			if fixture.CapturedFrameOrder != tc.frameOrder ||
+				fixture.RequestContext != tc.context ||
+				fixture.RequestKind != tc.kind {
+				t.Fatalf("fixture metadata = %+v", fixture)
+			}
+			if len(fixture.Responses) != len(tc.kinds) {
+				t.Fatalf("response count = %d, want %d", len(fixture.Responses), len(tc.kinds))
+			}
+			for i := range tc.kinds {
+				if fixture.Responses[i].RowKind != tc.kinds[i] || len(fixture.Responses[i].Body) != tc.lens[i] {
+					t.Fatalf("response %d = kind %#x len %d", i, fixture.Responses[i].RowKind, len(fixture.Responses[i].Body))
+				}
+			}
+		})
+	}
+}
+
+func TestVenusMissionUsesRPCS3CompatibleSharedJoinSetup(t *testing.T) {
+	req := SelectedAccountRequest{Kind: SAJoinRequest}
+	if got := selectedAccountVenusFixtureNameForRequest(req, 1); got != SAFixtureTowerSoloSetup {
+		t.Fatalf("Venus join fixture = %q, want shared RPCS3-compatible %q", got, SAFixtureTowerSoloSetup)
 	}
 }
 
@@ -241,6 +345,38 @@ func TestSelectedAccountSetupZeroIdentityRewrite(t *testing.T) {
 		if bytes.Contains(response.Body, capturedIdentity) {
 			t.Fatalf("response %d still contains captured setup identity %x", i, capturedIdentity)
 		}
+	}
+}
+
+func TestSelectedAccountJoinResultMirrorsCompleteLiveSetup(t *testing.T) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Venus selected-account setup fixture not loaded")
+	}
+	livePayload := append([]byte(nil), fixture.CapturedRequestPayload...)
+	// These opaque setup fields are outside the older narrow identity-span
+	// projector but are part of the kind-0x04 join-result request echo.
+	for _, offset := range []int{0x57, 0x6d, 0x72, 0xca} {
+		livePayload[offset] ^= 0x5a
+	}
+	responses := fixture.ResponsesForLiveRequest(livePayload)
+	var joinResult *SelectedAccountResponse
+	for i := range responses {
+		if responses[i].RowKind == 0x04 {
+			joinResult = &responses[i]
+			break
+		}
+	}
+	if joinResult == nil {
+		t.Fatal("Venus setup fixture has no kind-0x04 join result")
+	}
+	wantMirror := livePayload[selectedAccountRequestBodyOffset+4:]
+	if len(joinResult.Body) < len(wantMirror) ||
+		!bytes.Equal(joinResult.Body[:len(wantMirror)], wantMirror) {
+		t.Fatal("kind-0x04 response does not mirror the complete live setup request")
 	}
 }
 
@@ -2117,6 +2253,27 @@ func TestLoadGeneratedResponseFixture(t *testing.T) {
 	}
 }
 
+func TestLoadVenusMissionRosterGeneratedResponseFixture(t *testing.T) {
+	fixture, ok, err := LoadVenusMissionRosterGeneratedResponseFixture()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Venus generated 0x00ce roster fixture not loaded")
+	}
+	if fixture.Name != GeneratedFixtureVenusMissionRoster ||
+		fixture.SourcePath != venusMissionInventoryFixtureSource ||
+		fixture.FrameOrder != 566 ||
+		fixture.Token != 0x00ce ||
+		fixture.Ordinal != 1 ||
+		len(fixture.Payload) != 4177 {
+		t.Fatalf("Venus generated fixture = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:5]); got != "00c800ce18" {
+		t.Fatalf("Venus generated fixture head = %s", got)
+	}
+}
+
 func TestLoadCreateEmptyRosterGeneratedResponseFixture(t *testing.T) {
 	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
 	if err != nil {
@@ -2189,6 +2346,25 @@ func TestLoadDirectorActivityStatusFixture(t *testing.T) {
 	}
 	if len(rewritten) != 181 {
 		t.Fatalf("rewritten director/activity fixture len = %d, want 181", len(rewritten))
+	}
+}
+
+func TestLoadWorldMissionDirectorActivityStatusFixture(t *testing.T) {
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureWorldMissionSubtype4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("world-mission director/activity subtype 4 fixture not loaded")
+	}
+	if fixture.SourcePath != venusMissionFixtureSource ||
+		fixture.FrameOrder != 13785 ||
+		fixture.Subtype != DirectorActivitySubtypeDirectorSelection ||
+		len(fixture.Payload) != 191 {
+		t.Fatalf("world-mission director/activity fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:7]); got != "00c80804108292" {
+		t.Fatalf("world-mission director/activity fixture head = %s", got)
 	}
 }
 

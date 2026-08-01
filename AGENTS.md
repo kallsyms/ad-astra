@@ -59,6 +59,166 @@ The expected emulator setup is the custom RPCS3 build under `.d1/rpcs3-src`
 with the local GDB/PINE fixes; do not silently switch to a stock emulator when
 debugging protocol or RE behavior.
 
+### RPCS3 And V2 Server Quick Loop
+
+For any RPCS3 work, first read `.agents/skills/rpcs3-control/SKILL.md` and use
+`tools/rpcs3ctl.py`. The current local emulator binary should resolve to:
+
+```sh
+python3 tools/rpcs3ctl.py discover
+```
+
+Expected RPCS3 binary:
+`.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off/bin/rpcs3.app/Contents/MacOS/rpcs3`.
+Do not use a stock RPCS3 build for protocol, graphics, GDB, or remote-pad work.
+
+Enable PINE IPC once, then restart RPCS3 if it was running:
+
+```sh
+python3 tools/rpcs3ctl.py enable-ipc
+```
+
+Before a run, check emulator state and avoid accidentally controlling a stale
+process:
+
+```sh
+python3 tools/rpcs3ctl.py status
+python3 tools/rpcs3ctl.py stop
+```
+
+RPCS3 network redirection must route Destiny hostnames to the local server and
+STUN hostnames to `127.0.0.2`. Inspect it with:
+
+```sh
+python3 tools/rpcs3ctl.py network
+```
+
+The known-good local mapping is:
+
+```sh
+python3 tools/rpcs3ctl.py network \
+  --dns 127.0.0.1 \
+  --internet Connected \
+  --psn RPCN \
+  --swap-list "dev-stun.demonware.net=127.0.0.2&&destiny-stun.*.demonware.net=127.0.0.2&&stun*.signon.deadorbit.net=127.0.0.2&&stun*.signon.gravityshavings.net=127.0.0.2&&*.deadorbit.net=127.0.0.1&&*.demonware.net=127.0.0.1&&*.bungie.net=127.0.0.1&&*.d.net=127.0.0.1&&*.gravityshavings.net=127.0.0.1"
+```
+
+Restart RPCS3 after changing network settings.
+
+Use a per-run directory under `.d1/runlogs/` for v2 traces, screenshots, and
+temporary DB state. Start the v2 server in its own shell/exec session and keep
+it running while RPCS3 is active. Use the local SignOn certificate and the
+`tower-solo-gold` seed:
+
+```sh
+RUN_DIR=.d1/runlogs/<run-label>
+mkdir -p "$RUN_DIR"
+go run ./v2/cmd/d1-v2-server serve \
+  -db "$RUN_DIR/server.sqlite" \
+  -http 127.0.0.1:8080 \
+  -https 127.0.0.1:8443 \
+  -cert .d1/certs/capture-local/signon-wildcard.crt \
+  -key .d1/certs/capture-local/signon-wildcard.key \
+  -bap-main 127.0.0.1:10000 \
+  -bap-activity 127.0.0.1:30001 \
+  -stun 127.0.0.2:3478,127.0.0.2:3074 \
+  -world-udp 127.0.0.1:3074 \
+  -content-base-url http://127.0.0.1:8080/retail/v1 \
+  -trace-dir "$RUN_DIR/traces" \
+  -seed tower-solo-gold
+```
+
+For repeated runs, building a temporary binary is faster than `go run`:
+
+```sh
+mkdir -p .d1/bin
+go build -o .d1/bin/d1-v2-server ./v2/cmd/d1-v2-server
+.d1/bin/d1-v2-server serve <same flags as above>
+```
+
+Start Destiny through RPCS3 and verify PINE sees `NPUB31202`:
+
+```sh
+python3 tools/rpcs3ctl.py start --wait-pine 20
+python3 tools/rpcs3ctl.py status
+```
+
+Useful direct controls:
+
+```sh
+python3 tools/rpcs3ctl.py screenshot "$RUN_DIR/current.png"
+python3 tools/rpcs3ctl.py pad caps
+python3 tools/rpcs3ctl.py pad press cross --duration 0.12
+python3 tools/rpcs3ctl.py pad press start --duration 0.12
+python3 tools/rpcs3ctl.py pad stick left --x 0.85 --y -0.45 --duration 1.2
+python3 tools/rpcs3ctl.py pad clear --all
+```
+
+Use YAML feedback flows through `uv` so `PyYAML` and `Pillow` are available.
+Always pass `--output-dir` during live work; it writes a review screenshot for
+each step plus `flow-summary.json`.
+
+```sh
+uv run tools/rpcs3ctl.py flow tools/input_examples/select_titan_orbit.yml \
+  --output-dir "$RUN_DIR/select-titan-orbit"
+
+uv run tools/rpcs3ctl.py flow tools/input_examples/from_charselect_titan_orbit_nogate.yml \
+  --output-dir "$RUN_DIR/from-charselect-titan-orbit"
+
+uv run tools/rpcs3ctl.py flow tools/input_examples/orbit_launch_tower_nogate.yml \
+  --output-dir "$RUN_DIR/orbit-launch-tower"
+```
+
+For the current orbit/character-preview graphics loop, the shortest path is:
+
+1. Start the v2 server.
+2. Start RPCS3.
+3. Press Cross at the title screen if needed.
+4. From character select, run
+   `tools/input_examples/from_charselect_titan_orbit_nogate.yml`.
+5. In orbit, use `python3 tools/rpcs3ctl.py pad press start --duration 0.12`
+   to open the character preview.
+6. Capture screenshots with `python3 tools/rpcs3ctl.py screenshot <path>`.
+
+If a flow does not advance, do not assume RPCS3 is frozen. Check:
+
+```sh
+python3 tools/rpcs3ctl.py status
+python3 tools/rpcs3ctl.py screenshot "$RUN_DIR/stuck.png"
+ps -p <rpcs3-pid> -o pid,stat,pcpu,pmem,etime,command
+sample <rpcs3-pid> 3 -file "$RUN_DIR/rpcs3-sample.txt"
+```
+
+PINE reporting `running` plus a changing screenshot means the game is still
+alive even if the UI appears stuck or slow.
+
+For custom RPCS3 graphics diagnostics, edit the source under `.d1/rpcs3-src`
+and rebuild the custom target:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Many graphics experiments are gated by exact marker files in `/tmp`
+(`/private/tmp` on macOS). Create markers with `touch /tmp/<marker>`, and
+disable them by moving the exact file to a dated `.disabled-*` name when the
+probe is done. Do not leave shader-rewrite markers active across baseline runs.
+If a marker changes generated GLSL, add a shader-cache suffix in
+`VKGSRender.cpp` before trusting A/B screenshots; otherwise RPCS3 can reuse a
+stale compiled shader variant.
+
+At the end of a run, stop the emulator and server and leave the workspace in a
+clean baseline state:
+
+```sh
+python3 tools/rpcs3ctl.py stop
+python3 tools/rpcs3ctl.py status
+```
+
+Use `ps` to find and terminate only the v2 server process you started. Preserve
+run evidence under `.d1/runlogs/<run-label>/`; move only small, non-secret,
+durable evidence into tracked `captures/` or `progress_logs/` paths.
+
 ### `notes/`
 
 Current source-of-truth findings, techniques, and active understanding. Keep
@@ -159,26 +319,6 @@ not expand their use without checking whether they should stay ignored/local.
 ## Capture And Replay Conventions
 
 - Ground protocol claims in hardware captures under `captures/ps3/traffic/`.
-  The current replay baseline is `20260529-003132`, available as
-  `-bap-replay-capture titan-light8`. That alias intentionally combines the
-  known-good May 27 clear BAP login with May 29 encrypted character/inventory
-  traffic. The older `20260527-002932` run remains useful as the first
-  character-select breakthrough and Cosmodrome replay comparison point.
-- Do not use `captures/ps3/traffic/20260604-192525` as a solo Tower baseline.
-  Later pcap review showed sustained UDP to two `:3074` peers before/during the
-  selected-account activity stream, so this run is a peerful Tower comparator
-  despite earlier notes calling it `tower-solo-gold-20260604`. For solo Tower
-  work, use `tower-solo-gold`, which currently points at the confirmed no-peer
-  June 8 capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
-  The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354`
-  are additional confirmed no-peer comparison captures. `20260608-231100`
-  remains useful, but its post-`0x15` large `0x25` response burst partitions the
-  `0x12` state response differently from the current hardware branch, so it is
-  not the default active replay base. Keep
-  `tower-solo-20260601` as an older derived comparison corpus, not the default.
-- The current character-select breakthrough came from replaying real BAP
-  traffic, not from the old synthetic Stage20 route. Treat old Stage20 logs as
-  historical unless specifically comparing behavior.
 - Prefer minimizing and understanding replayed packets before adding new client
   force patches.
 - If you create a new capture run that should be durable, place it under

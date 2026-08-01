@@ -85,6 +85,22 @@ python3 tools/inspect_d1_patch_tag_variants.py \
   0x80a62e14 0x80a62f9d 0x80a631d4
 ```
 
+`generate_investment_unlock_flags.py` regenerates the compact v2 registry used
+by the unlock-flag debug API from the active selected-character mapping row.
+It accepts only the known 1.24 `_012f_4` row SHA-256, reads the 1,628 records at
+`0x51d0`, verifies each reserved halfword is zero, and preserves only each
+record index/source slot, public hash, and runtime ID:
+
+```sh
+python3 tools/generate_investment_unlock_flags.py \
+  .d1/runlogs/director-unlock-package-scan-20260731/active-unlock-tables-4/80a5f249_ref-8080189f_type-10_subtype-00.bin \
+  v2/internal/investment/unlock_flags_generated.go
+```
+
+The generated registry is normalized metadata, not a copy of the extracted
+package row. The source table has no display-name column; readable annotations
+in `v2/internal/investment/unlock_flags.go` are separate RE joins.
+
 Show RPCS3 network redirection settings:
 
 ```sh
@@ -2583,6 +2599,21 @@ prints schema field paths, row offsets, presence bits, scalar values, and
 bias-decoded signed values. Pass `--full-body` only when the complete payload
 hex is needed; large rows are truncated in the label by default.
 
+For controlled live mutation of captured runtime item rows, the v2 World's
+Grave inventory fixture has a narrowly scoped debug overlay:
+
+```sh
+D1_DEBUG_MOON_WORLDS_GRAVE_ITEM_PATCHES='60000019d616e836@0x40=80' \
+  .d1/bin/d1-v2-server serve <normal serve flags>
+```
+
+The format is
+`<runtime-key>@<byte-offset>=<hex-bytes>[;...]`. Keys and offsets accept `0x`
+syntax; a bare 16-character key is treated as hexadecimal. The overlay applies
+only while loading `moon-worldsgrave-selected-character-inventory`, fails on a
+missing key or out-of-range write, and exists for clean-login wire
+experiments—not as the persistent armor-roll model.
+
 Compare May 28/29 decrypted BAP captures and inspect generated-request
 exchanges:
 
@@ -2657,6 +2688,30 @@ show places where both server paths diverge from gold in different ways.
 For runtime replay, `tools/rpcs3_rsp_probe.py` has a `bap7b-child-apply` group
 that logs child header tokens, parent key/type, token-to-class lookup returns,
 schema decode call state, and target resource rows.
+
+For Destiny 1.24 Director visibility work, the
+`director-unlock-gates-v124` group traces the per-node model initializer, the
+node-definition unlock evaluator, and the final runtime-unlock predicate. In
+non-stopping mode, recorded `r4` values are respectively Director node short
+IDs or runtime unlock IDs:
+
+```sh
+python3 tools/rpcs3_rsp_probe.py director-unlock-gates-v124 \
+  --trace-only --wait-timeout 120 --timeout-ok --resume-target-on-exit
+```
+
+Arm this after orbit is loaded, open the Director during the trace window, and
+use `--trace-dump-filter-pc` with `0x00798f34`, `0x00c3d61c`, or `0x00c5bea4`
+when only one layer is needed.
+
+Warning: on the 2026-07-31 Director investigation, an RSP-backed read/trace
+left the guest paused even with `--resume-target-on-exit`; a later check also
+exposed RPCS3's abnormal-termination dialog while stale PINE state still said
+`running`. Prefer `tools/rpcs3ctl.py pine read32` for non-invasive reads. After
+any RSP Director probe, check both `tools/rpcs3ctl.py status` and the RPCS3
+process/UI state, then stop and restart RPCS3 before trusting another live
+test. Do not treat a PINE `running` result alone as proof that the guest is
+advancing.
 
 Do not use `tools/patch_eboot.py --patch-bap-world-goal-markers` right now.
 The current world-controller-goal-data marker trampoline crashed before

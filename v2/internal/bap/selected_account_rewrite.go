@@ -36,9 +36,32 @@ func (f SelectedAccountBurstFixture) ResponsesForLiveRequest(livePayload []byte)
 			continue
 		}
 		rewritten.Context = response.Context
+		rewritten, _ = rewriteSelectedAccountJoinResultMirror(rewritten, f.CapturedRequestPayload, livePayload)
 		out = append(out, rewritten)
 	}
 	return out
+}
+
+// The setup kind-0x04 row starts with an exact echo of the join request from
+// body offset +4 through the four-byte request trailer. Projecting only known
+// identity spans is insufficient when a newer client/capture changes another
+// opaque setup field. Preserve the captured row tail, but source the complete
+// echoed prefix from the live request.
+func rewriteSelectedAccountJoinResultMirror(response SelectedAccountResponse, capturedRequest, liveRequest []byte) (SelectedAccountResponse, bool) {
+	if response.RowKind != 0x04 ||
+		len(capturedRequest) != len(liveRequest) ||
+		len(capturedRequest) < selectedAccountRequestBodyOffset+4 {
+		return response, false
+	}
+	capturedMirror := capturedRequest[selectedAccountRequestBodyOffset+4:]
+	liveMirror := liveRequest[selectedAccountRequestBodyOffset+4:]
+	if len(response.Body) < len(capturedMirror) ||
+		!bytes.Equal(response.Body[:len(capturedMirror)], capturedMirror) {
+		return response, false
+	}
+	response.Body = append([]byte(nil), response.Body...)
+	copy(response.Body[:len(liveMirror)], liveMirror)
+	return response, true
 }
 
 func rewriteSelectedAccountResponseWithSetup(response SelectedAccountResponse, capturedSetup, liveSetup []byte) SelectedAccountResponse {
@@ -57,6 +80,10 @@ func rewriteSelectedAccountResponseWithSetup(response SelectedAccountResponse, c
 		rewritten = true
 	}
 	if rewrittenPayload, ok := rewriteSelectedAccountIdentityBitsPayload(payload, capturedSetup, liveSetup); ok {
+		payload = rewrittenPayload
+		rewritten = true
+	}
+	if rewrittenPayload, ok := rewriteSelectedAccountSetupBitMirrorsPayload(payload, capturedSetup, liveSetup); ok {
 		payload = rewrittenPayload
 		rewritten = true
 	}
@@ -250,6 +277,58 @@ func rewriteSelectedAccountIdentityBitsPayload(payload, capturedRequest, liveReq
 	}
 	out := append([]byte(nil), payload...)
 	if !replaceAllEqualLengthBits(out[bodyStart:bodyEnd], capturedIdentity, liveIdentity) {
+		return payload, false
+	}
+	return out, true
+}
+
+// The kind-0x0b setup state encodes several join-request fields at non-byte
+// aligned offsets. Two hardware setup pairs (Tower and Venus) demonstrate the
+// exact mirrors below, and the RPCS3 request varies several more of them. Raw
+// byte replacement cannot reach these values; replace the observed bit
+// sequences while retaining the surrounding packed flags.
+func rewriteSelectedAccountSetupBitMirrorsPayload(payload, capturedRequest, liveRequest []byte) ([]byte, bool) {
+	responseKind, bodyStart, bodyEnd, ok := selectedAccountResponseBodyRange(payload)
+	if !ok || responseKind != 0x0b {
+		return payload, false
+	}
+	if _, _, ok := parseSelectedAccountSetup03RequestForRewrite(capturedRequest); !ok {
+		return payload, false
+	}
+	if _, _, ok := parseSelectedAccountSetup03RequestForRewrite(liveRequest); !ok {
+		return payload, false
+	}
+	spans := []selectedAccountDiffSpan{
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03AccountID10Offset, selectedAccountSetup03AccountIDMatchLen, true),
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03Body18Offset, 8, false),
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03Body30Offset, 8, false),
+		selectedAccountSetupPayloadSpan(0x39, 3, false),
+		selectedAccountSetupPayloadSpan(0x3e, 2, false),
+		selectedAccountSetupPayloadSpan(0x46, 6, false),
+		selectedAccountSetupPayloadSpan(0x5c, 3, false),
+		selectedAccountSetupPayloadSpan(0x61, 10, false),
+		selectedAccountSetupPayloadSpan(0xb8, 9, false),
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03BodyD1Offset, 9, false),
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03BodyE0Offset, 8, true),
+		selectedAccountSetupPayloadSpan(selectedAccountSetup03BodyE0Offset+2, 6, true),
+	}
+	out := append([]byte(nil), payload...)
+	rewritten := false
+	for _, span := range spans {
+		if span.start < 0 || span.end > len(capturedRequest) || span.end > len(liveRequest) {
+			continue
+		}
+		oldValue := capturedRequest[span.start:span.end]
+		newValue := liveRequest[span.start:span.end]
+		if len(oldValue) < 2 || bytes.Equal(oldValue, newValue) || allZeroBytes(oldValue) {
+			continue
+		}
+		if allZeroBytes(newValue) && !span.allowZeroLive {
+			continue
+		}
+		rewritten = replaceAllEqualLengthBits(out[bodyStart:bodyEnd], oldValue, newValue) || rewritten
+	}
+	if !rewritten {
 		return payload, false
 	}
 	return out, true

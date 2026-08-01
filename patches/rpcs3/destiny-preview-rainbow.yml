@@ -1,0 +1,238 @@
+Version: 1.2
+
+Anchors:
+  ForceMaterialAlpha: &ForceMaterialAlpha
+    # H4 is color output 1 for half exports. Leave END clear so the R2 write follows.
+    - [ be32, 0x00000000, 0x10880140 ]
+    - [ be32, 0x00000004, 0x00021c9c ]
+    - [ be32, 0x00000008, 0xc8000001 ]
+    - [ be32, 0x0000000c, 0xc8000001 ]
+    - [ be32, 0x00000010, 0x00003f80 ]
+    - [ be32, 0x00000014, 0x00000000 ]
+    - [ be32, 0x00000018, 0x00000000 ]
+    - [ be32, 0x0000001c, 0x00000000 ]
+    # R2 is color output 1 for 32-bit exports. This is the new terminal instruction.
+    - [ be32, 0x00000020, 0x10050100 ]
+    - [ be32, 0x00000024, 0x00021c9c ]
+    - [ be32, 0x00000028, 0xc8000001 ]
+    - [ be32, 0x0000002c, 0xc8000001 ]
+    - [ be32, 0x00000030, 0x00003f80 ]
+    - [ be32, 0x00000034, 0x00000000 ]
+    - [ be32, 0x00000038, 0x00000000 ]
+    - [ be32, 0x0000003c, 0x00000000 ]
+
+RSX-FP-80c643d9bb2868c3:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000721, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x00000740 ]
+
+RSX-FP-0ab8aa172cfe8f9f:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000761, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x00000780 ]
+
+RSX-FP-639c46d85d224339:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000006d1, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x000006f0 ]
+
+RSX-FP-8a242dbe3783c038:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000005d1, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x000005e0 ]
+
+RSX-FP-41dfe48573d05039:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000002b1, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x000002c0 ]
+
+RSX-FP-341ce0313b0d2142:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000001d1, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x000001e0 ]
+
+RSX-FP-c2d889c303f852aa:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000461, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000470 ]
+
+RSX-FP-745bedbc41bfc678:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000003b1, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x000003c0 ]
+
+RSX-FP-0b319a7ed54df893:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000191, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x000001a0 ]
+
+RSX-FP-e30b695825af0574:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000141, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000150 ]
+
+RSX-FP-c0dab97dcc7aba96:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000121, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000130 ]
+
+RSX-FP-2165a11d1610e27d:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000000a1, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x000000c0 ]
+
+RSX-FP-64ebee33f7595a99:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000000d1, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x000000e0 ]
+
+RSX-FP-ed0f9cd3fa8f3856:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000471, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000480 ]
+
+RSX-FP-59ed974c41930df4:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x000007e1, 0x88 ]
+      - [ load, *ForceMaterialAlpha, 0x000007f0 ]
+
+RSX-FP-443c8376f8042f11:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000811, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000820 ]
+
+RSX-FP-c6844a94740c7ba2:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000461, 0x80 ]
+      - [ load, *ForceMaterialAlpha, 0x00000470 ]
+
+RSX-FP-7e39b7e977cd1b0b:
+  "Fix character preview rainbowing":
+    Games:
+      "Destiny":
+        NPUB31202: [ 01.24 ]
+    Author: "d1 preservation project"
+    Notes: "Sets material color-output alpha to 1.0 in RSX microcode before translation."
+    Patch Version: 2.0
+    Patch:
+      - [ byte, 0x00000131, 0x00 ]
+      - [ load, *ForceMaterialAlpha, 0x00000140 ]

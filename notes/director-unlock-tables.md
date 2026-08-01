@@ -1,0 +1,368 @@
+# Director Unlock Table Reconstruction
+
+This note records how to reconstruct Destiny 1.24 Director unlock expressions
+and Activity-node requirements from the active PS3 investment rows. It is the
+methodology reference; extracted `.bin` rows under `.d1` are local derived game
+data and are not durable evidence.
+
+For the audit of V4NGUARD/Charm tooling, reusable class IDs, a QuickTag schema,
+and a `tiger-parse` implementation sketch, see
+`notes/prior-work-unlock-tooling.md`.
+
+## Active Rows
+
+Use the highest active update variants for this client build, not a same-index
+row from a later or stale package variant:
+
+| Tag | Active package | Purpose |
+| --- | --- | --- |
+| `0x80a5f249` | `ps3_investment_globals_012f_4` | Selected-character source slot / public flag hash / runtime unlock ID bridge. |
+| `0x80a5f24b` | `ps3_investment_globals_012f_4` | Runtime value mappings used by expression opcode `10`. |
+| `0x80a5f219` | `ps3_investment_globals_012f_4` | Director child-group compound expressions. |
+| `0x80a60d9f` | `ps3_investment_globals_0130_4` | Activity-node definitions and simple requirements. |
+
+Extract those tags with the established Oodle-backed Tiger package tooling
+described in `tools/README.md`. Preserve the package name in the output
+provenance: package indexes can otherwise select a same-index row from the
+wrong patch variant.
+
+All integers below are big-endian. Offsets are file offsets in the extracted
+row, before the game's resource loader applies relocations.
+
+## Source Slot To Runtime Unlock ID
+
+The active `0x80a5f249` row contains several embedded arrays. The relevant
+selected-character source array is the third one; it is not the tempting data
+at file offset `0x30`.
+
+For the active 1.24 row:
+
+- the subtable header begins at `0x51b0`;
+- its `u32` count at `0x51c0` is `0x65c` (`1628`);
+- its fixed-width records begin at `0x51d0`;
+- record width is eight bytes.
+
+Record `slot` is:
+
+```text
+record = 0x51d0 + slot * 8
++0x00  u32 public unlock-flag hash
++0x04  u16 runtime unlock ID
++0x06  u16 zero/reserved
+```
+
+The record index is the decoded selected-character source slot. It is not the
+same number as the historical `reefSelectedBodyThreeBitEntryAnchor` diagnostic
+label in `v2/internal/bap/projector.go`: that raw-wire anchor starts 15 bits,
+or five three-bit entries, after source slot zero.
+
+The corrected raw-wire starts are:
+
+| Selected-body layout | Source slot zero | Historical diagnostic entry zero |
+| --- | ---: | ---: |
+| 20,416-byte body | bit `0x1c0d1` | bit `0x1c0e0` (`0x381c * 8`) = source slot 5 |
+| 20,338-byte body | bit `0x1be61` | bit `0x1be70` (`0x37ce * 8`) = source slot 5 |
+
+Therefore:
+
+```text
+source_slot = historical_diagnostic_entry + 5
+historical_diagnostic_entry = source_slot - 5
+```
+
+The five values immediately before the old long-layout anchor are real status
+values (`5,5,5,3,3`) in the Tower, Moon, and 2026-07-31 Reef snapshots; they
+are not padding. Existing debug projection mode names retain their old entry
+numbers for compatibility, but notes and new probes must state both numbers.
+The corrected sequence contains exactly 2048 status values and is followed by
+`4,0,0,0,0`. Consequently the old-anchor all-2048 projection overwrote five
+following fields and was not a valid unlock-array saturation test.
+
+This correction produces two live/static joins:
+
+| Historical diagnostic entry | Physical bit, long layout | Actual source slot | Public flag hash | Runtime ID | Live effect |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 57 | `0x1c18b` | 62 | `0x8e61ff49` | `0x00aa` | Venus/Reef exposure |
+| 65 | `0x1c1a3` | 70 | `0xc08af40b` | `0x00b9` | Mars exposure |
+
+This provides both useful joins:
+
+```text
+raw diagnostic entry + 5 -> source slot -> public flag hash -> runtime unlock ID
+public flag hash -> source slot and runtime unlock ID
+```
+
+Do not compare the wire slot directly with an Activity-node requirement or an
+active expression operand. Those consumers use the translated runtime ID.
+
+The offset correction invalidates the earlier isolated Dreadnaught probe:
+debug entry `879` changed source slot `884`, not the Dreadnaught requirement's
+source slot `879`. A corrected probe for source slot `879` must change legacy
+diagnostic entry `874`. The same `-5` conversion applies to the previously
+listed Taken King campaign source slots.
+
+The corrected live retry set actual source slot `879` to `7` at long-layout
+body bit `0x1cb1e` (legacy diagnostic entry `874`). The client accepted the
+20,416-byte projection and reached the Director, but the map remained
+Earth+Tower with no Dreadnaught icon or reveal. Source slot `879` is therefore
+insufficient by itself; the node still needs additional compound-expression
+and/or Director-list state. A corrected multi-slot retry then set all known
+Taken King campaign direct-requirement source slots
+`469,470,871..880` to `7`. The client accepted the 23,905-byte projection and
+reached the Director normally, but it again showed only Earth+Tower. All known
+direct simple gates together are therefore insufficient; the remaining gate
+is in compound-expression and/or other Director materialization state.
+
+## Compound Expression Index
+
+In active row `0x80a5f219`:
+
+- file `0x1c` holds expression count `0x90` (`144`);
+- the expression index begins at file `0x50`;
+- each index record is 12 bytes.
+
+For expression index `i`:
+
+```text
+index = 0x50 + i * 12
++0x00  u32 step count
++0x04  u32 relative offset
++0x08  u32 expression hash
+
+expression = (index + 4) + relative_offset
+```
+
+The relative offset is based at the address of the relative-offset field, not
+at the start of the file or index record. This base rule is also used by the
+Activity-node index below.
+
+At the resolved expression address, the raw extracted form has a 16-byte
+header. The inline serialized steps begin at `expression + 0x10`; use the
+index count (and verify it against the `u32` at `expression + 0x00`). The word
+at `expression + 0x04` is loader/relocation metadata in this raw form, not a
+file-relative step pointer.
+
+Each step is eight bytes:
+
+```text
++0x00  u8  opcode
++0x01  u8[3] reserved
++0x04  u32 operand
+```
+
+For runtime-flag and runtime-value operands, the client consumes the low 16
+bits. Constants consume the complete 32-bit operand. Operator records commonly
+carry `0xffffffff`; it is ignored.
+
+## Postfix Evaluation
+
+`EvaluateUnlockExpressionCont` at EBOOT address `0x00c5cbd4` evaluates the
+steps as reverse-Polish/postfix bytecode with a maximum 64-value stack. Operand
+steps push; unary operators replace the top entry; binary operators consume
+the top two entries and push their result. A valid expression must finish with
+exactly one stack value.
+
+The decompiled 1.24 opcode behavior is:
+
+| Opcode | Stack operation |
+| --- | --- |
+| `1` | Push boolean runtime unlock flag `operand & 0xffff`. |
+| `2` | Boolean NOT. |
+| `3` | Boolean OR. |
+| `4` | Boolean AND. |
+| `5` | Boolean NOR. |
+| `6` | Integer inequality in the current decompile. |
+| `7` | Boolean NAND. |
+| `8` | Integer equality. |
+| `9` | Integer inequality in the current decompile; the reason for the duplicate opcode remains unlabelled. |
+| `10` | Push runtime scalar value `operand & 0xffff`. |
+| `11` | Push 32-bit constant. |
+| `12` | `left > right`. |
+| `13` | `left >= right`. |
+| `14` | `left < right`. |
+| `15` | `left <= right`. |
+| `16` | Addition. |
+| `17` | Subtraction. |
+| `18` | Multiplication. |
+| `19` | Division; evaluation fails on zero divisor. |
+| `20` | Remainder; evaluation fails on zero divisor. |
+| `21` | Arithmetic negation. |
+
+Opcode `1` calls the runtime-flag lookup against the first `0x2000` bytes of
+the merged unlock state. Opcode `10` looks up a scalar in the second region at
+merged-state offset `0x2000`. `BuildMergedUnlockRuntimeState` (`0x00c5b9d0`)
+and `ApplyUnlockSourceToMergedState` (`0x00c5b068`) construct those inputs from
+the available progression sources.
+
+For selected-character mapping case `3`, `ApplyUnlockSourceToMergedState`
+copies the complete schema-decoded source status byte into the mapped runtime
+slot; it does not mask a single bit. `CheckRuntimeUnlockFlagCont`
+(`0x00c5be74`) later turns that decoded runtime status into a Boolean by testing
+whether it equals enum value `2`. The generic mapping between the raw packed
+three-bit wire values and that decoded enum is not yet fully reconstructed.
+Consequently this later Boolean comparison is not evidence that only one of
+the three serialized bits matters.
+
+A minimal static reconstruction loop is therefore:
+
+```text
+for each 12-byte index record:
+    count = be32(index + 0)
+    target = index + 4 + be32(index + 4)
+    hash = be32(index + 8)
+    for n in 0 .. count-1:
+        step = target + 0x10 + n * 8
+        opcode = u8(step + 0)
+        operand = be32(step + 4)
+        append opcode/operand to expression hash
+    validate the postfix stack depth and evaluate if runtime state is known
+```
+
+### Mars Expression Trace
+
+Source slot `70` maps to runtime flag `0x00b9`. It occurs once as an opcode-1
+operand in the parsed active compound-expression set, at expression index
+`116`. The eleven decoded steps are:
+
+```text
+flag 0x01b3
+flag 0x00b9
+value 0x037a
+NOT
+value 0x037a
+constant 1
+arithmetic negation
+opcode 9 comparison
+AND
+AND
+AND
+```
+
+The public `Meridian Bay, Mars` Director book cross-check also uses public flag
+`0xc08af40b` in its visibility expression. Together with the live one-bit A/B,
+this traces the formerly named wire entry `65` through source slot `70` and
+runtime flag `0x00b9` into the Director's normal expression path. Runtime
+`0x00af` belonged to the incorrectly joined table record at source slot `65`;
+its absence from the relevant expressions was a symptom of the five-entry
+anchor error, not evidence for a separate Mars-only control path.
+
+## Activity Node Index And Simple Requirements
+
+In active row `0x80a60d9f`:
+
+- file `0x04` holds node count `0x152` (`338`);
+- the node index begins at file `0x70`;
+- each index record is eight bytes;
+- the index number is the runtime Activity-node short ID.
+
+For short ID `id`:
+
+```text
+index = 0x70 + id * 8
++0x00  u32 public Activity-node hash
++0x04  u32 relative offset
+
+node = (index + 4) + relative_offset
+```
+
+The resolved node begins with the same public Activity-node hash, which is a
+useful pointer-arithmetic check and the join to public manifest definitions.
+Treating the relative word as an absolute file offset lands in the wrong row.
+
+The node's simple-requirement list is reached as follows:
+
+```text
+list_relative = be32(node + 0x28)
+if list_relative == 0:
+    the node has no direct simple requirements
+else:
+    list = node + list_relative
+    count = be32(list + 0x28)
+    records_relative = be32(list + 0x2c)
+    record[n] = list + 0x28 + records_relative + 0x14 + n * 8
+```
+
+Each eight-byte requirement record is currently decoded as:
+
+```text
++0x00  u32 requirement/result hash or selector
++0x04  u16 runtime unlock ID A
++0x06  u16 runtime unlock ID B, often 0xffff
+```
+
+`CheckDirectorNodeSimpleRequirementsCont` at `0x00c3d61c` shows that these are
+runtime IDs. Join them back through `0x80a5f249` to recover the corresponding
+source slot and public unlock-flag hash.
+
+## Public Manifest Cross-Checks
+
+The local public Bungie manifest is useful for names and semantic checks, but
+it is not the active binary table. Useful joins are:
+
+- `DestinyDirectorBookDefinition.id` / `bookHash` for destination books;
+- `DestinyActivityDefinition.destinationHash` for activities on a destination;
+- public node/activity hashes from the first word of an active node index;
+- `isVisibleExpression.steps[].flagHash`, translated through `0x80a5f249`.
+
+Public expressions and active compound rows need not be byte-for-byte copies.
+Use a shared flag hash/runtime ID as corroboration, and use the active package
+row plus the EBOOT evaluator for the actual client-side expression.
+
+## Reconstruction Checks And Known Boundary
+
+Before trusting a decoded result, verify all of the following:
+
+1. the package variant is the active `_4` row for this 1.24 client;
+2. relative offsets are based at their own four-byte field;
+3. a resolved Activity node begins with the index's public hash;
+4. expression steps keep a valid postfix stack depth and end at depth one;
+5. public flag hashes are translated to runtime IDs before comparing them with
+   active expressions or node requirements.
+
+The Director is not controlled only by these two requirement layers. A node
+may be rejected by its direct simple requirements or hidden after none of its
+compound-filtered children survive. `RefreshDirectorMapModel` (`0x007a3fbc`)
+also consults an optional count-plus-six-short-ID array from character state,
+but a live PINE A/B found that array empty both for the Earth+Tower baseline
+and while source slot `70` exposed Mars. It is therefore not the authoritative
+top-level destination membership list. Its exact semantics remain unresolved;
+tracked/objective marker state is plausible, but the array capacity alone is
+not evidence.
+
+## V2 Debug API And Persistence
+
+V2 treats the active `0x80a5f249` selected-character mapping as a first-class
+registry in `v2/internal/investment`. The checked-in generated form is a
+normalized six-byte record per source slot (`u32 public hash`, `u16 runtime
+ID`); it does not include the extracted package row's reserved data. Rebuild it
+from the exact active row with `tools/generate_investment_unlock_flags.py`.
+
+The debug surfaces are:
+
+```text
+GET  /debug/unlock_flags
+GET  /debug/character_unlock_flags
+POST /debug/character_unlock_flags
+```
+
+`GET /debug/unlock_flags` returns all 1,628 rows and their package provenance.
+`GET /debug/character_unlock_flags` resolves the character's effective values
+from the actual projected selected-character inventory body and distinguishes
+them from explicit overrides. POST persists source-slot keyed raw three-bit
+integer values `0..7` in `progression_json.unlock_flags`. There is deliberately
+no Boolean shorthand or `3`/`7` coercion: the API preserves the exact caller-
+supplied three-bit value for RE work.
+Clearing an override restores the fixture/projection value.
+
+Projection applies explicit values after the named fixture, destination mode,
+and other selected-character mutations. Both known body layouts are supported:
+
+| Body length | Source-slot-zero bit |
+| ---: | ---: |
+| 20,416 | `0x1c0d1` |
+| 20,338 | `0x1be61` |
+
+The API setting is character-scoped because this mapping feeds the selected-
+character resource. It becomes visible to the client on the next full
+selected-character inventory projection; there is currently no immediate
+out-of-band BAP update for this large state body.

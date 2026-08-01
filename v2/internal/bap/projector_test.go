@@ -7,9 +7,12 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/investment"
 )
 
 func TestProjectRuntimeItemRowRewritesKnownBits(t *testing.T) {
@@ -172,6 +175,160 @@ func TestProjectCharacterInventoryFromDB(t *testing.T) {
 		if child.Token != runtimeItemChildToken || len(child.Body) != itemRowBodyLen {
 			t.Fatalf("child = token 0x%x body len %d", child.Token, len(child.Body))
 		}
+	}
+}
+
+func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	baselinePayload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x62)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baselineList, err := ParseResourceListPayload(baselinePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline, ok := findResourceChild(baselineList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("baseline selected-character body missing")
+	}
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		investment.UnlockFlagProgressionKey: map[string]uint8{"62": 7, "70": 5, "879": 3},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x63)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values, err := CharacterUnlockFlagValues(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[62] != 7 || values[70] != 5 || values[879] != 3 {
+		t.Fatalf("projected values 62/70/879 = %d/%d/%d", values[62], values[70], values[879])
+	}
+	projectedList, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	projected, ok := findResourceChild(projectedList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("projected selected-character body missing")
+	}
+	want := append([]byte(nil), baseline.Body...)
+	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+62*3, 3, 7)
+	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+70*3, 3, 5)
+	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+879*3, 3, 3)
+	if !bytes.Equal(projected.Body, want) {
+		t.Fatal("unlock-flag projection changed selected-character bytes outside the requested source slots")
+	}
+}
+
+func TestProjectCharacterInventoryAppliesUnlockFlagsToShortLayout(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination":                  "venus",
+		investment.UnlockFlagProgressionKey: map[string]uint8{"70": 7, "879": 5},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values, err := CharacterUnlockFlagValues(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[70] != 7 || values[879] != 5 {
+		t.Fatalf("short-layout values 70/879 = %d/%d", values[70], values[879])
+	}
+}
+
+func TestLoadVenusMissionInventoryFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Venus mission inventory fixture not loaded")
+	}
+	if fixture.SourcePath != venusMissionInventoryFixtureSource ||
+		fixture.FrameOrder != venusMissionInventoryFixtureFrame ||
+		fixture.Context != 2 ||
+		fixture.List.ParentCount() != 1 ||
+		fixture.List.ChildCount() != 68 ||
+		len(fixture.Payload) != 32274 {
+		t.Fatalf("Venus mission inventory fixture = %+v parents=%d children=%d len=%d",
+			fixture, fixture.List.ParentCount(), fixture.List.ChildCount(), len(fixture.Payload))
+	}
+}
+
+func TestLoadReefUnlockedInventoryFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureReefUnlockedInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Reef-unlocked inventory fixture not loaded")
+	}
+	if fixture.SourcePath != reefUnlockedInventoryFixtureSource ||
+		fixture.FrameOrder != reefUnlockedInventoryFixtureFrame ||
+		fixture.Context != 2 ||
+		fixture.List.ParentCount() != 1 ||
+		fixture.List.ChildCount() != 60 ||
+		len(fixture.Payload) != 30407 {
+		t.Fatalf("Reef-unlocked inventory fixture = %+v parents=%d children=%d len=%d",
+			fixture, fixture.List.ParentCount(), fixture.List.ChildCount(), len(fixture.Payload))
+	}
+	selected, ok := findResourceChild(fixture.List, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok || len(selected.Body) != 20416 {
+		t.Fatalf("Reef-unlocked selected child missing or wrong size")
+	}
+	if !hasItemReferenceKind(selected.Body, 0x60000019d7ceb518, 0x98e6) {
+		t.Fatal("Reef-unlocked fixture is missing the captured 0x98e6 selected reference")
+	}
+	if _, ok := findRuntimeKind(fixture.List, 0x98e6); !ok {
+		t.Fatal("Reef-unlocked fixture is missing the captured 0x98e6 runtime row")
+	}
+}
+
+func TestLoadReefPreUnlockInventoryFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureReefPreUnlockInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Reef pre-unlock inventory fixture not loaded")
+	}
+	if fixture.SourcePath != reefPreUnlockInventoryFixtureSource ||
+		fixture.FrameOrder != reefPreUnlockInventoryFixtureFrame ||
+		fixture.Context != 2 ||
+		fixture.List.ParentCount() != 1 ||
+		len(fixture.Payload) != 31868 {
+		t.Fatalf("Reef pre-unlock inventory fixture = %+v parents=%d children=%d len=%d",
+			fixture, fixture.List.ParentCount(), fixture.List.ChildCount(), len(fixture.Payload))
+	}
+	selected, ok := findResourceChild(fixture.List, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok || len(selected.Body) != 20338 {
+		t.Fatalf("Reef pre-unlock selected child missing or wrong size")
+	}
+	if !hasItemReferenceKind(selected.Body, 0x60000019d7afb182, 0x98e0) {
+		t.Fatal("Reef pre-unlock fixture is missing Eye of a Gate Lord 0x98e0")
 	}
 }
 
@@ -585,6 +742,1277 @@ func TestLoadGeneratedResourceSideEffectFixtures(t *testing.T) {
 	}
 }
 
+func TestLoadMoonUnlockedCompanionResourceFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		payloadLen int
+		children   int
+	}{
+		{ResourceFixtureMoonUnlockedAckGateOne, 202, 4, 177, 2},
+		{ResourceFixtureMoonUnlockedAckGateTwo, 203, 5, 2092, 2},
+		{ResourceFixtureMoonUnlocked02BEDeferredOne, 210, 6, 46, 1},
+		{ResourceFixtureMoonUnlocked02BEDeferredTwo, 211, 7, 184, 1},
+		{ResourceFixtureMoonUnlocked0068Director, 217, 8, 61, 1},
+		{ResourceFixtureMoonUnlockedPre2ASelected, 240, 9, 57, 1},
+		{ResourceFixtureMoonUnlockedPost2ACompact, 259, 10, 45, 1},
+		{ResourceFixtureMoonUnlockedPost2ASelected, 260, 11, 59, 1},
+		{ResourceFixtureMoonUnlockedActivityPrepOne, 308, 12, 44, 1},
+		{ResourceFixtureMoonUnlockedActivityPrepTwo, 309, 13, 89, 1},
+		{ResourceFixtureMoonUnlockedActivityPrepThree, 311, 14, 71, 1},
+		{ResourceFixtureMoonUnlockedActivityPrepFour, 313, 15, 49, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture, ok, err := LoadNamedResourceFixture(tt.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("moon companion fixture was not loaded")
+			}
+			if fixture.Name != tt.name ||
+				fixture.SourcePath != moonUnlockedInventoryFixtureSource ||
+				fixture.FrameOrder != tt.frameOrder ||
+				fixture.Context != tt.context ||
+				len(fixture.Payload) != tt.payloadLen {
+				t.Fatalf("fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+			}
+			if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != tt.children {
+				t.Fatalf("fixture counts = parents %d children %d, want 1/%d", fixture.List.ParentCount(), fixture.List.ChildCount(), tt.children)
+			}
+		})
+	}
+}
+
+func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		payloadLen int
+		children   int
+	}{
+		{ResourceFixtureVenusMission02BEFirst, 645, 3, 132, 1},
+		{ResourceFixtureVenusMissionAckGateOne, 663, 5, 177, 2},
+		{ResourceFixtureVenusMissionAckGateTwo, 664, 6, 2092, 2},
+		{ResourceFixtureVenusMission02BEDeferredOne, 672, 7, 46, 1},
+		{ResourceFixtureVenusMission02BEDeferredTwo, 673, 8, 128, 1},
+		{ResourceFixtureVenusMission0068Director, 680, 9, 333, 1},
+		{ResourceFixtureVenusMissionPostDirectorOne, 13798, 70, 45, 1},
+		{ResourceFixtureVenusMissionPostDirectorTwo, 13799, 71, 48, 1},
+		{ResourceFixtureVenusMissionActivityPrepOne, 13841, 72, 44, 1},
+		{ResourceFixtureVenusMissionActivityPrepTwo, 13842, 73, 112, 1},
+		{ResourceFixtureVenusMissionActivityPrepThree, 13844, 74, 71, 1},
+		{ResourceFixtureVenusMissionActivityPrepFour, 13846, 75, 49, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture, ok, err := LoadNamedResourceFixture(tt.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("Venus mission companion fixture was not loaded")
+			}
+			if fixture.Name != tt.name ||
+				fixture.SourcePath != venusMissionInventoryFixtureSource ||
+				fixture.FrameOrder != tt.frameOrder ||
+				fixture.Context != tt.context ||
+				len(fixture.Payload) != tt.payloadLen {
+				t.Fatalf("fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+			}
+			if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != tt.children {
+				t.Fatalf("fixture counts = parents %d children %d, want 1/%d", fixture.List.ParentCount(), fixture.List.ChildCount(), tt.children)
+			}
+		})
+	}
+}
+
+func TestDestinationProjectionResourceFixtureNames(t *testing.T) {
+	tests := []struct {
+		mode string
+		name string
+		want []string
+	}{
+		{DestinationProjectionModeMoonInventory, ResourceFixtureTowerSoloAckGateTwo, []string{ResourceFixtureTowerSoloAckGateTwo}},
+		{DestinationProjectionModeMoonP0, ResourceFixtureTowerSoloAckGateTwo, []string{ResourceFixtureMoonUnlockedAckGateTwo}},
+		{DestinationProjectionModeMoonP0, ResourceFixtureTowerSoloAckGateOne, []string{ResourceFixtureTowerSoloAckGateOne}},
+		{DestinationProjectionModeMoonP0P2, ResourceFixtureTowerSoloAckGateOne, []string{ResourceFixtureMoonUnlockedAckGateOne}},
+		{DestinationProjectionModeMoonP0P2, ResourceFixtureTowerSolo02BEDeferredOne, []string{ResourceFixtureMoonUnlocked02BEDeferredOne}},
+		{DestinationProjectionModeMoonP0P2P4, ResourceFixtureTowerSolo02BEDeferredTwo, []string{ResourceFixtureMoonUnlocked02BEDeferredTwo}},
+		{DestinationProjectionModeMoonP0P2P4, ResourceFixtureTowerSolo0068Director, []string{ResourceFixtureMoonUnlocked0068Director}},
+		{DestinationProjectionModeMoonPre2A, ResourceFixtureTowerSoloPostDirectorOne, []string{ResourceFixtureMoonUnlockedPre2ASelected}},
+		{DestinationProjectionModeMoonPre2A, ResourceFixtureTowerSoloPostDirectorTwo, nil},
+		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloPostDirectorOne, []string{ResourceFixtureMoonUnlockedPre2ASelected, ResourceFixtureMoonUnlockedPost2ACompact}},
+		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloPostDirectorTwo, []string{ResourceFixtureMoonUnlockedPost2ASelected}},
+		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloActivityPrepFour, []string{ResourceFixtureMoonUnlockedActivityPrepFour}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSolo02BEFirst, []string{ResourceFixtureVenusMission02BEFirst}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloAckGateOne, []string{ResourceFixtureVenusMissionAckGateOne}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloAckGateTwo, []string{ResourceFixtureVenusMissionAckGateTwo}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSolo02BEDeferredOne, []string{ResourceFixtureVenusMission02BEDeferredOne}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSolo02BEDeferredTwo, []string{ResourceFixtureVenusMission02BEDeferredTwo}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSolo0068Director, []string{ResourceFixtureVenusMission0068Director}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloPostDirectorOne, []string{ResourceFixtureTowerSoloPostDirectorOne}},
+		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloActivityPrepOne, []string{ResourceFixtureTowerSoloActivityPrepOne}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode+"/"+tt.name, func(t *testing.T) {
+			got := DestinationProjectionResourceFixtureNames(tt.mode, tt.name)
+			if !sameStrings(got, tt.want) {
+				t.Fatalf("fixture names = %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestLoadMoonWorldsGraveInventoryFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonWorldsGraveInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("World's Grave fixture was not loaded")
+	}
+	if fixture.Name != ResourceFixtureMoonWorldsGraveInventory ||
+		fixture.SourcePath != moonWorldsGraveInventoryFixtureSource ||
+		fixture.FrameOrder != moonWorldsGraveInventoryFixtureFrame ||
+		fixture.Context != 2 ||
+		len(fixture.Payload) != 27329 {
+		t.Fatalf("fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != 42 {
+		t.Fatalf("fixture counts = parents %d children %d, want 1/42", fixture.List.ParentCount(), fixture.List.ChildCount())
+	}
+	selected, ok := findResourceChild(fixture.List, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok || len(selected.Body) != 20416 {
+		t.Fatalf("selected child missing or wrong size")
+	}
+	if _, ok := findRuntimeKind(fixture.List, 0x98c3); !ok {
+		t.Fatal("missing World's Grave runtime kind 0x98c3")
+	}
+	if !hasItemReferenceKind(selected.Body, moonWorldsGraveRuntimeKey, moonWorldsGraveRawKind) {
+		t.Fatal("missing World's Grave selected reference")
+	}
+	if hasItemReferenceKind(selected.Body, moonDarkBeyondRuntimeKey, 0x98c1) {
+		t.Fatal("post-Dark-Beyond fixture still has selected Dark Beyond reference")
+	}
+}
+
+func TestApplyDebugRuntimeItemPatches(t *testing.T) {
+	const key = uint64(0x60000019d616e836)
+	list := ResourceList{Parents: []ResourceParent{{
+		Children: []ResourceChild{{
+			Token: BAP7BTokenRuntimeItem,
+			Key:   key,
+			Body:  []byte{0x00, 0x11, 0x22, 0x33, 0x44},
+		}},
+	}}}
+	if err := applyDebugRuntimeItemPatches(&list, "60000019d616e836@0x1=aabb;0x60000019d616e836@3=ccdd"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := list.Parents[0].Children[0].Body, []byte{0x00, 0xaa, 0xbb, 0xcc, 0xdd}; !bytes.Equal(got, want) {
+		t.Fatalf("patched body = %x, want %x", got, want)
+	}
+}
+
+func TestApplyDebugRuntimeItemPatchesRejectsInvalidPatch(t *testing.T) {
+	list := ResourceList{}
+	if err := applyDebugRuntimeItemPatches(&list, "0x60000019d616e836@0x1=aabb"); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("missing-key error = %v", err)
+	}
+}
+
+func TestProjectMixedDestinationInventoryFixture(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeMoonSelectedDestRows, 0x222)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x222 {
+		t.Fatalf("list parent metadata = parents %d seq %#x", list.ParentCount(), list.Parents[0].Sequence)
+	}
+	if list.ChildCount() != 30 {
+		t.Fatalf("mixed destination rows child count = %d, want 30", list.ChildCount())
+	}
+	selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok || len(selected.Body) != 20416 {
+		t.Fatalf("selected child missing or wrong size")
+	}
+	baseSelected := mustFixtureChild(t, DefaultCharacterInventoryFixtureName, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	moonSelected := mustFixtureChild(t, ResourceFixtureMoonUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if bytes.Equal(selected.Body, moonSelected.Body) {
+		t.Fatal("destination-row subset unexpectedly replaced the whole selected activity body")
+	}
+	for _, slot := range moonDestinationSelectedReferenceSlots {
+		if !selectedReferenceSlotMatches(selected.Body, moonSelected.Body, slot) {
+			t.Fatalf("selected reference slot %d was not copied from Moon fixture", slot)
+		}
+	}
+	for _, slot := range moonQuestSelectedReferenceSlots {
+		if !selectedReferenceSlotMatches(selected.Body, baseSelected.Body, slot) {
+			t.Fatalf("quest selected reference slot %d was unexpectedly changed", slot)
+		}
+	}
+	if !hasItemReferenceKind(selected.Body, 0x60000019d5b18090, 0x8dbe) {
+		t.Fatal("missing Moon 0x8dbe selected reference")
+	}
+	if hasItemReferenceKind(selected.Body, 0x60000019d4579597, 0x8dbd) {
+		t.Fatal("old 0x8dbd selected reference was not replaced")
+	}
+	if _, ok := findRuntimeKind(list, 0x8dbd); ok {
+		t.Fatal("old 0x8dbd runtime row was not removed")
+	}
+	for _, rawKind := range []uint16{0x87e2, 0x87e7, 0x87ea, 0x87ee, 0x87f0, 0x87f1, 0x8dbe, 0x8dc9} {
+		if _, ok := findRuntimeKind(list, rawKind); !ok {
+			t.Fatalf("missing destination runtime kind 0x%04x", rawKind)
+		}
+	}
+	if _, ok := findRuntimeKind(list, 0x98ba); ok {
+		t.Fatal("quest row unexpectedly included in destination-row subset")
+	}
+}
+
+func TestProjectReefQuest98E6InventoryFixture(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefQuest98E6, 0x345)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x345 {
+		t.Fatalf("list parent metadata = parents %d seq %#x", list.ParentCount(), list.Parents[0].Sequence)
+	}
+	selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("missing selected activity child")
+	}
+	baseSelected := mustFixtureChild(t, DefaultCharacterInventoryFixtureName, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	reefSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !selectedReferenceSlotMatches(selected.Body, reefSelected.Body, 279) {
+		t.Fatal("selected reference slot 279 was not copied from Reef-unlocked fixture")
+	}
+	if !selectedReferenceSlotMatches(selected.Body, baseSelected.Body, 280) {
+		t.Fatal("neighboring selected reference slot 280 unexpectedly changed")
+	}
+	if !hasItemReferenceKind(selected.Body, 0x60000019d7ceb518, 0x98e6) {
+		t.Fatal("missing exact captured 0x98e6 selected reference")
+	}
+	if _, ok := findRuntimeKind(list, 0x98e6); !ok {
+		t.Fatal("missing exact captured 0x98e6 runtime row")
+	}
+	if _, ok := findRuntimeKind(list, 0x9773); ok {
+		t.Fatal("stale Tower quest row 0x9773 was not removed")
+	}
+}
+
+func TestProjectReefQuestBlockBisectionFixtures(t *testing.T) {
+	postSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	preSelected := mustFixtureChild(t, ResourceFixtureReefPreUnlockInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	tests := []struct {
+		mode          string
+		source        ResourceChild
+		wantKinds     []uint16
+		denyKinds     []uint16
+		wantReference map[uint64]uint16
+	}{
+		{
+			mode:      DestinationProjectionModeReefQuestBlock,
+			source:    postSelected,
+			wantKinds: []uint16{0x9779, 0x97c8, 0x9887, 0x98bd, 0x98ca, 0x98e6, 0x98f3},
+			denyKinds: []uint16{0x975b, 0x9773, 0x98e0},
+			wantReference: map[uint64]uint16{
+				0x60000019d7ceb518: 0x98e6,
+				0x60000019d7cec268: 0x9779,
+			},
+		},
+		{
+			mode:      DestinationProjectionModeReefWithoutLateQuest,
+			source:    preSelected,
+			wantKinds: []uint16{0x972c, 0x9777, 0x97c4, 0x9887, 0x98bd, 0x98e0, 0x98f3},
+			denyKinds: []uint16{0x9779, 0x97c8, 0x98ca, 0x98e6},
+			wantReference: map[uint64]uint16{
+				0x60000019d7afb182: 0x98e0,
+				0x60000019d7afaa24: 0x9777,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x346)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("missing selected activity child")
+			}
+			for _, slot := range reefQuestSelectedReferenceSlots {
+				if !selectedReferenceSlotMatches(selected.Body, tt.source.Body, slot) {
+					t.Fatalf("selected reference slot %d was not copied from source fixture", slot)
+				}
+			}
+			for _, rawKind := range tt.wantKinds {
+				if _, ok := findRuntimeKind(list, rawKind); !ok {
+					t.Fatalf("missing runtime kind 0x%04x", rawKind)
+				}
+			}
+			for _, rawKind := range tt.denyKinds {
+				if _, ok := findRuntimeKind(list, rawKind); ok {
+					t.Fatalf("unexpected runtime kind 0x%04x", rawKind)
+				}
+			}
+			for key, rawKind := range tt.wantReference {
+				if !hasItemReferenceKind(selected.Body, key, rawKind) {
+					t.Fatalf("missing selected reference key %#x kind 0x%04x", key, rawKind)
+				}
+			}
+		})
+	}
+}
+
+func TestProjectReefPreUnlockInventoryFixture(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefPreUnlock, 0x347)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Parents) != 1 || list.Parents[0].Sequence != 0x347 {
+		t.Fatalf("pre-unlock list metadata = %+v", list.Parents)
+	}
+	selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("pre-unlock projection missing selected activity")
+	}
+	want := mustFixtureChild(t, ResourceFixtureReefPreUnlockInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !bytes.Equal(selected.Body, want.Body) {
+		t.Fatal("pre-unlock projection selected body differs from capture fixture")
+	}
+}
+
+func TestProjectReefRevertAllChangedReferences(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefRevertRefsAll, 0x348)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("reverted projection missing selected activity")
+	}
+	preSelected := mustFixtureChild(t, ResourceFixtureReefPreUnlockInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	postSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	seen := map[int]bool{}
+	for _, slot := range reefChangedReferenceSlotsAll {
+		if seen[slot] {
+			t.Fatalf("duplicate changed reference slot %d", slot)
+		}
+		seen[slot] = true
+		if !selectedReferenceSlotMatches(selected.Body, preSelected.Body, slot) {
+			t.Fatalf("selected reference slot %d was not reverted", slot)
+		}
+		postKey, postPresent, err := selectedReferenceSlotRuntimeKey(postSelected.Body, slot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		preKey, prePresent, err := selectedReferenceSlotRuntimeKey(preSelected.Body, slot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if postPresent && (!prePresent || postKey != preKey) {
+			if _, ok := findResourceChild(list, runtimeItemChildToken, postKey); ok {
+				t.Fatalf("post-unlock runtime key %#x for slot %d was not removed", postKey, slot)
+			}
+		}
+		if prePresent {
+			if _, ok := findResourceChild(list, runtimeItemChildToken, preKey); !ok {
+				t.Fatalf("pre-unlock runtime key %#x for slot %d was not restored", preKey, slot)
+			}
+		}
+	}
+	if len(seen) != 45 {
+		t.Fatalf("changed reference slots = %d, want 45", len(seen))
+	}
+	if !selectedReferenceSlotMatches(selected.Body, postSelected.Body, 45) {
+		t.Fatal("unchanged neighboring slot 45 was modified")
+	}
+}
+
+func TestProjectReefTowerAddAllChangedReferences(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefTowerAddRefsAll, 0x349)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("Tower-plus-Reef projection missing selected activity")
+	}
+	towerSelected := mustFixtureChild(t, DefaultCharacterInventoryFixtureName, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	reefSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	seen := map[int]bool{}
+	for _, slot := range reefTowerChangedReferenceSlotsAll {
+		if seen[slot] {
+			t.Fatalf("duplicate Tower-to-Reef changed reference slot %d", slot)
+		}
+		seen[slot] = true
+		if !selectedReferenceSlotMatches(selected.Body, reefSelected.Body, slot) {
+			t.Fatalf("selected reference slot %d was not copied from Reef", slot)
+		}
+		reefKey, reefPresent, err := selectedReferenceSlotRuntimeKey(reefSelected.Body, slot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if reefPresent {
+			if _, found := findResourceChild(list, runtimeItemChildToken, reefKey); !found {
+				t.Fatalf("Reef runtime key %#x for slot %d was not added", reefKey, slot)
+			}
+		}
+	}
+	if len(seen) != 68 {
+		t.Fatalf("Tower-to-Reef changed reference slots = %d, want 68", len(seen))
+	}
+	if !selectedReferenceSlotMatches(selected.Body, towerSelected.Body, 46) {
+		t.Fatal("unchanged neighboring slot 46 was modified")
+	}
+}
+
+func TestLogReefFullVersusTowerAddAllChildren(t *testing.T) {
+	payload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefTowerAddRefsAll, 0x264)
+	if err != nil {
+		t.Fatal(err)
+	}
+	projected, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureReefUnlockedInventory)
+	if err != nil || !ok {
+		t.Fatalf("load Reef fixture: ok=%v err=%v", ok, err)
+	}
+	if len(projected.Parents) != 1 || len(fixture.List.Parents) != 1 {
+		t.Fatalf("parent counts projected=%d Reef=%d", len(projected.Parents), len(fixture.List.Parents))
+	}
+	t.Logf("payload lengths projected=%d Reef=%d child counts projected=%d Reef=%d", len(payload), len(fixture.Payload), len(projected.Parents[0].Children), len(fixture.List.Parents[0].Children))
+	type childID struct {
+		token uint32
+		key   uint64
+	}
+	projectedChildren := map[childID]ResourceChild{}
+	reefChildren := map[childID]ResourceChild{}
+	for _, child := range projected.Parents[0].Children {
+		projectedChildren[childID{child.Token, child.Key}] = child
+	}
+	for _, child := range fixture.List.Parents[0].Children {
+		reefChildren[childID{child.Token, child.Key}] = child
+	}
+	for id, child := range projectedChildren {
+		want, found := reefChildren[id]
+		if !found {
+			t.Logf("projected-only child token=%#x key=%#x len=%d sha=%x", id.token, id.key, len(child.Body), sha256.Sum256(child.Body))
+			continue
+		}
+		if !bytes.Equal(child.Body, want.Body) {
+			t.Logf("different child token=%#x key=%#x projected_len=%d Reef_len=%d projected_sha=%x Reef_sha=%x", id.token, id.key, len(child.Body), len(want.Body), sha256.Sum256(child.Body), sha256.Sum256(want.Body))
+			if id.token == BAP7BTokenSelectedActivity && id.key == selectedCharacterResourceKey {
+				t.Logf("selected head Tower-plus-refs[0x3818:0x3840]=%x", child.Body[0x3818:0x3840])
+				t.Logf("selected head Reef[0x3818:0x3840]=%x", want.Body[0x3818:0x3840])
+				start := -1
+				for i := 0; i <= len(child.Body); i++ {
+					different := i < len(child.Body) && child.Body[i] != want.Body[i]
+					if different && start < 0 {
+						start = i
+					}
+					if !different && start >= 0 {
+						t.Logf("selected byte-diff span %#x..%#x (%d bytes)", start, i-1, i-start)
+						start = -1
+					}
+				}
+			}
+		}
+	}
+	for id, child := range reefChildren {
+		if _, found := projectedChildren[id]; !found {
+			t.Logf("Reef-only child token=%#x key=%#x len=%d sha=%x", id.token, id.key, len(child.Body), sha256.Sum256(child.Body))
+		}
+	}
+}
+
+func TestDestinationGateEntry57CaptureValues(t *testing.T) {
+	threeBitAt := func(body []byte, bit int) uint8 {
+		var value uint8
+		for i := 0; i < 3; i++ {
+			absolute := bit + i
+			value = value<<1 | (body[absolute/8] >> (7 - absolute%8) & 1)
+		}
+		return value
+	}
+
+	tests := []struct {
+		name       string
+		fixture    string
+		anchorBit  int
+		wantLength int
+		wantValue  uint8
+	}{
+		{"Tower", DefaultCharacterInventoryFixtureName, reefSelectedBodyThreeBitEntryAnchor, 20416, 3},
+		{"Moon", ResourceFixtureMoonUnlockedInventory, reefSelectedBodyThreeBitEntryAnchor, 20416, 3},
+		{"Venus", ResourceFixtureVenusMissionInventory, reefSelectedBodyThreeBitEntryShortAnchor, 20338, 7},
+		{"20260730 Reef-positive", ResourceFixtureReefPreUnlockInventory, reefSelectedBodyThreeBitEntryShortAnchor, 20338, 7},
+		{"20260731 Reef-positive", ResourceFixtureReefUnlockedInventory, reefSelectedBodyThreeBitEntryAnchor, 20416, 7},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			body := mustFixtureChild(t, tt.fixture, BAP7BTokenSelectedActivity, selectedCharacterResourceKey).Body
+			if len(body) != tt.wantLength {
+				t.Fatalf("selected body len=%d, want %d", len(body), tt.wantLength)
+			}
+			if got := threeBitAt(body, tt.anchorBit+57*3); got != tt.wantValue {
+				t.Fatalf("aligned entry 57=%d, want %d", got, tt.wantValue)
+			}
+		})
+	}
+
+	if got, want := reefSelectedBodyThreeBitEntryAnchor+57*3, 0x1c18b; got != want {
+		t.Fatalf("long-body entry 57 bit=%#x, want %#x", got, want)
+	}
+	if got, want := reefSelectedBodyThreeBitEntryShortAnchor+57*3, 0x1bf1b; got != want {
+		t.Fatalf("short-body entry 57 bit=%#x, want %#x", got, want)
+	}
+}
+
+func TestProjectReefTowerAddAllRefsRemainingChildModes(t *testing.T) {
+	tests := []struct {
+		mode        string
+		token       uint32
+		key         uint64
+		wantFixture string
+	}{
+		{DestinationProjectionModeReefTowerAddRefsSelected, BAP7BTokenSelectedActivity, selectedCharacterResourceKey, ResourceFixtureReefUnlockedInventory},
+		{DestinationProjectionModeReefTowerAddRefsRuntime82C6, runtimeItemChildToken, 0x60000019d42416a9, ResourceFixtureReefUnlockedInventory},
+		{DestinationProjectionModeReefTowerAddRefsAccount, BAP7BTokenAccountContainer, defaultAccountParentKey, ResourceFixtureReefUnlockedInventory},
+		{DestinationProjectionModeReefTowerAccountOnly, BAP7BTokenAccountContainer, defaultAccountParentKey, ResourceFixtureReefUnlockedInventory},
+		{DestinationProjectionModeReefWithoutAccountField, BAP7BTokenAccountContainer, defaultAccountParentKey, DefaultCharacterInventoryFixtureName},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x34a)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, ok := findResourceChild(list, tt.token, tt.key)
+			if !ok {
+				t.Fatalf("projection missing replaced child token=%#x key=%#x", tt.token, tt.key)
+			}
+			want := mustFixtureChild(t, tt.wantFixture, tt.token, tt.key)
+			if !bytes.Equal(got.Body, want.Body) {
+				t.Fatalf("replaced child token=%#x key=%#x differs from Reef fixture", tt.token, tt.key)
+			}
+		})
+	}
+}
+
+func TestProjectReefTowerAddRefsSelectedBodyBands(t *testing.T) {
+	basePayload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefTowerAddRefsAll, 0x34b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseList, err := ParseResourceListPayload(basePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseSelected, ok := findResourceChild(baseList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("Tower-plus-Reef-reference projection missing selected activity")
+	}
+	reefSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+
+	tests := []struct {
+		mode   string
+		ranges []selectedBodyByteRange
+	}{
+		{DestinationProjectionModeReefTowerAddRefsSelectedLow, reefSelectedBodyByteRangesLow},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMid, reefSelectedBodyByteRangesMid},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidA, reefSelectedBodyByteRangesMidA},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB, reefSelectedBodyByteRangesMidB},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB1, reefSelectedBodyByteRangesMidB1},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB2, reefSelectedBodyByteRangesMidB2},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB1A, reefSelectedBodyByteRangesMidB1A},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB1B, reefSelectedBodyByteRangesMidB1B},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB1AHead, reefSelectedBodyByteRangesMidB1AHead},
+		{DestinationProjectionModeReefTowerAddRefsSelectedMidB1ATail, reefSelectedBodyByteRangesMidB1ATail},
+		{DestinationProjectionModeReefTowerAddRefsSelectedHeadEarly, reefSelectedBodyByteRangesHeadEarly},
+		{DestinationProjectionModeReefTowerAddRefsSelectedHeadLate, reefSelectedBodyByteRangesHeadLate},
+		{DestinationProjectionModeReefTowerAddRefsSelectedBytes3829To382D, reefSelectedBodyByteRanges3829To382D},
+		{DestinationProjectionModeReefTowerAddRefsSelectedBytes382FTo3832, reefSelectedBodyByteRanges382FTo3832},
+		{DestinationProjectionModeReefTowerAddRefsSelectedByte3834, reefSelectedBodyByteRangesByte3834},
+		{DestinationProjectionModeReefTowerAddRefsSelectedHigh, reefSelectedBodyByteRangesHigh},
+		{DestinationProjectionModeReefTowerAddRefsSelectedLowMid, append(append([]selectedBodyByteRange{}, reefSelectedBodyByteRangesLow...), reefSelectedBodyByteRangesMid...)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x34b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("selected-body band projection missing selected activity")
+			}
+			want := append([]byte(nil), baseSelected.Body...)
+			for _, byteRange := range tt.ranges {
+				copy(want[byteRange.start:byteRange.end], reefSelected.Body[byteRange.start:byteRange.end])
+			}
+			if !bytes.Equal(got.Body, want) {
+				t.Fatal("selected-body band projection differs outside requested ranges")
+			}
+		})
+	}
+
+	reconstructed := append([]byte(nil), baseSelected.Body...)
+	for _, ranges := range [][]selectedBodyByteRange{
+		reefSelectedBodyByteRangesLow,
+		reefSelectedBodyByteRangesMid,
+		reefSelectedBodyByteRangesHigh,
+	} {
+		for _, byteRange := range ranges {
+			copy(reconstructed[byteRange.start:byteRange.end], reefSelected.Body[byteRange.start:byteRange.end])
+		}
+	}
+	if !bytes.Equal(reconstructed, reefSelected.Body) {
+		t.Fatal("selected-body coarse bands do not cover the full Tower-plus-Reef-refs to Reef delta")
+	}
+}
+
+func TestProjectReefTowerAddRefsSelectedThreeBitEntries(t *testing.T) {
+	basePayload, err := projectMixedDestinationInventoryFixture(DestinationProjectionModeReefTowerAddRefsAll, 0x34c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseList, err := ParseResourceListPayload(basePayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseSelected, ok := findResourceChild(baseList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("Tower-plus-Reef-reference projection missing selected activity")
+	}
+	reefSelected := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+
+	tests := []struct {
+		mode    string
+		entries []int
+	}{
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntries515254, []int{51, 52, 54}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntries575859, []int{57, 58, 59}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntries5859, []int{58, 59}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry51, []int{51}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry52, []int{52}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry54, []int{54}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry57, []int{57}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry58, []int{58}},
+		{DestinationProjectionModeReefTowerAddRefsSelectedEntry59, []int{59}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x34c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("3-bit-entry projection missing selected activity")
+			}
+			want := append([]byte(nil), baseSelected.Body...)
+			for _, entry := range tt.entries {
+				startBit := reefSelectedBodyThreeBitEntryAnchor + entry*3
+				for bitOffset := 0; bitOffset < 3; bitOffset++ {
+					bit := startBit + bitOffset
+					mask := byte(1 << (7 - bit%8))
+					if reefSelected.Body[bit/8]&mask != 0 {
+						want[bit/8] |= mask
+					} else {
+						want[bit/8] &^= mask
+					}
+				}
+			}
+			if !bytes.Equal(got.Body, want) {
+				t.Fatal("3-bit-entry projection differs outside requested entries")
+			}
+		})
+	}
+}
+
+func TestProjectReefSelectedEntryExactControls(t *testing.T) {
+	const sequence = 0x34d
+	tower, ok, err := LoadNamedResourceFixture(DefaultCharacterInventoryFixtureName)
+	if err != nil || !ok {
+		t.Fatalf("load Tower fixture: ok=%v err=%v", ok, err)
+	}
+	reef, ok, err := LoadNamedResourceFixture(ResourceFixtureReefUnlockedInventory)
+	if err != nil || !ok {
+		t.Fatalf("load Reef fixture: ok=%v err=%v", ok, err)
+	}
+	tests := []struct {
+		name                 string
+		mode                 string
+		baseFixture          ResourceFixture
+		sourceFixture        ResourceFixture
+		destinationAnchorBit int
+		sourceAnchorBit      int
+		entry                int
+		diffByte             int
+	}{
+		{
+			name:                 "Tower with entry 57 from Reef",
+			mode:                 DestinationProjectionModeReefTowerSelectedEntry57,
+			baseFixture:          tower,
+			sourceFixture:        reef,
+			destinationAnchorBit: reefSelectedBodyThreeBitEntryAnchor,
+			sourceAnchorBit:      reefSelectedBodyThreeBitEntryAnchor,
+			entry:                57,
+			diffByte:             0x3831,
+		},
+		{
+			name:                 "Reef with entry 57 reverted to Tower",
+			mode:                 DestinationProjectionModeReefRevertSelectedEntry57,
+			baseFixture:          reef,
+			sourceFixture:        tower,
+			destinationAnchorBit: reefSelectedBodyThreeBitEntryAnchor,
+			sourceAnchorBit:      reefSelectedBodyThreeBitEntryAnchor,
+			entry:                57,
+			diffByte:             0x3831,
+		},
+		{
+			name:                 "Reef with entry 65 reverted to Tower",
+			mode:                 DestinationProjectionModeReefRevertSelectedEntry65,
+			baseFixture:          reef,
+			sourceFixture:        tower,
+			destinationAnchorBit: reefSelectedBodyThreeBitEntryAnchor,
+			sourceAnchorBit:      reefSelectedBodyThreeBitEntryAnchor,
+			entry:                65,
+			diffByte:             0x3834,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := projectMixedDestinationInventoryFixture(tt.mode, sequence)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			wantList := tt.baseFixture.List.Clone()
+			wantList.Parents[0].Sequence = sequence
+			wantSelected, ok := findResourceChild(wantList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("base fixture missing selected activity")
+			}
+			sourceSelected, ok := findResourceChild(tt.sourceFixture.List, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("source fixture missing selected activity")
+			}
+			destinationStartBit := tt.destinationAnchorBit + tt.entry*3
+			sourceStartBit := tt.sourceAnchorBit + tt.entry*3
+			for bitOffset := 0; bitOffset < 3; bitOffset++ {
+				destinationBit := destinationStartBit + bitOffset
+				sourceBit := sourceStartBit + bitOffset
+				destinationMask := byte(1 << (7 - destinationBit%8))
+				sourceMask := byte(1 << (7 - sourceBit%8))
+				if sourceSelected.Body[sourceBit/8]&sourceMask != 0 {
+					wantSelected.Body[destinationBit/8] |= destinationMask
+				} else {
+					wantSelected.Body[destinationBit/8] &^= destinationMask
+				}
+			}
+			want, err := wantList.MarshalPayload()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got, want) {
+				t.Fatalf("projection changed bytes outside selected-character entry %d", tt.entry)
+			}
+
+			gotList, err := ParseResourceListPayload(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			gotSelected, ok := findResourceChild(gotList, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("projected fixture missing selected activity")
+			}
+			baseSelected, ok := findResourceChild(tt.baseFixture.List, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("base fixture missing selected activity")
+			}
+			diffCount := 0
+			diffByte := -1
+			var diffMask byte
+			for i := range baseSelected.Body {
+				if baseSelected.Body[i] == gotSelected.Body[i] {
+					continue
+				}
+				diffCount++
+				diffByte = i
+				diffMask = baseSelected.Body[i] ^ gotSelected.Body[i]
+			}
+			if diffCount != 1 || diffByte != tt.diffByte || diffMask != 0x10 {
+				t.Fatalf("selected-body delta count=%d byte=%#x mask=%#x, want one bit at byte %#x mask 0x10", diffCount, diffByte, diffMask, tt.diffByte)
+			}
+		})
+	}
+}
+
+func TestProjectMixedDestinationInventoryBisectionModes(t *testing.T) {
+	tests := []struct {
+		mode             string
+		moonSlots        []int
+		baseSlots        []int
+		wantRuntimeKinds []uint16
+		denyRuntimeKinds []uint16
+		wantRefs         map[uint64]uint16
+		denyRefs         map[uint64]uint16
+	}{
+		{
+			mode:             DestinationProjectionModeMoonSelected8DBE,
+			moonSlots:        moon8DBESelectedReferenceSlots,
+			baseSlots:        []int{95, 143, 278},
+			wantRuntimeKinds: []uint16{0x8dbe},
+			denyRuntimeKinds: []uint16{0x8dbd, 0x87e2, 0x8dc9, 0x98ba},
+			wantRefs:         map[uint64]uint16{0x60000019d5b18090: 0x8dbe},
+			denyRefs:         map[uint64]uint16{0x60000019d4579597: 0x8dbd},
+		},
+		{
+			mode:             DestinationProjectionModeMoonSelectedSupport87,
+			moonSlots:        moonSupport87SelectedReferenceSlots,
+			baseSlots:        []int{123, 143, 278},
+			wantRuntimeKinds: []uint16{0x87e2, 0x87e7, 0x87ea, 0x87ee, 0x87f0, 0x87f1},
+			denyRuntimeKinds: []uint16{0x8dbe, 0x8dc9, 0x98ba},
+			wantRefs:         map[uint64]uint16{0x60000019d5aab357: 0x87e2},
+			denyRefs:         map[uint64]uint16{0x60000019d5b18090: 0x8dbe},
+		},
+		{
+			mode:             DestinationProjectionModeMoonSelected8DC9,
+			moonSlots:        moon8DC9SelectedReferenceSlots,
+			baseSlots:        []int{95, 123, 278},
+			wantRuntimeKinds: []uint16{0x8dc9},
+			denyRuntimeKinds: []uint16{0x8dbe, 0x87e2, 0x98ba},
+			wantRefs:         map[uint64]uint16{0x60000019d5b1a0a4: 0x8dc9},
+			denyRefs:         map[uint64]uint16{0x60000019d5b18090: 0x8dbe},
+		},
+		{
+			mode:             DestinationProjectionModeMoonSelected98C1,
+			moonSlots:        moon98C1SelectedReferenceSlots,
+			baseSlots:        []int{95, 123, 278, 279, 281},
+			wantRuntimeKinds: []uint16{0x98c1},
+			denyRuntimeKinds: []uint16{0x8dbe, 0x87e2, 0x8dc9, 0x98ba},
+			wantRefs:         map[uint64]uint16{0x60000019d5b18597: 0x98c1},
+			denyRefs:         map[uint64]uint16{0x60000019d5b18090: 0x8dbe},
+		},
+		{
+			mode:             DestinationProjectionModeMoonSelectedDest98C1,
+			moonSlots:        moonDestination98C1SelectedReferenceSlots,
+			baseSlots:        []int{278, 279, 281},
+			wantRuntimeKinds: []uint16{0x87e2, 0x87e7, 0x87ea, 0x87ee, 0x87f0, 0x87f1, 0x8dbe, 0x8dc9, 0x98c1},
+			denyRuntimeKinds: []uint16{0x8dbd, 0x98ba},
+			wantRefs: map[uint64]uint16{
+				0x60000019d5b18090: 0x8dbe,
+				0x60000019d5b18597: 0x98c1,
+			},
+			denyRefs: map[uint64]uint16{0x60000019d4579597: 0x8dbd},
+		},
+		{
+			mode:             DestinationProjectionModeMoonSelectedDest98C3,
+			moonSlots:        moonDestinationSelectedReferenceSlots,
+			baseSlots:        []int{278, 279, 281},
+			wantRuntimeKinds: []uint16{0x87e2, 0x87e7, 0x87ea, 0x87ee, 0x87f0, 0x87f1, 0x8dbe, 0x8dc9, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8dbd, 0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d5b18090: 0x8dbe,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{
+				0x60000019d4579597: 0x8dbd,
+				0x60000019d5b18597: 0x98c1,
+			},
+		},
+	}
+
+	baseSelected := mustFixtureChild(t, DefaultCharacterInventoryFixtureName, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	moonSelected := mustFixtureChild(t, ResourceFixtureMoonUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x333)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("missing selected activity child")
+			}
+			for _, slot := range tt.moonSlots {
+				if !selectedReferenceSlotMatches(selected.Body, moonSelected.Body, slot) {
+					t.Fatalf("slot %d was not copied from Moon fixture", slot)
+				}
+			}
+			for _, slot := range tt.baseSlots {
+				if !selectedReferenceSlotMatches(selected.Body, baseSelected.Body, slot) {
+					t.Fatalf("slot %d unexpectedly differs from Tower fixture", slot)
+				}
+			}
+			for _, rawKind := range tt.wantRuntimeKinds {
+				if _, ok := findRuntimeKind(list, rawKind); !ok {
+					t.Fatalf("missing runtime kind 0x%04x", rawKind)
+				}
+			}
+			for _, rawKind := range tt.denyRuntimeKinds {
+				if _, ok := findRuntimeKind(list, rawKind); ok {
+					t.Fatalf("unexpected runtime kind 0x%04x", rawKind)
+				}
+			}
+			for key, rawKind := range tt.wantRefs {
+				if !hasItemReferenceKind(selected.Body, key, rawKind) {
+					t.Fatalf("missing selected reference key %#x kind 0x%04x", key, rawKind)
+				}
+			}
+			for key, rawKind := range tt.denyRefs {
+				if hasItemReferenceKind(selected.Body, key, rawKind) {
+					t.Fatalf("unexpected selected reference key %#x kind 0x%04x", key, rawKind)
+				}
+			}
+		})
+	}
+}
+
+func TestProjectWorldsGraveBisectionModes(t *testing.T) {
+	tests := []struct {
+		mode             string
+		worldsSlots      []int
+		moonSlots        []int
+		wantRuntimeKinds []uint16
+		denyRuntimeKinds []uint16
+		wantRefs         map[uint64]uint16
+		denyRefs         map[uint64]uint16
+	}{
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveDest,
+			worldsSlots:      moonWorldsGraveDestinationSelectedReferenceSlots,
+			moonSlots:        []int{280},
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x98c1},
+			denyRuntimeKinds: []uint16{0x98c3},
+			wantRefs: map[uint64]uint16{
+				0x60000019d616d8a6: 0x87eb,
+				0x60000019d60fd532: 0x88fd,
+				0x60000019d5b18597: 0x98c1,
+			},
+			denyRefs: map[uint64]uint16{0x60000019d60feaba: 0x98c3},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveQuest,
+			worldsSlots:      moonWorldsGraveQuestSelectedReferenceSlots,
+			moonSlots:        []int{98, 99, 100, 105, 106, 107},
+			wantRuntimeKinds: []uint16{0x98c3},
+			denyRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x98c1},
+			wantRefs:         map[uint64]uint16{0x60000019d60feaba: 0x98c3},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616d8a6: 0x87eb,
+				0x60000019d60fd532: 0x88fd,
+				0x60000019d5b18597: 0x98c1,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveMinimal,
+			worldsSlots:      append(append([]int{}, moonWorldsGraveDestinationSelectedReferenceSlots...), moonWorldsGraveQuestSelectedReferenceSlots...),
+			moonSlots:        nil,
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d616d8a6: 0x87eb,
+				0x60000019d60fd532: 0x88fd,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{0x60000019d5b18597: 0x98c1},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertQuest,
+			worldsSlots:      []int{98, 99, 100, 105, 106, 107},
+			moonSlots:        moonWorldsGraveQuestSelectedReferenceSlots,
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x98c1},
+			denyRuntimeKinds: []uint16{0x98c3},
+			wantRefs: map[uint64]uint16{
+				0x60000019d616d8a6: 0x87eb,
+				0x60000019d60fd532: 0x88fd,
+				0x60000019d5b18597: 0x98c1,
+			},
+			denyRefs: map[uint64]uint16{0x60000019d60feaba: 0x98c3},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveWithStaleOther,
+			worldsSlots:      moonWorldsGraveQuestSelectedReferenceSlots,
+			moonSlots:        moonWorldsGraveOldOtherSelectedReferenceSlots,
+			wantRuntimeKinds: []uint16{0x80c6, 0x8145, 0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d42416a5: 0x80c6,
+				0x60000019d5aac2d8: 0x8145,
+				0x60000019d616d8a6: 0x87eb,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{0x60000019d5b18597: 0x98c1},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther,
+			worldsSlots:      moonWorldsGraveQuestSelectedReferenceSlots,
+			moonSlots:        moonWorldsGraveOtherSelectedReferenceSlots,
+			wantRuntimeKinds: []uint16{0x80ca, 0x80e8, 0x8145, 0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8150, 0x8158, 0x954e, 0x9558, 0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d42416a8: 0x80ca,
+				0x60000019d5b191fc: 0x80e8,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616e836: 0x8150,
+				0x60000019d616da15: 0x8158,
+				0x60000019d60fcee5: 0x954e,
+				0x60000019d616edd2: 0x9558,
+				0x60000019d5b18597: 0x98c1,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther81,
+			worldsSlots:      append(append([]int{}, moonWorldsGraveQuestSelectedReferenceSlots...), moonWorldsGraveNew81SelectedReferenceSlots...),
+			moonSlots:        moonWorldsGraveNew95SelectedReferenceSlots,
+			wantRuntimeKinds: []uint16{0x8150, 0x8158, 0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x954e, 0x9558, 0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d616da15: 0x8158,
+				0x60000019d616e836: 0x8150,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616edd2: 0x9558,
+				0x60000019d60fcee5: 0x954e,
+				0x60000019d5b18597: 0x98c1,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther95,
+			worldsSlots:      append(append([]int{}, moonWorldsGraveQuestSelectedReferenceSlots...), moonWorldsGraveNew95SelectedReferenceSlots...),
+			moonSlots:        moonWorldsGraveNew81SelectedReferenceSlots,
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x954e, 0x9558, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8150, 0x8158, 0x98c1},
+			wantRefs: map[uint64]uint16{
+				0x60000019d616edd2: 0x9558,
+				0x60000019d60fcee5: 0x954e,
+				0x60000019d60feaba: 0x98c3,
+			},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616da15: 0x8158,
+				0x60000019d616e836: 0x8150,
+				0x60000019d5b18597: 0x98c1,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther8150,
+			worldsSlots:      moonWorldsGraveNew8150SelectedReferenceSlots,
+			moonSlots:        append(append([]int{}, moonWorldsGraveNew8158SelectedReferenceSlots...), moonWorldsGraveNew95SelectedReferenceSlots...),
+			wantRuntimeKinds: []uint16{0x8150, 0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8158, 0x954e, 0x9558, 0x98c1},
+			wantRefs:         map[uint64]uint16{0x60000019d616e836: 0x8150},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616da15: 0x8158,
+				0x60000019d616edd2: 0x9558,
+				0x60000019d60fcee5: 0x954e,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther8158,
+			worldsSlots:      moonWorldsGraveNew8158SelectedReferenceSlots,
+			moonSlots:        append(append([]int{}, moonWorldsGraveNew8150SelectedReferenceSlots...), moonWorldsGraveNew95SelectedReferenceSlots...),
+			wantRuntimeKinds: []uint16{0x8158, 0x87eb, 0x88fd, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8150, 0x954e, 0x9558, 0x98c1},
+			wantRefs:         map[uint64]uint16{0x60000019d616da15: 0x8158},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616e836: 0x8150,
+				0x60000019d616edd2: 0x9558,
+				0x60000019d60fcee5: 0x954e,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther954E,
+			worldsSlots:      moonWorldsGraveNew954ESelectedReferenceSlots,
+			moonSlots:        append(append([]int{}, moonWorldsGraveNew81SelectedReferenceSlots...), moonWorldsGraveNew9558SelectedReferenceSlots...),
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x954e, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8150, 0x8158, 0x9558, 0x98c1},
+			wantRefs:         map[uint64]uint16{0x60000019d60fcee5: 0x954e},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616da15: 0x8158,
+				0x60000019d616e836: 0x8150,
+				0x60000019d616edd2: 0x9558,
+			},
+		},
+		{
+			mode:             DestinationProjectionModeMoonWorldsGraveRevertOther9558,
+			worldsSlots:      moonWorldsGraveNew9558SelectedReferenceSlots,
+			moonSlots:        append(append([]int{}, moonWorldsGraveNew81SelectedReferenceSlots...), moonWorldsGraveNew954ESelectedReferenceSlots...),
+			wantRuntimeKinds: []uint16{0x87eb, 0x88fd, 0x9558, 0x98c3},
+			denyRuntimeKinds: []uint16{0x8150, 0x8158, 0x954e, 0x98c1},
+			wantRefs:         map[uint64]uint16{0x60000019d616edd2: 0x9558},
+			denyRefs: map[uint64]uint16{
+				0x60000019d616da15: 0x8158,
+				0x60000019d616e836: 0x8150,
+				0x60000019d60fcee5: 0x954e,
+			},
+		},
+	}
+
+	moonSelected := mustFixtureChild(t, ResourceFixtureMoonUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	worldsSelected := mustFixtureChild(t, ResourceFixtureMoonWorldsGraveInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x444)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			selected, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("missing selected activity child")
+			}
+			for _, slot := range tt.worldsSlots {
+				if !selectedReferenceSlotMatches(selected.Body, worldsSelected.Body, slot) {
+					t.Fatalf("slot %d was not copied from World's Grave fixture", slot)
+				}
+			}
+			for _, slot := range tt.moonSlots {
+				if !selectedReferenceSlotMatches(selected.Body, moonSelected.Body, slot) {
+					t.Fatalf("slot %d unexpectedly differs from Moon fixture", slot)
+				}
+			}
+			for _, rawKind := range tt.wantRuntimeKinds {
+				if _, ok := findRuntimeKind(list, rawKind); !ok {
+					t.Fatalf("missing runtime kind 0x%04x", rawKind)
+				}
+			}
+			for _, rawKind := range tt.denyRuntimeKinds {
+				if _, ok := findRuntimeKind(list, rawKind); ok {
+					t.Fatalf("unexpected runtime kind 0x%04x", rawKind)
+				}
+			}
+			for key, rawKind := range tt.wantRefs {
+				if !hasItemReferenceKind(selected.Body, key, rawKind) {
+					t.Fatalf("missing selected reference key %#x kind 0x%04x", key, rawKind)
+				}
+			}
+			for key, rawKind := range tt.denyRefs {
+				if hasItemReferenceKind(selected.Body, key, rawKind) {
+					t.Fatalf("unexpected selected reference key %#x kind 0x%04x", key, rawKind)
+				}
+			}
+		})
+	}
+}
+
+func findResourceChild(list ResourceList, token uint32, key uint64) (ResourceChild, bool) {
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			if child.Token == token && child.Key == key {
+				return child, true
+			}
+		}
+	}
+	return ResourceChild{}, false
+}
+
+func findRuntimeKind(list ResourceList, rawKind uint16) (ResourceChild, bool) {
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			got, ok := resourceChildRuntimeKind(child)
+			if ok && got == rawKind {
+				return child, true
+			}
+		}
+	}
+	return ResourceChild{}, false
+}
+
+func mustFixtureChild(t *testing.T, fixtureName string, token uint32, key uint64) ResourceChild {
+	t.Helper()
+	fixture, ok, err := LoadNamedResourceFixture(fixtureName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatalf("fixture %s not loaded", fixtureName)
+	}
+	child, ok := findResourceChild(fixture.List, token, key)
+	if !ok {
+		t.Fatalf("fixture %s missing child token %#x key %#x", fixtureName, token, key)
+	}
+	return child
+}
+
+func sameStrings(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func selectedReferenceSlotMatches(a []byte, b []byte, slot int) bool {
+	bitOffset := selectedInventoryReferenceKeyBaseBit + slot*selectedInventoryReferenceSlotWidthBit - selectedInventoryReferenceEntryBeforeKeyBit
+	for bit := 0; bit < selectedInventoryReferenceSlotWidthBit; bit++ {
+		if readMSBUintBits(a, bitOffset+bit, 1) != readMSBUintBits(b, bitOffset+bit, 1) {
+			return false
+		}
+	}
+	return true
+}
+
 func hasItemReferenceKind(body []byte, targetKey uint64, rawKind uint16) bool {
 	bitLen := len(body) * 8
 	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
@@ -597,4 +2025,178 @@ func hasItemReferenceKind(body []byte, targetKey uint64, rawKind uint16) bool {
 		}
 	}
 	return false
+}
+
+func TestDestinationThreeBitEntryProgressionMatrix(t *testing.T) {
+	fixtures := []struct {
+		name   string
+		anchor int
+	}{
+		{DefaultCharacterInventoryFixtureName, reefSelectedBodyThreeBitEntryAnchor},
+		{ResourceFixtureMoonUnlockedInventory, reefSelectedBodyThreeBitEntryAnchor},
+		{ResourceFixtureVenusMissionInventory, reefSelectedBodyThreeBitEntryShortAnchor},
+		{ResourceFixtureReefPreUnlockInventory, reefSelectedBodyThreeBitEntryShortAnchor},
+		{ResourceFixtureReefUnlockedInventory, reefSelectedBodyThreeBitEntryAnchor},
+	}
+	children := make([]ResourceChild, len(fixtures))
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			child := mustFixtureChild(t, fixture.name, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			for entry := 0; entry < reefSelectedBodyThreeBitEntryCount; entry++ {
+				got := readMSBUintBits(child.Body, fixture.anchor+entry*3, 3)
+				if got != 3 && got != 7 {
+					t.Fatalf("entry %d = %d, want packed status 3 or 7", entry, got)
+				}
+			}
+			if got := readMSBUintBits(child.Body, fixture.anchor+reefSelectedBodyThreeBitEntryCount*3, 3); got != 5 {
+				t.Fatalf("first field after status run = %d, want 5", got)
+			}
+		})
+	}
+	for i, fixture := range fixtures {
+		children[i] = mustFixtureChild(t, fixture.name, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	}
+	wantMatrix := map[int][]uint64{
+		13:  {3, 3, 3, 3, 7},
+		18:  {3, 3, 3, 3, 7},
+		37:  {3, 7, 7, 7, 7},
+		41:  {3, 3, 7, 7, 7},
+		43:  {3, 3, 3, 3, 7},
+		47:  {3, 3, 3, 3, 7},
+		51:  {3, 3, 7, 7, 7},
+		57:  {3, 3, 7, 7, 7},
+		59:  {3, 3, 3, 7, 7},
+		64:  {3, 3, 3, 3, 7},
+		65:  {3, 3, 3, 3, 7},
+		149: {3, 7, 7, 7, 7},
+		261: {3, 3, 7, 7, 7},
+		262: {3, 3, 3, 3, 7},
+		450: {3, 7, 7, 7, 7},
+		586: {3, 3, 7, 3, 3},
+		608: {3, 7, 7, 7, 7},
+		609: {3, 3, 7, 7, 7},
+		611: {3, 7, 7, 7, 7},
+		613: {3, 3, 3, 3, 7},
+		614: {3, 3, 7, 7, 7},
+	}
+	for entry, want := range wantMatrix {
+		for i, fixture := range fixtures {
+			if got := readMSBUintBits(children[i].Body, fixture.anchor+entry*3, 3); got != want[i] {
+				t.Fatalf("entry %d fixture %s = %d, want %d", entry, fixture.name, got, want[i])
+			}
+		}
+	}
+}
+
+func TestDestinationPackedSequenceBeyondHistoricalBoundary(t *testing.T) {
+	fixtures := []string{
+		DefaultCharacterInventoryFixtureName,
+		ResourceFixtureMoonUnlockedInventory,
+		ResourceFixtureReefUnlockedInventory,
+	}
+	wantCounts := []map[uint64]int{
+		{0: 4, 3: 1755, 4: 1, 5: 258, 7: 30},
+		{0: 4, 3: 1737, 4: 1, 5: 258, 7: 48},
+		{0: 4, 3: 1716, 4: 1, 5: 251, 7: 76},
+	}
+	wantLaterDifferences := [][]int{
+		{677, 682, 685, 686, 696, 703, 793},
+		{677, 682, 685, 686, 696, 703, 704, 793, 896, 1473, 1475, 1486, 1487, 1490, 1498, 1501},
+	}
+	values := make([][]uint64, len(fixtures))
+	for fixtureIndex, fixture := range fixtures {
+		t.Run(fixture, func(t *testing.T) {
+			child := mustFixtureChild(t, fixture, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			counts := make(map[uint64]int)
+			values[fixtureIndex] = make([]uint64, reefSelectedBodyUnlockFlagCapacity)
+			for entry := 0; entry < reefSelectedBodyUnlockFlagCapacity; entry++ {
+				value := readMSBUintBits(child.Body, reefSelectedBodyThreeBitEntryAnchor+entry*3, 3)
+				values[fixtureIndex][entry] = value
+				counts[value]++
+			}
+			if !reflect.DeepEqual(counts, wantCounts[fixtureIndex]) {
+				t.Fatalf("raw three-bit value counts = %#v, want %#v", counts, wantCounts[fixtureIndex])
+			}
+		})
+	}
+	for i := 1; i < len(values); i++ {
+		var changed []int
+		for entry := reefSelectedBodyThreeBitEntryCount; entry < reefSelectedBodyUnlockFlagCapacity; entry++ {
+			if values[0][entry] != values[i][entry] {
+				changed = append(changed, entry)
+			}
+		}
+		if !reflect.DeepEqual(changed, wantLaterDifferences[i-1]) {
+			t.Fatalf("post-%d differences Tower -> %s = %v, want %v", reefSelectedBodyThreeBitEntryCount, fixtures[i], changed, wantLaterDifferences[i-1])
+		}
+	}
+}
+
+func TestProjectDestinationThreeBitCandidateModes(t *testing.T) {
+	tower := mustFixtureChild(t, DefaultCharacterInventoryFixtureName, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	reef := mustFixtureChild(t, ResourceFixtureReefUnlockedInventory, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	tests := []struct {
+		mode              string
+		copiedEntries     []int
+		valueSevenEntries []int
+		valueSevenSlots   []int
+		setCount          int
+	}{
+		{mode: DestinationProjectionModeReefTowerSelectedMarsDelta, copiedEntries: []int{13, 18, 43, 47, 64, 65}},
+		{mode: DestinationProjectionModeReefTowerSelectedMarsDeltaLow, copiedEntries: []int{13, 18, 43}},
+		{mode: DestinationProjectionModeReefTowerSelectedMarsDeltaHigh, copiedEntries: []int{47, 64, 65}},
+		{mode: DestinationProjectionModeReefTowerSelectedEntry47, copiedEntries: []int{47}},
+		{mode: DestinationProjectionModeReefTowerSelectedEntries6465, copiedEntries: []int{64, 65}},
+		{mode: DestinationProjectionModeReefTowerSelectedEntry64, copiedEntries: []int{64}},
+		{mode: DestinationProjectionModeReefTowerSelectedEntry65, copiedEntries: []int{65}},
+		{mode: DestinationProjectionModeReefTowerSelectedAllEntries7, setCount: reefSelectedBodyThreeBitEntryCount},
+		{mode: DestinationProjectionModeReefTowerSelectedAll2048Entries7, setCount: reefSelectedBodyUnlockFlagCapacity},
+		{mode: DestinationProjectionModeReefTowerSelectedDreadnaughtEntry879, valueSevenSlots: []int{879}},
+		{mode: DestinationProjectionModeReefTowerSelectedTakenKingCampaign7, valueSevenSlots: []int{469, 470, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.mode, func(t *testing.T) {
+			payload, err := projectMixedDestinationInventoryFixture(tt.mode, 0x34e)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+			if !ok {
+				t.Fatal("projection missing selected activity")
+			}
+			want := append([]byte(nil), tower.Body...)
+			if tt.setCount > 0 {
+				for entry := 0; entry < tt.setCount; entry++ {
+					writeMSBUintBits(want, reefSelectedBodyThreeBitEntryAnchor+entry*3, 3, 7)
+				}
+			} else {
+				for _, entry := range tt.copiedEntries {
+					startBit := reefSelectedBodyThreeBitEntryAnchor + entry*3
+					writeMSBUintBits(want, startBit, 3, readMSBUintBits(reef.Body, startBit, 3))
+				}
+				for _, entry := range tt.valueSevenEntries {
+					writeMSBUintBits(want, reefSelectedBodyThreeBitEntryAnchor+entry*3, 3, 7)
+				}
+				for _, slot := range tt.valueSevenSlots {
+					writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+slot*3, 3, 7)
+				}
+			}
+			if !bytes.Equal(got.Body, want) {
+				t.Fatal("candidate projection differs outside requested entries")
+			}
+		})
+	}
+}
+
+func TestDreadnaughtProjectionTargetsCorrectedSourceSlot879(t *testing.T) {
+	if got, want := reefSelectedBodyUnlockFlagAnchor+879*3, reefSelectedBodyThreeBitEntryAnchor+874*3; got != want {
+		t.Fatalf("source slot 879 bit = %#x, want historical entry 874 bit %#x", got, want)
+	}
+	if got, want := reefSelectedBodyUnlockFlagAnchor+879*3, 0x1cb1e; got != want {
+		t.Fatalf("source slot 879 bit = %#x, want %#x", got, want)
+	}
 }

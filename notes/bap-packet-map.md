@@ -53,7 +53,7 @@ uses a `.pb` extension.
 | `0xab` | BAP push/container, not Demonware 210. Handler reads an inner two-byte id, decodes through BAP tables, and inserts a simulation queue event. Retail has later client protobuf-like `0xab` payloads containing session/network/status strings. In Tower no-peer replay, the post-activity `0xab` response is branch-controlling: the May 28 tail graft can steer the client into the captured `0x0068`, `0x12`, repeated `0x2a`, and `0x10 -> 0x11` sequence. The remaining failure is after the activity selected-account terminal/post-terminal path closes, not before this main sequence. |
 | `0x12/0x13` | Small binary/protobuf-like status pair. Request is an 8-byte token; response is `00c8` plus fields `1 = token`, `2 = 0`. |
 | `0x17/0x18` | 40-byte binary identity/key lookup containing user/build material; response is `00c8` plus request material and runtime parent key `4000000007bad13f`. |
-| `0x2a/0x2b` | Protobuf-like director/activity request/response family. Requests commonly include `1=2`, a subtype in field `2`, a qword/session token in field `3`, and subtype-specific nested fields. Responses are `00c8` plus protobuf-like fields mirroring the subtype/session token. |
+| `0x2a/0x2b` | Protobuf-like director/activity request/response family. Requests commonly include `1=2`, a subtype in field `2`, a qword/session token in field `3`, and subtype-specific nested fields. Responses are `00c8` plus protobuf-like fields mirroring the subtype/session token. Do not treat this pair as the Director-open destination-options fetch: a clean hardware Director-open/no-launch capture (`20260626-112811`) contains no `0x2a/0x2b`. Observed subtype-4 traffic is launch/activity-selection bootstrap state. |
 | `0x10/0x11` | Eight-byte request family. Retail `0x10` sends zeros; `0x11` is `00c8` plus eight zero bytes plus qword `ac61387500007531`. Some no-peer Tower-load captures then send server `0x1c` and expect client `0x1d`; replaying the captured `0x1c` without the right surrounding state is rejected, and even with a May 28 tail graft the live client currently closes without sending `0x1d`. |
 
 Current selected-account terminal examples:
@@ -923,7 +923,76 @@ May 29 settings/economy/activity captures add these boundaries:
   cluster. The launch/session transition also introduces alternate p0/p2
   parent keys such as `40000000019de606`, `4000000007b1957b`, and
   `40000000079a4ff1`, starts the second connection's `0x8/0x9` session stream,
-  and includes a server `0x12d` activity-state push.
+  and includes a server `0x12d` activity-state push. Current evidence points to
+  the initial selected-character progression snapshot (`0xeb4b8439` high-slot
+  quest/progression refs plus matching `0x0eb6ac38` runtime rows) as the state
+  the client uses to compute available destinations. The interpretation is
+  destination-specific rather than a universal quest-log rule: exact
+  quest/runtime-reference pairs are sufficient for the proven first Moon and
+  Venus gates, while the 2026-07-31 Reef A/B shows that the Reef's durable
+  control lives elsewhere in the selected-character snapshot. Reverting all
+  visible quest slots `278..284` in a Reef-unlocked snapshot to the
+  same-character earlier-capture rows leaves Reef exposed/selectable; copying the
+  post-unlock quest block, or exact `0x98e6`, onto the Tower baseline leaves
+  Reef absent. The pre/post selected-account `0xb5df2907` child is identical.
+  Subsequent live bisection isolates a packed three-bit status in the
+  `0xeb4b8439/0x200000000ef35ec8` selected-character body. The historically
+  named diagnostic entry `57` is actual source slot `62`: `3` is the
+  Tower/Moon value and `7` is the Venus/Reef value. In 20,416-byte bodies its
+  first bit is body bit `0x1c18b`, byte `0x3831`, MSB-first mask `0x10`.
+  Flipping only that bit on the untouched Tower fixture exposes Venus and Reef;
+  reverting only it on the complete 2026-07-31 Reef fixture removes Venus and
+  Reef while other destinations and all other state remain. The 20,338-byte
+  Venus/2026-07-30 layout shifts the packed sequence 78 bytes earlier, so the
+  aligned field begins at bit `0x1bf1b`, byte `0x37e3`, with the same mask and
+  value `7`. The existing schema walker leaves this full-snapshot tail without
+  a `root.*` path, but active table `0x80a5f249` resolves the source-slot
+  numbering. The true source-slot-zero anchors are long bit `0x1c0d1` and
+  short bit `0x1be61`; the old diagnostic anchors begin at source slot `5`, so
+  diagnostic entry `N` is source slot `N+5`. The wire layout contains exactly
+  `2048` source slots and the active 1.24 map contains `1628` records.
+
+  Mars is old diagnostic entry `65`, actual source slot `70`, beginning at bit
+  `0x1c1a3` (byte `0x3834`, mask `0x10`) in the long layout. Tower plus only
+  that bit at `7` exposes a selectable Meridian Bay; reverting it to `3`
+  removes Mars. Source slot `70` maps to public flag `0xc08af40b` and runtime
+  ID `0x00b9`, which is consumed by the active Director compound-expression
+  table.
+
+  The source-slot correction withdrew the original Dreadnaught negative: the
+  mode named entry `879` had changed actual source slot `884`, not the
+  requirement's slot `879`. A corrected live retry used old entry `874` /
+  body bit `0x1cb1e` to set actual source slot `879=7`; the 23,905-byte
+  selected-character projection loaded cleanly, but the Director remained
+  Earth+Tower. Slot `879` is insufficient by itself. A corrected live retry
+  set all known Taken King campaign direct-requirement source slots
+  `469,470,871..880` to `7`; that projection also loaded cleanly and left the
+  Director at Earth+Tower. The known direct simple gates are therefore
+  insufficient together. The
+  old-anchor `2048=7` run also overwrote five fields after the real array, so
+  its intro-cinematic/Urchin result is invalid. Ghidra shows that node models
+  evaluate simple requirements plus postfix compound child expressions before
+  setting hidden bit `0x8000`. The optional six-short array consulted by one
+  refresh path was empty in live baseline and Mars-positive Directors, so it
+  is not the authoritative top-level destination list. Crucible nodes have no
+  simple requirement rows and their remaining materialization path is still
+  unresolved. A 2026-06-25 clean
+  Moon-unlocked login
+  had no `0x2a/0x2b`
+  during login/select bootstrap, but likely did not open the Director. A clean
+  open-no-launch hardware Director capture is still useful, but a 2026-06-26
+  v2 live run opened the Director after projecting the Venus quest unlock and
+  saw no standalone destination-options exchange beyond the normal selected
+  input/status traffic. Timing review of old locked Tower launches
+  (`20260601-192730`, `20260601-195044`, `20260604-192149`,
+  `20260608-231100`, `20260608-231354`, `20260608-231701`) shows the stable
+  `0x2a subtype=4` packet is not a separated open-time options fetch: it appears
+  about `9-12s` after the post-select `0x0068`, with only keepalive/status
+  traffic in between, and immediately starts the launch cluster
+  (`subtype 4`, then `2` at about `+0.2s`, then `1` at about `+0.43s`, with
+  later `0x10` handoff). The locked subtype-4 values are stable:
+  request selection `f1=0xfbf5a0f90d`, `f2=0xc8cb80f605`,
+  response `state_sha=d3e69c9f` / header `0x94fae7d50f`.
 - The June 1 retail capture `captures/ps3/traffic/20260601-195044` contains a
   later Tower launch branch with no external UDP and no `0x12d` activity-state
   endpoint. In that branch, subtype-1 `0x2b` replies are short

@@ -78,8 +78,29 @@ dated `progress_logs/` entry.
 - [x] Determine whether the Xander quest marker is part of the selected-character
   inventory/progression snapshot, the activity selected-account stream, or a
   vendor-specific response after interaction.
-- [ ] Demonstrate server-side control by toggling an NPC quest-available state and
-  capturing the visible Tower/vendor UI effect.
+- [x] Demonstrate server-side control of an active talk-to-NPC quest objective
+  and capture its visible Tower world-marker effect.
+- [ ] Demonstrate server-side control of the separate vendor/new-quest offer
+  notification path represented by Xander.
+
+### Pre-Accept Quest Offers
+
+Confirmed for the captured Xander offer: this is a separate vendor/world-state
+path, not an invisible active-quest "step 0" in the character's quest log.
+Before acceptance, the selected-character updates contain no Xander quest
+runtime row or selected quest reference. The activity selected-account stream
+instead reaches a final `0x09 kind=0x05` `sensor_auth_update` state (frame
+`79684`), after which the client emits the unique `0x08 kind=0x15` offer
+selector and the server returns a `0x09 kind=0x0b` offer materializer (frame
+`79696`). Only the later generated `0x0388` accept action creates the real
+selected-character quest row/reference: kind `0x972c`, runtime key
+`0x60000019d5b18973`, selected slot `282`, at frame `83595`/context `697`.
+
+Therefore pre-accept "vendor has a quest" state and post-accept active quest
+state are distinct server projections. The exact reusable field that turns on
+the visible overhead offer marker is still unresolved; Xander's full
+selected-account offer branch is identified, but has not yet been reduced to a
+generic one-bit marker or reproduced as an isolated live toggle.
 
 ## Open Proof Boundaries
 
@@ -275,9 +296,67 @@ dated `progress_logs/` entry.
   via manual remote-pad input, but never emitted `application-wrapper` or opened
   activity BAP; it deferred a post-launch `0xab` at context `175` and also
   ended in `porpoise`.
+- The active-objective marker is a separate, now-proven path. A fresh
+  `tower-solo-gold` run with only `FRUIT OF THE GARDEN / Talk to Ikora`
+  (`public_hash=0xaaf54adb`, active kind `0x98e5`, tail `0x1d8b`) added at
+  selected-character slot `280` loaded the Tower with a marker nearly straight
+  ahead. Its ordinary phase is the same green used by vendor icons; the
+  quest-specific proof is that the same marker visibly strobes to purple. The
+  green phase is preserved at:
+  `captures/rpcs3/quests/20260726-ikora-step10/talk-to-ikora-green-marker.png`.
+  A fresh 2026-07-27 rerun from a clean RPCS3/server start, again with only
+  this Ikora row present before login, visually confirmed the green-to-purple
+  strobe. Therefore the active selected-character talk-to-NPC quest step is
+  sufficient for this Tower quest indicator. This does not solve the separate
+  selected-account/vendor path that offers a brand-new quest.
 
 ## Current Status
 
+- 2026-07-31: Reef availability is persisted outside the visible active quest
+  log. The exact clean-login `0x98e6` row and complete selected slots
+  `278..284` were insufficient on the Tower baseline, and reverting those rows
+  on the full Reef snapshot did not remove Reef. Live bisection instead
+  isolates old diagnostic entry `57`, actual source slot `62`, in
+  selected-character child `0xeb4b8439/0x200000000ef35ec8`: Tower/Moon encode
+  `3`, while Venus and both Reef-positive snapshots encode `7`. On the
+  20,416-byte layout this is body
+  bit `0x1c18b` (byte `0x3831`, mask `0x10`). That single-bit Tower mutation is
+  sufficient to expose selectable Venus and Reef, and reverting the same bit
+  on the complete 2026-07-31 Reef snapshot is sufficient to remove both while
+  leaving the other captured state intact. The shorter 20,338-byte layout
+  shifts the aligned field to bit `0x1bf1b` (byte `0x37e3`). The annotated
+  Fruit-of-the-Garden `0x98e1 -> 0x98e2` transition may be when retail updates
+  this hidden field, but timing does not prove causation. Also, the historically
+  named `reef_20260730_preunlock` fixture is Reef-positive when replayed and is
+  not a valid negative control. See
+  `progress_logs/2026-07-31-reef-destination-unlock.md` and
+  `captures/rpcs3/destinations/20260731-reef-unlock/`.
+- 2026-07-31: the residual status run contains exactly `2048` source slots.
+  The true long-layout source-slot-zero bit is `0x1c0d1`; the old code anchor
+  starts 15 bits late at source slot `5`. Mars is controlled by old diagnostic
+  entry `65`, actual source slot `70`: on the 20,416-byte layout it starts at
+  bit `0x1c1a3` (byte `0x3834`, mask `0x10`), and live `3 <-> 7` A/B proves it
+  sufficient and necessary for the Mars reveal and selectable Meridian Bay.
+  Active source slot `70` maps to flag `0xc08af40b`, runtime ID `0x00b9`, used
+  by a Director compound expression. The former all-668 Dreadnaught conclusion
+  covered actual slots `5..672`, while the later mode named entry `879` changed
+  actual slot `884`; neither tested Dreadnaught source slot `879`. A corrected
+  retry then set actual slot `879=7` at bit `0x1cb1e`; the Director still showed
+  only Earth+Tower, proving that slot insufficient by itself.
+- 2026-07-27: a clean Ikora-only rerun visually confirmed that the centered
+  marker strobes from ordinary vendor green to purple. The purple phase is the
+  decisive quest-state signal; green alone is not. This confirms that the
+  selected-character `Talk to Ikora` step controls Ikora's Tower quest
+  indicator.
+- 2026-07-26: a combined seven-row late/finale quest projection reached the
+  client but unlocked no destinations beyond Earth+Tower, confirming that
+  quest-row presence alone is not the Director unlock mechanism. Specific gate
+  steps and coherent support state control availability. In a separate
+  Ikora-only run, `Talk to Ikora` (`0x98e5`) produced the centered green phase
+  later confirmed to strobe purple. Treat this as an active
+  quest-objective/turn-in marker, not proof of a generic vendor "new quest
+  available" offer. See
+  `progress_logs/2026-07-26-destination-terminal-quests-ikora-marker.md`.
 - 2026-06-24 RESOLVED (authoritative, via live merged kind table + Bungie D1
   manifest): the character-load quest steps decode to public hashes and names
   end-to-end. Live merged kind table (RPCS3 `DAT_01a208b8`, count `0x199d`,

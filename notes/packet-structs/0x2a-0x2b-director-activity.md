@@ -15,6 +15,12 @@ structification inventory marks this pair high priority because it controls
 launch, peer/no-peer, endpoint, and activity status branches
 (`notes/bap-structification-inventory.md:89`).
 
+Correction from the 2026-06-26 hardware Director-open/no-launch capture
+`captures/ps3/traffic/20260626-112811`: opening the Director and seeing an
+available Moon landing/quest node produced no `0x2a` request and no `0x2b`
+response in 61 decrypted BAP frames. Keep this family tied to activity launch
+and transition state, not to a lazy Director destination-options query.
+
 Ghidra evidence is useful for the activity-domain label, but not for naming the
 outer `0x2a` subtype enum. In `EBOOT.1.24.elf`, string search finds activity
 names including `request_activity_host` at `0x012e44cc`,
@@ -187,10 +193,11 @@ Field evidence:
 | `Selection` | `field 4`, wire 2, length-delimited. | Subtype-4 response row `60` uses tag `22` and length `0xab 01`; June 9 row `61` has the same field and length with a different token. |
 | `HandleStatus` | `field 5`, wire 2, length-delimited. | Subtype-2 response row `62` uses `2a050898b6c40f`; subtype-3 response row `109` uses `2a00`; `syntheticTwoBStatus` emits the same empty field-5 body for subtype `3` (`internal/bap/replay.go:5296`). |
 
-## Subtype 4: Director Selection Bootstrap
+## Subtype 4: Launch-time Activity Selection Bootstrap
 
-Subtype `4` is the first `0x2a/0x2b` exchange in both requested captures.
-The request is short and carries only the common fields plus field `11`:
+Subtype `4` is the first `0x2a/0x2b` exchange in observed launch clusters, not
+when simply opening the Director. The request is short and carries only the
+common fields plus field `11`:
 
 ```text
 08 02
@@ -245,11 +252,13 @@ type DirectorSelectionState struct {
 }
 ```
 
-Evidence: June 8 rows `59` and `60` show the subtype-4 request/response pair;
-June 9 rows `60` and `61` repeat the same shape with a different token. The
-replay tests also require subtype `4` matching by subtype even when the token
-and payload differ (`internal/bap/replay_test.go:1517`,
-`internal/bap/replay_test.go:1533`).
+Evidence: June 8 rows `59` and `60` show the subtype-4 request/response pair
+at Tower launch; June 9 rows `60` and `61` repeat the same shape with a
+different token. The clean `20260626-112811` Director-open/no-launch hardware
+capture has no `0x2a/0x2b`, so subtype `4` should not be used as evidence for
+an open-time destination fetch. The replay tests also require subtype `4`
+matching by subtype even when the token and payload differ
+(`internal/bap/replay_test.go:1517`, `internal/bap/replay_test.go:1533`).
 
 June 16 launch/cutscene correlation makes the nested subtype-4 request
 selection body useful as a destination discriminator:

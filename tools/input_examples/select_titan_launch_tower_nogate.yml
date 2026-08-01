@@ -1,0 +1,138 @@
+name: select-titan-launch-tower
+
+defaults:
+  timeout: 120
+  screenshot_interval: 1.0
+  similarity_threshold: 0.90
+
+steps:
+  # timing-based (image references were deleted); assumes RPCS3 is at the title
+  - wait: 3.0
+
+  - press:
+      button: cross
+      duration: 0.15
+
+  # wait for charselect to load (signon + content)
+  - wait: 60.0
+
+  - click:
+      x: 752
+      y: 320
+      tolerance: 45
+      samples: 2
+      click_duration: 0.30
+      trace: true
+
+  # wait for orbit to load
+  - wait: 45.0
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 1.0
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.25
+      duration: 0.55
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.50
+      duration: 0.45
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.45
+      duration: 0.35
+
+  - stick:
+      stick: left
+      x: -0.55
+      y: 0.55
+      duration: 0.22
+
+  - wait: 0.35
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 1.0
+
+  - wait: 1.0
+
+  - press:
+      button: cross
+      duration: 0.30
+
+  - wait: 2.0
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.10
+      duration: 0.45
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 1.00
+      duration: 0.35
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.00
+      duration: 0.30
+
+  - stick:
+      stick: left
+      x: 0.00
+      y: 1.00
+      duration: 0.25
+
+  - stick:
+      stick: left
+      x: 1.00
+      y: 0.00
+      duration: 0.20
+
+  - wait: 0.35
+
+  - stick:
+      stick: left
+      x: 0.55
+      y: -0.55
+      duration: 0.30
+
+  - stick:
+      stick: left
+      x: -0.45
+      y: -0.65
+      duration: 0.35
+
+  - wait: 1.2
+
+  - press:
+      button: cross
+      duration: 0.75
+
+  - wait: 1.0

@@ -951,9 +951,10 @@ const (
 )
 
 type DirectorActivityRequest struct {
-	Subtype  DirectorActivitySubtype
-	TokenRaw []byte
-	Fields   []wire.Field
+	Subtype      DirectorActivitySubtype
+	TokenRaw     []byte
+	SelectionRaw []byte
+	Fields       []wire.Field
 }
 
 func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, error) {
@@ -972,6 +973,10 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 		case 3:
 			if field.Type == wire.TypeVarint {
 				out.TokenRaw = encodeProtoVarint(field.Value)
+			}
+		case 11:
+			if field.Type == wire.TypeBytes {
+				out.SelectionRaw = append([]byte(nil), field.Bytes...)
 			}
 		}
 	}

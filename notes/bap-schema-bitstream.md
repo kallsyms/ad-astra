@@ -123,6 +123,58 @@ context `2` through `0x80801743` consumes the early schema fields, reports
 snapshots; it finds the Moon-unlocked/Xander accepted row at bit `0xc8df` as
 kind `0x972c`, key `0x60000019d5b18973`.
 
+The residual full-snapshot tail also carries live-proven Director gates in a
+packed 3-bit sequence. The sequence was initially mis-bounded at `668` slots
+and its later diagnostic anchor was still 15 bits late. The true long-layout
+source-slot-zero bit is `0x1c0d1`; the existing code anchor at `0x1c0e0`
+starts at source slot `5`. The short-layout source-slot-zero bit is `0x1be61`,
+while the existing `0x1be70` anchor likewise starts at source slot `5`.
+
+The schema has capacity for exactly `2048` source slots, and the active 1.24
+mapping row `0x80a5f249` contains `1628` source-slot-to-runtime-unlock records.
+Reading 2048 values from the corrected anchor yields only status values
+`3`, `5`, and `7`; the next five three-bit values are `4,0,0,0,0`, confirming
+the boundary. The existing all-2048 diagnostic starts five slots late, leaves
+source slots `0..4` unchanged, and overwrites five following fields. This is a
+specific explanation for why that projection is unsafe and must not be treated
+as an all-unlocked source array.
+
+Captured state after source slot `672` is not padding. Converted to corrected
+source-slot numbers, Tower-to-Moon later differences are
+`682,687,690,691,701,708,798`; Tower-to-Reef later differences are
+`682,687,690,691,701,708,709,798,901,1478,1480,1491,1492,1495,1503,1506`.
+For 20,416-byte selected bodies the old differential-tool entry `57` begins at
+bit `0x1c18b` (byte `0x3831`, MSB-first mask `0x10`), but it is actual source
+slot `62`. Tower/Moon snapshots encode it as `011` (`3`), while Venus and
+Reef-positive snapshots encode `111` (`7`). Changing only that bit exposes
+Venus and Reef; reverting it removes both. Old entry `65`, at bit `0x1c1a3`
+(byte `0x3834`, mask `0x10`), is actual source slot `70` and is the independent
+Mars gate. Active mapping row `70` is public flag `0xc08af40b`, runtime unlock
+ID `0x00b9`; that runtime flag occurs in the active Director compound
+expression set. `3 -> 7` alone exposes selectable Meridian Bay, and `7 -> 3`
+alone removes Mars from the complete 2026-07-31 snapshot.
+
+The old all-`668=7` result applies to actual source slots `5..672`, not
+`0..667`. Static joining maps `The Dreadnaught` node requirement runtime ID
+`0x0ecf` to actual source slot `879`, but the isolated debug mode named entry
+`879` originally changed source slot `884`. The corrected retry used old
+diagnostic entry `874` / body bit `0x1cb1e` for actual source slot `879`; the
+client accepted the projection but the Director remained Earth+Tower. Slot
+`879` is insufficient alone. A corrected live retry also set all known Taken
+King campaign direct-requirement source slots `469,470,871..880` to `7`; the
+23,905-byte projection loaded normally but still produced only Earth+Tower.
+The known direct simple gates are therefore insufficient together. Blanket
+old-anchor `2048=7`
+also overwrote data after the real array, replayed the intro cinematic, and
+ended in Urchin; it is invalid rather than evidence for a remaining
+conjunctive gate.
+
+The 20,338-byte Venus/2026-07-30 layout shifts the aligned sequence 78 bytes
+earlier, so source slot `62` begins at bit `0x1bf1b` (byte `0x37e3`). This is a
+precise wire-level location, but the existing static walker still leaves it in
+the unconsumed tail; do not invent a `root.*` schema path until that full-load
+variant is decoded.
+
 ## Scalar Values
 
 Known scalar behavior:

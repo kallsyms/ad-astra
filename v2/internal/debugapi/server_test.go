@@ -7,11 +7,147 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/kallsyms/d1-server/v2/internal/bap"
 	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/investment"
 )
+
+func TestDebugAPIUnlockFlagsListsInvestmentDefinitions(t *testing.T) {
+	server := &Server{}
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/debug/unlock_flags?source_slot=879", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got struct {
+		Scope          string                     `json:"scope"`
+		Count          int                        `json:"count"`
+		TotalCount     int                        `json:"total_count"`
+		Source         map[string]any             `json:"source"`
+		ValueSemantics map[string]any             `json:"value_semantics"`
+		Flags          []unlockFlagDefinitionView `json:"flags"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Scope != "selected_character" || got.Count != 1 || got.TotalCount != investment.UnlockFlagCount {
+		t.Fatalf("unlock-flag summary = %+v", got)
+	}
+	if got.Source["package"] != investment.UnlockFlagPackageName || got.Source["package_has_names"] != false {
+		t.Fatalf("unlock-flag source = %#v", got.Source)
+	}
+	if got.ValueSemantics["minimum"] != float64(0) || got.ValueSemantics["maximum"] != float64(7) || got.ValueSemantics["boolean_coercion"] != false {
+		t.Fatalf("unlock-flag value semantics = %#v", got.ValueSemantics)
+	}
+	flag := got.Flags[0]
+	if flag.SourceSlot != 879 || flag.PublicHash != 0x7fce2e45 || flag.PublicHashHex != "0x7fce2e45" ||
+		flag.RuntimeID != 0x0ecf || flag.RuntimeIDHex != "0x0ecf" || flag.Annotation == "" {
+		t.Fatalf("unlock flag = %+v", flag)
+	}
+}
+
+func TestDebugAPICharacterUnlockFlagsSetGetAndClear(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Store: store}
+
+	setBody := bytes.NewBufferString(`{
+		"source_slot":70,
+		"public_hash":"0xc08af40b",
+		"runtime_id":"0x00b9",
+		"value":5
+	}`)
+	setRec := httptest.NewRecorder()
+	server.ServeHTTP(setRec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", setBody))
+	if setRec.Code != http.StatusAccepted {
+		t.Fatalf("set status = %d body = %s", setRec.Code, setRec.Body.String())
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	overrides, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if overrides[70] != 5 {
+		t.Fatalf("persisted overrides = %#v", overrides)
+	}
+
+	getRec := httptest.NewRecorder()
+	server.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/debug/character_unlock_flags?public_hash=0xc08af40b", nil))
+	if getRec.Code != http.StatusOK {
+		t.Fatalf("get status = %d body = %s", getRec.Code, getRec.Body.String())
+	}
+	var got struct {
+		CharacterID           string                    `json:"character_id"`
+		ExplicitOverrideCount int                       `json:"explicit_override_count"`
+		ValueSemantics        map[string]any            `json:"value_semantics"`
+		Flags                 []characterUnlockFlagView `json:"flags"`
+	}
+	if err := json.Unmarshal(getRec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.CharacterID != "titan-light8" || got.ExplicitOverrideCount != 1 || len(got.Flags) != 1 {
+		t.Fatalf("character unlock flags = %+v", got)
+	}
+	flag := got.Flags[0]
+	if flag.SourceSlot != 70 || flag.Effective != 5 || !flag.HasOverride || flag.Override == nil || *flag.Override != 5 {
+		t.Fatalf("character unlock flag = %+v", flag)
+	}
+	if got.ValueSemantics["boolean_coercion"] != false {
+		t.Fatalf("unlock-flag value semantics = %#v", got.ValueSemantics)
+	}
+
+	clearBody := bytes.NewBufferString(`{"action":"clear","runtime_id":"0x00b9"}`)
+	clearRec := httptest.NewRecorder()
+	server.ServeHTTP(clearRec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", clearBody))
+	if clearRec.Code != http.StatusAccepted {
+		t.Fatalf("clear status = %d body = %s", clearRec.Code, clearRec.Body.String())
+	}
+	character, err = store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	overrides, err = investment.CharacterUnlockFlags(character.ProgressionJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(overrides) != 0 {
+		t.Fatalf("overrides after clear = %#v", overrides)
+	}
+}
+
+func TestDebugAPICharacterUnlockFlagsValidatesSelectorsAndRawValues(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Store: store}
+	tests := []string{
+		`{"source_slot":70,"public_hash":"0x7fce2e45","value":7}`,
+		`{"source_slot":70,"value":8}`,
+		`{"source_slot":70,"enabled":true}`,
+		`{"source_slot":70}`,
+		`{"source_slot":1628,"value":7}`,
+	}
+	for _, body := range tests {
+		rec := httptest.NewRecorder()
+		server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/character_unlock_flags", strings.NewReader(body)))
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("body %s status = %d response = %s", body, rec.Code, rec.Body.String())
+		}
+	}
+}
 
 type fakeDispatcher struct {
 	events []bap.DebugEvent
@@ -577,6 +713,152 @@ func TestDebugAPILastDestinationPersistsProgressionPatch(t *testing.T) {
 	}
 	if progression["last_destination"] != "moon" || progression["orbit_background"] != "moon" || progression["last_destination_debug_set"] != true {
 		t.Fatalf("progression = %#v json=%s", progression, character.ProgressionJSON)
+	}
+}
+
+func TestDebugAPILastDestinationPersistsProjectionMode(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+
+	body := bytes.NewBufferString(`{"destination":"moon","projection_mode":"moon_p0_p2_p4"}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["projection_mode"] != bap.DestinationProjectionModeMoonP0P2P4 {
+		t.Fatalf("projection_mode = %#v", got["projection_mode"])
+	}
+	projection := got["projection"].(map[string]any)
+	if projection["mode"] != bap.DestinationProjectionModeMoonP0P2P4 {
+		t.Fatalf("projection = %#v", projection)
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	if progression["destination_projection_mode"] != bap.DestinationProjectionModeMoonP0P2P4 {
+		t.Fatalf("progression = %#v json=%s", progression, character.ProgressionJSON)
+	}
+}
+
+func TestDebugAPILastDestinationPersistsReefProjectionMode(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+
+	body := bytes.NewBufferString(`{"destination":"reef","projection_mode":"reef_quest_98e6"}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["projection_mode"] != bap.DestinationProjectionModeReefQuest98E6 {
+		t.Fatalf("projection_mode = %#v", got["projection_mode"])
+	}
+	projection := got["projection"].(map[string]any)
+	if projection["mode"] != bap.DestinationProjectionModeReefQuest98E6 ||
+		projection["fixture"] != bap.ResourceFixtureReefUnlockedInventory {
+		t.Fatalf("projection = %#v", projection)
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var progression map[string]any
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	if progression["last_destination"] != "reef" ||
+		progression["destination_projection_mode"] != bap.DestinationProjectionModeReefQuest98E6 {
+		t.Fatalf("progression = %#v json=%s", progression, character.ProgressionJSON)
+	}
+}
+
+func TestDebugAPILastDestination98C1ReportsUnlockVerified(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Store: store, Dispatcher: &fakeDispatcher{}}
+
+	body := bytes.NewBufferString(`{"destination":"moon","projection_mode":"moon_selected_98c1","dry_run":true}`)
+	rec := httptest.NewRecorder()
+	server.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/debug/last_destination", body))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	var got map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["live_orbit_background_proven"] != false || got["live_destination_unlock_proven"] != true {
+		t.Fatalf("last_destination response = %#v", got)
+	}
+	projection := got["projection"].(map[string]any)
+	if projection["mode"] != bap.DestinationProjectionModeMoonSelected98C1 ||
+		projection["live_verified"] != true ||
+		projection["live_orbit_background"] != false ||
+		projection["live_destination_unlock"] != true {
+		t.Fatalf("projection = %#v", projection)
+	}
+}
+
+func TestLastDestinationReefProjectionVerification(t *testing.T) {
+	tests := []struct {
+		mode         string
+		payloadLen   int
+		liveVerified bool
+		unlocked     bool
+	}{
+		{bap.DestinationProjectionModeReefInventory, 30407, true, true},
+		{bap.DestinationProjectionModeReefPreUnlock, 31868, true, true},
+		{bap.DestinationProjectionModeReefQuest98E6, 23905, true, false},
+		{bap.DestinationProjectionModeReefQuestBlock, 24760, true, false},
+		{bap.DestinationProjectionModeReefWithoutLateQuest, 30407, true, true},
+		{bap.DestinationProjectionModeReefTowerSelectedEntry57, 23905, true, true},
+		{bap.DestinationProjectionModeReefRevertSelectedEntry57, 30407, true, false},
+		{bap.DestinationProjectionModeReefTowerAddRefsSelectedEntry59, 30407, false, false},
+		{bap.DestinationProjectionModeReefTowerSelectedAllEntries7, 23905, true, true},
+		{bap.DestinationProjectionModeReefTowerSelectedAll2048Entries7, 23905, true, false},
+		{bap.DestinationProjectionModeReefTowerSelectedDreadnaughtEntry879, 23905, true, false},
+		{bap.DestinationProjectionModeReefTowerSelectedTakenKingCampaign7, 23905, true, false},
+	}
+	for _, test := range tests {
+		t.Run(test.mode, func(t *testing.T) {
+			if got := lastDestinationUnlockVerified("reef", test.mode); got != test.unlocked {
+				t.Fatalf("lastDestinationUnlockVerified(reef, %q) = %t, want %t", test.mode, got, test.unlocked)
+			}
+			projection := lastDestinationProjection("reef", test.mode)
+			if projection["payload_len"] != test.payloadLen ||
+				projection["live_verified"] != test.liveVerified ||
+				projection["live_destination_unlock"] != test.unlocked {
+				t.Fatalf("projection = %#v", projection)
+			}
+		})
 	}
 }
 

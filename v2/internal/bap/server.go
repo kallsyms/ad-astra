@@ -22,7 +22,10 @@ import (
 	"github.com/kallsyms/d1-server/v2/internal/db"
 )
 
-const defaultServiceSelectLocator = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
+const (
+	defaultServiceSelectLocator      = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
+	venusMissionServiceSelectLocator = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
+)
 
 const (
 	defaultGeneratedSequenceStart uint32 = 0x370
@@ -89,6 +92,7 @@ type Session struct {
 	directorResourcePushed         bool
 	postDirector02BEMapResources   bool
 	activityPrepResourcesPushed    bool
+	worldMissionSelected           bool
 	pendingDirectorStatus20        bool
 	pendingDirectorStatus20Context uint32
 	pendingDirector0068            bool
@@ -172,6 +176,18 @@ func (r *Registry) sessionsForRole(role string) []*Session {
 		}
 	}
 	return out
+}
+
+func (r *Registry) hasWorldMissionSelection() bool {
+	for _, session := range r.sessionsForRole("main") {
+		session.mu.Lock()
+		selected := session.worldMissionSelected
+		session.mu.Unlock()
+		if selected {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *Registry) DispatchDebugEvent(ctx context.Context, event DebugEvent) (map[string]any, error) {
@@ -377,16 +393,13 @@ func (s *Session) writer(ctx context.Context) {
 			if !ok {
 				return
 			}
-			var batchErr error
-			for _, msg := range batch.messages {
-				if err := s.writeMessage(msg); err != nil {
-					slog.Warn("v2 bap write failed", "session_id", s.id, "id", fmt.Sprintf("0x%04x", msg.msgID), "err", err)
-					batchErr = err
-					if batch.done != nil {
-						batch.done <- batchErr
-					}
-					return
+			batchErr := s.writeMessages(batch.messages)
+			if batchErr != nil {
+				slog.Warn("v2 bap write failed", "session_id", s.id, "message_count", len(batch.messages), "err", batchErr)
+				if batch.done != nil {
+					batch.done <- batchErr
 				}
+				return
 			}
 			if batch.done != nil {
 				batch.done <- batchErr
@@ -396,39 +409,62 @@ func (s *Session) writer(ctx context.Context) {
 }
 
 func (s *Session) writeMessage(msg outboundMessage) error {
-	var wire []byte
-	switch msg.frameKind {
-	case FrameKindClear:
-		wire = BuildClearBAPMessage(msg.msgID, msg.context, msg.payload)
-	case FrameKindEncrypted:
-		s.mu.Lock()
-		if !s.cryptoReady {
-			s.mu.Unlock()
-			return fmt.Errorf("session crypto is not ready")
-		}
-		var err error
-		wire, err = encryptedBAPMessage(&s.crypto, msg.msgID, msg.context, msg.payload)
-		s.mu.Unlock()
-		if err != nil {
-			return err
-		}
-	default:
-		return fmt.Errorf("unknown outbound frame kind %d", msg.frameKind)
+	return s.writeMessages([]outboundMessage{msg})
+}
+
+// writeMessages preserves an outbound batch as one transport write. Captured
+// selected-account setup bursts carry several independently framed BAP
+// messages in one TCP payload, and the client can reject the transition if it
+// observes only the first row before the remainder of that logical burst.
+func (s *Session) writeMessages(messages []outboundMessage) error {
+	if len(messages) == 0 {
+		return nil
 	}
-	if _, err := s.conn.Write(wire); err != nil {
+	wires := make([][]byte, 0, len(messages))
+	totalLen := 0
+	for _, msg := range messages {
+		var wire []byte
+		switch msg.frameKind {
+		case FrameKindClear:
+			wire = BuildClearBAPMessage(msg.msgID, msg.context, msg.payload)
+		case FrameKindEncrypted:
+			s.mu.Lock()
+			if !s.cryptoReady {
+				s.mu.Unlock()
+				return fmt.Errorf("session crypto is not ready")
+			}
+			var err error
+			wire, err = encryptedBAPMessage(&s.crypto, msg.msgID, msg.context, msg.payload)
+			s.mu.Unlock()
+			if err != nil {
+				return err
+			}
+		default:
+			return fmt.Errorf("unknown outbound frame kind %d", msg.frameKind)
+		}
+		wires = append(wires, wire)
+		totalLen += len(wire)
+	}
+	transportPayload := make([]byte, 0, totalLen)
+	for _, wire := range wires {
+		transportPayload = append(transportPayload, wire...)
+	}
+	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
 		return err
 	}
-	s.recordServerMessage(msg.msgID)
-	if s.server != nil && s.server.Tracer != nil && s.connIndex >= 0 {
-		s.server.Tracer.RecordFrame(s.connIndex, "server_to_client", int(msg.frameKind), msg.msgID, msg.context, msg.payload)
+	for _, msg := range messages {
+		s.recordServerMessage(msg.msgID)
+		if s.server != nil && s.server.Tracer != nil && s.connIndex >= 0 {
+			s.server.Tracer.RecordFrame(s.connIndex, "server_to_client", int(msg.frameKind), msg.msgID, msg.context, msg.payload)
+		}
+		slog.Info("v2 bap message sent",
+			"session_id", s.id,
+			"id", fmt.Sprintf("0x%04x", msg.msgID),
+			"context", msg.context,
+			"payload_len", len(msg.payload),
+			"frame_kind", msg.frameKind,
+		)
 	}
-	slog.Info("v2 bap message sent",
-		"session_id", s.id,
-		"id", fmt.Sprintf("0x%04x", msg.msgID),
-		"context", msg.context,
-		"payload_len", len(msg.payload),
-		"frame_kind", msg.frameKind,
-	)
 	return nil
 }
 
@@ -565,10 +601,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	)
 	switch plain.ID {
 	case MsgServiceSelectRequest:
-		locator := defaultServiceSelectLocator
-		if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
-			locator = strings.TrimSpace(s.server.ServiceLocator)
-		}
+		locator := s.serviceSelectLocator()
 		status := NewServiceSelectStatus(s.currentServiceToken(), locator)
 		return s.sendEncrypted(ctx, MsgServiceSelectStatus, plain.Context, status.Marshal())
 	case MsgIdentityLookupReq:
@@ -612,6 +645,32 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	default:
 		return nil
 	}
+}
+
+func (s *Session) serviceSelectLocator() string {
+	if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
+		return strings.TrimSpace(s.server.ServiceLocator)
+	}
+	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasWorldMissionSelection() {
+		// The activity connection is a separate Session, so carry the main
+		// connection's launch selection across the shared registry. A service
+		// locator is capture-instance state; do not mix the Tower locator into
+		// the Venus activity exchange.
+		return venusMissionServiceSelectLocator
+	}
+	return defaultServiceSelectLocator
+}
+
+func (s *Session) worldMissionSelectionActive() bool {
+	s.mu.Lock()
+	selected := s.worldMissionSelected
+	s.mu.Unlock()
+	if selected {
+		return true
+	}
+	return s.server != nil &&
+		s.server.Registry != nil &&
+		s.server.Registry.hasWorldMissionSelection()
 }
 
 var bootstrapResourceGatePayload = []byte{0x04, 0x40, 0x00, 0x00, 0x00, 0x07, 0xba, 0xd1, 0x3f}
@@ -851,13 +910,25 @@ func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
 }
 
 func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
-	messages, err := s.resourceFixtureMessages(
-		ResourceFixtureTowerSoloPostDirectorOne,
-		ResourceFixtureTowerSoloPostDirectorTwo,
-	)
-	if err != nil {
-		return err
+	var messages []outboundMessage
+	if !s.worldMissionSelectionActive() {
+		var err error
+		messages, err = s.resourceFixtureMessages(ctx,
+			ResourceFixtureTowerSoloPostDirectorOne,
+			ResourceFixtureTowerSoloPostDirectorTwo,
+		)
+		if err != nil {
+			return err
+		}
 	}
+	// The retail Venus frames 13798-13800 include two resource deltas that
+	// assert live activity/world-connection state. In the local no-peer path
+	// they immediately make the client validate a connection that cannot
+	// exist, producing 0x00ab "NO CONNECTION" and porpoise. This is the same
+	// launch-tail class already proven unsafe for local Tower replay. Keep the
+	// generated completion—which advances the request—but omit those retail
+	// world-state deltas for a world mission until a real local peer/session
+	// transition is implemented.
 	completion, err := s.generatedCompletionMessage(0x02be, 3, context)
 	if err != nil {
 		return err
@@ -882,8 +953,8 @@ func (s *Session) sendCreateRosterCompletion(ctx context.Context, context uint32
 	if !ok {
 		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
 	}
-	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
 }
 
 func (s *Session) sendCreateEmptyRosterCompletion(ctx context.Context, context uint32) error {
@@ -894,8 +965,8 @@ func (s *Session) sendCreateEmptyRosterCompletion(ctx context.Context, context u
 	if !ok {
 		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
 	}
-	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
 }
 
 func (s *Session) sendPersistedCreateRosterCompletion(ctx context.Context, context uint32) error {
@@ -916,8 +987,8 @@ func (s *Session) sendWarlockRosterCompletion(ctx context.Context, context uint3
 	if !ok {
 		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
 	}
-	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
 }
 
 func (s *Session) sendCreateSummaryCompletion(ctx context.Context, context uint32) error {
@@ -928,8 +999,8 @@ func (s *Session) sendCreateSummaryCompletion(ctx context.Context, context uint3
 	if !ok {
 		return s.sendGeneratedCompletion(ctx, 0x00cd, 1, context)
 	}
-	s.advanceGeneratedSequenceFromFixture(fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload))
+	payload := s.projectGeneratedFixturePayload(0x00cd, fixture.Payload)
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
 }
 
 func (s *Session) sendCreateResourceAndCompletion(ctx context.Context, fixtureName string, token uint16, context uint32) error {
@@ -963,8 +1034,18 @@ func fixtureContextForCreateResource(name string) uint32 {
 	}
 }
 
-func (s *Session) generatedCompletionMessage(token uint16, ordinal int, context uint32) (outboundMessage, error) {
-	if fixture, ok, err := LoadGeneratedResponseFixtureForOrdinal(token, ordinal); err != nil {
+func (s *Session) generatedCompletionMessage(token uint16, ordinal int, responseContext uint32) (outboundMessage, error) {
+	var fixture GeneratedResponseFixture
+	var ok bool
+	var err error
+	if token == 0x00ce &&
+		ordinal == 1 &&
+		s.destinationProjectionMode(context.Background()) == DestinationProjectionModeVenusMission {
+		fixture, ok, err = LoadVenusMissionRosterGeneratedResponseFixture()
+	} else {
+		fixture, ok, err = LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
+	}
+	if err != nil {
 		slog.Warn("v2 generated fixture load failed",
 			"session_id", s.id,
 			"token", fmt.Sprintf("0x%04x", token),
@@ -972,11 +1053,19 @@ func (s *Session) generatedCompletionMessage(token uint16, ordinal int, context 
 			"err", err,
 		)
 	} else if ok {
-		s.advanceGeneratedSequenceFromFixture(fixture.Payload)
-		return outboundEncryptedMessage(MsgGeneratedResponse, context, fixture.Payload), nil
+		payload := s.projectGeneratedFixturePayload(token, fixture.Payload)
+		return outboundEncryptedMessage(MsgGeneratedResponse, responseContext, payload), nil
 	}
 	sequence := s.nextGeneratedSequence()
-	return outboundEncryptedMessage(MsgGeneratedResponse, context, NewGeneratedStatus(token, sequence).Marshal()), nil
+	return outboundEncryptedMessage(MsgGeneratedResponse, responseContext, NewGeneratedStatus(token, sequence).Marshal()), nil
+}
+
+func (s *Session) projectGeneratedFixturePayload(token uint16, payload []byte) []byte {
+	if _, ok := generatedStatusSequence(payload); ok {
+		return NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()
+	}
+	s.advanceGeneratedSequenceFromFixture(payload)
+	return payload
 }
 
 func (s *Session) advanceGeneratedSequenceFromFixture(payload []byte) {
@@ -1074,6 +1163,15 @@ func (s *Session) sendCreateAckGateResources(ctx context.Context) error {
 }
 
 func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
+	// The Venus initialization fixture can complete its ack-gated resource
+	// burst before this status arrives. Do not let that scheduling difference
+	// manufacture a Director resource push before the client has selected an
+	// activity. The successful orbit ordering sends the status alone; the
+	// real subtype-4 selector later arms the capture-matched launch resources.
+	if s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission &&
+		!s.worldMissionSelectionActive() {
+		return s.sendEncrypted(ctx, 0x21, plain.Context, []byte{0x00, 0xc8, 0x20, 0x00})
+	}
 	if s.deferDirectorStatus20(plain.Context) {
 		return nil
 	}
@@ -1088,7 +1186,7 @@ func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
 
 func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
 	if context20, ok := s.consumePendingDirectorStatus20(); ok {
-		resourceMessages, err := s.resourceFixtureMessages(ResourceFixtureTowerSolo0068Director)
+		resourceMessages, err := s.resourceFixtureMessages(ctx, ResourceFixtureTowerSolo0068Director)
 		if err != nil {
 			return err
 		}
@@ -1244,35 +1342,113 @@ func (s *Session) selectedCharacterCreatedByBAP(ctx context.Context) bool {
 }
 
 func (s *Session) sendResourceFixtures(ctx context.Context, names ...string) error {
-	messages, err := s.resourceFixtureMessages(names...)
+	messages, err := s.resourceFixtureMessages(ctx, names...)
 	if err != nil {
 		return err
 	}
 	return s.enqueueBatch(ctx, messages)
 }
 
-func (s *Session) resourceFixtureMessages(names ...string) ([]outboundMessage, error) {
+func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) ([]outboundMessage, error) {
 	messages := make([]outboundMessage, 0, len(names))
+	projectionMode := s.destinationProjectionMode(ctx)
 	for _, name := range names {
-		fixture, ok, err := LoadNamedResourceFixture(name)
-		if err != nil {
-			slog.Warn("v2 generated resource fixture load failed",
-				"session_id", s.id,
-				"fixture", name,
-				"err", err,
-			)
-			return nil, err
+		projectedNames := s.resourceFixtureNamesForProfile(projectionMode, name)
+		for _, projectedName := range projectedNames {
+			fixture, ok, err := LoadNamedResourceFixture(projectedName)
+			if err != nil {
+				slog.Warn("v2 generated resource fixture load failed",
+					"session_id", s.id,
+					"fixture", projectedName,
+					"requested_fixture", name,
+					"destination_projection_mode", projectionMode,
+					"err", err,
+				)
+				return nil, err
+			}
+			if !ok {
+				slog.Warn("v2 generated resource fixture unavailable",
+					"session_id", s.id,
+					"fixture", projectedName,
+					"requested_fixture", name,
+					"destination_projection_mode", projectionMode,
+				)
+				continue
+			}
+			payload, err := s.projectResourceFixtureSequences(ctx, fixture)
+			if err != nil {
+				return nil, err
+			}
+			messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
 		}
-		if !ok {
-			slog.Warn("v2 generated resource fixture unavailable",
-				"session_id", s.id,
-				"fixture", name,
-			)
-			continue
-		}
-		messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, fixture.Payload))
 	}
 	return messages, nil
+}
+
+func (s *Session) projectResourceFixtureSequences(ctx context.Context, fixture ResourceFixture) ([]byte, error) {
+	list := fixture.List.Clone()
+	for i := range list.Parents {
+		parent := &list.Parents[i]
+		if parent.Type == 4 && parent.Key == defaultAccountParentKey {
+			parent.Sequence = s.nextResourceSeq(ctx)
+			continue
+		}
+		parent.Sequence = s.nextResourceSeqForParent(ctx, parent.Type, parent.Key, parent.Sequence)
+	}
+	payload, err := list.MarshalPayload()
+	if err != nil {
+		return nil, fmt.Errorf("project resource fixture %q sequences: %w", fixture.Name, err)
+	}
+	return payload, nil
+}
+
+func (s *Session) resourceFixtureNamesForProfile(projectionMode string, name string) []string {
+	s.mu.Lock()
+	worldMissionSelected := s.worldMissionSelected
+	s.mu.Unlock()
+	if worldMissionSelected {
+		switch name {
+		case ResourceFixtureTowerSoloPostDirectorOne:
+			return []string{ResourceFixtureVenusMissionPostDirectorOne}
+		case ResourceFixtureTowerSoloPostDirectorTwo:
+			return []string{ResourceFixtureVenusMissionPostDirectorTwo}
+		case ResourceFixtureTowerSoloActivityPrepOne:
+			return []string{ResourceFixtureVenusMissionActivityPrepOne}
+		case ResourceFixtureTowerSoloActivityPrepTwo:
+			return []string{ResourceFixtureVenusMissionActivityPrepTwo}
+		case ResourceFixtureTowerSoloActivityPrepThree:
+			return []string{ResourceFixtureVenusMissionActivityPrepThree}
+		case ResourceFixtureTowerSoloActivityPrepFour:
+			return []string{ResourceFixtureVenusMissionActivityPrepFour}
+		}
+	}
+	return DestinationProjectionResourceFixtureNames(projectionMode, name)
+}
+
+func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool) {
+	s.mu.Lock()
+	s.worldMissionSelected = worldMission
+	// A subtype-4 request with an actual activity selector starts a fresh
+	// launch transition. Empty subtype-4 requests also occur while entering
+	// orbit; arming post-selection resources for those sends the launch
+	// resources too early and the client rejects the transition.
+	if launchSelection {
+		s.directorResourcePushed = true
+	}
+	s.postDirector02BEMapResources = false
+	s.activityPrepResourcesPushed = false
+	s.mu.Unlock()
+}
+
+func (s *Session) destinationProjectionMode(ctx context.Context) string {
+	if s == nil || s.server == nil || s.server.Store == nil {
+		return ""
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return ""
+	}
+	return CharacterDestinationProjectionMode(ctx, s.server.Store, character.ID)
 }
 
 func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) error {
@@ -1288,6 +1464,11 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
 	fixtureNames := selectedAccountFixtureNamesForRequest(req, ordinal, plain.Payload)
+	if s.worldMissionSelectionActive() {
+		if name := selectedAccountVenusFixtureNameForRequest(req, ordinal); name != "" {
+			fixtureNames = []string{name}
+		}
+	}
 	decision := "fixture_burst"
 	if len(fixtureNames) == 0 {
 		switch {
@@ -1674,10 +1855,18 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	case DirectorActivitySubtypeLaunchGate:
 		payload = BuildLaunchGateDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
-		if fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureTowerSoloSubtype4); err != nil {
+		fixtureName := DirectorFixtureTowerSoloSubtype4
+		launchSelection := len(req.SelectionRaw) > 0
+		worldMission := launchSelection && !bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		s.markDirectorSelection(worldMission, launchSelection)
+		if worldMission {
+			fixtureName = DirectorFixtureWorldMissionSubtype4
+		}
+		if fixture, ok, err := LoadDirectorActivityStatusFixture(fixtureName); err != nil {
 			slog.Warn("v2 director/activity fixture load failed",
 				"session_id", s.id,
-				"fixture", DirectorFixtureTowerSoloSubtype4,
+				"fixture", fixtureName,
+				"selection", hex.EncodeToString(req.SelectionRaw),
 				"err", err,
 			)
 		} else if ok {
@@ -1686,7 +1875,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			} else {
 				slog.Warn("v2 director/activity fixture token rewrite failed",
 					"session_id", s.id,
-					"fixture", DirectorFixtureTowerSoloSubtype4,
+					"fixture", fixtureName,
 					"token_len", len(req.TokenRaw),
 				)
 			}
@@ -1697,6 +1886,11 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		payload = BuildHandleDirectorStatus(req, 1)
 	}
 	return s.sendEncrypted(ctx, MsgDirectorActivityResp, plain.Context, payload)
+}
+
+var towerDirectorSelectionRaw = []byte{
+	0x08, 0xfb, 0xf5, 0xa0, 0xf9, 0x0d,
+	0x10, 0xc8, 0xcb, 0x80, 0xf6, 0x05,
 }
 
 func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) error {

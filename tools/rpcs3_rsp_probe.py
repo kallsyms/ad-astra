@@ -7177,6 +7177,23 @@ STAGE20_CASE8_MATERIALIZER_PCS: tuple[int, ...] = (
 
 PROBES: dict[str, list[Breakpoint]] = {
     "memtrace-only": [],
+    "director-unlock-gates-v124": [
+        Breakpoint(
+            0x00798F34,
+            "v1.24 Director node-model initializer continuation (r4=node short id)",
+            dump_generic_regs,
+        ),
+        Breakpoint(
+            0x00C3D61C,
+            "v1.24 Director node unlock-requirement evaluator continuation (r4=node short id)",
+            dump_generic_regs,
+        ),
+        Breakpoint(
+            0x00C5BEA4,
+            "v1.24 unlock-state byte loaded (r31=runtime unlock id, r4=state byte)",
+            dump_generic_regs,
+        ),
+    ],
     "bap-ingress": [
         Breakpoint(0x007C3FBC, "BAP socket container header reader", dump_bap_reader),
         Breakpoint(0x007C3784, "BAP socket body reader / inner header decode", dump_bap_reader),

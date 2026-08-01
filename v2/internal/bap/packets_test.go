@@ -9,7 +9,12 @@ import (
 )
 
 func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
-	req, err := ParseDirectorActivityRequest([]byte{0x08, 0x02, 0x10, 0x04, 0x18, 0x81, 0x00})
+	req, err := ParseDirectorActivityRequest([]byte{
+		0x08, 0x02,
+		0x10, 0x04,
+		0x18, 0x81, 0x00,
+		0x5a, 0x04, 0x08, 0xcb, 0x01, 0x10,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,6 +23,9 @@ func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
 	}
 	if !bytes.Equal(req.TokenRaw, []byte{0x81, 0x00}) {
 		t.Fatalf("token raw = %x", req.TokenRaw)
+	}
+	if !bytes.Equal(req.SelectionRaw, []byte{0x08, 0xcb, 0x01, 0x10}) {
+		t.Fatalf("selection raw = %x", req.SelectionRaw)
 	}
 }
 

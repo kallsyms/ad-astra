@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"path/filepath"
 	"testing"
@@ -15,6 +16,50 @@ import (
 	"github.com/kallsyms/d1-server/v2/internal/db"
 	"github.com/kallsyms/d1-server/v2/internal/wire"
 )
+
+type writeCountingConn struct {
+	net.Conn
+	writes int
+}
+
+func (c *writeCountingConn) Write(p []byte) (int, error) {
+	c.writes++
+	return c.Conn.Write(p)
+}
+
+func TestOutboundBatchUsesOneTransportWrite(t *testing.T) {
+	serverConn, clientConn := net.Pipe()
+	defer serverConn.Close()
+	defer clientConn.Close()
+	counted := &writeCountingConn{Conn: serverConn}
+	session := &Session{conn: counted, connIndex: -1}
+	messages := []outboundMessage{
+		{frameKind: FrameKindClear, msgID: MsgRetailPrefaceResp, context: 0, payload: []byte{0x11}},
+		{frameKind: FrameKindClear, msgID: MsgSessionLoginResp, context: 1, payload: []byte{0x22, 0x33}},
+		{frameKind: FrameKindClear, msgID: MsgRetailPrefaceResp, context: 2, payload: []byte{0x44, 0x55, 0x66}},
+	}
+	want := make([]byte, 0)
+	for _, message := range messages {
+		want = append(want, BuildClearBAPMessage(message.msgID, message.context, message.payload)...)
+	}
+	done := make(chan error, 1)
+	go func() {
+		done <- session.writeMessages(messages)
+	}()
+	got := make([]byte, len(want))
+	if _, err := io.ReadFull(clientConn, got); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatal("coalesced transport payload does not contain the complete ordered batch")
+	}
+	if counted.writes != 1 {
+		t.Fatalf("transport writes = %d, want 1", counted.writes)
+	}
+}
 
 func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -165,7 +210,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 
 	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 22, []byte{0x02, 0xbe})
 	preDirectorRepeat := readEncrypted(t, clientConn, &clientCrypto)
-	if preDirectorRepeat.ID != MsgGeneratedResponse || hex.EncodeToString(preDirectorRepeat.Payload) != "00c802be1800000390" {
+	if preDirectorRepeat.ID != MsgGeneratedResponse || hex.EncodeToString(preDirectorRepeat.Payload) != "00c802be18000003a0" {
 		t.Fatalf("pre-Director repeated 0x02be = id %#x payload %x", preDirectorRepeat.ID, preDirectorRepeat.Payload)
 	}
 	writeEncrypted(t, clientConn, &clientCrypto, 0x20, 23, nil)
@@ -179,7 +224,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	}{
 		{0x21, 23, "00c82000"},
 		{MsgResourceList, 8, ""},
-		{MsgGeneratedResponse, 24, "00c8006818000003a0"},
+		{MsgGeneratedResponse, 24, "00c8006818000003b0"},
 		{0x13, 25, "00c80880f8f8dbef9095261000"},
 	} {
 		got := readEncrypted(t, clientConn, &clientCrypto)
@@ -199,7 +244,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	}{
 		{MsgResourceList, 9, ""},
 		{MsgResourceList, 10, ""},
-		{MsgGeneratedResponse, 35, "00c802be18000003b0"},
+		{MsgGeneratedResponse, 35, "00c802be18000003c0"},
 	} {
 		got := readEncrypted(t, clientConn, &clientCrypto)
 		if got.ID != want.id || got.Context != want.context {
@@ -795,15 +840,15 @@ func TestDebugQuestProgressionBundleAllocatesAfterObservedFixtureSequence(t *tes
 		nextAppSequence:      60,
 		nextResourceSequence: 0x38,
 	}
-	messages, err := session.resourceFixtureMessages(ResourceFixtureTowerSoloPostDirectorTwo)
+	messages, err := session.resourceFixtureMessages(ctx, ResourceFixtureTowerSoloPostDirectorTwo)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := session.enqueueBatch(ctx, messages); err != nil {
 		t.Fatal(err)
 	}
-	if got := session.peekResourceSequence(); got != 0x3c {
-		t.Fatalf("next resource sequence after observed fixture = %#x, want 0x3c", got)
+	if got := session.peekResourceSequence(); got != 0x39 {
+		t.Fatalf("next resource sequence after projected fixture = %#x, want 0x39", got)
 	}
 
 	payload := json.RawMessage(`{
@@ -822,7 +867,7 @@ func TestDebugQuestProgressionBundleAllocatesAfterObservedFixtureSequence(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x3c {
+	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x39 {
 		t.Fatalf("debug p4-only quest sequence after fixture = %+v", list)
 	}
 }
@@ -1164,6 +1209,113 @@ func TestActivityPrepResourcePushTargetsMainSessionOnce(t *testing.T) {
 	}
 }
 
+func TestResourceFixtureMessagesUseDestinationProjectionMode(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination":            "moon",
+		"orbit_background":            "moon",
+		"destination_projection_mode": DestinationProjectionModeMoonP0P2P4,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:     "main-1",
+		role:   "main",
+		server: &Server{Store: store},
+	}
+	messages, err := session.resourceFixtureMessages(ctx, ResourceFixtureTowerSoloAckGateTwo, ResourceFixtureTowerSolo0068Director)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 {
+		t.Fatalf("messages len = %d, want 2", len(messages))
+	}
+	wantP0, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonUnlockedAckGateTwo)
+	if err != nil || !ok {
+		t.Fatalf("load moon p0 fixture ok=%v err=%v", ok, err)
+	}
+	wantDirector, ok, err := LoadNamedResourceFixture(ResourceFixtureMoonUnlocked0068Director)
+	if err != nil || !ok {
+		t.Fatalf("load moon director fixture ok=%v err=%v", ok, err)
+	}
+	if messages[0].context != wantP0.Context || !bytes.Equal(messages[0].payload, wantP0.Payload) {
+		t.Fatalf("first message ctx=%d len=%d, want ctx=%d len=%d", messages[0].context, len(messages[0].payload), wantP0.Context, len(wantP0.Payload))
+	}
+	gotDirector, err := ParseResourceListPayload(messages[1].payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantDirectorList := wantDirector.List.Clone()
+	for i := range wantDirectorList.Parents {
+		wantDirectorList.Parents[i].Sequence = gotDirector.Parents[i].Sequence
+	}
+	wantDirectorPayload, err := wantDirectorList.MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if messages[1].context != wantDirector.Context || !bytes.Equal(messages[1].payload, wantDirectorPayload) {
+		t.Fatalf("second message ctx=%d len=%d, want ctx=%d len=%d after live sequence projection", messages[1].context, len(messages[1].payload), wantDirector.Context, len(wantDirectorPayload))
+	}
+}
+
+func TestGeneratedCompletionUsesVenusRosterForVenusProjection(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination": "venus",
+		"orbit_background": "venus",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:     "main-1",
+		role:   "main",
+		server: &Server{Store: store},
+	}
+	message, err := session.generatedCompletionMessage(0x00ce, 1, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, ok, err := LoadVenusMissionRosterGeneratedResponseFixture()
+	if err != nil || !ok {
+		t.Fatalf("load Venus roster fixture ok=%v err=%v", ok, err)
+	}
+	if message.msgID != MsgGeneratedResponse ||
+		message.context != 5 ||
+		!bytes.Equal(message.payload, want.Payload) {
+		t.Fatalf("Venus roster message id=%#x ctx=%d len=%d, want id=%#x ctx=5 len=%d",
+			message.msgID, message.context, len(message.payload), MsgGeneratedResponse, len(want.Payload))
+	}
+}
+
+func TestGeneratedCompletionProjectsSimpleFixtureStatusToLiveSequence(t *testing.T) {
+	session := &Session{nextGeneratedSeq: 0x620}
+	message, err := session.generatedCompletionMessage(0x02be, 3, 218)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if message.msgID != MsgGeneratedResponse || message.context != 218 {
+		t.Fatalf("generated completion envelope = id %#x context %d", message.msgID, message.context)
+	}
+	if got := hex.EncodeToString(message.payload); got != "00c802be1800000620" {
+		t.Fatalf("generated completion payload = %s, want live sequence 0x620", got)
+	}
+	if session.nextGeneratedSeq != 0x630 {
+		t.Fatalf("next generated sequence = %#x, want 0x630", session.nextGeneratedSeq)
+	}
+}
+
 func writeClear(t *testing.T, conn net.Conn, msgID uint16, context uint32, payload []byte) {
 	t.Helper()
 	if _, err := conn.Write(BuildClearBAPMessage(msgID, context, payload)); err != nil {
@@ -1219,6 +1371,129 @@ func readEncrypted(t *testing.T, conn net.Conn, crypto *sessionCrypto) Plaintext
 		t.Fatal(err)
 	}
 	return plain
+}
+
+func TestWorldMissionSelectorResetsPostDirectorResourceProfile(t *testing.T) {
+	session := &Session{
+		directorResourcePushed:       true,
+		postDirector02BEMapResources: true,
+		activityPrepResourcesPushed:  true,
+	}
+
+	session.markDirectorSelection(true, true)
+	if !session.directorResourcePushed {
+		t.Fatal("world mission selector did not arm the post-selection resource push")
+	}
+	if sendResources, repeatStatus := session.consumePostDirector02BEState(); !sendResources || repeatStatus {
+		t.Fatalf("world mission post-director state = send %v repeat %v, want true/false", sendResources, repeatStatus)
+	}
+	if !session.consumeActivityPrepResourcesPush() {
+		t.Fatal("world mission selector did not reset the activity-prep resource gate")
+	}
+	got := session.resourceFixtureNamesForProfile("", ResourceFixtureTowerSoloPostDirectorOne)
+	if !sameStrings(got, []string{ResourceFixtureVenusMissionPostDirectorOne}) {
+		t.Fatalf("world mission post-director fixtures = %#v", got)
+	}
+
+	session.markDirectorSelection(false, true)
+	got = session.resourceFixtureNamesForProfile("", ResourceFixtureTowerSoloPostDirectorOne)
+	if !sameStrings(got, []string{ResourceFixtureTowerSoloPostDirectorOne}) {
+		t.Fatalf("Tower post-director fixtures = %#v", got)
+	}
+}
+
+func TestEmptyDirectorSelectorDoesNotArmPostDirectorResources(t *testing.T) {
+	session := &Session{}
+	session.markDirectorSelection(false, false)
+	if session.directorResourcePushed {
+		t.Fatal("empty director selector armed post-selection resources")
+	}
+	if sendResources, repeatStatus := session.consumePostDirector02BEState(); sendResources || repeatStatus {
+		t.Fatalf("empty selector post-director state = send %v repeat %v, want false/false", sendResources, repeatStatus)
+	}
+}
+
+func TestWorldMissionSelectionProjectsActivityServiceLocator(t *testing.T) {
+	registry := NewRegistry()
+	mainSession := &Session{
+		id:                   "main-1",
+		role:                 "main",
+		worldMissionSelected: true,
+	}
+	registry.register(mainSession)
+
+	if !registry.hasWorldMissionSelection() {
+		t.Fatal("registry did not expose the main session's world-mission selection")
+	}
+
+	activitySession := &Session{
+		id:     "activity-2",
+		role:   "activity",
+		server: &Server{Registry: registry},
+	}
+	if got := activitySession.serviceSelectLocator(); got != venusMissionServiceSelectLocator {
+		t.Fatalf("Venus service locator = %q", got)
+	}
+}
+
+func TestVenusPreselectionStatus20DoesNotPushDirectorResource(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination": "venus",
+		"orbit_background": "venus",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	session := &Session{
+		id:                   "main-1",
+		role:                 "main",
+		server:               &Server{Store: store},
+		outbound:             make(chan outboundBatch, 1),
+		ackGateResourcesSent: true,
+	}
+	if err := session.handleStatus20(ctx, Plaintext{ID: 0x20, Context: 44}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 1 ||
+		batch.messages[0].msgID != 0x21 ||
+		batch.messages[0].context != 44 ||
+		hex.EncodeToString(batch.messages[0].payload) != "00c82000" {
+		t.Fatalf("Venus preselection status batch = %+v", batch.messages)
+	}
+	if session.directorResourcePushed || session.pendingDirectorStatus20 {
+		t.Fatalf("Venus preselection armed Director resources: %+v", session.Snapshot())
+	}
+}
+
+func TestVenusPostDirectorCompletionOmitsRetailWorldState(t *testing.T) {
+	ctx := context.Background()
+	registry := NewRegistry()
+	session := &Session{
+		id:                   "main-1",
+		role:                 "main",
+		server:               &Server{Registry: registry},
+		outbound:             make(chan outboundBatch, 1),
+		worldMissionSelected: true,
+		nextGeneratedSeq:     defaultGeneratedSequenceStart,
+		nextResourceSequence: defaultResourceSequenceStart,
+	}
+	if err := session.sendPostDirector02BE(ctx, 99); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("post-Director batch len = %d, want completion only", len(batch.messages))
+	}
+	if got := batch.messages[0]; got.msgID != MsgGeneratedResponse || got.context != 99 {
+		t.Fatalf("post-Director completion = id %#x ctx %d", got.msgID, got.context)
+	}
 }
 
 func newTestClientCrypto() sessionCrypto {

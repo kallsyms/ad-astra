@@ -14,6 +14,7 @@ import (
 const (
 	towerSoloGoldFixtureSource = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
 	activityStateFixtureSource = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
+	venusMissionFixtureSource  = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
 
 	SAFixtureTowerSoloSetup          = "tower-solo-gold-selected-account-setup"
 	SAFixtureTowerSoloHeartbeatOne   = "tower-solo-gold-selected-account-heartbeat-1"
@@ -46,8 +47,22 @@ const (
 	SAFixtureTowerSoloKind06_42      = "tower-solo-gold-selected-account-kind-06-42"
 	SAFixtureTowerSoloKind06_45      = "tower-solo-gold-selected-account-kind-06-45"
 
+	SAFixtureVenusMissionSetup          = "venus-20260728-selected-account-setup"
+	SAFixtureVenusMissionHeartbeatOne   = "venus-20260728-selected-account-heartbeat-1"
+	SAFixtureVenusMissionHeartbeatTwo   = "venus-20260728-selected-account-heartbeat-2"
+	SAFixtureVenusMissionKeepaliveOne   = "venus-20260728-selected-account-keepalive-1"
+	SAFixtureVenusMissionAuthUpdate3    = "venus-20260728-selected-account-authoritative-update-3"
+	SAFixtureVenusMissionAuthUpdate4    = "venus-20260728-selected-account-authoritative-update-4"
+	SAFixtureVenusMissionKeepaliveThree = "venus-20260728-selected-account-keepalive-3"
+	SAFixtureVenusMissionKeepaliveFour  = "venus-20260728-selected-account-keepalive-4"
+	SAFixtureVenusMissionKeepaliveSix   = "venus-20260728-selected-account-keepalive-6"
+	SAFixtureVenusMissionAuthUpdate5    = "venus-20260728-selected-account-authoritative-update-5"
+	SAFixtureVenusMissionAuthUpdate6    = "venus-20260728-selected-account-authoritative-update-6"
+	SAFixtureVenusMissionMembership5    = "venus-20260728-selected-account-membership-5"
+
 	GeneratedFixtureTowerSoloProfileGate = "tower-solo-gold-generated-0x01f7-profile-gate"
 	GeneratedFixtureTowerSoloRoster      = "tower-solo-gold-generated-0x00ce-roster"
+	GeneratedFixtureVenusMissionRoster   = "venus-20260728-generated-0x00ce-roster"
 	GeneratedFixtureTowerSoloSummary     = "tower-solo-gold-generated-0x00cd-summary"
 	GeneratedFixtureTowerSoloSummary2    = "tower-solo-gold-generated-0x00cd-summary-2"
 	GeneratedFixtureTowerSolo02BEFirst   = "tower-solo-gold-generated-0x02be-first"
@@ -59,7 +74,8 @@ const (
 	GeneratedFixtureCreateSummary        = "create-warlock-generated-0x00cd-summary"
 	GeneratedFixtureWarlockRoster        = "warlock-generated-0x00ce-roster"
 
-	DirectorFixtureTowerSoloSubtype4 = "tower-solo-gold-director-subtype-4-selection"
+	DirectorFixtureTowerSoloSubtype4    = "tower-solo-gold-director-subtype-4-selection"
+	DirectorFixtureWorldMissionSubtype4 = "venus-20260728-world-mission-director-subtype-4-selection"
 
 	RetailPrefaceFixtureTowerSoloGold = "tower-solo-gold-retail-preface-0x1f"
 
@@ -82,10 +98,11 @@ type SelectedAccountBurstFixture struct {
 }
 
 type selectedAccountBurstDef struct {
-	name    string
-	source  string
-	conn    int
-	context uint32
+	name       string
+	source     string
+	conn       int
+	context    uint32
+	frameOrder int
 }
 
 type GeneratedResponseFixture struct {
@@ -179,6 +196,56 @@ var selectedAccountFixtureDefs = map[string]selectedAccountBurstDef{
 	SAFixtureTowerSoloKind06_37:      {name: SAFixtureTowerSoloKind06_37, source: towerSoloGoldFixtureSource, conn: 0, context: 68},
 	SAFixtureTowerSoloKind06_42:      {name: SAFixtureTowerSoloKind06_42, source: towerSoloGoldFixtureSource, conn: 0, context: 75},
 	SAFixtureTowerSoloKind06_45:      {name: SAFixtureTowerSoloKind06_45, source: towerSoloGoldFixtureSource, conn: 0, context: 79},
+
+	SAFixtureVenusMissionSetup:          {name: SAFixtureVenusMissionSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 13812},
+	SAFixtureVenusMissionHeartbeatOne:   {name: SAFixtureVenusMissionHeartbeatOne, source: venusMissionFixtureSource, context: 5, frameOrder: 13826},
+	SAFixtureVenusMissionHeartbeatTwo:   {name: SAFixtureVenusMissionHeartbeatTwo, source: venusMissionFixtureSource, context: 8, frameOrder: 13829},
+	SAFixtureVenusMissionKeepaliveOne:   {name: SAFixtureVenusMissionKeepaliveOne, source: venusMissionFixtureSource, context: 10, frameOrder: 13852},
+	SAFixtureVenusMissionAuthUpdate3:    {name: SAFixtureVenusMissionAuthUpdate3, source: venusMissionFixtureSource, context: 14, frameOrder: 13868},
+	SAFixtureVenusMissionAuthUpdate4:    {name: SAFixtureVenusMissionAuthUpdate4, source: venusMissionFixtureSource, context: 16, frameOrder: 13878},
+	SAFixtureVenusMissionKeepaliveThree: {name: SAFixtureVenusMissionKeepaliveThree, source: venusMissionFixtureSource, context: 18, frameOrder: 13884},
+	SAFixtureVenusMissionKeepaliveFour:  {name: SAFixtureVenusMissionKeepaliveFour, source: venusMissionFixtureSource, context: 19, frameOrder: 13887},
+	SAFixtureVenusMissionKeepaliveSix:   {name: SAFixtureVenusMissionKeepaliveSix, source: venusMissionFixtureSource, context: 21, frameOrder: 13898},
+	SAFixtureVenusMissionAuthUpdate5:    {name: SAFixtureVenusMissionAuthUpdate5, source: venusMissionFixtureSource, context: 22, frameOrder: 13901},
+	SAFixtureVenusMissionAuthUpdate6:    {name: SAFixtureVenusMissionAuthUpdate6, source: venusMissionFixtureSource, context: 24, frameOrder: 13918},
+	SAFixtureVenusMissionMembership5:    {name: SAFixtureVenusMissionMembership5, source: venusMissionFixtureSource, context: 26, frameOrder: 13931},
+}
+
+func selectedAccountVenusFixtureNameForRequest(req SelectedAccountRequest, ordinal int) string {
+	switch {
+	case req.Kind == SAJoinRequest && ordinal == 1:
+		// RPCS3's local join has zero peer-identity and a different allocation
+		// mask from the hardware Venus join. The Tower setup is the proven
+		// local-client-compatible envelope; its large membership row projects
+		// byte-exactly onto the Venus hardware row once request mirrors are
+		// rewritten. Destination-specific Venus state begins with the first
+		// heartbeat instead of the transport join envelope.
+		return SAFixtureTowerSoloSetup
+	case req.Kind == SASendClientHeartbeat && ordinal == 1:
+		return SAFixtureVenusMissionHeartbeatOne
+	case req.Kind == SASendClientHeartbeat && ordinal == 2:
+		return SAFixtureVenusMissionHeartbeatTwo
+	case req.Kind == SAActivityClientKeepaliveRequest && ordinal == 1:
+		return SAFixtureVenusMissionKeepaliveOne
+	case req.Kind == SAClientAuthoritativeDataUpdate && ordinal == 3:
+		return SAFixtureVenusMissionAuthUpdate3
+	case req.Kind == SAClientAuthoritativeDataUpdate && ordinal == 4:
+		return SAFixtureVenusMissionAuthUpdate4
+	case req.Kind == SAActivityClientKeepaliveRequest && ordinal == 3:
+		return SAFixtureVenusMissionKeepaliveThree
+	case req.Kind == SAActivityClientKeepaliveRequest && ordinal == 4:
+		return SAFixtureVenusMissionKeepaliveFour
+	case req.Kind == SAActivityClientKeepaliveRequest && ordinal == 6:
+		return SAFixtureVenusMissionKeepaliveSix
+	case req.Kind == SAClientAuthoritativeDataUpdate && ordinal == 5:
+		return SAFixtureVenusMissionAuthUpdate5
+	case req.Kind == SAClientAuthoritativeDataUpdate && ordinal == 6:
+		return SAFixtureVenusMissionAuthUpdate6
+	case req.Kind == SAMembershipAcknowledgement && ordinal == 5:
+		return SAFixtureVenusMissionMembership5
+	default:
+		return ""
+	}
 }
 
 type selectedAccountFixtureKey struct {
@@ -307,6 +374,12 @@ var directorActivityStatusFixtureDefs = map[string]directorActivityStatusFixture
 		name:       DirectorFixtureTowerSoloSubtype4,
 		source:     towerSoloGoldFixtureSource,
 		frameOrder: 227,
+		subtype:    DirectorActivitySubtypeDirectorSelection,
+	},
+	DirectorFixtureWorldMissionSubtype4: {
+		name:       DirectorFixtureWorldMissionSubtype4,
+		source:     venusMissionFixtureSource,
+		frameOrder: 13785,
 		subtype:    DirectorActivitySubtypeDirectorSelection,
 	},
 }
@@ -1171,7 +1244,7 @@ func loadSelectedAccountBurstFixture(def selectedAccountBurstDef) (SelectedAccou
 		if err != nil {
 			return SelectedAccountBurstFixture{}, fmt.Errorf("%s:%d: %w", def.source, lineNo, err)
 		}
-		if row.Kind != "bap_frame" || row.ConnIndex != def.conn {
+		if row.Kind != "bap_frame" {
 			continue
 		}
 		if collecting {
@@ -1187,6 +1260,13 @@ func loadSelectedAccountBurstFixture(def selectedAccountBurstDef) (SelectedAccou
 			}
 			response.Context = row.Context
 			fixture.Responses = append(fixture.Responses, response)
+			continue
+		}
+		if def.frameOrder > 0 {
+			if row.FrameOrder != def.frameOrder {
+				continue
+			}
+		} else if row.ConnIndex != def.conn || row.Context != def.context {
 			continue
 		}
 		if row.ID != int(MsgSelectedAccountReq) || row.Context != def.context {
@@ -1240,6 +1320,16 @@ func LoadCreateRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool,
 		frameOrder: 389,
 		token:      0x00ce,
 		ordinal:    2,
+	})
+}
+
+func LoadVenusMissionRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool, error) {
+	return loadGeneratedResponseFixtureDef(generatedResponseDef{
+		name:       GeneratedFixtureVenusMissionRoster,
+		source:     venusMissionInventoryFixtureSource,
+		frameOrder: 566,
+		token:      0x00ce,
+		ordinal:    1,
 	})
 }
 

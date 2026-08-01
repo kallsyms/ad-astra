@@ -36,6 +36,8 @@ var knownQuestKinds = []QuestKindDefinition{
 	{RawBAPKind: 0x98ba, PublicHash: 0x311c2f0e, Name: "Nothing Left but the Fall / The Last Array", TailSelector: 0x1b6b, SelectedSlot: 278},
 	{RawBAPKind: 0x98c0, PublicHash: 0xad2cc218, Name: "The Dark Beyond predecessor", TailSelector: 0x1b9b, SelectedSlot: 280},
 	{RawBAPKind: 0x98c1, PublicHash: 0x986ee4a3, Name: "The Dark Beyond", TailSelector: 0x1ba3, SelectedSlot: 280},
+	{RawBAPKind: 0x98c3, PublicHash: 0x986ee4a1, Name: "The World's Grave", TailSelector: 0x1bb3, SelectedSlot: 280},
+	{RawBAPKind: 0x98dc, PublicHash: 0x077b61aa, Name: "A Stranger's Call", TailSelector: 0x1d8b, SelectedSlot: 280},
 	{RawBAPKind: 0x98f3, PublicHash: 0x71d1aeda, Name: "Staking a Claim", TailSelector: 0x1d8b, SelectedSlot: 283},
 }
 

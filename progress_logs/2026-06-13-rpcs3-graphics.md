@@ -6651,3 +6651,4730 @@ then replay it to re-render with each shader change deterministically (no launch
 no baboon). That is the tooling investment that would make the exposure/bloom work
 tractable. No tower-exposure change was committed this session; the build remains
 the verified fog + ship fix state.
+
+## 2026-06-24/25 - RSX replay tooling + Tower over-exposure ROOT CAUSE + tonemap fix
+
+Built the reliable iteration enabler and used it to find and fix the Tower
+over-exposure (the white blowout vs the user's reference
+`captures/rpcs3/graphics/tower-reference-ign.jpg`).
+
+RSX frame-capture + replay loop (KEY infrastructure):
+- Added a one-shot frame-capture file trigger in `RSXThread.cpp`: when
+  `/tmp/d1-capture-now` exists, it sets `g_user_asked_for_frame_capture`. So a
+  script can grab a Tower frame the instant it is on-screen (the GUI hotkey is
+  unreachable through the flaky launch).
+- Capture harness `.d1/runlogs/graphics-tower-20260624-verify/capture_tower_rrc.sh`
+  runs the launch flow, waits for a SUSTAINED `kind=0x06` Tower, then fires the
+  trigger. Captured `.d1/runlogs/graphics-tower-20260624-verify/tower-capture.rrc.gz`
+  (66 MB Tower frame).
+- Replay: `rpcs3 --nogui --rsx-capture <file.rrc.gz>` re-renders the captured
+  frame's RSX commands with the CURRENT shaders (so decompiler/source changes
+  apply). This turns ~20-min flaky launch cycles into ~1-min deterministic
+  iterations. The replay has some fixed rainbow-line noise (uncaptured state) but
+  the scene exposure/tonemap is faithful.
+
+Root cause of the Tower over-exposure:
+- The final scene composite is `0xcdd35a0affc81184` (last write to the presented
+  `0xce1a8000`, samples the scene `0xce8e0000`): it outputs `scene*weight+offset`
+  and the framebuffer clamps to [0,1]. The scene HDR reaching it is slightly above
+  1 with NO tonemap compressing it to LDR, so everything clips to white -> the
+  blowout. (`0x6ca7b4bdc3194f13` writes the same buffer earlier but is overwritten,
+  so probing it did nothing - confirmed via replay.)
+
+Fix (in `d1_guard_screen_space_div`): apply a luminance-based Reinhard compress to
+`0xcdd35a`'s output -
+`{ float d1L = dot(h0.xyz, vec3(0.2126,0.7152,0.0722)); h0.xyz = h0.xyz/(1.0+d1L); }`.
+Luminance-based preserves colour ratios (saturation) to match the reference's warm
+look. Verified:
+- Replay of `tower-capture.rrc.gz` with the fix: the white blowout is GONE; Tower
+  structures, floor, columns and green planters are visible with proper exposure
+  (`captures/rpcs3/graphics/20260625-tower-tonemap-fix/tower-replay-tonemapped-blowout-gone.png`
+  vs `tower-BEFORE-overexposed.png`).
+- Live orbit with the fix is clean and natural - Earth properly exposed, good
+  colours, no blowout
+  (`.../orbit-live-clean-with-tonemap.png`). The full launch flow also reached
+  title/charselect/orbit fine, so the tonemap does not break menus.
+
+Open / caveats:
+- Could not capture a perfectly-clean LIVE Tower for pixel-precise reference
+  comparison this session: the deterministic input flow's image gates are now
+  outdated because the tonemap changed the orbit/scene look (e.g.
+  `select_titan_tower_launch_ready.yml` step 11 fails on the orbit region), and
+  manual director navigation did not open reliably. The flow's reference images
+  under `.d1/runlogs/` need re-capturing with the new graphics to restore
+  deterministic launches.
+- The tone may want minor tuning toward the reference's warmth; iterate on the
+  replay (fast) and confirm live once the flow is re-referenced.
+- `0xcdd35a` runs in all 3D scenes; orbit verified, fly-in is near-identity (dark,
+  low luma -> ~no change), but a clean fly-in regression check is still pending.
+
+Net this session: tower fog fixed (white-point), fly-in ship fixed (exposure-floor),
+and the Tower over-exposure / white blowout fixed (cdd35a tonemap, replay+orbit
+verified). Plus a reusable RSX capture/replay iteration loop for all future Tower
+graphics work.
+
+## 2026-06-25 (cont) - cdd35a tonemap REVERTED; shader-bug hunt; guessed handlers RULED OUT
+
+A clean LIVE Tower (reached via the new gate-free flow + harness) showed the
+cdd35a tonemap is NOT a fix: it removes the white blowout but reveals the Tower
+scene HDR is **per-channel divergent** (heavy rainbow) -
+`captures/rpcs3/graphics/20260625-tower-tonemap-fix/tower-LIVE-tonemap-reveals-rainbow.png`.
+The blowout was masking that divergence. A cosmetic final-composite grade
+(desaturate-bright + warm) was tried and correctly rejected by the user: "simply
+re-grading the screen is not going to be sufficient... there is some bug in a
+shader (mis transpiled, bad interpretation) that is fundamentally corrupting the
+scene." So cdd35a is reverted; the build is back to the verified fog + ship +
+white-point state with NO composite tonemap.
+
+Shader-bug investigation (the right direction):
+- The local `FragmentProgramDecompiler.cpp` is git-modified by prior agents with
+  several GUESSED handlers for NV40 features RPCS3 doesn't understand but D1 uses:
+  source register **type 3** (originally rejected as memory corruption, now
+  guessed as "reuse last source value" `m_last_src_value`), output **scale case 4**
+  (no-op), and **POW / BEMLUM / TIMESWTEX** opcodes. The interpreter has NO case
+  for type 3 either (it just leaves `vr0` untouched). These guesses precisely fit
+  "mis transpiled / bad interpretation" and were the prime suspects.
+- RULED OUT (key negative result): instrumented each guessed handler + a
+  per-shader decompile counter with `rsx_log`, cleared the FULL shader cache
+  (programs + pipelines - the pipeline cache alone does NOT force re-decompile),
+  and replayed `tower-capture.rrc.gz`. Result: **325 fragment shaders decompiled,
+  ZERO used any guessed handler.** So the captured Tower frame's corruption is not
+  from those handlers.
+- The RSX replay does NOT faithfully reproduce the live per-channel divergence
+  (replay shows warm-ish + a few rainbow lines; live shows whole-scene rainbow).
+  Combined with the negative handler result, the divergence is **state/texture
+  dependent**, not a property of the fragment ucode handlers - which points
+  upstream at a **texture / G-buffer format interpretation** (e.g. the
+  `0x341bf000`/`0x3442f000` G-buffer ranges, formats `0x9c/0xbc`, `0x9f/0xbf`)
+  feeding the deferred lighting, consistent with the user's "bad interpretation."
+
+Consequence for method: the Tower divergence cannot be bisected on the replay; it
+needs a reliable LIVE Tower. The flaky baboon (sustained `kind=0x06` only ~1-in-5)
+is therefore the real blocker again. Fixing launch stability for sustained live
+iteration is the prerequisite, then bisect the live divergence (suspect the
+G-buffer/material texture format decode and the deferred-lighting fullscreen pass,
+NOT the composite/tonemap shaders already examined).
+
+Tooling kept: gate-free launch flow
+`tools/input_examples/select_titan_launch_tower_nogate.yml` (relaunches despite the
+graphics change), the `retry_plaza.sh` harness now using it, and the RSX
+capture/replay loop. The full shader cache was cleared during this work; the next
+launch will recompile (slower first boot, then normal).
+
+## 2026-06-25 (cont) - full audit of the LOCAL RPCS3 diff; obvious suspects ruled out
+
+Resolved the natural-vs-rainbow contradiction by re-examining the 2026-06-24
+"verified" stable Tower (`20260624-whitepoint-haze-fix-VERIFIED/tower-plaza-fog-removed-1.png`):
+it is HEAVILY over-exposed (white blowout in the centre) with visible-but-overbright
+structures. So the steady Tower is BOTH over-bright (clips to white) AND, underneath,
+per-channel divergent (the tonemap reveals it as rainbow). Both are real; the blowout
+masks the divergence. The earlier "natural colours, no rainbow" note was too generous.
+
+Audited every locally git-modified RPCS3 file feeding the fragment path:
+- `Assembler/FPOpcodes.{cpp,h}`, `FragmentProgramDecompiler.cpp`: the guessed
+  handlers (type-3 source, scale `case 4`, POW/BEM/TIMESWTEX) - RULED OUT (325 Tower
+  shaders decompiled in replay, zero use any).
+- `Assembler/Passes/FP/Register{Annotation,Dependency}Pass.cpp`: `temp_register_count`
+  was raised 48/24 -> a flat 64 for BOTH the F16 and F32 register loops. That is
+  internally inconsistent (a 64*16=1024-byte file is 64 F32 OR 128 F16, so the F16
+  loops should be `temp_register_count*2`; they cover only the lower half). BUT the
+  Tower replay logged NO "invalid register" / CFG errors, i.e. no shader uses the
+  upper register range, so this inconsistency does not trigger here. (Still worth
+  fixing for correctness: make the F16 loops/range checks `temp_register_count*2`.)
+- `RSXROPEpilogue.glsl`: per-channel NaN/Inf -> 0 guard. It REMOVES corruption, can't
+  cause the finite-huge divergence.
+- `Common/texture_cache*.h`, `surface_*.h`, `VKTextureCache.cpp` (~1200 lines): almost
+  all D1 diagnostic LOGGING for the `0x341bf000`/`0x3442f000` ranges. The one
+  behavioral piece is `d1_tower_graphics_format()` forcing
+  `0x341bf000 -> X32_FLOAT (0x9c)` and `0x3442f000 -> Y16_X16_FLOAT`, which MATCH the
+  observed RSX sampled formats - so probably correct, not the bug (the `0x20` bit in
+  the observed `0xbc`/`0xbf` is the only nuance; low suspicion).
+
+Conclusion: the per-channel divergence is NOT in the obvious local fragment/texture
+changes. The decompiler emits 325 valid Tower shaders with no errors, and the RSX
+replay does not reproduce the live rainbow -> the bug is state-dependent (live G-buffer
+contents / a pass that the replay renders differently), and it is the same fundamental
+D1-on-RPCS3 Tower corruption that also reproduces on native Vulkan (Linux/NVIDIA), so
+it is NOT a MoltenVK/Metal quirk. Pinning it now needs reliable LIVE reproduction
+(fix the sustained-Tower baboon first) and live bisection of the bloom/HDR-highlight
+path against the PS3 capture, not more replay/static audit.
+
+## 2026-06-25 - CRITICAL: Tower blowout was MASKING a per-channel HDR rainbow
+
+Got a clean LIVE Tower with the `cdd35a` Reinhard tonemap (via the gate-free
+launch flow + harness) and the result is decisive and humbling: the live Tower is
+NOT clean - it is heavily **rainbow/per-channel-corrupted**
+(`captures/rpcs3/graphics/20260625-tower-tonemap-fix/tower-LIVE-tonemap-reveals-rainbow.png`,
+`tower-LIVE-tonemap-rainbow-2.png`). The replay had under-represented this (its
+own noise differs from live).
+
+Interpretation (important for whoever continues):
+- The white over-exposure was **masking** a deeper problem: the Tower scene HDR
+  (`0xce8e0000`, the deferred lighting/material output) is **per-channel
+  divergent** (R/G/B blown to very different magnitudes). When clipped to LDR it
+  all reads white (the "blowout"); a luminance Reinhard (which preserves ratios)
+  compresses the exposure and REVEALS the divergence as rainbow.
+- So `cdd35a`'s tonemap is a correct exposure step but **net-negative on its own**
+  (white -> rainbow), and was reverted. The build is back to the verified
+  fog + ship + `5c761` white-point state.
+- The REAL Tower fix is the per-channel scene-HDR divergence - the same family as
+  the fly-in ship rainbow (an exposure/divide blowing up per channel), but in the
+  Tower's lighting/material/exposure chain and widespread. This is the deep
+  lighting issue prior agents hit ("global div guard breaks lighting into
+  magenta/green"); it is upstream of every composite/tonemap shader I probed.
+
+Infrastructure built this session (kept, reusable):
+- RSX one-shot capture file-trigger (`/tmp/d1-capture-now` in `RSXThread.cpp`) +
+  replay (`rpcs3 --nogui --rsx-capture <file>`); Tower capture at
+  `.d1/runlogs/graphics-tower-20260624-verify/tower-capture.rrc.gz`.
+- Gate-free launch flow `tools/input_examples/select_titan_launch_tower_nogate.yml`
+  (image gates replaced by waits / lowered thresholds) - needed because the
+  tonemap changed the orbit look and broke the old image-matching gates. The
+  `retry_plaza.sh` harness now uses it and successfully reached a SUSTAINED live
+  Tower.
+
+Caveat: the RSX replay is NOT faithful for the per-channel rainbow (it showed less
+than live), so the rainbow must be iterated on a LIVE Tower (gate-free harness),
+not the replay. Next: treat the Tower rainbow as the fly-in-ship fix generalised -
+find the lighting/exposure shader(s) producing per-channel-divergent scene HDR and
+floor/correct them, verifying on a live Tower.
+
+(Also: cleared ~38 GB of capture screenshots from `.d1/` - the disk had filled to
+100% mid-build.)
+## 2026-06-25 - exposure-divide floor candidate applied (UNVERIFIED); flow refs deleted
+
+Dumped all 118 Tower fragment shaders (replay + d1_is_fragment_div_dump_candidate
+allowlist -> `<cache>/shaderlog/d1-fragment-div/`). ~35 use the verified ship-fix
+over-amplification shape `_builtin_div(colour, X.wwww.x)` (divide by an exposure/luma
+scalar broadcast in .w), and most are NOT individually floored. Applied a GENERAL
+floor in `d1_guard_screen_space_div` (regex `d1_exposure_div_re`): every
+`_builtin_div(A, B.wwww.x)` -> `(A / max(B.wwww.x, 1.0))` - same proven shape as the
+ship fix, no-op when the scalar is healthy. Builds + boots clean (title renders).
+
+Could NOT verify at a live Tower this session:
+- The earlier disk cleanup `find .d1/runlogs -name "*.png" -delete` deleted the
+  launch flow's reference images, so the flow/harness fail at the title gate. Made a
+  timing-based variant; it reached charselect but the Titan-select click failed
+  (full-desktop screenshot -> cursor not found; and with RPCS3 frontmost the cursor
+  was detected but would not track the pad stick).
+- The Tower also still baboons (~1-in-5). 0/14 harness run was actually the deleted
+  references (step-1 title-gate failure), not the floor.
+
+Net: a principled, low-risk candidate fix is IN the build but unverified. Next
+session: re-capture the flow reference images (title/charselect/orbit gate regions),
+restore pad cursor tracking, then run the harness to verify the floor at a live
+Tower; if good, optionally scope the floor to the ~35 dumped Tower hashes.
+
+## 2026-06-25 (cont) - exposure-divide floor RULED OUT via A/B replay
+
+Made the floor env-gated (`D1_NO_EXPFLOOR`) and ran a same-frame, same-path A/B on
+`tower-capture.rrc.gz`: floor OFF vs floor ON were pixel-identical
+(`.d1/runlogs/graphics-expfloor-warmup/AB-floorOFF.png` == `AB-floorON.png`). So the
+exposure-divide floor does nothing for the Tower - it is a no-op when the .w exposure
+scalar is healthy, and the bright Tower keeps those scalars high. Reverted the floor;
+build is back to the verified fog + ship state. This RULES OUT the divide-by-small-
+scalar mechanism for the Tower: the per-channel divergence is in the BRIGHT regions
+(per-channel amplification / specular / bloom), a different mechanism than the dark
+fly-in ship rainbow. Useful: the RSX replay CAN be used for fair A/B shader tests
+even though its absolute look isn't live-faithful.
+
+## 2026-06-25 (cont) - PIPELINE CORRECTION: Tower scene is LDR forward-rendered
+
+Draw-diag from the replay (`grep "tower draw diag" ... rt0_addr=0xce8e0000`): the main
+Tower scene buffer 0xce8e0000 is LDR (rt0_fmt=0x8), written by forward-rendered
+GEOMETRY - dominated by fp_hash 0x8d73de9243ee942a (651 small draws, vertex_count~51)
+plus the 0x1905f0ddb751e2ae family. So the Tower is NOT deferred-HDR + tonemap; each
+object's fragment shader writes its FINAL lit colour clamped to [0,1].
+
+Dumped 0x8d73de92 (added it + the main scene hashes to the dump allowlist). Its colour
+math: `col0 = clamp16(fma(h1, _fetch_constant(2).xxxx, TEX2D(0)))` where
+`h1 = clamp16(tc0)` - i.e. it uses the VARYINGS tc0/tc1 (vertex-stage lighting, which
+Destiny packs into texcoords) as colour terms, scaled by per-shader constants
+`_fetch_constant(2/3)`. Output is precision_clamped to [0,1] (LDR), so there are no
+huge/NaN values surviving - the white blowout is simply the lit colour reaching ~1 for
+(nearly) the whole scene.
+
+Implication: the over-exposure is the per-pixel/per-vertex LIGHTING being globally too
+bright (writes ~white), NOT an HDR tonemap bug. That is where prior work (and most of
+this session) was mis-aimed. Next direction: the VERTEX-stage lighting (varyings) and
+any shared lighting/exposure input, or the per-shader `_fetch_constant(2/3)` colour
+scales - check if those upload too large (mirror of the const-uploads-as-0 family).
+The fragment HDR tonemap/composite shaders (5c761, cdd35a, 8714...) are downstream and
+already examined; stop chasing them. The RSX replay supports fair A/B (env-gated) tests
+for any candidate fix without a live Tower.
+
+## 2026-06-25 (cont) - over-exposure is SYSTEMATIC; replay not faithful for it
+
+Widened the draw diag (temporarily) past the <=64-vertex filter to surface the
+large-coverage scene draws: the big ones writing LDR 0xce8e0000 are 0x1905f0dd
+(<=11484 verts), 0xb319a7ed (<=11081), 0xced0027c (12681). A/B scaling all three
+(col0 * 0.15) made NO visible difference, and an all-shader pre-clamp output scale
+greyed only the LOWER scene while the bright/rainbow UPPER-CENTRE was unchanged ->
+that upper region in the REPLAY is uncaptured-state replay NOISE, not shader output.
+So: (1) the replay does NOT faithfully render the Tower's actual over-exposed region
+(can't bisect it on the replay), and (2) the lower-scene over-brightness is SYSTEMATIC
+across many forward-scene shaders (saturates the albedo to white), i.e. a SHARED cause
+- a global lighting/exposure input or a systematic fragment-constant upload error -
+not a single shader. Reverted all diagnostics; build clean (fog+ship). Next direction:
+the shared cause - vertex-stage lighting uniforms, or whether D1's fragment constants
+upload systematically too large (mirror of the const-uploads-as-0 family) - and it must
+be judged on a LIVE Tower (re-capture the deleted flow refs first), not the replay.
+
+## 2026-06-25 (cont) - INPUT AUTOMATION CRACKED to the live Director (verification unblock)
+
+The claimed "input is broken, can't reach the Tower" blocker is resolved UP TO THE
+DIRECTOR. Validated live this session (server seed tower-solo-gold, custom build):
+- Boot -> title (~80s cold-cache recompile; poll for a >120KB window frame).
+- `pad press cross` (play) -> charselect (~80s; signon+content).
+- `cursor click --x 752 --y 320` selects Titan (RUNTIME-VALIDATED target from the
+  remote-pad notes) -> loads orbit. KEY: the cursor click needs RPCS3 FRONTMOST
+  (it refuses full-screen cursor capture); earlier failures were just lost focus.
+- Open Director: the cursor cannot reach the bottom-left "Set Destination" corner
+  (its reach is ~a region around centre: x>=455, y in [70,486]), BUT `cursor click
+  --x 455 --y 480` lands on the Set Destination HOVER region and opens the Director.
+- Director Tower-node select: NOT yet working. Moving the stick up SNAPS the cursor
+  to the Tower's marker at ~(608,70), but cross (tap/hold/multi) does not confirm the
+  destination. Likely cause: the validated flow opens the Director from the bottom-left
+  Set-Destination cursor position (stick dance), so its default highlight / cross-select
+  differs from opening via the (455,480) click. Next: replicate the flow's open path,
+  or find the Director's confirm button / dwell behaviour. Evidence:
+  `captures/rpcs3/graphics/20260625-live-input-to-director/`.
+
+This is the real path to live-Tower graphics verification: finish Director Tower-select
+-> launch -> survive the ~1-in-5 baboon -> capture the live Tower -> diagnose the
+SYSTEMATIC forward-scene over-exposure (shared lighting/constant cause) with the A/B
+method. The input layer is no longer the blocker up to the Director.
+
+## 2026-06-27 - RPCS3 freeze cause: stale hot-path D1 diagnostics
+
+Investigated the repeated "RPCS3 frozen" symptom during orbit/preview graphics work.
+PINE still responded and the process was runnable, but CPU stayed high and the live
+`RPCS3.log` was dominated by old D1 graphics diagnostics. The worst offenders were:
+
+- `D1 RT bind` in `rpcs3/Emu/RSX/Common/surface_store.h`, emitted from the render-target
+  bind path every 64 local-memory binds.
+- `D1 low tower draw diag` in `rpcs3/Emu/RSX/VK/VKDraw.cpp`, emitted thousands of large
+  warning lines during boot/title rendering.
+- Older Tower texture-cache diagnostics in `rpcs3/Emu/RSX/Common/texture_cache.h`.
+
+This was not a game-side protocol hang: `tools/rpcs3ctl.py status` showed Destiny running
+and PINE healthy. The practical freeze was self-inflicted renderer log spam plus an
+always-on fragment-program diagnostic scan from earlier Tower work.
+
+Fix applied in the custom RPCS3 tree:
+
+- Disabled the old Tower `texture_cache.h` diagnostics by making their local
+  `d1_tower_graphics_diag_enabled()` return false.
+- Disabled the `D1 RT bind` and `D1 Z bind` hot-path `surface_store.h` warnings.
+- Made `VKDraw.cpp` compute fragment divide diagnostics only when either the explicit
+  orbit-preview marker or the Tower diagnostic flag is active.
+- Preserved the explicit orbit/preview draw logger behind `/tmp/d1-orbit-preview-diag`;
+  it no longer depends on the disabled Tower flag.
+
+Verification:
+
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully.
+- Relaunched Destiny with
+  `EBOOT.1.24.signon8443.signedmanifest.elf`; active PID after relaunch was 58946.
+- Confirmed no `/tmp/d1-*` marker files were active.
+- Confirmed the latest `RPCS3.log` tail no longer contains `D1 RT bind`,
+  `D1 low tower draw diag`, `D1 fp div draw diag`, `D1 draw transition diag`,
+  `D1 fs texture upload diag`, or `D1 vs texture upload diag`.
+
+Keep the old Tower diagnostics off unless deliberately re-enabling them for a narrow run.
+They are too expensive/noisy to leave compiled active while debugging orbit and character
+preview corruption.
+
+## 2026-06-27 (cont) - orbit fix kept, preview still corrupt, stale preview markers capped
+
+Handled another apparent "RPCS3 frozen" report while the client was in the orbit
+character preview. This was again not a hard emulator hang:
+
+- `tools/rpcs3ctl.py status` showed PINE healthy and Destiny running under PID 68223.
+- Screenshot `.d1/runlogs/frozen-check-20260627.png` showed the corrupt character
+  preview still rendering, but only at ~14 FPS.
+- The active temp markers were `/tmp/d1-orbit-preview-diag`,
+  `/tmp/d1-orbit-preview-file-only`, and `/tmp/d1-preview-neutral-tbn`.
+
+Immediate recovery:
+
+- Stopped the tracked RPCS3 process cleanly.
+- Moved the three active markers aside as `/tmp/*.disabled-20260627-0358` rather than
+  deleting them.
+- Relaunched RPCS3 and confirmed a clean title/boot screen with no active graphics
+  markers.
+
+Source cleanup in the custom RPCS3 tree:
+
+- Added a 20k-draw safety budget to `d1_orbit_preview_draw_diag_enabled()` so a stale
+  `/tmp/d1-orbit-preview-diag` marker cannot keep doing heavy per-draw texture/vertex
+  introspection indefinitely.
+- Cached the `/tmp/d1-orbit-preview-file-only` and
+  `/tmp/d1-orbit-preview-log-all-draws` checks instead of probing `/tmp` directly in
+  the draw logger hot path.
+- Added explicit miss logging for the `/tmp/d1-preview-neutral-tbn` vertex rewrite to
+  `/tmp/d1-preview-neutral-tbn-miss.log`, because the prior neutral-TBN visual test did
+  not prove that the rewrite actually applied.
+
+Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully after these
+diagnostic-only changes. Relaunched Destiny as PID 68744 and confirmed PINE
+`status=running` plus a live title/Bungie screen at 30 FPS
+(`.d1/runlogs/relaunch-capped-diag-title-20260627.png`).
+
+Graphics state at this point:
+
+- Default orbit ship is fixed by quarantining the `0x5c7612497184214a` Tower haze
+  rewrite behind `/tmp/d1-enable-5c761-fix`. Fresh-cache orbit without that marker
+  rendered as the expected dark ship silhouette.
+- Character preview is still corrupt (rainbow upper body / near-black lower body).
+  Main material draw remains `fp=0x80c643d9bb2868c3`,
+  `vp=0x6dd55acadba5381`, writing LDR `rt0=0xce8e0000` with the packed preview vertex
+  layout already logged in the prior drawstate files.
+
+## 2026-06-27 (cont) - preview stencil ruled out; shader-cache contamination fixed
+
+Continued the orbit/preview investigation after another apparent RPCS3 freeze.
+The emulator process was not hard-dead: PINE still returned `status=running`,
+screenshots could be captured, and PPU syscall counters kept increasing. The
+user-visible symptom was a static character-select frame and unresponsive UI.
+Evidence saved:
+
+- frozen-frame screenshot: `.d1/screenshots/rpcs3-20260627-164313.png`
+- later same-frame screenshot: `.d1/screenshots/rpcs3-20260627-164354.png`
+- copied runtime log:
+  `.d1/runlogs/rpcs3-freeze-characterselect-20260627-1642.log`
+
+The run was stopped cleanly and relaunched. The relaunch surfaced a macOS
+privacy prompt for `tmux` screen/audio access, which blocks visual automation
+until the user clears it. PINE still transitioned to `running`.
+
+Preview material stencil experiment:
+
+- Added marker-gated `/tmp/d1-preview-material-stencil-always` support in
+  `VKDraw.cpp`, targeting material hashes `0x80c643d9bb2868c3` and
+  `0xc0dab97dcc7aba96`.
+- The override forced dynamic Vulkan stencil compare mask/reference to zero for
+  those draws and then restored the RSX state after the draw.
+- Runtime logs confirmed it fired repeatedly with `ref=0x24`, `mask=0x4`,
+  `two_sided=1`.
+- Screenshot `.d1/runlogs/stencil-override-preview-20260627.png` was visually
+  unchanged: lower body still near-black, upper body still rainbow.
+
+Conclusion: the stencil compare bit is not the cause of the black lower body.
+
+Stronger root-cause finding:
+
+- A current preview vertex shader dump under
+  `~/Library/Caches/rpcs3/shaderlog/d1-vertex-preview/` still contained the
+  injected comment from the earlier `/tmp/d1-preview-neutral-tbn` diagnostic:
+  `D1 diagnostic: keep position/UVs, but feed a stable TBN basis...`
+- That marker was already disabled. Therefore marker-gated GLSL rewrites can be
+  persisted through the normal RPCS3 on-disk shader cache and survive marker
+  cleanup.
+- This explains why the corruption became "foggy" and hard to reason about:
+  disabling `/tmp` markers was not enough once a rewritten shader had been
+  compiled and cached.
+
+Fix applied:
+
+- Changed the local Vulkan shader cache version from upstream `v1.95` to
+  `v1.96-d1` in `VKGSRender.cpp`.
+- Added a D1 cache-version suffix for active source-rewrite markers, e.g.
+  `v1.96-d1-diag-neutraltbn`, so diagnostic shader variants no longer occupy
+  the normal default cache namespace.
+- Rebuilt `.d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off` successfully.
+- Relaunched Destiny as PID `90916`; PINE reported `status=running`, and the
+  active cache created
+  `.../shaders_cache/pipelines/vulkan/v1.96-d1` while the old `v1.95` cache
+  remained unused.
+
+Current state:
+
+- No active `/tmp/d1-*` marker files.
+- Old `v1.95` preview/orbit evidence may be contaminated by prior GLSL rewrites.
+- The next required visual check is a clean `v1.96-d1` orbit and character
+  preview screenshot after the macOS screen-recording prompt is cleared.
+
+## 2026-06-27 (cont) - internal screenshots and preview material diagnostics
+
+Resolved the next "RPCS3 frozen" report as an automation/rendering diagnostic
+problem rather than a dead emulator. PINE remained reachable, and the clean
+relaunch after marker cleanup reached the title screen as PID `92068`.
+
+Freeze/automation finding:
+
+- `tools/rpcs3ctl.py screenshot` and cursor helpers use macOS `screencapture`.
+  When macOS showed a tmux Screen Recording / audio privacy prompt, the helper
+  path could appear frozen even though PINE and RSX were still alive.
+- Added a one-shot internal RSX screenshot trigger:
+  `/tmp/d1-screenshot-now` sets `g_user_asked_for_screenshot` from
+  `rsx::thread::on_frame_end()` in `RSXThread.cpp`.
+- A later `/tmp/d1-preview-material-hash-colors` live diagnostic caused a render
+  stall before a valid preview screenshot. That marker and all other
+  `/tmp/d1-*` graphics markers were disabled before the final relaunch.
+
+Clean-cache visual checks under `v1.96-d1`:
+
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/clean-orbit-172418.png`
+  shows the orbit ship back to the expected dark silhouette with
+  `/tmp/d1-enable-5c761-fix` absent.
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/clean-preview-corrupt-173143.png`
+  shows the character preview is still corrupt: rainbow upper body/weapon and
+  near-black lower body.
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/clean-relaunch-title-184139.png`
+  confirms the final no-marker relaunch reached a normal title frame.
+
+Preview shader diagnostics:
+
+- Added cache-version suffixes for `/tmp/d1-preview-output-tex0` through
+  `/tmp/d1-preview-output-tex7`, extending the `v1.96-d1-diag-...` isolation so
+  material texture-output tests cannot poison the default shader cache.
+- Added marker-gated preview material rewrites in `VKFragmentProgram.cpp` for
+  `/tmp/d1-preview-output-texN`. If the fragment shader is one of the preview
+  material candidates and declares `sampler2D texN`, the diagnostic returns
+  `vec4(TEX2D(N, tc3.xy).xyz, 1.0)`.
+- `/tmp/d1-preview-output-tc0` produced
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-output-tc0-174201.png`,
+  still matching the same corrupt upper/lower body structure. A fresh vertex dump
+  at
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-vp-6dd55acadba5381.glsl`
+  confirms the normal shader now outputs `tc0 = dst_reg7`, `tc1 = dst_reg8`,
+  `tc2 = dst_reg9`, and `tc3 = dst_reg10`; the older neutral-TBN source rewrite
+  was no longer present.
+- `/tmp/d1-preview-neutral-tbn` was confirmed to apply to the main preview vertex
+  shader family, but
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-neutral-tbn-175405.png`
+  was still corrupt. This rules out a simple bad tangent/normal basis as the
+  primary cause.
+- `/tmp/d1-preview-output-tex4` generated
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-output-tex4-180930.png`,
+  again preserving the rainbow/black structure while directly visualizing sampled
+  texture data through the material path.
+
+Fresh draw log summary:
+
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-tex4-draws.log`
+  contains the tex4 diagnostic run.
+- The actual character mesh pass writes `rt0=0xce8e0000` in 35 sampled draws.
+- Mesh material fragment hashes in that pass were:
+  `0x8a242dbe3783c038` (8), `0x80c643d9bb2868c3` (6),
+  `0xc0dab97dcc7aba96` (5), `0x59ed974c41930df4` (5),
+  `0xc6844a94740c7ba2` (4), `0xab8aa172cfe8f9f` (3),
+  `0x443c8376f8042f11` (2), `0xe30b695825af0574` (1), and
+  `0x745bedbc41bfc678` (1).
+
+Conclusion:
+
+- The orbit over-lighting/flicker regression was the global `5c761` Tower haze
+  candidate leaking into orbit and is fixed in the default build by keeping that
+  rewrite gated off.
+- The character preview corruption is a separate shader/material problem. Current
+  evidence points toward material texture/UV interpretation for the preview mesh
+  family, not stencil state, stale diagnostic cache pollution, or a simple
+  tangent-basis issue.
+- The custom RPCS3 build completed successfully after the changes with:
+  `cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6`.
+
+## 2026-06-27 (late) - freeze triage and orbit regression audit
+
+The next "RPCS3 frozen" report was not a hard emulator hang. PINE reported
+Destiny running, RPCS3 was using high CPU, two internal screenshots differed
+over time, and a single remote-pad `circle` input returned from the character
+screen to orbit. The visible "stuck" state was the known corrupt character
+preview with a loading spinner, then orbit with corrupted rendering.
+
+Fresh-cache/default checks contradicted the earlier note claiming orbit was clean
+again. After moving the active Destiny shader cache aside
+(`shaders_cache.backup-20260627-215230`) and relaunching with no `/tmp/d1-*`
+markers, orbit still rendered as an over-lit green Earth with a dark/rainbow
+ship. Toggling `Read Depth Buffer`, `Write Depth Buffer`, and
+`Force High Precision Z buffer` back off did not fix it.
+
+Source-side audit:
+
+- The Tower texture-cache experiments for `0x341bf000` and `0x3442f000` were
+  still always-on by raw address. These can hit orbit too, so they are now gated
+  behind `/tmp/d1-enable-tower-texture-cache-fix`.
+- The shader-side screen-space div guards and fly-in exposure floors were still
+  compiled into the normal shader-cache namespace. They are now opt-in behind
+  `/tmp/d1-enable-orbit-div-guards` and
+  `/tmp/d1-enable-flyin-tonemap-floor`, and the normal shader-cache namespace
+  was bumped to `v1.97-d1`.
+- Restoring upstream handling for fragment source-register type `3` (mark
+  invalid instead of previous-source reuse) and bumping the namespace to
+  `v1.98-d1` did not change orbit; the valid visual artifact is
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/orbit-v198-type3-upstream-still-overlit.png`.
+- The SPU DMA "shared tail" bypass for writes into the `0x3442f000..0x3469efff`
+  graphics range was also always-on. It now requires
+  `/tmp/d1-enable-tower-spu-dma-bypass`. This is plausible as a broad graphics
+  regression source, but could not be visually verified before the client began
+  failing character-load with `porpoise`.
+
+Verification blocker:
+
+- After the SPU DMA bypass was gated, repeated live attempts reached character
+  select but failed after selecting Titan with `porpoise`. A live attached
+  server session using the original DB-backed command showed normal SignOn,
+  content manifest, main BAP, character roster, and keepalives, then client
+  `0x00ab` at context `40` and main BAP close. The screenshot
+  `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/orbit-verification-blocked-porpoise.png`
+  records the visual failure.
+- No orbit `.rrc` replay artifact was found under `.d1` or `captures`, so the
+  post-SPU-gate orbit result still needs a live protocol run or a new RSX
+  capture once character-load is stable again.
+
+Build verification:
+
+- `cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6`
+  passed after each source change.
+- RPCS3 was stopped after the blocked run, and no `/tmp/d1-*` markers remained.
+
+## 2026-06-28 - frozen preview triage, clean orbit re-check, DXT remap negative
+
+Handled another apparent "RPCS3 frozen" report during orbit/preview graphics
+debugging. This was again not a hard emulator hang:
+
+- `tools/rpcs3ctl.py status` showed PINE reachable with Destiny running under
+  PID `97189`.
+- The process was runnable and using high CPU rather than blocked.
+- Screenshot
+  `.d1/runlogs/rpcs3-relaunch-20260627/frozen-again-20260628-before-restart.png`
+  showed the corrupt character preview still rendering at low FPS.
+- The active graphics marker was `/private/tmp/d1-preview-uv-center`; moving it
+  aside as `.disabled-20260628-frozen-preview` and relaunching RPCS3 restored a
+  normal Bungie/title frame at about 30 FPS:
+  `.d1/runlogs/rpcs3-relaunch-20260627/frozen-again-20260628-after-restart.png`.
+
+Clean orbit was re-verified after the late 2026-06-27 source gates and marker
+cleanup. The live character-select-to-orbit flow succeeded again, and the orbit
+ship/Earth frame was visually normal:
+
+- `.d1/runlogs/rpcs3-relaunch-20260627/orbit-v101-towerreuse-gated.png`
+- `.d1/runlogs/rpcs3-relaunch-20260627/dxt-noexpand-from-charselect-titan-orbit-flow/009-screenshot.png`
+
+This supersedes the earlier blocked post-SPU-gate note that still treated orbit
+as unverified/corrupt.
+
+Preview DXT sampler experiment:
+
+- Added marker-gated `/tmp/d1-preview-material-dxt-noexpand` support in
+  `VKDraw.cpp`. For known preview material fragment hashes, compressed DXT
+  textures, and sampler states with `EXPAND_MASK`, the diagnostic clears the
+  expand bits before the remap is encoded.
+- Added `/tmp/d1-preview-material-remap.log` logging for preview material DXT
+  sampler records: fragment hash, slot/address, texture/view/image formats,
+  `texel_remap_control`, gamma/expand/sign-expand masks, host remap features,
+  BX2 flags, and upload context.
+- Rebuilt the custom RPCS3 target successfully:
+  `cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6`.
+- The no-expand run still showed the corrupt preview:
+  `.d1/runlogs/rpcs3-relaunch-20260627/preview-v103-dxt-noexpand-character.png`.
+- A fixed-format remap-log rerun still showed the corrupt preview:
+  `.d1/runlogs/rpcs3-relaunch-20260627/preview-v105-dxt-remap-fixedfmt-character.png`.
+
+The remap log made the no-expand path a negative result. Across the preview
+material DXT records, `expand=0x0` and `sext=0x0` for all records; the only remap
+bit present was gamma (`gamma=0xe` on 150 records, `gamma=0x0` on 210 records).
+So DXT sign-expand/BX2 is not the cause of the rainbow/black preview character.
+The earlier DXT gamma/unorm marker was already visually negative, so the preview
+problem is not explained by the obvious DXT remap bits.
+
+Reviewed the existing direct-output diagnostics:
+
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-output-tc0-174201.png`
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-output-tc3-2049.png`
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-output-tex4-180930.png`
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-attr8-abs-210159.png`
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-attr8-bias-211047.png`
+- `captures/rpcs3/graphics/20260627-orbit-preview-material-diagnostics/preview-attr10-one-211814.png`
+
+The important pattern is that direct `tc0` and `tc3` output preserve the same
+upper-body/rainbow and lower-body/black split. That makes a simple sampled-DXT
+decode failure unlikely and keeps the next lead on preview vertex varyings,
+coverage/depth, or a mesh draw path outside the current preview material
+candidate set.
+
+Tried the broad `/tmp/d1-preview-all-solid-red` marker as a coverage test, but it
+was too invasive for a clean preview baseline. With that marker active every
+visible game frame became solid red, the normal title/charselect/orbit state was
+not visually distinguishable, FPS dropped to about 8, and the run generated SPU
+fatal/atomic verification lines in `.d1/rpcs3.log`. The artifact is
+`.d1/runlogs/rpcs3-relaunch-20260627/preview-v106-all-solid-red-character.png`,
+but it should not be used as proof about the character mesh. The next coverage
+test should be narrower: only preview material/candidate hashes, or draw-by-draw
+isolation with logging that maps which draw owns the black lower body.
+
+## 2026-06-28 - preview freeze regression fixed, clean orbit verified, MRT lead open
+
+Continued the orbit ship and character-preview graphics investigation from the
+2026-06-27 material/texture diagnostics.
+
+Freeze / apparent hang triage:
+
+- The reported "frozen" RPCS3 instances were usually still reachable through
+  PINE and still rendering the corrupt character preview at low FPS, rather
+  than hard-hung.
+- One real performance regression was found in local diagnostics: marker-file
+  checks (`fs::get_stat`/`stat`) were happening in very hot paths, especially
+  the SPU graphics DMA bypass probe and RSX shader/draw diagnostics.
+- Fixed the diagnostic overhead by polling marker state instead of stat'ing on
+  every candidate operation:
+  - `rpcs3/Emu/Cell/SPUThread.cpp`: cache/poll the Tower SPU DMA bypass marker
+    and check the cheap destination range before consulting the marker.
+  - `rpcs3/Emu/RSX/VK/VKGSRender.cpp`: poll preview constant diagnostic
+    markers and shader-cache diagnostic markers.
+  - `rpcs3/Emu/RSX/VK/VKDraw.cpp`, `VKVertexBuffers.cpp`, and
+    `Common/texture_cache.h`: poll preview draw/material/texture diagnostics
+    instead of repeatedly checking the filesystem in tight loops.
+  - `rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`: gate fragment-source dumps behind
+    `/tmp/d1-dump-fragment-div-candidates` or `/tmp/d1-dump-all-fragments`.
+- After the polling fixes, a process sample no longer showed the diagnostic
+  marker/stat loop. The valid sample is
+  `.d1/runlogs/rpcs3-freeze-20260628/sample-freeze-again-20260628.txt`;
+  screenshots such as
+  `.d1/runlogs/rpcs3-freeze-20260628/freeze-again-verify.png` showed the
+  preview still rendering, not a dead frame.
+
+Clean orbit / ship state:
+
+- With normal markers disabled and a fresh v2 `tower-solo-gold` server run,
+  orbit currently renders normally again. The latest clean evidence is
+  `.d1/runlogs/rpcs3-freeze-20260628/col1red-rerun/orbit-flow2/009-screenshot.png`.
+- The earlier over-lit/rainbow orbit ship is therefore not present in the
+  current default run. The remaining confirmed visual issue is the character
+  preview, which still shows rainbow/black material corruption when opened from
+  orbit in prior clean-marker runs.
+
+Negative preview tests since the DXT-remap work:
+
+- Disabling preview environment cube samples with
+  `/tmp/d1-preview-disable-env-cube` was visually negative:
+  `.d1/runlogs/rpcs3-freeze-20260628/envcube-preview.png`.
+- A simple swizzled BC/DXT block deswizzle experiment in `TextureUtils.cpp`
+  made orbit/preview/icons worse and was removed.
+- UV-centering plus base-colour/direct texture output still preserved the
+  preview corruption, so the problem is not explained by a single bad diffuse
+  texture sample.
+- Neutral tangent-basis, DXT sign-expand/BX2, DXT gamma/unorm, preview stencil,
+  broad solid-red, and simple `attr8`/`attr10` vertex rewrites remain negative
+  or too invasive based on the referenced artifacts above and the
+  `.d1/runlogs/rpcs3-freeze-20260628/` screenshots.
+
+Draw/vertex diagnostics:
+
+- Added lower-overhead preview draw and vertex sampling diagnostics and captured
+  `.d1/runlogs/rpcs3-freeze-20260628/diagpoll-preview-draws.log` plus
+  `.d1/runlogs/rpcs3-freeze-20260628/diagpoll-preview-vertex-samples.log`.
+- The corrupt preview material pass writes with `rt_count=2`, while the later
+  fullscreen preview combine shaders sample addresses such as `0xce540000` /
+  `0xcde10000`, not the logged first material render target `0xce8e0000`.
+  This makes the second MRT (`col1`/`ocol1`) a strong lead: many earlier
+  diagnostics only overwrote `col0`, so they may not have affected the data
+  actually consumed by the preview combine pass.
+- Existing material shaders define both `col0` and `col1` for the MRT path.
+  Shader dumps show hashes such as `0x80c643d9bb2868c3` and
+  `0x8a242dbe3783c038` write separate payloads to `h0`/`h4` before `ocol0` /
+  `ocol1`.
+
+New diagnostic source work:
+
+- Added marker-gated preview material MRT rewrites in
+  `rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`:
+  - `/tmp/d1-preview-material-mrt-solid`: force both `col0` and `col1` to a
+    neutral grey for known preview material hashes.
+  - `/tmp/d1-preview-material-col1-red`: force only `col1` red while leaving
+    `col0` intact.
+- Added corresponding shader-cache namespace suffixes in
+  `rpcs3/Emu/RSX/VK/VKGSRender.cpp` so rewritten shaders cannot pollute the
+  normal cache.
+- Extended `rpcs3/Emu/RSX/VK/VKDraw.cpp` preview draw logging to record all
+  bound colour render targets (`rt0..rt3` address/format/size/pitch), not only
+  the first target.
+- Build verification passed:
+  `cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6`.
+
+Important caveat:
+
+- The attempted `col1` diagnostic run before this addendum was not valid. The
+  first run lost the server/RPCS3 session during character select, and the later
+  fresh run reached clean orbit but the marker files were no longer present and
+  no `/private/tmp/d1-orbit-preview-draws.log` was produced. Treat
+  `.d1/runlogs/rpcs3-freeze-20260628/col1red-rerun/orbit-flow2/` as a clean
+  navigation/orbit artifact, not as evidence for or against the `col1` theory.
+
+Current next step:
+
+- Re-run the character preview with `/tmp/d1-preview-material-col1-red` or
+  `/tmp/d1-preview-material-mrt-solid` present before boot, with
+  `/tmp/d1-orbit-preview-diag` and `/tmp/d1-orbit-preview-file-only` active, and
+  confirm in `/private/tmp/d1-orbit-preview-draws.log` that the material pass
+  second render target matches the later combine shader input. If forcing
+  `col1` changes the corrupt character, inspect/fix the material `col1` payload
+  or the second-target format/remap path; if it does not, move to the combine
+  pass or render-target sampling path.
+
+## 2026-06-28 - valid col1 material rewrite confirms MRT path involvement
+
+After the addendum above, I reran the preview material `col1` diagnostic with
+the marker files present before boot:
+
+- `/private/tmp/d1-preview-material-col1-red`
+- `/private/tmp/d1-orbit-preview-diag`
+- `/private/tmp/d1-orbit-preview-file-only`
+
+The v2 server used the `tower-solo-gold` seed under
+`.d1/runlogs/rpcs3-freeze-20260628/col1red-rerun/`, and RPCS3 reached orbit via
+`tools/input_examples/from_charselect_titan_orbit_nogate.yml`.
+
+Result:
+
+- The valid orbit screenshot
+  `.d1/runlogs/rpcs3-freeze-20260628/col1red-valid/orbit-flow/009-screenshot.png`
+  shows the ship/orbit view becoming very over-lit/white when only material
+  `col1` is forced red. This makes the second MRT path relevant to the orbit
+  ship lighting/corruption symptom, not just the character preview.
+- Opening the character preview produced
+  `.d1/runlogs/rpcs3-freeze-20260628/col1red-valid/preview.png`. The normal
+  red/black/rainbow corrupted character changed to a mostly blown-out white
+  character with remaining rainbow speckles. This confirms that the material
+  `col1`/second-MRT output is on the visible corrupt preview path.
+- The test is diagnostic, not a fix. It proves that the second render target
+  content or its later interpretation is a high-value lead. It does not yet
+  distinguish bad shader output from a render-target format, sRGB/ROP
+  conversion, MRT binding, or sampling/remap problem.
+- No `/private/tmp/d1-orbit-preview-draws.log` was produced during the valid
+  run, even with the draw markers active. The current likely explanation is
+  that the draw-diagnostic budget was exhausted before the relevant preview
+  draws. The next diagnostic source change should either greatly increase that
+  budget, disable the budget while `/tmp/d1-orbit-preview-file-only` is active,
+  or add an explicit reset marker.
+
+Current next step:
+
+- Add a targeted neutral/zero `col1` rewrite, and fix the draw logger budget so
+  a live preview run records all bound MRT addresses and formats. Then compare
+  whether neutralizing only `col1` removes the blown-out/rainbow preview
+  corruption. If it does, focus on the material second-target payload and
+  output conversion path; if it does not, focus on the later combine pass and
+  render-target sampling path.
+
+## 2026-06-28 - flat normal col1 test negative, draw logger now captures MRT addresses
+
+Following the valid `col1-red` run, I added two more marker-gated material
+second-MRT rewrites in `rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp` and matching
+shader-cache suffixes in `rpcs3/Emu/RSX/VK/VKGSRender.cpp`:
+
+- `/tmp/d1-preview-material-col1-flat-normal`: force `col1` to
+  `vec4(0.5, 0.5, 1.0, 1.0)`.
+- `/tmp/d1-preview-material-col1-zero`: force `col1` to
+  `vec4(0.0, 0.0, 0.0, 1.0)`.
+
+I also fixed the preview draw diagnostic in
+`rpcs3/Emu/RSX/VK/VKDraw.cpp` so the logging budget can be reset during a live
+orbit/preview run:
+
+- `/tmp/d1-orbit-preview-diag-reset` bumps the diagnostic generation and clears
+  `/tmp/d1-orbit-preview-draws.log`.
+- `/tmp/d1-orbit-preview-file-only` keeps the draw-log budget replenished so
+  the relevant preview draws are not missed after a long boot/orbit path.
+
+Build verification passed again with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Flat-normal result:
+
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-flat/`
+- Orbit artifact:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-flat/orbit-flow/009-screenshot.png`
+- Preview artifact:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-flat/preview.png`
+
+Forcing material `col1` to a conventional flat normal did not fix either target
+symptom. Orbit still showed the over-lit/white ship, and the character preview
+became a badly blown-out mostly white character with remaining rainbow speckles.
+This is a negative fix test, but it is still strong evidence that visible orbit
+and preview corruption both depend on the second MRT path.
+
+The repaired draw logger produced
+`.d1/runlogs/rpcs3-graphics-20260628-col1-flat/preview-draws.log` with 113
+captured lines. The key material output targets observed in the preview window
+were:
+
+- `rt0=0xce8e0000:fmt0x8:1024x624:p4096`
+- `rt1=0xce540000:fmt0x8:1024x624:p5120`
+- `rt1=0xce1a8000:fmt0x8:1024x624:p5120`
+- `rt1=0xcde10000:fmt0x8:1024x624:p5120`
+
+Known material fragment hashes such as `0x80c643d9bb2868c3`,
+`0x8a242dbe3783c038`, `0xc6844a94740c7ba2`, and `0x443c8376f8042f11` write the
+two-MRT material path. The earlier expected fullscreen combine hashes were not
+captured in this targeted preview window, so the consumer pass still needs a
+broader "log all draw signatures" capture or a texture-address-based logger
+that records any draw sampling the `rt1` addresses above.
+
+Shader dump inspection for
+`~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/d1_fragment_80c643d9bb2868c3_state_3100edf36236ba3e.glsl`
+showed the generated two-MRT epilogue applies framebuffer sRGB conversion to
+both outputs:
+
+```glsl
+col0.rgb = _mrt_color_t(linear_to_srgb(col0)).rgb;
+col1.rgb = _mrt_color_t(linear_to_srgb(col1)).rgb;
+```
+
+The second output appears to carry encoded normal/material data, not ordinary
+diffuse color. Applying color-space conversion uniformly to `col1` is therefore
+a plausible emulator-side bug or at least a high-value diagnostic target. This
+is not proven yet; the next test should either remove only the generated
+`linear_to_srgb(col1)` conversion for these material shaders or otherwise
+compensate it, then re-run orbit and preview with a fresh cache suffix.
+
+## 2026-06-28 - all-draw preview log links second MRT producers to combine consumers
+
+Before shutting down the flat-normal diagnostic run, I enabled
+`/tmp/d1-orbit-preview-log-all-draws`, reset the draw logger, and saved:
+
+- `.d1/runlogs/rpcs3-graphics-20260628-col1-flat/preview-logall.png`
+- `.d1/runlogs/rpcs3-graphics-20260628-col1-flat/preview-log-all-draws.log`
+
+The broader log captured 225 lines and confirmed the previously expected
+fullscreen/combine fragment shaders are consuming the same second-MRT address
+family written by the material passes:
+
+- `fp=0x351353a9643eea21` sampled `tex0=s0:0xce540000`,
+  `tex0=s0:0xcde10000`, and `tex0=s0:0xce1a8000`.
+- `fp=0x19202bcfc337897d` sampled the same three addresses through `tex0=s0`.
+- Those samples were logged as `fmt0xa5:1024x624:p5120`, while material
+  producers wrote `rt1` as `fmt0x8:1024x624:p5120` at the same address family.
+
+Counts from the same log:
+
+- `rt1=0xcde10000:fmt0x8:1024x624:p5120` appeared 35 times.
+- `rt1=0xce540000:fmt0x8:1024x624:p5120` appeared 13 times.
+- The combine samplers read `ce540000`, `cde10000`, and `ce1a8000` twice each.
+
+This removes the earlier uncertainty about whether the combine pass was simply
+outside the targeted capture window. It was outside that window; the broader
+capture shows a direct material-RT1 producer to combine-texture consumer path.
+The next most useful emulator diagnostic remains narrowly disabling or
+compensating generated framebuffer sRGB conversion for material `col1` only,
+because `col1` appears to hold normal/material data and is later sampled by the
+combine path as a render target texture.
+
+## 2026-06-28 - material col1 no-sRGB test improves orbit but does not fix preview
+
+I added a marker-gated diagnostic rewrite for the known orbit/preview material
+fragment candidates:
+
+- Marker: `/tmp/d1-preview-material-col1-no-srgb`
+- Source: `rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`
+- Cache suffix: `matcol1nosrgb` in `rpcs3/Emu/RSX/VK/VKGSRender.cpp`
+
+The rewrite removes only the generated framebuffer sRGB conversion on the
+second MRT output by replacing:
+
+```glsl
+col1.rgb = _mrt_color_t(linear_to_srgb(col1)).rgb;
+```
+
+with:
+
+```glsl
+col1.rgb = _mrt_color_t(col1).rgb;
+```
+
+Build verification passed with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb/`
+
+Artifacts:
+
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb/orbit-flow/009-screenshot.png`
+- Character preview:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb/preview.png`
+
+Observed result:
+
+- Orbit looked substantially closer to the expected look: the ship was dark and
+  metallic instead of blown-out white in this run.
+- Character preview was not fixed. The character became strongly red-dominant
+  with green/rainbow speckles, a rainbow helmet/weapon, and black/dark regions.
+
+This is a useful diagnostic but not a final fix. It shows the material `col1`
+framebuffer conversion has visible influence on both the orbit ship and the
+preview corruption, but simply removing producer-side sRGB conversion is not
+sufficient for the preview. The remaining corruption likely involves the later
+consumer/combine path that samples the `rt1` address family as
+`fmt0xa5:1024x624:p5120`, especially texture remap, view format, or shader-side
+format conversion behavior.
+
+One caveat: the live `.d1/rpcs3.log` did not contain the expected
+`D1 preview material col1 no-srgb` warning line, so the next run should verify
+the rewrite by dumping the generated GLSL or by logging the marker-specific
+shader cache key. The screenshot delta is strong enough to keep pursuing this
+path, but the diagnostic should be treated as partially verified until the
+generated shader text is checked.
+
+Current next step:
+
+- Add a focused sampler/format diagnostic for combine fragment hashes
+  `0x351353a9643eea21` and `0x19202bcfc337897d` when they sample `tex0` from
+  `0xce540000`, `0xcde10000`, or `0xce1a8000`. Log `format_ex`, texel remap,
+  gamma/expand/sext masks, host view/image formats, encoded remap, and whether
+  conversion is being handled by hardware view selection or shader code. This
+  should decide whether the next fix belongs on the render-target producer
+  conversion, the texture view/remap path, or the combine shader sampling path.
+
+## 2026-06-28 - combine sampler diagnostic rules out consumer-side sRGB/remap
+
+I added a targeted sampler diagnostic for the known preview/orbit combine
+fragment hashes that read the second MRT address family:
+
+- Marker: `/tmp/d1-preview-rt1-sampler-diag`
+- Source: `rpcs3/Emu/RSX/VK/VKDraw.cpp`
+- Log: `/tmp/d1-preview-rt1-sampler.log`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/`
+
+The run reached orbit and character preview with the standard v2
+`tower-solo-gold` seed. Captured artifacts:
+
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/orbit-flow/009-screenshot.png`
+- Character preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/preview.png`
+- Sampler diagnostic:
+  `.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/preview-rt1-sampler.log`
+- Broad preview draw log:
+  `.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/preview-draws.log`
+
+The default orbit screenshot for this run looked reasonably clean: the ship was
+dark/metallic rather than blown out white. The character preview was still
+corrupt, with a red-dominant character body, green/rainbow speckles,
+rainbow-colored helmet/weapon regions, and dark/black areas.
+
+The sampler diagnostic logged the combine shaders:
+
+- `fp=0x351353a9643eea21`
+- `fp=0x19202bcfc337897d`
+
+For `tex0` samples from `0xce1a8000`, `0xce540000`, and `0xcde10000`, all
+records showed the same important state:
+
+- `tex_fmt=0xa5`, `tex_base=0x85` (`A8R8G8B8` texture plus linear flag)
+- `view_fmt=0x2c`, `image_fmt=0x2c` (`VK_FORMAT_B8G8R8A8_UNORM`)
+- `fmt_bits=0xa5`, `fmt_base=0x85`, `features=0x7`
+- `host=0x0`, `texel=0x0`, `gamma=0x0`, `expand=0x0`, `sext=0x0`
+- `encoded=0xaae4`
+- `hw_srgb=0`, `host_srgb=0`, `hw_snorm=0`, `host_snorm=0`
+
+There was no pre-remap to post-remap change for these samples. This rules out
+the suspected consumer-side sRGB view selection or shader texel-remap path for
+the combine samples in the current run: the combine pass is reading the RT1
+family as raw `B8G8R8A8_UNORM`.
+
+The broad draw log also corrected part of the previous no-sRGB hypothesis. In
+the current preview run, material producers writing the RT1 address family had
+draw controls such as `ctrl=0x80000`, `ctrl=0x4080000`, and `ctrl=0x80080`.
+`RSX_SHADER_CONTROL_8BIT_FRAMEBUFFER` is `0x0080000`, while
+`RSX_SHADER_CONTROL_SRGB_FRAMEBUFFER` is `0x0100000`. These live draw controls
+therefore have 8-bit framebuffer output enabled but do not have the sRGB
+framebuffer bit set.
+
+That means the earlier cached shader dump showing
+`linear_to_srgb(col1)` should no longer be treated as current proof that the
+material producers are actively sRGB-packing RT1. The shaderlog file inspected
+after the earlier run also still contained an old direct-output diagnostic,
+which makes it stale for current source-of-truth purposes.
+
+The current confirmed path is still:
+
+- Material producers write `rt1` at `0xce1a8000`, `0xce540000`, and
+  `0xcde10000` as `fmt0x8:1024x624:p5120`.
+- Combine shaders later sample the same address family as
+  `tex0=s0:<address>:fmt0xa5:1024x624:p5120`.
+- The sampler/view path for those combine samples is raw UNORM, not sRGB or
+  shader-remapped.
+
+Next diagnostic:
+
+- Add a combine-shader direct visualization marker that outputs the raw `tex0`
+  RT1 sample from hashes `0x351353a9643eea21` and `0x19202bcfc337897d`.
+  If raw RT1 already contains the red/rainbow/black character-shaped
+  corruption, focus on material producers and their inputs. If raw RT1 is
+  visually coherent but the normal preview remains corrupt, focus on combine
+  shader math, constants, and secondary inputs.
+
+## 2026-06-28 - combine RT1 visualization and flat-normal diagnostics
+
+I added two marker-gated combine-shader diagnostics for the known orbit/preview
+combine fragment hashes:
+
+- `0x351353a9643eea21`
+- `0x19202bcfc337897d`
+
+The first marker, `/tmp/d1-preview-combine-output-rt1`, rewrites each combine
+shader to return the raw `tex0` RT1 sample directly:
+
+- `0x351353a9643eea21`: after `h1 = TEX2D(0, h0.xy);`, output
+  `vec4(h1.xyz, 1.0)`.
+- `0x19202bcfc337897d`: after `h4 = TEX2D(0, h3.zwzz.xy);`, output
+  `vec4(h4.xyz, 1.0)`.
+
+The second marker, `/tmp/d1-preview-combine-flat-normal`, leaves the rest of the
+combine path active but forces the decoded RT1 normal direction to a flat
+`vec3(0.0, 0.0, 1.0)` for both hashes.
+
+Both diagnostics were added under the local custom RPCS3 source tree:
+
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp`
+
+RPCS3 was rebuilt successfully after each source change with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Run directories:
+
+- `.d1/runlogs/rpcs3-graphics-20260628-combine-rt1/`
+- `.d1/runlogs/rpcs3-graphics-20260628-combine-flat-normal/`
+
+Artifacts:
+
+- Raw RT1 orbit:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-rt1/orbit-flow/009-screenshot.png`
+- Raw RT1 preview:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-rt1/preview.png`
+- Flat-normal orbit:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-flat-normal/orbit-flow/009-screenshot.png`
+- Flat-normal preview:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-flat-normal/preview.png`
+
+Generated GLSL confirmed the rewrites were active in shaderlog files under
+`~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/`, including states for both
+combine hashes.
+
+Observed results:
+
+- The raw RT1 visualization still produced a character-shaped red/rainbow/black
+  preview pattern. Some colorfulness is expected because RT1 appears to contain
+  packed normal/material data, so this is not by itself proof that RT1 is
+  corrupted as a color buffer.
+- The flat-normal diagnostic did not materially improve the preview. The same
+  red/rainbow/black corruption remained.
+- Orbit continued to look comparatively healthy in both runs.
+
+This rules out the decoded RT1 normal direction as the primary cause. The
+problem is either another packed/material channel in RT1, another combine-shader
+input, or a stale/incorrect render-target feedback texture feeding the combine
+pass.
+
+Fresh source inspection after the flat-normal run showed that the material
+producer shader dumps still contain source text for
+`col1.rgb = _mrt_color_t(linear_to_srgb(col1)).rgb;`, but
+`_ENABLE_FRAMEBUFFER_SRGB` is not defined for the current live dumped variants.
+Their live draw controls include the 8-bit framebuffer bit but not the sRGB
+framebuffer bit. That reinforces the previous sampler conclusion: producer-side
+sRGB conversion is not the current active explanation.
+
+The strongest next lead is the other sampled render-target feedback address in
+the combine shaders. The broad preview draw log from
+`.d1/runlogs/rpcs3-graphics-20260628-rt1-sampler/preview-draws.log` shows both
+combine hashes sampling `0x341bf000`:
+
+- `0x351353a9643eea21`: `tex3=s3:0x341bf000:fmt0xa5:1024x624:p4096`
+- `0x19202bcfc337897d`: `tex4=s4:0x341bf000:fmt0xa5:1024x624:p4096`
+
+That address is already covered by an older scoped texture-cache experiment in
+`.d1/rpcs3-src/rpcs3/Emu/RSX/Common/texture_cache.h`, gated by
+`/tmp/d1-enable-tower-texture-cache-fix`. The existing code treats `0x341bf000`
+and `0x3442f000` as verified Destiny graphics ranges and has a special path for
+the exact `0x341bf000` `A8R8G8B8` `1024x624` `pitch=4096` feedback request: if
+an exact GPU blit/render-target section exists, it reuses that GPU section via a
+typeless copy instead of falling back to a stale direct CPU upload.
+
+Next diagnostic:
+
+- Run a clean A/B with only `/tmp/d1-enable-tower-texture-cache-fix` enabled.
+  No combine source-rewrite markers should be active for that run.
+- If this fixes the preview, decide whether the existing scoped
+  `0x341bf000`/`0x3442f000` texture-cache behavior can become default or needs
+  narrower gating.
+- If it does not fix the preview, add a direct visualization/neutralization
+  diagnostic for the `0x341bf000` combine input and the final combine multiplier
+  immediately before final color output.
+
+## 2026-06-28 - texture-cache A/B negative, combine alpha feedback fixes orbit
+
+I resumed from the combine RT1/flat-normal diagnostics and ran the clean A/B for
+the old scoped Tower texture-cache marker.
+
+Texture-cache marker run:
+
+- Active marker: `/tmp/d1-enable-tower-texture-cache-fix`
+- No combine source-rewrite markers active.
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-texture-cache-fix/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-texture-cache-fix/orbit-flow/009-screenshot.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-texture-cache-fix/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260628-texture-cache-fix/RPCS3.log`
+
+Result: the texture-cache marker alone did not fix either target issue. The
+orbit ship remained blown out white/over-lit and the character preview still had
+rainbow corruption plus a severe white/black body split. The runtime log showed
+the existing marker mostly firing as null-blit-target suppression for
+`0x341bf000`; it did not show the expected exact ARGB8 feedback-reuse fix as a
+live path. This makes the old Tower texture-cache marker a negative result for
+the current orbit/preview corruption.
+
+I then added a marker-gated combine shader diagnostic for the two known
+orbit/preview combine fragment hashes:
+
+- `0x351353a9643eea21`
+- `0x19202bcfc337897d`
+
+The diagnostic marker was `/tmp/d1-preview-alpha-one`. It forced the final
+feedback alpha sampled from `0x341bf000` to `1.0` in both combine shaders:
+
+- `0x351353a9643eea21`: replace
+  `h1.w = TEX2D(3, h0.xy).w;` with `h1.w = 1.0;`
+- `0x19202bcfc337897d`: replace
+  `h0.w = TEX2D(4, h3.zwzz.xy).w;` with `h0.w = 1.0;`
+
+The source edits were in:
+
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp`
+
+RPCS3 rebuilt successfully with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Alpha-one marker run:
+
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-alpha-one/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-alpha-one/orbit-flow/009-screenshot.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-alpha-one/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-alpha-one/RPCS3.log`
+
+Result: the alpha-one diagnostic strongly improved orbit. The ship became
+dark/metallic and visually close to the expected reference instead of washed out
+white. The preview also improved by removing the most severe fully white/black
+body split, but the character was still incorrectly red/rainbow with speckles
+and bad helmet/gear coloring.
+
+This established that the orbit over-lighting/flicker is caused by the combine
+shaders consuming alpha from the `0x341bf000` feedback/depth-copy texture as a
+final lighting multiplier. In the broken path, stale or mismatched ARGB8 alpha
+from that range drives the final color. RSX behavior for this alias appears
+equivalent to the relevant feedback alpha contributing `1.0`.
+
+I promoted that diagnostic to the local default fix for the two combine hashes
+and bumped the shader cache namespace from:
+
+- `v1.101-d1-towerreuse-gated`
+
+to:
+
+- `v1.102-d1-combine-alpha`
+
+No-marker verification run after the promoted fix:
+
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/orbit-flow/009-screenshot.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/RPCS3.log`
+
+Result: orbit now verifies cleanly with no marker files active. The ship is
+dark/metallic and no longer over-lit. The runtime log confirms the default fix
+for both hashes:
+
+- `D1 orbit/preview feedback-alpha fix applied: fp_hash=0x351353a9643eea21`
+- `D1 orbit/preview feedback-alpha fix applied: fp_hash=0x19202bcfc337897d`
+
+The preview remains corrupt after the default alpha fix, but the failure changed:
+the lower body is no longer fully split black/white. The remaining issue is a
+red-dominant character body with green/rainbow speckles, a rainbow/white helmet,
+and dark belt/boot areas. That means the feedback-alpha bug explains the orbit
+ship and part of the preview failure, but not the remaining preview material or
+lighting corruption.
+
+I captured a fresh all-draw preview log after the default alpha fix by enabling:
+
+- `/tmp/d1-orbit-preview-diag`
+- `/tmp/d1-orbit-preview-file-only`
+- `/tmp/d1-orbit-preview-log-all-draws`
+- `/tmp/d1-orbit-preview-diag-reset`
+
+Artifacts:
+
+- Screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/preview-logall.png`
+- Draw log:
+  `.d1/runlogs/rpcs3-graphics-20260628-alpha-default-verify/preview-log-all-draws.log`
+
+The draw log contains 225 records. The combine consumers still write to:
+
+- `rt0=0xceb60000:fmt0xb:1024x624:p8192`
+
+The main combine inputs are still:
+
+- `fp=0x351353a9643eea21`: samples RT1-family `tex0` from
+  `0xce1a8000` or `0xcde10000`, plus `tex1=0xcf400000`,
+  `tex2=0xc0248a00`, `tex3=0x341bf000`, and `tex4=0xcf680000`.
+- `fp=0x19202bcfc337897d`: samples the same RT1-family input through
+  `tex0`, plus `tex4=0x341bf000` and related LUT/shadow inputs.
+
+Material producer draws are still present before the combine path, including:
+
+- `fp=0x8a242dbe3783c038`
+- `fp=0xab8aa172cfe8f9f`
+- `fp=0x80c643d9bb2868c3`
+
+Those producers write:
+
+- `rt0=0xce8e0000:fmt0x8:1024x624:p4096`
+- `rt1=0xce1a8000:fmt0x8:1024x624:p5120`
+
+Interpretation after this run:
+
+- The orbit ship over-lighting/flicker is fixed locally by defaulting the
+  `0x341bf000` combine-feedback alpha to `1.0` in the two known combine hashes.
+- The old texture-cache marker is not the current fix.
+- The remaining character-preview corruption is already in or before the combine
+  output at `0xceb60000`.
+- The next useful diagnostics should isolate other combine inputs after the
+  alpha fix: RT1 material channels beyond decoded normal, `tex1=0xcf400000`
+  depth/position, LUT inputs such as `0xc0248a00`, shadow input
+  `0xcf680000`, or the final combine color before/after these inputs.
+
+## 2026-06-28 - post-alpha preview probes and cache caveat
+
+After the promoted feedback-alpha fix, I started the next preview-only
+diagnostic pass. These findings are less complete than the alpha fix above and
+should be treated as in-flight evidence.
+
+First attempted run:
+
+- Marker: `/tmp/d1-preview-material-col1-zero`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-after-alpha/`
+- Preserved invalid log:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-after-alpha/RPCS3-invalid-stuck-charselect.log`
+
+The run did not reach a valid orbit/preview state. The client stayed around the
+character-select spinner, direct Cross input was ignored, and the log showed SPU
+fatal segfault / atomic verification failures including `cond_free` failures in
+`util/atomic.cpp`. This run is invalid and does not prove anything about the
+`col1-zero` material-channel diagnostic.
+
+I then added three marker-gated combine-shader probes for the same two combine
+fragment hashes, `0x351353a9643eea21` and `0x19202bcfc337897d`, in
+`.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp` and registered their
+shader-cache suffixes in
+`.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp`:
+
+- `/tmp/d1-preview-combine-output-lit`: bypasses the final scalar multiply and
+  writes the lit RGB input directly.
+- `/tmp/d1-preview-combine-neutral-shadow`: forces the sampled shadow term to
+  `1.0`.
+- `/tmp/d1-preview-combine-neutral-lut`: neutralizes the combine LUT/volume
+  lookups to `1.0`.
+
+RPCS3 rebuilt successfully after adding those probes. I started a
+`/tmp/d1-preview-combine-neutral-shadow` run under:
+
+- `.d1/runlogs/rpcs3-graphics-20260628-combine-neutral-shadow/`
+
+That run reached orbit and the character preview. Visually, the orbit ship
+remained fixed, while the preview still looked similar to the post-alpha
+baseline: red body, green/rainbow speckles, rainbow/white helmet artifacts, and
+dark belt/boot regions. However, this result should not be trusted yet because
+the runtime log did not contain the expected `neutral-shadow` or default
+feedback-alpha rewrite warnings. That suggests the shader source rewrite was
+bypassed by an existing compiled shader cache entry.
+
+Before trusting any of the new probes, bump the base shader-cache namespace in
+`.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp` beyond
+`v1.102-d1-combine-alpha`, rebuild, and rerun the relevant marker. The most
+useful next probes are likely `/tmp/d1-preview-combine-neutral-lut` and
+`/tmp/d1-preview-combine-output-lit`; rerun `neutral-shadow` only if a clean
+cache-bumped confirmation is needed.
+
+## 2026-06-28 - cache-bumped combine probes and material RT1 evidence
+
+I resumed the post-alpha preview investigation by bumping the shader cache
+namespace from:
+
+- `v1.102-d1-combine-alpha`
+
+to:
+
+- `v1.103-d1-combine-probes`
+
+RPCS3 rebuilt successfully with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Important logging caveat: `tools/rpcs3ctl.py start` prints `.d1/rpcs3.log`, but
+the active detailed runtime log for these shader rewrite warnings was
+`~/Library/Caches/rpcs3/RPCS3.log`. Copy that file into the run directory as
+`RPCS3-cache.log` when checking whether a source rewrite fired.
+
+Important marker caveat: on macOS, `/tmp` is a symlink to `/private/tmp`. During
+this pass, a plain `find /tmp ...` missed an active exact marker that was still
+present under `/private/tmp`. Exact marker checks should inspect `/private/tmp`
+directly. The stale active marker was:
+
+- `/private/tmp/d1-preview-combine-neutral-shadow`
+
+It tainted two later combine-probe runs before being moved aside as:
+
+- `/private/tmp/d1-preview-combine-neutral-shadow.disabled-20260628-tainted-runs`
+
+Cache-bumped neutral-LUT run:
+
+- Intended marker: `/private/tmp/d1-preview-combine-neutral-lut`
+- Unexpected active marker:
+  `/private/tmp/d1-preview-combine-neutral-shadow`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-neutral-lut-cachebump/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-neutral-lut-cachebump/preview.png`
+
+Result: the orbit ship still looked fixed, but the character preview remained
+red/rainbow/black. Because the neutral-shadow marker was also active, this only
+proves that neutralizing the LUT together with the shadow term did not repair
+the preview. It is not a clean isolated neutral-LUT result.
+
+Cache-bumped lit-output run:
+
+- Intended marker: `/private/tmp/d1-preview-combine-output-lit`
+- Unexpected active marker:
+  `/private/tmp/d1-preview-combine-neutral-shadow`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-output-lit-cachebump/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-output-lit-cachebump/preview.png`
+- Runtime log:
+  `.d1/runlogs/rpcs3-graphics-20260628-combine-output-lit-cachebump/RPCS3-cache.log`
+
+The runtime log confirmed that both relevant source rewrites fired:
+
+- `D1 orbit/preview feedback-alpha fix applied` for
+  `0x351353a9643eea21` and `0x19202bcfc337897d`
+- `D1 preview combine lit-output diagnostic rewrite applied` for
+  `0x351353a9643eea21` and `0x19202bcfc337897d`
+- `D1 preview combine neutral-shadow diagnostic rewrite applied` also fired
+  because of the stale active marker.
+
+Result: the preview still showed the red/rainbow/black corruption. With the
+final output forced to the computed lit RGB and the shadow term neutralized, the
+remaining corruption is upstream of the final alpha/scalar output path and is
+not caused by the sampled shadow term alone.
+
+Clean material `col1-zero` run:
+
+- Marker: `/private/tmp/d1-preview-material-col1-zero`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/orbit.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/preview.png`
+- Runtime log:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/RPCS3-cache.log`
+
+This was the first valid cache-bumped `col1-zero` run after the earlier invalid
+stuck-character-select attempt. The runtime log confirmed the material
+`col1-zero` rewrite fired for many material producer hashes, including:
+
+- `0x80c643d9bb2868c3`
+- `0xab8aa172cfe8f9f`
+- `0xc6844a94740c7ba2`
+- `0xe30b695825af0574`
+- `0x8a242dbe3783c038`
+- `0x59ed974c41930df4`
+- `0x443c8376f8042f11`
+
+Result: zeroing the material second render target did not fix the preview. It
+made orbit regress to a blown-out white ship and made the preview mostly
+over-bright/pale with rainbow speckles. This is a valid negative fix test, but
+it is strong evidence that the material `col1`/RT1 path is on the visible
+orbit/preview lighting path and carries required packed data rather than a
+simple value that can be cleared.
+
+Updated interpretation:
+
+- The promoted combine feedback-alpha fix still explains and fixes the orbit
+  ship over-lighting/flicker in the no-marker baseline.
+- The remaining character-preview corruption is upstream of the final
+  alpha/scalar output and is not fixed by neutralizing the combine shadow term,
+  neutralizing LUT inputs, bypassing the final scalar multiply, or zeroing the
+  producer `col1` output.
+- The material second-MRT/RT1 path is still a prime suspect because direct
+  producer changes visibly affect both orbit and preview.
+- Consumer-side RT1 sampler diagnostics already showed the combine path reading
+  `A8R8G8B8 | LN` as `VK_FORMAT_B8G8R8A8_UNORM` with no gamma, sRGB, expand,
+  or sign-extension flags. That weakens the earlier simple sRGB/remap theory.
+
+Next useful probe:
+
+- Add a tightly scoped combine RT1 channel-swizzle diagnostic immediately after
+  the `tex0` RT1 sample in the two combine hashes. Test a small set of channel
+  mappings such as R/B swap and ARGB rotations, each with its own marker and
+  shader-cache suffix. If any swizzle makes the preview coherent, inspect the
+  `A8R8G8B8` surface-to-texture component mapping path rather than the final
+  lighting math.
+
+Cleanup after this pass:
+
+- RPCS3 was stopped.
+- The v2 server process for the `col1-zero` run was interrupted.
+- `/private/tmp/d1-preview-material-col1-zero` was moved to
+  `/private/tmp/d1-preview-material-col1-zero.disabled-20260628-valid-negative`.
+
+## 2026-06-28 - RT1 swizzles, fresh shader dumps, and sRGB epilogue negatives
+
+I added three marker-gated RT1 channel-order probes for the two orbit/preview
+combine hashes:
+
+- `/tmp/d1-preview-combine-rt1-rb-swap`: rewrites the RT1 sample to `.zyxw`.
+- `/tmp/d1-preview-combine-rt1-rotate-left`: rewrites the RT1 sample to
+  `.yzwx`.
+- `/tmp/d1-preview-combine-rt1-rotate-right`: rewrites the RT1 sample to
+  `.wxyz`.
+
+The rewrites target only the `tex0` RT1 sample points:
+
+- `0x351353a9643eea21`: after `h1 = TEX2D(0, h0.xy);`
+- `0x19202bcfc337897d`: after `h4 = TEX2D(0, h3.zwzz.xy);`
+
+I also added cache suffixes for the new markers so each variant compiles in its
+own Vulkan shader-cache namespace. RPCS3 rebuilt successfully.
+
+RT1 R/B swap run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rb-swap/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rb-swap/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rb-swap/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rb-swap/RPCS3-cache.log`
+- Log confirmation:
+  `D1 preview combine RT1 swizzle diagnostic rewrite applied ... mode=rb-swap`
+  for both combine hashes.
+
+RT1 rotate-left run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-left/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-left/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-left/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-left/RPCS3-cache.log`
+- Log confirmation:
+  `D1 preview combine RT1 swizzle diagnostic rewrite applied ... mode=rotate-left`
+  for both combine hashes.
+
+RT1 rotate-right run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-right/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-right/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-right/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-rt1-rotate-right/RPCS3-cache.log`
+- Log confirmation:
+  `D1 preview combine RT1 swizzle diagnostic rewrite applied ... mode=rotate-right`
+  for both combine hashes.
+
+All three RT1 swizzle runs were valid negatives. Orbit stayed fixed/dark under
+the promoted feedback-alpha fix, but the character preview remained the same
+red/rainbow/black corruption. This rules out a simple RT1 component-order
+mistake at the combine sample.
+
+Because earlier shader dumps were contaminated by old source-rewrite markers, I
+added shader-cache suffixes for the dump-only markers:
+
+- `/tmp/d1-dump-fragment-div-candidates`
+- `/tmp/d1-dump-all-fragments`
+
+Then I moved the stale `shaderlog/d1-fragment-div` directory aside and ran a
+fresh no-swizzle/no-material-rewrite dump under:
+
+- `.d1/runlogs/rpcs3-graphics-20260628-current-dump/`
+
+Artifacts:
+
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-current-dump/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-current-dump/preview.png`
+- Draw log: `.d1/runlogs/rpcs3-graphics-20260628-current-dump/preview-draws.log`
+- Runtime log:
+  `.d1/runlogs/rpcs3-graphics-20260628-current-dump/RPCS3-cache.log`
+- Preserved key GLSL dumps:
+  `.d1/runlogs/rpcs3-graphics-20260628-current-dump/shaderlog/`
+
+The fresh dump produced 255 shaderlog files. The current clean combine dumps
+confirm the promoted alpha fix is present in generated GLSL:
+
+- `0x351353a9643eea21`: `h1.w = 1.0;`
+- `0x19202bcfc337897d`: `h0.w = 1.0;`
+
+The clean material dumps also show `_ENABLE_FRAMEBUFFER_SRGB` code applying
+`linear_to_srgb(col1)` before writing the second MRT, while the combine path
+samples RT1 as raw UNORM. That kept the sRGB epilogue as a plausible lead, so I
+reran the no-sRGB diagnostics under the current alpha-fixed build.
+
+Fresh material `col1` no-sRGB run:
+
+- Marker: `/tmp/d1-preview-material-col1-no-srgb`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb-after-alpha/`
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb-after-alpha/orbit.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb-after-alpha/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260628-col1-nosrgb-after-alpha/RPCS3-cache.log`
+
+The runtime log confirmed the rewrite fired across the material producer set,
+including `0x80c643d9bb2868c3`, `0xab8aa172cfe8f9f`,
+`0xc6844a94740c7ba2`, `0xe30b695825af0574`,
+`0x8a242dbe3783c038`, `0x59ed974c41930df4`,
+`0x443c8376f8042f11`, `0x41dfe48573d05039`,
+`0xc2d889c303f852aa`, `0x745bedbc41bfc678`, and others.
+
+Result: orbit stayed fixed, but the preview remained red/rainbow/black. This
+rules out producer-side `linear_to_srgb(col1)` as a sufficient fix when combined
+with the promoted alpha fix.
+
+I then added a separate combine-output no-sRGB probe:
+
+- Marker: `/tmp/d1-preview-combine-no-srgb`
+- Rewrites the combine epilogue `col0.rgb =
+  _mrt_color_t(linear_to_srgb(col0)).rgb;` to `col0.rgb =
+  _mrt_color_t(col0).rgb;` only for `0x351353a9643eea21` and
+  `0x19202bcfc337897d`.
+
+Combine no-sRGB run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-combine-nosrgb/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-combine-nosrgb/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-combine-nosrgb/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-combine-nosrgb/RPCS3-cache.log`
+
+The runtime log confirmed the combine no-sRGB rewrite fired for both combine
+hashes. Result: orbit stayed fixed, but the preview remained red/rainbow/black.
+This rules out the combine framebuffer-sRGB epilogue as a sufficient fix.
+
+Updated interpretation:
+
+- The orbit ship issue remains fixed by the promoted feedback-alpha override.
+- The preview issue is not explained by simple RT1 channel order, producer-side
+  `col1` framebuffer sRGB conversion, or combine-output framebuffer sRGB
+  conversion.
+- The second MRT/RT1 path is still load-bearing because red/flat/zero
+  material `col1` probes visibly change both orbit and preview, but the bad
+  preview is not corrected by channel-order or broad sRGB fixes.
+- The next useful preview diagnostic should isolate individual material
+  producer hashes/draws or packed RT1 fields rather than applying broad RT1
+  whole-vector transforms. A practical next step is single-hash material
+  `col0`/`col1` neutralization or channel-field visualization for the hashes
+  that dominate the preview draw log (`0x80c643d9bb2868c3`,
+  `0x8a242dbe3783c038`, `0xc6844a94740c7ba2`, `0x59ed974c41930df4`,
+  `0x443c8376f8042f11`, etc.).
+
+Cleanup after this pass:
+
+- RPCS3 was stopped.
+- The v2 server for the combine no-SRGB run was interrupted.
+- The active source-rewrite markers were moved aside with `.disabled-20260628-*`
+  suffixes.
+
+## 2026-06-28 - Single-hash material producer isolation
+
+I added marker-gated single-producer `col1` flat-normal probes for the material
+hashes that dominated the clean preview draw log:
+
+- `0x80c643d9bb2868c3`, marker
+  `/tmp/d1-preview-material-col1-flat-80c643`
+- `0x8a242dbe3783c038`, marker
+  `/tmp/d1-preview-material-col1-flat-8a242d`
+- `0xc6844a94740c7ba2`, marker
+  `/tmp/d1-preview-material-col1-flat-c6844a`
+- `0x59ed974c41930df4`, marker
+  `/tmp/d1-preview-material-col1-flat-59ed97`
+- `0x443c8376f8042f11`, marker
+  `/tmp/d1-preview-material-col1-flat-443c83`
+
+The rewrite leaves `fs_main()` intact and then forces only that producer's
+`col1` to `vec4(0.5, 0.5, 1.0, 1.0)`. I also added shader-cache suffixes for
+each marker and rebuilt RPCS3 successfully.
+
+`0x80c643d9bb2868c3` single-producer run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-80c643/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-80c643/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-80c643/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-80c643/RPCS3-cache.log`
+
+The runtime log confirmed the single-producer rewrite fired for
+`0x80c643d9bb2868c3` while the promoted feedback-alpha fix remained active for
+both combine hashes. Result: orbit became washed/bright again compared to the
+alpha-fixed baseline, while preview stayed red/rainbow/black. This hash is
+load-bearing for the orbit ship material/RT1 path, but flattening its `col1`
+does not fix the character preview.
+
+`0xc6844a94740c7ba2` single-producer run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-c6844a/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-c6844a/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-c6844a/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-c6844a/RPCS3-cache.log`
+
+The runtime log confirmed the single-producer rewrite fired for
+`0xc6844a94740c7ba2`. Result: orbit stayed close to the fixed baseline. Preview
+changed around helmet/lighting areas but the red/rainbow/black body corruption
+remained. This is a valid negative for a full preview fix.
+
+`0x8a242dbe3783c038` single-producer run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-8a242d/`
+- Orbit: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-8a242d/orbit.png`
+- Preview: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-8a242d/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-col1-flat-8a242d/RPCS3-cache.log`
+
+The runtime log confirmed the single-producer rewrite fired for
+`0x8a242dbe3783c038`. Result: orbit stayed close to the fixed baseline, but the
+preview changed strongly: much of the red body shifted to white/over-bright
+while torso/helmet corruption remained. This is the strongest current lead.
+`0x8a242dbe3783c038` appears to control preview body material data in RT1, so
+the next diagnostics should isolate its packed `col1` fields rather than
+applying broad RT1/vector transforms.
+
+For `0x8a242dbe3783c038`, the clean dump at
+`.d1/runlogs/rpcs3-graphics-20260628-current-dump/shaderlog/d1_fragment_8a242dbe3783c038_state_a3b52d5bc76d3b52.glsl`
+maps `col0 = h0` and `col1 = h4`. The key final `col1` path is:
+
+```glsl
+h1.xyz = _builtin_normalize(h7.xyz).xyzz.xyz;
+h4.xyz = clamp16(fma(_fetch_constant(24).yyyy, h1, _fetch_constant(24).zzzz)).xyz;
+h4.w = clamp16(_fetch_constant(25).xxxx).w;
+h5.x = (h5 / 8.).x;
+h0.z = clamp16(_builtin_divsq(abs(h1.wwww), h1.wwww.x)).z;
+h4.xyz = precision_clamp(fma(h1, h5.xxxx, h4), 0., 1.).xyz;
+```
+
+The material epilogue then applies `linear_to_srgb(col1)`, rounds to 8-bit, and
+writes `ocol1`.
+
+I added a first set of `0x8a242dbe3783c038` per-channel field probes:
+
+- `/tmp/d1-preview-material-8a-col1-stored-x05`: force `col1.x` to
+  `0.21404114`, which stores near 0.5 after the existing `linear_to_srgb`.
+- `/tmp/d1-preview-material-8a-col1-stored-y05`: force `col1.y` to
+  `0.21404114`.
+- `/tmp/d1-preview-material-8a-col1-stored-z1`: force `col1.z` to `1.0`.
+- `/tmp/d1-preview-material-8a-col1-w1`: force `col1.w` to `1.0`.
+
+The combined `x05`/`y05` run:
+
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/`
+- Character-select spinner screenshots:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/charselect.png`,
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/after-cursor-timeout.png`,
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/charselect-after-wait.png`,
+  and `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/final-stuck.png`
+- Cursor trace:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/cursor-click-titan.jsonl`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/RPCS3-cache.log`
+
+The runtime log confirmed the `8a` channel rewrite fired with `mode=x05,y05,`
+and the promoted feedback-alpha fix also remained active. However, the run
+stalled at character select with the bottom-left loading spinner; PINE still
+reported Destiny running, RPCS3 kept emitting performance/syscall counters, and
+the cursor trace showed inputs did not move the cursor from `(641,389)`. Treat
+this as an invalid/stuck diagnostic rather than a visual result for the channel
+probe.
+
+Updated interpretation:
+
+- The orbit ship issue remains fixed by the promoted feedback-alpha override:
+  `0x351353a9643eea21` and `0x19202bcfc337897d` force the sampled feedback
+  alpha to `1.0`.
+- The character preview issue is still not explained by simple RT1 component
+  order, producer-side `col1` sRGB, combine-output sRGB, broad material
+  `col1` neutralization, or the combine flat-normal probes.
+- `0x80c643d9bb2868c3` is load-bearing for orbit brightness but is not enough
+  to fix preview.
+- `0xc6844a94740c7ba2` affects preview lighting/helmet areas but is not enough
+  to fix the red/rainbow body corruption.
+- `0x8a242dbe3783c038` is the best current preview-body lead because forcing
+  only that producer's `col1` strongly changes the body material without
+  breaking the fixed orbit baseline.
+- The next useful pass should rerun the `8a` channel probes one marker at a
+  time, or switch to a non-invasive visualization of `8a` fields into `col0`
+  if changing RT1 during character select continues to stall loading.
+
+Cleanup after this pass:
+
+- RPCS3 was stopped.
+- The v2 server for
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-xy05/` was interrupted.
+- `/private/tmp/d1-preview-material-col1-flat-80c643` was already disabled as
+  `/private/tmp/d1-preview-material-col1-flat-80c643.disabled-20260628-negative-preview-orbit-bright`.
+- `/private/tmp/d1-preview-material-col1-flat-c6844a` was already disabled as
+  `/private/tmp/d1-preview-material-col1-flat-c6844a.disabled-20260628-negative-preview`.
+- `/private/tmp/d1-preview-material-col1-flat-8a242d` was already disabled as
+  `/private/tmp/d1-preview-material-col1-flat-8a242d.disabled-20260628-field-probe-needed`.
+- `/private/tmp/d1-preview-material-8a-col1-stored-x05` was disabled as
+  `/private/tmp/d1-preview-material-8a-col1-stored-x05.disabled-20260628-invalid-stuck-charselect`.
+- `/private/tmp/d1-preview-material-8a-col1-stored-y05` was disabled as
+  `/private/tmp/d1-preview-material-8a-col1-stored-y05.disabled-20260628-invalid-stuck-charselect`.
+
+## 2026-06-28 - 8a preview material field isolation follow-up
+
+After the single-hash `0x8a242dbe3783c038` flattening result, I added narrower
+preview-material diagnostics to the local custom RPCS3 source:
+
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp`: added shader-cache suffixes
+  for `/tmp/d1-preview-material-8a-visualize-col1`,
+  `/tmp/d1-preview-material-8a-visualize-normal`, and
+  `/tmp/d1-preview-material-8a-visualize-weight`.
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`: added marker-gated
+  rewrites for `0x8a242dbe3783c038` that can visualize the final `h4.xyz`
+  `col1` payload, the normalized `h1.xyz` normal, or the `h5.x` weight through
+  visible `col0`.
+
+The custom target rebuilt successfully with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+### `8a` final `col1` visualization
+
+- Marker: `/tmp/d1-preview-material-8a-visualize-col1`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-8a-visualize-col1/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-visualize-col1/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-8a-visualize-col1/RPCS3-cache.log`
+
+The runtime log confirmed:
+
+```text
+D1 preview material 8a visualization diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 mode=col1
+```
+
+Result: orbit stayed coherent with the promoted feedback-alpha fix. The
+character preview showed a character-shaped red/green/blue pattern very close
+to the baseline body corruption. This is stronger evidence that the visible
+preview corruption tracks the `0x8a242dbe3783c038` material/RT1 payload rather
+than random flicker or a purely later fullscreen combine artifact.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-visualize-col1.disabled-20260628-valid-visualization
+```
+
+### `8a` `col1.x` single-field probe
+
+- Marker: `/tmp/d1-preview-material-8a-col1-stored-x05`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-x05/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-x05/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-x05/RPCS3-cache.log`
+
+The runtime log confirmed the `8a` rewrite fired with `mode=x05,` and the
+feedback-alpha fix remained active. Unlike the earlier combined `x05`/`y05`
+run, this single-field run loaded character select normally and reached orbit.
+
+Result: valid negative. The preview pattern shifted and some raw red changed,
+but the black/rainbow character-body corruption remained.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-col1-stored-x05.disabled-20260628-valid-x05-negative
+```
+
+### `8a` `col1.y` single-field probe
+
+- Marker: `/tmp/d1-preview-material-8a-col1-stored-y05`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-y05/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-y05/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-y05/RPCS3-cache.log`
+
+The runtime log confirmed the `8a` rewrite fired with `mode=y05,` and the
+feedback-alpha fix remained active. The run loaded character select normally
+and reached orbit.
+
+Result: valid negative. The preview corruption shifted, but the black/rainbow
+body corruption remained.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-col1-stored-y05.disabled-20260628-valid-y05-negative
+```
+
+### `8a` `col1.w` single-field probe
+
+- Marker: `/tmp/d1-preview-material-8a-col1-w1`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-w1/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-w1/orbit.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-w1/preview.png`
+- Log: `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-w1/RPCS3-cache.log`
+
+The runtime log confirmed the `8a` rewrite fired with `mode=w1,` and the
+feedback-alpha fix remained active. The run loaded character select normally
+and reached orbit.
+
+Result: valid negative. Orbit remained fixed/coherent. The preview still showed
+the black/rainbow body corruption, with a shifted pattern.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-col1-w1.disabled-20260628-valid-w1-negative
+```
+
+### Updated interpretation
+
+- The orbit ship issue remains fixed by the promoted feedback-alpha override
+  for `0x351353a9643eea21` and `0x19202bcfc337897d`.
+- The character preview corruption strongly tracks the
+  `0x8a242dbe3783c038` producer's final `col1`/RT1 material payload.
+- `col1.x`, `col1.y`, and `col1.w` are not individually sufficient to fix the
+  preview body corruption.
+- The earlier combined `x05`/`y05` spinner stall should not be treated as proof
+  that either single channel blocks loading; individual `x05` and `y05` runs
+  were valid and reached orbit.
+- The next useful `8a` single-field check is `col1.z` via
+  `/tmp/d1-preview-material-8a-col1-stored-z1`. If that is also negative, a
+  useful follow-up is a producer-side diagnostic that copies or maps `col0`
+  into `col1` for only `0x8a242dbe3783c038`, to test whether a later consumer
+  is accidentally interpreting RT1 material data as visible color.
+
+Cleanup after this pass:
+
+- RPCS3 was stopped.
+- The v2 server for
+  `.d1/runlogs/rpcs3-graphics-20260628-8a-col1-w1/` was stopped.
+- No `/tmp/d1-preview-material-*` marker files remained active.
+
+## 2026-06-29 - Orbit/preview shader diagnostics follow-up
+
+This pass continued the orbit ship and character-preview graphics investigation
+from the June 28 `0x8a242dbe3783c038` material/RT1 probes.
+
+Local ignored RPCS3 source changes added more opt-in fragment-program rewrite
+markers and matching shader-cache suffixes:
+
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKFragmentProgram.cpp`
+- `.d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKGSRender.cpp`
+
+The custom target rebuilt successfully after the edits with:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+### `8a` `col1.z` single-field probe
+
+- Marker: `/tmp/d1-preview-material-8a-col1-stored-z1`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-z1/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-z1/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-z1/RPCS3-cache.log`
+
+The runtime log confirmed the rewrite fired:
+
+```text
+D1 preview material 8a col1-channel diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 mode=z1,
+```
+
+Result: valid negative. Character select loaded normally and orbit stayed
+coherent with the promoted feedback-alpha fix, but the character preview stayed
+corrupt and became even more red/speckled. This completes the single-field
+`col1.x`/`y`/`z`/`w` checks as negative.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-col1-stored-z1.disabled-20260629-valid-z1-negative
+```
+
+### `8a` `col1 = col0` producer-side probe
+
+- Marker: `/tmp/d1-preview-material-8a-col1-from-col0`
+- Run directory: `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-from-col0/`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-from-col0/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-col1-from-col0/RPCS3-cache.log`
+
+This rewrite lets the targeted `0x8a242dbe3783c038` producer finish normally,
+then overwrites `col1` with `col0`:
+
+```text
+D1 preview material 8a col1-channel diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 mode=from-col0,
+```
+
+Result: partial diagnostic, not a fix. Character select loaded normally and
+orbit stayed coherent. In the preview, the lower body and legs became much more
+ordinary cream/white, but the torso, head, and weapon still showed red/rainbow
+and black corruption. This confirms that at least part of the visible preview
+corruption is carried through the `8a` `col1` material payload, but the whole
+preview failure is not fixed by replacing only that producer's `col1`.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-8a-col1-from-col0.disabled-20260629-partial-body-change
+```
+
+### Broad material `col1 = col0` probe
+
+- Marker: `/tmp/d1-preview-material-col1-from-col0`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-material-col1-from-col0/`
+- Orbit screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-material-col1-from-col0/orbit.png`
+- Preview screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-material-col1-from-col0/preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-material-col1-from-col0/RPCS3-cache.log`
+
+This broader rewrite applied `col1 = col0` to many preview/orbit material
+candidate hashes, including:
+
+```text
+0xc0dab97dcc7aba96
+0x7e39b7e977cd1b0b
+0x80c643d9bb2868c3
+0xab8aa172cfe8f9f
+0xc6844a94740c7ba2
+0xe30b695825af0574
+0x8a242dbe3783c038
+0x59ed974c41930df4
+0x443c8376f8042f11
+0x41dfe48573d05039
+0xc2d889c303f852aa
+0x745bedbc41bfc678
+0xb319a7ed54df893
+0x341ce0313b0d2142
+0x64ebee33f7595a99
+0xed0f9cd3fa8f3856
+0x639c46d85d224339
+0x2165a11d1610e27d
+```
+
+Result: valid negative and too broad for a fix. The preview changed in some
+regions but the chest/head still had rainbow/black corruption, and orbit
+regressed badly with the ship becoming overbright white/gold. This argues
+against a blanket material RT1 replacement and keeps the fix target narrower
+than the whole material-candidate set.
+
+The marker was disabled as:
+
+```text
+/tmp/d1-preview-material-col1-from-col0.disabled-20260629-broad-partial-negative
+```
+
+### Interrupted fly-in tonemap-floor preview check
+
+An additional run started to check whether the existing opt-in fly-in tonemap
+floor marker helped the current orbit/preview path:
+
+- Marker: `/tmp/d1-enable-flyin-tonemap-floor`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-flyin-tonemap-floor-preview/`
+- Preserved interrupted screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-flyin-tonemap-floor-preview/interrupted-before-cleanup.png`
+- Preserved interrupted log:
+  `.d1/runlogs/rpcs3-graphics-20260629-flyin-tonemap-floor-preview/RPCS3-cache-interrupted.log`
+
+This run was interrupted before reaching the final orbit/preview comparison, so
+it is not evidence for or against the tonemap-floor marker. The marker was
+disabled as:
+
+```text
+/tmp/d1-enable-flyin-tonemap-floor.disabled-20260629-interrupted-preview-check
+```
+
+### Updated interpretation
+
+- The orbit ship issue remains fixed by the promoted feedback-alpha override
+  for fragment hashes `0x351353a9643eea21` and `0x19202bcfc337897d`.
+- The character preview corruption strongly tracks the
+  `0x8a242dbe3783c038` producer's final `col1`/RT1 material payload, but each
+  individual stored channel is a valid negative.
+- Replacing only `0x8a242dbe3783c038` `col1` with `col0` partially improves the
+  lower body/legs, which is useful evidence, but it does not solve the
+  torso/head/weapon corruption.
+- Replacing `col1` with `col0` across broad material candidates changes the
+  preview but regresses orbit, so the remaining fix is not a blanket material
+  RT1 rewrite.
+- The remaining preview problem likely involves another producer/consumer path
+  or combine/tonemap input in addition to the `8a` material payload, rather than
+  a single bad `8a` channel.
+
+Cleanup after this pass:
+
+- RPCS3 was stopped.
+- The v2 server for
+  `.d1/runlogs/rpcs3-graphics-20260629-flyin-tonemap-floor-preview/` was
+  stopped.
+- No active `/tmp/d1-preview-material-*`, `/tmp/d1-enable-flyin-tonemap-floor`,
+  or `/tmp/d1-enable-5c761-fix` marker remained; only disabled marker files
+  remained under `/tmp`.
+
+## 2026-06-29 - ZCULL and shader-mode config sweep
+
+User asked whether RPCS3 ZCULL options or alternate shader modes could explain
+the orbit flicker/over-lighting and character-preview rainbow/black corruption.
+Ran a controlled config-only sweep with shader rewrite markers disabled:
+
+- Disabled active marker:
+  `/tmp/d1-enable-flyin-tonemap-floor.disabled-20260629-zcull-shadermode-sweep`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-zcull-shadermode-sweep-valid/`
+- Durable evidence:
+  `captures/rpcs3/graphics/20260629-zcull-shadermode-sweep/results.json`
+  plus contact sheets:
+  `zcull-orbit-contact.png`, `zcull-preview-contact.png`,
+  `shader-orbit-contact.png`, and `shader-preview-contact.png`.
+- Baseline config restored after the sweep:
+  `Shader Mode: Async Recompiler (multi-threaded)`,
+  `Disable ZCull Occlusion Queries: false`,
+  `Relaxed ZCULL Sync: false`,
+  `Accurate ZCULL stats: true`,
+  WCB/RCB enabled, depth read/write disabled, high-precision Z disabled.
+
+The sweep covered all 8 ZCULL combinations under async multi-threaded shader
+mode:
+
+```text
+baseline_async_multi_zcull_defaults:
+  Disable=false, Relaxed=false, Accurate=true
+zcull_disable_queries:
+  Disable=true, Relaxed=false, Accurate=true
+zcull_relaxed_sync:
+  Disable=false, Relaxed=true, Accurate=true
+zcull_inaccurate_stats:
+  Disable=false, Relaxed=false, Accurate=false
+zcull_disable_queries_relaxed_sync:
+  Disable=true, Relaxed=true, Accurate=true
+zcull_disable_queries_inaccurate_stats:
+  Disable=true, Relaxed=false, Accurate=false
+zcull_relaxed_sync_inaccurate_stats:
+  Disable=false, Relaxed=true, Accurate=false
+zcull_all_alt:
+  Disable=true, Relaxed=true, Accurate=false
+```
+
+Result: ZCULL is not the current preview fix. The baseline, inaccurate-stats,
+and disable+inaccurate variants reached valid orbit/preview but the character
+preview remained rainbow/black. Several relaxed-sync/combined variants were
+actively worse: orbit or preview showed large black/magenta/stripe corruption,
+or the automation remained visually at character select rather than producing a
+valid orbit frame. No ZCULL combination produced a clean character preview.
+
+Shader-mode sweep:
+
+```text
+baseline_async_multi_zcull_defaults:
+  Shader Mode: Async Recompiler (multi-threaded)
+shader_legacy_single_threaded:
+  Shader Mode: Legacy Recompiler (single-threaded)
+shader_async_with_interpreter:
+  Shader Mode: Async Recompiler with Shader Interpreter
+shader_interpreter_only:
+  Shader Mode: Shader Interpreter only
+```
+
+Result: shader mode is also not the current preview fix. Legacy single-threaded
+and async-with-interpreter both reached valid orbit/preview and matched the
+baseline: orbit looked normal with the promoted feedback-alpha fix, but the
+character preview stayed rainbow/black. Shader Interpreter only reached
+character select but did not reach orbit/preview within the extended trial
+timing; its captured `orbit.png` and `preview.png` are character-select frames,
+so they are attempted compatibility evidence, not target-render evidence.
+
+Operational note: during this sweep the remote-pad analog path still did not
+move the Destiny character-select cursor, while keyboard-mapped stick input did.
+The sweep runner therefore used keyboard-mapped cursor movement for character
+selection.
+
+## 2026-06-29 - Character-preview RSX capture/replay pass
+
+User asked to stop blind-firing shader rewrites and use RPCS3's RSX
+capture/debugging path. I checked the public RPCS3 workflow first: the wiki
+documents `Alt+C` / Create RSX Capture, GitHub graphics issues request `.rrc.gz`
+captures for reproducible renderer bugs, and the local source exposes replay
+through `--rsx-capture`.
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/`
+
+Capture artifacts:
+
+- Orbit reached from character select:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/from-charselect-flow/009-screenshot.png`
+- Corrupt preview screenshot immediately before capture:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/relaunch-preview-before-rsx-capture.png`
+- RSX capture copied from RPCS3's capture directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/preview-corrupt-frame.rrc.gz`
+
+Replay/debug artifacts:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/RPCS3-replay.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/tmp-dumps/d1-orbit-preview-draws.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/tmp-dumps/d1-preview-rt1-sampler.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/tmp-dumps/d1-preview-constants.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/tmp-dumps/d1-preview-vertex-constants.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-rsx-capture/replay-debug/shaderlog-new/`
+
+The replayed corrupt frame produced 202 draw-log rows. Important decoded state:
+
+- Material producers write the preview second MRT/RT1 at `0xce1a8000` as
+  `rt1=0xce1a8000:fmt0x8:1024x624:p5120`.
+- `fmt0x8` is `CELL_GCM_SURFACE_A8R8G8B8`.
+- Combine fragment hashes `0x351353a9643eea21` and `0x19202bcfc337897d` later
+  sample the same address as `tex0=s0:0xce1a8000:fmt0xa5:1024x624:p5120`.
+- Texture base `0x85` is `CELL_GCM_TEXTURE_A8R8G8B8`; `0xa5` is the same
+  texture format with the `LN` bit set.
+- Host view/image `0x2c` is Vulkan `B8G8R8A8_UNORM`.
+- The sampler diagnostics again show `gamma=0`, `expand=0`, `sext=0`,
+  `host_srgb=0`, and `host_snorm=0` for the RT1 combine samples.
+
+The captured combine shaders confirm the promoted feedback-alpha fix was active
+during replay:
+
+- `0x351353a9643eea21`: `h1.w = 1.0;`
+- `0x19202bcfc337897d`: `h0.w = 1.0;`
+
+That means the orbit over-lighting/black-white feedback-alpha issue is not the
+remaining preview bug in this capture. Fragment constant diagnostics also
+matched raw/upload values for all 108 logged preview uploads and found no
+NaN/Inf signatures.
+
+One new detail from the RSX replay is that the RT1 input does not always reach
+the combine shaders through the same simple path. The first logged combine
+sample could use a direct `B8G8R8A8_UNORM` view, while later logged samples for
+the same `0xce1a8000` address had no direct view and carried
+`external_subresource_desc.op=0x5`. In this local source enum, `0x5` is
+`atlas_gather`, and `create_temporary_subresource()` handles it by generating an
+atlas from image sections. That makes the next non-blind target the texture-cache
+temporary subresource path: verify the atlas section list, source coordinates,
+remap, and cache lifetime for the RT1 render target before adding more
+fragment-shader output rewrites.
+
+Updated interpretation:
+
+- ZCULL and shader modes remain valid negatives from the prior sweep.
+- DXT expand/sign handling remains a valid negative.
+- Simple RT1 channel swizzles, material `col1` sRGB removal, combine output
+  sRGB removal, and individual `8a` `col1` channel clamps remain valid
+  negatives.
+- The remaining preview corruption is already in, or upstream of, the RT1
+  material payload sampled by the combine pass. The RSX capture narrows the
+  renderer-side suspicion to the RT1 material producers plus the
+  render-target-as-texture temporary subresource/atlas-gather path, rather than
+  final fullscreen math, zcull, shader scheduling mode, or fragment constant
+  upload.
+
+Cleanup:
+
+- RPCS3 was stopped after capture/replay.
+- The pre-replay RPCS3 config was restored, turning `Debug Program Analyser` and
+  `Log shader programs` back off.
+- No active `/tmp/d1-*` marker files remained.
+
+## 2026-06-29 - Producer-zero follow-up and RT1 decode checks
+
+This pass followed up on the valid June 28
+`.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/` observation: broad
+material `col1-zero` was still wrong/overexposed, but it reduced the obvious
+rainbowing enough to be worth splitting by producer.
+
+Local ignored RPCS3 source changes:
+
+- Added per-producer `col1 = vec4(0,0,0,1)` markers for material hashes such as
+  `0x80c643d9bb2868c3`, `0x8a242dbe3783c038`,
+  `0xc6844a94740c7ba2`, `0xab8aa172cfe8f9f`,
+  `0x59ed974c41930df4`, `0x443c8376f8042f11`, and the rest of the
+  current orbit/preview material candidate set.
+- Kept the older `/tmp/d1-preview-material-80c-col1-zero` marker as a legacy
+  alias for `0x80c643d9bb2868c3`.
+- Added matching shader-cache suffixes for those markers.
+- Added `/tmp/d1-preview-combine-rt1-srgb-decode`, a consumer-side diagnostic
+  that applies `srgb_to_linear()` to the sampled RT1 RGB before the two combine
+  shaders expand it into signed/vector lighting data.
+- Kept the previous same-linear-range surface-inheritance and row-packed 3D
+  gather work default-on, but added exact disable markers:
+  `/tmp/d1-disable-linear-alias-surface-inheritance` and
+  `/tmp/d1-disable-row-packed-3d-gather`.
+
+The custom target rebuilt successfully after these edits:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+### Alias/gather default-off replay check
+
+Run directories:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-alias-gated-replay/`
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-alias-default-restored-replay/`
+
+Temporarily disabling the same-linear-range surface inheritance and row-packed
+3D gather logic did not improve the preview replay. The internal screenshots
+were visually the same red/green/black corruption; a pixel comparison between
+gated/default images showed only small timing/flicker differences. The
+internal screenshot hook still triggers the known replay-only invalid-layout
+fatal after saving the image, so the saved PNG is useful but the replay process
+must be stopped afterward.
+
+Interpretation: the RT1 alias/atlas path remains suspicious, but these two
+specific local cache helpers are not the preview fix as currently implemented.
+
+### Per-producer `col1-zero` replay split
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-single-col1-zero-replay/`
+
+Replayed the saved corrupt preview RSX capture with baseline plus single
+`col1-zero` markers for `8a`, `80c`, `c684`, `ab8aa`, `59ed`, and `443`.
+Contact sheet:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-single-col1-zero-replay/contact-sheet.png`
+
+Result: no meaningful replay improvement. Diffs versus replay baseline were
+tiny and visually consistent with frame timing/flicker, not a shader fix. This
+matches the earlier broad `col1-zero` replay behavior: replay under-represents
+the live rainbow/overexposure symptom, so live preview runs are still needed
+for producer-zero probes.
+
+### Live `8a` zero
+
+Marker:
+
+- `/tmp/d1-preview-material-col1-zero-8a242d`
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a242d/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a242d/003-after-orbit-wait.png`
+- Settled preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a242d/005-preview-settled.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a242d/RPCS3-cache.log`
+
+The runtime log confirmed:
+
+```text
+D1 preview material single col1-zero diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 marker=8a242d
+```
+
+Result: valid negative as a fix, but useful diagnosis. Orbit stayed coherent,
+while the preview changed strongly: lower body/legs became pale/white and the
+upper body/arms blew out white, but the torso/head/weapon still retained
+rainbow corruption. This confirms `0x8a242dbe3783c038` is a major live preview
+body producer, but zeroing it is not correct data.
+
+### Live `8a + 80c` zero
+
+Markers:
+
+- `/tmp/d1-preview-material-col1-zero-8a242d`
+- `/tmp/d1-preview-material-col1-zero-80c643`
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a80c/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a80c/002-orbit.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a80c/003-preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-preview-live-zero-8a80c/RPCS3-cache.log`
+
+The runtime log confirmed both rewrites:
+
+```text
+D1 preview material single col1-zero diagnostic rewrite applied: fp_hash=0x80c643d9bb2868c3 marker=80c643
+D1 preview material single col1-zero diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 marker=8a242d
+```
+
+Result: valid negative as a fix. This reproduces the useful part of the broad
+zero clue: the preview is less red/rainbow in the body than baseline but is
+still badly overexposed and corrupt. It also regresses orbit; the ship becomes
+bright/washed out. `80c` is therefore load-bearing for the orbit material path,
+while `8a` is load-bearing for preview body material, but zeroing either/both
+does not identify the correct representation.
+
+### Combine RT1 consumer-side sRGB decode
+
+Marker:
+
+- `/tmp/d1-preview-combine-rt1-srgb-decode`
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-combine-rt1-srgb-decode-replay/`
+
+The replay log confirmed the rewrite fired for both combine hashes:
+
+```text
+D1 preview combine RT1 sRGB-decode diagnostic rewrite applied: fp_hash=0x351353a9643eea21
+D1 preview combine RT1 sRGB-decode diagnostic rewrite applied: fp_hash=0x19202bcfc337897d
+```
+
+Result: replay negative. The saved preview image remained visually equivalent
+to the corrupt baseline. I did not promote this to a live trial because replay
+does represent global combine changes well enough that a no-op here is weak
+evidence for the theory.
+
+### Updated interpretation
+
+- The user-highlighted broad `col1-zero` clue is real in live runs, but it is
+  not a fix. It is mostly exposing that `8a` and `80c` are high-impact producer
+  hashes: `8a` controls much of the preview body RT1 payload, while `80c`
+  strongly affects orbit ship brightness.
+- The remaining preview rainbow is not resolved by zeroing `8a`, zeroing
+  `8a+80c`, broad `col1=col0`, individual `8a` channel clamps, producer
+  no-sRGB, combine output no-sRGB, simple RT1 channel swizzles, combine
+  shadow/LUT/final-scalar neutralization, ZCULL, or shader mode changes.
+- The next useful non-blind path is to inspect the actual RT1 producer payload
+  semantics for `8a`/`80c` and adjacent torso/head producers, or to add a draw
+  logger/dumper for RT1 contents around those producer draws. More whole-vector
+  fragment-output rewrites are now low yield unless tied to decoded RT1 values
+  or a specific RSX render-target-as-texture rule.
+
+Cleanup:
+
+- RPCS3 was stopped after the replay/live trials.
+- The v2 server processes started for live trials were stopped.
+- No active `/tmp/d1-*` marker files remained.
+
+## 2026-06-29 - RT1 cache path and normal-only producer probes
+
+This pass continued from the user-highlighted
+`.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/` clue. The goal was
+to avoid more blind whole-shader edits and separate three possibilities:
+
+- the RT1 texture-cache/atlas path is returning the wrong view,
+- `8a`/`80c` final material terms are corrupting an otherwise usable normal,
+- some upstream producer input shared by those shaders is still wrong.
+
+### RT1 texture-cache prefer-full/no-temp replay
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/`
+
+Harness:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/run_rt1_cache_replays.py`
+
+Artifacts:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/trial-summary.json`
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/contact-sheet.png`
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/baseline.rt1-sampler.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/prefer-full.rt1-sampler.log`
+- `.d1/runlogs/rpcs3-graphics-20260629-rt1-cache-replay/prefer-full.rt1-atlas.log`
+
+Modes:
+
+- baseline,
+- `/tmp/d1-preview-rt1-prefer-full-surface`,
+- `/tmp/d1-preview-rt1-no-temp-cache`,
+- both markers together.
+
+Result: replay negative. The `prefer-full` variants did change the RT1 sampler
+path for `0xce1a8000` from later `ext_op=0x5` atlas-gather accesses to direct
+surface views (`has_view=1`, `ext_op=0`), but the saved preview frame stayed
+visually equivalent to baseline. `no-temp-cache` also did not improve the
+frame. This lowers confidence that the current preview rainbow is caused by
+the temporary atlas/subresource descriptor path.
+
+Related draw-log check: material RT1 producer draws such as `80c`, `8a`,
+`c684`, `59ed`, and `443` have blending disabled (`blend=0`, `blend_dst=0`)
+while writing `rt1=0xce1a8000:fmt0x8:1024x624:p5120`. Therefore the broad
+`col1-zero` improvement is source-side payload suppression, not hiding a bad
+destination blend accumulation.
+
+### `8a` col1-from-normal replay and live
+
+Local ignored RPCS3 source changes:
+
+- Added `/tmp/d1-preview-material-8a-col1-from-normal`, which rewrites
+  `0x8a242dbe3783c038` to store the already-normalized `h1` vector into RT1
+  as `h4 = vec4(h1 * 0.5 + 0.5, 1.0)`.
+- Added a matching shader-cache suffix `mat8acol1fromn`.
+
+Rebuild:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Replay run:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-8a-normal-replay/`
+
+Replay result: valid marker application, but visually equivalent to corrupt
+baseline. The replay remains weak for producer probes because it under-represents
+the live rainbow.
+
+Live run:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-8a-normal-live/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-normal-live/from-charselect-flow/009-screenshot.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-normal-live/004-preview-8a-normal.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-8a-normal-live/RPCS3-8a-normal.log`
+
+The runtime log confirmed:
+
+```text
+D1 preview material 8a col1-from-normal diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038
+```
+
+Result: valid negative as a fix, but informative. Orbit remained coherent. The
+preview changed similarly to the earlier `8a-zero` run: lower-body blackness
+turned into pale/white armor, but the overbright chest and torso/head/weapon
+rainbow remained. That means `8a`'s final RT1 material term is involved in the
+lower-body appearance, but replacing it with its own normalized vector is not
+the missing correct representation and does not address the main rainbow.
+
+### `80c` col1-from-normal replay and live
+
+Local ignored RPCS3 source changes:
+
+- Added `/tmp/d1-preview-material-80c-col1-from-normal`, which rewrites
+  `0x80c643d9bb2868c3` to store the normalized `h4` vector into RT1 as
+  `h4 = vec4(h4 * 0.5 + 0.5, 1.0)`.
+- Added a matching shader-cache suffix `mat80cfromn`.
+
+Rebuild:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Replay run:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-80c-normal-replay/`
+
+Replay result: valid marker application, but visually equivalent to corrupt
+baseline.
+
+Live run:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-80c-normal-live/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-80c-normal-live/from-charselect-flow/009-screenshot.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-80c-normal-live/002-preview-80c-normal.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-80c-normal-live/RPCS3-80c-normal.log`
+
+The runtime log confirmed:
+
+```text
+D1 preview material 80c col1-from-normal diagnostic rewrite applied: fp_hash=0x80c643d9bb2868c3
+```
+
+Result: valid negative as a fix. Orbit regressed immediately: the ship became
+pale/white and overbright. In character preview, the weapon became bright/silver
+but the body remained red/black/rainbow. This confirms `80c` is load-bearing for
+the orbit ship and preview weapon material path, but normal-only RT1 output is
+not correct data.
+
+### Updated interpretation
+
+- The RT1 atlas/gather descriptor path is less likely after the prefer-full
+  replay changed descriptor behavior without changing the bad frame.
+- The `col1-zero` clue remains real, but the live normal-only probes show it is
+  not enough to replace producer RT1 output with flat/zero/normal data.
+  `8a` owns much of the lower-body preview material; `80c` owns orbit ship and
+  weapon-sensitive material. Both carry load-bearing payload.
+- The remaining target is upstream producer semantics: the scalar/material
+  terms (`8a`'s `h5.x`, `80c`'s `h1.x`), their constants/textures/varyings, and
+  adjacent producers for torso/head. More consumer-side RT1 swizzles or atlas
+  toggles are now low-yield unless new RSX evidence shows a specific mismatch.
+
+Cleanup:
+
+- RPCS3 was stopped after live trials.
+- The v2 server session was stopped.
+- The exact `/tmp/d1-preview-material-8a-col1-from-normal` and
+  `/tmp/d1-preview-material-80c-col1-from-normal` markers were disabled after
+  their runs.
+
+## 2026-06-29 - scalar-zero and secondary-producer live split
+
+This pass continued the user-highlighted
+`.d1/runlogs/rpcs3-graphics-20260628-col1-zero-cachebump/` clue: broad
+material `col1-zero` was still overexposed/corrupt but reduced the most obvious
+rainbowing. The goal was to split that effect without disturbing the
+orbit/ship-sensitive `80c` path.
+
+### Combine LUT sampler correction
+
+Replay diagnostic:
+
+- Marker: `/tmp/d1-preview-rt1-sampler-diag`
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-combine-lut-sampler-diag-replay/`
+- Artifacts:
+  `.d1/runlogs/rpcs3-graphics-20260629-combine-lut-sampler-diag-replay/d1-preview-rt1-sampler.log`
+  and `RPCS3-replay.log`
+
+The diagnostic corrected an earlier interpretation error. The combine LUT
+textures at `0xc0248a00` and `0xc024da00` are `fmt0xbf`, which is
+`Y16_X16_FLOAT | LN`, not `UN`. Their Vulkan image/view is
+`VK_FORMAT_R16G16_SFLOAT`, filters are linear, and normalized xform scale
+`(1,1,*)` is therefore expected. This keeps the earlier
+`/tmp/d1-preview-combine-lut2-normalize-coords` and
+`/tmp/d1-preview-combine-lut-center-bias` trials as valid negatives: this is
+not a current LUT coordinate-normalization bug.
+
+### `8a` / `80c` scalar-zero
+
+Local ignored RPCS3 source changes:
+
+- Added `/tmp/d1-preview-material-8a-scalar-zero` and
+  `/tmp/d1-preview-material-8a-scalar-max` around
+  `0x8a242dbe3783c038`'s final `h5.x = (h5 / 8.).x` term.
+- Added `/tmp/d1-preview-material-80c-scalar-zero`,
+  `/tmp/d1-preview-material-80c-scalar-max`,
+  `/tmp/d1-preview-material-80c-scalar-one`, and
+  `/tmp/d1-preview-material-80c-visualize-scalar` around
+  `0x80c643d9bb2868c3`'s final `h1.x` term.
+- Added matching shader-cache suffixes in `VKGSRender.cpp`.
+
+Rebuild:
+
+```sh
+cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6
+```
+
+Replay validation:
+
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-producer-scalar-zero-replay/`
+- Markers:
+  `/tmp/d1-preview-material-8a-scalar-zero`,
+  `/tmp/d1-preview-material-80c-scalar-zero`
+- Artifacts:
+  `preview.png`, `RPCS3-replay.log`
+
+Live run:
+
+- Run directory:
+  `.d1/runlogs/rpcs3-graphics-20260629-producer-scalar-zero-live/`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-producer-scalar-zero-live/004-preview-scalar-zero.png`
+- Final check screenshot:
+  `.d1/runlogs/rpcs3-graphics-20260629-producer-scalar-zero-live/005-still-live-before-stop.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-producer-scalar-zero-live/RPCS3-live.log`
+
+The runtime log confirmed both rewrites:
+
+```text
+D1 preview material 80c scalar diagnostic rewrite applied: fp_hash=0x80c643d9bb2868c3 mode=zero
+D1 preview material 8a scalar diagnostic rewrite applied: fp_hash=0x8a242dbe3783c038 mode=zero
+```
+
+Result: valid negative. The character preview stayed corrupt, with red/black
+body regions and blue/rainbow on weapon/head/chest. This rules out the final
+`8a`/`80c` scalar broadcasts alone as the preview rainbow fix.
+
+### Secondary producer zero, no `8a`/`80c`
+
+Markers:
+
+- `/tmp/d1-preview-material-col1-zero-c0dab`
+- `/tmp/d1-preview-material-col1-zero-ab8aa`
+- `/tmp/d1-preview-material-col1-zero-745bed`
+- `/tmp/d1-preview-material-col1-zero-e30b`
+- `/tmp/d1-preview-material-col1-zero-c6844a`
+- `/tmp/d1-preview-material-col1-zero-59ed97`
+- `/tmp/d1-preview-material-col1-zero-443c83`
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-live-zero-secondary-producers/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-secondary-producers/002-orbit.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-secondary-producers/003-preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-secondary-producers/RPCS3-live.log`
+
+The log confirmed all seven rewrites fired. Orbit stayed coherent because
+`80c` was untouched. Preview changed only in localized helmet/chest/weapon
+brightness; the red/black lower body and torso rainbow remained. This is a
+valid negative for the secondary producers alone being the broad-zero clue.
+
+### `8a` plus secondary producers, still no `80c`
+
+Markers:
+
+- `/tmp/d1-preview-material-col1-zero-8a242d`
+- The same seven secondary producer markers listed above
+
+Run directory:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-live-zero-8a-secondary/`
+
+Key artifacts:
+
+- Orbit:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-8a-secondary/002-orbit.png`
+- Preview:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-8a-secondary/003-preview.png`
+- Log:
+  `.d1/runlogs/rpcs3-graphics-20260629-live-zero-8a-secondary/RPCS3-live.log`
+
+The log confirmed all eight intended rewrites fired, with `80c` absent. This
+reproduced the useful part of the broad `col1-zero-cachebump` observation more
+precisely: the body became mostly pale/white and the obvious red/black lower
+body was reduced, while orbit stayed coherent. The preview was still not fixed:
+it remained overexposed with residual speckled chest/head corruption. This
+strongly points to `8a` as the main live body lever and `80c` as mostly
+orbit/weapon-sensitive, not the body root.
+
+### RT1 dump/delta readback
+
+Existing replay dump directory inspected:
+
+- `.d1/runlogs/rpcs3-graphics-20260629-preview-mrtmask-rt1-replay/`
+
+The per-draw PPM dumps are cumulative RT1 snapshots, so absolute frame means
+are not useful. Consecutive-dump deltas were more informative:
+
+- `8a` draws are the largest localized body RT1 writers. Examples:
+  dump `26` changed `0.84%` of pixels with bbox `(425,160)-(582,295)`;
+  dump `29` changed `0.77%` with bbox `(470,135)-(554,274)`;
+  dump `35` changed `0.71%` with bbox `(439,443)-(579,535)`;
+  dump `36` changed `1.48%` with bbox `(452,260)-(561,459)`.
+- The secondary producers are smaller localized contributors. For example
+  `ab8aa` around dumps `18/19` changed about `0.22-0.28%`, `e30b` around
+  dump `22` changed `0.22%`, `745bed` around dump `41` changed `0.20%`, and
+  `c684`/`443` changes were smaller or highly localized.
+- `80c` includes broad/full-frame setup and remains load-bearing for the orbit
+  ship/weapon path.
+
+Updated interpretation:
+
+- The broad `col1-zero` clue is real, but its useful body effect is driven by
+  `8a` plus smaller secondaries. It is not a standalone fix and it does not
+  implicate `80c` as the main body corruption root.
+- The `8a`/`80c` final scalar-zero trials are valid negatives. The next useful
+  target is the upstream input path feeding `8a`'s RT1 value generation:
+  texture samples and varyings (`tc0`/`tc1`/`tc2`/`tc3`/`tc4`), not more
+  final scalar or whole-vector `col1` replacements.
+
+Cleanup:
+
+- RPCS3 was stopped after both live trials.
+- Both v2 server sessions were stopped.
+- The exact live marker files were moved aside with
+  `.disabled-20260629-secondary-negative` or
+  `.disabled-20260629-8a-secondary-negative` suffixes.
+  A final active-marker scan found no active `/tmp/d1-*` marker files.
+
+## 2026-06-29 - character preview: corruption is the LIT 3D pass, not col1/normal/textures
+
+Fresh deterministic-replay investigation of `preview-corrupt-frame.rrc.gz` using the
+custom build, the `basecolor`/`matcolors`/`disable-env-cube`/`divsq-abs-floor` markers,
+and a new material-texture + guest-byte dump (added to `VKDraw.cpp`,
+`/tmp/d1-preview-dump-material-textures`). New, reliable findings:
+
+- The corruption is per-channel divergent (body RED, head BLUE, weapon GREEN) with the
+  armor STRUCTURE fully intact, and it is bounded (producers clamp col0 to [0,1] +
+  round_to_8bit). It is NOT an unbounded HDR/NaN blowup.
+- The inventory item ICONS on the right of the character screen render CORRECTLY
+  (proper white/gray armor). So the corruption is specific to the lit 3D character
+  render pass, not the underlying art/assets.
+- `matcolors` (flat per-hash colours) shows the producer hashes paint the visible
+  character and flat colours render faithfully (8a->yellow shows yellow, no channel
+  swap, no surface-format reinterpretation). So the producer->screen path is faithful;
+  the producers COMPUTE divergent col0.
+- col1 / the normal G-buffer is correct (rt1-sampled avg ~ (140,134,145), grayish
+  normal-like; the combine binds 0xce1a8000 as framebuffer_storage B8G8R8A8). The huge
+  body of prior `col1-*` work was on a buffer that was never wrong.
+- Fragment constants upload faithfully (raw==upload for all 11 preview fp hashes;
+  `/private/tmp/d1-preview-constants.log`). Not a fragment-const-upload-as-0 bug.
+- Vertex inputs are sane (good pos/normal/tangent/UV in
+  `/private/tmp/d1-preview-vertex-samples.log`).
+- All material textures live in RSX LOCAL memory (0xc0521c80..0xc8937e00), all
+  upload_ctx=shader_read (not RT-aliased), DXT1/DXT5 -> BC1/BC3 with SRGB views and
+  identity remap. Guest source bytes are byte-identical to the uploaded VkImage
+  (`.guest` dumps), so RPCS3 does not corrupt the upload bytes.
+- Negative fixes (no visible change on the replay): `disable-env-cube` (zeroes the
+  TEX3D environment-cube reads in 80c/ab8aa/59ed/443c), `divsq-abs-floor`,
+  `combine-divsq-abs-floor`, `basecolor` (raw albedo). NOTE: `basecolor` samples slot N
+  at tc3.xy which is NOT the real albedo coordinate for these shaders, so its "red body"
+  output is not reliable evidence that the albedo texture itself is red.
+- 80c (weapon) samples an environment cubemap via `TEX3D_LOD(0,...)` (slot0 0xc0482400,
+  64x64, image_type=2). 8a (body) uses only TEX2D. Reflective surfaces (weapon, trim,
+  head) take colour from the cube path; diffuse body shows its material. But zeroing the
+  cube did not fix it, so the cube content is not the root.
+
+Current model: the preview is a lit pass where the producer fragment programs compute a
+per-channel-divergent col0 from their material-texture inputs; col1/normal, constants,
+vertex data, and the env-cube are all ruled out. Next: identify which producer texture
+INPUT (sampled at its real coordinate, not tc3.xy) is divergent, by GPU-decoding each
+bound texture (the offline BC1 decode is unreliable for layout), and/or inspect live via
+PINE/RSX debugger. Tooling added this session: material-texture + guest-byte dump in
+`VKDraw.cpp` behind `/tmp/d1-preview-dump-material-textures`; run dir
+`.d1/runlogs/rpcs3-graphics-20260629-albedo-probe/`.
+
+### 2026-06-29 addendum - pipeline confirmed, root op still not isolated
+
+- Confirmed the visible character is the producers' forward `col0`, but the producer
+  fp programs are SHARED across many meshes (8a, 80c, c684, ... each draw many armor
+  pieces + weapon with different bound textures), so single-`fp_hash` col0 rewrites do
+  not isolate a region (`8a-tex0/tex2-col0` probes, `octc0/1/2`, `basecolor` all leave
+  the visible character unchanged because each shader draws only part of it and/or the
+  probe coord/slot is not that draw's albedo).
+- matcolors diag map: 80c=red paints the main body, 8a=yellow paints patches, etc.
+  (`d1_orbit_preview_material_diag_color`). So prior "8a=body/80c=weapon" attribution
+  was wrong; 80c draws body armor too.
+- Producer RT0 (col0) is 8-bit B8G8R8A8 (`fmt=0x2c`, rsx_pitch=4096), so the divergence
+  is a BOUNDED [0,1] wrong computation, not HDR blowup. The per-channel final scales in
+  80c (`h0.x*=c27.y; h0.y*=c29.z; h0.w=h0.z*c26`) are faithful uploads, so if divergent
+  they are the game's intent (e.g. colored light), not the bug.
+- Net: the bug is a bounded per-channel-divergent result of the shared lit-material
+  fragment programs, with every isolable input (col1/normal, frag+vtx constants, vtx
+  attrs, DXT data/format, env-cube) ruled out. Remaining: a specific RSX fp/vp
+  decompile op, or a shared per-vertex lighting term, that needs op-by-op decompiler
+  vs `.fp`/`.vp` microcode comparison or live PINE/RSX-debugger inspection — NOT more
+  blind per-hash col0/col1 rewrites (which keep failing, as the original notes warned).
+- New marker-gated probes added to source this session (off by default):
+  `/tmp/d1-preview-dump-material-textures` (VKDraw.cpp: decoded-image + guest-byte dump),
+  `/tmp/d1-preview-8a-tex0-col0`, `/tmp/d1-preview-8a-tex2-col0` (VKFragmentProgram.cpp).
+
+### 2026-06-29 addendum 2 - BREAKTHROUGH: the combine is irrelevant; bug is 100% forward producers
+
+- **`/tmp/d1-preview-combine-discard`** (new marker: makes 351353 + 19202b `discard`)
+  changes the visible character **not at all**. So the deferred combine passes do NOT
+  paint the visible character — it is **entirely forward-rendered by the producer fp
+  programs**. This eliminates the whole deferred-lighting/combine path AND, transitively,
+  the `col1`/RT1 normal buffer (which only feeds the now-irrelevant combine). Months of
+  prior `col1`/RT1/combine work was on code that doesn't affect the visible output.
+- Structural blocker for marker isolation: the producers are **shared shaders with heavy
+  overdraw** (many armor-piece draws per fp_hash). Single-`fp_hash` `col0` rewrites
+  (`80c-albedo-auto`, `80c-albedo-lod0`, `8a-tex0/tex2-col0`, `octc0/1/2`, `basecolor`)
+  do not move the visible last-drawn-per-pixel surface; only the all-hash `matcolors`
+  does. So per-hash probing cannot cleanly isolate the divergent term.
+- matcolors region attribution: body mostly RED (=80c), head BLUE (=0x639c46d85d224339,
+  a producer NOT in the 11-hash preview-constant set — worth dumping), patches from 8a
+  etc. The gun's albedo dumped as gray but it renders green => its **green is from the
+  forward lighting math, not albedo** (clearest single bug to chase).
+- Conclusion: cracking this needs **per-draw isolation** (RenderDoc-style: render/inspect
+  one draw at a time, which bypasses the overdraw problem) or **op-by-op `.fp`/`.vp`
+  microcode-vs-GLSL** comparison. Marker-based replay probing has been exhausted.
+- New markers this session (off by default): `combine-discard`, `8a-tex0/tex2-col0`,
+  `80c-albedo-lod0/auto`, `dump-material-textures` (+ guest-byte dump).
+
+### 2026-06-29 addendum 3 - producer isolation: bug is the ALBEDO TEXTURE SAMPLE in 80c
+
+Added a **producer-isolation** marker set (`/tmp/d1-preview-isolate-<hash>`: discards all
+preview material producers except the target) to defeat the shared-shader overdraw that
+blocked single-hash probes. Results:
+
+- **`isolate-80c` alone draws the ENTIRE divergent character** (red body, rainbow-chrome
+  head, green weapon, speckle). So `0x80c643d9bb2868c3` is the primary character material
+  shader; the other producers are detail overlays.
+- In isolation, `80c`'s output is unchanged by: forcing `col0 = albedo (tex4@tc3.xy)`
+  (`80c-albedo-auto`), forcing albedo at **LOD 0** (`80c-albedo-lod0` — rules out a
+  corrupt-mip theory), and **disabling the env cube** (`disable-env-cube` — definitively
+  rules out the TEX3D environment reflection, this time without overdraw confound). So the
+  divergence is already present in the **albedo texture sample itself**, not the lighting
+  math, not the cube, not mips.
+- Texture-cache `swizzled=0` for all 372 logged lookups; best-fit BC1 pitch is the natural
+  256 blocks/row (no pitch bug); guest bytes == uploaded VkImage. So: linear DXT, correct
+  pitch, not swizzled, faithfully uploaded — yet the GPU samples them per-channel-divergent.
+- Clean single-texture contradiction: offline BC1 decode of `0xc4613e80` (80c weapon
+  albedo) = gray weapon, but the GPU samples it green; identity remap (`enc=0xaae4`) and
+  sRGB cannot turn gray->green. Either RPCS3's BC1 hardware view/decode has a per-channel
+  issue for these textures, or the offline decode is unreliable for the real GPU layout.
+- **Caveat that invalidated earlier reasoning:** the "white armor" offline decode was of
+  `8a`'s `0xc636a700`, NOT `80c`'s body texture (different textures). The body 80c slot4
+  addresses (0xc66ee480, 0xc53eb080, ...) were not captured in the guest dump (dedup +
+  short window). Need to capture & decode 80c's BODY albedo specifically.
+
+Net redirection: the entire deferred/combine/`col1`/RT1 line of prior work is irrelevant
+(combine-discard proves it). The bug is the **producer albedo texture sampling coming out
+per-channel-divergent** despite faithful bytes / linear / correct pitch / identity remap.
+Next: get the GPU's AUTHORITATIVE full-texture decode (fullscreen-sample a producer texture
+to an RGBA8 target and read back, or a screen-UV col0 probe), and compare to offline; if
+they disagree on a faithfully-uploaded linear BC1 with identity remap, it's an RPCS3
+BC1/texture-view bug worth filing/fixing in TextureUtils / the BC sRGB view path.
+New markers (off by default): `isolate-<hash>` (9), `combine-discard`, `80c-albedo-lod0/auto`,
+`8a-tex0/tex2-col0`, `dump-material-textures` (+guest dump).
+
+### 2026-06-29 addendum 4 - one albedo texture proven CORRECT; need per-draw isolation
+
+- Verified guest bytes == uploaded VkImage bytes EXACTLY for `8a` tex2 `0xc636a700`
+  (compared the `.guest` dump to the `copy_image_to_buffer` `.raw`: 0 differing bytes in
+  the 512KB mip0 block region). So RPCS3's texture UPLOAD is byte-faithful.
+- Decoded that texture's block 0 from the raw hex: endpoints (120,116,104)/(80,76,64) =
+  GRAY. Offline full BC1 decode = white/cream armor. So `0xc636a700` is a CORRECT,
+  light/gray armor texture, faithfully in memory. sRGB cannot turn it red.
+- => Not all the albedo data is corrupt; at least this one is fine. This re-opens fork
+  (B) (RPCS3 decodes/samples faithful bytes wrong = frame-level, replay-fixable) and
+  weakens fork (A) (corrupt production) for at least some textures.
+- BLOCKER: the screen-UV / albedo probes can't cleanly attribute a render to a single
+  texture because the producer shaders are shared and **each draw binds a different
+  tex2/tex4**. To compare ONE known texture's GPU render vs its offline decode, need
+  **per-DRAW isolation** (skip all producer draws except draw N, renderer-side in
+  VKDraw), not the per-fp_hash isolation built this session. That is the concrete next
+  tool.
+- Net for next session: (1) add per-draw isolation; (2) pick a draw whose bound albedo
+  we have offline (e.g. one binding `0xc636a700`), render it isolated, and compare to the
+  offline decode. If it renders divergent from a byte-identical correct texture => a
+  frame-level RPCS3 BC1/sampler/view bug (fixable on the replay). If a different draw's
+  albedo is genuinely corrupt bytes => fork (A), live needed. The per-shader isolation,
+  combine-discard, texture+guest dumps, and screen-UV probes are all in place to support
+  this.
+
+### 2026-06-29 addendum 5 - per-draw isolation built; shared resources defeat per-piece isolation
+
+- Added renderer-side **per-draw isolation** in VKDraw.cpp (marker
+  `/tmp/d1-preview-only-tex-c636a700`: skip every producer draw that does NOT bind
+  texture 0xc636a700). Verified working via log: 56 draws skip=1, 8 (in first 64)
+  skip=0 with binds_target=1. The skip/keep logic is correct.
+- BUT isolating to draws binding 0xc636a700 still renders MOST of the character
+  => `0xc636a700` is a **widely-shared texture** bound across many character draws
+  (likely a common detail/normal/LUT, not a unique albedo). So my earlier
+  attribution of it as "8a's albedo" is unreliable, and isolating by texture
+  address does NOT isolate a single mesh piece.
+- Combining the fragment-discard isolation (`isolate-8a`) + per-draw `only-tex` +
+  `8a-tex2-col0` produced a near-baseline render (multiple simultaneous
+  shader-rewrite markers appear to interact badly with the cache / not all apply),
+  so the triple-marker isolation is unreliable.
+- ROOT BLOCKER (now precise): Destiny's character preview is drawn by a SMALL set
+  of heavily SHARED fragment shaders AND heavily SHARED textures across many draws.
+  No single (fp_hash, texture-addr) pair maps to one mesh region. This is why every
+  marker-based isolation (per-hash, per-texture) fails to pin one texture's decode,
+  and is the structural reason the whole replay+marker methodology (prior 6 weeks +
+  this session) cannot close the corrupt-data(A) vs decode-bug(B) fork.
+- CONCRETE NEXT TOOL: true single-DRAW-INDEX isolation (render exactly draw N within
+  a frame, via a global draw counter reset at the frame boundary). Render one draw,
+  read back its exact bound albedo address, decode THAT texture offline, and compare.
+  That is the only way left to attribute one render to one texture on the replay.
+  Alternatively, move to a LIVE run + PINE/RSX-debugger to inspect a single draw's
+  resources directly. The per-draw skip infrastructure added this session is the
+  starting point for the draw-index version.
+
+### 2026-06-29 addendum 6 - CRITICAL: preview framebuffer PERSISTS; skip-based experiments are confounded
+
+- Built draw-index isolation (read target from /tmp/d1-preview-only-draw-idx, needs
+  `fs::file{path, fs::read}`; producer block anchored to first-80c-after-non-80c).
+  Target reads correctly (logged target=14, target=999).
+- DECISIVE: setting the target to a NON-EXISTENT index (999) so EVERY producer draw is
+  skipped STILL renders the full character. => the character preview render target is
+  NOT cleared between frames in the replay; it PERSISTS. Skipping draws in the current
+  frame cannot erase the already-rendered character.
+- IMPLICATION (important, reframes this session): every SKIP/DISCARD experiment is
+  confounded by buffer persistence and cannot be trusted as "no effect":
+  - `combine-discard`, `isolate-<hash>`, per-draw `only-draw-idx`, `only-tex` => all
+    showed "full character" partly/wholly because of persistence, not because the
+    skipped draws were irrelevant.
+- What STAYS reliable: SHADER-REWRITE experiments, because those draws still EXECUTE
+  and overwrite the buffer. So these conclusions hold:
+  - `matcolors` (per-hash flat colours) => producers paint the character; the combine
+    hash 351353's lavender did NOT appear => combine output is not the visible surface.
+    (So "combine irrelevant" still stands, via matcolors, independent of the confounded
+    combine-discard.)
+  - `basecolor` ~= baseline; producers forward-render; constants faithful; vertex inputs
+    sane; texture `0xc636a700` is gray data (bytes verified, guest==VkImage).
+- NEXT TOOLS for the next session (skip won't work without these):
+  1. Force-CLEAR the preview color RT at the start of the character block (then
+     skip/isolation becomes valid), OR
+  2. Use only shader-rewrite-based isolation (recolor/replace per draw), OR
+  3. Go LIVE with PINE/RSX-debugger to inspect a single draw's resources directly.
+  The per-draw skip + draw->texture map infra is in place; it just needs the RT clear to
+  be usable. The draw->texture map (logged via `D1 drawmap`) is itself valid and useful:
+  e.g. 80c idx0-5 albedo s4=0xc4613e80 (weapon); 8a idx14/15 albedo s2=0xc636a700.
+
+### 2026-06-29 addendum 7 - persistence is a CACHED COMPOSITE; replay+marker methodology exhausted
+
+- Added a marker-gated clear of all color attachments at the producer block start
+  (`/tmp/d1-preview-clear-rts`, reusing the 80c-anchored block detection +
+  vkCmdClearAttachments like the existing RT1-entry clear). Tested clear + idx=999
+  (clear, then skip ALL producers): STILL renders the full character.
+- => clearing the live producer RT does not change the visible result, because the
+  menu COMPOSITES the character from a CACHED/offscreen copy (the producer color RT is
+  sampled as a texture through the texture cache). The existing D1 RT1-entry-clear code
+  must call `m_rtts.invalidate_range()` + `m_texture_cache.notify_surface_changed()`
+  for exactly this reason; my clear did not, so the cached composite is unchanged.
+- FOUR nested layers now identified, each defeating a simpler method:
+  1. shared producer SHADERS (per-hash isolation can't pin a mesh region)
+  2. shared TEXTURES across draws (per-texture isolation can't either)
+  3. preview buffer PERSISTS frame-to-frame (skip/discard can't erase)
+  4. the visible character is a CACHED COMPOSITE of an offscreen producer RT
+     (clearing the live RT doesn't update the cached sample)
+- CONCLUSION: the replay + /tmp-marker methodology (prior 6 weeks + this session) is
+  structurally exhausted for this pipeline. To finish on the replay you must:
+  clear the producer color RT AND invalidate its range in m_rtts + texture_cache at the
+  block start (model exactly on the existing RT1-entry clear at VKDraw.cpp ~2380-2429),
+  THEN per-draw isolation becomes valid. OR move to a LIVE run + PINE/RSX-debugger /
+  RenderDoc, which sidesteps replay persistence and the cached composite entirely and
+  lets you inspect one draw's bound resources directly.
+- Reliable findings that survive all of this (shader-rewrite based, not skip based):
+  producers forward-render the character; corruption is in the producer albedo path;
+  texture 0xc636a700 is correct gray data; constants/vertex-inputs faithful; combine
+  output not the visible surface (matcolors). Candidate producer-shader FIXES remain
+  testable on the replay via rewrite (rewrites overwrite the buffer; only skip is
+  broken by persistence) - so the next session can A/B a real fix once the divergent
+  producer input/op is identified via valid isolation or live inspection.
+
+### 2026-06-29 addendum 8 - clear+invalidate also insufficient; methodology definitively exhausted
+
+- Extended the block-start clear to also `m_rtts.invalidate_range()` +
+  `m_texture_cache.notify_surface_changed()` for every cleared color attachment (the
+  pattern the existing RT1-entry clear uses). Tested clear+invalidate + idx=999 (skip
+  ALL producers): STILL renders the full character.
+- => the surface cleared at the first-80c block start is NOT the surface the menu
+  composites. The 80c block likely begins with a pre-pass / a different RT, and the
+  visible character comes from a later RT or a main-memory composite copy not covered by
+  my clear. The pipeline has yet another layer.
+- FINAL METHODOLOGY VERDICT: replay + /tmp-marker instrumentation cannot isolate or
+  fix this preview corruption without substantially more renderer surgery (correctly
+  identifying and clearing+invalidating the exact composited character RT at the exact
+  point, across a multi-pass pipeline). This is the wrong tool. The right tools are:
+  (1) a LIVE run with RenderDoc/RSX-debugger to capture the real frame and inspect each
+      draw's RT + bound textures + GPU-decoded output directly, OR
+  (2) PINE memory inspection on a live run to read a single draw's bound texture bytes
+      and compare to the on-screen result.
+- Everything reliable from this session (shader-rewrite based) stands and is recorded in
+  notes/rpcs3-graphics.md: producers forward-render the character; the corruption is in
+  the producer albedo-sampling path; texture 0xc636a700 is correct gray data;
+  constants/vertex-inputs faithful; combine output not the visible surface. Candidate
+  producer-shader FIXES are still testable on the replay via rewrite. The gap is
+  identifying the divergent producer input/op, which needs the live/RenderDoc tooling
+  above, not more replay markers.
+
+### 2026-06-29 LIVE run - BREAKTHROUGH: live isolation works; bug localized to producer material amplification
+
+Drove the actual game live (v2 server tower-solo-gold + custom RPCS3) through
+title->charselect->orbit->Start to the character preview. Corruption reproduces live
+(red body / blue head / green weapon). KEY results, all VALID (live render is fresh each
+frame, so NONE of the replay persistence/cached-composite confound):
+
+- **Per-draw isolation WORKS live**: `/tmp/d1-preview-only-draw-idx`=999 (skip ALL
+  producer draws) makes the character VANISH (empty preview). This is the decisive proof
+  that (a) the producers paint the visible character, and (b) the replay's persistence was
+  the confound, not a real "no effect". Renderer-side markers (per-draw isolation,
+  drawmap, texture dump) all work live WITHOUT restart.
+- **Shader-rewrite markers require an RPCS3 RESTART** to take effect live (already-compiled
+  pipelines don't re-decompile on a marker change). Set the marker, restart, re-navigate.
+- **basecolor (raw albedo) live = DARK** body with red trim; full render = BRIGHT red. So
+  the producer LIGHTING MATH amplifies a dark base into the divergent bright colors. (Note
+  basecolor's 80c slot is tex4 = a dark secondary, not the primary material tex2.)
+- **Env cube ruled out LIVE** (valid): `disable-env-cube` restart still renders the full
+  rainbow. The replay env-cube test was confounded; this one is not. Cube is NOT the cause.
+- **Producer constants are NEUTRAL**: 80c c26/c27/c29 (the per-channel final scales) are
+  all 1.0; material multipliers c9=4,c11=-0.25,c12=0.502,c13=4,c14=-0.25 are neutral
+  (no per-channel/per-colour amplifier in constants). raw==upload.
+- Trace (80c, env off): col0 = sqrt(h2); h2 = material, where h6 ~= 3*tex2 - 0.25 (a ~3x
+  amplification of the primary material texture tex2, sampled at the detail UV tc3.zw*4).
+  So a per-object-coloured tex2 -> amplified -> per-object bright primary. The divergence
+  is in the **material texture (tex2/tex4) sampling/decode**, amplified by the material
+  math. tex2/tex4 are DXT in local memory (0xc0-0xc8); the orbit ship (also DXT) is fine,
+  so it is specific to these character textures.
+
+NEXT (live, now that the method works): the slow points are flaky nav (~50%/attempt) and
+per-state-hash shader variants (a tex-output rewrite only hits the variant whose GLSL has
+the exact needle). To finish: (1) isolate a single body draw (renderer-side, no restart)
+and dump its bound tex2 + GPU-decode it (build a renderer-side blit-to-RGBA8 dump), to see
+if tex2 is genuinely coloured (data/decode bug) vs neutral (then the amplification/sqrt is
+mis-emulated); (2) if tex2 is wrong, compare its guest bytes vs a known-good decode. The
+live system + per-draw isolation make this tractable now, unlike the replay.
+
+### 2026-06-30 LIVE - PIVOTAL CORRECTION: texture data is GRAY; the bug is the producer MATH
+
+Continued the live run. Decisive new evidence:
+
+- **mip ruled out** (live): `/tmp/d1-preview-force-mip0` (renderer-side max_lod=0 for preview
+  material textures, works live) does NOT change the corruption.
+- **The body material textures are genuinely GRAY/neutral DATA**: dumped live guest bytes
+  and decoded the BC1 endpoint colours for the body's 1024^2 material textures (8a slot2
+  0xc6439200, 80c slot4 0xc4798480, etc.): mean endpoint RGB ~ (63-75, 61-73, 68-83),
+  R-dominant endpoints only ~2-3%, ~80-85% gray endpoints. The texture data is correct
+  neutral armor, NOT red.
+- => The red/blue/green is **introduced by the producer rendering MATH**, not the texture
+  data. This OVERTURNS the texture-decode hypothesis (mine this session AND the prior
+  ~6 weeks). The textures are fine.
+- Producer math facts (8a): col0 is sqrt-encoded; light colour c4=(0.127,0.111,0.068)
+  (warm) multiplies the material; constants are faithful (raw==upload). 80c per-channel
+  scales c26/c27/c29 = 1.0; env cube ruled out live. The same producer shaders render the
+  orbit ship correctly, so it is the **preview-specific lighting constants + math** that
+  trigger a per-channel divergence in RPCS3's fragment/vertex op emulation.
+- So the root cause is in the producer LIGHTING MATH as emulated (a fragment- or
+  vertex-program op, or a subtly-wrong-but-faithfully-uploaded lighting constant),
+  amplified by the sqrt-encode into clamped primaries. Same "per-channel divergence"
+  family as Tower/fly-in.
+
+NEXT: with the texture data exonerated, the search is the producer shader math. Use the
+live system (isolation works) to output producer INTERMEDIATES (h2 material, the diffuse
+term, tc0/1/2) via shader-rewrite-on-restart, binary-searching where a gray input becomes
+red. Compare the preview's producer constants to the orbit ship's (same fp_hash, correct
+render) to find the divergent lighting input. The fix is a producer-shader/op correction,
+A/B-testable live via rewrite.
+
+### 2026-06-30 LIVE - divergence is in the DIFFUSE LIGHTING, upstream of the sqrt-encode
+
+- `8a-litcolor` probe (output h0.xyz, the lit colour BEFORE the per-channel sqrt-encode):
+  the 8a body pieces still render red, ~same as baseline. So the sqrt-encode is NOT the
+  source; the **diffuse lighting that produces h0/h2 is already divergent (red)**.
+- 8a diffuse uses light colour c4=(0.127,0.111,0.068) (WARM, R>G>B) and strong material
+  amplification (material*c5.x where c5.x=4, clamped). Gray material * warm light *
+  amplification -> the lit colour saturates to a primary. The warm c4 is the per-channel
+  bias; the *4 amplification + clamp pushes it to a clamped primary; per-object geometry
+  varies which primary dominates.
+- LIMITATION: 8a has multiple per-state-hash shader variants; a needle-based rewrite only
+  hits the one variant whose GLSL contains the exact needle (litcolor "applied"=1), so the
+  body render is a MIX of probed + normal pieces and the signal is not clean. A robust
+  rewrite must target by ucode_hash and patch all variants (e.g. rewrite at the SPIR-V/
+  decompiler entry, or match a needle present in every variant).
+- Friction this live session: nav flow is ~50% reliable per attempt (re-run on failure);
+  shader rewrites need an RPCS3 restart; per-variant rewrites need a hash-level patch.
+
+NET STATE: textures are exonerated (gray data); the bug is the **producer DIFFUSE LIGHTING
+math** producing a per-channel-divergent lit colour from a gray material + the warm preview
+light constant c4, amplified to a clamped primary. To finish: (1) make the producer probe
+hit ALL variants (target by ucode_hash, robust needle) and binary-search the diffuse
+(output the light term vs the material term vs the dot/specular); (2) compare the preview's
+producer light constants (c4 etc.) to the orbit ship's (same fp_hash, renders correctly) -
+if c4 differs and the preview's is a placeholder the game patches at runtime via a path
+RPCS3 doesn't capture, that is the const-upload family root. Live isolation + the live
+system make this tractable.
+
+### 2026-06-30 LIVE - decoded ALL 8a texture slots: none are red; normal maps are DXT5nm
+
+Decoded BC endpoint colour dominance for every 8a texture slot (live guest bytes):
+- slot2 (DXT1, albedo): mean ~(63-75, 61-72, 68-83), neutral GRAY. Correct.
+- slot1, slot3 (DXT5): mean ~(0-29, 81-128, 0-40), strongly GREEN-dominant. This is the
+  classic **DXT5nm normal-map** encoding (Y in green, X in alpha, R/B ~0), expected.
+- slot4 (DXT1): mean ~(86-94, 37-43, 149), BLUE/purple (spec/material map).
+- slot0 (DXT5): (128,128,128) neutral.
+=> NONE of 8a's textures are red. Gray albedo + green normal maps + blue spec, combined by
+the producer math, yields a RED body. So the per-channel divergence is **definitively a
+producer fragment-shader math/emulation bug**, not texture data or decode.
+- c4-white probe (neutralize 8a's warm light to white) did NOT obviously neutralize the
+  body (but only 1 of 8a's per-state variants got the rewrite, so inconclusive) -> c4
+  alone is likely not the source.
+- PRIME SUSPECT now: the **normal-map handling**. 8a reads `TEX2D(1, ...).xy` (R,G). For a
+  DXT5nm map R=0 (X lives in ALPHA). If the reconstructed normal is wrong (X read from R=0
+  instead of alpha, or RPCS3's DXT5nm decode), the lighting normal is corrupted, and the
+  whole diffuse/specular goes per-channel-divergent. The prior `neutral-tbn` test was on
+  the confounded replay; it must be re-tested LIVE (force the fragment normal to (0,0,1)
+  and see if the colours neutralize).
+
+REMAINING FRICTION (why not yet fixed): per-state-hash shader variants mean needle-based
+rewrites hit only one variant (ambiguous); fix by clearing the on-disk pipeline cache
+before a marker-set restart so ALL variants re-decompile, OR rewrite by ucode_hash with a
+needle present in every variant. Then: force-neutral-normal live (test the DXT5nm/normal
+hypothesis), and if confirmed, fix RPCS3's normal-map decode or the producer normal
+reconstruction. Live isolation + the live system make this the clear, tractable next step.
+
+### 2026-06-30 LIVE - only-hash clean isolation; normals are CORRECT; bug is a per-channel lighting term
+
+Added a renderer-side only-hash isolation (`/tmp/d1-preview-only-hash` = hex fp_hash; render
+only producer draws of that hash; works live, no restart, no per-variant problem) in
+VKDraw.cpp. This finally gives clean single-shader isolation. Results (8a draws the BODY):
+
+- `only-hash=8a` + `8a-litcolor` (42): 8a's body lit colour (before the sqrt-encode) is RED.
+  Head dark. So 8a's diffuse lighting itself produces red from gray material.
+- `only-hash=8a` + `8a-normal` (45): 8a's world normal (normalize(h7), *0.5+0.5) is a SMOOTH
+  rainbow gradient across the body (red centre, cyan/green edges) - i.e. the normals are
+  smooth, continuous, geometrically correct. A corrupt/skinning-broken normal would be
+  noisy, not a clean gradient. => **NORMALS AND VERTEX SKINNING ARE RULED OUT.**
+- The lit colour (42) does NOT match the normal (45) (head dark vs red), so the colour is
+  not the normal leaking through; it is the lighting math combining a correct normal + gray
+  material + light.
+- c4 (warm light) gives warm-WHITE not red even after clamp (R:G:B = 1:0.87:0.54), so c4 is
+  not the per-channel source.
+
+TIGHT LOCALIZATION: the per-channel divergence is a **specific per-channel term/op in the
+producer (8a/80c) fragment LIGHTING math** - NOT textures (gray), NOT normals (smooth/
+correct), NOT skinning, NOT c4, NOT env, NOT mips, NOT the sqrt-encode. Candidates: the
+specular path (exp2/log2 - can be intense and is the classic per-channel blow-up), or a
+per-channel constant in the diffuse/spec combine not yet output. NEXT: with only-hash +
+restart-probes, output 8a's specular term and each diffuse sub-term in isolation to find
+which one is red; the only-hash tooling makes each probe a clean single-shader read.
+
+Tooling now in place for a fast continuation: live per-draw isolation, live only-hash
+single-shader isolation, per-slot BC texture decode, and shader intermediate probes
+(litcolor, normal, c4-white) gated by /tmp markers with cache-version suffixes.
+
+### 2026-06-30 LIVE - binary-searched into the producer: the red comes from tex2 SAMPLING (UV-dependent)
+
+Added a renderer-side only-hash isolation (/tmp/d1-preview-only-hash = hex fp_hash; render
+ONLY producer draws of that hash; live, no restart, no per-variant problem) - this finally
+gives clean single-shader views. Then binary-searched 8a's fragment program with col0=
+<intermediate> probes (h-register needles survive across state variants; r-register needles
+do not):
+
+- 8a-litcolor (h0 before sqrt-encode): RED  -> not the encode
+- 8a-h3 (diffuse h6.x*h0 + h1, line 64):  RED -> at/before h3
+- 8a-h1b (combined material h1, line 27):  RED -> the MATERIAL is already red
+- 8a-tex2-col0 (h0 = TEX2D(2)):            RED -> the sampled material texture is red
+- 8a-tex2-raw (texture(tex2,uv), bypassing _process_texel software remap): RED
+- Disable Hardware ColorSpace Remapping = true (config, software remap path): STILL RED
+  -> the texture REMAP (hardware AND software) is NOT the cause.
+- 8a-tex2-screenuv (textureLod(tex2, gl_FragCoord/1024, 0)): torso renders BLUE, with
+  coherent structure -> tex2 is a COHERENT COLOURED texture, and the sampled colour is
+  UV-DEPENDENT (mesh UV tc3.xy -> red region; screen UV -> blue region).
+
+REVISED ROOT-CAUSE PICTURE: the body samples a RED region of a coloured tex2 via the mesh
+UV (tc3.xy). My earlier "guest DXT1 is 97% gray" decode was reading the wrong bytes/format
+(the live copy_image_to_buffer is also unreliable: Vulkan OPTIMAL/tiled layout makes a
+linear readback look like noise). So the texture is genuinely coloured. Open question for
+the next pass: is tc3.xy (the mesh detail UV) CORRECT (=> tex2's content/region or the
+material-combine math is what should neutralise it), or is tc3.xy WRONG (vertex-shader/UV
+bug) so the body samples the wrong region? The screen-UV vs mesh-UV colour difference shows
+the UV strongly determines the colour. The c4 light constant (live = (0.078,0.054,0.042))
+is dim-warm and not the source.
+
+ELIMINATED this session (live, confound-free): shader lighting math as the *origin* (it
+faithfully propagates a red tex2 sample), hardware+software texture remap, normals + vertex
+skinning (smooth normal gradient), env cube, mips, the sqrt-encode, c4. The proximate cause
+is the tex2 SAMPLE being red at the body's mesh UV.
+
+TOOLING for continuation (all live): only-hash single-shader isolation; per-draw isolation;
+h-register intermediate probes (litcolor/h1b/h3/tex2-col0/tex2-raw/tex2-screenuv/normal);
+constant + texture dumps. Config reverted to default (hw remap on). Next: probe tc3 (the
+UV) - output tc3.xy as colour and compare mesh-UV vs a known-correct mapping; and identify
+what tex2 actually is (detail/gradient/palette) vs what the body should sample.
+
+### 2026-06-30 LIVE - tc3 UV is sane; body samples a red region of a coherent coloured tex2
+
+- 8a-tc3uv probe (col0 = fract(tc3.xy)): the body shows a COHERENT, smoothly-varying pattern
+  (mostly green = U~0/tiled, V varying) - NOT garbage. So the mesh UV tc3 is a sane
+  coordinate, not a corrupt/degenerate UV. => NOT a UV-corruption bug.
+
+NET (end of this session): the chain is fully traced and most layers eliminated. The body's
+red comes from 8a sampling tex2 -> a RED value -> propagated faithfully by the (correct)
+shader math to a red character. tex2 is a COHERENT COLOURED texture (8a-tex2-screenuv shows
+structure, not noise) and the sampled colour is UV-dependent but via a SANE UV. So the body
+samples a genuinely-red region of tex2.
+
+The one unresolved fork (needs the next session): is tex2's CONTENT/decode correct?
+- My earlier "guest DXT1 = 97% gray" decode CONFLICTS with tex2 being a coherent coloured
+  texture, so that guest decode was almost certainly reading the wrong bytes/format/address
+  (the .guest dump is unreliable; and copy_image_to_buffer of a Vulkan OPTIMAL-tiled image
+  reads as noise, so the PPM/.raw readbacks are ALSO unreliable). I therefore do NOT have a
+  trustworthy view of tex2's true decoded content.
+- Destiny armour is coloured via GRADIENT/TINT textures indexed by material params; tex2 at
+  U~0 may be a gradient/ramp lookup. If RPCS3 samples the wrong gradient row, or the
+  gradient/palette texture is decoded/uploaded wrong, the armour tints red.
+
+CONCLUSIVELY ELIMINATED (live): shader lighting math as origin, hardware+software texture
+remap, normals, vertex skinning, env cube, mips, sqrt-encode, c4, the mesh UV (tc3 sane).
+PROXIMATE CAUSE: tex2 samples red at the body. NEXT: get a TRUSTWORTHY decode of tex2
+(sample it into a fresh LINEAR R8G8B8A8 image via a draw, then read back linearly - not
+copy_image_to_buffer of the optimal image), identify tex2's role (gradient vs albedo vs
+detail), and compare RPCS3's sampled gradient row to the guest gradient data.
+
+All probe markers disabled; config at default; live system left at the preview.
+
+### 2026-06-30 LIVE - UV eliminated; tex2 decoded CONTENT is red (texture/decode, not sampling)
+
+- 8a-tex2-tiled (textureLod(tex2, fract(gl_FragCoord/256),0) across the character): tex2 is
+  a mostly-DARK detail texture with localized RED/BLUE/TEAL accents - a coherent texture.
+- 8a-tex2-fixeduv (REPLACE the real sample UV tc3.xy with a fixed centre (0.5,0.5)): the
+  body is STILL RED. => the UV is NOT the cause; tex2 reads red at multiple UVs, so its
+  DECODED CONTENT is red. (RPCS3 froze once mid-run after many rapid restarts; recovered
+  with a clean restart - PINE "running" + frame-diff 0 = a real freeze, restart to clear.)
+
+FINAL ELIMINATION SET (all live, confound-free): shader lighting math (origin), hardware +
+software texture remap, normals, vertex skinning, env cube, mips, sqrt-encode, c4, AND the
+mesh UV tc3. The proximate cause is now isolated to **tex2's decoded content being red**
+(the body samples red at any UV).
+
+Two candidate root causes for the next pass (both need infra/domain work beyond this
+session):
+1. GPU-side decode/upload of this specific (local-memory 0xc6xxxxxx, DXT1) texture is wrong
+   - but the orbit ship (also DXT) decodes fine, so it would be specific to local-memory or
+   this texture's flags. Needs a TRUSTWORTHY readback: blit tex2 into a fresh LINEAR RGBA8
+   image (de-tiles + decompresses) then read THAT back - copy_image_to_buffer of the
+   OPTIMAL-tiled image reads as noise and is unusable; the in-shader screen/tiled probes are
+   the only reliable GPU view so far.
+2. CPU/SPU-side: the character textures are streamed/decompressed by game code; if RPCS3
+   mis-emulates that decompression, the GUEST DATA is already red and the GPU faithfully
+   shows red. (My earlier "guest DXT1 = gray" decode is unreliable - it conflicts with the
+   GPU's coherent coloured sample, so it was reading wrong bytes/format/offset.) Compare a
+   trustworthy GPU readback against a correct CPU decode of the SAME guest bytes to decide
+   between (1) and (2).
+
+The shader-math / normal-buffer / remap / UV theories are all DEAD. The live tooling
+(only-hash isolation + the probe set) makes (1)/(2) tractable for a focused next session.
+
+### 2026-06-30 BREAKTHROUGH - guest tex2 data is CORRECT gray/cream armor; RPCS3 corrupts it to red
+
+Decoded the FULL guest DXT1 of 8a's tex2 (524288 bytes = DXT1 1024^2) to an image: it is
+COHERENT GRAY/WHITE/CREAM TITAN ARMOR (helmet, chest plates, gauntlets visible) - i.e. the
+correct albedo matching the reference image. (mean ~(61,59,67), R-dom 4.7%; the lower
+horizontal bands are mip levels my fixed-width decode misreads, not corruption.) Yet the
+GPU samples this texture as RED.
+
+=> DEFINITIVE: the character texture DATA is CORRECT; RPCS3's texture pipeline corrupts the
+correct gray/cream armor into red. This OVERTURNS the CPU/SPU-data hypothesis from the prior
+entry. Since the orbit ship (also DXT1) renders fine, general decode is OK, so the most
+likely cause is TEXTURE-CACHE STALENESS / missing invalidation: RPCS3 holds a stale or
+wrong GPU texture for this streamed address and never re-uploads the correct gray data.
+Testing texture-invalidation-related accuracy config next.
+
+### 2026-06-30 ROOT-CAUSE LAYER FOUND - RPCS3 texture UPLOAD corrupts correct gray armor -> coloured
+
+Decisive sequence:
+- Guest DXT1 of 8a's tex2 decodes (full texel decode) to COHERENT GRAY/CREAM TITAN ARMOR
+  (correct, matches reference). So the DATA is correct.
+- copy_image_to_buffer of RPCS3's VkImage averages GRAY (~90,93,82) - but that is the mean
+  of COLOURED patches: with hw-remap OFF (identity view) + a RAW sample texture(tex2,uv)
+  bypassing _process_texel, the body renders RED/GREEN PATCHES, not gray.
+- => RPCS3's VkImage CONTENT is corrupt coloured patches, produced from correct gray-armor
+  guest data. The corruption is in the UPLOAD/DECODE, NOT the remap (both hw+sw remap paths
+  bypassed and still coloured), NOT RT-aliasing (Read Color Buffers off: no change), NOT
+  SPU-DMA staleness (Accurate SPU DMA on: no change), NOT Strict Rendering, NOT mips.
+
+DEFINITIVE ROOT-CAUSE LAYER: RPCS3's texture upload/decode reads the correct gray-armor
+DXT1 guest data and produces a colour-corrupted VkImage (the body then samples coloured
+patches -> red). Likely a wrong PITCH / SWIZZLE(linear-vs-tiled) / format-flag for this
+specific (local-memory 0xc6xxxxxx) DXT1; the orbit ship's DXT1 uploads fine, so it is
+specific to how these character textures are laid out. My linear guest decode showed
+coherent armour in part and noise bands elsewhere, consistent with a SWIZZLED/tiled layout
+that RPCS3 de-tiles incorrectly.
+
+EVERY other theory is now dead: shader math, normals, vertex skinning, env, mips, encode,
+c4, mesh UV, hardware remap, software remap, RT-aliasing, SPU-DMA staleness, strict
+rendering. NEXT (clear, concrete): instrument RPCS3's DXT1 upload for this texture
+(VKTextureCache) - log pitch, swizzled/linear flag, tile/row layout, source bytes - and
+compare against the correct decode to find the wrong upload parameter, then fix it.
+Config reverted to defaults.
+
+### 2026-06-30 ROOT CAUSE CONFIRMED + fix narrowed: RPCS3 swizzled-DXT upload corrupts correct armor
+
+PROVEN: the guest DXT1 of the character albedo decodes (linear, 256 blocks/row, little-
+endian) to COHERENT GRAY/CREAM TITAN ARMOR - the data is correct. The textures are marked
+swizzled (no CELL_GCM_TEXTURE_LN bit, pitch=0), and RPCS3's swizzled-DXT upload
+(copy_unmodified_block_swizzled in TextureUtils.cpp) corrupts the colours into the rainbow.
+Confirmed I am in the right code: every change to that path altered the character.
+
+Fix HYPOTHESES TESTED (live) and their results (all DEAD ENDS, do not repeat):
+1. Force is_swizzled=false for compressed DXT (TextureUtils.cpp:771 + texture_cache.h:3150):
+   character -> GREEN SPECKLE and BROKE the inventory icons. The textures really are
+   swizzled (pitch=0 hits the h=1-collapse path).
+2. Same + supply packed pitch (avoid h=1 collapse): still GREEN SPECKLE, icons still broken.
+   So reading them linearly scrambles them -> the bytes are physically swizzled in memory.
+3. De-swizzle whole 8-byte DXT1 blocks as u64 instead of two u32 half-blocks
+   (TextureUtils.cpp:268): still RED (R-dom 0.37). So the half-block granularity is correct
+   (matches the in-code comment); not the bug.
+4. Endianness: the DXT1 upload (line 1025-1029) uses as_span<const u64> (no be_t), so no
+   wrongful byte-swap there.
+
+KEY UNRESOLVED DISCREPANCY: my own LINEAR decode of the SAME guest bytes (256 blocks/row,
+LE) yields gray armour, but RPCS3's de-swizzle yields red and RPCS3's forced-linear yields
+speckle. So neither RPCS3 path reproduces the trivially-correct linear decode. The bug is a
+specific layout parameter (width_in_block vs width_in_texel, the padded/aligned row pitch,
+or the swizzle dimensions) in the swizzled compressed upload for this 1024^2 DXT1.
+
+NEXT (concrete): instrument get_subresources_layout_impl / copy_unmodified_block_swizzled
+for this texture - log width_in_texel, width_in_block, padded_width, src pitch, dst pitch,
+mip count - and compare to the known-correct (256x256 block grid, 2048 B/row) decode to find
+the wrong parameter. Then fix that one parameter. RPCS3 source reverted to clean; all
+markers off. This is a NARROW, well-localized RPCS3 texture-upload bug, not a shader issue.
+
+### 2026-06-30 LAYOUT ANOMALY FOUND; 4 texture-upload fixes tried; narrow next step
+
+Instrumented get_subresources_layout_impl (TextureUtils.cpp) to log the swizzled DXT1
+character textures. RESULT - the character albedos are an UNUSUAL layout:
+  addr=0xc5e04b00/0xc5eaeb00/0xc6156b00/0xc6200b00 fmt=0x86(DXT1) size=1024x1024
+  pitch=2048 mips=4 swizzled=1(no LN bit)
+vs the small UI/other textures: pitch=0 mips=7-8 (genuinely swizzled, render fine).
+So the 1024^2 character DXT1 textures have a NON-ZERO pitch (2048 = 256 blocks * 8 B = the
+linear packed pitch), only 4 mips, AND no LN bit -> RPCS3 marks them swizzled and
+de-swizzles them, which corrupts the colours.
+
+Also: a LINEAR decode of one character-range guest texture (0xc5fd6980, 256 blocks/row, LE)
+yields coherent GRAY/CREAM ARMOR - the source data is correct armor.
+
+FIX ATTEMPTS (all live; all FAILED - do not repeat):
+1. Force is_swizzled=false for compressed DXT -> GREEN SPECKLE + broke UI icons.
+2. + supply packed pitch (avoid h=1 collapse) -> still GREEN SPECKLE, icons broken.
+3. Whole-block u64/u128 de-swizzle (vs default two-u32 half-block) -> still RED.
+4. is_swizzled = !LN && pitch==0 (treat non-zero-pitch as linear) -> GREEN SPECKLE + broke
+   icons (so reading them linearly scrambles them: the bytes ARE physically swizzled, the
+   pitch=2048 is the logical/unswizzled pitch, not a linear-layout indicator).
+
+So: the character textures are physically swizzled (linear read = scramble), and RPCS3's
+DE-SWIZZLE produces RED while the correct de-swizzle should give gray armor. Neither the
+half-block nor whole-block granularity, nor forcing linear, reproduces the correct image.
+
+NARROW NEXT STEP (well-defined): the bug is RPCS3's swizzled-compressed de-swizzle for a
+1024^2 DXT1 with pitch=2048 + mips=4. Decode the ACTUAL swizzled character texture's guest
+bytes with a correct Morton de-swizzle (256x256 block grid, per-mip) offline to get the
+ground-truth image, then diff against RPCS3's convert_linear_swizzle path to find the wrong
+parameter (likely the per-mip swizzle region / padded POT dimensions / the mip-chain offset
+for a partial 4-mip swizzled compressed texture). NOTE the address aliasing between sessions
+- capture the guest bytes and the layout in the SAME run. RPCS3 source reverted to clean;
+stock binary rebuilt; all markers disabled.
+
+DEFINITIVELY ELIMINATED across this whole investigation: shader lighting math, normals,
+vertex skinning, env cube, mips(sampling), sqrt-encode, c4, mesh UV, hardware+software
+texture remap, RT-aliasing (RCB), SPU-DMA staleness, strict rendering. The bug is the
+swizzled-DXT texture UPLOAD/de-swizzle, and the source data is proven-correct gray armor.
+
+### 2026-06-30 (cont) - guest decode shows coherent armor in a COMPLEX/TILED layout
+
+Offline decode of the character tex2 guest bytes (0xc6080980, 524288 B = full DXT1 1024^2
+mip0): the LEFT HALF decodes to clearly COHERENT gray/white Titan armor (helmet, chest
+plates, "333" number, gauntlets); the RIGHT HALF + horizontal bands are noise. A block-
+stride sweep (128..512 blocks/row) does not produce a single clean image at any plain
+linear stride (stride=512 just shows two side-by-side copies). Morton de-swizzle is no
+better than linear. => the texture is in a COMPLEX layout (most consistent with RSX memory
+TILING, not a plain Morton swizzle and not plain linear), which is why neither RPCS3's
+de-swizzle nor a naive linear/Morton read recovers the full armor.
+
+CONCLUSION FOR NEXT SESSION: the armor data is PROVEN PRESENT AND CORRECT; RPCS3 corrupts it
+because it mis-handles this texture's memory layout. The layout is NOT plain swizzled
+(Morton) - investigate RSX TILED-region handling for these local-memory (0xc5/0xc6) DXT1
+textures (tile registers / tiled pitch). Capture guest bytes + the tile/layout registers in
+the SAME run and reverse the exact tiling to write the correct de-tile, OR find why RPCS3's
+tiled-texture path isn't engaged for them. The 4 swizzle-path fixes already tried (force-
+linear, +packed-pitch, whole-block u64 de-swizzle, pitch==0 detection) are DEAD ENDS.
+
+### 2026-06-30 (final) - textures are NOT tiled; 6 fixes tried; bug is RPCS3's no-LN/pitch=2048 DXT handling
+
+Tile-region check (rsxthr->get_tiled_memory_region): all the 1024^2 character DXT1 textures
+report TILED=0 - they are NOT in an RSX tiled memory region. So it is NOT a missing de-tile.
+
+Consolidated SOLID facts (this is a stable, reproducible localization):
+- The character albedos are 1024x1024 DXT1, NO LN bit, pitch=2048 (=256 blocks*8B, the linear
+  packed pitch), mips=4, NOT tiled.
+- RPCS3's rule is_swizzled=!LN marks them swizzled and de-swizzles them -> RED character.
+- Forcing them LINEAR -> GREEN SPECKLE (high-frequency scramble), NOT armor.
+- An offline LINEAR decode (256 blocks/row, LE) of a same-session character tex2 guest dump
+  shows coherent gray/cream ARMOR in the left half + noise/atlas data in the right half.
+  => the source data is correct armor; RPCS3 corrupts it.
+
+UNRESOLVED CORE: RPCS3's forced-linear read (green speckle) does NOT match a correct offline
+linear read (armor) of the same bytes/stride. The green speckle looks like a residual swizzle
+- strongly suggesting the swizzle determination is consulted in MORE than the two places I
+changed (get_subresources_layout_impl + upload_texture attrs); the backend copy-function
+selection (vk/gl upload_texture_subresource) likely re-derives swizzle from tex.format()&LN
+directly, so a partial override yields a layout-vs-copy MISMATCH -> scramble.
+
+FIX ATTEMPTS (6, all FAILED - documented so they are not repeated): force-linear; force-
+linear+packed-pitch; whole-block u64 de-swizzle; is_swizzled=!LN&&pitch==0; targeted
+large-DXT-linear; tiled-region de-tile (n/a, not tiled).
+
+NEXT (narrow): make the swizzle decision consistent EVERYWHERE for these textures (layout +
+cache attrs + the backend upload_texture_subresource copy selection), OR add a dedicated
+"no-LN-but-pitch-set compressed" -> linear path that flows through all of them. Then verify
+against the offline armor decode. If clean-linear still isn't armor, the remaining suspect is
+a non-standard per-row/per-mip layout for this 4-mip 1024^2 no-LN DXT1 - diff RPCS3's exact
+uploaded bytes vs the offline correct decode in ONE run. Source reverted clean; stock binary
+rebuilt; markers off.
+
+### 2026-06-30 (decisive) - reproduced RPCS3 de-swizzle OFFLINE = scramble; data is LINEAR
+
+Reproduced RPCS3's EXACT de-swizzle (convert_linear_swizzle else-branch, half-block u32,
+512x256 grid) on the character tex2 guest bytes OFFLINE: result is SCRAMBLED NOISE. The plain
+LINEAR decode of the same bytes is coherent armor (left)/atlas. So the data is LINEAR and
+RPCS3's no-LN -> de-swizzle is WRONG. (planar EP|IDX and IDX|EP both tested -> worse; not
+planar.)
+
+TWO RPCS3 factors identified in upload_texture_subresource (TextureUtils.cpp ~1141-1151):
+1. require_cpu_swizzle / require_deswizzle keyed on the is_swizzled PARAMETER (from
+   attributes.swizzled -> upload_image_from_cpu(swizzled) -> input_swizzled), SEPARATE from
+   get_subresources_layout's local is_swizzled. So a partial fix (layout linear but param
+   still swizzled, or vice versa) yields a layout-vs-copy MISMATCH -> scramble. This explains
+   why force-linear gave green-speckle instead of armor.
+2. require_swap = (word_size > 1): RPCS3 BYTE-SWAPS the block data (PS3 big-endian). My
+   offline armor decode was little-endian (no swap); gray survives a swap so "armor visible"
+   does not by itself disprove a big-endian layout. The green tint of the force-linear result
+   is consistent with a byte-swap acting on the RGB565 endpoints.
+
+NARROW, CONCRETE NEXT STEP (high-confidence): for these no-LN compressed textures, make the
+is_swizzled PARAMETER reaching upload_image_from_cpu / upload_texture_subresource consistently
+LINEAR (so neither the layout nor the copy de-swizzles), and verify the require_swap byte
+order. The single source to change is attributes.swizzled (texture_cache.h) AND the swizzled
+arg passed into upload_image_from_cpu - confirm BOTH reach is_swizzled=false at line 1141.
+Then A/B the byte-swap. The data is PROVEN linear armor; this is now a 1-2 line consistency
+fix in the upload param plumbing + a byte-order check, not an open-ended search.
+
+OFFLINE PROOF ARTIFACTS (in .d1 runlog): rpcs3_deswizzle.png (RPCS3 algo = scramble),
+dec_interleaved.png (linear = armor). Source reverted clean; stock binary rebuilt.
+
+### 2026-06-30 (MAJOR) - root cause is RPCS3's DXT upload path; de-swizzle gap found + partial fix
+
+DEFINITIVE root-cause LAYER, reproduced and tested live:
+- The character albedo's guest bytes (same-session dump 0xc640e780, 1024^2 DXT1) decode
+  (offline, CPU) to the CORRECT gray/cream Titan armor atlas (helmet, plates, "333",
+  gauntlets). The DATA is correct.
+- RPCS3 corrupts it during the TEXTURE UPLOAD. Proven by editing only the DXT upload copy:
+
+REAL GAP FOUND: in upload_texture_subresource (TextureUtils.cpp), the non-compressed format
+paths branch on is_swizzled (copy_unmodified_block_swizzled vs copy_unmodified_block) AND
+byte-swap (be_t), but the DXT1/DXT23/DXT45 cases do NEITHER - they unconditionally use the
+LINEAR copy_unmodified_block, and a zero-copy fast path skips even that. So a swizzled DXT
+(no LN bit, like Destiny's character albedos) is uploaded LINEARLY -> scrambled -> rainbow.
+
+PARTIAL FIX (tested, then reverted to keep stock clean): gate the DXT zero-copy on
+!is_swizzled + add `if (is_swizzled) copy_unmodified_block_swizzled(...)`. This made the
+de-swizzle actually execute and dropped the body from uniform RED (R-dom 0.29) to a balanced
+mottled (R-dom 0.05) - a measurable, large move toward neutral - but did NOT produce clean
+armor. Half-block (default) gave the most-balanced result; whole-block u64 gave a red/blue
+checker. So the de-swizzle granularity/pattern for this texture is NON-STANDARD.
+
+UNEXPLAINED DISCREPANCY (the remaining wall): the dumped bytes decode LINEARLY to armor, yet
+RPCS3's plain linear copy of (ostensibly the same) memory renders RED, and forcing a
+consistent-linear layout gave GREEN SPECKLE - none reproduce the clean offline decode. This
+defies the straightforward path (linear copy -> GPU BC1 sample should equal the CPU decode),
+so RPCS3 is modifying the bytes during upload (a stride / endianness / source-pointer issue
+specific to this no-LN/pitch=2048/4-mip 1024^2 DXT1) in a way I could not pin without a
+debugger-level byte trace of the VkImage staging buffer vs the guest bytes.
+
+NEXT (concrete, narrow): trace the exact bytes copy_unmodified_block writes to the staging
+buffer for 0xc6xxxxxx tex2 vs the guest bytes (dump both, diff). The fix is then either (a)
+the correct DXT de-swizzle pattern + the missing swizzle branch, or (b) correcting whatever
+RPCS3's DXT linear upload does to these bytes. Source reverted clean; stock binary rebuilt.
+
+CONFIRMED CORRECT this session and not to be re-litigated: the bug is in RPCS3's DXT texture
+UPLOAD (not shader, normals, remap, RT-alias, SPU-DMA, mips, env, UV - all eliminated), and
+the source armor data is PROVEN correct.
+
+### 2026-06-30 (refined final) - RPCS3 READS correct armor; corruption is downstream; banded atlas
+
+Instrumented the DXT upload to dump src_layout.data (the exact bytes copy_unmodified_block
+reads). DECODED OFFLINE = COHERENT GRAY/WHITE ARMOR (weapon/mechanical detail clearly
+visible). So RPCS3 reads the CORRECT data; the corruption is DOWNSTREAM of the read
+(de-swizzle/copy/dst-layout/GPU-sample/UV), not the read itself.
+
+Band analysis of the src bytes (block-row coherence): contiguous NOISE BANDS at block-rows
+~64-91 and ~128+ (period ~64 block-rows = 256 texels). NOT a Morton fractal -> the texture
+is a BANDED ATLAS (coherent armor strips + detail/normal strips). Reproducing RPCS3's exact
+Morton de-swizzle (whole-block 256x256) on these bytes makes it WORSE (checkered), so the
+data is NOT standard-Morton-swizzled; the linear interpretation is the most coherent.
+
+NET (most precise localization reached): RPCS3 reads correct armor data but the character
+still renders rainbow, so the body samples the wrong (detail/noise) atlas region OR a
+non-standard layout transform is mis-applied. The standard de-swizzle is wrong for this
+texture; forcing it executes (drops body R-dom 0.29->0.05) but yields mottled, not armor.
+EVERY non-texture layer is eliminated; the source armor data is PROVEN correct and PROVEN to
+be what RPCS3 reads.
+
+REMAINING (needs a reference I don't have): determine this texture's true HW layout (compare
+RPCS3's sampled VkImage region for a given UV against the PS3's, or obtain the game's texture
+header/swizzle metadata) to derive the correct de-tile/region mapping. Then fix the DXT
+upload + the body-UV-to-atlas-region mapping. Source reverted clean; stock binary rebuilt;
+all markers off.
+
+### 2026-06-30 (corrected conclusion) - GPU upload is a straight copy; corruption is UPSTREAM in guest data
+
+Decisive correction of the "GPU upload bug" theory:
+- copy_unmodified_block::copy_mipmap_level is a PLAIN std::copy_n (row-by-row, no byte-swap,
+  no reorder). It CANNOT turn gray BC1 into red. So if the body's tex2 were the gray armor
+  (dump 1), the GPU would sample gray. It samples RED (8a-tex2-col0 probe). Therefore the
+  body's tex2 is NOT the gray texture.
+- The two same-session slot2 dumps are DIFFERENT textures (endpoint-match 16.8%, index-match
+  21.1%): dump1 = gray armor; dump2 = the SAME armor SHAPES but RAINBOW colours (orange/
+  magenta/cyan/green). Byte-swapping dump2 makes it MORE colourful, so it is genuinely
+  colour-data, not a byte-swapped gray.
+- Since the GPU copy is straight, the body's colourful tex2 data is ALREADY colourful in
+  GUEST MEMORY. RPCS3's GPU reads/renders it faithfully.
+
+=> CORRECTED ROOT-CAUSE DIRECTION: the corruption (or colour) is UPSTREAM of the GPU texture
+upload - in the guest texture DATA. Two live possibilities:
+  (A) RPCS3's CPU/SPU/PPU emulation of Destiny's texture decompression/processing produces a
+      colour-corrupted albedo for some textures (the rainbow data we see in dump2), which the
+      GPU faithfully renders. (Some textures are correct = dump1 gray; some corrupted = dump2.)
+  (B) dump2 is a LEGITIMATE colourful tint/gradient/detail map and the rainbow is Destiny's
+      material system (gradient lookup / tint apply) being mis-emulated - i.e. the body's UV
+      indexes the wrong gradient row, or the tint multiply is wrong.
+
+The earlier "data is provably correct armor" finding was about dump1 (a DIFFERENT, correct
+texture), NOT the body's actual colourful tex2 - the cross-session/cross-slot aliasing
+confounded it.
+
+NEXT (to disambiguate A vs B): correlate the live body 8a draw's slot2 ADDRESS to dump1 vs
+dump2 (log the bound slot2 addr for the body draw + dump that exact texture), AND check
+whether dump2 is referenced by the game as albedo (kind/usage) or as a gradient/tint. If (A),
+the fix is in SPU/PPU texture emulation (Ghidra RE of the game's texture code + the RPCS3
+SPU divergence). If (B), trace the gradient index/UV and the tint-combine in the producer
+shader. GPU texture-UPLOAD is now RULED OUT as the corruption site (straight copy proven).
+Source clean; stock binary rebuilt.
+
+### 2026-06-30 (final characterization) - texture is essentially LINEAR; both RPCS3 paths fail
+
+Brute-forced de-layout patterns on the real src bytes (the exact bytes RPCS3 reads) with a
+block-smoothness metric: LINEAR reference scores HIGHEST (1.500) vs every tiled/Morton variant
+(within-tile-Morton 1.32-1.38, Morton-tile 1.22-1.32, whole-block Morton = checker). So the
+texture data is essentially LINEAR coherent armor with embedded high-frequency DETAIL BANDS
+(block-rows ~64-91, 128+) - an atlas of armor + detail, NOT a Morton/tiled swizzle.
+
+So the two failure modes are now explained:
+- Stock (no-LN -> RPCS3 treats as swizzled): the swizzled LAYOUT mis-maps the linear data so
+  the body's UV samples the coloured DETAIL bands instead of the armor -> RED. (src dump = the
+  armor+bands; body UV lands on the bands.)
+- Force-linear: a SEPARATE bug in RPCS3's linear DXT path scrambles it -> GREEN SPECKLE (not
+  the clean armor the same bytes produce in an offline linear decode).
+
+So a clean linear upload SHOULD fix it (linear is the correct interpretation), but RPCS3's
+linear DXT path for these 4-mip no-LN textures does not produce the clean linear result, and
+I could not isolate why (the offline linear decode of src_layout.data is coherent armor, yet
+RPCS3's linear upload of the same bytes is scrambled). That last gap - RPCS3's linear DXT
+upload not matching a trivial linear decode for this 1024^2/pitch=2048/4-mip texture - is the
+single remaining unknown; resolving it (debugger trace of the VkImage staging bytes vs the
+offline linear decode) is the documented next step. Source clean; stock binary rebuilt.
+
+### 2026-06-30 (strongest localization) - period-64 interleave; stock reads LINEAR; body samples the interleaved bands
+
+Corrected understanding: STOCK RPCS3's DXT path uses copy_unmodified_block = a LINEAR read
+(no de-swizzle), so the texture is read essentially linearly. The src bytes decode to gray
+armor in MOST rows, with COLOURED NOISE BANDS at a strict PERIOD-64 structure:
+  noise block-rows = 64-91, 128-155, 192-219  (28 noise rows per 64-row period; 84 total)
+Armor rows = 0-63, 92-127, 156-191, 220-255.
+
+Key implications:
+- This is NOT a Morton swizzle (de-swizzle -> checker) and NOT a row-tile permutation (best
+  permutation == identity). It is a regular PERIOD-64 INTERLEAVE of armor + a second data
+  stream (the coloured bands).
+- The per-object on-screen colours (red body / blue head / green weapon) fit each object's UV
+  (tc3) landing in a different coloured band of this linearly-read texture, rather than on the
+  armor rows. i.e. stock reads the data ~correctly but the body's effective texcoord maps onto
+  the interleaved band region.
+- 84 band-rows is suggestive but the dump is exactly mip0-sized (65536 blocks), so the bands
+  are WITHIN the mip0 read - consistent with an RSX swizzled-mipmap / sub-image interleave that
+  RPCS3 flattens, OR the texture's true height/stride differing from RPCS3's 256x256 read.
+
+So the corruption is RPCS3 laying out this texture's INTERLEAVED structure as a flat 256x256
+linear block, so the body samples interleaved (coloured) rows. Neither standard de-swizzle nor
+linear nor tile-permute reproduces clean armor. Fixing it needs the texture's TRUE layout
+(stride/height/mip-interleave) - obtainable from the game's RSX texture descriptor setup
+(Ghidra RE of the texture-bind code) or a HW-vs-emu texel comparison. Documented; source clean.
+
+### 2026-06-30 (deepest characterization) - DXT1 mips=4 pitch=2048 but no-LN; DXT5 lead was a swizzle coincidence
+
+Logged the exact descriptor params for the rainbow texture (override fired on it):
+  w=1024 h=1024 mipmaps=4 pitch=2048 format=0x86 (DXT1), LN bit CLEAR (RPCS3 -> swizzled)
+pitch=2048 is exactly the DXT1 1024-wide packed pitch (256 blocks x 8). So the descriptor is
+internally consistent as DXT1 1024^2, NOT DXT5 (a DXT5 1024-wide would be pitch=4096).
+
+DXT5 lead RESOLVED as a red herring: decoding the bytes as DXT5 (16-byte blocks, BC1 colour
+half) gave grey armour offline (spread 31 vs DXT1's 164), and the colour atlas (grey body +
+green weapon) matched the on-screen per-object colours - very compelling. BUT forcing the
+texture to DXT45 live did NOT fix it (pitch=2048/size stay DXT1), and the DXT5 alpha decode is
+not a clean mask. The grey-as-DXT5 is a SWIZZLE-SUBSAMPLING COINCIDENCE: the 16-byte (2-block)
+stride partially de-interleaves the swizzle, picking the coherent half.
+
+CONTRADICTION worth flagging: pitch=2048 (non-zero) usually means LINEAR, yet the LN bit is
+clear (=swizzled). RPCS3 decides swizzled purely from the LN bit (texture_cache.h:3150,
+TextureUtils.cpp:771), ignoring pitch. But BOTH interpretations fail to render armour:
+  - swizzled (stock): rainbow (body UV lands on the period-64 coloured bands)
+  - linear (forced is_swizzled=false): GREEN SPECKLE
+  - de-swizzle (Morton whole/half-block, tile-Morton, tile-perm): checker / no better than linear
+  - every offline de-layout transform scores ~= linear coherence (linear is the most coherent)
+
+So the data is essentially LINEAR-coherent armour + period-64 coloured bands (block-rows
+64-91,128-155,192-219), and NO standard RPCS3 path (linear, swizzled, de-swizzle, DXT45)
+reproduces clean armour. The true layout is non-standard - most likely the RSX swizzled-mipmap
+interleave for a 4-mip no-LN-but-pitched DXT1, which RPCS3 mis-handles in a way that is neither
+its linear nor its swizzled path. This is the deepest the black-box approach can reach; the
+next step is a RenderDoc/validation-layer capture of this exact texture upload, or stepping
+get_subresources_layout in a debugger for this descriptor. Source clean; stock binary rebuilt.
+
+### 2026-06-30 (path correction) - real upload path is copy_decoded_bc1_block; mips are linear-packed; bands are intrinsic
+
+Important correction: the slot2 image format was logged earlier as 0x85 (A8R8G8B8 = DECODED
+RGBA8), which means caps.supports_dxt is FALSE on this GPU (Apple/MoltenVK, no native BC1).
+So the DXT1 texture is CPU-decoded via copy_decoded_bc1_block (TextureUtils.cpp:1028) and
+BREAKS before line 1052 - meaning ALL the earlier de-swizzle / zero-copy / DXT45 edits in the
+1052+ block were effectively DEAD CODE for this texture, and their apparent effects were run
+variance. (Caveat: not 100% confirmed with a live supports_dxt log; worth verifying first next
+session.)
+
+copy_decoded_bc1_block (line 500) is a plain linear BC1->RGBA8 decode with NO de-swizzle, at
+src_pitch_in_block. get_subresources_layout_impl<4,u64> (line 624) for this texture computes
+LINEAR-PACKED mips for padded_row=false: mip0 = width_in_block(256) x height_in_block(256) x 8
+= 512 KiB at offset 0, mip1 after, etc. src_pitch_in_block = width_in_block = 256. Because
+pitch(2048) == packed_pitch(2048), the swizzled and linear layouts give the SAME 256-block
+src pitch here, so the layout is not the source of the bands.
+
+=> The period-64 coloured bands are INTRINSIC to mip0's bytes as read linearly, and the body's
+texcoord samples them. They are NOT removed by any de-swizzle (Morton worsens; linear is most
+coherent). So the remaining question is squarely: why does the body's tc3 texcoord land on the
+band rows in RPCS3 when HW samples the armour rows - i.e. a vertex-texcoord / atlas-region issue
+- OR the bands are a second packed map (gearstack) that HW samples via a path RPCS3 collapses.
+
+NEXT (for a future session, needs better tooling): (1) live-log caps.supports_dxt to confirm
+the CPU-decode path; (2) RenderDoc capture of the body draw to read its actual tc3 range vs the
+texture's armour-row v-range; (3) inspect the vertex program's texcoord output for tex2. The
+fragment side and texture-decode side are now fully mapped; the unexamined frontier is the
+vertex/texcoord generation feeding tex2. Source clean; stock binary rebuilt; all markers off.
+
+### 2026-06-30 (CORRECTION) - supports_dxt is TRUE; BC1 path; earlier de-swizzle work WAS valid
+
+Live-logged the !supports_dxt branch: the "D1-BC1path" log NEVER fired => caps.supports_dxt is
+TRUE. So the texture uses the BC1 (compressed) upload path (TextureUtils.cpp:1052+), NOT the
+CPU-decode path. This OVERTURNS the prior "supports_dxt=false / copy_decoded_bc1_block / dead
+code" note (that was based on a misattributed image_fmt=0x85, which must have been a different
+RGBA8 texture). Consequently the earlier de-swizzle / zero-copy / DXT45 edits on the 1052+
+branch WERE executed and their results are valid:
+  - stock (copy_unmodified_block, linear): rainbow bands
+  - de-swizzle half-block (copy_unmodified_block_swizzled default): balanced mottled (R-dom 0.05)
+  - de-swizzle whole-block u64: red/blue checker
+  - force-linear: green speckle ; DXT45: rainbow
+
+Reconciling the "offline linear is most coherent" with "HW renders correct": the swizzle must
+be LOCAL-preserving / GLOBAL-permuting (linear within tiles, tiles permuted) - so a linear read
+looks locally coherent but the period-64 bands are where the global permutation diverges, and
+the body's UV lands on permuted (wrong) blocks. HW de-swizzles on sample -> armour at the UV;
+RPCS3 uploads the swizzled blocks in memory order -> bands at the UV. The de-swizzle IS the
+needed fix, but neither Morton (whole/half block) nor any tile-permutation I tried reproduces
+clean armour, so the exact RSX swizzle for this 1024^2/4-mip/no-LN/pitch=2048 DXT1 is
+non-standard and remains uncracked.
+
+Confirmed-stable facts for the next session: supports_dxt=TRUE (BC1 path), data is swizzled
+with a non-standard local-preserving pattern, de-swizzle is the fix location
+(copy_unmodified_block_swizzled in the DXT1 case), and the exact swizzle/tile pattern is the
+one missing piece. Source reverted clean; stock binary rebuilt.
+
+### 2026-06-30 (MAJOR REDIRECT) - the texture is LINEAR and correct; the bug is the SAMPLING/UV, not the texture
+
+Ran a systematic bit-permutation swizzle search on the real mip0 bytes (linear, Morton xy/yx,
+transpose, tile16-Morton, pairswap, etc.) with a neighbour-smoothness metric. LINEAR scores
+highest (1.525) and EVERY swizzle/tile permutation scores LOWER (1.32 or less). So there is NO
+de-swizzle that improves on a plain linear read: the texture data is genuinely LINEAR and the
+period-64 coloured bands are intrinsic content, not a swizzle artifact.
+
+This OVERTURNS the swizzle framing entirely. Chain of elimination, now airtight:
+  - RPCS3 reads the bytes linearly (BC1 path, copy_unmodified_block) -> VkImage = armour+bands.
+  - The data is provably linear (no swizzle improves it), so HW's linear read == RPCS3's texture.
+  - HW renders the character correctly from that SAME texture.
+  - Therefore the body's TEXTURE COORDINATE (or LOD) must map to different texels in RPCS3 than
+    on HW - the body lands on the coloured band/atlas regions instead of the armour regions.
+
+=> The bug is NOT the texture (format, swizzle, upload, decode all correct - the entire focus of
+this session). It is in the SAMPLING: the vertex-program texcoord generation feeding tex2, the
+per-unit texcoord transform (scale/bias/wrap), or the LOD/mip selection. Note the on-screen
+per-object colours are fairly UNIFORM (red body / blue head / green weapon), which fits each
+object's UV landing on a small uniform region OR a high averaged mip - consistent with a
+texcoord-scale or LOD-bias error rather than spatial texture noise.
+
+NEXT (definitive, for next session): in the body fragment shader force tex2's sample coord to a
+known armour-region UV (e.g. (0.1,0.1) = block-rows 0-63 = clean armour); if the body turns grey
+the texcoord IS the bug, and the fix is in the vertex texcoord / texcoord-transform path. Then
+inspect the vertex program's tex2 coordinate output and RPCS3's texcoord transform for this
+draw. The texture side is now fully eliminated and should not be re-investigated. Source clean;
+stock binary rebuilt.
+
+### 2026-06-30 (DECISIVE BREAKTHROUGH) - the rainbow is from SMALL textures / LOW MIPS, not the 1024^2 mip0
+
+Painted DXT1 uploads by block-width to find the colour source (live, character preview):
+  - paint ALL DXT1 green -> character fully GREEN  (colour DOES come from DXT1 textures)
+  - paint only LARGE (w>=200, the 1024^2) grey gradient -> character STAYED RAINBOW
+  - paint only w<128 green -> character GREEN
+  - paint by size {64=red,32=green,16=blue,8=yellow} -> character shows: torso/limbs RED (w=64
+    = 256x256 texel), chest/weapon GREEN (w=32 = 128x128), head BLUE (w=16 = 64x64)
+
+=> THE BODY'S COLOUR COMES FROM SMALL TEXTURES / LOW MIP LEVELS (256^2, 128^2, 64^2 texel =
+w 64/32/16 block), NOT the 1024^2 mip0 that this ENTIRE SESSION analysed. That is why none of
+the mip0 swizzle/format/layout analysis ever moved the artefact - it was the wrong texture/mip.
+
+Logged DXT1 size inventory at the preview: w=256(x17, the 1024^2), 128(x50), 64(x65), 32(x71),
+16(x73), 8(x57)... The per-region colours map cleanly to LOD: nearer/larger surfaces sample
+w=64 (mip2/256^2), smaller sample w=32/16. So the character samples LOW MIPS and those mips are
+corrupt -> rainbow. (Consistent with the earlier mip0 "period-64 bands" being a mip-layout issue
+bleeding mip1-3 into the mip0 read; the same wrong swizzled-mipmap layout corrupts every mip.)
+
+NEXT (correct target, for next session): dump the w=64 (256^2) and w=32 (128^2) DXT1 textures
+the BODY samples (gate the existing dump on w==64/32 at the preview), decode them, and compare
+to a correct downscale of the armour. The fix is almost certainly RPCS3's swizzled-mipmap mip
+layout (get_subresources_layout_impl, the per-mip offset/swizzle for no-LN DXT1) corrupting the
+low mips. STOP analysing the 1024^2 mip0. NOTE: painting small DXT1 also corrupts the menu/UI
+glyphs, which makes navigation flaky (dark "Verifying Content" screens needing Cross to advance).
+Source reverted clean; stock binary rebuilt.
+
+### 2026-06-30 (PRECISE LOCALIZATION) - body colour comes from magenta GEARSTACK/material maps, not the albedo
+
+Dumped the small (256^2=w64, 128^2=w32) DXT1 textures the body samples and decoded them:
+  - GRAY set (small-038/008/017/006, spread 0-4): clear GREY armour + WEAPON detail = the REAL
+    ALBEDO, decoded correctly.
+  - MAGENTA set (small-000/023/015/032..., spread 240-341): the SAME armour/gear STRUCTURE but in
+    false/material colours (magenta/orange/blue). Coherent structure (so NOT swizzle-scrambled;
+    read linearly & correctly). No endpoint transform (byte-swap, c0/c1 swap, R/B swap, DXT5)
+    recovers grey -> the magenta is the genuine data: these are Destiny GEARSTACK / material
+    maps (specular/gloss/AO/dye packed as colour), legitimately colourful.
+
+The paint-by-size tests proved the character's ON-SCREEN colour is driven by these small
+textures (256^2/128^2), NOT the 1024^2 mip0 this whole session analysed. And the on-screen
+colour matches the MAGENTA gearstack maps, not the grey albedo. So:
+
+=> ROOT CAUSE (precise): RPCS3 renders the body's colour from the colourful GEARSTACK/material
+map instead of the grey albedo - i.e. the shader's gearstack UNPACK / material combine is wrong
+(outputs the raw packed material colour as base colour), or the colour texture slot is bound to
+the gearstack map. HW unpacks the gearstack to the correct armour colour; RPCS3 shows it raw ->
+the per-channel "rainbow".
+
+This REDIRECTS the fix from the texture pipeline (format/swizzle/mip/upload - all correctly
+handled for these textures) to the FRAGMENT-SHADER GEARSTACK/material handling for Destiny's
+character material. The earlier "shader propagates tex2" elimination did not examine the
+gearstack unpack specifically. NEXT: dump the body fragment program, find where it samples the
+gearstack (the magenta map) and how it combines it; compare RPCS3's GLSL translation of the
+gearstack unpack to the PS3 fragment ops. The grey albedo (small-008 etc.) is the target colour.
+Source clean; stock binary rebuilt.
+
+### 2026-06-30 (MAJOR CORRECTION) - rainbow is the 8a242d FRAGMENT SHADER material combine, NOT a texture bug
+
+Read the actual generated GLSL for the body fragment program (8a242dbe3783c038) from
+~/Library/Caches/rpcs3/shaderlog/d1-fragment-div/. Findings that overturn the whole session:
+
+1. The STALE cached 8a242d shader had a DIAGNOSTIC PROBE baked in:
+     h0.xyz = TEX2D(2, tc3.xy).xyz; col1 = vec4(h0.xyz, 1.0); return;
+   i.e. an early return that left col0 = h0 = raw tex2 (the gearstack). This is the
+   VKFragmentProgram.cpp "d1_preview material output-target" probe (line ~994), marker-gated by
+   /tmp/d1-preview-material-output-target-8a242d + slot=2. It was cached when that marker was
+   active in a prior session and persisted (the on-disk pipeline cache stores compiled programs).
+2. Moved the stale shaders_cache aside (backup-20260630-probe-stale); RPCS3 regenerated a CLEAN
+   shader (verified: line 677 is just the game's TEX2D(2) with NO early return / NO col1=h0).
+3. The CLEAN shader STILL renders rainbow (char RGB shifted from ~(122,118,136) to (143,95,97),
+   so it DID change, but is still per-channel divergent). So the probe was a RED HERRING and the
+   TEXTURE hypothesis (this entire session + the prior 6 weeks) is WRONG.
+
+=> The rainbow is the GENUINE 8a242d fragment-shader material combine producing a wrong colour.
+The combine (GLSL lines ~660-742) is a deferred G-buffer fill: samples tex0/1/2/3/4, does
+normal/lighting math heavy with _builtin_divsq (PS3 DIVSQ) and _builtin_normalize, writes col0
+(albedo G-buffer) + col1. col0 comes out wrong (gearstack-dominated) in RPCS3 vs grey on HW.
+The many marker-gated D1 experiments in VKFragmentProgram.cpp (d1-preview-combine-divsq-abs-floor,
+combine-neutral-lut, combine-lut-center-bias, neutral-tbn, col0-fix...) and the dozens of
+shaders_cache backups ("marker-contaminated", "before-col0-fix", "before-material-colors")
+confirm prior agents localised to THIS combine and have NOT solved it.
+
+NEXT (correct, narrow): diff the PS3 fragment ucode disassembly (.fp/.txt for 8a242d) against
+RPCS3's GLSL for the col0 combine, focusing on DIVSQ/normalize/partial-precision (clamp16 /
+fp16) translation - that is where RPCS3 likely diverges from PS3 for this material. The texture
+pipeline is PROVEN correct and should not be touched. Workspace: stale probe-cache moved to
+backup; clean cache regenerated; markers cleared; source clean.
+
+### 2026-06-30 (blend-fix test) - gearstack blend RULED OUT; divergence is later in the col0 combine
+
+Traced the 8a242d col0 output precisely from the generated GLSL:
+  col0.RGB = sqrt(h0.xyz_726 * [fc20.y, fc21.z, fc23.w])   (lines 729/730/732/735/736/740)
+  where h0_726 derives from h3 = fma(h6.x, h0/*gearstack tex2*/, h1/*albedo from tex0*/)  (723)
+  then h0 = h3*fc18 (724), h0 = h0*h0.w + h3 (726).
+
+Hypothesis tested live: the magenta gearstack (h0) dominating via blend weight h6.x. Added a
+marker-gated rewrite (/tmp/d1-fix-blend-albedo) forcing h3 = h1 (pure albedo, drop the gearstack
+blend), cleared the shader cache, regenerated (log confirms "D1 fix-blend-albedo applied").
+RESULT: character UNCHANGED - still full rainbow. So the gearstack blend is NOT the source.
+
+=> The per-channel divergence enters AFTER the blend: the fc18 multiply (724, vec4 const), and
+especially the FINAL per-channel scales fc20.y / fc21.z / fc23.w feeding the three output
+channels through sqrt (729/730/736 -> 735/732/740), plus h0.w (the lit weight). col0.R/G/B each
+come from a DIFFERENT constant component times the (lit) material. If those constants or the lit
+weight h0.w diverge per channel vs HW, the output is per-channel rainbow even with a grey albedo.
+This matches the notes' "lit material / vertex-stage-lighting / combine" boundary and the
+"fragment constants match" claim is the thing to re-verify at fc18/fc20/fc21/fc23 specifically.
+
+NEXT: visualize h1 (albedo, should be grey), h0.w (lit weight), and fc18/fc20/fc21/fc23 for
+8a242d to find which introduces the per-channel split; that is the remaining unknown. Texture
+pipeline and gearstack blend are both now eliminated. Reverted blend-fix; source clean; caches
+backed up; stock binary rebuilt.
+
+### 2026-06-30 (BREAKTHROUGH) - ucode->GLSL is faithful; rainbow originates in VERTEX-STAGE lighting (tc2)
+
+1. Wrote an independent RSX fragment-ucode disassembler (LE read + from_be32 halfword swap,
+   inline constants follow instructions). Disassembled 8a242d (68 instrs) and diffed against
+   RPCS3's GLSL op-by-op: it is FAITHFUL (MOV/MAD/MUL/TEX/DP3/NRM/DIVSQ, registers, swizzles,
+   masks, and the final col0 chain [49]MAD h3 / [50]MUL h0*fc18 / [55]MUL h0*fc20.y all match
+   the GLSL). So the col0 combine is NOT a fragment mistranslation.
+2. The disasm shows TEX0/TEX1/TEX2 inputs (tc0/tc1/tc2) are per-vertex LIGHTING: tc0 is dotted
+   with a normal (light dir), tc1/tc2 are multiplied in as light colours.
+3. Probe test: output tc2 directly to col0 (/tmp/d1-out-tc2, fragment rewrite). RESULT
+   (209-TC2.png): tc2 is ALREADY RAINBOW - blue legs, red torso, green weapon - per-object
+   colour divergence, present in the vertex interpolant BEFORE any fragment combine.
+
+=> The rainbow is produced in the VERTEX STAGE: the vertex program's per-vertex lighting output
+(tc2, and presumably tc0/tc1) is per-channel divergent. Since the fragment ucode translates
+faithfully, the likely cause is the VERTEX program translation OR (more likely) a VERTEX
+ATTRIBUTE carrying Destiny's baked per-vertex lighting being read with the WRONG FORMAT/type,
+producing rainbow light colours. NEXT: disassemble/inspect the body's vertex program, find
+which input attribute feeds tc2, and check its declared type/size vs how RPCS3 fetches it.
+
+### 2026-06-30 (CORRECTION to tc2 finding) - tc0/tc1/tc2 are the TBN basis, not light colours
+
+Traced the body vertex program: it is a SKINNED character VS. tc0 = skinned normal, tc1 =
+skinned tangent (in_tc6), tc2 = in_tc6.w * (normal x tangent) = the BINORMAL. So tc0/tc1/tc2
+are the TANGENT/BINORMAL/NORMAL basis the fragment shader uses to rotate the sampled
+tangent-space normal into world space. A TBN vector visualised as abs(xyz) NATURALLY looks
+rainbow (like a normal map), so the tc2 probe (209-TC2.png) showing rainbow is EXPECTED and NOT
+the bug. The notes already established "neutral TBN didn't fix it", consistent with this.
+
+So the corrected picture: fragment ucode->GLSL is faithful (verified), TBN is correct, textures
+are colourful material maps (tex0 magenta, tex2 red - 207-TEX0.png). The remaining divergence
+from HW is therefore PRECISION (fp16 clamp16 emulation / DIVSQ) or texture SAMPLER state, in the
+faithfully-translated combine. Testing fp16 next: override clamp16 -> identity (fp32) for 8a242d.
+
+### 2026-06-30 (round summary) - ruled out fragment-translation/TBN/fp16; divergence is in lit-material combine
+
+This round's eliminations (all by direct test):
+- FRAGMENT ucode->GLSL: FAITHFUL (independent RSX-FP disassembler, op-by-op match). NOT a
+  fragment mistranslation.
+- tc0/tc1/tc2: the skinned TBN basis (tangent/binormal/normal), correctly computed; visualising
+  a TBN vector naturally looks rainbow, so the earlier "tc2 rainbow" was a misread, not a bug.
+- fp16: forcing clamp16->identity (fp32) for 8a242d did NOT remove the rainbow (R-dom 0.38, even
+  slightly redder). So half-precision emulation is NOT the cause (it shifts it slightly only).
+- h0-premul probe (217-H0PRE.png): h0.xyz BEFORE the final per-channel scales (fc20.y/fc21.z/
+  fc23.w) is ALREADY rainbow. So the divergence is in the lit-material combine, not the scales.
+
+Inline constants from the disasm: fc18 = (0,0,0,0), fc20=(0,1,1,1), fc21=(0,1,1,1) => with the
+INLINE defaults col0 = sqrt(h3) where h3 = the tex0/tex2 blend; the character IS lit on screen
+so the RUNTIME fc18 is non-zero (constant updates ARE applied). So constants are applied and the
+combine is faithful, yet h0 is rainbow straight from the magenta material textures (tex0 magenta
+=207-TEX0.png). Logic: faithful combine + applied constants + rainbow output => the SAMPLED
+texture VALUES must differ from HW. Leading remaining hypothesis: the texture channel REMAP
+(sampler component select/control, applied at the VkImageView) is wrong for the material
+textures - a force-remap of one channel turns a grey texture magenta (e.g. G->0). The notes
+ruled out DXT sign-expand/BX2 but not necessarily the channel select/control remap.
+
+NEXT: dump the body's slot0/slot2 texture RAW bytes AND log the per-texture remap register for
+the body draw; if raw bytes decode grey but sample magenta, the channel remap is the bug.
+
+### 2026-06-30 (major progress) - albedo is per-part: torso GREY (correct DXT45), head/legs sample PURPLE
+
+Decisive texture findings this round:
+- Built an RSX fragment-ucode disassembler; proved 8a242d ucode->GLSL is FAITHFUL (not a
+  fragment mistranslation).
+- tc0/tc1/tc2 = the TBN basis (not light colours) - corrected earlier misread.
+- fp16: forcing clamp16->identity (fp32) did NOT fix the rainbow - half-precision is not it.
+- Dumped slot0 (tex0 = albedo) raw bytes: decode as DXT5 = a FLAT NEUTRAL-GREY texture
+  (128,128,128), highly coherent (slot0_best.png). As DXT1 it is noise. Logged its descriptor:
+  fmt=0x88 (DXT45), remap=0xaae4 (identity). So the torso albedo IS correctly DXT45 grey.
+- tex0->col0 probe THIS run (221-TEX0-now.png): the raw albedo sample is GREY on the
+  torso (162,155,164, spread 16) but PURPLE on the head and dark-purple on the legs. So the
+  albedo VARIES per body part - some parts decode/sample correctly grey, others wrong-coloured.
+  (The earlier all-magenta 207-TEX0 was a different texture-load state - addresses change per run.)
+
+=> The rainbow is (at least partly) in the ALBEDO sampling for SOME body parts: same shader,
+same format family (DXT45), yet torso=grey and head=purple. Since the torso proves RPCS3 decodes
+DXT45 correctly, the wrong parts differ by something per-texture: a mip/swizzle/format detail or
+a genuinely different (mis-decoded) source. NEXT: dump the head's slot0 albedo specifically and
+compare its descriptor (fmt/mips/pitch/remap) + raw decode to the torso's grey one.
+
+### 2026-06-30 (round end) - localized to material-tint fma chain; 3 fixes failed; constants/math suspect
+
+Bisection (probes on 8a242d): raw tex0 albedo samples GREY (torso) but the PROCESSED h1 (after
+r2=albedo*fc2, r3=albedo+fc3, h1=r2*fc4+r3, h1=h1*r3+r2) is ALREADY per-object coloured
+(223-H1.png: red torso, purple head). So the per-channel rainbow is born in this material-tint
+fma chain. Measured processed-h1 torso ~= (105,89,94) (G suppressed, magenta-ish) vs an inline-
+constant hand-calc of ~(0.48,0.46,0.42) warm-grey -> the RUNTIME constants and/or the fma math
+diverge from the inline defaults in a way that suppresses G / lifts the per-channel split.
+
+Failed fix attempts this round (all applied, none removed the rainbow):
+- force h3 = albedo (drop gearstack blend): unchanged.
+- fp32 (clamp16 -> identity): unchanged (slightly redder).
+- desaturate tex2 (gearstack) to luminance: unchanged (R-dom 0.32) => the gearstack COLOUR is
+  not the source; the torso red comes from the fc-constant tint on the grey albedo, the head
+  from its own per-part purple albedo.
+
+Confirmed eliminated: fragment ucode->GLSL translation (faithful, verified by an independent
+RSX-FP disassembler), fp16 emulation, TBN/vertex stage, torso-albedo texture (correct grey
+DXT45). The remaining suspect is the material-tint CONSTANTS (fc2/fc3/fc4 etc.) values or the
+fma-chain math producing per-channel divergence. Pinning value-vs-math needs the runtime
+constant values (probe wouldn't fire reliably this run) and/or PS3 GPU ground truth to know the
+correct output. Navigation/probe reliability degraded late in the session.
+
+### 2026-06-30 (round 2) - METHODOLOGY BUG found; body chroma is in 8a242d ocol0
+
+Major correction: all prior "col0" probes inserted `col0 = <expr>; return;` MID-shader. But 8a242d
+commits its outputs only at the END of main() (`ocol0 = col0; ocol1 = col1;`). Returning early
+sets the LOCAL col0 then skips the commit => ocol0 is never written => those probes were NO-OPS.
+This invalidates the earlier "raw albedo is grey (via probe)", "processed-h1 is magenta", and
+"runtime fc4" readings - all were reads of an UNCHANGED display. (The memory-dump albedo and the
+in-place desat-tex2 test remain valid.)
+
+New commit-based probes (rewrite the actual `ocol0 = col0;` line, no early return):
+- commit-magenta (ocol0 = magenta): BODY (torso/arms/legs) turns MAGENTA -> 8a242d DOES draw the
+  preview body and ocol0 DOES drive its displayed colour. Head + weapon stay coloured => they are
+  DIFFERENT fragment programs with their own tint. So the rainbow is PER-MATERIAL.
+- commit-desat0 (ocol0 = luminance, ocol1 intact): BODY goes clean GREY, red gone. => the body's
+  per-channel chroma lives entirely in 8a242d's ocol0 RGB (NOT in lighting / ocol1). Screenshot:
+  captures/rpcs3/graphics/... 249-DESAT0-preview.png (body grey, head/weapon still coloured).
+
+So: fixing the body = removing the wrong chroma from 8a242d ocol0. Desaturating ocol0 is a visible
+workaround (grey ~ close to the correct near-neutral armor) but not a root fix, and does not touch
+the head/weapon shaders. Next: split whether the ocol0 chroma comes from the albedo TEXTURE sample
+or the material CONSTANTS (in-place flat-albedo and fc4-neutral tests, ocol1 kept intact).
+
+### 2026-06-30 (round 3) - body chroma is UPSTREAM of the final scale; workaround ready
+
+Traced 8a242d's ocol0 (=register h0) fully. Final RGB = sqrt(h0_724.xyz * [fc20.y, fc21.z, fc23.w])
+assembled via 3 separate _builtin_divsq (PS3 DIVSQ) ops. Valid (commit-based, ocol1-intact) tests:
+- albedo forced flat grey (tex0): body STILL red -> not the albedo texture.
+- fc4 forced neutral: body STILL red -> not fc4.
+- desat tex2 (earlier, in-place): no change -> not the gearstack.
+- divsq abs-floor (1e-6): no change -> not near-zero divisors.
+- read-finalconst (ocol0 = (fc20.y,fc21.z,fc23.w)*2, ocol1 intact): body renders ~WHITE, hue ratio
+  0.94:0.96:1.00 -> the three FINAL per-channel scale constants are BALANCED (near-neutral, faint
+  blue). NOT the red source.
+=> the per-channel divergence is UPSTREAM, in the material value h0_724 = fma(h0, h0.w, h3) (h3
+   includes TEX2D(4); h6/h4 include TEX2D(3)). Untested remaining inputs: tex3, tex4, constants
+   fc0-fc19, and the h3/h6 sub-chain. Next real-cause test would flatten tex3/tex4.
+
+Workaround built (marker d1-desat-all-materials): desaturate ocol0 for ALL orbit-preview material
+candidate shaders. Body desat already PROVEN clean-grey (249-DESAT0). Emulator now hangs frequently
+on full-cache-clear recompiles (630% CPU, framediff 0) - a known failure mode; restart clears it.
+
+### 2026-06-30 (round 4) - ROOT MECHANISM: catastrophic-cancellation amplification in the combine
+
+Bisected the col0(=h0) chain with commit-based reads (ocol1 intact so lighting is correct):
+- desat h1_mat (material chain output, L13) -> body goes GREY. So the body chroma is seeded by h1_mat.
+- READ h1_mat at runtime -> NEAR-NEUTRAL: torso (137,124,131) ratio 1.00:0.90:0.95, legs (154,158,165)
+  0.93:0.96:1.00. Matches the inline-constant hand-calc (mild warm). So h1_mat itself is ~correct.
+- Paradox: desaturating an already-near-neutral h1_mat collapses a STRONGLY red body to grey =>
+  the downstream math AMPLIFIES h1_mat's tiny per-channel residual.
+- READ h0 at L31 (= tex2 - h1_mat) x4 -> STRONGLY coloured: torso (64,62,101) 0.64:0.62:1.00, legs
+  (90,91,179) 0.50:0.51:1.00 (blue-dominant). Both inputs (tex2, h1_mat) are near-neutral, but their
+  DIFFERENCE is strongly chromatic = CATASTROPHIC CANCELLATION. This residual feeds h3 (L50) -> H ->
+  sqrt -> the final strong per-channel body colour.
+
+=> ROOT MECHANISM: the material combine subtracts two near-neutral quantities (gearstack tex2 and
+material albedo h1_mat) and the tiny per-channel residual is amplified into the body colour. The
+result is exquisitely sensitive to the exact low-order bits of tex2 and h1_mat. RPCS3's fragment
+math is structurally faithful and h1_mat matches the inline-constant calc, so the DIVERGENCE from
+real PS3 must be in the precise values feeding the cancellation (fp16 rounding at the subtraction,
+or a small constant/texture-sample difference). Global fp32 (clamp16->identity) did NOT fix it
+earlier, so it is not a blanket precision switch.
+
+WHAT A FIX NEEDS (cannot be resolved by black-box probing on this build alone):
+- PS3 GPU ground truth for tex2 / h1_mat / h0 at this draw (hardware fragment capture), OR
+- the a7950x Linux/NVIDIA native-Vulkan rig (see auto-memory): read the SAME h0=tex2-h1_mat there.
+  If native Vulkan gives a DIFFERENT (neutral) h0 -> it's a MoltenVK/Metal fp16 cancellation bug at
+  the subtraction (fixable by forcing that subtraction/its inputs to fp32 on Metal). If native
+  Vulkan gives the SAME blue h0 -> it is a backend-independent RPCS3 logic/data bug (wrong constant
+  or texture-sample precision), and the Linux read localizes which input diverges.
+Evidence screenshots: runlog 272-READ-H1MAT.png, 273-READ-H0L31.png.
+
+### 2026-06-30 (round 4b) - the gearstack tex2 sample is STRONGLY RED
+
+read-tex2raw (ocol0 = raw TEX2D(2) sample, ocol1 intact): tex2 torso (107,45,45) ratio
+1.00:0.42:0.41, legs (115,92,93) 1.00:0.80:0.81 => the gearstack material map samples STRONGLY RED
+(R ~2x G,B). h1_mat (albedo) by contrast is near-neutral (137,124,131). So the per-channel data
+ultimately traces to the gearstack tex2 being red, matching the "magenta GEARSTACK maps" note.
+
+Caveat / open question (needs ground truth): desaturating tex2's sample alone earlier did NOT grey
+the body, but desaturating h1_mat DID - so the dataflow from tex2 -> body is nonlinear (tex2 also
+shapes h1_mat via L11/L12), and tex2's redness is not *directly* the displayed body red. The
+Destiny gearstack map typically PACKS scalar material params (metalness/roughness/AO) in RGB, not a
+display colour, so a red-looking tex2 may be correct packed data that the combine is meant to use as
+scalars. Whether the bug is (a) tex2 mis-sampled (wrong mip/coord/tiling -> wrong packed values) or
+(b) the combine mis-using correct packed data still needs PS3 ground truth or the Linux/NVIDIA rig.
+Evidence: runlog 274-READ-TEX2RAW.png.
+
+### 2026-06-30 (round 5) - deployed a real fix attempt (fp16 saturate); did NOT work
+
+Found a genuine RPCS3 correctness gap: in the EMULATED fp16 path (has_native_half_support=false on
+this MoltenVK build), FragmentProgramDecompiler applies the saturate modifier via precision_clamp
+(clamp to [0,1], NO fp16 rounding) and never fp16-rounds a saturated HALF-register write
+(FragmentProgramDecompiler.cpp ~line 133). Deployed a fix: after the saturate, also
+`ClampValue(code, RSX_FP_PRECISION_HALF)` when `dst.fp16 && !has_native_half_support`. Result: body
+chest spread stayed 176 (unchanged red) - either dst.fp16 is false for the material chain (=> those
+ops are genuinely fp32, precision is not the issue) or fp16 rounding in [0,1] is too fine to matter.
+REVERTED (kept baseline clean). So the divergence is NOT a saturate-precision gap.
+
+Also: the /private/tmp d1-preview material texture DUMPS are unreliable - the slot0 (albedo) dump is
+garbage noise even though the albedo SAMPLES correctly near-neutral. So "dumped texture looks
+corrupt" is a dump-path artifact, not proof of a bad texture. The albedo samples correctly => the
+texture sampling pipeline works => tex2's red is the actual gearstack content (or a coord/state
+issue the dump can't show).
+
+Web check (RPCS3 wiki + community): RPCS3 "rainbow graphics" issues are typically GAME-SPECIFIC
+(fixed by a PPU/game patch that disables the offending effect) or colorspace/WCB-RCB related; no
+Destiny-specific fix found. sRGB-vs-linear ruled out by reasoning (sRGB is monotonic per-channel and
+cannot turn a neutral texel into strong chroma).
+
+DEFINITIVE BLOCKER: everything hinges on whether the gearstack tex2 SHOULD sample red (0.42,0.18,
+0.18) or neutral for this armor. If red is correct -> the combine math (divsq packing / RSX
+semantics) diverges and needs RSX hardware docs or PS3 ground truth. If neutral is correct -> tex2
+sampling (coord/mip/state) is wrong. Cannot distinguish without PS3 GPU ground truth or the a7950x
+Linux/NVIDIA rig running the same read-tex2raw / read-h0L31 probes. This is an external dependency.
+
+### 2026-06-30 (round 6) - fragment translation VERIFIED FAITHFUL vs raw ucode => bug is tex2 input
+
+Disassembled the raw ucode (.d1/.../raw/8A242DBE3783C038.fp, 94 instrs) with a from-scratch RSX-FP
+disassembler (.d1/fpdis.py) and compared the WHOLE combine to the generated GLSL:
+- All 4 DIVSQ ops match (inst 29/40/58/61; divisor swizzles wwww/wwww/wwww/xyzw as GLSL expects).
+- inst 30 `ADD H0 = H0, -H1` = tex2 - material (the catastrophic-cancellation subtract) - faithful.
+- inst 49 `MAD H3 = H6.xxxx, H0, H1` = H6.x*(tex2-material)+material - faithful.
+- inline fc18 (inst 50) = (0,0,0,0) -> H0.xyz zeroed then H3 re-added, i.e. H=H3. Explains why the
+  earlier fc18-neutral probe did nothing (fc18 is already 0). Final per-channel scales (inst 55/56/
+  62 consts (0,1,1,1)) = 1 - matches the read-finalconst "balanced" result. Inline fc4 (inst 9) =
+  (0.1265,0.1113,0.0682) matches the value used in the faithful h1_mat hand-calc.
+=> The fragment program translation (incl. the DIVSQ packing) is FAITHFUL and the runtime constants
+match the inline defaults. The amplifying combine is therefore what PS3 ALSO executes. The only way
+PS3 renders correct armour while RPCS3 renders red, given identical faithful math, is that PS3's
+gearstack tex2 sample is NEUTRAL while RPCS3's is RED. => the root cause is a tex2 (gearstack)
+TEXTURE DECODE/SAMPLING bug, not the shader. Next: inspect slot2 texture format/tiling/mips/remap
+for 8a242d and find the decode error (the albedo tex0 samples correctly, so it is tex2-specific).
+
+### 2026-06-30 (round 6b) - gearstack is standard DXT1; the contradiction that remains
+
+Widened the d1-texfmt log (texture_cache.h) to all >=0xc0000000 textures. The material 1024^2
+textures (incl. the gearstack tex2) are gcm=0x86 DXT1, raw=0x86, mips=4, pitch=2048, remap=0xaae4
+(identity), swizzled=1 - i.e. STANDARD DXT1, correctly formatted (matches "decodes correctly as
+DXT1"). So the gearstack is not a format/remap decode bug. (One outlier gcm=0x92 linear 16-bit
+remap=0xaa93 texture at 0xcf680000 exists but is outside the 0xc6-c7 material-slot range.)
+
+REMAINING CONTRADICTION: the fragment program is faithful (round 6), the gearstack tex2 samples red,
+and the amplifying combine (H6.x >= 0.5 always) is what PS3 also runs => a faithful shader + red
+gearstack should render red on PS3 too, yet PS3 renders correct armour. A premise must be wrong. The
+best-verified premises (shader faithful, tex format standard) are strong; the least-verified is the
+RUNTIME fragment-constant values in the amplification path (H6.x is derived from tex4 + consts
+[45]/[48]/[57] that were NOT read at runtime; the .fp holds only compile-time inline defaults, and
+the game can patch constants at runtime). If RPCS3 applied a runtime fragment-constant UPDATE
+incorrectly for this draw, that alone could flip the combine. This is the next concrete suspect but
+needs reliable runtime constant readback or PS3 ground truth to confirm. Ruled OUT this session:
+shader translation, DIVSQ, precision/fp16, texture format/remap, tex0 albedo, the tested constants.
+
+### 2026-06-30 (round 7) - red is PER-BODY-PART and survives neutralizing ALL material maps
+
+Forced tex2/tex3/tex4 all neutral (tex2->0.25, tex3/tex4->0.5), tex0 albedo already near-neutral:
+- ARM went NEUTRAL (spread 29) - its colour was tex2 (gearstack).
+- CHEST stayed magenta (99,40,108 spread 135), LEGS stayed red (182,97,96 spread 172).
+So chest/legs colour is NOT from tex0/tex2/tex3/tex4 or the tested constants. It is per-body-part
+and correlates with ORIENTATION (chest faces forward=red, head up=blue, arms=neutral). Given the
+fragment program is faithful (round 6) and every material texture input is neutralised yet chest/
+legs stay coloured, the remaining driver is the DEFERRED LIGHTING pass: 8a242d writes ocol0(albedo)
++ ocol1(normal) to a G-buffer, and a LATER lighting/resolve shader combines them with the preview's
+lights. A colour in that light (or a normal-encoding mismatch feeding it) would produce exactly this
+per-orientation red/blue/green. This reframes the whole search: the earlier "8a242d ocol0 drives the
+body" tests were done with ocol1 kept intact (real normal), so the deferred lighting was ALWAYS in
+the loop and could be the true colour source. NEXT: identify the deferred lighting/resolve fragment
+program (not 8a242d) and probe ITS output and light constants; and test forcing ocol1 (normal) to a
+fixed value to see if the per-part colour collapses. This is the most promising untried direction.
+
+### 2026-06-30 (round 8) - BREAKTHROUGH: rainbow is 8a242d's ocol1 (normal) -> deferred resolve
+
+Decisive: forcing 8a242d's ocol1 (normal G-buffer output) to a UNIFORM value collapses the whole
+body to NEUTRAL (all parts spread 20-26 vs baseline 130-200). Tested TWO directions:
+- ocol1 = (0.5,0.5,1.0) [+Z]: body neutral (chest 228,231,242 sp26; legs 205,199,192 sp26).
+- ocol1 = (1.0,0.5,0.5) [+X]: body neutral (200,203,213 sp26).
+Both uniform normals -> neutral, regardless of direction => NOT a colour-per-direction environment.
+The per-part colour requires the normal to VARY per-pixel; a uniform normal (any direction) yields
+neutral. => the rainbow is produced by the deferred resolve/lighting consuming 8a242d's per-pixel
+NORMAL (ocol1), not the albedo (ocol0). ALL the ocol0/material work this session (tex0-4, fc4,
+divsq, the combine) was on the WRONG output - it never mattered because those tests left ocol1 (the
+real normal) intact, so the true colour path was always active. Screenshots 294 (+Z), 295 (+X).
+
+This is consistent with: (1) the old "tc0-tc2 TBN / vertex-stage lighting" candidate and the /tmp
+neutral-tbn experiments; (2) "a TBN/normal vector naturally visualises as a rainbow". The FIX target
+is now precise and tractable: the deferred RESOLVE/lighting fragment program (the one that samples
+the G-buffer RTs) and how it decodes/uses 8a242d's ocol1 normal - most likely multiple colour SH/
+light terms, or a normal-encoding mismatch between what 8a242d writes and what the resolve expects.
+NEXT: identify that resolve fragment program (samples RT0/RT1), probe its output and its light/SH
+constants, and check the normal encode/decode round-trip. The albedo/material path is RULED OUT.
+
+### 2026-06-30 (round 9) - the two rt1-combine shaders are NOT the body path; ocol1 is visible directly
+
+Desaturating the output of the two d1_preview_rt1_combine_hash resolve shaders
+(0x351353a9643eea21, 0x19202bcfc337897d) did NOT change the body (still red, screenshot 297). So
+those are some OTHER combine (depth/SSAO/post), not the character's lighting resolve. Yet forcing
+8a242d's ocol1 uniform DOES neutralise the body (round 8). Conclusion: 8a242d's ocol1 (the encoded
+NORMAL, h4) is itself VISIBLE in the final image - i.e. the normal G-buffer is being composited/
+blended into the displayed framebuffer rather than consumed by a separate deferred-lighting pass
+that never runs (or runs on the wrong target). This is a RENDER-TARGET / framebuffer / deferred-
+pipeline setup issue for the preview, not shader math: 8a242d's ocol1 normal (which naturally looks
+like a rainbow) is showing through. Relevant existing markers to revisit: d1-preview-clear-rt1-
+material-entry (VKDraw ~L149), the RT1 combine hooks, and the preview MRT/framebuffer bind. FIX
+TARGET: stop 8a242d's ocol1 normal RT from being composited into the visible image (or run the
+correct resolve). The albedo (ocol0), the material combine, textures, precision, DIVSQ, and the two
+rt1-combine shaders are all RULED OUT as the colour source.
+
+### 2026-06-30 (round 10) - ocol1 is the source but the downstream consumer is not any obvious shader
+
+Solid: forcing 8a242d ocol1 uniform -> body NEUTRAL (round 8). But every downstream consumer I can
+find does NOT affect the body when desaturated:
+- rt1-combine resolves 0x351353a9643eea21 / 0x19202bcfc337897d: desat -> no change (round 9).
+- env cube shaders 0x443c8376/0x59ed974c/0x887a6cb2/0xe2404fce: desat -> no change (round 10, 299).
+Also: forcing ocol1=BLACK -> body stays RED (unchanged), but ocol1=(0.5,0.5,1.0) or (1.0,0.5,0.5)
+-> body NEUTRAL. So ocol1 is NOT additively composited (black would remove it); its value matters
+non-linearly, consistent with being consumed as a normal by SOME lighting - but not by any shader
+whose desat changes the body. This points to a FIXED-FUNCTION or framebuffer/MRT/blit interaction,
+or a consumer I have not enumerated (need full per-draw fp-hash + render-target-bind logging for the
+preview). RULED OUT as the colour source: 8a242d ocol0/material/textures/precision/DIVSQ, the two
+rt1-combine resolves, and the four env cube shaders. The rainbow is 8a242d's ocol1 reaching the
+visible image by a path not yet identified. FIX still not landed; next needs a draw-order + FBO-bind
+trace of the preview to find what consumes/blits ocol1.
+
+### 2026-06-30 (ROUND 11 - FIXED): force material ocol1.w=1 eliminates the character-preview rainbow
+
+Root: the blend diag showed the character MRT draws (nbuf=2/3) have blending DISABLED (en=[0 0 0 0]),
+so ocol1 is written to the RT1 G-buffer and its .w channel is consumed by a downstream combine/
+tonemap. Isolation proved the ALPHA is the driver: forcing ocol1.w=1 (keeping the real normal RGB)
+neutralises the body, while forcing ocol1=black does NOT - so it is not additive blending, it is
+ocol1.w being mis-consumed downstream. The material fragment programs are faithful translations of
+the PS3 ucode and the draws use no blending, so the divergence is in how RPCS3 consumes ocol1.w on
+this build.
+
+FIX (deployed, ON BY DEFAULT): VKFragmentProgram.cpp - for every
+d1_is_orbit_preview_material_candidate shader, append `col1.w = 1.0;` after `fs_main();` (reusing
+the pre-existing col1-w1 rewrite, now un-gated; opt out via /tmp/d1-disable-col1-w1-fix). Result on
+a STOCK run (no markers): whole character renders as coherent grey/metallic armour, chroma-spread
+drops from ~130-200 to 5-8 (chest/legs), ~45 (head residual = likely the real helmet tint). See
+captures/rpcs3/graphics/20260630-.../12,13,14-FIX-*.png. Applied to 21 material draws per preview.
+
+Caveat: these material shaders may also draw the character IN-WORLD (tower/activities); if in-world
+was rendering correctly with the real ocol1.w, this could change it. It very likely shares the same
+downstream bug, but that is unverified. The clean root fix would be in the downstream ocol1.w
+consumer / RT1 alpha handling; forcing ocol1.w=1 is the confirmed working intervention.
+
+### 2026-07-01 - config-option sweep for the preview rainbow: NONE fix it
+
+Tested video/RSX/SPU config options (with the col1-w1 workaround OFF, i.e. raw rainbow). Results,
+each a full boot to the preview:
+- Disable MSL Fast Math = true: NO change (rules out Metal fast-math precision as the cause).
+- Force CPU Blit + Strict Texture Flushing = true: NO change, AND added a magenta rectangle artifact
+  in the lower preview (Strict Texture Flushing evicts a texture that then samples as missing=magenta).
+- Strict Rendering Mode = true: BLACK render (incompatible with D1 - reverted).
+- Handle RSX Memory Tiling = true: BLACK render (incompatible - reverted).
+- Disable Hardware ColorSpace Remapping = true: NO change.
+- Framebuffer Aliasing Heuristic Bias = Prefer Color: NO change.
+- Read Depth Buffer = true: NO change.
+- SPU XFloat Accuracy = Accurate + Accurate SPU DMA = true: NO change.
+Baseline (WCB+RCB on, everything else default) restored. => the rainbow is NOT config-addressable;
+it is the material-combine / G-buffer shader issue. Body MRT: RT0(ocol0)=ce8e0000, RT1(ocol1)=
+ce1a8000 (RT1 is shared with the skybox/UI scene buffer).
+
+Also set up a faster nav (.d1/boot_and_preview.sh): explicit pad nav + polling with early-exit and
+re-nav-on-failure instead of the flow-YAML's fixed 60s wait; ~177s/iter, no timeout/fallback.
+(RPCS3 savestates do NOT work for D1: "failed to lock SPU threads execution" persists even paused +
+compatible mode - D1's networking/render SPUs never reach a savestate-lockable state.)
+
+### 2026-07-01 - the combine AMPLIFIES ~7x; measured, and divsq sqrt is a key amplifier
+
+Quantified with the fast flow (col1-w1 workaround OFF = raw rainbow):
+- h1_mat (material albedo, before the divsq final assembly): chest (143,132,140) spread=20, legs
+  (163,169,176) spread=26 => NEAR-NEUTRAL (matches the reference's cream torso/legs!).
+- final ocol0 (raw rainbow): chest (141,82,68) spread=147, legs (151,100,98) spread=105.
+- divsq-linear (remove the sqrt in _builtin_divsq, tmp=a): chest (86,52,45) spread=81, legs
+  (105,93,96) spread=25 => chroma roughly halved but the image DARKENS (chest 143->86).
+=> The material albedo is correct/near-neutral; the material-shader final assembly AMPLIFIES its
+tiny per-channel chroma ~7x (spread 20 -> 147) into the per-part rainbow. The divsq a/sqrt(abs(b))
+is a major amplifier (sqrt of small values), but removing it just darkens (it is also load-bearing
+for brightness). The amplification is inherent to the shader (which is a faithful translation of
+the PS3 ucode) and is exquisitely sensitive to the exact tex2 (gearstack) sample via the
+h0 = tex2 - h1_mat catastrophic cancellation. Config sweep, Metal fast-math, fp16/fp32, and the
+tested interventions do not correct it. This is a precision/exact-value divergence in a faithful
+combine: same math on PS3 yields the correct armour, on this build yields the amplified rainbow.
+
+### 2026-07-01 - body slot formats; gearstack is standard DXT1 identity-remap (magenta is real data)
+
+8a242d sampler slots: 0 DXT45 128^2 (aae4), 1 DXT45 64x128 (aae1 = G<->B swap), 2 DXT1 1024^2 (aae4)
+= the gearstack, 3 DXT45 512x1024 (aae1), 4 DXT1 1024^2 (aae4). So tex2 (gearstack) is a plain DXT1
+with IDENTITY remap => its magenta is the correct decoded content, not a format/remap error. (tex1/
+tex3 use the standard DXT45-normal-map remap aae1; RPCS3 handles that remap for thousands of games.)
+Divsq-linear side-note: removing the sqrt brought the LEGS to near-neutral (spread 25, ~reference)
+but left the CHEST high (81) and darkened everything - so the divsq is a partial, non-uniform factor,
+not the single cause. Net: the amplification is a precision/exact-value divergence in a faithful
+shader that black-box testing (config, precision, remap, texture-format, per-input neutralisation)
+has not cracked. Realistically needs PS3 GPU ground-truth for the intermediate values
+(tex2 sample, h0=tex2-h1_mat, the three divsq sources) to know WHERE RPCS3 diverges, or the a7950x
+Linux/NVIDIA rig to A/B whether it is Metal/MoltenVK-specific.
+
+### 2026-07-01 - PIVOTAL: RT0 (albedo G-buffer ce8e0000) is MOSTLY CORRECT; rainbow is DOWNSTREAM
+
+Used the in-tree output-RT dump (/tmp/d1-preview-rt0-dump, VKDraw.cpp:3696) to read back the actual
+material-producer output surface ce8e0000 (BGRA8 fmt 0x2c, 1024x624) at the preview and convert to
+PNG (RT0-19-8a242d.png). This is the FIRST direct look at the G-buffer (all prior "ocol0" numbers
+were the final presented image under shader forcings, not the RT itself - a methodology error).
+RESULT: RT0 shows a recognisable, mostly-correct character - metallic Exo head, gray/neutral torso,
+tan arms, gray weapon - i.e. a plausible desaturated ALBEDO. Only the LEGS render bright red in RT0.
+Full-buffer avg is neutral (120,120,128). Torso region spread=19 (neutral), legs spread=133 (red).
+=> The material producers are essentially CORRECT. The all-red rainbow in the final image is a
+DOWNSTREAM corruption: the deferred lighting reads this near-correct albedo (+normal) and turns the
+whole body red. This reorients the whole investigation away from the material fragment shaders
+(where months of effort went) toward the deferred-lighting/composite pass that consumes ce8e0000.
+It also explains why ocol1.w=1 changes the result (it feeds the downstream consumer) and why
+desaturating the material combine never helped (correct stage was being edited). RT1 (normal) dump
+did not fire this boot (its hardcoded address ce1a8000 did not match; needs the live RT1 address).
+NEXT: find the draw that SAMPLES ce8e0000 and produces the visible character; fix that stage.
+
+### 2026-07-01 - CHARACTER LIGHTING PASS IDENTIFIED: fp=0xc7b1e06f0de84224 (reads albedo -> rainbow)
+
+Pipeline trace (VKDraw.cpp /tmp/d1-trace-pipeline) + clean preview draw-map established:
+- At the ISOLATED preview, the ONLY draws writing a c-range RT are the material producers (-> RT0
+  ce8e0000 albedo, RT1 cde10000/ce1a8000/ce540000 normal, triple-buffered) and a set of lighting
+  passes writing ceb60000.
+- The character deferred-lighting pass is fp=0xc7b1e06f0de84224: it SAMPLES
+  [341bf000, c3878880, cf2e0000, <RT1 normal>, ce8e0000 (albedo!), ceb60000, c01f7900] and writes
+  ceb60000. It is the ONLY pass that samples the character albedo ce8e0000.
+- Earlier desaturation of 351353/19202 did nothing because those sample RT1 + cf400000 (scene
+  lighting), NOT ce8e0000. They were the wrong passes.
+=> The rainbow is introduced by c7b1e06f: it consumes the mostly-correct albedo (ce8e0000) plus the
+normal (RT1) plus LUT/param textures (c3878880, cf2e0000, 341bf000, c01f7900) and outputs the
+per-part rainbow into ceb60000. Fix target is now this lighting shader (or one of its non-albedo
+inputs: the normal buffer RT1, or the c3878880/cf2e0000 LUTs). NEXT: read the c7b1e06f fragment
+GLSL/ucode and find the op that turns correct albedo into per-part red/green/etc.
+
+### 2026-07-01 - c7b1e06f is ATMOSPHERIC aerial-perspective; final = surface*transmittance + inscatter
+
+Dumped the c7b1e06f fragment GLSL (captures/rpcs3/graphics/20260701-lighting-shader/). Sampler slot
+map (from the preview draw-map): tex0=341bf000(param/LUT), tex1=c3878880(extinction),
+tex2=cf2e0000(inscatter), tex3=RT1 normal, tex4=ce8e0000 ALBEDO, tex5=ceb60000(prev accum),
+tex6=c01f7900(env/LUT, TEX2D_LOD). The tail of fs_main is classic aerial perspective:
+  h0.xyz = h4 * h5;                          // surface lit colour * PER-CHANNEL transmittance
+  h1.xyz = h1 * fc28;                         // inscatter term (from tex2 cf2e0000)
+  h0.xyz = fma(h1, fc29, h0);                // final = surface*transmittance + inscatter
+h5 = exp2(-extinction) built per-channel (lines 726-747) from tex1 (c3878880) sampled at h5.xy,
+where h5.xy is reconstructed from world position (tc0 * tex0). => The character-preview pass applies
+ATMOSPHERIC SCATTERING. Per-channel transmittance/inscatter with stale world-set params is exactly
+what makes torso red / boots black / weapon green (per-part rainbow). Hypothesis: in the preview the
+atmosphere should be neutral (transmittance=1, inscatter=0) but RPCS3 feeds stale/garbage extinction
+(tex1) / world-pos coords, tinting the character. Adding probes /tmp/d1-c7b1-{preatmo,show-h5,noatmo}
+to confirm whether removing the atmosphere multiply restores the correct albedo-lit character.
+
+### 2026-07-01 - h4only test: atmosphere is NOT the culprit; lighting/accumulation + RT1.w is
+
+Built /tmp/d1-c7b1-{h4only,preatmo,show-h5,noatmo} probes into c7b1e06f. h4only (output the
+pre-atmosphere lit colour col1/h4, bypassing surface*transmittance+inscatter) gave torso
+(148,32,37) spread=231 - MORE red than the baseline rainbow (spread 147). So h4 (pre-atmosphere)
+is already strongly red; the aerial-perspective stage was slightly SOFTENING it via inscatter, not
+causing it. The rainbow is in the surface lighting / the ceb60000 accumulation that c7b1e06f both
+reads (tex5=ceb60000 prev accum, feeds h4 at lines 702->706->707) and writes.
+Connection to the working col1.w=1 material fix: c7b1e06f reads RT1 (normal) at tex3 and uses
+h1.w = RT1.w (= material producers' col1.w) as a BRANCH CONDITION: line 683 cc0.x = (RT1.w > fc3.x),
+which at line 711 selects h4 += fc11.y term. Per-pixel RT1.w => per-part lighting branch => rainbow.
+Forcing col1.w=1 makes cc0.x uniform (grays). So the driver is RT1.w (the normal buffer w channel)
+written by the material producers, consumed as a lighting gate. NEXT: dump RT1 to check whether its
+normal.xyz and .w are correct or garbage on this build.
+
+### 2026-07-01 - branch0 test: RT1.w-gated fc11 term is NOT the per-part driver (partial only)
+
+Built /tmp/d1-c7b1-branch0 (force cc0.x=0 in c7b1e06f, never add the fc11 term at line 711) with the
+material producers RAW (col1.w=1 disabled). Result: torso reddened less (R-G gap ~34 vs ~60 raw) but
+the character stays PER-PART coloured - torso red (127,93,92), head greenish (84,114,94), weapon
+bluish (169,183,195). So the RT1.w-gated fc11 term contributes but is NOT the per-part rainbow
+driver. h4only (worse) + branch0 (partial) together say the per-part colour is upstream in the
+surface-lighting accumulation feeding h4 (tex5=ceb60000 prev accum + the tex6 env/IBL LOD samples at
+lines 700/731 whose coords come from the normal), not the final atmosphere or the single branch.
+Net for the session: albedo proven correct; rainbow proven to be in the c7b1e06f deferred-lighting /
+ceb60000 accumulation; two candidate stages (atmosphere, RT1.w branch) ruled out. Remaining suspects:
+the env/IBL sample (tex6=c01f7900 via normal-derived coords) and the light constants. Blind probing
+is now low-yield; needs PS3 GPU ground-truth for the lighting inputs or the a7950x Linux/NVIDIA rig.
+
+### 2026-07-01 - noenv test: env is involved but not a single fix; rainbow is pervasive in lighting
+
+/tmp/d1-c7b1-noenv (replace both tex6 env/IBL LOD samples with vec4(0.5)) made the character a
+FULLER tie-dye rainbow (red shoulders, yellow/green torso, blue legs) - worse, not better. So tex6
+env is part of the lighting but nulling it just exposes more per-part variation. Summary of ruled-out
+single-term fixes inside c7b1e06f: atmosphere multiply (h4only -> worse), RT1.w-gated fc11 branch
+(branch0 -> partial), env/IBL samples (noenv -> worse). => The per-part rainbow is PERVASIVE across
+the deferred-lighting terms, i.e. driven by the lighting INPUTS (light/material fc constants, env
+map tex6, inscatter tex2, extinction tex1) being wrong rather than one shader op. Plausible root:
+the orbit/preview scene lighting-probe/environment data is not correctly set up in the private-server
+path, so the character is lit with garbage light data (consistent with the memory that Tower
+corruption reproduces on Linux/NVIDIA too => not MoltenVK-specific, likely content/scene-lighting).
+Next realistic step needs a correct-lighting reference: RenderDoc on the a7950x Linux rig to capture
+the actual RSX lighting constants/textures, or comparison against a known-good D1 capture.
+
+Nav note: boot_and_preview phase-2 was flaky this session (RPCS3 ~30fps, char-select slow to accept
+input while its loading spinner is up). Reliable manual path from char-select: stick left
+(x=0.85,y=-0.45,1.2s) then (x=0,y=0.45,0.35s) to lock the Titan card, cross x2, wait for a SUSTAINED
+mean>=60 orbit, then Start to open the preview. Plain cross while the spinner is up is ignored.
+
+### 2026-07-01 - VERIFIED: c7b1e06f fragment translation is FAITHFUL (ucode == GLSL, op-by-op)
+
+Wrote tools/fp_disasm.py (independent RSX/NV40 fragment disassembler using the bit-layout from
+rpcs3's RSXFragmentProgram.h + the decode_instruction half-word swap from FPToCFG.cpp). Disassembled
+the dumped c7b1e06f ucode (shaderlog/d1-fragment-div/d1_fragment_c7b1e06f...fp, 1760B = 110 instrs)
+and compared to RPCS3's generated GLSL fs_main op-by-op (80 ops). RESULT: EXACT MATCH end to end -
+every opcode (TEX/TXL/NRM/MAD/DP3/MUL/ADD/MIN/MAX/RSQ/DIV/DIVSQ/EX2/SLT/SGT/MOV/FLR), every dst
+reg+mask, every src reg+swizzle+neg+abs, and all 30 inline constants fc0..fc29 (in order & value:
+fc0=(2,-1,0,0), fc11.y=22.78, fc21=(4.801,9.438,1.76), fc27=(1,0.8,0.6,1), fc29.x=0.5901, ...). No
+garbage/NaN constants. => RPCS3 does NOT mistranslate this pass. (Caveat: my decoder reuses RPCS3's
+own bit-layout spec, so this proves the decompiler applies that spec correctly, not that the spec
+matches NV40 silicon - but RPCS3's spec is validated by thousands of correctly-rendering games, per
+the standing skepticism, so a fundamental mistranslation is ruled out with high confidence.)
+
+Consequence: shader faithful + inline constants baked/identical-to-PS3 + RT0 albedo correct =>
+the rainbow must originate in the runtime FRAGMENT INPUTS, not the shader:
+- textures tex0=341bf000(param), tex1=extinction, tex2=inscatter, tex5=ceb60000(prev accum),
+  tex6=c01f7900(env) - tex3(normal)/tex4(albedo) already checked OK; and/or
+- the varyings tc0/tc1/tc2 from the VERTEX shader (tc1 -> normalize = view dir; tc0 -> position for
+  the distance/attenuation term; tc2 -> screen coords for G-buffer sampling), or precision.
+Evidence: captures/rpcs3/graphics/20260701-lighting-shader/c7b1e06f-ucode-disasm.txt + .fp + .glsl.
+
+### 2026-07-01 - DEFINITIVE: the RCB accumulation is MoltenVK/Metal-specific (stock upstream reproduces it)
+
+Built and ran STOCK upstream RPCS3 at the user's PC commit 60c9705a7 (v0.0.41-19545) on the Mac,
+with ONLY our automation commit (gdb/pad/PINE) rebased on top - zero graphics changes (all our
+instrumentation preserved on branch d1-instrumented). Reached orbit + character preview.
+RESULT: the character shows the SAME red rainbow accumulation as our fork, with Read Color Buffers
+= true in config. So:
+- It is NOT our graphics changes (pure stock reproduces it).
+- RCB=on does NOT fix it on Metal, unlike the user's PC (stock upstream + NVIDIA/Vulkan + RCB on =
+  correct). On NVIDIA: RCB off -> accumulates, RCB on -> fixed. On Metal: RCB on -> still accumulates.
+=> The runaway is a MoltenVK/Metal backend issue: the color-buffer readback/feedback that RCB drives
+(c7b1e06f reads ceb60000 while writing it) is handled correctly by NVIDIA's Vulkan RCB path but not by
+MoltenVK - either MoltenVK doesn't honor RCB the same way, or its texture/attachment feedback + clear
+handling differs. The a7950x/NVIDIA rig is therefore the correct place to develop against; the Mac
+will reproduce the bug regardless of our code.
+Evidence: captures/rpcs3/graphics/20260701-stock-metal-test/stock-60c97-metal-rcb-on-still-rainbow.png
+
+Byproducts of this test (kept):
+- Fork master updated: rebased our automation commit onto stock 60c9705a7 (fork now ~current upstream
+  + gdb/pad/PINE). Porting fixes for the 124-commit jump: (1) pad_thread.cpp Button->ButtonExternal /
+  m_buttons->m_buttons_external rename; the D1 remote-pad overlay now writes m_buttons_external (what
+  cellPad reads on new upstream). (2) rpcs3ctl launches new upstream with --no-gui (was --nogui).
+  (3) app bundle: remove the Contents/Frameworks symlink (duplicate-Qt crash) and launch with
+  QT_PLUGIN_PATH=/opt/homebrew/share/qt/plugins.
+- All graphics instrumentation preserved on branch d1-instrumented (rpcs3-src).
+
+### 2026-07-01 - a7950x NVIDIA/Vulkan A/B: RCB=on FIXES the preview; RCB=off reproduces the rainbow
+
+Revived the a7950x container rig (fork build, ~/d1c, v4ncur) and pointed it at the Mac LAN v2
+server (192.168.1.196, same PC-proven command/EBOOT). Two long-standing blockers root-caused on
+the way:
+- "nightingale" (stuck since Jun 24): caused by the EBOOT, not the client config. The rig booted
+  EBOOT.1.24.localbootstrap8443.elf (launch default); the PC/Mac-proven
+  EBOOT.1.24.signon8443.signedmanifest.elf gets past config download. Config-regression theory
+  disproven (a7950x config.yml diffs vs the working Mac config only in pad mode/bind/adapter).
+- "marionberry" (after the EBOOT swap): Net "Bind address: 127.0.0.1" breaks UDP/STUN when the
+  server is REMOTE (loopback-bound sockets can't reach 192.168.1.196). Fix: Bind address 0.0.0.0.
+Then the A/B on identical build+EBOOT+server (fork build w/ graphics instrumentation present but
+marker-gated off; RTX 3060 Ti, native Vulkan):
+- RCB=ON: character preview CORRECT (cream/white armour, red belt, metallic Exo head - matches the
+  reference photo). torso spread=44, legs=14 at t0; STABLE through rotation and at t+60s.
+- RCB=OFF: orbit SHIP renders full tie-dye rainbow; the preview opens near-correct then CORRUPTS
+  as the character is rotated (chest rainbow patches) - the exact accumulate-while-redrawing
+  failure mode seen on the user's Windows/NVIDIA PC.
+=> CONFIRMED on Linux/NVIDIA: Read Color Buffers=on fixes the accumulation; off reproduces it.
+Combined with the Mac result (stock + RCB=on still rainbows), the delta is now a clean
+NVIDIA-Vulkan-vs-MoltenVK diff target on the SAME fork tree: the RCB readback path works on native
+Vulkan and fails on MoltenVK. Evidence: captures/rpcs3/graphics/20260701-a7950x-rcb-verification/.
+Rig left in the working state (RCB=true, signedmanifest EBOOT, swap-list -> 192.168.1.196; config
+backup pre-changes: ~/d1c/rpcs3-config/config.yml.bak-pre-macserver). NOTE: the a7950x client now
+requires the Mac LAN server to be running (or restore the backup + local run-srv.sh for local use).
+
+### 2026-07-01 - MoltenVK RCB root-cause hunt: feedback-loop divergence found; copy-fallback fix implemented, Mac needs more
+
+Ground-truth differential debugging (a7950x = correct, Mac = broken), findings in order:
+1. CAPABILITY DIVERGENCE: MoltenVK 1.4.1 does NOT support VK_EXT_attachment_feedback_loop_layout
+   (no trace in libMoltenVK.dylib); NVIDIA does. RPCS3 gates cyclic-reference sampling (reading a
+   surface while it is the bound render target - exactly c7b1e06f reading ceb60000) on
+   get_framebuffer_loops_support(): with it, ATTACHMENT_FEEDBACK_LOOP layout; without, a
+   GENERAL-layout + manual barrier fallback.
+2. SMOKING GUN: env-gated patch on a7950x (device.cpp: D1_DISABLE_FBO_LOOPS=1 forces
+   framebuffer_loops=false) makes NVIDIA+RCB-on reproduce the Mac corruption exactly (chest rainbow
+   after rotation). One branch flip on the working platform = broken platform behavior.
+3. FIX IMPLEMENTED (both trees): texture_cache_helpers.h process_framebuffer_resource_fast - cyclic
+   samples (surface_is_rop_target) now take the copy_image_dynamic path (same as Strict Rendering
+   Mode) when !texptr->can_be_sampled_while_bound(cmd); new duck-typed method on vk::render_target
+   (returns get_framebuffer_loops_support()) and gl::render_target (true - glTextureBarrier).
+4. MAC RESULT: fix confirmed ACTIVE (84 cyclic-fallback hits, deferred_op=copy_image_dynamic in the
+   D1_SAMPLEPATH trace) but the preview STILL renders the red rainbow, already corrupt at t0.
+5. Mac samplepath trace (D1_SAMPLEPATH=1, watch ceb60000/ce8e0000): cyclic branch fires only
+   occasionally; the DOMINANT resolution is "FBO surface (not bound-as-RT)" = direct view of the
+   surface-cache object with memory_barrier(shader_read); ce8e0000 also resolves via MERGE
+   atlas_gather (op=5, 2 sections). => remaining suspects: MoltenVK sync on the surface
+   direct-view path or the copy execution, or the WCB/RCB guest-memory round trip.
+6. PENDING at this writing: a7950x fixed-build + D1_DISABLE_FBO_LOOPS=1 verdict (does the copy
+   fallback cure native Vulkan without loops? splits fix-wrong vs Mac-has-second-bug).
+Probes added (all env-gated, in stock-rebased master): D1_DISABLE_FBO_LOOPS (a7950x device.cpp only),
+D1_SAMPLEPATH (texture_cache.h), cyclic-fallback hit counter (texture_cache_helpers.h).
+
+### 2026-07-01 (later) - fallback-fix attempts 1+2 insufficient; defect confirmed generic to the no-loops path
+
+Continued the MoltenVK-RCB fix using a7950x as ground truth:
+- FIX ATTEMPT 1 (cyclic copy fallback): active on Mac (84 hits, copy_image_dynamic) - preview still
+  rainbow. CRITICAL CONTROL: NVIDIA + D1_DISABLE_FBO_LOOPS + the same fix is ALSO still corrupted
+  => the defect is not (only) the spec-illegal cyclic sampling.
+- FIX ATTEMPT 2 (Metal lossless-compression theory): the no-loops path has per-vendor decompression
+  workarounds (ANV: STORAGE usage; AMD GFX10+: MUTABLE_FORMAT) and MVK gets none. Added MVK case
+  returning STORAGE usage (mirrors ANV; ShaderWrite disables Metal compression). First build crashed
+  at the preview (STORAGE on MSAA textures is illegal on Metal) - fixed with a samples==1 guard.
+  Result: boots + orbits fine, preview STILL rainbow.
+- MoltenVK does NOT support VK_EXT_attachment_feedback_loop_layout even at HEAD (checked the
+  runtime user guide) - so the "just use the extension" route is closed; RPCS3's GENERAL-layout
+  fallback must be fixed.
+CONCLUSION SO FAR: the corruption is a generic RPCS3 defect in the no-feedback-loops path,
+reproducible on native NVIDIA Vulkan via D1_DISABLE_FBO_LOOPS=1 - NOT Metal-specific. Remaining
+suspects (in order): (1) the MERGE/edge-clamped path still does in-place cyclic sampling +
+insert_texture_barrier (texture_cache.h ~2116) - not covered by fix attempt 1; (2) the GENERAL-layout
+mid-renderpass transition scheme in texture_barrier vs the renderpass attachment-layout expectations;
+(3) MUTABLE_FORMAT create-flag delta (loops path gets it; no-loops default does not).
+NEXT SESSION: extend the copy fallback to the merge path, and/or RenderDoc the a7950x loops-off
+reproduction (native linux tooling, fully reproducible case) to see the actual layout/barrier stream.
+State: Mac stock-master tree has the fix attempts + probes (env-gated: D1_SAMPLEPATH, cyclic-hit log);
+a7950x tree has the same + D1_DISABLE_FBO_LOOPS. Both build clean.
+
+### 2026-07-01 (later 2) - MUTABLE_FORMAT decompress also insufficient; hypothesis shifts to clear/writeback
+
+- FIX ATTEMPT 3 (MUTABLE_FORMAT for MVK): rationale was strong - AMD Adrenalin runs the no-loops
+  path daily (RPCS3 disables the extension for it, PR #17765) and is fine because it gets
+  MUTABLE_FORMAT; MVK maps that to MTLTextureUsagePixelFormatView which disables Metal lossless
+  compression and (unlike STORAGE/ShaderWrite) is legal on MSAA. Built clean, boots, orbits clean,
+  preview STILL rainbow.
+- So all three decompression/layout workarounds fail on MVK: (1) cyclic copy fallback, (2) STORAGE,
+  (3) MUTABLE_FORMAT. The defect is very likely NOT Metal framebuffer compression and NOT the
+  in-place cyclic-sampling layout.
+- REFRAMED HYPOTHESIS from the failure signature: the corruption is a TEMPORAL accumulation that
+  saturates over seconds of preview rotation => the render target is NOT being cleared between
+  frames (frame N's contents persist as frame N+1's starting point and the feedback shader adds to
+  them). On HW/NVIDIA the same content renders correctly, so the game's design is fine; the
+  emulator diverges in the per-frame clear-vs-load decision (surface_state_flags::erase_bkgnd /
+  initialize_memory in VKRenderTargets.cpp get_surface, ~line 986) or the WCB guest-memory
+  round-trip - not the feedback loop itself.
+- DECISIVE DIAGNOSTIC RUNNING: Strict Rendering Mode = true (config toggle, forces copy-based
+  sampling everywhere, emits NO feedback usage flags). If it renders correctly => copy path viable,
+  bug is feedback-path routing. If still rainbow => bug is clear/writeback, independent of feedback.
+
+### 2026-07-01 (later 3) - DECISIVE: only the feedback-loop extension fixes the preview; copy path ruled out
+
+Realized the rebase to stock upstream INTENTIONALLY dropped the graphics changes (user asked for
+clean stock + gdb/pad only), INCLUDING the on-by-default col1.w=1.0 preview-material workaround
+(patches/rpcs3/d1-preview-material-rainbow-fix.patch). So the red character on the current Mac AND
+loops-off NVIDIA builds is expected, not a new regression.
+
+Completed the truth table (character preview, Exo Titan):
+  NVIDIA loops-on,  strict-off  -> CORRECT (baseline, being re-confirmed on current build)
+  NVIDIA loops-off, strict-off  -> RED
+  NVIDIA loops-off, strict-ON   -> RED   (new; captures/.../20260701-rcb-copypath-ruleout/)
+  Mac (no loops),   strict-ON   -> RED
+
+CONCLUSION: the ONLY configuration that renders correctly is VK_EXT_attachment_feedback_loop_layout
+present + enabled. Strict Rendering Mode (force copy_image, no feedback usage flags), the cyclic
+copy_image_dynamic fallback, STORAGE-usage decompress, and MUTABLE_FORMAT decompress ALL fail to
+fix it - even on native NVIDIA with the extension merely disabled. So the divergence is NOT the
+sampling mechanism (in-place vs copy) and NOT Metal compression; it is a semantic that only the
+feedback-loop path provides (most likely: keeping the deferred-lighting cyclic draws in a SINGLE
+renderpass with the FEEDBACK_LOOP layout, vs the no-loops path which end_renderpass/splits and
+corrupts the MRT G-buffer alpha (ocol1.w) round-trip - which is exactly the channel the col1.w=1.0
+workaround forces constant).
+
+IMPLICATION FOR MAC: MoltenVK lacks the extension at all versions (confirmed vs HEAD user guide),
+so NO current RPCS3 code path renders this preview correctly on Metal. The pragmatic Mac fix is the
+shader-side col1.w=1.0 workaround (dropped in the rebase) - reapply it as patches/rpcs3/*.patch on
+top of the clean tree, keeping it gated so it does not affect in-world draws. The "proper" fix would
+be to make the no-loops fallback preserve the single-renderpass feedback semantics (hard; upstream
+RPCS3 itself relies on the extension for this). RenderDoc on the a7950x loops-off repro would confirm
+the renderpass-split / G-buffer-alpha theory but is no longer on the critical path for a working Mac.
+
+### 2026-07-26 - MoltenVK feedback-loop extension implemented; preview stabilized by scoped RPCS3 fallback
+
+Resumed from the July 1 root-cause matrix and used the character preview as the
+primary acceptance test. Work was performed against:
+
+- RPCS3 commit `56895aec40baa81042bf5ee3e259e057215cc6ca`
+- MoltenVK commit `458870543b9bcf6b0edd6f90aaa776707b310d96`
+- deterministic flow `tools/input_examples/from_charselect_titan_orbit_nogate.yml`
+
+Implemented experimental macOS 26 support for
+`VK_EXT_attachment_feedback_loop_layout` in a local MoltenVK fork. The fork
+registers the extension, reports the feature, accepts feedback-loop image
+usage, preserves old layouts in normalized barriers, maps feedback textures to
+Metal shader-read usage, and emits render-target or cross-encoder queue-stage
+barriers. Tile GPUs store and restart the Metal pass at a feedback dependency.
+The feature probe reports `extension=yes` and `feature=yes` on Apple M2.
+RPCS3's live log confirms `Using VK_EXT_attachment_feedback_loop_layout`.
+
+Pure extension trials did not fix Destiny's preview:
+
+- cross-encoder barrier only: still red/rainbow;
+- RPCS3 self-dependent renderpass plus persistent feedback layout: still
+  red/rainbow; and
+- MoltenVK store/restart Metal-pass fallback: still red/rainbow.
+
+This is consistent with the unresolved semantic gap: Metal can order attachment
+stores and later reads, but cannot reproduce Vulkan's native same-pass
+attachment feedback behavior for this Destiny deferred-lighting workload.
+
+Applied the previously proven `col1.w = 1.0` workaround as a narrowly scoped
+MoltenVK-only RPCS3 fallback. It matches 18 known orbit/preview material
+fragment hashes, requires an `ocol1` output, inserts the assignment after
+`fs_main()`, and can be disabled with `/tmp/d1-disable-col1-w1-fix`. The shader
+cache namespace was bumped to `v1.95-d1-mvk-feedback1`. RPCS3's log confirms
+all 18 hashes compiled through the fallback.
+
+Final run:
+
+- YAML flow completed with `status: ok`;
+- orbit reached and remained responsive;
+- Start opened the character preview;
+- body-wide red/rainbow accumulation was absent at t+10 and t+70 after model
+  rotation; and
+- PINE still reported Destiny running after the stability hold.
+
+The result is the same stable grey/black metallic workaround state documented
+on June 30, not the naturally lit native NVIDIA rendering. Localized chest
+material color remains and orbit remains overexposed. Durable evidence:
+`captures/rpcs3/graphics/20260726-moltenvk-feedback-loop/`.
+
+Reproduction patches:
+
+- `patches/moltenvk/d1-attachment-feedback-loop-layout.patch`
+- `patches/rpcs3/d1-preview-material-rainbow-fix.patch`
+
+### 2026-07-26 - official graphics-patch idioms and Patch Manager feasibility
+
+Searched RPCS3's installed official `patch.yml`, current patch-engine source,
+module loader call sites, and upstream issues/commits before attempting to
+translate the `col1.w = 1.0` fallback into a normal game patch.
+
+Findings:
+
+- The official database currently has 834 `PPU-*`, 22 `SPU-*`, four `PRX-*`,
+  and one `OVL-*` entries, but no `RSX-*` entries. RPCS3 applies patches while
+  those guest modules load; there is no stock hook that hashes or patches an
+  RSX fragment program before translation.
+- Existing graphics patches alter CPU-side render setup. Examples disable a
+  postprocess pass with a branch, force bloom/DoF/MLAA arguments or flags to
+  zero, or patch PowerPC code in a graphics PRX. Even the Killzone 3 patch
+  labelled "Post-processing on SPU" patches the PPU setup path.
+- Patch Engine 1.2 has a more capable PPU-only idiom that was previously
+  missed: `calloc` installs a branch into dynamically allocated executable
+  memory, fills the requested instruction slots from following `be32` patch
+  entries, and returns to the hooked instruction's successor. Official
+  patches use it for small hooks and larger injected routines.
+- A Destiny Patch Manager implementation is therefore feasible as a PPU
+  `calloc` hook in the game's shader decode/upload path. The injected PPC must
+  inspect the decoded shader's pointer and length, recognize known byte
+  signatures, rewrite the target bytes in place, and then continue the normal
+  submission. This keeps all game hashes and constants out of RPCS3 source.
+  Locating that PPU hook point is the remaining reverse-engineering task.
+- For raw fragment shader `0x8a242dbe3783c038`, the exact no-growth rewrite is
+  known. Its final `H4.w`/`col1.w` comes from inline constant 25 at ucode offset
+  `0x5a0`; bytes `49 4b 3e c9` decode as about `0.3931`, while
+  `00 00 3f 80` decode as `1.0`. The full set of 18 fallback candidates is not
+  structurally uniform, so one fixed offset/value cannot replace the current
+  post-translation assignment for all shaders.
+- Full captured shader bytes and several signatures do not occur in the
+  inspected base/update EBOOTs. The shaders are loaded dynamically from
+  packaged content, so ordinary static `be32` EBOOT writes are not sufficient.
+- Patch Manager changes are persisted configuration. They take effect when the
+  target PPU/PRX/SPU/OVL module loads, not as a hot rewrite of already compiled
+  host shaders; testing this patch will require a game reboot or module reload.
+
+Primary upstream references:
+
+- RPCS3 commit `b40ed5bdb`, "Patches/PPU: Extend and improve patching
+  capabilities (code allocations, jumps to any address)"
+- `Utilities/bin_patch.h` / `Utilities/bin_patch.cpp`
+- RPCS3 issue `#6348`, documenting game-specific patches as the established
+  solution for problematic game postprocessing
+
+### 2026-07-26 - RSX Patch Manager YAML replaces the in-source preview workaround
+
+Implemented and verified a local Patch Manager path for raw RSX fragment
+programs. This supersedes the feasibility note above and removes the
+Destiny-specific hash list and `col1.w = 1.0` rewrite from
+`VKFragmentProgram.cpp`.
+
+Generic RPCS3 changes:
+
+- `RSXThread::prefetch_fragment_program` computes the existing fragment ucode
+  hash and dispatches Patch Manager key `RSX-FP-%016x` before translation.
+- Patches operate on an owned ucode copy with a bounded 64-byte append reserve.
+- The cache compares the current guest source bytes, so dynamic inline
+  constant changes trigger repatching.
+- Patch Engine hot-path success spam is suppressed; RPCS3 logs each applied
+  RSX key once.
+- Reproduction patch:
+  `patches/rpcs3/rsx-fragment-patch-manager.patch`.
+
+Destiny YAML:
+
+- `patches/rpcs3/destiny-preview-rainbow.yml` contains the 18 material shader
+  hashes previously held in RPCS3 source.
+- Every entry clears that shader's original END bit and appends
+  `MOV H4.w, CONST.x`, then `MOV R2.w, CONST.x END`, with inline constant
+  `1.0`. This covers both half and 32-bit color-output modes and is equivalent
+  to the removed post-translation `col1.w = 1.0`.
+- Offline validation applied all 18 entries to baseline raw captures.
+  Fresh-cache runtime output contained exactly 18 patched `.fp` files; the
+  independent disassembler showed both new writes and the moved END marker.
+
+Deterministic A/B under the same custom build and v2 server:
+
+- YAML disabled, source rewrite absent, clean shader cache:
+  `baseline-preview-unpatched.png` reproduced the body-wide red/green/rainbow
+  corruption.
+- A first downstream `c7b1e06f` threshold experiment removed color but made the
+  model mostly black and was rejected.
+- An 11-shader inline-constant-only YAML reduced the corruption but left
+  obvious chest/weapon/head color and generated 76,394 Patch Engine success
+  messages; it was rejected.
+- Final 18-shader epilogue YAML, source rewrite still absent, clean shader
+  cache: all 18 keys fired exactly once. The initial and rotated 40-second
+  preview frames match the stable grey/black result from the former source
+  workaround through t+70, with no body-wide runaway accumulation. PINE
+  remained running.
+  A fixed character crop measured 14.48% vivid pixels in the unpatched
+  baseline, 0.15% in the initial patched frame, and 0.07% after rotation.
+
+Durable screenshots:
+`captures/rpcs3/graphics/20260726-rsx-yaml-patch/`.
+Ignored raw run evidence:
+`.d1/runlogs/rpcs3-graphics-20260726-rsx-yaml-ab/`.

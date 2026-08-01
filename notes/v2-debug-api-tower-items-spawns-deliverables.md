@@ -858,8 +858,53 @@ Two live checks bracket the result:
   `.d1/runlogs/v2-debug-live-20260620-lastdestination-moonprojection/orbit-after-moon-projection.png`
   shows the Moon orbit backdrop.
 
-Non-Moon destination backgrounds remain unverified until equivalent coherent
-selected-inventory/progression snapshots are identified.
+Reef Director availability is live-bracketed separately from orbit-background
+presentation. The visible quest-row probes remain negative, but bit-level
+bisection isolates old diagnostic entry `57`, actual source slot `62`, in
+selected-character child `0xeb4b8439/0x200000000ef35ec8`. On the 20,416-byte
+layout it starts at body bit `0x1c18b` (byte `0x3831`, mask `0x10`) and changes
+from `3` to `7`. Mode `reef_tower_selected_entry_57` retains the historical
+name and changes only that bit on the Tower fixture, live-exposing selectable
+Venus and Reef. Mode
+`reef_20260731_revert_selected_entry_57` reverts only that bit on the complete
+Reef fixture and removes Venus/Reef while leaving the rest of the snapshot
+intact. The 20,338-byte Venus/2026-07-30 layout shifts the same sequence 78
+bytes earlier, to bit `0x1bf1b`; static alignment reads value `7` there. The
+historically named `reef_20260730_preunlock` fixture is live Reef-positive, not
+a negative control. A Reef orbit-background repaint still has not been
+claimed. See `captures/rpcs3/destinations/20260731-reef-unlock/`.
+
+The true source-slot-zero anchors are 15 bits before the existing code anchors:
+long-layout bit `0x1c0d1` and short-layout bit `0x1be61`. Thus historical debug
+entry `N` maps to source slot `N+5`. The layout contains exactly `2048` source
+slots and active mapping row `0x80a5f249` consumes `1628`. Mars uses old entry
+`65`, actual source slot `70`, at body bit `0x1c1a3` / byte `0x3834` mask
+`0x10`. Mode `reef_tower_selected_entry_65` changes only `3 -> 7` there and
+exposes a selectable Meridian Bay; the inverse removes Mars. Source slot `70`
+maps to public flag `0xc08af40b` and runtime ID `0x00b9`, consumed by the
+active Director compound-expression table.
+
+The existing broad modes retain their old diagnostic indexing. The all-668
+mode changes actual slots `5..672`. The original Dreadnaught mode named entry
+`879` changed actual slot `884`, not the statically joined requirement slot
+`879`, so that old negative was withdrawn. The corrected mode now targets
+source slot `879` through old diagnostic entry `874`, body bit `0x1cb1e`; a
+live 23,905-byte Tower projection still showed only Earth+Tower. Slot `879` is
+therefore insufficient by itself. The corrected Taken King campaign-set mode
+has now also been live-tested with all known direct-requirement source slots
+`469,470,871..880=7`; it loaded normally but still showed only Earth+Tower.
+The known direct simple gates are insufficient together. The
+old-anchor all-2048 mode also overwrites five fields after the real array; its
+intro-cinematic/Urchin result is invalid, not merely inconclusive.
+
+Ghidra confirms a multi-layer renderer. `InitializeDirectorNodeModelCont`
+resolves each static node, checks its simple requirement rows, builds children
+through postfix compound unlock expressions, and sets hidden bit `0x8000`
+when no child survives. `RefreshDirectorMapModel` also consults an optional
+six-short array, but live PINE reads found it empty in both baseline and
+Mars-visible Directors; it is not the authoritative top-level destination
+list. Crucible Activity nodes `0x005f..0x007c` have no simple requirement rows,
+so their remaining compound/other materialization path is unresolved.
 
 Focused verification:
 
@@ -1058,6 +1103,70 @@ as not applicable. The visual-correlation deliverable is also closed as a
 negative/not-applicable result for the current artifact set: the recording
 needed to perform it does not exist locally, and the LOG is too coarse to serve
 as a substitute.
+
+## Armor Stat-Roll State (2026-07-28)
+
+Armor Intellect/Discipline/Strength and perk selection are controlled by
+per-instance state in the 155-byte `0x0eb6ac38` runtime item row. They are not
+fixed solely by the armor name, and they are not represented as literal stat
+numbers in the currently decoded prefix. Static item/talent definitions still
+constrain the available nodes and supply values such as `+5` or `+6`.
+
+The decisive source is the selected-character inventory snapshot at frame 152
+of `captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl`.
+Unmodified RPCS3 renders:
+
+- `Gwalior Type 3` helmet, key `0x60000019d616da15`, kind `0x8158`:
+  `31 Defense`, `Strength +5`, and `Increased melee attack speed`.
+- `Gwalior Type 0` chest, key `0x60000019d616e836`, kind `0x8150`:
+  `30 Defense`, `Discipline +6`, and `Carry more ammo for Pulse Rifles`.
+- `Agema Type 0` legs, key `0x60000019d5b179f9`, kind `0x8149`:
+  `31 Defense`, `Discipline +6`.
+
+Controlled clean-login mutations of the chest row establish:
+
+- Copying the helmet's unresolved tail from body offset `0x38` onward leaves
+  the item named `Gwalior Type 0`, but renders `31 Defense`, `Strength +6`,
+  and `Increased melee attack speed`. The instance row therefore chooses the
+  roll/nodes, while the chest definition supplies the chest-specific `+6`
+  magnitude.
+- Copying only the helmet bytes at `0x3c..0x40` renders `31 Defense`,
+  `Strength +6`, and `Increased grenade throw distance`. This five-byte area
+  participates in defense, stat-node, and perk-node state, but the exact
+  defense subfield is not yet isolated.
+- On this chest definition, changing body byte `0x40` from `0x40` to `0x80`
+  alone changes `Discipline +6` to `Strength +6`; Defense and the Pulse Rifle
+  perk stay unchanged. Byte `0x40` is therefore an active talent/stat-node
+  selector, not the literal stat amount.
+- Changing byte `0x40` alone from `0x40` to `0x20` removes the stat line while
+  leaving `30 Defense` and the Pulse Rifle perk. The selector values are
+  definition-relative; do not label `0x20` as universal Intellect without an
+  armor definition whose talent grid actually accepts that node.
+- Changing byte `0x3e` from `0x80` to `0x01` leaves `30 Defense` and
+  `Discipline +6` but removes the visible secondary-perk line. This byte
+  participates in perk-node activation/selection.
+
+Durable screenshots are under
+`captures/rpcs3/armor-stat-rolls/20260728-green-capture/`. The earlier
+Gatewatch control remains under `captures/rpcs3/armor-stat-rolls/20260728/`,
+but its statless duplicate rows are no longer the strongest evidence.
+
+The schema decoder still consumes only the first `0x1be` bits of the runtime
+row and leaves `0x31a` trailing bits unresolved. The confirmed roll selectors
+are in that unresolved tail. The server database still has no first-class
+armor-roll model and the normal projector does not derive this state from
+`item_plugs`; current DB-backed row rewriting preserves or inherits captured
+tail state rather than intentionally generating a roll.
+
+For targeted RE only, the World's Grave fixture loader supports:
+
+```text
+D1_DEBUG_MOON_WORLDS_GRAVE_ITEM_PATCHES='<runtime-key>@<byte-offset>=<hex-bytes>[;...]'
+```
+
+This overlay is scoped to
+`moon-worldsgrave-selected-character-inventory`, rejects missing keys and
+out-of-range writes, and is not a production armor-roll representation.
 
 ## Documentation And Check-Off Policy
 

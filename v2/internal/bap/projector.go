@@ -18,83 +18,86 @@ import (
 )
 
 const (
-	defaultAccountParentKey                      = 0x4000000007bad13f
-	runtimeItemChildToken                        = BAP7BTokenRuntimeItem
-	accountSummaryChildToken                     = BAP7BTokenAccountContainer
-	selectedCharacterSummaryChildToken           = BAP7BTokenSelectedActivity
-	itemRowBodyLen                               = 155
-	itemKindBitOffset                            = 217
-	itemKindBitWidth                             = 16
-	itemReferenceKindBeforeKey                   = 17
-	DefaultCharacterInventoryFixtureName         = "tower-solo-gold-character-select-inventory"
-	defaultCharacterInventoryFixtureSource       = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	defaultCharacterInventoryFixtureFrame        = 152
-	BootstrapResourceFixtureName                 = "tower-solo-gold-bootstrap-resource"
-	bootstrapResourceFixtureSource               = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	bootstrapResourceFixtureFrame                = 118
-	ResourceFixtureTowerSolo02BEFirst            = "tower-solo-gold-generated-0x02be-first-resource"
-	ResourceFixtureTowerSoloAckGateOne           = "tower-solo-gold-generated-ack-gate-resource-1"
-	ResourceFixtureTowerSoloAckGateTwo           = "tower-solo-gold-generated-ack-gate-resource-2"
-	ResourceFixtureTowerSolo02BEDeferredOne      = "tower-solo-gold-generated-0x02be-deferred-resource-1"
-	ResourceFixtureTowerSolo02BEDeferredTwo      = "tower-solo-gold-generated-0x02be-deferred-resource-2"
-	ResourceFixtureTowerSolo0068Director         = "tower-solo-gold-generated-0x0068-director-resource"
-	ResourceFixtureTowerSoloPostDirectorOne      = "tower-solo-gold-post-director-0x02be-resource-1"
-	ResourceFixtureTowerSoloPostDirectorTwo      = "tower-solo-gold-post-director-0x02be-resource-2"
-	ResourceFixtureTowerSoloActivityPrepOne      = "tower-solo-gold-activity-prep-resource-1"
-	ResourceFixtureTowerSoloActivityPrepTwo      = "tower-solo-gold-activity-prep-resource-2"
-	ResourceFixtureTowerSoloActivityPrepThree    = "tower-solo-gold-activity-prep-resource-3"
-	ResourceFixtureTowerSoloActivityPrepFour     = "tower-solo-gold-activity-prep-resource-4"
-	ResourceFixtureMoonUnlockedInventory         = "moon-unlocked-selected-character-inventory"
-	ResourceFixtureVenusMissionInventory         = "venus-20260728-selected-character-inventory"
-	ResourceFixtureVenusMission02BEFirst         = "venus-20260728-generated-0x02be-first-resource"
-	ResourceFixtureVenusMissionAckGateOne        = "venus-20260728-generated-ack-gate-resource-1"
-	ResourceFixtureVenusMissionAckGateTwo        = "venus-20260728-generated-ack-gate-resource-2"
-	ResourceFixtureVenusMission02BEDeferredOne   = "venus-20260728-generated-0x02be-deferred-resource-1"
-	ResourceFixtureVenusMission02BEDeferredTwo   = "venus-20260728-generated-0x02be-deferred-resource-2"
-	ResourceFixtureVenusMission0068Director      = "venus-20260728-generated-0x0068-director-resource"
-	ResourceFixtureVenusMissionPostDirectorOne   = "venus-20260728-post-director-resource-1"
-	ResourceFixtureVenusMissionPostDirectorTwo   = "venus-20260728-post-director-resource-2"
-	ResourceFixtureVenusMissionActivityPrepOne   = "venus-20260728-activity-prep-resource-1"
-	ResourceFixtureVenusMissionActivityPrepTwo   = "venus-20260728-activity-prep-resource-2"
-	ResourceFixtureVenusMissionActivityPrepThree = "venus-20260728-activity-prep-resource-3"
-	ResourceFixtureVenusMissionActivityPrepFour  = "venus-20260728-activity-prep-resource-4"
-	ResourceFixtureMoonUnlockedAckGateOne        = "moon-unlocked-generated-ack-gate-resource-1"
-	ResourceFixtureMoonUnlockedAckGateTwo        = "moon-unlocked-generated-ack-gate-resource-2"
-	ResourceFixtureMoonUnlocked02BEDeferredOne   = "moon-unlocked-generated-0x02be-deferred-resource-1"
-	ResourceFixtureMoonUnlocked02BEDeferredTwo   = "moon-unlocked-generated-0x02be-deferred-resource-2"
-	ResourceFixtureMoonUnlocked0068Director      = "moon-unlocked-generated-0x0068-director-resource"
-	ResourceFixtureMoonUnlockedPre2ASelected     = "moon-unlocked-pre-0x2a-selected-resource"
-	ResourceFixtureMoonUnlockedPost2ACompact     = "moon-unlocked-post-0x2a-compact-resource"
-	ResourceFixtureMoonUnlockedPost2ASelected    = "moon-unlocked-post-0x2a-selected-resource"
-	ResourceFixtureMoonUnlockedActivityPrepOne   = "moon-unlocked-activity-prep-resource-1"
-	ResourceFixtureMoonUnlockedActivityPrepTwo   = "moon-unlocked-activity-prep-resource-2"
-	ResourceFixtureMoonUnlockedActivityPrepThree = "moon-unlocked-activity-prep-resource-3"
-	ResourceFixtureMoonUnlockedActivityPrepFour  = "moon-unlocked-activity-prep-resource-4"
-	ResourceFixtureMoonWorldsGraveInventory      = "moon-worldsgrave-selected-character-inventory"
-	ResourceFixtureReefUnlockedInventory         = "reef-20260731-selected-character-inventory"
-	ResourceFixtureReefPreUnlockInventory        = "reef-20260730-pre-unlock-selected-character-inventory"
-	ResourceFixtureCreateInitialLoadout          = "create-warlock-0x01f5-initial-loadout"
-	ResourceFixtureCreate02BEFirst               = "create-warlock-0x02be-first-resource"
-	ResourceFixtureCreate0069                    = "create-warlock-0x0069-resource"
-	ResourceFixtureCreate0068                    = "create-warlock-0x0068-resource"
-	ResourceFixtureCreate02BESecond              = "create-warlock-0x02be-second-resource"
-	ResourceFixtureCreateAckGateOne              = "create-warlock-ack-gate-resource-1"
-	ResourceFixtureCreateAckGateTwo              = "create-warlock-ack-gate-resource-2"
-	fallbackCharacterInventoryFixtureName        = "hardware-20260609-character-select-inventory"
-	fallbackCharacterInventoryFixtureSource      = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
-	fallbackCharacterInventoryFixtureFrame       = 153
-	moonUnlockedInventoryFixtureSource           = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
-	moonUnlockedInventoryFixtureFrame            = 153
-	moonWorldsGraveInventoryFixtureSource        = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
-	moonWorldsGraveInventoryFixtureFrame         = 152
-	venusMissionInventoryFixtureSource           = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
-	venusMissionInventoryFixtureFrame            = 603
-	reefUnlockedInventoryFixtureSource           = "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
-	reefUnlockedInventoryFixtureFrame            = 152
-	reefPreUnlockInventoryFixtureSource          = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
-	reefPreUnlockInventoryFixtureFrame           = 10848
-	createCharacterFixtureSource                 = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
-	capturedCreateCharacterKey                   = 0x200000000ef38648
+	defaultAccountParentKey                       = 0x4000000007bad13f
+	runtimeItemChildToken                         = BAP7BTokenRuntimeItem
+	accountSummaryChildToken                      = BAP7BTokenAccountContainer
+	selectedCharacterSummaryChildToken            = BAP7BTokenSelectedActivity
+	itemRowBodyLen                                = 155
+	itemKindBitOffset                             = 217
+	itemKindBitWidth                              = 16
+	itemReferenceKindBeforeKey                    = 17
+	DefaultCharacterInventoryFixtureName          = "tower-solo-gold-character-select-inventory"
+	defaultCharacterInventoryFixtureSource        = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	defaultCharacterInventoryFixtureFrame         = 152
+	BootstrapResourceFixtureName                  = "tower-solo-gold-bootstrap-resource"
+	bootstrapResourceFixtureSource                = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	bootstrapResourceFixtureFrame                 = 118
+	ResourceFixtureTowerSolo02BEFirst             = "tower-solo-gold-generated-0x02be-first-resource"
+	ResourceFixtureTowerSoloAckGateOne            = "tower-solo-gold-generated-ack-gate-resource-1"
+	ResourceFixtureTowerSoloAckGateTwo            = "tower-solo-gold-generated-ack-gate-resource-2"
+	ResourceFixtureTowerSolo02BEDeferredOne       = "tower-solo-gold-generated-0x02be-deferred-resource-1"
+	ResourceFixtureTowerSolo02BEDeferredTwo       = "tower-solo-gold-generated-0x02be-deferred-resource-2"
+	ResourceFixtureTowerSolo0068Director          = "tower-solo-gold-generated-0x0068-director-resource"
+	ResourceFixtureTowerSoloPostDirectorOne       = "tower-solo-gold-post-director-0x02be-resource-1"
+	ResourceFixtureTowerSoloPostDirectorTwo       = "tower-solo-gold-post-director-0x02be-resource-2"
+	ResourceFixtureTowerSoloActivityPrepOne       = "tower-solo-gold-activity-prep-resource-1"
+	ResourceFixtureTowerSoloActivityPrepTwo       = "tower-solo-gold-activity-prep-resource-2"
+	ResourceFixtureTowerSoloActivityPrepThree     = "tower-solo-gold-activity-prep-resource-3"
+	ResourceFixtureTowerSoloActivityPrepFour      = "tower-solo-gold-activity-prep-resource-4"
+	ResourceFixtureMoonUnlockedInventory          = "moon-unlocked-selected-character-inventory"
+	ResourceFixtureVenusMissionInventory          = "venus-20260728-selected-character-inventory"
+	ResourceFixtureVenusMission02BEFirst          = "venus-20260728-generated-0x02be-first-resource"
+	ResourceFixtureVenusMissionAckGateOne         = "venus-20260728-generated-ack-gate-resource-1"
+	ResourceFixtureVenusMissionAckGateTwo         = "venus-20260728-generated-ack-gate-resource-2"
+	ResourceFixtureVenusMission02BEDeferredOne    = "venus-20260728-generated-0x02be-deferred-resource-1"
+	ResourceFixtureVenusMission02BEDeferredTwo    = "venus-20260728-generated-0x02be-deferred-resource-2"
+	ResourceFixtureVenusMission0068Director       = "venus-20260728-generated-0x0068-director-resource"
+	ResourceFixtureVenusMissionPostDirectorOne    = "venus-20260728-post-director-resource-1"
+	ResourceFixtureVenusMissionPostDirectorTwo    = "venus-20260728-post-director-resource-2"
+	ResourceFixtureVenusMissionActivityPrepOne    = "venus-20260728-activity-prep-resource-1"
+	ResourceFixtureVenusMissionActivityPrepTwo    = "venus-20260728-activity-prep-resource-2"
+	ResourceFixtureVenusMissionActivityPrepThree  = "venus-20260728-activity-prep-resource-3"
+	ResourceFixtureVenusMissionActivityPrepFour   = "venus-20260728-activity-prep-resource-4"
+	ResourceFixtureVenusMissionLatePeerStateOne   = "venus-20260728-late-peer-state-resource-1"
+	ResourceFixtureVenusMissionLatePeerStateTwo   = "venus-20260728-late-peer-state-resource-2"
+	ResourceFixtureVenusMissionLatePeerStateThree = "venus-20260728-late-peer-state-resource-3"
+	ResourceFixtureMoonUnlockedAckGateOne         = "moon-unlocked-generated-ack-gate-resource-1"
+	ResourceFixtureMoonUnlockedAckGateTwo         = "moon-unlocked-generated-ack-gate-resource-2"
+	ResourceFixtureMoonUnlocked02BEDeferredOne    = "moon-unlocked-generated-0x02be-deferred-resource-1"
+	ResourceFixtureMoonUnlocked02BEDeferredTwo    = "moon-unlocked-generated-0x02be-deferred-resource-2"
+	ResourceFixtureMoonUnlocked0068Director       = "moon-unlocked-generated-0x0068-director-resource"
+	ResourceFixtureMoonUnlockedPre2ASelected      = "moon-unlocked-pre-0x2a-selected-resource"
+	ResourceFixtureMoonUnlockedPost2ACompact      = "moon-unlocked-post-0x2a-compact-resource"
+	ResourceFixtureMoonUnlockedPost2ASelected     = "moon-unlocked-post-0x2a-selected-resource"
+	ResourceFixtureMoonUnlockedActivityPrepOne    = "moon-unlocked-activity-prep-resource-1"
+	ResourceFixtureMoonUnlockedActivityPrepTwo    = "moon-unlocked-activity-prep-resource-2"
+	ResourceFixtureMoonUnlockedActivityPrepThree  = "moon-unlocked-activity-prep-resource-3"
+	ResourceFixtureMoonUnlockedActivityPrepFour   = "moon-unlocked-activity-prep-resource-4"
+	ResourceFixtureMoonWorldsGraveInventory       = "moon-worldsgrave-selected-character-inventory"
+	ResourceFixtureReefUnlockedInventory          = "reef-20260731-selected-character-inventory"
+	ResourceFixtureReefPreUnlockInventory         = "reef-20260730-pre-unlock-selected-character-inventory"
+	ResourceFixtureCreateInitialLoadout           = "create-warlock-0x01f5-initial-loadout"
+	ResourceFixtureCreate02BEFirst                = "create-warlock-0x02be-first-resource"
+	ResourceFixtureCreate0069                     = "create-warlock-0x0069-resource"
+	ResourceFixtureCreate0068                     = "create-warlock-0x0068-resource"
+	ResourceFixtureCreate02BESecond               = "create-warlock-0x02be-second-resource"
+	ResourceFixtureCreateAckGateOne               = "create-warlock-ack-gate-resource-1"
+	ResourceFixtureCreateAckGateTwo               = "create-warlock-ack-gate-resource-2"
+	fallbackCharacterInventoryFixtureName         = "hardware-20260609-character-select-inventory"
+	fallbackCharacterInventoryFixtureSource       = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
+	fallbackCharacterInventoryFixtureFrame        = 153
+	moonUnlockedInventoryFixtureSource            = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
+	moonUnlockedInventoryFixtureFrame             = 153
+	moonWorldsGraveInventoryFixtureSource         = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
+	moonWorldsGraveInventoryFixtureFrame          = 152
+	venusMissionInventoryFixtureSource            = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+	venusMissionInventoryFixtureFrame             = 603
+	reefUnlockedInventoryFixtureSource            = "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
+	reefUnlockedInventoryFixtureFrame             = 152
+	reefPreUnlockInventoryFixtureSource           = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
+	reefPreUnlockInventoryFixtureFrame            = 10848
+	createCharacterFixtureSource                  = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
+	capturedCreateCharacterKey                    = 0x200000000ef38648
 )
 
 type ProjectionOptions struct {
@@ -374,6 +377,21 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		name:       ResourceFixtureVenusMissionActivityPrepFour,
 		sourcePath: venusMissionInventoryFixtureSource,
 		frameOrder: 13846,
+	},
+	ResourceFixtureVenusMissionLatePeerStateOne: {
+		name:       ResourceFixtureVenusMissionLatePeerStateOne,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 14086,
+	},
+	ResourceFixtureVenusMissionLatePeerStateTwo: {
+		name:       ResourceFixtureVenusMissionLatePeerStateTwo,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 14090,
+	},
+	ResourceFixtureVenusMissionLatePeerStateThree: {
+		name:       ResourceFixtureVenusMissionLatePeerStateThree,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 14091,
 	},
 	ResourceFixtureMoonUnlockedAckGateOne: {
 		name:       ResourceFixtureMoonUnlockedAckGateOne,

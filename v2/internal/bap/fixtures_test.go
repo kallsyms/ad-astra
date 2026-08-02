@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
@@ -30,6 +32,18 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasPrefix(name, "venus-eye-20260730-") {
+			if def.source != venusEyeMissionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, venusEyeMissionFixtureSource)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "tower-20260529-mission-host-") {
+			if def.source != towerMissionHostFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, towerMissionHostFixtureSource)
+			}
+			continue
+		}
 		assertGoldSource(name, def.source)
 	}
 	for _, def := range generatedResponseFixtureDefs {
@@ -39,7 +53,7 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
-		if name == DirectorFixtureWorldMissionSubtype4 {
+		if name == DirectorFixtureWorldMissionSubtype4 || name == DirectorFixtureVenusPeerReservationStatus {
 			if def.source != venusMissionFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, venusMissionFixtureSource)
 			}
@@ -96,11 +110,15 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 	found := make(map[SelectedAccountKind]int)
 	for name, def := range selectedAccountFixtureDefs {
-		if strings.HasPrefix(name, "venus-20260728-") {
+		if strings.HasPrefix(name, "venus-20260728-") || strings.HasPrefix(name, "venus-eye-20260730-") {
 			continue
 		}
-		if def.source != towerSoloGoldFixtureSource {
-			t.Fatalf("%s source = %q, want %q", name, def.source, towerSoloGoldFixtureSource)
+		wantSource := towerSoloGoldFixtureSource
+		if strings.HasPrefix(name, "tower-20260529-") {
+			wantSource = towerMissionHostFixtureSource
+		}
+		if def.source != wantSource {
+			t.Fatalf("%s source = %q, want %q", name, def.source, wantSource)
 		}
 		fixture, ok, err := LoadSelectedAccountBurstFixture(name)
 		if err != nil {
@@ -211,6 +229,126 @@ func TestLoadVenusMissionSelectedAccountFixtures(t *testing.T) {
 			kinds:      []SelectedAccountKind{0x05, 0x01, 0x02, 0x0b, 0x01, 0x02, 0x12},
 			lens:       []int{6736, 342, 5, 26, 342, 5, 62},
 		},
+		{
+			name:       SAFixtureVenusMissionMembership6,
+			frameOrder: 13935,
+			context:    27,
+			kind:       SAMembershipAcknowledgement,
+			kinds:      []SelectedAccountKind{0x05},
+			lens:       []int{6},
+		},
+		{
+			name:       SAFixtureVenusMissionWorldHandoff,
+			frameOrder: 13963,
+			context:    31,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x0b, 0x01, 0x02, 0x05, 0x0b},
+			lens:       []int{116, 342, 5, 5856, 1886},
+		},
+		{
+			name:       SAFixtureVenusMissionHandoffMember7,
+			frameOrder: 14013,
+			context:    32,
+			kind:       SAMembershipAcknowledgement,
+			kinds:      []SelectedAccountKind{0x01, 0x02},
+			lens:       []int{342, 5},
+		},
+		{
+			name:       SAFixtureVenusMissionHandoffKind06,
+			frameOrder: 14019,
+			context:    34,
+			kind:       SAKind06,
+			kinds:      []SelectedAccountKind{0x05},
+			lens:       []int{101},
+		},
+		{
+			name:       SAFixtureVenusMissionPeerPrep,
+			frameOrder: 14094,
+			context:    40,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x0b, 0x01, 0x02},
+			lens:       []int{1769, 342, 5},
+		},
+		{
+			name:       SAFixtureVenusMissionPostPeerAuth,
+			frameOrder: 14107,
+			context:    42,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x0b, 0x01, 0x02},
+			lens:       []int{38, 342, 5},
+		},
+		{
+			name:       SAFixtureVenusEyePrimaryAuthority23,
+			frameOrder: 31132,
+			context:    120,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x05, 0x0b, 0x01, 0x02},
+			lens:       []int{22, 1779, 342, 5},
+		},
+		{
+			name:       SAFixtureVenusEyeWorldAuthority23,
+			frameOrder: 31117,
+			context:    89,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x05, 0x0b, 0x01, 0x02},
+			lens:       []int{45, 39, 195, 5},
+		},
+		{
+			name:       SAFixtureVenusMissionHostSetup,
+			frameOrder: 14192,
+			context:    3,
+			kind:       SAJoinRequest,
+			kinds:      []SelectedAccountKind{0x04, 0x05, 0x00, 0x0b, 0x01, 0x02, 0x05},
+			lens:       []int{398, 43, 1536, 7297, 195, 5, 339},
+		},
+		{
+			name:       SAFixtureVenusMissionHostState,
+			frameOrder: 14209,
+			context:    6,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x05},
+			lens:       []int{1245},
+		},
+		{
+			name:       SAFixtureVenusMissionHostAuthorize,
+			frameOrder: 14215,
+			context:    8,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x0b, 0x01, 0x02},
+			lens:       []int{216, 195, 5},
+		},
+		{
+			name:       SAFixtureVenusMissionHostMember3,
+			frameOrder: 14224,
+			context:    9,
+			kind:       SAMembershipAcknowledgement,
+			kinds:      []SelectedAccountKind{0x0b, 0x01, 0x02},
+			lens:       []int{116, 195, 5},
+		},
+		{
+			name:       SAFixtureVenusMissionHostMember4,
+			frameOrder: 14232,
+			context:    10,
+			kind:       SAMembershipAcknowledgement,
+			kinds:      []SelectedAccountKind{0x0b},
+			lens:       []int{19},
+		},
+		{
+			name:       SAFixtureVenusMissionHostStateSync,
+			frameOrder: 14262,
+			context:    12,
+			kind:       SelectedAccountKind(0x20),
+			kinds:      []SelectedAccountKind{0x05},
+			lens:       []int{6},
+		},
+		{
+			name:       SAFixtureVenusMissionHostLocalFinish,
+			frameOrder: 25735,
+			context:    312,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x05, 0x0b, 0x2a, 0x01, 0x02},
+			lens:       []int{63, 1701, 2, 302, 5},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -242,6 +380,833 @@ func TestVenusMissionUsesRPCS3CompatibleSharedJoinSetup(t *testing.T) {
 	req := SelectedAccountRequest{Kind: SAJoinRequest}
 	if got := selectedAccountVenusFixtureNameForRequest(req, 1); got != SAFixtureTowerSoloSetup {
 		t.Fatalf("Venus join fixture = %q, want shared RPCS3-compatible %q", got, SAFixtureTowerSoloSetup)
+	}
+}
+
+func TestVenusMissionSuppressesTowerRefreshInspirationsResponse(t *testing.T) {
+	req := SelectedAccountRequest{Kind: SARefreshInspirations}
+	names, overridden := selectedAccountVenusFixtureNamesOverride(req, 1)
+	if !overridden || len(names) != 0 {
+		t.Fatalf("Venus refresh override = names %#v overridden %v, want explicit silence", names, overridden)
+	}
+
+	req.Kind = SAJoinRequest
+	names, overridden = selectedAccountVenusFixtureNamesOverride(req, 1)
+	if !overridden || !sameStrings(names, []string{SAFixtureTowerSoloSetup}) {
+		t.Fatalf("Venus join override = names %#v overridden %v", names, overridden)
+	}
+
+	for _, tc := range []struct {
+		kind    SelectedAccountKind
+		ordinal int
+		trailer uint32
+	}{
+		{kind: SAMembershipAcknowledgement, ordinal: 3, trailer: 5},
+		{kind: SASendClientHeartbeat, ordinal: 4},
+	} {
+		req = SelectedAccountRequest{Kind: tc.kind}
+		binary.BigEndian.PutUint32(req.Trailer[:], tc.trailer)
+		names, overridden = selectedAccountVenusFixtureNamesOverride(req, tc.ordinal)
+		if !overridden || len(names) != 0 {
+			t.Fatalf("Venus capture-silent kind %#x ordinal %d = names %#v overridden %v",
+				tc.kind, tc.ordinal, names, overridden)
+		}
+	}
+}
+
+func TestVenusMissionLateCompactAuthRemainsSilent(t *testing.T) {
+	req := SelectedAccountRequest{
+		Kind:    SAClientAuthoritativeDataUpdate,
+		Body:    []byte{0x00, 0x00, 0x00},
+		Trailer: [4]byte{0x00, 0xee, 0x00, 0x00},
+	}
+	names, overridden := selectedAccountVenusFixtureNamesOverride(req, 10)
+	if !overridden || len(names) != 0 {
+		t.Fatalf("late compact Venus auth override = names %#v overridden %v", names, overridden)
+	}
+}
+
+func TestVenusMissionWorldHandoffUsesBodyShapeNotOrdinal(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		ordinal int
+		body    []byte
+	}{
+		{name: "hardware-c2", ordinal: 9, body: append(make([]byte, 4), append([]byte{0xc2}, make([]byte, 125)...)...)},
+		{name: "rpcs3-b1", ordinal: 10, body: append(make([]byte, 4), append([]byte{0xb1}, make([]byte, 116)...)...)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: tc.body}
+			names, overridden := selectedAccountVenusFixtureNamesOverride(req, tc.ordinal)
+			if !overridden || !sameStrings(names, []string{SAFixtureVenusMissionWorldHandoff}) {
+				t.Fatalf("handoff override = names %#v overridden %v", names, overridden)
+			}
+		})
+	}
+}
+
+func TestLoadVenusWorldSelectedAccountFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		kind       SelectedAccountKind
+		kinds      []SelectedAccountKind
+		lens       []int
+	}{
+		{
+			name:       SAFixtureVenusWorldSetup,
+			frameOrder: 13939,
+			context:    3,
+			kind:       SAJoinRequest,
+			kinds:      []SelectedAccountKind{0x04, 0x05, 0x00, 0x0b, 0x01, 0x02, 0x05},
+			lens:       []int{398, 43, 1536, 7297, 195, 5, 339},
+		},
+		{
+			name:       SAFixtureVenusWorldInit,
+			frameOrder: 13960,
+			context:    10,
+			kind:       SAClientAuthoritativeDataUpdate,
+			kinds:      []SelectedAccountKind{0x05, 0x0b, 0x01, 0x02, 0x05},
+			lens:       []int{6, 117, 195, 5, 29108},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture, ok, err := LoadSelectedAccountBurstFixture(tc.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("fixture not loaded")
+			}
+			if fixture.CapturedFrameOrder != tc.frameOrder || fixture.RequestContext != tc.context || fixture.RequestKind != tc.kind {
+				t.Fatalf("fixture metadata = %+v", fixture)
+			}
+			if len(fixture.Responses) != len(tc.kinds) {
+				t.Fatalf("response count = %d, want %d", len(fixture.Responses), len(tc.kinds))
+			}
+			for i := range tc.kinds {
+				if fixture.Responses[i].RowKind != tc.kinds[i] || len(fixture.Responses[i].Body) != tc.lens[i] {
+					t.Fatalf("response %d = kind %#x len %d", i, fixture.Responses[i].RowKind, len(fixture.Responses[i].Body))
+				}
+			}
+		})
+	}
+}
+
+func TestVenusWorldResponseBatchPlanPreservesCapturedWaves(t *testing.T) {
+	for _, tc := range []struct {
+		fixture string
+		want    []selectedAccountResponseBatchPlan
+	}{
+		{
+			fixture: SAFixtureVenusMissionWorldHandoff,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3},
+				{start: 3, end: 5, delayBefore: 97 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHandoffMember7,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 2, delayBefore: 78 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHandoffKind06,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 502 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusWorldSetup,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 4},
+				{start: 4, end: 7, delayBefore: 301 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusWorldInit,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 4},
+				{start: 4, end: 5, delayBefore: 94 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionPeerPrep,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 137 * time.Millisecond},
+				{start: 1, end: 3, delayBefore: 297 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostSetup,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 4},
+				{start: 4, end: 7, delayBefore: 296 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionPostPeerAuth,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3, delayBefore: 250 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusWorldPostPeerAuth,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3, delayBefore: 250 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusEyePrimaryAuthority23,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 109 * time.Millisecond},
+				{start: 1, end: 2, delayBefore: 94 * time.Millisecond},
+				{start: 2, end: 4, delayBefore: 296 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusEyeWorldAuthority23,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 4, delayBefore: 405 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostState,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 185 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostAuthorize,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3, delayBefore: 94 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostMember3,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3, delayBefore: 83 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostMember4,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 487 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureVenusMissionHostStateSync,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1, delayBefore: 28 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureTowerMissionHostLocalState,
+			want:    []selectedAccountResponseBatchPlan{{start: 0, end: 3}},
+		},
+		{
+			fixture: SAFixtureTowerMissionHostLocalAuth,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 3},
+				{start: 3, end: 4, delayBefore: 100 * time.Millisecond},
+			},
+		},
+		{
+			fixture: SAFixtureTowerMissionHostLocalHB,
+			want: []selectedAccountResponseBatchPlan{
+				{start: 0, end: 1},
+				{start: 1, end: 3, delayBefore: 166 * time.Millisecond},
+			},
+		},
+	} {
+		t.Run(tc.fixture, func(t *testing.T) {
+			fixture, ok, err := LoadSelectedAccountBurstFixture(tc.fixture)
+			if err != nil || !ok {
+				t.Fatalf("load fixture: ok=%v err=%v", ok, err)
+			}
+			got, ok := venusWorldResponseBatchPlan([]string{tc.fixture}, fixture.Responses)
+			if !ok {
+				t.Fatal("fixture did not select a captured response-wave plan")
+			}
+			if len(got) != len(tc.want) {
+				t.Fatalf("plan length = %d, want %d", len(got), len(tc.want))
+			}
+			for i := range got {
+				if got[i] != tc.want[i] {
+					t.Fatalf("plan[%d] = %+v, want %+v", i, got[i], tc.want[i])
+				}
+			}
+		})
+	}
+}
+
+func TestVenusWorldSelectedAccountOverrideIsPhaseIsolated(t *testing.T) {
+	names, overridden := selectedAccountVenusWorldFixtureNamesOverride(SelectedAccountRequest{Kind: SAJoinRequest}, 1, nil)
+	if !overridden || !sameStrings(names, []string{SAFixtureVenusWorldSetup}) {
+		t.Fatalf("world setup override = names %#v overridden %v", names, overridden)
+	}
+	worldInit, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldInit)
+	if err != nil || !ok {
+		t.Fatalf("load world init fixture: ok=%v err=%v", ok, err)
+	}
+	worldInitRequest, err := ParseSelectedAccountRequest(worldInit.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names, overridden = selectedAccountVenusWorldFixtureNamesOverride(worldInitRequest, 3, worldInitRequest.Marshal())
+	if !overridden || !sameStrings(names, []string{SAFixtureVenusWorldInit}) {
+		t.Fatalf("world init override = names %#v overridden %v body_len=%d body_prefix=%x", names, overridden, len(worldInitRequest.Body), worldInitRequest.Body[:min(4, len(worldInitRequest.Body))])
+	}
+	worldAuth5, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldAuthUpdate5)
+	if err != nil || !ok {
+		t.Fatalf("load world auth-update-5 fixture: ok=%v err=%v", ok, err)
+	}
+	worldAuth5Request, err := ParseSelectedAccountRequest(worldAuth5.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names, overridden = selectedAccountVenusWorldFixtureNamesOverride(worldAuth5Request, 4, worldAuth5Request.Marshal())
+	if !overridden || !sameStrings(names, []string{SAFixtureVenusWorldAuthUpdate5}) {
+		t.Fatalf("world auth-update-5 override = names %#v overridden %v", names, overridden)
+	}
+	wrongAuth := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: []byte{0xee, 0, 0}}
+	names, overridden = selectedAccountVenusWorldFixtureNamesOverride(wrongAuth, 4, wrongAuth.Marshal())
+	if !overridden || len(names) != 0 {
+		t.Fatalf("wrong-shaped world auth update = names %#v overridden %v, want explicit silence", names, overridden)
+	}
+	names, overridden = selectedAccountVenusWorldFixtureNamesOverride(SelectedAccountRequest{Kind: SASendClientHeartbeat}, 1, nil)
+	if !overridden || len(names) != 0 {
+		t.Fatalf("unmapped world request = names %#v overridden %v, want explicit silence", names, overridden)
+	}
+
+	for _, tc := range []struct {
+		ordinal int
+		trailer uint32
+		want    string
+	}{
+		{ordinal: 2, trailer: 3, want: SAFixtureVenusWorldMembership2},
+		{ordinal: 6, trailer: 7, want: SAFixtureVenusWorldMembership3},
+		{ordinal: 8, trailer: 9, want: SAFixtureVenusWorldMembership4},
+		{ordinal: 9, trailer: 10, want: SAFixtureVenusWorldMembership5},
+	} {
+		req := SelectedAccountRequest{Kind: SAMembershipAcknowledgement}
+		binary.BigEndian.PutUint32(req.Trailer[:], tc.trailer)
+		names, overridden = selectedAccountVenusWorldFixtureNamesOverride(req, tc.ordinal, req.Marshal())
+		if !overridden || !sameStrings(names, []string{tc.want}) {
+			t.Fatalf("world membership trailer %d = names %#v overridden %v", tc.trailer, names, overridden)
+		}
+	}
+	req := SelectedAccountRequest{Kind: SAMembershipAcknowledgement}
+	binary.BigEndian.PutUint32(req.Trailer[:], 4)
+	names, overridden = selectedAccountVenusWorldFixtureNamesOverride(req, 3, req.Marshal())
+	if !overridden || len(names) != 0 {
+		t.Fatalf("silent world membership trailer 4 = names %#v overridden %v", names, overridden)
+	}
+}
+
+func TestVenusWorldKind06OverrideUsesRequestSignature(t *testing.T) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldKind06_19)
+	if err != nil || !ok {
+		t.Fatalf("load Venus world kind-06 fixture: ok=%v err=%v", ok, err)
+	}
+	req, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The matching live request used trailer 0x300 and arrived at ordinal 20;
+	// the hardware request used 0x380 and happened to be the 19th kind-06 row.
+	binary.BigEndian.PutUint32(req.Trailer[:], 0x300)
+	names, overridden := selectedAccountVenusWorldFixtureNamesOverride(req, 20, req.Marshal())
+	if !overridden || !sameStrings(names, []string{SAFixtureVenusWorldKind06_19}) {
+		t.Fatalf("world kind-06 signature override = names %#v overridden %v", names, overridden)
+	}
+}
+
+func TestVenusWorldUnmatchedLateKind06RemainsSilent(t *testing.T) {
+	req := NewSelectedAccountRequest([8]byte{}, SAKind06, make([]byte, 20), [4]byte{0, 0, 11, 0})
+	names, overridden := selectedAccountVenusWorldFixtureNamesOverride(req, 35, req.Marshal())
+	if !overridden || len(names) != 0 {
+		t.Fatalf("unmatched late Venus kind-06 override = names %#v overridden %v, want explicit silence", names, overridden)
+	}
+}
+
+func TestVenusMissionHostMembershipUsesEpochTrailer(t *testing.T) {
+	for _, tc := range []struct {
+		ordinal int
+		trailer uint32
+		want    string
+	}{
+		{ordinal: 1, trailer: 2},
+		{ordinal: 2, trailer: 3, want: SAFixtureVenusMissionHostMember3},
+		{ordinal: 7, trailer: 4, want: SAFixtureVenusMissionHostMember4},
+	} {
+		req := SelectedAccountRequest{Kind: SAMembershipAcknowledgement}
+		binary.BigEndian.PutUint32(req.Trailer[:], tc.trailer)
+		names, overridden := selectedAccountVenusMissionHostFixtureNamesOverride(req, tc.ordinal)
+		if !overridden {
+			t.Fatalf("mission-host membership trailer %d was not phase-isolated", tc.trailer)
+		}
+		if tc.want == "" && len(names) != 0 {
+			t.Fatalf("mission-host membership trailer %d = names %#v, want explicit silence", tc.trailer, names)
+		}
+		if tc.want != "" && !sameStrings(names, []string{tc.want}) {
+			t.Fatalf("mission-host membership trailer %d = names %#v, want %q", tc.trailer, names, tc.want)
+		}
+	}
+}
+
+func TestVenusMissionHostAuthoritativeUsesBodyShape(t *testing.T) {
+	for _, tc := range []struct {
+		bodyLen int
+		ordinal int
+		want    string
+	}{
+		{bodyLen: 377, ordinal: 1, want: SAFixtureVenusMissionHostState},
+		{bodyLen: 100, ordinal: 2, want: SAFixtureVenusMissionHostAuthorize},
+		{bodyLen: 163, ordinal: 1},
+		{bodyLen: 10, ordinal: 2},
+		{bodyLen: 13, ordinal: 3, want: SAFixtureTowerMissionHostLocalAuth},
+		{bodyLen: 3, ordinal: 3},
+		{bodyLen: 171, ordinal: 1},
+	} {
+		req := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: make([]byte, tc.bodyLen)}
+		names, overridden := selectedAccountVenusMissionHostFixtureNamesOverride(req, tc.ordinal)
+		if !overridden {
+			t.Fatalf("mission-host body len %d was not phase-isolated", tc.bodyLen)
+		}
+		if tc.want == "" && len(names) != 0 {
+			t.Fatalf("mission-host body len %d = names %#v, want explicit silence", tc.bodyLen, names)
+		}
+		if tc.want != "" && !sameStrings(names, []string{tc.want}) {
+			t.Fatalf("mission-host body len %d = names %#v, want %q", tc.bodyLen, names, tc.want)
+		}
+	}
+}
+
+func TestVenusMissionHostLocalHeartbeatUsesTowerBodyFamily(t *testing.T) {
+	req := SelectedAccountRequest{Kind: SASendClientHeartbeat, Body: make([]byte, 1311)}
+	for _, tc := range []struct {
+		ordinal int
+		want    string
+	}{
+		{ordinal: 1, want: SAFixtureTowerMissionHostLocalState},
+		{ordinal: 2, want: SAFixtureTowerMissionHostLocalHB},
+	} {
+		names, overridden := selectedAccountVenusMissionHostFixtureNamesOverride(req, tc.ordinal)
+		if !overridden {
+			t.Fatalf("local mission-host heartbeat %d = overridden %v names %#v", tc.ordinal, overridden, names)
+		}
+		if tc.want == "" && len(names) != 0 {
+			t.Fatalf("local mission-host heartbeat %d = names %#v, want explicit silence", tc.ordinal, names)
+		}
+		if tc.want != "" && !sameStrings(names, []string{tc.want}) {
+			t.Fatalf("local mission-host heartbeat %d = names %#v, want %q", tc.ordinal, names, tc.want)
+		}
+	}
+
+	tail := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: make([]byte, 3)}
+	names, overridden := selectedAccountVenusMissionHostFixtureNamesOverride(tail, 3)
+	if !overridden || len(names) != 0 {
+		t.Fatalf("post-heartbeat three-byte tail = overridden %v names %#v, want silence", overridden, names)
+	}
+}
+
+func TestVenusMissionHostMergedRetryRefreshRemainsSilent(t *testing.T) {
+	req := SelectedAccountRequest{Kind: SARefreshInspirations, Body: make([]byte, 4)}
+	names, overridden := selectedAccountVenusMissionHostFixtureNamesOverride(req, 1)
+	if !overridden || len(names) != 0 {
+		t.Fatalf("merged retry refresh = overridden %v names %#v", overridden, names)
+	}
+}
+
+func TestTowerMissionHostLocalFixturesAndRequestMirrorProjection(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		wantKinds  []SelectedAccountKind
+		wantBodies []int
+	}{
+		{SAFixtureTowerMissionHostLocalState, []SelectedAccountKind{0x05, 0x01, 0x02}, []int{538, 302, 5}},
+		{SAFixtureTowerMissionHostLocalAuth, []SelectedAccountKind{0x0b, 0x01, 0x02, 0x00}, []int{26, 302, 5, 1536}},
+		{SAFixtureTowerMissionHostLocalHB, []SelectedAccountKind{0x0b, 0x01, 0x02}, []int{1691, 302, 5}},
+	} {
+		fixture, ok, err := LoadSelectedAccountBurstFixture(tc.name)
+		if err != nil || !ok {
+			t.Fatalf("load %s: ok=%v err=%v", tc.name, ok, err)
+		}
+		if fixture.SourcePath != towerMissionHostFixtureSource || len(fixture.Responses) != len(tc.wantKinds) {
+			t.Fatalf("%s source/responses = %q/%d", tc.name, fixture.SourcePath, len(fixture.Responses))
+		}
+		for i := range tc.wantKinds {
+			if fixture.Responses[i].RowKind != tc.wantKinds[i] || len(fixture.Responses[i].Body) != tc.wantBodies[i] {
+				t.Fatalf("%s response[%d] = kind %#x body %d", tc.name, i, fixture.Responses[i].RowKind, len(fixture.Responses[i].Body))
+			}
+		}
+	}
+
+	authFixture, _, _ := LoadSelectedAccountBurstFixture(SAFixtureTowerMissionHostLocalAuth)
+	live10 := NewSelectedAccountRequest([8]byte{}, SAClientAuthoritativeDataUpdate,
+		[]byte{0, 0, 0, 0, 0xc4, 0, 3, 0xc4, 0xdd, 0xa8}, [4]byte{0xb7, 0x1c, 0xa0, 0})
+	stateFixture, _, _ := LoadSelectedAccountBurstFixture(SAFixtureTowerMissionHostLocalState)
+	rewrittenState, ok := rewriteSelectedAccountMissionHostStateAuthority10Mirror(stateFixture.Responses, live10)
+	if !ok || !bitRangeEqual(rewrittenState[0].Body, 4249, live10.Body[6:], len(live10.Body[6:])*8) ||
+		!bitRangeEqual(rewrittenState[0].Body, 4281, live10.Trailer[:], 23) {
+		t.Fatal("10-byte local authority tail was not projected into the state row")
+	}
+	live171 := NewSelectedAccountRequest([8]byte{}, SAClientAuthoritativeDataUpdate, make([]byte, 171), [4]byte{})
+	mergedMirror := []byte{0x03, 0xc4, 0xdd, 0xa8, 0xb7, 0x1c, 0xa0}
+	writeBits(live171.Body, 1140, mergedMirror, 55)
+	rewrittenMergedState, ok := rewriteSelectedAccountMissionHostStateAuthority171Mirror(stateFixture.Responses, live171)
+	if !ok || !bitRangeEqual(rewrittenMergedState[0].Body, 4249, mergedMirror, 55) {
+		t.Fatal("171-byte merged local authority mirror was not projected into the state row")
+	}
+	rewrittenMergedAuth, ok := rewriteSelectedAccountMissionHostAuthority171Mirror(authFixture.Responses, live171)
+	if !ok || !bitRangeEqual(rewrittenMergedAuth[0].Body, 72, []byte{0xc4, 0x00, 0x03, 0xc4, 0xdd, 0xa8}, 48) ||
+		!bitRangeEqual(rewrittenMergedAuth[0].Body, 120, []byte{0xb7, 0x1c, 0xa0, 0x00}, 32) {
+		t.Fatal("171-byte merged local authority mirror was not projected into the membership row")
+	}
+	rewrittenAuth, ok := rewriteSelectedAccountMissionHostAuthority10Mirror(authFixture.Responses, live10)
+	if !ok || !bitRangeEqual(rewrittenAuth[0].Body, 72, live10.Body[4:], len(live10.Body[4:])*8) ||
+		!bitRangeEqual(rewrittenAuth[0].Body, 120, live10.Trailer[:], len(live10.Trailer)*8) {
+		t.Fatal("10-byte local authority mirror was not projected")
+	}
+
+	heartbeatFixture, _, _ := LoadSelectedAccountBurstFixture(SAFixtureTowerMissionHostLocalHB)
+	live13 := NewSelectedAccountRequest([8]byte{}, SAClientAuthoritativeDataUpdate,
+		[]byte{0, 0, 0, 0, 0xa8, 2, 0, 0, 0, 1, 0, 0, 0}, [4]byte{0, 0xa4, 5, 0x60})
+	rewrittenHB, ok := rewriteSelectedAccountMissionHostAuthority13Mirror(heartbeatFixture.Responses, live13)
+	if !ok || !bitRangeEqual(rewrittenHB[0].Body, 72, live13.Body[4:], len(live13.Body[4:])*8) ||
+		!bitRangeEqual(rewrittenHB[0].Body, 144, live13.Trailer[:], len(live13.Trailer)*8) {
+		t.Fatal("13-byte local authority mirror was not projected")
+	}
+}
+
+func TestVenusWorldResponsesRewriteLinkedActivityToken(t *testing.T) {
+	linkedActivity, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		t.Fatalf("load linked Venus activity setup: ok=%v err=%v", ok, err)
+	}
+	world, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Venus world setup: ok=%v err=%v", ok, err)
+	}
+	liveRequest, err := ParseSelectedAccountRequest(world.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveRequest.ServiceToken = [8]byte{0, 0, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff}
+	liveBody, err := ParseSelectedAccountSetup03Body(liveRequest.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveBody.AccountIdentityAt10 = [8]byte{}
+	liveBody.UnkBodyE0 = [8]byte{0, 0x18}
+	liveRequest.Body = liveBody.Marshal()
+	livePayload := liveRequest.Marshal()
+	projectedPayload, ok := projectVenusWorldRoutedJoin(world.CapturedRequestPayload, livePayload)
+	if !ok {
+		t.Fatal("Venus world live join projection failed")
+	}
+	projectedRequest, projectedBody, err := ParseSelectedAccountSetup03Request(projectedPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if projectedRequest.ServiceToken != liveRequest.ServiceToken {
+		t.Fatalf("projected service token = %x, want live %x", projectedRequest.ServiceToken, liveRequest.ServiceToken)
+	}
+	if projectedBody.AccountIdentityAt10 != liveBody.AccountIdentityAt10 || projectedBody.UnkBodyE0 != liveBody.UnkBodyE0 {
+		t.Fatalf("projected account/MAC identity = %x/%x, want live %x/%x",
+			projectedBody.AccountIdentityAt10, projectedBody.UnkBodyE0,
+			liveBody.AccountIdentityAt10, liveBody.UnkBodyE0)
+	}
+	responses := world.ResponsesForLiveRequest(projectedPayload)
+	for i := range responses {
+		responses[i] = rewriteSelectedAccountResponseWithSetup(responses[i], world.CapturedRequestPayload, projectedPayload)
+	}
+	linkedLiveToken := [8]byte{0, 0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66}
+	responses = rewriteVenusWorldLinkedActivityToken(responses, linkedLiveToken)
+	if len(responses) != len(world.Responses) {
+		t.Fatalf("response count = %d, want %d", len(responses), len(world.Responses))
+	}
+	for i, response := range responses {
+		if bytes.Contains(response.Body, linkedActivity.CapturedToken[:]) {
+			t.Fatalf("response %d retains linked activity token %x", i, linkedActivity.CapturedToken)
+		}
+	}
+	foundLinkedLiveToken := false
+	for _, response := range responses {
+		foundLinkedLiveToken = foundLinkedLiveToken || bytes.Contains(response.Body, linkedLiveToken[:])
+	}
+	if !foundLinkedLiveToken {
+		t.Fatalf("world responses do not retain the first activity token %x", linkedLiveToken)
+	}
+}
+
+func TestVenusWorldMembershipProjectsLiveClientPeerRecord(t *testing.T) {
+	auth, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldAuthUpdate1)
+	if err != nil || !ok {
+		t.Fatalf("load Venus world authoritative update: ok=%v err=%v", ok, err)
+	}
+	capturedRecord, ok := selectedAccountPeerRecord(auth.CapturedRequestPayload)
+	if !ok {
+		t.Fatal("captured Venus world authoritative update has no unique peer record")
+	}
+	if got := capturedRecord[8:14]; !bytes.Equal(got, []byte{0xc0, 0xa8, 0x01, 0xc3, 0x02, 0x0c}) {
+		t.Fatalf("captured private endpoint = %x", got)
+	}
+
+	membership, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldMembership2)
+	if err != nil || !ok || len(membership.Responses) == 0 {
+		t.Fatalf("load Venus world membership: ok=%v responses=%d err=%v", ok, len(membership.Responses), err)
+	}
+	originalRecord, ok := selectedAccountPeerRecord(membership.Responses[0].Body)
+	if !ok {
+		t.Fatal("captured Venus membership response has no unique peer record")
+	}
+
+	liveRecord := append([]byte(nil), capturedRecord...)
+	copy(liveRecord[0:8], []byte{0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17})
+	copy(liveRecord[8:14], []byte{0xc0, 0xa8, 0x01, 0xc4, 0x03, 0x0c})
+	copy(liveRecord[26:32], []byte{0x7f, 0x00, 0x00, 0x01, 0x02, 0x0c})
+	copy(liveRecord[44:60], []byte{0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f})
+
+	session := &Session{}
+	authRequest := append([]byte(nil), auth.CapturedRequestPayload...)
+	authSpan := selectedAccountPeerRecordSpans(authRequest)[0]
+	writeBits(authRequest, authSpan.startBit, liveRecord, selectedAccountPeerRecordLen*8)
+	session.noteSelectedAccountClientPeerRecord(authRequest)
+	rewritten := session.rewriteSelectedAccountResponsesWithClientPeerRecord(membership.Responses)
+	gotRecord, ok := selectedAccountPeerRecord(rewritten[0].Body)
+	if !ok {
+		t.Fatal("rewritten Venus membership response has no unique peer record")
+	}
+	if !bytes.Equal(gotRecord[0:32], liveRecord[0:32]) || !bytes.Equal(gotRecord[44:60], liveRecord[44:60]) {
+		t.Fatalf("rewritten peer transport identity = %x", gotRecord)
+	}
+	if !bytes.Equal(gotRecord[32:44], originalRecord[32:44]) {
+		t.Fatalf("membership-owned record span changed: got %x want %x", gotRecord[32:44], originalRecord[32:44])
+	}
+}
+
+func TestVenusPeerReservationProjectsOnlyLiveEndpoints(t *testing.T) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionPeerPrep)
+	if err != nil || !ok || len(fixture.Responses) == 0 {
+		t.Fatalf("load Venus peer reservation: ok=%v responses=%d err=%v", ok, len(fixture.Responses), err)
+	}
+	original, ok := selectedAccountPeerRecord(fixture.Responses[0].Body)
+	if !ok {
+		t.Fatal("captured Venus peer reservation has no unique peer record")
+	}
+	live := append([]byte(nil), original...)
+	copy(live[0:8], []byte{0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17})
+	copy(live[8:14], []byte{0x7f, 0x00, 0x00, 0x01, 0x03, 0x0c})
+	copy(live[26:32], []byte{0x7f, 0x00, 0x00, 0x01, 0x04, 0x0c})
+	copy(live[44:60], []byte{0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f})
+
+	rewritten, changed := rewriteSelectedAccountResponsePeerRecordEndpoints(fixture.Responses[0], live)
+	if !changed {
+		t.Fatal("Venus peer-reservation endpoint projection did not find a peer record")
+	}
+	got, ok := selectedAccountPeerRecord(rewritten.Body)
+	if !ok {
+		t.Fatal("rewritten Venus peer reservation has no unique peer record")
+	}
+	if !bytes.Equal(got[8:14], live[8:14]) || !bytes.Equal(got[26:32], live[26:32]) {
+		t.Fatalf("rewritten peer endpoints = private %x public %x", got[8:14], got[26:32])
+	}
+	if !bytes.Equal(got[0:8], original[0:8]) || !bytes.Equal(got[14:26], original[14:26]) ||
+		!bytes.Equal(got[32:60], original[32:60]) {
+		t.Fatal("peer-reservation endpoint projection changed captured identity/security fields")
+	}
+}
+
+func TestVenusMissionHostProjectsWorldClientPeerRecord(t *testing.T) {
+	worldAuth, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldAuthUpdate1)
+	if err != nil || !ok {
+		t.Fatalf("load Venus world authoritative update: ok=%v err=%v", ok, err)
+	}
+	capturedRecord, ok := selectedAccountPeerRecord(worldAuth.CapturedRequestPayload)
+	if !ok {
+		t.Fatal("captured Venus world authoritative update has no unique peer record")
+	}
+	liveRecord := append([]byte(nil), capturedRecord...)
+	copy(liveRecord[0:8], []byte{0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38})
+	copy(liveRecord[8:14], []byte{0x7f, 0x00, 0x00, 0x01, 0x02, 0x0c})
+	copy(liveRecord[26:32], []byte{0x7f, 0x00, 0x00, 0x01, 0x02, 0x0c})
+	copy(liveRecord[44:60], []byte{0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x50})
+
+	registry := NewRegistry()
+	server := &Server{Registry: registry}
+	world := &Session{server: server, worldMissionSecondaryActivity: true}
+	authRequest := append([]byte(nil), worldAuth.CapturedRequestPayload...)
+	authSpan := selectedAccountPeerRecordSpans(authRequest)[0]
+	writeBits(authRequest, authSpan.startBit, liveRecord, selectedAccountPeerRecordLen*8)
+	world.noteSelectedAccountClientPeerRecord(authRequest)
+	if got := registry.worldMissionClientPeerRecordSnapshot(); !bytes.Equal(got, liveRecord) {
+		t.Fatalf("registry peer record = %x, want %x", got, liveRecord)
+	}
+
+	hostFixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionHostAuthorize)
+	if err != nil || !ok {
+		t.Fatalf("load Venus mission-host authorization: ok=%v err=%v", ok, err)
+	}
+	host := &Session{server: server, worldMissionHostActivity: true}
+	originalSpans := 0
+	for _, response := range hostFixture.Responses {
+		originalSpans += len(selectedAccountPeerRecordSpans(response.Body))
+	}
+	if originalSpans == 0 {
+		t.Fatal("mission-host authorization fixture has no peer records")
+	}
+	rewritten := host.rewriteSelectedAccountResponsesWithClientPeerRecord(hostFixture.Responses)
+	found := false
+	for _, response := range rewritten {
+		for _, span := range selectedAccountPeerRecordSpans(response.Body) {
+			got := extractBits(response.Body, span.startBit, selectedAccountPeerRecordLen*8)
+			if bytes.Equal(got[0:32], liveRecord[0:32]) && bytes.Equal(got[44:60], liveRecord[44:60]) {
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatal("mission-host authorization did not project the world socket's live peer record")
+	}
+}
+
+func TestVenusActivityPrepResourceRewritesLiveConnectionIdentity(t *testing.T) {
+	setup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Venus activity setup: ok=%v err=%v", ok, err)
+	}
+	resource, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionActivityPrepThree)
+	if err != nil || !ok {
+		t.Fatalf("load Venus activity prep resource: ok=%v err=%v", ok, err)
+	}
+	liveRequest, liveBody, err := ParseSelectedAccountSetup03Request(setup.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveRequest.ServiceToken = [8]byte{0, 0, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff}
+	liveBody.UnkBodyD1 = [9]byte{1, 2, 3, 4, 5, 6, 7, 8, 9}
+	liveRequest.Body = liveBody.Marshal()
+
+	got, rewritten := rewriteVenusActivityPrepResourcePayloadAt(resource.Payload, setup.CapturedRequestPayload, liveRequest.Marshal(), 0x6a690355)
+	if !rewritten {
+		t.Fatal("Venus activity-prep resource was not rewritten")
+	}
+	_, capturedBody, err := ParseSelectedAccountSetup03Request(setup.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(got, venusActivityPrepPackedServiceToken(setup.CapturedToken)) || bytes.Contains(got, capturedBody.UnkBodyD1[:]) {
+		t.Fatal("rewritten activity-prep resource retains captured connection identity")
+	}
+	if !bytes.Contains(got, venusActivityPrepPackedServiceToken(liveRequest.ServiceToken)) {
+		t.Fatalf("rewritten activity-prep resource does not contain live service token: %x", got)
+	}
+	if !bytes.Contains(got, liveBody.UnkBodyD1[:]) {
+		t.Fatalf("rewritten activity-prep resource does not contain live D1 handle: %x", got)
+	}
+}
+
+func TestVenusActivityPrepSelectedCharacterRewritesBitPackedServiceToken(t *testing.T) {
+	setup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Venus activity setup: ok=%v err=%v", ok, err)
+	}
+	resource, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionActivityPrepTwo)
+	if err != nil || !ok {
+		t.Fatalf("load Venus selected-character activity prep resource: ok=%v err=%v", ok, err)
+	}
+	liveRequest, _, err := ParseSelectedAccountSetup03Request(setup.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveRequest.ServiceToken = [8]byte{0, 0, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff}
+
+	expected := append([]byte(nil), resource.Payload...)
+	if !replaceAllEqualLengthBits(expected, setup.CapturedToken[:], liveRequest.ServiceToken[:]) {
+		t.Fatal("fixture does not contain the captured service token at bit granularity")
+	}
+	got, rewritten := rewriteVenusActivityPrepResourcePayloadAt(resource.Payload, setup.CapturedRequestPayload, liveRequest.Marshal(), 0x6a690355)
+	if !rewritten {
+		t.Fatal("Venus selected-character activity prep resource was not rewritten")
+	}
+	if !bytes.Equal(got, expected) {
+		t.Fatalf("bit-packed token rewrite mismatch:\n got %x\nwant %x", got, expected)
+	}
+}
+
+func TestVenusActivityPrepSelectedCharacterRewritesUnixTime(t *testing.T) {
+	setup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Venus activity setup: ok=%v err=%v", ok, err)
+	}
+	resource, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionActivityPrepTwo)
+	if err != nil || !ok {
+		t.Fatalf("load Venus selected-character activity prep resource: ok=%v err=%v", ok, err)
+	}
+
+	const nowUnix = uint32(0x6a6d0000)
+	got, rewritten := rewriteVenusActivityPrepResourcePayloadAt(resource.Payload, setup.CapturedRequestPayload, setup.CapturedRequestPayload, nowUnix)
+	if !rewritten {
+		t.Fatal("Venus selected-character activity prep timestamp was not rewritten")
+	}
+	list, err := ParseResourceListPayload(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("rewritten selected-character resource is missing")
+	}
+	if gotUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepUnixBit, 32)); gotUnix != nowUnix {
+		t.Fatalf("projected Unix time = %#x, want %#x", gotUnix, nowUnix)
+	}
+	if gotDouble := uint32(readMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32)); gotDouble != nowUnix*2 {
+		t.Fatalf("projected doubled Unix time = %#x, want %#x", gotDouble, nowUnix*2)
+	}
+}
+
+func TestVenusActivityPrepSelectedCharacterRewritesSessionClocks(t *testing.T) {
+	setup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Venus setup: ok=%v err=%v", ok, err)
+	}
+	resource, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionActivityPrepTwo)
+	if err != nil || !ok {
+		t.Fatalf("load Venus activity prep resource: ok=%v err=%v", ok, err)
+	}
+	clocks := venusActivityPrepClocks{
+		Unix:          0x6a690355,
+		GlobalTicks:   0x12345,
+		SelectedTicks: 0x6789,
+		RewriteTicks:  true,
+	}
+	got, rewritten := rewriteVenusActivityPrepResourcePayloadWithClocks(
+		resource.Payload,
+		setup.CapturedRequestPayload,
+		setup.CapturedRequestPayload,
+		clocks,
+	)
+	if !rewritten {
+		t.Fatal("expected session clock rewrite")
+	}
+	list, err := ParseResourceListPayload(got)
+	if err != nil {
+		t.Fatalf("parse rewritten resource: %v", err)
+	}
+	child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("selected-character child missing")
+	}
+	if gotGlobal := uint32(readMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20)); gotGlobal != clocks.GlobalTicks {
+		t.Fatalf("global ticks = 0x%x, want 0x%x", gotGlobal, clocks.GlobalTicks)
+	}
+	if gotSelected := uint32(readMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32)); gotSelected != clocks.SelectedTicks {
+		t.Fatalf("selected ticks = 0x%x, want 0x%x", gotSelected, clocks.SelectedTicks)
 	}
 }
 
@@ -2368,6 +3333,126 @@ func TestLoadWorldMissionDirectorActivityStatusFixture(t *testing.T) {
 	}
 }
 
+func TestLoadAndRewriteVenusPeerReservationDirectorActivityStatusFixture(t *testing.T) {
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureVenusPeerReservationStatus)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Venus peer-reservation director/activity fixture not loaded")
+	}
+	if fixture.SourcePath != venusMissionFixtureSource ||
+		fixture.FrameOrder != 14102 ||
+		fixture.Subtype != DirectorActivitySubtypePeerReservation ||
+		len(fixture.Payload) != 110 {
+		t.Fatalf("Venus peer-reservation fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:7]); got != "00c8080110c4eb" {
+		t.Fatalf("Venus peer-reservation fixture head = %s", got)
+	}
+
+	liveToken := []byte{0xac, 0x02}
+	rewritten, ok := RewriteDirectorActivityStatusToken(fixture.Payload, liveToken)
+	if !ok {
+		t.Fatal("Venus peer-reservation token rewrite failed")
+	}
+	endpoint, err := SockAddrForEndpoint("127.0.0.1:3074")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rewritten, records := RewriteDirectorActivityStatusPeerEndpoints(rewritten, endpoint)
+	if records != 1 {
+		t.Fatalf("rewritten peer records = %d, want 1", records)
+	}
+	if got := hex.EncodeToString(rewritten[:7]); got != "00c8080110ac02" {
+		t.Fatalf("rewritten Venus peer-reservation fixture head = %s", got)
+	}
+	if got := hex.EncodeToString(rewritten[23:29]); got != "7f000001020c" {
+		t.Fatalf("rewritten private endpoint = %s", got)
+	}
+	if got := hex.EncodeToString(rewritten[41:47]); got != "7f000001020c" {
+		t.Fatalf("rewritten public endpoint = %s", got)
+	}
+	if !bytes.Contains(rewritten, []byte("Pintor032920")) {
+		t.Fatal("peer name was not preserved")
+	}
+	if bytes.Contains(rewritten, []byte{192, 168, 1, 100, 0x02, 0x0c}) ||
+		bytes.Contains(rewritten, []byte{190, 71, 97, 172, 0x02, 0x0c}) {
+		t.Fatal("captured peer endpoint survived rewrite")
+	}
+	if got := hex.EncodeToString(fixture.Payload[31:37]); got != "c0a80164020c" {
+		t.Fatalf("fixture payload was mutated: private endpoint = %s", got)
+	}
+}
+
+func TestVenusPeerReservationStatusPreservesHostIdentityAndUsesWorldEndpoint(t *testing.T) {
+	registry := NewRegistry()
+	liveRecord := make([]byte, selectedAccountPeerRecordLen)
+	copy(liveRecord, []byte{
+		0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+		0xc0, 0xa8, 0x01, 0xc4, 0x02, 0x0c,
+	})
+	copy(liveRecord[14:26], selectedAccountPeerNATMask)
+	copy(liveRecord[26:32], []byte{0xbe, 0x47, 0x61, 0xac, 0x02, 0x0c})
+	copy(liveRecord[32:44], []byte{0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b})
+	copy(liveRecord[44:60], []byte{0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f})
+	registry.noteWorldMissionClientPeerRecord(liveRecord)
+	session := &Session{server: &Server{Registry: registry, WorldEndpoint: "127.0.0.1:3075"}}
+	if session.hasDirectorPeerSetup() {
+		t.Fatal("fresh session reports a completed Director peer setup")
+	}
+	session.noteDirectorPeerSetup(DirectorActivityRequest{PeerName: "RPCS3_7KCJ0UIUcU"}, 0x02757555)
+	if !session.hasDirectorPeerSetup() {
+		t.Fatal("Director peer setup state was not retained")
+	}
+	req := DirectorActivityRequest{
+		Subtype:  DirectorActivitySubtypePeerReservation,
+		TokenRaw: []byte{0xac, 0x02},
+	}
+	payload, ok := session.venusPeerReservationStatus(req)
+	if !ok {
+		t.Fatal("Venus peer-reservation response was not built")
+	}
+	if got := hex.EncodeToString(payload[:7]); got != "00c8080110ac02" {
+		t.Fatalf("Venus peer-reservation response head = %s", got)
+	}
+	if got := hex.EncodeToString(payload[23:29]); got != "7f000001030c" {
+		t.Fatalf("rewritten private endpoint = %s", got)
+	}
+	if got := hex.EncodeToString(payload[41:47]); got != "7f000001030c" {
+		t.Fatalf("rewritten public endpoint = %s", got)
+	}
+	if got := hex.EncodeToString(payload[15:23]); got != "36e86051aba87a95" {
+		t.Fatalf("captured host session id = %s", got)
+	}
+	if got := hex.EncodeToString(payload[59:75]); got != "159f0c41c1246971b28f712b6049a586" {
+		t.Fatalf("captured host security key = %s", got)
+	}
+	if !bytes.Contains(payload, []byte("Pintor032920")) {
+		t.Fatal("captured host name was not preserved")
+	}
+	if bytes.Contains(payload, []byte("RPCS3_7KCJ0UIUcU")) {
+		t.Fatal("local client identity replaced the remote host")
+	}
+}
+
+func TestDirectorPeerSetupStatusHandleAllocatesAndEchoes(t *testing.T) {
+	session := &Session{server: &Server{Registry: NewRegistry()}}
+	first := session.directorPeerSetupStatusHandle(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerSetup})
+	second := session.directorPeerSetupStatusHandle(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerSetup})
+	if first != directorPeerHandleSeed || second != directorPeerHandleSeed+directorPeerHandleStep {
+		t.Fatalf("allocated handles = %#x/%#x", first, second)
+	}
+	echoed := session.directorPeerSetupStatusHandle(DirectorActivityRequest{
+		Subtype:                DirectorActivitySubtypePeerSetup,
+		PeerSetupHandle:        0x02757555,
+		PeerSetupHandlePresent: true,
+	})
+	if echoed != 0x02757555 {
+		t.Fatalf("echoed handle = %#x", echoed)
+	}
+}
+
 func TestLoadActivityStateFixture(t *testing.T) {
 	fixture, ok, err := LoadActivityStateFixture("")
 	if err != nil {
@@ -2402,4 +3487,276 @@ func TestLoadActivityStateFixture(t *testing.T) {
 	if got := hex.EncodeToString(payload[0x6c:0x70]); got != "7f000001" {
 		t.Fatalf("rewritten world IP = %s", got)
 	}
+}
+
+func TestVenusMissionLatePreludeReleaseMatchesExactWorldSensor(t *testing.T) {
+	registry := NewRegistry()
+	session := &Session{
+		server:                        &Server{Registry: registry},
+		worldMissionSecondaryActivity: true,
+	}
+	req := SelectedAccountRequest{
+		Kind: SAKind06,
+		Body: append([]byte{
+			0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60,
+		}, make([]byte, 32)...),
+		Trailer: [4]byte{0x00, 0x00, 0x00, 0x20},
+	}
+	if !session.shouldReleaseVenusMissionLatePrelude(req) {
+		t.Fatal("late Venus world sensor did not release the prelude")
+	}
+	if session.shouldReleaseVenusMissionLatePrelude(req) {
+		t.Fatal("late Venus world sensor released the prelude twice")
+	}
+
+	wrongRegistry := NewRegistry()
+	wrongSession := &Session{
+		server:                        &Server{Registry: wrongRegistry},
+		worldMissionSecondaryActivity: true,
+	}
+	wrongReq := req
+	wrongReq.Body = append([]byte(nil), req.Body...)
+	wrongReq.Body[5] = 0x3e
+	if wrongSession.shouldReleaseVenusMissionLatePrelude(wrongReq) {
+		t.Fatal("unrelated 43-byte world sensor released the prelude")
+	}
+}
+
+func TestVenusMissionPeerPrepArmMatchesEarlierWorldSensor(t *testing.T) {
+	requests := []SelectedAccountRequest{
+		{
+			Kind: SAKind06,
+			Body: []byte{
+				0x00, 0x00, 0x00, 0x00, 0x00, 0x37, 0x3a, 0xa0, 0x63, 0x00,
+				0xa0, 0x07, 0xe0, 0x25, 0x61, 0x00, 0x00, 0x00, 0x00,
+			},
+			Trailer: [4]byte{0x00, 0x00, 0x01, 0x80},
+		},
+		{
+			Kind: SAKind06,
+			Body: []byte{
+				0x00, 0x00, 0x00, 0x00, 0x00, 0x37, 0x3a, 0xa0, 0x63, 0x00,
+				0xa0, 0x07, 0xe0, 0x25, 0x61, 0x20, 0x40, 0x00, 0x00, 0x00,
+			},
+			Trailer: [4]byte{0x00, 0x00, 0x03, 0x00},
+		},
+	}
+	for i, req := range requests {
+		registry := NewRegistry()
+		session := &Session{
+			role:                          "activity",
+			server:                        &Server{Registry: registry},
+			worldMissionSecondaryActivity: true,
+		}
+		if !session.shouldArmVenusMissionPeerPrep(req) {
+			t.Fatalf("earlier Venus world sensor variant %d did not arm peer prep", i)
+		}
+		if session.shouldArmVenusMissionPeerPrep(req) {
+			t.Fatalf("earlier Venus world sensor variant %d armed peer prep twice", i)
+		}
+	}
+
+	wrongRegistry := NewRegistry()
+	wrongSession := &Session{
+		role:                          "activity",
+		server:                        &Server{Registry: wrongRegistry},
+		worldMissionSecondaryActivity: true,
+	}
+	wrongReq := requests[0]
+	wrongReq.Body = append([]byte(nil), requests[0].Body...)
+	wrongReq.Body[11] = 0x03
+	if wrongSession.shouldArmVenusMissionPeerPrep(wrongReq) {
+		t.Fatal("later a003 world sensor armed peer prep")
+	}
+}
+
+func TestVenusPostPeerAuthority23DispatchesPerRoleAndKeepsCommitLatch(t *testing.T) {
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	primary.markVenusPostPeerAuthPending()
+	world.markVenusPostPeerAuthPending()
+
+	req23 := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: make([]byte, 23)}
+	if names, ok := primary.consumeVenusPostPeerAuth(req23); !ok || !slices.Equal(names, []string{SAFixtureVenusEyePrimaryAuthority23}) {
+		t.Fatalf("primary 23-byte authority dispatch = %#v, %v", names, ok)
+	}
+	if names, ok := world.consumeVenusPostPeerAuth(req23); !ok || !slices.Equal(names, []string{SAFixtureVenusEyeWorldAuthority23}) {
+		t.Fatalf("world 23-byte authority dispatch = %#v, %v", names, ok)
+	}
+
+	req22 := SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: make([]byte, 22)}
+	if names, ok := primary.consumeVenusPostPeerAuth(req22); !ok || !slices.Equal(names, []string{SAFixtureVenusMissionPostPeerAuth}) {
+		t.Fatalf("primary 22-byte authority commit = %#v, %v", names, ok)
+	}
+	if names, ok := world.consumeVenusPostPeerAuth(req22); !ok || !slices.Equal(names, []string{SAFixtureVenusWorldPostPeerAuth}) {
+		t.Fatalf("world 22-byte authority commit = %#v, %v", names, ok)
+	}
+	if names, ok := world.consumeVenusPostPeerAuth(req22); ok || len(names) != 0 {
+		t.Fatalf("world authority latch remained armed after commit: %#v, %v", names, ok)
+	}
+}
+
+func TestVenusMissionPeerPrepAndWorldStateFixturesAreAsymmetric(t *testing.T) {
+	primary, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionPeerPrep)
+	if err != nil || !ok {
+		t.Fatalf("load primary peer-prep fixture: ok=%v err=%v", ok, err)
+	}
+	world, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldKind06_34)
+	if err != nil || !ok {
+		t.Fatalf("load world state fixture: ok=%v err=%v", ok, err)
+	}
+	primaryReq, err := ParseSelectedAccountRequest(primary.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	worldReq, err := ParseSelectedAccountRequest(world.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if primaryReq.Kind != SAClientAuthoritativeDataUpdate || len(primaryReq.Body) != 13 {
+		t.Fatalf("primary peer-prep request = kind 0x%02x body_len %d", primaryReq.Kind, len(primaryReq.Body))
+	}
+	if worldReq.Kind != SAKind06 || len(worldReq.Body) != 126 {
+		t.Fatalf("world state request = kind 0x%02x body_len %d", worldReq.Kind, len(worldReq.Body))
+	}
+	if primary.CapturedToken == world.CapturedToken {
+		t.Fatal("primary and world fixtures unexpectedly share a service token")
+	}
+	assertKinds := func(label string, responses []SelectedAccountResponse, want ...SelectedAccountKind) {
+		t.Helper()
+		if len(responses) != len(want) {
+			t.Fatalf("%s response count = %d, want %d", label, len(responses), len(want))
+		}
+		for i := range want {
+			if responses[i].RowKind != want[i] {
+				t.Fatalf("%s response[%d] kind = 0x%02x, want 0x%02x", label, i, responses[i].RowKind, want[i])
+			}
+		}
+	}
+	assertKinds("primary", primary.Responses, 0x0b, 0x01, 0x02)
+	assertKinds("world", world.Responses, 0x05, 0x0b, 0x01, 0x02)
+}
+
+func TestVenusMissionPeerPrepCompletionLatchWaitsForPrimaryHead(t *testing.T) {
+	primary := &Session{}
+	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}}
+	primary.storeVenusMissionPeerPrep(burst)
+
+	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != nil {
+		t.Fatal("peer-prep completion consumed the burst before the primary head")
+	}
+	burst.mu.Lock()
+	burst.primaryHeadSent = true
+	burst.mu.Unlock()
+	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != burst {
+		t.Fatal("peer-prep completion did not consume the burst after the primary head")
+	}
+	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != nil {
+		t.Fatal("peer-prep completion consumed the burst twice")
+	}
+}
+
+func TestVenusMissionPeerPrepDirectBatchSuppressesDirectorCompletion(t *testing.T) {
+	primary := &Session{}
+	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}}
+	primary.storeVenusMissionPeerPrep(burst)
+	burst.mu.Lock()
+	burst.primaryHeadSent = true
+	burst.primaryBatchSent = true
+	burst.mu.Unlock()
+
+	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != nil {
+		t.Fatal("Director completion duplicated a directly dispatched peer-prep batch")
+	}
+}
+
+func TestVenusMissionPeerPrepNativeSequenceClaimsBothLogicalBatches(t *testing.T) {
+	t.Parallel()
+
+	burst := &venusMissionPeerPrepBurst{}
+	if !burst.claimNativeSequence() {
+		t.Fatal("first native sequence claim = false, want true")
+	}
+	burst.mu.Lock()
+	primaryHeadSent := burst.primaryHeadSent
+	primaryBatchSent := burst.primaryBatchSent
+	worldBatchSent := burst.worldBatchSent
+	burst.mu.Unlock()
+	if !primaryHeadSent || !primaryBatchSent || !worldBatchSent {
+		t.Fatalf("claimed state = head:%t primary:%t world:%t, want all true", primaryHeadSent, primaryBatchSent, worldBatchSent)
+	}
+	if burst.claimNativeSequence() {
+		t.Fatal("second native sequence claim = true, want false")
+	}
+}
+
+func TestVenusEyeAuthority23ProjectsIshtarActivityKey(t *testing.T) {
+	for _, tc := range []struct {
+		fixture string
+		bodyLen int
+	}{
+		{fixture: SAFixtureVenusEyePrimaryAuthority23, bodyLen: 1779},
+		{fixture: SAFixtureVenusEyeWorldAuthority23, bodyLen: 39},
+	} {
+		t.Run(tc.fixture, func(t *testing.T) {
+			fixture := loadSelectedAccountBurstFixtureForTest(t, tc.fixture)
+			responses, rewritten := rewriteVenusEyeAuthority23ActivityKey(fixture.Responses)
+			if !rewritten {
+				t.Fatal("Eye authority activity key was not rewritten")
+			}
+			if len(responses) != 4 || responses[1].RowKind != SAReplicateMembership || len(responses[1].Body) != tc.bodyLen {
+				t.Fatalf("projected authority response shape = %#v", responses)
+			}
+			if bytes.Contains(responses[1].Body, venusEyeAuthorityActivityKey) {
+				t.Fatal("projected authority retained the Eye mission activity key")
+			}
+			if !bytes.Contains(responses[1].Body, venusIshtarAuthorityActivityKey) {
+				t.Fatal("projected authority is missing the Ishtar activity key")
+			}
+		})
+	}
+}
+
+func TestVenusEyeWorldAuthority23UsesNativeIshtarMembership(t *testing.T) {
+	eye := loadSelectedAccountBurstFixtureForTest(t, SAFixtureVenusEyeWorldAuthority23)
+	ishtar := loadSelectedAccountBurstFixtureForTest(t, SAFixtureVenusWorldPostPeerAuth)
+	eyeResponses, _ := rewriteVenusEyeAuthority23ActivityKey(eye.Responses)
+	responses, rewritten := rewriteVenusEyeWorldAuthority23MembershipForIshtar(eyeResponses, ishtar.Responses)
+	if !rewritten {
+		t.Fatal("Eye world membership was not replaced with native Ishtar membership")
+	}
+	if len(responses) != 4 || responses[1].RowKind != SAReplicateMembership || len(responses[1].Body) != 38 {
+		t.Fatalf("composed authority response shape = %#v", responses)
+	}
+	if !bytes.Equal(responses[1].Body, ishtar.Responses[0].Body) {
+		t.Fatal("composed authority response does not use the native Ishtar membership body")
+	}
+	if bytes.Contains(responses[1].Body, venusEyeAuthorityActivityKey) ||
+		!bytes.Contains(responses[1].Body, venusIshtarAuthorityActivityKey) {
+		t.Fatal("composed authority membership has the wrong activity key")
+	}
+}
+
+func TestVenusMissionLatePreludeFixtures(t *testing.T) {
+	primary, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionLateSensors)
+	if err != nil || !ok {
+		t.Fatalf("load late primary sensor fixture: ok=%v err=%v", ok, err)
+	}
+	world, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldKind06_33)
+	if err != nil || !ok {
+		t.Fatalf("load late world sensor fixture: ok=%v err=%v", ok, err)
+	}
+	assertKinds := func(label string, responses []SelectedAccountResponse, want ...SelectedAccountKind) {
+		t.Helper()
+		if len(responses) != len(want) {
+			t.Fatalf("%s response count = %d, want %d", label, len(responses), len(want))
+		}
+		for i := range want {
+			if responses[i].RowKind != want[i] {
+				t.Fatalf("%s response[%d] kind = 0x%02x, want 0x%02x", label, i, responses[i].RowKind, want[i])
+			}
+		}
+	}
+	assertKinds("primary", primary.Responses, 0x05, 0x05)
+	assertKinds("world", world.Responses, 0x05)
 }

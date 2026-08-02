@@ -6,6 +6,25 @@ import (
 	"math/big"
 )
 
+const selectedAccountPeerRecordLen = 60
+
+var selectedAccountPeerNATMask = []byte{
+	0x00, 0xff, 0x00, 0xff, 0x00, 0x00,
+	0x00, 0xff, 0x00, 0xff, 0x00, 0x00,
+}
+
+var (
+	towerMissionHostAuthority10Tail    = []byte{0xc4, 0x00, 0x03, 0xc4, 0xd1, 0xa8}
+	towerMissionHostAuthority10Trailer = []byte{0xc3, 0x2a, 0x10, 0x00}
+	towerMissionHostAuthority13Tail    = []byte{0xa8, 0x33, 0x02, 0x39, 0x3b, 0x8b, 0x00, 0x00, 0x00}
+	towerMissionHostAuthority13Trailer = []byte{0x30, 0xc4, 0x05, 0x60}
+	// These five-byte packed activity keys are isolated by the same-session
+	// 22/23-byte authority pair in the 2026-07-30 Eye of a Gate Lord capture
+	// and the 2026-07-28 Ishtar response used by the live Venus projection.
+	venusEyeAuthorityActivityKey    = []byte{0xf7, 0x4d, 0x0f, 0xc8, 0x40}
+	venusIshtarAuthorityActivityKey = []byte{0x81, 0xc2, 0xde, 0xd9, 0x40}
+)
+
 type selectedAccountDiffSpan struct {
 	start         int
 	end           int
@@ -15,6 +34,277 @@ type selectedAccountDiffSpan struct {
 type selectedAccountSetupDerivedRewrite struct {
 	captured []byte
 	live     []byte
+}
+
+type selectedAccountPeerRecordSpan struct {
+	startBit int
+	endBit   int
+}
+
+func rewriteVenusEyeAuthority23ActivityKey(responses []SelectedAccountResponse) ([]SelectedAccountResponse, bool) {
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership {
+			continue
+		}
+		body := append([]byte(nil), out[i].Body...)
+		if replaceAllEqualLength(body, venusEyeAuthorityActivityKey, venusIshtarAuthorityActivityKey) {
+			out[i].Body = body
+			rewritten = true
+		}
+	}
+	return out, rewritten
+}
+
+// rewriteVenusEyeWorldAuthority23MembershipForIshtar replaces the one
+// mission-specific membership row in the Eye-of-a-Gate-Lord 23-byte authority
+// burst with the native Ishtar Collective row captured at the equivalent
+// post-peer boundary. The Eye row is one byte longer and retains active-state
+// bits beyond the packed activity key, so rewriting only that key still causes
+// the Ishtar client to abdicate authority immediately after the response.
+// Keep the Eye status/account rows and their capture-backed timing; only the
+// membership body is sourced from the Ishtar fixture.
+func rewriteVenusEyeWorldAuthority23MembershipForIshtar(responses, ishtarResponses []SelectedAccountResponse) ([]SelectedAccountResponse, bool) {
+	out := append([]SelectedAccountResponse(nil), responses...)
+	var ishtarMembership []byte
+	for _, response := range ishtarResponses {
+		if response.RowKind == SAReplicateMembership && len(response.Body) == 38 &&
+			bytes.Contains(response.Body, venusIshtarAuthorityActivityKey) {
+			ishtarMembership = response.Body
+			break
+		}
+	}
+	if len(ishtarMembership) == 0 {
+		return responses, false
+	}
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 39 {
+			continue
+		}
+		out[i].Body = append([]byte(nil), ishtarMembership...)
+		return out, true
+	}
+	return responses, false
+}
+
+// selectedAccountPeerRecordSpans finds the 60-byte Demonware peer records
+// embedded directly in selected-account authoritative and membership rows.
+// Unlike Director protobuf peer records, these are neither byte-aligned nor
+// prefixed by 0a 3c. Use the fixed NAT mask and the two non-zero sockaddrs to
+// anchor their MSB-first bitstream shape.
+func selectedAccountPeerRecordSpans(payload []byte) []selectedAccountPeerRecordSpan {
+	var spans []selectedAccountPeerRecordSpan
+	recordBits := selectedAccountPeerRecordLen * 8
+	maskBits := len(selectedAccountPeerNATMask) * 8
+	for maskStartBit := 14 * 8; maskStartBit+maskBits <= len(payload)*8; maskStartBit++ {
+		if !bitRangeEqual(payload, maskStartBit, selectedAccountPeerNATMask, maskBits) {
+			continue
+		}
+		startBit := maskStartBit - 14*8
+		endBit := startBit + recordBits
+		if endBit > len(payload)*8 {
+			continue
+		}
+		record := extractBits(payload, startBit, recordBits)
+		privateEndpoint := record[8:14]
+		publicEndpoint := record[26:32]
+		if allZeroBytes(privateEndpoint) || allZeroBytes(publicEndpoint) ||
+			binary.LittleEndian.Uint16(privateEndpoint[4:6]) == 0 ||
+			binary.LittleEndian.Uint16(publicEndpoint[4:6]) == 0 {
+			continue
+		}
+		spans = append(spans, selectedAccountPeerRecordSpan{startBit: startBit, endBit: endBit})
+		maskStartBit = endBit - 1
+	}
+	return spans
+}
+
+func selectedAccountPeerRecord(payload []byte) ([]byte, bool) {
+	spans := selectedAccountPeerRecordSpans(payload)
+	if len(spans) != 1 {
+		return nil, false
+	}
+	return extractBits(payload, spans[0].startBit, spans[0].endBit-spans[0].startBit), true
+}
+
+// rewriteSelectedAccountResponsePeerRecords projects the live client's
+// transport identity into captured membership rows. The response deliberately
+// changes bytes 32:44 (account identity plus membership flags), so retain that
+// response-owned span while replacing the session id, both endpoints, and the
+// security-key tail from the live authoritative update.
+func rewriteSelectedAccountResponsePeerRecords(response SelectedAccountResponse, liveRecord []byte) (SelectedAccountResponse, bool) {
+	if len(liveRecord) != selectedAccountPeerRecordLen {
+		return response, false
+	}
+	spans := selectedAccountPeerRecordSpans(response.Body)
+	if len(spans) == 0 {
+		return response, false
+	}
+	response.Body = append([]byte(nil), response.Body...)
+	for _, span := range spans {
+		writeBits(response.Body, span.startBit, liveRecord[0:32], 32*8)
+		writeBits(response.Body, span.startBit+44*8, liveRecord[44:60], 16*8)
+	}
+	return response, true
+}
+
+// rewriteSelectedAccountResponsePeerRecordEndpoints keeps the captured peer's
+// session/security identity but routes both advertised socket addresses to the
+// live client's endpoints. Peer-reservation rows describe a peer the client is
+// about to contact, unlike ordinary membership rows that mirror the client's
+// own complete transport identity.
+func rewriteSelectedAccountResponsePeerRecordEndpoints(response SelectedAccountResponse, liveRecord []byte) (SelectedAccountResponse, bool) {
+	if len(liveRecord) != selectedAccountPeerRecordLen {
+		return response, false
+	}
+	spans := selectedAccountPeerRecordSpans(response.Body)
+	if len(spans) == 0 {
+		return response, false
+	}
+	response.Body = append([]byte(nil), response.Body...)
+	for _, span := range spans {
+		writeBits(response.Body, span.startBit+8*8, liveRecord[8:14], 6*8)
+		writeBits(response.Body, span.startBit+26*8, liveRecord[26:32], 6*8)
+	}
+	return response, true
+}
+
+// rewriteSelectedAccountMissionHostAuthority10Mirror projects the compact
+// local host's preceding 10-byte authority request into the May 29 no-peer
+// membership row. The captured row packs body[4:] at bit 72 and the request
+// trailer at bit 120; neither field is byte-family-compatible with RPCS3.
+func rewriteSelectedAccountMissionHostAuthority10Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
+	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 10 {
+		return responses, false
+	}
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 26 ||
+			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
+			!bitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), out[i].Body...)
+		writeBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
+		writeBits(out[i].Body, 120, live.Trailer[:], len(live.Trailer)*8)
+		rewritten = true
+	}
+	return out, rewritten
+}
+
+// rewriteSelectedAccountMissionHostStateAuthority10Mirror projects the compact
+// authority tail into the state row emitted after the host's initial
+// 163-byte/10-byte/heartbeat request batch. Body bytes 6:10 begin at bit 4249
+// of the 538-byte kind-0x05 body, followed by the first 23 trailer bits; the
+// row ends before the trailer's final nine zero bits.
+func rewriteSelectedAccountMissionHostStateAuthority10Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
+	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 10 {
+		return responses, false
+	}
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SelectedAccountKind(0x05) || len(out[i].Body) != 538 ||
+			!bitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
+			!bitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), out[i].Body...)
+		writeBits(out[i].Body, 4249, live.Body[6:], len(live.Body[6:])*8)
+		writeBits(out[i].Body, 4281, live.Trailer[:], 23)
+		rewritten = true
+	}
+	return out, rewritten
+}
+
+// rewriteSelectedAccountMissionHostStateAuthority171Mirror handles the retry
+// family in which RPCS3 folds the same 55 selector/trailer bits into its
+// 171-byte state request at bit 1140 instead of sending a separate 10-byte
+// request. The leading 03c4 marker identifies the packed mirror.
+func rewriteSelectedAccountMissionHostStateAuthority171Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
+	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 171 ||
+		!bitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
+		return responses, false
+	}
+	mirror := extractBits(live.Body, 1140, 55)
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SelectedAccountKind(0x05) || len(out[i].Body) != 538 ||
+			!bitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
+			!bitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), out[i].Body...)
+		writeBits(out[i].Body, 4249, mirror, 55)
+		rewritten = true
+	}
+	return out, rewritten
+}
+
+// rewriteSelectedAccountMissionHostAuthority171Mirror reconstructs the
+// 10-byte authority mirror used by the 26-byte membership row from the retry
+// request's merged 55-bit fragment. The omitted c400 prefix and final nine
+// zero trailer bits are stable in both the captured and local authority form.
+func rewriteSelectedAccountMissionHostAuthority171Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
+	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 171 ||
+		!bitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
+		return responses, false
+	}
+	mirror := extractBits(live.Body, 1140, 55)
+	tail := make([]byte, 6)
+	copy(tail, []byte{0xc4, 0x00})
+	writeBits(tail, 16, mirror, 32)
+	var trailer [4]byte
+	writeBits(trailer[:], 0, extractBits(mirror, 32, 23), 23)
+
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 26 ||
+			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
+			!bitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), out[i].Body...)
+		writeBits(out[i].Body, 72, tail, len(tail)*8)
+		writeBits(out[i].Body, 120, trailer[:], len(trailer)*8)
+		rewritten = true
+	}
+	return out, rewritten
+}
+
+// rewriteSelectedAccountMissionHostAuthority13Mirror performs the equivalent
+// projection for the heartbeat membership snapshot. Its 13-byte authority
+// body tail begins at bit 72 and its trailer begins at bit 144.
+func rewriteSelectedAccountMissionHostAuthority13Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
+	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 13 {
+		return responses, false
+	}
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := false
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 1691 ||
+			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority13Tail, len(towerMissionHostAuthority13Tail)*8) ||
+			!bitRangeEqual(out[i].Body, 144, towerMissionHostAuthority13Trailer, len(towerMissionHostAuthority13Trailer)*8) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), out[i].Body...)
+		writeBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
+		writeBits(out[i].Body, 144, live.Trailer[:], len(live.Trailer)*8)
+		rewritten = true
+	}
+	return out, rewritten
+}
+
+func extractBits(payload []byte, bitOffset, bitCount int) []byte {
+	out := make([]byte, (bitCount+7)/8)
+	for bit := 0; bit < bitCount; bit++ {
+		setBit(out, bit, bitAt(payload, bitOffset+bit))
+	}
+	return out
 }
 
 func (f SelectedAccountBurstFixture) ResponsesForLiveRequest(livePayload []byte) []SelectedAccountResponse {

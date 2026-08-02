@@ -161,6 +161,25 @@ BAP_SLICE_DISPATCH_CAVE_VA = 0x01270D10
 BAP_SLICE_DISPATCH_CAVE_SIZE = 0x80
 BAP_ACTIVITY_STATE_CAVE_VA = 0x01270D10
 BAP_ACTIVITY_STATE_CAVE_SIZE = 0x100
+BAP_ACTIVITY_STATE6_WRITER_CAVE_VA = 0x010D8F40
+BAP_ACTIVITY_STATE6_WRITER_CAVE_SIZE = 0x100
+# The full four-writer probe above predates the live Venus work. Populating its
+# 0x010d8f40 region perturbs the first selected-account setup even when neither
+# late writer executes. The adjacent 0x010d8ec0..0x010d8f3f region has been
+# exercised successfully by the terminal-helper probe, so keep the two-writer
+# Venus diagnostic wholly inside that independently proven cave.
+BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA = 0x010D8EC0
+BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_SIZE = 0x80
+BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_VA = 0x010D9040
+BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_SIZE = 0x100
+BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_VA = 0x010D9140
+BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_SIZE = 0x80
+BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA = 0x010D96C0
+BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_SIZE = 0x80
+BAP_ACTIVITY_TRANSPORT_SEND_CAVE_VA = 0x010D9740
+BAP_ACTIVITY_TRANSPORT_SEND_CAVE_SIZE = 0x80
+BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA = 0x010D97C0
+BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE = 0x40
 BAP_DIRECT12D_CAVE_VA = 0x01270D10
 BAP_DIRECT12D_CAVE_SIZE = 0x160
 BAP_PUSH_DISPATCH_CAVE_VA = 0x01270D10
@@ -3394,6 +3413,7 @@ def raw_1d_state_machine_marker_patches() -> list[Patch]:
 
 
 def add_activity_terminal_helper_markers() -> bytes:
+    runtime_force_false = 0x2F60 + 0x127C
     marker_base = 0x2F60 + 0x1280
     cave_va = BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA
     return_va = 0x00272918
@@ -3416,8 +3436,13 @@ def add_activity_terminal_helper_markers() -> bytes:
         ppc_stw(12, 11, marker_base + 0x1C),
         ppc_lbz(12, 30, 0x6442),
         ppc_stw(12, 11, marker_base + 0x20),
+        ppc_lwz(12, 11, runtime_force_false),
+        ppc_cmpwi(12, 0),
+        ppc_beq(cave_va + 4 * 20, cave_va + 4 * 23),
+        ppc_li(3, 0),
+        ppc_branch(cave_va + 4 * 22, return_va),
         ppc_ori(3, 31, 0),  # original instruction at 0x00272914
-        ppc_branch(cave_va + 4 * 19, return_va),
+        ppc_branch(cave_va + 4 * 24, return_va),
     ]
     marker = ppc_words(*words)
     if len(marker) > BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE:
@@ -3434,7 +3459,8 @@ def activity_terminal_helper_marker_patches() -> list[Patch]:
             new=ppc_words(ppc_branch(0x00272914, BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA)),
             summary=(
                 "diagnostic: record selected-account 0x0027284c return gates "
-                "before activity state advances to cleanup"
+                "before activity state advances to cleanup; runtime word "
+                "0x01a741dc forces subsequent returns false when nonzero"
             ),
         ),
         Patch(
@@ -3443,6 +3469,612 @@ def activity_terminal_helper_marker_patches() -> list[Patch]:
             old=b"\x00" * BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE,
             new=add_activity_terminal_helper_markers(),
             summary="diagnostic: selected-account terminal helper return snapshot",
+        ),
+    ]
+
+
+def add_activity_state6_writer_markers() -> bytes:
+    cave = bytearray(b"\x00" * BAP_ACTIVITY_STATE6_WRITER_CAVE_SIZE)
+
+    def write_writer(
+        cave_offset: int,
+        return_va: int,
+        counter_offset: int,
+        site_id: int,
+        slot_reg: int,
+        context_reg: int,
+        original_instruction: int,
+    ) -> None:
+        cave_va = BAP_ACTIVITY_STATE6_WRITER_CAVE_VA + cave_offset
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_lwz(12, 11, 0x2F60 + counter_offset),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, 0x2F60 + counter_offset),
+            ppc_stw(slot_reg, 11, 0x2F60 + counter_offset + 4),
+            ppc_stw(context_reg, 11, 0x2F60 + counter_offset + 8),
+            ppc_li(12, site_id),
+            ppc_stw(12, 11, 0x4250),
+            original_instruction,
+            ppc_branch(cave_va + 0x24, return_va),
+        ]
+        marker = ppc_words(*words)
+        cave[cave_offset : cave_offset + len(marker)] = marker
+
+    # Direct activity/world callback writer. At this store r3 is the slot base,
+    # r4 is the state value 6, and r31 is the callback's activity table entry.
+    write_writer(0x00, 0x00335360, 0x12A4, 1, 3, 31, ppc_stw(4, 3, 0x04E0))
+    # Slot initialization/restore writer. r30 is the slot base and r31 is the
+    # global mapping row whose +0x14 value selected the state-6 path.
+    write_writer(0x40, 0x00338014, 0x12B0, 2, 30, 31, ppc_stw(3, 30, 0x04E0))
+    # State-5 external-mode/account-flag writer. r23 is the slot base and r30
+    # is the selected-account object passed to helper 0x002721bc.
+    write_writer(0x80, 0x00339260, 0x12BC, 3, 23, 30, ppc_stw(3, 23, 0x04E0))
+    # State-5 terminal-helper writer. This remains distinct from the helper
+    # return marker so a run can prove which store actually committed state 6.
+    write_writer(0xC0, 0x00339444, 0x12C8, 4, 23, 30, ppc_stw(3, 23, 0x04E0))
+    return bytes(cave)
+
+
+def activity_state6_writer_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity state-6 direct callback writer marker",
+            va=0x0033535C,
+            old=ppc_words(ppc_stw(4, 3, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(0x0033535C, BAP_ACTIVITY_STATE6_WRITER_CAVE_VA + 0x00)
+            ),
+            summary="diagnostic: count direct callback transitions into activity state 6",
+        ),
+        Patch(
+            name="activity state-6 restore writer marker",
+            va=0x00338010,
+            old=ppc_words(ppc_stw(3, 30, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(0x00338010, BAP_ACTIVITY_STATE6_WRITER_CAVE_VA + 0x40)
+            ),
+            summary="diagnostic: count initialization/restore transitions into activity state 6",
+        ),
+        Patch(
+            name="activity state-6 mode writer marker",
+            va=0x0033925C,
+            old=ppc_words(ppc_stw(3, 23, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(0x0033925C, BAP_ACTIVITY_STATE6_WRITER_CAVE_VA + 0x80)
+            ),
+            summary="diagnostic: count external-mode/account-flag transitions into activity state 6",
+        ),
+        Patch(
+            name="activity state-6 terminal-helper writer marker",
+            va=0x00339440,
+            old=ppc_words(ppc_stw(3, 23, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(0x00339440, BAP_ACTIVITY_STATE6_WRITER_CAVE_VA + 0xC0)
+            ),
+            summary="diagnostic: count terminal-helper transitions into activity state 6",
+        ),
+        Patch(
+            name="activity state-6 writer marker cave",
+            va=BAP_ACTIVITY_STATE6_WRITER_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_STATE6_WRITER_CAVE_SIZE,
+            new=add_activity_state6_writer_markers(),
+            summary="diagnostic: distinguish all four known activity state-6 writers",
+        ),
+    ]
+
+
+def activity_state6_late_writer_marker_patches() -> list[Patch]:
+    """Instrument only the two state-5 writers immediately before the epilogue."""
+    cave = bytearray(b"\x00" * BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_SIZE)
+
+    def write_writer(
+        cave_offset: int,
+        return_va: int,
+        counter_offset: int,
+        site_id: int,
+    ) -> None:
+        cave_va = BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA + cave_offset
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_lwz(12, 11, 0x2F60 + counter_offset),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, 0x2F60 + counter_offset),
+            ppc_stw(23, 11, 0x2F60 + counter_offset + 4),
+            ppc_stw(30, 11, 0x2F60 + counter_offset + 8),
+            ppc_li(12, site_id),
+            ppc_stw(12, 11, 0x4250),
+            ppc_stw(3, 23, 0x04E0),
+            ppc_branch(cave_va + 0x24, return_va),
+        ]
+        encoded = ppc_words(*words)
+        cave[cave_offset : cave_offset + len(encoded)] = encoded
+
+    write_writer(0x00, 0x00339260, 0x12BC, 3)
+    write_writer(0x40, 0x00339444, 0x12C8, 4)
+
+    return [
+        Patch(
+            name="activity state-6 mode writer marker",
+            va=0x0033925C,
+            old=ppc_words(ppc_stw(3, 23, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(0x0033925C, BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA)
+            ),
+            summary="diagnostic: identify external-mode/account-flag transitions into state 6",
+        ),
+        Patch(
+            name="activity state-6 terminal-helper writer marker",
+            va=0x00339440,
+            old=ppc_words(ppc_stw(3, 23, 0x04E0)),
+            new=ppc_words(
+                ppc_branch(
+                    0x00339440, BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA + 0x40
+                )
+            ),
+            summary="diagnostic: identify terminal-helper transitions into state 6",
+        ),
+        Patch(
+            name="activity state-6 late-writer marker cave",
+            va=BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_SIZE,
+            new=bytes(cave),
+            summary=(
+                "diagnostic: instrument only the two state-5-to-state-6 writers "
+                "that immediately branch to the function epilogue"
+            ),
+        ),
+    ]
+
+
+def add_activity_peer_leave_runtime_hold() -> bytes:
+    cave = bytearray(b"\x00" * BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_SIZE)
+
+    def write_callsite(
+        cave_offset: int,
+        return_va: int,
+        hold_exit_va: int,
+        site_id: int,
+        slot_reg: int,
+        selected_account_reg: int,
+        normal_counter_offset: int,
+    ) -> None:
+        cave_va = BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_VA + cave_offset
+        # Marker base is 0x01a72f60. These displacements therefore map to
+        # reader offsets 0x12d4..0x12ec while keeping r3/r4 intact for the
+        # normal FUN_002743fc call.
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_lwz(12, 11, 0x4234),
+            ppc_cmpwi(12, 0),
+            ppc_beq(cave_va + 0x0C, cave_va + 0x38),
+            ppc_lwz(12, 11, 0x4238),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, 0x4238),
+            ppc_li(12, site_id),
+            ppc_stw(12, 11, 0x423C),
+            ppc_stw(slot_reg, 11, 0x4240),
+            ppc_stw(selected_account_reg, 11, 0x4244),
+            ppc_li(3, 6),
+            ppc_branch(cave_va + 0x30, hold_exit_va),
+            0,
+            ppc_lwz(12, 11, 0x2F60 + normal_counter_offset),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, 0x2F60 + normal_counter_offset),
+            ppc_branch_link(cave_va + 0x44, 0x002743FC),
+            ppc_branch(cave_va + 0x48, return_va),
+        ]
+        marker = ppc_words(*words)
+        cave[cave_offset : cave_offset + len(marker)] = marker
+
+    # FUN_003351fc: r31 is the slot and r27 the selected-account object.
+    write_callsite(0x00, 0x003352C0, 0x003352F8, 1, 31, 27, 0x12E8)
+    # FUN_003355b4: r27 is the slot and r31 the selected-account object.
+    write_callsite(0x80, 0x00335758, 0x00335790, 2, 27, 31, 0x12EC)
+    return bytes(cave)
+
+
+def activity_peer_leave_runtime_hold_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity peer-leave callsite 1 runtime hold",
+            va=0x003352BC,
+            old=bytes.fromhex("4bf3f141"),
+            new=ppc_words(
+                ppc_branch(0x003352BC, BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_VA)
+            ),
+            summary=(
+                "diagnostic: optionally skip peer_leave_request and the state-7 "
+                "advance at the first proven state-6 sender callsite"
+            ),
+        ),
+        Patch(
+            name="activity peer-leave callsite 2 runtime hold",
+            va=0x00335754,
+            old=bytes.fromhex("4bf3eca9"),
+            new=ppc_words(
+                ppc_branch(0x00335754, BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_VA + 0x80)
+            ),
+            summary=(
+                "diagnostic: optionally skip peer_leave_request and the state-7 "
+                "advance at the second proven state-6 sender callsite"
+            ),
+        ),
+        Patch(
+            name="activity peer-leave runtime hold cave",
+            va=BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_PEER_LEAVE_HOLD_CAVE_SIZE,
+            new=add_activity_peer_leave_runtime_hold(),
+            summary=(
+                "diagnostic: runtime-gated peer-leave callsite hold with counters "
+                "and last slot/selected-account snapshot"
+            ),
+        ),
+    ]
+
+
+def activity_peer_leave_force_hold_patches() -> list[Patch]:
+    """Unconditionally suppress peer-leave sends and their state-7 stores."""
+    return [
+        Patch(
+            name="activity peer-leave callsite 1 forced hold",
+            va=0x003352BC,
+            old=bytes.fromhex("4bf3f141"),
+            new=ppc_words(ppc_branch(0x003352BC, 0x003352F8)),
+            summary=(
+                "diagnostic: unconditionally skip peer_leave_request and the "
+                "immediate state-7 advance at the first state-6 callsite"
+            ),
+        ),
+        Patch(
+            name="activity peer-leave callsite 2 forced hold",
+            va=0x00335754,
+            old=bytes.fromhex("4bf3eca9"),
+            new=ppc_words(ppc_branch(0x00335754, 0x00335790)),
+            summary=(
+                "diagnostic: unconditionally skip peer_leave_request and the "
+                "immediate state-7 advance at the second state-6 callsite"
+            ),
+        ),
+    ]
+
+
+def add_activity_peer_leave_entry_markers() -> bytes:
+    cave_va = BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_VA
+    words = [
+        ppc_mflr(12),
+        ppc_lis(11, 0x01A7),
+        ppc_li(0, 0x2E20),
+        ppc_stw(0, 11, 0x2F60),
+        ppc_stw(12, 11, 0x4254),
+        ppc_lwz(12, 11, 0x4250),
+        ppc_addi(12, 12, 1),
+        ppc_stw(12, 11, 0x4250),
+        ppc_stw(3, 11, 0x4258),
+        ppc_stw(4, 11, 0x425C),
+        ppc_stw(5, 11, 0x4260),
+        ppc_mflr(0),  # original instruction at 0x002743fc
+        ppc_branch(cave_va + 0x30, 0x00274400),
+    ]
+    marker = ppc_words(*words)
+    if len(marker) > BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_SIZE:
+        raise RuntimeError("not enough activity peer-leave entry marker cave space")
+    return marker + (b"\x00" * (BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_SIZE - len(marker)))
+
+
+def activity_peer_leave_entry_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity peer-leave sender entry marker",
+            va=0x002743FC,
+            old=ppc_words(ppc_mflr(0)),
+            new=ppc_words(
+                ppc_branch(0x002743FC, BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_VA)
+            ),
+            summary=(
+                "diagnostic: count every selected-account kind-0x0e sender entry "
+                "and record its dynamic caller LR plus r3/r4/r5 arguments"
+            ),
+        ),
+        Patch(
+            name="activity peer-leave sender entry marker cave",
+            va=BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_PEER_LEAVE_ENTRY_CAVE_SIZE,
+            new=add_activity_peer_leave_entry_markers(),
+            summary="diagnostic: selected-account kind-0x0e sender entry snapshot",
+        ),
+    ]
+
+
+def add_activity_send_kind_callsite_markers() -> bytes:
+    cave = bytearray(b"\x00" * BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_SIZE)
+
+    def add_stub(cave_offset: int, count_offset: int, kind: int, return_va: int) -> None:
+        cave_va = BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA + cave_offset
+        words = [
+            ppc_lis(11, 0x01A7),
+            ppc_lwz(12, 11, count_offset),
+            ppc_addi(12, 12, 1),
+            ppc_stw(12, 11, count_offset),
+        ]
+        if kind == 0x0F:
+            words.extend(
+                [
+                    ppc_stw(3, 11, 0x426C),
+                    ppc_lwz(12, 3, 0),
+                    ppc_stw(12, 11, 0x4270),
+                    ppc_lwz(12, 12, 0x18),
+                    ppc_stw(12, 11, 0x4274),
+                    ppc_lwz(12, 12, 0),
+                    ppc_stw(12, 11, 0x4278),
+                ]
+            )
+        words.extend(
+            [
+            ppc_li(5, kind),
+            ppc_branch(cave_va + (len(words) + 1) * 4, return_va),
+            ]
+        )
+        stub = ppc_words(*words)
+        cave[cave_offset : cave_offset + len(stub)] = stub
+
+    # The keepalive sender is a positive control because every mission-host
+    # attempt emits several kind-0x0f polls. The second stub probes the sole
+    # statically identified constant-kind-0x0e transport callsite.
+    add_stub(0x00, 0x4264, 0x0F, 0x002725E0)
+    add_stub(0x40, 0x4268, 0x0E, 0x002745B4)
+    return bytes(cave)
+
+
+def activity_send_kind_callsite_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity keepalive send callsite control marker",
+            va=0x002725DC,
+            old=ppc_words(ppc_li(5, 0x0F)),
+            new=ppc_words(
+                ppc_branch(0x002725DC, BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA)
+            ),
+            summary=(
+                "diagnostic: count the known selected-account kind-0x0f send "
+                "callsite as a positive control and record its transport vtable target"
+            ),
+        ),
+        Patch(
+            name="activity peer-leave send callsite marker",
+            va=0x002745B0,
+            old=ppc_words(ppc_li(5, 0x0E)),
+            new=ppc_words(
+                ppc_branch(
+                    0x002745B0, BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA + 0x40
+                )
+            ),
+            summary=(
+                "diagnostic: count the sole statically identified constant-kind-0x0e "
+                "selected-account transport callsite"
+            ),
+        ),
+        Patch(
+            name="activity send-kind callsite marker cave",
+            va=BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_SIZE,
+            new=add_activity_send_kind_callsite_markers(),
+            summary="diagnostic: paired kind-0x0f control and kind-0x0e send counters",
+        ),
+    ]
+
+
+def add_activity_transport_send_markers() -> bytes:
+    cave_va = BAP_ACTIVITY_TRANSPORT_SEND_CAVE_VA
+    words = [
+        ppc_mflr(12),
+        ppc_lis(11, 0x01A7),
+        ppc_lwz(0, 11, 0x427C),
+        ppc_addi(0, 0, 1),
+        ppc_stw(0, 11, 0x427C),
+        ppc_stw(12, 11, 0x4280),
+        ppc_stw(5, 11, 0x4284),
+        ppc_stw(6, 11, 0x4288),
+        ppc_stw(7, 11, 0x428C),
+        ppc_stw(8, 11, 0x4290),
+        ppc_cmpwi(5, 0x0E),
+        0,  # bne original-instruction restore
+        ppc_lwz(0, 11, 0x4294),
+        ppc_addi(0, 0, 1),
+        ppc_stw(0, 11, 0x4294),
+        ppc_stw(12, 11, 0x4298),
+        ppc_stw(3, 11, 0x429C),
+        ppc_stw(4, 11, 0x42A0),
+        ppc_stw(6, 11, 0x42A4),
+        ppc_stw(7, 11, 0x42A8),
+        ppc_stw(8, 11, 0x42AC),
+        ppc_mflr(0),  # original instruction at 0x0048e7f0
+        ppc_branch(cave_va + 0x58, 0x0048E7F4),
+    ]
+    words[11] = ppc_bne(cave_va + 0x2C, cave_va + 0x54)
+    marker = ppc_words(*words)
+    if len(marker) > BAP_ACTIVITY_TRANSPORT_SEND_CAVE_SIZE:
+        raise RuntimeError("not enough activity transport send marker cave space")
+    return marker + (b"\x00" * (BAP_ACTIVITY_TRANSPORT_SEND_CAVE_SIZE - len(marker)))
+
+
+def activity_transport_send_marker_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity transport send entry marker",
+            va=0x0048E7F0,
+            old=ppc_words(ppc_mflr(0)),
+            new=ppc_words(
+                ppc_branch(0x0048E7F0, BAP_ACTIVITY_TRANSPORT_SEND_CAVE_VA)
+            ),
+            summary=(
+                "diagnostic: record every send_message_via_bap call and preserve "
+                "the caller/arguments for selected-account kind 0x0e"
+            ),
+        ),
+        Patch(
+            name="activity transport send marker cave",
+            va=BAP_ACTIVITY_TRANSPORT_SEND_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_TRANSPORT_SEND_CAVE_SIZE,
+            new=add_activity_transport_send_markers(),
+            summary="diagnostic: lower-level selected-account transport send snapshot",
+        ),
+    ]
+
+
+def add_activity_transport_kind0e_lr_body_probe() -> bytes:
+    """Encode the dynamic caller LR into the first word of kind-0x0e bodies."""
+    cave_va = BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA
+    words = [
+        ppc_mflr(12),
+        ppc_cmpwi(5, 0x0E),
+        0,  # bne original-instruction restore
+        ppc_stw(12, 6, 0),
+        ppc_mflr(0),  # original instruction at 0x0048e7f0
+        ppc_branch(cave_va + 0x14, 0x0048E7F4),
+    ]
+    words[2] = ppc_bne(cave_va + 0x08, cave_va + 0x10)
+    probe = ppc_words(*words)
+    if len(probe) > BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE:
+        raise RuntimeError("not enough activity transport kind-0x0e LR-body cave space")
+    return probe + (
+        b"\x00" * (BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE - len(probe))
+    )
+
+
+def activity_transport_kind0e_lr_body_probe_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity transport kind-0x0e caller LR body probe",
+            va=0x0048E7F0,
+            old=ppc_words(ppc_mflr(0)),
+            new=ppc_words(
+                ppc_branch(
+                    0x0048E7F0, BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA
+                )
+            ),
+            summary=(
+                "diagnostic: overwrite the first outbound kind-0x0e body word "
+                "with the dynamic send_message_via_bap caller LR"
+            ),
+        ),
+        Patch(
+            name="activity transport kind-0x0e caller LR body probe cave",
+            va=BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE,
+            new=add_activity_transport_kind0e_lr_body_probe(),
+            summary="diagnostic: selected-account kind-0x0e caller LR body encoder",
+        ),
+    ]
+
+
+def add_activity_transport_state6_writer_body_probe() -> bytes:
+    cave_va = BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA
+    words = [
+        ppc_mflr(0),  # original instruction at 0x0048e7f0
+        ppc_cmpwi(5, 0x0E),
+        0,  # bne normal transport entry
+        ppc_lis(11, 0x01A7),
+        ppc_lwz(12, 11, 0x4250),
+        ppc_stw(12, 6, 0),
+        ppc_branch(cave_va + 0x18, 0x0048E7F4),
+    ]
+    words[2] = ppc_bne(cave_va + 0x08, cave_va + 0x18)
+    cave = ppc_words(*words)
+    if len(cave) > BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE:
+        raise RuntimeError("not enough activity transport state-6 writer body cave space")
+    return cave + (
+        b"\x00" * (BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE - len(cave))
+    )
+
+
+def activity_transport_state6_writer_body_probe_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity transport kind-0x0e state-6 writer body probe",
+            va=0x0048E7F0,
+            old=ppc_words(ppc_mflr(0)),
+            new=ppc_words(
+                ppc_branch(
+                    0x0048E7F0, BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA
+                )
+            ),
+            summary=(
+                "diagnostic: overwrite the first outbound kind-0x0e body word "
+                "with the most recent instrumented activity state-6 writer id"
+            ),
+        ),
+        Patch(
+            name="activity transport kind-0x0e state-6 writer body probe cave",
+            va=BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE,
+            new=add_activity_transport_state6_writer_body_probe(),
+            summary="diagnostic: selected-account kind-0x0e state-6 writer id encoder",
+        ),
+    ]
+
+
+def activity_terminal_helper_force_false_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity terminal helper force false",
+            va=0x00272914,
+            old=ppc_words(ppc_ori(3, 31, 0)),
+            new=ppc_words(ppc_li(3, 0)),
+            summary=(
+                "diagnostic: hold the activity slot in state 5 by forcing "
+                "selected-account helper 0x0027284c to return false"
+            ),
+        ),
+    ]
+
+
+def add_activity_terminal_helper_force_false_after_first() -> bytes:
+    """Allow the first true helper result, then force later true results false."""
+    cave_va = BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA
+    return_va = 0x00272918
+    counter_disp = 0x4234
+    words = [
+        ppc_ori(3, 31, 0),  # original instruction at 0x00272914
+        ppc_cmpwi(3, 0),
+        ppc_beq(cave_va + 0x08, cave_va + 0x2C),
+        ppc_lis(11, 0x01A7),
+        ppc_lwz(12, 11, counter_disp),
+        ppc_addi(12, 12, 1),
+        ppc_stw(12, 11, counter_disp),
+        ppc_cmpwi(12, 1),
+        ppc_beq(cave_va + 0x20, cave_va + 0x2C),
+        ppc_li(3, 0),
+        ppc_branch(cave_va + 0x28, return_va),
+        ppc_branch(cave_va + 0x2C, return_va),
+    ]
+    cave = ppc_words(*words)
+    if len(cave) > BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE:
+        raise RuntimeError("not enough activity terminal helper cave space")
+    return cave + (b"\x00" * (BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE - len(cave)))
+
+
+def activity_terminal_helper_force_false_after_first_patches() -> list[Patch]:
+    return [
+        Patch(
+            name="activity terminal helper force false after first true return",
+            va=0x00272914,
+            old=ppc_words(ppc_ori(3, 31, 0)),
+            new=ppc_words(ppc_branch(0x00272914, BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA)),
+            summary=(
+                "diagnostic: allow the first true selected-account helper "
+                "0x0027284c return, then hold later activity slots in state 5"
+            ),
+        ),
+        Patch(
+            name="activity terminal helper force false after first cave",
+            va=BAP_ACTIVITY_TERMINAL_HELPER_CAVE_VA,
+            old=b"\x00" * BAP_ACTIVITY_TERMINAL_HELPER_CAVE_SIZE,
+            new=add_activity_terminal_helper_force_false_after_first(),
+            summary=(
+                "diagnostic: count true helper returns at 0x01a74234 and force "
+                "the second and subsequent true returns false"
+            ),
         ),
     ]
 
@@ -8375,6 +9007,17 @@ def patch_eboot(
     patch_raw_1d_gate_markers: bool,
     patch_raw_1d_state_machine_markers: bool,
     patch_activity_terminal_helper_markers: bool,
+    patch_activity_state6_writer_markers: bool,
+    patch_activity_state6_late_writer_markers: bool,
+    patch_activity_peer_leave_runtime_hold: bool,
+    patch_activity_peer_leave_force_hold: bool,
+    patch_activity_peer_leave_entry_markers: bool,
+    patch_activity_send_kind_callsite_markers: bool,
+    patch_activity_transport_send_markers: bool,
+    patch_activity_transport_kind0e_lr_body: bool,
+    patch_activity_transport_state6_writer_body: bool,
+    patch_activity_terminal_helper_force_false: bool,
+    patch_activity_terminal_helper_force_false_after_first: bool,
     patch_scheduler_inner_markers: bool,
     patch_scheduler_inner_step_markers: bool,
     patch_scheduler_79666c_step_markers: bool,
@@ -8384,6 +9027,67 @@ def patch_eboot(
     dry_run: bool,
     manifest: pathlib.Path | None,
 ) -> None:
+    terminal_helper_patch_count = sum(
+        (
+            patch_activity_terminal_helper_markers,
+            patch_activity_terminal_helper_force_false,
+            patch_activity_terminal_helper_force_false_after_first,
+        )
+    )
+    if terminal_helper_patch_count > 1:
+        raise ValueError(
+            "activity terminal-helper diagnostics patch the same instruction; "
+            "enable only one"
+        )
+    transport_entry_patch_count = sum(
+        (
+            patch_activity_transport_send_markers,
+            patch_activity_transport_kind0e_lr_body,
+            patch_activity_transport_state6_writer_body,
+        )
+    )
+    if transport_entry_patch_count > 1:
+        raise ValueError(
+            "activity transport-entry diagnostics patch the same instruction; "
+            "enable only one"
+        )
+    if patch_activity_transport_state6_writer_body and not patch_activity_state6_writer_markers:
+        if not patch_activity_state6_late_writer_markers:
+            raise ValueError(
+                "--patch-activity-transport-state6-writer-body requires a "
+                "state-6 writer marker set"
+            )
+    if patch_activity_state6_writer_markers and patch_activity_state6_late_writer_markers:
+        raise ValueError(
+            "full and late-only activity state-6 writer markers patch the same sites"
+        )
+    if patch_activity_peer_leave_runtime_hold and patch_activity_peer_leave_force_hold:
+        raise ValueError(
+            "--patch-activity-peer-leave-runtime-hold and "
+            "--patch-activity-peer-leave-force-hold patch the same callsites"
+        )
+    if (patch_activity_state6_writer_markers or patch_activity_state6_late_writer_markers) and (
+        patch_raw_1d_gate_markers or patch_raw_1d_state_machine_markers
+    ):
+        raise ValueError(
+            "activity state-6 writer markers reuse raw-1d marker cave space; "
+            "enable them separately from raw-1d marker sets"
+        )
+    if patch_activity_state6_late_writer_markers and (
+        patch_activity_terminal_helper_markers
+        or patch_activity_terminal_helper_force_false_after_first
+    ):
+        raise ValueError(
+            "--patch-activity-state6-late-writer-markers reuses the terminal-helper "
+            "cave at 0x010d8ec0; enable those diagnostics separately"
+        )
+    if patch_activity_peer_leave_runtime_hold and (
+        patch_raw_1d_gate_markers or patch_raw_1d_state_machine_markers
+    ):
+        raise ValueError(
+            "--patch-activity-peer-leave-runtime-hold reuses raw-1d marker cave "
+            "space at 0x010d9040; enable it separately from raw-1d marker sets"
+        )
     if patch_scheduler_inner_markers and (
         patch_scheduler_inner_step_markers
         or patch_scheduler_79666c_step_markers
@@ -9046,6 +9750,28 @@ def patch_eboot(
         patches.extend(raw_1d_state_machine_marker_patches())
     if patch_activity_terminal_helper_markers:
         patches.extend(activity_terminal_helper_marker_patches())
+    if patch_activity_state6_writer_markers:
+        patches.extend(activity_state6_writer_marker_patches())
+    if patch_activity_state6_late_writer_markers:
+        patches.extend(activity_state6_late_writer_marker_patches())
+    if patch_activity_peer_leave_runtime_hold:
+        patches.extend(activity_peer_leave_runtime_hold_patches())
+    if patch_activity_peer_leave_force_hold:
+        patches.extend(activity_peer_leave_force_hold_patches())
+    if patch_activity_peer_leave_entry_markers:
+        patches.extend(activity_peer_leave_entry_marker_patches())
+    if patch_activity_send_kind_callsite_markers:
+        patches.extend(activity_send_kind_callsite_marker_patches())
+    if patch_activity_transport_send_markers:
+        patches.extend(activity_transport_send_marker_patches())
+    if patch_activity_transport_kind0e_lr_body:
+        patches.extend(activity_transport_kind0e_lr_body_probe_patches())
+    if patch_activity_transport_state6_writer_body:
+        patches.extend(activity_transport_state6_writer_body_probe_patches())
+    if patch_activity_terminal_helper_force_false:
+        patches.extend(activity_terminal_helper_force_false_patches())
+    if patch_activity_terminal_helper_force_false_after_first:
+        patches.extend(activity_terminal_helper_force_false_after_first_patches())
     if patch_scheduler_inner_markers:
         patches.extend(scheduler_inner_trace_patches())
     if patch_scheduler_inner_step_markers:
@@ -9484,6 +10210,96 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--patch-activity-state6-writer-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: count and identify all four known instructions "
+            "that commit activity slot state 6 before peer_leave_request"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-state6-late-writer-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: identify only the external-mode and terminal-helper "
+            "state-6 writers, whose stores branch directly to the epilogue"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-peer-leave-runtime-hold",
+        action="store_true",
+        help=(
+            "diagnostic only: use runtime word 0x01a74234 to hold the two "
+            "proven state-6 peer_leave_request callsites before state 7"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-peer-leave-force-hold",
+        action="store_true",
+        help=(
+            "diagnostic only: unconditionally hold both proven state-6 "
+            "peer_leave_request callsites before their state-7 stores"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-peer-leave-entry-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: count every selected-account kind-0x0e sender "
+            "entry and record the dynamic caller LR plus r3/r4/r5 arguments"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-send-kind-callsite-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: compare the known kind-0x0f keepalive transport "
+            "callsite with the constant-kind-0x0e peer-leave callsite"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-transport-send-markers",
+        action="store_true",
+        help=(
+            "diagnostic only: record send_message_via_bap entry arguments and "
+            "the exact caller LR for selected-account kind 0x0e"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-transport-kind0e-lr-body",
+        action="store_true",
+        help=(
+            "diagnostic only: overwrite the first word of each outbound "
+            "selected-account kind-0x0e body with the transport caller LR"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-transport-state6-writer-body",
+        action="store_true",
+        help=(
+            "diagnostic only: with state-6 writer markers, overwrite the first "
+            "word of each outbound kind-0x0e body with the last writer id"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-terminal-helper-force-false",
+        action="store_true",
+        help=(
+            "diagnostic only: force selected-account helper 0x0027284c to "
+            "return false so the activity slot does not enter cleanup through "
+            "the known state-5-to-state-6 branch"
+        ),
+    )
+    parser.add_argument(
+        "--patch-activity-terminal-helper-force-false-after-first",
+        action="store_true",
+        help=(
+            "diagnostic only: allow the first true selected-account helper "
+            "0x0027284c return, then force later true returns false so later "
+            "activity slots remain in state 5"
+        ),
+    )
+    parser.add_argument(
         "--patch-scheduler-inner-markers",
         action="store_true",
         help=(
@@ -9578,6 +10394,17 @@ def main() -> int:
             args.patch_raw_1d_gate_markers,
             args.patch_raw_1d_state_machine_markers,
             args.patch_activity_terminal_helper_markers,
+            args.patch_activity_state6_writer_markers,
+            args.patch_activity_state6_late_writer_markers,
+            args.patch_activity_peer_leave_runtime_hold,
+            args.patch_activity_peer_leave_force_hold,
+            args.patch_activity_peer_leave_entry_markers,
+            args.patch_activity_send_kind_callsite_markers,
+            args.patch_activity_transport_send_markers,
+            args.patch_activity_transport_kind0e_lr_body,
+            args.patch_activity_transport_state6_writer_body,
+            args.patch_activity_terminal_helper_force_false,
+            args.patch_activity_terminal_helper_force_false_after_first,
             args.patch_scheduler_inner_markers,
             args.patch_scheduler_inner_step_markers,
             args.patch_scheduler_79666c_step_markers,

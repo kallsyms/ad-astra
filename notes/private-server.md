@@ -1286,3 +1286,116 @@ Other May 29 generated mutation tokens are cataloged but intentionally left
 opaque for generation: `0x0192`, `0x0195`, `0x02bd`, `0x02be`, `0x0385`, and
 `0x0388`. They are useful for logging and capture-diff provenance, but their
 payloads are not yet stable enough for a stateful server implementation.
+
+## Venus Mission Launch Boundary
+
+The repeatable RPCS3 reproducer for an Ishtar Collective launch is
+`tools/input_examples/from_charselect_titan_launch_venus_ishtar_nogate.yml`.
+It starts at character select and has been live-verified through the Launch
+press. It uses repeated full-length Cross presses because unlock cards can
+absorb short taps at low emulated frame rates. Its first action persists
+`last_destination=venus` through `POST /debug/last_destination`, so it also
+handles a fresh `tower-solo-gold` database without a separate curl command.
+The Venus projector derives the mission projection from that destination even
+though the endpoint reports the explicit projection-mode field as null. The
+durable positive screenshot is
+`captures/rpcs3/venus/20260731-ishtar-launch-flight-transition.png`.
+
+The target hardware exchange is
+`captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl`, beginning
+at frame `13812`. Its second activity selected-account heartbeat is globally
+interleaved with main-session resource messages rather than flattened:
+
+```text
+activity selected-account rows 0..2
+main resources 1..2, then resource 3
+activity selected-account rows 3..5
+main resource 4
+activity selected-account row 6
+```
+
+v2 now preserves those cross-session boundaries and treats the hardware's
+first Venus `0x30` refresh-inspirations request as explicitly silent. This
+fixes concrete capture-order mismatches, but it is not sufficient to enter the
+world.
+
+An earlier Venus note misidentified setup-body field `E0[2:8]` as peer/session
+state. It is the console MAC address: hardware contains its console MAC while
+RPCS3 supplies zeros. v2 now preserves the live join field instead of copying
+the hardware MAC. The actual handoff is carried by session tokens, selected-
+account state, and the later activity phases.
+
+The first activity connection now reaches its world handoff. v2 recognizes the
+terminal authoritative update by its `130/c2` or live `121/b1` body shape rather
+than a run-dependent ordinal. The corresponding captured burst releases the
+first 53-byte world incident and marks the handoff in the session registry.
+
+The second activity connection is a distinct world phase, not a retry. Its
+hardware join is frame `13939` and returns rows
+`04/398, 05/43, 00/1536, 0b/7297, 01/195, 02/5, 05/339`; frame `13960` later
+releases `05/6, 0b/117, 01/195, 02/5, 05/29108`. The live client now advances
+well beyond setup through membership, authoritative, and kind-`0x06` traffic.
+Hardware eventually sends a compact peer-prep request at frame `14094` and
+then opens a third activity connection for the mission host.
+
+v2 classifies that third connection separately. The hardware host sends
+`377`- and `100`-byte authoritative bodies before membership trailers `3` and
+`4`; local RPCS3 instead sends `163`, `10`, and `13` bytes (with a retry
+sibling of `171` and `13`) and its first membership trailer is `2`. The current
+dispatcher matches the hardware state and authorization fixtures by body
+shape, treats local trailer `2` as explicitly silent, and does not advance
+mission-host state by ordinal.
+
+The server retains one semantic projection established during this work: it
+stores the live client peer record observed on the world socket and substitutes
+it for the captured hardware peer in host authorization/membership rows. Run
+`resume64` showed that this identity correction alone still did not produce
+kind `0x20` or world UDP. Run `resume65` established the trailer/body-shape
+split above.
+
+A same-length host family from
+`captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl` was also
+tested. Its `163/10/13` body lengths match local RPCS3, but its selector/key
+material does not. For example, the hardware Tower 13-byte request body is
+`00000003a83302393b8b000000` with trailer `30c40560`, while the local Venus
+body is `00000000a80200000001000000` with trailer `00a40560`. Bit-level
+comparison did recover real request mirrors: the 10-byte tail/trailer appear
+at bits `72/120` of the 26-byte membership row and bits `4249/4281` of the
+538-byte state row; the 13-byte tail/trailer appear at bits `72/144` of the
+1691-byte heartbeat membership row. The retry's 171-byte request folds the
+same 55-bit fragment into body bit `1140`. These reconstructions are preserved
+as focused helpers/tests in `v2/internal/bap/selected_account_rewrite.go`.
+
+Live request-mirror controls advanced farther than raw same-length replay but
+still did not enter the world. `resume69` reached a host heartbeat after the
+projected 538-byte state row, accepted a projected 1691-byte membership row,
+then immediately sent selected-account kind `0x0e`. Runs `resume70` through
+`resume75` tested the captured post-heartbeat completion, a direct Venus
+heartbeat family, changed batch boundaries, and both separate and merged
+171-byte authority mirrors. Every accepting branch either retried or ended in
+the same kind `0x0e`; none sent kind `0x20` or world UDP.
+
+The June 8 solo capture has a native merged-host sequence: client 171-byte
+authority plus heartbeat in one TCP batch, followed by
+`05/10800, 01/302, 02/5`, then `0b/26, 01/302, 02/5`. RPCS3 waits for the state
+wave before sending its heartbeat, so the exact hardware request batch cannot
+be reproduced causally. `resume76`/`resume77` tested the full captured response
+family; `resume78` split it across the local 171-byte request and later
+heartbeat with captured delays. The client accepted all six rows and then sent
+kind `0x0e` without refresh `0x30` or world UDP. That active 171-byte mapping
+was removed; the merged retry and its following refresh are explicitly silent.
+
+Static EBOOT reconstruction confirms kind `0x0e` is deliberate client logic,
+not inferred TCP fallout. Function `0x002743fc` constructs the message through
+the `activity_client_send_message` path, serializes it via `0x0027673c`, and
+passes kind `0x0e` at `0x002745b0`. Runtime caller capture is still blocked by
+the current RPCS3 GDB/RSP stub globally pausing the guest during attachment;
+no dynamic source-object claim is recorded.
+
+RPCS3 therefore still remains on the flight/loading sequence and ultimately
+returns `baboon`; there is no playable Venus world yet. The next boundary is
+the semantic predicate which causes the client to accept host authority and
+continue to refresh `0x30`/kind `0x20`, rather than intentionally emitting
+kind `0x0e`. More ordinal-only, merely length-compatible, or native-171 replay
+is contradicted by the live controls. See
+`progress_logs/2026-07-31-venus-mission-load.md` for the run history.

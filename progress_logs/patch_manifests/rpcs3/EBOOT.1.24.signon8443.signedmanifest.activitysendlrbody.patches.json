@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-08-01T23:42:06.952713+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.activitysendlrbody.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "activity transport kind-0x0e caller LR body probe",
+      "va": "0x48e7f0",
+      "file_offset": "0x47e7f0",
+      "old": "7c0802a6",
+      "new": "48c4afd0",
+      "summary": "diagnostic: overwrite the first outbound kind-0x0e body word with the dynamic send_message_via_bap caller LR",
+      "status": "applied"
+    },
+    {
+      "name": "activity transport kind-0x0e caller LR body probe cave",
+      "va": "0x10d97c0",
+      "file_offset": "0x10c97c0",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "7d8802a62c05000e40820008918600007c0802a64b3b502000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: selected-account kind-0x0e caller LR body encoder",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

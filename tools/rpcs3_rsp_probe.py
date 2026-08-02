@@ -7365,6 +7365,7 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x005B3DCC, "v230 selected-account body handler vcall", dump_generic_regs),
     ],
     "selected-account-v124-handlers": [
+        Breakpoint(0x0048E7F0, "1.24 selected-account transport send entry", dump_generic_regs),
         Breakpoint(0x0048E998, "1.24 selected-account kind dispatch", dump_selected_kind_dispatch),
         Breakpoint(0x00272CEC, "1.24 selected-account inner kind dispatch", dump_selected_inner_kind_dispatch),
         Breakpoint(0x00272CF4, "1.24 selected-account inner kind dispatch returned", dump_selected_inner_return),
@@ -7372,6 +7373,10 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00276384, "1.24 selected-account kind 0x05 handler return", dump_selected_response_handler),
         Breakpoint(0x00271494, "1.24 selected-account kind 0x0b core handler entry", dump_selected_response_handler),
         Breakpoint(0x0027160C, "1.24 selected-account kind 0x0b core handler return", dump_selected_response_handler),
+    ],
+    "activity-disconnect-v124": [
+        Breakpoint(0x002743FC, "1.24 selected-account kind 0x0e sender entry", dump_generic_regs),
+        Breakpoint(0x002745B0, "1.24 selected-account kind 0x0e send callsite", dump_generic_regs),
     ],
     "activity-state-v124": [
         Breakpoint(0x002727DC, "1.24 selected-account transport-ready helper used by leave sender", dump_generic_regs),

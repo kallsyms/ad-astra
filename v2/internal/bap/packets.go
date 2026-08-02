@@ -951,10 +951,14 @@ const (
 )
 
 type DirectorActivityRequest struct {
-	Subtype      DirectorActivitySubtype
-	TokenRaw     []byte
-	SelectionRaw []byte
-	Fields       []wire.Field
+	Subtype                DirectorActivitySubtype
+	TokenRaw               []byte
+	SelectionRaw           []byte
+	PeerSetupHandle        uint64
+	PeerSetupHandlePresent bool
+	PeerRecord             []byte
+	PeerName               string
+	Fields                 []wire.Field
 }
 
 func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, error) {
@@ -986,7 +990,73 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 	if out.Subtype == 0 {
 		return DirectorActivityRequest{}, errors.New("director/activity request missing subtype")
 	}
+	if out.Subtype == DirectorActivitySubtypePeerSetup {
+		out.PeerSetupHandle, out.PeerSetupHandlePresent = directorActivityPeerSetupHandle(fields)
+		out.PeerRecord, out.PeerName = directorActivityPeerIdentity(fields)
+	}
 	return out, nil
+}
+
+func directorActivityPeerSetupHandle(fields []wire.Field) (uint64, bool) {
+	for _, field := range fields {
+		if field.Number != 8 || field.Type != wire.TypeBytes {
+			continue
+		}
+		envelope, err := wire.Parse(field.Bytes)
+		if err != nil {
+			continue
+		}
+		for _, envelopeField := range envelope {
+			if envelopeField.Number == 1 && envelopeField.Type == wire.TypeVarint {
+				return envelopeField.Value, true
+			}
+		}
+	}
+	return 0, false
+}
+
+func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {
+	for _, field := range fields {
+		if field.Number != 8 || field.Type != wire.TypeBytes {
+			continue
+		}
+		envelope, err := wire.Parse(field.Bytes)
+		if err != nil {
+			continue
+		}
+		for _, envelopeField := range envelope {
+			if envelopeField.Number != 2 || envelopeField.Type != wire.TypeBytes {
+				continue
+			}
+			peer, err := wire.Parse(envelopeField.Bytes)
+			if err != nil {
+				continue
+			}
+			var record []byte
+			var name string
+			for _, peerField := range peer {
+				switch {
+				case peerField.Number == 2 && peerField.Type == wire.TypeBytes:
+					recordEnvelope, err := wire.Parse(peerField.Bytes)
+					if err != nil {
+						continue
+					}
+					for _, recordField := range recordEnvelope {
+						if recordField.Number == 1 && recordField.Type == wire.TypeBytes && len(recordField.Bytes) == selectedAccountPeerRecordLen {
+							record = append([]byte(nil), recordField.Bytes...)
+							break
+						}
+					}
+				case peerField.Number == 3 && peerField.Type == wire.TypeBytes:
+					name = string(peerField.Bytes)
+				}
+			}
+			if len(record) == selectedAccountPeerRecordLen && name != "" {
+				return record, name
+			}
+		}
+	}
+	return nil, ""
 }
 
 func BuildDirectorActivityStatus(req DirectorActivityRequest, body []byte) []byte {
@@ -1039,6 +1109,155 @@ func RewriteDirectorActivityStatusToken(payload []byte, tokenRaw []byte) ([]byte
 		return nil, false
 	}
 	return replaceProtoRawVarintField(payload, 2, 0x10, tokenRaw)
+}
+
+func rewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endpoint DemonwareSockAddr) ([]byte, int) {
+	if len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK {
+		return payload, 0
+	}
+	if liveRecord != nil && len(liveRecord) != selectedAccountPeerRecordLen {
+		return payload, 0
+	}
+	out := append([]byte(nil), payload...)
+	rewritten := 0
+	for searchStart := 0; searchStart < len(out); {
+		rel := bytes.Index(out[searchStart:], selectedAccountPeerNATMask)
+		if rel < 0 {
+			break
+		}
+		maskStart := searchStart + rel
+		recordStart := maskStart - 14
+		recordEnd := recordStart + selectedAccountPeerRecordLen
+		if recordStart >= 0 && recordEnd <= len(out) {
+			if liveRecord != nil {
+				// Match selected-account membership projection: the session id,
+				// endpoints, and security key identify the live transport, while
+				// bytes 32:44 remain the server-owned account/membership span.
+				copy(out[recordStart:recordStart+32], liveRecord[:32])
+				copy(out[recordStart+44:recordEnd], liveRecord[44:])
+			}
+			wireEndpoint := endpoint.Marshal()
+			copy(out[recordStart+8:recordStart+14], wireEndpoint)
+			copy(out[recordStart+26:recordStart+32], wireEndpoint)
+			rewritten++
+			searchStart = recordEnd
+			continue
+		}
+		searchStart = maskStart + len(selectedAccountPeerNATMask)
+	}
+	if rewritten == 0 {
+		return payload, 0
+	}
+	return out, rewritten
+}
+
+// RewriteDirectorActivityStatusPeerEndpoints replaces both socket addresses in
+// every byte-aligned 60-byte Demonware peer record carried by a Director
+// status. It leaves all other captured peer fields unchanged.
+func RewriteDirectorActivityStatusPeerEndpoints(payload []byte, endpoint DemonwareSockAddr) ([]byte, int) {
+	return rewriteDirectorActivityStatusPeerTransport(payload, nil, endpoint)
+}
+
+// RewriteDirectorActivityStatusPeerTransport projects the live client's
+// transport/session id and security key into each Director peer record and
+// routes both advertised endpoints to the local world listener.
+func RewriteDirectorActivityStatusPeerTransport(payload, liveRecord []byte, endpoint DemonwareSockAddr) ([]byte, int) {
+	return rewriteDirectorActivityStatusPeerTransport(payload, liveRecord, endpoint)
+}
+
+// RewriteDirectorActivityStatusPeerIdentity rebuilds a peer-reservation
+// status with the complete live peer record and name. Rebuilding the nested
+// protobuf fields is required because a live peer name need not have the same
+// byte length as the captured fixture name.
+func RewriteDirectorActivityStatusPeerIdentity(payload, liveRecord []byte, endpoint DemonwareSockAddr, peerName string) ([]byte, int) {
+	if len(payload) < 2 || binary.BigEndian.Uint16(payload[:2]) != StatusOK ||
+		len(liveRecord) != selectedAccountPeerRecordLen || peerName == "" {
+		return payload, 0
+	}
+	statusFields, err := wire.Parse(payload[2:])
+	if err != nil {
+		return payload, 0
+	}
+	rewritten := 0
+	for statusIndex := range statusFields {
+		statusField := &statusFields[statusIndex]
+		if statusField.Number != 3 || statusField.Type != wire.TypeBytes {
+			continue
+		}
+		reservationFields, err := wire.Parse(statusField.Bytes)
+		if err != nil {
+			continue
+		}
+		for reservationIndex := range reservationFields {
+			reservationField := &reservationFields[reservationIndex]
+			if reservationField.Number != 1 || reservationField.Type != wire.TypeBytes {
+				continue
+			}
+			peerFields, err := wire.Parse(reservationField.Bytes)
+			if err != nil {
+				continue
+			}
+			peerRewritten := false
+			for peerIndex := range peerFields {
+				peerField := &peerFields[peerIndex]
+				switch {
+				case peerField.Number == 1 && peerField.Type == wire.TypeBytes:
+					recordFields, err := wire.Parse(peerField.Bytes)
+					if err != nil {
+						continue
+					}
+					for recordIndex := range recordFields {
+						recordField := &recordFields[recordIndex]
+						if recordField.Number != 1 || recordField.Type != wire.TypeBytes || len(recordField.Bytes) != selectedAccountPeerRecordLen {
+							continue
+						}
+						record := append([]byte(nil), liveRecord...)
+						wireEndpoint := endpoint.Marshal()
+						copy(record[8:14], wireEndpoint)
+						copy(record[26:32], wireEndpoint)
+						recordField.Bytes = record
+						peerField.Bytes = marshalWireFields(recordFields)
+						peerRewritten = true
+						break
+					}
+				case peerField.Number == 2 && peerField.Type == wire.TypeBytes:
+					peerField.Bytes = []byte(peerName)
+				}
+			}
+			if !peerRewritten {
+				continue
+			}
+			reservationField.Bytes = marshalWireFields(peerFields)
+			rewritten++
+		}
+		statusField.Bytes = marshalWireFields(reservationFields)
+	}
+	if rewritten == 0 {
+		return payload, 0
+	}
+	out := append([]byte{0x00, 0xc8}, marshalWireFields(statusFields)...)
+	return out, rewritten
+}
+
+func marshalWireFields(fields []wire.Field) []byte {
+	enc := wire.NewEncoder()
+	for _, field := range fields {
+		switch field.Type {
+		case wire.TypeVarint:
+			enc.Varint(field.Number, field.Value)
+		case wire.TypeFixed64:
+			if len(field.Bytes) == 8 {
+				enc.Fixed64(field.Number, binary.LittleEndian.Uint64(field.Bytes))
+			}
+		case wire.TypeBytes:
+			enc.Bytes(field.Number, field.Bytes)
+		case wire.TypeFixed32:
+			if len(field.Bytes) == 4 {
+				enc.Fixed32(field.Number, binary.LittleEndian.Uint32(field.Bytes))
+			}
+		}
+	}
+	return enc.BytesValue()
 }
 
 func BuildTokenStatus13(requestPayload []byte) []byte {

@@ -29,6 +29,28 @@ func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
 	}
 }
 
+func TestParseDirectorActivityPeerSetupHandle(t *testing.T) {
+	source := "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+
+	withHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14071)
+	req, err := ParseDirectorActivityRequest(withHandle.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.Subtype != DirectorActivitySubtypePeerSetup || !req.PeerSetupHandlePresent || req.PeerSetupHandle != 0x02757555 {
+		t.Fatalf("peer setup handle = %#x present=%v subtype=%d", req.PeerSetupHandle, req.PeerSetupHandlePresent, req.Subtype)
+	}
+
+	withoutHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14152)
+	req, err = ParseDirectorActivityRequest(withoutHandle.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.Subtype != DirectorActivitySubtypePeerSetup || req.PeerSetupHandlePresent {
+		t.Fatalf("simple peer setup unexpectedly carried handle %#x", req.PeerSetupHandle)
+	}
+}
+
 func TestRewriteDirectorActivityStatusToken(t *testing.T) {
 	payload, err := hex.DecodeString("00c808041081002200")
 	if err != nil {

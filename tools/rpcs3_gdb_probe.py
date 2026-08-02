@@ -13,11 +13,57 @@ import sys
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT_DIR = REPO_ROOT / ".d1" / "gdb"
 DEFAULT_OUTPUTS = {
+    "activity-disconnect": DEFAULT_OUT_DIR / "activity-disconnect.gdb",
     "event-replay": DEFAULT_OUT_DIR / "event-replay.gdb",
     "push-dispatch": DEFAULT_OUT_DIR / "push-dispatch.gdb",
     "response-dispatch": DEFAULT_OUT_DIR / "response-dispatch.gdb",
     "selected-account": DEFAULT_OUT_DIR / "selected-account.gdb",
 }
+
+
+def activity_disconnect_commands(host: str, port: int, break_kind: str, continue_after_hit: bool) -> str:
+    post_hit = "continue" if continue_after_hit else 'printf "[d1] target is stopped; run continue when done inspecting\\n"'
+    return f"""set pagination off
+set confirm off
+set breakpoint pending on
+set architecture powerpc:common64
+set endian big
+target remote {host}:{port}
+{break_kind} *0x002743fc
+commands
+  silent
+  printf "\\n[d1] hit 0x002743fc selected-account kind-0x0e sender entry\\n"
+  printf "[d1] r3(activity_client)=0x%08lx r4=0x%08lx lr=0x%08lx nia=0x%08lx\\n", (unsigned long)$r3, (unsigned long)$r4, (unsigned long)$lr, (unsigned long)$pc
+  set $message_slots = *(unsigned int*)0x018deddc
+  set $message = 0
+  if $message_slots != 0
+    set $message = *(unsigned int*)($message_slots+4)
+  end
+  printf "[d1] message_slots=0x%08x message(+4)=0x%08x\\n", $message_slots, $message
+  if $message != 0
+    printf "[d1] kind-0x0e source object head:\\n"
+    x/24wx $message
+    x/64bx $message
+  end
+  bt 16
+  {post_hit}
+end
+{break_kind} *0x002745b0
+commands
+  silent
+  printf "\\n[d1] hit 0x002745b0 selected-account kind-0x0e send callsite\\n"
+  printf "[d1] this(r31)=0x%08lx token(r29)=0x%08lx bytes(r28)=0x%08lx source(r25)=0x%08lx serializer(r26)=0x%08lx lr=0x%08lx\\n", (unsigned long)$r31, (unsigned long)$r29, (unsigned long)$r28, (unsigned long)$r25, (unsigned long)$r26, (unsigned long)$lr
+  if (unsigned int)$r25 != 0
+    printf "[d1] serialized source object at r25:\\n"
+    x/24wx $r25
+    x/64bx $r25
+  end
+  bt 16
+  {post_hit}
+end
+printf "[d1] activity-disconnect breakpoints installed; continuing target\\n"
+continue
+"""
 
 
 def event_replay_commands(host: str, port: int, break_kind: str, continue_after_hit: bool) -> str:
@@ -469,7 +515,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
-    if args.probe == "event-replay":
+    if args.probe == "activity-disconnect":
+        commands = activity_disconnect_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
+    elif args.probe == "event-replay":
         commands = event_replay_commands(args.host, args.port, args.break_kind, args.continue_after_hit)
     elif args.probe == "push-dispatch":
         commands = push_dispatch_commands(args.host, args.port, args.break_kind, args.continue_after_hit)

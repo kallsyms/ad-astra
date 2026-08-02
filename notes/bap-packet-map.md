@@ -1006,6 +1006,47 @@ May 29 settings/economy/activity captures add these boundaries:
   `tower-solo-20260608-231100` and `tower-solo-20260608-231354` as additional
   confirmed solo comparisons. The June 4 `20260604-192525` capture is now
   classified as peerful.
+- The Venus Ishtar Collective launch corpus is
+  `captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl`, with the
+  relevant setup starting at frame `13812`. After the second activity
+  selected-account heartbeat, hardware sends activity rows `0..2`, main
+  resources `1..3`, activity rows `3..5`, main resource `4`, then activity row
+  `6`. The resource frame lengths are `44`, `112`, `71`, and `49` bytes. v2
+  preserves this cross-session ordering with write-completion barriers and
+  explicitly sends no response to the first Venus refresh-inspirations
+  selected-account kind `0x30`, matching hardware. Setup-body field `E0[2:8]`,
+  previously described as a peer/session identity, is the console MAC; v2
+  preserves RPCS3's live value rather than copying the captured hardware MAC.
+  The first activity handoff is recognized by its `130/c2` or `121/b1`
+  authoritative body shape and releases the first 53-byte world incident.
+  The second socket is a distinct world phase. Its frame-`13939` join burst is
+  `04/398, 05/43, 00/1536, 0b/7297, 01/195, 02/5, 05/339`, and frame `13960`
+  releases `05/6, 0b/117, 01/195, 02/5, 05/29108`. Live RPCS3 now advances
+  through later membership, authoritative, and kind-`0x06` world traffic.
+  A third socket is the mission-host phase; v2 has separate setup, state,
+  authorization, membership, and later state-sync fixtures for it. Hardware
+  host authority requests have `377/100`-byte bodies and later membership
+  trailers `3/4`; local RPCS3 sends `163/10/13` (or retry `171/13`) and begins
+  membership at trailer `2`. Those local shapes are now explicitly isolated
+  instead of consuming the hardware fixtures by ordinal. Projecting the live
+  world peer record into host response rows did not cause kind `0x20` or world
+  UDP. A May 29 Tower host family with the same `163/10/13` lengths was also
+  live-negative because its selector/key bytes differ; that diagnostic branch
+  was superseded by bit-level mirror projection. The local 10-byte authority
+  tail/trailer maps into kind-`0x05` state bits `4249/4281` and 26-byte
+  membership bits `72/120`; the local 13-byte authority maps into the
+  1691-byte membership row at bits `72/144`. A retry's merged 171-byte body
+  contains the same 55-bit fragment at bit `1140`. Projecting those fields can
+  advance the client to a heartbeat, but it then deliberately sends kind
+  `0x0e`. The June 8 native 171+heartbeat response family
+  (`05/10800,01/302,02/5` then `0b/26,01/302,02/5`) was also live-negative both
+  as a full burst and split at the local causal boundary; the active 171-byte
+  mapping was removed. Releasing hardware's frame-`14094` peer-prep burst on
+  local world kind-`0x06` ordinal 35 was likewise live-negative and removed.
+  No tested branch sends host kind `0x20`, refresh `0x30`, or world UDP, and
+  the client eventually returns `baboon`. EBOOT function `0x002743fc` and its
+  kind argument at `0x002745b0` confirm `0x0e` is an intentional
+  `activity_client_send_message`, not a server-side label for socket closure.
 - Cosmodrome gameplay shows server-driven acquisition/progression deltas:
   Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
   without a client `0x0193` equip request. Treat that run as a later gameplay

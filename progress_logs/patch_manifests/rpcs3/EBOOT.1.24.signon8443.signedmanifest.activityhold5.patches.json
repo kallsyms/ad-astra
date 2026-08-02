@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-08-01T20:43:11.556481+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.activityhold5.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "activity terminal helper force false",
+      "va": "0x272914",
+      "file_offset": "0x262914",
+      "old": "63e30000",
+      "new": "38600000",
+      "summary": "diagnostic: hold the activity slot in state 5 by forcing selected-account helper 0x0027284c to return false",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

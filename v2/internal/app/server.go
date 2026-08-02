@@ -32,24 +32,25 @@ import (
 )
 
 type Config struct {
-	DBPath           string
-	HTTPAddr         string
-	HTTPSAddr        string
-	CertFile         string
-	KeyFile          string
-	BAPMainAddr      string
-	BAPActivityAddr  string
-	STUNAddrs        string
-	WorldUDPAddrs    string
-	TraceDir         string
-	Seed             string
-	ServiceLocator   string
-	ContentManifest  string
-	ContentBaseURL   string
-	ContentPath      string
-	PackageDir       string
-	ContentVersion   string
-	HTTPSCleartextOK bool
+	DBPath                       string
+	HTTPAddr                     string
+	HTTPSAddr                    string
+	CertFile                     string
+	KeyFile                      string
+	BAPMainAddr                  string
+	BAPActivityAddr              string
+	STUNAddrs                    string
+	WorldUDPAddrs                string
+	TraceDir                     string
+	Seed                         string
+	ServiceLocator               string
+	ContentManifest              string
+	ContentBaseURL               string
+	ContentPath                  string
+	PackageDir                   string
+	ContentVersion               string
+	HTTPSCleartextOK             bool
+	VenusPeerReservationSequence bool
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -83,6 +84,12 @@ func Run(ctx context.Context, cfg Config) error {
 	if cfg.ContentManifest == "" {
 		if _, err := os.Stat("captures/ps3/content/cdn-manifest-51273.pb"); err == nil {
 			cfg.ContentManifest = "captures/ps3/content/cdn-manifest-51273.pb"
+		}
+	}
+	if cfg.VenusPeerReservationSequence {
+		slog.Info("v2 warming Venus peer-reservation fixtures")
+		if err := bap.WarmVenusMissionPeerReservationFixtures(); err != nil {
+			return fmt.Errorf("warm Venus peer-reservation fixtures: %w", err)
 		}
 	}
 
@@ -192,14 +199,15 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Addr:             cfg.BAPMainAddr,
-				Role:             "main",
-				ActivityEndpoint: cfg.BAPActivityAddr,
-				WorldEndpoint:    worldEndpoint,
-				ServiceLocator:   cfg.ServiceLocator,
-				Store:            store,
-				Registry:         registry,
-				Tracer:           tracer,
+				Addr:                              cfg.BAPMainAddr,
+				Role:                              "main",
+				ActivityEndpoint:                  cfg.BAPActivityAddr,
+				WorldEndpoint:                     worldEndpoint,
+				ServiceLocator:                    cfg.ServiceLocator,
+				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				Store:                             store,
+				Registry:                          registry,
+				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
 			}
@@ -210,14 +218,15 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
-				Addr:             cfg.BAPActivityAddr,
-				Role:             "activity",
-				ActivityEndpoint: cfg.BAPActivityAddr,
-				WorldEndpoint:    worldEndpoint,
-				ServiceLocator:   cfg.ServiceLocator,
-				Store:            store,
-				Registry:         registry,
-				Tracer:           tracer,
+				Addr:                              cfg.BAPActivityAddr,
+				Role:                              "activity",
+				ActivityEndpoint:                  cfg.BAPActivityAddr,
+				WorldEndpoint:                     worldEndpoint,
+				ServiceLocator:                    cfg.ServiceLocator,
+				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				Store:                             store,
+				Registry:                          registry,
+				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)
 			}

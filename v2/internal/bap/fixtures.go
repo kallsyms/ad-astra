@@ -12,9 +12,11 @@ import (
 )
 
 const (
-	towerSoloGoldFixtureSource = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	activityStateFixtureSource = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
-	venusMissionFixtureSource  = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+	towerSoloGoldFixtureSource    = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	activityStateFixtureSource    = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
+	venusMissionFixtureSource     = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+	venusEyeMissionFixtureSource  = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
+	towerMissionHostFixtureSource = "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl"
 
 	SAFixtureTowerSoloSetup          = "tower-solo-gold-selected-account-setup"
 	SAFixtureTowerSoloHeartbeatOne   = "tower-solo-gold-selected-account-heartbeat-1"
@@ -47,18 +49,59 @@ const (
 	SAFixtureTowerSoloKind06_42      = "tower-solo-gold-selected-account-kind-06-42"
 	SAFixtureTowerSoloKind06_45      = "tower-solo-gold-selected-account-kind-06-45"
 
-	SAFixtureVenusMissionSetup          = "venus-20260728-selected-account-setup"
-	SAFixtureVenusMissionHeartbeatOne   = "venus-20260728-selected-account-heartbeat-1"
-	SAFixtureVenusMissionHeartbeatTwo   = "venus-20260728-selected-account-heartbeat-2"
-	SAFixtureVenusMissionKeepaliveOne   = "venus-20260728-selected-account-keepalive-1"
-	SAFixtureVenusMissionAuthUpdate3    = "venus-20260728-selected-account-authoritative-update-3"
-	SAFixtureVenusMissionAuthUpdate4    = "venus-20260728-selected-account-authoritative-update-4"
-	SAFixtureVenusMissionKeepaliveThree = "venus-20260728-selected-account-keepalive-3"
-	SAFixtureVenusMissionKeepaliveFour  = "venus-20260728-selected-account-keepalive-4"
-	SAFixtureVenusMissionKeepaliveSix   = "venus-20260728-selected-account-keepalive-6"
-	SAFixtureVenusMissionAuthUpdate5    = "venus-20260728-selected-account-authoritative-update-5"
-	SAFixtureVenusMissionAuthUpdate6    = "venus-20260728-selected-account-authoritative-update-6"
-	SAFixtureVenusMissionMembership5    = "venus-20260728-selected-account-membership-5"
+	SAFixtureVenusMissionSetup           = "venus-20260728-selected-account-setup"
+	SAFixtureVenusMissionHeartbeatOne    = "venus-20260728-selected-account-heartbeat-1"
+	SAFixtureVenusMissionHeartbeatTwo    = "venus-20260728-selected-account-heartbeat-2"
+	SAFixtureVenusMissionKeepaliveOne    = "venus-20260728-selected-account-keepalive-1"
+	SAFixtureVenusMissionAuthUpdate3     = "venus-20260728-selected-account-authoritative-update-3"
+	SAFixtureVenusMissionAuthUpdate4     = "venus-20260728-selected-account-authoritative-update-4"
+	SAFixtureVenusMissionKeepaliveThree  = "venus-20260728-selected-account-keepalive-3"
+	SAFixtureVenusMissionKeepaliveFour   = "venus-20260728-selected-account-keepalive-4"
+	SAFixtureVenusMissionKeepaliveSix    = "venus-20260728-selected-account-keepalive-6"
+	SAFixtureVenusMissionAuthUpdate5     = "venus-20260728-selected-account-authoritative-update-5"
+	SAFixtureVenusMissionAuthUpdate6     = "venus-20260728-selected-account-authoritative-update-6"
+	SAFixtureVenusMissionMembership5     = "venus-20260728-selected-account-membership-5"
+	SAFixtureVenusMissionMembership6     = "venus-20260728-selected-account-membership-6"
+	SAFixtureVenusMissionWorldHandoff    = "venus-20260728-selected-account-world-handoff"
+	SAFixtureVenusMissionHandoffMember7  = "venus-20260728-selected-account-world-handoff-membership-7"
+	SAFixtureVenusMissionHandoffKind06   = "venus-20260728-selected-account-world-handoff-kind-06"
+	SAFixtureVenusMissionLateSensors     = "venus-20260728-selected-account-late-sensors"
+	SAFixtureVenusMissionPeerPrep        = "venus-20260728-selected-account-peer-prep"
+	SAFixtureVenusMissionPostPeerAuth    = "venus-20260728-selected-account-post-peer-auth"
+	SAFixtureVenusEyePrimaryAuthority23  = "venus-eye-20260730-primary-authority-23"
+	SAFixtureVenusEyeWorldAuthority23    = "venus-eye-20260730-world-authority-23"
+	SAFixtureVenusWorldSetup             = "venus-20260728-world-selected-account-setup"
+	SAFixtureVenusWorldAuthUpdate1       = "venus-20260728-world-authoritative-update-1"
+	SAFixtureVenusWorldInit              = "venus-20260728-world-selected-account-init"
+	SAFixtureVenusWorldMembership2       = "venus-20260728-world-membership-2"
+	SAFixtureVenusWorldKind06_5          = "venus-20260728-world-kind-06-5"
+	SAFixtureVenusWorldAuthUpdate5       = "venus-20260728-world-authoritative-update-5"
+	SAFixtureVenusWorldKind06_19         = "venus-20260728-world-kind-06-19"
+	SAFixtureVenusWorldKind06_26         = "venus-20260728-world-kind-06-26"
+	SAFixtureVenusWorldKind06_31         = "venus-20260728-world-kind-06-31"
+	SAFixtureVenusWorldKind06_33         = "venus-20260728-world-kind-06-33"
+	SAFixtureVenusWorldKind06_34         = "venus-20260728-world-kind-06-34"
+	SAFixtureVenusWorldMembership3       = "venus-20260728-world-membership-3"
+	SAFixtureVenusWorldPostPeerAuth      = "venus-20260728-world-post-peer-auth"
+	SAFixtureVenusWorldKind06_36         = "venus-20260728-world-kind-06-36"
+	SAFixtureVenusWorldKind06_43         = "venus-20260728-world-kind-06-43"
+	SAFixtureVenusWorldMembership4       = "venus-20260728-world-membership-4"
+	SAFixtureVenusWorldMembership5       = "venus-20260728-world-membership-5"
+	SAFixtureVenusWorldKind06_48         = "venus-20260728-world-kind-06-48"
+	SAFixtureVenusWorldKind06_49         = "venus-20260728-world-kind-06-49"
+	SAFixtureVenusWorldKind19_1          = "venus-20260728-world-kind-19-1"
+	SAFixtureVenusWorldAuthUpdate13      = "venus-20260728-world-authoritative-update-13"
+	SAFixtureVenusWorldKind1A_1          = "venus-20260728-world-kind-1a-1"
+	SAFixtureVenusMissionHostSetup       = "venus-20260728-mission-host-selected-account-setup"
+	SAFixtureVenusMissionHostState       = "venus-20260728-mission-host-state"
+	SAFixtureVenusMissionHostAuthorize   = "venus-20260728-mission-host-authorize"
+	SAFixtureVenusMissionHostMember3     = "venus-20260728-mission-host-membership-3"
+	SAFixtureVenusMissionHostMember4     = "venus-20260728-mission-host-membership-4"
+	SAFixtureVenusMissionHostStateSync   = "venus-20260728-mission-host-state-sync"
+	SAFixtureVenusMissionHostLocalFinish = "venus-20260728-mission-host-local-heartbeat-finish"
+	SAFixtureTowerMissionHostLocalState  = "tower-20260529-mission-host-local-state"
+	SAFixtureTowerMissionHostLocalAuth   = "tower-20260529-mission-host-local-authority"
+	SAFixtureTowerMissionHostLocalHB     = "tower-20260529-mission-host-local-heartbeat"
 
 	GeneratedFixtureTowerSoloProfileGate = "tower-solo-gold-generated-0x01f7-profile-gate"
 	GeneratedFixtureTowerSoloRoster      = "tower-solo-gold-generated-0x00ce-roster"
@@ -74,8 +117,9 @@ const (
 	GeneratedFixtureCreateSummary        = "create-warlock-generated-0x00cd-summary"
 	GeneratedFixtureWarlockRoster        = "warlock-generated-0x00ce-roster"
 
-	DirectorFixtureTowerSoloSubtype4    = "tower-solo-gold-director-subtype-4-selection"
-	DirectorFixtureWorldMissionSubtype4 = "venus-20260728-world-mission-director-subtype-4-selection"
+	DirectorFixtureTowerSoloSubtype4          = "tower-solo-gold-director-subtype-4-selection"
+	DirectorFixtureWorldMissionSubtype4       = "venus-20260728-world-mission-director-subtype-4-selection"
+	DirectorFixtureVenusPeerReservationStatus = "venus-20260728-director-peer-reservation-status"
 
 	RetailPrefaceFixtureTowerSoloGold = "tower-solo-gold-retail-preface-0x1f"
 
@@ -98,11 +142,12 @@ type SelectedAccountBurstFixture struct {
 }
 
 type selectedAccountBurstDef struct {
-	name       string
-	source     string
-	conn       int
-	context    uint32
-	frameOrder int
+	name               string
+	source             string
+	conn               int
+	context            uint32
+	frameOrder         int
+	responseFrameOrder int
 }
 
 type GeneratedResponseFixture struct {
@@ -209,6 +254,54 @@ var selectedAccountFixtureDefs = map[string]selectedAccountBurstDef{
 	SAFixtureVenusMissionAuthUpdate5:    {name: SAFixtureVenusMissionAuthUpdate5, source: venusMissionFixtureSource, context: 22, frameOrder: 13901},
 	SAFixtureVenusMissionAuthUpdate6:    {name: SAFixtureVenusMissionAuthUpdate6, source: venusMissionFixtureSource, context: 24, frameOrder: 13918},
 	SAFixtureVenusMissionMembership5:    {name: SAFixtureVenusMissionMembership5, source: venusMissionFixtureSource, context: 26, frameOrder: 13931},
+	SAFixtureVenusMissionMembership6:    {name: SAFixtureVenusMissionMembership6, source: venusMissionFixtureSource, context: 27, frameOrder: 13935},
+	SAFixtureVenusMissionWorldHandoff:   {name: SAFixtureVenusMissionWorldHandoff, source: venusMissionFixtureSource, context: 31, frameOrder: 13963},
+	SAFixtureVenusMissionHandoffMember7: {name: SAFixtureVenusMissionHandoffMember7, source: venusMissionFixtureSource, context: 32, frameOrder: 14013},
+	SAFixtureVenusMissionHandoffKind06:  {name: SAFixtureVenusMissionHandoffKind06, source: venusMissionFixtureSource, context: 34, frameOrder: 14019},
+	SAFixtureVenusMissionLateSensors:    {name: SAFixtureVenusMissionLateSensors, source: venusMissionFixtureSource, context: 39, frameOrder: 14076},
+	SAFixtureVenusMissionPeerPrep:       {name: SAFixtureVenusMissionPeerPrep, source: venusMissionFixtureSource, context: 40, frameOrder: 14094},
+	SAFixtureVenusMissionPostPeerAuth:   {name: SAFixtureVenusMissionPostPeerAuth, source: venusMissionFixtureSource, context: 42, frameOrder: 14107},
+	SAFixtureVenusEyePrimaryAuthority23: {name: SAFixtureVenusEyePrimaryAuthority23, source: venusEyeMissionFixtureSource, context: 120, frameOrder: 31132},
+	SAFixtureVenusEyeWorldAuthority23:   {name: SAFixtureVenusEyeWorldAuthority23, source: venusEyeMissionFixtureSource, context: 89, frameOrder: 31117, responseFrameOrder: 31136},
+	SAFixtureVenusWorldSetup:            {name: SAFixtureVenusWorldSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 13939},
+	SAFixtureVenusWorldAuthUpdate1:      {name: SAFixtureVenusWorldAuthUpdate1, source: venusMissionFixtureSource, context: 5, frameOrder: 13956},
+	SAFixtureVenusWorldInit:             {name: SAFixtureVenusWorldInit, source: venusMissionFixtureSource, context: 10, frameOrder: 13960},
+	SAFixtureVenusWorldMembership2:      {name: SAFixtureVenusWorldMembership2, source: venusMissionFixtureSource, context: 11, frameOrder: 13998},
+	SAFixtureVenusWorldKind06_5:         {name: SAFixtureVenusWorldKind06_5, source: venusMissionFixtureSource, context: 18, frameOrder: 14021},
+	SAFixtureVenusWorldAuthUpdate5:      {name: SAFixtureVenusWorldAuthUpdate5, source: venusMissionFixtureSource, context: 30, frameOrder: 14034},
+	SAFixtureVenusWorldKind06_19:        {name: SAFixtureVenusWorldKind06_19, source: venusMissionFixtureSource, context: 36, frameOrder: 14040},
+	SAFixtureVenusWorldKind06_26:        {name: SAFixtureVenusWorldKind06_26, source: venusMissionFixtureSource, context: 43, frameOrder: 14061},
+	SAFixtureVenusWorldKind06_31:        {name: SAFixtureVenusWorldKind06_31, source: venusMissionFixtureSource, context: 48, frameOrder: 14073},
+	SAFixtureVenusWorldKind06_33:        {name: SAFixtureVenusWorldKind06_33, source: venusMissionFixtureSource, context: 50, frameOrder: 14079},
+	SAFixtureVenusWorldKind06_34:        {name: SAFixtureVenusWorldKind06_34, source: venusMissionFixtureSource, context: 53, frameOrder: 14095},
+	SAFixtureVenusWorldMembership3:      {name: SAFixtureVenusWorldMembership3, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
+	SAFixtureVenusWorldPostPeerAuth:     {name: SAFixtureVenusWorldPostPeerAuth, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
+	SAFixtureVenusWorldKind06_36:        {name: SAFixtureVenusWorldKind06_36, source: venusMissionFixtureSource, context: 58, frameOrder: 14132},
+	SAFixtureVenusWorldKind06_43:        {name: SAFixtureVenusWorldKind06_43, source: venusMissionFixtureSource, context: 67, frameOrder: 14156},
+	SAFixtureVenusWorldMembership4:      {name: SAFixtureVenusWorldMembership4, source: venusMissionFixtureSource, context: 68, frameOrder: 14167},
+	SAFixtureVenusWorldMembership5:      {name: SAFixtureVenusWorldMembership5, source: venusMissionFixtureSource, context: 69, frameOrder: 14179},
+	SAFixtureVenusWorldKind06_48:        {name: SAFixtureVenusWorldKind06_48, source: venusMissionFixtureSource, context: 76, frameOrder: 14220},
+	SAFixtureVenusWorldKind06_49:        {name: SAFixtureVenusWorldKind06_49, source: venusMissionFixtureSource, context: 78, frameOrder: 14236},
+	SAFixtureVenusWorldKind19_1:         {name: SAFixtureVenusWorldKind19_1, source: venusMissionFixtureSource, context: 85, frameOrder: 14260},
+	SAFixtureVenusWorldAuthUpdate13:     {name: SAFixtureVenusWorldAuthUpdate13, source: venusMissionFixtureSource, context: 89, frameOrder: 14276},
+	SAFixtureVenusWorldKind1A_1:         {name: SAFixtureVenusWorldKind1A_1, source: venusMissionFixtureSource, context: 91, frameOrder: 14295},
+	SAFixtureVenusMissionHostSetup:      {name: SAFixtureVenusMissionHostSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 14192},
+	SAFixtureVenusMissionHostState:      {name: SAFixtureVenusMissionHostState, source: venusMissionFixtureSource, context: 6, frameOrder: 14209},
+	SAFixtureVenusMissionHostAuthorize:  {name: SAFixtureVenusMissionHostAuthorize, source: venusMissionFixtureSource, context: 8, frameOrder: 14215},
+	SAFixtureVenusMissionHostMember3:    {name: SAFixtureVenusMissionHostMember3, source: venusMissionFixtureSource, context: 9, frameOrder: 14224},
+	SAFixtureVenusMissionHostMember4:    {name: SAFixtureVenusMissionHostMember4, source: venusMissionFixtureSource, context: 10, frameOrder: 14232},
+	SAFixtureVenusMissionHostStateSync:  {name: SAFixtureVenusMissionHostStateSync, source: venusMissionFixtureSource, context: 12, frameOrder: 14262},
+	// A later live Venus world socket uses the same 1311-byte heartbeat plus
+	// kind-0x0e/three-byte authority tail emitted by RPCS3's local mission
+	// host. Anchor on the last request in that batch so the fixture includes
+	// the five-row completion wave which follows it.
+	SAFixtureVenusMissionHostLocalFinish: {name: SAFixtureVenusMissionHostLocalFinish, source: venusMissionFixtureSource, context: 312, frameOrder: 25735},
+	// These three Tower fixtures are anchored to the last request in each
+	// hardware request batch. Their rows are used only for the local no-peer
+	// mission-host body family and receive additional request-mirror rewrites.
+	SAFixtureTowerMissionHostLocalState: {name: SAFixtureTowerMissionHostLocalState, source: towerMissionHostFixtureSource, context: 8, frameOrder: 15598},
+	SAFixtureTowerMissionHostLocalAuth:  {name: SAFixtureTowerMissionHostLocalAuth, source: towerMissionHostFixtureSource, context: 12, frameOrder: 15614},
+	SAFixtureTowerMissionHostLocalHB:    {name: SAFixtureTowerMissionHostLocalHB, source: towerMissionHostFixtureSource, context: 13, frameOrder: 15628},
 }
 
 func selectedAccountVenusFixtureNameForRequest(req SelectedAccountRequest, ordinal int) string {
@@ -243,9 +336,310 @@ func selectedAccountVenusFixtureNameForRequest(req SelectedAccountRequest, ordin
 		return SAFixtureVenusMissionAuthUpdate6
 	case req.Kind == SAMembershipAcknowledgement && ordinal == 5:
 		return SAFixtureVenusMissionMembership5
+	case req.Kind == SAMembershipAcknowledgement && ordinal == 6:
+		return SAFixtureVenusMissionMembership6
+	case req.Kind == SAClientAuthoritativeDataUpdate &&
+		((len(req.Body) == 130 && req.Body[4] == 0xc2) ||
+			(len(req.Body) == 121 && req.Body[4] == 0xb1)):
+		// Hardware finishes the original activity socket with a 130-byte c2
+		// update while the world socket is coming online. RPCS3 has also emitted
+		// the equivalent transition as a 121-byte b1 update on this first socket.
+		// The ordinal is not stable: the c2 update was #9 in one local run, while
+		// a compact terminal update occupied #10. Match the typed body shape so
+		// that compact terminal update remains capture-silent.
+		return SAFixtureVenusMissionWorldHandoff
+	case req.Kind == SAMembershipAcknowledgement && ordinal == 7:
+		return SAFixtureVenusMissionHandoffMember7
+	case req.Kind == SAKind06 && ordinal == 1:
+		return SAFixtureVenusMissionHandoffKind06
 	default:
 		return ""
 	}
+}
+
+func selectedAccountVenusFixtureNamesOverride(req SelectedAccountRequest, ordinal int) ([]string, bool) {
+	// Once the Venus activity phase is selected, every unmapped request is
+	// capture-silent. Falling through to Tower is unsafe: notably, the first
+	// Venus 0x30 would receive a Tower 0x12 row, membership trailer 5 would
+	// receive the Tower membership status, and the fourth 0x25 heartbeat would
+	// receive a synthetic minimal status immediately before the world socket
+	// terminates. None of those responses exist in the hardware Venus stream.
+	if name := selectedAccountVenusFixtureNameForRequest(req, ordinal); name != "" {
+		return []string{name}, true
+	}
+	return nil, true
+}
+
+var selectedAccountVenusWorldKind06FixtureNames = []string{
+	SAFixtureVenusWorldKind06_19,
+	SAFixtureVenusWorldKind06_26,
+	SAFixtureVenusWorldKind06_31,
+	SAFixtureVenusWorldKind06_33,
+	SAFixtureVenusWorldKind06_34,
+	SAFixtureVenusWorldKind06_36,
+	SAFixtureVenusWorldKind06_43,
+	SAFixtureVenusWorldKind06_48,
+	SAFixtureVenusWorldKind06_49,
+}
+
+func selectedAccountVenusWorldKind06FixtureNameForPayload(payload []byte) string {
+	liveReq, err := ParseSelectedAccountRequest(payload)
+	if err != nil || liveReq.Kind != SAKind06 {
+		return ""
+	}
+
+	// Prefer a complete body/trailer match. Some later world requests have the
+	// same body but different trailers and produce different response bursts.
+	for _, name := range selectedAccountVenusWorldKind06FixtureNames {
+		fixture, ok, err := LoadSelectedAccountBurstFixture(name)
+		if err != nil || !ok {
+			continue
+		}
+		capturedReq, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
+		if err == nil && bytes.Equal(capturedReq.Body, liveReq.Body) && capturedReq.Trailer == liveReq.Trailer {
+			return name
+		}
+	}
+
+	// The live request stream can encode an equivalent short-request trailer
+	// differently from the hardware capture. Accept the established kind-06
+	// compatibility rules only when they identify one unambiguous fixture.
+	matched := ""
+	for _, name := range selectedAccountVenusWorldKind06FixtureNames {
+		fixture, ok, err := LoadSelectedAccountBurstFixture(name)
+		if err != nil || !ok || !selectedAccountKind06PayloadsMatch(fixture.CapturedRequestPayload, payload) {
+			continue
+		}
+		if matched != "" {
+			return ""
+		}
+		matched = name
+	}
+	return matched
+}
+
+func selectedAccountVenusWorldFixtureNamesOverride(req SelectedAccountRequest, ordinal int, payload []byte) ([]string, bool) {
+	// The second activity connection in the hardware Venus launch is the world
+	// phase, not a retry of the first activity setup. Keep this phase isolated
+	// from both the first Venus fixture family and the Tower ordinal fallbacks.
+	switch {
+	case req.Kind == SAJoinRequest && ordinal == 1:
+		return []string{SAFixtureVenusWorldSetup}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 121 && req.Body[4] == 0xb1:
+		return []string{SAFixtureVenusWorldInit}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 3:
+		return []string{SAFixtureVenusWorldMembership2}, true
+	case req.Kind == SAKind06 && ordinal == 5:
+		// RPCS3's early Venus world stream uses a sibling of the captured
+		// request rather than an exact payload match. This response has been
+		// verified to advance the live stream.
+		return []string{SAFixtureVenusWorldKind06_5}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 18 && req.Body[4] == 0xc2:
+		return []string{SAFixtureVenusWorldAuthUpdate5}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 7:
+		return []string{SAFixtureVenusWorldMembership3}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 9:
+		return []string{SAFixtureVenusWorldMembership4}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 10:
+		return []string{SAFixtureVenusWorldMembership5}, true
+	case req.Kind == SAKind06:
+		if name := selectedAccountVenusWorldKind06FixtureNameForPayload(payload); name != "" {
+			return []string{name}, true
+		}
+		return nil, true
+	case req.Kind == SelectedAccountKind(0x19) && ordinal == 1:
+		return []string{SAFixtureVenusWorldKind19_1}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && ordinal == 13:
+		return []string{SAFixtureVenusWorldAuthUpdate13}, true
+	case req.Kind == SelectedAccountKind(0x1a) && ordinal == 1:
+		return []string{SAFixtureVenusWorldKind1A_1}, true
+	default:
+		return nil, true
+	}
+}
+
+func selectedAccountVenusMissionHostFixtureNamesOverride(req SelectedAccountRequest, ordinal int) ([]string, bool) {
+	// The third activity connection is the mission host phase. Its setup is a
+	// distinct capture family. Hardware Venus emits 377/100-byte authoritative
+	// bodies, while the local no-peer RPCS3 host emits a shorter 163/10/13-byte
+	// family. The local shapes currently use the matching Tower host rows plus
+	// request-mirror projection; direct substitution of the captured Venus
+	// 1245/216-byte rows was live-negative. Retry sockets also emit a merged
+	// 171-byte sibling; tested response mappings for that shape remain
+	// live-negative, so it stays explicitly silent here.
+	switch {
+	case req.Kind == SAJoinRequest && ordinal == 1:
+		return []string{SAFixtureVenusMissionHostSetup}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 13:
+		return []string{SAFixtureTowerMissionHostLocalAuth}, true
+	case req.Kind == SASendClientHeartbeat && len(req.Body) == 1311 && ordinal == 1:
+		return []string{SAFixtureTowerMissionHostLocalState}, true
+	case req.Kind == SASendClientHeartbeat && len(req.Body) == 1311 && ordinal == 2:
+		return []string{SAFixtureTowerMissionHostLocalHB}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 377:
+		return []string{SAFixtureVenusMissionHostState}, true
+	case req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 100:
+		return []string{SAFixtureVenusMissionHostAuthorize}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 3:
+		return []string{SAFixtureVenusMissionHostMember3}, true
+	case req.Kind == SAMembershipAcknowledgement && binary.BigEndian.Uint32(req.Trailer[:]) == 4:
+		return []string{SAFixtureVenusMissionHostMember4}, true
+	case req.Kind == SelectedAccountKind(0x20) && ordinal == 1:
+		return []string{SAFixtureVenusMissionHostStateSync}, true
+	}
+	return nil, true
+}
+
+// projectVenusWorldRoutedJoin validates that the captured and live joins have
+// the same typed shape, but preserves the complete live request. In particular,
+// setup E0[2:8] is the console MAC address, not a peer or route handle. An
+// earlier experiment copied the hardware MAC into RPCS3's join and thereby
+// made the world response internally refer to a foreign console.
+func projectVenusWorldRoutedJoin(capturedPayload, livePayload []byte) ([]byte, bool) {
+	if _, _, err := ParseSelectedAccountSetup03Request(capturedPayload); err != nil {
+		return livePayload, false
+	}
+	if _, _, err := ParseSelectedAccountSetup03Request(livePayload); err != nil {
+		return livePayload, false
+	}
+	if len(capturedPayload) != len(livePayload) {
+		return livePayload, false
+	}
+	return append([]byte(nil), livePayload...), true
+}
+
+// rewriteVenusActivityPrepResourcePayload projects the first activity
+// connection identity embedded in the cross-session main-BAP resource burst.
+// The retail context-74 resource repeats both the selected-account service
+// token and the setup D1 connection handle. Leaving either captured value in a
+// live RPCS3 session makes the client report 0x00ab NO CONNECTION.
+func rewriteVenusActivityPrepResourcePayload(payload, capturedSetup, liveSetup []byte, clocks venusActivityPrepClocks) ([]byte, bool) {
+	return rewriteVenusActivityPrepResourcePayloadWithClocks(payload, capturedSetup, liveSetup, clocks)
+}
+
+func rewriteVenusActivityPrepResourcePayloadAt(payload, capturedSetup, liveSetup []byte, nowUnix uint32) ([]byte, bool) {
+	return rewriteVenusActivityPrepResourcePayloadWithClocks(payload, capturedSetup, liveSetup, venusActivityPrepClocks{Unix: nowUnix})
+}
+
+type venusActivityPrepClocks struct {
+	Unix          uint32
+	GlobalTicks   uint32
+	SelectedTicks uint32
+	RewriteTicks  bool
+}
+
+func rewriteVenusActivityPrepResourcePayloadWithClocks(payload, capturedSetup, liveSetup []byte, clocks venusActivityPrepClocks) ([]byte, bool) {
+	capturedRequest, capturedBody, err := ParseSelectedAccountSetup03Request(capturedSetup)
+	if err != nil {
+		return payload, false
+	}
+	liveRequest, liveBody, err := ParseSelectedAccountSetup03Request(liveSetup)
+	if err != nil {
+		return payload, false
+	}
+
+	out := append([]byte(nil), payload...)
+	rewritten := false
+	// The selected-character activity row stores this token at bit offset
+	// 0x67, while the account mapping row stores it behind a four-bit selector.
+	// Search at bit granularity so both schema encodings remain coherent.
+	if selectedAccountTokensCanRewrite(capturedRequest.ServiceToken[:], liveRequest.ServiceToken[:]) {
+		rewritten = replaceAllEqualLengthBits(out, capturedRequest.ServiceToken[:], liveRequest.ServiceToken[:]) || rewritten
+	}
+	for _, pair := range [][2][]byte{
+		{venusActivityPrepPackedServiceToken(capturedRequest.ServiceToken), venusActivityPrepPackedServiceToken(liveRequest.ServiceToken)},
+		{capturedBody.UnkBodyD1[:], liveBody.UnkBodyD1[:]},
+	} {
+		if len(pair[0]) == 0 || len(pair[0]) != len(pair[1]) || bytes.Equal(pair[0], pair[1]) || allZeroBytes(pair[0]) {
+			continue
+		}
+		rewritten = replaceAllEqualLength(out, pair[0], pair[1]) || rewritten
+	}
+	if timestampPayload, timestampRewritten := rewriteVenusActivityPrepTimes(out, clocks); timestampRewritten {
+		out = timestampPayload
+		rewritten = true
+	}
+	if !rewritten {
+		return payload, false
+	}
+	return out, true
+}
+
+const (
+	venusActivityPrepGlobalTicksBit   = 376
+	venusActivityPrepSelectedTicksBit = 396
+	venusActivityPrepDoubleUnixBit    = 460
+	venusActivityPrepUnixBit          = 532
+)
+
+func rewriteVenusActivityPrepTimes(payload []byte, clocks venusActivityPrepClocks) ([]byte, bool) {
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return payload, false
+	}
+	rewritten := false
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			if child.Token != BAP7BTokenSelectedActivity || len(child.Body)*8 < venusActivityPrepUnixBit+32 {
+				continue
+			}
+			capturedUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepUnixBit, 32))
+			capturedDoubleUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32))
+			// This narrow signature distinguishes the Venus activity-prep codec
+			// tail from other selected-character deltas. Across hardware captures
+			// the two fields equal the packet Unix time and twice that time.
+			if capturedUnix == 0 || capturedDoubleUnix != capturedUnix*2 {
+				continue
+			}
+			writeMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32, uint64(clocks.Unix*2))
+			writeMSBUintBits(child.Body, venusActivityPrepUnixBit, 32, uint64(clocks.Unix))
+			rewritten = capturedUnix != clocks.Unix
+			if clocks.RewriteTicks {
+				capturedGlobalTicks := uint32(readMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20))
+				capturedSelectedTicks := uint32(readMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32))
+				globalTicks := clocks.GlobalTicks & ((1 << 20) - 1)
+				writeMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20, uint64(globalTicks))
+				writeMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32, uint64(clocks.SelectedTicks))
+				rewritten = rewritten || capturedGlobalTicks != globalTicks || capturedSelectedTicks != clocks.SelectedTicks
+			}
+		}
+	}
+	if !rewritten {
+		return payload, false
+	}
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return payload, false
+	}
+	return out, true
+}
+
+func venusActivityPrepPackedServiceToken(token [8]byte) []byte {
+	// Context 74 stores a 4-bit selector (3), the 64-bit token, then four
+	// padding bits. Preserve that wrapper while projecting the token.
+	packed := selectedAccountShiftLeftBE(token[:], 4, 9, 0)
+	packed[0] |= 0x30
+	return packed
+}
+
+func rewriteVenusWorldLinkedActivityToken(responses []SelectedAccountResponse, linkedToken [8]byte) []SelectedAccountResponse {
+	linkedActivity, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
+	if err != nil || !ok {
+		return responses
+	}
+	if allZeroBytes(linkedToken[:]) {
+		return responses
+	}
+	// The hardware world connection embeds the first activity connection's
+	// service token in three state-row fields. Its own fixture token rewrite
+	// cannot see that cross-connection reference. Keep it distinct from the
+	// world socket's own live token, matching retail's two-session model.
+	for i := range responses {
+		responses[i].Body = rewriteSelectedAccountTokenBytes(responses[i].Body, linkedActivity.CapturedToken[:], linkedToken[:])
+	}
+	return responses
 }
 
 type selectedAccountFixtureKey struct {
@@ -381,6 +775,12 @@ var directorActivityStatusFixtureDefs = map[string]directorActivityStatusFixture
 		source:     venusMissionFixtureSource,
 		frameOrder: 13785,
 		subtype:    DirectorActivitySubtypeDirectorSelection,
+	},
+	DirectorFixtureVenusPeerReservationStatus: {
+		name:       DirectorFixtureVenusPeerReservationStatus,
+		source:     venusMissionFixtureSource,
+		frameOrder: 14102,
+		subtype:    DirectorActivitySubtypePeerReservation,
 	},
 }
 
@@ -1211,6 +1611,31 @@ func LoadSelectedAccountBurstFixture(name string) (SelectedAccountBurstFixture, 
 	return cloneSelectedAccountBurstFixture(entry.fixture), entry.ok, entry.err
 }
 
+// WarmVenusMissionPeerReservationFixtures loads every capture-derived burst
+// used by the time-sensitive Venus peer-reservation handoff. Loading a burst
+// scans its capture the first time; doing that after the client's early world
+// sensor can consume the entire interval before the primary heartbeat arrives.
+func WarmVenusMissionPeerReservationFixtures() error {
+	fixtures := map[string]int{
+		SAFixtureVenusMissionPeerPrep:       3,
+		SAFixtureVenusWorldKind06_34:        4,
+		SAFixtureVenusMissionPostPeerAuth:   3,
+		SAFixtureVenusWorldPostPeerAuth:     3,
+		SAFixtureVenusEyePrimaryAuthority23: 4,
+		SAFixtureVenusEyeWorldAuthority23:   4,
+	}
+	for name, wantResponses := range fixtures {
+		fixture, ok, err := LoadSelectedAccountBurstFixture(name)
+		if err != nil {
+			return err
+		}
+		if !ok || len(fixture.Responses) != wantResponses {
+			return fmt.Errorf("Venus peer-reservation fixture %q has %d responses", name, len(fixture.Responses))
+		}
+	}
+	return nil
+}
+
 func cloneSelectedAccountBurstFixture(fixture SelectedAccountBurstFixture) SelectedAccountBurstFixture {
 	fixture.CapturedRequestPayload = append([]byte(nil), fixture.CapturedRequestPayload...)
 	if len(fixture.Responses) > 0 {
@@ -1249,7 +1674,19 @@ func loadSelectedAccountBurstFixture(def selectedAccountBurstDef) (SelectedAccou
 		}
 		if collecting {
 			if row.ID == int(MsgSelectedAccountReq) {
-				break
+				request, err := ParseSelectedAccountRequest(row.Payload)
+				if err != nil {
+					return SelectedAccountBurstFixture{}, fmt.Errorf("%s:%d selected-account request: %w", def.source, lineNo, err)
+				}
+				// Activity sockets share one capture stream and their requests can
+				// interleave. Only the next request for this fixture's service
+				// token terminates its response burst; a request from the other
+				// activity socket must not hide later same-token responses.
+				if request.ServiceToken == fixture.CapturedToken &&
+					(def.responseFrameOrder == 0 || row.FrameOrder >= def.responseFrameOrder) {
+					break
+				}
+				continue
 			}
 			if row.ID != int(MsgSelectedAccountResp) {
 				continue
@@ -1257,6 +1694,16 @@ func loadSelectedAccountBurstFixture(def selectedAccountBurstDef) (SelectedAccou
 			response, err := ParseSelectedAccountResponse(row.Payload)
 			if err != nil {
 				return SelectedAccountBurstFixture{}, fmt.Errorf("%s:%d selected-account response: %w", def.source, lineNo, err)
+			}
+			// Hardware can interleave responses for the first activity socket
+			// while a later world-socket request is pending. A fixture burst is
+			// scoped to the service token captured on its request; otherwise the
+			// world continuation accidentally absorbs rows from the other socket.
+			if response.ServiceToken != fixture.CapturedToken {
+				continue
+			}
+			if def.responseFrameOrder > 0 && row.FrameOrder < def.responseFrameOrder {
+				continue
 			}
 			response.Context = row.Context
 			fixture.Responses = append(fixture.Responses, response)

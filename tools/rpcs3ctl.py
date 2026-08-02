@@ -34,6 +34,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 import zlib
 from typing import Any
 
@@ -57,6 +59,7 @@ CONNECT_RE = re.compile(r"\[Native\] Attempting to connect on (?P<address>.+):(?
 NET_KEYS = {
     "Bind address",
     "Clans Enabled",
+    "Derive MAC from PSID",
     "DNS address",
     "IP address",
     "IP swap list",
@@ -1192,6 +1195,8 @@ def cmd_network(args: argparse.Namespace) -> int:
         updates["Internet enabled"] = args.internet
     if args.psn is not None:
         updates["PSN status"] = args.psn
+    if args.derive_mac_from_psid is not None:
+        updates["Derive MAC from PSID"] = args.derive_mac_from_psid
     if args.swap_list is not None:
         swaps = [normalize_swap_entry(item) for item in args.swap_list.split("&&") if item.strip()]
         updates["IP swap list"] = format_swap_list(swaps)
@@ -2086,11 +2091,60 @@ class FlowRunner:
             return self.execute_stick(spec)
         if action == "pad_clear":
             return self.execute_pad_clear(spec)
+        if action == "set_destination":
+            return self.execute_set_destination(spec)
         if action == "wait":
             return self.execute_wait(spec)
         if action == "screenshot":
             return self.execute_screenshot(spec)
         raise ValueError(f"unknown flow action {action!r}")
+
+    def execute_set_destination(self, spec: Any) -> dict[str, Any]:
+        if isinstance(spec, str):
+            destination = spec
+            url = "http://127.0.0.1:8080/debug/last_destination"
+            timeout = 5.0
+        else:
+            mapping = flow_mapping(spec, "set_destination")
+            destination = str(mapping.get("destination", "")).strip()
+            url = str(mapping.get("url", "http://127.0.0.1:8080/debug/last_destination"))
+            timeout = float(mapping.get("timeout", 5.0))
+        if not destination:
+            raise ValueError("set_destination expects a destination name")
+        if self.args.dry_run:
+            return {"destination": destination, "url": url}
+
+        body = json.dumps({"destination": destination}).encode("utf-8")
+        request = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                status = response.status
+                response_body = response.read().decode("utf-8", errors="replace")
+        except urllib.error.URLError as exc:
+            raise RuntimeError(f"destination debug request failed: {exc}") from exc
+        result: dict[str, Any] = {
+            "destination": destination,
+            "url": url,
+            "status": status,
+        }
+        try:
+            decoded = json.loads(response_body)
+        except json.JSONDecodeError:
+            result["response_preview"] = response_body[:500]
+            return result
+        if isinstance(decoded, dict):
+            for key in ("character_id", "projection_mode", "status"):
+                if key in decoded:
+                    result[f"server_{key}"] = decoded[key]
+            projection = decoded.get("projection")
+            if isinstance(projection, dict) and "status" in projection:
+                result["server_projection_status"] = projection["status"]
+        return result
 
     def execute_wait_image(self, index: int, spec: Any) -> dict[str, Any]:
         mapping = spec if isinstance(spec, dict) else {}
@@ -2368,6 +2422,11 @@ def build_parser() -> argparse.ArgumentParser:
     network.add_argument("--ip-address", help="Set emulated PS3 IP address override.")
     network.add_argument("--internet", choices=["Connected", "Disconnected"], help="Set internet status.")
     network.add_argument("--psn", choices=["RPCN", "Simulated", "Disconnected"], help="Set PSN status.")
+    network.add_argument(
+        "--derive-mac-from-psid",
+        choices=["true", "false"],
+        help="Set RPCS3's deterministic PSID-derived ethernet address.",
+    )
     network.add_argument("--swap-list", help="Replace IP swap list, formatted as 'host=ip&&*.domain=ip'.")
     network.add_argument("--add-swap", action="append", help="Add or replace one host pattern mapping, formatted as 'host=ip'.")
     network.add_argument("--clear-swaps", action="store_true", help="Clear existing IP/Host switches before applying additions.")

@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-08-01T22:46:04.543015+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.activityallmarkers.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "activity terminal helper return marker",
+      "va": "0x272914",
+      "file_offset": "0x262914",
+      "old": "63e30000",
+      "new": "48e665ac",
+      "summary": "diagnostic: record selected-account 0x0027284c return gates before activity state advances to cleanup; runtime word 0x01a741dc forces subsequent returns false when nonzero",
+      "status": "applied"
+    },
+    {
+      "name": "activity terminal helper marker cave",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d6001a739802e10918b2f60818b41e0398c0001918b41e093cb41e493eb41e893ab41ec938b41f0819e0df0918b41f4819e0df4918b41f8a19e0128918b41fc899e6442918b4200818b41dc2c0c00004182000c386000004b199a0063e300004b1999f800000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: selected-account terminal helper return snapshot",
+      "status": "applied"
+    },
+    {
+      "name": "activity state-6 direct callback writer marker",
+      "va": "0x33535c",
+      "file_offset": "0x32535c",
+      "old": "908304e0",
+      "new": "48da3be4",
+      "summary": "diagnostic: count direct callback transitions into activity state 6",
+      "status": "applied"
+    },
+    {
+      "name": "activity state-6 restore writer marker",
+      "va": "0x338010",
+      "file_offset": "0x328010",
+      "old": "907e04e0",
+      "new": "48da0f70",
+      "summary": "diagnostic: count initialization/restore transitions into activity state 6",
+      "status": "applied"
+    },
+    {
+      "name": "activity state-6 mode writer marker",
+      "va": "0x33925c",
+      "file_offset": "0x32925c",
+      "old": "907704e0",
+      "new": "48d9fd64",
+      "summary": "diagnostic: count external-mode/account-flag transitions into activity state 6",
+      "status": "applied"
+    },
+    {
+      "name": "activity state-6 terminal-helper writer marker",
+      "va": "0x339440",
+      "file_offset": "0x329440",
+      "old": "907704e0",
+      "new": "48d9fbc0",
+      "summary": "diagnostic: count terminal-helper transitions into activity state 6",
+      "status": "applied"
+    },
+    {
+      "name": "activity state-6 writer marker cave",
+      "va": "0x10d8f40",
+      "file_offset": "0x10c8f40",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d6001a7818b4204398c0001918b4204906b420893eb420c908304e04b25c40400000000000000000000000000000000000000000000000000000000000000003d6001a7818b4210398c0001918b421093cb421493eb4218907e04e04b25f07800000000000000000000000000000000000000000000000000000000000000003d6001a7818b421c398c0001918b421c92eb422093cb4224907704e04b26028400000000000000000000000000000000000000000000000000000000000000003d6001a7818b4228398c0001918b422892eb422c93cb4230907704e04b2604280000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: distinguish all four known activity state-6 writers",
+      "status": "applied"
+    },
+    {
+      "name": "activity peer-leave callsite 1 runtime hold",
+      "va": "0x3352bc",
+      "file_offset": "0x3252bc",
+      "old": "4bf3f141",
+      "new": "48da3d84",
+      "summary": "diagnostic: optionally skip peer_leave_request and the state-7 advance at the first proven state-6 sender callsite",
+      "status": "applied"
+    },
+    {
+      "name": "activity peer-leave callsite 2 runtime hold",
+      "va": "0x335754",
+      "file_offset": "0x325754",
+      "old": "4bf3eca9",
+      "new": "48da396c",
+      "summary": "diagnostic: optionally skip peer_leave_request and the state-7 advance at the second proven state-6 sender callsite",
+      "status": "applied"
+    },
+    {
+      "name": "activity peer-leave runtime hold cave",
+      "va": "0x10d9040",
+      "file_offset": "0x10c9040",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d6001a7818b42342c0c00004182002c818b4238398c0001918b423839800001918b423c93eb4240936b4244386000064b25c28800000000818b4248398c0001918b42484b19b3794b25c238000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003d6001a7818b42342c0c00004182002c818b4238398c0001918b423839800002918b423c936b424093eb4244386000064b25c6a000000000818b424c398c0001918b424c4b19b2f94b25c65000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: runtime-gated peer-leave callsite hold with counters and last slot/selected-account snapshot",
+      "status": "applied"
+    },
+    {
+      "name": "activity peer-leave sender entry marker",
+      "va": "0x2743fc",
+      "file_offset": "0x2643fc",
+      "old": "7c0802a6",
+      "new": "48e64d44",
+      "summary": "diagnostic: count every selected-account kind-0x0e sender entry and record its dynamic caller LR plus r3/r4/r5 arguments",
+      "status": "applied"
+    },
+    {
+      "name": "activity peer-leave sender entry marker cave",
+      "va": "0x10d9140",
+      "file_offset": "0x10c9140",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "7d8802a63d6001a738002e20900b2f60918b4254818b4250398c0001918b4250906b4258908b425c90ab42607c0802a64b19b29000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: selected-account kind-0x0e sender entry snapshot",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

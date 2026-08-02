@@ -349,6 +349,25 @@ launch-button nudge that matched the latest manual recovery path; dry-run still
 only proves YAML parsing, so treat live screenshot checkpoints as the authority
 for a Tower-launch attempt.
 
+For the Venus mission replay loop, use
+`tools/input_examples/from_charselect_titan_launch_venus_ishtar_nogate.yml`.
+Start at character select with the Titan already highlighted in the top slot;
+running it from the title screen can enter character creation instead. It
+first calls the running v2 server's destination debug endpoint to expose Venus,
+then selects the Titan, waits for orbit, dismisses any initial unlock cards with
+repeated full-length Cross presses, opens the Director, selects Venus and the
+Ishtar Collective story mission, then presses Launch. Run it with
+`uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` so every step has a
+review screenshot and the final post-launch state is preserved. The server must
+already be running; the flow handles a fresh `tower-solo-gold` database itself.
+The equivalent standalone debug request is:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8080/debug/last_destination \
+  -H 'Content-Type: application/json' \
+  --data '{"destination":"venus"}'
+```
+
 `tools/analyze_xander_offer_state_delta.py` is the focused Tower/Xander
 selected-account comparator. It finds the unique Xander long offer selector in
 `captures/ps3/traffic/20260616-161919`, reports the immediate preceding
@@ -2360,6 +2379,94 @@ python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/r
 
 The default patch changes the Demonware game-socket local bind request to UDP `10001` and the later voice-adjacent local bind request to UDP `10002`. See `notes/client-patches.md` before changing ports or patching in place.
 
+For the narrow activity-state diagnostic, force selected-account helper
+`0x0027284c` to return false at its final instruction. This prevents only the
+known state-5-to-state-6 cleanup transition at `0x00339440`; it is a diagnostic
+control, not a server fix. Always retain the generated patch manifest:
+
+```sh
+python3 tools/patch_eboot.py \
+  --source <baseline-1.24.elf> \
+  --output <activity-hold-state5.elf> \
+  --manifest progress_logs/patch_manifests/rpcs3/<name>.patches.json \
+  --skip-local-port-patches \
+  --patch-activity-terminal-helper-force-false
+```
+
+The narrower marker build can also force the helper false at runtime without
+affecting character selection, orbit entry, or Director navigation. Build with
+`--patch-activity-terminal-helper-markers`, leave control word `0x01a741dc` at
+zero during boot, then enable the hold after the destination activity
+connection opens:
+
+```sh
+python3 tools/rpcs3ctl.py pine write32 0x01a741dc 1
+python3 tools/rpcs3ctl.py pine read32 0x01a741dc
+```
+
+Any nonzero value makes subsequent helper returns false; writing zero restores
+normal behavior. The marker reader labels the word as
+`activity_terminal_helper_runtime_force_false`.
+
+If that helper is not reached, distinguish four initially suspected
+instructions that can commit activity slot state `6` with the state-writer
+probe:
+
+```sh
+python3 tools/patch_eboot.py \
+  --source <baseline-1.24.elf> \
+  --output <activity-state6-writers.elf> \
+  --manifest progress_logs/patch_manifests/rpcs3/<name>.patches.json \
+  --skip-local-port-patches \
+  --patch-activity-terminal-helper-markers \
+  --patch-activity-state6-writer-markers
+```
+
+Read the result through `tools/read_bap0b_markers.py --filter
+activity_state6`. The four counter families identify the direct callback
+writer at `0x0033535c`, initialization/restore writer at `0x00338010`,
+external-mode/account-flag writer at `0x0033925c`, and terminal-helper writer
+at `0x00339440`. This is not an exhaustive list of writes to slot offset
+`+0x4e0`; a zero result does not prove that state `6` was never committed. The
+probe is observational only and does not suppress any transition.
+
+For the two statically proven state-6 `peer_leave_request` callsites, build a
+runtime hold with `--patch-activity-peer-leave-runtime-hold`. Leave control
+word `0x01a74234` at zero through boot and the first world handoff, then set it
+nonzero after mission-host authorization:
+
+```sh
+python3 tools/rpcs3ctl.py pine write32 0x01a74234 1
+python3 tools/rpcs3ctl.py pine read32 0x01a74234
+```
+
+When armed, the trampolines at `0x003352bc` and `0x00335754` skip both the
+kind-`0x0e` sender call and its immediate state-7 store, leaving the slot in
+state `6`. Read `activity_peer_leave_*` labels with
+`tools/read_bap0b_markers.py`. This is a diagnostic hold, not a server fix.
+
+If a run emits selected-account kind `0x0e` without hitting either documented
+direct callsite or any known state-6 writer, build with
+`--patch-activity-peer-leave-entry-markers`. The entry trampoline at
+`0x002743fc` counts every invocation and records the dynamic caller LR plus
+the incoming `r3`, `r4`, and `r5` values under the
+`activity_peer_leave_sender_entry_*` labels. This distinguishes an indirect
+sender call from a missed direct-callsite marker without suppressing the send.
+
+`--patch-activity-send-kind-callsite-markers` adds a paired transport probe:
+the repeatedly observed kind-`0x0f` keepalive callsite is a positive control,
+while the sole statically identified constant-kind-`0x0e` peer-leave callsite
+gets its own counter. Use it when the entry marker and decrypted request trace
+appear to disagree. The keepalive control also records the concrete transport
+object, vtable, slot-`0x18` OPD, and code target so a shared lower-level send
+method can be instrumented directly.
+
+`--patch-activity-transport-send-markers` wraps that shared
+`send_message_via_bap` method (`0x0048e7f0`). It records the latest transport
+send and separately preserves the caller LR and arguments whenever the inner
+selected-account kind is `0x0e`, even if later messages overwrite the general
+last-send fields.
+
 For no-sudo SignOn/bdAuth iterations on the repo-local HTTPS server, build with
 the local HTTPS port patch:
 
@@ -2566,6 +2673,30 @@ response is replayed. RPCS3's GDB stub stops the emulated target on attach, so
 run `continue` after inspecting values if the probe is generated without
 `--continue-after-hit`. The stub rejected hardware breakpoints during the
 2026-05-10 event-replay trial; use `--break-kind hbreak` only as an experiment.
+
+Trace the client-side source of a selected-account kind-`0x0e` activity
+disconnect:
+
+```sh
+python3 tools/rpcs3_gdb_probe.py activity-disconnect --continue-after-hit
+gdb -q -x .d1/gdb/activity-disconnect.gdb
+```
+
+This stops at the sender entry `0x002743fc` and send callsite `0x002745b0`,
+prints the source message object and a 16-frame backtrace, then resumes. It is
+useful during world-load failures where the client accepts the final host-state
+response but immediately emits kind `0x0e` and closes the activity socket.
+The same addresses are available as the `activity-disconnect-v124` preset in
+`tools/rpcs3_rsp_probe.py` for register/stack dumps or custom D1 trace-ring
+work.
+
+Current limitation: the 2026-08-01 live trials left the guest globally paused
+while either GDB or the direct RSP client was attached, even after a remote
+continue. Also, do not add `handle SIGTRAP nostop noprint pass` to the generated
+GDB file: GDB's resulting signal-policy packet triggered an RPCS3 stub
+hex-parser failure and terminated the stub. Treat both probes as prepared
+instrumentation until the local GDB/RSP pause behavior is fixed, and verify
+game motion plus `tools/rpcs3ctl.py status` after every attachment.
 
 The more relevant current probe follows the generated response through local
 dispatch and parser/queue code:

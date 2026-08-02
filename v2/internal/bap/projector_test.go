@@ -806,6 +806,9 @@ func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 		{ResourceFixtureVenusMissionActivityPrepTwo, 13842, 73, 112, 1},
 		{ResourceFixtureVenusMissionActivityPrepThree, 13844, 74, 71, 1},
 		{ResourceFixtureVenusMissionActivityPrepFour, 13846, 75, 49, 1},
+		{ResourceFixtureVenusMissionLatePeerStateOne, 14086, 78, 61, 1},
+		{ResourceFixtureVenusMissionLatePeerStateTwo, 14090, 79, 45, 1},
+		{ResourceFixtureVenusMissionLatePeerStateThree, 14091, 80, 63, 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

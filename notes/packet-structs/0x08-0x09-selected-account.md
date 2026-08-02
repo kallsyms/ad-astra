@@ -290,6 +290,11 @@ Field basis for these body structs:
   `+0x30`, and `+0xd1` also feed derived `0x05`/`0x0b` response rewrites
   (`internal/bap/replay.go:9696-9758`). The aggregate scan observed kind `0x03`
   only as `body_len=238`, `payload_len=259`, `trailer=00000000`.
+  Venus launch comparison corrects one earlier interpretation: setup field
+  `E0[2:8]` is the console MAC address, not a peer/session identity. Hardware
+  contains its physical console MAC there while RPCS3 reports zeros. Preserve
+  the live field when projecting a captured join; copying the hardware value
+  would make the response describe a foreign console.
 - `SelectedAccountTerminal0E` reflects the 20-byte body family listed in
   `notes/bap-packet-map.md:59-82` and in the aggregate scan. Current replay
   keeps terminal bytes strict beyond the service token
@@ -310,6 +315,12 @@ is referenced separately at Ghidra `0x012dc1f8`. Local string offsets in
 (`global_activity_state`), `0x12d448c` (`sensor_auth_update`),
 `0x12d451c` (`replicate_membership`), and `0x12d4974`
 (`refresh_inspirations`).
+
+The client-side outbound incident path is also statically located. EBOOT
+`0x0027492c` builds the selected-account incident request and reaches the
+kind-`0x12` send at `0x00274a00`. This is the sender for client-to-server
+incidents; it is distinct from the row-kind-`0x12` response handler listed
+below.
 
 | Kind | Name |
 | ---: | --- |

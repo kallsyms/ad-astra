@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-08-02T00:12:33.360416+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.activityhelperafterfirst.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "activity terminal helper force false after first true return",
+      "va": "0x272914",
+      "file_offset": "0x262914",
+      "old": "63e30000",
+      "new": "48e665ac",
+      "summary": "diagnostic: allow the first true selected-account helper 0x0027284c return, then hold later activity slots in state 5",
+      "status": "applied"
+    },
+    {
+      "name": "activity terminal helper force false after first cave",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "63e300002c030000418200243d6001a7818b4234398c0001918b42342c0c00014182000c386000004b199a304b199a2c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "summary": "diagnostic: count true helper returns at 0x01a74234 and force the second and subsequent true returns false",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

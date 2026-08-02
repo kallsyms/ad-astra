@@ -24,6 +24,13 @@ from resolve_bap7b_descriptors import (
 )
 
 
+# Width-zero type-2 fields dispatch through a runtime codec object rather than
+# naming their concrete schema in the field entry. The v1.24 codec singleton
+# for hash 0x9b01d2bb contains handle 0x80800e33 at runtime (global object
+# 0x01ab4280). Keep this narrow until more runtime codec mappings are proven.
+DYNAMIC_TYPE2_SCHEMA_HANDLES = {0x9B01D2BB: 0x80800E33}
+
+
 @dataclass(frozen=True)
 class Field:
     index: int
@@ -247,6 +254,24 @@ def decode_array_entry(
                     array_show_empty=False,
                     array_entry_limit=0,
                 )
+            elif field.type_id == 2 and field.bit_width == 0 and field.bit_or_hash in DYNAMIC_TYPE2_SCHEMA_HANDLES:
+                dynamic_handle = DYNAMIC_TYPE2_SCHEMA_HANDLES[field.bit_or_hash]
+                lines.append(
+                    f"{field_path}: dynamic nested handle=0x{dynamic_handle:08x} "
+                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                )
+                decode_schema(
+                    client,
+                    reader,
+                    dynamic_handle,
+                    depth=0,
+                    max_depth=-1,
+                    path=field_path,
+                    seen=seen,
+                    decode_arrays=True,
+                    array_show_empty=False,
+                    array_entry_limit=0,
+                )
             elif field.bit_width == 0:
                 lines.append(
                     f"{field_path}: {type_name} width=0 undecoded "
@@ -382,6 +407,25 @@ def decode_schema(
                     array_show_empty=array_show_empty,
                     array_entry_limit=array_entry_limit,
                 )
+            elif field.type_id == 2 and field.bit_width == 0 and field.bit_or_hash in DYNAMIC_TYPE2_SCHEMA_HANDLES:
+                dynamic_handle = DYNAMIC_TYPE2_SCHEMA_HANDLES[field.bit_or_hash]
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: dynamic nested handle=0x{dynamic_handle:08x} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
+                decode_schema(
+                    client,
+                    reader,
+                    dynamic_handle,
+                    depth=depth + 1,
+                    max_depth=max_depth,
+                    path=field_path,
+                    seen=seen,
+                    decode_arrays=decode_arrays,
+                    array_show_empty=array_show_empty,
+                    array_entry_limit=array_entry_limit,
+                )
             elif field.bit_width == 0:
                 if visible:
                     print(
@@ -459,6 +503,12 @@ def main() -> None:
     parser.add_argument("--elf-image", default=".d1/ps3-capture/EBOOT.1.24.elf")
     parser.add_argument("--elf-address-delta", type=parse_int, default=0x10000)
     parser.add_argument("--handle", type=parse_int, required=True)
+    parser.add_argument(
+        "--start-bit",
+        type=parse_int,
+        default=0,
+        help="start decoding at this MSB-first bit offset within each child body",
+    )
     parser.add_argument("--payload-hex")
     parser.add_argument("--jsonl", type=Path)
     parser.add_argument("--context", action="append", type=parse_int)
@@ -506,6 +556,9 @@ def main() -> None:
     for label, body in payloads:
         print(f"\n== {label} len=0x{len(body):x} body={body_preview(body, full=args.full_body)} ==")
         reader = BitReader(body)
+        if args.start_bit < 0 or args.start_bit > len(body) * 8:
+            parser.error(f"--start-bit {args.start_bit:#x} exceeds body size {len(body) * 8:#x} bits")
+        reader.nbit = args.start_bit
         decode_schema(
             client,
             reader,

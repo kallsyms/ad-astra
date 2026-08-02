@@ -1,0 +1,85 @@
+name: from-charselect-titan-launch-venus-ishtar-nogate
+# Timing-only Venus mission launch flow. Start on character select with the
+# Titan already highlighted in the top slot; starting at the title screen can
+# enter character creation instead. The first step asks the running v2 server
+# to expose Venus for the selected character, including on a fresh
+# tower-solo-gold database.
+#
+# The post-orbit Cross presses dismiss unlock cards when present; on a settled
+# profile they are harmless because the cursor is still centered away from Set
+# Destination. Use full-length presses because short taps can be missed while
+# a newly unlocked card is animating at low emulated frame rates.
+
+defaults:
+  timeout: 120
+  screenshot_interval: 1.0
+  cursor:
+    tolerance: 20
+    samples: 2
+    max_steps: 80
+    step_duration: 0.10
+    nudge_duration: 0.28
+
+steps:
+  # Release any non-expiring neutral state used to cross the title screen so
+  # this flow's timed pad states are not masked.
+  - pad_clear: {all: true}
+  - set_destination: venus
+  - wait: 1.0
+
+  # Select the Titan and enter orbit.
+  - stick: {stick: left, x: 0.85, y: -0.45, duration: 1.20}
+  - stick: {stick: left, x: 0.00, y: 0.45, duration: 0.35}
+  - wait: 0.25
+  - press: {button: cross, duration: 0.30}
+  - wait: 0.25
+  - press: {button: cross, duration: 0.30}
+  - wait: 60.0
+  - press: {button: cross, duration: 0.35}
+  - wait: 1.0
+  - press: {button: cross, duration: 0.35}
+  - wait: 1.0
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.0
+
+  # Clamp to the upper-left orbit edge, then move each axis independently to
+  # Set Destination. Keeping the horizontal and vertical legs separate avoids
+  # the diagonal overshoot seen at variable orbit frame rates. The orbit ship's
+  # bright ring is easily mistaken for the UI cursor by image matching, so this
+  # fixed edge-relative path is more reliable here.
+  - stick: {stick: left, x: -1.00, y: -1.00, duration: 2.00}
+  - stick: {stick: left, x: 0.36, y: 0.00, duration: 0.75}
+  - stick: {stick: left, x: 0.00, y: 1.00, duration: 1.35}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5
+
+  # Clamp again on the fixed Solar System Director, then select Venus.
+  - stick: {stick: left, x: -1.00, y: -1.00, duration: 2.00}
+  - stick: {stick: left, x: 1.00, y: 0.40, duration: 0.85}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5
+
+  # Move from the inherited Venus cursor position to Ishtar Collective.
+  # The first long move intentionally reaches the lower-right edge; the two
+  # correction moves reproduce the calibrated live path while the map pans.
+  - stick: {stick: left, x: 1.00, y: 0.90, duration: 1.15}
+  - stick: {stick: left, x: -0.90, y: -0.90, duration: 0.75}
+  - stick: {stick: left, x: 0.70, y: 0.70, duration: 0.32}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5
+
+  # Select Launch from the fixed mission orbit card. Clamp the cursor to the
+  # lower-right edge, then make one short diagonal nudge onto the button. This
+  # edge-relative nudge is more reliable than image matching here: the card's
+  # circular chrome produces several stronger false cursor candidates.
+  - stick: {stick: left, x: 1.00, y: 1.00, duration: 2.00}
+  - stick: {stick: left, x: -0.55, y: -0.55, duration: 1.10}
+  - wait: 0.30
+  - press: {button: cross, duration: 0.75}
+  # This local build currently needs roughly 40 seconds after launch to reach
+  # the peer-reservation boundary; keep the final review frame beyond it.
+  - wait: 65.0
+  - screenshot: ../../.d1/runlogs/from-charselect-titan-launch-venus-ishtar-nogate-result.png

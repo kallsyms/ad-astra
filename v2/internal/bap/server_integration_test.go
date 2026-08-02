@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -1171,7 +1172,7 @@ func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
 func TestActivityPrepResourcePushTargetsMainSessionOnce(t *testing.T) {
 	ctx := context.Background()
 	registry := NewRegistry()
-	server := &Server{Registry: registry}
+	server := &Server{Registry: registry, VenusActivityPrepResourcesReady: true}
 	mainSession := &Session{
 		id:       "main-1",
 		role:     "main",
@@ -1206,6 +1207,142 @@ func TestActivityPrepResourcePushTargetsMainSessionOnce(t *testing.T) {
 	case extra := <-mainSession.outbound:
 		t.Fatalf("unexpected second activity prep batch: %+v", extra)
 	default:
+	}
+}
+
+func TestVenusMissionHeartbeatTwoOmitsConnectionResourcesUntilPeerHandoffReady(t *testing.T) {
+	ctx := context.Background()
+	setupBody := make([]byte, SelectedAccountSetup03BodyLen)
+	setup := NewSelectedAccountRequest([8]byte{}, SAJoinRequest, setupBody, [4]byte{}).Marshal()
+	activitySession := &Session{
+		outbound:                     make(chan outboundBatch, 3),
+		selectedAccountCapturedSetup: append([]byte(nil), setup...),
+		selectedAccountLiveSetup:     append([]byte(nil), setup...),
+	}
+	kinds := []SelectedAccountKind{0x05, 0x01, 0x02, 0x0b, 0x01, 0x02, 0x12}
+	responses := make([]SelectedAccountResponse, len(kinds))
+	for i, kind := range kinds {
+		responses[i] = SelectedAccountResponse{RowKind: kind, Context: uint32(i + 1)}
+	}
+
+	done := make(chan error, 1)
+	go func() {
+		for range 3 {
+			batch := <-activitySession.outbound
+			if batch.done == nil {
+				done <- fmt.Errorf("activity batch has no completion channel")
+				return
+			}
+			batch.done <- nil
+		}
+		done <- nil
+	}()
+	interleaved, err := activitySession.sendVenusMissionHeartbeatTwoInterleaved(ctx, responses)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !interleaved {
+		t.Fatal("Venus heartbeat-2 burst was not recognized")
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVenusMissionHeartbeatTwoInterleavesActivityAndMainBatches(t *testing.T) {
+	ctx := context.Background()
+	registry := NewRegistry()
+	server := &Server{Registry: registry, VenusActivityPrepResourcesReady: true}
+	mainSession := &Session{
+		id:       "main-1",
+		role:     "main",
+		server:   server,
+		outbound: make(chan outboundBatch, 3),
+	}
+	activitySession := &Session{
+		id:       "activity-1",
+		role:     "activity",
+		server:   server,
+		outbound: make(chan outboundBatch, 3),
+	}
+	registry.register(mainSession)
+	registry.register(activitySession)
+
+	var mu sync.Mutex
+	var order []string
+	record := func(label string, batches <-chan outboundBatch, count int, done chan<- struct{}) {
+		for range count {
+			batch := <-batches
+			mu.Lock()
+			order = append(order, fmt.Sprintf("%s:%d", label, len(batch.messages)))
+			mu.Unlock()
+			if batch.done != nil {
+				batch.done <- nil
+			}
+		}
+		done <- struct{}{}
+	}
+	done := make(chan struct{}, 2)
+	go record("activity", activitySession.outbound, 3, done)
+	go record("main", mainSession.outbound, 3, done)
+
+	kinds := []SelectedAccountKind{0x05, 0x01, 0x02, 0x0b, 0x01, 0x02, 0x12}
+	responses := make([]SelectedAccountResponse, len(kinds))
+	for i, kind := range kinds {
+		responses[i] = SelectedAccountResponse{RowKind: kind, Context: uint32(i + 1)}
+	}
+	interleaved, err := activitySession.sendVenusMissionHeartbeatTwoInterleaved(ctx, responses)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !interleaved {
+		t.Fatal("Venus heartbeat-2 burst was not recognized")
+	}
+	<-done
+	<-done
+
+	want := []string{"activity:3", "main:2", "main:1", "activity:3", "main:1", "activity:1"}
+	if fmt.Sprint(order) != fmt.Sprint(want) {
+		t.Fatalf("cross-session batch order = %v, want %v", order, want)
+	}
+}
+
+func TestWorldMissionSecondaryActivityDetection(t *testing.T) {
+	registry := NewRegistry()
+	server := &Server{Registry: registry}
+	mainSession := &Session{id: "main-1", role: "main", server: server, worldMissionSelected: true}
+	firstActivity := &Session{id: "activity-2", role: "activity", server: server}
+	secondActivity := &Session{id: "activity-3", role: "activity", server: server}
+	registry.register(mainSession)
+	registry.register(firstActivity)
+	firstActivity.noteWorldMissionActivityPhase()
+	if firstActivity.isWorldMissionSecondaryActivity() {
+		t.Fatal("first Venus activity session classified as secondary")
+	}
+	registry.register(secondActivity)
+	secondActivity.noteWorldMissionActivityPhase()
+	if !secondActivity.isWorldMissionSecondaryActivity() {
+		t.Fatal("second simultaneous Venus activity session not classified as world phase")
+	}
+	firstActivity.serviceToken = [8]byte{0, 0, 0xf1, 0x37, 0x6a, 0x2d, 0xc7, 0x28}
+	secondActivity.serviceToken = firstActivity.serviceToken
+	secondActivity.ensureDistinctWorldServiceToken()
+	if secondActivity.serviceToken == firstActivity.serviceToken {
+		t.Fatal("secondary Venus activity session retained the primary service token")
+	}
+	if got, ok := registry.otherActivityServiceToken(secondActivity.id); !ok || got != firstActivity.serviceToken {
+		t.Fatalf("linked primary activity token = %x, ok=%v, want %x", got, ok, firstActivity.serviceToken)
+	}
+	registry.noteWorldMissionHandoff()
+	missionHost := &Session{id: "activity-4", role: "activity", server: server, serviceToken: firstActivity.serviceToken}
+	registry.register(missionHost)
+	missionHost.noteWorldMissionActivityPhase()
+	if !missionHost.isWorldMissionHostActivity() || missionHost.isWorldMissionSecondaryActivity() {
+		t.Fatal("post-handoff Venus activity session not classified as mission host")
+	}
+	missionHost.ensureDistinctWorldServiceToken()
+	if missionHost.serviceToken == firstActivity.serviceToken {
+		t.Fatal("Venus mission-host session retained the primary service token")
 	}
 }
 

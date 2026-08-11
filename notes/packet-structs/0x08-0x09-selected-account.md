@@ -654,6 +654,12 @@ The highest-value concrete body splits currently supported by evidence are:
 - `0x00 entity_slots_allocated` response: exactly three contiguous
   `0x200`-byte/4096-bit masks. Keep the three members ordinal/opaque until their
   semantic roles are recovered from the descriptor or a differential trace.
+  Downstream client state is now more bounded: it maintains current, previous,
+  and newly-active 65-bit activity-bubble masks for indices `0..63` plus the
+  domain-wide index `0x40`, then maps 4096-scale entity-slot handles into a
+  1024-record replication pool with parent/root relationships and accumulated
+  change masks. This is consumption-side evidence, not yet a direct ordering
+  for the three wire masks.
 - `0x03 join_request`: fixed 238-byte body with named setup spans at body
   offsets `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`.
 - `0x04 join_result`: fixed 398-byte success body split into a 234-byte exact
@@ -675,6 +681,13 @@ The highest-value concrete body splits currently supported by evidence are:
   `0x5038`-byte persistent object with 20×`0x250` and 40×`0xd8` record arrays.
   Keep unknown inner fields opaque-preserving, but stop describing every wire
   length as the same flat snapshot.
+
+`NetworkQualitySample24` supplies exact client-side names and quantization for
+six metrics—upstream congestion, active stream count, average latency,
+latency variance, average packet loss, and lowest reported packet loss—but no
+static call path yet proves that request kind `0x2d connection_quality_report`
+uses that exact six-field goal-value codec. Use the names as a differential-RE
+guide, not as a wire parser for `0x2d` yet.
 
 This representation is sufficient to replace large byte concatenations with
 named constructors while preserving every byte in replayed bodies that is not

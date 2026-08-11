@@ -131,6 +131,36 @@ join-result correlation. The result decoder materializes 424 bytes, after
 which the consumer installs fireteam, current-group, and target-group
 connection/session state. Only the 160-byte tail's inner fields remain opaque.
 
+The related world-controller join object is no longer opaque. Both
+atomic-cascade join data and requested/accepted remote-join data embed this
+native record:
+
+```text
+WorldJoinDataBase60 {
+    SecurityId   [8]byte
+    PeerAddress  DemonwarePeerAddress36 // private/public endpoints + metadata
+    SecurityKey  [16]byte
+}
+```
+
+This exactly matches the 60-byte Demonware peer/security record blindly
+scanned and rewritten in captured `0x2b` rows. It should be treated as one
+security/session object: security ID, both NAT endpoints and their metadata,
+and security key must belong to the same peer. Replacing endpoints while
+retaining captured identity/key material is useful only as a targeted probe,
+not as evidence of a coherent generated session. The separate schema codec
+also has an optional 18-byte legacy/compat address field, but the retail
+encoder observed here always emits it absent.
+
+Activity identity has a similarly important split. `ActivityDescriptor52`
+contains five bytes of local resolver state, then a 40-byte durable activity
+identifier and a 32-bit hash. When copying the current activity into the
+desired-activity goal, the client copies only the identifier and hash and
+reconstructs the resolver fields from defaults. Destination fixture work
+should therefore compare and generate the 40-byte identity/hash pair across
+Tower and Venus, rather than replaying client-local resolved indices from one
+activity as if they were portable identifiers.
+
 ### Activity-preparation is mirrored through two `0x7b` schemas
 
 Venus frames 13798 and 13799 carry bodies `0e020104` and
@@ -162,6 +192,14 @@ be described as one flat roster structure. They are a typed snapshot/delta
 family with a shared persistent destination. This is statically confirmed, not
 only inferred from lengths: `DecodeAndApplyReplicatedMembership` copies the
 existing object before schema-decode and commits the patched copy afterward.
+
+Bubble transition state is also more concrete than the fixture model assumed.
+The client keeps current and previous 65-bit masks: bubble indices `0..63`
+plus a separate domain-wide index `0x40`. A helper explicitly rebuilds a
+newly-active mask over all 65 indices. A transition can therefore require both
+an ordinary bubble bit and/or the domain bit to change coherently with the
+slice-set and authority rows; treating `0x40` as padding or merely the numeric
+limit loses real state.
 
 ## `0x12d` Static Attribution Correction
 

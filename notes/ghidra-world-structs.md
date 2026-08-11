@@ -31,7 +31,7 @@ registers the decoded value sizes and serializer callbacks below.
 | 5 | desired-activity | `WorldControllerDesiredActivity68` | nested `ActivityDescriptor52`; 3-bit count at `+0x34`; up to six optional 11-bit i16 identifiers at `+0x38` |
 | 6 | desired-roster-join-activity | `WorldControllerDesiredRosterJoinActivity2` | optional 11-bit i16 identifier |
 | 7 | activity-start-status | `WorldControllerActivityStartStatus12` | optional 11-bit i16 at `+0`; u32 fields at `+4/+8` encoded in 8/20 bits |
-| 8 | activity | `WorldControllerActivityRecord80` | nested `ActivityDescriptor56`; 64-bit values at `+0x38/+0x40`; u32 at `+0x48` |
+| 8 | activity | `WorldControllerActivityRecord80` | shared nested `ActivityDescriptor52`; four-byte native gap at `+0x34`; 64-bit values at `+0x38/+0x40`; u32 at `+0x48` |
 | 9 | user-join-controls | `WorldControllerUserJoinControls2` | 2-bit byte and boolean |
 | 10 | desired-join-controls | `WorldControllerDesiredJoinControls4` | four bytes encoded as 5, 2, 5, and 1 bits |
 | 11 | language | `WorldControllerLanguage4` | u32 encoded in 4 bits |
@@ -56,6 +56,73 @@ arithmetic.
 23 descriptor slots, schema context at `+0x1ce8`, and the 23-entry
 member-descriptor pointer table at `+0x1cf0`. The enum
 `WorldControllerGoalMemberId` records IDs 0 through 22.
+
+### Shared join, activity, and network-quality records
+
+`WorldJoinDataBase60` is no longer opaque. The entry/body pairs at
+`0x0011da9c/0x0011daa4` and `0x0011dbc8/0x0011dbd0` encode and decode this
+exact native object:
+
+```text
+WorldJoinDataBase60
+  +0x00  BdSecurityId8
+  +0x08  DemonwarePeerAddress36
+  +0x2c  BdSecurityKey16
+
+DemonwarePeerAddress36
+  +0x00  DemonwareSockAddrWire6 private endpoint
+  +0x06  byte private metadata[12]
+  +0x12  DemonwareSockAddrWire6 public endpoint
+  +0x18  byte public metadata[12]
+```
+
+Each six-byte socket address is four IPv4 octets followed by a little-endian
+UDP port. This is the same native 60-byte layout found in captured `0x2b`
+Demonware peer/security records: security ID, private endpoint/metadata,
+public endpoint/metadata, and 16-byte security key. The schema-bitstream wire
+order is security ID (64 bits), security key (128 bits), then peer address
+(288 bits), preceded by an all-zero compression bit. A fourth optional
+144-bit legacy/compatibility address field exists in the codec, but this
+encoder always marks it absent and the decoder discards it into a temporary.
+
+`ActivityDescriptor52` is shared by both desired-activity and activity:
+
+```text
++0x00  byte   resolver state
++0x01  byte   activity type or flags
++0x02  int16  resolved activity index; -1 is an observed sentinel
++0x04  byte   unresolved field
++0x05  byte   activity identifier[40]
++0x2d  byte   padding[3]
++0x30  uint32 activity-identifier hash
+```
+
+`CopyCurrentActivityIdentifierToDesiredGoalBody` at `0x0035a224` constructs a
+schema-default desired value, then copies only the 40 identifier bytes and
+the hash. It deliberately does not copy bytes `+0x00..+0x04`. The durable
+activity identity is therefore separate from client-local resolver state.
+The default hash is `0x811c9dc5`, the FNV offset basis, which supports the
+conservative hash name. The activity record has the same 52-byte descriptor
+followed by four bytes of native padding; there is no separate 56-byte
+descriptor type.
+
+`NetworkQualitySample24` has six exact fields, recovered from its debug names,
+clamp routine at `0x008b1a78`, and encoder at `0x008b1ba0`:
+
+| Offset | Field | Encoded width |
+| ---: | --- | ---: |
+| `+0x00` | current upstream congestion, integer Kbps in Q10 storage | 14 bits |
+| `+0x04` | current active stream count | 6 bits |
+| `+0x08` | current average latency in ms | 14 bits |
+| `+0x0c` | current average latency variance in ms | 11 bits |
+| `+0x10` | current average packet loss percent | 9 bits |
+| `+0x14` | current lowest reported packet loss percent | 9 bits |
+
+The clamp bounds upstream congestion to `0..0x2800` Kbps before Q10 scaling
+and active streams to `0..38`. The remaining four native values are floats;
+latency values are integer-quantized for the bitstream and the loss values use
+bounded nine-bit quantization. `WorldControllerNetworkQuality644` contains 20
+32-byte entries and a low-20-bit active-entry mask at `+0x280`.
 
 ## Activity Resource and World-Transition Types
 
@@ -90,9 +157,9 @@ fields.
 | --- | --- |
 | `HostActivityBubbleState64Partial` | bubble count at `+0x10`; signed state-index byte for each of at most 64 bubbles at `+0x14` |
 | `ActivityClientCorePartial` | host activity state at client-core `+0x50b0` |
-| `ActivityClientBubbleRecord8` | activity/resource handle and definition-relative offset |
-| `ActivityClientBubbleSummary12` | three still-unnamed u32 values; initialized to `-1` and copied current-to-previous |
-| `ActivityClientWorldStatePartial` | client-core pointer at `+8`; installed flag at `+0x10`; activity handle at `+0x14`; bubble count at `+0x640`; 64 records at `+0x644`; current/previous summaries at `+0x844/+0x850`; caller context at `+0xb70` |
+| `ActivityClientBubbleRecord8` | activity-definition handle and activity-resource-relative offset of the selected bubble-state definition/validity subobject |
+| `ActivityBubbleMask65` | bits for bubbles `0..31` at `+0`, bubbles `32..63` at `+4`, and the domain-wide index `0x40` at `+8` |
+| `ActivityClientWorldStatePartial` | client-core pointer at `+8`; installed flag at `+0x10`; activity handle at `+0x14`; bubble count at `+0x640`; 64 records at `+0x644`; current/previous `ActivityBubbleMask65` values at `+0x844/+0x850`; caller context at `+0xb70` |
 | `ActivitySliceStatePartial` | current slice-set index at `+0x110c`; registered/allowed set state at `+0x1114`; failure-set state at `+0x1194` |
 | `ActivitySliceTransitionContextPartial` | pointer to `ActivitySliceStatePartial` at `+4` |
 | `InitialSliceSetLoadStatePartial` | selected initial slice-set index at `+4` |
@@ -105,9 +172,20 @@ decompiler now shows which validation branch clears
 selected, and which slice fields are queried or marked failed.
 
 The 64-entry limit is supported by the installed table range
-`+0x644..+0x843` (64 records of eight bytes) and the separate domain sentinel
-`0x40`. The exact semantic names of the two u32 values in each bubble record
-remain conservative.
+`+0x644..+0x843` (64 records of eight bytes). `IsActivityBubbleNewlyActive` at
+`0x001d8e5c` tests whether a requested index is set in the current mask and
+clear in the previous mask. `UpdateNewlyActiveBubbleMaskBody` at `0x001dae00`
+iterates indices `0..0x40` inclusive and rebuilds the global mask now named
+`g_pNewlyActiveActivityBubbleMask` at `0x01a20f3c`. This proves that `0x40` is
+a real domain-wide authority scope in the same transition mechanism, not just
+an inferred sentinel.
+
+The installed bubble record is also exact enough to name. During reconciliation
+the client writes the live activity-definition handle and computes the second
+word relative to that activity resource's normalized base. The target is the
+selected bubble-state definition/validity subobject. A host state-index byte of
+`-1` means no selected state, `0` selects the only accepted state here, and
+positive values are rejected with `activity client bubble state > 1 chosen`.
 
 ## Replication Types
 
@@ -128,12 +206,48 @@ remain conservative.
 The known failure values are 4 (reset transition), 5 (phase/view transition),
 9 (signature mismatch), and 10 (transport/client readiness failure).
 
-`ReplicationEntityStorageRecord88` captures the proven pool stride
-`0x58`. Ghidra applies an array of 1024 records at `0x01b966a8`, ending
-exactly where the 1024-bit allocation mask begins at `0x01bac6a8`. The
-allocation mask is typed as `uint[32]`, and the high-water metric at
-`0x01bac728` as `uint`. The record contents remain opaque pending field
-accessor recovery.
+`ReplicationEntityStorageRecord88` captures the proven pool stride `0x58` and
+now exposes the fields used by allocation, initialization, lifecycle changes,
+and selection:
+
+```text
++0x00  byte   entity type
++0x01  int8   lifecycle state
++0x04  int32  object handle
++0x08  uint32 entity-slot handle
++0x0c  uint32 parent entity-slot handle
++0x10  int32  pending state or handle
++0x14  ReplicationChangeMask8 current change mask
++0x1c  uint32 change epoch or flags
++0x20  int16  primary payload size
++0x22  int16  secondary payload size
++0x24  void  *primary payload
++0x28  void  *secondary payload
++0x2c  byte   unknown[16]
++0x3c  uint16 field
++0x3e  byte   unknown[10]
++0x48  ReplicationChangeMask8 accumulated change mask
++0x50  void  *lifecycle auxiliary allocation
++0x54  uint16 flags
+```
+
+The pool is named `g_aReplicationEntityStorage` at `0x01b966a8`; its 1024-bit
+allocation map is `g_adwReplicationEntityStorageAllocated` at `0x01bac6a8`,
+and its high-water value is `g_dwReplicationEntityStorageHighWater` at
+`0x01bac728`. Lifecycle states include negative internal states `-4..-1`;
+states `-3` and `-1` own the auxiliary pointer, while allocation failure forces
+state `-2`. Entering a nonnegative state regenerates the secondary payload,
+fills and accumulates the change masks, sets flag bit `2`, walks parent slot
+handles to the `0xffffffff` root, and marks that root storage record dirty.
+
+`InitializeReplicationEntityStorageBody` at `0x008e1cbc` allocates codec-sized
+primary and secondary payloads and initializes both dynamic change masks.
+`ProcessReplicationEntityStorageSelectionBody` at `0x008dea70` maps an entity
+slot to its storage record, validates the object, computes priority against
+active references, and sets or clears its owner-selection bit. These are
+runtime replication records rather than direct selected-account wire rows,
+but they explain how decoded authority/entity-slot state becomes per-entity
+payload work.
 
 ## Synchronized State Blobs
 
@@ -188,12 +302,12 @@ size and selected-account message kind `0x21` are proven.
 
 The best next refinements are:
 
-1. recover the fields inside `WorldJoinDataBase60`, shared by atomic-cascade
-   and remote-join values;
-2. recover `ActivityDescriptor52` and `ActivityDescriptor56` from their
-   descriptor tables and copy/compare call sites;
-3. name the three `ActivityClientBubbleSummary12` fields by tracing their
-   producers;
-4. recover the first `0x18` bytes of
-   `WorldControllerNetworkQualityEntry32`;
-5. recover the `0x58` replication entity-storage record.
+1. split the two 12-byte metadata spans inside `DemonwarePeerAddress36`;
+2. resolve the remaining `ActivityDescriptor52` control bytes and the two
+   64-bit activity-record values;
+3. split the referenced bubble-state definition and connect its definition
+   offset to durable bubble/slice-set identifiers;
+4. recover `NetworkQualityDescriptorValue4` and the entry flags at
+   `WorldControllerNetworkQualityEntry32 +0x18`;
+5. split the still-unknown replication-record spans and map change-mask storage
+   modes to their serialized entity component schemas.

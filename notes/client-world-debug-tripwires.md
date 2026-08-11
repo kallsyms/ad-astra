@@ -431,9 +431,20 @@ struct WorldControllerInitialSliceSetStatus12 {
 };
 ```
 
-The `activity` record is `0x50` bytes: a nested `0x38`-byte activity
-descriptor at `+0x00`, an 8-byte/64-bit field at `+0x38`, a 64-bit field at
-`+0x40`, a 32-bit field at `+0x48`, and four bytes of native tail padding.
+The `activity` record is `0x50` bytes: the shared 52-byte
+`ActivityDescriptor52` at `+0x00`, four bytes of native padding at `+0x34`,
+an 8-byte/64-bit field at `+0x38`, a 64-bit field at `+0x40`, a 32-bit field
+at `+0x48`, and four bytes of native tail padding. The desired-activity and
+activity codecs both use the same descriptor schema pointer; the earlier
+separate 56-byte-descriptor interpretation was wrong.
+
+The shared descriptor separates a 40-byte durable activity identifier at
+`+0x05` and its hash at `+0x30` from resolver state at `+0x00..+0x04`.
+`CopyCurrentActivityIdentifierToDesiredGoalBody` at `0x0035a224` constructs a
+default desired value and copies only those identity/hash fields. A server can
+therefore preserve activity identity while allowing the client to resolve its
+local index and flags; blindly transplanting resolver bytes from another
+activity is not justified.
 Ghidra now contains conservative named types for all 23 registered values and
 applies them to their encoder bodies. Numeric fields whose semantics cannot
 yet be proven remain named by native offset and encoded bit width. See

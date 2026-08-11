@@ -279,10 +279,14 @@ and `SuffixForHMACKey`. Retail P2P captures therefore cannot be decrypted
 post-fact from HTTPS/BAP logs alone; we need a patched client/shared-key log or
 a local server whose ECC private key we control.
 
-In the decoded BAP `0x2b` endpoint/security record, the likely `bdSecurityKey`
-is the final 16 bytes of the 60-byte record. This is inferred from repeated
-captures and still needs runtime confirmation against the client key-map insert
-path.
+Static recovery of the world-controller join-goal codec confirms the decoded
+BAP `0x2b` endpoint/security record's native shape: `BdSecurityId8`, a 36-byte
+Demonware peer address, then `BdSecurityKey16`. The final 16 bytes of the
+60-byte record are therefore the security key. The peer-address object contains
+the private six-byte IPv4/UDP endpoint, 12 metadata bytes, the public endpoint,
+and another 12 metadata bytes. Runtime tracing is still useful for following
+that key into the bdDTLS key map, but is no longer required to establish the
+record boundary or field type.
 
 The retail PS3 capture `captures/ps3/traffic/20260601-195044` includes an
 apparent low- or no-peer Tower load around `19:54`. Unlike the earlier active

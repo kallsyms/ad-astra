@@ -118,6 +118,18 @@ the missing architectural link between `0x12d` and `NO CONNECTION`: successful
 wire decoding/table insertion is insufficient unless the wrapped report key
 maps to a locally instantiated activity-client connection.
 
+The world-controller join goals also carry a now-typed 60-byte Demonware
+connection object. `WorldJoinDataBase60` is `BdSecurityId8`, followed by a
+36-byte peer address containing private and public six-byte IPv4/UDP endpoints
+with 12 metadata bytes after each endpoint, followed by `BdSecurityKey16`.
+This exact native layout matches the fixed 60-byte peer/security records in
+captured `0x2b` rows. Its schema codec at `0x0011daa4/0x0011dbd0` serializes
+the security ID, key, and peer address and carries an always-absent optional
+18-byte legacy address. Atomic-cascade join data and both requested/accepted
+remote-join goals embed the same object, so peer session identity, NAT
+addresses, and security material are one connection unit rather than
+independent replay fragments.
+
 ## World Controller Structure
 
 The client names the following manager graph in its debug strings:
@@ -376,9 +388,10 @@ metadata wrapped around the common masks. Exact layouts remain inference.
 
 ### Per-bubble and domain authority
 
-The real PPC function beginning at `0x001d99cc` checks bit arrays at object
-offsets `+0x844` and `+0x850`, iterates registered activity clients, compares a
-bubble/state index with the current map slice-set index, and emits
+The real PPC function beginning at `0x001d99cc` checks `ActivityBubbleMask65`
+values at object offsets `+0x844` and `+0x850`, iterates registered activity
+clients, compares a bubble/state index with the current map slice-set index,
+and emits
 `authority-over-current-slice-set` telemetry. It reports:
 
 - false with `map slice set index %d` when the current map slice differs;
@@ -388,8 +401,40 @@ bubble/state index with the current map slice-set index, and emits
 Together with the strings `activity client bubble state index was valid, but
 state itself was invalid`, `activity client bubble state > 1 chosen`, and
 `activity client bubble count mismatch`, this supports per-bubble authority
-state plus a broader domain-wide case. `0x40` may be a 64-bubble limit or a
-domain sentinel; the exact interpretation is not yet proven.
+state plus a broader domain-wide case. The two masks are exactly three words:
+bubbles `0..31`, bubbles `32..63`, and domain index `0x40`.
+`IsActivityBubbleNewlyActive` at `0x001d8e5c` computes current-set AND
+previous-clear, while `UpdateNewlyActiveBubbleMaskBody` at `0x001dae00`
+iterates `0..0x40` inclusive to rebuild `g_pNewlyActiveActivityBubbleMask`.
+Thus `0x40` is proven as a real domain-wide transition/authority bit, not only
+a possible table-limit sentinel.
+
+Each of the 64 installed bubble records is a resource reference, not a pair of
+arbitrary counters: `ActivityClientBubbleRecord8` stores the activity-definition
+handle and an activity-resource-relative offset to the selected bubble-state
+definition/validity subobject. The host supplies one signed state-index byte per
+bubble. `-1` means no selected state, `0` is accepted by this path, and positive
+indices are rejected with `activity client bubble state > 1 chosen`. This gives
+a direct future route from the installed runtime table back into local activity
+definition data and its slice-set/bubble identifiers.
+
+### Runtime entity replication records
+
+The 1024-record replication pool is now typed rather than treated as an opaque
+`0x58` stride. Every `ReplicationEntityStorageRecord88` contains entity type
+and lifecycle state, object/entity/parent handles, two dynamic change masks,
+primary and secondary codec payload pointers and sizes, a lifecycle auxiliary
+pointer, and flags. Entering a nonnegative lifecycle state regenerates the
+secondary payload, accumulates its change mask, follows parent entity-slot
+handles to a `0xffffffff` root, and marks the root storage record dirty.
+
+This makes the server-side implication more specific: the selected-account
+authority rows do not themselves need to be literal entity payload dumps, but
+they must establish coherent slot ownership, parent/root relationships, and
+epochs so the client can schedule its locally typed replication payloads.
+`ProcessReplicationEntityStorageSelectionBody` at `0x008dea70` then maps slot
+handles into this pool and includes active-reference priority when deciding
+owner selection.
 
 ### Other authority paths
 

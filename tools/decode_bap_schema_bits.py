@@ -42,9 +42,10 @@ class Field:
 @dataclass(frozen=True)
 class ArrayWrapper:
     capacity: int
-    child_handle: int
+    child_handle: int | None
     child_stride: int
     child_field_count: int
+    scalar_field: Field | None = None
 
 
 class BitReader:
@@ -78,6 +79,7 @@ def parse_int(text: str) -> int:
 def scalar_type_name(type_id: int) -> str:
     return {
         1: "nested",
+        2: "bool",
         3: "u8-ish",
         4: "s16-ish",
         5: "u32-ish",
@@ -85,7 +87,17 @@ def scalar_type_name(type_id: int) -> str:
         7: "u8-ish",
         9: "u32-ish",
         11: "opaque11",
+        23: "optional-schema-handle",
+        24: "dispatched-scalar",
+        41: "dynamic-schema",
     }.get(type_id, f"type{type_id}")
+
+
+def read_optional_schema_handle(reader: BitReader) -> tuple[int, int]:
+    present = reader.read_bit()
+    if not present:
+        return present, 0xFFFFFFFF
+    return present, reader.read_uint(32)
 
 
 def read_fields(client: ElfImageClient, root: int) -> list[Field]:
@@ -146,14 +158,35 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
     if layout != SCHEMA_LAYOUT_INLINE124 or len(fields) != 1:
         return None
     field = fields[0]
-    if field.type_id != 1 or field.has_presence:
-        return None
 
     try:
+        _field_count, _handle, stride, _bit_span, _extra = read_schema_header(client, root, layout)
         capacity = client.read("read32", root + 0x10)
         child_stride_a = client.read("read32", root + 0x14)
         child_stride_b = client.read("read32", root + 0x18)
         child_field_count = client.read("read32", root + 0x1C)
+    except Exception:
+        return None
+
+    if not (0 < capacity <= 4096):
+        return None
+    if child_stride_a == 0 or child_stride_a != child_stride_b:
+        return None
+    if capacity * child_stride_a != stride:
+        return None
+
+    if field.type_id != 1:
+        if child_field_count != 0 or field.has_presence:
+            return None
+        return ArrayWrapper(
+            capacity=capacity,
+            child_handle=None,
+            child_stride=child_stride_a,
+            child_field_count=0,
+            scalar_field=field,
+        )
+
+    try:
         _label, child_root = client.schema_root_for_handle(field.nested_handle)
         child_layout = schema_root_layout(client, child_root)
         actual_field_count, _handle, actual_stride, _bit_span, _extra = read_schema_header(
@@ -163,14 +196,9 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
         )
     except Exception:
         return None
-
-    if not (0 < capacity <= 4096):
-        return None
-    if child_stride_a == 0 or child_stride_a != child_stride_b:
-        return None
     if child_stride_a != actual_stride:
         return None
-    if child_field_count != actual_field_count:
+    if child_field_count not in (0, actual_field_count):
         return None
     return ArrayWrapper(
         capacity=capacity,
@@ -178,6 +206,19 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
         child_stride=actual_stride,
         child_field_count=actual_field_count,
     )
+
+
+def read_scalar_array_element(reader: BitReader, field: Field) -> tuple[bool, int | None]:
+    if field.has_presence and reader.read_bit() == 0:
+        return False, None
+    if field.type_id == 2:
+        return True, reader.read_bit()
+    if field.type_id == 23:
+        _selector_present, selected_handle = read_optional_schema_handle(reader)
+        return True, selected_handle
+    if field.bit_width > 0:
+        return True, reader.read_uint(field.bit_width)
+    raise ValueError(f"unsupported scalar-array type {field.type_id} with width {field.bit_width}")
 
 
 def decode_array_entry(
@@ -247,6 +288,39 @@ def decode_array_entry(
                     array_show_empty=False,
                     array_entry_limit=0,
                 )
+            elif field.type_id == 2:
+                value = reader.read_bit()
+                lines.append(
+                    f"{field_path}: bool width=1 value={value} "
+                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                )
+            elif field.type_id == 23:
+                selector_present, selected_handle = read_optional_schema_handle(reader)
+                lines.append(
+                    f"{field_path}: optional-schema-handle value=0x{selected_handle:08x} "
+                    f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
+                    f"bit=0x{start_bit:x}{presence_text}"
+                )
+            elif field.type_id == 41:
+                selector_present, selected_handle = read_optional_schema_handle(reader)
+                lines.append(
+                    f"{field_path}: dynamic-schema handle=0x{selected_handle:08x} "
+                    f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
+                    f"bit=0x{start_bit:x}{presence_text}"
+                )
+                if selected_handle != 0xFFFFFFFF:
+                    decode_schema(
+                        client,
+                        reader,
+                        selected_handle,
+                        depth=0,
+                        max_depth=-1,
+                        path=f"{field_path}.value",
+                        seen=seen,
+                        decode_arrays=True,
+                        array_show_empty=False,
+                        array_entry_limit=0,
+                    )
             elif field.bit_width == 0:
                 lines.append(
                     f"{field_path}: {type_name} width=0 undecoded "
@@ -302,11 +376,35 @@ def decode_schema(
     wrapper = array_wrapper_for_schema(client, root, layout, fields) if decode_arrays else None
     if wrapper is not None:
         if visible:
+            child_label = (
+                f"scalar={scalar_type_name(wrapper.scalar_field.type_id)}"
+                if wrapper.scalar_field is not None
+                else f"child=0x{wrapper.child_handle:08x}"
+            )
             print(
                 f"{indent}  {path}: array-wrapper capacity={wrapper.capacity} "
-                f"child=0x{wrapper.child_handle:08x} child_stride=0x{wrapper.child_stride:x} "
+                f"{child_label} child_stride=0x{wrapper.child_stride:x} "
                 f"child_fields={wrapper.child_field_count} start_bit=0x{reader.nbit:x}"
             )
+        if wrapper.scalar_field is not None:
+            values: list[str] = []
+            for index in range(wrapper.capacity):
+                element_bit = reader.nbit
+                present, value = read_scalar_array_element(reader, wrapper.scalar_field)
+                if present:
+                    values.append(f"{index}:0x{value:x}@0x{element_bit:x}")
+                elif array_show_empty:
+                    values.append(f"{index}:absent@0x{element_bit:x}")
+            if visible:
+                if array_entry_limit > 0 and len(values) > array_entry_limit:
+                    shown = values[:array_entry_limit]
+                    shown.append(f"... {len(values) - array_entry_limit} more")
+                else:
+                    shown = values
+                print(f"{indent}  {path}: values=" + ", ".join(shown))
+            return
+
+        assert wrapper.child_handle is not None
         printed = 0
         for index in range(wrapper.capacity):
             entry_start = reader.nbit
@@ -382,6 +480,42 @@ def decode_schema(
                     array_show_empty=array_show_empty,
                     array_entry_limit=array_entry_limit,
                 )
+            elif field.type_id == 2:
+                value = reader.read_bit()
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: bool width=1 value={value} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
+            elif field.type_id == 23:
+                selector_present, selected_handle = read_optional_schema_handle(reader)
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: optional-schema-handle "
+                        f"value=0x{selected_handle:08x} selector_presence={selector_present} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
+            elif field.type_id == 41:
+                selector_present, selected_handle = read_optional_schema_handle(reader)
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: dynamic-schema handle=0x{selected_handle:08x} "
+                        f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
+                        f"bit=0x{start_bit:x}{presence_text}"
+                    )
+                if selected_handle != 0xFFFFFFFF:
+                    decode_schema(
+                        client,
+                        reader,
+                        selected_handle,
+                        depth=depth + 1,
+                        max_depth=max_depth,
+                        path=f"{field_path}.value",
+                        seen=seen,
+                        decode_arrays=decode_arrays,
+                        array_show_empty=array_show_empty,
+                        array_entry_limit=array_entry_limit,
+                    )
             elif field.bit_width == 0:
                 if visible:
                     print(

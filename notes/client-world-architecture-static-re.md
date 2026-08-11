@@ -173,6 +173,31 @@ before the initial slice-set is loaded and before physics join. A packet replay
 that makes the loading UI advance can therefore still fail before or during
 local world materialization.
 
+## Activity Time, Instance Seed, and Tower Lighting
+
+Static RE identifies a host-synchronized activity clock and an explicit random
+seed in world-controller goal member `8` (`activity`). Capture differential
+analysis adds an upstream server input: Tower `global_activity_state` body
+`+0xca` is a backend creation epoch in half-second Unix ticks. New activity
+sessions initialize activity-relative time to zero; joining clients replace
+their local activity-time offset through a four-timestamp host exchange. The
+serialized `WorldControllerActivityRecord80` carries the activity descriptor,
+activity nonce, instance ID, and 32-bit random seed, and the host-capable mode
+family is the producer of goal-member updates.
+
+This supports an instance model in which Tower lighting is derived from the
+backend creation epoch, shared seed, and shared activity time, not independently
+randomized per client. The world-change executor copies a command-supplied seed
+when an explicit flag is set, or generates four seed bytes locally from system
+time and the PPU thread ID when the flag is clear. The exact edges from the
+backend epoch and loader option into the published activity member remain
+unrecovered. The active gold replay freezes the epoch at `0xd44f609c`; across
+all tracked captures, all 1,365 selected-account `world_globals_state` bodies
+are the identical five bytes `a164000000`, so that separate row does not carry
+a varying literal time-of-day value. See
+`notes/tower-time-of-day-static-re.md` for the exact wire offset, clock/seed
+layouts, Ghidra anchors, capture counts, and confidence boundaries.
+
 ## Two Different Transition Operations
 
 Client debug-command descriptions expose two distinct internal operations:
@@ -342,10 +367,26 @@ three consecutive virtual slots and readiness effects are strong evidence that
 these are separate but coordinated inputs to the same activity-client/world
 manager.
 
-Field-level schemas remain a top RE target. In particular, the static names
+The global-state schema root is now concrete. Live
+`g_GlobalActivityStateSchemaCodec` at `0x01aabec0` has root handle
+`0x80800e76`; its wrapper at `0x01160b78` selects body schema handle
+`0x80800b8f` rooted at `0x0118f5ac`. The resolved native stride is exactly
+`0x658`, matching `GlobalActivityStateDecoded1624` rather than merely an
+inferred stack boundary.
+
+The concrete virtual target is also resolved. Activity-client vtable slot
+`+0x1ac` reaches `ForwardGlobalActivityStateFromActivityClientManager`
+(`0x002fcddc`), then `ApplyDecodedGlobalActivityStateBody` (`0x0092bfbc`). The
+latter copies the complete decoded state and dispatches activity-client event
+`0x17`. On the captured Tower wire body, a big-endian u32 at `+0xca` is now
+identified as the backend creation epoch in half-second Unix ticks. The gold
+replay fixes it at `0xd44f609c` across all 11 repeated responses.
+
+Field-level mapping inside the expanded state and the `world_globals_state`
+schema remain top RE targets. In particular, the static names
 `activity-slice-set-identifier-valid`, `activity-slice-set-identifier`,
 `initial-slice-set-status`, and `peer-slice-set-status` strongly suggest that
-some of the still-opaque global/world/session bodies carry the authoritative
+some of the still-opaque global/world/session fields carry the authoritative
 initial and peer slice-set selections.
 
 ## Entity Slots, Replication, and Bubble Authority
@@ -604,28 +645,35 @@ local state transition.
 
 ## Highest-Value Next Static and Capture Work
 
-1. At `0x0036e934`, trace the source of the requested 0x28-byte activity
+1. A/B shift `global_activity_state` body `+0xca` by six or twelve hours in all
+   repeated 302-byte Tower rows while preserving every other byte. This is the
+   narrowest test of the newly identified backend epoch-to-lighting edge.
+2. At `0x0036e934`, trace the source of the requested 0x28-byte activity
    descriptor at owner `+0x600` and compare Tower/Venus values to the active
    activity returned on completion.
-2. At `0x001d8468`, dump the host activity state at activity-client `+0x50b0`
-   after each `global_activity_state` application. This directly exposes
-   bubble count/state-index differences between a coherent and foreign
-   fixture.
-3. Recover the schemas rooted at `PTR_DAT_018dee18` and `PTR_DAT_018dee1c` to
-   bind those host/bubble fields to `global_activity_state` and
-   `world_globals_state` wire fields.
-4. Recover the `join_result` descriptor at `PTR_DAT_018dedd8`, especially the
+3. Trace activity-client event `0x17` from
+   `ApplyDecodedGlobalActivityStateBody` to the expanded field that receives
+   wire `+0xca`, then to the world-loader seed/clock consumers. Prefer
+   non-stopping instrumentation: stopping at `0x0092bfbc` currently crashes
+   the custom RPCS3 GDB session in SPU/atomic code.
+4. Recover the schema rooted at `PTR_DAT_018dee1c` and continue splitting the
+   nested global-state schema at `0x0118f5ac` to bind host/bubble fields to
+   `global_activity_state` and `world_globals_state` wire fields.
+5. At `0x001d8468`, compare the host activity state at activity-client
+   `+0x50b0` after coherent and foreign global-state fixtures. This directly
+   exposes bubble count/state-index differences.
+6. Recover the `join_result` descriptor at `PTR_DAT_018dedd8`, especially the
    session groups, connection flags, result enum, and the fields at decoded
    offsets `+0x196/+0x198`.
-5. Identify the three mask members in the `entity_slots_allocated` descriptor
+7. Identify the three mask members in the `entity_slots_allocated` descriptor
    at `PTR_DAT_018dede4`.
-6. Trace the concrete activity-client vtable installed behind the bridges at
-   `0x0012f3a8`, `0x0012f3e8`, and `0x0012f428` to connect wire fields to
-   world-controller state transitions.
-7. Capture a hardware or retail-equivalent bubble crossing and align
+8. Resolve the concrete activity-client targets behind `0x0012f3e8` and
+   `0x0012f428`, then connect all three state-application events to
+   world-controller transitions.
+9. Capture a hardware or retail-equivalent bubble crossing and align
    `query_entity_slot_authority_mask_per_bubble_response`, sensors, membership,
    scripts, and incidents with the transition timeline.
-8. Differentially compare two activities with different initial slice-sets,
+10. Differentially compare two activities with different initial slice-sets,
    ideally Tower versus a solo Venus activity, before trying to synthesize
    field values.
 

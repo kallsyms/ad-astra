@@ -251,6 +251,38 @@ payload work.
 
 ## Synchronized State Blobs
 
+`SelectedAccountGlobalActivityStateWire302` names the exact Tower wire-body
+boundary and the first semantically identified capture field:
+
+```text
++0x000  byte packed before backend epoch[202]
++0x0ca  uint32 backend Unix epoch in half-second ticks (big-endian wire value)
++0x0ce  byte packed after backend epoch[96]
+```
+
+The active `tower-solo-gold` body carries `0xd44f609c`. Across three newly
+created June 8 Tower instances the value equals `floor(Unix timestamp * 2)`
+within three or four ticks of the first response and then remains fixed. This
+is a wire fixture structure; it must not be confused with the expanded native
+decoder destination below.
+
+`GeneratedSchemaCodec16` names the four-word live generated-codec object:
+
+```text
++0x00  uint32 root schema handle
++0x04  pointer to static descriptor
++0x08  pointer to runtime codec state
++0x0c  pointer to registry or context
+```
+
+The type is applied at `g_GlobalActivityStateSchemaCodec` (`0x01aabec0`). A
+read-only live PINE snapshot contained root handle `0x80800e76`, static
+descriptor `0x01160b38`, runtime state `0x01bd3028`, and context
+`0x018e08f8`. Resolving the root reaches `GlobalActivityStateSchemaWrapper`
+at `0x01160b78`, whose nested handle `0x80800b8f` resolves to
+`GlobalActivityStateSchemaBody` at `0x0118f5ac`. The resolved body stride is
+exactly `0x658`, independently matching the native destination size.
+
 `GlobalActivityStateDecoded1624` replaces the earlier approximate
 `0x5f0` description with the exact decoder stack object:
 
@@ -264,6 +296,27 @@ The total is `0x658`. Typing the activity-client bridge at `0x0012f3a8`
 propagates this type back into `DecodeGlobalActivityState` at
 `0x00e2e54c`, so its initialization loop now resolves
 `aEntries[i].dwHashSentinel`.
+
+The concrete forwarding chain is also named. The global activity-client
+interface pointer at `0x01897c44` resolves to object `0x01ab9d7c` and vtable
+`0x013e7cf0`; slot `+0x1ac` points through OPD `0x01854100` to
+`ForwardGlobalActivityStateFromActivityClientManager` (`0x002fcddc`). That
+calls `ApplyDecodedGlobalActivityStateBody` (`0x0092bfbc`), which copies the
+full `0x658` object and dispatches activity-client event `0x17` through
+`DispatchActivityClientEventBody` (`0x0027d74c`). Thus the selected-account
+body is demonstrably decoded and installed into the activity client, although
+the final consumer of the backend epoch within the expanded object remains to
+be located.
+
+The shared decoder path is named down to its generated scalar operations:
+`DecodeSchemaObjectBody` (`0x00278d74`) traverses fields through
+`TraverseSchemaFieldsForDecode` (`0x00277dec`), with named bool, biased-u32,
+type-24 dispatch, dynamic-field, and MSB-first up-to-64-bit reader bodies at
+`0x00e448e8`, `0x00e44988`, `0x00e451e8`, `0x00e458d0`, and `0x00bef0dc`.
+The dynamic selector codec at `g_DynamicSchemaSelectorCodec` (`0x01bc9128`)
+uses live root handle `0x80800046`. These names make it possible to continue
+from schema metadata rather than treating the 302-byte replay row as an
+undifferentiated blob.
 
 `WorldGlobalsStateDecoded76` names the exact 76-byte decoded object forwarded
 through `ActivityClientApplyWorldGlobalsState` at `0x0012f3e8`. Its fields

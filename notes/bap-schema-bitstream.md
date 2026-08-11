@@ -180,6 +180,17 @@ variant is decoded.
 Known scalar behavior:
 
 - Integer payload bits are big-endian/MSB-first at the bit level.
+- Generated type `2` is a boolean: `DecodeSchemaBoolBody` at `0x00e448e8`
+  reads one bit and stores one byte even though its descriptor width is zero.
+- Generated types `5` and `9` use `DecodeSchemaU32Body` at `0x00e44988`:
+  read the descriptor-provided width, then subtract the descriptor bias.
+- Generated type `24` reads a six-bit subtype and dispatches through a handler
+  table (`DecodeSchemaType24DispatchBody`, `0x00e451e8`).
+- Generated type `41` first decodes a runtime-selected schema handle into the
+  destination's first word, then decodes the selected schema payload when the
+  handle is not `-1` (`DecodeSchemaDynamicFieldBody`, `0x00e458d0`).
+- The common up-to-64-bit reader at `0x00bef0dc` confirms the decoder consumes
+  these values MSB-first.
 - Width comes from the schema entry: observed widths include `2`, `3`, `4`,
   `8`, `16`, `32`, and `64`.
 - Signed or biased fields often encode `semantic value + bias`. Examples from
@@ -192,6 +203,12 @@ Known scalar behavior:
 The exact meaning of every type id is not complete. The resolver names common
 types roughly as nested, u8-ish, s16-ish, u32-ish, u64, and opaque, but several
 inline v1.24 type ids are still only structurally recognized.
+
+Current tooling caveat: `tools/decode_bap_schema_bits.py` does not yet consume
+the zero-width type-2 boolean or runtime type-41 payload. Its output becomes
+bit-misaligned when pointed directly at the selected-account
+`global_activity_state` schema `0x80800b8f`; use the client handler behavior
+above rather than treating that diagnostic walk as a decoded layout.
 
 ## 1.24 Static Schema Layout
 

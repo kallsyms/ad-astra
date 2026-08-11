@@ -193,8 +193,10 @@ rows.
 Some row bodies are highly stable across branches. For example,
 `global_activity_state` response kind `0x01` is a 302-byte body with a common
 prefix around `0xa8` bytes and common suffix around `0x60` bytes in the June 1
-versus June 4 diff; the changes are small counter/resource-key fields near the
-middle. By contrast, `replicate_membership` kind `0x0b` snapshots and large
+versus June 4 diff. One middle field is now exact: body `+0xca` is a big-endian
+`uint32` equal to `floor(Unix time * 2)` at activity/global-state creation.
+The remaining changed bytes are still small setup/resource fields. By
+contrast, `replicate_membership` kind `0x0b` snapshots and large
 `sensor_auth_update` kind `0x05` bodies have many changed spans and should be
 treated as generated/coherent branch data, not as copyable static rows.
 
@@ -230,8 +232,11 @@ level details:
 - `global_activity_state` (`0x01`) is highly stable across same-day solo
   branches: body length `302`, identical body except byte offsets
   `0x00a8`, `0x00b1`, `0x00b9`, `0x00c1`, and `0x00cd`. `world_globals_state`
-  (`0x02`) bodies are identical in the same comparison. These look like
-  run-specific global state bytes, not the main source of branch divergence.
+  (`0x02`) bodies are identical in the same comparison. The apparent one-byte
+  change at `+0xcd` is the low byte of the four-byte creation epoch beginning
+  at `+0xca`; its upper bytes happened to match in that narrow same-day diff.
+  Offsets `+0xa8`, `+0xb1`, `+0xb9`, and `+0xc1` remain unresolved
+  setup/resource state.
 - Client request bodies carry a branch/phase selector in body word 0. June4
   `192149` stays at `00000000`. Peerful June4 `192525` starts at `00000002` after the
   early `0x16` branch, then later sends `00000006` on membership,
@@ -309,10 +314,13 @@ discrepancies from byte-mode diffing:
   are rewritten, but most later same-day byte diffs still live here, including
   sensor/entity/authority values that recur into client `sensor_sense_update`
   (`0x06`).
-- [ ] Identify the five run-specific `global_activity_state` (`0x01`) bytes at
-  offsets `0x00a8`, `0x00b1`, `0x00b9`, `0x00c1`, and `0x00cd`. The rest of
-  that row and `world_globals_state` (`0x02`) are stable across the same-day
-  solo comparison.
+- [x] Identify the time-dependent `global_activity_state` (`0x01`) field whose
+  low byte appeared at `+0x00cd` in the same-day diff. It is a big-endian u32
+  at body `+0x00ca`: `floor(Unix time * 2)` at activity/global-state creation.
+  `tower-solo-gold` freezes it at `0xd44f609c` in all 11 repeated rows.
+- [ ] Identify the remaining run-specific `global_activity_state` bytes at
+  `+0x00a8`, `+0x00b1`, `+0x00b9`, and `+0x00c1`. They remain distinct from
+  the epoch field; `world_globals_state` (`0x02`) is stable in the comparison.
 - [ ] Replace remaining selected-account replay fallbacks with structured
   handlers as field meanings become known. The current fallbacks are acceptable
   diagnostics only when they stay within the single gold trace. The

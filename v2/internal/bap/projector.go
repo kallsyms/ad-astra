@@ -2661,6 +2661,7 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 
 	fixtureKinds := make(map[uint64]uint16)
 	var itemTemplate []byte
+	var weaponItemTemplate []byte
 	existing := make(map[uint64]bool)
 	for i := range parent.Children {
 		child := &parent.Children[i]
@@ -2669,6 +2670,12 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		}
 		if len(child.Body) >= itemRowBodyLen && itemTemplate == nil {
 			itemTemplate = append([]byte(nil), child.Body...)
+		}
+		if len(child.Body) >= itemRowBodyLen && child.Key == 0x60000019d4579372 {
+			// The first runtime row in the selected-character fixture is an
+			// armor item. Weapon rows carry additional category-specific fields,
+			// so use the captured Khvostov row when materializing DB-only weapons.
+			weaponItemTemplate = append([]byte(nil), child.Body...)
 		}
 		if len(child.Body)*8 >= itemKindBitOffset+itemKindBitWidth {
 			fixtureKinds[child.Key] = uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth))
@@ -2703,7 +2710,11 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		if existing[key] {
 			continue
 		}
-		body := append([]byte(nil), itemTemplate...)
+		template := itemTemplate
+		if isWeaponDBItem(item) && weaponItemTemplate != nil {
+			template = weaponItemTemplate
+		}
+		body := append([]byte(nil), template...)
 		rewriteRuntimeItemRowForDBItem(body, key, item)
 		parent.Children = append(parent.Children, ResourceChild{
 			Token: runtimeItemChildToken,
@@ -2717,6 +2728,15 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		parent.Children = append(parent.Children, child)
 	}
 	return list.MarshalPayload()
+}
+
+func isWeaponDBItem(item db.Item) bool {
+	switch strings.ToLower(item.Bucket) {
+	case "primary", "special", "heavy":
+		return true
+	default:
+		return false
+	}
 }
 
 func projectResourceFixtureListOnly(fixture ResourceFixture, sequence uint32) ([]byte, error) {

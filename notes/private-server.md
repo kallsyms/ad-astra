@@ -92,6 +92,15 @@ Current reference inputs:
 - packet map/current RE: `notes/bap-packet-map.md`
 - schema bitstream: `notes/bap-schema-bitstream.md`
 
+Current v2 seeds:
+
+- `tower-solo-gold` remains the capture-backed minimal baseline.
+- `d1-showcase` layers 14 iconic weapons and seven major quest steps onto a
+  fresh baseline database for demos. Package oddities, exact public/raw IDs,
+  caveats, and the reproducible manifest scan are documented in
+  `notes/package-item-quest-showcase.md`.
+- `none` creates only the schema.
+
 Current v2 debug HTTP endpoints:
 
 - `GET /debug/unlock_flags`: lists the 1,628 selected-character unlock-flag

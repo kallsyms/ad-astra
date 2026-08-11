@@ -30,7 +30,7 @@ func main() {
 	fs.StringVar(&cfg.STUNAddrs, "stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
 	fs.StringVar(&cfg.WorldUDPAddrs, "world-udp", "", "comma-separated world/activity UDP listen addresses")
 	fs.StringVar(&cfg.TraceDir, "trace-dir", ".d1/v2/traces", "directory for v2 BAP JSONL traces")
-	fs.StringVar(&cfg.Seed, "seed", "tower-solo-gold", "initial DB seed name; use none for no seed")
+	fs.StringVar(&cfg.Seed, "seed", "tower-solo-gold", "initial DB seed name: tower-solo-gold, d1-showcase, or none")
 	fs.StringVar(&cfg.ServiceLocator, "service-locator", "", "override BAP service-select locator")
 	fs.StringVar(&cfg.ContentManifest, "content-manifest-file", "", "raw content manifest file to serve")
 	fs.StringVar(&cfg.ContentBaseURL, "content-base-url", "", "override retail content base URL advertised by SignOn")

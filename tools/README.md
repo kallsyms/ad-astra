@@ -85,6 +85,22 @@ python3 tools/inspect_d1_patch_tag_variants.py \
   0x80a62e14 0x80a62f9d 0x80a631d4
 ```
 
+`find_package_showcase_candidates.py` joins the final public D1 inventory
+manifest to the active `0x80a5f241` kind table and reports the narrow
+test/template/placeholder candidate set plus active definitions omitted from
+the final public manifest:
+
+```sh
+python3 tools/find_package_showcase_candidates.py \
+  --manifest .d1/runlogs/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content \
+  --kind-table-row .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin
+```
+
+Use `--json` for a machine-readable report. The classifications are package
+facts for manual review, not claims that an item was unreleased. As with other
+active-kind work, the table must be the `_012f_4` generation rather than a
+latest-only lookup.
+
 `generate_investment_unlock_flags.py` regenerates the compact v2 registry used
 by the unlock-flag debug API from the active selected-character mapping row.
 It accepts only the known 1.24 `_012f_4` row SHA-256, reads the 1,628 records at

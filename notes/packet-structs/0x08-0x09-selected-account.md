@@ -375,14 +375,14 @@ selected-account/account state.
 
 | Row kind | String-table name | Handler | Capture status | Handler evidence |
 | ---: | --- | --- | --- | --- |
-| `0x00` | `entity_slots_allocated` | `0x00e2e31c` | Observed | Ghidra decompile decodes with descriptor `PTR_DAT_018dede4`, ORs decoded words into account state, and marks selected-account state. |
-| `0x01` | `global_activity_state` | `0x00e2e54c` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee18`, calls `FUN_0012f3a8`, and sets flag `0x40`. |
-| `0x02` | `world_globals_state` | `0x00e2e6f4` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee1c`, calls `FUN_0012f3e8`, and sets flag `0x80`. |
-| `0x04` | `join_result` | `0x00e2e864` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedd8`, then calls `FUN_00270e4c`. |
-| `0x05` | `sensor_auth_update` | `0x00276300` | Observed | Dispatch table target; current packet map records the body handler as a small status/latch path that calls `0x0012f264` and sets state flag `0x0200` (`notes/bap-packet-map.md:189-213`). Server tests show first body word is branch/status material, not a global token rewrite target. |
+| `0x00` | `entity_slots_allocated` | `0x00e2e31c` | Observed | Ghidra decompile decodes with descriptor `PTR_DAT_018dede4`, then ORs exactly `0x180` words into account state. The `0x600`-byte result is structurally three `0x200`-byte/4096-bit masks; individual mask roles remain unknown. |
+| `0x01` | `global_activity_state` | `0x00e2e54c` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee18`, calls the activity-client bridge at `0x0012f3a8`/vtable slot `+0x1ac`, and sets flag `0x40`. |
+| `0x02` | `world_globals_state` | `0x00e2e6f4` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee1c`, calls the adjacent activity-client bridge at `0x0012f3e8`/vtable slot `+0x1b0`, and sets flag `0x80`. |
+| `0x04` | `join_result` | `0x00e2e864` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedd8` into a 424-byte object, then `0x00270e4c` correlates the join, persists a host/session snapshot, updates fireteam/current/target-group session telemetry, and calls activity-client slot `+0x1b4`. Every checked 398-byte success body is an exact 234-byte echo of join-request body `[4:238]`, a zero result word, and a 160-byte server-added tail. See below and `notes/client-world-architecture-static-re.md`. |
+| `0x05` | `sensor_auth_update` | `0x00276300` | Observed | The selected-account layer forwards the raw body pointer and length through activity-client bridge `0x0012f264`/slot `+0x198`. On bridge failure it sets state flag `0x0200`. Server tests show first body word is branch/status material, not a global token rewrite target. |
 | `0x07` | `sensor_message` | `0x00271360` | Dispatch table only | Dispatch table target; not observed as a `0x09` row in the 21-file scan. |
 | `0x0a` | `start_activity_host_response` | `0x00e2e9ac` | Dispatch table only | Dispatch table target; not observed as a `0x09` row in the 21-file scan. |
-| `0x0b` | `replicate_membership` | `0x00271618` -> `0x00271494` | Observed | Ghidra decompile of `0x00271618` delegates to `0x00271494`; current packet map records this as the large profile/selected-account snapshot materializer (`notes/bap-packet-map.md:189-213`). |
+| `0x0b` | `replicate_membership` | `0x00271618` -> `0x00271494` | Observed | `HandleSelectedAccountReplicateMembership` delegates to `DecodeAndApplyReplicatedMembership`. The latter copies the existing `0x5038`-byte membership object, schema-decodes the wire row through the descriptor behind `0x018ded98` into that copy, applies it, calls activity-client bridge `0x0012f474`, and sets readiness `0x0100`. The object contains bounded 20×`0x250` and 40×`0xd8` record arrays; see below. |
 | `0x12` | `incident` | `0x00e2e9ec` | Observed | Ghidra decompile initializes via `FUN_0026ff78`, decodes with `PTR_DAT_018dedc4`, and may call `FUN_0012f2e8`. |
 | `0x17` | `claim_authority_over_abandoned_entity_slots` | `0x00e2eb90` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedf8` and sets flag `0x0200` unless an object helper handles it. |
 | `0x18` | `purge_abandoned_entity_slots` | `0x00e2eda0` | Observed | Ghidra decompile decodes with `PTR_DAT_018dee00` and follows the same abandoned-slot flag path as `0x17`. |
@@ -392,6 +392,45 @@ selected-account/account state.
 | `0x27` | `script_event` | `0x00e2f230` | Dispatch table only | Ghidra decompile decodes with `PTR_DAT_018dee3c` into a 340-byte-ish temporary object. |
 | `0x2a` | `advance_replication_epoch` | `0x00e2f390` | Observed | Ghidra decompile decodes with `PTR_DAT_018dedf0`; one local byte controls immediate state-flag setting versus `FUN_0012f368`. |
 | `0x2b` | `reservations_failed` | `0x00e2f52c` | Dispatch table only | Ghidra decompile decodes with `PTR_DAT_018dedf4` and compares decoded 8-byte entries against selected-account state entries. |
+
+### Join request/result correlation and 398-byte result layout
+
+`SendSelectedAccountJoinRequest` at `0x002742dc` is the native request sender.
+It serializes with the descriptor behind `PTR_DAT_018dedd4`, sends selected
+account request kind `0x03`, and, on successful send, copies exactly `0xfe`
+bytes of its native request object into selected-account state at `+0xb38`
+before marking the join outstanding. `ApplySelectedAccountJoinResult` at
+`0x00270e4c` later compares the decoded result to that stored request state.
+
+Capture comparison supplies a wire split that is stronger than the current
+fixture rewrite offsets. For the Tower join in `20260608-231701` and all six
+join pairs in `20260728-122404`:
+
+```text
+request body length = 238
+result body length  = 398
+
+result[0:234]   == request[4:238]  // byte-exact in every checked pair
+result[234:238] == 00 00 00 00     // success/result word
+result[238:398]  = server-added 160-byte tail
+```
+
+A conservative wire structure is therefore:
+
+```go
+type JoinResult398 struct {
+    EchoedRequestWithoutLeadingWord [234]byte
+    ResultCode                      uint32
+    HostSessionTail                 [160]byte
+}
+```
+
+`HostSessionTail` is a role name, not a completed inner layout. The static
+consumer proves that the decoded result installs fireteam, current-group, and
+target-group connection/session state, but does not yet map every byte in the
+160-byte wire tail. This split also explains why rewriting a handful of setup
+spans can make a foreign fixture pass correlation while still importing an
+incoherent session snapshot.
 
 Captured response body-length families from the 21-file scan:
 
@@ -451,6 +490,69 @@ v2 BAP JSONL traces now also include selected-account resolution
 candidates, response row shapes, and final decision (`fixture_burst`,
 `minimal_status`, `late_poll_minimal_status`, or `silent`). These rows are
 diagnostic only and do not change the wire stream.
+
+### World-loading replay debt inside response bursts
+
+The Venus activity fixtures demonstrate that one request can release a batch
+of unrelated typed rows. The core captured sequence includes these body
+families:
+
+| Trigger | Response rows (`kind/body_len`) | State domains mixed together |
+| --- | --- | --- |
+| Join `0x03` | `0x04/398`, `0x05/261`, `0x00/1536`, `0x0b/7297` | Join/session result, sensor authorization, three entity masks, full membership/session snapshot. |
+| Heartbeat 1 | `0x01/342`, `0x02/5`, `0x05/339` | Global activity state, world globals, sensor authorization. |
+| Heartbeat 2 | `0x05/6736`, `0x01/342`, `0x02/5`, `0x0b/26`, `0x01/342`, `0x02/5`, `0x12/62` | Large sensor epoch/update, repeated global/world state, membership delta, incident. |
+| Authoritative update 3 | `0x0b/1694`, `0x01/342`, `0x02/5`, `0x05/6` | Membership snapshot, global/world state, compact sensor status. |
+| Later authority/membership triggers | `0x0b/{18,38,74,116,1680}`, commonly followed by `0x01/342`, `0x02/5` | Membership deltas plus repeated global/world snapshots. |
+
+These are capture timelines, not request/response schemas. Request kind and
+ordinal are currently acting as proxies for a server-side activity phase. A
+semantic implementation needs explicit state for at least join committed,
+membership epoch, global/world snapshot revision, sensor epoch, entity
+authority, and connection role. Moving one whole burst earlier or later can
+accidentally satisfy one subsystem while violating another.
+
+Current static structure bounds for the largest replayed rows are:
+
+| Row | Known decoded/native shape | Still blind on the wire |
+| --- | --- | --- |
+| `0x00 entity_slots_allocated` | Exactly `0x600` decoded bytes: three contiguous 4096-bit masks. | Which mask is allocation, local authority, abandoned/reserved, or another role. |
+| `0x01 global_activity_state` | Exact decoded size `0x658`: `0x68`-byte header/globals region, 50 records at 24-byte stride, and `0x140`-byte tail. | Record fields, revision semantics, initial slice-set/activity globals. |
+| `0x02 world_globals_state` | Five wire bytes can materialize a 76-byte decoded object and independently set readiness bit `0x80`. | Compressed/default fields and the exact world/slice-set selectors. |
+| `0x04 join_result` | Exact 234-byte request echo, result word, and 160-byte server tail; 424-byte decoded object. | Inner host/session-tail fields and result enum values. |
+| `0x05 sensor_auth_update` | Selected-account layer forwards raw body and length to the activity client. | Sensor/bubble/authority epoch schema; lengths range from tiny statuses to multi-kilobyte updates. |
+| `0x0b replicate_membership` | Exact decoded size `0x5038`: 8-byte header, 20 records of stride `0x250`, 40 records of stride `0xd8`, and a `0x30`-byte tail. Decoder starts from a copy of persistent state and sets readiness `0x0100`. | Field meanings inside the group-like/member-like records, revision, endpoints, and tombstones. |
+
+In particular, `replicate_membership` should be named and modeled as a typed
+membership/session delta family, not as a flat roster blob. Its observed body
+lengths vary from 18 bytes to more than 7 KiB because the same row kind carries
+small deltas and full snapshots. The static decoder confirms this: it copies
+the existing `0x5038`-byte object first, then applies the schema body into the
+copy before committing it.
+
+The decoded object boundary is:
+
+```go
+type ReplicatedMembershipDecoded struct { // 0x5038
+    Header     [8]byte
+    GroupLike  [20][0x250]byte
+    MemberLike [40][0xd8]byte
+    Tail       [0x30]byte
+}
+```
+
+The role names `GroupLike` and `MemberLike` are conservative interpretations
+of the `replicate_membership` row and the 20/40 capacities; inner fields are
+not yet named. Static initialization writes sentinel `0x811c9dc5` at group
+record offsets `+0xe4`, `+0x184`, and `+0x23c`, zero at `+0xf4/+0x194`, and
+zero at member-record offset `+0x4c`. Ghidra now defines these bounded types
+as `BapMembershipHeader8`, `BapMembershipGroupRecord`,
+`BapMembershipMemberRecord`, and
+`BapReplicatedMembershipDecoded20536`.
+
+The earlier `0x20` “inter-array state” was an arithmetic/layout mistake.
+`0x8 + 20*0x250 + 40*0xd8 + 0x30 == 0x5038` exactly. The decoder stack at
+`0x0027149c` places the member array immediately after the group array.
 
 The latest local v2 trace passes prove Tower entry and narrow the activity
 disconnect. Smoke55 reached an in-world HUD briefly, then the client closed the
@@ -515,12 +617,12 @@ kinds:
 | `0x13` | `allocate_entity_indices` | `19` | Always `body_len=4`, `payload_len=25`, trailer `800000fb`; body is a single big-endian word. |
 | `0x15` | `client_authoritative_data_update` | `254` | Heterogeneous. Common families: `22/43` trailer `fffea120`, `2/23` trailer `0000a1a0`, `13/34` trailers `30c40560` and `00c40940`, `2/23` trailer `0000a160`, `171/192` trailer `a8000000`. Current matching treats the first body word as a selector when present and preserves it (`internal/bap/replay.go:7698-7797`, `internal/bap/replay_test.go:3969-4007`). |
 | `0x16` | `client_identity_update` | `10` | Always `body_len=40`, `payload_len=61`; observed trailers include `bd6f1427`, `21574b9d`, `fe258bae`, `7cb54540`, `4745d6a1`, `2db4ec49`, `0e422d81`, and `44c4b76c`. June 9 line 328 shows `u32` zero at body `+0x00`, an 8-byte selected-account/resource key at body `+0x04`, account root material, and a character key. Packet-map notes classify this as normal branch state rather than a direct-response failure (`notes/bap-packet-map.md:93-108`). |
-| `0x19` | `abandon_entity_slots` | `15` | Always `body_len=1538`, `payload_len=1559`, trailer `00000080`; large opaque state body. |
-| `0x1a` | `request_purge_entity_slots` | `12` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; large opaque state body. |
+| `0x19` | `abandon_entity_slots` | `15` | Always `body_len=1538`, `payload_len=1559`, trailer `00000080`; member of the three-4096-bit-mask authority family with small selector/metadata overhead, whose exact layout remains opaque. |
+| `0x1a` | `request_purge_entity_slots` | `12` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; member of the three-4096-bit-mask authority family with small selector/metadata overhead, whose exact layout remains opaque. |
 | `0x1c` | `reset_entity_slot_authority_mask_acknowledgement` | `2` | `body_len=4`, `payload_len=25`; trailers `80000001` and `80000016`. Body is a single big-endian word. |
-| `0x1e` | `query_entity_slot_authority_mask_per_bubble_response` | `4` | Always `body_len=1541`, `payload_len=1562`, trailer `00000000`; large opaque state body. |
-| `0x1f` | `query_entity_slot_authority_mask_response` | `2` | Always `body_len=1540`, `payload_len=1561`, trailer `00000000`; large opaque state body. |
-| `0x20` | `abdicate_authority` | `22` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; large opaque state body. |
+| `0x1e` | `query_entity_slot_authority_mask_per_bubble_response` | `4` | Always `body_len=1541`, `payload_len=1562`, trailer `00000000`; three-mask authority-family body plus bubble/query metadata, with exact field boundaries still opaque. |
+| `0x1f` | `query_entity_slot_authority_mask_response` | `2` | Always `body_len=1540`, `payload_len=1561`, trailer `00000000`; three-mask authority-family body plus query metadata, with exact field boundaries still opaque. |
+| `0x20` | `abdicate_authority` | `22` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; three-mask authority-family body plus small metadata, with exact field boundaries still opaque. |
 | `0x23` | `connectivity_failure` | `40` | Always `body_len=8`, `payload_len=29`; trailers `94270000`, `022f0000`, `64790000`, `c97e0000`, `36cd0000`, `43a30000`. Body is an 8-byte opaque scalar pair. |
 | `0x24` | `membership_acknowledgement` | `201` | Always `body_len=4`, `payload_len=25`; many small numeric trailers including `00000004` through `0000000a` families. Body is a single big-endian word; current replay treats it as content-keyed. |
 | `0x25` | `send_client_heartbeat` | `127` | Usually `body_len=1311`, `payload_len=1332`, trailer `011c9dc5`; additional 1311-byte trailers and larger bodies such as `3285/3306`. Current matcher preserves body word0/word1, ignores selected counter-like spans at body offsets `8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`, and keeps the trailer in the match (`internal/bap/replay.go:7590-7638`, `internal/bap/replay_test.go:4187-4216`). |
@@ -549,8 +651,14 @@ above.
 
 The highest-value concrete body splits currently supported by evidence are:
 
+- `0x00 entity_slots_allocated` response: exactly three contiguous
+  `0x200`-byte/4096-bit masks. Keep the three members ordinal/opaque until their
+  semantic roles are recovered from the descriptor or a differential trace.
 - `0x03 join_request`: fixed 238-byte body with named setup spans at body
   offsets `+0x04`, `+0x0b`, `+0x10`, `+0x18`, `+0x30`, `+0xd1`, and `+0xe0`.
+- `0x04 join_result`: fixed 398-byte success body split into a 234-byte exact
+  echo of join request body `[4:238]`, a `u32` result word, and a 160-byte
+  server-added host/session tail.
 - `0x06 sensor_sense_update`: opaque-preserving request body with only the
   first word, body length, prefix, and tail operations named; matching must
   remain content-keyed and branch-sensitive until the inner schema is decoded.
@@ -563,8 +671,10 @@ The highest-value concrete body splits currently supported by evidence are:
 - `0x30 refresh_inspirations`: single `u32` body plus explicit trailer.
 - `0x05 sensor_auth_update` response: first body word is a status/selector word
   when present; remaining body is opaque and length-family dependent.
-- `0x0b replicate_membership` response: large opaque snapshot/materializer body
-  under a concrete row envelope.
+- `0x0b replicate_membership` response: schema delta applied over an exact
+  `0x5038`-byte persistent object with 20×`0x250` and 40×`0xd8` record arrays.
+  Keep unknown inner fields opaque-preserving, but stop describing every wire
+  length as the same flat snapshot.
 
 This representation is sufficient to replace large byte concatenations with
 named constructors while preserving every byte in replayed bodies that is not

@@ -400,14 +400,14 @@ Current v1.24 selected-account trace caveat:
 
 | Response kind | Handler | Current side-effect name |
 | --- | --- | --- |
-| `0x00` | `0x00e2e31c` | Typed selected-account row update. |
-| `0x01` | `0x00e2e54c` | Typed selected-account row update. |
-| `0x02` | `0x00e2e6f4` | Typed selected-account row update. |
-| `0x04` | `0x00e2e864` | Typed selected-account row update. |
-| `0x05` | `0x00276300` | Small status/latch row; calls `0x0012f264` with the body, then sets bit `0x0200` in state flags at `state+0x128` if the call succeeds. |
+| `0x00` | `0x00e2e31c` | `entity_slots_allocated`: decodes exactly `0x600` bytes and ORs `0x180` words into persistent state. This is structurally three 4096-bit masks; their individual roles remain unknown. |
+| `0x01` | `0x00e2e54c` | `global_activity_state`: schema-decodes a large state object, forwards it through activity-client virtual slot `+0x1ac`, and sets readiness bit `0x40`. |
+| `0x02` | `0x00e2e6f4` | `world_globals_state`: schema-decodes a 76-byte state object, forwards it through adjacent activity-client slot `+0x1b0`, and sets readiness bit `0x80`. |
+| `0x04` | `0x00e2e864` | `join_result`: decodes a 424-byte object; the apply path correlates the outstanding join, persists a host/session snapshot, updates fireteam/current/target-group telemetry, and calls activity-client slot `+0x1b4`. See `notes/client-world-architecture-static-re.md`. |
+| `0x05` | `0x00276300` | `sensor_auth_update`: forwards the raw body pointer and length through activity-client slot `+0x198`; if that bridge fails, it sets bit `0x0200` in state flags at `state+0x128`. |
 | `0x07` | `0x00271360` | Large resource-like row update; decodes a `0x811c9dc5` sentinel-keyed body and resolves a runtime resource row. |
 | `0x0a` | `0x00e2e9ac` | Compact state update via helper `0x00271224`. |
-| `0x0b` | `0x00271618` -> `0x00271494` | Large profile/selected-account snapshot materializer; initializes/copies about `0x5038` bytes under the account object, calls `0x001db34c`, sets bit `0x0100` at `state+0x128`, and may update `state+0x12c`. |
+| `0x0b` | `0x00271618` -> `0x00271494` | `replicate_membership`: copies the exact `0x5038`-byte persistent membership object, schema-applies the incoming delta through the descriptor behind `0x018ded98`, commits it, calls activity-client bridge `0x0012f474`, and sets readiness bit `0x0100`. The object contains 20 records at stride `0x250` and 40 records at stride `0xd8`; see `notes/packet-structs/0x08-0x09-selected-account.md`. |
 | `0x12` | `0x00e2e9ec` | Typed selected-account row update. |
 | `0x17` | `0x00e2eb90` | Typed selected-account row update. |
 | `0x18` | `0x00e2eda0` | Typed selected-account row update. |

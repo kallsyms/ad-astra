@@ -91,7 +91,7 @@ local payload builders are cataloged in
 | `0x2a/0x2b` | Protobuf-like director/activity family. Requests commonly have field `1=2`, field `2=subtype`, field `3=session token`, plus subtype-specific nested fields. Captures show subtypes `1..4`. `0x2b` responses begin with `00c8` and mirror subtype/session fields. | Replay rewrites subtype token and peer UDP records; can synthesize no-peer subtype-1 response. | High. Needed for launch, peer/no-peer, endpoint, and status branch control. |
 | `0x7b` | Resource-list parent/child envelope is structured. Child bodies are schema-directed MSB-first bitstreams keyed by child token/schema. | `ResourceList` parse/marshal exists; demo-vault path mutates known bit ranges. | Highest for child bodies. Outer struct is done; child schemas need per-token builders. |
 | `0xab` | Client status/container. Ghidra confirms first two bytes can be an inner BAP id for push-container handling; retail client payloads are protobuf-like and include session/network/status strings such as `NO CONNECTION`. | Usually replay-miss/no direct response; branch diagnostic. | Medium. Parse for diagnostics; do not treat as a missing direct response by default. |
-| `0x12c/0x12d` | Activity-state family in newer Tower/vault captures. `0x12c` requests are 40 bytes; `0x12d` server payloads are 116 bytes in captures. Known endpoint fields include sockaddrs at `0x1a` and `0x2c`, IP at `0x6c`; marker checks include `0x18=0024` and `0x68=0c020004`. | Replay can rewrite or zero/drop activity/world endpoint fields. Synthetic old builders also emit 0x74/0x80-byte forms. | High for peerful/world branches; lower for current no-peer gold path. |
+| `0x12c/0x12d` | `0x12c` is an exact 40-byte report. The real v1.24 `0x12d` decoder splits 16/8/report40/16/8/16-byte common blocks, then `u16 prefix + i16 mode`; mode 4 carries one `u32` plus a final `u32` (116 bytes total), while mode 16 carries eight `u16` plus the final word (128 bytes). Captured `0x0c020004` is prefix `0x0c02`, mode `4`; its following words are world IP and UDP token/cookie. The apply path maintains 38 keyed `0x6c`-byte records and matches the full 36-byte report span. | Replay can rewrite or zero/drop activity/world endpoint fields. Synthetic old builders emit the decoder-proven mode-4/mode-16 lengths, but most common-block semantics remain fixture-backed. Endpoint-only projection does not replace the 36-byte key, server-added common blocks, mode words, or token. | High for peerful/world branches; lower for current no-peer gold path. |
 
 ## Selected-Account Inner Kinds
 
@@ -133,6 +133,23 @@ Structification order:
 6. Interaction request kind `0x12`: postmaster/vault interactions use this
    kind, but current evidence says empty UI state comes from existing replayed
    rows rather than a dedicated immediate response.
+
+### Venus/world inner-row debt update
+
+The 2026-08-10 static and fixture audit tightened several entries:
+
+| Inner row | Recovered structure | Remaining opaque debt |
+| --- | --- | --- |
+| `0x04 join_result` | Fixed 398-byte success body: 234-byte exact echo of join request body `[4:238]`, `u32` result word, 160-byte server-added host/session tail. The decoder materializes 424 bytes. | Split the 160-byte tail into fireteam/current-group/target-group session and endpoint fields. |
+| `0x00 entity_slots_allocated` | Exactly three contiguous 4096-bit masks. | Name each mask role from descriptor/call-site evidence. |
+| `0x01 global_activity_state` | Exact `0x658` decoded bytes: `0x68`-byte header/globals, 50 records at 24-byte stride, and `0x140`-byte tail. | Record fields, revision, and initial activity/slice-set state. |
+| `0x02 world_globals_state` | Five wire bytes materialize a 76-byte decoded object. | Compact/default field values and world/slice-set selectors. |
+| `0x05 sensor_auth_update` | Raw length-delimited row forwarded to the activity-client layer. | Snapshot/delta header, sensor/bubble/authority epoch, and record schema. |
+| `0x0b replicate_membership` | Schema delta applied over an exact `0x5038`-byte persistent object: 8-byte header, 20×`0x250` records, 40×`0xd8` records, and a `0x30`-byte tail. | Inner group/member fields, revision, endpoints, and removal semantics. |
+
+The Venus fixture bursts combine several of these row kinds in one captured
+response batch. That is a phase timeline, not evidence that request ordinal is
+part of any row schema. See `notes/venus-world-loading-fixture-audit.md`.
 
 ## Generated `0x0a` Tokens
 
@@ -176,6 +193,12 @@ Highest-value child tokens from current captures:
 | `0x0eb6ac38` | `0x60000019...` item keys | Runtime inventory item rows; 155-byte item rows decode first field as runtime item key. |
 | `0x1d7bb8f6` | `0x4000000007bad13f` | Account/root typed row in character/inventory snapshots. |
 | `0x3e3ace74` | `0x4000000007bad13f` | Account/root typed row seen in newer snapshots/deltas. |
+
+Venus frames 13798/13799 add a concrete cross-row relationship: child bodies
+for `0xe274e8af` and `0xeb4b8439` both reach nested schema `0x808018db ->
+0x808018e5` and write the same tuple `(0,0,2,1)`. Treat it as a conservatively
+named activity-preparation phase tuple. The pair is duplicated logical state,
+not two independent opaque resource blobs.
 
 Recommended Go split:
 

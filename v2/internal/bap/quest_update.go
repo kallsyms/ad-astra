@@ -19,6 +19,8 @@ type QuestKindDefinition struct {
 }
 
 var knownQuestKinds = []QuestKindDefinition{
+	{RawBAPKind: 0x980e, PublicHash: 0x3b110443, Name: "The Taken King / Regicide", TailSelector: 0x0000, SelectedSlot: 284},
+	{RawBAPKind: 0x9864, PublicHash: 0x0ece2ad8, Name: "Oryx / King's Fall quest step", TailSelector: 0x0000, SelectedSlot: 283},
 	{RawBAPKind: 0x972c, PublicHash: 0x62c1fca6, Name: "Bounty Hunter / Complete a Bounty", TailSelector: 0x0d93, SelectedSlot: 282},
 	{RawBAPKind: 0x975b, PublicHash: 0x170ac85d, Name: "A Titan Rises / Retrieve Your Ship", TailSelector: 0x0f43, SelectedSlot: 278},
 	{RawBAPKind: 0x9773, PublicHash: 0x04c9d6f2, Name: "Legend of the Titan / Early Days", TailSelector: 0x1003, SelectedSlot: 279},
@@ -27,6 +29,7 @@ var knownQuestKinds = []QuestKindDefinition{
 	{RawBAPKind: 0x97c1, PublicHash: 0xc0426eaf, Name: "Path of the Striker predecessor", TailSelector: 0x1293, SelectedSlot: 281},
 	{RawBAPKind: 0x97c2, PublicHash: 0x96f3548a, Name: "Path of the Striker / Slay Enemies", TailSelector: 0x129b, SelectedSlot: 281},
 	{RawBAPKind: 0x9887, PublicHash: 0xe878a5ca, Name: "A Lay of the Land", TailSelector: 0x1974, SelectedSlot: 284},
+	{RawBAPKind: 0x98af, PublicHash: 0x12d665fe, Name: "The Dark Below / The Wakening", TailSelector: 0x0000, SelectedSlot: 281},
 	{RawBAPKind: 0x98b4, PublicHash: 0xea5192f0, Name: "Nothing Left but the Fall / Talk to Zavala", TailSelector: 0x1b33, SelectedSlot: 278},
 	{RawBAPKind: 0x98b5, PublicHash: 0x311c2f0a, Name: "Restoration", TailSelector: 0x1b3b, SelectedSlot: 278},
 	{RawBAPKind: 0x98b6, PublicHash: 0xea5192f1, Name: "Nothing Left but the Fall intermediate", TailSelector: 0x1b43, SelectedSlot: 278},
@@ -37,7 +40,12 @@ var knownQuestKinds = []QuestKindDefinition{
 	{RawBAPKind: 0x98c0, PublicHash: 0xad2cc218, Name: "The Dark Beyond predecessor", TailSelector: 0x1b9b, SelectedSlot: 280},
 	{RawBAPKind: 0x98c1, PublicHash: 0x986ee4a3, Name: "The Dark Beyond", TailSelector: 0x1ba3, SelectedSlot: 280},
 	{RawBAPKind: 0x98c3, PublicHash: 0x986ee4a1, Name: "The World's Grave", TailSelector: 0x1bb3, SelectedSlot: 280},
+	{RawBAPKind: 0x98c5, PublicHash: 0x986ee4a7, Name: "Against the Hive / Chamber of Night", TailSelector: 0x1bc3, SelectedSlot: 278},
+	{RawBAPKind: 0x98d8, PublicHash: 0xfc66feb3, Name: "House of Wolves / Queen's Ransom", TailSelector: 0x0000, SelectedSlot: 282},
 	{RawBAPKind: 0x98dc, PublicHash: 0x077b61aa, Name: "A Stranger's Call", TailSelector: 0x1d8b, SelectedSlot: 280},
+	{RawBAPKind: 0x98e0, PublicHash: 0x077b61ac, Name: "Fruit of the Garden / Eye of a Gate Lord", TailSelector: 0x1d8b, SelectedSlot: 279},
+	{RawBAPKind: 0x98e5, PublicHash: 0xaaf54adb, Name: "Fruit of the Garden / Talk to Ikora", TailSelector: 0x1d8b, SelectedSlot: 280},
+	{RawBAPKind: 0x98e6, PublicHash: 0x46a22710, Name: "Fruit of the Garden / The Black Garden", TailSelector: 0x1d8b, SelectedSlot: 280},
 	{RawBAPKind: 0x98f3, PublicHash: 0x71d1aeda, Name: "Staking a Claim", TailSelector: 0x1d8b, SelectedSlot: 283},
 }
 

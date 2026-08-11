@@ -43,6 +43,68 @@ func TestOpenSeedsDomainState(t *testing.T) {
 	}
 }
 
+func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "server.sqlite")
+	store, err := Open(ctx, path, "d1-showcase")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	items, err := store.ListItems(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 21 {
+		t.Fatalf("showcase item count = %d, want 21", len(items))
+	}
+	fatebringer, err := store.ItemByRuntimeKey(ctx, "60000019d4579372")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fatebringer.Name != "Fatebringer" || fatebringer.RawBAPKind != 0x88ad {
+		t.Fatalf("showcase captured primary rewrite = %+v", fatebringer)
+	}
+	gjallarhorn, err := store.ItemByRuntimeKey(ctx, "60000019d600000d")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gjallarhorn.Name != "Gjallarhorn" || gjallarhorn.PublicHash != 0x4bf4be3f || gjallarhorn.RawBAPKind != 0x8825 {
+		t.Fatalf("showcase Gjallarhorn = %+v", gjallarhorn)
+	}
+	regicide, err := store.ItemByRuntimeKey(ctx, "60000019d6000016")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if regicide.Name != "The Taken King / Regicide" || regicide.PublicHash != 0x3b110443 || regicide.RawBAPKind != 0x980e {
+		t.Fatalf("showcase Regicide = %+v", regicide)
+	}
+	refs, err := store.ListSelectedItemReferences(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(refs) != 19 {
+		t.Fatalf("showcase selected-reference count = %d, want 19", len(refs))
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	// Reopening a showcase database reapplies the named seed idempotently.
+	store, err = Open(ctx, path, "d1-showcase")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	items, err = store.ListItems(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 21 {
+		t.Fatalf("reopened showcase item count = %d, want 21", len(items))
+	}
+}
+
 func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
 	ctx := context.Background()
 	store, err := Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")

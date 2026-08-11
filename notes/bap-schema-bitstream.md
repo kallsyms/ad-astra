@@ -767,6 +767,56 @@ interpretation is that these launch-tail frames tell the client that an
 activity/session state transition has completed; if the matching activity or
 world-side state is absent, the client immediately reports `NO CONNECTION`.
 
+## Venus Post-Director Activity-Preparation Mirrors
+
+The retail Venus capture has two non-empty `0x7b` deltas immediately after the
+third generated `0x02be` request/response boundary:
+
+| Frame order / context | Parent | Child | Body |
+| --- | --- | --- | --- |
+| `13798 / 70` | type `2`, key `0x4000000007bad13f`, sequence `0x0b` | token `0xe274e8af`, selected key `0x200000000ef35ec8` | `0e020104` |
+| `13799 / 71` | type `4`, same parent key, sequence `0x31` | token `0xeb4b8439`, same selected key | `01780804100000` |
+
+The two child bodies look unrelated at the byte level, but static schema
+decoding shows that both update the same nested schemas and the same four-value
+tuple.
+
+Compact path:
+
+```text
+0x80801810 root.4
+  -> 0x808018db root.4.0
+    -> 0x808018e5 values (0, 0, 2, 1)
+```
+
+Broad selected-row path:
+
+```text
+0x80801743 root.0.7.1.0
+  -> 0x808018db root.0.7.1.0.0
+    -> 0x808018e5 values (0, 0, 2, 1)
+```
+
+The shared leaf schema `0x808018e5` has four fields in a four-byte decoded row:
+two eight-bit biased values that decode to zero, one three-bit value `2`, and
+one generated/ref five-bit value `1`. Its parent `0x808018db` is a 12-byte row
+with the leaf at `+0x04`, an optional 32-bit-like field at `+0x08`, and an
+optional generated/ref byte-like field.
+
+The exact enum names are not proven, so call this the **activity-preparation
+phase tuple** rather than inventing meanings for `(0,0,2,1)`. What is proven is
+that the server sends the same logical state through both a compact selected
+row and a nested broad selected-character/activity row. They form a coherent
+snapshot/delta pair, not two arbitrary launch-tail blobs.
+
+The current Venus world-mission path omits both frames because replaying them
+without the matching local connection state produces client `0xab NO
+CONNECTION`. The failure is therefore evidence that the tuple participates in
+an activity/world connection transition. A correct local implementation must
+project the same logical phase consistently into both schema paths and release
+it only after the corresponding activity session, membership, and authority
+state is committed.
+
 ## Useful References
 
 - `tools/resolve_bap7b_descriptors.py`: static/live schema resolver and field

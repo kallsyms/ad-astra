@@ -1,24 +1,31 @@
 # Tower Time-of-Day Static RE
 
 Current conclusion: the active `tower-solo-gold` replay freezes a backend
-instance-creation epoch in selected-account `global_activity_state`. The exact
-wire field is a big-endian `uint32` at body `+0xca`; the gold capture replays
-`0xd44f609c` on every poll. Across three fresh June 8 Tower instances this
-value equals `floor(Unix time * 2)` at instance creation, about 1.5--2 seconds
-before the first state response. This is the strongest concrete explanation
-for the replay repeatedly producing the same dusk-like state.
+worldserver-time snapshot in selected-account `global_activity_state`.
+Generated schema `0x80800b8f` proves the field is a u64 Unix-seconds value,
+native state `+0x520`. In the 13-entry Tower wire form it begins at bit
+`0x62f` and decodes to `0x6a27b04e`. The formerly identified aligned u32 at
+body `+0xca`, `0xd44f609c`, is that value viewed one bit late: it is the
+timestamp shifted left plus the first bit of the next field. Across three
+fresh June 8 Tower instances the value was sampled about 1.5--2 seconds before
+the first response, then remained fixed in that activity state. Related-build
+Bungie types call the analogous value `worldserver_time/seconds_since_1970`,
+not creation time. This remains the strongest concrete explanation for the
+replay repeatedly producing the same dusk-like state.
 
-The epoch is not itself the already identified 32-bit world-controller random
-seed. Static analysis proves that the client also has a shared instance seed
-and a host-synchronized activity-relative clock. The unresolved edge is
-whether the global-state epoch is used directly as the initial world-day phase,
+The worldserver-time value is not itself the already identified 32-bit
+world-controller random seed. Static analysis proves that the client also has
+a shared instance seed and a host-synchronized activity-relative clock. The
+unresolved edge is
+whether the global-state time is used directly as the initial world-day phase,
 used as entropy for the activity seed, or participates alongside both values.
 It is nevertheless an exact server-controlled input which the current replay
 holds constant.
 
 The client and captures prove three related mechanisms:
 
-1. selected-account global activity state carries a backend creation epoch;
+1. selected-account global activity state carries a backend worldserver-time
+   snapshot;
 2. a serializable world-controller activity record carries a 32-bit random
    seed; and
 3. every activity instance has a host-owned clock whose epoch is synchronized
@@ -30,19 +37,23 @@ path copies that seed when the flag is set, but generates four random bytes
 locally when it is clear. Session setup can also install an entire initial
 goal-state snapshot, so a backend-provided seed remains supported. Once the
 instance exists, however, the activity-host side is the producer of the goal
-state and joining clients consume it. No static path found here sends a
-semantic `noon`, `dusk`, or sky-phase value from the main service.
+state and joining clients consume it. No D1 static path found here sends a
+literal `noon` or `dusk` value. The related-build activity-host startup
+response does explicitly return `initial_phase_name` and
+`use_phase_bubble_for_spawn`, so a server-selected named phase is now a real
+architectural possibility rather than only a content-side guess.
 
 ## Confidence-Split Answer
 
 ### Established
 
-- A 302-byte Tower `global_activity_state` body contains a big-endian backend
-  epoch at `+0xca`; its unit is exactly half-seconds since the Unix epoch.
-- The active replay value is `0xd44f609c`, and all 11 copies in the gold
+- A 302-byte Tower `global_activity_state` body contains a schema u64 backend
+  worldserver-time value at bits `0x62f..0x66e`; its unit is Unix seconds.
+- The active replay value is `0x6a27b04e`, and all 11 copies in the gold
   selected-account stream are identical.
-- Fresh Tower captures advance the field at two ticks per elapsed second, then
-  keep it frozen for the lifetime of that captured activity state.
+- Fresh Tower captures advance the true field at one second per elapsed
+  second, then keep it frozen for the lifetime of that captured activity
+  state.
 - The client has an activity-relative clock, distinct from system wall time.
 - A newly created activity initializes that clock to zero.
 - Joining clients synchronize their activity-time offset with the activity
@@ -65,18 +76,18 @@ semantic `noon`, `dusk`, or sky-phase value from the main service.
 
 The initial Tower sky/lighting variant is chosen deterministically from the
 activity definition and instance-scoped inputs now known to include the
-backend creation epoch and shared seed, possibly with the shared activity clock
-advancing that result after creation:
+backend worldserver time and shared seed, possibly with an initial named phase
+and the shared activity clock advancing that result after creation:
 
 ```text
-sky state = f(activity definition, backend creation epoch,
+sky state = f(activity definition, initial phase, worldserver time,
               instance random seed, activity time)
 ```
 
 That model explains both observations: different Tower instances can begin at
 different apparent times, while all players in one instance see the same
 state. It also fits the explicit `host deterministic random` domain in the
-client. The fixed global-state epoch can directly select the initial phase or
+client. The fixed global-state time can directly select the initial phase or
 seed the downstream random choice. For a launch without an explicit seed, the
 static code still shows that the world loader can originate its 32-bit seed
 locally; the exact relationship between these two inputs remains open.
@@ -86,8 +97,9 @@ locally; the exact relationship between these two inputs remains open.
 - Whether ordinary retail Tower launches normally arrive with the
   explicit-seed flag set. Both branches exist, and the stored captures do not
   record the command or visible sky needed to distinguish them.
-- Whether `global_activity_state +0xca` is consumed as a direct world-day
-  epoch, converted into the world-controller seed, or combined with it.
+- Whether native `global_activity_state +0x520` is consumed as an absolute
+  world-day time, converted into the world-controller seed, or combined with
+  a separately selected initial phase.
 - The content/renderer function that maps the seed and activity time to a
   Tower sky preset or solar phase.
 - Whether Tower advances continuously through a cycle or mostly selects a
@@ -128,7 +140,8 @@ activity_time_offset = -local_monotonic_now
 
 Consequently a newly created activity begins at activity time zero. This clock
 is not PS3 wall-clock time and is not itself the selected-account creation
-epoch at `global_activity_state +0xca`; the two are distinct instance inputs.
+worldserver time at native `GlobalActivityStateDecoded1624 +0x520`; the two are distinct
+instance inputs.
 
 ### Peer synchronization
 
@@ -303,64 +316,64 @@ python3 tools/analyze_selected_account_state_rows.py \
 
 This rules out a varying literal Tower time-of-day in that row.
 
-### Exact `global_activity_state` epoch
+### Exact `global_activity_state` worldserver time
 
 The Tower variant of server response kind `0x01`,
-`global_activity_state`, has a 302-byte body. A big-endian `uint32` at body
-`+0xca..+0xcd` is an exact backend Unix epoch in half-second ticks:
+`global_activity_state`, has a 302-byte body. Complete generated-schema decode
+corrects the earlier byte-aligned interpretation: schema `root.9.4` is a u64
+at wire bits `0x62f..0x66e`, decoded to native state `+0x520`.
 
-| No-peer Tower capture | First state response (local time) | Raw `+0xca` | `raw - floor(timestamp * 2)` |
+| No-peer Tower capture | First response (local time) | Aligned bytes `+0xca` | True schema u64 |
 | --- | --- | ---: | ---: |
-| `20260608-231100` | `2026-06-08 23:12:50.004` | `0xd44f5dc0` | `-4` ticks |
-| `20260608-231354` | `2026-06-08 23:15:41.291` | `0xd44f5f16` | `-4` ticks |
-| `20260608-231701` (`tower-solo-gold`) | `2026-06-08 23:18:55.780` | `0xd44f609c` | `-3` ticks |
+| `20260608-231100` | `2026-06-08 23:12:50.004` | `0xd44f5dc0` | `0x6a27aee0` |
+| `20260608-231354` | `2026-06-08 23:15:41.291` | `0xd44f5f16` | `0x6a27af8b` |
+| `20260608-231701` (`tower-solo-gold`) | `2026-06-08 23:18:55.780` | `0xd44f609c` | `0x6a27b04e` |
 
-The 1.5--2-second difference is consistent with creation immediately before
-the client receives its first global-state response. The first-to-second raw
-delta is 342 half-seconds for 171.287 seconds of elapsed capture time; the
-second-to-third delta is 390 half-seconds for 194.488 seconds. Thus the field
-advances at exactly 2 Hz between newly created instances. Within the gold
-capture, all 11 `global_activity_state` polls have the same 302-byte body and
-the same `0xd44f609c` value. The field is creation time, not current poll time.
+The true values are Unix seconds about 1.5--2 seconds before the first state
+response. Their deltas are 171 and 195 seconds for 171.287 and 194.488 seconds
+of capture-time separation. Within the gold capture, all 11
+`global_activity_state` polls carry the same value. The field is a stable
+snapshot, not the current poll time. Capture timing alone previously suggested
+"creation time"; the related-build schema name `worldserver_time` is the
+better semantic interpretation.
 
-The selected-account response envelope is 17 bytes before the inner body, so
-the same bytes are at complete envelope `+0xdb..+0xde`. In the gold selected-
-account stream `d44f609c` occurs only at that offset in the 11 kind-`0x01`
-responses. Broader capture comparison also explains why the earlier same-day
-diff appeared to identify only `+0xcd`: the upper bytes happened to remain
-equal. The semantic scalar begins at `+0xca`.
+The misleading `Unix * 2` relationship is now explained exactly. Bit `0x62f`
+is bit 7 of body byte `0xc5`; the u64 ends after the first seven bits of byte
+`0xcd`. Reading aligned bytes `+0xca..+0xcd` therefore returns the low
+timestamp bits shifted left once, with the first bit of the following
+optional-list count in bit 0. Tower's following count is zero, so the aligned
+word is exactly twice the true timestamp.
 
-The corresponding Ghidra wire type is:
-
-```c
-struct SelectedAccountGlobalActivityStateWire302 {
-    uint8_t  packed_before_backend_epoch[202]; // +0x000
-    uint32_t backend_unix_half_second_epoch;   // +0x0ca, big-endian wire value
-    uint8_t  packed_after_backend_epoch[96];   // +0x0ce
-};
-```
+The selected-account response envelope is 17 bytes before the inner body, but
+that does not make the field byte-aligned. The Ghidra wire type is intentionally
+just `byte packedSchemaBits[302]`; `GlobalActivityStateDecoded1624` contains
+the meaningful native field. See `notes/global-activity-state.md` for the full
+wire/native layout.
 
 This is not proof that the renderer reads Unix time directly. It is proof that
 the main activity service supplies a stable per-instance time/entropy input
-and that blind replay fixes it. Captures have no noon/dusk labels, so they
+and that blind replay fixes it. Related-build startup schemas also show a
+separate server-returned `initial_phase_name`. Captures have no noon/dusk labels, so they
 cannot retrospectively distinguish direct phase use from seed derivation.
 Peer gameplay streams are also encrypted in the useful host/join captures,
 limiting direct recovery of the `time-synchronize` exchange.
 
 ### Safe differential experiment
 
-Patch only this field in every repeated 302-byte kind-`0x01` body, preserving
-the rest of the capture:
+Rewrite only the 64 schema bits beginning at Tower body bit `0x62f`, preserving
+the preceding bool and the following optional-list count:
 
-- add `0x0000a8c0` for a six-hour shift;
-- add `0x00015180` for a twelve-hour shift; or
-- use `floor(current_unix_time * 2) & 0xffffffff` for a fresh epoch.
+- add `21600` seconds for a six-hour shift;
+- add `43200` seconds for a twelve-hour shift; or
+- use the current Unix time for a fresh worldserver-time snapshot.
 
-Every copy must be changed coherently, not only the first response. If the sky
-changes, this directly confirms the epoch-to-lighting path. If it does not,
-the next controlled value is `WorldControllerActivityRecord80.random_seed`;
-the epoch may feed only instance bookkeeping while the peer-published seed
-selects the actual lighting variant.
+Do not patch aligned u32 `+0xca`; it straddles the timestamp and the next
+field. Every repeated kind-`0x01` copy must be changed coherently, not only the
+first response. If the sky changes, this confirms the worldserver-time-to-lighting path.
+If it does not, the next controlled value is
+`WorldControllerActivityRecord80.random_seed`; worldserver time may feed only
+instance bookkeeping while the peer-published seed selects the lighting
+variant.
 
 ## Negative Findings
 
@@ -371,9 +384,9 @@ selects the actual lighting variant.
 - The other direct clock imports examined are monotonic/system-time wrappers
   used broadly for startup, timeout, and logging work. No path was found that
   feeds PS3 wall-clock time directly into Tower lighting.
-- This does not contradict the global-state result: `+0xca` is a backend Unix
-  epoch arriving over the selected-account service, not the PS3 reading its
-  own wall clock in the renderer.
+- This does not contradict the global-state result: native state `+0x520` is a
+  backend Unix time arriving over the selected-account service, not the PS3
+  reading its own wall clock in the renderer.
 - `c_mock_cheat_advance_time_server_message_component` proves that simulation
   time can be advanced through a server-message component, but it does not
   identify the production Tower sky packet.
@@ -383,8 +396,8 @@ selects the actual lighting variant.
 The combined capture/static result suggests narrow experiments rather than
 more blind packet replacement:
 
-1. Shift `global_activity_state +0xca` by six or twelve hours in every repeated
-   gold response and record the initial Tower sky.
+1. Shift the u64 at Tower wire bits `0x62f..0x66e` by six or twelve hours in
+   every repeated gold response and record the initial Tower sky.
 2. Hold `WorldControllerActivityRecord80.random_seed` constant across several
    new solo Tower instances. If the initial sky repeats, the seeded-selection
    part of the model is confirmed.
@@ -405,6 +418,8 @@ Useful static/runtime anchors are:
 | `0x00e2e54c` | decode the 302-byte global-state schema into a `0x658` native object |
 | `0x002fcddc` | concrete activity-client forwarding callback for global state |
 | `0x0092bfbc` | copy decoded global state and dispatch activity-client event `0x17` |
+| `0x001d97d0` | event-`0x17` sink; calls state-provider virtual slot `+0x40` |
+| `0x00273e04` | obtain installed global-state tail from activity-client storage |
 | `0x0011d964` | local system-time/thread-ID-seeded LCG byte generator |
 | `0x003338a0` | execute change-world; explicit seed versus local generation |
 | `0x003346b8` | world-change debug command; seed `+0x688`, explicit flag `+0x68c` |

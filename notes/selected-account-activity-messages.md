@@ -105,6 +105,45 @@ generate or replay coherent activity membership/world state so the client stays
 in the membership/update/incident flow, rather than treating `0x0e` as an
 opaque terminal packet that only needs another synthetic status response.
 
+## `incident` Character Identity Triplets
+
+Newer Bungie generated types provide exact FNV1 preimages for character class,
+gender, and race names. Bit-level scanning then proves that D1 client-to-server
+kind `0x12` bodies repeatedly contain consecutive identity triplets. In
+`captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl`, frame
+order 15553 has two copies of `titan`, `male`, `exo` at these body bit
+positions:
+
+```text
+titan  0xd9e0e1e1  bits 1412, 1544
+male   0xb976e27e  bits 1444, 1576
+exo    0x35931ead  bits 1476, 1608
+```
+
+Other bodies in that capture carry `titan`, `male`, `human`, where
+`human = 0xe7b516cc`. The repeated fields are bit-packed and move as earlier
+variable-width fields change. The two identity records are real; their exact
+roles still require the D1 `incident` schema.
+
+Useful D1-family FNV1 values are:
+
+```text
+titan   d9e0e1e1    hunter  2809035f    warlock 8767200c
+male    b976e27e    female  83651cd5
+human   e7b516cc    awoken  a716b3fa    exo     35931ead
+```
+
+See `notes/newer-bungie-types-cross-title-re.md` for provenance and confidence
+limits.
+
+That related build also exposes an `activity_host_incident` request containing
+account and character IDs, a base incident index, up to 25 specialization
+incident-definition indices, a 128-bit whitelisted-bucket set, a 64-bit
+player-audience set, and an optional ISAT version. Its method hash does not
+occur in the D1 EBOOT, so this is a semantic decomposition guide rather than a
+D1 layout transplant. It suggests productive names and differential targets
+for the variable-width region before the two D1 identity triplets.
+
 ## Selected-Account `0x25` Heartbeat Body
 
 String-table naming identifies selected-account kind `0x25` as
@@ -447,8 +486,15 @@ activity/session slots, each with stride `0x170`, and dispatches on
 Current state interpretation:
 
 - `-1`: inactive/no slot.
-- `4`: setup/allocation handler `0x0033944c`; this path can advance to state
-  `5`.
+- `4`: `ProcessActivitySlotSetupState` at `0x0033944c`. For activity role 1 it
+  requires global-state readiness bit `0x40`, reads
+  `GlobalActivityStateTail1528.nActiveActivityIndex` through
+  `GetSelectedAccountGlobalActivityStateTail` (`0x00273e04`), and substitutes
+  that index into the outgoing `ActivityDescriptor52`. It calls
+  `BeginSelectedAccountActivityConnection` (`0x0027382c`), which submits
+  selected-account transport message kind `8`. Missing global state/index or
+  submission failure stores state `0x15`; success can advance the slot toward
+  state `5`.
 - `5`: connection/membership progression handler `0x003388b8`; this is the
   main path that can advance to state `6`.
 - `6`: leave/cleanup pending. The main dispatcher does not process it directly;

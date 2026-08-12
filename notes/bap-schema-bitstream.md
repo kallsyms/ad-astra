@@ -189,6 +189,12 @@ Known scalar behavior:
 - Generated type `41` first decodes a runtime-selected schema handle into the
   destination's first word, then decodes the selected schema payload when the
   handle is not `-1` (`DecodeSchemaDynamicFieldBody`, `0x00e458d0`).
+- Generated type `11` is `real32`: `DecodeSchemaReal32Body` at `0x00e44a04`
+  consumes 32 bits and stores the native IEEE-754 float. Global activity
+  variable-map captures include `0.0` and `1.75` values.
+- The optional/dynamic handle selector at `DecodeSchemaHandleSelectorBody`
+  (`0x00e451a0`) consumes a one-bit presence marker followed by a 32-bit
+  schema handle when present.
 - The common up-to-64-bit reader at `0x00bef0dc` confirms the decoder consumes
   these values MSB-first.
 - Width comes from the schema entry: observed widths include `2`, `3`, `4`,
@@ -204,11 +210,13 @@ The exact meaning of every type id is not complete. The resolver names common
 types roughly as nested, u8-ish, s16-ish, u32-ish, u64, and opaque, but several
 inline v1.24 type ids are still only structurally recognized.
 
-Current tooling caveat: `tools/decode_bap_schema_bits.py` does not yet consume
-the zero-width type-2 boolean or runtime type-41 payload. Its output becomes
-bit-misaligned when pointed directly at the selected-account
-`global_activity_state` schema `0x80800b8f`; use the client handler behavior
-above rather than treating that diagnostic walk as a decoded layout.
+`tools/decode_bap_schema_bits.py` now consumes type-2 booleans, type-11
+real32, type-23 optional schema handles, type-41 runtime-selected values,
+fixed scalar arrays, and count-limited arrays. It decodes selected-account
+`global_activity_state` schema `0x80800b8f` through the end of Tower, Venus,
+Highway, and cinematic examples. Tower consumes exactly 302 bytes; longer
+bodies leave only zero to six byte-alignment padding bits. See
+`notes/global-activity-state.md` for the complete native/wire mapping.
 
 ## 1.24 Static Schema Layout
 

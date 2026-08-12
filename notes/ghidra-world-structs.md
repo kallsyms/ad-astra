@@ -133,8 +133,11 @@ bounded nine-bit quantization. `WorldControllerNetworkQuality644` contains 20
 | `ActivityResourceManagerPartial` | current record pointer at `+4` |
 | `WorldControllerTransitionManagerPartial` | phase flags at `+0x522`; shell-precache selector at `+0x530`; release handle/tick counter at `+0x568/+0x570`; transition parameter at `+0x5f8`; requested identity at `+0x600`; copied activity values at `+0x628/+0x630`; phase/result words at `+0x660/+0x668/+0x670` |
 | `WorldControllerStateManagerPartial` | 38 state-handler pointers at `+0x80`; current stage at `+0x118`; transition timestamp at `+0x128`; error code at `+0x12c` |
-| `GlobalActivityStateEntry24` | sentinel/hash at `+0`, activity handle initialized to `-1` at `+4`, four u32 state words at `+8` |
-| `GlobalActivityStateEntries1200` | 50 `GlobalActivityStateEntry24` records |
+| `HostActivityBubbleState84` | state flags/unknowns through `+0x0f`, bubble count at `+0x10`, 64 signed per-bubble state selectors at `+0x14` |
+| `GlobalActivityStateEntry24` | variable-key FNV1 at `+0`, selected value-schema handle at `+4`, 16-byte native value union at `+8` |
+| `GlobalActivityStateVariableMap1204` | count at `+0`, 50 `GlobalActivityStateEntry24` records at `+4` |
+| `GlobalActivityStateOptionalIndexList204` | count at `+0`, 50 four-byte optional index/selector records at `+4` |
+| `GlobalActivityStateTail1528` | typed variable map, creation time, optional-index list, descriptor, active activity index, and scenario identifier |
 
 Ghidra applies `ActivityResourceManagerPartial` to
 `g_activity_resource_manager` at `0x01a27690`. It also types
@@ -252,19 +255,20 @@ payload work.
 ## Synchronized State Blobs
 
 `SelectedAccountGlobalActivityStateWire302` names the exact Tower wire-body
-boundary and the first semantically identified capture field:
+boundary. It is deliberately one `byte[302]`: the body is a generated-schema
+bitstream, not a byte-aligned C structure. The earlier apparent member at
+aligned `+0xca` was a misleading view across a bit boundary.
 
 ```text
-+0x000  byte packed before backend epoch[202]
-+0x0ca  uint32 backend Unix epoch in half-second ticks (big-endian wire value)
-+0x0ce  byte packed after backend epoch[96]
++0x000  byte packedSchemaBits[302]
 ```
 
-The active `tower-solo-gold` body carries `0xd44f609c`. Across three newly
-created June 8 Tower instances the value equals `floor(Unix timestamp * 2)`
-within three or four ticks of the first response and then remains fixed. This
-is a wire fixture structure; it must not be confused with the expanded native
-decoder destination below.
+For the active `tower-solo-gold` body, schema field `root.9.4` starts at bit
+`0x62f` and decodes to u64 `0x6a27b04e`, a worldserver-time Unix snapshot in
+seconds. Aligned bytes `+0xca..+0xcd` are the low value shifted left one bit
+plus the first bit of the next field; they happen to read `0xd44f609c` when
+the following list count is zero. See `notes/global-activity-state.md` for the
+complete `0x970`-bit Tower decode and comparative activity bodies.
 
 `GeneratedSchemaCodec16` names the four-word live generated-codec object:
 
@@ -283,19 +287,31 @@ at `0x01160b78`, whose nested handle `0x80800b8f` resolves to
 `GlobalActivityStateSchemaBody` at `0x0118f5ac`. The resolved body stride is
 exactly `0x658`, independently matching the native destination size.
 
-`GlobalActivityStateDecoded1624` replaces the earlier approximate
-`0x5f0` description with the exact decoder stack object:
+`GlobalActivityStateDecoded1624` is now laid out exactly from the complete
+schema tree:
 
 | Offset | Field |
 | ---: | --- |
-| `+0x000` | `0x68`-byte header/globals region |
-| `+0x068` | 50 `GlobalActivityStateEntry24` records |
-| `+0x518` | `0x140`-byte tail |
+| `+0x000` | `HostActivityBubbleState84` |
+| `+0x054` | unknown biased 10-bit activity-specific field, native u32 |
+| `+0x058` | spawn-point identifier FNV1 hash |
+| `+0x05c` | unknown activity-specific u32/hash |
+| `+0x060` | `GlobalActivityStateTail1528` |
 
-The total is `0x658`. Typing the activity-client bridge at `0x0012f3a8`
-propagates this type back into `DecodeGlobalActivityState` at
-`0x00e2e54c`, so its initialization loop now resolves
-`aEntries[i].dwHashSentinel`.
+The tail contains `GlobalActivityStateVariableMap1204`, a
+`GlobalActivityStateOptionalIndexList204`, `ActivityDescriptor52`, the active
+activity index, the server worldserver-time snapshot, and a 40-byte scenario
+identifier. The variable map is capacity 50; every
+`GlobalActivityStateEntry24` is `{key hash, selected schema handle, 16-byte
+native value union}`. Captures prove bool (`0x80800004`), real32
+(`0x8080000f`), and signed-byte-array (`0x80804376`) values. The total native
+object remains `0x658`.
+
+`GlobalActivityStateTail1528 +0x4c0` is named
+`qwWorldserverTimeSecondsSince1970` in Ghidra. Related-build generated types
+consistently use `worldserver_time/seconds_since_1970` for the analogous
+activity-host value. D1 capture timing proves it is sampled close to fresh
+instance creation, not that its semantic type is creation time.
 
 The concrete forwarding chain is also named. The global activity-client
 interface pointer at `0x01897c44` resolves to object `0x01ab9d7c` and vtable
@@ -303,16 +319,50 @@ interface pointer at `0x01897c44` resolves to object `0x01ab9d7c` and vtable
 `ForwardGlobalActivityStateFromActivityClientManager` (`0x002fcddc`). That
 calls `ApplyDecodedGlobalActivityStateBody` (`0x0092bfbc`), which copies the
 full `0x658` object and dispatches activity-client event `0x17` through
-`DispatchActivityClientEventBody` (`0x0027d74c`). Thus the selected-account
-body is demonstrably decoded and installed into the activity client, although
-the final consumer of the backend epoch within the expanded object remains to
-be located.
+`DispatchActivityClientEventBody` (`0x0027d74c`). Event `0x17` is decoded by
+`GlobalActivityStateQueuePayloadCtorBody` (`0x0104ad38`); its consumer
+`GlobalActivityStateQueuePayloadCopyBody` (`0x0092c77c`) maps the simulation
+account to an activity client and passes the state at event `+0x10` to
+`ApplyGlobalActivityStateToActivityClientBody` (`0x001d97d0`). That function
+enters the state-provider access scope and invokes provider virtual slot
+`+0x40` with the complete object.
+
+The exact matching storage body is
+`StoreGlobalActivityStateInActivityClientBody` (`0x001da7b0`). It performs
+`memcpy(core+0x50b0, state, 0x658)` and sets core `+0x50a8` to one.
+`InitializeActivityClientCoreBody` (`0x001d9f34`) initializes the same region,
+including map count at core `+0x5114` and 50 `GlobalActivityStateEntry24`
+records at `+0x5118`, stride `0x18`. Its thunk is at `0x001d9f2c`.
+
+Persistent storage is independently confirmed. `GetActivityClientHostActivityState`
+at `0x001da240` returns activity-client core `+0x50b0`, and
+`GetSelectedAccountGlobalActivityStateTail` at `0x00273e04` returns that
+pointer `+0x60`. Thus the host bubble header and the global tail are one
+contiguous installed object. The direct vtable-table link to the matching
+storage body remains unresolved, but its copy size, destination, signature,
+and neighboring activity-client accessors are exact.
+
+An accessor/call-site audit found no ordinary native reader of map count
+`core+0x5114` or entries `core+0x5118`. Known callers consume bubble state,
+fixed prefix fields, or the active activity index. Known key constants also do
+not occur in the EBOOT. Keep the structure typed as a generic activity-variable
+map; do not name its anonymous bools as rendering or decoration flags without
+an activity-script/resource binding.
+
+Two direct field sinks are proven. `ReconcileActivityClientBubbleMapBody`
+(`0x001d8470`) validates the leading bubble count/state selectors against the
+resolved activity resource. `ProcessActivitySlotSetupState` (`0x0033944c`)
+reads tail `+0x5c8` as the active activity index, overwrites the outgoing
+`ActivityDescriptor52` index for activity role 1, and passes it to
+`BeginSelectedAccountActivityConnection` (`0x0027382c`). Missing state/index
+or submission failure moves the slot to state `0x15`.
 
 The shared decoder path is named down to its generated scalar operations:
 `DecodeSchemaObjectBody` (`0x00278d74`) traverses fields through
-`TraverseSchemaFieldsForDecode` (`0x00277dec`), with named bool, biased-u32,
-type-24 dispatch, dynamic-field, and MSB-first up-to-64-bit reader bodies at
-`0x00e448e8`, `0x00e44988`, `0x00e451e8`, `0x00e458d0`, and `0x00bef0dc`.
+`TraverseSchemaFieldsForDecode` (`0x00277dec`), with named bool, u8, s16,
+biased-u32, u64, real32, type-24 dispatch, dynamic-field, handle-selector, and
+MSB-first bit-reader bodies. `DecodeSchemaReal32Body` is at `0x00e44a04` and
+`DecodeSchemaHandleSelectorBody` is at `0x00e451a0`.
 The dynamic selector codec at `g_DynamicSchemaSelectorCodec` (`0x01bc9128`)
 uses live root handle `0x80800046`. These names make it possible to continue
 from schema metadata rather than treating the 302-byte replay row as an

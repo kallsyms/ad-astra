@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import struct
 from dataclasses import dataclass
+from itertools import groupby
 from pathlib import Path
 from typing import Iterable
 
@@ -86,7 +88,7 @@ def scalar_type_name(type_id: int) -> str:
         6: "u64",
         7: "u8-ish",
         9: "u32-ish",
-        11: "opaque11",
+        11: "real32",
         23: "optional-schema-handle",
         24: "dispatched-scalar",
         41: "dynamic-schema",
@@ -98,6 +100,82 @@ def read_optional_schema_handle(reader: BitReader) -> tuple[int, int]:
     if not present:
         return present, 0xFFFFFFFF
     return present, reader.read_uint(32)
+
+
+def decode_single_scalar_schema(
+    client: ElfImageClient,
+    reader: BitReader,
+    handle: int,
+) -> str | None:
+    start_bit = reader.nbit
+
+    def unsupported() -> None:
+        reader.nbit = start_bit
+        return None
+
+    try:
+        _label, root = client.schema_root_for_handle(handle)
+        fields = read_fields(client, root)
+    except Exception:
+        return unsupported()
+    if len(fields) != 1 or array_wrapper_for_schema(
+        client, root, schema_root_layout(client, root), fields
+    ):
+        return unsupported()
+    field = fields[0]
+    present = True
+    if field.has_presence:
+        present = reader.read_bit() != 0
+    if not present:
+        return "absent"
+    if field.type_id == 2:
+        return f"bool:{reader.read_bit()}"
+    if field.type_id == 23:
+        selector_present, selected_handle = read_optional_schema_handle(reader)
+        return f"schema-handle:0x{selected_handle:08x}/present:{selector_present}"
+    if field.type_id == 11:
+        width = field.bit_width or field.aux1
+        if width != 32:
+            return unsupported()
+        raw = reader.read_uint(width)
+        value = struct.unpack(">f", raw.to_bytes(4, "big"))[0]
+        return f"real32:0x{raw:08x}/value:{value:g}"
+    if field.type_id == 1:
+        try:
+            _label, child_root = client.schema_root_for_handle(field.nested_handle)
+            child_fields = read_fields(client, child_root)
+            wrapper = array_wrapper_for_schema(
+                client,
+                child_root,
+                schema_root_layout(client, child_root),
+                child_fields,
+            )
+        except Exception:
+            return unsupported()
+        if wrapper is None or wrapper.scalar_field is None:
+            return unsupported()
+        if wrapper.scalar_field.has_presence:
+            return unsupported()
+        values: list[int] = []
+        for _ in range(wrapper.capacity):
+            element_present, value = read_scalar_array_element(reader, wrapper.scalar_field)
+            if not element_present or value is None:
+                return unsupported()
+            values.append(value)
+        bias = wrapper.scalar_field.aux0
+        decoded = [value - bias for value in values]
+        runs = ",".join(
+            f"{value}x{sum(1 for _ in run)}" for value, run in groupby(decoded)
+        )
+        return (
+            f"{scalar_type_name(wrapper.scalar_field.type_id)}[{wrapper.capacity}]"
+            f"/decoded-runs:{runs}"
+        )
+    if field.bit_width > 0 and field.type_id != 1:
+        value = reader.read_uint(field.bit_width)
+        decoded = value - field.aux0
+        return f"{scalar_type_name(field.type_id)}:0x{value:x}/decoded:{decoded}"
+    return unsupported()
 
 
 def read_fields(client: ElfImageClient, root: int) -> list[Field]:
@@ -149,7 +227,7 @@ def read_fields(client: ElfImageClient, root: int) -> list[Field]:
 
 def signed_bias_note(value: int, field: Field) -> str:
     bias = field.aux0
-    if bias in (0x80, 0x8000, 0x80000000):
+    if bias != 0:
         return f" decoded={value - bias}"
     return ""
 
@@ -246,6 +324,7 @@ def decode_array_entry(
     seen.add(key)
 
     any_present = False
+    last_scalar_value: int | None = None
     for field in read_fields(client, root):
         field_path = f"{path}.{field.index}"
         start_bit = reader.nbit
@@ -287,15 +366,21 @@ def decode_array_entry(
                     decode_arrays=True,
                     array_show_empty=False,
                     array_entry_limit=0,
+                    array_count_override=(
+                        last_scalar_value if field.aux0 == 0x01000000 else None
+                    ),
                 )
+                last_scalar_value = None
             elif field.type_id == 2:
                 value = reader.read_bit()
+                last_scalar_value = value
                 lines.append(
                     f"{field_path}: bool width=1 value={value} "
                     f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
                 )
             elif field.type_id == 23:
                 selector_present, selected_handle = read_optional_schema_handle(reader)
+                last_scalar_value = selected_handle
                 lines.append(
                     f"{field_path}: optional-schema-handle value=0x{selected_handle:08x} "
                     f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
@@ -303,12 +388,17 @@ def decode_array_entry(
                 )
             elif field.type_id == 41:
                 selector_present, selected_handle = read_optional_schema_handle(reader)
+                selected_value = None
+                if selected_handle != 0xFFFFFFFF:
+                    selected_value = decode_single_scalar_schema(client, reader, selected_handle)
+                value_text = f" value={selected_value}" if selected_value is not None else ""
+                last_scalar_value = selected_handle
                 lines.append(
                     f"{field_path}: dynamic-schema handle=0x{selected_handle:08x} "
                     f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
-                    f"bit=0x{start_bit:x}{presence_text}"
+                    f"bit=0x{start_bit:x}{presence_text}{value_text}"
                 )
-                if selected_handle != 0xFFFFFFFF:
+                if selected_handle != 0xFFFFFFFF and selected_value is None:
                     decode_schema(
                         client,
                         reader,
@@ -321,6 +411,18 @@ def decode_array_entry(
                         array_show_empty=False,
                         array_entry_limit=0,
                     )
+            elif field.type_id == 11:
+                width = field.bit_width or field.aux1
+                if width != 32:
+                    raise ValueError(f"unsupported real32 width {width}")
+                value = reader.read_uint(width)
+                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0]
+                last_scalar_value = value
+                lines.append(
+                    f"{field_path}: real32 width=32 value=0x{value:08x} "
+                    f"decoded={decoded:g} {loc} tag=0x{field.tag:x} "
+                    f"bit=0x{start_bit:x}{presence_text}"
+                )
             elif field.bit_width == 0:
                 lines.append(
                     f"{field_path}: {type_name} width=0 undecoded "
@@ -329,6 +431,7 @@ def decode_array_entry(
                 )
             else:
                 value = reader.read_uint(field.bit_width)
+                last_scalar_value = value
                 lines.append(
                     f"{field_path}: {type_name} width={field.bit_width} "
                     f"value=0x{value:x}{signed_bias_note(value, field)} "
@@ -353,6 +456,7 @@ def decode_schema(
     decode_arrays: bool,
     array_show_empty: bool,
     array_entry_limit: int,
+    array_count_override: int | None = None,
 ) -> None:
     label, root = client.schema_root_for_handle(handle)
     layout = schema_root_layout(client, root)
@@ -375,6 +479,9 @@ def decode_schema(
     fields = read_fields(client, root)
     wrapper = array_wrapper_for_schema(client, root, layout, fields) if decode_arrays else None
     if wrapper is not None:
+        entry_count = wrapper.capacity
+        if array_count_override is not None:
+            entry_count = max(0, min(wrapper.capacity, array_count_override))
         if visible:
             child_label = (
                 f"scalar={scalar_type_name(wrapper.scalar_field.type_id)}"
@@ -384,14 +491,18 @@ def decode_schema(
             print(
                 f"{indent}  {path}: array-wrapper capacity={wrapper.capacity} "
                 f"{child_label} child_stride=0x{wrapper.child_stride:x} "
-                f"child_fields={wrapper.child_field_count} start_bit=0x{reader.nbit:x}"
+                f"child_fields={wrapper.child_field_count} count={entry_count} "
+                f"start_bit=0x{reader.nbit:x}"
             )
         if wrapper.scalar_field is not None:
             values: list[str] = []
-            for index in range(wrapper.capacity):
+            raw_values: list[int] = []
+            for index in range(entry_count):
                 element_bit = reader.nbit
                 present, value = read_scalar_array_element(reader, wrapper.scalar_field)
                 if present:
+                    assert value is not None
+                    raw_values.append(value)
                     values.append(f"{index}:0x{value:x}@0x{element_bit:x}")
                 elif array_show_empty:
                     values.append(f"{index}:absent@0x{element_bit:x}")
@@ -401,12 +512,15 @@ def decode_schema(
                     shown.append(f"... {len(values) - array_entry_limit} more")
                 else:
                     shown = values
-                print(f"{indent}  {path}: values=" + ", ".join(shown))
+                semantic = ""
+                if len(raw_values) == entry_count:
+                    semantic = scalar_array_semantic_summary(raw_values, wrapper.scalar_field)
+                print(f"{indent}  {path}: values=" + ", ".join(shown) + semantic)
             return
 
         assert wrapper.child_handle is not None
         printed = 0
-        for index in range(wrapper.capacity):
+        for index in range(entry_count):
             entry_start = reader.nbit
             entry_seen = set(seen)
             any_present, lines = decode_array_entry(
@@ -429,6 +543,7 @@ def decode_schema(
             print(f"{indent}  <array output limited to {array_entry_limit} entries>")
         return
 
+    last_scalar_value: int | None = None
     for field in fields:
         field_path = f"{path}.{field.index}"
         present = True
@@ -479,9 +594,14 @@ def decode_schema(
                     decode_arrays=decode_arrays,
                     array_show_empty=array_show_empty,
                     array_entry_limit=array_entry_limit,
+                    array_count_override=(
+                        last_scalar_value if field.aux0 == 0x01000000 else None
+                    ),
                 )
+                last_scalar_value = None
             elif field.type_id == 2:
                 value = reader.read_bit()
+                last_scalar_value = value
                 if visible:
                     print(
                         f"{indent}  {field_path}: bool width=1 value={value} "
@@ -489,6 +609,7 @@ def decode_schema(
                     )
             elif field.type_id == 23:
                 selector_present, selected_handle = read_optional_schema_handle(reader)
+                last_scalar_value = selected_handle
                 if visible:
                     print(
                         f"{indent}  {field_path}: optional-schema-handle "
@@ -497,13 +618,18 @@ def decode_schema(
                     )
             elif field.type_id == 41:
                 selector_present, selected_handle = read_optional_schema_handle(reader)
+                selected_value = None
+                if selected_handle != 0xFFFFFFFF:
+                    selected_value = decode_single_scalar_schema(client, reader, selected_handle)
+                value_text = f" value={selected_value}" if selected_value is not None else ""
+                last_scalar_value = selected_handle
                 if visible:
                     print(
                         f"{indent}  {field_path}: dynamic-schema handle=0x{selected_handle:08x} "
                         f"selector_presence={selector_present} {loc} tag=0x{field.tag:x} "
-                        f"bit=0x{start_bit:x}{presence_text}"
+                        f"bit=0x{start_bit:x}{presence_text}{value_text}"
                     )
-                if selected_handle != 0xFFFFFFFF:
+                if selected_handle != 0xFFFFFFFF and selected_value is None:
                     decode_schema(
                         client,
                         reader,
@@ -516,6 +642,19 @@ def decode_schema(
                         array_show_empty=array_show_empty,
                         array_entry_limit=array_entry_limit,
                     )
+            elif field.type_id == 11:
+                width = field.bit_width or field.aux1
+                if width != 32:
+                    raise ValueError(f"unsupported real32 width {width}")
+                value = reader.read_uint(width)
+                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0]
+                last_scalar_value = value
+                if visible:
+                    print(
+                        f"{indent}  {field_path}: real32 width=32 "
+                        f"value=0x{value:08x} decoded={decoded:g} "
+                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
+                    )
             elif field.bit_width == 0:
                 if visible:
                     print(
@@ -525,6 +664,7 @@ def decode_schema(
                     )
             else:
                 value = reader.read_uint(field.bit_width)
+                last_scalar_value = value
                 if visible:
                     print(
                         f"{indent}  {field_path}: {type_name} width={field.bit_width} "
@@ -549,6 +689,22 @@ def body_preview(body: bytes, *, full: bool) -> str:
     if full or len(hex_body) <= 128:
         return hex_body
     return f"{hex_body[:128]}...{hex_body[-32:]}({len(body)} bytes)"
+
+
+def scalar_array_semantic_summary(values: list[int], field: Field) -> str:
+    if not values or field.aux0 not in (0x80, 0x8000, 0x80000000):
+        return ""
+    decoded = [value - field.aux0 for value in values]
+    runs = ",".join(
+        f"{value}x{sum(1 for _ in run)}" for value, run in groupby(decoded)
+    )
+    text = ""
+    if field.aux0 == 0x80 and all(0 <= value <= 0x7F for value in decoded):
+        decoded_bytes = bytes(decoded)
+        prefix = decoded_bytes.split(b"\0", 1)[0]
+        if prefix and all(0x20 <= value < 0x7F for value in prefix):
+            text = f" decoded_text={prefix.decode('ascii')!r}"
+    return f" decoded_runs={runs}{text}"
 
 
 def iter_capture_payloads(
@@ -588,6 +744,32 @@ def iter_capture_payloads(
                     )
 
 
+def iter_selected_account_payloads(
+    path: Path,
+    contexts: set[int] | None,
+    selected_account_kind: int,
+) -> Iterable[tuple[str, bytes]]:
+    # Import lazily so the original 0x7b-only path keeps its small dependency
+    # surface and existing command lines behave exactly as before.
+    from diff_bap_capture import load_frames, selected_account_envelope
+
+    for frame in load_frames(path):
+        if contexts is not None and frame.context not in contexts:
+            continue
+        envelope = selected_account_envelope(frame)
+        if envelope is None or envelope.kind != selected_account_kind:
+            continue
+        yield (
+            (
+                f"conn={frame.conn_index} dir={frame.direction} frame={frame.frame_index} "
+                f"order={frame.frame_order} ctx={frame.context} "
+                f"selected_account_kind=0x{envelope.kind:02x} "
+                f"declared=0x{envelope.declared_len:x}"
+            ),
+            envelope.body,
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--elf-image", default=".d1/ps3-capture/EBOOT.1.24.elf")
@@ -598,6 +780,28 @@ def main() -> None:
     parser.add_argument("--context", action="append", type=parse_int)
     parser.add_argument("--child-token", action="append", type=parse_int)
     parser.add_argument("--child-key", action="append", type=parse_int)
+    parser.add_argument(
+        "--selected-account-kind",
+        type=parse_int,
+        help="decode matching 0x08/0x09 selected-account bodies instead of 0x7b children",
+    )
+    parser.add_argument(
+        "--unique-payloads",
+        action="store_true",
+        help="decode only the first occurrence of each distinct payload body",
+    )
+    parser.add_argument(
+        "--body-length",
+        action="append",
+        type=parse_int,
+        help="decode only bodies of this byte length; may be repeated",
+    )
+    parser.add_argument(
+        "--max-payloads",
+        type=int,
+        default=0,
+        help="maximum matching payloads to decode; 0 decodes all",
+    )
     parser.add_argument("--max-depth", type=int, default=3)
     parser.add_argument("--full-body", action="store_true", help="print full child-body hex in labels")
     parser.add_argument(
@@ -627,15 +831,42 @@ def main() -> None:
         payloads.append(("payload", parse_payload_hex(args.payload_hex)))
     if args.jsonl:
         contexts = set(args.context) if args.context else None
-        child_tokens = set(args.child_token) if args.child_token else None
-        child_keys = set(args.child_key) if args.child_key else None
-        for context, parent_type, sequence, child, body in iter_capture_payloads(args.jsonl, contexts, child_tokens, child_keys):
-            payloads.append(
-                (
-                    f"ctx={context} parent_type={parent_type} seq=0x{sequence:x} child={child}",
-                    body,
+        if args.selected_account_kind is not None:
+            payloads.extend(
+                iter_selected_account_payloads(
+                    args.jsonl,
+                    contexts,
+                    args.selected_account_kind,
                 )
             )
+        else:
+            child_tokens = set(args.child_token) if args.child_token else None
+            child_keys = set(args.child_key) if args.child_key else None
+            for context, parent_type, sequence, child, body in iter_capture_payloads(
+                args.jsonl, contexts, child_tokens, child_keys
+            ):
+                payloads.append(
+                    (
+                        f"ctx={context} parent_type={parent_type} "
+                        f"seq=0x{sequence:x} child={child}",
+                        body,
+                    )
+                )
+
+    if args.unique_payloads:
+        seen_payloads: set[bytes] = set()
+        unique_payloads: list[tuple[str, bytes]] = []
+        for label, body in payloads:
+            if body in seen_payloads:
+                continue
+            seen_payloads.add(body)
+            unique_payloads.append((label, body))
+        payloads = unique_payloads
+    if args.body_length:
+        body_lengths = set(args.body_length)
+        payloads = [(label, body) for label, body in payloads if len(body) in body_lengths]
+    if args.max_payloads > 0:
+        payloads = payloads[: args.max_payloads]
 
     for label, body in payloads:
         print(f"\n== {label} len=0x{len(body):x} body={body_preview(body, full=args.full_body)} ==")

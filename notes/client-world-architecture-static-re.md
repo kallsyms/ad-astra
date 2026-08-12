@@ -177,25 +177,31 @@ local world materialization.
 
 Static RE identifies a host-synchronized activity clock and an explicit random
 seed in world-controller goal member `8` (`activity`). Capture differential
-analysis adds an upstream server input: Tower `global_activity_state` body
-`+0xca` is a backend creation epoch in half-second Unix ticks. New activity
+analysis adds an upstream server input: generated-schema field `root.9.4` in
+`global_activity_state` is a u64 backend worldserver-time snapshot in Unix
+seconds. In the 13-entry Tower encoding it begins at wire bit `0x62f` and
+expands to native state `+0x520`. New activity
 sessions initialize activity-relative time to zero; joining clients replace
 their local activity-time offset through a four-timestamp host exchange. The
 serialized `WorldControllerActivityRecord80` carries the activity descriptor,
 activity nonce, instance ID, and 32-bit random seed, and the host-capable mode
 family is the producer of goal-member updates.
 
-This supports an instance model in which Tower lighting is derived from the
-backend creation epoch, shared seed, and shared activity time, not independently
-randomized per client. The world-change executor copies a command-supplied seed
+This supports an instance model in which Tower lighting is derived from
+server-owned world time, a possible initial phase, the shared seed, and shared
+activity time, not independently randomized per client. The world-change executor copies a command-supplied seed
 when an explicit flag is set, or generates four seed bytes locally from system
 time and the PPU thread ID when the flag is clear. The exact edges from the
-backend epoch and loader option into the published activity member remain
-unrecovered. The active gold replay freezes the epoch at `0xd44f609c`; across
+backend time and loader option into the published activity member remain
+unrecovered. The active gold replay freezes the time snapshot at `0x6a27b04e`.
+Aligned body bytes `+0xca..+0xcd` read `0xd44f609c` only because they view the
+misaligned u64 shifted left one bit and include the first bit of the following
+field. Across
 all tracked captures, all 1,365 selected-account `world_globals_state` bodies
 are the identical five bytes `a164000000`, so that separate row does not carry
 a varying literal time-of-day value. See
-`notes/tower-time-of-day-static-re.md` for the exact wire offset, clock/seed
+`notes/tower-time-of-day-static-re.md` and
+`notes/global-activity-state.md` for the exact wire bits, clock/seed
 layouts, Ghidra anchors, capture counts, and confidence boundaries.
 
 ## Two Different Transition Operations
@@ -374,20 +380,86 @@ The global-state schema root is now concrete. Live
 `0x658`, matching `GlobalActivityStateDecoded1624` rather than merely an
 inferred stack boundary.
 
+The complete schema tree is decoded. The native object contains an 84-byte
+bubble count/state-selector prefix, three activity-specific u32 values, a
+capacity-50 typed variable map, a u64 worldserver-time snapshot, a capacity-50
+optional-index list, `ActivityDescriptor52`, an active activity index, and a
+40-byte scenario identifier. The 302-byte Tower form consumes exactly
+`0x970` bits; Venus and other activities are longer because their typed
+variable maps select wider value schemas.
+
 The concrete virtual target is also resolved. Activity-client vtable slot
 `+0x1ac` reaches `ForwardGlobalActivityStateFromActivityClientManager`
 (`0x002fcddc`), then `ApplyDecodedGlobalActivityStateBody` (`0x0092bfbc`). The
 latter copies the complete decoded state and dispatches activity-client event
-`0x17`. On the captured Tower wire body, a big-endian u32 at `+0xca` is now
-identified as the backend creation epoch in half-second Unix ticks. The gold
-replay fixes it at `0xd44f609c` across all 11 repeated responses.
+`0x17`. The event consumer at `0x0092c77c` maps its simulation account to an
+activity client and forwards the state at event `+0x10`; the sink at
+`0x001d97d0` invokes state-provider virtual slot `+0x40` with the whole
+object. Persistent layout is independently proven by accessors returning
+activity-client core `+0x50b0` as `HostActivityBubbleState84` and the same
+pointer `+0x60` as `GlobalActivityStateTail1528`.
 
-Field-level mapping inside the expanded state and the `world_globals_state`
-schema remain top RE targets. In particular, the static names
+The concrete storage side is now identified at
+`StoreGlobalActivityStateInActivityClientBody` (`0x001da7b0`). It copies the
+entire `0x658`-byte decoded object to activity-client core `+0x50b0` and sets
+the availability byte at `+0x50a8`. The constructor body at `0x001d9f34`
+initializes the embedded map count at core `+0x5114` and 50 entries at
+`+0x5118`, stride `0x18`. The unique signature and neighboring methods make
+this the exact matching provider-slot implementation, although the vtable
+table itself has not yet been recovered.
+
+No recognized native reader walks the installed variable entries by their
+fixed offsets, and none of the observed key hashes is compiled as a constant
+in the EBOOT. Capture semantics instead identify the map as data-driven
+activity state: objective type/parameter arrays, completion/postgame timers,
+idle-controller policy, and a common 12-bool activity block. These values can
+indirectly gate world actions, but there is no direct renderer, decoration, or
+map-streaming sink for them in the current static graph.
+
+Two load-critical consumers are concrete. Bubble reconciliation at
+`0x001d8470` requires the transmitted bubble count to equal the activity
+resource and accepts per-bubble selector `-1` or `0`; invalid values suppress
+the later world notification. The activity-slot state-4 handler at
+`0x0033944c` reads tail `+0x5c8` as the active activity index, writes it into
+the outgoing activity descriptor for role 1, and submits it through
+`BeginSelectedAccountActivityConnection` at `0x0027382c`. A missing tail/index
+or failed submission moves the slot to failure state `0x15`.
+
+The `world_globals_state` schema and generic per-key consumers of the global
+activity variable map remain top RE targets. In particular, the static names
 `activity-slice-set-identifier-valid`, `activity-slice-set-identifier`,
 `initial-slice-set-status`, and `peer-slice-set-status` strongly suggest that
 some of the still-opaque global/world/session fields carry the authoritative
 initial and peer slice-set selections.
+
+### Related-build activity-host contract
+
+The newer Bungie types under `resources/types/` expose a service contract that
+strongly corroborates this split without being a D1 wire definition.
+`activity_host_get_activity_host_startup_options` receives separate selected
+and actual activity indices, insertion-point index, initial slice-set name,
+initial spawn-point name, activity reference, destination, overlay, mode, and
+matchmaking pool. Its response returns `worldserver_time`,
+`initial_phase_name`, `destination_overlay_name`, and
+`use_phase_bubble_for_spawn`.
+
+A separate `activity_client_notify_bubble_change` request carries exactly
+`current_bubble_string_hash`. This supports a control flow in which local
+world/slice materialization determines the current bubble, then the activity
+client reports that bubble identity to the service. It does not imply that
+the service streams map geometry.
+
+For D1's three prefix fields, the resulting candidate mapping is:
+
+| D1 member | Focused candidate |
+| --- | --- |
+| `+0x54` | insertion-point index or initial activity-local slice index |
+| `+0x58` | initial spawn-point name hash |
+| `+0x5c` | initial slice-set name or initial phase name hash |
+
+These are candidates only; the newer contract has all of them as separate
+members. See `notes/newer-bungie-types-cross-title-re.md` for exact method
+hashes, paths, capacities, and the cross-title confidence boundary.
 
 ## Entity Slots, Replication, and Bubble Authority
 
@@ -645,20 +717,20 @@ local state transition.
 
 ## Highest-Value Next Static and Capture Work
 
-1. A/B shift `global_activity_state` body `+0xca` by six or twelve hours in all
-   repeated 302-byte Tower rows while preserving every other byte. This is the
-   narrowest test of the newly identified backend epoch-to-lighting edge.
+1. A/B shift schema u64 `global_activity_state root.9.4` by six or twelve hours
+   in every repeated Tower row, rewriting bits `0x62f..0x66e` and preserving
+   both adjacent fields. Do not patch aligned u32 `+0xca`: it straddles the
+   timestamp and the next list-count bit.
 2. At `0x0036e934`, trace the source of the requested 0x28-byte activity
    descriptor at owner `+0x600` and compare Tower/Venus values to the active
    activity returned on completion.
-3. Trace activity-client event `0x17` from
-   `ApplyDecodedGlobalActivityStateBody` to the expanded field that receives
-   wire `+0xca`, then to the world-loader seed/clock consumers. Prefer
-   non-stopping instrumentation: stopping at `0x0092bfbc` currently crashes
-   the custom RPCS3 GDB session in SPU/atomic code.
-4. Recover the schema rooted at `PTR_DAT_018dee1c` and continue splitting the
-   nested global-state schema at `0x0118f5ac` to bind host/bubble fields to
-   `global_activity_state` and `world_globals_state` wire fields.
+3. Resolve the concrete state-provider implementation behind virtual slot
+   `+0x40`, then follow native `+0x520` to the world-loader seed/clock
+   consumers. Prefer non-stopping instrumentation: stopping at `0x0092bfbc`
+   currently crashes the custom RPCS3 GDB session in SPU/atomic code.
+4. Recover the schema rooted at `PTR_DAT_018dee1c` for
+   `world_globals_state`; `global_activity_state` handle `0x80800b8f` is now
+   fully split and should be used as the reference implementation.
 5. At `0x001d8468`, compare the host activity state at activity-client
    `+0x50b0` after coherent and foreign global-state fixtures. This directly
    exposes bubble count/state-index differences.

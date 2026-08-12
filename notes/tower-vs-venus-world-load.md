@@ -260,6 +260,33 @@ is unavailable, the selector passed to `TransitionActivitySliceSet` is
 Thus `{activity, slice_set, spawn}` is a real three-part model, not one opaque
 destination number.
 
+### Related-build names narrow the remaining fields
+
+The generated Bungie types under `resources/types/` expose a later
+`activity_startup_settings` layout with all three controls explicitly
+separated:
+
+```text
+activity_reference.activity_path.destination
+activity_reference.activity_path.activity
+insertion_point_index
+spawn_info.initial_slice_set_name
+spawn_info.initial_spawn_point_name
+```
+
+The activity-host startup response separately returns `initial_phase_name`
+and `use_phase_bubble_for_spawn`. A later client method named
+`activity_client_notify_bubble_change` sends exactly one
+`current_bubble_string_hash` to the service.
+
+This is not a D1 wire-layout transplant, but it validates the architecture and
+provides focused correlations for the D1 global-state prefix: `+0x58` is the
+spawn-point-name field; `+0x54` is a candidate insertion-point or initial-slice
+index; and `+0x5c` is a candidate initial-slice-set or initial-phase hash. The
+newer contract contains those last two hash concepts separately, so the D1
+members retain generic names until traced at the transition sink. See
+`notes/newer-bungie-types-cross-title-re.md`.
+
 Installed package metadata reinforces the local-resolution model. The Tower
 package exposes `city_tower_default1` and a `0x23f`-byte
 `city_tower_default1:scenario_client`. The Venus activity package exposes the

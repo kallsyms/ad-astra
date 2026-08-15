@@ -430,12 +430,12 @@ type NamedPeerRecord struct {
 type DemonwarePeerRecord struct {
     Raw [60]byte
 
-    SessionID       [8]byte  // record[0:8], capture notes call this security/session id.
+    SecurityID      [8]byte  // record[0:8], native BdSecurityId8.
     PrivateSockAddr [6]byte  // record[8:14], IPv4 + little-endian UDP port.
-    UnknownA        [12]byte // record[14:26].
+    PrivateMetadata [12]byte // record[14:26].
     PublicSockAddr  [6]byte  // record[26:32], IPv4 + little-endian UDP port.
-    UnknownB        [12]byte // record[32:44].
-    SecurityKeyTail [16]byte // record[44:60], likely bdSecurityKey; preserve raw.
+    PublicMetadata  [12]byte // record[32:44].
+    SecurityKey     [16]byte // record[44:60], native BdSecurityKey16.
 }
 ```
 
@@ -455,9 +455,13 @@ Network notes provide semantic support for the peer record fields: prior
 captures identify a `0x2b` peer record with security/session id, private
 endpoint, public endpoint, and peer name, followed by UDP to that public
 endpoint about 110 ms later (`notes/network-observations.md:150`). The same
-notes mark the final 16 bytes of the 60-byte record as the likely
-`bdSecurityKey` (`notes/network-observations.md:282`), so `SecurityKeyTail`
-should be kept raw even when exposed as a named span.
+notes previously marked the final 16 bytes as a likely `bdSecurityKey`
+(`notes/network-observations.md:282`). Static recovery now closes that gap:
+the join-goal codec's `WorldJoinDataBase60` native layout is exactly
+`BdSecurityId8`, `DemonwarePeerAddress36`, `BdSecurityKey16`, with private and
+public six-byte endpoints at peer-address offsets `+0` and `+18`. The captured
+record is therefore a fixed native Demonware connection object, even though
+the meanings of the two 12-byte address-metadata spans remain open.
 
 ## Subtype 3: Launch Gate
 

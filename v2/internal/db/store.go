@@ -217,6 +217,12 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 			_ = database.Close()
 			return nil, err
 		}
+		if seed == "d1-showcase" {
+			if err := store.SeedShowcase(ctx); err != nil {
+				_ = database.Close()
+				return nil, err
+			}
+		}
 	}
 	return store, nil
 }
@@ -361,6 +367,96 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	for _, item := range items {
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return err
+		}
+	}
+	return tx.Commit()
+}
+
+type showcaseSeedItem struct {
+	runtimeKeyHex string
+	publicHash    int64
+	rawBAPKind    int
+	name          string
+	bucket        string
+	selectedSlot  int
+	selectedCount int
+	meta1         int
+}
+
+var showcaseSeedItems = []showcaseSeedItem{
+	// The capture already occupies primary slots 93 and 94 with Khvostov and
+	// Marshal-A. Rewrite those two captured instances in place so the selected
+	// summary remains coherent, then append the remaining primaries only in the
+	// eight free captured primary slots.
+	{runtimeKeyHex: "60000019d4579372", publicHash: 0xe7fb8eef, rawBAPKind: 0x88ad, name: "Fatebringer", bucket: "primary", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d4484597", publicHash: 0x14a65049, rawBAPKind: 0x881d, name: "Vex Mythoclast", bucket: "primary", selectedSlot: -1},
+	{runtimeKeyHex: "60000019d6000003", publicHash: 0xbca036d4, rawBAPKind: 0x881f, name: "Thorn", bucket: "primary", selectedSlot: 95, selectedCount: 112, meta1: 99},
+	{runtimeKeyHex: "60000019d6000004", publicHash: 0xbca036d5, rawBAPKind: 0x881e, name: "The Last Word", bucket: "primary", selectedSlot: 96, selectedCount: 112, meta1: 100},
+	{runtimeKeyHex: "60000019d6000005", publicHash: 0xbca036d7, rawBAPKind: 0x8820, name: "Hawkmoon", bucket: "primary", selectedSlot: 97, selectedCount: 112, meta1: 101},
+	{runtimeKeyHex: "60000019d6000006", publicHash: 0x071f2861, rawBAPKind: 0x8819, name: "SUROS Regime", bucket: "primary", selectedSlot: 98, selectedCount: 112, meta1: 102},
+	{runtimeKeyHex: "60000019d6000007", publicHash: 0x0819179b, rawBAPKind: 0x8824, name: "Red Death", bucket: "primary", selectedSlot: 99, selectedCount: 112, meta1: 103},
+	{runtimeKeyHex: "60000019d6000008", publicHash: 0xdbdb7b0d, rawBAPKind: 0x93ce, name: "Touch of Malice", bucket: "primary", selectedSlot: 100, selectedCount: 112, meta1: 104},
+	{runtimeKeyHex: "60000019d6000009", publicHash: 0xf433a99f, rawBAPKind: 0x93cc, name: "No Time to Explain", bucket: "primary", selectedSlot: 101, selectedCount: 112, meta1: 105},
+	{runtimeKeyHex: "60000019d600000a", publicHash: 0x8017554b, rawBAPKind: 0x88b3, name: "Vision of Confluence", bucket: "primary", selectedSlot: 102, selectedCount: 112, meta1: 106},
+	{runtimeKeyHex: "60000019d600000b", publicHash: 0xb9e3450c, rawBAPKind: 0x882b, name: "Ice Breaker", bucket: "special", selectedSlot: 103, selectedCount: 112, meta1: 107},
+	{runtimeKeyHex: "60000019d600000c", publicHash: 0x216a1adf, rawBAPKind: 0x8b28, name: "Black Hammer", bucket: "special", selectedSlot: 104, selectedCount: 112, meta1: 108},
+	{runtimeKeyHex: "60000019d600000d", publicHash: 0x4bf4be3f, rawBAPKind: 0x8825, name: "Gjallarhorn", bucket: "heavy", selectedSlot: 113, selectedCount: 112, meta1: 109},
+	{runtimeKeyHex: "60000019d600000e", publicHash: 0xb38d8c45, rawBAPKind: 0x93d2, name: "Sleeper Simulant", bucket: "heavy", selectedSlot: 114, selectedCount: 112, meta1: 110},
+
+	// This seven-row quest page mixes destination introductions with major D1
+	// campaign/expansion finales. Every identity below has rendered in prior
+	// live quest-list probes; zero tails remain explicitly unknown.
+	{runtimeKeyHex: "60000019d6000010", publicHash: 0x986ee4a3, rawBAPKind: 0x98c1, name: "Against the Hive / The Dark Beyond", bucket: "quest", selectedSlot: 278, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000011", publicHash: 0x077b61aa, rawBAPKind: 0x98dc, name: "Fruit of the Garden / A Stranger's Call", bucket: "quest", selectedSlot: 279, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000012", publicHash: 0xaaf54adb, rawBAPKind: 0x98e5, name: "Fruit of the Garden / Talk to Ikora", bucket: "quest", selectedSlot: 280, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000013", publicHash: 0x12d665fe, rawBAPKind: 0x98af, name: "The Dark Below / The Wakening", bucket: "quest", selectedSlot: 281, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000014", publicHash: 0xfc66feb3, rawBAPKind: 0x98d8, name: "House of Wolves / Queen's Ransom", bucket: "quest", selectedSlot: 282, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000015", publicHash: 0x46a22710, rawBAPKind: 0x98e6, name: "Fruit of the Garden / The Black Garden", bucket: "quest", selectedSlot: 283, selectedCount: 97, meta1: 96},
+	{runtimeKeyHex: "60000019d6000016", publicHash: 0x3b110443, rawBAPKind: 0x980e, name: "The Taken King / Regicide", bucket: "quest", selectedSlot: 284, selectedCount: 97, meta1: 96},
+}
+
+// SeedShowcase adds a deliberately separate, idempotent demonstration loadout
+// on top of tower-solo-gold. It must not be used to change the baseline seed:
+// packet projection tests rely on tower-solo-gold remaining byte-identical to
+// the captured fixture.
+func (s *Store) SeedShowcase(ctx context.Context) error {
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	meta0 := 1
+	meta2 := 0
+	for _, spec := range showcaseSeedItems {
+		item := GrantItemInput{
+			OwnerAccountID: "local-account",
+			CharacterID:    "titan-light8",
+			RuntimeKeyHex:  spec.runtimeKeyHex,
+			PublicHash:     spec.publicHash,
+			RawBAPKind:     spec.rawBAPKind,
+			Name:           spec.name,
+			Bucket:         spec.bucket,
+			Container:      "backpack",
+			PowerLevel:     170,
+			StackCount:     1,
+		}
+		if spec.selectedSlot >= 0 {
+			item.SelectedRef = &SelectedItemReferenceInput{
+				CharacterID:   "titan-light8",
+				RuntimeKeyHex: spec.runtimeKeyHex,
+				RawBAPKind:    spec.rawBAPKind,
+				Slot:          spec.selectedSlot,
+				SelectedCount: spec.selectedCount,
+				Meta0:         &meta0,
+				Meta1:         &spec.meta1,
+				Meta2:         &meta2,
+				Source:        "d1-showcase",
+			}
+		}
+		if err := grantItemTx(ctx, tx, item, now); err != nil {
+			return fmt.Errorf("seed showcase item %q: %w", spec.name, err)
 		}
 	}
 	return tx.Commit()

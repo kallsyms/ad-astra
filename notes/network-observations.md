@@ -279,11 +279,16 @@ and `SuffixForHMACKey`. Retail P2P captures therefore cannot be decrypted
 post-fact from HTTPS/BAP logs alone; we need a patched client/shared-key log or
 a local server whose ECC private key we control.
 
-In the decoded BAP `0x2b` endpoint/security record, the likely `bdSecurityKey`
-is the final 16 bytes of the 60-byte record. This is inferred from repeated
-captures. The 2026-08-10 local Venus initiator proves the interpretation in the
-tested path: using those 16 bytes with the live ECDH shared secret produces an
-authenticated bidirectional bdDTLS stream. The exact working derivation uses
+Static recovery of the world-controller join-goal codec confirms the decoded
+BAP `0x2b` endpoint/security record's native shape: `BdSecurityId8`, a 36-byte
+Demonware peer address, then `BdSecurityKey16`. The final 16 bytes of the
+60-byte record are therefore the security key. The peer-address object contains
+the private six-byte IPv4/UDP endpoint, 12 metadata bytes, the public endpoint,
+and another 12 metadata bytes.
+
+The 2026-08-10 local Venus initiator also proves the interpretation at runtime:
+using those 16 bytes with the live ECDH shared secret produces an authenticated
+bidirectional bdDTLS stream. The exact working derivation uses
 the client-observed 64-byte overwrite buffer, NUL-terminated suffix storage,
 Tiger key hashes, Demonware Murmur HMAC, and the Tiger sequence/tag IV. The
 first client responder plaintexts are stable compact messages:

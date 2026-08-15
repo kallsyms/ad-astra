@@ -119,6 +119,22 @@ This changes package registration only. It does not copy package data, select
 an activity, or prove that a package's otherwise-unreferenced rows form a
 loadable release activity.
 
+`find_package_showcase_candidates.py` joins the final public D1 inventory
+manifest to the active `0x80a5f241` kind table and reports the narrow
+test/template/placeholder candidate set plus active definitions omitted from
+the final public manifest:
+
+```sh
+python3 tools/find_package_showcase_candidates.py \
+  --manifest .d1/runlogs/bungie-manifest-20260626/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content \
+  --kind-table-row .d1/quest-analysis/active-kind-table-80a5f241/80a5f241_ref-80801933_type-10_subtype-00.bin
+```
+
+Use `--json` for a machine-readable report. The classifications are package
+facts for manual review, not claims that an item was unreleased. As with other
+active-kind work, the table must be the `_012f_4` generation rather than a
+latest-only lookup.
+
 `generate_investment_unlock_flags.py` regenerates the compact v2 registry used
 by the unlock-flag debug API from the active selected-character mapping row.
 It accepts only the known 1.24 `_012f_4` row SHA-256, reads the 1,628 records at
@@ -732,9 +748,11 @@ Use it to keep readable package-name/package-row evidence separate from the
 selected-character runtime compact kind and tail-selector problem.
 
 `tools/decode_bap_schema_bits.py` decodes v1.24 inline array-wrapper schemas
-by default. Use it to inspect selected-character `0xeb4b8439` quest/item
-reference slots such as `root.0.3.1[282]`; pass `--no-decode-arrays` only when
-comparing against the older fixed-field walk.
+by default. It handles booleans, biased integers, real32, optional and dynamic
+schema handles, fixed scalar arrays, and count-limited arrays. Use it to
+inspect selected-character `0xeb4b8439` quest/item reference slots such as
+`root.0.3.1[282]`; pass `--no-decode-arrays` only when comparing against the
+older fixed-field walk.
 
 `tools/summarize_selected_refs.py` is a focused parser for the known
 selected-character `eb4b8439.root.0.3.1` reference block. Use it when mapping
@@ -2847,6 +2865,23 @@ prints schema field paths, row offsets, presence bits, scalar values, and
 bias-decoded signed values. Pass `--full-body` only when the complete payload
 hex is needed; large rows are truncated in the label by default.
 
+The same decoder accepts selected-account `0x08/0x09` envelopes directly.
+This decodes the unique 302-byte Tower `global_activity_state` body through
+schema `0x80800b8f`:
+
+```sh
+python3 tools/decode_bap_schema_bits.py \
+  --handle 0x80800b8f \
+  --jsonl captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl \
+  --selected-account-kind 0x01 \
+  --unique-payloads --body-length 302 --max-payloads 1 --max-depth 8
+```
+
+`--unique-payloads` suppresses repeated polling copies, `--body-length`
+selects a particular activity encoding, and `--max-payloads` bounds output.
+`remaining_bits=0` is expected for the Tower body. Longer activity bodies can
+end with zero to six alignment-padding bits.
+
 For controlled live mutation of captured runtime item rows, the v2 World's
 Grave inventory fixture has a narrowly scoped debug overlay:
 
@@ -2965,6 +3000,29 @@ Do not use `tools/patch_eboot.py --patch-bap-world-goal-markers` right now.
 The current world-controller-goal-data marker trampoline crashed before
 SignOn/BAP traffic in the 2026-05-11 probe, and the patcher rejects the flag
 until that trampoline is reworked.
+
+## Related-Build Type-Dump Queries
+
+`tools/query_bungie_types.py` queries the flattened newer-Bungie-game type
+dumps under `resources/types/`. The files contain explicit FNV1 name/hash
+pairs and flattened generated-schema method or persistence layouts. Treat
+these as cross-title evidence: primitive schema handles and high-level naming
+can be stable, while complex handles and exact layouts can change by build.
+
+```sh
+python3 tools/query_bungie_types.py summary
+python3 tools/query_bungie_types.py lookup 0xa6ada445
+python3 tools/query_bungie_types.py lookup 'slice_set|worldserver'
+python3 tools/query_bungie_types.py method activity_host_get_worldserver_data
+python3 tools/query_bungie_types.py \
+  method activity_host_get_activity_host_startup_options --secondary
+```
+
+`lookup` checks explicit enum/type/method hashes, request/response handles,
+leaf class handles, and both numeric and semantic field paths. `method`
+collapses repeated numeric array elements to `[*]`; `--secondary` selects the
+semantic paths which name indexed bitset or table entries where the dump
+provides them.
 
 ## Input Script Format
 

@@ -15,6 +15,13 @@ The catalog labels **339 of 1628** selected-character source slots: every mapped
 
 Regenerate this file and the server-side catalog with `tools/generate_director_unlock_slot_catalog.py`; the exact command is documented in `tools/README.md`.
 
+Related-build generated Bungie types now provide one exact FNV1 preimage for
+an otherwise unnamed compound expression: `0xa6ada445 = black_market`. In D1,
+that hash is Director compound expression 35 and step 0 maps to runtime unlock
+ID `0x0b08`. This names the expression relationship, not necessarily the
+exclusive purpose of slot `0x0b08`; see
+`notes/newer-bungie-types-cross-title-re.md`.
+
 ## Named Source Slots
 
 | Source slot | Public hash | Runtime ID | Derived name / used by | Evidence classes |

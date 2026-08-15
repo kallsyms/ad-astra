@@ -180,6 +180,23 @@ variant is decoded.
 Known scalar behavior:
 
 - Integer payload bits are big-endian/MSB-first at the bit level.
+- Generated type `2` is a boolean: `DecodeSchemaBoolBody` at `0x00e448e8`
+  reads one bit and stores one byte even though its descriptor width is zero.
+- Generated types `5` and `9` use `DecodeSchemaU32Body` at `0x00e44988`:
+  read the descriptor-provided width, then subtract the descriptor bias.
+- Generated type `24` reads a six-bit subtype and dispatches through a handler
+  table (`DecodeSchemaType24DispatchBody`, `0x00e451e8`).
+- Generated type `41` first decodes a runtime-selected schema handle into the
+  destination's first word, then decodes the selected schema payload when the
+  handle is not `-1` (`DecodeSchemaDynamicFieldBody`, `0x00e458d0`).
+- Generated type `11` is `real32`: `DecodeSchemaReal32Body` at `0x00e44a04`
+  consumes 32 bits and stores the native IEEE-754 float. Global activity
+  variable-map captures include `0.0` and `1.75` values.
+- The optional/dynamic handle selector at `DecodeSchemaHandleSelectorBody`
+  (`0x00e451a0`) consumes a one-bit presence marker followed by a 32-bit
+  schema handle when present.
+- The common up-to-64-bit reader at `0x00bef0dc` confirms the decoder consumes
+  these values MSB-first.
 - Width comes from the schema entry: observed widths include `2`, `3`, `4`,
   `8`, `16`, `32`, and `64`.
 - Signed or biased fields often encode `semantic value + bias`. Examples from
@@ -192,6 +209,14 @@ Known scalar behavior:
 The exact meaning of every type id is not complete. The resolver names common
 types roughly as nested, u8-ish, s16-ish, u32-ish, u64, and opaque, but several
 inline v1.24 type ids are still only structurally recognized.
+
+`tools/decode_bap_schema_bits.py` now consumes type-2 booleans, type-11
+real32, type-23 optional schema handles, type-41 runtime-selected values,
+fixed scalar arrays, and count-limited arrays. It decodes selected-account
+`global_activity_state` schema `0x80800b8f` through the end of Tower, Venus,
+Highway, and cinematic examples. Tower consumes exactly 302 bytes; longer
+bodies leave only zero to six byte-alignment padding bits. See
+`notes/global-activity-state.md` for the complete native/wire mapping.
 
 ## 1.24 Static Schema Layout
 
@@ -766,6 +791,56 @@ still be dangerous if replayed at the wrong activity state. The current Tower
 interpretation is that these launch-tail frames tell the client that an
 activity/session state transition has completed; if the matching activity or
 world-side state is absent, the client immediately reports `NO CONNECTION`.
+
+## Venus Post-Director Activity-Preparation Mirrors
+
+The retail Venus capture has two non-empty `0x7b` deltas immediately after the
+third generated `0x02be` request/response boundary:
+
+| Frame order / context | Parent | Child | Body |
+| --- | --- | --- | --- |
+| `13798 / 70` | type `2`, key `0x4000000007bad13f`, sequence `0x0b` | token `0xe274e8af`, selected key `0x200000000ef35ec8` | `0e020104` |
+| `13799 / 71` | type `4`, same parent key, sequence `0x31` | token `0xeb4b8439`, same selected key | `01780804100000` |
+
+The two child bodies look unrelated at the byte level, but static schema
+decoding shows that both update the same nested schemas and the same four-value
+tuple.
+
+Compact path:
+
+```text
+0x80801810 root.4
+  -> 0x808018db root.4.0
+    -> 0x808018e5 values (0, 0, 2, 1)
+```
+
+Broad selected-row path:
+
+```text
+0x80801743 root.0.7.1.0
+  -> 0x808018db root.0.7.1.0.0
+    -> 0x808018e5 values (0, 0, 2, 1)
+```
+
+The shared leaf schema `0x808018e5` has four fields in a four-byte decoded row:
+two eight-bit biased values that decode to zero, one three-bit value `2`, and
+one generated/ref five-bit value `1`. Its parent `0x808018db` is a 12-byte row
+with the leaf at `+0x04`, an optional 32-bit-like field at `+0x08`, and an
+optional generated/ref byte-like field.
+
+The exact enum names are not proven, so call this the **activity-preparation
+phase tuple** rather than inventing meanings for `(0,0,2,1)`. What is proven is
+that the server sends the same logical state through both a compact selected
+row and a nested broad selected-character/activity row. They form a coherent
+snapshot/delta pair, not two arbitrary launch-tail blobs.
+
+The current Venus world-mission path omits both frames because replaying them
+without the matching local connection state produces client `0xab NO
+CONNECTION`. The failure is therefore evidence that the tuple participates in
+an activity/world connection transition. A correct local implementation must
+project the same logical phase consistently into both schema paths and release
+it only after the corresponding activity session, membership, and authority
+state is committed.
 
 ## Useful References
 

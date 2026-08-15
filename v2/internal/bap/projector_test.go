@@ -639,16 +639,89 @@ func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 		t.Fatalf("fixture-backed child count with DB-only item = %d, want 23", childCount)
 	}
 	found := false
+	var capturedWeaponTemplate []byte
+	fixture, ok, err := LoadNamedResourceFixture(DefaultCharacterInventoryFixtureName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("default character inventory fixture was not loaded")
+	}
+	for _, child := range fixture.List.Parents[0].Children {
+		if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4579372 {
+			capturedWeaponTemplate = append([]byte(nil), child.Body...)
+			break
+		}
+	}
+	if capturedWeaponTemplate == nil {
+		t.Fatal("default fixture is missing captured Khvostov weapon template")
+	}
 	for _, child := range list.Parents[0].Children {
 		if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4000001 {
 			found = true
 			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x8825 {
 				t.Fatalf("appended item kind = %#x, want 0x8825", got)
 			}
+			expected := append([]byte(nil), capturedWeaponTemplate...)
+			rewriteRuntimeItemRow(expected, 0x60000019d4000001, 0x8825)
+			if !bytes.Equal(child.Body, expected) {
+				t.Fatal("appended weapon did not preserve the captured weapon row template")
+			}
 		}
 	}
 	if !found {
 		t.Fatal("fixture-backed projection did not append DB-only item")
+	}
+}
+
+func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "d1-showcase")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x92)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if childCount := list.ChildCount(); childCount != 42 {
+		t.Fatalf("showcase projected child count = %d, want 42", childCount)
+	}
+
+	want := map[uint64]struct {
+		kind uint16
+		tail uint16
+	}{
+		0x60000019d4579372: {kind: 0x88ad},
+		0x60000019d4484597: {kind: 0x881d},
+		0x60000019d600000d: {kind: 0x8825},
+		0x60000019d6000012: {kind: 0x98e5, tail: 0x1d8b},
+		0x60000019d6000015: {kind: 0x98e6, tail: 0x1d8b},
+		0x60000019d6000016: {kind: 0x980e, tail: 0x0000},
+	}
+	for _, child := range list.Parents[0].Children {
+		expected, ok := want[child.Key]
+		if !ok || child.Token != runtimeItemChildToken {
+			continue
+		}
+		if got := uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth)); got != expected.kind {
+			t.Fatalf("showcase key %#x kind = %#x, want %#x", child.Key, got, expected.kind)
+		}
+		if expected.kind >= 0x9700 {
+			if got := binary.BigEndian.Uint16(child.Body[questRuntimeTailSelectorOffset : questRuntimeTailSelectorOffset+2]); got != expected.tail {
+				t.Fatalf("showcase key %#x tail = %#x, want %#x", child.Key, got, expected.tail)
+			}
+		}
+		delete(want, child.Key)
+	}
+	if len(want) != 0 {
+		t.Fatalf("showcase projection missing runtime keys: %#v", want)
 	}
 }
 

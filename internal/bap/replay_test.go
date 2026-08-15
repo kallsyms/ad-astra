@@ -3496,6 +3496,22 @@ func TestCaptureReplayActivityPacing(t *testing.T) {
 	}
 }
 
+func TestCaptureReplayActivityPacingIncludesSelectedAccount12Batch(t *testing.T) {
+	server := &Server{ReplayActivityPacing: true}
+	frames := []capturedBAPFrame{
+		{id: 0x09, payload: selectedAccountResponsePayloadForTest(0x02, 5)},
+		{id: 0x09, payload: selectedAccountResponsePayloadForTest(0x12, 62)},
+	}
+	if !server.shouldPaceCaptureReplayActivityEndpoint(frames) {
+		t.Fatal("selected-account 0x12 response batch should be paced")
+	}
+
+	frames[1].payload = selectedAccountResponsePayloadForTest(0x05, 62)
+	if server.shouldPaceCaptureReplayActivityEndpoint(frames) {
+		t.Fatal("ordinary selected-account response batch should not be paced")
+	}
+}
+
 func TestCaptureReplayLaunchSubtypeDelay(t *testing.T) {
 	server := &Server{ReplayLaunchSubtypeDelay: 250 * time.Millisecond}
 	if got := server.captureReplayLaunchSubtypeDelay(0x2a, mustDecodeHexForTest(t, "0802100318bbbbbbbb")); got != 250*time.Millisecond {
@@ -3986,6 +4002,196 @@ func TestRewriteCaptureReplaySelectedAccountPayloadPreservesShort15SelectorInSta
 	}
 }
 
+func TestCaptureReplayProjectsMerged171RequestMirrorsIntoLaterHostRows(t *testing.T) {
+	request := func(body []byte) []byte {
+		payload := make([]byte, 17+len(body)+4)
+		copy(payload[:8], mustDecodeHexForTest(t, "0000f13407074131"))
+		payload[8] = 0x01
+		binary.BigEndian.PutUint32(payload[9:13], 0x15)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+	response := func(kind uint32, body []byte) []byte {
+		payload := make([]byte, 17+len(body))
+		payload[0] = 0x01
+		copy(payload[1:9], mustDecodeHexForTest(t, "0000f13407074131"))
+		binary.BigEndian.PutUint32(payload[9:13], kind)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+
+	capturedBody := make([]byte, 171)
+	writeBits(capturedBody, 1129, mustDecodeHexForTest(t, "40003c4d01c1d04c40"), 66)
+	writeBits(capturedBody, 1196, mustDecodeHexForTest(t, "5f6a60db2cb260fe"), 64)
+	liveBody := append([]byte(nil), capturedBody...)
+	writeBits(liveBody, 1129, mustDecodeHexForTest(t, "7c003c4d01c1d04c40"), 66)
+	writeBits(liveBody, 1196, mustDecodeHexForTest(t, "bc8df9dd0533291c"), 64)
+	capturedRequest := request(capturedBody)
+	liveRequest := request(liveBody)
+
+	session := &captureReplaySession{}
+	state := &bapConnState{replay: session}
+	server := &Server{ReplaySelectedAccountRewriteMode: selectedAccountRewriteModeRequestSpans}
+	provenanceFrame := capturedBAPFrame{
+		id:                             0x09,
+		selectedAccountCapturedRequest: capturedRequest,
+		selectedAccountLiveRequest:     liveRequest,
+	}
+	server.rewriteCaptureReplaySelectedAccountPayloads(state, provenanceFrame, response(0x05, []byte{0x80}))
+
+	membershipBody := make([]byte, 26)
+	copyBitRange(membershipBody, 71, capturedBody, 1129, 66)
+	membershipPayload, rewritten := server.rewriteCaptureReplaySelectedAccountPayloads(
+		state,
+		capturedBAPFrame{id: 0x09},
+		response(0x0b, membershipBody),
+	)
+	if !rewritten {
+		t.Fatal("26-byte membership mirror was not rewritten")
+	}
+	membership, ok := capturedSelectedAccountResponseBody(membershipPayload, 0x0b)
+	if !ok || !bitRangesEqualAt(membership, 71, liveBody, 1129, 66) {
+		t.Fatal("26-byte membership row did not receive the live merged-request mirror")
+	}
+
+	completionBody := make([]byte, 62)
+	copyBitRange(completionBody, 61, capturedBody, 1129, 66)
+	copyBitRange(completionBody, 195, capturedBody, 1129, 65)
+	copyBitRange(completionBody, 260, capturedBody, 1196, 64)
+	completionBody[61] ^= 0x01 // An unrelated bit outside every mirror range.
+	wantUnrelated := completionBody[61]
+	completionPayload, rewritten := server.rewriteCaptureReplaySelectedAccountPayloads(
+		state,
+		capturedBAPFrame{id: 0x09},
+		response(0x12, completionBody),
+	)
+	if !rewritten {
+		t.Fatal("62-byte completion mirrors were not rewritten")
+	}
+	completion, ok := capturedSelectedAccountResponseBody(completionPayload, 0x12)
+	if !ok ||
+		!bitRangesEqualAt(completion, 61, liveBody, 1129, 66) ||
+		!bitRangesEqualAt(completion, 195, liveBody, 1129, 65) ||
+		!bitRangesEqualAt(completion, 260, liveBody, 1196, 64) {
+		t.Fatal("62-byte completion row did not receive all live merged-request mirrors")
+	}
+	if completion[61] != wantUnrelated {
+		t.Fatalf("completion unrelated byte = %#x, want %#x", completion[61], wantUnrelated)
+	}
+}
+
+func TestCaptureReplayReplaysLateMerged171HostStateBurstAfter30(t *testing.T) {
+	request := func(kind uint32, body []byte) []byte {
+		payload := make([]byte, 17+len(body)+4)
+		copy(payload[:8], mustDecodeHexForTest(t, "0000f13407074131"))
+		payload[8] = 0x01
+		binary.BigEndian.PutUint32(payload[9:13], kind)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+	response := func(kind uint32, body []byte) []byte {
+		payload := make([]byte, 17+len(body))
+		payload[0] = 0x01
+		copy(payload[1:9], mustDecodeHexForTest(t, "0000f13407074131"))
+		binary.BigEndian.PutUint32(payload[9:13], kind)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+
+	captured171 := request(0x15, make([]byte, 171))
+	live171Body := make([]byte, 171)
+	live171Body[150] = 0x7c
+	live171 := request(0x15, live171Body)
+	largeBody := make([]byte, 300)
+	largeBody[0] = 0x80
+	conn := &capturedBAPConnection{events: []capturedBAPFrame{
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 6, payload: captured171},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 7, payload: response(0x05, largeBody)},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 8, payload: response(0x01, make([]byte, 5))},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 7, payload: request(0x30, make([]byte, 4))},
+	}}
+	session := &captureReplaySession{
+		conn:                      conn,
+		eventIndex:                len(conn.events),
+		selectedAccountPromoted30: true,
+	}
+
+	frames, ok := session.replayLateSelectedAccountMerged171Frames(live171)
+	if !ok {
+		t.Fatal("late 171-byte authoritative update was not replayed")
+	}
+	if got, want := len(frames), 2; got != want {
+		t.Fatalf("frame count = %d, want %d", got, want)
+	}
+	if !selectedAccountLarge05ResponseFrames(frames) || !session.selectedAccountRespondedLarge15 {
+		t.Fatal("late authoritative update did not recover the large host-state response")
+	}
+	if session.eventIndex != len(conn.events) {
+		t.Fatalf("event index moved backwards to %d", session.eventIndex)
+	}
+	if !bytes.Equal(frames[0].selectedAccountCapturedRequest, captured171) ||
+		!bytes.Equal(frames[0].selectedAccountLiveRequest, live171) {
+		t.Fatal("late host-state response lost captured/live request provenance")
+	}
+}
+
+func TestCaptureReplayMapsCompact163AuthorityToNextMerged171HostStateBurst(t *testing.T) {
+	request := func(kind uint32, body []byte) []byte {
+		payload := make([]byte, 17+len(body)+4)
+		copy(payload[:8], mustDecodeHexForTest(t, "0000f13407074131"))
+		payload[8] = 0x01
+		binary.BigEndian.PutUint32(payload[9:13], kind)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+	response := func(kind uint32, body []byte) []byte {
+		payload := make([]byte, 17+len(body))
+		payload[0] = 0x01
+		copy(payload[1:9], mustDecodeHexForTest(t, "0000f13407074131"))
+		binary.BigEndian.PutUint32(payload[9:13], kind)
+		binary.BigEndian.PutUint32(payload[13:17], uint32(len(body)))
+		copy(payload[17:], body)
+		return payload
+	}
+
+	captured171 := request(0x15, make([]byte, 171))
+	live163 := request(0x15, make([]byte, 163))
+	largeBody := make([]byte, 300)
+	largeBody[0] = 0x80
+	next25 := request(0x25, make([]byte, 8))
+	conn := &capturedBAPConnection{events: []capturedBAPFrame{
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 5, payload: response(0x05, make([]byte, 4))},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 6, payload: captured171},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 7, payload: response(0x05, largeBody)},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 8, payload: response(0x01, make([]byte, 5))},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 7, payload: next25},
+	}}
+	session := &captureReplaySession{conn: conn, eventIndex: 1}
+
+	frames, ok := session.replayCompactSelectedAccountHostStateFrames(live163)
+	if !ok {
+		t.Fatal("compact 163-byte authority was not mapped to the host-state burst")
+	}
+	if got, want := len(frames), 2; got != want {
+		t.Fatalf("frame count = %d, want %d", got, want)
+	}
+	if !selectedAccountLarge05ResponseFrames(frames) || !session.selectedAccountRespondedLarge15 {
+		t.Fatal("compact authority did not recover the large host-state response")
+	}
+	if got, want := session.eventIndex, 4; got != want {
+		t.Fatalf("event index = %d, want %d", got, want)
+	}
+	if !bytes.Equal(frames[0].selectedAccountCapturedRequest, captured171) ||
+		!bytes.Equal(frames[0].selectedAccountLiveRequest, live163) {
+		t.Fatal("compact host-state response lost captured/live request provenance")
+	}
+}
+
 func TestRewriteCaptureReplaySelectedAccountPayloadPreservesShort15SelectorInStateResponse(t *testing.T) {
 	capturedRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000a00000002c40003c4d1a8000e6730")
 	liveRequest := mustDecodeHexForTest(t, "0000f1346a3287c201000000150000000a00000000c40003c4d1a8000e6730")
@@ -4336,6 +4542,7 @@ func TestSelectedAccount25PayloadsMatchLateDynamicSpans(t *testing.T) {
 		{562, 576},
 		{981, 990},
 		{1279, 1292},
+		{1303, 1307},
 	} {
 		for i := span[0]; i < span[1]; i++ {
 			liveBody[i] ^= 0xa5
@@ -5034,6 +5241,38 @@ func TestCaptureReplaySelectedAccount15ResponseBurstAllowsBranchSelectorDifferen
 		t.Fatal("selector-only selected-account 0x15 mismatch should match capture")
 	}
 	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b})
+}
+
+func TestSelectedAccount15ResponseBurstAllowsActivityHostRuntimeSpans(t *testing.T) {
+	capturedBody := make([]byte, 171)
+	for i := range capturedBody {
+		capturedBody[i] = byte(i)
+	}
+	clear(capturedBody[:4])
+	liveBody := append([]byte(nil), capturedBody...)
+	for _, span := range [][2]int{
+		{5, 8},
+		{10, 13},
+		{18, 24},
+		{40, 55},
+		{133, 142},
+		{149, 158},
+		{165, 171},
+	} {
+		for i := span[0]; i < span[1]; i++ {
+			liveBody[i] ^= 0xff
+		}
+	}
+	captured := selectedAccountRequestPayloadForTest(0x15, capturedBody, []byte{0xa8, 0x00, 0x00, 0x00})
+	live := selectedAccountRequestPayloadForTest(0x15, liveBody, []byte{0xca, 0x00, 0x00, 0x00})
+	if !capturedSelectedAccount15ResponseBurstPayloadsMatch(captured, live) {
+		t.Fatal("activity-host runtime spans should not block the captured kind-0x15 response burst")
+	}
+
+	live[17+100] ^= 0xff
+	if capturedSelectedAccount15ResponseBurstPayloadsMatch(captured, live) {
+		t.Fatal("an invariant activity-host byte mismatch should reject the captured kind-0x15 response burst")
+	}
 }
 
 func TestCaptureReplaySelectedAccountTailMismatchDefersInsteadOfPromotingCapturedTail(t *testing.T) {

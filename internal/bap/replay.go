@@ -101,6 +101,8 @@ type captureReplaySession struct {
 	selectedAccountLiveServiceToken                   []byte
 	selectedAccountCapturedSetupRequest               []byte
 	selectedAccountLiveSetupRequest                   []byte
+	selectedAccountCapturedMerged171Request           []byte
+	selectedAccountLiveMerged171Request               []byte
 	capturedAccountIdentity                           []byte
 	liveAccountIdentity                               []byte
 	selectedAccountPromoted25                         bool
@@ -1215,6 +1217,14 @@ func (s *captureReplaySession) framesForClient(clientID uint16, context uint32, 
 		}
 	}
 	if clientID == 0x08 {
+		if frames, ok := s.replayCompactSelectedAccountHostStateFrames(payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
+			return frames, true
+		}
+		if frames, ok := s.replayLateSelectedAccountMerged171Frames(payload); ok {
+			s.rememberReusableResponsesFromFrames(frames)
+			return frames, true
+		}
 		if frames, ok := s.borrowSelectedAccountPre30Short15Frames(payload); ok {
 			s.rememberReusableResponsesFromFrames(frames)
 			return frames, true
@@ -3087,6 +3097,100 @@ func (s *captureReplaySession) noteSelectedAccount15Response(frames []capturedBA
 	if selectedAccountLarge05ResponseFrames(frames) {
 		s.selectedAccountRespondedLarge15 = true
 	}
+}
+
+// replayCompactSelectedAccountHostStateFrames maps the compact 163-byte
+// local-authority announcement emitted by some RPCS3 runs onto the capture's
+// next 171-byte authoritative exchange. The eight omitted bytes are the
+// optional local endpoint record; the remaining request reaches this exact
+// causal boundary before any later selected-account request. Advance the
+// cursor through the captured response so the following live heartbeat still
+// consumes the following captured exchange normally.
+func (s *captureReplaySession) replayCompactSelectedAccountHostStateFrames(payload []byte) ([]capturedBAPFrame, bool) {
+	if s.conn == nil || s.selectedAccountPromoted30 || s.selectedAccountRespondedLarge15 ||
+		capturedSelectedAccountRequestKind(payload) != 0x15 {
+		return nil, false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	if !ok || liveBodyLen != 163 {
+		return nil, false
+	}
+	for i := s.eventIndex; i < len(s.conn.events); i++ {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" {
+			continue
+		}
+		if frame.id != 0x08 || capturedSelectedAccountRequestKind(frame.payload) != 0x15 {
+			return nil, false
+		}
+		capturedBodyLen, capturedOK := capturedSelectedAccountRequestDeclaredBodyLen(frame.payload)
+		if !capturedOK || capturedBodyLen != 171 {
+			return nil, false
+		}
+		serverFrames, endIndex := capturedImmediateServerFrames(s.conn, i+1)
+		if !selectedAccountLarge05ResponseFrames(serverFrames) {
+			return nil, false
+		}
+		s.eventIndex = endIndex
+		s.syncServerIndexToEventIndex(s.eventIndex)
+		s.noteSelectedAccount15Response(serverFrames)
+		slog.Info("bap capture replay selected-account mapped compact 163 authority to merged 171 host-state burst",
+			"captured_event_index", i,
+			"event_index", s.eventIndex,
+			"live_request_kind", capturedSelectedAccountRequestKind(payload),
+			"live_body_len", liveBodyLen,
+			"response_frame_count", len(serverFrames),
+		)
+		return s.rewriteCapturedServerFramesForClient(serverFrames, 0x08, frame.payload, payload), true
+	}
+	return nil, false
+}
+
+// replayLateSelectedAccountMerged171Frames handles the local-authority launch
+// ordering observed when the world UDP listener is available.  Hardware sends
+// the 171-byte authoritative update before the heartbeat/refresh branch, but
+// this client can send the same update immediately after a no-response 0x30.
+// The normal timeline matcher has already stepped past the captured request by
+// then, so recover only its large host-state response burst without moving the
+// replay cursor backwards.
+func (s *captureReplaySession) replayLateSelectedAccountMerged171Frames(payload []byte) ([]capturedBAPFrame, bool) {
+	if s.conn == nil || !s.selectedAccountPromoted30 || s.selectedAccountRespondedLarge15 ||
+		capturedSelectedAccountRequestKind(payload) != 0x15 {
+		return nil, false
+	}
+	liveBodyLen, ok := capturedSelectedAccountRequestDeclaredBodyLen(payload)
+	if !ok || liveBodyLen != 171 {
+		return nil, false
+	}
+	end := s.eventIndex
+	if end > len(s.conn.events) {
+		end = len(s.conn.events)
+	}
+	for i := end - 1; i >= 0; i-- {
+		frame := s.conn.events[i]
+		if frame.direction != "client_to_server" || frame.id != 0x08 ||
+			capturedSelectedAccountRequestKind(frame.payload) != 0x15 {
+			continue
+		}
+		capturedBodyLen, capturedOK := capturedSelectedAccountRequestDeclaredBodyLen(frame.payload)
+		if !capturedOK || capturedBodyLen != 171 {
+			continue
+		}
+		serverFrames, _ := capturedImmediateServerFrames(s.conn, i+1)
+		if !selectedAccountLarge05ResponseFrames(serverFrames) {
+			continue
+		}
+		s.noteSelectedAccount15Response(serverFrames)
+		slog.Info("bap capture replay selected-account replayed late merged 171 host-state burst",
+			"captured_event_index", i,
+			"event_index", s.eventIndex,
+			"live_request_kind", capturedSelectedAccountRequestKind(payload),
+			"live_body_len", liveBodyLen,
+			"response_frame_count", len(serverFrames),
+		)
+		return s.rewriteCapturedServerFramesForClient(serverFrames, 0x08, frame.payload, payload), true
+	}
+	return nil, false
 }
 
 func (s *captureReplaySession) noteSelectedAccountTerminalResponse(clientID uint16, payload []byte, frames []capturedBAPFrame) {
@@ -7748,6 +7852,7 @@ func capturedSelectedAccount25NormalizedBody(body []byte) []byte {
 		{562, 576},
 		{981, 990},
 		{1279, 1292},
+		{1303, 1307},
 	} {
 		start, end := span[0], span[1]
 		if start >= len(out) {
@@ -7884,10 +7989,42 @@ func capturedSelectedAccount15ResponseBurstPayloadsMatch(capturedPayload, livePa
 	if capturedSelector > 1 || liveSelector > 1 {
 		return false
 	}
-	if !bytes.Equal(capturedPayload[bodyStart+4:bodyEnd], livePayload[bodyStart+4:bodyEnd]) {
+	capturedBody := capturedSelectedAccount15ResponseBurstNormalizedBody(capturedPayload[bodyStart:bodyEnd])
+	liveBody := capturedSelectedAccount15ResponseBurstNormalizedBody(livePayload[bodyStart:bodyEnd])
+	if !bytes.Equal(capturedBody[4:], liveBody[4:]) {
 		return false
 	}
-	return bytes.Equal(capturedPayload[bodyEnd:trailerEnd], livePayload[bodyEnd:trailerEnd])
+	capturedTrailer := capturedPayload[bodyEnd:trailerEnd]
+	liveTrailer := livePayload[bodyEnd:trailerEnd]
+	return bytes.Equal(capturedTrailer, liveTrailer) ||
+		(len(capturedTrailer) == 4 && len(liveTrailer) == 4 && bytes.Equal(capturedTrailer[1:], liveTrailer[1:]))
+}
+
+func capturedSelectedAccount15ResponseBurstNormalizedBody(body []byte) []byte {
+	out := append([]byte(nil), body...)
+	// The 171-byte activity-host request changes only in these bitstream spans
+	// between clean launches of the same character. They contain runtime/session
+	// identity values; the bytes between them remain stable and continue to
+	// distinguish this response-bearing branch from unrelated kind-0x15 rows.
+	for _, span := range [][2]int{
+		{5, 8},
+		{10, 13},
+		{18, 24},
+		{40, 55},
+		{133, 142},
+		{149, 158},
+		{165, 171},
+	} {
+		start, end := span[0], span[1]
+		if start >= len(out) {
+			continue
+		}
+		if end > len(out) {
+			end = len(out)
+		}
+		clear(out[start:end])
+	}
+	return out
 }
 
 func capturedSelectedAccount15PostProbePayloadsMatch(capturedPayload, livePayload []byte) bool {
@@ -9285,6 +9422,7 @@ func (s *Server) sendCaptureReplayEncryptedFrameBatch(conn net.Conn, remote stri
 func (s *Server) rewriteCaptureReplaySelectedAccountPayloads(state *bapConnState, frame capturedBAPFrame, payload []byte) ([]byte, bool) {
 	rewrittenSelectedAccount := false
 	if state != nil && state.replay != nil {
+		state.replay.noteSelectedAccountMerged171RequestPair(frame)
 		if rewrittenPayload, rewritten := state.replay.rewriteCaptureReplaySelectedAccountTokens(frame, payload); rewritten {
 			payload = rewrittenPayload
 			rewrittenSelectedAccount = true
@@ -9295,6 +9433,13 @@ func (s *Server) rewriteCaptureReplaySelectedAccountPayloads(state *bapConnState
 		rewrittenSelectedAccount = true
 	}
 	if selectedAccountRewriteModeUsesRequestSpans(s.ReplaySelectedAccountRewriteMode) {
+		if state != nil && state.replay != nil {
+			rewrittenPayload, rewritten := state.replay.rewriteCaptureReplaySelectedAccountMerged171Mirrors(frame.id, payload)
+			if rewritten {
+				payload = rewrittenPayload
+				rewrittenSelectedAccount = true
+			}
+		}
 		rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountSetupDerivedPayload(frame.id, payload, frame.selectedAccountCapturedRequest, frame.selectedAccountLiveRequest)
 		if rewritten {
 			payload = rewrittenPayload
@@ -9505,6 +9650,16 @@ func (s *Server) shouldPaceCaptureReplayActivityEndpoint(frames []capturedBAPFra
 		if frame.id == 0x11 {
 			return true
 		}
+		if frame.id != 0x09 {
+			continue
+		}
+		payload, err := frame.wirePayload()
+		if err != nil {
+			continue
+		}
+		if kind, ok := capturedSelectedAccountResponseKind(payload); ok && kind == 0x12 {
+			return true
+		}
 	}
 	return false
 }
@@ -9529,6 +9684,120 @@ func (s *captureReplaySession) rewriteCaptureReplaySelectedAccountTokens(frame c
 		return payload, false
 	}
 	return rewriteCaptureReplaySelectedAccountTokenPayload(frame.id, payload, capturedToken, liveToken)
+}
+
+// noteSelectedAccountMerged171RequestPair keeps the authoritative request
+// which produced the first host-state wave available while the client sends
+// the intervening kind-0x25 heartbeat. Hardware's later kind-0x0b and
+// kind-0x12 rows mirror fields from this request, not from that heartbeat.
+func (s *captureReplaySession) noteSelectedAccountMerged171RequestPair(frame capturedBAPFrame) {
+	if s == nil || frame.id != 0x09 ||
+		capturedSelectedAccountRequestKind(frame.selectedAccountCapturedRequest) != 0x15 ||
+		capturedSelectedAccountRequestKind(frame.selectedAccountLiveRequest) != 0x15 {
+		return
+	}
+	capturedLen, capturedOK := capturedSelectedAccountRequestDeclaredBodyLen(frame.selectedAccountCapturedRequest)
+	liveLen, liveOK := capturedSelectedAccountRequestDeclaredBodyLen(frame.selectedAccountLiveRequest)
+	if !capturedOK || !liveOK || capturedLen != 171 || liveLen != 171 {
+		return
+	}
+	s.selectedAccountCapturedMerged171Request = append(s.selectedAccountCapturedMerged171Request[:0], frame.selectedAccountCapturedRequest...)
+	s.selectedAccountLiveMerged171Request = append(s.selectedAccountLiveMerged171Request[:0], frame.selectedAccountLiveRequest...)
+}
+
+// rewriteCaptureReplaySelectedAccountMerged171Mirrors projects the run-local
+// packed fields from a live 171-byte authoritative request into the later
+// host membership/completion rows. Nine hardware samples preserve these exact
+// MSB-first mirrors:
+//
+//	request bits 1129..1194 -> 26-byte kind-0x0b body bits 71..136
+//	request bits 1129..1194 -> 62-byte kind-0x12 body bits 61..126
+//	request bits 1129..1193 -> 62-byte kind-0x12 body bits 195..259
+//	request bits 1196..1259 -> 62-byte kind-0x12 body bits 260..323
+//
+// Each response range must still contain the captured request bits before it
+// is changed, which keeps this replay correction isolated from unrelated rows
+// with the same kind and length.
+func (s *captureReplaySession) rewriteCaptureReplaySelectedAccountMerged171Mirrors(id uint16, payload []byte) ([]byte, bool) {
+	if s == nil || id != 0x09 {
+		return payload, false
+	}
+	capturedBodyWithTrailer, capturedOK := capturedSelectedAccountRequestBody(s.selectedAccountCapturedMerged171Request)
+	liveBodyWithTrailer, liveOK := capturedSelectedAccountRequestBody(s.selectedAccountLiveMerged171Request)
+	if !capturedOK || !liveOK || len(capturedBodyWithTrailer) < 171 || len(liveBodyWithTrailer) < 171 {
+		return payload, false
+	}
+	capturedBody := capturedBodyWithTrailer[:171]
+	liveBody := liveBodyWithTrailer[:171]
+	responseKind, bodyStart, bodyEnd, ok := capturedSelectedAccountResponseBodyRange(payload)
+	if !ok {
+		return payload, false
+	}
+	responseBody := payload[bodyStart:bodyEnd]
+	type bitMirror struct {
+		requestBit  int
+		responseBit int
+		bitCount    int
+	}
+	var mirrors []bitMirror
+	switch {
+	case responseKind == 0x0b && len(responseBody) == 26:
+		mirrors = []bitMirror{{requestBit: 1129, responseBit: 71, bitCount: 66}}
+	case responseKind == 0x12 && len(responseBody) == 62:
+		mirrors = []bitMirror{
+			{requestBit: 1129, responseBit: 61, bitCount: 66},
+			{requestBit: 1129, responseBit: 195, bitCount: 65},
+			{requestBit: 1196, responseBit: 260, bitCount: 64},
+		}
+	default:
+		return payload, false
+	}
+	for _, mirror := range mirrors {
+		if !bitRangesEqualAt(responseBody, mirror.responseBit, capturedBody, mirror.requestBit, mirror.bitCount) {
+			return payload, false
+		}
+	}
+	out := append([]byte(nil), payload...)
+	outBody := out[bodyStart:bodyEnd]
+	rewritten := false
+	for _, mirror := range mirrors {
+		if copyBitRange(outBody, mirror.responseBit, liveBody, mirror.requestBit, mirror.bitCount) {
+			rewritten = true
+		}
+	}
+	if !rewritten {
+		return payload, false
+	}
+	return out, true
+}
+
+func bitRangesEqualAt(left []byte, leftBit int, right []byte, rightBit, bitCount int) bool {
+	if leftBit < 0 || rightBit < 0 || bitCount < 0 ||
+		leftBit+bitCount > len(left)*8 || rightBit+bitCount > len(right)*8 {
+		return false
+	}
+	for bit := 0; bit < bitCount; bit++ {
+		if bitAt(left, leftBit+bit) != bitAt(right, rightBit+bit) {
+			return false
+		}
+	}
+	return true
+}
+
+func copyBitRange(dst []byte, dstBit int, src []byte, srcBit, bitCount int) bool {
+	if dstBit < 0 || srcBit < 0 || bitCount < 0 ||
+		dstBit+bitCount > len(dst)*8 || srcBit+bitCount > len(src)*8 {
+		return false
+	}
+	changed := false
+	for bit := 0; bit < bitCount; bit++ {
+		value := bitAt(src, srcBit+bit)
+		if bitAt(dst, dstBit+bit) != value {
+			changed = true
+		}
+		setBit(dst, dstBit+bit, value)
+	}
+	return changed
 }
 
 func rewriteCaptureReplaySelectedAccountTokenPayload(id uint16, payload, capturedToken, liveToken []byte) ([]byte, bool) {

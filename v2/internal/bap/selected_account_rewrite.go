@@ -8,6 +8,8 @@ import (
 
 const selectedAccountPeerRecordLen = 60
 
+const venusIshtarActivityKey uint32 = 0x0385bdb2
+
 var selectedAccountPeerNATMask = []byte{
 	0x00, 0xff, 0x00, 0xff, 0x00, 0x00,
 	0x00, 0xff, 0x00, 0xff, 0x00, 0x00,
@@ -52,6 +54,44 @@ func rewriteVenusEyeAuthority23ActivityKey(responses []SelectedAccountResponse) 
 		if replaceAllEqualLength(body, venusEyeAuthorityActivityKey, venusIshtarAuthorityActivityKey) {
 			out[i].Body = body
 			rewritten = true
+		}
+	}
+	return out, rewritten
+}
+
+// rewriteSelectedAccountActivityKey projects a 32-bit investment activity key
+// wherever it is packed in a selected-account membership bitstream. The same
+// Ishtar key is observed at bit offset 1 in ordinary membership rows and at a
+// byte boundary in the later authority rows, so matching a fixed five-byte
+// window is not sufficient.
+func rewriteSelectedAccountActivityKey(responses []SelectedAccountResponse, from, to uint32) ([]SelectedAccountResponse, int) {
+	if from == to {
+		return responses, 0
+	}
+	var fromBytes [4]byte
+	var toBytes [4]byte
+	binary.BigEndian.PutUint32(fromBytes[:], from)
+	binary.BigEndian.PutUint32(toBytes[:], to)
+
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := 0
+	for i := range out {
+		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) < len(fromBytes) {
+			continue
+		}
+		body := append([]byte(nil), out[i].Body...)
+		bodyRewritten := false
+		for startBit := 0; startBit+32 <= len(body)*8; startBit++ {
+			if !bitRangeEqual(body, startBit, fromBytes[:], 32) {
+				continue
+			}
+			writeBits(body, startBit, toBytes[:], 32)
+			rewritten++
+			bodyRewritten = true
+			startBit += 31
+		}
+		if bodyRewritten {
+			out[i].Body = body
 		}
 	}
 	return out, rewritten
@@ -149,12 +189,11 @@ func rewriteSelectedAccountResponsePeerRecords(response SelectedAccountResponse,
 	return response, true
 }
 
-// rewriteSelectedAccountResponsePeerRecordEndpoints keeps the captured peer's
-// session/security identity but routes both advertised socket addresses to the
-// live client's endpoints. Peer-reservation rows describe a peer the client is
-// about to contact, unlike ordinary membership rows that mirror the client's
-// own complete transport identity.
-func rewriteSelectedAccountResponsePeerRecordEndpoints(response SelectedAccountResponse, liveRecord []byte) (SelectedAccountResponse, bool) {
+// rewriteSelectedAccountResponsePeerRecordExact is reserved for peer-prep
+// rows which echo the complete record previously published by the client.
+// Ordinary membership rows own bytes 32:44 and must continue using the
+// partial transport projection above.
+func rewriteSelectedAccountResponsePeerRecordExact(response SelectedAccountResponse, liveRecord []byte) (SelectedAccountResponse, bool) {
 	if len(liveRecord) != selectedAccountPeerRecordLen {
 		return response, false
 	}
@@ -164,8 +203,7 @@ func rewriteSelectedAccountResponsePeerRecordEndpoints(response SelectedAccountR
 	}
 	response.Body = append([]byte(nil), response.Body...)
 	for _, span := range spans {
-		writeBits(response.Body, span.startBit+8*8, liveRecord[8:14], 6*8)
-		writeBits(response.Body, span.startBit+26*8, liveRecord[26:32], 6*8)
+		writeBits(response.Body, span.startBit, liveRecord, selectedAccountPeerRecordLen*8)
 	}
 	return response, true
 }

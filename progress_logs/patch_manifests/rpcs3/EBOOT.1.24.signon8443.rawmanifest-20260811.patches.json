@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-08-11T17:47:22.609321+00:00",
+  "purpose": "destiny-1.24-local-bootstrap",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.rawmanifest.elf",
+  "source_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "output_sha256": "0fc5445e090c0ff5f82b69b1dd5ea4da3448e3072e79482ea032709b60bb95fc",
+  "patches": [
+    {
+      "name": "content manifest signature flag",
+      "va": "0x18dca64",
+      "file_offset": "0x18cca64",
+      "old": "01",
+      "new": "00",
+      "summary": "accept raw local content manifest schema without signed retail envelope in Destiny 1.24",
+      "status": "applied"
+    },
+    {
+      "name": "SignOn HTTPS URL format port",
+      "va": "0x12e6328",
+      "file_offset": "0x12d6328",
+      "old": "68747470733a2f2f77777725642e25733a38343433257300",
+      "new": "68747470733a2f2f77777725642e25733a38343433257300",
+      "summary": "route 1.24 SignOn HTTPS traffic to the local unprivileged port",
+      "status": "already"
+    },
+    {
+      "name": "SignOn HTTPS path format leading slash",
+      "va": "0x12e6340",
+      "file_offset": "0x12d6340",
+      "old": "2f5369676e4f6e3f706c6174666f726d3d2573266275696c643d257300000000",
+      "new": "2f5369676e4f6e3f706c6174666f726d3d2573266275696c643d257300000000",
+      "summary": "keep SignOn request path absolute after moving '/' out of the URL format",
+      "status": "already"
+    }
+  ]
+}

@@ -2,8 +2,10 @@ package bap
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -53,6 +55,18 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
+		if name == DirectorFixtureMoonDarkBeyondSubtype4 {
+			if def.source != moonDarkBeyondFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, moonDarkBeyondFixtureSource)
+			}
+			continue
+		}
+		if name == DirectorFixtureMarsExclusionZoneSubtype4 {
+			if def.source != marsExclusionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, marsExclusionFixtureSource)
+			}
+			continue
+		}
 		if name == DirectorFixtureWorldMissionSubtype4 || name == DirectorFixtureVenusPeerReservationStatus {
 			if def.source != venusMissionFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, venusMissionFixtureSource)
@@ -79,6 +93,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		if strings.HasPrefix(name, "moon-worldsgrave-") {
 			if def.sourcePath != moonWorldsGraveInventoryFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, moonWorldsGraveInventoryFixtureSource)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "mars-exclusion-zone-") {
+			if def.sourcePath != marsExclusionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, marsExclusionFixtureSource)
 			}
 			continue
 		}
@@ -990,7 +1010,29 @@ func TestVenusWorldMembershipProjectsLiveClientPeerRecord(t *testing.T) {
 	}
 }
 
-func TestVenusPeerReservationProjectsOnlyLiveEndpoints(t *testing.T) {
+func TestVenusPeerReservationEchoesCapturedClientPeerRecord(t *testing.T) {
+	auth, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldAuthUpdate1)
+	if err != nil || !ok {
+		t.Fatalf("load Venus world authoritative update: ok=%v err=%v", ok, err)
+	}
+	capturedClient, ok := selectedAccountPeerRecord(auth.CapturedRequestPayload)
+	if !ok {
+		t.Fatal("captured Venus world authoritative update has no unique peer record")
+	}
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionPeerPrep)
+	if err != nil || !ok || len(fixture.Responses) == 0 {
+		t.Fatalf("load Venus peer reservation: ok=%v responses=%d err=%v", ok, len(fixture.Responses), err)
+	}
+	original, ok := selectedAccountPeerRecord(fixture.Responses[0].Body)
+	if !ok {
+		t.Fatal("captured Venus peer reservation has no unique peer record")
+	}
+	if !bytes.Equal(original, capturedClient) {
+		t.Fatalf("hardware peer-prep record does not echo prior client record:\npeer-prep %x\nclient    %x", original, capturedClient)
+	}
+}
+
+func TestVenusPeerReservationProjectsCompleteLiveClientRecord(t *testing.T) {
 	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionPeerPrep)
 	if err != nil || !ok || len(fixture.Responses) == 0 {
 		t.Fatalf("load Venus peer reservation: ok=%v responses=%d err=%v", ok, len(fixture.Responses), err)
@@ -1005,20 +1047,16 @@ func TestVenusPeerReservationProjectsOnlyLiveEndpoints(t *testing.T) {
 	copy(live[26:32], []byte{0x7f, 0x00, 0x00, 0x01, 0x04, 0x0c})
 	copy(live[44:60], []byte{0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f})
 
-	rewritten, changed := rewriteSelectedAccountResponsePeerRecordEndpoints(fixture.Responses[0], live)
+	rewritten, changed := rewriteSelectedAccountResponsePeerRecordExact(fixture.Responses[0], live)
 	if !changed {
-		t.Fatal("Venus peer-reservation endpoint projection did not find a peer record")
+		t.Fatal("Venus peer-reservation transport projection did not find a peer record")
 	}
 	got, ok := selectedAccountPeerRecord(rewritten.Body)
 	if !ok {
 		t.Fatal("rewritten Venus peer reservation has no unique peer record")
 	}
-	if !bytes.Equal(got[8:14], live[8:14]) || !bytes.Equal(got[26:32], live[26:32]) {
-		t.Fatalf("rewritten peer endpoints = private %x public %x", got[8:14], got[26:32])
-	}
-	if !bytes.Equal(got[0:8], original[0:8]) || !bytes.Equal(got[14:26], original[14:26]) ||
-		!bytes.Equal(got[32:60], original[32:60]) {
-		t.Fatal("peer-reservation endpoint projection changed captured identity/security fields")
+	if !bytes.Equal(got, live) {
+		t.Fatalf("rewritten peer record = %x, want complete live record %x", got, live)
 	}
 }
 
@@ -1207,6 +1245,43 @@ func TestVenusActivityPrepSelectedCharacterRewritesSessionClocks(t *testing.T) {
 	}
 	if gotSelected := uint32(readMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32)); gotSelected != clocks.SelectedTicks {
 		t.Fatalf("selected ticks = 0x%x, want 0x%x", gotSelected, clocks.SelectedTicks)
+	}
+}
+
+func TestVenusLateClockResourceRewritesSessionClocks(t *testing.T) {
+	resource, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionLatePeerStateOne)
+	if err != nil || !ok {
+		t.Fatalf("load Venus late clock resource: ok=%v err=%v", ok, err)
+	}
+	clocks := venusActivityPrepClocks{
+		Unix:          0x6a7a7abc,
+		GlobalTicks:   0x12345,
+		SelectedTicks: 0x6789,
+		RewriteTicks:  true,
+	}
+	got, rewritten := rewriteVenusLateClockResourcePayload(resource.Payload, clocks)
+	if !rewritten {
+		t.Fatal("expected late clock resource rewrite")
+	}
+	list, err := ParseResourceListPayload(got)
+	if err != nil {
+		t.Fatalf("parse rewritten late clock resource: %v", err)
+	}
+	child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+	if !ok {
+		t.Fatal("late selected-activity child missing")
+	}
+	if len(child.Body) != 20 {
+		t.Fatalf("late selected-activity body len = %d, want 20", len(child.Body))
+	}
+	if gotGlobal := binary.BigEndian.Uint32(child.Body[2:6]); gotGlobal != clocks.GlobalTicks {
+		t.Fatalf("late global ticks = 0x%x, want 0x%x", gotGlobal, clocks.GlobalTicks)
+	}
+	if gotSelected := binary.BigEndian.Uint32(child.Body[6:10]); gotSelected != clocks.SelectedTicks {
+		t.Fatalf("late selected ticks = 0x%x, want 0x%x", gotSelected, clocks.SelectedTicks)
+	}
+	if gotDoubleUnix := binary.BigEndian.Uint64(child.Body[10:18]); gotDoubleUnix != uint64(clocks.Unix)*2 {
+		t.Fatalf("late doubled Unix = 0x%x, want 0x%x", gotDoubleUnix, uint64(clocks.Unix)*2)
 	}
 }
 
@@ -3333,6 +3408,44 @@ func TestLoadWorldMissionDirectorActivityStatusFixture(t *testing.T) {
 	}
 }
 
+func TestLoadMoonDarkBeyondDirectorActivityStatusFixture(t *testing.T) {
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureMoonDarkBeyondSubtype4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Moon Dark Beyond director/activity subtype 4 fixture not loaded")
+	}
+	if fixture.SourcePath != moonDarkBeyondFixtureSource ||
+		fixture.FrameOrder != 246 ||
+		fixture.Subtype != DirectorActivitySubtypeDirectorSelection ||
+		len(fixture.Payload) != 190 {
+		t.Fatalf("Moon director/activity fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:7]); got != "00c808041095d1" {
+		t.Fatalf("Moon director/activity fixture head = %s", got)
+	}
+}
+
+func TestLoadMarsExclusionZoneDirectorActivityStatusFixture(t *testing.T) {
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureMarsExclusionZoneSubtype4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Mars Exclusion Zone director/activity subtype 4 fixture not loaded")
+	}
+	if fixture.SourcePath != marsExclusionFixtureSource ||
+		fixture.FrameOrder != 37912 ||
+		fixture.Subtype != DirectorActivitySubtypeDirectorSelection ||
+		len(fixture.Payload) != 191 {
+		t.Fatalf("Mars director/activity fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:7]); got != "00c8080410f9db" {
+		t.Fatalf("Mars director/activity fixture head = %s", got)
+	}
+}
+
 func TestLoadAndRewriteVenusPeerReservationDirectorActivityStatusFixture(t *testing.T) {
 	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureVenusPeerReservationStatus)
 	if err != nil {
@@ -3436,6 +3549,39 @@ func TestVenusPeerReservationStatusPreservesHostIdentityAndUsesWorldEndpoint(t *
 	}
 }
 
+func TestVenusPeerDialUsesLiveDirectorRecordOnce(t *testing.T) {
+	registry := NewRegistry()
+	var calls int
+	var gotRecord []byte
+	var gotName string
+	session := &Session{server: &Server{
+		Registry: registry,
+		VenusPeerDial: func(record []byte, peerName string) {
+			calls++
+			gotRecord = append([]byte(nil), record...)
+			gotName = peerName
+		},
+	}}
+	record := make([]byte, selectedAccountPeerRecordLen)
+	copy(record[:8], []byte{0xa5, 0x70, 0x0e, 0x16, 0xb9, 0x42, 0x8f, 0xe8})
+	copy(record[44:60], []byte{0x74, 0x34, 0x94, 0x28, 0x77, 0xf7, 0x40, 0xc7, 0xa5, 0x8e, 0x2f, 0x94, 0xc3, 0xc0, 0x5d, 0xa3})
+	session.noteDirectorPeerSetup(DirectorActivityRequest{
+		PeerRecord: record,
+		PeerName:   "RPCS3_7KCJ0UIUcU",
+	}, directorPeerHandleSeed)
+	session.notifyVenusPeerDial()
+	session.notifyVenusPeerDial()
+	if calls != 1 {
+		t.Fatalf("Venus peer dial calls = %d, want 1", calls)
+	}
+	if !bytes.Equal(gotRecord, record) {
+		t.Fatalf("Venus peer dial record = %x, want %x", gotRecord, record)
+	}
+	if gotName != "RPCS3_7KCJ0UIUcU" {
+		t.Fatalf("Venus peer dial name = %q", gotName)
+	}
+}
+
 func TestDirectorPeerSetupStatusHandleAllocatesAndEchoes(t *testing.T) {
 	session := &Session{server: &Server{Registry: NewRegistry()}}
 	first := session.directorPeerSetupStatusHandle(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerSetup})
@@ -3450,6 +3596,85 @@ func TestDirectorPeerSetupStatusHandleAllocatesAndEchoes(t *testing.T) {
 	})
 	if echoed != 0x02757555 {
 		t.Fatalf("echoed handle = %#x", echoed)
+	}
+}
+
+func TestVenusLatePreludeDeadlineClaimsSecondNonzeroPeerSetupOnce(t *testing.T) {
+	session := &Session{
+		server: &Server{
+			Registry:                          NewRegistry(),
+			VenusPeerReservationSequenceReady: true,
+		},
+		worldMissionSelected: true,
+	}
+	if session.claimVenusLatePreludeDeadline(DirectorActivityRequest{}) {
+		t.Fatal("peer setup without an identity armed the late prelude")
+	}
+	if session.claimVenusLatePreludeDeadline(DirectorActivityRequest{
+		PeerSetupIdentityState: make([]byte, 20),
+		PeerSetupPhase:         1,
+		PeerSetupPhasePresent:  true,
+	}) {
+		t.Fatal("zero peer identity armed the late prelude")
+	}
+	first := make([]byte, 20)
+	first[0] = 1
+	if session.claimVenusLatePreludeDeadline(DirectorActivityRequest{
+		PeerSetupIdentityState: first,
+		PeerSetupPhase:         0,
+		PeerSetupPhasePresent:  true,
+	}) {
+		t.Fatal("phase-zero peer setup armed the late prelude")
+	}
+	second := make([]byte, 20)
+	second[len(second)-1] = 1
+	secondReq := DirectorActivityRequest{
+		PeerSetupIdentityState: second,
+		PeerSetupPhase:         1,
+		PeerSetupPhasePresent:  true,
+	}
+	if !session.claimVenusLatePreludeDeadline(secondReq) {
+		t.Fatal("second nonzero peer setup did not arm the late prelude")
+	}
+	if session.claimVenusLatePreludeDeadline(secondReq) {
+		t.Fatal("late prelude deadline armed more than once")
+	}
+}
+
+func TestVenusZeroPeerSetupResponseHoldRequiresPostPreludeAllZeroPhaseOne(t *testing.T) {
+	registry := NewRegistry()
+	session := &Session{
+		server: &Server{
+			Registry:                          registry,
+			VenusPeerReservationSequenceReady: true,
+		},
+		worldMissionSelected: true,
+	}
+	zero := DirectorActivityRequest{
+		Subtype:                DirectorActivitySubtypePeerSetup,
+		PeerSetupIdentityState: make([]byte, 20),
+		PeerSetupPhase:         1,
+		PeerSetupPhasePresent:  true,
+	}
+	if session.shouldHoldVenusMissionZeroPeerSetupResponse(zero) {
+		t.Fatal("pre-prelude zero setup enabled the response hold")
+	}
+	if !registry.consumeWorldMissionLatePrelude() {
+		t.Fatal("failed to mark the late prelude sent")
+	}
+	if !session.shouldHoldVenusMissionZeroPeerSetupResponse(zero) {
+		t.Fatal("post-prelude zero setup did not enable the response hold")
+	}
+	nonzero := zero
+	nonzero.PeerSetupIdentityState = append([]byte(nil), zero.PeerSetupIdentityState...)
+	nonzero.PeerSetupIdentityState[0] = 1
+	if session.shouldHoldVenusMissionZeroPeerSetupResponse(nonzero) {
+		t.Fatal("nonzero setup enabled the response hold")
+	}
+	phaseZero := zero
+	phaseZero.PeerSetupPhase = 0
+	if session.shouldHoldVenusMissionZeroPeerSetupResponse(phaseZero) {
+		t.Fatal("phase-zero setup enabled the response hold")
 	}
 }
 
@@ -3489,24 +3714,35 @@ func TestLoadActivityStateFixture(t *testing.T) {
 	}
 }
 
-func TestVenusMissionLatePreludeReleaseMatchesExactWorldSensor(t *testing.T) {
-	registry := NewRegistry()
-	session := &Session{
-		server:                        &Server{Registry: registry},
-		worldMissionSecondaryActivity: true,
-	}
-	req := SelectedAccountRequest{
-		Kind: SAKind06,
-		Body: append([]byte{
-			0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60,
-		}, make([]byte, 32)...),
-		Trailer: [4]byte{0x00, 0x00, 0x00, 0x20},
-	}
-	if !session.shouldReleaseVenusMissionLatePrelude(req) {
-		t.Fatal("late Venus world sensor did not release the prelude")
-	}
-	if session.shouldReleaseVenusMissionLatePrelude(req) {
-		t.Fatal("late Venus world sensor released the prelude twice")
+func TestVenusMissionLatePreludeReleaseMatchesObservedWorldSensors(t *testing.T) {
+	prefix := []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60}
+	for _, tc := range []struct {
+		name    string
+		bodyLen int
+		trailer [4]byte
+	}{
+		{name: "compact", bodyLen: 43, trailer: [4]byte{0x00, 0x00, 0x00, 0x20}},
+		{name: "expanded", bodyLen: 56, trailer: [4]byte{0x00, 0x00, 0x00, 0x90}},
+		{name: "expanded-epoch-2", bodyLen: 57, trailer: [4]byte{0x00, 0x00, 0x02, 0x00}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			registry := NewRegistry()
+			session := &Session{
+				server:                        &Server{Registry: registry},
+				worldMissionSecondaryActivity: true,
+			}
+			req := SelectedAccountRequest{
+				Kind:    SAKind06,
+				Body:    append(append([]byte(nil), prefix...), make([]byte, tc.bodyLen-len(prefix))...),
+				Trailer: tc.trailer,
+			}
+			if !session.shouldReleaseVenusMissionLatePrelude(req) {
+				t.Fatal("late Venus world sensor did not release the prelude")
+			}
+			if session.shouldReleaseVenusMissionLatePrelude(req) {
+				t.Fatal("late Venus world sensor released the prelude twice")
+			}
+		})
 	}
 
 	wrongRegistry := NewRegistry()
@@ -3514,11 +3750,19 @@ func TestVenusMissionLatePreludeReleaseMatchesExactWorldSensor(t *testing.T) {
 		server:                        &Server{Registry: wrongRegistry},
 		worldMissionSecondaryActivity: true,
 	}
-	wrongReq := req
-	wrongReq.Body = append([]byte(nil), req.Body...)
+	wrongReq := SelectedAccountRequest{
+		Kind:    SAKind06,
+		Body:    append(append([]byte(nil), prefix...), make([]byte, 32)...),
+		Trailer: [4]byte{0x00, 0x00, 0x00, 0x20},
+	}
 	wrongReq.Body[5] = 0x3e
 	if wrongSession.shouldReleaseVenusMissionLatePrelude(wrongReq) {
-		t.Fatal("unrelated 43-byte world sensor released the prelude")
+		t.Fatal("unrelated world sensor released the prelude")
+	}
+	wrongReq.Body[5] = prefix[5]
+	wrongReq.Trailer = [4]byte{0x00, 0x00, 0x00, 0x90}
+	if wrongSession.shouldReleaseVenusMissionLatePrelude(wrongReq) {
+		t.Fatal("mismatched world sensor length/trailer released the prelude")
 	}
 }
 
@@ -3637,16 +3881,82 @@ func TestVenusMissionPeerPrepAndWorldStateFixturesAreAsymmetric(t *testing.T) {
 	assertKinds("world", world.Responses, 0x05, 0x0b, 0x01, 0x02)
 }
 
+func TestVenusMissionHeartbeatPeerPrepWaitRequiresWorldSecondary(t *testing.T) {
+	registry := NewRegistry()
+	server := &Server{Registry: registry}
+	primary := &Session{id: "activity-primary", role: "activity", server: server}
+	heartbeat := SelectedAccountRequest{Kind: SASendClientHeartbeat, Body: make([]byte, 1311)}
+	registry.register(primary)
+	if !primary.shouldUseVenusMissionHeartbeatPeerPrepFallback(heartbeat) {
+		t.Fatal("heartbeat fallback was disabled before the Director late prelude")
+	}
+	if primary.hasWorldMissionSecondaryActivity() {
+		t.Fatal("primary-only activity registry reported a world secondary")
+	}
+
+	host := &Session{id: "activity-host", role: "activity", server: server, worldMissionHostActivity: true}
+	registry.register(host)
+	if primary.hasWorldMissionSecondaryActivity() {
+		t.Fatal("mission-host activity incorrectly enabled the peer-prep wait")
+	}
+
+	world := &Session{id: "activity-world", role: "activity", server: server, worldMissionSecondaryActivity: true}
+	registry.register(world)
+	if !primary.hasWorldMissionSecondaryActivity() {
+		t.Fatal("registered world-secondary activity did not enable the peer-prep wait")
+	}
+	if !registry.consumeWorldMissionLatePrelude() {
+		t.Fatal("failed to mark the Director late prelude sent")
+	}
+	if primary.shouldUseVenusMissionHeartbeatPeerPrepFallback(heartbeat) {
+		t.Fatal("heartbeat fallback remained enabled after the Director late prelude")
+	}
+}
+
+func TestVenusMissionNativeAuthorityLazilyPublishesPeerPrep(t *testing.T) {
+	registry := NewRegistry()
+	server := &Server{Registry: registry, WorldEndpoint: "127.0.0.1:3074"}
+	primary := &Session{id: "activity-primary", role: "activity", server: server}
+	world := &Session{id: "activity-world", role: "activity", server: server, worldMissionSecondaryActivity: true}
+	registry.register(primary)
+	registry.register(world)
+
+	peerPrep, err := world.ensureVenusMissionPeerPrepForNativeAuthority(context.Background(), 6, 60)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if peerPrep == nil {
+		t.Fatal("native world authority did not prepare peer prep")
+	}
+	if peerPrep.primary != primary || peerPrep.world != world || len(peerPrep.primaryResponses) != 3 || len(peerPrep.worldResponses) != 4 {
+		t.Fatalf("prepared peer prep = %#v", peerPrep)
+	}
+	if primary.venusMissionPeerPrepSnapshot() != peerPrep || world.venusMissionPeerPrepSnapshot() != peerPrep {
+		t.Fatal("native authority did not publish one shared peer-prep burst")
+	}
+	if peerPrep.triggerOrdinal != 6 || peerPrep.triggerContext != 60 {
+		t.Fatalf("native trigger = ordinal %d context %d", peerPrep.triggerOrdinal, peerPrep.triggerContext)
+	}
+	got, err := primary.ensureVenusMissionPeerPrepForNativeAuthority(context.Background(), 12, 50)
+	if err != nil || got != peerPrep {
+		t.Fatalf("primary native authority observed peer prep = %#v, %v", got, err)
+	}
+}
+
 func TestVenusMissionPeerPrepCompletionLatchWaitsForPrimaryHead(t *testing.T) {
 	primary := &Session{}
-	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}}
+	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}, worldStateSeen: true}
 	primary.storeVenusMissionPeerPrep(burst)
+	if !burst.noteDirectorReservation(primary) {
+		t.Fatal("Director reservation did not arm peer-prep completion")
+	}
 
 	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != nil {
 		t.Fatal("peer-prep completion consumed the burst before the primary head")
 	}
 	burst.mu.Lock()
 	burst.primaryHeadSent = true
+	burst.primaryHeadCommitted = true
 	burst.mu.Unlock()
 	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != burst {
 		t.Fatal("peer-prep completion did not consume the burst after the primary head")
@@ -3656,17 +3966,93 @@ func TestVenusMissionPeerPrepCompletionLatchWaitsForPrimaryHead(t *testing.T) {
 	}
 }
 
-func TestVenusMissionPeerPrepDirectBatchSuppressesDirectorCompletion(t *testing.T) {
+func TestVenusMissionPeerPrepDirectHeadAllowsDirectorCompletion(t *testing.T) {
 	primary := &Session{}
-	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}}
+	burst := &venusMissionPeerPrepBurst{primary: primary, world: &Session{}, worldStateSeen: true}
 	primary.storeVenusMissionPeerPrep(burst)
+	if !burst.noteDirectorReservation(primary) {
+		t.Fatal("Director reservation did not arm peer-prep completion")
+	}
 	burst.mu.Lock()
 	burst.primaryHeadSent = true
+	burst.primaryHeadCommitted = true
 	burst.primaryBatchSent = true
 	burst.mu.Unlock()
 
-	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != nil {
-		t.Fatal("Director completion duplicated a directly dispatched peer-prep batch")
+	if got := primary.takeVenusMissionPeerPrepAfterHead(); got != burst {
+		t.Fatal("Director completion did not claim the tail after a directly dispatched head")
+	}
+}
+
+func TestVenusMissionWorldAuthorityClaimsPrimaryHead(t *testing.T) {
+	t.Parallel()
+
+	primaryResponses := []SelectedAccountResponse{{RowKind: 0x0b}, {RowKind: 0x01}, {RowKind: 0x02}}
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	burst := &venusMissionPeerPrepBurst{
+		primary:          primary,
+		world:            world,
+		primaryResponses: primaryResponses,
+	}
+	if _, ok := burst.claimNativePrimaryFromWorldAuthority(world); ok {
+		t.Fatal("world authority claimed the primary head before authority was observed")
+	}
+	if !burst.noteNativeWorldAuthority(world) {
+		t.Fatal("world authority was not recorded")
+	}
+	got, ok := burst.claimNativePrimaryFromWorldAuthority(world)
+	if !ok || !slices.EqualFunc(got, primaryResponses, func(a, b SelectedAccountResponse) bool { return a.RowKind == b.RowKind }) {
+		t.Fatalf("world-authority primary claim = %#v, %v", got, ok)
+	}
+	ready, _ := burst.completionReady()
+	if ready {
+		t.Fatal("primary head alone marked the paired completion ready")
+	}
+	if !burst.noteDirectorReservation(primary) {
+		t.Fatal("Director reservation was not recorded")
+	}
+	if !burst.markPrimaryHeadCommitted(primary) {
+		t.Fatal("primary head write was not committed")
+	}
+	burst.mu.Lock()
+	burst.worldStateSeen = true
+	burst.mu.Unlock()
+	ready, reservationAt := burst.completionReady()
+	if !ready || reservationAt.IsZero() {
+		t.Fatalf("paired completion readiness = %t at %v", ready, reservationAt)
+	}
+	if _, ok := burst.claimNativePrimaryFromWorldAuthority(world); ok {
+		t.Fatal("world authority claimed the primary head twice")
+	}
+}
+
+func TestVenusMissionPrimaryAuthorityOwnsPrimaryHead(t *testing.T) {
+	t.Parallel()
+
+	primaryResponses := []SelectedAccountResponse{{RowKind: 0x0b}, {RowKind: 0x01}, {RowKind: 0x02}}
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	burst := &venusMissionPeerPrepBurst{
+		primary:          primary,
+		world:            world,
+		primaryResponses: primaryResponses,
+	}
+	if !burst.noteNativeWorldAuthority(world) {
+		t.Fatal("world authority was not recorded")
+	}
+	if !burst.noteNativePrimaryAuthority(primary) {
+		t.Fatal("primary authority was not recorded")
+	}
+	if !burst.primaryAuthorityWasSeen() {
+		t.Fatal("primary authority was not visible to the world-side recovery")
+	}
+	if _, ok := burst.claimNativePrimaryFromWorldAuthority(world); ok {
+		t.Fatal("world authority stole the head after primary authority was observed")
+	}
+	got, ok := burst.claimNativeRole(primary)
+	if !ok || !slices.EqualFunc(got, primaryResponses, func(a, b SelectedAccountResponse) bool { return a.RowKind == b.RowKind }) {
+		t.Fatalf("primary-authority claim = %#v, %v", got, ok)
 	}
 }
 
@@ -3687,6 +4073,221 @@ func TestVenusMissionPeerPrepNativeSequenceClaimsBothLogicalBatches(t *testing.T
 	}
 	if burst.claimNativeSequence() {
 		t.Fatal("second native sequence claim = true, want false")
+	}
+}
+
+func TestVenusMissionLateKind12BarrierUsesSecondWorldRequest(t *testing.T) {
+	t.Parallel()
+
+	world := &Session{worldMissionSecondaryActivity: true}
+	world.noteVenusMissionLateKind12(SAIncident, 1)
+	if !world.venusMissionLateKind12At.IsZero() {
+		t.Fatal("first world kind-0x12 armed the late resource barrier")
+	}
+	world.noteVenusMissionLateKind12(SAIncident, 2)
+	want := world.venusMissionLateKind12At
+	if want.IsZero() {
+		t.Fatal("second world kind-0x12 did not arm the late resource barrier")
+	}
+	got, seen, err := world.waitForVenusMissionLateKind12(context.Background(), 10*time.Millisecond)
+	if err != nil {
+		t.Fatalf("wait for late kind-0x12: %v", err)
+	}
+	if !seen || !got.Equal(want) {
+		t.Fatalf("late kind-0x12 barrier = %v, %t; want %v, true", got, seen, want)
+	}
+}
+
+func TestVenusMissionNativeWorldStateRequestShapes(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		req  SelectedAccountRequest
+		want bool
+	}{
+		{
+			name: "hardware full state",
+			req:  SelectedAccountRequest{Kind: SAKind06, Body: make([]byte, 126)},
+			want: true,
+		},
+		{
+			name: "local compact state",
+			req:  SelectedAccountRequest{Kind: SAKind06, Body: make([]byte, 43)},
+			want: true,
+		},
+		{
+			name: "local expanded state",
+			req:  SelectedAccountRequest{Kind: SAKind06, Body: make([]byte, 85)},
+			want: true,
+		},
+		{
+			name: "wrong kind",
+			req:  SelectedAccountRequest{Kind: SAClientAuthoritativeDataUpdate, Body: make([]byte, 126)},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isVenusMissionNativeWorldStateRequest(tc.req); got != tc.want {
+				t.Fatalf("isVenusMissionNativeWorldStateRequest() = %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestVenusMissionPeerPrepNativeRoleClaimsFollowSocketOrder(t *testing.T) {
+	t.Parallel()
+
+	primaryResponses := []SelectedAccountResponse{{RowKind: 0x0b}, {RowKind: 0x01}}
+	worldResponses := []SelectedAccountResponse{{RowKind: 0x05}, {RowKind: 0x0b}}
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	burst := &venusMissionPeerPrepBurst{
+		primary:          primary,
+		world:            world,
+		primaryResponses: primaryResponses,
+		worldResponses:   worldResponses,
+	}
+
+	if !burst.noteNativeWorldAuthority(world) {
+		t.Fatal("world native authority did not arm its state response")
+	}
+	burst.mu.Lock()
+	primarySent, worldSeen, worldSent := burst.primaryBatchSent, burst.worldAuthoritySeen, burst.worldBatchSent
+	burst.mu.Unlock()
+	if primarySent || !worldSeen || worldSent {
+		t.Fatalf("world authority flags = primary:%t seen:%t sent:%t", primarySent, worldSeen, worldSent)
+	}
+	if burst.noteNativeWorldAuthority(world) {
+		t.Fatal("duplicate world native authority succeeded")
+	}
+
+	gotWorld, ok := burst.claimNativeWorldState(world)
+	if !ok || !slices.EqualFunc(gotWorld, worldResponses, func(a, b SelectedAccountResponse) bool { return a.RowKind == b.RowKind }) {
+		t.Fatalf("world state claim = %#v, %v", gotWorld, ok)
+	}
+	burst.mu.Lock()
+	primarySent, worldSent = burst.primaryBatchSent, burst.worldBatchSent
+	burst.mu.Unlock()
+	if primarySent || !worldSent {
+		t.Fatalf("world-first claim flags = primary:%t world:%t", primarySent, worldSent)
+	}
+	if _, ok := burst.claimNativeWorldState(world); ok {
+		t.Fatal("duplicate world state claim succeeded")
+	}
+
+	gotPrimary, ok := burst.claimNativeRole(primary)
+	if !ok || !slices.EqualFunc(gotPrimary, primaryResponses, func(a, b SelectedAccountResponse) bool { return a.RowKind == b.RowKind }) {
+		t.Fatalf("primary role claim = %#v, %v", gotPrimary, ok)
+	}
+	burst.mu.Lock()
+	primaryHead, primarySent, worldSent := burst.primaryHeadSent, burst.primaryBatchSent, burst.worldBatchSent
+	burst.mu.Unlock()
+	if !primaryHead || !primarySent || !worldSent {
+		t.Fatalf("completed role claims = head:%t primary:%t world:%t", primaryHead, primarySent, worldSent)
+	}
+}
+
+func TestVenusMissionPeerPrepNativeResponsePlanPreservesCaptureOrderWithinLocalDeadline(t *testing.T) {
+	t.Parallel()
+
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	primaryPlan, ok := venusMissionPeerPrepNativeResponsePlan(primary, primary, world, 3)
+	if !ok || len(primaryPlan) != 2 || primaryPlan[0] != (selectedAccountResponseBatchPlan{start: 0, end: 1, delayBefore: 137 * time.Millisecond}) || primaryPlan[1] != (selectedAccountResponseBatchPlan{start: 1, end: 3, delayBefore: 148 * time.Millisecond}) {
+		t.Fatalf("primary native response plan = %#v, %v", primaryPlan, ok)
+	}
+	worldPlan, ok := venusMissionPeerPrepNativeResponsePlan(world, primary, world, 4)
+	if !ok || len(worldPlan) != 1 || worldPlan[0] != (selectedAccountResponseBatchPlan{start: 0, end: 4}) {
+		t.Fatalf("world native response plan = %#v, %v", worldPlan, ok)
+	}
+	if _, ok := venusMissionPeerPrepNativeResponsePlan(primary, primary, world, 2); ok {
+		t.Fatal("malformed primary response count received a native plan")
+	}
+	if _, ok := venusMissionPeerPrepNativeResponsePlan(&Session{}, primary, world, 4); ok {
+		t.Fatal("unrelated session received a native response plan")
+	}
+}
+
+func TestVenusMissionPeerPrepNativePairedCommitCoordinatesRoles(t *testing.T) {
+	t.Parallel()
+
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	burst := &venusMissionPeerPrepBurst{primary: primary, world: world}
+	worldReady := make(chan error, 1)
+	go func() {
+		worldReady <- burst.waitForNativeWorldCommit(context.Background())
+	}()
+
+	select {
+	case err := <-worldReady:
+		t.Fatalf("primary wait completed before world commit armed: %v", err)
+	case <-time.After(10 * time.Millisecond):
+	}
+	if burst.armNativeWorldCommit(primary) {
+		t.Fatal("primary session armed the world commit")
+	}
+	if !burst.armNativeWorldCommit(world) {
+		t.Fatal("world session did not arm the paired commit")
+	}
+	select {
+	case err := <-worldReady:
+		if err != nil {
+			t.Fatalf("primary wait failed after world commit armed: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("primary wait did not complete after world commit armed")
+	}
+	if burst.armNativeWorldCommit(world) {
+		t.Fatal("world commit was armed twice")
+	}
+
+	pairedDone := make(chan error, 1)
+	go func() {
+		pairedDone <- burst.waitForNativePairedCommit(context.Background())
+	}()
+	select {
+	case err := <-pairedDone:
+		t.Fatalf("paired wait completed before commit: %v", err)
+	case <-time.After(10 * time.Millisecond):
+	}
+	wantErr := errors.New("paired write failed")
+	if !burst.finishNativePairedCommit(wantErr) {
+		t.Fatal("paired commit did not finish")
+	}
+	select {
+	case err := <-pairedDone:
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("paired wait error = %v, want %v", err, wantErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("paired wait did not complete")
+	}
+	if burst.finishNativePairedCommit(nil) {
+		t.Fatal("paired commit finished twice")
+	}
+}
+
+func TestVenusMissionPeerPrepFallbackPlanPreservesRolesAndCapturePacing(t *testing.T) {
+	t.Parallel()
+
+	primary := &Session{}
+	world := &Session{worldMissionSecondaryActivity: true}
+	primaryResponses := []SelectedAccountResponse{{RowKind: 0x0b}, {RowKind: 0x01}, {RowKind: 0x02}}
+	worldResponses := []SelectedAccountResponse{{RowKind: 0x05}, {RowKind: 0x0b}, {RowKind: 0x01}, {RowKind: 0x02}}
+	plan, ok := venusMissionPeerPrepFallbackResponsePlan(primary, world, primaryResponses, worldResponses)
+	if !ok || len(plan) != 3 {
+		t.Fatalf("fallback response plan = %#v, %v", plan, ok)
+	}
+	if plan[0].target != primary || len(plan[0].responses) != 1 || plan[0].responses[0].RowKind != 0x0b || plan[0].delayBefore != 137*time.Millisecond {
+		t.Fatalf("fallback primary head = %#v", plan[0])
+	}
+	if plan[1].target != primary || len(plan[1].responses) != 2 || plan[1].responses[0].RowKind != 0x01 || plan[1].responses[1].RowKind != 0x02 || plan[1].delayBefore != 297*time.Millisecond {
+		t.Fatalf("fallback primary tail = %#v", plan[1])
+	}
+	if plan[2].target != world || !slices.EqualFunc(plan[2].responses, worldResponses, func(a, b SelectedAccountResponse) bool { return a.RowKind == b.RowKind }) || plan[2].delayBefore != 11*time.Millisecond {
+		t.Fatalf("fallback world batch = %#v", plan[2])
+	}
+	if _, ok := venusMissionPeerPrepFallbackResponsePlan(primary, world, primaryResponses[:2], worldResponses); ok {
+		t.Fatal("malformed primary fallback responses received a plan")
 	}
 }
 
@@ -3734,6 +4335,41 @@ func TestVenusEyeWorldAuthority23UsesNativeIshtarMembership(t *testing.T) {
 	if bytes.Contains(responses[1].Body, venusEyeAuthorityActivityKey) ||
 		!bytes.Contains(responses[1].Body, venusIshtarAuthorityActivityKey) {
 		t.Fatal("composed authority membership has the wrong activity key")
+	}
+}
+
+func TestRewriteSelectedAccountActivityKeyAcrossPackedAlignments(t *testing.T) {
+	const patrolPlainsCOM01ActivityKey = uint32(0x07c2bdb2)
+	responses := []SelectedAccountResponse{
+		{
+			RowKind: SAReplicateMembership,
+			Body:    []byte{0xaa, 0x70, 0x81, 0xc2, 0xde, 0xd9, 0x40, 0x00},
+		},
+		{
+			RowKind: SAReplicateMembership,
+			Body:    []byte{0xac, 0x00, 0x03, 0x85, 0xbd, 0xb2, 0x80},
+		},
+		{
+			RowKind: SAKind06,
+			Body:    []byte{0x03, 0x85, 0xbd, 0xb2},
+		},
+	}
+
+	got, count := rewriteSelectedAccountActivityKey(responses, 0x0385bdb2, patrolPlainsCOM01ActivityKey)
+	if count != 2 {
+		t.Fatalf("rewritten activity keys = %d, want 2", count)
+	}
+	if want := []byte{0xaa, 0x70, 0x83, 0xe1, 0x5e, 0xd9, 0x40, 0x00}; !bytes.Equal(got[0].Body, want) {
+		t.Fatalf("bit-offset-1 activity key = %x, want %x", got[0].Body, want)
+	}
+	if want := []byte{0xac, 0x00, 0x07, 0xc2, 0xbd, 0xb2, 0x80}; !bytes.Equal(got[1].Body, want) {
+		t.Fatalf("byte-aligned activity key = %x, want %x", got[1].Body, want)
+	}
+	if !bytes.Equal(got[2].Body, responses[2].Body) {
+		t.Fatal("non-membership response was rewritten")
+	}
+	if bytes.Equal(got[0].Body, responses[0].Body) || bytes.Equal(got[1].Body, responses[1].Body) {
+		t.Fatal("input response bodies were mutated")
 	}
 }
 

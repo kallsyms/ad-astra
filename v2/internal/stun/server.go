@@ -18,6 +18,7 @@ import (
 	"math/bits"
 	"net"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -50,9 +51,40 @@ const (
 	demonwareSockAddrWireLen            = 6
 )
 
-// Captured from the retail Tower peer-probe exchange. The request echo fields
-// are patched in by demonwarePeerProbeResponse.
+// Captured peer-probe profiles. The request echo fields are patched in by
+// demonwarePeerProbeResponseWithSuffix. The Venus profile comes from the
+// successful peer that proceeds into bdDTLS at frames 21083/21095 of the
+// 20260728 hardware capture; using the unrelated Tower profile at that
+// boundary makes RPCS3 abandon probing and retry the Director reservation.
 var demonwarePeerProbeLongResponseSuffix = mustDecodeStaticHex("4b00000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db1000000008000001005ae390621082108421089c88592f958a7a65308a3b3ae0")
+var demonwareVenusPeerProbeLongResponseSuffix = mustDecodeStaticHex("4800000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db08000000005cf3946310821084210842fc4d3de97c527a0ba45183ee30")
+var demonwareVenusPeerIntroToken = mustDecodeStaticHex("a5951109bd5aff96ea90df3b129f")
+var demonwareVenusPeerIntroDelay = 631 * time.Millisecond
+var demonwareVenusPeerProbeTemplates = [][]byte{
+	mustDecodeStaticHex("28919ea71b00000000050000000000000001"),
+	mustDecodeStaticHex("287500bd1b00000000080000000000000000"),
+	mustDecodeStaticHex("281415c11b00000000090000000000000000"),
+	mustDecodeStaticHex("283526c51b000000000b00000000000000"),
+	mustDecodeStaticHex("28ad38c91b000000000d00000000000001"),
+}
+var demonwareVenusPeerProbeDelays = []time.Duration{
+	202 * time.Millisecond,
+	1400 * time.Millisecond,
+	267 * time.Millisecond,
+	267 * time.Millisecond,
+	267 * time.Millisecond,
+}
+var demonwareVenusBDDTLSInitiatorTag = mustDecodeStaticHex("cf4b")
+var demonwareVenusBDDTLSCookieEchoTransportTail = mustDecodeStaticHex("fc0fe61de35c02")
+var demonwareVenusBDDTLSInitialDataGap = 33 * time.Millisecond
+
+// These are live bdConnection initiator payloads recovered from the local
+// 2026-05-30 bdDTLS run. The same direction is used by the retail Venus peer:
+// it sends a 48-byte Init chunk and a 196-byte state packet immediately after
+// the CookieAck. Endpoint fields are projected from the live listener below.
+var demonwareVenusBDDTLSControlTemplate = mustDecodeStaticHex("c4002c0000000000000c45c0a801c4040c00ff00ff000000ff00ff00006b82630ad03700000000000003000000000000")
+var demonwareVenusBDDTLSStateTemplate = mustDecodeStaticHex("c90b28be720000c9530000c953b964e169ae64505b4826968097d1c93741c0a801c4040c00ff00ff000000ff00ff00006b82630ad0370000000000000300000000000000000000000000c9538036e00d6de486ad766a4a086a666be6e96869460aa92aac6aa0000000000000000000000000000000000000001fb21ce661003e9a0000000001d0137ffffe439ccc2007d340037ca0ebec0000000078000000000be87d0fa2db6d8400800005cf3946310821084210842fc4d3de97c527a0ba45183ee300")
+var demonwareVenusBDDTLSExtendedStateTemplate = mustDecodeStaticHex("c90b28be720000c9530000c953b964e169ae64505b4826968097d1c93741c0a801c4040c00ff00ff000000ff00ff00006b82630ad0370000000000000300000000000000000000000000c9538036e00d6de486ad766a4a086a666be6e96869460aa92aac6aa0000000000000000000000000000000000000001fb21ce661003e9a0000000001d0137ffffe439ccc2007d340037ca0ebec0000000078000000000be87d0fa2db6d8400800005cf3946310821084210842fc4d3de97c527a0ba45183ee3880058000000000000188b81500388081801fe01fe000001fe01fe0000d704c615a06e000000000000060000000000")
 
 var demonwareBDDTLSInitAckCookie = mustDecodeStaticHex("5efcdd918652d8009c639200fce4a03c")
 var demonwareBDDTLSServerTag = []byte{0x12, 0x25}
@@ -64,6 +96,7 @@ var demonwareBDDTLSServerPrivateScalar = mustDecodeStaticHex("1f1e1d1c1b1a191817
 var demonwareBDDTLSSecurityKeys = map[string][]byte{
 	"cb270b4d732282da": mustDecodeStaticHex("41f4a260cc5968903ed83ec371bcc00f"),
 	"71a4b7e787f071c3": mustDecodeStaticHex("7c0c03f997a52c701c4f887950639c08"),
+	"36e86051aba87a95": mustDecodeStaticHex("159f0c41c1246971b28f712b6049a586"),
 }
 
 func mustDecodeStaticHex(s string) []byte {
@@ -75,23 +108,38 @@ func mustDecodeStaticHex(s string) []byte {
 }
 
 type Server struct {
-	Addr string
-	Role string
+	Addr                  string
+	Role                  string
+	VenusPeerProbeProfile bool
+	VenusPeerSetups       <-chan VenusPeerSetup
 
+	bddtlsMu       sync.Mutex
 	bddtlsSessions map[string]*demonwareBDDTLSSession
 }
 
+// VenusPeerSetup is the live client transport advertised to the Director.
+// The successful retail Venus branch has another peer initiate traversal and
+// bdDTLS toward this record, so the world UDP listener consumes it directly.
+type VenusPeerSetup struct {
+	PeerRecord []byte
+	PeerName   string
+}
+
 type demonwareBDDTLSSession struct {
-	securityID []byte
-	clientTag  []byte
-	serverTag  []byte
-	privateKey []byte
-	publicKey  []byte
-	candidates []demonwareBDDTLSKeyCandidate
-	active     *demonwareBDDTLSKeyCandidate
-	sendSeq    uint32
-	initial    bool
-	opened     bool
+	securityID  []byte
+	securityKey []byte
+	clientTag   []byte
+	serverTag   []byte
+	privateKey  []byte
+	publicKey   []byte
+	candidates  []demonwareBDDTLSKeyCandidate
+	active      *demonwareBDDTLSKeyCandidate
+	sendSeq     uint32
+	initialData [][]byte
+	venusInit   bool
+	venusData   [][]byte
+	initial     bool
+	opened      bool
 }
 
 type demonwareBDDTLSKeyCandidate struct {
@@ -176,6 +224,9 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	if s.bddtlsSessions == nil {
 		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
 	}
+	if s.VenusPeerSetups != nil {
+		go s.serveVenusPeerSetups(ctx, conn)
+	}
 
 	buf := make([]byte, 1500)
 	for {
@@ -197,6 +248,121 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			)
 		}
 	}
+}
+
+func (s *Server) serveVenusPeerSetups(ctx context.Context, conn *net.UDPConn) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case setup, ok := <-s.VenusPeerSetups:
+			if !ok {
+				return
+			}
+			if err := s.dialVenusPeer(ctx, conn, setup); err != nil && ctx.Err() == nil {
+				slog.Warn("demonware Venus inbound peer dial failed",
+					"local", conn.LocalAddr().String(),
+					"peer_name", setup.PeerName,
+					"err", err,
+				)
+			}
+		}
+	}
+}
+
+func (s *Server) dialVenusPeer(ctx context.Context, conn *net.UDPConn, setup VenusPeerSetup) error {
+	if len(setup.PeerRecord) != 60 {
+		return fmt.Errorf("live peer record length %d, want 60", len(setup.PeerRecord))
+	}
+	local, ok := conn.LocalAddr().(*net.UDPAddr)
+	if !ok || local.IP.To4() == nil {
+		return fmt.Errorf("derive Venus peer target from %T", conn.LocalAddr())
+	}
+	remotePort := int(binary.LittleEndian.Uint16(setup.PeerRecord[12:14]))
+	if remotePort == 0 {
+		return fmt.Errorf("live peer record has zero private port")
+	}
+	remote := &net.UDPAddr{IP: append(net.IP(nil), local.IP...), Port: remotePort}
+	securityID := append([]byte(nil), setup.PeerRecord[:8]...)
+	securityKey := append([]byte(nil), setup.PeerRecord[44:60]...)
+	session := s.ensureBDDTLSSessionWithKey(remote, securityID, securityKey)
+	session.clientTag = append(session.clientTag[:0], demonwareVenusBDDTLSInitiatorTag...)
+	session.venusInit = true
+
+	// The successful hardware peer does not introduce itself until 631 ms
+	// after the Director publishes the client-facing reservation.  Sending the
+	// intro in the same scheduling turn as that BAP response is too early: the
+	// client will answer probes but has not installed the peer yet, so it drops
+	// both the intro and the later bdDTLS Init.
+	if err := waitForContext(ctx, demonwareVenusPeerIntroDelay); err != nil {
+		return err
+	}
+
+	endpoint := demonwareSockAddrForUDP(local)
+	intro := make([]byte, 0, 37)
+	intro = append(intro, demonwarePeerIntroRequestPacket, demonwareNATDiscoveryVersion, 0x00)
+	intro = append(intro, demonwareVenusPeerIntroToken...)
+	intro = append(intro, endpoint...)
+	intro = append(intro, endpoint...)
+	if _, err := conn.WriteToUDP(intro, remote); err != nil {
+		return err
+	}
+	slog.Info("demonware Venus inbound peer intro sent",
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"security_id", hex.EncodeToString(securityID),
+		"peer_name", setup.PeerName,
+		"hex", hex.EncodeToString(intro),
+	)
+
+	for i, template := range demonwareVenusPeerProbeTemplates {
+		if err := waitForContext(ctx, demonwareVenusPeerProbeDelays[i]); err != nil {
+			return err
+		}
+		probe := append([]byte(nil), template...)
+		copy(probe[13:17], securityID[:4])
+		if _, err := conn.WriteToUDP(probe, remote); err != nil {
+			return err
+		}
+		slog.Info("demonware Venus inbound peer probe sent",
+			"local", conn.LocalAddr().String(),
+			"remote", remote.String(),
+			"ordinal", i+1,
+			"hex", hex.EncodeToString(probe),
+		)
+	}
+	if err := waitForContext(ctx, 1469*time.Millisecond); err != nil {
+		return err
+	}
+	init := demonwareBDDTLSInitRequest(demonwareVenusBDDTLSInitiatorTag, securityID)
+	if _, err := conn.WriteToUDP(init, remote); err != nil {
+		return err
+	}
+	slog.Info("demonware Venus inbound bddtls init sent",
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"security_id", hex.EncodeToString(securityID),
+		"hex", hex.EncodeToString(init),
+	)
+	return nil
+}
+
+func waitForContext(ctx context.Context, delay time.Duration) error {
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
+func demonwareSockAddrForUDP(addr *net.UDPAddr) []byte {
+	out := make([]byte, demonwareSockAddrWireLen)
+	copy(out[:4], addr.IP.To4())
+	binary.LittleEndian.PutUint16(out[4:6], uint16(addr.Port))
+	return out
 }
 
 func (s *Server) listenerScheme() string {
@@ -231,10 +397,29 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return nil
 	}
 	if response, ok := demonwareSignonNATProbeResponse(packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		source := conn
+		closeSource := false
+		if packet[3] == 0x02 {
+			alternate, ok := alternateSignonNATSourceAddr(localUDPAddr(conn))
+			if !ok {
+				return fmt.Errorf("derive alternate signon NAT probe source from %s", conn.LocalAddr())
+			}
+			alternateSource, err := net.ListenUDP("udp4", alternate)
+			if err != nil {
+				return fmt.Errorf("open alternate signon NAT probe source %s: %w", alternate, err)
+			}
+			source = alternateSource
+			closeSource = true
+		}
+		if closeSource {
+			defer source.Close()
+		}
+
+		_, err := source.WriteToUDP(response, remote)
 		if err == nil {
 			slog.Info("demonware signon nat probe response",
 				"local", conn.LocalAddr().String(),
+				"source", source.LocalAddr().String(),
 				"remote", remote.String(),
 				"hex", hex.EncodeToString(response),
 			)
@@ -263,7 +448,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		}
 		return err
 	}
-	if response, ok := demonwarePeerProbeResponse(packet); ok {
+	if response, ok := s.demonwarePeerProbeResponse(packet); ok {
 		_, err := conn.WriteToUDP(response, remote)
 		if err == nil {
 			slog.Info("demonware peer probe response",
@@ -272,6 +457,12 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 				"hex", hex.EncodeToString(response),
 			)
 		}
+		return err
+	}
+	if handled, err := s.handleDemonwareBDDTLSInitAck(conn, remote, packet); handled {
+		return err
+	}
+	if handled, err := s.handleDemonwareBDDTLSCookieAck(conn, remote, packet); handled {
 		return err
 	}
 	if response, ok := s.demonwareBDDTLSInitAckResponse(remote, packet); ok {
@@ -398,7 +589,7 @@ func demonwareSignonNATProbeResponse(packet []byte) ([]byte, bool) {
 	}
 
 	switch packet[3] {
-	case 0x01:
+	case 0x01, 0x02:
 		return append(append([]byte(nil), packet...), []byte{
 			0x1d, 0x41, 0x95, 0xb6,
 			0xff, 0xdd, 0x76, 0xc3,
@@ -424,22 +615,193 @@ func demonwarePeerIntroResponse(packet []byte) ([]byte, bool) {
 }
 
 func demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
+	return demonwarePeerProbeResponseWithSuffix(packet, demonwarePeerProbeLongResponseSuffix)
+}
+
+func (s *Server) demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
+	suffix := demonwarePeerProbeLongResponseSuffix
+	if s != nil && s.VenusPeerProbeProfile {
+		suffix = demonwareVenusPeerProbeLongResponseSuffix
+	}
+	return demonwarePeerProbeResponseWithSuffix(packet, suffix)
+}
+
+func demonwarePeerProbeResponseWithSuffix(packet, longSuffix []byte) ([]byte, bool) {
 	if len(packet) != 18 || packet[0] != demonwarePeerProbeRequestPacket {
 		return nil, false
 	}
 
-	response := make([]byte, 0, 14+len(demonwarePeerProbeLongResponseSuffix))
+	response := make([]byte, 0, 14+len(longSuffix))
 	response = append(response, demonwarePeerProbeResponsePacket)
 	response = append(response, packet[9:13]...)
 	response = append(response, packet[1:5]...)
 	response = append(response, packet[5:9]...)
 	response = append(response, 0x01)
 	if packet[17] == 0x01 {
-		response = append(response, demonwarePeerProbeLongResponseSuffix...)
+		response = append(response, longSuffix...)
 	} else {
 		response = append(response, make([]byte, 13)...)
 	}
 	return response, true
+}
+
+func demonwareBDDTLSInitRequest(tag, securityID []byte) []byte {
+	if len(tag) != 2 || len(securityID) != 8 {
+		return nil
+	}
+	out := make([]byte, 0, 18)
+	out = append(out, demonwareBDDTLSInitPacket, demonwareNATDiscoveryVersion)
+	out = append(out, make([]byte, 6)...)
+	out = append(out, tag...)
+	out = append(out, securityID...)
+	return out
+}
+
+func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) (bool, error) {
+	if len(packet) != 52 || packet[0] != demonwareBDDTLSInitAckPacket || packet[1] != demonwareNATDiscoveryVersion {
+		return false, nil
+	}
+	securityID := packet[44:52]
+	session := s.findBDDTLSSessionForSecurityID(remote, securityID)
+	if session == nil {
+		return true, fmt.Errorf("bdDTLS init ack before Venus initiator session for %s", hex.EncodeToString(securityID))
+	}
+	if !bytes.Equal(packet[2:4], demonwareVenusBDDTLSInitiatorTag) {
+		return true, fmt.Errorf("bdDTLS init ack tag %x, want %x", packet[2:4], demonwareVenusBDDTLSInitiatorTag)
+	}
+	// The responder tag at 28:30 is the tag used by initiator-to-client data.
+	session.clientTag = append(session.clientTag[:0], packet[28:30]...)
+	echo := demonwareBDDTLSCookieEcho(packet, session.publicKey, localUDPAddr(conn))
+	if len(echo) == 0 {
+		return true, fmt.Errorf("build bdDTLS cookie echo")
+	}
+	if _, err := conn.WriteToUDP(echo, remote); err != nil {
+		return true, err
+	}
+	slog.Info("demonware Venus inbound bddtls cookie echo sent",
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"security_id", hex.EncodeToString(securityID),
+		"tag", hex.EncodeToString(session.clientTag),
+		"hex", hex.EncodeToString(echo),
+	)
+	return true, nil
+}
+
+func demonwareBDDTLSCookieEcho(initAck, publicKey []byte, local *net.UDPAddr) []byte {
+	if len(initAck) != 52 || len(publicKey) != 100 || local == nil || local.IP.To4() == nil {
+		return nil
+	}
+	securityID := initAck[44:52]
+	endpoint := demonwareSockAddrForUDP(local)
+	out := make([]byte, 0, 199)
+	out = append(out, demonwareBDDTLSCookieEchoPacket, demonwareNATDiscoveryVersion)
+	out = append(out, initAck[28:30]...)
+	out = append(out, make([]byte, 4)...)
+	out = append(out, initAck...)
+	out = append(out, endpoint...)
+	out = append(out, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0x00)
+	out = append(out, endpoint...)
+	out = append(out, demonwareVenusBDDTLSCookieEchoTransportTail...)
+	out = append(out, securityID...)
+	out = append(out, publicKey...)
+	return out
+}
+
+func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) (bool, error) {
+	if len(packet) != 116 || packet[0] != demonwareBDDTLSCookieAckPacket || packet[1] != demonwareNATDiscoveryVersion {
+		return false, nil
+	}
+	securityID := packet[108:116]
+	session := s.findBDDTLSSessionForSecurityID(remote, securityID)
+	if session == nil {
+		return true, fmt.Errorf("bdDTLS cookie ack before Venus initiator session for %s", hex.EncodeToString(securityID))
+	}
+	if len(session.candidates) == 0 {
+		if err := session.deriveCandidates(packet[8:108]); err != nil {
+			return true, err
+		}
+	}
+	if len(session.candidates) == 0 {
+		return true, fmt.Errorf("bdDTLS cookie ack produced no key candidate")
+	}
+	if session.active == nil {
+		active := session.candidates[0]
+		session.active = &active
+	}
+	if len(session.venusData) == 0 {
+		var err error
+		session.venusData, err = demonwareVenusBDDTLSPayloads(localUDPAddr(conn))
+		if err != nil {
+			return true, err
+		}
+	}
+	firstInitial := len(session.initialData) == 0
+	if firstInitial {
+		for _, plaintext := range session.venusData[:2] {
+			initialData, err := session.encryptData(plaintext)
+			if err != nil {
+				return true, err
+			}
+			session.initialData = append(session.initialData, initialData)
+		}
+	}
+	if !firstInitial {
+		slog.Info("demonware Venus duplicate bddtls cookie ack ignored",
+			"local", conn.LocalAddr().String(),
+			"remote", remote.String(),
+			"security_id", hex.EncodeToString(securityID),
+		)
+		return true, nil
+	}
+	for i, initialData := range session.initialData {
+		if _, err := conn.WriteToUDP(initialData, remote); err != nil {
+			return true, err
+		}
+		if i+1 < len(session.initialData) {
+			time.Sleep(demonwareVenusBDDTLSInitialDataGap)
+		}
+	}
+	initialPlaintexts := []string{hex.EncodeToString(session.venusData[0]), hex.EncodeToString(session.venusData[1])}
+	initialPackets := []string{hex.EncodeToString(session.initialData[0]), hex.EncodeToString(session.initialData[1])}
+	slog.Info("demonware Venus inbound bddtls cookie ack received",
+		"local", conn.LocalAddr().String(),
+		"remote", remote.String(),
+		"security_id", hex.EncodeToString(securityID),
+		"tag", hex.EncodeToString(packet[2:4]),
+		"candidate_count", len(session.candidates),
+		"active_candidate", session.active.name,
+		"initial_seqs", []uint32{
+			binary.LittleEndian.Uint32(session.initialData[0][4:8]),
+			binary.LittleEndian.Uint32(session.initialData[1][4:8]),
+		},
+		"initial_plaintext_hex", initialPlaintexts,
+		"initial_hex", initialPackets,
+	)
+	return true, nil
+}
+
+func demonwareVenusBDDTLSPayloads(local *net.UDPAddr) ([][]byte, error) {
+	if local == nil || local.IP.To4() == nil {
+		return nil, fmt.Errorf("build Venus bdDTLS payloads without IPv4 listener")
+	}
+	endpoint := demonwareSockAddrForUDP(local)
+	control := append([]byte(nil), demonwareVenusBDDTLSControlTemplate...)
+	state := append([]byte(nil), demonwareVenusBDDTLSStateTemplate...)
+	extended := append([]byte(nil), demonwareVenusBDDTLSExtendedStateTemplate...)
+	for _, target := range []struct {
+		payload []byte
+		offsets []int
+	}{
+		{payload: control, offsets: []int{11, 29}},
+		{payload: state, offsets: []int{30, 48}},
+		{payload: extended, offsets: []int{30, 48}},
+	} {
+		for _, offset := range target.offsets {
+			copy(target.payload[offset:offset+demonwareSockAddrWireLen], endpoint)
+		}
+	}
+	return [][]byte{control, state, extended}, nil
 }
 
 func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
@@ -508,32 +870,49 @@ func demonwareEchoResponse(packet []byte, requestType, responseType byte) ([]byt
 }
 
 func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+	return s.ensureBDDTLSSessionWithKey(remote, securityID, nil)
+}
+
+func (s *Server) ensureBDDTLSSessionWithKey(remote *net.UDPAddr, securityID, securityKey []byte) *demonwareBDDTLSSession {
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
 	if s.bddtlsSessions == nil {
 		s.bddtlsSessions = make(map[string]*demonwareBDDTLSSession)
 	}
 	key := remote.String() + "/" + hex.EncodeToString(securityID)
 	if session := s.bddtlsSessions[key]; session != nil {
+		if len(securityKey) == 16 {
+			session.securityKey = append(session.securityKey[:0], securityKey...)
+		}
 		return session
 	}
-	session := newBDDTLSSession(securityID)
+	session := newBDDTLSSessionWithKey(securityID, securityKey)
 	s.bddtlsSessions[key] = session
 	return session
 }
 
 func newBDDTLSSession(securityID []byte) *demonwareBDDTLSSession {
+	return newBDDTLSSessionWithKey(securityID, demonwareBDDTLSSecurityKeys[hex.EncodeToString(securityID)])
+}
+
+func newBDDTLSSessionWithKey(securityID, securityKey []byte) *demonwareBDDTLSSession {
 	curve := elliptic.P224()
 	privateKey := append([]byte(nil), demonwareBDDTLSServerPrivateScalar...)
 	x, y := curve.ScalarBaseMult(privateKey)
 	return &demonwareBDDTLSSession{
-		securityID: append([]byte(nil), securityID...),
-		serverTag:  append([]byte(nil), demonwareBDDTLSServerTag...),
-		privateKey: privateKey,
-		publicKey:  encodeBDDTLSP224PublicKey(x, y),
+		securityID:  append([]byte(nil), securityID...),
+		securityKey: append([]byte(nil), securityKey...),
+		serverTag:   append([]byte(nil), demonwareBDDTLSServerTag...),
+		privateKey:  privateKey,
+		publicKey:   encodeBDDTLSP224PublicKey(x, y),
 	}
 }
 
 func (s *demonwareBDDTLSSession) deriveCandidates(clientPublicKey []byte) error {
-	securityKey := demonwareBDDTLSSecurityKeys[hex.EncodeToString(s.securityID)]
+	securityKey := s.securityKey
+	if len(securityKey) != 16 {
+		securityKey = demonwareBDDTLSSecurityKeys[hex.EncodeToString(s.securityID)]
+	}
 	if len(securityKey) != 16 {
 		return fmt.Errorf("missing bdSecurityKey for %s", hex.EncodeToString(s.securityID))
 	}
@@ -546,6 +925,18 @@ func (s *demonwareBDDTLSSession) deriveCandidates(clientPublicKey []byte) error 
 	sharedSecrets := demonwareBDDTLSSharedSecretVariants(sharedX.Bytes())
 	base := make([]demonwareBDDTLSKeyCandidate, 0, 512)
 	fallback := make([]demonwareBDDTLSKeyCandidate, 0, 512)
+	shared28 := leftPadBytes(sharedX.Bytes(), 28)
+	cipherInput := demonwareObservedKeyHash(securityKey, shared28, []byte("cypherKeySuffix\x00"), "cipher")
+	hmacInput := demonwareObservedKeyHash(securityKey, shared28, []byte("SuffixForHMACKey\x00"), "hmac")
+	cipherDigest := tigerDigest(cipherInput, false)
+	hmacDigest := tigerDigest(hmacInput, false)
+	base = append(base, demonwareBDDTLSKeyCandidate{
+		name:      "shared28/nul-suffix/observed-overwrite/tiger/tiger/hmac-murmur-beblocks-letail-beout",
+		cipherKey: append([]byte(nil), cipherDigest[:aes.BlockSize]...),
+		hmacKey:   append([]byte(nil), hmacDigest...),
+		hmacKind:  demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut,
+		ivKind:    demonwareBDDTLSIVTigerSeqLETagBE,
+	})
 	for _, sharedSecret := range sharedSecrets {
 		for _, suffixes := range []struct {
 			name   string
@@ -658,7 +1049,12 @@ func demonwareBDDTLSKeyCandidates(name string, cipherKey, hmacKey []byte) []demo
 func demonwareObservedKeyHash(securityKey, sharedSecret, suffix []byte, phase string) []byte {
 	buf := make([]byte, 0x44)
 	copy(buf[0:16], securityKey)
-	copy(buf[16:], sharedSecret)
+	shared28 := leftPadBytes(sharedSecret, 28)
+	copy(buf[16:], shared28)
+	// The live client's packet MAC proves these overwrite semantics. Cipher
+	// derivation replaces only the suffix bytes and preserves the remaining
+	// shared-secret tail. HMAC derivation first clears 24 bytes, then copies the
+	// suffix, while preserving the final four shared-secret bytes.
 	if phase == "cipher" {
 		copy(buf[16:], suffix)
 		return buf
@@ -890,6 +1286,8 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 }
 
 func (s *Server) findBDDTLSSession(remote *net.UDPAddr) *demonwareBDDTLSSession {
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
 	prefix := remote.String() + "/"
 	for key, session := range s.bddtlsSessions {
 		if len(key) >= len(prefix) && key[:len(prefix)] == prefix {
@@ -897,6 +1295,12 @@ func (s *Server) findBDDTLSSession(remote *net.UDPAddr) *demonwareBDDTLSSession 
 		}
 	}
 	return nil
+}
+
+func (s *Server) findBDDTLSSessionForSecurityID(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
+	s.bddtlsMu.Lock()
+	defer s.bddtlsMu.Unlock()
+	return s.bddtlsSessions[remote.String()+"/"+hex.EncodeToString(securityID)]
 }
 
 func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBDDTLSKeyCandidate, error) {
@@ -919,6 +1323,25 @@ func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBD
 	var bestPlaintext []byte
 	var bestCandidate demonwareBDDTLSKeyCandidate
 	bestScore := 0
+	if s.active != nil {
+		for _, input := range demonwareBDDTLSHMACInputs(packet) {
+			if !bytes.Equal(packet[8:16], s.active.packetHMAC(input)) {
+				continue
+			}
+			block, err := aes.NewCipher(s.active.cipherKey)
+			if err != nil {
+				return nil, demonwareBDDTLSKeyCandidate{}, err
+			}
+			plainPadded := append([]byte(nil), ciphertext...)
+			iv := demonwareBDDTLSIV(block, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), s.active.ivKind)
+			cipher.NewCBCDecrypter(block, iv).CryptBlocks(plainPadded, plainPadded)
+			activePlaintext := plainPadded[:plaintextLen]
+			if demonwareBDDTLSCompactPacketScore(activePlaintext) > 0 {
+				return append([]byte(nil), activePlaintext...), *s.active, nil
+			}
+			break
+		}
+	}
 	for _, candidate := range s.candidates {
 		for _, input := range demonwareBDDTLSHMACInputs(packet) {
 			if !bytes.Equal(packet[8:16], candidate.packetHMAC(input)) {
@@ -981,6 +1404,9 @@ func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBD
 }
 
 func (s *demonwareBDDTLSSession) responsesForClientData(seq uint32, plaintext []byte) [][]byte {
+	if s.venusInit {
+		return s.responsesForVenusClientData(seq)
+	}
 	if !s.initial {
 		if seq < 2 {
 			return nil
@@ -999,6 +1425,22 @@ func (s *demonwareBDDTLSSession) responsesForClientData(seq uint32, plaintext []
 		}
 	}
 	return [][]byte{demonwareBDDTLSAckPayload(seq)}
+}
+
+func (s *demonwareBDDTLSSession) responsesForVenusClientData(seq uint32) [][]byte {
+	if len(s.venusData) != 3 {
+		return nil
+	}
+	if seq == 2 {
+		// The initiator repeats its 48-byte Init chunk after the responder's
+		// first two compact replies. This is the last locally recovered
+		// initiator payload that is close enough to retail to expose the Venus
+		// world and HUD. Retail sends a distinct 56-byte packet here; until its
+		// plaintext is recovered, do not create an artificial state loop from
+		// unrelated 196/242-byte local templates.
+		return [][]byte{s.venusData[0]}
+	}
+	return nil
 }
 
 func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
@@ -1638,6 +2080,24 @@ func alternateSourceAddr(primary *net.UDPAddr) *net.UDPAddr {
 		ip = net.IPv4(127, 0, 0, 1)
 	}
 	return &net.UDPAddr{IP: ip, Port: 0}
+}
+
+// alternateSignonNATSourceAddr models the second-address response used by
+// retail SignOn NAT probe 0x00010002. The July 28 hardware capture sends the
+// request to one server address and receives the response from the adjacent
+// address on the same UDP port. Restrict this derived address to loopback so a
+// local preservation server never tries to claim an unrelated LAN address.
+func alternateSignonNATSourceAddr(primary *net.UDPAddr) (*net.UDPAddr, bool) {
+	if primary == nil || primary.Port == 0 {
+		return nil, false
+	}
+	ip := primary.IP.To4()
+	if ip == nil || !ip.IsLoopback() || ip[3] == 0xff {
+		return nil, false
+	}
+	alternateIP := append(net.IP(nil), ip...)
+	alternateIP[3]++
+	return &net.UDPAddr{IP: alternateIP, Port: primary.Port}, true
 }
 
 func buildDemonwareNATDiscoveryResponse(mapped, server *net.UDPAddr) []byte {

@@ -1047,6 +1047,63 @@ May 29 settings/economy/activity captures add these boundaries:
   the client eventually returns `baboon`. EBOOT function `0x002743fc` and its
   kind argument at `0x002745b0` confirm `0x0e` is an intentional
   `activity_client_send_message`, not a server-side label for socket closure.
+  The recovered native peer-prep path supersedes the old ordinal-only
+  frame-`14094` experiment: fresh RPCS3 emits the exact 13-byte kind-`0x15`
+  authority on both existing activity sockets. The paired world kind-`0x06`
+  body varies in live runs, so the world-authority latch plus the next
+  kind-`0x06` is the semantic trigger. With full live-token and exact 60-byte
+  peer-record projection, `resume169` successfully received the primary head,
+  primary `01/02` tail, and four-row world batch in role order. It nevertheless
+  sent primary `0x20`, heartbeat `0x25`, and peer-leave `0x0e` immediately
+  after the primary tail, before the world batch, then world `0x20/0x19` after
+  that batch. No fourth activity socket or world UDP followed; the UI returned
+  `porpoise`. This makes earlier peer/reservation state the next boundary, not
+  peer-prep response length, routing, token/peer projection, or captured
+  pacing. The 2026-08-10 continuation resolved that boundary: v2 now publishes
+  the live reservation to the UDP listener and initiates the retail Venus
+  intro/probe/bdDTLS flow. With NUL-suffix/Tiger-derived crypto, duplicate
+  CookieAck suppression, and a 33 ms initial-data gap, RPCS3 visibly entered
+  the Ishtar Collective world and rendered its HUD. The session remains
+  transient and returns `baboon`; the next boundary is no longer BAP. It is the
+  missing 56-byte third peer `bdConnection` plaintext and the later encrypted
+  replication stream. Evidence:
+  `captures/rpcs3/venus/20260810-ishtar-venus-world-hud.png` and
+  `progress_logs/2026-08-06-venus-mission-load-resume.md`.
+  A 2026-08-11 control established that a late membership field is writable,
+  but later visual and flow review withdrew its classification as a sufficient
+  destination selector. The captured Ishtar activity key `0x0385bdb2` occurs in
+  selected-account membership bitstreams both at bit offset 1 and on byte
+  boundaries. v2 now accepts `-activity-key` and projects a requested 32-bit
+  value across those rows. With target `0x07c2bdb2`
+  (`patrol_plains_com01`), five server rows carried the replacement; the
+  offset-1 packed window was `83e15ed940`. The client subsequently rendered the
+  same transient Venus flow: Director selection, launch resources, service
+  locator, socket/peer topology, package opens, and bdDTLS traffic all remained
+  Ishtar-native. Treat this field as membership metadata, not proof of arbitrary
+  content selection. Neither `patrol_plains_com01` nor `oasis` has been
+  independently selected on the wire. Evidence and correction:
+  `captures/rpcs3/venus/20260811-patrol-plains-com01-server-driven-world-hud.png`,
+  `progress_logs/2026-08-11-patrol-plains-oasis-server-driven.md`, and
+  `progress_logs/2026-08-14-moon-solo-replay-resume.md`.
+- The clean Moon/The Dark Beyond corpus is
+  `captures/ps3/traffic/20260616-172247`. Launch selection frame `245` carries
+  `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406`; response frame `246` uses state family
+  `465a24eb`. The launch has one activity connection (`conn=1`) and no
+  peer/world UDP. `captures/ps3/traffic/20260616-161919` independently shows
+  the same selector and TCP-only topology. Moon therefore shares the
+  world/story selection-state family with Venus but follows the solo/local
+  authority topology of Tower. Destination/content selection and instance-host
+  topology are separate protocol axes; do not route every non-Tower selector
+  through the Venus peer-reservation sequence. A live server-driven replay now
+  reaches the Moon fly-in without a destination EBOOT patch. Zeroing the
+  captured selected-account identity in replayed request spans removes a false
+  local `0x0c/0x0d` peer-reservation branch. Separately, publishing the four
+  main-BAP Moon activity-prep `0x7b` rows at the captured +3.1-second boundary
+  restores activity kind `0x30` and later `0x24/0x06/0x12/0x2f` transitions.
+  This is direct evidence that world initialization couples the Director
+  selector, authority identity, and cross-session resource timing. Evidence:
+  `captures/rpcs3/moon/20260814-dark-beyond-local-authority/` and
+  `progress_logs/2026-08-14-moon-solo-replay-resume.md`.
 - Cosmodrome gameplay shows server-driven acquisition/progression deltas:
   Khvostov pickup creates item row `60000019d4579372` and p4 summary updates
   without a client `0x0193` equip request. Treat that run as a later gameplay

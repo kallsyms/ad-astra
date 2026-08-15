@@ -956,6 +956,9 @@ type DirectorActivityRequest struct {
 	SelectionRaw           []byte
 	PeerSetupHandle        uint64
 	PeerSetupHandlePresent bool
+	PeerSetupIdentityState []byte
+	PeerSetupPhase         uint64
+	PeerSetupPhasePresent  bool
 	PeerRecord             []byte
 	PeerName               string
 	Fields                 []wire.Field
@@ -992,9 +995,54 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 	}
 	if out.Subtype == DirectorActivitySubtypePeerSetup {
 		out.PeerSetupHandle, out.PeerSetupHandlePresent = directorActivityPeerSetupHandle(fields)
+		out.PeerSetupIdentityState, out.PeerSetupPhase, out.PeerSetupPhasePresent = directorActivityPeerSetupState(fields)
 		out.PeerRecord, out.PeerName = directorActivityPeerIdentity(fields)
 	}
 	return out, nil
+}
+
+func directorActivityPeerSetupState(fields []wire.Field) ([]byte, uint64, bool) {
+	for _, field := range fields {
+		if field.Number != 8 || field.Type != wire.TypeBytes {
+			continue
+		}
+		envelope, err := wire.Parse(field.Bytes)
+		if err != nil {
+			continue
+		}
+		for _, envelopeField := range envelope {
+			if envelopeField.Number != 2 || envelopeField.Type != wire.TypeBytes {
+				continue
+			}
+			peer, err := wire.Parse(envelopeField.Bytes)
+			if err != nil {
+				continue
+			}
+			for _, peerField := range peer {
+				if peerField.Number != 1 || peerField.Type != wire.TypeBytes {
+					continue
+				}
+				state, err := wire.Parse(peerField.Bytes)
+				if err != nil {
+					continue
+				}
+				var identity []byte
+				var phase uint64
+				var phasePresent bool
+				for _, stateField := range state {
+					switch {
+					case stateField.Number == 4 && stateField.Type == wire.TypeBytes:
+						identity = append([]byte(nil), stateField.Bytes...)
+					case stateField.Number == 5 && stateField.Type == wire.TypeVarint:
+						phase = stateField.Value
+						phasePresent = true
+					}
+				}
+				return identity, phase, phasePresent
+			}
+		}
+	}
+	return nil, 0, false
 }
 
 func directorActivityPeerSetupHandle(fields []wire.Field) (uint64, bool) {

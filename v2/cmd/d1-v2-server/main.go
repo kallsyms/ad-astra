@@ -26,7 +26,7 @@ func main() {
 	fs.StringVar(&cfg.CertFile, "cert", "", "TLS certificate file")
 	fs.StringVar(&cfg.KeyFile, "key", "", "TLS private key file")
 	fs.StringVar(&cfg.BAPMainAddr, "bap-main", "127.0.0.1:10000", "main BAP TCP listen address")
-	fs.StringVar(&cfg.BAPActivityAddr, "bap-activity", "127.0.0.1:30001", "activity BAP TCP listen address")
+	fs.StringVar(&cfg.BAPActivityAddr, "bap-activity", "127.0.0.1:30001", "activity BAP TCP listen address; use external to advertise the default endpoint without binding it")
 	fs.StringVar(&cfg.STUNAddrs, "stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
 	fs.StringVar(&cfg.WorldUDPAddrs, "world-udp", "", "comma-separated world/activity UDP listen addresses")
 	fs.StringVar(&cfg.TraceDir, "trace-dir", ".d1/v2/traces", "directory for v2 BAP JSONL traces")
@@ -38,6 +38,7 @@ func main() {
 	fs.StringVar(&cfg.PackageDir, "package-dir", "", "Destiny package directory for manifest synthesis")
 	fs.BoolVar(&cfg.HTTPSCleartextOK, "https-accept-cleartext", false, "diagnostic: accept cleartext HTTP on HTTPS listener")
 	fs.BoolVar(&cfg.VenusPeerReservationSequence, "venus-peer-reservation-sequence", false, "experimental: enable the reconstructed Venus peer-reservation sequence")
+	fs.Uint64Var(&cfg.ActivityKeyOverride, "activity-key", 0, "experimental: replace the Ishtar selected-account activity key with this 32-bit value")
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		os.Exit(2)
 	}

@@ -1399,3 +1399,201 @@ continue to refresh `0x30`/kind `0x20`, rather than intentionally emitting
 kind `0x0e`. More ordinal-only, merely length-compatible, or native-171 replay
 is contradicted by the live controls. See
 `progress_logs/2026-07-31-venus-mission-load.md` for the run history.
+
+### Venus Native Peer-Prep Boundary (2026-08-06)
+
+The preserved peer-prep snapshot has now been validated through the native
+cross-activity authority boundary. Fresh RPCS3 runs do emit the exact hardware
+13-byte kind-`0x15` authority on both the primary and world activity sockets.
+The following world kind-`0x06` body is not fixed at hardware's 126 bytes;
+observed live siblings include 43, 57, 64, 85, and 112 bytes. The reliable
+phase discriminator is the world-authority latch plus the first following
+world kind-`0x06`, not request length or ordinal.
+
+With `-venus-peer-reservation-sequence`, v2 now publishes the role-correct
+hardware families on their matching sockets, rewrites the embedded world
+token, and echoes the complete live 60-byte peer record. A completion barrier
+can hold the world batch until the primary tail is written. The final
+`resume169-ordered-fast-tail` control successfully delivered primary
+`0b/1769`, then `01/342,02/5`, then world
+`05/47,0b/29,01/195,02/5` 12 ms later. This is a protocol advance over the
+snapshot, but not a Venus load.
+
+The local client sends primary kind `0x20`, heartbeat `0x25`, and peer-leave
+`0x0e` immediately after the primary tail, before the world batch arrives; it
+then sends world `0x20/0x19`. No fourth activity socket or world UDP opens and
+the UI returns `porpoise`. The successful local primary head differs from the
+hardware row only in the live outer token, embedded live world token, and
+non-equal bytes of the exact live peer record; the tail rows differ only by the
+live outer token. The remaining target is therefore earlier peer/reservation
+state that makes retail wait for the paired world commit and continue with
+`0x24/0x15`, not another response-timing, body-length, or raw-fixture mixture.
+See `progress_logs/2026-08-06-venus-mission-load-resume.md`.
+
+### Venus Transient World Load (2026-08-10)
+
+The experimental reservation path now crosses the previously missing peer
+boundary. After the role-ordered primary/world BAP commits, v2 publishes the
+live 60-byte peer record to the UDP listener, initiates the retail-shaped peer
+intro/probe sequence, completes the client-side bdDTLS handshake, derives the
+live AES/HMAC material from the projected `bdSecurityKey`, and sends the first
+two compact `bdConnection` payloads with hardware-relative pacing. The working
+crypto candidate is
+`shared28/nul-suffix/observed-overwrite/tiger/tiger/hmac-murmur-beblocks-letail-beout`
+with the Tiger sequence/tag IV. Duplicate CookieAck packets must not resend the
+initial data, and the 48- and 196-byte initial plaintexts need a roughly
+`33 ms` gap.
+
+Run `venus-mission-20260810-resume227-nul-paced` visibly entered the Ishtar
+Collective Venus world: the Guardian view, radar, reticle, ammo HUD, and the
+`Super Charged` tutorial rendered. The durable screenshot is
+`captures/rpcs3/venus/20260810-ishtar-venus-world-hud.png` (SHA-256
+`f6d812e7ff346346902867d4cfb41b10612419c2a3a1d1206a90031acdb0cd78`).
+This is the first demonstrated Venus world load in RPCS3, but it is not yet a
+stable or playable session: the activity connection closes and the client
+returns `baboon` after about 15 seconds.
+
+The next precise boundary is inside the encrypted `bdConnection` stream.
+Hardware sends peer plaintext lengths `48, 196`, receives client `12, 48`, then
+sends a distinct 56-byte sequence-3 payload. The current reproducer substitutes
+the recovered 48-byte control payload at sequence 3, which is sufficient to
+expose the world but produces only one more client control reply. A diagnostic
+run that followed this with the unrelated 242-byte local state payload kept
+authenticated traffic alive through client sequence 57, but still timed out
+and did not improve the visual result, so that artificial loop is not retained.
+Recover the hardware 56-byte plaintext and then model the subsequent compact
+acknowledgement/replication stream; do not resume raw BAP timing mixtures.
+
+### Activity-Key Projection Reassessment (2026-08-14)
+
+v2 can now replace the captured Ishtar activity key `0x0385bdb2` in outbound
+selected-account membership bitstreams with an experimental server-selected
+32-bit key via `-activity-key`. The projection scans at bit granularity because
+the key occurs at bit offset 1 in ordinary membership rows and at byte
+boundaries in later authority rows. It is applied after the live peer/token
+projections to both normal and direct sends; omitting the flag preserves the
+previous replay unchanged.
+
+The `-activity-key 0x07c2bdb2` run did put that value into five late membership
+rows, but it did not change the earlier Director selector, subtype-4 `0x2b`
+state, selected-character launch resources, service locator, activity-socket
+topology, peer reservation, or bdDTLS corpus. A later clean render let the user
+identify the transient scene as Venus. Runtime package opens were also the
+Ishtar/Venus package family. The prior conclusion that this proved arbitrary
+activity selection is therefore withdrawn: the rewritten field is
+activity/membership metadata, but it is not a sufficient content-destination
+selector by itself.
+
+The positive evidence from that run is narrower: selected-account membership
+state is server-projectable without an activity-selection client patch. It does
+not prove that `patrol_plains_com01`, scenario `0x80d00042`, or the `oasis`
+slice was selected. Exact arbitrary `activity + slice_set` control remains
+unproven and must change the launch selector/resource family coherently, not
+only the late membership key. Historical commands and the original mistaken
+interpretation remain in
+`progress_logs/2026-08-11-patrol-plains-oasis-server-driven.md`; the correction
+and Moon comparator are in
+`progress_logs/2026-08-14-moon-solo-replay-resume.md`.
+
+### Moon Solo-Authority Launch Comparator (2026-08-14)
+
+Use `captures/ps3/traffic/20260616-172247` as the clean Moon/The Dark Beyond
+launch corpus. Its launch window has one main BAP connection, one activity BAP
+connection (`conn=1`), and no peer/world UDP. The independent Moon launch in
+`captures/ps3/traffic/20260616-161919` has the same TCP-only topology. This is
+strong evidence that the captured console is the solo/local activity authority,
+not joining another console.
+
+The subtype-4 selector is
+`08a4e2dee90d10f4b3a6a406`; its first nested value differs from Tower and
+Venus, while its second nested value and response-state family match Venus:
+
+| Launch | selector field 1 | selector field 2 | `0x2b` state | topology |
+| --- | --- | --- | --- | --- |
+| Tower solo | `0xfbf5a0f90d` | `0xc8cb80f605` | `d3e69c9f` | one activity TCP, no peer UDP |
+| Moon/Dark Beyond | `0xa4e2dee90d` | `0xf4b3a6a406` | `465a24eb` | one activity TCP, no peer UDP |
+| Venus/Ishtar | `0xcbfc95d50c` | `0xf4b3a6a406` | `465a24eb` | primary + world + mission-host TCP and peer bdDTLS UDP |
+
+This separates two axes that the old generic `worldMissionSelected` flag
+collapsed: the subtype-4 selector/resource family chooses the activity content,
+while selected-account authority state and peer reservation choose the hosting
+topology. Moon is content-flow-adjacent to Venus but authority/topology-adjacent
+to solo Tower.
+
+v2 now recognizes the exact Moon selector, replies with Moon frame `246`, and
+projects the Moon service locator without enabling the Venus peer/world branch.
+The existing `moon_full_companions` resource projection supplies the captured
+pre/post-selection and four activity-prep resources. For bring-up,
+`-bap-activity external` leaves the default `127.0.0.1:30001` handoff advertised
+while a capture-replay listener owns that port and replays Moon `conn=1`. This
+hybrid is server-driven and uses the ordinary signed-manifest ELF.
+
+The live RPCS3 result is now positive. Director -> Moon -> The Dark Beyond
+opened exactly one local activity TCP connection, emitted no peer/world UDP,
+and rendered the Moon fly-in over cratered terrain. The durable proof and its
+decrypted live traces are under
+`captures/rpcs3/moon/20260814-dark-beyond-local-authority/`. No activity,
+selector, slice-set, or destination-force EBOOT patch was used.
+
+Two A/B results explain why the first hybrid replay diverged:
+
+- Default selected-account request-span rewriting copied the captured console
+  identity into the local request and caused RPCS3 to emit peer-reservation
+  kinds `0x0c/0x0d`, behaving like a joiner despite the capture's solo
+  topology. `request-spans-zero-identity` removed those requests and restored
+  the local-authority path through kind `0x24` membership acknowledgements.
+- With an external activity listener, v2 could not observe the activity-side
+  heartbeat that normally publishes Moon's four main-BAP activity-prep
+  resources. Scheduling their captured contexts `12..15` from the exact Moon
+  Director selection, at +3.1 seconds, restored the missing activity kind
+  `0x30`. The live main trace measured the rows at +3.216 seconds; a repeat
+  measured +3.128 seconds. The primary activity connection then progressed
+  through 67 selected-account requests, including `0x30`, `0x24`, `0x06`,
+  `0x12`, and `0x2f`, before the finite captured tail was exhausted.
+
+This demonstrates that Moon world initialization is coordinated across the
+main and activity BAP sessions. The selector chooses the content family, the
+selected-account identity/authority rows choose local versus peer hosting, and
+timed main-BAP resource publication advances the activity state machine. These
+are related pieces of one launch, not a wholly different Moon packet protocol
+and not a single destination struct. The replay still ends after its bounded
+capture and does not yet provide a stable gameplay session; that limitation is
+separate from proving the server-driven Moon destination load.
+
+### Mars Exclusion Zone Solo-Authority Load (2026-08-15)
+
+The Exclusion Zone corpus in `captures/ps3/traffic/20260730-222358` is another
+single-activity-TCP, local-authority launch. v2 now projects the exact Mars
+Director selector, progression catch-up, inventory, post-Director resources,
+five activity-prep resources, and the captured Mars service locator. An
+external capture replayer serves activity connection `20` with
+`request-spans-zero-identity`; no destination-selection EBOOT patch is used.
+
+Live RPCS3 reached the orange Meridian Bay terrain fly-in. The final missing
+transition was an activity scheduling variant: retail sends a no-response
+selected-account kind `0x30` after the initial 171-byte authority/host-state
+exchange, while this live run emitted an extra kind `0x0f` poll at that causal
+boundary. Enabling the existing `-bap-replay-selected-account-allow-0f-as-30`
+mapping restored the captured sequence and advanced the client from generic
+ship flight into Mars. The replay remains finite and returned `weasel` after
+the fly-in, so this proves the server-driven destination/world load but not a
+stable gameplay session.
+
+RPCS3 can also emit a compact 163-byte first authority announcement instead of
+the capture's 171-byte form. The forms differ by an optional eight-byte local
+endpoint record. The replay now maps only that exact compact request, when the
+next captured exchange is the 171-byte host-state boundary, onto the same
+large host-state response burst and advances the capture cursor normally. A
+separate late-171 handler covers the observed ordering where a live kind
+`0x30` precedes the 171-byte update. Both are server-side replay adaptations;
+the client binary remains the ordinary SignOn/signed-manifest compatibility
+ELF.
+
+Durable evidence is under
+`captures/rpcs3/mars/20260815-exclusion-zone-local-authority/`:
+
+- `exclusion-zone-launch-card.png` shows the exact Meridian Bay, Mars story
+  activity selected;
+- `mars-flyin.png` shows the ship over the rendered orange Mars terrain;
+- `main-bap.jsonl` and `activity-bap.jsonl` preserve the decrypted live
+  exchange.

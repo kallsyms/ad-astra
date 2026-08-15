@@ -18,6 +18,15 @@ def function_name(addr):
     return "%s @ %s" % (func.getName(), func.getEntryPoint())
 
 
+def operand_text(instr):
+    # Ghidra 12 removed the no-argument overload.  Join each operand so this
+    # script remains usable on projects created by older Ghidra releases too.
+    return ", ".join(
+        str(instr.getDefaultOperandRepresentationList(i))
+        for i in range(instr.getNumOperands())
+    )
+
+
 def dump_range(start, end):
     listing = currentProgram.getListing()
     print("range %s..%s" % (start, end))
@@ -38,7 +47,7 @@ def dump_range(start, end):
             for ref in refs_from[:8]:
                 parts.append("%s:%s" % (ref.getReferenceType(), ref.getToAddress()))
             ref_text = " refs_from=[%s]" % ", ".join(parts)
-        print("  %s  %-10s %-32s func=%s%s" % (addr, instr.getMnemonicString(), instr.getDefaultOperandRepresentationList(), func, ref_text))
+        print("  %s  %-10s %-32s func=%s%s" % (addr, instr.getMnemonicString(), operand_text(instr), func, ref_text))
         instr = instr.getNext()
         count += 1
 

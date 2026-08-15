@@ -281,8 +281,24 @@ a local server whose ECC private key we control.
 
 In the decoded BAP `0x2b` endpoint/security record, the likely `bdSecurityKey`
 is the final 16 bytes of the 60-byte record. This is inferred from repeated
-captures and still needs runtime confirmation against the client key-map insert
-path.
+captures. The 2026-08-10 local Venus initiator proves the interpretation in the
+tested path: using those 16 bytes with the live ECDH shared secret produces an
+authenticated bidirectional bdDTLS stream. The exact working derivation uses
+the client-observed 64-byte overwrite buffer, NUL-terminated suffix storage,
+Tiger key hashes, Demonware Murmur HMAC, and the Tiger sequence/tag IV. The
+first client responder plaintexts are stable compact messages:
+`c6000c0000000000000c4540` (12 bytes) and
+`cd0018cb270b4d732282da4134b404be8e49ba10` (20 bytes).
+
+For the Venus mission, the peer initiator sends 48- and 196-byte encrypted
+payloads about 33 ms apart after CookieAck and ignores a duplicate CookieAck.
+That reaches a visible RPCS3 Venus world/HUD. It is not yet persistent: the
+retail peer's next payload is a distinct 56-byte plaintext not present in the
+local recovered templates. Hardware then quickly advances into 6-byte ack and
+larger replication packets in both directions. Repeating the local 48/196/242
+templates can create authenticated traffic but is not a protocol model and
+still ends in `baboon`. Current visual evidence is
+`captures/rpcs3/venus/20260810-ishtar-venus-world-hud.png`.
 
 The retail PS3 capture `captures/ps3/traffic/20260601-195044` includes an
 apparent low- or no-peer Tower load around `19:54`. Unlike the earlier active

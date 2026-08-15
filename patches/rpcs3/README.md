@@ -18,6 +18,22 @@ program hard aborts that Destiny can hit while loading Tower content in the D1
 private-server replay environment. It lets invalid/unimplemented fragment
 program paths fail soft instead of pausing RPCS3.
 
+`d1-headless-vulkan-offscreen.patch` adds the marker-gated macOS offscreen
+Vulkan surface used when no desktop/window server is available. With exact
+marker `/tmp/d1-rpcs3-headless-vulkan-v2`, headless mode keeps Vulkan, creates a
+`VK_EXT_headless_surface`, supplies the minimal frame/video callbacks, and lets
+`tools/rpcs3ctl.py screenshot --native` save the current render to
+`D1_RPCS3_HEADLESS_SCREENSHOT`. Leave the marker absent for the normal RPCS3
+headless and GUI paths. Upstream `swapchain_macos.hpp` uses CRLF endings, so
+apply this patch with `git apply --ignore-space-change` if a default apply
+reports an end-of-line-only context mismatch.
+
+`d1-simulated-psn-ticket.patch` makes RPCS3's Simulated PSN mode usable by the
+Destiny SignOn path without an RPCN session. Friend/block queries return empty
+state, and ticket requests receive a parser-valid synthetic 180-byte NP ticket.
+It changes only `psn_fake`; RPCN and disconnected behavior retain their normal
+paths.
+
 `rsx-fragment-patch-manager.patch` adds a generic `RSX-FP-<ucode hash>` Patch
 Manager target. It applies enabled entries to an owned fragment-program copy
 before translation and reserves 64 bytes so a patch can append RSX

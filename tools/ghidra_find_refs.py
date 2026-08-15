@@ -16,12 +16,14 @@ def parse_address(text):
 
 def be32(addr):
     value = addr.getOffset() & 0xffffffff
-    return [
+    values = [
         (value >> 24) & 0xff,
         (value >> 16) & 0xff,
         (value >> 8) & 0xff,
         value & 0xff,
     ]
+    # PyGhidra/JPype 1.5 requires values in Java's signed byte range.
+    return [item if item < 0x80 else item - 0x100 for item in values]
 
 
 def function_name(addr):
@@ -47,7 +49,8 @@ def print_be32_hits(target):
     memory = currentProgram.getMemory()
     hit = memory.findBytes(currentProgram.getMinAddress(), pattern, None, True, monitor)
     count = 0
-    print("be32_hits %s pattern=%02x%02x%02x%02x" % tuple([target] + pattern))
+    unsigned_pattern = [item & 0xff for item in pattern]
+    print("be32_hits %s pattern=%02x%02x%02x%02x" % tuple([target] + unsigned_pattern))
     while hit is not None and count < 200:
         print("  %s func=%s" % (hit, function_name(hit)))
         count += 1

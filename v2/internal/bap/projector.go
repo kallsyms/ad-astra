@@ -12,92 +12,119 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
 	"github.com/kallsyms/d1-server/v2/internal/investment"
 )
 
 const (
-	defaultAccountParentKey                       = 0x4000000007bad13f
-	runtimeItemChildToken                         = BAP7BTokenRuntimeItem
-	accountSummaryChildToken                      = BAP7BTokenAccountContainer
-	selectedCharacterSummaryChildToken            = BAP7BTokenSelectedActivity
-	itemRowBodyLen                                = 155
-	itemKindBitOffset                             = 217
-	itemKindBitWidth                              = 16
-	itemReferenceKindBeforeKey                    = 17
-	DefaultCharacterInventoryFixtureName          = "tower-solo-gold-character-select-inventory"
-	defaultCharacterInventoryFixtureSource        = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	defaultCharacterInventoryFixtureFrame         = 152
-	BootstrapResourceFixtureName                  = "tower-solo-gold-bootstrap-resource"
-	bootstrapResourceFixtureSource                = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
-	bootstrapResourceFixtureFrame                 = 118
-	ResourceFixtureTowerSolo02BEFirst             = "tower-solo-gold-generated-0x02be-first-resource"
-	ResourceFixtureTowerSoloAckGateOne            = "tower-solo-gold-generated-ack-gate-resource-1"
-	ResourceFixtureTowerSoloAckGateTwo            = "tower-solo-gold-generated-ack-gate-resource-2"
-	ResourceFixtureTowerSolo02BEDeferredOne       = "tower-solo-gold-generated-0x02be-deferred-resource-1"
-	ResourceFixtureTowerSolo02BEDeferredTwo       = "tower-solo-gold-generated-0x02be-deferred-resource-2"
-	ResourceFixtureTowerSolo0068Director          = "tower-solo-gold-generated-0x0068-director-resource"
-	ResourceFixtureTowerSoloPostDirectorOne       = "tower-solo-gold-post-director-0x02be-resource-1"
-	ResourceFixtureTowerSoloPostDirectorTwo       = "tower-solo-gold-post-director-0x02be-resource-2"
-	ResourceFixtureTowerSoloActivityPrepOne       = "tower-solo-gold-activity-prep-resource-1"
-	ResourceFixtureTowerSoloActivityPrepTwo       = "tower-solo-gold-activity-prep-resource-2"
-	ResourceFixtureTowerSoloActivityPrepThree     = "tower-solo-gold-activity-prep-resource-3"
-	ResourceFixtureTowerSoloActivityPrepFour      = "tower-solo-gold-activity-prep-resource-4"
-	ResourceFixtureMoonUnlockedInventory          = "moon-unlocked-selected-character-inventory"
-	ResourceFixtureVenusMissionInventory          = "venus-20260728-selected-character-inventory"
-	ResourceFixtureVenusMission02BEFirst          = "venus-20260728-generated-0x02be-first-resource"
-	ResourceFixtureVenusMissionAckGateOne         = "venus-20260728-generated-ack-gate-resource-1"
-	ResourceFixtureVenusMissionAckGateTwo         = "venus-20260728-generated-ack-gate-resource-2"
-	ResourceFixtureVenusMission02BEDeferredOne    = "venus-20260728-generated-0x02be-deferred-resource-1"
-	ResourceFixtureVenusMission02BEDeferredTwo    = "venus-20260728-generated-0x02be-deferred-resource-2"
-	ResourceFixtureVenusMission0068Director       = "venus-20260728-generated-0x0068-director-resource"
-	ResourceFixtureVenusMissionPostDirectorOne    = "venus-20260728-post-director-resource-1"
-	ResourceFixtureVenusMissionPostDirectorTwo    = "venus-20260728-post-director-resource-2"
-	ResourceFixtureVenusMissionActivityPrepOne    = "venus-20260728-activity-prep-resource-1"
-	ResourceFixtureVenusMissionActivityPrepTwo    = "venus-20260728-activity-prep-resource-2"
-	ResourceFixtureVenusMissionActivityPrepThree  = "venus-20260728-activity-prep-resource-3"
-	ResourceFixtureVenusMissionActivityPrepFour   = "venus-20260728-activity-prep-resource-4"
-	ResourceFixtureVenusMissionLatePeerStateOne   = "venus-20260728-late-peer-state-resource-1"
-	ResourceFixtureVenusMissionLatePeerStateTwo   = "venus-20260728-late-peer-state-resource-2"
-	ResourceFixtureVenusMissionLatePeerStateThree = "venus-20260728-late-peer-state-resource-3"
-	ResourceFixtureMoonUnlockedAckGateOne         = "moon-unlocked-generated-ack-gate-resource-1"
-	ResourceFixtureMoonUnlockedAckGateTwo         = "moon-unlocked-generated-ack-gate-resource-2"
-	ResourceFixtureMoonUnlocked02BEDeferredOne    = "moon-unlocked-generated-0x02be-deferred-resource-1"
-	ResourceFixtureMoonUnlocked02BEDeferredTwo    = "moon-unlocked-generated-0x02be-deferred-resource-2"
-	ResourceFixtureMoonUnlocked0068Director       = "moon-unlocked-generated-0x0068-director-resource"
-	ResourceFixtureMoonUnlockedPre2ASelected      = "moon-unlocked-pre-0x2a-selected-resource"
-	ResourceFixtureMoonUnlockedPost2ACompact      = "moon-unlocked-post-0x2a-compact-resource"
-	ResourceFixtureMoonUnlockedPost2ASelected     = "moon-unlocked-post-0x2a-selected-resource"
-	ResourceFixtureMoonUnlockedActivityPrepOne    = "moon-unlocked-activity-prep-resource-1"
-	ResourceFixtureMoonUnlockedActivityPrepTwo    = "moon-unlocked-activity-prep-resource-2"
-	ResourceFixtureMoonUnlockedActivityPrepThree  = "moon-unlocked-activity-prep-resource-3"
-	ResourceFixtureMoonUnlockedActivityPrepFour   = "moon-unlocked-activity-prep-resource-4"
-	ResourceFixtureMoonWorldsGraveInventory       = "moon-worldsgrave-selected-character-inventory"
-	ResourceFixtureReefUnlockedInventory          = "reef-20260731-selected-character-inventory"
-	ResourceFixtureReefPreUnlockInventory         = "reef-20260730-pre-unlock-selected-character-inventory"
-	ResourceFixtureCreateInitialLoadout           = "create-warlock-0x01f5-initial-loadout"
-	ResourceFixtureCreate02BEFirst                = "create-warlock-0x02be-first-resource"
-	ResourceFixtureCreate0069                     = "create-warlock-0x0069-resource"
-	ResourceFixtureCreate0068                     = "create-warlock-0x0068-resource"
-	ResourceFixtureCreate02BESecond               = "create-warlock-0x02be-second-resource"
-	ResourceFixtureCreateAckGateOne               = "create-warlock-ack-gate-resource-1"
-	ResourceFixtureCreateAckGateTwo               = "create-warlock-ack-gate-resource-2"
-	fallbackCharacterInventoryFixtureName         = "hardware-20260609-character-select-inventory"
-	fallbackCharacterInventoryFixtureSource       = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
-	fallbackCharacterInventoryFixtureFrame        = 153
-	moonUnlockedInventoryFixtureSource            = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
-	moonUnlockedInventoryFixtureFrame             = 153
-	moonWorldsGraveInventoryFixtureSource         = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
-	moonWorldsGraveInventoryFixtureFrame          = 152
-	venusMissionInventoryFixtureSource            = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
-	venusMissionInventoryFixtureFrame             = 603
-	reefUnlockedInventoryFixtureSource            = "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
-	reefUnlockedInventoryFixtureFrame             = 152
-	reefPreUnlockInventoryFixtureSource           = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
-	reefPreUnlockInventoryFixtureFrame            = 10848
-	createCharacterFixtureSource                  = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
-	capturedCreateCharacterKey                    = 0x200000000ef38648
+	defaultAccountParentKey                        = 0x4000000007bad13f
+	runtimeItemChildToken                          = BAP7BTokenRuntimeItem
+	accountSummaryChildToken                       = BAP7BTokenAccountContainer
+	selectedCharacterSummaryChildToken             = BAP7BTokenSelectedActivity
+	itemRowBodyLen                                 = 155
+	itemKindBitOffset                              = 217
+	itemKindBitWidth                               = 16
+	itemReferenceKindBeforeKey                     = 17
+	DefaultCharacterInventoryFixtureName           = "tower-solo-gold-character-select-inventory"
+	defaultCharacterInventoryFixtureSource         = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	defaultCharacterInventoryFixtureFrame          = 152
+	BootstrapResourceFixtureName                   = "tower-solo-gold-bootstrap-resource"
+	bootstrapResourceFixtureSource                 = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	bootstrapResourceFixtureFrame                  = 118
+	ResourceFixtureVenusMissionBootstrap           = "venus-20260728-bootstrap-resource"
+	ResourceFixtureTowerSolo02BEFirst              = "tower-solo-gold-generated-0x02be-first-resource"
+	ResourceFixtureTowerSoloAckGateOne             = "tower-solo-gold-generated-ack-gate-resource-1"
+	ResourceFixtureTowerSoloAckGateTwo             = "tower-solo-gold-generated-ack-gate-resource-2"
+	ResourceFixtureTowerSolo02BEDeferredOne        = "tower-solo-gold-generated-0x02be-deferred-resource-1"
+	ResourceFixtureTowerSolo02BEDeferredTwo        = "tower-solo-gold-generated-0x02be-deferred-resource-2"
+	ResourceFixtureTowerSolo0068Director           = "tower-solo-gold-generated-0x0068-director-resource"
+	ResourceFixtureTowerSoloPostDirectorOne        = "tower-solo-gold-post-director-0x02be-resource-1"
+	ResourceFixtureTowerSoloPostDirectorTwo        = "tower-solo-gold-post-director-0x02be-resource-2"
+	ResourceFixtureTowerSoloActivityPrepOne        = "tower-solo-gold-activity-prep-resource-1"
+	ResourceFixtureTowerSoloActivityPrepTwo        = "tower-solo-gold-activity-prep-resource-2"
+	ResourceFixtureTowerSoloActivityPrepThree      = "tower-solo-gold-activity-prep-resource-3"
+	ResourceFixtureTowerSoloActivityPrepFour       = "tower-solo-gold-activity-prep-resource-4"
+	ResourceFixtureMoonUnlockedInventory           = "moon-unlocked-selected-character-inventory"
+	ResourceFixtureVenusMissionInventory           = "venus-20260728-selected-character-inventory"
+	ResourceFixtureVenusMission02BEFirst           = "venus-20260728-generated-0x02be-first-resource"
+	ResourceFixtureVenusMission02BESecond          = "venus-20260728-generated-0x02be-second-resource"
+	ResourceFixtureVenusMissionAckGateOne          = "venus-20260728-generated-ack-gate-resource-1"
+	ResourceFixtureVenusMissionAckGateTwo          = "venus-20260728-generated-ack-gate-resource-2"
+	ResourceFixtureVenusMission02BEDeferredOne     = "venus-20260728-generated-0x02be-deferred-resource-1"
+	ResourceFixtureVenusMission02BEDeferredTwo     = "venus-20260728-generated-0x02be-deferred-resource-2"
+	ResourceFixtureVenusMission0068Director        = "venus-20260728-generated-0x0068-director-resource"
+	ResourceFixtureVenusMissionSelectionPrelude    = "venus-20260728-selection-prelude-resource"
+	ResourceFixtureVenusMissionSelectionOne        = "venus-20260728-selection-resource-1"
+	ResourceFixtureVenusMissionSelectionTwo        = "venus-20260728-selection-resource-2"
+	ResourceFixtureVenusMissionSelectionThree      = "venus-20260728-selection-resource-3"
+	ResourceFixtureVenusMissionSelectionFour       = "venus-20260728-selection-resource-4"
+	ResourceFixtureVenusMissionSelectionFive       = "venus-20260728-selection-resource-5"
+	ResourceFixtureVenusMissionSelectionSix        = "venus-20260728-selection-resource-6"
+	ResourceFixtureVenusMissionPostDirectorOne     = "venus-20260728-post-director-resource-1"
+	ResourceFixtureVenusMissionPostDirectorTwo     = "venus-20260728-post-director-resource-2"
+	ResourceFixtureVenusMissionActivityPrepOne     = "venus-20260728-activity-prep-resource-1"
+	ResourceFixtureVenusMissionActivityPrepTwo     = "venus-20260728-activity-prep-resource-2"
+	ResourceFixtureVenusMissionActivityPrepThree   = "venus-20260728-activity-prep-resource-3"
+	ResourceFixtureVenusMissionActivityPrepFour    = "venus-20260728-activity-prep-resource-4"
+	ResourceFixtureVenusMissionPreLatePeerState    = "venus-20260728-pre-late-peer-state-resource"
+	ResourceFixtureVenusMissionLatePeerStateOne    = "venus-20260728-late-peer-state-resource-1"
+	ResourceFixtureVenusMissionLatePeerStateTwo    = "venus-20260728-late-peer-state-resource-2"
+	ResourceFixtureVenusMissionLatePeerStateThree  = "venus-20260728-late-peer-state-resource-3"
+	ResourceFixtureMoonUnlockedAckGateOne          = "moon-unlocked-generated-ack-gate-resource-1"
+	ResourceFixtureMoonUnlockedAckGateTwo          = "moon-unlocked-generated-ack-gate-resource-2"
+	ResourceFixtureMoonUnlocked02BEDeferredOne     = "moon-unlocked-generated-0x02be-deferred-resource-1"
+	ResourceFixtureMoonUnlocked02BEDeferredTwo     = "moon-unlocked-generated-0x02be-deferred-resource-2"
+	ResourceFixtureMoonUnlocked0068Director        = "moon-unlocked-generated-0x0068-director-resource"
+	ResourceFixtureMoonUnlockedPre2ASelected       = "moon-unlocked-pre-0x2a-selected-resource"
+	ResourceFixtureMoonUnlockedPost2ACompact       = "moon-unlocked-post-0x2a-compact-resource"
+	ResourceFixtureMoonUnlockedPost2ASelected      = "moon-unlocked-post-0x2a-selected-resource"
+	ResourceFixtureMoonUnlockedActivityPrepOne     = "moon-unlocked-activity-prep-resource-1"
+	ResourceFixtureMoonUnlockedActivityPrepTwo     = "moon-unlocked-activity-prep-resource-2"
+	ResourceFixtureMoonUnlockedActivityPrepThree   = "moon-unlocked-activity-prep-resource-3"
+	ResourceFixtureMoonUnlockedActivityPrepFour    = "moon-unlocked-activity-prep-resource-4"
+	ResourceFixtureMarsExclusionSelectionOne       = "mars-exclusion-zone-selection-resource-1"
+	ResourceFixtureMarsExclusionSelectionTwo       = "mars-exclusion-zone-selection-resource-2"
+	ResourceFixtureMarsExclusionSelectionThree     = "mars-exclusion-zone-selection-resource-3"
+	ResourceFixtureMarsExclusionSelectionFour      = "mars-exclusion-zone-selection-resource-4"
+	ResourceFixtureMarsExclusionSelectionFive      = "mars-exclusion-zone-selection-resource-5"
+	ResourceFixtureMarsExclusionSelectionSix       = "mars-exclusion-zone-selection-resource-6"
+	ResourceFixtureMarsExclusionSelectionSeven     = "mars-exclusion-zone-selection-resource-7"
+	ResourceFixtureMarsExclusionProgressionCatchup = "mars-exclusion-zone-progression-catchup"
+	ResourceFixtureMarsExclusionPostDirectorOne    = "mars-exclusion-zone-post-director-resource-1"
+	ResourceFixtureMarsExclusionPostDirectorTwo    = "mars-exclusion-zone-post-director-resource-2"
+	ResourceFixtureMarsExclusionActivityPrepZero   = "mars-exclusion-zone-activity-prep-resource-0"
+	ResourceFixtureMarsExclusionActivityPrepOne    = "mars-exclusion-zone-activity-prep-resource-1"
+	ResourceFixtureMarsExclusionActivityPrepTwo    = "mars-exclusion-zone-activity-prep-resource-2"
+	ResourceFixtureMarsExclusionActivityPrepThree  = "mars-exclusion-zone-activity-prep-resource-3"
+	ResourceFixtureMarsExclusionActivityPrepFour   = "mars-exclusion-zone-activity-prep-resource-4"
+	ResourceFixtureMarsExclusionInventory          = "mars-exclusion-zone-selected-character-inventory"
+	ResourceFixtureMoonWorldsGraveInventory        = "moon-worldsgrave-selected-character-inventory"
+	ResourceFixtureReefUnlockedInventory           = "reef-20260731-selected-character-inventory"
+	ResourceFixtureReefPreUnlockInventory          = "reef-20260730-pre-unlock-selected-character-inventory"
+	ResourceFixtureCreateInitialLoadout            = "create-warlock-0x01f5-initial-loadout"
+	ResourceFixtureCreate02BEFirst                 = "create-warlock-0x02be-first-resource"
+	ResourceFixtureCreate0069                      = "create-warlock-0x0069-resource"
+	ResourceFixtureCreate0068                      = "create-warlock-0x0068-resource"
+	ResourceFixtureCreate02BESecond                = "create-warlock-0x02be-second-resource"
+	ResourceFixtureCreateAckGateOne                = "create-warlock-ack-gate-resource-1"
+	ResourceFixtureCreateAckGateTwo                = "create-warlock-ack-gate-resource-2"
+	fallbackCharacterInventoryFixtureName          = "hardware-20260609-character-select-inventory"
+	fallbackCharacterInventoryFixtureSource        = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
+	fallbackCharacterInventoryFixtureFrame         = 153
+	moonUnlockedInventoryFixtureSource             = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
+	moonUnlockedInventoryFixtureFrame              = 153
+	moonWorldsGraveInventoryFixtureSource          = "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl"
+	moonWorldsGraveInventoryFixtureFrame           = 152
+	venusMissionInventoryFixtureSource             = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+	venusMissionInventoryFixtureFrame              = 603
+	reefUnlockedInventoryFixtureSource             = "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl"
+	reefUnlockedInventoryFixtureFrame              = 152
+	reefPreUnlockInventoryFixtureSource            = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
+	reefPreUnlockInventoryFixtureFrame             = 10848
+	createCharacterFixtureSource                   = "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl"
+	capturedCreateCharacterKey                     = 0x200000000ef38648
 )
 
 type ProjectionOptions struct {
@@ -138,6 +165,7 @@ const (
 	DestinationProjectionModeMoonP0P2P4                              = "moon_p0_p2_p4"
 	DestinationProjectionModeMoonPre2A                               = "moon_pre2a"
 	DestinationProjectionModeMoonFullCompanions                      = "moon_full_companions"
+	DestinationProjectionModeMarsExclusionZoneFullCompanions         = "mars_exclusion_zone_full_companions"
 	DestinationProjectionModeVenusMission                            = "venus_20260728_mission"
 	DestinationProjectionModeReefInventory                           = "reef_20260731_inventory"
 	DestinationProjectionModeReefPreUnlock                           = "reef_20260730_preunlock"
@@ -227,11 +255,39 @@ type resourceFixtureDef struct {
 	frameOrder int
 }
 
+type resourceFixtureCacheEntry struct {
+	fixture ResourceFixture
+	ok      bool
+	err     error
+}
+
+var resourceFixtureCache = struct {
+	sync.RWMutex
+	entries map[string]resourceFixtureCacheEntry
+}{entries: make(map[string]resourceFixtureCacheEntry)}
+
+const (
+	marsExclusionProgressionFirstFrame = 10848
+	marsExclusionProgressionLastFrame  = 37888
+	marsExclusionProgressionFrameCount = 526
+)
+
+var marsExclusionProgressionFixtureCache struct {
+	sync.Once
+	fixtures []ResourceFixture
+	err      error
+}
+
 var resourceFixtureDefs = map[string]resourceFixtureDef{
 	BootstrapResourceFixtureName: {
 		name:       BootstrapResourceFixtureName,
 		sourcePath: bootstrapResourceFixtureSource,
 		frameOrder: bootstrapResourceFixtureFrame,
+	},
+	ResourceFixtureVenusMissionBootstrap: {
+		name:       ResourceFixtureVenusMissionBootstrap,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 574,
 	},
 	ResourceFixtureTowerSolo02BEFirst: {
 		name:       ResourceFixtureTowerSolo02BEFirst,
@@ -323,6 +379,11 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		sourcePath: venusMissionInventoryFixtureSource,
 		frameOrder: 645,
 	},
+	ResourceFixtureVenusMission02BESecond: {
+		name:       ResourceFixtureVenusMission02BESecond,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 656,
+	},
 	ResourceFixtureVenusMissionAckGateOne: {
 		name:       ResourceFixtureVenusMissionAckGateOne,
 		sourcePath: venusMissionInventoryFixtureSource,
@@ -347,6 +408,41 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		name:       ResourceFixtureVenusMission0068Director,
 		sourcePath: venusMissionInventoryFixtureSource,
 		frameOrder: 680,
+	},
+	ResourceFixtureVenusMissionSelectionPrelude: {
+		name:       ResourceFixtureVenusMissionSelectionPrelude,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13625,
+	},
+	ResourceFixtureVenusMissionSelectionOne: {
+		name:       ResourceFixtureVenusMissionSelectionOne,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13720,
+	},
+	ResourceFixtureVenusMissionSelectionTwo: {
+		name:       ResourceFixtureVenusMissionSelectionTwo,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13721,
+	},
+	ResourceFixtureVenusMissionSelectionThree: {
+		name:       ResourceFixtureVenusMissionSelectionThree,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13754,
+	},
+	ResourceFixtureVenusMissionSelectionFour: {
+		name:       ResourceFixtureVenusMissionSelectionFour,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13755,
+	},
+	ResourceFixtureVenusMissionSelectionFive: {
+		name:       ResourceFixtureVenusMissionSelectionFive,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13765,
+	},
+	ResourceFixtureVenusMissionSelectionSix: {
+		name:       ResourceFixtureVenusMissionSelectionSix,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13766,
 	},
 	ResourceFixtureVenusMissionPostDirectorOne: {
 		name:       ResourceFixtureVenusMissionPostDirectorOne,
@@ -377,6 +473,11 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		name:       ResourceFixtureVenusMissionActivityPrepFour,
 		sourcePath: venusMissionInventoryFixtureSource,
 		frameOrder: 13846,
+	},
+	ResourceFixtureVenusMissionPreLatePeerState: {
+		name:       ResourceFixtureVenusMissionPreLatePeerState,
+		sourcePath: venusMissionInventoryFixtureSource,
+		frameOrder: 13865,
 	},
 	ResourceFixtureVenusMissionLatePeerStateOne: {
 		name:       ResourceFixtureVenusMissionLatePeerStateOne,
@@ -453,6 +554,81 @@ var resourceFixtureDefs = map[string]resourceFixtureDef{
 		sourcePath: moonUnlockedInventoryFixtureSource,
 		frameOrder: 313,
 	},
+	ResourceFixtureMarsExclusionSelectionOne: {
+		name:       ResourceFixtureMarsExclusionSelectionOne,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37864,
+	},
+	ResourceFixtureMarsExclusionInventory: {
+		name:       ResourceFixtureMarsExclusionInventory,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 10848,
+	},
+	ResourceFixtureMarsExclusionSelectionTwo: {
+		name:       ResourceFixtureMarsExclusionSelectionTwo,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37869,
+	},
+	ResourceFixtureMarsExclusionSelectionThree: {
+		name:       ResourceFixtureMarsExclusionSelectionThree,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37870,
+	},
+	ResourceFixtureMarsExclusionSelectionFour: {
+		name:       ResourceFixtureMarsExclusionSelectionFour,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37877,
+	},
+	ResourceFixtureMarsExclusionSelectionFive: {
+		name:       ResourceFixtureMarsExclusionSelectionFive,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37878,
+	},
+	ResourceFixtureMarsExclusionSelectionSix: {
+		name:       ResourceFixtureMarsExclusionSelectionSix,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37887,
+	},
+	ResourceFixtureMarsExclusionSelectionSeven: {
+		name:       ResourceFixtureMarsExclusionSelectionSeven,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37888,
+	},
+	ResourceFixtureMarsExclusionPostDirectorOne: {
+		name:       ResourceFixtureMarsExclusionPostDirectorOne,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37925,
+	},
+	ResourceFixtureMarsExclusionPostDirectorTwo: {
+		name:       ResourceFixtureMarsExclusionPostDirectorTwo,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37926,
+	},
+	ResourceFixtureMarsExclusionActivityPrepZero: {
+		name:       ResourceFixtureMarsExclusionActivityPrepZero,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37969,
+	},
+	ResourceFixtureMarsExclusionActivityPrepOne: {
+		name:       ResourceFixtureMarsExclusionActivityPrepOne,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37970,
+	},
+	ResourceFixtureMarsExclusionActivityPrepTwo: {
+		name:       ResourceFixtureMarsExclusionActivityPrepTwo,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37971,
+	},
+	ResourceFixtureMarsExclusionActivityPrepThree: {
+		name:       ResourceFixtureMarsExclusionActivityPrepThree,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37974,
+	},
+	ResourceFixtureMarsExclusionActivityPrepFour: {
+		name:       ResourceFixtureMarsExclusionActivityPrepFour,
+		sourcePath: marsExclusionFixtureSource,
+		frameOrder: 37976,
+	},
 	ResourceFixtureCreateInitialLoadout: {
 		name:       ResourceFixtureCreateInitialLoadout,
 		sourcePath: createCharacterFixtureSource,
@@ -508,6 +684,18 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 	if err != nil {
 		return nil, fmt.Errorf("character %s unlock flags: %w", characterID, err)
 	}
+	mode := CharacterDestinationProjectionMode(ctx, store, characterID)
+	if mode == DestinationProjectionModeMarsExclusionZoneFullCompanions {
+		// Mars visibility and the two direct statuses on Director node 0x00c1
+		// are distinct. The retail Exclusion Zone launch snapshot has the book
+		// visibility flag exposed while both node statuses remain at their
+		// captured pre-completion value. Preserve any explicit character override.
+		for sourceSlot, value := range map[int]uint8{70: 7, 555: 3, 556: 3} {
+			if _, exists := unlockFlagOverrides[sourceSlot]; !exists {
+				unlockFlagOverrides[sourceSlot] = value
+			}
+		}
+	}
 	applyUnlockFlagOverrides := func(payload []byte, projectionErr error) ([]byte, error) {
 		if projectionErr != nil {
 			return nil, projectionErr
@@ -527,7 +715,6 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 		if name == "" {
 			name = characterInventoryFixtureName(ctx, store, characterID)
 		}
-		mode := CharacterDestinationProjectionMode(ctx, store, characterID)
 		if opts.FixtureName == "" && isReefBisectionMode(mode) {
 			return applyUnlockFlagOverrides(projectMixedDestinationInventoryFixture(mode, sequence))
 		}
@@ -581,6 +768,10 @@ func characterInventoryFixtureName(ctx context.Context, store *db.Store, charact
 		normalizeProjectedDestination(progression["orbit_background"]) == "moon" {
 		return ResourceFixtureMoonUnlockedInventory
 	}
+	if normalizeProjectedDestination(progression["last_destination"]) == "mars" ||
+		normalizeProjectedDestination(progression["orbit_background"]) == "mars" {
+		return ResourceFixtureMarsExclusionInventory
+	}
 	return DefaultCharacterInventoryFixtureName
 }
 
@@ -592,6 +783,9 @@ func CharacterDestinationProjectionMode(ctx context.Context, store *db.Store, ch
 	}
 	if destination == "venus" {
 		return DestinationProjectionModeVenusMission
+	}
+	if destination == "mars" {
+		return DestinationProjectionModeMarsExclusionZoneFullCompanions
 	}
 	if destination != "moon" && destination != "reef" {
 		return ""
@@ -671,6 +865,7 @@ func SupportedDestinationProjectionModes() []string {
 		DestinationProjectionModeMoonP0P2P4,
 		DestinationProjectionModeMoonPre2A,
 		DestinationProjectionModeMoonFullCompanions,
+		DestinationProjectionModeMarsExclusionZoneFullCompanions,
 		DestinationProjectionModeVenusMission,
 		DestinationProjectionModeReefInventory,
 		DestinationProjectionModeReefPreUnlock,
@@ -808,6 +1003,8 @@ func NormalizeDestinationProjectionMode(value any) (string, error) {
 		return DestinationProjectionModeMoonPre2A, nil
 	case "full", "companions", "full_companions", DestinationProjectionModeMoonFullCompanions:
 		return DestinationProjectionModeMoonFullCompanions, nil
+	case "mars", "mars_exclusion", "mars_exclusion_zone", DestinationProjectionModeMarsExclusionZoneFullCompanions:
+		return DestinationProjectionModeMarsExclusionZoneFullCompanions, nil
 	case "venus", "venus_mission", DestinationProjectionModeVenusMission:
 		return DestinationProjectionModeVenusMission, nil
 	case "reef", "reef_inventory", DestinationProjectionModeReefInventory:
@@ -2370,6 +2567,29 @@ func applyMoonWorldsGraveProgress(parent *ResourceParent) {
 }
 
 func DestinationProjectionResourceFixtureNames(mode string, name string) []string {
+	if mode == DestinationProjectionModeMarsExclusionZoneFullCompanions {
+		switch name {
+		case ResourceFixtureTowerSolo0068Director:
+			// The full selected-character snapshot is frame 10848, while the
+			// client does not select Exclusion Zone until frame 37911. Retail
+			// applies 526 schema deltas between those boundaries. Replaying only
+			// the final seven exposes the node marker but leaves it unselectable;
+			// publish the complete catch-up during local Director initialization.
+			return []string{ResourceFixtureMarsExclusionProgressionCatchup}
+		case ResourceFixtureTowerSoloPostDirectorOne:
+			return []string{ResourceFixtureMarsExclusionPostDirectorOne}
+		case ResourceFixtureTowerSoloPostDirectorTwo:
+			return []string{ResourceFixtureMarsExclusionPostDirectorTwo}
+		case ResourceFixtureTowerSoloActivityPrepOne:
+			return []string{ResourceFixtureMarsExclusionActivityPrepZero, ResourceFixtureMarsExclusionActivityPrepOne}
+		case ResourceFixtureTowerSoloActivityPrepTwo:
+			return []string{ResourceFixtureMarsExclusionActivityPrepTwo}
+		case ResourceFixtureTowerSoloActivityPrepThree:
+			return []string{ResourceFixtureMarsExclusionActivityPrepThree}
+		case ResourceFixtureTowerSoloActivityPrepFour:
+			return []string{ResourceFixtureMarsExclusionActivityPrepFour}
+		}
+	}
 	if mode == DestinationProjectionModeVenusMission {
 		switch name {
 		case ResourceFixtureTowerSolo02BEFirst:
@@ -2519,6 +2739,26 @@ func ProjectCharacterResourceFixture(ctx context.Context, store *db.Store, chara
 }
 
 func LoadNamedResourceFixture(name string) (ResourceFixture, bool, error) {
+	resourceFixtureCache.RLock()
+	cached, cachedOK := resourceFixtureCache.entries[name]
+	resourceFixtureCache.RUnlock()
+	if cachedOK {
+		return cloneResourceFixture(cached.fixture), cached.ok, cached.err
+	}
+
+	fixture, ok, err := loadNamedResourceFixtureUncached(name)
+	entry := resourceFixtureCacheEntry{fixture: fixture, ok: ok, err: err}
+	resourceFixtureCache.Lock()
+	if existing, exists := resourceFixtureCache.entries[name]; exists {
+		entry = existing
+	} else {
+		resourceFixtureCache.entries[name] = entry
+	}
+	resourceFixtureCache.Unlock()
+	return cloneResourceFixture(entry.fixture), entry.ok, entry.err
+}
+
+func loadNamedResourceFixtureUncached(name string) (ResourceFixture, bool, error) {
 	switch name {
 	case "", DefaultCharacterInventoryFixtureName:
 		fixture, err := loadResourceFixtureFromCapture(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource, defaultCharacterInventoryFixtureFrame)
@@ -2553,6 +2793,12 @@ func LoadNamedResourceFixture(name string) (ResourceFixture, bool, error) {
 		}
 		return fixture, err == nil, err
 	}
+}
+
+func cloneResourceFixture(fixture ResourceFixture) ResourceFixture {
+	fixture.Payload = append([]byte(nil), fixture.Payload...)
+	fixture.List = fixture.List.Clone()
+	return fixture
 }
 
 func loadResourceFixtureFromCapture(name string, sourcePath string, frameOrder int) (ResourceFixture, error) {
@@ -2612,6 +2858,80 @@ func loadResourceFixtureFromCapture(name string, sourcePath string, frameOrder i
 		return ResourceFixture{}, err
 	}
 	return ResourceFixture{}, fmt.Errorf("resource fixture %q frame_order=%d not found in %s", name, frameOrder, sourcePath)
+}
+
+// LoadMarsExclusionProgressionResourceFixtures returns the complete ordered
+// resource delta stream between the last full selected-character snapshot and
+// the last resource push before the captured Exclusion Zone subtype-4 request.
+// The caller must rewrite parent sequences against its live session.
+func LoadMarsExclusionProgressionResourceFixtures() ([]ResourceFixture, error) {
+	marsExclusionProgressionFixtureCache.Do(func() {
+		resolvedPath, err := resolveRepoRelativePath(marsExclusionFixtureSource)
+		if err != nil {
+			marsExclusionProgressionFixtureCache.err = err
+			return
+		}
+		file, err := os.Open(resolvedPath)
+		if err != nil {
+			marsExclusionProgressionFixtureCache.err = err
+			return
+		}
+		defer file.Close()
+
+		scanner := bufio.NewScanner(file)
+		scanner.Buffer(make([]byte, 64*1024), 8*1024*1024)
+		for lineNo := 1; scanner.Scan(); lineNo++ {
+			var row struct {
+				Kind       string `json:"kind"`
+				Direction  string `json:"direction"`
+				ID         int    `json:"id"`
+				Context    uint32 `json:"context"`
+				FrameOrder int    `json:"frame_order"`
+				PayloadHex string `json:"payload_hex"`
+			}
+			if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+				marsExclusionProgressionFixtureCache.err = fmt.Errorf("%s:%d: %w", marsExclusionFixtureSource, lineNo, err)
+				return
+			}
+			if row.Kind != "bap_frame" || row.Direction != "server_to_client" || row.ID != int(MsgResourceList) ||
+				row.FrameOrder <= marsExclusionProgressionFirstFrame || row.FrameOrder > marsExclusionProgressionLastFrame {
+				continue
+			}
+			payload, err := hex.DecodeString(row.PayloadHex)
+			if err != nil {
+				marsExclusionProgressionFixtureCache.err = fmt.Errorf("%s:%d payload: %w", marsExclusionFixtureSource, lineNo, err)
+				return
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				marsExclusionProgressionFixtureCache.err = fmt.Errorf("%s:%d resource payload: %w", marsExclusionFixtureSource, lineNo, err)
+				return
+			}
+			marsExclusionProgressionFixtureCache.fixtures = append(marsExclusionProgressionFixtureCache.fixtures, ResourceFixture{
+				Name:       fmt.Sprintf("%s-%d", ResourceFixtureMarsExclusionProgressionCatchup, row.FrameOrder),
+				SourcePath: marsExclusionFixtureSource,
+				FrameOrder: row.FrameOrder,
+				Context:    row.Context,
+				Payload:    append([]byte(nil), payload...),
+				List:       list,
+			})
+		}
+		if err := scanner.Err(); err != nil {
+			marsExclusionProgressionFixtureCache.err = err
+			return
+		}
+		if got := len(marsExclusionProgressionFixtureCache.fixtures); got != marsExclusionProgressionFrameCount {
+			marsExclusionProgressionFixtureCache.err = fmt.Errorf("Mars Exclusion progression resource fixture count %d, want %d", got, marsExclusionProgressionFrameCount)
+		}
+	})
+	if marsExclusionProgressionFixtureCache.err != nil {
+		return nil, marsExclusionProgressionFixtureCache.err
+	}
+	fixtures := make([]ResourceFixture, len(marsExclusionProgressionFixtureCache.fixtures))
+	for i, fixture := range marsExclusionProgressionFixtureCache.fixtures {
+		fixtures[i] = cloneResourceFixture(fixture)
+	}
+	return fixtures, nil
 }
 
 func resolveRepoRelativePath(path string) (string, error) {

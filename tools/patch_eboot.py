@@ -180,6 +180,23 @@ BAP_ACTIVITY_TRANSPORT_SEND_CAVE_VA = 0x010D9740
 BAP_ACTIVITY_TRANSPORT_SEND_CAVE_SIZE = 0x80
 BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_VA = 0x010D97C0
 BAP_ACTIVITY_TRANSPORT_KIND0E_LR_BODY_CAVE_SIZE = 0x40
+ACTIVITY_RESOURCE_IDENTITY_HOOK_VA = 0x002096A4
+ACTIVITY_RESOURCE_IDENTITY_HOOK_OLD = bytes.fromhex("f821ff61")  # stdu r1,-0xa0(r1)
+ACTIVITY_RESOURCE_IDENTITY_RESUME_VA = 0x002096A8
+ACTIVITY_RESOURCE_IDENTITY_SOURCE = "act_venus_m02_southern_tides"
+ACTIVITY_IDENTITY_OVERRIDE_JOIN_VA = 0x0036EAF4
+ACTIVITY_IDENTITY_OVERRIDE_JOIN_OLD = bytes.fromhex("38600003")  # li r3,3
+ACTIVITY_RESOURCE_IDENTITY_CAVE_VA = BAP_ACTIVITY_SEND_KIND_CALLSITE_CAVE_VA
+ACTIVITY_IDENTITY_OVERRIDE_CAVE_VA = BAP_ACTIVITY_STATE6_LATE_WRITER_CAVE_VA
+ACTIVITY_IDENTITY_WORLD_CAVE_VA = ACTIVITY_IDENTITY_OVERRIDE_CAVE_VA
+ACTIVITY_IDENTITY_OVERRIDE_DATA_VA = ACTIVITY_IDENTITY_OVERRIDE_CAVE_VA + 0x20
+ACTIVITY_RESOURCE_IDENTITY_SOURCE_DATA_VA = ACTIVITY_IDENTITY_OVERRIDE_DATA_VA + 0x28
+ACTIVITY_IDENTITY_SIZE = 0x28
+ACTIVITY_IDENTITY_MEMCPY_VA = 0x000BAAEC
+ACTIVITY_INITIAL_SLICE_TRANSITION_LOAD_VA = 0x0033374C
+ACTIVITY_INITIAL_SLICE_TRANSITION_LOAD_OLD = bytes.fromhex("80bf0004")  # lwz r5,4(r31)
+ACTIVITY_INITIAL_SLICE_NOTIFY_LOAD_VA = 0x0033377C
+ACTIVITY_INITIAL_SLICE_NOTIFY_LOAD_OLD = bytes.fromhex("807f0004")  # lwz r3,4(r31)
 BAP_DIRECT12D_CAVE_VA = 0x01270D10
 BAP_DIRECT12D_CAVE_SIZE = 0x160
 BAP_PUSH_DISPATCH_CAVE_VA = 0x01270D10
@@ -260,6 +277,150 @@ def ppc_words(*words: int) -> bytes:
     return b"".join(word.to_bytes(4, "big") for word in words)
 
 
+def activity_identity_override_patches(activity_name: str) -> list[Patch]:
+    identity = padded_ascii(activity_name, ACTIVITY_IDENTITY_SIZE)
+    source_identity = padded_ascii(ACTIVITY_RESOURCE_IDENTITY_SOURCE, ACTIVITY_IDENTITY_SIZE)
+    resource_cave_va = ACTIVITY_RESOURCE_IDENTITY_CAVE_VA
+    world_cave_va = ACTIVITY_IDENTITY_WORLD_CAVE_VA
+    data_va = ACTIVITY_IDENTITY_OVERRIDE_DATA_VA
+    source_data_va = ACTIVITY_RESOURCE_IDENTITY_SOURCE_DATA_VA
+    resume_va = ACTIVITY_IDENTITY_OVERRIDE_JOIN_VA + 4
+    return [
+        Patch(
+            name="activity resource identity request hook",
+            va=ACTIVITY_RESOURCE_IDENTITY_HOOK_VA,
+            old=ACTIVITY_RESOURCE_IDENTITY_HOOK_OLD,
+            new=ppc_words(
+                ppc_branch(ACTIVITY_RESOURCE_IDENTITY_HOOK_VA, resource_cave_va)
+            ),
+            summary=(
+                "rewrite the activity-manager request identity at the validated "
+                "resource-lookup function entry"
+            ),
+        ),
+        Patch(
+            name="activity resource identity request cave",
+            va=resource_cave_va,
+            old=b"\x00" * 136,
+            new=ppc_words(
+                ppc_stdu(1, 1, -0x60),
+                ppc_std(0, 1, 0x10),
+                ppc_std(5, 1, 0x18),
+                ppc_std(6, 1, 0x20),
+                ppc_std(7, 1, 0x28),
+                ppc_std(8, 1, 0x30),
+                ppc_lis(5, (source_data_va >> 16) & 0xFFFF),
+                ppc_ori(5, 5, source_data_va & 0xFFFF),
+                ppc_addi(5, 5, -4),
+                ppc_addi(6, 4, -4),
+                ppc_li(0, ACTIVITY_IDENTITY_SIZE // 4),
+                ppc_mtctr(0),
+                ppc_lwzu(7, 5, 4),
+                ppc_lwzu(8, 6, 4),
+                ppc_cmpw(7, 8),
+                ppc_bne(resource_cave_va + 0x3C, resource_cave_va + 0x68),
+                ppc_bdnz(resource_cave_va + 0x40, resource_cave_va + 0x30),
+                ppc_lis(5, (data_va >> 16) & 0xFFFF),
+                ppc_ori(5, 5, data_va & 0xFFFF),
+                ppc_addi(5, 5, -4),
+                ppc_addi(6, 4, -4),
+                ppc_li(0, ACTIVITY_IDENTITY_SIZE // 4),
+                ppc_mtctr(0),
+                ppc_lwzu(0, 5, 4),
+                ppc_stwu(0, 6, 4),
+                ppc_bdnz(resource_cave_va + 0x64, resource_cave_va + 0x5C),
+                ppc_ld(0, 1, 0x10),
+                ppc_ld(5, 1, 0x18),
+                ppc_ld(6, 1, 0x20),
+                ppc_ld(7, 1, 0x28),
+                ppc_ld(8, 1, 0x30),
+                ppc_addi(1, 1, 0x60),
+                ppc_stdu(1, 1, -0xA0),  # displaced instruction at 0x002096a4
+                ppc_branch(resource_cave_va + 0x84, ACTIVITY_RESOURCE_IDENTITY_RESUME_VA),
+            ),
+            summary=(
+                f"when r4 exactly matches {ACTIVITY_RESOURCE_IDENTITY_SOURCE!r}, copy "
+                "the requested 40-byte activity identity into the activity-manager "
+                "request buffer, then tail-call its original lookup"
+            ),
+        ),
+        Patch(
+            name="activity transition identity common-path hook",
+            va=ACTIVITY_IDENTITY_OVERRIDE_JOIN_VA,
+            old=ACTIVITY_IDENTITY_OVERRIDE_JOIN_OLD,
+            new=ppc_words(ppc_branch(ACTIVITY_IDENTITY_OVERRIDE_JOIN_VA, world_cave_va)),
+            summary=(
+                "override the requested identity after either source path in "
+                "ContinueProcessActivityWorldTransition"
+            ),
+        ),
+        Patch(
+            name="activity transition identity override cave",
+            va=world_cave_va,
+            old=b"\x00" * 28,
+            new=ppc_words(
+                ppc_lis(4, (data_va >> 16) & 0xFFFF),
+                ppc_ori(4, 4, data_va & 0xFFFF),
+                ppc_addi(3, 31, 0x600),
+                ppc_li(5, ACTIVITY_IDENTITY_SIZE),
+                ppc_branch_link(world_cave_va + 0x10, ACTIVITY_IDENTITY_MEMCPY_VA),
+                ppc_li(3, 3),  # displaced instruction
+                ppc_branch(world_cave_va + 0x18, resume_va),
+            ),
+            summary=(
+                "copy the requested 40-byte activity identity to transition "
+                "owner+0x600 and resume the common path"
+            ),
+        ),
+        Patch(
+            name="activity transition identity data",
+            va=data_va,
+            old=b"\x00" * ACTIVITY_IDENTITY_SIZE,
+            new=identity,
+            summary=f"force activity transition identity to {activity_name!r}",
+        ),
+        Patch(
+            name="activity resource identity source-filter data",
+            va=source_data_va,
+            old=b"\x00" * ACTIVITY_IDENTITY_SIZE,
+            new=source_identity,
+            summary=(
+                "only rewrite the activity-manager resource request that exactly "
+                f"matches {ACTIVITY_RESOURCE_IDENTITY_SOURCE!r}"
+            ),
+        ),
+    ]
+
+
+def activity_initial_slice_index_patches(slice_index: int) -> list[Patch]:
+    if not 0 <= slice_index <= 0x7FFF:
+        raise ValueError(
+            f"activity initial slice index {slice_index} is outside li's 0..32767 range"
+        )
+    return [
+        Patch(
+            name="activity initial slice transition index",
+            va=ACTIVITY_INITIAL_SLICE_TRANSITION_LOAD_VA,
+            old=ACTIVITY_INITIAL_SLICE_TRANSITION_LOAD_OLD,
+            new=ppc_words(ppc_li(5, slice_index)),
+            summary=(
+                "force TransitionActivitySliceSet's initial activity-local "
+                f"slice index to {slice_index}"
+            ),
+        ),
+        Patch(
+            name="activity initial slice notification index",
+            va=ACTIVITY_INITIAL_SLICE_NOTIFY_LOAD_VA,
+            old=ACTIVITY_INITIAL_SLICE_NOTIFY_LOAD_OLD,
+            new=ppc_words(ppc_li(3, slice_index)),
+            summary=(
+                "report the forced initial activity-local slice index "
+                f"{slice_index} on successful instantiation"
+            ),
+        ),
+    ]
+
+
 def ppc_branch(src: int, dst: int) -> int:
     offset = dst - src
     if offset % 4:
@@ -326,12 +487,33 @@ def ppc_lwz(rt: int, ra: int, disp: int) -> int:
     return 0x80000000 | (rt << 21) | (ra << 16) | (disp & 0xFFFF)
 
 
+def ppc_lwzu(rt: int, ra: int, disp: int) -> int:
+    return 0x84000000 | (rt << 21) | (ra << 16) | (disp & 0xFFFF)
+
+
+def ppc_stwu(rs: int, ra: int, disp: int) -> int:
+    return 0x94000000 | (rs << 21) | (ra << 16) | (disp & 0xFFFF)
+
+
+def ppc_bdnz(src: int, dst: int) -> int:
+    offset = dst - src
+    if offset % 4:
+        raise ValueError(f"unaligned conditional branch from {src:#x} to {dst:#x}")
+    if not -(1 << 15) <= offset < (1 << 15):
+        raise ValueError(f"conditional branch from {src:#x} to {dst:#x} is out of range")
+    return 0x42000000 | (offset & 0xFFFC)
+
+
 def ppc_lhz(rt: int, ra: int, disp: int) -> int:
     return 0xA0000000 | (rt << 21) | (ra << 16) | (disp & 0xFFFF)
 
 
 def ppc_cmpwi(ra: int, imm: int, cr: int = 0) -> int:
     return 0x2C000000 | (cr << 23) | (ra << 16) | (imm & 0xFFFF)
+
+
+def ppc_cmpw(ra: int, rb: int, cr: int = 0) -> int:
+    return 0x7C000000 | (cr << 23) | (ra << 16) | (rb << 11)
 
 
 def ppc_extsh(ra: int, rs: int) -> int:
@@ -9023,6 +9205,8 @@ def patch_eboot(
     patch_scheduler_79666c_step_markers: bool,
     patch_scheduler_79666c_bulk_call_markers: bool,
     patch_bap0b_stage19_arg_markers: bool,
+    activity_identity_override: str | None,
+    activity_initial_slice_index: int | None,
     skip_local_port_patches: bool,
     dry_run: bool,
     manifest: pathlib.Path | None,
@@ -9038,6 +9222,18 @@ def patch_eboot(
         raise ValueError(
             "activity terminal-helper diagnostics patch the same instruction; "
             "enable only one"
+        )
+    if activity_identity_override and (
+        patch_raw_1d_gate_markers
+        or patch_raw_1d_state_machine_markers
+        or patch_activity_terminal_helper_markers
+        or patch_activity_terminal_helper_force_false_after_first
+        or patch_activity_state6_late_writer_markers
+    ):
+        raise ValueError(
+            "--activity-identity-override reuses the proven 0x010d8ec0 "
+            "activity diagnostic cave; enable it separately from raw-1d, "
+            "terminal-helper, and late state-6 writer marker sets"
         )
     transport_entry_patch_count = sum(
         (
@@ -9782,6 +9978,10 @@ def patch_eboot(
         patches.extend(scheduler_79666c_bulk_call_patches())
     if patch_bap0b_stage19_arg_markers:
         patches.extend(bap0b_stage19_callback_arg_patches())
+    if activity_identity_override:
+        patches.extend(activity_identity_override_patches(activity_identity_override))
+    if activity_initial_slice_index is not None:
+        patches.extend(activity_initial_slice_index_patches(activity_initial_slice_index))
 
     data = bytearray(source.read_bytes())
     changed, manifest_patches = apply_patches(data, patches)
@@ -10300,6 +10500,23 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--activity-identity-override",
+        metavar="NAME",
+        help=(
+            "diagnostic only: override the 40-byte package activity name at "
+            "the ContinueProcessActivityWorldTransition common join point"
+        ),
+    )
+    parser.add_argument(
+        "--activity-initial-slice-index",
+        metavar="INDEX",
+        type=lambda value: int(value, 0),
+        help=(
+            "diagnostic only: force the activity-local slice index passed by "
+            "ContinueWorldControllerInitialSliceSetLoad"
+        ),
+    )
+    parser.add_argument(
         "--patch-scheduler-inner-markers",
         action="store_true",
         help=(
@@ -10410,6 +10627,8 @@ def main() -> int:
             args.patch_scheduler_79666c_step_markers,
             args.patch_scheduler_79666c_bulk_call_markers,
             args.patch_bap0b_stage19_arg_markers,
+            args.activity_identity_override,
+            args.activity_initial_slice_index,
             args.skip_local_port_patches,
             args.dry_run,
             args.manifest.expanduser() if args.manifest else None,

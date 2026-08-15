@@ -1,0 +1,31 @@
+name: orbit-open-venus-ishtar-card-nogate
+# Stop on the Ishtar Collective mission card without pressing Launch. Assumes
+# the selected character was already projected with Venus destinations.
+
+defaults:
+  timeout: 60
+  screenshot_interval: 1.0
+
+steps:
+  - pad_clear: {all: true}
+  - wait: 1.0
+
+  - stick: {stick: left, x: -1.00, y: -1.00, duration: 2.00}
+  - stick: {stick: left, x: 0.36, y: 0.00, duration: 0.75}
+  - stick: {stick: left, x: 0.00, y: 1.00, duration: 1.35}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5
+
+  - stick: {stick: left, x: -1.00, y: -1.00, duration: 2.00}
+  - stick: {stick: left, x: 1.00, y: 0.40, duration: 0.85}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5
+
+  - stick: {stick: left, x: 1.00, y: 0.90, duration: 1.15}
+  - stick: {stick: left, x: -0.90, y: -0.90, duration: 0.75}
+  - stick: {stick: left, x: 0.70, y: 0.70, duration: 0.32}
+  - wait: 0.50
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5

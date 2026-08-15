@@ -66,6 +66,40 @@ func TestEncryptedRoundTripWithSessionCrypto(t *testing.T) {
 	}
 }
 
+func TestBuildApplicationChallengePayloadUsesSessionTokenEnvelope(t *testing.T) {
+	iv := []byte("d1-venus-app-iv!")
+	payload, err := buildApplicationChallengePayload(
+		venusMissionApplicationChallengePlaintext,
+		iv,
+		retailBAPTokenKey,
+		retailBAPTokenMACKey,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(payload) != 84 || binary.BigEndian.Uint32(payload[:4]) != 80 {
+		t.Fatalf("challenge payload len=%d record_len=%d, want 84/80", len(payload), binary.BigEndian.Uint32(payload[:4]))
+	}
+
+	loginPayload := make([]byte, 2+len(payload))
+	binary.BigEndian.PutUint16(loginPayload[:2], StatusOK)
+	copy(loginPayload[2:], payload)
+	plaintext, ok, err := sessionPlaintextFromLoginPayload(loginPayload, retailBAPTokenKey, retailBAPTokenMACKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("challenge envelope did not pass the session-record verifier")
+	}
+	if !bytes.Equal(plaintext[:len(venusMissionApplicationChallengePlaintext)], venusMissionApplicationChallengePlaintext) {
+		t.Fatalf("challenge plaintext = %x", plaintext)
+	}
+	padding := plaintext[len(venusMissionApplicationChallengePlaintext):]
+	if !bytes.Equal(padding, []byte{3, 3, 3}) {
+		t.Fatalf("challenge padding = %x, want 030303", padding)
+	}
+}
+
 func TestResourceListRoundTrip(t *testing.T) {
 	list := ResourceList{Parents: []ResourceParent{{
 		Type:     4,

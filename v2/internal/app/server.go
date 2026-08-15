@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"math/big"
 	"net"
 	"net/http"
@@ -51,6 +52,7 @@ type Config struct {
 	ContentVersion               string
 	HTTPSCleartextOK             bool
 	VenusPeerReservationSequence bool
+	ActivityKeyOverride          uint64
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -68,6 +70,11 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	if cfg.BAPActivityAddr == "" {
 		cfg.BAPActivityAddr = "127.0.0.1:30001"
+	}
+	if strings.EqualFold(strings.TrimSpace(cfg.BAPActivityAddr), "external") {
+		// Keep the main BAP server's default 30001 handoff while allowing a
+		// capture-replay listener to own that endpoint during protocol bring-up.
+		cfg.BAPActivityAddr = ""
 	}
 	if cfg.STUNAddrs == "" {
 		cfg.STUNAddrs = "127.0.0.1:3478,127.0.0.1:3074"
@@ -91,6 +98,9 @@ func Run(ctx context.Context, cfg Config) error {
 		if err := bap.WarmVenusMissionPeerReservationFixtures(); err != nil {
 			return fmt.Errorf("warm Venus peer-reservation fixtures: %w", err)
 		}
+	}
+	if cfg.ActivityKeyOverride > math.MaxUint32 {
+		return fmt.Errorf("activity key override 0x%x exceeds 32 bits", cfg.ActivityKeyOverride)
 	}
 
 	store, err := db.Open(ctx, cfg.DBPath, cfg.Seed)
@@ -130,6 +140,25 @@ func Run(ctx context.Context, cfg Config) error {
 	worldEndpoint := ""
 	if len(worldEndpoints) > 0 {
 		worldEndpoint = worldEndpoints[0]
+	}
+	var venusPeerSetups chan stun.VenusPeerSetup
+	var venusPeerDial func([]byte, string)
+	if cfg.VenusPeerReservationSequence && worldEndpoint != "" {
+		venusPeerSetups = make(chan stun.VenusPeerSetup, 4)
+		venusPeerDial = func(record []byte, peerName string) {
+			setup := stun.VenusPeerSetup{
+				PeerRecord: append([]byte(nil), record...),
+				PeerName:   peerName,
+			}
+			select {
+			case venusPeerSetups <- setup:
+			default:
+				slog.Warn("v2 Venus inbound peer setup queue is full",
+					"security_id", fmt.Sprintf("%x", record[:min(len(record), 8)]),
+					"peer_name", peerName,
+				)
+			}
+		}
 	}
 
 	if cfg.HTTPAddr != "" {
@@ -183,12 +212,21 @@ func Run(ctx context.Context, cfg Config) error {
 		}()
 	}
 
-	for _, addr := range splitCSV(cfg.WorldUDPAddrs) {
+	for i, addr := range splitCSV(cfg.WorldUDPAddrs) {
 		addr := addr
+		var peerSetups <-chan stun.VenusPeerSetup
+		if i == 0 {
+			peerSetups = venusPeerSetups
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if err := (&stun.Server{Addr: addr, Role: "world"}).ListenAndServe(ctx); err != nil {
+			if err := (&stun.Server{
+				Addr:                  addr,
+				Role:                  "world",
+				VenusPeerProbeProfile: cfg.VenusPeerReservationSequence,
+				VenusPeerSetups:       peerSetups,
+			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("world udp listener %s: %w", addr, err)
 			}
 		}()
@@ -204,7 +242,10 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
 				WorldEndpoint:                     worldEndpoint,
 				ServiceLocator:                    cfg.ServiceLocator,
+				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
+				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
 				Registry:                          registry,
 				Tracer:                            tracer,
@@ -223,7 +264,10 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
 				WorldEndpoint:                     worldEndpoint,
 				ServiceLocator:                    cfg.ServiceLocator,
+				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
+				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
 				Registry:                          registry,
 				Tracer:                            tracer,

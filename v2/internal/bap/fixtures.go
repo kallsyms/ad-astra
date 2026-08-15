@@ -13,6 +13,8 @@ import (
 
 const (
 	towerSoloGoldFixtureSource    = "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl"
+	moonDarkBeyondFixtureSource   = "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl"
+	marsExclusionFixtureSource    = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
 	activityStateFixtureSource    = "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl"
 	venusMissionFixtureSource     = "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
 	venusEyeMissionFixtureSource  = "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl"
@@ -118,6 +120,8 @@ const (
 	GeneratedFixtureWarlockRoster        = "warlock-generated-0x00ce-roster"
 
 	DirectorFixtureTowerSoloSubtype4          = "tower-solo-gold-director-subtype-4-selection"
+	DirectorFixtureMoonDarkBeyondSubtype4     = "moon-dark-beyond-20260616-director-subtype-4-selection"
+	DirectorFixtureMarsExclusionZoneSubtype4  = "mars-exclusion-zone-20260730-director-subtype-4-selection"
 	DirectorFixtureWorldMissionSubtype4       = "venus-20260728-world-mission-director-subtype-4-selection"
 	DirectorFixtureVenusPeerReservationStatus = "venus-20260728-director-peer-reservation-status"
 
@@ -616,6 +620,49 @@ func rewriteVenusActivityPrepTimes(payload []byte, clocks venusActivityPrepClock
 	return out, true
 }
 
+// rewriteVenusLateClockResourcePayload projects the compact selected-activity
+// clock row published immediately before the late generated 0x02be boundary.
+// Its 20-byte body carries the same three clocks as the larger activity-prep
+// row: global 8 Hz ticks, selected-character 4 Hz ticks, and doubled Unix time.
+// Replaying the captured values leaves this state older than the already-live
+// activity row, so RPCS3 skips the generated request that c78 causes on retail.
+func rewriteVenusLateClockResourcePayload(payload []byte, clocks venusActivityPrepClocks) ([]byte, bool) {
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return payload, false
+	}
+	rewritten := false
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			if child.Token != BAP7BTokenSelectedActivity || len(child.Body) != 20 ||
+				child.Body[0] != 0x00 || child.Body[1] != 0x4c ||
+				child.Body[18] != 0x00 || child.Body[19] != 0x00 {
+				continue
+			}
+			capturedDoubleUnix := binary.BigEndian.Uint64(child.Body[10:18])
+			if capturedDoubleUnix == 0 || capturedDoubleUnix&1 != 0 {
+				continue
+			}
+			if clocks.RewriteTicks {
+				binary.BigEndian.PutUint32(child.Body[2:6], clocks.GlobalTicks)
+				binary.BigEndian.PutUint32(child.Body[6:10], clocks.SelectedTicks)
+			}
+			binary.BigEndian.PutUint64(child.Body[10:18], uint64(clocks.Unix)*2)
+			rewritten = true
+		}
+	}
+	if !rewritten {
+		return payload, false
+	}
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return payload, false
+	}
+	return out, true
+}
+
 func venusActivityPrepPackedServiceToken(token [8]byte) []byte {
 	// Context 74 stores a 4-bit selector (3), the 64-bit token, then four
 	// padding bits. Preserve that wrapper while projecting the token.
@@ -768,6 +815,18 @@ var directorActivityStatusFixtureDefs = map[string]directorActivityStatusFixture
 		name:       DirectorFixtureTowerSoloSubtype4,
 		source:     towerSoloGoldFixtureSource,
 		frameOrder: 227,
+		subtype:    DirectorActivitySubtypeDirectorSelection,
+	},
+	DirectorFixtureMoonDarkBeyondSubtype4: {
+		name:       DirectorFixtureMoonDarkBeyondSubtype4,
+		source:     moonDarkBeyondFixtureSource,
+		frameOrder: 246,
+		subtype:    DirectorActivitySubtypeDirectorSelection,
+	},
+	DirectorFixtureMarsExclusionZoneSubtype4: {
+		name:       DirectorFixtureMarsExclusionZoneSubtype4,
+		source:     marsExclusionFixtureSource,
+		frameOrder: 37912,
 		subtype:    DirectorActivitySubtypeDirectorSelection,
 	},
 	DirectorFixtureWorldMissionSubtype4: {
@@ -1631,6 +1690,29 @@ func WarmVenusMissionPeerReservationFixtures() error {
 		}
 		if !ok || len(fixture.Responses) != wantResponses {
 			return fmt.Errorf("Venus peer-reservation fixture %q has %d responses", name, len(fixture.Responses))
+		}
+	}
+	for _, name := range []string{
+		ResourceFixtureVenusMissionSelectionPrelude,
+		ResourceFixtureVenusMissionSelectionOne,
+		ResourceFixtureVenusMissionSelectionTwo,
+		ResourceFixtureVenusMissionSelectionThree,
+		ResourceFixtureVenusMissionSelectionFour,
+		ResourceFixtureVenusMissionSelectionFive,
+		ResourceFixtureVenusMissionSelectionSix,
+		ResourceFixtureVenusMissionPostDirectorOne,
+		ResourceFixtureVenusMissionPostDirectorTwo,
+		ResourceFixtureVenusMissionPreLatePeerState,
+		ResourceFixtureVenusMissionLatePeerStateOne,
+		ResourceFixtureVenusMissionLatePeerStateTwo,
+		ResourceFixtureVenusMissionLatePeerStateThree,
+	} {
+		fixture, ok, err := LoadNamedResourceFixture(name)
+		if err != nil {
+			return err
+		}
+		if !ok || fixture.List.ParentCount() == 0 {
+			return fmt.Errorf("Venus peer-reservation resource fixture %q is unavailable", name)
 		}
 	}
 	return nil

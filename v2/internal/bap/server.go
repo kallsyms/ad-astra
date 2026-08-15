@@ -24,8 +24,10 @@ import (
 )
 
 const (
-	defaultServiceSelectLocator      = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
-	venusMissionServiceSelectLocator = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
+	defaultServiceSelectLocator        = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
+	moonDarkBeyondServiceSelectLocator = "Tue_06162026_123249_718304@x64@tiger.service@N15C04VM0431"
+	marsExclusionServiceSelectLocator  = "Thu_07302026_230319_319244@x64@tiger.service@N15C03VM0332"
+	venusMissionServiceSelectLocator   = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
 )
 
 const (
@@ -42,12 +44,9 @@ type Server struct {
 	ActivityEndpoint string
 	WorldEndpoint    string
 	ServiceLocator   string
-	// VenusActivityPrepResourcesReady is false until this server can create
-	// the connection state asserted by the retail Venus activity-prep deltas.
-	// Sending those deltas without that state makes the client report
-	// NO CONNECTION immediately. Keep the switch explicit so packet-ordering
-	// tests and future peer-handoff work can opt in without inferring readiness
-	// from unrelated setup fields such as the console MAC address.
+	// VenusActivityPrepResourcesReady is enabled only with the reconstructed
+	// Venus peer-reservation sequence. The resource bodies are rewritten with
+	// the live activity identity and must follow the accepted c63-c71 spine.
 	VenusActivityPrepResourcesReady bool
 	// VenusPeerReservationSequenceReady is false until the reconstructed
 	// late-sensor/peer-reservation sequence can preserve the retail branch that
@@ -55,10 +54,19 @@ type Server struct {
 	// sequence makes RPCS3 send state-sync 0x20 on both existing activity
 	// sockets and then peer_leave before it creates the host socket.
 	VenusPeerReservationSequenceReady bool
-	Store                             *db.Store
-	Registry                          *Registry
-	Tracer                            *FrameTracer
-	MaxFrameBody                      int
+	// ActivityKeyOverride projects the captured Ishtar activity key in every
+	// selected-account membership row emitted during a world-mission launch.
+	// Zero keeps the capture-backed Ishtar identity unchanged.
+	ActivityKeyOverride uint32
+	// VenusPeerDial notifies the advertised world UDP listener when the
+	// Director has accepted the live client's peer-setup record and reaches
+	// the first Venus reservation poll. Retail's successful Venus path is
+	// inbound: another peer probes and opens bdDTLS toward this record.
+	VenusPeerDial func(record []byte, peerName string)
+	Store         *db.Store
+	Registry      *Registry
+	Tracer        *FrameTracer
+	MaxFrameBody  int
 }
 
 type outboundMessage struct {
@@ -74,22 +82,34 @@ type outboundBatch struct {
 }
 
 type venusMissionPeerPrepBurst struct {
-	mu               sync.Mutex
-	primary          *Session
-	world            *Session
-	primaryReq       SelectedAccountRequest
-	primaryPayload   []byte
-	primaryResponses []SelectedAccountResponse
-	worldReq         SelectedAccountRequest
-	worldPayload     []byte
-	worldResponses   []SelectedAccountResponse
-	worldToken       [8]byte
-	livePeerRecord   bool
-	triggerOrdinal   int
-	triggerContext   uint32
-	primaryHeadSent  bool
-	primaryBatchSent bool
-	worldBatchSent   bool
+	mu                      sync.Mutex
+	primary                 *Session
+	world                   *Session
+	primaryReq              SelectedAccountRequest
+	primaryPayload          []byte
+	primaryResponses        []SelectedAccountResponse
+	worldReq                SelectedAccountRequest
+	worldPayload            []byte
+	worldResponses          []SelectedAccountResponse
+	worldToken              [8]byte
+	livePeerRecord          bool
+	triggerOrdinal          int
+	triggerContext          uint32
+	primaryHeadSent         bool
+	primaryHeadCommitted    bool
+	primaryBatchSent        bool
+	primaryTailSent         bool
+	worldCommitArmed        bool
+	worldCommitReady        chan struct{}
+	pairedCommitDone        chan struct{}
+	pairedCommitErr         error
+	pairedCommitClosed      bool
+	primaryAuthoritySeen    bool
+	worldAuthoritySeen      bool
+	worldStateSeen          bool
+	directorReservationSeen bool
+	directorReservationAt   time.Time
+	worldBatchSent          bool
 }
 
 func (p *venusMissionPeerPrepBurst) claimNativeSequence() bool {
@@ -105,6 +125,347 @@ func (p *venusMissionPeerPrepBurst) claimNativeSequence() bool {
 	p.primaryBatchSent = true
 	p.worldBatchSent = true
 	return true
+}
+
+func (p *venusMissionPeerPrepBurst) claimNativeRole(session *Session) ([]SelectedAccountResponse, bool) {
+	if p == nil || session == nil {
+		return nil, false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	switch session {
+	case p.primary:
+		if p.primaryBatchSent {
+			return nil, false
+		}
+		p.primaryHeadSent = true
+		p.primaryBatchSent = true
+		return append([]SelectedAccountResponse(nil), p.primaryResponses...), true
+	case p.world:
+		if p.worldBatchSent {
+			return nil, false
+		}
+		p.worldBatchSent = true
+		return append([]SelectedAccountResponse(nil), p.worldResponses...), true
+	default:
+		return nil, false
+	}
+}
+
+func (p *venusMissionPeerPrepBurst) noteNativeWorldAuthority(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.world || p.worldAuthoritySeen || p.worldBatchSent {
+		return false
+	}
+	p.worldAuthoritySeen = true
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) noteNativePrimaryAuthority(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.primary || p.primaryAuthoritySeen || p.primaryBatchSent {
+		return false
+	}
+	p.primaryAuthoritySeen = true
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) primaryAuthorityWasSeen() bool {
+	if p == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.primaryAuthoritySeen
+}
+
+func (p *venusMissionPeerPrepBurst) waitForWorldAuthority(ctx context.Context, timeout time.Duration) (bool, error) {
+	if p == nil {
+		return false, nil
+	}
+	seen := func() bool {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		return p.worldAuthoritySeen
+	}
+	if seen() {
+		return true, nil
+	}
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false, ctx.Err()
+		case <-timer.C:
+			return seen(), nil
+		case <-ticker.C:
+			if seen() {
+				return true, nil
+			}
+		}
+	}
+}
+
+func (p *venusMissionPeerPrepBurst) claimNativePrimaryFromWorldAuthority(session *Session) ([]SelectedAccountResponse, bool) {
+	if p == nil || session == nil {
+		return nil, false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.world || !p.worldAuthoritySeen || p.primaryAuthoritySeen || p.primaryBatchSent || len(p.primaryResponses) != 3 {
+		return nil, false
+	}
+	p.primaryHeadSent = true
+	p.primaryBatchSent = true
+	return append([]SelectedAccountResponse(nil), p.primaryResponses...), true
+}
+
+func (p *venusMissionPeerPrepBurst) markPrimaryHeadCommitted(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.primary || !p.primaryHeadSent || p.primaryHeadCommitted {
+		return false
+	}
+	p.primaryHeadCommitted = true
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) primaryHeadWasCommitted() bool {
+	if p == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.primaryHeadCommitted
+}
+
+func (p *venusMissionPeerPrepBurst) noteDirectorReservation(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.primary {
+		return false
+	}
+	if !p.directorReservationSeen {
+		p.directorReservationSeen = true
+		p.directorReservationAt = time.Now()
+	}
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) completionReady() (bool, time.Time) {
+	if p == nil {
+		return false, time.Time{}
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	ready := p.primaryHeadCommitted && p.worldStateSeen && p.directorReservationSeen &&
+		!p.primaryTailSent && !p.worldBatchSent
+	return ready, p.directorReservationAt
+}
+
+func (p *venusMissionPeerPrepBurst) noteNativeWorldState(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.world || !p.worldAuthoritySeen || p.worldStateSeen || p.worldBatchSent {
+		return false
+	}
+	p.worldStateSeen = true
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) claimNativeWorldState(session *Session) ([]SelectedAccountResponse, bool) {
+	if p == nil || session == nil {
+		return nil, false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.world || !p.worldAuthoritySeen || p.worldBatchSent {
+		return nil, false
+	}
+	p.worldBatchSent = true
+	return append([]SelectedAccountResponse(nil), p.worldResponses...), true
+}
+
+func (p *venusMissionPeerPrepBurst) markNativePrimaryTail(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.primary || p.primaryTailSent {
+		return false
+	}
+	p.primaryTailSent = true
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) armNativeWorldCommit(session *Session) bool {
+	if p == nil || session == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if session != p.world || p.worldCommitArmed {
+		return false
+	}
+	if p.worldCommitReady == nil {
+		p.worldCommitReady = make(chan struct{})
+	}
+	if p.pairedCommitDone == nil {
+		p.pairedCommitDone = make(chan struct{})
+	}
+	p.worldCommitArmed = true
+	close(p.worldCommitReady)
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) waitForNativeWorldCommit(ctx context.Context) error {
+	if p == nil {
+		return errors.New("missing Venus peer-prep state")
+	}
+	p.mu.Lock()
+	if p.worldCommitArmed {
+		p.mu.Unlock()
+		return nil
+	}
+	if p.worldCommitReady == nil {
+		p.worldCommitReady = make(chan struct{})
+	}
+	ready := p.worldCommitReady
+	p.mu.Unlock()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-ready:
+		return nil
+	}
+}
+
+func (p *venusMissionPeerPrepBurst) finishNativePairedCommit(err error) bool {
+	if p == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.pairedCommitClosed {
+		return false
+	}
+	if p.pairedCommitDone == nil {
+		p.pairedCommitDone = make(chan struct{})
+	}
+	p.pairedCommitErr = err
+	p.pairedCommitClosed = true
+	close(p.pairedCommitDone)
+	return true
+}
+
+func (p *venusMissionPeerPrepBurst) waitForNativePairedCommit(ctx context.Context) error {
+	if p == nil {
+		return errors.New("missing Venus peer-prep state")
+	}
+	p.mu.Lock()
+	if p.pairedCommitDone == nil {
+		p.pairedCommitDone = make(chan struct{})
+	}
+	done := p.pairedCommitDone
+	p.mu.Unlock()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-done:
+		p.mu.Lock()
+		err := p.pairedCommitErr
+		p.mu.Unlock()
+		return err
+	}
+}
+
+func isVenusMissionNativeWorldStateRequest(req SelectedAccountRequest) bool {
+	// Retail emitted a 126-byte body here. RPCS3 has emitted 43-, 64-, 85-, and
+	// 126-byte siblings depending on the live peer set. The authority latch on
+	// venusMissionPeerPrepBurst, rather than body length, identifies this phase.
+	return req.Kind == SAKind06
+}
+
+func venusMissionPeerPrepNativeResponsePlan(session, primary, world *Session, responseCount int) ([]selectedAccountResponseBatchPlan, bool) {
+	switch session {
+	case primary:
+		if responseCount != 3 {
+			return nil, false
+		}
+		return []selectedAccountResponseBatchPlan{
+			// Preserve hardware's authority-to-head interval. The zero-delay
+			// resume175 control did not change the terminal Director subtype.
+			{start: 0, end: 1, delayBefore: 137 * time.Millisecond},
+			// Hardware's second gap is 297 ms, but fresh local runs closed the paired
+			// world request at +415 and +448 ms before that tail could be written.
+			// The earlier Director-driven completion path already established a
+			// 148 ms head-to-tail interval that the client accepts. Use that local
+			// interval while retaining the required tail-before-world ordering.
+			{start: 1, end: 3, delayBefore: 148 * time.Millisecond},
+		}, true
+	case world:
+		if responseCount != 4 {
+			return nil, false
+		}
+		return []selectedAccountResponseBatchPlan{
+			{start: 0, end: 4},
+		}, true
+	default:
+		return nil, false
+	}
+}
+
+type venusMissionPeerPrepFallbackBatchPlan struct {
+	target      *Session
+	responses   []SelectedAccountResponse
+	delayBefore time.Duration
+}
+
+func venusMissionPeerPrepFallbackResponsePlan(
+	primary, world *Session,
+	primaryResponses, worldResponses []SelectedAccountResponse,
+) ([]venusMissionPeerPrepFallbackBatchPlan, bool) {
+	if primary == nil || world == nil || len(primaryResponses) != 3 || len(worldResponses) != 4 {
+		return nil, false
+	}
+	return []venusMissionPeerPrepFallbackBatchPlan{
+		{
+			target:      primary,
+			responses:   primaryResponses[:1],
+			delayBefore: 137 * time.Millisecond,
+		},
+		{
+			target:      primary,
+			responses:   primaryResponses[1:],
+			delayBefore: 297 * time.Millisecond,
+		},
+		{
+			target:      world,
+			responses:   worldResponses,
+			delayBefore: 11 * time.Millisecond,
+		},
+	}, true
 }
 
 type Session struct {
@@ -144,14 +505,23 @@ type Session struct {
 	ackGateSeen                     int
 	ackGateResourcesSent            bool
 	directorResourcePushed          bool
+	postDirector02BEArmed           bool
 	postDirector02BEMapResources    bool
 	activityPrepResourcesPushed     bool
+	venusPreLateResourcePending     bool
+	venusLateResourcePairPending    bool
 	directorPeerSetupSeen           bool
 	directorPeerName                string
 	directorPeerHandle              uint64
+	venusLatePreludeDeadlineArmed   bool
+	venusMissionLateKind12At        time.Time
 	worldMissionSelected            bool
+	moonMissionSelected             bool
+	marsMissionSelected             bool
 	worldMissionSecondaryActivity   bool
 	worldMissionHostActivity        bool
+	venusActivityHandoffCount       int
+	venusApplicationChallengeSent   bool
 	venusMissionPeerPrep            *venusMissionPeerPrepBurst
 	venusPostPeerAuthPending        bool
 	pendingDirectorStatus20         bool
@@ -194,6 +564,7 @@ type Registry struct {
 	worldMissionClientPeerRecord []byte
 	worldMissionLatePreludeSent  bool
 	worldMissionPeerPrepReleased bool
+	worldMissionPeerDialNotified bool
 	directorPeerHandleCounter    uint64
 }
 
@@ -308,6 +679,30 @@ func (r *Registry) hasWorldMissionSelection() bool {
 	return false
 }
 
+func (r *Registry) hasMoonMissionSelection() bool {
+	for _, session := range r.sessionsForRole("main") {
+		session.mu.Lock()
+		selected := session.moonMissionSelected
+		session.mu.Unlock()
+		if selected {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Registry) hasMarsMissionSelection() bool {
+	for _, session := range r.sessionsForRole("main") {
+		session.mu.Lock()
+		selected := session.marsMissionSelected
+		session.mu.Unlock()
+		if selected {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *Registry) noteWorldMissionHandoff() {
 	if r == nil {
 		return
@@ -344,6 +739,19 @@ func (r *Registry) worldMissionClientPeerRecordSnapshot() []byte {
 	return append([]byte(nil), r.worldMissionClientPeerRecord...)
 }
 
+func (r *Registry) claimWorldMissionPeerDial() ([]byte, bool) {
+	if r == nil {
+		return nil, false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.worldMissionPeerDialNotified || len(r.worldMissionClientPeerRecord) != selectedAccountPeerRecordLen {
+		return nil, false
+	}
+	r.worldMissionPeerDialNotified = true
+	return append([]byte(nil), r.worldMissionClientPeerRecord...), true
+}
+
 func (r *Registry) consumeWorldMissionLatePrelude() bool {
 	if r == nil {
 		return false
@@ -355,6 +763,15 @@ func (r *Registry) consumeWorldMissionLatePrelude() bool {
 	}
 	r.worldMissionLatePreludeSent = true
 	return true
+}
+
+func (r *Registry) worldMissionLatePreludeWasSent() bool {
+	if r == nil {
+		return false
+	}
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.worldMissionLatePreludeSent
 }
 
 func (r *Registry) consumeWorldMissionPeerPrepArm() bool {
@@ -880,6 +1297,18 @@ func (s *Session) serviceSelectLocator() string {
 		// the Venus activity exchange.
 		return venusMissionServiceSelectLocator
 	}
+	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasMoonMissionSelection() {
+		// The clean Dark Beyond capture is a single, local-authority activity
+		// session. Preserve its capture-instance locator without activating the
+		// multi-socket Venus peer/world branch.
+		return moonDarkBeyondServiceSelectLocator
+	}
+	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasMarsMissionSelection() {
+		// The captured Exclusion Zone launch is also a single local-authority
+		// activity session. Keep its instance locator separate from both the
+		// Tower default and Venus's peer/world topology.
+		return marsExclusionServiceSelectLocator
+	}
 	return defaultServiceSelectLocator
 }
 
@@ -907,11 +1336,16 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if s.role != "main" || !bytes.Equal(plain.Payload, bootstrapResourceGatePayload) || !s.consumeBootstrapResourcePush() {
 		return nil
 	}
-	fixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
+	fixtureName := BootstrapResourceFixtureName
+	venusMissionBootstrap := s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission
+	if venusMissionBootstrap {
+		fixtureName = ResourceFixtureVenusMissionBootstrap
+	}
+	fixture, ok, err := LoadNamedResourceFixture(fixtureName)
 	if err != nil {
 		slog.Warn("v2 bootstrap resource fixture load failed",
 			"session_id", s.id,
-			"fixture", BootstrapResourceFixtureName,
+			"fixture", fixtureName,
 			"err", err,
 		)
 		return nil
@@ -919,9 +1353,17 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if !ok {
 		slog.Warn("v2 bootstrap resource fixture unavailable",
 			"session_id", s.id,
-			"fixture", BootstrapResourceFixtureName,
+			"fixture", fixtureName,
 		)
 		return nil
+	}
+	if venusMissionBootstrap {
+		// The Tower bootstrap begins this parent at 0x36, but the captured
+		// Venus session begins at 0x02 and reaches 0x36 only at the late peer
+		// reservation boundary. Starting Venus at the Tower high-water mark
+		// forced every subsequent mission fixture four versions ahead of the
+		// state its rows describe.
+		s.resetAccountResourceSequenceAfter(fixture.List)
 	}
 	return s.sendEncrypted(ctx, MsgResourceList, fixture.Context, fixture.Payload)
 }
@@ -1011,6 +1453,14 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 
 	switch token {
 	case 0x02be:
+		if s.venusMissionPeerSequenceActive(ctx) && s.consumeVenusPreLateResourcePending() {
+			return s.sendLiveVenusResourcesAndCompletion(ctx, plain.Context, ordinal,
+				ResourceFixtureVenusMissionPreLatePeerState,
+			)
+		}
+		if s.venusMissionPeerSequenceActive(ctx) && s.consumeVenusLateResourcePairPending() {
+			return s.sendVenusLateResourcePairAndCompletion(ctx, plain.Context, ordinal)
+		}
 		if sendResources, repeatStatus := s.consumePostDirector02BEState(); sendResources {
 			return s.sendPostDirector02BE(ctx, plain.Context)
 		} else if repeatStatus {
@@ -1023,8 +1473,27 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 			}
 		case 2:
 			s.markAckGateResourcesPending()
+			if s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission {
+				return s.sendVenusMissionInitialSecond02BE(ctx, plain.Context)
+			}
 		case 3:
+			if s.venusMissionPeerSequenceActive(ctx) {
+				return s.sendLiveVenusResourcesAndCompletion(ctx, plain.Context, 3,
+					ResourceFixtureVenusMissionSelectionPrelude,
+					ResourceFixtureVenusMissionSelectionOne,
+					ResourceFixtureVenusMissionSelectionTwo,
+				)
+			}
 			return s.sendGeneratedCompletion(ctx, token, 2, plain.Context)
+		case 4:
+			if s.venusMissionPeerSequenceActive(ctx) {
+				return s.sendLiveVenusResourcesAndCompletion(ctx, plain.Context, 4,
+					ResourceFixtureVenusMissionSelectionThree,
+					ResourceFixtureVenusMissionSelectionFour,
+					ResourceFixtureVenusMissionSelectionFive,
+					ResourceFixtureVenusMissionSelectionSix,
+				)
+			}
 		}
 	case 0x0068:
 		if s.deferDirector0068(plain.Context, ordinal) {
@@ -1047,6 +1516,58 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		}
 	}
 	return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
+}
+
+func (s *Session) sendVenusMissionInitialSecond02BE(ctx context.Context, context uint32) error {
+	messages, err := s.resourceFixtureMessages(ctx, ResourceFixtureVenusMission02BESecond)
+	if err != nil {
+		return err
+	}
+	completion, err := s.generatedCompletionMessage(0x02be, 2, context)
+	if err != nil {
+		return err
+	}
+	messages = append(messages, completion)
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) venusMissionPeerSequenceActive(ctx context.Context) bool {
+	return s.server != nil && s.server.VenusPeerReservationSequenceReady &&
+		s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission
+}
+
+func (s *Session) sendLiveVenusResourcesAndCompletion(
+	ctx context.Context,
+	context uint32,
+	ordinal int,
+	names ...string,
+) error {
+	messages, err := s.liveSequenceResourceFixtureMessages(ctx, names...)
+	if err != nil {
+		return err
+	}
+	completion, err := s.generatedCompletionMessage(0x02be, ordinal, context)
+	if err != nil {
+		return err
+	}
+	messages = append(messages, completion)
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) sendVenusLateResourcePairAndCompletion(ctx context.Context, context uint32, ordinal int) error {
+	messages, err := s.liveSequenceResourceFixtureMessages(ctx,
+		ResourceFixtureVenusMissionLatePeerStateTwo,
+		ResourceFixtureVenusMissionLatePeerStateThree,
+	)
+	if err != nil {
+		return err
+	}
+	completion, err := s.generatedCompletionMessage(0x02be, ordinal, context)
+	if err != nil {
+		return err
+	}
+	messages = append(messages, completion)
+	return s.enqueueBatch(ctx, messages)
 }
 
 func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) error {
@@ -1138,7 +1659,8 @@ func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
 
 func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
 	var messages []outboundMessage
-	if !s.worldMissionSelectionActive() {
+	worldMission := s.worldMissionSelectionActive()
+	if !worldMission {
 		var err error
 		messages, err = s.resourceFixtureMessages(ctx,
 			ResourceFixtureTowerSoloPostDirectorOne,
@@ -1147,15 +1669,30 @@ func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) erro
 		if err != nil {
 			return err
 		}
+	} else if s.server != nil && s.server.VenusPeerReservationSequenceReady {
+		// The local peer-reservation path now reaches the first post-selection
+		// generated 0x02be boundary, matching retail frames 13795-13800. Project
+		// the captured deltas onto the live type-2/account sequence history; the
+		// local initialization intentionally omits many retail resource pushes,
+		// so preserving capture versions creates illegal sequence gaps.
+		var err error
+		messages, err = s.liveSequenceResourceFixtureMessages(ctx,
+			ResourceFixtureVenusMissionPostDirectorOne,
+			ResourceFixtureVenusMissionPostDirectorTwo,
+		)
+		if err != nil {
+			return err
+		}
 	}
-	// The retail Venus frames 13798-13800 include two resource deltas that
+	// The earlier retail Venus frames 13798-13800 include two resource deltas that
 	// assert live activity/world-connection state. In the local no-peer path
 	// they immediately make the client validate a connection that cannot
 	// exist, producing 0x00ab "NO CONNECTION" and porpoise. This is the same
 	// launch-tail class already proven unsafe for local Tower replay. Keep the
-	// generated completion—which advances the request—but omit those retail
-	// world-state deltas for a world mission until a real local peer/session
-	// transition is implemented.
+	// generated completion—which advances the request—but continue omitting
+	// those deltas outside the peer-sequence experiment. When the explicit
+	// sequence is active, the matching post-selection request is present and the
+	// matching resource pair is emitted above with live parent sequences.
 	completion, err := s.generatedCompletionMessage(0x02be, 3, context)
 	if err != nil {
 		return err
@@ -1390,15 +1927,6 @@ func (s *Session) sendCreateAckGateResources(ctx context.Context) error {
 }
 
 func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
-	// The Venus initialization fixture can complete its ack-gated resource
-	// burst before this status arrives. Do not let that scheduling difference
-	// manufacture a Director resource push before the client has selected an
-	// activity. The successful orbit ordering sends the status alone; the
-	// real subtype-4 selector later arms the capture-matched launch resources.
-	if s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission &&
-		!s.worldMissionSelectionActive() {
-		return s.sendEncrypted(ctx, 0x21, plain.Context, []byte{0x00, 0xc8, 0x20, 0x00})
-	}
 	if s.deferDirectorStatus20(plain.Context) {
 		return nil
 	}
@@ -1442,7 +1970,6 @@ func (s *Session) deferDirectorStatus20(context uint32) bool {
 	s.pendingDirectorStatus20Context = context
 	return true
 }
-
 func (s *Session) consumePendingDirectorStatus20() (uint32, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -1485,7 +2012,7 @@ func (s *Session) consumePendingDirector0068() (uint32, int, bool) {
 func (s *Session) consumePostDirector02BEState() (bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !s.directorResourcePushed {
+	if !s.postDirector02BEArmed {
 		return false, false
 	}
 	if !s.postDirector02BEMapResources {
@@ -1590,6 +2117,20 @@ func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) 
 	for _, name := range names {
 		projectedNames := s.resourceFixtureNamesForProfile(projectionMode, name)
 		for _, projectedName := range projectedNames {
+			if projectedName == ResourceFixtureMarsExclusionProgressionCatchup {
+				fixtures, err := LoadMarsExclusionProgressionResourceFixtures()
+				if err != nil {
+					return nil, err
+				}
+				for _, fixture := range fixtures {
+					payload, err := s.projectResourceFixtureSequences(ctx, fixture)
+					if err != nil {
+						return nil, err
+					}
+					messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
+				}
+				continue
+			}
 			fixture, ok, err := LoadNamedResourceFixture(projectedName)
 			if err != nil {
 				slog.Warn("v2 generated resource fixture load failed",
@@ -1613,6 +2154,61 @@ func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) 
 			payload, err := s.projectResourceFixtureSequences(ctx, fixture)
 			if err != nil {
 				return nil, err
+			}
+			messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
+		}
+	}
+	return messages, nil
+}
+
+func capturedResourceFixtureMessages(names ...string) ([]outboundMessage, error) {
+	messages := make([]outboundMessage, 0, len(names))
+	for _, name := range names {
+		fixture, ok, err := LoadNamedResourceFixture(name)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, fixture.Payload))
+	}
+	return messages, nil
+}
+
+// liveSequenceResourceFixtureMessages preserves captured resource bodies and
+// contexts while allocating every parent version from the active session.
+// This is narrower than the general fixture projector: launch captures can be
+// separated from the sparse local history by dozens of omitted resource
+// versions, and the client rejects those capture-version gaps as NO CONNECTION.
+func (s *Session) liveSequenceResourceFixtureMessages(ctx context.Context, names ...string) ([]outboundMessage, error) {
+	messages := make([]outboundMessage, 0, len(names))
+	projectionMode := s.destinationProjectionMode(ctx)
+	for _, name := range names {
+		projectedNames := s.resourceFixtureNamesForProfile(projectionMode, name)
+		for _, projectedName := range projectedNames {
+			fixture, ok, err := LoadNamedResourceFixture(projectedName)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				continue
+			}
+			list := fixture.List.Clone()
+			for i := range list.Parents {
+				parent := &list.Parents[i]
+				if parent.Type == 4 && parent.Key == defaultAccountParentKey {
+					parent.Sequence = s.nextResourceSeq(ctx)
+					continue
+				}
+				// Seed one means "use the live next version" once the parent has
+				// appeared. The normal projector uses the captured version as a
+				// floor, which is precisely the gap this launch path must avoid.
+				parent.Sequence = s.nextResourceSeqForParent(ctx, parent.Type, parent.Key, 1)
+			}
+			payload, err := list.MarshalPayload()
+			if err != nil {
+				return nil, fmt.Errorf("project Venus resource fixture %q live sequences: %w", fixture.Name, err)
 			}
 			messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
 		}
@@ -1670,8 +2266,21 @@ func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool)
 	if launchSelection {
 		s.directorResourcePushed = true
 	}
+	s.postDirector02BEArmed = launchSelection
 	s.postDirector02BEMapResources = false
 	s.activityPrepResourcesPushed = false
+	s.mu.Unlock()
+}
+
+func (s *Session) markMoonMissionSelection(selected bool) {
+	s.mu.Lock()
+	s.moonMissionSelected = selected
+	s.mu.Unlock()
+}
+
+func (s *Session) markMarsMissionSelection(selected bool) {
+	s.mu.Lock()
+	s.marsMissionSelected = selected
 	s.mu.Unlock()
 }
 
@@ -1698,6 +2307,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
+	s.noteVenusMissionLateKind12(req.Kind, ordinal)
 	if req.Kind == SAJoinRequest && ordinal == 1 {
 		s.noteWorldMissionActivityPhase()
 	}
@@ -1715,6 +2325,15 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		if handled {
 			return nil
 		}
+	}
+	if s.server != nil && s.server.VenusPeerReservationSequenceReady &&
+		s.matchesVenusMissionLatePreludeSensor(req) &&
+		s.server.Registry.worldMissionLatePreludeWasSent() {
+		// The Director-anchored deadline can publish this server-push family
+		// before a low-FPS RPCS3 client reaches the corresponding sensor write.
+		// Consume the delayed sensor without replaying the same rows twice.
+		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "director_anchored_late_prelude_already_sent", nil, nil)
+		return nil
 	}
 	if s.server != nil && s.server.VenusPeerReservationSequenceReady && s.shouldArmVenusMissionPeerPrep(req) {
 		handled, err := s.sendVenusMissionPeerPrepArm(req, ordinal, plain.Context)
@@ -1915,7 +2534,26 @@ func (s *Session) sendSelectedAccountResponse(ctx context.Context, responseConte
 	return s.sendEncrypted(ctx, MsgSelectedAccountResp, responseContext, resp.Marshal())
 }
 
-func selectedAccountResponseMessages(responses []SelectedAccountResponse) []outboundMessage {
+func (s *Session) projectSelectedAccountActivityKey(responses []SelectedAccountResponse) []SelectedAccountResponse {
+	if s.server == nil || s.server.ActivityKeyOverride == 0 ||
+		(!s.worldMissionSelectionActive() && !s.isWorldMissionSecondaryActivity() && !s.isWorldMissionHostActivity()) {
+		return responses
+	}
+	from := venusIshtarActivityKey
+	out, rewritten := rewriteSelectedAccountActivityKey(responses, from, s.server.ActivityKeyOverride)
+	if rewritten > 0 {
+		slog.Info("v2 projected selected-account activity key",
+			"session_id", s.id,
+			"from", fmt.Sprintf("0x%08x", from),
+			"to", fmt.Sprintf("0x%08x", s.server.ActivityKeyOverride),
+			"count", rewritten,
+		)
+	}
+	return out
+}
+
+func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountResponse) []outboundMessage {
+	responses = s.projectSelectedAccountActivityKey(responses)
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
 		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
@@ -1924,7 +2562,7 @@ func selectedAccountResponseMessages(responses []SelectedAccountResponse) []outb
 }
 
 func (s *Session) sendSelectedAccountResponsesAndWait(ctx context.Context, responses []SelectedAccountResponse) error {
-	return s.enqueueBatchAndWait(ctx, selectedAccountResponseMessages(responses))
+	return s.enqueueBatchAndWait(ctx, s.selectedAccountResponseMessages(responses))
 }
 
 type selectedAccountResponseBatchPlan struct {
@@ -2225,6 +2863,7 @@ func (s *Session) sendVenusMissionHeartbeatTwoInterleaved(ctx context.Context, r
 		if err := s.sendVenusActivityPrepResourceFixturesAndWait(ctx, session, ResourceFixtureTowerSoloActivityPrepFour); err != nil {
 			return true, err
 		}
+		session.markVenusPreLateResourcePending()
 	}
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[6:]); err != nil {
 		return true, err
@@ -2233,7 +2872,7 @@ func (s *Session) sendVenusMissionHeartbeatTwoInterleaved(ctx context.Context, r
 }
 
 func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Context, target *Session, names ...string) error {
-	messages, err := target.resourceFixtureMessages(ctx, names...)
+	messages, err := target.liveSequenceResourceFixtureMessages(ctx, names...)
 	if err != nil {
 		return err
 	}
@@ -2264,11 +2903,20 @@ func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Conte
 // then publishes three small main-session resources before peer prep. The
 // local client emits the same phase boundary but omits the intervening retail
 // requests when those state changes are absent.
-func (s *Session) shouldReleaseVenusMissionLatePrelude(req SelectedAccountRequest) bool {
-	if !s.isWorldMissionSecondaryActivity() || req.Kind != SAKind06 || len(req.Body) != 43 ||
+func (s *Session) matchesVenusMissionLatePreludeSensor(req SelectedAccountRequest) bool {
+	localSensorShape := (len(req.Body) == 43 && req.Trailer == [4]byte{0x00, 0x00, 0x00, 0x20}) ||
+		(len(req.Body) == 56 && req.Trailer == [4]byte{0x00, 0x00, 0x00, 0x90}) ||
+		(len(req.Body) == 57 && req.Trailer == [4]byte{0x00, 0x00, 0x02, 0x00})
+	if !s.isWorldMissionSecondaryActivity() || req.Kind != SAKind06 || !localSensorShape ||
 		!bytes.HasPrefix(req.Body, []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60}) ||
-		binary.BigEndian.Uint32(req.Trailer[:]) != 0x00000020 ||
 		s.server == nil || s.server.Registry == nil {
+		return false
+	}
+	return true
+}
+
+func (s *Session) shouldReleaseVenusMissionLatePrelude(req SelectedAccountRequest) bool {
+	if !s.matchesVenusMissionLatePreludeSensor(req) {
 		return false
 	}
 	return s.server.Registry.consumeWorldMissionLatePrelude()
@@ -2344,8 +2992,10 @@ func (s *Session) sendVenusMissionLatePrelude(
 	primary.noteSelectedAccountFixtureBurst(primaryReq, primaryPayload, []string{SAFixtureVenusMissionLateSensors}, primaryResponses)
 	s.noteSelectedAccountFixtureBurst(worldReq, worldPayload, []string{SAFixtureVenusWorldKind06_33}, worldResponses)
 
-	// Retail: paired sensor requests, +351 ms primary rows, +124 ms world row,
-	// +157 ms first resource, then +92 ms for the remaining resource pair.
+	// Retail paces these commits at +351 ms primary, +124 ms world, +157 ms
+	// first resource, and +92 ms for the resource pair. Preserve that captured
+	// cross-session order. The Director-anchored caller adds the separately
+	// measured RPCS3 settling interval before entering this captured cadence.
 	if err := waitContext(ctx, 351*time.Millisecond); err != nil {
 		return true, err
 	}
@@ -2360,26 +3010,74 @@ func (s *Session) sendVenusMissionLatePrelude(
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, worldResponses); err != nil {
 		return true, err
 	}
-	if err := waitContext(ctx, 157*time.Millisecond); err != nil {
+
+	// Build the first late resource while the client processes the world sensor.
+	// Hardware does not publish the remaining pair on a timer: c78 causes a
+	// generated 0x02be request, then c79/c80 and its completion answer that
+	// request. Sending the pair after a fixed 92 ms reversed this boundary in
+	// RPCS3 and made its next Director request an all-zero subtype-2 setup.
+	type lateResourceBatches struct {
+		target *Session
+		first  []outboundMessage
+	}
+	resourceBatches := make([]lateResourceBatches, 0, 1)
+	for _, main := range s.server.Registry.sessionsForRole("main") {
+		// Preserve the captured body/context but keep the parent contiguous with
+		// the sparse local resource history. Hardware reaches account version
+		// 0x36 here; the local path reaches a much lower live version because it
+		// intentionally omits dozens of unrelated retail pushes. Forcing 0x36
+		// makes RPCS3 silently ignore c78 and skip its generated request.
+		first, err := main.liveSequenceResourceFixtureMessages(ctx, ResourceFixtureVenusMissionLatePeerStateOne)
+		if err != nil {
+			return true, err
+		}
+		resourceBatches = append(resourceBatches, lateResourceBatches{target: main, first: first})
+	}
+
+	if ordinal == 0 {
+		// The Director-anchored path runs outside the world socket's read loop, so
+		// it can use the retail causal boundary instead of assuming a 20 ms client
+		// turnaround. Hardware emits world kind 0x12 and receives the first late
+		// resource 156 ms later. RPCS3 has taken as long as 693 ms to produce that
+		// same request at low frame rates; sending before it reverses the branch.
+		kind12At, seen, err := s.waitForVenusMissionLateKind12(ctx, 1500*time.Millisecond)
+		if err != nil {
+			return true, err
+		}
+		if seen {
+			if remaining := time.Until(kind12At.Add(156 * time.Millisecond)); remaining > 0 {
+				if err := waitContext(ctx, remaining); err != nil {
+					return true, err
+				}
+			}
+			slog.Info("v2 crossed Venus late kind-0x12 resource barrier",
+				"session_id", s.id,
+				"primary_session_id", primary.id,
+			)
+		} else {
+			slog.Warn("v2 Venus late kind-0x12 resource barrier timed out",
+				"session_id", s.id,
+				"primary_session_id", primary.id,
+			)
+		}
+	} else if err := waitContext(ctx, 157*time.Millisecond); err != nil {
 		return true, err
 	}
-	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if err := main.sendResourceFixturesAndWait(ctx, ResourceFixtureVenusMissionLatePeerStateOne); err != nil {
+	for _, batch := range resourceBatches {
+		clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
+		for i := range batch.first {
+			if payload, rewritten := rewriteVenusLateClockResourcePayload(batch.first[i].payload, clocks); rewritten {
+				batch.first[i].payload = payload
+			}
+		}
+		// Arm before the write: the main read loop can observe the generated
+		// request as soon as c78 reaches the socket.
+		batch.target.markVenusLateResourcePairPending()
+		if err := batch.target.enqueueBatchAndWait(ctx, batch.first); err != nil {
 			return true, err
 		}
 	}
-	if err := waitContext(ctx, 92*time.Millisecond); err != nil {
-		return true, err
-	}
-	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if err := main.sendResourceFixturesAndWait(ctx,
-			ResourceFixtureVenusMissionLatePeerStateTwo,
-			ResourceFixtureVenusMissionLatePeerStateThree,
-		); err != nil {
-			return true, err
-		}
-	}
-	slog.Info("v2 released Venus late sensor/resource prelude",
+	slog.Info("v2 released Venus late sensor/first-resource prelude and armed generated boundary",
 		"session_id", s.id,
 		"primary_session_id", primary.id,
 	)
@@ -2474,9 +3172,9 @@ func (s *Session) prepareVenusMissionPeerPrepAndWorldState() (*venusMissionPeerP
 		responses := fixture.ResponsesForLiveRequest(livePayload)
 		responses = target.rewriteSelectedAccountResponsesWithSetup(responses)
 		for i := range responses {
-			if len(livePeerRecord) == selectedAccountPeerRecordLen {
-				responses[i], _ = rewriteSelectedAccountResponsePeerRecordEndpoints(responses[i], livePeerRecord)
-			}
+			// Hardware's peer-prep row repeats all 60 bytes previously published
+			// by this client, including its live account/role flags.
+			responses[i], _ = rewriteSelectedAccountResponsePeerRecordExact(responses[i], livePeerRecord)
 		}
 		return liveReq, livePayload, responses, nil
 	}
@@ -2517,6 +3215,16 @@ func (s *Session) storeVenusMissionPeerPrep(peerPrep *venusMissionPeerPrepBurst)
 	s.mu.Unlock()
 }
 
+func (s *Session) publishVenusMissionPeerPrep(peerPrep *venusMissionPeerPrepBurst, ordinal int, requestContext uint32) {
+	if peerPrep == nil || peerPrep.primary == nil || peerPrep.world == nil {
+		return
+	}
+	peerPrep.triggerOrdinal = ordinal
+	peerPrep.triggerContext = requestContext
+	peerPrep.primary.storeVenusMissionPeerPrep(peerPrep)
+	peerPrep.world.storeVenusMissionPeerPrep(peerPrep)
+}
+
 func (s *Session) venusMissionPeerPrepSnapshot() *venusMissionPeerPrepBurst {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -2545,6 +3253,197 @@ func (s *Session) waitForVenusMissionPeerPrep(ctx context.Context, timeout time.
 	}
 }
 
+func (s *Session) ensureVenusMissionPeerPrepForNativeAuthority(
+	ctx context.Context,
+	ordinal int,
+	requestContext uint32,
+) (*venusMissionPeerPrepBurst, error) {
+	if peerPrep := s.venusMissionPeerPrepSnapshot(); peerPrep != nil {
+		return peerPrep, nil
+	}
+	if s.server == nil || s.server.Registry == nil {
+		return nil, nil
+	}
+
+	// The world request has arrived first in every fresh local paired-authority
+	// trace. Let that socket prepare and publish the one shared burst while the
+	// near-simultaneous primary request waits for it. This is also a fallback for
+	// runs where the earlier live sensor does not match the heuristic arm shape.
+	if s.isWorldMissionSecondaryActivity() && s.server.Registry.consumeWorldMissionPeerPrepArm() {
+		peerPrep, err := s.prepareVenusMissionPeerPrepAndWorldState()
+		if err != nil {
+			return nil, err
+		}
+		if peerPrep != nil {
+			s.publishVenusMissionPeerPrep(peerPrep, ordinal, requestContext)
+			slog.Info("v2 prepared Venus peer reservation from native authority",
+				"session_id", peerPrep.world.id,
+				"primary_session_id", peerPrep.primary.id,
+			)
+			return peerPrep, nil
+		}
+	}
+	return s.waitForVenusMissionPeerPrep(ctx, 500*time.Millisecond)
+}
+
+func (s *Session) sendVenusMissionPrimaryHeadFromWorldAuthority(
+	ctx context.Context,
+	peerPrep *venusMissionPeerPrepBurst,
+	ordinal int,
+	requestContext uint32,
+) error {
+	if peerPrep == nil || peerPrep.primary == nil || peerPrep.world != s {
+		return nil
+	}
+	plans, planned := venusMissionPeerPrepNativeResponsePlan(
+		peerPrep.primary,
+		peerPrep.primary,
+		peerPrep.world,
+		len(peerPrep.primaryResponses),
+	)
+	if !planned || len(plans) != 2 {
+		return nil
+	}
+	// The two retail authority writes are simultaneous and both precede the
+	// primary membership head. A low-FPS local run can put the world authority
+	// hundreds of milliseconds ahead of the primary socket. Give the real
+	// primary handler ownership as soon as it appears; only use the world-side
+	// recovery after a bounded omitted-authority interval.
+	timer := time.NewTimer(1500 * time.Millisecond)
+	defer timer.Stop()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	for !peerPrep.primaryAuthorityWasSeen() {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-timer.C:
+			goto omittedPrimaryAuthority
+		case <-ticker.C:
+		}
+	}
+	return nil
+
+omittedPrimaryAuthority:
+	if err := waitContext(ctx, plans[0].delayBefore); err != nil {
+		return err
+	}
+	responses, claimed := peerPrep.claimNativePrimaryFromWorldAuthority(s)
+	if !claimed {
+		return nil
+	}
+	head := responses[plans[0].start:plans[0].end]
+	primary := peerPrep.primary
+	primary.noteSelectedAccountFixtureBurst(
+		peerPrep.primaryReq,
+		peerPrep.primaryPayload,
+		[]string{SAFixtureVenusMissionPeerPrep},
+		responses,
+	)
+	primary.traceSelectedAccountResolution(
+		peerPrep.primaryReq,
+		ordinal,
+		requestContext,
+		"cross_activity_native_world_authority_primary_peer_prep",
+		[]string{SAFixtureVenusMissionPeerPrep},
+		head,
+	)
+	if err := primary.sendSelectedAccountResponsesAndWait(ctx, head); err != nil {
+		return err
+	}
+	peerPrep.markPrimaryHeadCommitted(primary)
+	slog.Info("v2 sent Venus primary peer-prep head from paired world authority",
+		"session_id", primary.id,
+		"world_session_id", s.id,
+	)
+	return nil
+}
+
+func (s *Session) sendVenusMissionNativeWorldState(
+	ctx context.Context,
+	peerPrep *venusMissionPeerPrepBurst,
+	req SelectedAccountRequest,
+	payload []byte,
+	ordinal int,
+	requestContext uint32,
+	decision string,
+) (bool, error) {
+	if !peerPrep.noteNativeWorldState(s) {
+		return false, nil
+	}
+	fixtureNames := []string{SAFixtureVenusWorldKind06_34}
+	responses := append([]SelectedAccountResponse(nil), peerPrep.worldResponses...)
+	s.noteSelectedAccountFixtureBurst(req, payload, fixtureNames, responses)
+	decision += "_pending_director_reservation"
+	s.traceSelectedAccountResolution(req, ordinal, requestContext, decision, fixtureNames, nil)
+	slog.Info("v2 held Venus native world-state response for Director reservation",
+		"session_id", s.id,
+		"primary_session_id", peerPrep.primary.id,
+		"decision", decision,
+		"response_count", len(responses),
+	)
+	return true, nil
+}
+
+func sendVenusMissionNativePairedCommit(
+	ctx context.Context,
+	primary, world *Session,
+	primaryTail, worldResponses []SelectedAccountResponse,
+) error {
+	if primary == nil || world == nil || len(primaryTail) != 2 || len(worldResponses) != 4 {
+		return errors.New("invalid Venus native paired commit")
+	}
+	primaryDone := make(chan error, 1)
+	worldDone := make(chan error, 1)
+	if err := primary.enqueueBatchInternal(ctx, primary.selectedAccountResponseMessages(primaryTail), primaryDone); err != nil {
+		return err
+	}
+	if err := world.enqueueBatchInternal(ctx, world.selectedAccountResponseMessages(worldResponses), worldDone); err != nil {
+		return err
+	}
+	for primaryDone != nil || worldDone != nil {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case err := <-primaryDone:
+			primaryDone = nil
+			if err != nil {
+				return err
+			}
+		case err := <-worldDone:
+			worldDone = nil
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Session) hasWorldMissionSecondaryActivity() bool {
+	if s == nil || s.server == nil || s.server.Registry == nil {
+		return false
+	}
+	for _, target := range s.server.Registry.sessionsForRole("activity") {
+		if target.isWorldMissionSecondaryActivity() {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Session) shouldUseVenusMissionHeartbeatPeerPrepFallback(req SelectedAccountRequest) bool {
+	if req.Kind != SASendClientHeartbeat || len(req.Body) != 1311 {
+		return false
+	}
+	// The heartbeat mapping predates the recovered native peer-prep path. Once
+	// a real phase-1 Director setup has released the late prelude, let the
+	// resulting 13-byte authorities claim their role-specific responses. Racing
+	// the heartbeat against that prelude can otherwise consume the prepared
+	// burst at the same instant as the late sensor and suppress native authority.
+	return s.server == nil || s.server.Registry == nil || !s.server.Registry.worldMissionLatePreludeWasSent()
+}
+
 func (s *Session) sendVenusMissionPeerPrepHead(
 	ctx context.Context,
 	req SelectedAccountRequest,
@@ -2556,13 +3455,29 @@ func (s *Session) sendVenusMissionPeerPrepHead(
 		bytes.Equal(req.Body, []byte{
 			0x00, 0x00, 0x00, 0x00, 0xa9, 0xc2, 0x07, 0x0b, 0x7b, 0x65, 0x00, 0x00, 0x01,
 		}) && req.Trailer == [4]byte{0xc1, 0x24, 0x09, 0x60}
-	lateHeartbeatFallback := req.Kind == SASendClientHeartbeat && len(req.Body) == 1311
-	if s.isWorldMissionHostActivity() || (!nativeAuthority && !lateHeartbeatFallback) {
+	nativeWorldState := s.isWorldMissionSecondaryActivity() && isVenusMissionNativeWorldStateRequest(req)
+	lateHeartbeatFallback := s.shouldUseVenusMissionHeartbeatPeerPrepFallback(req)
+	if s.isWorldMissionHostActivity() || (!nativeAuthority && !nativeWorldState && !lateHeartbeatFallback) {
 		return false, nil
 	}
 
 	peerPrep := s.venusMissionPeerPrepSnapshot()
+	if peerPrep == nil && nativeAuthority {
+		var err error
+		peerPrep, err = s.ensureVenusMissionPeerPrepForNativeAuthority(ctx, ordinal, requestContext)
+		if err != nil {
+			return true, err
+		}
+	}
 	if peerPrep == nil && lateHeartbeatFallback {
+		// The initial primary selected-account setup has three heartbeats before
+		// the world-secondary connection exists. Waiting for peer prep on those
+		// heartbeats delays the captured setup fixtures by two seconds apiece and
+		// changes the later world sensor branch. The fallback is only meaningful
+		// after the world socket that can publish the prepared burst is registered.
+		if !s.hasWorldMissionSecondaryActivity() {
+			return false, nil
+		}
 		// The world sensor and this primary heartbeat are handled by different
 		// TCP goroutines. Give the sensor handler a bounded interval to publish
 		// its prepared burst instead of silently losing the only heartbeat that
@@ -2585,34 +3500,207 @@ func (s *Session) sendVenusMissionPeerPrepHead(
 	if s != primary && s != world {
 		return false, nil
 	}
-	if !peerPrep.claimNativeSequence() {
-		return false, nil
+	omittedWorldAuthority := false
+	if nativeWorldState {
+		peerPrep.mu.Lock()
+		worldStatePending := s == peerPrep.world && peerPrep.worldAuthoritySeen && !peerPrep.worldBatchSent
+		canStandInForOmittedAuthority := s == peerPrep.world && !peerPrep.worldAuthoritySeen &&
+			!peerPrep.worldBatchSent && len(req.Body) == 126
+		peerPrep.mu.Unlock()
+		if !worldStatePending && canStandInForOmittedAuthority {
+			if peerPrep.noteNativeWorldAuthority(s) {
+				// Run 193 emitted the exact captured 126-byte world-state request but
+				// omitted only its immediately preceding 13-byte authority. Treat that
+				// retail-shaped request as the paired authority boundary; the response
+				// remains held until the native Director subtype-1 reservation.
+				omittedWorldAuthority = true
+				worldStatePending = true
+			} else {
+				peerPrep.mu.Lock()
+				worldStatePending = peerPrep.worldAuthoritySeen && !peerPrep.worldBatchSent
+				peerPrep.mu.Unlock()
+			}
+		}
+		if !worldStatePending {
+			return false, nil
+		}
 	}
-	responses := make([]SelectedAccountResponse, 0, len(peerPrep.primaryResponses)+len(peerPrep.worldResponses))
-	responses = append(responses, peerPrep.primaryResponses...)
-	responses = append(responses, peerPrep.worldResponses...)
-	fixtureNames := []string{SAFixtureVenusMissionPeerPrep, SAFixtureVenusWorldKind06_34}
-	decision := "cross_activity_native_peer_prep_sequence"
-	if lateHeartbeatFallback {
-		decision = "cross_activity_heartbeat_peer_prep_fallback"
-	}
-
-	// Retail emits the 13-byte authority request on the primary socket and a
-	// paired kind-0x06 state request on the world socket. Local RPCS3 instead
-	// emits the exact 13-byte request twice on the world TCP connection. The
-	// selected-account rows carry their own service tokens, so publish both
-	// logical response batches on the connection which produced the native
-	// trigger. Sending only the world-token batch here leaves the primary peer
-	// authorization absent; waiting for the duplicate request leaves both client
-	// state machines enough time to enter teardown.
 	primary.markVenusPostPeerAuthPending()
 	world.markVenusPostPeerAuthPending()
+	if nativeAuthority && s == primary {
+		peerPrep.noteNativePrimaryAuthority(s)
+		// Run 203 inverted the earlier low-FPS ordering: the primary authority
+		// arrived 1.25 seconds before the world authority. Treat the pair as the
+		// causal gate in either direction so neither socket can publish the head
+		// from only half of the captured simultaneous authority boundary.
+		seen, err := peerPrep.waitForWorldAuthority(ctx, 1500*time.Millisecond)
+		if err != nil {
+			return true, err
+		}
+		if !seen {
+			slog.Warn("v2 Venus world authority pair gate timed out",
+				"session_id", primary.id,
+				"world_session_id", world.id,
+			)
+		}
+	}
+	if omittedWorldAuthority {
+		slog.Info("v2 recovered omitted Venus world authority from exact world-state request",
+			"session_id", world.id,
+			"primary_session_id", primary.id,
+			"body_len", len(req.Body),
+		)
+		go func() {
+			if err := s.sendVenusMissionPrimaryHeadFromWorldAuthority(ctx, peerPrep, ordinal, requestContext); err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("v2 Venus exact-world-state primary head failed", "session_id", s.id, "err", err)
+			}
+		}()
+		return s.sendVenusMissionNativeWorldState(
+			ctx,
+			peerPrep,
+			req,
+			payload,
+			ordinal,
+			requestContext,
+			"cross_activity_exact_world_state_omitted_authority",
+		)
+	}
+	if nativeAuthority && s == world {
+		if !peerPrep.noteNativeWorldAuthority(s) {
+			return false, nil
+		}
+		// Hardware sends the paired 126-byte world-state request before the
+		// response family. Return to the read loop now so the queued request is
+		// observed instead of sleeping in this handler and reversing the order.
+		s.traceSelectedAccountResolution(req, ordinal, requestContext, "cross_activity_native_world_authority_pending", nil, nil)
+		slog.Info("v2 deferred Venus world state until native request",
+			"session_id", world.id,
+			"primary_session_id", primary.id,
+		)
+		go func() {
+			if err := s.sendVenusMissionPrimaryHeadFromWorldAuthority(ctx, peerPrep, ordinal, requestContext); err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("v2 Venus world-authority primary head failed", "session_id", s.id, "err", err)
+			}
+		}()
+		go func() {
+			// Keep the TCP read loop free for the paired state request. Hardware's
+			// authority sockets were simultaneous, but local scheduling has put
+			// world authority as much as 1.08 seconds ahead of primary authority.
+			// A hardware-relative +445 ms fallback can therefore publish the state
+			// before the local request exists. Leave a longer safety window; the
+			// actual 43- or 126-byte request claims this response immediately.
+			if err := waitContext(ctx, 1200*time.Millisecond); err != nil {
+				return
+			}
+			_, err := s.sendVenusMissionNativeWorldState(
+				ctx,
+				peerPrep,
+				peerPrep.worldReq,
+				peerPrep.worldPayload,
+				ordinal,
+				requestContext,
+				"cross_activity_native_world_state_deadline",
+			)
+			if err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("v2 Venus native world-state deadline failed", "session_id", s.id, "err", err)
+			}
+		}()
+		return true, nil
+	}
+	if nativeWorldState {
+		decision := "cross_activity_native_world_state"
+		if len(req.Body) != 126 {
+			decision = "cross_activity_native_world_state_local"
+		}
+		return s.sendVenusMissionNativeWorldState(
+			ctx,
+			peerPrep,
+			req,
+			payload,
+			ordinal,
+			requestContext,
+			decision,
+		)
+	}
+	var responses []SelectedAccountResponse
+	var fixtureNames []string
+	decision := "cross_activity_native_peer_prep_sequence"
+	if lateHeartbeatFallback {
+		if !peerPrep.claimNativeSequence() {
+			return false, nil
+		}
+		responses = make([]SelectedAccountResponse, 0, len(peerPrep.primaryResponses)+len(peerPrep.worldResponses))
+		responses = append(responses, peerPrep.primaryResponses...)
+		responses = append(responses, peerPrep.worldResponses...)
+		fixtureNames = []string{SAFixtureVenusMissionPeerPrep, SAFixtureVenusWorldKind06_34}
+		decision = "cross_activity_heartbeat_peer_prep_fallback"
+	} else {
+		var claimed bool
+		responses, claimed = peerPrep.claimNativeRole(s)
+		if !claimed {
+			return false, nil
+		}
+		if s == primary {
+			fixtureNames = []string{SAFixtureVenusMissionPeerPrep}
+			decision = "cross_activity_native_primary_peer_prep"
+		} else {
+			fixtureNames = []string{SAFixtureVenusWorldKind06_34}
+			decision = "cross_activity_native_world_state"
+		}
+	}
+
+	// Hardware emits the paired request family on both role sockets at nearly
+	// the same time. Fresh local traces show the same exact 13-byte authority on
+	// the world socket first and the primary socket about 418 ms later. Keep both
+	// native and fallback replies on their matching TCP connections. The fallback
+	// has only one local trigger, but its prepared rows still describe two roles
+	// and are not interchangeable between the primary and world sessions.
 	s.noteSelectedAccountFixtureBurst(req, payload, fixtureNames, responses)
 	s.traceSelectedAccountResolution(req, ordinal, requestContext, decision, fixtureNames, responses)
-	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
-		return true, err
+	if nativeAuthority {
+		plans, planned := venusMissionPeerPrepNativeResponsePlan(s, primary, world, len(responses))
+		if !planned || s != primary || len(plans) != 2 {
+			return false, nil
+		}
+		// The head remains an independent write. Once the local completion interval
+		// expires, wait until the world request has claimed its matching rows, then
+		// enqueue both socket commits before waiting for either write. This keeps
+		// one role from observing a committed half-state and immediately leaving.
+		headPlan := plans[0]
+		if err := waitContext(ctx, headPlan.delayBefore); err != nil {
+			return true, err
+		}
+		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[headPlan.start:headPlan.end]); err != nil {
+			return true, err
+		}
+		peerPrep.markPrimaryHeadCommitted(s)
+		// Hardware does not publish the account tail or world rows on a timer.
+		// The head first causes a Director subtype-1 reservation exchange; only
+		// that response commits the remaining selected-account state. Holding this
+		// causal boundary also prevents a slow local frame from observing a
+		// completed peer state before its routable host reservation exists.
+		slog.Info("v2 sent Venus peer-prep head and is awaiting Director reservation",
+			"session_id", s.id,
+			"world_session_id", world.id,
+		)
+		return true, nil
+	} else {
+		plans, planned := venusMissionPeerPrepFallbackResponsePlan(primary, world, peerPrep.primaryResponses, peerPrep.worldResponses)
+		if !planned {
+			return false, nil
+		}
+		// Preserve the capture's global timing in one handler: primary head at
+		// +137 ms, primary tail at +434 ms, then world state at +445 ms.
+		for _, plan := range plans {
+			if err := waitContext(ctx, plan.delayBefore); err != nil {
+				return true, err
+			}
+			if err := plan.target.sendSelectedAccountResponsesAndWait(ctx, plan.responses); err != nil {
+				return true, err
+			}
+		}
 	}
-	slog.Info("v2 answered native Venus peer-prep request with complete logical sequence",
+	slog.Info("v2 answered Venus peer-prep request",
 		"session_id", s.id,
 		"primary_session_id", primary.id,
 		"world_session_id", world.id,
@@ -2631,21 +3719,44 @@ func (s *Session) takeVenusMissionPeerPrepAfterHead() *venusMissionPeerPrepBurst
 	}
 	peerPrep.mu.Lock()
 	defer peerPrep.mu.Unlock()
-	if peerPrep.primaryBatchSent || peerPrep.worldBatchSent {
-		// Native per-socket dispatch owns completion once either direct batch has
-		// started. A later Director response must not duplicate the remaining rows.
+	if peerPrep.primaryTailSent || peerPrep.worldBatchSent {
 		return nil
 	}
-	if !peerPrep.primaryHeadSent {
+	if !peerPrep.primaryHeadCommitted || !peerPrep.worldStateSeen || !peerPrep.directorReservationSeen {
 		return nil
 	}
+	peerPrep.primaryTailSent = true
+	peerPrep.worldBatchSent = true
 	s.venusMissionPeerPrep = nil
 	return peerPrep
 }
 
 func (s *Session) sendVenusMissionPeerPrepCompletion(ctx context.Context) (bool, error) {
-	peerPrep := s.takeVenusMissionPeerPrepAfterHead()
-	if peerPrep == nil || peerPrep.primary != s || peerPrep.world == nil {
+	peerPrep := s.venusMissionPeerPrepSnapshot()
+	if peerPrep == nil || peerPrep.primary != s || peerPrep.world == nil || !peerPrep.noteDirectorReservation(s) {
+		return false, nil
+	}
+	timer := time.NewTimer(1200 * time.Millisecond)
+	defer timer.Stop()
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+	var reservationAt time.Time
+	for {
+		ready, seenAt := peerPrep.completionReady()
+		if ready {
+			reservationAt = seenAt
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return true, ctx.Err()
+		case <-timer.C:
+			return false, nil
+		case <-ticker.C:
+		}
+	}
+	peerPrep = s.takeVenusMissionPeerPrepAfterHead()
+	if peerPrep == nil {
 		return false, nil
 	}
 	primary := peerPrep.primary
@@ -2662,8 +3773,10 @@ func (s *Session) sendVenusMissionPeerPrepCompletion(ctx context.Context) (bool,
 	// keeps an earlier subtype-2 response from consuming the prepared burst.
 	// Retail sends the remaining primary rows 148 ms after its subtype-1
 	// response, followed by the asymmetric world rows about 11 ms later.
-	if err := waitContext(ctx, 148*time.Millisecond); err != nil {
-		return true, err
+	if remaining := time.Until(reservationAt.Add(148 * time.Millisecond)); remaining > 0 {
+		if err := waitContext(ctx, remaining); err != nil {
+			return true, err
+		}
 	}
 	primary.traceSelectedAccountResolution(primaryReq, peerPrep.triggerOrdinal, peerPrep.triggerContext, "cross_activity_primary_peer_prep_completion", []string{SAFixtureVenusMissionPeerPrep}, primaryResponses[1:])
 	if err := primary.sendSelectedAccountResponsesAndWait(ctx, primaryResponses[1:]); err != nil {
@@ -2799,6 +3912,50 @@ func (s *Session) sendActivityPrepResources(ctx context.Context) error {
 	)
 }
 
+// scheduleMoonActivityPrepResources preserves the cross-session resource
+// publication seen in the solo-authority Moon capture when the activity BAP
+// listener is an external capture replayer. On retail, Moon's four main-BAP
+// activity-prep rows land 3.14..3.33 seconds after the subtype-4 selection.
+// The in-process activity server normally triggers the same batch from the
+// second selected-account heartbeat, but an external listener cannot reach
+// the v2 session registry.
+func (s *Session) scheduleMoonActivityPrepResources(ctx context.Context) {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
+		return
+	}
+	go func() {
+		if err := waitContext(ctx, 3100*time.Millisecond); err != nil {
+			return
+		}
+		if err := s.sendActivityPrepResources(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("v2 Moon activity-prep resource push failed",
+				"session_id", s.id,
+				"err", err,
+			)
+		}
+	}()
+}
+
+// scheduleMarsActivityPrepResources covers the same external-replayer gap as
+// the Moon scheduler. The Exclusion Zone capture publishes its five main-BAP
+// activity-prep rows 3.04..3.24 seconds after the subtype-4 selection.
+func (s *Session) scheduleMarsActivityPrepResources(ctx context.Context) {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
+		return
+	}
+	go func() {
+		if err := waitContext(ctx, 3000*time.Millisecond); err != nil {
+			return
+		}
+		if err := s.sendActivityPrepResources(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("v2 Mars activity-prep resource push failed",
+				"session_id", s.id,
+				"err", err,
+			)
+		}
+	}()
+}
+
 func (s *Session) consumeActivityPrepResourcesPush() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -2806,6 +3963,38 @@ func (s *Session) consumeActivityPrepResourcesPush() bool {
 		return false
 	}
 	s.activityPrepResourcesPushed = true
+	return true
+}
+
+func (s *Session) markVenusPreLateResourcePending() {
+	s.mu.Lock()
+	s.venusPreLateResourcePending = true
+	s.mu.Unlock()
+}
+
+func (s *Session) consumeVenusPreLateResourcePending() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.venusPreLateResourcePending {
+		return false
+	}
+	s.venusPreLateResourcePending = false
+	return true
+}
+
+func (s *Session) markVenusLateResourcePairPending() {
+	s.mu.Lock()
+	s.venusLateResourcePairPending = true
+	s.mu.Unlock()
+}
+
+func (s *Session) consumeVenusLateResourcePairPending() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.venusLateResourcePairPending {
+		return false
+	}
+	s.venusLateResourcePairPending = false
 	return true
 }
 
@@ -3141,6 +4330,45 @@ func (s *Session) noteSelectedAccountKind(kind SelectedAccountKind) int {
 	return s.selectedKindCounts[kind]
 }
 
+func (s *Session) noteVenusMissionLateKind12(kind SelectedAccountKind, ordinal int) {
+	if !s.isWorldMissionSecondaryActivity() || kind != SAIncident || ordinal != 2 {
+		return
+	}
+	s.mu.Lock()
+	if s.venusMissionLateKind12At.IsZero() {
+		s.venusMissionLateKind12At = time.Now()
+	}
+	s.mu.Unlock()
+}
+
+func (s *Session) waitForVenusMissionLateKind12(ctx context.Context, timeout time.Duration) (time.Time, bool, error) {
+	seenAt := func() time.Time {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		return s.venusMissionLateKind12At
+	}
+	if at := seenAt(); !at.IsZero() {
+		return at, true, nil
+	}
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return time.Time{}, false, ctx.Err()
+		case <-timer.C:
+			at := seenAt()
+			return at, !at.IsZero(), nil
+		case <-ticker.C:
+			if at := seenAt(); !at.IsZero() {
+				return at, true, nil
+			}
+		}
+	}
+}
+
 func (s *Session) noteGeneratedToken(token uint16) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -3158,12 +4386,15 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	}
 	var payload []byte
 	peerPrepCompletionCandidate := false
+	peerDialCandidate := false
+	latePreludeDeadlineCandidate := false
 	switch req.Subtype {
 	case DirectorActivitySubtypePeerReservation:
 		if s.server != nil && s.server.VenusPeerReservationSequenceReady && s.worldMissionSelectionActive() && s.hasDirectorPeerSetup() {
 			if peerPayload, ok := s.venusPeerReservationStatus(req); ok {
 				payload = peerPayload
 				peerPrepCompletionCandidate = true
+				peerDialCandidate = true
 			}
 		}
 		if len(payload) == 0 {
@@ -3172,24 +4403,26 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	case DirectorActivitySubtypePeerSetup:
 		handle := s.directorPeerSetupStatusHandle(req)
 		s.noteDirectorPeerSetup(req, handle)
+		latePreludeDeadlineCandidate = s.claimVenusLatePreludeDeadline(req)
 		payload = BuildHandleDirectorStatus(req, handle)
-		// The local client can issue its final peer-setup request in the same
-		// scheduler tick as the native 13-byte selected-account peer-prep
-		// request. Hardware instead sends a subtype-1 reservation immediately
-		// after accepting the first membership row. Treat a post-head subtype-2
-		// response as the equivalent local completion barrier; the activity-side
-		// latch below makes earlier setup requests harmless.
-		if s.server != nil && s.server.VenusPeerReservationSequenceReady && s.worldMissionSelectionActive() {
-			peerPrepCompletionCandidate = true
-		}
 	case DirectorActivitySubtypeLaunchGate:
 		payload = BuildLaunchGateDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
 		fixtureName := DirectorFixtureTowerSoloSubtype4
 		launchSelection := len(req.SelectionRaw) > 0
-		worldMission := launchSelection && !bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		moonMission := launchSelection && bytes.Equal(req.SelectionRaw, moonDarkBeyondDirectorSelectionRaw)
+		marsMission := launchSelection && bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw)
+		worldMission := launchSelection && !moonMission && !marsMission && !bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
 		s.markDirectorSelection(worldMission, launchSelection)
-		if worldMission {
+		s.markMoonMissionSelection(moonMission)
+		s.markMarsMissionSelection(marsMission)
+		if moonMission {
+			fixtureName = DirectorFixtureMoonDarkBeyondSubtype4
+			s.scheduleMoonActivityPrepResources(ctx)
+		} else if marsMission {
+			fixtureName = DirectorFixtureMarsExclusionZoneSubtype4
+			s.scheduleMarsActivityPrepResources(ctx)
+		} else if worldMission {
 			fixtureName = DirectorFixtureWorldMissionSubtype4
 		}
 		if fixture, ok, err := LoadDirectorActivityStatusFixture(fixtureName); err != nil {
@@ -3215,8 +4448,35 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if len(payload) == 0 {
 		payload = BuildHandleDirectorStatus(req, 1)
 	}
+	if s.shouldHoldVenusMissionZeroPeerSetupResponse(req) {
+		holdStarted := time.Now()
+		headCommitted, err := s.waitForVenusMissionPrimaryHeadCommit(ctx, 2*time.Second)
+		if err != nil {
+			return err
+		}
+		if headCommitted {
+			// Hardware's final subtype-1 reservation follows the primary head by
+			// 129 ms. Leave that processing window before acknowledging the local
+			// all-zero subtype-2 request that hardware did not emit here.
+			if err := waitContext(ctx, 175*time.Millisecond); err != nil {
+				return err
+			}
+		}
+		slog.Info("v2 released held all-zero Venus peer-setup response",
+			"session_id", s.id,
+			"context", plain.Context,
+			"head_committed", headCommitted,
+			"held_ms", time.Since(holdStarted).Milliseconds(),
+		)
+	}
 	if err := s.sendEncrypted(ctx, MsgDirectorActivityResp, plain.Context, payload); err != nil {
 		return err
+	}
+	if peerDialCandidate {
+		s.notifyVenusPeerDial()
+	}
+	if latePreludeDeadlineCandidate && s.server.Registry.consumeWorldMissionLatePrelude() {
+		go s.sendVenusMissionLatePreludeFromDirector(ctx, plain.Context)
 	}
 	if peerPrepCompletionCandidate {
 		for _, activity := range s.server.Registry.sessionsForRole("activity") {
@@ -3233,6 +4493,62 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		}
 	}
 	return nil
+}
+
+func (s *Session) shouldHoldVenusMissionZeroPeerSetupResponse(req DirectorActivityRequest) bool {
+	if s.server == nil || s.server.Registry == nil || !s.server.VenusPeerReservationSequenceReady ||
+		!s.worldMissionSelectionActive() || !s.server.Registry.worldMissionLatePreludeWasSent() ||
+		req.Subtype != DirectorActivitySubtypePeerSetup || !req.PeerSetupPhasePresent ||
+		req.PeerSetupPhase != 1 || len(req.PeerSetupIdentityState) != 20 {
+		return false
+	}
+	for _, value := range req.PeerSetupIdentityState {
+		if value != 0 {
+			return false
+		}
+	}
+	// On RPCS3 the zero-identity peer-setup and the world authority can reach
+	// their independent TCP handlers in the same transition. Hardware sends the
+	// primary membership head after the paired authorities and does not
+	// acknowledge an intervening zero-identity setup. Hold only that local race
+	// until the head write is committed or the bounded safety timeout expires.
+	return true
+}
+
+func (s *Session) waitForVenusMissionPrimaryHeadCommit(ctx context.Context, timeout time.Duration) (bool, error) {
+	if s == nil || s.server == nil || s.server.Registry == nil {
+		return false, nil
+	}
+	committed := func() bool {
+		for _, activity := range s.server.Registry.sessionsForRole("activity") {
+			if activity.isWorldMissionSecondaryActivity() || activity.isWorldMissionHostActivity() {
+				continue
+			}
+			if peerPrep := activity.venusMissionPeerPrepSnapshot(); peerPrep != nil && peerPrep.primaryHeadWasCommitted() {
+				return true
+			}
+		}
+		return false
+	}
+	if committed() {
+		return true, nil
+	}
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false, ctx.Err()
+		case <-timer.C:
+			return committed(), nil
+		case <-ticker.C:
+			if committed() {
+				return true, nil
+			}
+		}
+	}
 }
 
 func (s *Session) directorPeerSetupStatusHandle(req DirectorActivityRequest) uint64 {
@@ -3253,6 +4569,96 @@ func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest, handle uint
 		s.directorPeerName = req.PeerName
 	}
 	s.mu.Unlock()
+	if len(req.PeerRecord) == selectedAccountPeerRecordLen && s.server != nil && s.server.Registry != nil {
+		s.server.Registry.noteWorldMissionClientPeerRecord(req.PeerRecord)
+	}
+}
+
+func (s *Session) notifyVenusPeerDial() {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.VenusPeerDial == nil {
+		return
+	}
+	record, ok := s.server.Registry.claimWorldMissionPeerDial()
+	if !ok {
+		return
+	}
+	peerName := s.directorPeerNameSnapshot()
+	s.server.VenusPeerDial(record, peerName)
+	slog.Info("v2 notified Venus inbound peer dial",
+		"session_id", s.id,
+		"security_id", hex.EncodeToString(record[:8]),
+		"peer_name", peerName,
+	)
+}
+
+func (s *Session) claimVenusLatePreludeDeadline(req DirectorActivityRequest) bool {
+	if s.server == nil || !s.server.VenusPeerReservationSequenceReady || !s.worldMissionSelectionActive() ||
+		!req.PeerSetupPhasePresent || req.PeerSetupPhase != 1 || len(req.PeerSetupIdentityState) != 20 {
+		return false
+	}
+	liveIdentity := false
+	for _, value := range req.PeerSetupIdentityState {
+		if value != 0 {
+			liveIdentity = true
+			break
+		}
+	}
+	if !liveIdentity {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.venusLatePreludeDeadlineArmed {
+		return false
+	}
+	s.venusLatePreludeDeadlineArmed = true
+	return true
+}
+
+func (s *Session) sendVenusMissionLatePreludeFromDirector(ctx context.Context, requestContext uint32) {
+	// sendVenusMissionLatePrelude owns the captured 351/124/157/92 ms cadence.
+	// Preserve the additional local settling interval recovered in run 186. The
+	// immediate controls in runs 189 and 191 skipped an intervening world request
+	// and zeroed the peer identity before either socket emitted native authority.
+	if err := waitContext(ctx, 579*time.Millisecond); err != nil {
+		return
+	}
+	if s.server == nil || s.server.Registry == nil {
+		return
+	}
+	var world *Session
+	for _, candidate := range s.server.Registry.sessionsForRole("activity") {
+		if !candidate.isWorldMissionSecondaryActivity() {
+			continue
+		}
+		if world != nil {
+			slog.Warn("v2 Director-anchored Venus late prelude found multiple world sessions", "session_id", s.id)
+			return
+		}
+		world = candidate
+	}
+	if world == nil {
+		slog.Warn("v2 Director-anchored Venus late prelude found no world session", "session_id", s.id)
+		return
+	}
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusWorldKind06_33)
+	if err != nil || !ok {
+		slog.Warn("v2 Director-anchored Venus late prelude fixture unavailable", "session_id", s.id, "err", err)
+		return
+	}
+	req, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
+	if err != nil {
+		slog.Warn("v2 Director-anchored Venus late prelude request parse failed", "session_id", s.id, "err", err)
+		return
+	}
+	handled, err := world.sendVenusMissionLatePrelude(ctx, req, 0, requestContext)
+	if err != nil {
+		slog.Warn("v2 Director-anchored Venus late prelude failed", "session_id", s.id, "err", err)
+		return
+	}
+	if handled {
+		slog.Info("v2 released Venus late prelude from second Director peer setup", "session_id", s.id)
+	}
 }
 
 func (s *Session) hasDirectorPeerSetup() bool {
@@ -3324,6 +4730,16 @@ var towerDirectorSelectionRaw = []byte{
 	0x10, 0xc8, 0xcb, 0x80, 0xf6, 0x05,
 }
 
+var moonDarkBeyondDirectorSelectionRaw = []byte{
+	0x08, 0xa4, 0xe2, 0xde, 0xe9, 0x0d,
+	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
+}
+
+var marsExclusionZoneDirectorSelectionRaw = []byte{
+	0x08, 0x84, 0x89, 0xb6, 0x9d, 0x05,
+	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
+}
+
 func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) error {
 	req, err := ParseActivityHandoffRequest(plain.Payload)
 	if err != nil {
@@ -3340,7 +4756,39 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, "", "activity-handoff", endpoint)
 	}
-	return s.sendEncrypted(ctx, MsgActivityHandoffStatus, plain.Context, status.Marshal())
+	messages := []outboundMessage{
+		outboundEncryptedMessage(MsgActivityHandoffStatus, plain.Context, status.Marshal()),
+	}
+	if s.claimVenusApplicationChallenge() {
+		payload, err := venusMissionApplicationChallengePayload()
+		if err != nil {
+			return err
+		}
+		challengeContext := s.nextAppSeq(ctx)
+		messages = append(messages, outboundEncryptedMessage(MsgApplicationChallenge, challengeContext, payload))
+		slog.Info("v2 sent locally authenticated Venus application challenge",
+			"session_id", s.id,
+			"context", challengeContext,
+		)
+	}
+	return s.enqueueBatch(ctx, messages)
+}
+
+func (s *Session) claimVenusApplicationChallenge() bool {
+	if s.server == nil || !s.server.VenusPeerReservationSequenceReady || !s.worldMissionSelectionActive() {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.venusActivityHandoffCount++
+	// The captured Venus launch has an ordinary handoff immediately after the
+	// subtype-4 selection response. Its authenticated application challenge is
+	// paired with the second handoff, after the subtype 1,1,2 Director sequence.
+	if s.venusActivityHandoffCount != 2 || s.venusApplicationChallengeSent {
+		return false
+	}
+	s.venusApplicationChallengeSent = true
+	return true
 }
 
 func (s *Session) handleActivityStateReport(ctx context.Context, plain Plaintext) error {
@@ -3493,6 +4941,18 @@ func (s *Session) reserveResourceSequenceAfter(sequence uint32) {
 	defer s.mu.Unlock()
 	if s.nextResourceSequence <= sequence {
 		s.nextResourceSequence = sequence + 1
+	}
+}
+
+func (s *Session) resetAccountResourceSequenceAfter(list ResourceList) {
+	for _, parent := range list.Parents {
+		if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence == math.MaxUint32 {
+			continue
+		}
+		s.mu.Lock()
+		s.nextResourceSequence = parent.Sequence + 1
+		s.mu.Unlock()
+		return
 	}
 }
 

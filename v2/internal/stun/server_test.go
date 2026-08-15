@@ -3,6 +3,7 @@ package stun
 import (
 	"encoding/hex"
 	"net"
+	"slices"
 	"testing"
 )
 
@@ -42,6 +43,20 @@ func TestAlternateSourceAddrUsesEphemeralPort(t *testing.T) {
 	}
 }
 
+func TestAlternateSignonNATSourceAddrUsesAdjacentLoopbackOnSamePort(t *testing.T) {
+	got, ok := alternateSignonNATSourceAddr(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074})
+	if !ok {
+		t.Fatal("expected alternate SignOn NAT source")
+	}
+	if !got.IP.Equal(net.IPv4(127, 0, 0, 3)) || got.Port != 3074 {
+		t.Fatalf("alternate SignOn NAT source = %s, want 127.0.0.3:3074", got)
+	}
+
+	if _, ok := alternateSignonNATSourceAddr(&net.UDPAddr{IP: net.IPv4(192, 168, 1, 20), Port: 3074}); ok {
+		t.Fatal("non-loopback primary unexpectedly produced a derived alternate source")
+	}
+}
+
 func TestDemonwareIPDiscoveryResponseUsesMappedSockAddr(t *testing.T) {
 	mapped := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 10001}
 
@@ -71,8 +86,13 @@ func TestDemonwareSignonNATProbeResponse(t *testing.T) {
 		t.Fatalf("response = %x, want %x", got, want)
 	}
 
-	if _, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02}); ok {
-		t.Fatal("probe 0x00010002 should remain unanswered")
+	got, ok = demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02})
+	if !ok {
+		t.Fatal("expected alternate-source probe response")
+	}
+	want[3] = 0x02
+	if string(got) != string(want) {
+		t.Fatalf("alternate-source response = %x, want %x", got, want)
 	}
 }
 
@@ -169,6 +189,60 @@ func TestDemonwarePeerProbeResponseLong(t *testing.T) {
 	}
 }
 
+func TestDemonwareVenusPeerProbeResponseLong(t *testing.T) {
+	request := mustDecodeHex(t, "28919ea71b000000000500000003d0d1e401")
+	got, ok := (&Server{VenusPeerProbeProfile: true}).demonwarePeerProbeResponse(request)
+	if !ok {
+		t.Fatal("expected Venus peer probe response")
+	}
+	want := mustDecodeHex(t, "2905000000919ea71b00000000014800000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db08000000005cf3946310821084210842fc4d3de97c527a0ba45183ee30")
+	if string(got) != string(want) {
+		t.Fatalf("Venus response = %x, want %x", got, want)
+	}
+}
+
+func TestDemonwareVenusBDDTLSInitiatorPacketsUseLiveSecurityID(t *testing.T) {
+	securityID := mustDecodeHex(t, "a5700e16b9428fe8")
+	init := demonwareBDDTLSInitRequest(demonwareVenusBDDTLSInitiatorTag, securityID)
+	wantInit := mustDecodeHex(t, "0102000000000000cf4ba5700e16b9428fe8")
+	if string(init) != string(wantInit) {
+		t.Fatalf("init = %x, want %x", init, wantInit)
+	}
+
+	probe := append([]byte(nil), demonwareVenusPeerProbeTemplates[0]...)
+	copy(probe[13:17], securityID[:4])
+	wantProbe := mustDecodeHex(t, "28919ea71b0000000005000000a5700e1601")
+	if string(probe) != string(wantProbe) {
+		t.Fatalf("probe = %x, want %x", probe, wantProbe)
+	}
+}
+
+func TestDemonwareVenusBDDTLSCookieEchoProjectsLocalTransport(t *testing.T) {
+	initAck := mustDecodeHex(t, "0202cf4b0000000000000000fbbc24944b1567d55f1897d53b083600a32da32dcf4b00000000b5d0b727315003d0d1e44a172260")
+	publicKey := mustDecodeHex(t, "30450302070002011c021d00a05d404a18a0733d30bec886de0869972980cb023076dd0905d2bea9021d00929a4cefacd3942715a3c17d51249d3425b4af615e219f27c9ca25430000000000000000000000000000000000000000000000000000000000")
+	local := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074}
+	got := demonwareBDDTLSCookieEcho(initAck, publicKey, local)
+	if len(got) != 199 {
+		t.Fatalf("cookie echo length = %d, want 199", len(got))
+	}
+	if want := mustDecodeHex(t, "0302a32d00000000"); string(got[:8]) != string(want) {
+		t.Fatalf("cookie echo prefix = %x, want %x", got[:8], want)
+	}
+	if string(got[8:60]) != string(initAck) {
+		t.Fatal("cookie echo did not embed the live init ack")
+	}
+	endpoint := mustDecodeHex(t, "7f000001020c")
+	if string(got[60:66]) != string(endpoint) || string(got[78:84]) != string(endpoint) {
+		t.Fatalf("cookie echo endpoints = %x/%x, want %x", got[60:66], got[78:84], endpoint)
+	}
+	if gotID := got[91:99]; string(gotID) != string(initAck[44:52]) {
+		t.Fatalf("cookie echo security id = %x, want %x", gotID, initAck[44:52])
+	}
+	if string(got[99:]) != string(publicKey) {
+		t.Fatal("cookie echo did not carry the initiator public key")
+	}
+}
+
 func TestDemonwareBDDTLSInitAckResponse(t *testing.T) {
 	request := mustDecodeHex(t, "0102000000000000c964cb270b4d732282da")
 	server := &Server{}
@@ -202,6 +276,73 @@ func TestDemonwareBDDTLSCookieAckResponse(t *testing.T) {
 	wantSecurityID := mustDecodeHex(t, "cb270b4d732282da")
 	if string(got[108:116]) != string(wantSecurityID) {
 		t.Fatalf("security id = %x, want %x", got[108:116], wantSecurityID)
+	}
+}
+
+func TestDemonwareObservedKeyHashMatchesClientOverwriteSemantics(t *testing.T) {
+	securityKey := mustDecodeHex(t, "000102030405060708090a0b0c0d0e0f")
+	sharedSecret := mustDecodeHex(t, "101112131415161718191a1b1c1d1e1f202122232425262728292a2b")
+
+	cipherInput := demonwareObservedKeyHash(securityKey, sharedSecret, []byte("cypherKeySuffix"), "cipher")
+	wantCipher := mustDecodeHex(t, "000102030405060708090a0b0c0d0e0f6379706865724b65795375666669781f202122232425262728292a2b000000000000000000000000000000000000000000000000")
+	if string(cipherInput) != string(wantCipher) {
+		t.Fatalf("cipher KDF input = %x, want %x", cipherInput, wantCipher)
+	}
+
+	hmacInput := demonwareObservedKeyHash(securityKey, sharedSecret, []byte("SuffixForHMACKey"), "hmac")
+	wantHMAC := mustDecodeHex(t, "000102030405060708090a0b0c0d0e0f537566666978466f72484d41434b6579000000000000000028292a2b000000000000000000000000000000000000000000000000")
+	if string(hmacInput) != string(wantHMAC) {
+		t.Fatalf("HMAC KDF input = %x, want %x", hmacInput, wantHMAC)
+	}
+}
+
+func TestDemonwareBDDTLSCanonicalCandidate(t *testing.T) {
+	securityID := mustDecodeHex(t, "cb270b4d732282da")
+	securityKey := mustDecodeHex(t, "41f4a260cc5968903ed83ec371bcc00f")
+	session := newBDDTLSSessionWithKey(securityID, securityKey)
+	if err := session.deriveCandidates(session.publicKey); err != nil {
+		t.Fatalf("derive candidates: %v", err)
+	}
+	if len(session.candidates) == 0 {
+		t.Fatal("no candidates derived")
+	}
+	canonical := session.candidates[0]
+	if canonical.name != "shared28/nul-suffix/observed-overwrite/tiger/tiger/hmac-murmur-beblocks-letail-beout" {
+		t.Fatalf("first candidate = %q", canonical.name)
+	}
+	if canonical.hmacKind != demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut {
+		t.Fatalf("HMAC kind = %d, want Demonware Murmur", canonical.hmacKind)
+	}
+	if canonical.ivKind != demonwareBDDTLSIVTigerSeqLETagBE {
+		t.Fatalf("IV kind = %s, want tiger-seq-le/tag-be", canonical.ivKind.String())
+	}
+	if len(canonical.cipherKey) != 16 || len(canonical.hmacKey) != 24 {
+		t.Fatalf("key lengths = %d/%d, want 16/24", len(canonical.cipherKey), len(canonical.hmacKey))
+	}
+}
+
+func TestDemonwareVenusBDDTLSPayloadsProjectListenerEndpoint(t *testing.T) {
+	payloads, err := demonwareVenusBDDTLSPayloads(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074})
+	if err != nil {
+		t.Fatalf("build Venus payloads: %v", err)
+	}
+	if got := responseLens(payloads); !slices.Equal(got, []int{48, 196, 242}) {
+		t.Fatalf("payload lengths = %v, want [48 196 242]", got)
+	}
+	endpoint := mustDecodeHex(t, "7f000001020c")
+	for i, check := range []struct {
+		payload []byte
+		offsets []int
+	}{
+		{payload: payloads[0], offsets: []int{11, 29}},
+		{payload: payloads[1], offsets: []int{30, 48}},
+		{payload: payloads[2], offsets: []int{30, 48}},
+	} {
+		for _, offset := range check.offsets {
+			if string(check.payload[offset:offset+6]) != string(endpoint) {
+				t.Fatalf("payload %d endpoint at %d = %x, want %x", i, offset, check.payload[offset:offset+6], endpoint)
+			}
+		}
 	}
 }
 
@@ -367,6 +508,29 @@ func TestDemonwareBDDTLSInitialResponseSchedule(t *testing.T) {
 	responses = session.responsesForClientData(4, []byte{0xdd})
 	if len(responses) != 1 || len(responses[0]) != 6 {
 		t.Fatalf("post-open responses = %d len0=%d, want one 6-byte ack", len(responses), len(responses[0]))
+	}
+}
+
+func TestDemonwareBDDTLSVenusInitiatorResponseSchedule(t *testing.T) {
+	payloads, err := demonwareVenusBDDTLSPayloads(&net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 3074})
+	if err != nil {
+		t.Fatalf("build Venus payloads: %v", err)
+	}
+	session := newBDDTLSSession(mustDecodeHex(t, "cb270b4d732282da"))
+	session.venusInit = true
+	session.venusData = payloads
+
+	want := map[uint32][]int{
+		1: nil,
+		2: {48},
+		3: nil,
+		4: nil,
+		5: nil,
+	}
+	for seq, wantLens := range want {
+		if got := responseLens(session.responsesForClientData(seq, nil)); !slices.Equal(got, wantLens) {
+			t.Fatalf("seq %d response lengths = %v, want %v", seq, got, wantLens)
+		}
 	}
 }
 

@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-08-11T17:14:56.133258+00:00",
+  "source": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "output": "/Users/nickgregory/Library/Application Support/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.patrol-plains-com01-resource-filtered-oasis.elf",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "activity resource identity request hook",
+      "va": "0x33f55c",
+      "file_offset": "0x32f55c",
+      "old": "4beca141",
+      "new": "48d99965",
+      "summary": "rewrite the activity-manager request identity before its resource lookup",
+      "status": "applied"
+    },
+    {
+      "name": "activity resource identity request cave",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3ca0010d60a596e838a5fffc38c4fffc3800000a7c0903a684e50004850600047c0740004082002c4200fff03ca0010d60a596c038a5fffc38c4fffc3800000a7c0903a684050004940600044200fff84b13078c",
+      "summary": "when r4 exactly matches 'act_venus_m02_southern_tides', copy the requested 40-byte activity identity into the activity-manager request buffer, then tail-call its original lookup",
+      "status": "applied"
+    },
+    {
+      "name": "activity transition identity common-path hook",
+      "va": "0x36eaf4",
+      "file_offset": "0x35eaf4",
+      "old": "38600003",
+      "new": "48d6a420",
+      "summary": "override the requested identity after either source path in ContinueProcessActivityWorldTransition",
+      "status": "applied"
+    },
+    {
+      "name": "activity transition identity override cave",
+      "va": "0x10d8f14",
+      "file_offset": "0x10c8f14",
+      "old": "00000000000000000000000000000000000000000000000000000000",
+      "new": "3c80010d608496c0387f060038a000284afe1bc9386000034b295bcc",
+      "summary": "copy the requested 40-byte activity identity to transition owner+0x600 and resume the common path",
+      "status": "applied"
+    },
+    {
+      "name": "activity transition identity data",
+      "va": "0x10d96c0",
+      "file_offset": "0x10c96c0",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "706174726f6c5f706c61696e735f636f6d3031000000000000000000000000000000000000000000",
+      "summary": "force activity transition identity to 'patrol_plains_com01'",
+      "status": "applied"
+    },
+    {
+      "name": "activity resource identity source-filter data",
+      "va": "0x10d96e8",
+      "file_offset": "0x10c96e8",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "6163745f76656e75735f6d30325f736f75746865726e5f7469646573000000000000000000000000",
+      "summary": "only rewrite the activity-manager resource request that exactly matches 'act_venus_m02_southern_tides'",
+      "status": "applied"
+    },
+    {
+      "name": "activity initial slice transition index",
+      "va": "0x33374c",
+      "file_offset": "0x32374c",
+      "old": "80bf0004",
+      "new": "38a0002e",
+      "summary": "force TransitionActivitySliceSet's initial activity-local slice index to 46",
+      "status": "applied"
+    },
+    {
+      "name": "activity initial slice notification index",
+      "va": "0x33377c",
+      "file_offset": "0x32377c",
+      "old": "807f0004",
+      "new": "3860002e",
+      "summary": "report the forced initial activity-local slice index 46 on successful instantiation",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

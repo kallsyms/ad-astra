@@ -239,6 +239,31 @@ def emulate_stage20_selected_root_init_store(remote: Remote, snapshot: Snapshot)
     return True
 
 
+def emulate_activity_world_transition_force(
+    remote: Remote,
+    args: argparse.Namespace,
+    pc: int,
+) -> bool:
+    if pc == 0x0036EAF4:
+        print("  emulating li r3,3 and advancing PC to 0x0036eaf8")
+        print("  P3=0x0000000000000003 -> " + remote.send("P3=0000000000000003", timeout=1.0))
+        print("  P40=0x000000000036eaf8 -> " + remote.send("P40=000000000036eaf8", timeout=1.0))
+        return True
+    if pc == 0x0033374C and args.activity_initial_slice_index is not None:
+        value = args.activity_initial_slice_index & 0xFFFFFFFF
+        print(f"  emulating initial-slice load: r5={value}, PC=0x00333750")
+        print(f"  P5=0x{value:016x} -> " + remote.send(f"P5={value:016x}", timeout=1.0))
+        print("  P40=0x0000000000333750 -> " + remote.send("P40=0000000000333750", timeout=1.0))
+        return True
+    if pc == 0x0033377C and args.activity_initial_slice_index is not None:
+        value = args.activity_initial_slice_index & 0xFFFFFFFF
+        print(f"  emulating initial-slice success load: r3={value}, PC=0x00333780")
+        print(f"  P3=0x{value:016x} -> " + remote.send(f"P3={value:016x}", timeout=1.0))
+        print("  P40=0x0000000000333780 -> " + remote.send("P40=0000000000333780", timeout=1.0))
+        return True
+    return False
+
+
 def emulate_stage20_hit_test_entry(remote: Remote, snapshot: Snapshot) -> bool:
     lr = snapshot.reg(67)
     print(f"  emulating 0x006a8bf8: r0 = lr = 0x{lr:016x}, pc = 0x006a8bfc")
@@ -7176,6 +7201,42 @@ STAGE20_CASE8_MATERIALIZER_PCS: tuple[int, ...] = (
 
 
 PROBES: dict[str, list[Breakpoint]] = {
+    "activity-world-transition-force-v124": [
+        Breakpoint(
+            0x0036EAF4,
+            "v1.24 common activity descriptor join (r31+0x600 is the 40-byte activity identity)",
+            dump_generic_regs,
+        ),
+        Breakpoint(
+            0x0033374C,
+            "v1.24 initial activity slice transition (r31+0x04 is the activity-local slice index)",
+            dump_generic_regs,
+        ),
+        Breakpoint(
+            0x0033377C,
+            "v1.24 initial activity slice success notification",
+            dump_generic_regs,
+        ),
+        Breakpoint(
+            0x0014D738,
+            "v1.24 activity slice transition entry (r3+0x04 is the current activity object; r5 is the requested index)",
+            dump_generic_regs,
+        ),
+    ],
+    "bddtls-session-call-v124": [
+        Breakpoint(
+            0x00A63F50,
+            "v1.24 direct bdDTLS mission-session constructor call (stack +0x80/+0x88/+0x90 are cipher/hash/HMAC algorithms)",
+            dump_generic_regs,
+        ),
+    ],
+    "bddtls-session-constructor-v124": [
+        Breakpoint(
+            0x00A6BF10,
+            "v1.24 bdDTLS session constructor (stack +0x80/+0x88/+0x90 are cipher/hash/HMAC algorithms)",
+            dump_generic_regs,
+        ),
+    ],
     "memtrace-only": [],
     "director-unlock-gates-v124": [
         Breakpoint(
@@ -7373,6 +7434,14 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00276384, "1.24 selected-account kind 0x05 handler return", dump_selected_response_handler),
         Breakpoint(0x00271494, "1.24 selected-account kind 0x0b core handler entry", dump_selected_response_handler),
         Breakpoint(0x0027160C, "1.24 selected-account kind 0x0b core handler return", dump_selected_response_handler),
+    ],
+    "selected-account-incident-v124": [
+        Breakpoint(0x00E2E9EC, "1.24 selected-account incident handler entry", dump_generic_regs),
+        Breakpoint(0x00E2EB1C, "1.24 selected-account incident schema decode returned", dump_generic_regs),
+        Breakpoint(0x00E2EB7C, "1.24 selected-account incident activity-client callback", dump_generic_regs),
+        Breakpoint(0x00E2EB84, "1.24 selected-account incident handler result", dump_generic_regs),
+        Breakpoint(0x0012F314, "1.24 activity-client incident concrete vcall", dump_generic_regs),
+        Breakpoint(0x00274A00, "1.24 outbound selected-account incident send", dump_generic_regs),
     ],
     "activity-disconnect-v124": [
         Breakpoint(0x002743FC, "1.24 selected-account kind 0x0e sender entry", dump_generic_regs),
@@ -11868,6 +11937,70 @@ PROBES: dict[str, list[Breakpoint]] = {
     ],
 }
 
+PROBES["activity-world-transition-v124"] = [
+    Breakpoint(
+        0x0036E384,
+        "v1.24 BeginActivityWorldTransition (r3=transition owner; requested identity at r3+0x600)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D738,
+        "v1.24 TransitionActivitySliceSet (inspect requested slice-set arguments)",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-resource-transition-v124"] = [
+    Breakpoint(0x00532B20, "v1.24 shell/Orbit resource transition worker entry (r3=name/state object)", dump_generic_regs),
+    Breakpoint(0x00532BAC, "v1.24 shell/Orbit resource request queued", dump_generic_regs),
+    Breakpoint(0x00532BF8, "v1.24 shell/Orbit resource request validation returned (r3=success)", dump_generic_regs),
+    Breakpoint(0x00532C04, "v1.24 shell/Orbit resource request validation failure state", dump_generic_regs),
+    Breakpoint(0x00532C18, "v1.24 shell/Orbit resource request validation success state", dump_generic_regs),
+    Breakpoint(0x00532C5C, "v1.24 shell/Orbit resource active-resource-missing failure state", dump_generic_regs),
+    Breakpoint(0x00532C78, "v1.24 shell/Orbit resource transition diagnostic failure state", dump_generic_regs),
+    Breakpoint(0x00532C90, "v1.24 shell/Orbit resource transition advanced to state 3", dump_generic_regs),
+    Breakpoint(0x00532CA0, "v1.24 shell/Orbit resource transition preparation failure state", dump_generic_regs),
+    Breakpoint(0x00532E90, "v1.24 shell/Orbit resource downstream diagnostic state 4", dump_generic_regs),
+    Breakpoint(0x00532E9C, "v1.24 shell/Orbit resource downstream failure state 5", dump_generic_regs),
+    Breakpoint(0x00532EC0, "v1.24 shell/Orbit resource downstream completion state 5", dump_generic_regs),
+]
+
+
+PROBES["patrol-plains-load-v124"] = [
+    Breakpoint(
+        0x002096A4,
+        "v1.24 activity-manager resource request entry (RPCS3 identity override hook)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0036E384,
+        "v1.24 BeginActivityWorldTransition (requested identity at r3+0x600)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0036EAF4,
+        "v1.24 common activity descriptor join (r31+0x600 is the activity identity)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0033374C,
+        "v1.24 initial activity slice transition (r31+0x04 is the activity-local slice index)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0033377C,
+        "v1.24 initial activity slice success notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D738,
+        "v1.24 TransitionActivitySliceSet entry (RPCS3 slice-index override hook)",
+        dump_generic_regs,
+    ),
+]
+
+
 PROBES["stage20-selector-propagation-flow"] = [
     *PROBES["stage20-selector-child-loop"],
     *PROBES["stage20-selector-current-writers"],
@@ -12253,6 +12386,12 @@ _ROUTE_SOURCE_PROVENANCE_FEED_PCS = _ROUTE_GATE_OWNER_CORRELATION_FEED_PCS
 
 
 DEFAULT_TRACE_MEMORY_RULES: dict[str, tuple[TraceMemoryRule, ...]] = {
+    "bddtls-session-call-v124": (
+        TraceMemoryRule(0x00A63F50, 1, 0x70, 0x30),
+    ),
+    "bddtls-session-constructor-v124": (
+        TraceMemoryRule(0x00A6BF10, 1, 0x70, 0x30),
+    ),
     "app-1c-dispatch-v124": (
         TraceMemoryRule(0x005B3600, 28, 0x0, 0xC0),
         TraceMemoryRule(0x005B3630, 28, 0x0, 0xC0),
@@ -15213,6 +15352,15 @@ DEFAULT_TRACE_DUMP_FILTER_PCS["selected-account-v124-handlers"] = (
     0x0027160C,
 )
 DEFAULT_TRACE_DUMP_LIMITS["selected-account-v124-handlers"] = 160
+_SELECTED_ACCOUNT_INCIDENT_V124_PCS = tuple(bp.addr for bp in PROBES["selected-account-incident-v124"])
+DEFAULT_TRACE_MEMORY_RULES["selected-account-incident-v124"] = (
+    TraceMemoryRule(0x00E2E9EC, 4, 0, 0x80),
+    TraceMemoryRule(0x00E2EB1C, 1, 0x84, 0x30C),
+    TraceMemoryRule(0x00E2EB7C, 4, 0, 0x30C),
+    TraceMemoryRule(0x0012F314, 5, 0, 0x30C),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["selected-account-incident-v124"] = _SELECTED_ACCOUNT_INCIDENT_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["selected-account-incident-v124"] = 32
 _ACTIVITY_STATE_V124_PCS = tuple(bp.addr for bp in PROBES["activity-state-v124"])
 DEFAULT_TRACE_MEMORY_RULES["activity-state-v124"] = (
     *(
@@ -20238,6 +20386,47 @@ def main(argv: list[str]) -> int:
         help="Limit breakpoints to addresses or name substrings. Can be repeated.",
     )
     parser.add_argument(
+        "--activity-identity-override",
+        help=(
+            "At the v1.24 common activity-transition join, replace the 40-byte identity "
+            "at r31+0x600 before executing the displaced instruction."
+        ),
+    )
+    parser.add_argument(
+        "--activity-identity-source-filter",
+        help=(
+            "Only apply --activity-identity-override when the current padded 40-byte "
+            "identity exactly matches this ASCII value."
+        ),
+    )
+    parser.add_argument(
+        "--activity-slice-index",
+        type=parse_int,
+        help=(
+            "At the v1.24 TransitionActivitySliceSet entry, replace r5 when the current "
+            "activity object's first tag matches --activity-slice-tag-value/mask."
+        ),
+    )
+    parser.add_argument(
+        "--activity-slice-tag-value",
+        type=parse_int,
+        help="Expected first-tag value for --activity-slice-index.",
+    )
+    parser.add_argument(
+        "--activity-slice-tag-mask",
+        type=parse_int,
+        default=0xFFFFFFFF,
+        help="First-tag mask for --activity-slice-index (default: 0xffffffff).",
+    )
+    parser.add_argument(
+        "--activity-initial-slice-index",
+        type=parse_int,
+        help=(
+            "At the v1.24 initial-slice load, replace the activity-local index at r31+0x04 "
+            "before executing the original load."
+        ),
+    )
+    parser.add_argument(
         "--route-slot-filter",
         action="append",
         type=parse_int,
@@ -21088,6 +21277,37 @@ def main(argv: list[str]) -> int:
         help="Byte size for each --watch-owner-state-on-hit watchpoint.",
     )
     args = parser.parse_args(argv)
+    if args.activity_identity_override is not None:
+        try:
+            activity_identity_bytes = args.activity_identity_override.encode("ascii")
+        except UnicodeEncodeError:
+            print("--activity-identity-override must contain only ASCII", file=sys.stderr)
+            return 2
+        if not activity_identity_bytes or len(activity_identity_bytes) >= 40:
+            print("--activity-identity-override must be between 1 and 39 ASCII bytes", file=sys.stderr)
+            return 2
+    if args.activity_identity_source_filter is not None:
+        try:
+            activity_identity_source_bytes = args.activity_identity_source_filter.encode("ascii")
+        except UnicodeEncodeError:
+            print("--activity-identity-source-filter must contain only ASCII", file=sys.stderr)
+            return 2
+        if not activity_identity_source_bytes or len(activity_identity_source_bytes) >= 40:
+            print("--activity-identity-source-filter must be between 1 and 39 ASCII bytes", file=sys.stderr)
+            return 2
+    if args.activity_slice_index is not None:
+        if not 0 <= args.activity_slice_index <= 0xFFFFFFFF:
+            print("--activity-slice-index must fit in an unsigned 32-bit word", file=sys.stderr)
+            return 2
+        if args.activity_slice_tag_value is None:
+            print("--activity-slice-index requires --activity-slice-tag-value", file=sys.stderr)
+            return 2
+    if not 0 <= args.activity_slice_tag_mask <= 0xFFFFFFFF:
+        print("--activity-slice-tag-mask must fit in an unsigned 32-bit word", file=sys.stderr)
+        return 2
+    if args.activity_initial_slice_index is not None and not 0 <= args.activity_initial_slice_index <= 0xFFFFFFFF:
+        print("--activity-initial-slice-index must fit in an unsigned 32-bit word", file=sys.stderr)
+        return 2
     if args.stage20_current_object_watch_size <= 0 or args.stage20_current_object_watch_size > 0x1000:
         print("--stage20-current-object-watch-size must be between 1 and 0x1000", file=sys.stderr)
         return 2
@@ -21517,6 +21737,67 @@ def main(argv: list[str]) -> int:
                     f"addr=0x{mode_addr:08x} before=0x{before:08x} after=0x{after:08x} "
                     f"mem_reply={mem_reply} r5_reply={reg_reply}"
                 )
+            if args.activity_identity_override is not None and pc == 0x0036EAF4:
+                owner = snapshot.reg(31) & 0xFFFFFFFF
+                identity_addr = (owner + 0x600) & 0xFFFFFFFF
+                if invalid_ptr(owner) or owner < 0x10000 or invalid_ptr(identity_addr):
+                    print(f"  activity identity override skipped: invalid r31=0x{owner:08x}")
+                else:
+                    requested = args.activity_identity_override.encode("ascii").ljust(40, b"\x00")
+                    before = snapshot.mem(identity_addr, 40)
+                    source = args.activity_identity_source_filter
+                    source_matches = source is None or before == source.encode("ascii").ljust(40, b"\x00")
+                    if not source_matches:
+                        print(
+                            "  activity identity override skipped: "
+                            f"source={before.rstrip(bytes([0]))!r} expected={source!r}"
+                        )
+                    else:
+                        reply = remote.write_mem(identity_addr, requested, timeout=1.0)
+                        after = snapshot.mem(identity_addr, 40)
+                        print(
+                            "  activity identity override: "
+                            f"owner=0x{owner:08x} addr=0x{identity_addr:08x} "
+                            f"before={before.rstrip(bytes([0]))!r} after={after.rstrip(bytes([0]))!r} reply={reply}"
+                        )
+            if args.activity_slice_index is not None and pc == 0x0014D738:
+                request = snapshot.reg(3) & 0xFFFFFFFF
+                activity = snapshot.read32((request + 4) & 0xFFFFFFFF)
+                first_tag = snapshot.read32(activity)
+                mask = args.activity_slice_tag_mask & 0xFFFFFFFF
+                value = args.activity_slice_tag_value & 0xFFFFFFFF
+                if invalid_ptr(request) or invalid_ptr(activity):
+                    print(
+                        "  activity slice override skipped: "
+                        f"invalid request=0x{request:08x} activity=0x{activity:08x}"
+                    )
+                elif (first_tag & mask) != (value & mask):
+                    print(
+                        "  activity slice override skipped: "
+                        f"activity=0x{activity:08x} first_tag=0x{first_tag:08x} "
+                        f"wanted=0x{value:08x}/0x{mask:08x}"
+                    )
+                else:
+                    before, reply, after = snapshot.set_reg32(5, args.activity_slice_index)
+                    print(
+                        "  activity slice override: "
+                        f"activity=0x{activity:08x} first_tag=0x{first_tag:08x} "
+                        f"r5={before}->{after} requested={args.activity_slice_index} reply={reply}"
+                    )
+            if args.activity_initial_slice_index is not None and pc in (0x0033374C, 0x0033377C):
+                owner = snapshot.reg(31) & 0xFFFFFFFF
+                index_addr = (owner + 0x04) & 0xFFFFFFFF
+                if invalid_ptr(owner) or owner < 0x10000 or invalid_ptr(index_addr):
+                    print(f"  activity slice index override skipped: invalid r31=0x{owner:08x}")
+                else:
+                    before = snapshot.read32(index_addr)
+                    reply = snapshot.write32(index_addr, args.activity_initial_slice_index)
+                    after = snapshot.read32(index_addr)
+                    print(
+                        "  activity slice index override: "
+                        f"owner=0x{owner:08x} addr=0x{index_addr:08x} "
+                        f"{before}->{after} requested={args.activity_initial_slice_index} reply={reply}"
+                    )
             if (
                 args.force_stage20_active_selector_current_on_hit
                 and not active_selector_current_forced
@@ -21890,6 +22171,18 @@ def main(argv: list[str]) -> int:
                     elif args.rearm:
                         if args.emulate_stage20_target_exit_return and pc == 0x006B8A34:
                             emulate_stage20_target_exit_return(remote, snapshot)
+                        elif args.probe == "activity-world-transition-force-v124" and pc == 0x0014D738:
+                            lr = snapshot.reg(67)
+                            print(
+                                "  emulating activity slice-transition entry: "
+                                f"r0=lr=0x{lr:016x}, PC=0x0014d73c"
+                            )
+                            print(f"  P0=0x{lr:016x} -> {remote.send(f'P0={lr:016x}', timeout=1.0)}")
+                            print("  P40=0x000000000014d73c -> " + remote.send("P40=000000000014d73c", timeout=1.0))
+                        elif args.probe == "activity-world-transition-force-v124" and emulate_activity_world_transition_force(
+                            remote, args, pc
+                        ):
+                            pass
                         else:
                             step_stop = remote.send("s", timeout=args.wait_timeout)
                             print(f"  step-over stop: {step_stop}")
@@ -21901,6 +22194,11 @@ def main(argv: list[str]) -> int:
                     else:
                         if args.continue_after_hit_remove:
                             print("  continue-after-hit-remove requested; next continue will execute restored instruction")
+                        elif (
+                            args.probe == "activity-world-transition-force-v124"
+                            and emulate_activity_world_transition_force(remote, args, pc)
+                        ):
+                            pass
                         elif args.emulate_stage20_selected_root_init_store and pc == 0x006A6DD0:
                             emulate_stage20_selected_root_init_store(remote, snapshot)
                         elif args.emulate_stage20_row_installer_return and pc == 0x007713AC:

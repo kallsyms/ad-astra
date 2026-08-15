@@ -45,6 +45,21 @@ python3 tools/rpcs3ctl.py pine title
 python3 tools/rpcs3ctl.py pine id
 ```
 
+The marker-gated custom headless Vulkan build also supports a native renderer
+screenshot request through PINE. Set `D1_RPCS3_HEADLESS_SCREENSHOT` before
+starting RPCS3, then request and copy each frame before the next request
+overwrites it:
+
+```sh
+D1_RPCS3_HEADLESS_SCREENSHOT=.d1/runlogs/<run>/live.png \
+  python3 tools/rpcs3ctl.py start --wait-pine 20
+python3 tools/rpcs3ctl.py screenshot --native
+cp .d1/runlogs/<run>/live.png .d1/runlogs/<run>/frame-01.png
+```
+
+This requires the tracked headless-Vulkan RPCS3 patch and its marker; ordinary
+GUI builds should continue to use `python3 tools/rpcs3ctl.py screenshot PATH`.
+
 Dump the live investment kind table after the character/inventory UI has
 loaded. This uses the custom RPCS3 GDB/RSP stub and avoids the slow PINE
 word-by-word path:
@@ -84,6 +99,25 @@ python3 tools/inspect_d1_patch_tag_variants.py \
   .d1/runlogs/pkg-merged-packages-hard \
   0x80a62e14 0x80a62f9d 0x80a631d4
 ```
+
+`augment_content_manifest.py` makes a narrowly modified raw content manifest
+for installed package revisions that are absent from the captured signed
+manifest. It strips the capture's 264-byte signed envelope, preserves all
+existing protobuf fields and their order, and appends only the requested
+package-registration entries. Boot the result only with an EBOOT patched to
+accept the raw manifest schema:
+
+```sh
+python3 tools/augment_content_manifest.py \
+  captures/ps3/content/cdn-manifest-51273.pb \
+  .d1/runlogs/<run>/content-manifest-augmented.pb \
+  --package /path/to/packages/ps3_mars_activities_activityo_0280_4.pkg \
+  --package /path/to/packages/ps3_mars_activities_activityo_0280_5.pkg
+```
+
+This changes package registration only. It does not copy package data, select
+an activity, or prove that a package's otherwise-unreferenced rows form a
+loadable release activity.
 
 `generate_investment_unlock_flags.py` regenerates the compact v2 registry used
 by the unlock-flag debug API from the active selected-character mapping row.
@@ -367,6 +401,34 @@ curl -sS -X POST http://127.0.0.1:8080/debug/last_destination \
   -H 'Content-Type: application/json' \
   --data '{"destination":"venus"}'
 ```
+
+For experimental server-driven activity selection, add a 32-bit investment
+activity key to the v2 server command while retaining the Venus reservation
+sequence:
+
+```sh
+.d1/bin/d1-v2-server serve \
+  <normal local-server flags> \
+  -content-manifest-file .d1/runlogs/<run>/content-manifest-augmented.pb \
+  -venus-peer-reservation-sequence \
+  -activity-key 0x07c2bdb2
+```
+
+`-activity-key` replaces the captured Ishtar key in outbound
+selected-account membership bitstreams. It does not patch the EBOOT, choose a
+slice set independently, or add package registrations. For the
+`patrol_plains_com01` experiment, the manifest was separately augmented to
+register installed package revisions and the EBOOT only bypassed the raw
+manifest signature check plus retained the normal local SignOn compatibility
+patches. The current static package join associates `oasis` with slice index
+46, but a live server-side slice selector has not yet been identified.
+
+Avoid repeated `rpcs3ctl.py screenshot` polling during the launch/loading
+interval. One high-frequency PINE screenshot control perturbed request order
+and stalled in the flight stream before late peer preparation. For these
+timing-sensitive world-load captures, use one external screen recording and
+extract review frames after the run; use PINE screenshots only at sparse
+checkpoints.
 
 `tools/analyze_xander_offer_state_delta.py` is the focused Tower/Xander
 selected-account comparator. It finds the unique Xander long offer selector in
@@ -1248,6 +1310,38 @@ In the June 16 captures, the Moon launches share subtype-4 selection
 `f1=0xa4e2dee90d f2=0xf4b3a6a406`. Other Earth/Old Russia mission launches
 share the same paired `0x2b` response-state hash, so the request selection body
 is the cleaner destination discriminator.
+
+For a server-driven Moon/The Dark Beyond load with local/solo authority, let v2
+own main BAP and let the legacy capture replayer own the one Moon activity
+socket:
+
+```sh
+.d1/bin/d1-v2-server-moon serve \
+  <normal v2 flags> \
+  -bap-main 127.0.0.1:10000 \
+  -bap-activity external \
+  -seed tower-solo-gold
+
+.d1/bin/d1-server-moon-activity \
+  -http 127.0.0.1:18080 -no-https -no-stun -no-lobby \
+  -bap-tcp 127.0.0.1:30001 \
+  -bap-replay-capture tower-solo-gold \
+  -bap-replay-activity-endpoint 127.0.0.1:30001 \
+  -bap-replay-activity-capture \
+    captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl \
+  -bap-replay-activity-connection 1 \
+  -bap-replay-selected-account-rewrite request-spans-zero-identity \
+  -bap-replay-activity-selected-account-probe-mode silent \
+  -bap-replay-peer-udp-endpoint none \
+  -bap-replay-activity-state-udp-endpoint none
+```
+
+Persist destination `moon` with projection mode `moon_full_companions` before
+login. The zero-identity mode is important: ordinary request-span rewriting
+makes local RPCS3 emit `0x0c/0x0d` peer-reservation traffic that is absent from
+the solo-authority capture. v2 schedules the four Moon activity-prep resource
+rows from the exact subtype-4 selection because an external activity listener
+cannot trigger the usual in-process cross-session hook.
 
 For the Xander Tower NPC affordance probe, frame order `79684` from
 `20260616-161919` is the immediate selected-account `0x09` kind-`0x05` state

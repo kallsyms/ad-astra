@@ -2284,7 +2284,7 @@ func (s *Server) prepareLastDestination(ctx context.Context, req lastDestination
 		"orbit_background":           destination,
 		"last_destination_debug_set": true,
 	}
-	if destination != "moon" && destination != "reef" {
+	if destination != "moon" && destination != "reef" && destination != "mars" {
 		patch["destination_projection_mode"] = nil
 		return character, destination, patch, nil
 	}
@@ -2294,6 +2294,8 @@ func (s *Server) prepareLastDestination(ctx context.Context, req lastDestination
 			return db.Character{}, "", nil, err
 		}
 		patch["destination_projection_mode"] = mode
+	} else if destination == "mars" {
+		patch["destination_projection_mode"] = bap.DestinationProjectionModeMarsExclusionZoneFullCompanions
 	}
 	return character, destination, patch, nil
 }
@@ -2347,7 +2349,8 @@ func lastDestinationRequiredState() []string {
 
 func lastDestinationLiveVerified(destination string, modeValue any) bool {
 	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
-	return destination == "moon" && (mode == "" || mode == bap.DestinationProjectionModeMoonInventory)
+	return (destination == "moon" && (mode == "" || mode == bap.DestinationProjectionModeMoonInventory)) ||
+		(destination == "mars" && mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions)
 }
 
 func lastDestinationUnlockVerified(destination string, modeValue any) bool {
@@ -2366,6 +2369,8 @@ func lastDestinationUnlockVerified(destination string, modeValue any) bool {
 			mode == bap.DestinationProjectionModeReefTowerSelectedEntry57 ||
 			mode == bap.DestinationProjectionModeReefRevertSelectedEntry65 ||
 			mode == bap.DestinationProjectionModeReefTowerSelectedAllEntries7
+	case "mars":
+		return mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions
 	default:
 		return false
 	}
@@ -2373,6 +2378,25 @@ func lastDestinationUnlockVerified(destination string, modeValue any) bool {
 
 func lastDestinationProjection(destination string, modeValue any) map[string]any {
 	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
+	if destination == "mars" {
+		if mode == "" {
+			mode = bap.DestinationProjectionModeMarsExclusionZoneFullCompanions
+		}
+		return map[string]any{
+			"applies_on":                 "next character inventory projection",
+			"mode":                       mode,
+			"fixture":                    bap.DefaultCharacterInventoryFixtureName,
+			"source":                     "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+			"frame_order":                152,
+			"payload_len":                23905,
+			"live_verified":              mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions,
+			"live_orbit_background":      false,
+			"live_destination_unlock":    mode == bap.DestinationProjectionModeMarsExclusionZoneFullCompanions,
+			"result":                     "Mars revealed and Meridian Bay selectable by projecting source slot 70 to 7; Exclusion Zone launch companions use the 20260730 capture",
+			"evidence_path":              "captures/rpcs3/destinations/20260731-reef-unlock/tower-selected-entry-65-mars-selectable.png",
+			"supported_projection_modes": bap.SupportedDestinationProjectionModes(),
+		}
+	}
 	if destination == "reef" {
 		if mode == "" {
 			mode = bap.DestinationProjectionModeReefInventory
@@ -2551,6 +2575,9 @@ func lastDestinationReason(destination string) string {
 	if destination == "reef" {
 		return "Reef and Venus availability are controlled by selected-character packed 3-bit entry 57 (3=locked, 7=exposed on the tested snapshots); " +
 			"Mars is independently controlled by entry 65 with the same values; corrected Dreadnaught source slot 879 alone and all known Taken King campaign direct-requirement slots together are insufficient"
+	}
+	if destination == "mars" {
+		return "Mars availability is controlled by selected-character source slot 70 (3=locked, 7=exposed); the Exclusion Zone launch then uses its exact Director selector, capture-specific main-BAP companion resources, and a local-authority activity stream"
 	}
 	return "only Moon has a live-verified selected-inventory projection; this destination is persisted for future projection work"
 }

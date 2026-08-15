@@ -32,13 +32,27 @@ func TestParseDirectorActivityRequestPreservesRawTokenVarint(t *testing.T) {
 func TestParseDirectorActivityPeerSetupHandle(t *testing.T) {
 	source := "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
 
+	phaseZero := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 13958)
+	req, err := ParseDirectorActivityRequest(phaseZero.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !req.PeerSetupPhasePresent || req.PeerSetupPhase != 0 || len(req.PeerSetupIdentityState) != 20 ||
+		bytes.Equal(req.PeerSetupIdentityState, make([]byte, 20)) {
+		t.Fatalf("phase-zero peer setup state = phase:%d present:%v identity:%x", req.PeerSetupPhase, req.PeerSetupPhasePresent, req.PeerSetupIdentityState)
+	}
+
 	withHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14071)
-	req, err := ParseDirectorActivityRequest(withHandle.Payload)
+	req, err = ParseDirectorActivityRequest(withHandle.Payload)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if req.Subtype != DirectorActivitySubtypePeerSetup || !req.PeerSetupHandlePresent || req.PeerSetupHandle != 0x02757555 {
 		t.Fatalf("peer setup handle = %#x present=%v subtype=%d", req.PeerSetupHandle, req.PeerSetupHandlePresent, req.Subtype)
+	}
+	if !req.PeerSetupPhasePresent || req.PeerSetupPhase != 1 || len(req.PeerSetupIdentityState) != 20 ||
+		bytes.Equal(req.PeerSetupIdentityState, make([]byte, 20)) {
+		t.Fatalf("phase-one peer setup state = phase:%d present:%v identity:%x", req.PeerSetupPhase, req.PeerSetupPhasePresent, req.PeerSetupIdentityState)
 	}
 
 	withoutHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14152)

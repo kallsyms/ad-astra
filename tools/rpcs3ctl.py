@@ -9,10 +9,9 @@
 """Small RPCS3 control helper for Destiny 1 private-server work.
 
 Most commands intentionally stay stdlib-only. The YAML flow runner uses the
-inline uv script metadata above for PyYAML and Pillow. RPCS3 has a useful IPC
-protocol called PINE, but it does not currently expose process launch/stop,
-screenshots, or controller injection through PINE. Those are handled here with
-the RPCS3 CLI and macOS automation.
+inline uv script metadata above for PyYAML and Pillow. The custom D1 RPCS3
+build extends PINE with deterministic pad input and native screenshot triggers;
+process launch/stop and ordinary window capture remain CLI/macOS operations.
 """
 
 from __future__ import annotations
@@ -72,6 +71,7 @@ D1_PAD_OP_SET = 0xD0
 D1_PAD_OP_CLEAR = 0xD1
 D1_PAD_OP_GET = 0xD2
 D1_PAD_OP_CAPS = 0xD3
+D1_SCREENSHOT_OP = 0xD4
 D1_PAD_ALL_PORTS = 0xFF
 D1_PAD_BUTTON_BITS = {
     "dpad_up": 0,
@@ -547,6 +547,9 @@ class PineClient:
             raise RuntimeError("invalid D1 pad caps response")
         version, max_ports, all_ports = struct.unpack("<III", payload[:12])
         return {"version": version, "max_ports": max_ports, "all_ports": all_ports}
+
+    def d1_screenshot(self) -> None:
+        self._request(bytes([D1_SCREENSHOT_OP]))
 
     def d1_pad_set(
         self,
@@ -1585,6 +1588,10 @@ def cmd_cursor(args: argparse.Namespace) -> int:
 
 
 def cmd_screenshot(args: argparse.Namespace) -> int:
+    if args.native:
+        PineClient(args.ipc_port).d1_screenshot()
+        print("native screenshot requested")
+        return 0
     out = screenshot(Path(args.path) if args.path else None, args.full_screen, args.pid)
     print(out)
     return 0
@@ -2552,9 +2559,11 @@ def build_parser() -> argparse.ArgumentParser:
         cursor_move.add_argument("--trace", help="Append cursor movement trace JSONL to this path.")
         cursor_move.set_defaults(func=cmd_cursor)
 
-    shot = sub.add_parser("screenshot", help="Capture the RPCS3 window or full screen.")
+    shot = sub.add_parser("screenshot", help="Capture the RPCS3 window/full screen, or request an in-renderer screenshot.")
     shot.add_argument("path", nargs="?")
     shot.add_argument("--full-screen", action="store_true")
+    shot.add_argument("--native", action="store_true", help="Trigger the custom RPCS3 in-renderer screenshot through PINE.")
+    shot.add_argument("--ipc-port", type=int, default=DEFAULT_IPC_PORT)
     shot.add_argument("--pid", type=int)
     shot.set_defaults(func=cmd_screenshot)
 

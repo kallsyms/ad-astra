@@ -259,6 +259,57 @@ func TestProjectCharacterInventoryAppliesUnlockFlagsToShortLayout(t *testing.T) 
 	}
 }
 
+func TestLoadVenusMissionBootstrapFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionBootstrap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Venus mission bootstrap fixture not loaded")
+	}
+	if fixture.SourcePath != venusMissionInventoryFixtureSource ||
+		fixture.FrameOrder != 574 ||
+		fixture.Context != 1 ||
+		fixture.List.ParentCount() != 1 ||
+		len(fixture.Payload) != 17285 {
+		t.Fatalf("Venus mission bootstrap fixture = %+v parents=%d len=%d",
+			fixture, fixture.List.ParentCount(), len(fixture.Payload))
+	}
+	parent := fixture.List.Parents[0]
+	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x02 {
+		t.Fatalf("Venus bootstrap parent = type %d key %#x sequence %#x", parent.Type, parent.Key, parent.Sequence)
+	}
+	session := &Session{nextResourceSequence: defaultResourceSequenceStart}
+	session.resetAccountResourceSequenceAfter(fixture.List)
+	if got := session.peekResourceSequence(); got != 0x03 {
+		t.Fatalf("next Venus resource sequence = %#x, want 0x03", got)
+	}
+}
+
+func TestCapturedVenusLateResourceFixturesPreserveSequences(t *testing.T) {
+	messages, err := capturedResourceFixtureMessages(
+		ResourceFixtureVenusMissionLatePeerStateOne,
+		ResourceFixtureVenusMissionLatePeerStateTwo,
+		ResourceFixtureVenusMissionLatePeerStateThree,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 3 {
+		t.Fatalf("late resource message count = %d, want 3", len(messages))
+	}
+	want := []uint32{0x36, 0x0d, 0x37}
+	for i, message := range messages {
+		list, err := ParseResourceListPayload(message.payload)
+		if err != nil {
+			t.Fatalf("parse late resource %d: %v", i, err)
+		}
+		if len(list.Parents) != 1 || list.Parents[0].Sequence != want[i] {
+			t.Fatalf("late resource %d sequence = %#v, want %#x", i, list.Parents, want[i])
+		}
+	}
+}
+
 func TestLoadVenusMissionInventoryFixture(t *testing.T) {
 	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionInventory)
 	if err != nil {
@@ -786,6 +837,52 @@ func TestLoadMoonUnlockedCompanionResourceFixtures(t *testing.T) {
 	}
 }
 
+func TestLoadMarsExclusionZoneInventoryFixture(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureMarsExclusionInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Mars Exclusion Zone inventory fixture was not loaded")
+	}
+	if fixture.Name != ResourceFixtureMarsExclusionInventory ||
+		fixture.SourcePath != marsExclusionFixtureSource ||
+		fixture.FrameOrder != 10848 ||
+		fixture.Context != 2 ||
+		len(fixture.Payload) != 31868 {
+		t.Fatalf("Mars inventory fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() == 0 {
+		t.Fatalf("Mars inventory fixture counts = parents %d children %d", fixture.List.ParentCount(), fixture.List.ChildCount())
+	}
+}
+
+func TestProjectCharacterInventoryUsesMarsFixtureAndNodeRequirements(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination":            "mars",
+		"destination_projection_mode": DestinationProjectionModeMarsExclusionZoneFullCompanions,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	payload, err := ProjectCharacterInventory(ctx, store, "titan-light8", 0x1af)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values, err := CharacterUnlockFlagValues(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[70] != 7 || values[555] != 3 || values[556] != 3 {
+		t.Fatalf("Mars visibility/node statuses 70/555/556 = %d/%d/%d, want 7/3/3", values[70], values[555], values[556])
+	}
+}
+
 func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -795,17 +892,26 @@ func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 		children   int
 	}{
 		{ResourceFixtureVenusMission02BEFirst, 645, 3, 132, 1},
+		{ResourceFixtureVenusMission02BESecond, 656, 4, 53, 1},
 		{ResourceFixtureVenusMissionAckGateOne, 663, 5, 177, 2},
 		{ResourceFixtureVenusMissionAckGateTwo, 664, 6, 2092, 2},
 		{ResourceFixtureVenusMission02BEDeferredOne, 672, 7, 46, 1},
 		{ResourceFixtureVenusMission02BEDeferredTwo, 673, 8, 128, 1},
 		{ResourceFixtureVenusMission0068Director, 680, 9, 333, 1},
+		{ResourceFixtureVenusMissionSelectionPrelude, 13625, 63, 71, 1},
+		{ResourceFixtureVenusMissionSelectionOne, 13720, 64, 45, 1},
+		{ResourceFixtureVenusMissionSelectionTwo, 13721, 65, 93, 1},
+		{ResourceFixtureVenusMissionSelectionThree, 13754, 66, 53, 1},
+		{ResourceFixtureVenusMissionSelectionFour, 13755, 67, 114, 2},
+		{ResourceFixtureVenusMissionSelectionFive, 13765, 68, 45, 1},
+		{ResourceFixtureVenusMissionSelectionSix, 13766, 69, 68, 1},
 		{ResourceFixtureVenusMissionPostDirectorOne, 13798, 70, 45, 1},
 		{ResourceFixtureVenusMissionPostDirectorTwo, 13799, 71, 48, 1},
 		{ResourceFixtureVenusMissionActivityPrepOne, 13841, 72, 44, 1},
 		{ResourceFixtureVenusMissionActivityPrepTwo, 13842, 73, 112, 1},
 		{ResourceFixtureVenusMissionActivityPrepThree, 13844, 74, 71, 1},
 		{ResourceFixtureVenusMissionActivityPrepFour, 13846, 75, 49, 1},
+		{ResourceFixtureVenusMissionPreLatePeerState, 13865, 76, 65, 1},
 		{ResourceFixtureVenusMissionLatePeerStateOne, 14086, 78, 61, 1},
 		{ResourceFixtureVenusMissionLatePeerStateTwo, 14090, 79, 45, 1},
 		{ResourceFixtureVenusMissionLatePeerStateThree, 14091, 80, 63, 1},
@@ -833,6 +939,32 @@ func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 	}
 }
 
+func TestResourceFixtureCacheReturnsIndependentClones(t *testing.T) {
+	t.Parallel()
+
+	first, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionLatePeerStateOne)
+	if err != nil || !ok {
+		t.Fatalf("load first resource fixture: ok=%t err=%v", ok, err)
+	}
+	if len(first.Payload) == 0 || len(first.List.Parents) == 0 || len(first.List.Parents[0].Children) == 0 || len(first.List.Parents[0].Children[0].Body) == 0 {
+		t.Fatal("resource fixture lacks cloneable payload data")
+	}
+	wantPayload := first.Payload[0]
+	wantSequence := first.List.Parents[0].Sequence
+	wantBody := first.List.Parents[0].Children[0].Body[0]
+	first.Payload[0] ^= 0xff
+	first.List.Parents[0].Sequence++
+	first.List.Parents[0].Children[0].Body[0] ^= 0xff
+
+	second, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionLatePeerStateOne)
+	if err != nil || !ok {
+		t.Fatalf("load cached resource fixture: ok=%t err=%v", ok, err)
+	}
+	if second.Payload[0] != wantPayload || second.List.Parents[0].Sequence != wantSequence || second.List.Parents[0].Children[0].Body[0] != wantBody {
+		t.Fatal("cached resource fixture leaked caller mutations")
+	}
+}
+
 func TestDestinationProjectionResourceFixtureNames(t *testing.T) {
 	tests := []struct {
 		mode string
@@ -851,6 +983,11 @@ func TestDestinationProjectionResourceFixtureNames(t *testing.T) {
 		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloPostDirectorOne, []string{ResourceFixtureMoonUnlockedPre2ASelected, ResourceFixtureMoonUnlockedPost2ACompact}},
 		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloPostDirectorTwo, []string{ResourceFixtureMoonUnlockedPost2ASelected}},
 		{DestinationProjectionModeMoonFullCompanions, ResourceFixtureTowerSoloActivityPrepFour, []string{ResourceFixtureMoonUnlockedActivityPrepFour}},
+		{DestinationProjectionModeMarsExclusionZoneFullCompanions, ResourceFixtureTowerSolo0068Director, []string{ResourceFixtureMarsExclusionProgressionCatchup}},
+		{DestinationProjectionModeMarsExclusionZoneFullCompanions, ResourceFixtureTowerSoloPostDirectorOne, []string{ResourceFixtureMarsExclusionPostDirectorOne}},
+		{DestinationProjectionModeMarsExclusionZoneFullCompanions, ResourceFixtureTowerSoloPostDirectorTwo, []string{ResourceFixtureMarsExclusionPostDirectorTwo}},
+		{DestinationProjectionModeMarsExclusionZoneFullCompanions, ResourceFixtureTowerSoloActivityPrepOne, []string{ResourceFixtureMarsExclusionActivityPrepZero, ResourceFixtureMarsExclusionActivityPrepOne}},
+		{DestinationProjectionModeMarsExclusionZoneFullCompanions, ResourceFixtureTowerSoloActivityPrepFour, []string{ResourceFixtureMarsExclusionActivityPrepFour}},
 		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSolo02BEFirst, []string{ResourceFixtureVenusMission02BEFirst}},
 		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloAckGateOne, []string{ResourceFixtureVenusMissionAckGateOne}},
 		{DestinationProjectionModeVenusMission, ResourceFixtureTowerSoloAckGateTwo, []string{ResourceFixtureVenusMissionAckGateTwo}},
@@ -867,6 +1004,24 @@ func TestDestinationProjectionResourceFixtureNames(t *testing.T) {
 				t.Fatalf("fixture names = %#v, want %#v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestLoadMarsExclusionProgressionResourceFixtures(t *testing.T) {
+	fixtures, err := LoadMarsExclusionProgressionResourceFixtures()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fixtures) != marsExclusionProgressionFrameCount {
+		t.Fatalf("Mars progression fixture count = %d, want %d", len(fixtures), marsExclusionProgressionFrameCount)
+	}
+	if first, last := fixtures[0], fixtures[len(fixtures)-1]; first.FrameOrder != 10888 || first.Context != 3 || last.FrameOrder != 37888 || last.Context != 531 {
+		t.Fatalf("Mars progression boundaries = first order/context %d/%d, last %d/%d", first.FrameOrder, first.Context, last.FrameOrder, last.Context)
+	}
+	for i := 1; i < len(fixtures); i++ {
+		if fixtures[i].FrameOrder <= fixtures[i-1].FrameOrder {
+			t.Fatalf("Mars progression fixtures are not ordered at %d: %d <= %d", i, fixtures[i].FrameOrder, fixtures[i-1].FrameOrder)
+		}
 	}
 }
 

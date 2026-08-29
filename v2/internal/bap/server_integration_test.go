@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -59,6 +61,92 @@ func TestOutboundBatchUsesOneTransportWrite(t *testing.T) {
 	}
 	if counted.writes != 1 {
 		t.Fatalf("transport writes = %d, want 1", counted.writes)
+	}
+}
+
+func TestExternalCosmodromeActivityPrepProjectsLiveSetupIdentity(t *testing.T) {
+	ctx := context.Background()
+	capturedSetup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureCosmodromePatrolSetup)
+	if err != nil || !ok {
+		t.Fatalf("load captured Cosmodrome setup: ok=%v err=%v", ok, err)
+	}
+	liveRequest, liveBody, err := ParseSelectedAccountSetup03Request(capturedSetup.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	capturedD1 := liveBody.UnkBodyD1
+	liveBody.UnkBodyD1 = [9]byte{0x5f, 0x50, 0xb4, 0x91, 0xd5, 0xbf, 0x7a, 0x61, 0x30}
+	liveRequest.Body = liveBody.Marshal()
+	liveSetup := liveRequest.Marshal()
+
+	gateFile := filepath.Join(t.TempDir(), "activity-prep.ready")
+	if err := os.WriteFile(gateFile+".setup", liveSetup, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{
+		id: "external-cosmodrome-main",
+		server: &Server{
+			Registry:               NewRegistry(),
+			ActivityLaunchOverride: ActivityLaunchOverrideCosmodromePatrolVenusCarrier,
+			ActivityPrepGateFile:   gateFile,
+		},
+		worldMissionSelected:     true,
+		cosmodromePatrolSelected: true,
+	}
+	messages, err := session.resourceFixtureMessages(ctx,
+		ResourceFixtureTowerSoloActivityPrepOne,
+		ResourceFixtureTowerSoloActivityPrepTwo,
+		ResourceFixtureTowerSoloActivityPrepThree,
+		ResourceFixtureTowerSoloActivityPrepFour,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 4 {
+		t.Fatalf("activity-prep message count = %d, want 4", len(messages))
+	}
+	foundBroad := false
+	for _, message := range messages {
+		list, err := ParseResourceListPayload(message.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+		if !ok || len(child.Body) != cosmodromePatrolPrepBroadBodyLen {
+			continue
+		}
+		foundBroad = true
+		if !bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) {
+			t.Fatal("exact Cosmodrome control unexpectedly rewrote the activity node")
+		}
+		gotRootOrdinal := readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32)
+		wantRootOrdinal := biasedActivityRootOrdinalZero + uint64(cosmodromePatrolActivityRootOrdinal)
+		if gotRootOrdinal != wantRootOrdinal {
+			t.Fatalf("exact Cosmodrome root ordinal = %#x, want %#x", gotRootOrdinal, wantRootOrdinal)
+		}
+	}
+	if !foundBroad {
+		t.Fatal("exact Cosmodrome broad activity-prep row was not generated")
+	}
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureCosmodromePatrolActivityPrepThree)
+	if err != nil || !ok {
+		t.Fatalf("load identity-bearing prep fixture: ok=%v err=%v", ok, err)
+	}
+	found := false
+	for _, message := range messages {
+		if message.context != fixture.Context {
+			continue
+		}
+		found = true
+		if bytes.Contains(message.payload, capturedD1[:]) {
+			t.Fatal("external activity-prep payload retains captured setup identity")
+		}
+		if !bytes.Contains(message.payload, liveBody.UnkBodyD1[:]) {
+			t.Fatal("external activity-prep payload does not carry live setup identity")
+		}
+	}
+	if !found {
+		t.Fatalf("identity-bearing prep context %d was not generated", fixture.Context)
 	}
 }
 
@@ -1250,6 +1338,195 @@ func TestActivityPrepResourcePushTargetsMainSessionOnce(t *testing.T) {
 	}
 }
 
+func TestActivityPrepDelayOverride(t *testing.T) {
+	session := &Session{server: &Server{ActivityPrepDelay: 4 * time.Second}}
+	if got := session.activityPrepDelay(3100 * time.Millisecond); got != 4*time.Second {
+		t.Fatalf("activity prep delay = %s, want 4s", got)
+	}
+	session.server.ActivityPrepDelay = 0
+	if got := session.activityPrepDelay(3100 * time.Millisecond); got != 3100*time.Millisecond {
+		t.Fatalf("default activity prep delay = %s, want 3.1s", got)
+	}
+}
+
+func TestPreloadMarsActivityPrepFixturesUsesDestinationProjection(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination":            "mars",
+		"destination_projection_mode": DestinationProjectionModeMarsExclusionZoneFullCompanions,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{
+		id:     "main-1",
+		role:   "main",
+		server: &Server{Store: store},
+	}
+	loaded, err := session.preloadResourceFixtures(ctx,
+		ResourceFixtureTowerSoloActivityPrepOne,
+		ResourceFixtureTowerSoloActivityPrepTwo,
+		ResourceFixtureTowerSoloActivityPrepThree,
+		ResourceFixtureTowerSoloActivityPrepFour,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded != 5 {
+		t.Fatalf("preloaded Mars activity-prep fixtures = %d, want 5", loaded)
+	}
+}
+
+func TestMarsActivationOverrideProjectsEarlyAndFinalRows(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := store.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{
+		"last_destination":            "mars",
+		"destination_projection_mode": DestinationProjectionModeMarsExclusionZoneFullCompanions,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{
+		id:   "main-1",
+		role: "main",
+		server: &Server{
+			Store:                     store,
+			ActivityAuthorityOverride: ActivityAuthorityOverridePatrolPlainsOasisMarsActivation,
+		},
+	}
+	early, err := session.resourceFixtureMessages(ctx, ResourceFixtureTowerSolo0068Director)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var targetContexts []uint32
+	for _, message := range early {
+		list, err := ParseResourceListPayload(message.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token != BAP7BTokenSelectedActivity ||
+					child.Key != selectedCharacterResourceKey ||
+					len(child.Body)*8 < cosmodromePatrolPrepBroadRootOrdinalBit+32 {
+					continue
+				}
+				if bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, encodeBiasedI16(marsExclusionActivationActivityIndex), 16) &&
+					readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32) == biasedActivityRootOrdinalZero+uint64(marsExclusionActivationRootOrdinal) {
+					t.Fatalf("context %d retained the exact 192/13 activation row", message.context)
+				}
+				if bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16) &&
+					readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32) == biasedActivityRootOrdinalZero+uint64(patrolPlainsActivityRootOrdinal) {
+					targetContexts = append(targetContexts, message.context)
+				}
+			}
+		}
+	}
+	if want := []uint32{492, 498}; !slices.Equal(targetContexts, want) {
+		t.Fatalf("early target contexts = %v, want %v", targetContexts, want)
+	}
+
+	final, err := session.resourceFixtureMessages(ctx,
+		ResourceFixtureTowerSoloActivityPrepOne,
+		ResourceFixtureTowerSoloActivityPrepTwo,
+		ResourceFixtureTowerSoloActivityPrepThree,
+		ResourceFixtureTowerSoloActivityPrepFour,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(final) != 5 {
+		t.Fatalf("final Mars preparation messages = %d, want 5", len(final))
+	}
+	finalRewritten := 0
+	for _, message := range final {
+		list, err := ParseResourceListPayload(message.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Key != selectedCharacterResourceKey {
+					continue
+				}
+				switch child.Token {
+				case BAP7BTokenCompactActivity:
+					if bitRangeEqual(child.Body, cosmodromePatrolPrepCompactIndexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16) {
+						finalRewritten++
+					}
+				case BAP7BTokenSelectedActivity:
+					if len(child.Body)*8 >= cosmodromePatrolPrepBroadRootOrdinalBit+32 &&
+						bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16) &&
+						readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32) == biasedActivityRootOrdinalZero+uint64(patrolPlainsActivityRootOrdinal) {
+						finalRewritten++
+					}
+				}
+			}
+		}
+	}
+	if finalRewritten != 2 {
+		t.Fatalf("final preparation rewrites = %d, want compact+broad 2", finalRewritten)
+	}
+}
+
+func TestPatrolPlainsMarsActivityPrepUsesHandoff(t *testing.T) {
+	session := &Session{
+		role:                "main",
+		marsMissionSelected: true,
+		server:              &Server{ActivityAuthorityOverride: ActivityAuthorityOverridePatrolPlainsOasis},
+	}
+	if !session.usesMarsActivityHandoffPrep() {
+		t.Fatal("Mars/Oasis authority override did not select handoff-anchored prep")
+	}
+	session.server.ActivityAuthorityOverride = ""
+	if session.usesMarsActivityHandoffPrep() {
+		t.Fatal("ordinary Mars mission unexpectedly selected handoff-anchored prep")
+	}
+}
+
+func TestPatrolPlainsPostDirectorDelay(t *testing.T) {
+	handoffAt := time.Unix(100, 0)
+	session := &Session{
+		role:                     "main",
+		server:                   &Server{ActivityAuthorityOverride: ActivityAuthorityOverridePatrolPlainsOasis},
+		cosmodromePatrolSelected: true,
+		activityHandoffAt:        handoffAt,
+	}
+	if got := session.patrolPlainsPostDirectorDelay(handoffAt.Add(800 * time.Millisecond)); got != 450*time.Millisecond {
+		t.Fatalf("early post-Director delay = %s, want 450ms", got)
+	}
+	if got := session.patrolPlainsPostDirectorDelay(handoffAt.Add(1250 * time.Millisecond)); got != 0 {
+		t.Fatalf("on-time post-Director delay = %s, want 0", got)
+	}
+	session.server.ActivityAuthorityOverride = ""
+	if got := session.patrolPlainsPostDirectorDelay(handoffAt); got != 0 {
+		t.Fatalf("ordinary patrol post-Director delay = %s, want 0", got)
+	}
+}
+
+func TestWaitForActivityPostDirectorGate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "activity-join.ready")
+	done := make(chan error, 1)
+	go func() {
+		time.Sleep(20 * time.Millisecond)
+		done <- os.WriteFile(path, nil, 0o600)
+	}()
+	if err := waitForActivityPostDirectorGate(context.Background(), path, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestVenusMissionHeartbeatTwoOmitsConnectionResourcesUntilPeerHandoffReady(t *testing.T) {
 	ctx := context.Background()
 	setupBody := make([]byte, SelectedAccountSetup03BodyLen)
@@ -1678,6 +1955,28 @@ func TestMarsMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) 
 	}
 }
 
+func TestCosmodromePatrolSelectionProjectsCapturedServiceLocator(t *testing.T) {
+	registry := NewRegistry()
+	mainSession := &Session{
+		id:                       "main-1",
+		role:                     "main",
+		cosmodromePatrolSelected: true,
+	}
+	registry.register(mainSession)
+
+	if !registry.hasCosmodromePatrolSelection() {
+		t.Fatal("registry did not expose the main session's Cosmodrome patrol selection")
+	}
+	activitySession := &Session{
+		id:     "activity-2",
+		role:   "activity",
+		server: &Server{Registry: registry},
+	}
+	if got := activitySession.serviceSelectLocator(); got != cosmodromePatrolServiceSelectLocator {
+		t.Fatalf("Cosmodrome patrol service locator = %q", got)
+	}
+}
+
 func TestMoonDirectorSelectionUsesMoonFixtureWithoutVenusTopology(t *testing.T) {
 	ctx := context.Background()
 	session := &Session{
@@ -1759,6 +2058,136 @@ func TestMarsDirectorSelectionUsesMarsFixtureWithoutVenusTopology(t *testing.T) 
 	}
 	if !session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
 		t.Fatalf("Mars selection flags = mars:%v moon:%v world:%v", session.marsMissionSelected, session.moonMissionSelected, session.worldMissionSelected)
+	}
+}
+
+func TestTowerDirectorSelectionCanRouteThroughMarsCarrierOverride(t *testing.T) {
+	ctx := context.Background()
+	session := &Session{
+		id:       "main-1",
+		role:     "main",
+		server:   &Server{Registry: NewRegistry(), ActivityLaunchOverride: ActivityLaunchOverrideMarsExclusion},
+		outbound: make(chan outboundBatch, 1),
+	}
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1234)
+	request.Bytes(11, towerDirectorSelectionRaw)
+	if err := session.handleDirector(ctx, Plaintext{
+		ID:      MsgDirectorActivityReq,
+		Context: 44,
+		Payload: request.BytesValue(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	batch := <-session.outbound
+	if len(batch.messages) != 1 {
+		t.Fatalf("Mars carrier Director response batch len = %d, want 1", len(batch.messages))
+	}
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureMarsExclusionZoneSubtype4)
+	if err != nil || !ok {
+		t.Fatalf("load Mars Director fixture: ok=%v err=%v", ok, err)
+	}
+	expected, ok := RewriteDirectorActivityStatusToken(fixture.Payload, encodeProtoVarint(0x1234))
+	if !ok {
+		t.Fatal("rewrite expected Mars Director token")
+	}
+	got := batch.messages[0]
+	if got.msgID != MsgDirectorActivityResp || got.context != 44 || !bytes.Equal(got.payload, expected) {
+		t.Fatalf("Mars carrier Director response = id %#x ctx %d len %d", got.msgID, got.context, len(got.payload))
+	}
+	if !session.marsMissionSelected || session.moonMissionSelected || session.worldMissionSelected {
+		t.Fatalf("Mars carrier selection flags = mars:%v moon:%v world:%v", session.marsMissionSelected, session.moonMissionSelected, session.worldMissionSelected)
+	}
+}
+
+func TestTowerDirectorSelectionCanRouteThroughCosmodromePatrolCarrierOverride(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	session := &Session{
+		id:       "main-1",
+		role:     "main",
+		server:   &Server{Registry: NewRegistry(), ActivityLaunchOverride: ActivityLaunchOverrideCosmodromePatrol},
+		outbound: make(chan outboundBatch, 1),
+	}
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1234)
+	request.Bytes(11, towerDirectorSelectionRaw)
+	if err := session.handleDirector(ctx, Plaintext{
+		ID:      MsgDirectorActivityReq,
+		Context: 44,
+		Payload: request.BytesValue(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	batch := <-session.outbound
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureCosmodromePatrolSubtype4)
+	if err != nil || !ok {
+		t.Fatalf("load Cosmodrome patrol Director fixture: ok=%v err=%v", ok, err)
+	}
+	expected, ok := RewriteDirectorActivityStatusToken(fixture.Payload, encodeProtoVarint(0x1234))
+	if !ok {
+		t.Fatal("rewrite expected Cosmodrome patrol Director token")
+	}
+	if len(batch.messages) != 1 || !bytes.Equal(batch.messages[0].payload, expected) {
+		t.Fatalf("Cosmodrome patrol Director response batch len = %d", len(batch.messages))
+	}
+	if !session.cosmodromePatrolSelected || session.marsMissionSelected || session.worldMissionSelected {
+		t.Fatalf("Cosmodrome patrol selection flags = patrol:%v mars:%v world:%v",
+			session.cosmodromePatrolSelected, session.marsMissionSelected, session.worldMissionSelected)
+	}
+}
+
+func TestVenusDirectorSelectionCanRouteThroughCosmodromePatrolCarrierOverride(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	session := &Session{
+		id:       "main-1",
+		role:     "main",
+		server:   &Server{Registry: NewRegistry(), ActivityLaunchOverride: ActivityLaunchOverrideCosmodromePatrolVenusCarrier},
+		outbound: make(chan outboundBatch, 1),
+	}
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1234)
+	request.Bytes(11, venusIshtarDirectorSelectionRaw)
+	if err := session.handleDirector(ctx, Plaintext{
+		ID:      MsgDirectorActivityReq,
+		Context: 44,
+		Payload: request.BytesValue(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	batch := <-session.outbound
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureCosmodromePatrolSubtype4)
+	if err != nil || !ok {
+		t.Fatalf("load Cosmodrome patrol Director fixture: ok=%v err=%v", ok, err)
+	}
+	expected, ok := RewriteDirectorActivityStatusToken(fixture.Payload, encodeProtoVarint(0x1234))
+	if !ok {
+		t.Fatal("rewrite expected Cosmodrome patrol Director token")
+	}
+	if len(batch.messages) != 1 || !bytes.Equal(batch.messages[0].payload, expected) {
+		t.Fatalf("Cosmodrome patrol Director response batch len = %d", len(batch.messages))
+	}
+	if !session.cosmodromePatrolSelected || session.marsMissionSelected || !session.worldMissionSelected {
+		t.Fatalf("staged Cosmodrome patrol Venus-carrier flags = patrol:%v mars:%v world:%v",
+			session.cosmodromePatrolSelected, session.marsMissionSelected, session.worldMissionSelected)
+	}
+	postDirector := session.resourceFixtureNamesForProfile("", ResourceFixtureTowerSoloPostDirectorOne)
+	if !sameStrings(postDirector, []string{ResourceFixtureVenusMissionPostDirectorOne}) {
+		t.Fatalf("staged Venus post-Director fixtures = %#v", postDirector)
+	}
+	activityPrep := session.resourceFixtureNamesForProfile("", ResourceFixtureTowerSoloActivityPrepOne)
+	if !sameStrings(activityPrep, []string{ResourceFixtureCosmodromePatrolActivityPrepOne}) {
+		t.Fatalf("staged Cosmodrome activity-prep fixtures = %#v", activityPrep)
 	}
 }
 

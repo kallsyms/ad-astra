@@ -68,7 +68,7 @@ func main() {
 		bap0AOrder                                       = flag.String("bap-0a-first-keepalive-order", "after-status", "when a first-keepalive 0x0a trigger queues a response, send it before-status, after-status, after-pushes, or after-next-keepalive")
 		bapReplayCapture                                 = flag.String("bap-replay-capture", "", "decrypted BAP JSONL capture or built-in alias to replay against live client requests; aliases: "+strings.Join(bap.KnownReplayCaptureAliases(), ", "))
 		bapReplayActivityCapture                         = flag.String("bap-replay-activity-capture", "", "optional decrypted BAP JSONL capture used only by the replay activity listener")
-		bapReplayActivityConnection                      = flag.String("bap-replay-activity-connection", "", "optional 0-based captured connection index used only by the replay activity listener")
+		bapReplayActivityConnection                      = flag.String("bap-replay-activity-connection", "", "optional 0-based captured connection index, or comma-separated connection sequence, used only by the replay activity listener")
 		bapReplayActivity                                = flag.String("bap-replay-activity-endpoint", "", "rewrite captured BAP 0x10/0x11 activity TCP handoff endpoints to this ip:port")
 		bapReplayPeerUDP                                 = flag.String("bap-replay-peer-udp-endpoint", "", "rewrite captured BAP 0x2a/0x2b Demonware peer UDP endpoint records to this ip:port; special values: none/no-p2p synthesize a no-peer response, zero zeroes private+public sockaddrs, drop/suppress/omit skip peer-record replies")
 		bapReplayActivityStateUDP                        = flag.String("bap-replay-activity-state-udp-endpoint", "", "rewrite captured BAP 0x12d activity-state world/peer UDP endpoint fields to this ip:port; special values: none/no-p2p/zero zero endpoint fields, drop leaves captured values; defaults to -bap-replay-peer-udp-endpoint when empty")
@@ -78,6 +78,10 @@ func main() {
 		bapReplayPrimeAct                                = flag.Bool("bap-replay-prime-activity-clear", false, "diagnostic: immediately send the selected captured clear 0x1f response on the replay activity endpoint after TCP accept")
 		bapReplayPaceAct                                 = flag.Bool("bap-replay-activity-pacing", false, "with -bap-replay-capture, preserve captured timing inside encrypted response batches that contain the BAP 0x11 activity endpoint or selected-account kind 0x12 activity marker")
 		bapReplayPaceMax                                 = flag.Duration("bap-replay-activity-pacing-max-delay", 3*time.Second, "maximum single sleep inserted by -bap-replay-activity-pacing; 0 disables capping")
+		bapReplaySAJoinDelay                             = flag.Duration("bap-replay-selected-account-join-response-delay", 0, "with -bap-replay-capture, delay a selected-account kind 0x04 join result after matching the live kind 0x03 request")
+		bapReplaySAFinalStatusDelay                      = flag.Duration("bap-replay-selected-account-final-status-delay", 0, "with -bap-replay-capture, delay the exact final selected-account kind 0x05 status row (body 000000001580)")
+		bapReplaySAJoinGate                              = flag.String("bap-replay-selected-account-join-response-gate-file", "", "with -bap-replay-capture, wait for this marker before sending a selected-account kind 0x04 join result")
+		bapReplaySAActivityPrepReadyFile                 = flag.String("bap-replay-selected-account-activity-prep-ready-file", "", "with -bap-replay-capture, write this marker when the first pre-0x30 selected-account kind 0x0f poll follows the compact kind 0x15 boundary")
 		bapReplayEndpointTail                            = flag.Duration("bap-replay-endpoint-launch-tail-delay", 0, "with -bap-replay-suppress-launch-skipped-promotion, send the deferred post-0x11 launch-tail server frames after this delay instead of waiting for the next launch poll/status request")
 		bapReplayEndpointTailSkip                        = flag.Int("bap-replay-endpoint-launch-tail-frame-skip", 0, "number of deferred post-0x11 launch-tail server frames to skip before applying -bap-replay-endpoint-launch-tail-frame-limit")
 		bapReplayEndpointTailLim                         = flag.Int("bap-replay-endpoint-launch-tail-frame-limit", -1, "maximum number of deferred post-0x11 launch-tail server frames to send; -1 sends all, 0 drops the deferred tail")
@@ -137,6 +141,7 @@ func main() {
 		bapReplaySA30StatusRewrite                       = flag.String("bap-replay-selected-account-30-status-rewrite", "off", "with -bap-replay-capture, diagnostic: rewrite the first word of selected-account kind-0x30 kind-0x05 status responses; known modes: "+strings.Join(bap.KnownSelectedAccount30StatusRewriteModes(), ", "))
 		bapReplayTerminalMode                            = flag.String("bap-replay-selected-account-terminal", "capture", "with -bap-replay-capture, policy for selected-account 0x0e terminal tail mismatches; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
 		bapReplayActTerminalMode                         = flag.String("bap-replay-activity-selected-account-terminal", "", "with -bap-replay-capture, override selected-account 0x0e terminal mismatch policy only on the activity replay listener; known modes: "+strings.Join(bap.KnownSelectedAccountTerminalModes(), ", "))
+		bapReplayActivityAuthorityOverride               = flag.String("bap-replay-activity-authority-override", "", "with the activity capture replayer, project an internal activity identity into an exact captured global-activity row; patrol-native-control enables the same replay matching without payload projection; patrol-deltas-local-authority-control substitutes the captured auxiliary Deltas state pair; patrol-deltas-primary-local-authority-control substitutes the full captured primary Deltas state family; patrol-deltas-primary-local-status-control keeps that state family but preserves Mars's post-0x30 status cadence; patrol-deltas-primary-mars-boundary-control keeps that state family on the native Mars response boundary without later bridges; projected values include patrol-plains-oasis-primary-bootstrap-slice-ready-republish, patrol-plains-oasis, patrol-plains-oasis-late-switch, patrol-plains-oasis-mars-after-first-global, patrol-plains-oasis-mars-switch-row-2, patrol-plains-oasis-switch-row-4, patrol-plains-oasis-staged-row-4, patrol-plains-oasis-scenario-only, patrol-plains-oasis-descriptor-scenario, patrol-plains-oasis-coherent-index, patrol-plains-oasis-forced-destination, patrol-plains-oasis-named-index, patrol-plains-oasis-named-index-keys, patrol-plains-oasis-descriptor-bridge, patrol-plains-oasis-descriptor-bridge-keys, patrol-plains-oasis-mars-order, and patrol-plains-oasis-cosmo-access")
 		bapDemoVaultGjallarhorn                          = flag.Bool("bap-demo-vault-gjallarhorn", false, "demo: legacy flag name; replay the captured 20260609-154432 weapon vault container update on the main BAP connection")
 		bapDemoVaultGjallarhornOrdinal                   = flag.Int("bap-demo-vault-gjallarhorn-incident-ordinal", 3, "demo: activity selected-account kind-0x12 incident ordinal that should trigger the captured weapon vault update")
 		bapDemoVaultItemKind                             = flag.Uint("bap-demo-vault-item-kind", 0, "demo: rewrite captured Khvostov compact item-kind references to this raw 16-bit value, e.g. 0x8e0f; 0 keeps the captured 0x8e0e")
@@ -167,6 +172,10 @@ func main() {
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	slog.SetDefault(logger)
+	if !bap.IsKnownReplayActivityAuthorityOverride(strings.TrimSpace(*bapReplayActivityAuthorityOverride)) {
+		logger.Error("invalid BAP replay activity authority override", "value", *bapReplayActivityAuthorityOverride)
+		os.Exit(2)
+	}
 
 	sessionBlob, err := signon.SessionBlobFromHexOrDefault(*sessionBlobHex)
 	if err != nil {
@@ -387,44 +396,48 @@ func main() {
 			go func() {
 				defer wg.Done()
 				if err := (&bap.Server{
-					Addr:                                     addr,
-					PushMode:                                 *bapPushMode,
-					PushHex:                                  *bapPushHex,
-					PushTrigger:                              *bapPushTrigger,
-					PushStartDelay:                           *bapPushStartDelay,
-					PushDelay:                                *bapPushDelay,
-					PushDelays:                               *bapPushDelays,
-					PushCadence:                              *bapPushCadence,
-					PushRewriteSelectedAccountToken:          *bapPushRewriteSAToken,
-					ZeroAResponse:                            *bap0AResponse,
-					ZeroATrigger:                             *bap0ATrigger,
-					ZeroADelay:                               *bap0ADelay,
-					ZeroAOrder:                               *bap0AOrder,
-					ReplayCapture:                            *bapReplayCapture,
-					ReplayActivityCapture:                    *bapReplayActivityCapture,
-					ReplayActivityConnection:                 *bapReplayActivityConnection,
-					ReplayActivityEndpoint:                   *bapReplayActivity,
-					ReplayPeerUDPEndpoint:                    *bapReplayPeerUDP,
-					ReplayActivityStateUDPEndpoint:           *bapReplayActivityStateUDP,
-					ReplayForceAfterKeepalive:                *bapReplayForceKA,
-					ReplayForceAfterKeepalives:               bapReplayForceAfterKeepalives,
-					ReplayForceServerOnly:                    *bapReplayServerOnly,
-					ReplayPrimeActivityClear:                 *bapReplayPrimeAct,
-					ReplayActivityPacing:                     *bapReplayPaceAct,
-					ReplayActivityPacingMax:                  *bapReplayPaceMax,
-					ReplayEndpointLaunchTailDelay:            *bapReplayEndpointTail,
-					ReplayEndpointLaunchTailSkip:             *bapReplayEndpointTailSkip,
-					ReplayEndpointLaunchTailLimit:            *bapReplayEndpointTailLim,
-					ReplayLaunchSubtypeDelay:                 *bapReplayLaunchDelay,
-					ReplayPreferNoPeerChallenge:              *bapReplayPreferNoPeer1C,
-					ReplayPreserveZeroActivityToken:          *bapReplayPreserveActToken,
-					ReplaySuppressActivityPromotion:          *bapReplayNoPromoteAct,
-					ReplaySuppressStatusPromotion:            *bapReplayNoPromoteStatus,
-					ReplaySuppressLaunchPromotion:            *bapReplayNoPromoteLaunch,
-					ReplaySuppressLaunchSkipped:              *bapReplayNoLaunchSkipped,
-					ReplayPreservePreActivityLaunchRecords:   *bapReplayPreservePreActivityLaunchRecords,
-					ReplaySelectedAccountAllow25To23:         *bapReplaySAAllow25To23,
-					ReplaySelectedAccountAllow25Across24To15: *bapReplaySAAllow25Across24To15,
+					Addr:                                   addr,
+					PushMode:                               *bapPushMode,
+					PushHex:                                *bapPushHex,
+					PushTrigger:                            *bapPushTrigger,
+					PushStartDelay:                         *bapPushStartDelay,
+					PushDelay:                              *bapPushDelay,
+					PushDelays:                             *bapPushDelays,
+					PushCadence:                            *bapPushCadence,
+					PushRewriteSelectedAccountToken:        *bapPushRewriteSAToken,
+					ZeroAResponse:                          *bap0AResponse,
+					ZeroATrigger:                           *bap0ATrigger,
+					ZeroADelay:                             *bap0ADelay,
+					ZeroAOrder:                             *bap0AOrder,
+					ReplayCapture:                          *bapReplayCapture,
+					ReplayActivityCapture:                  *bapReplayActivityCapture,
+					ReplayActivityConnection:               *bapReplayActivityConnection,
+					ReplayActivityEndpoint:                 *bapReplayActivity,
+					ReplayPeerUDPEndpoint:                  *bapReplayPeerUDP,
+					ReplayActivityStateUDPEndpoint:         *bapReplayActivityStateUDP,
+					ReplayForceAfterKeepalive:              *bapReplayForceKA,
+					ReplayForceAfterKeepalives:             bapReplayForceAfterKeepalives,
+					ReplayForceServerOnly:                  *bapReplayServerOnly,
+					ReplayPrimeActivityClear:               *bapReplayPrimeAct,
+					ReplayActivityPacing:                   *bapReplayPaceAct,
+					ReplayActivityPacingMax:                *bapReplayPaceMax,
+					ReplaySelectedAccountJoinResponseDelay: *bapReplaySAJoinDelay,
+					ReplaySelectedAccountFinalStatusDelay:  *bapReplaySAFinalStatusDelay,
+					ReplaySelectedAccountJoinResponseGateFile:                       *bapReplaySAJoinGate,
+					ReplaySelectedAccountActivityPrepReadyFile:                      *bapReplaySAActivityPrepReadyFile,
+					ReplayEndpointLaunchTailDelay:                                   *bapReplayEndpointTail,
+					ReplayEndpointLaunchTailSkip:                                    *bapReplayEndpointTailSkip,
+					ReplayEndpointLaunchTailLimit:                                   *bapReplayEndpointTailLim,
+					ReplayLaunchSubtypeDelay:                                        *bapReplayLaunchDelay,
+					ReplayPreferNoPeerChallenge:                                     *bapReplayPreferNoPeer1C,
+					ReplayPreserveZeroActivityToken:                                 *bapReplayPreserveActToken,
+					ReplaySuppressActivityPromotion:                                 *bapReplayNoPromoteAct,
+					ReplaySuppressStatusPromotion:                                   *bapReplayNoPromoteStatus,
+					ReplaySuppressLaunchPromotion:                                   *bapReplayNoPromoteLaunch,
+					ReplaySuppressLaunchSkipped:                                     *bapReplayNoLaunchSkipped,
+					ReplayPreservePreActivityLaunchRecords:                          *bapReplayPreservePreActivityLaunchRecords,
+					ReplaySelectedAccountAllow25To23:                                *bapReplaySAAllow25To23,
+					ReplaySelectedAccountAllow25Across24To15:                        *bapReplaySAAllow25Across24To15,
 					ReplaySelectedAccountAllow25Across24To15AfterSeen15:             *bapReplaySAAllow25Across24To15AfterSeen15,
 					ReplaySelectedAccount25CrossContinuationExchangeLimit:           *bapReplaySA25CrossContinuationExchangeLimit,
 					ReplaySelectedAccountSynthetic2FStatus:                          *bapReplaySASynthetic2FStatus,
@@ -471,6 +484,7 @@ func main() {
 					ReplaySelectedAccount30StatusRewriteMode:                        *bapReplaySA30StatusRewrite,
 					ReplaySelectedAccountTerminal:                                   *bapReplayTerminalMode,
 					ReplayActivitySelectedTerminal:                                  *bapReplayActTerminalMode,
+					ReplayActivityAuthorityOverride:                                 strings.TrimSpace(*bapReplayActivityAuthorityOverride),
 					ReplayDemoVaultGjallarhorn:                                      *bapDemoVaultGjallarhorn,
 					ReplayDemoVaultGjallarhornIncidentOrdinal:                       *bapDemoVaultGjallarhornOrdinal,
 					ReplayDemoVaultItemKindOverride:                                 uint16(*bapDemoVaultItemKind),

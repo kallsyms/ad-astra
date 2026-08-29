@@ -1,0 +1,27 @@
+# Fast timing-only Tower-carrier path for server-selected activity experiments.
+# Start at character select with the Titan visible in the top slot.
+
+pad stick left x=0.85 y=-0.45 duration=1.2
+pad stick left x=0 y=0.45 duration=0.35
+wait 0.25
+pad press cross 0.30
+wait 0.25
+pad press cross 0.30
+
+# Wait for orbit resources, dismiss the one-time popup, and open Director.
+wait 18.0
+pad press cross 0.15
+wait 2.0
+pad stick left x=-1.00 y=0.43 duration=2.2
+pad stick left x=0.45 y=-0.80 duration=0.38
+pad press cross 0.35
+wait 3.0
+
+# The Tower node is the default destination cursor target.
+pad press cross 0.35
+wait 3.0
+
+# Move to Launch and confirm.
+pad stick left x=1.00 y=0.45 duration=1.0
+wait 0.5
+pad press cross 0.75

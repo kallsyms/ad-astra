@@ -1,0 +1,28 @@
+# Deterministic Mars / Exclusion Zone launch for protocol comparisons. Start
+# in orbit with the "Mars: Meridian Bay / Destination Revealed" popup visible.
+
+# Dismiss the popup and open Set Destination.
+pad press cross 0.15
+wait 2.0
+pad stick left x=-1 y=0.43 duration=2.0
+pad stick left x=1 y=-0.45 duration=0.55
+pad press cross 0.15
+wait 2.0
+
+# Solar System -> Mars.
+pad stick left x=1 y=-0.20 duration=0.70
+wait 0.4
+pad press cross 0.25
+wait 4.0
+
+# Mars -> Exclusion Zone. The Mars map opens with the cursor over Phobos.
+pad stick left x=-1 y=-0.05 duration=0.90
+wait 0.4
+pad press cross 0.25
+wait 4.0
+
+# Activity card -> Launch.
+pad stick left x=1 y=0.45 duration=0.90
+wait 0.3
+pad press cross 0.25
+pad clear

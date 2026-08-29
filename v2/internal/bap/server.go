@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"math"
 	"net"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,11 +25,47 @@ import (
 )
 
 const (
-	defaultServiceSelectLocator        = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
-	moonDarkBeyondServiceSelectLocator = "Tue_06162026_123249_718304@x64@tiger.service@N15C04VM0431"
-	marsExclusionServiceSelectLocator  = "Thu_07302026_230319_319244@x64@tiger.service@N15C03VM0332"
-	venusMissionServiceSelectLocator   = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
+	defaultServiceSelectLocator          = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
+	moonDarkBeyondServiceSelectLocator   = "Tue_06162026_123249_718304@x64@tiger.service@N15C04VM0431"
+	marsExclusionServiceSelectLocator    = "Thu_07302026_230319_319244@x64@tiger.service@N15C03VM0332"
+	cosmodromePatrolServiceSelectLocator = "Thu_07302026_215939_270004@x64@tiger.service@N15C04VM0431"
+	venusMissionServiceSelectLocator     = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
 )
+
+const (
+	ActivityLaunchOverrideMarsExclusion                      = "mars-exclusion"
+	ActivityLaunchOverrideCosmodromePatrol                   = "cosmodrome-patrol"
+	ActivityLaunchOverrideCosmodromePatrolVenusCarrier       = "cosmodrome-patrol-venus-carrier"
+	ActivityAuthorityOverrideDreadnaughtTouchdown            = "dreadnaught-touchdown"
+	ActivityAuthorityOverrideDreadnaughtPatrol               = "dreadnaught-patrol"
+	ActivityAuthorityOverridePatrolPlainsOasis               = "patrol-plains-oasis"
+	ActivityAuthorityOverridePatrolPlainsOasisStaged         = "patrol-plains-oasis-staged"
+	ActivityAuthorityOverridePatrolPlainsOasisMarsPrep       = "patrol-plains-oasis-mars-prep"
+	ActivityAuthorityOverridePatrolPlainsOasisMarsActivation = "patrol-plains-oasis-mars-activation"
+	ActivityAuthorityOverridePatrolPlainsOasisForced         = "patrol-plains-oasis-forced-destination"
+	ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess    = "patrol-plains-oasis-cosmo-access"
+	ActivityAuthorityOverridePatrolPlainsOasisSplitIndex     = "patrol-plains-oasis-split-index"
+	ActivityAuthorityOverrideVenusIshtarPortable             = "venus-ishtar-portable"
+)
+
+func IsKnownActivityAuthorityOverride(value string) bool {
+	switch value {
+	case "",
+		ActivityAuthorityOverrideDreadnaughtTouchdown,
+		ActivityAuthorityOverrideDreadnaughtPatrol,
+		ActivityAuthorityOverridePatrolPlainsOasis,
+		ActivityAuthorityOverridePatrolPlainsOasisStaged,
+		ActivityAuthorityOverridePatrolPlainsOasisMarsPrep,
+		ActivityAuthorityOverridePatrolPlainsOasisMarsActivation,
+		ActivityAuthorityOverridePatrolPlainsOasisForced,
+		ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess,
+		ActivityAuthorityOverridePatrolPlainsOasisSplitIndex,
+		ActivityAuthorityOverrideVenusIshtarPortable:
+		return true
+	default:
+		return false
+	}
+}
 
 const (
 	defaultGeneratedSequenceStart uint32 = 0x370
@@ -54,10 +91,56 @@ type Server struct {
 	// sequence makes RPCS3 send state-sync 0x20 on both existing activity
 	// sockets and then peer_leave before it creates the host socket.
 	VenusPeerReservationSequenceReady bool
+	// RemoteHostJoinSequenceReady allows the Director to assign the captured
+	// remote host on the first reservation poll. Unlike the local-host replay,
+	// this must not wait for the client to publish its own peer-setup record.
+	RemoteHostJoinSequenceReady bool
 	// ActivityKeyOverride projects the captured Ishtar activity key in every
 	// selected-account membership row emitted during a world-mission launch.
 	// Zero keeps the capture-backed Ishtar identity unchanged.
 	ActivityKeyOverride uint32
+	// ActivityLaunchOverride experimentally treats an exact Tower subtype-4
+	// selector as a different captured activity. It changes only server-side
+	// launch routing; the client request is left untouched so the experiment can
+	// prove whether the requested identity is a hard transition constraint.
+	ActivityLaunchOverride string
+	// ActivityAuthorityOverride projects a portable internal activity identity
+	// and its active Activity-node short ID into captured selected-account
+	// authority state. The receiving client still resolves and validates that ID
+	// against its own installed catalog and local access state.
+	ActivityAuthorityOverride string
+	// RosterLevelOverride projects the first character in the known Venus
+	// generated-roster fixture and its authoritative selected-character state
+	// snapshot to a server-selected level. Zero preserves the capture. Narrow
+	// shape guards prevent applying the bit offsets to different layouts.
+	RosterLevelOverride uint32
+	// CharacterInventoryFixtureOverride selects a capture-backed full
+	// selected-character inventory/progression snapshot independently from the
+	// destination profile. Empty keeps destination-derived selection.
+	CharacterInventoryFixtureOverride string
+	// ActivityPrepDelay overrides the capture-derived delay to the main-session
+	// activity-prep resource batch. Moon normally anchors it to the Director
+	// selection. Mars Plains and Cosmodrome patrol anchor it to the main
+	// activity handoff, which is stable relative to the external activity login.
+	ActivityPrepDelay time.Duration
+	// ActivityPrepGateFile is an optional semantic timing marker for the
+	// split-process Plains replay. The main authority prepares its activity rows
+	// after the post-Director batch, then publishes them only after the activity
+	// replayer observes the client's first pre-0x30 selected-account poll.
+	ActivityPrepGateFile string
+	// ActivityPrepGateDelay preserves the client-processing interval between
+	// the external activity boundary and publication of the prebuilt main-BAP
+	// resources. It is distinct from the launch-anchor ActivityPrepDelay.
+	ActivityPrepGateDelay time.Duration
+	// ActivityPrepGateRowDelay optionally paces the prebuilt resource rows after
+	// the timer or a semantic gate. Retail Mars publishes this family over a
+	// short interval; a zero value preserves the existing single-write batch.
+	ActivityPrepGateRowDelay time.Duration
+	// ActivityPostDirectorGateFile is an optional local synchronization marker
+	// for split-process activity replay. The Plains post-Director resource pair
+	// waits for this path before it is published, allowing the activity replayer
+	// to signal that the client has reached its selected-account join boundary.
+	ActivityPostDirectorGateFile string
 	// VenusPeerDial notifies the advertised world UDP listener when the
 	// Director has accepted the live client's peer-setup record and reaches
 	// the first Venus reservation poll. Retail's successful Venus path is
@@ -518,6 +601,8 @@ type Session struct {
 	worldMissionSelected            bool
 	moonMissionSelected             bool
 	marsMissionSelected             bool
+	cosmodromePatrolSelected        bool
+	activityHandoffAt               time.Time
 	worldMissionSecondaryActivity   bool
 	worldMissionHostActivity        bool
 	venusActivityHandoffCount       int
@@ -695,6 +780,18 @@ func (r *Registry) hasMarsMissionSelection() bool {
 	for _, session := range r.sessionsForRole("main") {
 		session.mu.Lock()
 		selected := session.marsMissionSelected
+		session.mu.Unlock()
+		if selected {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Registry) hasCosmodromePatrolSelection() bool {
+	for _, session := range r.sessionsForRole("main") {
+		session.mu.Lock()
+		selected := session.cosmodromePatrolSelected
 		session.mu.Unlock()
 		if selected {
 			return true
@@ -1131,6 +1228,25 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 			s.reserveAppContextAfter(msg.context)
 		}
 		if msg.msgID == MsgResourceList {
+			if s.server != nil && s.server.RosterLevelOverride != 0 {
+				projected, rewritten, err := rewriteResourceListCharacterLevel(msg.payload, s.server.RosterLevelOverride)
+				if err != nil {
+					slog.Warn("v2 character-state level projection failed",
+						"session_id", s.id,
+						"context", msg.context,
+						"level", s.server.RosterLevelOverride,
+						"err", err,
+					)
+				} else if rewritten != 0 {
+					msg.payload = projected
+					slog.Info("v2 projected capture-backed character-state level",
+						"session_id", s.id,
+						"context", msg.context,
+						"level", s.server.RosterLevelOverride,
+						"rows", rewritten,
+					)
+				}
+			}
 			s.observeOutboundResourcePayload(ctx, msg.payload)
 		}
 		msg.payload = append([]byte(nil), msg.payload...)
@@ -1309,6 +1425,9 @@ func (s *Session) serviceSelectLocator() string {
 		// Tower default and Venus's peer/world topology.
 		return marsExclusionServiceSelectLocator
 	}
+	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasCosmodromePatrolSelection() {
+		return cosmodromePatrolServiceSelectLocator
+	}
 	return defaultServiceSelectLocator
 }
 
@@ -1322,6 +1441,60 @@ func (s *Session) worldMissionSelectionActive() bool {
 	return s.server != nil &&
 		s.server.Registry != nil &&
 		s.server.Registry.hasWorldMissionSelection()
+}
+
+func isPatrolPlainsOasisAuthorityOverride(value string) bool {
+	switch value {
+	case ActivityAuthorityOverridePatrolPlainsOasis,
+		ActivityAuthorityOverridePatrolPlainsOasisStaged,
+		ActivityAuthorityOverridePatrolPlainsOasisForced,
+		ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess,
+		ActivityAuthorityOverridePatrolPlainsOasisSplitIndex:
+		return true
+	default:
+		return false
+	}
+}
+
+func isPatrolPlainsOasisMarsPrepOverride(value string) bool {
+	return value == ActivityAuthorityOverridePatrolPlainsOasisMarsPrep ||
+		value == ActivityAuthorityOverridePatrolPlainsOasisMarsActivation
+}
+
+func isPatrolPlainsOasisMarsActivationOverride(value string) bool {
+	return value == ActivityAuthorityOverridePatrolPlainsOasisMarsActivation
+}
+
+func (s *Session) cosmodromePatrolSelectionActive() bool {
+	s.mu.Lock()
+	selected := s.cosmodromePatrolSelected
+	s.mu.Unlock()
+	if selected {
+		return true
+	}
+	return s.server != nil &&
+		s.server.Registry != nil &&
+		s.server.Registry.hasCosmodromePatrolSelection()
+}
+
+func (s *Session) marsMissionSelectionActive() bool {
+	s.mu.Lock()
+	selected := s.marsMissionSelected
+	s.mu.Unlock()
+	if selected {
+		return true
+	}
+	return s.server != nil &&
+		s.server.Registry != nil &&
+		s.server.Registry.hasMarsMissionSelection()
+}
+
+func (s *Session) usesMarsActivityHandoffPrep() bool {
+	return s != nil &&
+		s.role == "main" &&
+		s.server != nil &&
+		isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) &&
+		s.marsMissionSelectionActive()
 }
 
 var bootstrapResourceGatePayload = []byte{0x04, 0x40, 0x00, 0x00, 0x00, 0x07, 0xba, 0xd1, 0x3f}
@@ -1658,6 +1831,33 @@ func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
 }
 
 func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
+	gateFile := ""
+	publishGate := false
+	if s.server != nil {
+		gateFile = strings.TrimSpace(s.server.ActivityPostDirectorGateFile)
+	}
+	if gateFile != "" && s.role == "main" &&
+		isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) &&
+		s.cosmodromePatrolSelectionActive() {
+		if err := waitForActivityPostDirectorGate(ctx, gateFile, 5*time.Second); err != nil {
+			slog.Warn("v2 Plains post-Director activity gate wait failed",
+				"session_id", s.id,
+				"path", gateFile,
+				"err", err,
+			)
+		}
+		publishGate = true
+	} else if delay := s.patrolPlainsPostDirectorDelay(time.Now()); delay > 0 {
+		// The external patrol activity socket races this main-BAP resource pair.
+		// Retail publishes it after activity service selection and shortly before
+		// the selected-account join.  Fast local boots can ask for the generated
+		// completion while the activity socket is still selecting its service;
+		// replying immediately makes that socket close before authority state is
+		// requested. Preserve the observed causal order for the Plains diagnostic.
+		if err := waitContext(ctx, delay); err != nil {
+			return err
+		}
+	}
 	var messages []outboundMessage
 	worldMission := s.worldMissionSelectionActive()
 	if !worldMission {
@@ -1698,7 +1898,72 @@ func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) erro
 		return err
 	}
 	messages = append(messages, completion)
-	return s.enqueueBatch(ctx, messages)
+	if publishGate {
+		if err := s.enqueueBatchAndWait(ctx, messages); err != nil {
+			return err
+		}
+		publishedFile := gateFile + ".published"
+		if err := os.WriteFile(publishedFile, nil, 0o600); err != nil {
+			return fmt.Errorf("publish Plains post-Director gate %s: %w", publishedFile, err)
+		}
+		slog.Info("v2 Plains post-Director resource pair published",
+			"session_id", s.id,
+			"path", publishedFile,
+		)
+		return nil
+	}
+	if err := s.enqueueBatch(ctx, messages); err != nil {
+		return err
+	}
+	if s.usesMarsActivityHandoffPrep() {
+		s.mu.Lock()
+		handoffAt := s.activityHandoffAt
+		s.mu.Unlock()
+		s.scheduleMarsActivityPrepResourcesAt(ctx, handoffAt.Add(s.activityPrepDelay(4820*time.Millisecond)))
+	}
+	return nil
+}
+
+func waitForActivityPostDirectorGate(ctx context.Context, path string, timeout time.Duration) error {
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
+	ticker := time.NewTicker(5 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		if _, err := os.Stat(path); err == nil {
+			return nil
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-deadline.C:
+			return fmt.Errorf("timed out waiting for %s", path)
+		case <-ticker.C:
+		}
+	}
+}
+
+const patrolPlainsPostDirectorMinHandoffAge = 1250 * time.Millisecond
+
+func (s *Session) patrolPlainsPostDirectorDelay(now time.Time) time.Duration {
+	if s == nil || s.server == nil || s.role != "main" ||
+		!isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) ||
+		!s.cosmodromePatrolSelectionActive() {
+		return 0
+	}
+	s.mu.Lock()
+	handoffAt := s.activityHandoffAt
+	s.mu.Unlock()
+	if handoffAt.IsZero() {
+		return 0
+	}
+	age := now.Sub(handoffAt)
+	if age >= patrolPlainsPostDirectorMinHandoffAge {
+		return 0
+	}
+	return patrolPlainsPostDirectorMinHandoffAge - age
 }
 
 func (s *Session) sendGeneratedCompletion(ctx context.Context, token uint16, ordinal int, context uint32) error {
@@ -1827,6 +2092,15 @@ func (s *Session) generatedCompletionMessage(token uint16, ordinal int, response
 func (s *Session) projectGeneratedFixturePayload(token uint16, payload []byte) []byte {
 	if _, ok := generatedStatusSequence(payload); ok {
 		return NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()
+	}
+	if token == 0x00ce && s.server != nil && s.server.RosterLevelOverride != 0 {
+		if projected, ok := rewriteVenusRosterFirstCharacterLevel(payload, s.server.RosterLevelOverride); ok {
+			payload = projected
+			slog.Info("v2 projected capture-backed roster level",
+				"session_id", s.id,
+				"level", s.server.RosterLevelOverride,
+			)
+		}
 	}
 	s.advanceGeneratedSequenceFromFixture(payload)
 	return payload
@@ -2114,6 +2388,9 @@ func (s *Session) sendResourceFixturesAndWait(ctx context.Context, names ...stri
 func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) ([]outboundMessage, error) {
 	messages := make([]outboundMessage, 0, len(names))
 	projectionMode := s.destinationProjectionMode(ctx)
+	var capturedActivitySetup, liveActivitySetup []byte
+	var activityPrepClocks venusActivityPrepClocks
+	activitySetupLoaded := false
 	for _, name := range names {
 		projectedNames := s.resourceFixtureNamesForProfile(projectionMode, name)
 		for _, projectedName := range projectedNames {
@@ -2126,6 +2403,27 @@ func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) 
 					payload, err := s.projectResourceFixtureSequences(ctx, fixture)
 					if err != nil {
 						return nil, err
+					}
+					if s.server != nil &&
+						isPatrolPlainsOasisMarsActivationOverride(s.server.ActivityAuthorityOverride) {
+						var rewritten int
+						payload, rewritten, err = rewriteMarsExclusionActivationForPlains(payload)
+						if err != nil {
+							return nil, err
+						}
+						if rewritten > 0 {
+							slog.Info("v2 projected Mars prelaunch activation identity",
+								"session_id", s.id,
+								"fixture", fixture.Name,
+								"captured_frame_order", fixture.FrameOrder,
+								"context", fixture.Context,
+								"source_index", marsExclusionActivationActivityIndex,
+								"target_index", patrolPlainsActivityIndex,
+								"source_root_ordinal", marsExclusionActivationRootOrdinal,
+								"target_root_ordinal", patrolPlainsActivityRootOrdinal,
+								"rows", rewritten,
+							)
+						}
 					}
 					messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
 				}
@@ -2155,10 +2453,119 @@ func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) 
 			if err != nil {
 				return nil, err
 			}
+			if s.server != nil &&
+				isPatrolPlainsOasisMarsPrepOverride(s.server.ActivityAuthorityOverride) &&
+				isMarsExclusionActivityPrepFixture(projectedName) {
+				var rewritten int
+				payload, rewritten, err = rewriteMarsExclusionActivityPrepForPlains(payload)
+				if err != nil {
+					return nil, err
+				}
+				if rewritten > 0 {
+					slog.Info("v2 projected Mars activity-prep identity",
+						"session_id", s.id,
+						"source_index", marsExclusionActivityIndex,
+						"target_index", patrolPlainsActivityIndex,
+						"source_root_ordinal", marsExclusionActivityRootOrdinal,
+						"target_root_ordinal", patrolPlainsActivityRootOrdinal,
+						"rows", rewritten,
+					)
+				}
+			}
+			if s.server != nil &&
+				s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier &&
+				isCosmodromePatrolActivityPrepFixture(projectedName) {
+				if !activitySetupLoaded {
+					var loadErr error
+					capturedActivitySetup, liveActivitySetup, activityPrepClocks, loadErr = s.loadExternalCosmodromePatrolActivitySetup()
+					if loadErr != nil {
+						return nil, loadErr
+					}
+					activitySetupLoaded = true
+				}
+				if projected, identityRewritten := rewriteVenusActivityPrepResourcePayload(payload, capturedActivitySetup, liveActivitySetup, activityPrepClocks); identityRewritten {
+					payload = projected
+					slog.Info("v2 projected external patrol activity-prep live identity and clocks",
+						"session_id", s.id,
+						"fixture", projectedName,
+					)
+				}
+				if isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) {
+					var rewritten int
+					payload, rewritten, err = rewriteCosmodromePatrolActivityPrepForPlains(payload)
+					if err != nil {
+						return nil, err
+					}
+					if rewritten > 0 {
+						slog.Info("v2 projected patrol activity-prep identity",
+							"session_id", s.id,
+							"source_index", patrolDeltasActivityIndex,
+							"target_index", patrolPlainsActivityIndex,
+							"source_root_ordinal", cosmodromePatrolActivityRootOrdinal,
+							"target_root_ordinal", patrolPlainsActivityRootOrdinal,
+							"rows", rewritten,
+						)
+					}
+				}
+			}
 			messages = append(messages, outboundEncryptedMessage(MsgResourceList, fixture.Context, payload))
 		}
 	}
 	return messages, nil
+}
+
+func isMarsExclusionActivityPrepFixture(name string) bool {
+	switch name {
+	case ResourceFixtureMarsExclusionActivityPrepZero,
+		ResourceFixtureMarsExclusionActivityPrepOne,
+		ResourceFixtureMarsExclusionActivityPrepTwo,
+		ResourceFixtureMarsExclusionActivityPrepThree,
+		ResourceFixtureMarsExclusionActivityPrepFour:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Session) loadExternalCosmodromePatrolActivitySetup() ([]byte, []byte, venusActivityPrepClocks, error) {
+	if s == nil || s.server == nil {
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("external patrol activity setup requires a server")
+	}
+	gateFile := strings.TrimSpace(s.server.ActivityPrepGateFile)
+	if gateFile == "" {
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("external patrol activity setup requires an activity-prep gate file")
+	}
+	liveSetup, err := os.ReadFile(gateFile + ".setup")
+	if err != nil {
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("read external patrol activity setup sidecar: %w", err)
+	}
+	if _, _, err := ParseSelectedAccountSetup03Request(liveSetup); err != nil {
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("parse external patrol activity setup sidecar: %w", err)
+	}
+	captured, ok, err := LoadSelectedAccountBurstFixture(SAFixtureCosmodromePatrolSetup)
+	if err != nil {
+		return nil, nil, venusActivityPrepClocks{}, err
+	}
+	if !ok {
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("Cosmodrome patrol activity setup fixture unavailable")
+	}
+	clocks := venusActivityPrepClocks{Unix: uint32(time.Now().Unix())}
+	if s.server.Registry != nil {
+		clocks = s.server.Registry.venusActivityPrepClocks(time.Now())
+	}
+	return captured.CapturedRequestPayload, liveSetup, clocks, nil
+}
+
+func isCosmodromePatrolActivityPrepFixture(name string) bool {
+	switch name {
+	case ResourceFixtureCosmodromePatrolActivityPrepOne,
+		ResourceFixtureCosmodromePatrolActivityPrepTwo,
+		ResourceFixtureCosmodromePatrolActivityPrepThree,
+		ResourceFixtureCosmodromePatrolActivityPrepFour:
+		return true
+	default:
+		return false
+	}
 }
 
 func capturedResourceFixtureMessages(names ...string) ([]outboundMessage, error) {
@@ -2236,7 +2643,22 @@ func (s *Session) projectResourceFixtureSequences(ctx context.Context, fixture R
 func (s *Session) resourceFixtureNamesForProfile(projectionMode string, name string) []string {
 	s.mu.Lock()
 	worldMissionSelected := s.worldMissionSelected
+	cosmodromePatrolSelected := s.cosmodromePatrolSelected
 	s.mu.Unlock()
+	stagedCosmodromePatrol := worldMissionSelected && cosmodromePatrolSelected &&
+		s.server != nil && s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier
+	if stagedCosmodromePatrol {
+		switch name {
+		case ResourceFixtureTowerSoloActivityPrepOne:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepOne}
+		case ResourceFixtureTowerSoloActivityPrepTwo:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepTwo}
+		case ResourceFixtureTowerSoloActivityPrepThree:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepThree}
+		case ResourceFixtureTowerSoloActivityPrepFour:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepFour}
+		}
+	}
 	if worldMissionSelected {
 		switch name {
 		case ResourceFixtureTowerSoloPostDirectorOne:
@@ -2251,6 +2673,22 @@ func (s *Session) resourceFixtureNamesForProfile(projectionMode string, name str
 			return []string{ResourceFixtureVenusMissionActivityPrepThree}
 		case ResourceFixtureTowerSoloActivityPrepFour:
 			return []string{ResourceFixtureVenusMissionActivityPrepFour}
+		}
+	}
+	if cosmodromePatrolSelected {
+		switch name {
+		case ResourceFixtureTowerSoloPostDirectorOne:
+			return []string{ResourceFixtureCosmodromePatrolPostDirectorOne}
+		case ResourceFixtureTowerSoloPostDirectorTwo:
+			return []string{ResourceFixtureCosmodromePatrolPostDirectorTwo}
+		case ResourceFixtureTowerSoloActivityPrepOne:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepOne}
+		case ResourceFixtureTowerSoloActivityPrepTwo:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepTwo}
+		case ResourceFixtureTowerSoloActivityPrepThree:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepThree}
+		case ResourceFixtureTowerSoloActivityPrepFour:
+			return []string{ResourceFixtureCosmodromePatrolActivityPrepFour}
 		}
 	}
 	return DestinationProjectionResourceFixtureNames(projectionMode, name)
@@ -2281,6 +2719,12 @@ func (s *Session) markMoonMissionSelection(selected bool) {
 func (s *Session) markMarsMissionSelection(selected bool) {
 	s.mu.Lock()
 	s.marsMissionSelected = selected
+	s.mu.Unlock()
+}
+
+func (s *Session) markCosmodromePatrolSelection(selected bool) {
+	s.mu.Lock()
+	s.cosmodromePatrolSelected = selected
 	s.mu.Unlock()
 }
 
@@ -2552,8 +2996,110 @@ func (s *Session) projectSelectedAccountActivityKey(responses []SelectedAccountR
 	return out
 }
 
+func (s *Session) projectSelectedAccountActivityAuthority(responses []SelectedAccountResponse) []SelectedAccountResponse {
+	if s.server == nil {
+		return responses
+	}
+	cosmodromeCarrier := isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) &&
+		s.cosmodromePatrolSelectionActive()
+	if !cosmodromeCarrier &&
+		!s.worldMissionSelectionActive() && !s.isWorldMissionSecondaryActivity() && !s.isWorldMissionHostActivity() {
+		return responses
+	}
+	var (
+		out            []SelectedAccountResponse
+		rewritten      int
+		identifier     string
+		hash           uint32
+		activityIndex  int16
+		authorityPhase string
+	)
+	switch s.server.ActivityAuthorityOverride {
+	case ActivityAuthorityOverrideVenusIshtarPortable:
+		identifier = venusIshtarActivityIdentifier
+		hash = venusIshtarActivityIdentifierHash
+		out, rewritten = rewriteVenusGlobalActivityStatePortable(responses, identifier, hash, venusIshtarActivityIndex)
+	case ActivityAuthorityOverridePatrolPlainsOasis, ActivityAuthorityOverridePatrolPlainsOasisStaged, ActivityAuthorityOverridePatrolPlainsOasisForced, ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess, ActivityAuthorityOverridePatrolPlainsOasisSplitIndex:
+		identifier = patrolPlainsActivityIdentifier
+		hash = patrolPlainsActivityIdentifierHash
+		activityIndex = patrolPlainsActivityIndex
+		if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisForced {
+			activityIndex = -1
+		}
+		if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess ||
+			s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisSplitIndex {
+			activityIndex = patrolPlainsCosmodromeAccessActivityIndex
+		}
+		carrier, ok, err := LoadMarsPatrolGlobalActivityStateBody()
+		if err != nil || !ok {
+			slog.Error("v2 could not load patrol global-state carrier",
+				"session_id", s.id,
+				"error", err,
+			)
+			return responses
+		}
+		if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisStaged &&
+			!s.isWorldMissionSecondaryActivity() && !s.isWorldMissionHostActivity() {
+			// The first Venus activity socket is still establishing admission and
+			// choosing installed content. Keep its capture-native state shape and
+			// project only the portable root/index identity, as in the validated
+			// Dreadnaught carrier. Publish the full Oasis variable map and spatial
+			// state only after the client opens a secondary/world or host socket.
+			out, rewritten = rewriteVenusGlobalActivityStatePortable(responses, identifier, hash, activityIndex)
+			authorityPhase = "portable_identity"
+		} else if cosmodromeCarrier {
+			out, rewritten = rewriteAnyGlobalActivityStateForPatrolPlainsOasis(responses, carrier, activityIndex)
+		} else {
+			out, rewritten = rewriteVenusGlobalActivityStateForPatrolPlainsOasis(responses, carrier, activityIndex)
+			if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisStaged {
+				authorityPhase = "full_world_state"
+			}
+		}
+		if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisSplitIndex {
+			for i := range out {
+				if out[i].RowKind == SAGlobalActivityState && len(out[i].Body) == patrolPlainsGlobalActivityStateBodyLen {
+					writeBits(out[i].Body, patrolPlainsDescriptorResolvedIndexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16)
+				}
+			}
+		}
+		if s.server.ActivityAuthorityOverride == ActivityAuthorityOverridePatrolPlainsOasisForced {
+			identifierBytes := encodeBiasedU8String(patrolPlainsActivityIdentifier, 40)
+			var identifierHash [4]byte
+			binary.BigEndian.PutUint32(identifierHash[:], patrolPlainsActivityIdentifierHash)
+			for i := range out {
+				if out[i].RowKind == SAGlobalActivityState && len(out[i].Body) == patrolPlainsGlobalActivityStateBodyLen {
+					writeBits(out[i].Body, patrolPlainsDescriptorIdentifierBit, identifierBytes, 40*8)
+					writeBits(out[i].Body, patrolPlainsDescriptorIdentifierHashBit, identifierHash[:], 32)
+				}
+			}
+		}
+	default:
+		target, ok := dreadnaughtActivityAuthorityTargets[s.server.ActivityAuthorityOverride]
+		if !ok {
+			return responses
+		}
+		identifier = target.identifier
+		hash = target.identifierHash
+		activityIndex = target.activityIndex
+		out, rewritten = rewriteVenusGlobalActivityStatePortable(responses, identifier, hash, target.activityIndex)
+	}
+	if rewritten > 0 {
+		slog.Info("v2 projected selected-account activity authority",
+			"session_id", s.id,
+			"target", s.server.ActivityAuthorityOverride,
+			"activity_identifier", identifier,
+			"activity_identifier_hash", fmt.Sprintf("0x%08x", hash),
+			"activity_index", activityIndex,
+			"authority_phase", authorityPhase,
+			"count", rewritten,
+		)
+	}
+	return out
+}
+
 func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountResponse) []outboundMessage {
 	responses = s.projectSelectedAccountActivityKey(responses)
+	responses = s.projectSelectedAccountActivityAuthority(responses)
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
 		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
@@ -2892,6 +3438,25 @@ func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Conte
 		for i := range messages {
 			if payload, rewritten := rewriteVenusActivityPrepResourcePayload(messages[i].payload, venusSetup.CapturedRequestPayload, liveSetup, clocks); rewritten {
 				messages[i].payload = payload
+			}
+			if s.server != nil &&
+				s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier &&
+				isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) {
+				payload, rewritten, rewriteErr := rewriteCosmodromePatrolActivityPrepForPlains(messages[i].payload)
+				if rewriteErr != nil {
+					return rewriteErr
+				}
+				if rewritten > 0 {
+					messages[i].payload = payload
+					slog.Info("v2 projected patrol activity-prep identity",
+						"session_id", target.id,
+						"source_index", patrolDeltasActivityIndex,
+						"target_index", patrolPlainsActivityIndex,
+						"source_root_ordinal", cosmodromePatrolActivityRootOrdinal,
+						"target_root_ordinal", patrolPlainsActivityRootOrdinal,
+						"rows", rewritten,
+					)
+				}
 			}
 		}
 	}
@@ -3904,12 +4469,33 @@ func (s *Session) sendActivityPrepResources(ctx context.Context) error {
 	if !s.consumeActivityPrepResourcesPush() {
 		return nil
 	}
-	return s.sendResourceFixtures(ctx,
+	messages, err := s.resourceFixtureMessages(ctx,
 		ResourceFixtureTowerSoloActivityPrepOne,
 		ResourceFixtureTowerSoloActivityPrepTwo,
 		ResourceFixtureTowerSoloActivityPrepThree,
 		ResourceFixtureTowerSoloActivityPrepFour,
 	)
+	if err != nil {
+		return err
+	}
+	rowDelay := time.Duration(0)
+	if s.server != nil {
+		rowDelay = s.server.ActivityPrepGateRowDelay
+	}
+	if rowDelay <= 0 {
+		return s.enqueueBatch(ctx, messages)
+	}
+	for i, message := range messages {
+		if err := s.enqueueBatchAndWait(ctx, []outboundMessage{message}); err != nil {
+			return err
+		}
+		if i+1 < len(messages) {
+			if err := waitContext(ctx, rowDelay); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // scheduleMoonActivityPrepResources preserves the cross-session resource
@@ -3923,8 +4509,9 @@ func (s *Session) scheduleMoonActivityPrepResources(ctx context.Context) {
 	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
 		return
 	}
+	delay := s.activityPrepDelay(3100 * time.Millisecond)
 	go func() {
-		if err := waitContext(ctx, 3100*time.Millisecond); err != nil {
+		if err := waitContext(ctx, delay); err != nil {
 			return
 		}
 		if err := s.sendActivityPrepResources(ctx); err != nil && ctx.Err() == nil {
@@ -3939,12 +4526,64 @@ func (s *Session) scheduleMoonActivityPrepResources(ctx context.Context) {
 // scheduleMarsActivityPrepResources covers the same external-replayer gap as
 // the Moon scheduler. The Exclusion Zone capture publishes its five main-BAP
 // activity-prep rows 3.04..3.24 seconds after the subtype-4 selection.
-func (s *Session) scheduleMarsActivityPrepResources(ctx context.Context) {
+func (s *Session) scheduleMarsActivityPrepResources(ctx context.Context, fallback time.Duration) {
 	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
 		return
 	}
+	delay := s.activityPrepDelay(fallback)
+	target := time.Now().Add(delay)
 	go func() {
-		if err := waitContext(ctx, 3000*time.Millisecond); err != nil {
+		// Loading the five cold Mars capture rows takes roughly 2.5 seconds on
+		// the local RPCS3 workload. Retail publishes them about three seconds
+		// after selection; loading only after the timer made a first launch land
+		// at roughly +5.5 seconds while a cache-warm second launch landed at the
+		// captured boundary. Warm only the immutable raw fixtures during the
+		// timer. Sequence projection still happens immediately before publication.
+		if _, err := s.preloadResourceFixtures(ctx,
+			ResourceFixtureTowerSoloActivityPrepOne,
+			ResourceFixtureTowerSoloActivityPrepTwo,
+			ResourceFixtureTowerSoloActivityPrepThree,
+			ResourceFixtureTowerSoloActivityPrepFour,
+		); err != nil {
+			if ctx.Err() == nil {
+				slog.Warn("v2 Mars activity-prep resource preload failed",
+					"session_id", s.id,
+					"err", err,
+				)
+			}
+			return
+		}
+		gateFile := strings.TrimSpace(s.server.ActivityPrepGateFile)
+		if gateFile != "" {
+			// Headless/debugger runs can spend substantially longer than retail on
+			// the Director card. The activity replayer publishes this marker on
+			// the first compact pre-0x30 readiness request, which is the semantic
+			// boundary the preparation rows must precede.
+			if err := waitForActivityPostDirectorGate(ctx, gateFile, 30*time.Second); err != nil {
+				if ctx.Err() == nil {
+					slog.Warn("v2 Mars Director activity-prep semantic gate wait failed",
+						"session_id", s.id,
+						"path", gateFile,
+						"err", err,
+					)
+				}
+				return
+			}
+			slog.Info("v2 Mars Director activity-prep semantic gate observed",
+				"session_id", s.id,
+				"path", gateFile,
+			)
+			if gateDelay := s.server.ActivityPrepGateDelay; gateDelay > 0 {
+				if err := waitContext(ctx, gateDelay); err != nil {
+					return
+				}
+			}
+		} else if remaining := time.Until(target); remaining > 0 {
+			if err := waitContext(ctx, remaining); err != nil {
+				return
+			}
+		}
+		if ctx.Err() != nil {
 			return
 		}
 		if err := s.sendActivityPrepResources(ctx); err != nil && ctx.Err() == nil {
@@ -3954,6 +4593,208 @@ func (s *Session) scheduleMarsActivityPrepResources(ctx context.Context) {
 			)
 		}
 	}()
+}
+
+// preloadResourceFixtures warms immutable capture rows without claiming live
+// resource sequences. The latter must remain tied to the actual publication
+// order on the main session.
+func (s *Session) preloadResourceFixtures(ctx context.Context, names ...string) (int, error) {
+	projectionMode := s.destinationProjectionMode(ctx)
+	loaded := 0
+	for _, name := range names {
+		for _, projectedName := range s.resourceFixtureNamesForProfile(projectionMode, name) {
+			if projectedName == ResourceFixtureMarsExclusionProgressionCatchup {
+				fixtures, err := LoadMarsExclusionProgressionResourceFixtures()
+				if err != nil {
+					return loaded, err
+				}
+				loaded += len(fixtures)
+				continue
+			}
+			_, ok, err := LoadNamedResourceFixture(projectedName)
+			if err != nil {
+				return loaded, err
+			}
+			if ok {
+				loaded++
+			}
+		}
+	}
+	return loaded, nil
+}
+
+func (s *Session) scheduleMarsActivityPrepResourcesAt(ctx context.Context, target time.Time) {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil || target.IsZero() {
+		return
+	}
+	if !s.consumeActivityPrepResourcesPush() {
+		return
+	}
+	go func() {
+		// Materialize and sequence-project the rows immediately after the
+		// post-Director batch has claimed its versions. Loading these fixtures on
+		// this RPCS3 workload takes a few seconds; doing that work only after a
+		// timer fires made the actual publication drift well past the target.
+		messages, err := s.resourceFixtureMessages(ctx,
+			ResourceFixtureTowerSoloActivityPrepOne,
+			ResourceFixtureTowerSoloActivityPrepTwo,
+			ResourceFixtureTowerSoloActivityPrepThree,
+			ResourceFixtureTowerSoloActivityPrepFour,
+		)
+		if err != nil {
+			if ctx.Err() == nil {
+				slog.Warn("v2 Mars activity-prep resource preparation failed",
+					"session_id", s.id,
+					"err", err,
+				)
+			}
+			return
+		}
+		gateFile := strings.TrimSpace(s.server.ActivityPrepGateFile)
+		if gateFile != "" {
+			if err := waitForActivityPostDirectorGate(ctx, gateFile, 10*time.Second); err != nil {
+				if ctx.Err() == nil {
+					slog.Warn("v2 Mars activity-prep semantic gate wait failed",
+						"session_id", s.id,
+						"path", gateFile,
+						"err", err,
+					)
+				}
+				return
+			}
+			slog.Info("v2 Mars activity-prep semantic gate observed",
+				"session_id", s.id,
+				"path", gateFile,
+			)
+			if gateDelay := s.server.ActivityPrepGateDelay; gateDelay > 0 {
+				if err := waitContext(ctx, gateDelay); err != nil {
+					return
+				}
+			}
+		} else if remaining := time.Until(target); remaining > 0 {
+			if err := waitContext(ctx, remaining); err != nil {
+				return
+			}
+		}
+		var sendErr error
+		if gateFile != "" && s.server.ActivityPrepGateRowDelay > 0 {
+			for i, message := range messages {
+				if sendErr = s.enqueueBatchAndWait(ctx, []outboundMessage{message}); sendErr != nil {
+					break
+				}
+				if i+1 < len(messages) {
+					if sendErr = waitContext(ctx, s.server.ActivityPrepGateRowDelay); sendErr != nil {
+						break
+					}
+				}
+			}
+		} else {
+			sendErr = s.enqueueBatch(ctx, messages)
+		}
+		if sendErr != nil && ctx.Err() == nil {
+			slog.Warn("v2 Mars activity-prep resource push failed",
+				"session_id", s.id,
+				"err", sendErr,
+			)
+		}
+	}()
+}
+
+// scheduleCosmodromePatrolActivityPrepResources preserves the primary patrol
+// capture's main/activity interleave when the activity service is an external
+// replay listener. The caller selects the semantic timing anchor; the ordinary
+// capture uses Director selection, while the Plains diagnostic uses handoff.
+func (s *Session) scheduleCosmodromePatrolActivityPrepResources(ctx context.Context, fallback time.Duration) {
+	if s == nil || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
+		return
+	}
+	delay := s.activityPrepDelay(fallback)
+	go func() {
+		if err := waitContext(ctx, delay); err != nil {
+			return
+		}
+		if !s.consumeActivityPrepResourcesPush() {
+			return
+		}
+		// Preserve the capture's sequence-claim point by materializing after the
+		// launch delay, but do not publish until the external activity listener
+		// observes its compact pre-0x30 0x15 readiness boundary.
+		messages, err := s.resourceFixtureMessages(ctx,
+			ResourceFixtureTowerSoloActivityPrepOne,
+			ResourceFixtureTowerSoloActivityPrepTwo,
+			ResourceFixtureTowerSoloActivityPrepThree,
+			ResourceFixtureTowerSoloActivityPrepFour,
+		)
+		if err != nil {
+			if ctx.Err() == nil {
+				slog.Warn("v2 Cosmodrome patrol activity-prep resource preparation failed",
+					"session_id", s.id,
+					"err", err,
+				)
+			}
+			return
+		}
+		gateFile := strings.TrimSpace(s.server.ActivityPrepGateFile)
+		if gateFile != "" {
+			if err := waitForActivityPostDirectorGate(ctx, gateFile, 10*time.Second); err != nil {
+				if ctx.Err() == nil {
+					slog.Warn("v2 Cosmodrome patrol activity-prep semantic gate wait failed",
+						"session_id", s.id,
+						"path", gateFile,
+						"err", err,
+					)
+				}
+				return
+			}
+			slog.Info("v2 Cosmodrome patrol activity-prep semantic gate observed",
+				"session_id", s.id,
+				"path", gateFile,
+			)
+			if gateDelay := s.server.ActivityPrepGateDelay; gateDelay > 0 {
+				if err := waitContext(ctx, gateDelay); err != nil {
+					return
+				}
+			}
+		}
+		if err := s.sendCosmodromePatrolActivityPrepMessages(ctx, messages); err != nil && ctx.Err() == nil {
+			slog.Warn("v2 Cosmodrome patrol activity-prep resource push failed",
+				"session_id", s.id,
+				"err", err,
+			)
+		}
+	}()
+}
+
+func (s *Session) sendCosmodromePatrolActivityPrepMessages(ctx context.Context, messages []outboundMessage) error {
+	rowDelay := time.Duration(0)
+	if s != nil && s.server != nil {
+		rowDelay = s.server.ActivityPrepGateRowDelay
+	}
+	if rowDelay <= 0 || len(messages) < 4 {
+		return s.enqueueBatch(ctx, messages)
+	}
+	// Retail publishes the first compact/broad pair in one transport epoch,
+	// then the identity row and closing account row roughly 100 ms apart.
+	if err := s.enqueueBatchAndWait(ctx, messages[:2]); err != nil {
+		return err
+	}
+	if err := waitContext(ctx, rowDelay); err != nil {
+		return err
+	}
+	if err := s.enqueueBatchAndWait(ctx, messages[2:3]); err != nil {
+		return err
+	}
+	if err := waitContext(ctx, rowDelay); err != nil {
+		return err
+	}
+	return s.enqueueBatch(ctx, messages[3:])
+}
+
+func (s *Session) activityPrepDelay(fallback time.Duration) time.Duration {
+	if s != nil && s.server != nil && s.server.ActivityPrepDelay > 0 {
+		return s.server.ActivityPrepDelay
+	}
+	return fallback
 }
 
 func (s *Session) consumeActivityPrepResourcesPush() bool {
@@ -4390,7 +5231,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	latePreludeDeadlineCandidate := false
 	switch req.Subtype {
 	case DirectorActivitySubtypePeerReservation:
-		if s.server != nil && s.server.VenusPeerReservationSequenceReady && s.worldMissionSelectionActive() && s.hasDirectorPeerSetup() {
+		if s.canReturnVenusPeerReservation() {
 			if peerPayload, ok := s.venusPeerReservationStatus(req); ok {
 				payload = peerPayload
 				peerPrepCompletionCandidate = true
@@ -4411,17 +5252,55 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		fixtureName := DirectorFixtureTowerSoloSubtype4
 		launchSelection := len(req.SelectionRaw) > 0
 		moonMission := launchSelection && bytes.Equal(req.SelectionRaw, moonDarkBeyondDirectorSelectionRaw)
-		marsMission := launchSelection && bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw)
-		worldMission := launchSelection && !moonMission && !marsMission && !bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		marsCarrierOverride := launchSelection &&
+			s.server != nil &&
+			s.server.ActivityLaunchOverride == ActivityLaunchOverrideMarsExclusion &&
+			bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		cosmodromePatrolVenusCarrierOverride := launchSelection && s.server != nil &&
+			s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier &&
+			bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
+		cosmodromePatrolCarrierOverride := launchSelection && s.server != nil &&
+			((s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol && bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)) ||
+				cosmodromePatrolVenusCarrierOverride)
+		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
+		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
+		worldMission := launchSelection && !moonMission && !marsMission &&
+			(!cosmodromePatrol || cosmodromePatrolVenusCarrierOverride) &&
+			!bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		if marsCarrierOverride {
+			slog.Info("v2 applying server-selected activity launch override",
+				"session_id", s.id,
+				"carrier", "tower",
+				"target", ActivityLaunchOverrideMarsExclusion,
+				"selection", hex.EncodeToString(req.SelectionRaw),
+			)
+		}
+		if cosmodromePatrolCarrierOverride {
+			carrier := "tower"
+			if bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw) {
+				carrier = "venus-ishtar"
+			}
+			slog.Info("v2 applying server-selected activity launch override",
+				"session_id", s.id,
+				"carrier", carrier,
+				"target", ActivityLaunchOverrideCosmodromePatrol,
+				"selection", hex.EncodeToString(req.SelectionRaw),
+			)
+		}
 		s.markDirectorSelection(worldMission, launchSelection)
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
+		s.markCosmodromePatrolSelection(cosmodromePatrol)
 		if moonMission {
 			fixtureName = DirectorFixtureMoonDarkBeyondSubtype4
 			s.scheduleMoonActivityPrepResources(ctx)
 		} else if marsMission {
 			fixtureName = DirectorFixtureMarsExclusionZoneSubtype4
-			s.scheduleMarsActivityPrepResources(ctx)
+			if !isPatrolPlainsOasisAuthorityOverride(s.server.ActivityAuthorityOverride) {
+				s.scheduleMarsActivityPrepResources(ctx, 3*time.Second)
+			}
+		} else if cosmodromePatrol {
+			fixtureName = DirectorFixtureCosmodromePatrolSubtype4
 		} else if worldMission {
 			fixtureName = DirectorFixtureWorldMissionSubtype4
 		}
@@ -4493,6 +5372,13 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		}
 	}
 	return nil
+}
+
+func (s *Session) canReturnVenusPeerReservation() bool {
+	return s.server != nil &&
+		s.server.VenusPeerReservationSequenceReady &&
+		s.worldMissionSelectionActive() &&
+		(s.hasDirectorPeerSetup() || s.server.RemoteHostJoinSequenceReady)
 }
 
 func (s *Session) shouldHoldVenusMissionZeroPeerSetupResponse(req DirectorActivityRequest) bool {
@@ -4571,6 +5457,9 @@ func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest, handle uint
 	s.mu.Unlock()
 	if len(req.PeerRecord) == selectedAccountPeerRecordLen && s.server != nil && s.server.Registry != nil {
 		s.server.Registry.noteWorldMissionClientPeerRecord(req.PeerRecord)
+		if s.server.RemoteHostJoinSequenceReady {
+			s.notifyVenusPeerDial()
+		}
 	}
 }
 
@@ -4740,6 +5629,16 @@ var marsExclusionZoneDirectorSelectionRaw = []byte{
 	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
 }
 
+var venusIshtarDirectorSelectionRaw = []byte{
+	0x08, 0xcb, 0xfc, 0x95, 0xd5, 0x0c,
+	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
+}
+
+var cosmodromePatrolDirectorSelectionRaw = []byte{
+	0x08, 0xf4, 0xba, 0xea, 0x4f,
+	0x10, 0xd7, 0xe5, 0xee, 0x83, 0x0d,
+}
+
 func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) error {
 	req, err := ParseActivityHandoffRequest(plain.Payload)
 	if err != nil {
@@ -4756,6 +5655,9 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, "", "activity-handoff", endpoint)
 	}
+	s.mu.Lock()
+	s.activityHandoffAt = time.Now()
+	s.mu.Unlock()
 	messages := []outboundMessage{
 		outboundEncryptedMessage(MsgActivityHandoffStatus, plain.Context, status.Marshal()),
 	}
@@ -4771,7 +5673,17 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 			"context", challengeContext,
 		)
 	}
-	return s.enqueueBatch(ctx, messages)
+	if err := s.enqueueBatch(ctx, messages); err != nil {
+		return err
+	}
+	if s.role == "main" && s.cosmodromePatrolSelectionActive() {
+		// The Director-selection-relative timer varied by more than a second in
+		// otherwise identical RPCS3 runs, sometimes publishing prep before the
+		// external activity socket had even logged in. The handoff request is a
+		// stable semantic anchor immediately before that socket opens.
+		s.scheduleCosmodromePatrolActivityPrepResources(ctx, 1500*time.Millisecond)
+	}
+	return nil
 }
 
 func (s *Session) claimVenusApplicationChallenge() bool {
@@ -5062,9 +5974,26 @@ func (s *Session) pushCharacterInventory(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	payload, err := ProjectCharacterInventory(ctx, s.server.Store, characterID, s.nextResourceSeq(ctx))
+	sequence := s.nextResourceSeq(ctx)
+	var payload []byte
+	if s.server.CharacterInventoryFixtureOverride == "" {
+		payload, err = ProjectCharacterInventory(ctx, s.server.Store, characterID, sequence)
+	} else {
+		payload, err = ProjectCharacterInventoryWithOptions(ctx, s.server.Store, characterID, sequence, ProjectionOptions{
+			UseFixture:  true,
+			FixtureName: s.server.CharacterInventoryFixtureOverride,
+		})
+	}
 	if err != nil {
 		return err
+	}
+	if s.server.CharacterInventoryFixtureOverride != "" {
+		slog.Info("v2 projected override character inventory fixture",
+			"session_id", s.id,
+			"character_id", characterID,
+			"fixture", s.server.CharacterInventoryFixtureOverride,
+			"resource_sequence", sequence,
+		)
 	}
 	return s.sendEncrypted(ctx, MsgResourceList, 2, payload)
 }

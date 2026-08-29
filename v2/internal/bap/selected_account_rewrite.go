@@ -3,12 +3,187 @@ package bap
 import (
 	"bytes"
 	"encoding/binary"
+	"math"
 	"math/big"
 )
 
 const selectedAccountPeerRecordLen = 60
 
 const venusIshtarActivityKey uint32 = 0x0385bdb2
+
+const (
+	venusGlobalActivityStateBodyLen          = 342
+	venusActivityDescriptorResolvedIndexBit  = 0x7b8
+	venusActivityDescriptorIdentifierBit     = 0x7d0
+	venusActivityDescriptorIdentifierHashBit = 0x910
+	venusActiveActivityIndexBit              = 0x930
+	venusScenarioIdentifierBit               = 0x970
+
+	// Every D1 global-activity row begins with the same fixed prefix: bubble
+	// count, 64 signed bubble selectors, an activity-local insertion point,
+	// spawn hash, and installed activity-resource checksum. The nested tail's bit offsets vary
+	// with the activity-variable map; these offsets are for the compact,
+	// variable-free patrol_deltas_com01 carrier captured on 2026-07-30.
+	globalActivityBubbleCountBit              = 0x43
+	globalActivityBubbleSelectorsBit          = 0x63
+	globalActivityInsertionPointBit           = 0x263
+	globalActivitySpawnHashBit                = 0x26d
+	globalActivityChecksumBit                 = 0x28d
+	patrolGlobalActivityStateBodyLen          = 195
+	patrolActivityVariableCountBit            = 0x2ae
+	patrolActivityDescriptorResolvedIndexBit  = 0x31e
+	patrolActivityDescriptorIdentifierBit     = 0x336
+	patrolActivityDescriptorIdentifierHashBit = 0x476
+	patrolActiveActivityIndexBit              = 0x496
+	patrolScenarioIdentifierBit               = 0x4d6
+	patrolCarrierWorldserverTimeBit           = 0x2d5
+	patrolPlainsGlobalActivityStateBodyLen    = 351
+	patrolPlainsActivityVariableCount         = 15
+	patrolPlainsDescriptorControlBit          = 0x7f7
+	patrolPlainsDescriptorResolvedIndexBit    = 0x7fa
+	patrolPlainsDescriptorIdentifierBit       = 0x812
+	patrolPlainsDescriptorIdentifierHashBit   = 0x952
+	patrolPlainsActiveActivityIndexBit        = 0x972
+	patrolPlainsScenarioIdentifierBit         = 0x9b2
+	patrolPlainsEndBit                        = 0xaf2
+
+	dreadnaughtPatrolActivityIdentifier       = "hiveship_patrols_1"
+	dreadnaughtPatrolActivityIdentifierHash   = uint32(0xbdb85af5)
+	dreadnaughtPatrolActivityIndex            = int16(91)
+	dreadnaughtTouchdownActivityIndex         = int16(272)
+	venusIshtarActivityIdentifier             = "act_venus_m02_southern_tides"
+	venusIshtarActivityIdentifierHash         = uint32(0x6d4a34f4)
+	venusIshtarActivityIndex                  = int16(184)
+	patrolDeltasActivityIdentifier            = "patrol_deltas_com01"
+	patrolDeltasActivityIndex                 = int16(90)
+	patrolPlainsActivityIdentifier            = "patrol_plains_com01"
+	patrolPlainsActivityIdentifierHash        = uint32(0x07c2bdb2)
+	patrolPlainsActivityIndex                 = int16(92)
+	patrolPlainsCosmodromeAccessActivityIndex = int16(90)
+	patrolPlainsBubbleCount                   = 29
+	patrolPlainsOasisInsertionPoint           = 46
+	patrolPlainsOasisSpawnHash                = uint32(0x198b9b1f)
+	patrolPlainsPrimaryActivityChecksum       = uint32(0x3997675b)
+)
+
+type activityAuthorityTarget struct {
+	identifier     string
+	identifierHash uint32
+	activityIndex  int16
+}
+
+var dreadnaughtActivityAuthorityTargets = map[string]activityAuthorityTarget{
+	// mission_touchdown is the level-28 public "The Dreadnaught" activity
+	// (0xbe2a2b4d), whose active 1.24 Activity-node short ID is 272. The
+	// scenario-root ordinal 83 belongs to a different catalog and resolves to
+	// public activity 0x670ac18a (The Summoning Pits) when used here.
+	ActivityAuthorityOverrideDreadnaughtTouchdown: {"mission_touchdown", 0x368a1501, dreadnaughtTouchdownActivityIndex},
+	ActivityAuthorityOverrideDreadnaughtPatrol:    {dreadnaughtPatrolActivityIdentifier, dreadnaughtPatrolActivityIdentifierHash, dreadnaughtPatrolActivityIndex},
+}
+
+var (
+	venusEmptyActivityIdentifier     = encodeBiasedU8String("", 40)
+	venusIshtarScenarioIdentifier    = encodeBiasedU8String("act_venus_m02_southern_tides", 40)
+	dreadnaughtPatrolIdentifier      = encodeBiasedU8String(dreadnaughtPatrolActivityIdentifier, 40)
+	venusResolvedActivityIndex184    = encodeBiasedI16(venusIshtarActivityIndex)
+	dreadnaughtPatrolIndex91         = encodeBiasedI16(dreadnaughtPatrolActivityIndex)
+	venusEmptyActivityIdentifierHash = []byte{0x81, 0x1c, 0x9d, 0xc5}
+	dreadnaughtPatrolIdentifierHash  = []byte{0xbd, 0xb8, 0x5a, 0xf5}
+)
+
+const (
+	venusRosterPayloadLen                  = 4177
+	venusRosterFirstCharacterKeyBit        = 0x4c6
+	venusRosterFirstCharacterLevelBit      = 0x79b
+	venusRosterFirstCharacterLevelFloatBit = 0x7bc
+	venusRosterFirstCharacterLevelMaxBit   = 0x7dd
+
+	// The Venus 0x30d274d2 selected-character snapshot is the authoritative
+	// in-session counterpart to the generated roster. Schema
+	// 0x80801954 -> 0x80801755 places the integer level and two matching
+	// fractional-level floats at these MSB-first offsets. The level-10 source
+	// values are shape checks, not assumptions about arbitrary row layouts.
+	venusCharacterStateBodyLen          = 1954
+	venusCharacterStateLevelBit         = 0x14a
+	venusCharacterStateLevelFloatBit    = 0x16b
+	venusCharacterStateLevelMaxFloatBit = 0x18c
+)
+
+var (
+	venusRosterFirstCharacterKey    = []byte{0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8}
+	venusRosterCapturedLevel10      = []byte{0x80, 0x00, 0x00, 0x0a}
+	venusRosterCapturedLevelFloat10 = []byte{0x41, 0x23, 0x04, 0x53}
+)
+
+// rewriteResourceListCharacterLevel projects the authoritative level fields
+// in full capture-backed Venus character-state rows. It intentionally leaves
+// the adjacent Light/power field and every progression/inventory field intact.
+// Compact 0x30d274d2 deltas and rows from other captures are left untouched.
+func rewriteResourceListCharacterLevel(payload []byte, level uint32) ([]byte, int, error) {
+	if level == 0 || level > 40 {
+		return payload, 0, nil
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return payload, 0, err
+	}
+	var integer [4]byte
+	var fractional [4]byte
+	binary.BigEndian.PutUint32(integer[:], level+0x80000000)
+	binary.BigEndian.PutUint32(fractional[:], math.Float32bits(float32(level)))
+	rewritten := 0
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			if child.Token != BAP7BTokenCharacterState ||
+				child.Key != selectedCharacterResourceKey ||
+				len(child.Body) != venusCharacterStateBodyLen ||
+				!bitRangeEqual(child.Body, venusCharacterStateLevelBit, venusRosterCapturedLevel10, 32) ||
+				!bitRangeEqual(child.Body, venusCharacterStateLevelFloatBit, venusRosterCapturedLevelFloat10, 32) ||
+				!bitRangeEqual(child.Body, venusCharacterStateLevelMaxFloatBit, venusRosterCapturedLevelFloat10, 32) {
+				continue
+			}
+			writeBits(child.Body, venusCharacterStateLevelBit, integer[:], 32)
+			writeBits(child.Body, venusCharacterStateLevelFloatBit, fractional[:], 32)
+			writeBits(child.Body, venusCharacterStateLevelMaxFloatBit, fractional[:], 32)
+			rewritten++
+		}
+	}
+	if rewritten == 0 {
+		return payload, 0, nil
+	}
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return payload, 0, err
+	}
+	return out, rewritten, nil
+}
+
+// rewriteVenusRosterFirstCharacterLevel projects the three level values in the
+// first character of the known two-character Venus generated 0x00ce fixture.
+// The integer is biased by 0x80000000; the two float fields carry the same
+// fractional level in the capture. Every source value is shape-checked before
+// mutation because this generated-response container is not yet generally
+// decoded.
+func rewriteVenusRosterFirstCharacterLevel(payload []byte, level uint32) ([]byte, bool) {
+	if level == 0 || level > 40 || len(payload) != venusRosterPayloadLen ||
+		!bitRangeEqual(payload, venusRosterFirstCharacterKeyBit, venusRosterFirstCharacterKey, 64) ||
+		!bitRangeEqual(payload, venusRosterFirstCharacterLevelBit, venusRosterCapturedLevel10, 32) ||
+		!bitRangeEqual(payload, venusRosterFirstCharacterLevelFloatBit, venusRosterCapturedLevelFloat10, 32) ||
+		!bitRangeEqual(payload, venusRosterFirstCharacterLevelMaxBit, venusRosterCapturedLevelFloat10, 32) {
+		return payload, false
+	}
+	out := append([]byte(nil), payload...)
+	var integer [4]byte
+	var fractional [4]byte
+	binary.BigEndian.PutUint32(integer[:], level+0x80000000)
+	binary.BigEndian.PutUint32(fractional[:], math.Float32bits(float32(level)))
+	writeBits(out, venusRosterFirstCharacterLevelBit, integer[:], 32)
+	writeBits(out, venusRosterFirstCharacterLevelFloatBit, fractional[:], 32)
+	writeBits(out, venusRosterFirstCharacterLevelMaxBit, fractional[:], 32)
+	return out, true
+}
 
 var selectedAccountPeerNATMask = []byte{
 	0x00, 0xff, 0x00, 0xff, 0x00, 0x00,
@@ -95,6 +270,274 @@ func rewriteSelectedAccountActivityKey(responses []SelectedAccountResponse, from
 		}
 	}
 	return out, rewritten
+}
+
+// rewriteVenusGlobalActivityStateForDreadnaught replaces the activity identity
+// in the captured Ishtar global-activity row. The public Director selection
+// remains unchanged and the Dreadnaught is never projected into Director
+// unlock state. Active Activity-node short ID 91 resolves the shipped patrol;
+// it must not be generalized from the surrounding package-local root ordinals.
+// The client requires this nonnegative Activity-node short ID before it will
+// begin the selected-account activity connection; the internal root name/hash
+// alone are not a resolver.
+func rewriteVenusGlobalActivityStateForDreadnaught(responses []SelectedAccountResponse) ([]SelectedAccountResponse, int) {
+	return rewriteVenusGlobalActivityStatePortable(
+		responses,
+		dreadnaughtPatrolActivityIdentifier,
+		dreadnaughtPatrolActivityIdentifierHash,
+		dreadnaughtPatrolActivityIndex,
+	)
+}
+
+func rewriteVenusGlobalActivityStatePortable(responses []SelectedAccountResponse, identifier string, identifierHash uint32, activityIndex int16) ([]SelectedAccountResponse, int) {
+	portableIdentifier := encodeBiasedU8String(identifier, 40)
+	var portableIdentifierHash [4]byte
+	binary.BigEndian.PutUint32(portableIdentifierHash[:], identifierHash)
+	portableActivityIndex := encodeBiasedI16(activityIndex)
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := 0
+	for i := range out {
+		body := out[i].Body
+		if out[i].RowKind != SAGlobalActivityState || !isCapturedVenusIshtarGlobalActivityState(body) {
+			continue
+		}
+		body = append([]byte(nil), body...)
+		writeBits(body, venusActivityDescriptorResolvedIndexBit, portableActivityIndex, 16)
+		writeBits(body, venusActivityDescriptorIdentifierBit, portableIdentifier, 40*8)
+		writeBits(body, venusActivityDescriptorIdentifierHashBit, portableIdentifierHash[:], 32)
+		writeBits(body, venusActiveActivityIndexBit, portableActivityIndex, 16)
+		writeBits(body, venusScenarioIdentifierBit, portableIdentifier, 40*8)
+		out[i].Body = body
+		rewritten++
+	}
+	return out, rewritten
+}
+
+func isCapturedVenusIshtarGlobalActivityState(body []byte) bool {
+	return len(body) == venusGlobalActivityStateBodyLen &&
+		bitRangeEqual(body, venusActivityDescriptorResolvedIndexBit, venusResolvedActivityIndex184, 16) &&
+		bitRangeEqual(body, venusActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) &&
+		bitRangeEqual(body, venusActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) &&
+		bitRangeEqual(body, venusActiveActivityIndexBit, venusResolvedActivityIndex184, 16) &&
+		bitRangeEqual(body, venusScenarioIdentifierBit, venusIshtarScenarioIdentifier, 40*8)
+}
+
+// rewriteVenusGlobalActivityStateForPatrolPlainsOasis replaces the entire
+// captured Venus mission state with a real, locally authoritative patrol
+// state before projecting patrol_plains_com01 / oasis into it. This is
+// deliberately not a Venus tail-identity rewrite: the resulting row has the
+// patrol variable-map shape, target 29-bubble map, Oasis insertion point,
+// spawn hash, and Plains activity checksum. The Director card can remain
+// Ishtar because the selected-account authority row owns the internal
+// activity transition. The FNV hash of the requested slice-set name
+// ("oasis" = 0x299009a8) is not the checksum field at bit 0x28d.
+func rewriteVenusGlobalActivityStateForPatrolPlainsOasis(responses []SelectedAccountResponse, patrolCarrier []byte, activityIndexValue int16) ([]SelectedAccountResponse, int) {
+	return rewriteGlobalActivityStateForPatrolPlainsOasis(responses, patrolCarrier, activityIndexValue, true)
+}
+
+// rewriteAnyGlobalActivityStateForPatrolPlainsOasis is the explicit
+// Cosmodrome-carrier variant of the Venus projection above. Once the main
+// session has accepted the Cosmodrome patrol Director selection, the next
+// captured global-activity row is only a transport carrier: replace it in
+// full, because the target patrol state has a different bitstream length and
+// variable-map shape. The caller is responsible for limiting this to the
+// patrol-plains override and an active Cosmodrome patrol selection.
+func rewriteAnyGlobalActivityStateForPatrolPlainsOasis(responses []SelectedAccountResponse, patrolCarrier []byte, activityIndexValue int16) ([]SelectedAccountResponse, int) {
+	return rewriteGlobalActivityStateForPatrolPlainsOasis(responses, patrolCarrier, activityIndexValue, false)
+}
+
+func rewriteGlobalActivityStateForPatrolPlainsOasis(responses []SelectedAccountResponse, patrolCarrier []byte, activityIndexValue int16, requireVenusCarrier bool) ([]SelectedAccountResponse, int) {
+	if !isCapturedPatrolDeltasGlobalActivityState(patrolCarrier) {
+		return responses, 0
+	}
+	projected, ok := buildPatrolPlainsOasisGlobalActivityState(patrolCarrier, activityIndexValue)
+	if !ok {
+		return responses, 0
+	}
+
+	out := append([]SelectedAccountResponse(nil), responses...)
+	rewritten := 0
+	for i := range out {
+		if out[i].RowKind != SAGlobalActivityState || (requireVenusCarrier && !isCapturedVenusIshtarGlobalActivityState(out[i].Body)) {
+			continue
+		}
+		out[i].Body = append([]byte(nil), projected...)
+		rewritten++
+	}
+	return out, rewritten
+}
+
+// buildPatrolPlainsOasisGlobalActivityState constructs the target's native
+// variable-map shape instead of relabeling a variable-free Mars patrol row.
+// The three leading values come from initializer tag 0x80a585b8, referenced by
+// active Activity-node 92; the remaining booleans are the shared captured Mars
+// progression state. Keeping this builder common to the main authority path
+// makes its state structurally match the external activity replay.
+func buildPatrolPlainsOasisGlobalActivityState(patrolCarrier []byte, activityIndexValue int16) ([]byte, bool) {
+	if !isCapturedPatrolDeltasGlobalActivityState(patrolCarrier) {
+		return nil, false
+	}
+
+	projected := make([]byte, patrolPlainsGlobalActivityStateBodyLen)
+	writeMSBUintBits(projected, 0, 1, 1)
+	writeMSBUintBits(projected, 1, 1, 1)
+	writeMSBUintBits(projected, globalActivityBubbleCountBit, 32, 0x80000000+patrolPlainsBubbleCount)
+	for i := 0; i < 64; i++ {
+		selector := uint64(0x7f)
+		if i < patrolPlainsBubbleCount {
+			selector = 0x80
+		}
+		writeMSBUintBits(projected, globalActivityBubbleSelectorsBit+i*8, 8, selector)
+	}
+	writeMSBUintBits(projected, globalActivityInsertionPointBit, 10, patrolPlainsOasisInsertionPoint+1)
+	writeMSBUintBits(projected, globalActivitySpawnHashBit, 32, uint64(patrolPlainsOasisSpawnHash))
+	writeMSBUintBits(projected, globalActivityChecksumBit, 32, uint64(patrolPlainsPrimaryActivityChecksum))
+	writeMSBUintBits(projected, 0x2ad, 1, 1)
+	writeMSBUintBits(projected, patrolActivityVariableCountBit, 6, patrolPlainsActivityVariableCount)
+
+	bit := 0x2b4
+	appendBool := func(key uint32, value bool) {
+		writeMSBUintBits(projected, bit, 32, uint64(key))
+		bit += 32
+		writeMSBUintBits(projected, bit, 1, 1)
+		bit++
+		writeMSBUintBits(projected, bit, 32, 0x80800004)
+		bit += 32
+		if value {
+			writeMSBUintBits(projected, bit, 1, 1)
+		}
+		bit++
+	}
+	appendU8Array16 := func(key uint32, values [16]byte) {
+		writeMSBUintBits(projected, bit, 32, uint64(key))
+		bit += 32
+		writeMSBUintBits(projected, bit, 1, 1)
+		bit++
+		writeMSBUintBits(projected, bit, 32, 0x80804376)
+		bit += 32
+		for _, value := range values {
+			writeMSBUintBits(projected, bit, 8, uint64(value)+0x80)
+			bit += 8
+		}
+	}
+
+	appendBool(0x06e8f892, true)
+	appendU8Array16(0x66a8938f, [16]byte{4, 1, 1, 3, 3, 1, 5})
+	appendU8Array16(0xf00beea0, [16]byte{1, 10, 15, 1, 1, 20, 30})
+	sharedBools := []struct {
+		key   uint32
+		value bool
+	}{
+		{0x13bde3ae, false},
+		{0x13bde3af, false},
+		{0x13bde3ac, false},
+		{0x78c87fdd, false},
+		{0xcad58de0, false},
+		{0xcad58de3, false},
+		{0x4bf49688, false},
+		{0xd97716a8, false},
+		{0x42cf25b4, true},
+		{0x039c3505, false},
+		{0x8d2661a5, true},
+		{0x3f6557c9, true},
+	}
+	for _, variable := range sharedBools {
+		appendBool(variable.key, variable.value)
+	}
+
+	writeMSBUintBits(projected, bit, 32, 0x811c9dc5)
+	bit += 32
+	bit++
+	writeMSBUintBits(projected, bit, 64, readMSBUintBits(patrolCarrier, patrolCarrierWorldserverTimeBit, 64))
+	bit += 64
+	writeMSBUintBits(projected, bit, 6, 0)
+	bit += 6
+	// Captured shipping Tower, Moon, Venus, Mars mission, and patrol states use
+	// biased descriptor control value 1. The residual Plains target needs value
+	// 2: live A/B runs showed value 1 immediately enters peer-reservation churn,
+	// while value 2 advances to the activity-authority state exchange. Keep
+	// that non-shipping resolver state coherent with the target's durable name
+	// and hash instead of pairing it with the shipping empty-name sentinel.
+	writeMSBUintBits(projected, bit, 3, 2)
+	bit += 3
+	if bit != patrolPlainsDescriptorResolvedIndexBit {
+		return nil, false
+	}
+	writeBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
+	bit += 16
+	writeMSBUintBits(projected, bit, 8, 0x7f)
+	bit += 8
+	if bit != patrolPlainsDescriptorIdentifierBit {
+		return nil, false
+	}
+	writeBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
+	bit += 40 * 8
+	if bit != patrolPlainsDescriptorIdentifierHashBit {
+		return nil, false
+	}
+	writeMSBUintBits(projected, bit, 32, uint64(patrolPlainsActivityIdentifierHash))
+	bit += 32
+	if bit != patrolPlainsActiveActivityIndexBit {
+		return nil, false
+	}
+	writeBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
+	bit += 16
+	writeMSBUintBits(projected, bit, 16, 0x7fff)
+	bit += 16
+	writeMSBUintBits(projected, bit, 32, 0x7fffffff)
+	bit += 32
+	if bit != patrolPlainsScenarioIdentifierBit {
+		return nil, false
+	}
+	writeBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
+	bit += 40 * 8
+	if bit != patrolPlainsEndBit {
+		return nil, false
+	}
+	return projected, true
+}
+
+func isCapturedPatrolDeltasGlobalActivityState(body []byte) bool {
+	if len(body) != patrolGlobalActivityStateBodyLen ||
+		readMSBUintBits(body, globalActivityBubbleCountBit, 32) != 0x80000016 ||
+		readMSBUintBits(body, globalActivityInsertionPointBit, 10) != 49 ||
+		readMSBUintBits(body, globalActivitySpawnHashBit, 32) != 0xa9276ae3 ||
+		readMSBUintBits(body, globalActivityChecksumBit, 32) != 0xe354f1ea ||
+		readMSBUintBits(body, patrolActivityVariableCountBit, 6) != 0 ||
+		!bitRangeEqual(body, patrolActivityDescriptorResolvedIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
+		!bitRangeEqual(body, patrolActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) ||
+		!bitRangeEqual(body, patrolActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) ||
+		!bitRangeEqual(body, patrolActiveActivityIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
+		!bitRangeEqual(body, patrolScenarioIdentifierBit, encodeBiasedU8String(patrolDeltasActivityIdentifier, 40), 40*8) {
+		return false
+	}
+	for i := 0; i < 64; i++ {
+		want := uint64(0x7f)
+		if i < 22 {
+			want = 0x80
+		}
+		if readMSBUintBits(body, globalActivityBubbleSelectorsBit+i*8, 8) != want {
+			return false
+		}
+	}
+	return true
+}
+
+func encodeBiasedI16(value int16) []byte {
+	out := make([]byte, 2)
+	binary.BigEndian.PutUint16(out, uint16(value)+0x8000)
+	return out
+}
+
+func encodeBiasedU8String(value string, width int) []byte {
+	out := make([]byte, width)
+	for i := range out {
+		out[i] = 0x80
+	}
+	for i := 0; i < len(value) && i < len(out); i++ {
+		out[i] = value[i] + 0x80
+	}
+	return out
 }
 
 // rewriteVenusEyeWorldAuthority23MembershipForIshtar replaces the one

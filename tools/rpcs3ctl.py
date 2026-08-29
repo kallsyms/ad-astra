@@ -537,6 +537,37 @@ class PineClient:
         payload = self._request(bytes([opcode]) + struct.pack("<I", address))
         return struct.unpack(fmt, payload[: struct.calcsize(fmt)])[0]
 
+    def read_many(self, requests: list[tuple[str, int]]) -> list[int]:
+        """Read several addresses through one PINE request/connection."""
+        if not requests:
+            return []
+
+        payload = bytearray()
+        formats: list[str] = []
+        for name, address in requests:
+            if name not in self.READ_OPS:
+                raise ValueError(f"unsupported PINE read operation: {name}")
+            if not 0 <= address <= 0xFFFFFFFF:
+                raise ValueError(f"PINE read address outside uint32 range: {address}")
+            opcode, fmt = self.READ_OPS[name]
+            payload.extend(bytes([opcode]) + struct.pack("<I", address))
+            formats.append(fmt)
+
+        response = self._request(bytes(payload))
+        expected_size = sum(struct.calcsize(fmt) for fmt in formats)
+        if len(response) != expected_size:
+            raise RuntimeError(
+                f"invalid PINE batched-read response size: {len(response)} "
+                f"(expected {expected_size})"
+            )
+
+        values: list[int] = []
+        offset = 0
+        for fmt in formats:
+            values.append(struct.unpack_from(fmt, response, offset)[0])
+            offset += struct.calcsize(fmt)
+        return values
+
     def write(self, name: str, address: int, value: int) -> None:
         opcode, fmt = self.WRITE_OPS[name]
         self._request(bytes([opcode]) + struct.pack("<I", address) + struct.pack(fmt, value))

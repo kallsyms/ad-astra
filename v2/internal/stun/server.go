@@ -58,6 +58,7 @@ const (
 // boundary makes RPCS3 abandon probing and retry the Director reservation.
 var demonwarePeerProbeLongResponseSuffix = mustDecodeStaticHex("4b00000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db1000000008000001005ae390621082108421089c88592f958a7a65308a3b3ae0")
 var demonwareVenusPeerProbeLongResponseSuffix = mustDecodeStaticHex("4800000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db08000000005cf3946310821084210842fc4d3de97c527a0ba45183ee30")
+var demonwareRemoteHostPeerProbeLongResponseSuffix = mustDecodeStaticHex("4500000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68004007002440000012100000000500000000017d0fa1f4533fe08010000090420842336269ef4be293d05d228c1f718")
 var demonwareVenusPeerIntroToken = mustDecodeStaticHex("a5951109bd5aff96ea90df3b129f")
 var demonwareVenusPeerIntroDelay = 631 * time.Millisecond
 var demonwareVenusPeerProbeTemplates = [][]byte{
@@ -111,6 +112,7 @@ type Server struct {
 	Addr                  string
 	Role                  string
 	VenusPeerProbeProfile bool
+	RemoteHostJoinProfile bool
 	VenusPeerSetups       <-chan VenusPeerSetup
 
 	bddtlsMu       sync.Mutex
@@ -138,6 +140,7 @@ type demonwareBDDTLSSession struct {
 	initialData [][]byte
 	venusInit   bool
 	venusData   [][]byte
+	remoteHost  bool
 	initial     bool
 	opened      bool
 }
@@ -258,6 +261,17 @@ func (s *Server) serveVenusPeerSetups(ctx context.Context, conn *net.UDPConn) {
 		case setup, ok := <-s.VenusPeerSetups:
 			if !ok {
 				return
+			}
+			if s.RemoteHostJoinProfile {
+				// The advertised peer is the remote activity host, while this
+				// record describes the local joining client. Drain the notification
+				// but do not dial the client: retail waits for the joiner to initiate
+				// bdDTLS with the host identity published by Director subtype 1.
+				slog.Info("remote-host join awaiting client-initiated bddtls",
+					"local", conn.LocalAddr().String(),
+					"peer_name", setup.PeerName,
+				)
+				continue
 			}
 			if err := s.dialVenusPeer(ctx, conn, setup); err != nil && ctx.Err() == nil {
 				slog.Warn("demonware Venus inbound peer dial failed",
@@ -454,6 +468,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 			slog.Info("demonware peer probe response",
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
+				"request_hex", hex.EncodeToString(packet),
 				"hex", hex.EncodeToString(response),
 			)
 		}
@@ -620,8 +635,12 @@ func demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
 
 func (s *Server) demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
 	suffix := demonwarePeerProbeLongResponseSuffix
-	if s != nil && s.VenusPeerProbeProfile {
-		suffix = demonwareVenusPeerProbeLongResponseSuffix
+	if s != nil {
+		if s.RemoteHostJoinProfile {
+			suffix = demonwareRemoteHostPeerProbeLongResponseSuffix
+		} else if s.VenusPeerProbeProfile {
+			suffix = demonwareVenusPeerProbeLongResponseSuffix
+		}
 	}
 	return demonwarePeerProbeResponseWithSuffix(packet, suffix)
 }
@@ -729,6 +748,17 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 		active := session.candidates[0]
 		session.active = &active
 	}
+	if session.remoteHost {
+		slog.Info("experimental remote-host bddtls cookie ack received",
+			"local", conn.LocalAddr().String(),
+			"remote", remote.String(),
+			"security_id", hex.EncodeToString(securityID),
+			"tag", hex.EncodeToString(packet[2:4]),
+			"candidate_count", len(session.candidates),
+			"active_candidate", session.active.name,
+		)
+		return true, nil
+	}
 	if len(session.venusData) == 0 {
 		var err error
 		session.venusData, err = demonwareVenusBDDTLSPayloads(localUDPAddr(conn))
@@ -814,6 +844,12 @@ func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []by
 	clientTag := packet[8:10]
 	securityID := packet[10:18]
 	session := s.ensureBDDTLSSession(remote, securityID)
+	if s.RemoteHostJoinProfile {
+		// The client initiated this transport as the joiner. Wait for its
+		// compact connection/session messages after the handshake instead of
+		// synthesizing client-originated requests from the host side.
+		session.remoteHost = true
+	}
 	session.clientTag = append(session.clientTag[:0], clientTag...)
 	response := make([]byte, 0, 52)
 	response = append(response, demonwareBDDTLSInitAckPacket, demonwareNATDiscoveryVersion)
@@ -1404,6 +1440,9 @@ func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBD
 }
 
 func (s *demonwareBDDTLSSession) responsesForClientData(seq uint32, plaintext []byte) [][]byte {
+	if s.remoteHost {
+		return nil
+	}
 	if s.venusInit {
 		return s.responsesForVenusClientData(seq)
 	}

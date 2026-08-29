@@ -83,6 +83,7 @@ type Plaintext struct {
 type SelectedAccountKind uint32
 
 const (
+	SAGlobalActivityState            SelectedAccountKind = 0x01
 	SAJoinRequest                    SelectedAccountKind = 0x03
 	SASensorAuthUpdate               SelectedAccountKind = 0x05
 	SAKind06                         SelectedAccountKind = 0x06

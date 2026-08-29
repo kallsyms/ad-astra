@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-08-16T17:27:05.656767+00:00",
+  "source": ".d1/ps3-capture/EBOOT.1.24.ca.manifestsig.netctl.8443signon2.elf",
+  "output": ".d1/runlogs/dreadnaught-authority-20260816/touchdown-node272-dlc-bypass/EBOOT.1.24.signon8443.rawmanifest.ttk-license-bypass.elf",
+  "source_sha256": "0fc5445e090c0ff5f82b69b1dd5ea4da3448e3072e79482ea032709b60bb95fc",
+  "output_sha256": "e0b5894caa1d07ed49cdffba1a31fac0dd4531852ba1ebc1c564c01a9247345b",
+  "demonware_port": 10001,
+  "voice_port": 10002,
+  "local_https_port": null,
+  "patches": [
+    {
+      "name": "world-transition DLC rejection branch",
+      "va": "0x36ea24",
+      "file_offset": "0x35ea24",
+      "old": "4182001c",
+      "new": "4800001c",
+      "summary": "always take the existing admitted path after the local activity-DLC predicate; preserve server-selected activity and world state",
+      "status": "applied"
+    },
+    {
+      "name": "Taken King account-offer predicate hook",
+      "va": "0xc5be34",
+      "file_offset": "0xc4be34",
+      "old": "7c840734",
+      "new": "4847d08c",
+      "summary": "route runtime unlock checks through a narrow compatibility shim for The Taken King account-offer operand 0x138b",
+      "status": "applied"
+    },
+    {
+      "name": "Taken King account-offer predicate shim",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000",
+      "new": "7c8407342c04138b4082000c386000014e8000204bb82f640000000000000000",
+      "summary": "return true only for runtime unlock 0x138b, then preserve the retail runtime-unlock evaluator for every other operand",
+      "status": "applied"
+    }
+  ],
+  "ca_bundle": null
+}

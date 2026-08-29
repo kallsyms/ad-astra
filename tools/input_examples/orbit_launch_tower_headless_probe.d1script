@@ -1,0 +1,26 @@
+# Headless timing-only Tower launch used as a sacrificial activity trigger.
+# Start from a stable orbit screen. The final Cross has no trailing wait so a
+# debugger can attach during the roughly three-second activity connection gap.
+
+# Dismiss any one-time orbit popup, then drive the cursor to Set Destination.
+pad press cross 0.15
+wait 2.0
+pad stick left x=-1.00 y=0.43 duration=2.2
+pad stick left x=0.45 y=-0.80 duration=0.38
+pad press cross 0.75
+wait 3.0
+
+# The Tower node is the default destination cursor target.
+pad press cross 0.75
+wait 3.0
+
+# Move to Launch and confirm with the hold duration that is reliable headless.
+pad stick left x=1.00 y=0.45 duration=1.0
+wait 0.5
+pad press cross 1.20
+
+# Destination details can still be loading when the first confirmation lands.
+# A delayed second confirmation is harmless in transit and reliably launches
+# when the first press only selected the Launch button.
+wait 15.0
+pad press cross 1.20

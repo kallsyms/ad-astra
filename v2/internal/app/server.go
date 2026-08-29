@@ -33,26 +33,36 @@ import (
 )
 
 type Config struct {
-	DBPath                       string
-	HTTPAddr                     string
-	HTTPSAddr                    string
-	CertFile                     string
-	KeyFile                      string
-	BAPMainAddr                  string
-	BAPActivityAddr              string
-	STUNAddrs                    string
-	WorldUDPAddrs                string
-	TraceDir                     string
-	Seed                         string
-	ServiceLocator               string
-	ContentManifest              string
-	ContentBaseURL               string
-	ContentPath                  string
-	PackageDir                   string
-	ContentVersion               string
-	HTTPSCleartextOK             bool
-	VenusPeerReservationSequence bool
-	ActivityKeyOverride          uint64
+	DBPath                            string
+	HTTPAddr                          string
+	HTTPSAddr                         string
+	CertFile                          string
+	KeyFile                           string
+	BAPMainAddr                       string
+	BAPActivityAddr                   string
+	STUNAddrs                         string
+	WorldUDPAddrs                     string
+	TraceDir                          string
+	Seed                              string
+	ServiceLocator                    string
+	ContentManifest                   string
+	ContentBaseURL                    string
+	ContentPath                       string
+	PackageDir                        string
+	ContentVersion                    string
+	HTTPSCleartextOK                  bool
+	VenusPeerReservationSequence      bool
+	RemoteHostJoinSequence            bool
+	ActivityKeyOverride               uint64
+	ActivityLaunchOverride            string
+	ActivityAuthorityOverride         string
+	RosterLevelOverride               uint64
+	CharacterInventoryFixtureOverride string
+	ActivityPrepDelay                 time.Duration
+	ActivityPrepGateFile              string
+	ActivityPrepGateDelay             time.Duration
+	ActivityPrepGateRowDelay          time.Duration
+	ActivityPostDirectorGateFile      string
 }
 
 func Run(ctx context.Context, cfg Config) error {
@@ -93,6 +103,14 @@ func Run(ctx context.Context, cfg Config) error {
 			cfg.ContentManifest = "captures/ps3/content/cdn-manifest-51273.pb"
 		}
 	}
+	if cfg.RemoteHostJoinSequence {
+		// The remote-host experiment reuses the known Ishtar BAP/reservation
+		// sequence, but deliberately leaves transport initiation to the local
+		// client. This is the direction captured when the client was assigned to
+		// join Pintor032920 rather than host an incoming peer.
+		cfg.VenusPeerReservationSequence = true
+		slog.Info("v2 enabling client-originated remote-host join sequence")
+	}
 	if cfg.VenusPeerReservationSequence {
 		slog.Info("v2 warming Venus peer-reservation fixtures")
 		if err := bap.WarmVenusMissionPeerReservationFixtures(); err != nil {
@@ -101,6 +119,34 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	if cfg.ActivityKeyOverride > math.MaxUint32 {
 		return fmt.Errorf("activity key override 0x%x exceeds 32 bits", cfg.ActivityKeyOverride)
+	}
+	if err := validateRosterLevelOverride(cfg.RosterLevelOverride); err != nil {
+		return err
+	}
+	var err error
+	cfg.CharacterInventoryFixtureOverride, err = bap.NormalizeCharacterInventoryFixtureName(cfg.CharacterInventoryFixtureOverride)
+	if err != nil {
+		return err
+	}
+	cfg.ActivityLaunchOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityLaunchOverride))
+	if cfg.ActivityLaunchOverride != "" &&
+		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideMarsExclusion &&
+		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrol &&
+		cfg.ActivityLaunchOverride != bap.ActivityLaunchOverrideCosmodromePatrolVenusCarrier {
+		return fmt.Errorf("unknown activity launch override %q", cfg.ActivityLaunchOverride)
+	}
+	cfg.ActivityAuthorityOverride = strings.ToLower(strings.TrimSpace(cfg.ActivityAuthorityOverride))
+	if !bap.IsKnownActivityAuthorityOverride(cfg.ActivityAuthorityOverride) {
+		return fmt.Errorf("unknown activity authority override %q", cfg.ActivityAuthorityOverride)
+	}
+	if cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasis ||
+		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisForced ||
+		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisCosmoAccess ||
+		cfg.ActivityAuthorityOverride == bap.ActivityAuthorityOverridePatrolPlainsOasisSplitIndex {
+		slog.Info("v2 warming patrol-plains Oasis activity-authority fixture")
+		if err := bap.WarmPatrolPlainsOasisActivityAuthorityFixture(); err != nil {
+			return fmt.Errorf("warm patrol-plains Oasis activity-authority fixture: %w", err)
+		}
 	}
 
 	store, err := db.Open(ctx, cfg.DBPath, cfg.Seed)
@@ -225,6 +271,7 @@ func Run(ctx context.Context, cfg Config) error {
 				Addr:                  addr,
 				Role:                  "world",
 				VenusPeerProbeProfile: cfg.VenusPeerReservationSequence,
+				RemoteHostJoinProfile: cfg.RemoteHostJoinSequence,
 				VenusPeerSetups:       peerSetups,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("world udp listener %s: %w", addr, err)
@@ -244,7 +291,17 @@ func Run(ctx context.Context, cfg Config) error {
 				ServiceLocator:                    cfg.ServiceLocator,
 				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				RemoteHostJoinSequenceReady:       cfg.RemoteHostJoinSequence,
 				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
+				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
+				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
+				RosterLevelOverride:               uint32(cfg.RosterLevelOverride),
+				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
+				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
+				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
+				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
+				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
+				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
 				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
 				Registry:                          registry,
@@ -266,7 +323,17 @@ func Run(ctx context.Context, cfg Config) error {
 				ServiceLocator:                    cfg.ServiceLocator,
 				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
 				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
+				RemoteHostJoinSequenceReady:       cfg.RemoteHostJoinSequence,
 				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
+				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
+				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
+				RosterLevelOverride:               uint32(cfg.RosterLevelOverride),
+				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
+				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
+				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
+				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
+				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
+				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
 				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
 				Registry:                          registry,
@@ -290,6 +357,17 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	wg.Wait()
 	return runErr
+}
+
+func shouldInitiateVenusInboundPeer(cfg Config) bool {
+	return cfg.VenusPeerReservationSequence && !cfg.RemoteHostJoinSequence
+}
+
+func validateRosterLevelOverride(level uint64) error {
+	if level > 40 {
+		return fmt.Errorf("roster level override %d exceeds the client level cap 40", level)
+	}
+	return nil
 }
 
 func newGameHTTPHandler(cfg Config) (*d1http.Server, error) {

@@ -204,11 +204,14 @@ does not transplant the local resolver bytes.
 
 `BeginActivityWorldTransition` copies the requested descriptor into transition
 state. Completion checks that an active activity exists and that its durable
-identity matches the requested identity. A server cannot reliably turn a
-Tower request into Venus merely by returning a different activity endpoint:
-the desired and active activity descriptors must remain coherent, and
-client-local resolver bytes from one activity should not be replayed as if
-they were portable identifiers.
+identity matches the requested identity. A 2026-08-15 Dreadnaught carrier test
+now proves that the earlier public Director selector does not have to equal the
+later internal activity identity: the client selected the ordinary unlocked
+Ishtar Collective card, accepted server-projected `mission_touchdown` and
+Activity-node short ID `272`, and opened the activity BAP connection. The
+desired and active descriptors still have to agree with each other, and an
+internal root name/hash without the corresponding Activity-node short ID is
+insufficient.
 
 This also explains why a public activity hash is not the entire internal world
 identity. The public Ishtar activity bundle contains both level-11
@@ -280,12 +283,16 @@ and `use_phase_bubble_for_spawn`. A later client method named
 `current_bubble_string_hash` to the service.
 
 This is not a D1 wire-layout transplant, but it validates the architecture and
-provides focused correlations for the D1 global-state prefix: `+0x58` is the
-spawn-point-name field; `+0x54` is a candidate insertion-point or initial-slice
-index; and `+0x5c` is a candidate initial-slice-set or initial-phase hash. The
-newer contract contains those last two hash concepts separately, so the D1
-members retain generic names until traced at the transition sink. See
-`notes/newer-bungie-types-cross-title-re.md`.
+provides focused correlations for the D1 global-state prefix. Static analysis
+and run 378 now prove that decoded `global_activity_state +0x54/+0x58` is the
+baseline ordinal/key pair passed by the state-2 bootstrap to world-controller
+setter `0x00352138`; the ordinal store immediately precedes producer
+`0x00354240` in a valid native Mars load. The caller can override that baseline
+from controller or launch-intent state, so the exact data-authoring names are
+still provisional. `+0x54` is the initial runtime slice ordinal (possibly the
+resolved insertion-point choice), `+0x58` is its paired key (plausibly the
+spawn-point-name hash), and `+0x5c` remains a candidate initial-slice-set or
+initial-phase hash. See `notes/newer-bungie-types-cross-title-re.md`.
 
 Installed package metadata reinforces the local-resolution model. The Tower
 package exposes `city_tower_default1` and a `0x23f`-byte
@@ -311,6 +318,9 @@ Current capabilities:
   in the Director;
 - load the known Tower fixture path;
 - route Venus selection into the fixed Ishtar capture corpus;
+- use an unlocked Venus selection as a carrier while projecting a different
+  shipped internal root/hash/validated Activity-node short ID from server
+  authority state;
 - reach a transient rendered Venus world using rewritten live session and peer
   values.
 
@@ -335,7 +345,7 @@ Accordingly:
 | --- | --- |
 | Determine which activity the client chose | Understood |
 | Route a known activity to a captured implementation | Understood and implemented for Tower/Ishtar |
-| Arbitrarily substitute one activity for another | Not safe without making requested and active descriptors agree |
+| Arbitrarily substitute one activity for another | Portable root/hash/catalog-index substitution is proven through activity-BAP startup. Run431 additionally resolves the residual Plains package family and carries target ordinal `0x48` through both world-controller producer phases; local access checks and per-activity world/session state can still reject other targets |
 | Choose an arbitrary activity-local slice-set | Runtime sink understood; wire source and valid-index catalog unresolved |
 | Choose an arbitrary spawn within that slice-set | Separate selector understood; valid spawn mapping unresolved |
 | Sustain arbitrary peer-hosted activities | Not yet; typed authority/replication generation is still required |
@@ -383,3 +393,63 @@ sinks:
 
 That experiment should convert the remaining slice-set question from a broad
 packet search into a direct value-to-wire correlation.
+
+Run431 supplies a later activity-level result but does not close the slice
+question. A sacrificial Mars Director selection was redirected to residual
+`patrol_plains_com01`; the client opened the associated
+`ps3_mars_activities_activityo_0280_{0,1,2,3}.pkg` family during launch and
+carried target runtime ordinal `0x48` through both setter/producer/transition
+phases. No Venus activity package opened in that transition window. This
+proves server-driven target activity resolution rather than the earlier
+target-key/Ishtar false positive. It does not yet map runtime ordinal `0x48`
+back to activity-local Oasis record index `46` or visibly prove the selected
+spawn/slice, so the `{activity, slice_set, spawn}` API remains incomplete.
+
+## Dreadnaught Carrier Experiment (2026-08-15)
+
+The new `-activity-authority-override` modes rewrite the captured Ishtar
+`global_activity_state` at bit granularity while leaving Director visibility
+and the client's subtype-4 selection untouched. The currently validated
+Dreadnaught targets are:
+
+| Mode suffix | Internal root | Hash | Activity-node short ID |
+| --- | --- | ---: | ---: |
+| `touchdown` | `mission_touchdown` | `0x368a1501` | 272 |
+| `patrol` | `hiveship_patrols_1` | `0xbdb85af5` | 91 |
+
+The contiguous `83..92` sequence found beside the ten hiveship roots is a
+package-local root-ordinal space, not the active Activity-node index. Projected
+IDs must come from the active Activity-node table. Active ID `83` is The
+Summoning Pits (`0x670ac18a`); ID `272` is the level-28 public The Dreadnaught
+activity (`0xbe2a2b4d`). Unvalidated modes based on the package-local sequence
+are deliberately not exposed.
+
+Both patrol and correctly indexed touchdown reached the activity connection
+and, without a local Taken King license, failed the DLC predicate (`0x17`, UI
+`banana`). A temporary diagnostic using the level-1 Prelude node (`229`),
+which has no direct simple node requirements, also returned `banana`. The
+earlier touchdown/ID-83 `urchin` result belonged to a mismatched Summoning Pits
+node and is not Dreadnaught admission evidence.
+
+An explicitly authorized owned-content compatibility test on 2026-08-16
+changed the DLC rejection branch at `0x0036ea24` and, in its final form,
+accepted only runtime unlock operand `0x138b` (The Taken King) while preserving
+all other unlock evaluation. The correct touchdown/node-272 run advanced from
+`banana` to the independent permission boundary. Static analysis of the exact
+node record shows native field `+0x48 = 28`, but the evaluator and meaning of
+that field are not currently recovered.
+
+Setting direct source slot `879` to `7` was insufficient. Rewriting both the
+roster and full p0 `0x30d274d2` character-level fields made level 40/light 42
+render in character select and orbit, but admission still failed. A live array
+at `0x600a1b98 + 0x4004` contained `0x41230453` (`10.1885557`) and a late p0
+resend did not invalidate it; its owner and relationship to admission remain
+unknown. The earlier chain through `0x00c38970`, `0x00c3467c`, `0x00c34478`,
+and `0x00c50910` is withdrawn because those addresses are CRI movie/audio
+middleware in the real EBOOT. This remains an incomplete Dreadnaught world
+load, but it is a positive arbitrary-identity and TTK-license-boundary result.
+
+A fireteam/remote-host join is not expected to bypass the check. It is
+evaluated by `ContinueProcessActivityWorldTransition` before topology and peer
+world transport are established, against the local resolved activity and
+local account state.

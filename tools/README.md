@@ -45,6 +45,17 @@ python3 tools/rpcs3ctl.py pine title
 python3 tools/rpcs3ctl.py pine id
 ```
 
+High-rate read-only diagnostics should import `PineClient` and use
+`read_many([(operation, address), ...])` so all reads in one logical sample
+travel in one PINE frame and one socket connection. Do not implement a sampler
+as a loop of `read8`/`read32`: the current RPCS3 PINE server accepts a new
+socket for each request and does not close the previous accepted descriptor
+until shutdown. Run405 reached roughly 10,000 individual requests, exhausted
+RPCS3's file descriptors, and caused guest package opens to fail with
+`errno=24`. Batched reads also make early/late coherence windows substantially
+shorter. Validate all derived addresses before constructing the batch and
+discard a row if its cached roots or indices changed.
+
 The marker-gated custom headless Vulkan build also supports a native renderer
 screenshot request through PINE. Set `D1_RPCS3_HEADLESS_SCREENSHOT` before
 starting RPCS3, then request and copy each frame before the next request
@@ -52,7 +63,7 @@ overwrites it:
 
 ```sh
 D1_RPCS3_HEADLESS_SCREENSHOT=.d1/runlogs/<run>/live.png \
-  python3 tools/rpcs3ctl.py start --wait-pine 20
+  python3 tools/rpcs3ctl.py start --headless --wait-pine 20
 python3 tools/rpcs3ctl.py screenshot --native
 cp .d1/runlogs/<run>/live.png .d1/runlogs/<run>/frame-01.png
 ```
@@ -115,9 +126,25 @@ python3 tools/augment_content_manifest.py \
   --package /path/to/packages/ps3_mars_activities_activityo_0280_5.pkg
 ```
 
-This changes package registration only. It does not copy package data, select
-an activity, or prove that a package's otherwise-unreferenced rows form a
-loadable release activity.
+The tool can instead experimentally rewrite an equal-length product content ID
+only inside top-level entitlement records:
+
+```sh
+python3 tools/augment_content_manifest.py \
+  captures/ps3/content/cdn-manifest-51273.pb \
+  .d1/runlogs/<run>/content-manifest-ttk-npub.pb \
+  --entitlement-content-rewrite \
+  UP0002-BLUS31181_00-DESTINYTAKENKING=UP0002-NPUB31202_00-DESTINYTHEGAME01
+```
+
+It can also remove the nested license-requirement field from a selected
+entitlement record with `--entitlement-remove-license-requirement ID`. Both
+operations are content-manifest experiments, not an entitlement grant. Live
+RPCS3 Dreadnaught tests showed that neither the region-content-ID rewrite nor
+removing the requirement changed the client-owned `account_offer` status used
+by the world-transition DLC predicate. Package registration and entitlement
+rewrites do not copy package data, select an activity, change Director unlock
+state, or provision a PSN/RPCS3 license.
 
 `find_package_showcase_candidates.py` joins the final public D1 inventory
 manifest to the active `0x80a5f241` kind table and reports the narrow
@@ -2491,6 +2518,29 @@ python3 tools/rpcs3ctl.py start --boot-path "$HOME/Library/Application Support/r
 
 The default patch changes the Demonware game-socket local bind request to UDP `10001` and the later voice-adjacent local bind request to UDP `10002`. See `notes/client-patches.md` before changing ports or patching in place.
 
+For an owner of Taken King content whose RPCS3 profile lacks the original
+add-on RAP/license material, the narrow 1.24 compatibility patch handles the
+world-transition DLC error-`0x17` branch and only the TTK account-offer operand
+in the later runtime-unlock expression:
+
+```sh
+python3 tools/patch_eboot.py \
+  --source <baseline-1.24.elf> \
+  --output <owned-content-dlc-compat.elf> \
+  --manifest progress_logs/patch_manifests/rpcs3/<name>.patches.json \
+  --skip-local-port-patches \
+  --patch-world-transition-dlc-rejection
+```
+
+This changes VA `0x0036ea24` from `beq 0x0036ea40` to `b 0x0036ea40`, then
+hooks VA `0x00c5be34` through a shim which returns true only for runtime unlock
+`0x138b` and preserves the retail evaluator for all other operands. It
+preserves the server-selected activity, scalar/rank and possibility checks,
+non-TTK requirements, and completed-transition checks; it is not a broad
+permission bypass or a substitute for server progression state. See
+`notes/client-patches.md` and the combined validated manifest
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.rawmanifest.ttk-license-bypass-20260816.patches.json`.
+
 For the narrow activity-state diagnostic, force selected-account helper
 `0x0027284c` to return false at its final instruction. This prevents only the
 known state-5-to-state-6 cleanup transition at `0x00339440`; it is a diagnostic
@@ -2726,6 +2776,64 @@ Polling screenshots are not retained. Passing `--output-dir` writes one review
 PNG after each completed step, a failure PNG for a failed step, and
 `flow-summary.json`.
 
+For the current server-driven `patrol_plains_com01` / Oasis probe, use the
+Venus/Ishtar flow as the sacrificial launch carrier:
+
+```sh
+uv run tools/rpcs3ctl.py flow \
+  tools/input_examples/from_charselect_titan_launch_venus_ishtar_probe_nogate.yml \
+  --output-dir .d1/runlogs/<run>/flow-venus-probe
+```
+
+The probe variant ends immediately after a 1.5-second Launch hold so an
+orchestrator can watch the activity-server log and attach a debugger at the
+correct connection phase. The ordinary
+`from_charselect_titan_launch_venus_ishtar_nogate.yml` retains its post-launch
+wait and review screenshot for visual runs.
+
+`orbit_launch_tower_headless_probe.d1script` and
+`title_titan_tower_headless_probe.d1script` are timing-only negative-control
+paths for headless RPCS3. They use the longer stick vectors and held Cross that
+reliably emit Tower launch requests, but Tower-to-Mars server substitution is
+not protocol-equivalent to the Venus carrier and currently does not open the
+activity TCP connection for the Oasis experiment.
+
+For direct Cosmodrome patrol controls, prefer
+`from_charselect_titan_cosmo_patrol_settled.d1script`. Its 55-second orbit wait
+lets the acknowledgement-gated Director resource burst complete before it
+opens Set Destination. The `*_fast.d1script` variant can race that gate on a
+warm cache and is appropriate only when the missing resource burst is itself
+the intended negative control.
+
+For native Mars/Exclusion Zone protocol controls, prefer the complete
+deterministic path:
+
+```sh
+python3 tools/rpcs3ctl.py script \
+  tools/input_examples/from_charselect_titan_mars_exclusion_settled.d1script
+```
+
+It starts at character select, waits 55 seconds for the gated initialization,
+then selects Mars, opens Exclusion Zone, and launches. The same route is split
+at character select with
+`from_charselect_titan_orbit_settled.d1script`, then into
+`orbit_open_director_destinations_headless.d1script`,
+`director_select_mars_headless.d1script`,
+`mars_open_exclusion_zone_headless.d1script`, and
+`activity_card_launch_headless.d1script` for warm-session or phase-specific
+experiments. The settled character-to-orbit script retains the cold-safe
+60-second wait without invoking the ordinary macOS window screenshots used by
+YAML flow review, which are unavailable in a headless Vulkan run. Keep the
+native Mars route as the exact control when evaluating activity-authority
+projections; a foreign locally selected Director target is not equivalent.
+
+`tools/rpcs3_rsp_probe.py activity-slot-terminal-v124` covers the retail 1.24
+activity-slot terminal branch (`0x0033a934` through `0x0033aa50`). Restrict a
+run to the identity comparison with `--only 0x0033aa24`; omit `--only` to arm
+the complete breakpoint set. The capture-backed activity replay can defer its
+first connection before kind `0x30`, so key debugger attachment to the
+relevant connection phase rather than a fixed delay after Launch.
+
 Summarize selected-account activity streams and compare a live server runlog
 against hardware captures:
 
@@ -2802,13 +2910,46 @@ The same addresses are available as the `activity-disconnect-v124` preset in
 `tools/rpcs3_rsp_probe.py` for register/stack dumps or custom D1 trace-ring
 work.
 
-Current limitation: the 2026-08-01 live trials left the guest globally paused
-while either GDB or the direct RSP client was attached, even after a remote
-continue. Also, do not add `handle SIGTRAP nostop noprint pass` to the generated
-GDB file: GDB's resulting signal-policy packet triggered an RPCS3 stub
-hex-parser failure and terminated the stub. Treat both probes as prepared
-instrumentation until the local GDB/RSP pause behavior is fixed, and verify
-game motion plus `tools/rpcs3ctl.py status` after every attachment.
+The custom RPCS3 build supports non-pausing D1 trace-ring attachment when RPCS3
+is launched with `RPCS3_D1_GDB_NO_PAUSE_ON_ATTACH=1`. Pre-arm tracepoints after
+startup, let the deterministic UI flow reach the protocol phase, and dump the
+ring afterward. Without that environment variable, an RSP or GDB attachment
+can still leave the guest globally paused. Do not add
+`handle SIGTRAP nostop noprint pass` to a generated GDB file: GDB's resulting
+signal-policy packet triggered an RPCS3 stub hex-parser failure. After every
+attachment, verify both game motion and `tools/rpcs3ctl.py status`.
+
+For a true stopping write watchpoint on a known guest address, use
+`rpcs3_rsp_probe.py --watch-abs` without `--trace-only`:
+
+```sh
+python3 tools/rpcs3_rsp_probe.py memtrace-only \
+  --watch-abs 0x3073e020:0x4:role-state \
+  --max-stops 1 --wait-timeout 180
+```
+
+This sends RSP `Z2`; it is distinct from `--memtrace-abs`, whose custom RPCS3
+sampler checks memory only when a configured D1 tracepoint fires. A
+`memtrace-only --trace-only --memtrace-abs ...` invocation has no sampling PC
+and will report zero changes. The current custom build also does not reliably
+resume after a stopping watchpoint hit. Treat one hit per boot as reliable;
+when targeting a later transition, poll the word through
+`tools/rpcs3ctl.py pine read32` and arm `--watch-abs` only after the desired
+predecessor state appears.
+
+Reassemble a large object captured in register-relative chunks by the custom
+non-stopping trace ring:
+
+```sh
+python3 tools/extract_rsp_trace_object.py .d1/runlogs/<run>/rsp-trace.log \
+  --pc 0x0027159c --reg r29 --size 0x5038 \
+  --output-dir .d1/runlogs/<run>/membership-objects
+```
+
+The extractor reads the raw `Qd1TraceDump` response, verifies that every byte
+is covered exactly, and writes one binary plus a SHA-256 summary per hit. For
+timing-sensitive runs, pre-arm the trace at RPCS3 startup and set
+`RPCS3_D1_GDB_NO_PAUSE_ON_ATTACH=1`; dump it only after the protocol phase.
 
 The more relevant current probe follows the generated response through local
 dispatch and parser/queue code:
@@ -3043,6 +3184,12 @@ screenshot
 
 Supported input names match RPCS3's default keyboard pad mapping: `cross`, `circle`, `square`, `triangle`, `start`, `select`, `ps`, `dpad_up`, `dpad_down`, `dpad_left`, `dpad_right`, `ls_up`, `ls_down`, `ls_left`, `ls_right`, `rs_up`, `rs_down`, `rs_left`, `rs_right`, `l1`, `l2`, `l3`, `r1`, `r2`, `r3`.
 
+For long headless world-load runs, prefer the checked-in split scripts under
+`tools/input_examples/` (title sign-in, character login, orbit/director
+navigation, destination selection, and activity-card launch). Wait for each
+script process to finish before starting the next one; overlapping scripts can
+interleave pad states and invalidate an otherwise deterministic comparison.
+
 YAML feedback flows support `wait_image` with either one `image:` reference or
 an `images:` list. When a list is provided, `tools/rpcs3ctl.py flow` captures
 one screenshot per poll and uses the best similarity across all references.
@@ -3053,3 +3200,117 @@ prompt reference and the newer `Write Color Buffers` rendered orbit prompt.
 
 For menu/login automation this script should be enough. For reliable analog stick motion, a custom RPCS3 input handler or an OS virtual-controller backend will be cleaner than keypress automation.
 The active design for that replacement is `notes/rpcs3-remote-pad-control.md`.
+
+## Destiny Retail Freecam Poke
+
+`tools/d1_freecam_poke.py` is an experimental, reversible PINE-memory helper
+for the PS3 01.24 flying-camera path recovered in
+`notes/client-freecam.md`. It validates the game ID/version and the complete
+camera-mode dispatch table before writing anything:
+
+```sh
+python3 tools/d1_freecam_poke.py status
+python3 tools/d1_freecam_poke.py apply
+python3 tools/d1_freecam_poke.py restore
+```
+
+`apply` redirects all runtime camera constructors to the retail mode-2 flying
+camera. The change is used on the next normal camera-mode transition; the
+helper does not invoke guest code. `restore` puts the original 18 dispatch
+entries back. A restart also discards the live patch. Do not apply it during a
+run owned by another experiment; the interactive path still needs isolated
+runtime validation.
+
+## Headless Ghidra Query Helpers
+
+The `GhidraFind*.java` helpers are small read-only searches for stripped PS3
+ELFs in an existing Ghidra project:
+
+- `GhidraFindRefsOnly.java` prints Ghidra references without a raw-memory scan.
+- `GhidraFindAddressLoads.java` finds PowerPC `lis` plus low-half address
+  materializations.
+- `GhidraFindWordValues.java` scans initialized memory for aligned exact words.
+- `GhidraFindScalarInstructions.java` finds scalar constants used by
+  instructions.
+- `GhidraFindConstantVtableFamilies.java` groups OPD-backed vtables by tiny
+  constant-return virtuals.
+- `GhidraTraceOpdVtables.java` follows code to OPD descriptors, vtable entries,
+  and installers.
+- `GhidraFindOffsetClusters.java` groups requested structure offsets accessed
+  through the same non-stack base register.
+
+Example against the root Destiny project:
+
+```sh
+/opt/homebrew/opt/ghidra/libexec/support/analyzeHeadless . destiny \
+  -readOnly -noanalysis -process EBOOT.1.24.elf \
+  -scriptPath tools \
+  -postScript GhidraFindRefsOnly.java 0x006fc678 0x00700270 \
+  -log /dev/null -scriptlog /dev/null
+```
+
+For a small executable range, `disasm_ppc_elf.py` is faster than opening the
+project and preserves the exact v1.24 instruction bytes:
+
+```sh
+uv run --with capstone tools/disasm_ppc_elf.py \
+  .d1/ps3-capture/EBOOT.1.24.elf 0x00333658 0x003337cc
+```
+
+The start and stop arguments are virtual addresses; the range must stay inside
+one executable ELF section.
+
+## World-Controller Goal-Member Runtime Snapshot
+
+`dump_world_goal_member_state.py` takes one read-only PINE snapshot of the
+v1.24 world-controller per-member scheduler state. Member 2 is the typed
+`atomic-cascade-join-data` goal member used by the load-path phase around
+`0x00354acc`:
+
+```sh
+python3 tools/dump_world_goal_member_state.py --member 2
+python3 tools/dump_world_goal_member_state.py --member 2 --json
+```
+
+The tool reads the manager pointer at `0x01abc8b0`, the member record at stride
+`0x6368`, and the two small global join gates used by `0x00340c08`. It reports
+statuses 0, 1, 2, or 5 when the visible flags determine them. `0-or-3` means
+the final branch also depends on the resolved member object's mode and should
+not be guessed from the snapshot. Use it inside a prebuilt event/timing batch;
+do not manually poll it across a latency-sensitive Launch transition.
+
+## Codex Goal Watchdog
+
+`tools/codex_goal_watchdog.py` works around sporadic final `badRequest` turn
+failures during long Codex goals. Run it instead of invoking `codex` directly:
+
+```sh
+uv run tools/codex_goal_watchdog.py
+uv run tools/codex_goal_watchdog.py -- --search
+uv run tools/codex_goal_watchdog.py -- resume --last
+uv run tools/codex_goal_watchdog.py -- resume <session-id>
+```
+
+The wrapper starts one loopback `codex app-server` and launches the TUI through
+a local WebSocket proxy. The proxy observes the TUI's existing `error` and
+`turn/completed` event stream; it never polls `thread/turns/list` or reloads
+persisted history. When a matching failed turn leaves its goal `blocked`, a
+separate control connection waits briefly and calls `thread/goal/set` with
+`status: active`, equivalent to `/goal resume`. It never overrides paused,
+complete, usage-limited, or budget-limited goals. Five resumes per ten minutes
+is the default loop guard; see `--help` for delay, limit, dry-run, and custom
+error-pattern controls.
+
+To use an app-server you started separately, point the watchdog at that
+upstream server. The watchdog launches the TUI through its observing proxy:
+
+```sh
+codex app-server --enable goals --listen ws://127.0.0.1:4500
+uv run tools/codex_goal_watchdog.py \
+  --connect ws://127.0.0.1:4500 \
+  -- resume <session-id>
+```
+
+All watched clients must use that same app-server process. Do not point a
+second app-server at the same active goal session; separate processes can race
+to continue one persisted goal.

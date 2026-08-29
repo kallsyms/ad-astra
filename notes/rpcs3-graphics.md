@@ -611,3 +611,52 @@ documented in the 2026-06-24 progress-log entries.
 
 The detailed evidence is in the 2026-06-24 addenda of
 `progress_logs/2026-06-13-rpcs3-graphics.md`.
+
+## 2026-08-21 macOS attachment-feedback root cause and RPCS3 fallback
+
+Native MoltenVK tracing at the Tower reproduced 46,570 Vulkan attachment
+feedback barriers and 45,233 following Metal render encoders. Every barrier
+arrived after the prior Metal encoder had ended. The transitioned image's
+`MTLTexture` pointer then reappeared as a color or depth/stencil attachment in
+the next encoder while also remaining a sampled texture (`usage=0x15`, private
+storage, load action `Load`). The existing experimental MoltenVK patch therefore
+could not solve this with an in-encoder memory barrier or encoder restart: the
+illegal same-texture sample/render relationship was already established by
+RPCS3 before the next encoder began.
+
+The retained RPCS3 fix routes macOS Vulkan cyclic framebuffer samples through
+the existing duplicate-image path instead:
+
+- `rpcs3/Emu/RSX/Common/texture_cache_helpers.h`: make
+  `force_strict_fbo_sampling()` true for Apple Vulkan, without enabling global
+  Strict Rendering Mode.
+- `rpcs3/Emu/RSX/Common/texture_cache.h`: do not convert a bound, edge-clamped
+  merged framebuffer copy back into a direct clipped view on Apple Vulkan.
+  This was the second path that bypassed the first helper and still called
+  `insert_texture_barrier()`.
+
+The focused diff is 21 insertions and one replacement across those two files;
+`git diff --check` passes and the incremental RPCS3 build succeeds. The rebuilt
+binary SHA-256 is
+`d4fafdd42edc39cbdf0f1b9ab5fdcb81b3f6ade1f87e5331ce79918cdd1e9514`.
+`Strict Rendering Mode` remains `false`.
+
+A global Strict Rendering Mode control was rejected: it removed the first
+rainbow fly-in symptom but entered a high-CPU texture-cache mismatch loop. The
+focused fallback instead produced repeated native fly-in frames with a fully
+formed ship, Earth, lighting, and post-processing at and beyond the old
+rainbow/static failure point. Evidence is under
+`.d1/runlogs/macos-tower-rootfix-20260821-copy-fallback-v2/`.
+
+Full Plaza acceptance is still blocked by the existing activity-session issue.
+Both the long-running server and a freshly restarted preserved server completed
+the clean fly-in, then returned `baboon` (one intervening retry returned
+`weasel`) before Plaza spawn. RPCS3 remained running. Treat the fly-in feedback
+corruption as fixed by the copy fallback, but do not claim Plaza lighting fixed
+until the server path can hold the world long enough for a native Plaza frame.
+
+Temporary MoltenVK tracing was removed and the custom dylib rebuilt. Its
+post-restore SHA-256 is
+`5a31d0ac375eecad613488160fb755ca3832b52dcbb016559b5c450410f153ac`.
+RPCS3 and the preserved server were stopped, and the headless marker was moved
+to `/tmp/d1-rpcs3-headless-vulkan-v2.disabled-20260821-copy-fallback`.

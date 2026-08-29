@@ -48,6 +48,10 @@ type Server struct {
 	ReplayPrimeActivityClear                                        bool
 	ReplayActivityPacing                                            bool
 	ReplayActivityPacingMax                                         time.Duration
+	ReplaySelectedAccountJoinResponseDelay                          time.Duration
+	ReplaySelectedAccountFinalStatusDelay                           time.Duration
+	ReplaySelectedAccountJoinResponseGateFile                       string
+	ReplaySelectedAccountActivityPrepReadyFile                      string
 	ReplayEndpointLaunchTailDelay                                   time.Duration
 	ReplayEndpointLaunchTailSkip                                    int
 	ReplayEndpointLaunchTailLimit                                   int
@@ -107,6 +111,7 @@ type Server struct {
 	ReplaySelectedAccount30StatusRewriteMode                        string
 	ReplaySelectedAccountTerminal                                   string
 	ReplayActivitySelectedTerminal                                  string
+	ReplayActivityAuthorityOverride                                 string
 	ReplayDemoVaultGjallarhorn                                      bool
 	ReplayDemoVaultGjallarhornIncidentOrdinal                       int
 	ReplayDemoVaultItemKindOverride                                 uint16
@@ -116,12 +121,23 @@ type Server struct {
 	ReplayDemoCharacterItemRewriteMode                              string
 	ReplayCoordinator                                               *ReplayCoordinator
 	Tracer                                                          *FrameTracer
+	replayCacheMu                                                   sync.Mutex
+	replayCache                                                     map[string]*captureReplay
+	replayActivityConnectionMu                                      sync.Mutex
+	replayActivityConnectionNext                                    int
 }
 
 func (s *Server) ListenAndServe(ctx context.Context) error {
 	if s.Addr == "" {
 		return nil
 	}
+
+	// Capture parsing is intentionally done before the listener is published.
+	// The larger preservation captures take multiple seconds to decode under
+	// RPCS3 load. Doing that work only after an activity client connects shifts
+	// the selected-account handshake and the related main-BAP resource pushes
+	// well past their captured causal window.
+	s.preloadCaptureReplays()
 
 	ln, err := net.Listen("tcp", s.Addr)
 	if err != nil {
@@ -149,7 +165,11 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	remote := conn.RemoteAddr().String()
-	slog.Info("bap client connected", "remote", remote)
+	slog.Info("bap client connected",
+		"remote", remote,
+		"activity_replay", s.replayLocalAddrIsActivity(conn.LocalAddr().String()),
+		"activity_authority_override", s.ReplayActivityAuthorityOverride,
+	)
 
 	state := bapConnState{traceConnIndex: -1}
 	if s.Tracer != nil {
@@ -162,7 +182,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 	replayPath := s.captureReplayPath(activityReplay)
 	if replayPath != "" {
-		replay, err := loadCaptureReplay(replayPath)
+		replay, err := s.loadCaptureReplayCached(replayPath)
 		if err != nil {
 			slog.Warn("bap capture replay disabled", "remote", remote, "path", replayPath, "err", err)
 		} else {
@@ -193,6 +213,11 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 				"selected_account_allow_15_as_30", replayOptions.SelectedAccountAllow15As30,
 				"selected_account_allow_15_as_11", replayOptions.SelectedAccountAllow15As11,
 				"selected_account_allow_0f_as_30", replayOptions.SelectedAccountAllow0FAs30,
+				"selected_account_disable_pre30_short15_borrow", replayOptions.SelectedAccountDisablePre30Short15Borrow,
+				"selected_account_defer_first_pre30_poll_for_native_30", replayOptions.SelectedAccountDeferFirstPre30PollForNative30,
+				"selected_account_normalize_late_25_mars_heartbeat", replayOptions.SelectedAccountNormalizeLate25MarsHeartbeat,
+				"selected_account_promote_patrol_primary_state_at_25", replayOptions.SelectedAccountPromotePatrolPrimaryStateAt25,
+				"selected_account_republish_patrol_primary_ready_state", replayOptions.SelectedAccountRepublishPatrolPrimaryReadyState,
 				"selected_account_defer_short_15_at_24", replayOptions.SelectedAccountDeferShort15At24,
 				"selected_account_promote_post15_skipped_24_response", replayOptions.SelectedAccountPromotePost15Skipped24Response,
 				"selected_account_post_tail_12_delay", s.ReplaySelectedAccountPostTail12Delay,
@@ -271,6 +296,50 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 }
 
+func (s *Server) preloadCaptureReplays() {
+	seen := make(map[string]struct{}, 2)
+	for _, path := range []string{s.ReplayCapture, s.ReplayActivityCapture} {
+		path = strings.TrimSpace(path)
+		if path == "" {
+			continue
+		}
+		resolved := resolveCaptureReplayPath(path)
+		if _, ok := seen[resolved]; ok {
+			continue
+		}
+		seen[resolved] = struct{}{}
+		started := time.Now()
+		replay, err := s.loadCaptureReplayCached(path)
+		if err != nil {
+			slog.Warn("bap capture replay preload failed", "path", path, "err", err)
+			continue
+		}
+		slog.Info("bap capture replay preloaded",
+			"path", path,
+			"connections", len(replay.connections),
+			"duration_ms", time.Since(started).Milliseconds(),
+		)
+	}
+}
+
+func (s *Server) loadCaptureReplayCached(path string) (*captureReplay, error) {
+	resolved := resolveCaptureReplayPath(path)
+	s.replayCacheMu.Lock()
+	defer s.replayCacheMu.Unlock()
+	if replay := s.replayCache[resolved]; replay != nil {
+		return replay, nil
+	}
+	replay, err := loadCaptureReplay(path)
+	if err != nil {
+		return nil, err
+	}
+	if s.replayCache == nil {
+		s.replayCache = make(map[string]*captureReplay)
+	}
+	s.replayCache[resolved] = replay
+	return replay, nil
+}
+
 func (s *Server) captureReplayPath(activityReplay bool) string {
 	if activityReplay {
 		if path := strings.TrimSpace(s.ReplayActivityCapture); path != "" {
@@ -328,47 +397,66 @@ func (s *Server) captureReplaySessionOptions(activityReplay bool) captureReplayS
 		}
 	}
 	return captureReplaySessionOptions{
-		PreserveZeroActivityEndpointToken:                 s.ReplayPreserveZeroActivityToken,
-		PreferNoPeerApplicationChallenge:                  s.ReplayPreferNoPeerChallenge,
-		BypassLaunchSubtypeForEndpoint:                    captureReplayPeerEndpointBypassesLaunchSubtype(s.ReplayPeerUDPEndpoint),
-		SuppressActivityStatePromotion:                    s.ReplaySuppressActivityPromotion,
-		SuppressStatusReportPromotion:                     s.ReplaySuppressStatusPromotion,
-		SuppressLaunchSubtypePromotion:                    s.ReplaySuppressLaunchPromotion,
-		SuppressLaunchSkippedPromotion:                    s.ReplaySuppressLaunchSkipped,
-		PreservePreActivityLaunchCompletionRecords:        s.ReplayPreservePreActivityLaunchRecords,
-		SelectedAccountAllow25To23:                        s.ReplaySelectedAccountAllow25To23,
-		SelectedAccountAllow25Across24To15:                s.ReplaySelectedAccountAllow25Across24To15,
-		SelectedAccountAllow25Across24To15AfterSeen15:     s.ReplaySelectedAccountAllow25Across24To15AfterSeen15,
-		SelectedAccount25CrossContinuationExchangeLimit:   s.ReplaySelectedAccount25CrossContinuationExchangeLimit,
-		SelectedAccountSynthetic2FStatus:                  s.ReplaySelectedAccountSynthetic2FStatus,
-		SelectedAccountAllowPost2FPoll:                    s.ReplaySelectedAccountAllowPost2F,
-		SelectedAccountAllowPost25Poll:                    allowPost25,
-		SelectedAccountPost25PollFullContinuation:         post25FullContinuation,
-		SelectedAccountPost25PollBurstContinuation:        post25BurstContinuation,
-		SelectedAccountPost25PollExactOnly:                post25ExactOnly,
-		SelectedAccountPost25PollStatusOnly:               post25StatusOnly,
-		SelectedAccountStatusOnPreservedNonStatus15Polls:  statusOnPreservedNonStatus15Polls,
-		SelectedAccountStrict06ResponseBurstMatch:         strict06ResponseBurstMatch,
-		SelectedAccountPreferPost30Polls:                  s.ReplaySelectedAccountPreferPost30Polls,
-		SelectedAccountPost30NoResponse25:                 s.ReplaySelectedAccountPost30NoResponse25,
-		SelectedAccountPromotePostProbe25:                 s.ReplaySelectedAccountPromotePostProbe25,
-		SelectedAccountPromotePostProbe15:                 s.ReplaySelectedAccountPromotePostProbe15,
-		SelectedAccountAllow15As30:                        s.ReplaySelectedAccountAllow15As30,
-		SelectedAccountAllow15As11:                        s.ReplaySelectedAccountAllow15As11,
-		SelectedAccountAllow0FAs30:                        s.ReplaySelectedAccountAllow0FAs30,
-		SelectedAccountDeferShort15At24:                   s.ReplaySelectedAccountDeferShort15At24,
-		SelectedAccountPromotePost15Skipped24Response:     s.ReplaySelectedAccountPromotePost15Skipped24Response,
-		SelectedAccountDropFirst25Status:                  s.ReplaySelectedAccountDropFirst25,
-		SelectedAccountReleaseResponding24AfterPolls:      releaseResponding24AfterPolls,
-		SelectedAccountReleaseResponding25AfterPolls:      releaseResponding25AfterPolls,
-		SelectedAccountReleaseNoResponse24AfterPolls:      releaseNoResponse24AfterPolls,
-		SelectedAccountReleaseNonStatus06AfterPolls:       releaseNonStatus06AfterPolls,
-		SelectedAccountReleaseNonStatus15AfterPolls:       releaseNonStatus15AfterPolls,
-		SelectedAccountReleaseNonStatus15ToLiveAfterPolls: releaseNonStatus15ToLiveAfterPolls,
-		SelectedAccountReleaseTerminal15AfterPolls:        releaseTerminal15AfterPolls,
-		SelectedAccountProbeMode:                          probeMode,
-		SelectedAccount30StatusRewriteMode:                s.ReplaySelectedAccount30StatusRewriteMode,
-		SelectedAccountTerminalMode:                       terminalMode,
+		PreserveZeroActivityEndpointToken:                s.ReplayPreserveZeroActivityToken,
+		PreferNoPeerApplicationChallenge:                 s.ReplayPreferNoPeerChallenge,
+		BypassLaunchSubtypeForEndpoint:                   captureReplayPeerEndpointBypassesLaunchSubtype(s.ReplayPeerUDPEndpoint),
+		SuppressActivityStatePromotion:                   s.ReplaySuppressActivityPromotion,
+		SuppressStatusReportPromotion:                    s.ReplaySuppressStatusPromotion,
+		SuppressLaunchSubtypePromotion:                   s.ReplaySuppressLaunchPromotion,
+		SuppressLaunchSkippedPromotion:                   s.ReplaySuppressLaunchSkipped,
+		PreservePreActivityLaunchCompletionRecords:       s.ReplayPreservePreActivityLaunchRecords,
+		SelectedAccountAllow25To23:                       s.ReplaySelectedAccountAllow25To23,
+		SelectedAccountAllow25Across24To15:               s.ReplaySelectedAccountAllow25Across24To15,
+		SelectedAccountAllow25Across24To15AfterSeen15:    s.ReplaySelectedAccountAllow25Across24To15AfterSeen15,
+		SelectedAccount25CrossContinuationExchangeLimit:  s.ReplaySelectedAccount25CrossContinuationExchangeLimit,
+		SelectedAccountSynthetic2FStatus:                 s.ReplaySelectedAccountSynthetic2FStatus,
+		SelectedAccountAllowPost2FPoll:                   s.ReplaySelectedAccountAllowPost2F,
+		SelectedAccountAllowPost25Poll:                   allowPost25,
+		SelectedAccountPost25PollFullContinuation:        post25FullContinuation,
+		SelectedAccountPost25PollBurstContinuation:       post25BurstContinuation,
+		SelectedAccountPost25PollExactOnly:               post25ExactOnly,
+		SelectedAccountPost25PollStatusOnly:              post25StatusOnly,
+		SelectedAccountStatusOnPreservedNonStatus15Polls: statusOnPreservedNonStatus15Polls,
+		SelectedAccountStrict06ResponseBurstMatch:        strict06ResponseBurstMatch,
+		SelectedAccountPreferPost30Polls:                 s.ReplaySelectedAccountPreferPost30Polls,
+		SelectedAccountPost30NoResponse25:                s.ReplaySelectedAccountPost30NoResponse25,
+		SelectedAccountPromotePostProbe25:                s.ReplaySelectedAccountPromotePostProbe25,
+		SelectedAccountPromotePostProbe15:                s.ReplaySelectedAccountPromotePostProbe15,
+		SelectedAccountAllow15As30:                       s.ReplaySelectedAccountAllow15As30,
+		SelectedAccountAllow15As11:                       s.ReplaySelectedAccountAllow15As11,
+		SelectedAccountAllow0FAs30:                       s.ReplaySelectedAccountAllow0FAs30,
+		// A sibling-branch short-0x15 burst carries that sibling's activity
+		// identity. Injecting it into a forced-destination replay can replace the
+		// deliberately preserved wrapper immediately before the load heartbeat.
+		SelectedAccountDisablePre30Short15Borrow: activityReplay && strings.TrimSpace(s.ReplayActivityAuthorityOverride) != "",
+		// Give the client one poll interval to perform its own kind-0x30 transition
+		// before allowing replay fallback to cross that no-response boundary.
+		SelectedAccountDeferFirstPre30PollForNative30: activityReplay && strings.TrimSpace(s.ReplayActivityAuthorityOverride) != "",
+		// A client that does not take that transition emits the sentinel state word
+		// in its late Mars-wrapper heartbeat. Normalize it only inside the replay
+		// matcher so the authoritative server branch can continue to membership.
+		SelectedAccountNormalizeLate25MarsHeartbeat:        activityReplay && strings.TrimSpace(s.ReplayActivityAuthorityOverride) != "",
+		SelectedAccountDeferShort15At24:                    s.ReplaySelectedAccountDeferShort15At24,
+		SelectedAccountPromotePost15Skipped24Response:      s.ReplaySelectedAccountPromotePost15Skipped24Response,
+		SelectedAccountDropFirst25Status:                   s.ReplaySelectedAccountDropFirst25,
+		SelectedAccountReleaseResponding24AfterPolls:       releaseResponding24AfterPolls,
+		SelectedAccountReleaseResponding25AfterPolls:       releaseResponding25AfterPolls,
+		SelectedAccountReleaseNoResponse24AfterPolls:       releaseNoResponse24AfterPolls,
+		SelectedAccountReleaseNonStatus06AfterPolls:        releaseNonStatus06AfterPolls,
+		SelectedAccountReleaseNonStatus15AfterPolls:        releaseNonStatus15AfterPolls,
+		SelectedAccountReleaseNonStatus15ToLiveAfterPolls:  releaseNonStatus15ToLiveAfterPolls,
+		SelectedAccountReleaseTerminal15AfterPolls:         releaseTerminal15AfterPolls,
+		SelectedAccountProbeMode:                           probeMode,
+		SelectedAccount30StatusRewriteMode:                 s.ReplaySelectedAccount30StatusRewriteMode,
+		SelectedAccountTerminalMode:                        terminalMode,
+		SelectedAccountPreservePatrolActivityStatePhase:    activityReplay && replayActivityAuthorityNeedsPatrolStatePhaseBridge(s.ReplayActivityAuthorityOverride),
+		SelectedAccountDelayPatrolActivityStatePhaseTo25:   activityReplay && replayActivityAuthorityDelaysPatrolPrimaryStatePhase(s.ReplayActivityAuthorityOverride),
+		SelectedAccountPromotePatrolPrimaryStateAt25:       activityReplay && replayActivityAuthorityPromotesPatrolPrimaryStateAtBootstrap25(s.ReplayActivityAuthorityOverride),
+		SelectedAccountPreservePatrolPrimaryLocalPost30:    activityReplay && replayActivityAuthorityPreservesPatrolPrimaryLocalPost30Status(s.ReplayActivityAuthorityOverride),
+		SelectedAccountRepublishPatrolPrimaryReadyState:    activityReplay && replayActivityAuthorityRepublishesPatrolPrimaryReadyState(s.ReplayActivityAuthorityOverride),
+		SelectedAccountAllowPatrolMembershipEvent24Advance: activityReplay && replayActivityAuthorityAllowsPatrolMembershipEvent24SequenceAdvance(s.ReplayActivityAuthorityOverride),
+		SelectedAccountAdaptPatrolPostMembershipSplit:      activityReplay && replayActivityAuthorityAdaptsPatrolPostMembershipSplitUpdate(s.ReplayActivityAuthorityOverride),
+		SelectedAccountAllowPatrolCombinedLocalMembership:  activityReplay && replayActivityAuthorityAllowsPatrolCombinedLocalMembership(s.ReplayActivityAuthorityOverride),
 	}
 }
 
@@ -404,15 +492,38 @@ func (s *Server) selectCaptureReplayConnectionForLocalPort(session *captureRepla
 	policy := "captured-server-port"
 	if s.replayLocalPortIsActivity(port) {
 		if indexText := strings.TrimSpace(s.ReplayActivityConnection); indexText != "" {
-			index, err := strconv.Atoi(indexText)
-			if err == nil && session.selectConnectionByIndex(index) {
-				return port, "activity-connection-index"
+			sequence := strings.Split(indexText, ",")
+			if len(sequence) > 1 {
+				s.replayActivityConnectionMu.Lock()
+				sequenceIndex := s.replayActivityConnectionNext
+				if sequenceIndex >= len(sequence) {
+					sequenceIndex = len(sequence) - 1
+				}
+				selectedText := strings.TrimSpace(sequence[sequenceIndex])
+				index, sequenceErr := strconv.Atoi(selectedText)
+				if sequenceErr == nil && session.selectConnectionByIndex(index) {
+					s.replayActivityConnectionNext++
+					s.replayActivityConnectionMu.Unlock()
+					return port, "activity-connection-sequence"
+				}
+				s.replayActivityConnectionMu.Unlock()
+				slog.Warn("bap capture replay activity connection sequence index unavailable",
+					"port", port,
+					"activity_connection", indexText,
+					"selected_activity_connection", selectedText,
+					"err", sequenceErr,
+				)
+			} else {
+				index, err := strconv.Atoi(indexText)
+				if err == nil && session.selectConnectionByIndex(index) {
+					return port, "activity-connection-index"
+				}
+				slog.Warn("bap capture replay activity connection index unavailable",
+					"port", port,
+					"activity_connection", indexText,
+					"err", err,
+				)
 			}
-			slog.Warn("bap capture replay activity connection index unavailable",
-				"port", port,
-				"activity_connection", indexText,
-				"err", err,
-			)
 		}
 	}
 	if session.selectConnectionForServerPort(port) {

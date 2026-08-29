@@ -201,6 +201,18 @@ func TestDemonwareVenusPeerProbeResponseLong(t *testing.T) {
 	}
 }
 
+func TestDemonwareRemoteHostPeerProbeResponseLong(t *testing.T) {
+	request := mustDecodeHex(t, "28b41ac70d01000000000000002f2f499301")
+	got, ok := (&Server{RemoteHostJoinProfile: true}).demonwarePeerProbeResponse(request)
+	if !ok {
+		t.Fatal("expected remote-host peer probe response")
+	}
+	want := mustDecodeHex(t, "2900000000b41ac70d01000000014500000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68004007002440000012100000000500000000017d0fa1f4533fe08010000090420842336269ef4be293d05d228c1f718")
+	if !slices.Equal(got, want) {
+		t.Fatalf("remote-host response = %x, want %x", got, want)
+	}
+}
+
 func TestDemonwareVenusBDDTLSInitiatorPacketsUseLiveSecurityID(t *testing.T) {
 	securityID := mustDecodeHex(t, "a5700e16b9428fe8")
 	init := demonwareBDDTLSInitRequest(demonwareVenusBDDTLSInitiatorTag, securityID)
@@ -253,6 +265,22 @@ func TestDemonwareBDDTLSInitAckResponse(t *testing.T) {
 	want := mustDecodeHex(t, "0202c96400000000030000005efcdd918652d8009c639200fce4a03c12251225c964000000006b82630a1728cb270b4d732282da")
 	if string(got) != string(want) {
 		t.Fatalf("response = %x, want %x", got, want)
+	}
+}
+
+func TestDemonwareRemoteHostBDDTLSWaitsForClientJoinMessages(t *testing.T) {
+	request := mustDecodeHex(t, "0102000000000000c96436e86051aba87a95")
+	remote := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 2), Port: 3074}
+	server := &Server{RemoteHostJoinProfile: true}
+	if _, ok := server.demonwareBDDTLSInitAckResponse(remote, request); !ok {
+		t.Fatal("expected bdDTLS init ack")
+	}
+	session := server.findBDDTLSSessionForSecurityID(remote, mustDecodeHex(t, "36e86051aba87a95"))
+	if session == nil || !session.remoteHost {
+		t.Fatalf("remote-host session = %+v, want client-initiated join role", session)
+	}
+	if responses := session.responsesForClientData(1, mustDecodeHex(t, "c4002c")); len(responses) != 0 {
+		t.Fatalf("remote-host responses = %d, want no synthetic join response", len(responses))
 	}
 }
 
@@ -508,6 +536,14 @@ func TestDemonwareBDDTLSInitialResponseSchedule(t *testing.T) {
 	responses = session.responsesForClientData(4, []byte{0xdd})
 	if len(responses) != 1 || len(responses[0]) != 6 {
 		t.Fatalf("post-open responses = %d len0=%d, want one 6-byte ack", len(responses), len(responses[0]))
+	}
+}
+
+func TestDemonwareRemoteHostWaitsForClientSessionMessages(t *testing.T) {
+	session := &demonwareBDDTLSSession{remoteHost: true}
+	responses := session.responsesForClientData(1, mustDecodeHex(t, "c4002c"))
+	if len(responses) != 0 {
+		t.Fatalf("remote-host responses = %d, want 0", len(responses))
 	}
 }
 

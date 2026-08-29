@@ -1,0 +1,18 @@
+# Start on the Mars map with the Director cursor at Phobos. Open Exclusion
+# Zone and launch it without an observation gap, preserving activity-prep
+# timing for protocol comparisons.
+
+pad clear
+wait 0.5
+pad stick left x=-1.0 y=-0.05 duration=0.90
+wait 0.4
+pad press cross 0.25
+wait 8.0
+pad clear
+
+# The activity card materializes with the cursor above-left of Launch. This
+# shorter stroke is live-verified to land on the button without overshooting.
+pad stick left x=1.0 y=0.45 duration=1.55
+wait 0.3
+pad press cross 0.30
+pad clear

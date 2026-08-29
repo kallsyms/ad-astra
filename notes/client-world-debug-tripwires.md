@@ -115,6 +115,61 @@ The active predicate is now statically bounded as well:
 This provides a compact live watch set: manager `+0x04`, current record
 `+0x00/+0x290`, and transition owner `+0x600`.
 
+The DLC pre-completion check is bounded: it calls `0x00470384` ->
+`0x004701b8` and reports `0x17` at `0x0036ea38` when the active activity
+dependency graph fails. A distinct later permission failure reports `0x18` at
+`0x0036ea70`, but its evaluator is not currently identified. Earlier labels
+that routed it through `0x00c38970`/`0x00c36d4c` were based on the wrong code
+domain; those addresses are CRI movie/audio middleware.
+
+The corrected 2026-08-15 server-driven Dreadnaught carrier run reached the DLC
+branch after the client accepted server-selected authority state and opened
+activity BAP. Dreadnaught patrol/Activity-node short ID `91` showed `banana`;
+the real public Dreadnaught activity at short ID `272`, paired with
+`mission_touchdown`, also showed `banana`. A level-1 Prelude-node (`229`)
+diagnostic with no direct simple node requirements did the same. Do not
+interpret this animal error as a Director-selector mismatch.
+
+The exact conditional branch is at `0x0036ea24`; `0x0036ea38` is the later
+error-`0x17` report site. In the explicitly authorized 2026-08-16
+owned-content compatibility test, changing `beq 0x0036ea40` to
+`b 0x0036ea40` moved the correct node-272 run past `banana`. The final patch
+also accepts only runtime unlock operand `0x138b` (The Taken King) in the later
+requirement expression and preserves the retail evaluator for every other
+operand. The independent permission branch at `0x0036ea70` remains live. See
+the tracked patch manifest:
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.rawmanifest.ttk-license-bypass-20260816.patches.json`.
+
+The exact native node-272 Activity-node record is index `0x8f0`, node offset
+`0x10b7c`, public hash `0xbe2a2b4d`, with `node+0x48 = 28`. Setting source
+slot `879` to `7` did not pass the later permission check. A server projection
+also changed both the roster and full p0 character snapshot so level 40/light
+42 rendered in orbit, yet admission still failed. A PINE probe observed
+`0x41230453` (`10.1885557`) in an array at `0x600a1b98 + 0x4004`, and a late
+p0 resend left that array unchanged, but its owner and relevance are unknown.
+
+The previous progression call chain was false: `0x00c34478`, `0x00c3467c`,
+`0x00c38970`, `0x00c36d4c`, `0x00c39ecc`, and `0x00c50910` resolve to CRI
+movie/audio code in the real EBOOT. Treat `node+0x48 = 28`, the visible-level
+negative control, and the unchanged live array as separate observations. Do
+not describe 28 as a proven required scalar or claim a rank-only failure until
+the real permission evaluator is recovered.
+
+An earlier `mission_touchdown` / short-ID `83` run showed `urchin`, but active
+ID `83` is public activity `0x670ac18a`, The Summoning Pits. The package-local
+hiveship root ordinal had been mistaken for an Activity-node short ID. The
+three permission predicates, selected-character slot-85 probe, and proposed
+level gate from that run are scoped to the mismatched Moon-strike node, not
+the Dreadnaught. Active ID `272` is public activity `0xbe2a2b4d`, The
+Dreadnaught.
+
+For unpatched patrol, the dependency failure reduces to local account ownership. The
+live account-offer object was `0x600e3b58`, with 253 status bytes at `+0x4f80`;
+slot `248`, public offer `0x78e1f4b5` (`The Taken King`), had value `1`, while
+the Boolean predicate requires `2`. Selected-character BAP projection and
+content-manifest entitlement rewrites do not populate this object. A remote
+host/fireteam path would still reach the same local DLC and permission checks.
+
 Missing the active activity and mismatching the descriptor both force stage
 `0x19`, error `0x37`, but have different diagnostic strings and call sites.
 This gives Venus work a sharp split:
@@ -200,8 +255,31 @@ slice-set state before calling `InstantiateActivitySliceSet`:
 | Activity-object offset | Role |
 | ---: | --- |
 | `+0x110c` | Current activity slice-set index. |
+| `+0x1110` | Slice-set index whose load is currently in progress. |
 | `+0x1114` | Registered/allowed slice-set lookup state. |
+| `+0x1154` | Resolver state set that maps to status `6`. |
 | `+0x1194` | Per-slice failure state; a failed instantiation marks the requested index. |
+
+`ResolveActivitySliceSetStatus` at `0x0014db90` returns an exact status after
+first validating the ordinal range and its eight-byte resource-table entry:
+
+| Status | Proven predicate |
+| ---: | --- |
+| `1` | Resource entry exists, but none of the following current/loading/set predicates match. |
+| `2` | `+0x1110` equals the requested ordinal. |
+| `3` | The requested ordinal is present in the registered/allowed set at `+0x1114`. |
+| `4` | `+0x110c` equals the requested ordinal. |
+| `5` | Invalid ordinal, missing backing activity, or missing resource-table entry. |
+| `6` | The requested ordinal is present in the bitset at `+0x1154`. |
+| `7` | The requested ordinal is present in the failure set at `+0x1194`. |
+
+The checks occur in the order `entry`, `+0x1154`, `+0x1194`, current,
+loading, registered. The native world-controller producer at `0x00354144`
+continues to task submission only for status `3`. The later activity-resource
+machine at `0x00532e20` instead starts a load with `0x0014cbb4` for status
+`1`, waits for status `2`, submits slot 2 for status `3`, and treats the other
+statuses as failure. This explains why the same ordinal can be accepted by the
+later loader yet fail to drive the earlier world-controller producer.
 
 The call at `0x0014d828` has the recovered logical arguments:
 
@@ -453,6 +531,224 @@ yet be proven remain named by native offset and encoded bit width. See
 The useful live watches are instead the independently proven runtime objects:
 the activity resource manager/record, transition owner, world-controller state
 manager, activity-client bubble state, slice state, and replication view.
+
+For the current Plains/Oasis bootstrap-pair experiment, Run 382 gives the
+exact resolver timeline to use when interpreting these watches. The fifth
+target global row is the transition epoch. Ordinal `0x48` has table entry
+`0x80d00042/0x000004bc`, remains status `2` through about five seconds, and is
+status `3` by about ten seconds. The final ready bitset contains only `0x48`,
+yet `0x00354240` is absent. A trace taken only at Launch-script completion can
+therefore be pre-target, and a trace taken at the target setter sees a real
+load that is not ready soon enough for the first world-controller decision.
+Trigger rapid reads from the exact fifth-row server event and retain the run
+for at least 25 seconds before concluding that readiness failed.
+
+Run 383 adds a negative trigger boundary. The server sent one additional exact
+target global after the resolver had been status `3` for 2.41 seconds. No
+second `0x0036ebf8` target handler or `0x00352294` setter occurred, so the
+response was suppressed before those tripwires; `0x00354240` also remained
+absent. When investigating the retry path, instrument the caller/scheduler of
+the function beginning near `0x00354144` and the world-controller goal-member
+update machinery rather than adding another delay to the same global row.
+
+Native Run 385 identifies that caller dynamically and statically. Entry
+`0x00354144` had 23 launch-only hits, all with LR `0x00355754` and the same
+outer-controller pointer. The direct call is at `0x00355750`. Its immediate
+gates require caller object byte `+0x89 < 7` and completion latch `+0x80 == 0`.
+Native Mars calls the resolver body 22 times between its state-2 setter and
+first producer, proving status-`2` returns are normally retried rather than
+being intrinsically one-shot. A target trace should first add only
+`0x00354144`; do not yet add all internal branch PCs without a valid staged
+positive control.
+
+Matched Plains/Oasis Run 387 is that target-side discriminator. All target
+lifecycle and resolver gates passed, including setter `r4=0x48/r28=2`, status
+`2` through five seconds, status `3` by ten seconds, and final ready set
+exactly `[0x48]`. The passive trace nevertheless recorded zero calls to
+`0x00354144`, versus 23 same-caller calls in native Run 385. This places the
+divergence before the direct call at `0x00355750`. The next useful static or
+dynamic boundary is the caller's update-byte/latch scheduling state and the
+goal-member application that sets it; tracing internal resolver branches is
+not yet justified.
+
+Run 391 subsequently reproduced the exact native control without either
+immediate-writer PC. Runs 393--395 then explored phases `0x00354578` and
+`0x00354acc` under an incorrect assumption that their bit-`0x40` writers
+admitted the final poll. Preserve those runs as earlier-stage evidence only.
+
+Run 397 is the valid entry-memory control. Its 21 captures at `0x00354144`
+all contained latch `+0x80=0`, signed phase `+0x89` equal to 2 or 6, and local
+flags `+0x8a=0x80`. The final group at `0x00355624` tests bit `0x80` of the
+replicated controller byte, not bit `0x40`. This falsifies the former mapping.
+
+The matching local writer is `0x0035164c`/`0x00351650` in function
+`0x0035149c`. It resolves the secondary ordinal from outer `+0x130`, requires
+status 3 on its promotion path, checks additional local fields, sets
+`+0x8a |= 0x80`, and calls the state-transition helper with phase 7. Its direct
+caller is `0x00351de0` in `0x00351a20`; the scheduler reaches that function at
+`0x00353ce8`. For the target, first sample the outer controller's
+`+0x80..+0x8f` and `+0x130` read-only across the already validated fifth-row
+epoch. Do not trace the immediate writer until those snapshots show that the
+target reaches the relevant status/gate boundary.
+
+Run 398 completed that snapshot with a valid target lifecycle. The outer
+secondary ordinal stayed `0x48` through resolver status 2 and 3, while
+`+0x88=1`, signed `+0x89=2`, and latch `+0x80=0`. Flags were `0x04` for the
+three loading samples and `0x00` for both ready samples; bit `0x80` never
+appeared. This places the live target before the `0x0035149c` promotion, not
+in local-to-replicated propagation or the final caller. Snapshot the simple
+fields read by `0x0035149c` at ready epochs before adding a trace PC to this
+potentially high-frequency scheduler path.
+
+Run 399 shows that none of the directly stored ready-epoch fields explains
+the missing promotion. Its coherent +10-second snapshot had `+0x1d2=4`,
+`+0x13c/+0x141=0/0`, `+0x8a=0`, and `+0x490=-1`. The current tripwires are
+the backing values for helpers `0x0034b030(2,0)`, `0x0033502c(1,1)`, and
+`0x00336410(0,0)`. Do not infer their returns from the outer fields.
+
+For a read-only helper snapshot, resolve absolute pointer slots
+`0x01abca14` (activity manager), `0x01abc8a4` (activity-slot base), and
+`0x01abc79c` (slot-index table). For `0x0033502c(1,1)`, read the index at
+`table+0x0c` and the selected record's `+0x4e0` word, with record stride
+`0x170`. For `0x00336410(0,0)`, use the index at `table+0x00`, then read
+record `+0x4e0/+0x550`; fallback mode comes from `0x01abff04`, and handle
+resolution uses base/stride words `0x01a20b78/0x01a20b7c`. For
+`0x0034b030(2,0)`, derive record base `manager+2*0x12208`, select the bank via
+its `+0x08` word and `(selector ^ 1)*0x9100`, then read the predicate word at
+bank `+0x8478`. Validate every pointer/index before a derived read.
+
+Run 400 proves the manager helper is not the target rejection:
+`0x0034b030(2,0)=0`. The slot helpers remain unresolved because the watcher
+incorrectly excluded stable index-table allocation `0x601548e0`. For RPCS3
+read-only probes, do not assume all valid game allocations are `0x30......`;
+the resolver backing is also successfully read at `0x60155c80`. Admit only
+the known `0x30......` and `0x60......` allocation bands, retain small signed-
+index and derived-address checks, and require matching early/late pointers and
+indices before classifying either slot helper.
+
+Run 402 verified that corrected probe mechanics work, but not the branch:
+early/late pointers and indices matched and raw helper returns were
+`0`, `-1`, and nonzero respectively, while request order failed the strict
+lifecycle gate. Do not join Run402's raw memory to another run's protocol
+validity. Exact target repeats are exhausted; compare retained `+0x13c` and
+the helper backing on a valid native Mars lifecycle next.
+
+Run 403 shows why a fixed late native snapshot is insufficient. It was
+lifecycle-invalid, but its passive trace had already completed one native
+poll/producer phase before later coherent samples found `+0x13c=0` and a
+nonzero selected-object helper. The relevant tripwire is transition order:
+sample resolver status, outer bit `0x80`, slot-0 state/handle, slot-1 state,
+and the three helper returns as a read-only change log from activity connect.
+Never assign a later selected-object value to the earlier writer decision.
+
+Run 407 supplies the valid native order and falsifies that timing explanation:
+the selected role-0 object was nonzero from the first coherent activity-window
+row and remained nonzero when ready ordinal `0x91` acquired outer bit `0x80`.
+The writer has a path around `0x00336410`. If outer `+0x490` is
+not `-1` and byte `+0x1d0` equals the derived byte at
+`outer + *(outer+0x3b4) + 0x4c8`, control branches directly toward
+`0x0035164c`; otherwise it calls the selected-object helper and a nonzero
+return branches away. Strict-valid Run409 records those inputs in the same
+batched frame: at the first bit-`0x80` gain, native Mars has `+0x490=145`,
+`+0x1d0=1`, and derived byte `1`, with no same-row input change. Target
+Run399's `+0x490=-1` establishes the opposite side. Treat this as the proven
+branch split when diagnosing arbitrary-load promotion.
+
+The corresponding producer tripwire is `0x00351df0`. It scans 40 `0xd8`-byte
+records at selected-object `+0x2e50` and copies a matching secondary record to
+outer `+0x490`. The match requires record identity `+0` equal outer `+0x138`
+and record byte `+0x38 + *(outer+0x3b4)` equal outer `+0x1d0`. Inspect those
+source records before treating `+0x490` as a standalone gate or trying to
+force it: target `-1` likely reflects missing/mismatched activity-object state.
+
+Watcher arithmetic must match the PPC sequence. `lwz +0x3b4` can yield the
+sentinel `0xffffffff`; `addc` followed by `clrldi ...,32` deliberately reduces
+`outer + offset` modulo `2^32`, after which `lbz +0x4c8` is applied. Run408
+incorrectly rejected that initial sentinel as overflow and collected no
+ordinary rows. Validate the final modular address rather than banning the
+intermediate carry.
+
+The source-record tripwire is on selected-account row kind `0x0b`, not merely
+on a local controller. Kind `0x0b` schema-materializes the 40 member-like
+`0xd8` records scanned at membership wrapper `+0x2e50`. For an arbitrary
+target, compare the projected kind-`0x01` identity ultimately stored at outer
+`+0x138` against every decoded kind-`0x0b` member leading word and compare the
+current `+0x1d0` byte against member `+0x38 + +0x3b4`. A carrier-only match
+explains a persistent target `+0x490=-1` without any client patch.
+
+Run409 confirms the positive control for that tripwire: native membership
+populates `+0x490` at about +10.984 seconds and its equality bypass remains
+coherent through the +24.802-second bit-`0x80` transition. For the next target
+experiment, inspect or project the kind-`0x0b` source record itself. Do not
+write `+0x490`, alter the client, or repeat the native timing comparator.
+
+The key-only target comparator projects kind-`0x0b` biased secondary key
+`0x80000091` to `0x80000048` at capture-proven body offsets while preserving
+the complete captured member payload. Interpret its live result in this order:
+`+0x490=0x48` proves the correct keyed record was selected; if the derived byte
+then differs from `+0x1d0`, decode/project that indexed state rather than adding
+another client-side gate. If `+0x490` remains `-1`, the key occurrence or
+membership phase is still incomplete. Only a strict-valid lifecycle may select
+either conclusion.
+
+Run411 hit the positive raw path: `+0x490` populated with `0x48`, the indexed
+byte matched `+0x1d0=1`, bit `0x80` appeared, the resolver moved status
+2 -> 3 -> 4 for ordinal `0x48`, and polling/producer/kind `0x20` followed. Its
+first-six request prefix failed the preregistered lifecycle gate, so retain the
+formal `D/RAW_ONLY` label. When repeating this comparator, gate on the
+coherent status-2 to status-3 event; do not require the final ready set to
+retain an ordinal after status 4/current has consumed it. This mirrors strict
+native Run409 and prevents classifying successful downstream advancement as a
+resolver regression.
+
+Run413 proves the next tripwire is post-current. About 0.43 seconds after
+current `0x48`, the activity client sends its peer-leave sequence and closes;
+`lobster` is visible by +5 seconds while RPCS3 and both servers remain healthy.
+In the passive trace, the first target role-2 setter/poll/producer path is
+coherent, but the later role-6 setter carries ordinal `0x91`. At the protocol
+edge, the terminal large kind-`0x20` body begins with state `0x09`, compared
+with native Run409's `0x12`. Before adding a new runtime tripwire, identify the
+indirect role-6 setter caller/source in the annotated database and correlate it
+with the server-authored role/authority row. A peer-leave response or timeout
+extension does not test that inconsistency.
+
+Run415 orders the two discrepancies and removes the role-6 carrier from the
+upstream tripwire. The terminal helper passes and `0x00339440` stores state 6
+before target `0x48` is installed or produced; only afterward does the
+event-record path at LR `0x003ae068` queue `0x91` for the role-6 setter. The
+next tripwire is therefore helper `0x0027284c` itself: compare its transport,
+aux status/readiness, `+0x6442`, and `+0x0128&0x0100` gates in a valid native
+Mars run at the same lifecycle phase. Do not mutate the later queue or role-6
+setter based on Run415.
+
+Run416 shows that native Mars takes the same helper-success/state-6 prefix.
+The next discriminating tripwire is instead the second call to producer
+`0x00354240`: native reaches it after setting role 6 to its ready/current
+ordinal `0x91`; target sets role 6 to stale source `0x91` while only `0x48` is
+ready/current, skips the producer, and enters peer leave. Future probes should
+observe the event-record ingress and selected-ordinal resolver status around
+that second role stage. The normal helper prefix is no longer a target failure
+gate.
+
+Run417 shows how not to instrument that ingress: adapter `0x0057c4b0` and
+inner entry `0x003adf8c` are per-frame hot paths (560 hits each in the run),
+so they overwrite the 128-hit ordered ring and exceed the 512-hit per-PC
+history. The useful one-shot tripwire is `0x003adfe0`, the destination-state-0
+copy branch. Capture incoming `r4` and destination `r30` there, then order that
+single hit with target runtime/setter/producer, `0x003ae064`, `0x0035097c`,
+the role-6 setter, and peer leave. Do not require input state `1`; the observed
+input was state `2` while the destination was state `0` before installation.
+
+Run418 validates that tripwire with a complete 13-hit ring. The order is join
+sender -> Mars-shaped state-2 copy -> target runtime -> `0x48`/role-2 setter
+and producer -> target transition -> state-1 `0x91` queue -> role-6 setter ->
+peer leave. The next useful tripwire is the writer/constructor of the incoming
+record before the copy, not another consumer after `0x003adfe0`.
+
+The typed meaning of earlier phase `0x00354acc` is unchanged: it queries goal
+member 2, `atomic-cascade-join-data`, and its own bit-`0x40` branch accepts
+status 2 or 3. It is now explicitly an earlier stage, not the current final-
+poll explanation.
 
 ## Recommended Diagnostic Order
 

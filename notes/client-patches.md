@@ -40,6 +40,36 @@ uses include local SignOn routing/trust, Demonware auth bypass, and local
 manifest acceptance. Keep generated ELF names explicit so clean and patched
 builds remain distinguishable.
 
+## Narrow 1.24 Taken King Compatibility Patch
+
+For preservation testing by an owner of Taken King content whose RPCS3 profile
+does not contain the original add-on RAP/license material,
+`tools/patch_eboot.py --patch-world-transition-dlc-rejection` applies two
+bounded changes. The first changes the world-transition rejection branch at
+VA `0x0036ea24`:
+
+```text
+41 82 00 1c    beq 0x0036ea40
+48 00 00 1c    b   0x0036ea40
+```
+
+The second hooks the common runtime-unlock check at VA `0x00c5be34` and uses
+an otherwise-zero code cave at `0x010d8ec0`. It returns true only for operand
+`0x138b`, the local account-offer requirement for The Taken King, and branches
+back to the unmodified evaluator for every other operand. This covers both the
+outer DLC branch and the same TTK operand in the later activity requirement
+expression without admitting unrelated offers or progression flags.
+
+The patch does not change the server-selected activity, Director selection,
+world state, scalar/rank predicate, possibility predicate, non-TTK
+requirements, or completed-transition identity checks. Always generate and
+retain a patch manifest; the validated combined manifest is
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.rawmanifest.ttk-license-bypass-20260816.patches.json`.
+
+This is an owned-content compatibility workaround, not a generic server-side
+entitlement implementation. Do not combine it with permission bypasses when
+the purpose is to diagnose the next real admission boundary.
+
 ## Low Local UDP Bind Patches
 
 The old local beta/RPCS3 bring-up found two PS3 client bind paths that can use

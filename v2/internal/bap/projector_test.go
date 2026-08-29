@@ -15,6 +15,30 @@ import (
 	"github.com/kallsyms/d1-server/v2/internal/investment"
 )
 
+func TestNormalizeCharacterInventoryFixtureName(t *testing.T) {
+	tests := map[string]string{
+		"":               "",
+		"tower":          DefaultCharacterInventoryFixtureName,
+		"moon-unlocked":  ResourceFixtureMoonUnlockedInventory,
+		"VENUS":          ResourceFixtureVenusMissionInventory,
+		"mars-exclusion": ResourceFixtureMarsExclusionInventory,
+		"reef":           ResourceFixtureReefUnlockedInventory,
+		"reef-preunlock": ResourceFixtureReefPreUnlockInventory,
+	}
+	for input, want := range tests {
+		got, err := NormalizeCharacterInventoryFixtureName(input)
+		if err != nil {
+			t.Fatalf("normalize %q: %v", input, err)
+		}
+		if got != want {
+			t.Fatalf("normalize %q = %q, want %q", input, got, want)
+		}
+	}
+	if _, err := NormalizeCharacterInventoryFixtureName("unknown"); err == nil {
+		t.Fatal("unknown fixture alias was accepted")
+	}
+}
+
 func TestProjectRuntimeItemRowRewritesKnownBits(t *testing.T) {
 	body := projectRuntimeItemRow(0x60000019d4579372, 0x8e0e)
 	if len(body) != itemRowBodyLen {
@@ -1007,6 +1031,38 @@ func TestLoadVenusMissionCompanionResourceFixtures(t *testing.T) {
 			}
 			if fixture.List.ParentCount() != 1 || fixture.List.ChildCount() != tt.children {
 				t.Fatalf("fixture counts = parents %d children %d, want 1/%d", fixture.List.ParentCount(), fixture.List.ChildCount(), tt.children)
+			}
+		})
+	}
+}
+
+func TestLoadCosmodromePatrolCompanionResourceFixtures(t *testing.T) {
+	tests := []struct {
+		name       string
+		frameOrder int
+		context    uint32
+		payloadLen int
+	}{
+		{ResourceFixtureCosmodromePatrolPostDirectorOne, 13464, 54, 45},
+		{ResourceFixtureCosmodromePatrolPostDirectorTwo, 13465, 55, 48},
+		{ResourceFixtureCosmodromePatrolActivityPrepOne, 13538, 56, 44},
+		{ResourceFixtureCosmodromePatrolActivityPrepTwo, 13539, 57, 112},
+		{ResourceFixtureCosmodromePatrolActivityPrepThree, 13541, 58, 71},
+		{ResourceFixtureCosmodromePatrolActivityPrepFour, 13543, 59, 49},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture, ok, err := LoadNamedResourceFixture(tt.name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !ok {
+				t.Fatal("Cosmodrome patrol companion fixture was not loaded")
+			}
+			if fixture.SourcePath != marsExclusionFixtureSource ||
+				fixture.FrameOrder != tt.frameOrder ||
+				fixture.Context != tt.context || len(fixture.Payload) != tt.payloadLen {
+				t.Fatalf("fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
 			}
 		})
 	}

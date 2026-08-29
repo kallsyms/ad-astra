@@ -1,0 +1,39 @@
+# Deterministic Cosmodrome patrol path for protocol experiments that require
+# the initial orbit/Director resource gate to settle. Start at character select
+# with the Titan visible in the top slot.
+
+pad stick left x=0.85 y=-0.45 duration=1.2
+pad stick left x=0 y=0.45 duration=0.35
+wait 0.25
+pad press cross 0.30
+wait 0.25
+pad press cross 0.30
+
+# Warm-cache runs can render orbit before the acknowledgement-gated Director
+# resources are ready. Observed warm-cache completion varies past 30 seconds;
+# 55 seconds preserves the full native resource initialization before opening
+# Set Destination with margin.
+wait 55.0
+
+# Dismiss the Crucible-unlocked popup and open Set Destination.
+pad press cross 0.15
+wait 2.0
+pad stick left x=-1 y=0.43 duration=2.0
+pad stick left x=1 y=-0.45 duration=0.55
+pad press cross 0.15
+wait 2.0
+
+# Solar system -> Earth.
+pad stick left x=0 y=1 duration=0.45
+pad press cross 0.15
+wait 2.0
+
+# Earth -> Patrol the Cosmodrome.
+pad stick left x=0.17 y=-1 duration=0.38
+pad stick left x=0.24 y=1 duration=0.14
+pad press cross 0.15
+wait 2.0
+
+# Activity confirmation -> Launch.
+pad stick left x=1 y=0.45 duration=0.9
+pad press cross 0.15

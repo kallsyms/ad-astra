@@ -38,7 +38,17 @@ func main() {
 	fs.StringVar(&cfg.PackageDir, "package-dir", "", "Destiny package directory for manifest synthesis")
 	fs.BoolVar(&cfg.HTTPSCleartextOK, "https-accept-cleartext", false, "diagnostic: accept cleartext HTTP on HTTPS listener")
 	fs.BoolVar(&cfg.VenusPeerReservationSequence, "venus-peer-reservation-sequence", false, "experimental: enable the reconstructed Venus peer-reservation sequence")
+	fs.BoolVar(&cfg.RemoteHostJoinSequence, "remote-host-join-sequence", false, "experimental: make the local client join the advertised activity host instead of accepting an inbound peer")
 	fs.Uint64Var(&cfg.ActivityKeyOverride, "activity-key", 0, "experimental: replace the Ishtar selected-account activity key with this 32-bit value")
+	fs.StringVar(&cfg.ActivityLaunchOverride, "activity-launch-override", "", "experimental: route a working launch selector through a server-selected captured activity; known values: mars-exclusion, cosmodrome-patrol, cosmodrome-patrol-venus-carrier")
+	fs.StringVar(&cfg.ActivityAuthorityOverride, "activity-authority-override", "", "experimental: project a server-selected internal activity identity into authority state; known values include dreadnaught-touchdown, dreadnaught-patrol, patrol-plains-oasis, patrol-plains-oasis-staged, patrol-plains-oasis-mars-prep, patrol-plains-oasis-mars-activation, patrol-plains-oasis-forced-destination, patrol-plains-oasis-cosmo-access, patrol-plains-oasis-split-index, and venus-ishtar-portable")
+	fs.Uint64Var(&cfg.RosterLevelOverride, "roster-level-override", 0, "experimental: project the first capture-backed Venus roster and selected-character state to this level (1..40)")
+	fs.StringVar(&cfg.CharacterInventoryFixtureOverride, "character-inventory-fixture", "", "experimental: select a capture-backed character inventory/progression snapshot independently of destination; aliases: tower, moon, venus, mars, reef, reef-preunlock")
+	fs.DurationVar(&cfg.ActivityPrepDelay, "activity-prep-delay", 0, "override the launch-anchor-to-main-activity-prep delay; Cosmodrome patrol uses activity handoff, other destinations use Director selection; 0 keeps capture timing")
+	fs.StringVar(&cfg.ActivityPrepGateFile, "activity-prep-gate-file", "", "experimental: wait for this activity-replay marker before publishing the prebuilt main activity-prep rows")
+	fs.DurationVar(&cfg.ActivityPrepGateDelay, "activity-prep-gate-delay", 0, "experimental: delay publication by this duration after observing -activity-prep-gate-file")
+	fs.DurationVar(&cfg.ActivityPrepGateRowDelay, "activity-prep-gate-row-delay", 0, "experimental: delay between prebuilt activity-prep rows, after the timer or optional -activity-prep-gate-file")
+	fs.StringVar(&cfg.ActivityPostDirectorGateFile, "activity-post-director-gate-file", "", "experimental: for split-process Plains replay, wait for this activity-join marker before publishing the main post-Director resource pair")
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		os.Exit(2)
 	}

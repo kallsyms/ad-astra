@@ -194,7 +194,12 @@ merged-state offset `0x2000`. `BuildMergedUnlockRuntimeState` (`0x00c5b9d0`)
 and `ApplyUnlockSourceToMergedState` (`0x00c5b068`) construct those inputs from
 the available progression sources.
 
-For selected-character mapping case `3`, `ApplyUnlockSourceToMergedState`
+The source classification was corrected by tracing the live backing objects:
+mapping case `3` consumes the 253-entry `account_offer` source, while case `7`
+consumes the 1,628-entry selected-character source described above. The earlier
+case-3 selected-character label was wrong.
+
+For selected-character mapping case `7`, `ApplyUnlockSourceToMergedState`
 copies the complete schema-decoded source status byte into the mapped runtime
 slot; it does not mask a single bit. `CheckRuntimeUnlockFlagCont`
 (`0x00c5be74`) later turns that decoded runtime status into a Boolean by testing
@@ -202,6 +207,52 @@ whether it equals enum value `2`. The generic mapping between the raw packed
 three-bit wire values and that decoded enum is not yet fully reconstructed.
 Consequently this later Boolean comparison is not evidence that only one of
 the three serialized bits matters.
+
+The account-offer source is materially different. In a live 1.24 run the
+singleton at `0x01ab6250` pointed to the account-offer object at `0x600e3b58`;
+its 253 decoded status bytes begin at object offset `+0x4f80`. The population
+path through `0x002a8080` / `0x002af608` is the client's local/platform
+entitlement enumeration, not a selected-character BAP row. Boolean runtime
+flag checks likewise require account-offer value `2`.
+
+The shipped Dreadnaught patrol root (active Activity-node short ID `91`) gave a
+useful end-to-end check. Its dependency graphs require:
+
+```text
+!flag 0x0d3b
+!flag 0x0131
+ flag 0x01b3
+ flag 0x0a6e
+ flag 0x138b
+```
+
+The live account-offer joins were slot `1` -> runtime `0x0131` value `1`, slot
+`221` -> `0x0a6e` value `2`, slot `231` -> `0x0d3b` value `1`, and slot `248`
+-> `0x138b` value `1`. The negated requirements pass, `0x0a6e` passes, and the
+only failing mapped requirement is slot `248`, public offer hash `0x78e1f4b5`
+(`The Taken King`). This explains why selected-character unlock overrides and
+content-manifest entitlement-record rewrites did not make the patrol load: the
+failing value belongs to local account ownership state.
+
+Here `91` is specifically a validated short ID in the active Activity-node
+table. A separate contiguous `83..92` sequence recovered from the hiveship
+activity package is package-local root ordinal data and is not generally the
+same namespace. Active short ID `83` is public activity `0x670ac18a` (The
+Summoning Pits), not `mission_touchdown`; active short ID `272` is public
+activity `0xbe2a2b4d` (The Dreadnaught). Consequently the earlier short-ID-83
+permission analysis and selected-character slot-85 probe describe a mismatched
+Summoning Pits node and must not be used as Dreadnaught admission evidence.
+
+The 2026-08-16 corrected node-272 activity-admission retry also set actual
+source slot `879` to `7` after passing the local DLC branch and still returned
+permission error `0x18` (`urchin`). The exact native node-272 record has
+`+0x48 = 28`, which is compared to a character-derived scalar by the separate
+rank/scalar predicate. Later server projection made level 40/light 42 render
+in orbit, but the admission path still read derived float `0x41230453`
+(`10.1885557`) from `state+0x4004`; resending the p0 summary did not change it.
+Thus source slot `879` and visible level fields are both insufficient to
+materialize the Director destination or admit the server-substituted node-272
+transition.
 
 A minimal static reconstruction loop is therefore:
 

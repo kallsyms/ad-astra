@@ -73,9 +73,11 @@ public class GhidraFindAddressLoads extends GhidraScript {
                 continue;
             }
             String op = add.group(1);
-            String dst = add.group(2);
             String src = add.group(3);
-            if (!dst.equals(reg) || !src.equals(reg)) {
+            // GCC commonly materializes a pointer as `lis rA, high` followed
+            // by `addi rB, rA, low`. The destination does not have to be the
+            // same register as the lis destination.
+            if (!src.equals(reg)) {
                 continue;
             }
 

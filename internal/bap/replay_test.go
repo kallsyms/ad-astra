@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -3512,6 +3513,125 @@ func TestCaptureReplayActivityPacingIncludesSelectedAccount12Batch(t *testing.T)
 	}
 }
 
+func TestCaptureReplaySelectedAccountJoinResponseDelay(t *testing.T) {
+	server := &Server{ReplaySelectedAccountJoinResponseDelay: 135 * time.Millisecond}
+	joinResult := selectedAccountResponsePayloadForTest(0x04, 398)
+	if got := server.captureReplaySelectedAccountJoinResponseDelay(0x09, joinResult); got != 135*time.Millisecond {
+		t.Fatalf("join response delay = %s, want 135ms", got)
+	}
+	if got := server.captureReplaySelectedAccountJoinResponseDelay(0x09, selectedAccountResponsePayloadForTest(0x05, 261)); got != 0 {
+		t.Fatalf("non-join selected-account delay = %s, want zero", got)
+	}
+	if got := server.captureReplaySelectedAccountJoinResponseDelay(0x07, joinResult); got != 0 {
+		t.Fatalf("non-selected-account delay = %s, want zero", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountFinalStatusDelay(t *testing.T) {
+	server := &Server{ReplaySelectedAccountFinalStatusDelay: 8 * time.Second}
+	finalStatus := selectedAccountResponsePayloadForTest(0x05, 6)
+	copy(finalStatus[17:], []byte{0x00, 0x00, 0x00, 0x00, 0x15, 0x80})
+	if got := server.captureReplaySelectedAccountFinalStatusDelay(0x09, finalStatus); got != 8*time.Second {
+		t.Fatalf("final status delay = %s, want 8s", got)
+	}
+	copy(finalStatus[17:], []byte{0x00, 0x00, 0x00, 0x00, 0x15, 0x00})
+	if got := server.captureReplaySelectedAccountFinalStatusDelay(0x09, finalStatus); got != 0 {
+		t.Fatalf("non-final status delay = %s, want zero", got)
+	}
+	if got := server.captureReplaySelectedAccountFinalStatusDelay(0x07, finalStatus); got != 0 {
+		t.Fatalf("non-selected-account delay = %s, want zero", got)
+	}
+}
+
+func TestCaptureReplaySelectedAccountJoinResponseGate(t *testing.T) {
+	gateFile := filepath.Join(t.TempDir(), "main-pair.published")
+	server := &Server{ReplaySelectedAccountJoinResponseGateFile: gateFile}
+	joinResult := selectedAccountResponsePayloadForTest(0x04, 398)
+	if got := server.captureReplaySelectedAccountJoinResponseGateFile(0x09, joinResult); got != gateFile {
+		t.Fatalf("join response gate = %q, want %q", got, gateFile)
+	}
+	if got := server.captureReplaySelectedAccountJoinResponseGateFile(0x09, selectedAccountResponsePayloadForTest(0x05, 261)); got != "" {
+		t.Fatalf("non-join selected-account gate = %q, want empty", got)
+	}
+	if err := os.WriteFile(gateFile, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := waitForReplayFile(gateFile, time.Second); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCaptureReplaySelectedAccountActivityPrepReadySignal(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "activity-prep.ready")
+	server := &Server{ReplaySelectedAccountActivityPrepReadyFile: marker}
+	replay := &captureReplaySession{}
+	state := &bapConnState{replay: replay}
+	poll := selectedAccountRequestPayloadForTest(0x0f, []byte{0x00}, nil)
+	setup := selectedAccountRequestPayloadForTest(0x03, bytes.Repeat([]byte{0x5a}, 238), []byte{1, 2, 3, 4})
+
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 0, setup)
+	gotSetup, err := os.ReadFile(marker + ".setup")
+	if err != nil {
+		t.Fatalf("read activity setup sidecar: %v", err)
+	}
+	if !bytes.Equal(gotSetup, setup) {
+		t.Fatalf("activity setup sidecar mismatch:\n got %x\nwant %x", gotSetup, setup)
+	}
+	if !replay.selectedAccountActivitySetupPublished {
+		t.Fatal("activity setup publication was not latched")
+	}
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Fatalf("ready marker after setup: err = %v, want not-exist", err)
+	}
+
+	// A repeated setup cannot replace the identity selected for this replay
+	// session.
+	replacement := selectedAccountRequestPayloadForTest(0x03, bytes.Repeat([]byte{0xa5}, 238), []byte{4, 3, 2, 1})
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 1, replacement)
+	gotSetup, err = os.ReadFile(marker + ".setup")
+	if err != nil || !bytes.Equal(gotSetup, setup) {
+		t.Fatalf("latched activity setup sidecar changed: err=%v got=%x", err, gotSetup)
+	}
+
+	replay.noteSelectedAccount15Seen(0x08, selectedAccountRequestPayloadForTest(0x15, bytes.Repeat([]byte{0x15}, 32), nil))
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 2, poll)
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Fatalf("marker after large 0x15: err = %v, want not-exist", err)
+	}
+
+	compact15 := selectedAccountRequestPayloadForTest(0x15, []byte{0x15}, nil)
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 3, compact15)
+	if _, err := os.Stat(marker); err != nil {
+		t.Fatalf("marker after compact 0x15: %v", err)
+	}
+	if !replay.selectedAccountActivityPrepReadySignaled {
+		t.Fatal("activity-prep ready signal was not latched")
+	}
+}
+
+func TestCaptureReplaySelectedAccountActivityPrepReadySignalsNativeMarsBoundary(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "activity-prep.ready")
+	server := &Server{ReplaySelectedAccountActivityPrepReadyFile: marker}
+	replay := &captureReplaySession{}
+	state := &bapConnState{replay: replay}
+
+	first25 := selectedAccountRequestPayloadForTest(0x25, bytes.Repeat([]byte{0x25}, 32), nil)
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 0, first25)
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Fatalf("marker before large 0x15: err = %v, want not-exist", err)
+	}
+
+	large15 := selectedAccountRequestPayloadForTest(0x15, bytes.Repeat([]byte{0x15}, 32), nil)
+	replay.noteSelectedAccount15Seen(0x08, large15)
+	server.maybeSignalCaptureReplayActivityPrepReady("test", state, 0x08, 1, first25)
+	if _, err := os.Stat(marker); err != nil {
+		t.Fatalf("marker at native Mars post-0x15 0x25 boundary: %v", err)
+	}
+	if !replay.selectedAccountActivityPrepReadySignaled {
+		t.Fatal("native Mars activity-prep ready signal was not latched")
+	}
+}
+
 func TestCaptureReplayLaunchSubtypeDelay(t *testing.T) {
 	server := &Server{ReplayLaunchSubtypeDelay: 250 * time.Millisecond}
 	if got := server.captureReplayLaunchSubtypeDelay(0x2a, mustDecodeHexForTest(t, "0802100318bbbbbbbb")); got != 250*time.Millisecond {
@@ -3902,6 +4022,44 @@ func TestRewriteCaptureReplaySelectedAccountPayloadJoinResultSessionIDOnly(t *te
 	}
 }
 
+func TestRewriteCaptureReplaySelectedAccountPayloadJoinResultLiveRequestEcho(t *testing.T) {
+	capturedRequest := make([]byte, 259)
+	liveRequest := make([]byte, 259)
+	copy(capturedRequest[:8], mustDecodeHexForTest(t, "0000f1370709c418"))
+	copy(liveRequest[:8], capturedRequest[:8])
+	capturedRequest[8] = 1
+	liveRequest[8] = 1
+	binary.BigEndian.PutUint32(capturedRequest[9:13], 0x03)
+	binary.BigEndian.PutUint32(liveRequest[9:13], 0x03)
+	binary.BigEndian.PutUint32(capturedRequest[13:17], 238)
+	binary.BigEndian.PutUint32(liveRequest[13:17], 238)
+	for i := 21; i < 255; i++ {
+		capturedRequest[i] = byte(i)
+		liveRequest[i] = byte(i ^ 0x5a)
+	}
+
+	joinResult := make([]byte, 17+398)
+	joinResult[0] = 1
+	copy(joinResult[1:9], capturedRequest[:8])
+	binary.BigEndian.PutUint32(joinResult[9:13], 0x04)
+	binary.BigEndian.PutUint32(joinResult[13:17], 398)
+	copy(joinResult[17:251], capturedRequest[21:255])
+	for i := 251; i < len(joinResult); i++ {
+		joinResult[i] = 0xa5
+	}
+
+	got, rewritten := rewriteCaptureReplaySelectedAccountPayload(0x09, joinResult, capturedRequest, liveRequest, selectedAccountRewriteModeJoinResultLiveEcho)
+	if !rewritten {
+		t.Fatal("join-result-live-request-echo did not rewrite kind 0x04")
+	}
+	if !bytes.Equal(got[17:251], liveRequest[21:255]) {
+		t.Fatalf("join-result-live-request-echo prefix = %s, want complete live request echo", hex.EncodeToString(got[17:251]))
+	}
+	if !bytes.Equal(got[251:], bytes.Repeat([]byte{0xa5}, len(got)-251)) {
+		t.Fatal("join-result-live-request-echo changed the result/tail suffix")
+	}
+}
+
 func TestRewriteCaptureReplaySelectedAccountPayloadRequestSpansRewritesSplitSessionID(t *testing.T) {
 	capturedRequest := mustDecodeHexForTest(t, "0000f1346a31cbca0100000003000000100000000076bb1c670000000000000000")
 	liveRequest := mustDecodeHexForTest(t, "0000f1346a31cbca01000000030000001000000000f661fb670000000000000000")
@@ -4082,7 +4240,7 @@ func TestCaptureReplayProjectsMerged171RequestMirrorsIntoLaterHostRows(t *testin
 	}
 }
 
-func TestCaptureReplayReplaysLateMerged171HostStateBurstAfter30(t *testing.T) {
+func TestCaptureReplayReplaysLateMerged171HostStateBurstAfterTimelinePromotion(t *testing.T) {
 	request := func(kind uint32, body []byte) []byte {
 		payload := make([]byte, 17+len(body)+4)
 		copy(payload[:8], mustDecodeHexForTest(t, "0000f13407074131"))
@@ -4114,28 +4272,40 @@ func TestCaptureReplayReplaysLateMerged171HostStateBurstAfter30(t *testing.T) {
 		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 8, payload: response(0x01, make([]byte, 5))},
 		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 7, payload: request(0x30, make([]byte, 4))},
 	}}
-	session := &captureReplaySession{
-		conn:                      conn,
-		eventIndex:                len(conn.events),
-		selectedAccountPromoted30: true,
-	}
+	for _, tc := range []struct {
+		name       string
+		promoted30 bool
+		promoted25 bool
+	}{
+		{name: "after-30", promoted30: true},
+		{name: "after-repeated-25", promoted25: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			session := &captureReplaySession{
+				conn:                      conn,
+				eventIndex:                len(conn.events),
+				selectedAccountPromoted30: tc.promoted30,
+				selectedAccountPromoted25: tc.promoted25,
+			}
 
-	frames, ok := session.replayLateSelectedAccountMerged171Frames(live171)
-	if !ok {
-		t.Fatal("late 171-byte authoritative update was not replayed")
-	}
-	if got, want := len(frames), 2; got != want {
-		t.Fatalf("frame count = %d, want %d", got, want)
-	}
-	if !selectedAccountLarge05ResponseFrames(frames) || !session.selectedAccountRespondedLarge15 {
-		t.Fatal("late authoritative update did not recover the large host-state response")
-	}
-	if session.eventIndex != len(conn.events) {
-		t.Fatalf("event index moved backwards to %d", session.eventIndex)
-	}
-	if !bytes.Equal(frames[0].selectedAccountCapturedRequest, captured171) ||
-		!bytes.Equal(frames[0].selectedAccountLiveRequest, live171) {
-		t.Fatal("late host-state response lost captured/live request provenance")
+			frames, ok := session.replayLateSelectedAccountMerged171Frames(live171)
+			if !ok {
+				t.Fatal("late 171-byte authoritative update was not replayed")
+			}
+			if got, want := len(frames), 2; got != want {
+				t.Fatalf("frame count = %d, want %d", got, want)
+			}
+			if !selectedAccountLarge05ResponseFrames(frames) || !session.selectedAccountRespondedLarge15 {
+				t.Fatal("late authoritative update did not recover the large host-state response")
+			}
+			if session.eventIndex != len(conn.events) {
+				t.Fatalf("event index moved backwards to %d", session.eventIndex)
+			}
+			if !bytes.Equal(frames[0].selectedAccountCapturedRequest, captured171) ||
+				!bytes.Equal(frames[0].selectedAccountLiveRequest, live171) {
+				t.Fatal("late host-state response lost captured/live request provenance")
+			}
+		})
 	}
 }
 
@@ -4543,6 +4713,7 @@ func TestSelectedAccount25PayloadsMatchLateDynamicSpans(t *testing.T) {
 		{981, 990},
 		{1279, 1292},
 		{1303, 1307},
+		{1307, 1311},
 	} {
 		for i := span[0]; i < span[1]; i++ {
 			liveBody[i] ^= 0xa5
@@ -6038,7 +6209,7 @@ func TestCaptureReplaySelectedAccountPre30Short15BorrowsSiblingBranchBurst(t *te
 		t.Fatalf("initial selected-account eventIndex=%d, want 2", session.eventIndex)
 	}
 
-	frames, ok = session.framesForClient(0x08, 41, mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000a00000000c40003c4d1a8c72f2800"))
+	frames, ok = session.framesForClient(0x08, 41, mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000a00000000c40003c4d0a8c72f2800"))
 	if !ok {
 		t.Fatal("pre-0x30 short selected-account 0x15 should borrow sibling branch response burst")
 	}
@@ -6053,6 +6224,107 @@ func TestCaptureReplaySelectedAccountPre30Short15BorrowsSiblingBranchBurst(t *te
 	}
 	if len(frames) != 0 {
 		t.Fatalf("selected-account 0x30 returned %d frames, want captured no-response row", len(frames))
+	}
+}
+
+func TestCaptureReplaySelectedAccountPre30Short15BorrowCanBeDisabled(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":14,"payload_hex":"0000f1346a30ca8401000000150000000a00000001c40003c4d1a8c7277800","frame_ts":1.000,"frame_order":10,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":17,"payload_hex":"010000f1346a30ca84000000120000000444444444","frame_ts":1.010,"frame_order":11,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":15,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":1.020,"frame_order":12,"frame_offset":40}
+{"kind":"bap_connection","client":"192.0.2.10:3333","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":2.000,"frame_order":20,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":30,"payload_hex":"010000f1346a30ca840000000500000004aaaaaaaa","frame_ts":2.010,"frame_order":21,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":2.020,"frame_order":22,"frame_offset":40}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountDisablePre30Short15Borrow: true,
+	})
+	if !session.selectConnectionByIndex(1) {
+		t.Fatal("select test current branch")
+	}
+	frames, ok := session.framesForClient(0x08, 40, mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000000"))
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should match current branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 41, mustDecodeHexForTest(t, "0000f1346a30ca8401000000150000000a00000000c40003c4d0a8c72f2800"))
+	if !ok {
+		t.Fatal("disabled sibling borrow should defer the pre-0x30 short selected-account 0x15")
+	}
+	if len(frames) != 0 {
+		t.Fatalf("disabled sibling borrow returned %d frames, want deferred/no response", len(frames))
+	}
+	if session.eventIndex != 2 {
+		t.Fatalf("disabled sibling borrow advanced current eventIndex=%d, want 2", session.eventIndex)
+	}
+}
+
+func TestCaptureReplaySelectedAccountPre30PollDefersOnceForNative30(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:3333","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":2.000,"frame_order":20,"frame_offset":0}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":30,"payload_hex":"010000f1346a30ca840000000500000004aaaaaaaa","frame_ts":2.010,"frame_order":21,"frame_offset":20}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000300000000400000003","frame_ts":2.020,"frame_order":22,"frame_offset":40}
+{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":22,"payload_hex":"0000f1346a30ca84010000000f0000000100","frame_ts":2.030,"frame_order":23,"frame_offset":60}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":31,"payload_hex":"010000f1346a30ca840000000500000004bbbbbbbb","frame_ts":2.040,"frame_order":24,"frame_offset":80}
+`)
+
+	session := replay.newSessionWithOptions(captureReplaySessionOptions{
+		SelectedAccountDeferFirstPre30PollForNative30: true,
+	})
+	if !session.selectConnectionByIndex(0) {
+		t.Fatal("select test branch")
+	}
+	frames, ok := session.framesForClient(0x08, 40, mustDecodeHexForTest(t, "0000f1346a30ca8401000000250000000400000000"))
+	if !ok {
+		t.Fatal("initial selected-account 0x25 should match current branch")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+
+	frames, ok = session.framesForClient(0x08, 41, mustDecodeHexForTest(t, "0000f1346a30ca84010000000f0000000100"))
+	if !ok || len(frames) != 0 {
+		t.Fatalf("pre-0x30 poll matched=%v frames=%d, want accepted/deferred with no response", ok, len(frames))
+	}
+	if session.eventIndex != 2 {
+		t.Fatalf("pre-0x30 poll advanced eventIndex=%d, want 2", session.eventIndex)
+	}
+
+	frames, ok = session.framesForClient(0x08, 42, mustDecodeHexForTest(t, "0000f1346a30ca8401000000300000000400000003"))
+	if !ok || len(frames) != 0 {
+		t.Fatalf("native selected-account 0x30 matched=%v frames=%d, want captured no-response row", ok, len(frames))
+	}
+	if !session.selectedAccountPromoted30 {
+		t.Fatal("native selected-account 0x30 did not promote the post-0x30 boundary")
+	}
+
+	frames, ok = session.framesForClient(0x08, 43, mustDecodeHexForTest(t, "0000f1346a30ca84010000000f0000000100"))
+	if !ok {
+		t.Fatal("post-0x30 selected-account poll should consume captured status")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x05})
+}
+
+func TestCaptureReplaySelectedAccountNormalizesLateMarsHeartbeatSentinel(t *testing.T) {
+	body := make([]byte, 1311)
+	binary.BigEndian.PutUint32(body[len(body)-8:len(body)-4], 0x80000000)
+	binary.BigEndian.PutUint32(body[len(body)-4:], patrolReplayMarsPublicActivityHash)
+	payload := selectedAccountRequestPayloadForTest(0x25, body, []byte{0x01, 0x1c, 0x9d, 0xc5})
+	session := &captureReplaySession{selectedAccountNormalizeLate25MarsHeartbeat: true}
+
+	normalized := session.normalizeSelectedAccountLate25MarsHeartbeat(payload)
+	stateOffset := 17 + len(body) - 8
+	if got := binary.BigEndian.Uint32(normalized[stateOffset : stateOffset+4]); got != patrolReplayMarsReadyHeartbeatStateWord {
+		t.Fatalf("normalized Mars heartbeat state = 0x%08x, want 0x%08x", got, patrolReplayMarsReadyHeartbeatStateWord)
+	}
+	if got := binary.BigEndian.Uint32(normalized[stateOffset+4 : stateOffset+8]); got != patrolReplayMarsPublicActivityHash {
+		t.Fatalf("normalized Mars heartbeat hash = 0x%08x, want 0x%08x", got, patrolReplayMarsPublicActivityHash)
+	}
+	if got := binary.BigEndian.Uint32(payload[stateOffset : stateOffset+4]); got != 0x80000000 {
+		t.Fatalf("input Mars heartbeat was mutated to 0x%08x", got)
 	}
 }
 
@@ -6718,6 +6990,40 @@ func TestCaptureReplaySelectedAccountPost30NoResponse25ConsumesShapeCompatibleHe
 	}
 }
 
+func TestCaptureReplaySelectedAccountReady25PromotesCapturedMembershipContinuation(t *testing.T) {
+	trailer := []byte{0x01, 0x1c, 0x9d, 0xc5}
+	captured25 := selectedAccountRequestPayloadForTest(0x25, bytes.Repeat([]byte{0xa5}, 1311), trailer)
+	live25 := selectedAccountRequestPayloadForTest(0x25, bytes.Repeat([]byte{0xb6}, 1311), trailer)
+	conn := &capturedBAPConnection{events: []capturedBAPFrame{
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 20, payload: captured25},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 21, payload: selectedAccountRequestPayloadForTest(0x24, []byte{0x00, 0x00, 0x00, 0x03}, nil)},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 22, payload: selectedAccountRequestPayloadForTest(0x13, []byte{0x00, 0x00, 0x00, 0x03}, nil)},
+		{direction: "client_to_server", frameKind: 1, id: 0x08, context: 23, payload: selectedAccountRequestPayloadForTest(0x15, bytes.Repeat([]byte{0xc7}, 13), nil)},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 30, payload: selectedAccountResponsePayloadForTest(0x0b, 1694)},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 31, payload: selectedAccountResponsePayloadForTest(0x01, 351)},
+		{direction: "server_to_client", frameKind: 1, id: 0x09, context: 32, payload: selectedAccountResponsePayloadForTest(0x02, 5)},
+	}}
+	session := &captureReplaySession{
+		capture:                                  &captureReplay{},
+		conn:                                     conn,
+		selectedAccountPromoted25:                true,
+		selectedAccountPromoted30:                true,
+		selectedAccountAllow25Across24To15:       true,
+		selectedAccountTerminalMode:              selectedAccountTerminalModeMinimalPollPost15State,
+		selectedAccountDeferredShort15EventIndex: -1,
+		selectedAccountDeferred24EventIndex:      -1,
+	}
+
+	frames, ok := session.framesForClient(0x08, 50, live25)
+	if !ok {
+		t.Fatal("ready selected-account 0x25 should promote the captured membership continuation")
+	}
+	assertCapturedSelectedAccountKinds(t, frames, []uint32{0x0b, 0x01, 0x02})
+	if session.eventIndex != len(conn.events) {
+		t.Fatalf("promoted membership eventIndex=%d, want %d", session.eventIndex, len(conn.events))
+	}
+}
+
 func TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToContinuation15(t *testing.T) {
 	replay := loadCaptureReplayForTest(t, `
 	{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
@@ -6731,7 +7037,6 @@ func TestCaptureReplaySelectedAccountExactNoResponse30PromotesPremature25ToConti
 	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":19,"payload_hex":"010000f1346a30ca84000000050000000499aabbcc","frame_ts":1.080,"frame_order":19,"frame_offset":180}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":20,"payload_hex":"0000f1346a30ca8401000000250000000400000003","frame_ts":1.090,"frame_order":20,"frame_offset":200}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":21,"payload_hex":"0000f1346a30ca8401000000240000000400000000","frame_ts":1.100,"frame_order":21,"frame_offset":220}
-	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":22,"payload_hex":"0000f1346a30ca8401000000130000000400000000","frame_ts":1.110,"frame_order":22,"frame_offset":240}
 	{"kind":"bap_frame","direction":"client_to_server","frame_kind":1,"id":8,"context":23,"payload_hex":"0000f1346a30ca840100000015000000020000","frame_ts":1.120,"frame_order":23,"frame_offset":260}
 	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":24,"payload_hex":"010000f1346a30ca840000000000000004aaaabbbb","frame_ts":1.130,"frame_order":24,"frame_offset":280}
 	{"kind":"bap_frame","direction":"server_to_client","frame_kind":1,"id":9,"context":25,"payload_hex":"010000f1346a30ca840000000b00000004ccccdddd","frame_ts":1.131,"frame_order":25,"frame_offset":300}

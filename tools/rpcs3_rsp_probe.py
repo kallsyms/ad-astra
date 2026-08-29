@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+import signal
 import socket
 import sys
 import time
@@ -17,6 +19,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 class RemoteClosed(RuntimeError):
     """Raised when the GDB remote connection disappears during a probe dump."""
+
+
+class TraceDumpRequested(RuntimeError):
+    """Raised by SIGUSR1 to end a live trace window and dump it cleanly."""
 
 
 def checksum(payload: str) -> str:
@@ -66,6 +72,13 @@ class Remote:
         return text
 
     def send(self, payload: str, *, timeout: float | None = None) -> str:
+        # RPCS3's current GDB stub advertises and implements only vCont for
+        # run-control packets.  Keep the probe's concise internal call sites,
+        # but put their wire form on the implemented protocol path.
+        if payload == "c":
+            payload = "vCont;c"
+        elif payload == "s":
+            payload = "vCont;s"
         old_timeout = self.sock.gettimeout()
         if timeout is not None:
             self.sock.settimeout(timeout)
@@ -260,6 +273,34 @@ def emulate_activity_world_transition_force(
         print(f"  emulating initial-slice success load: r3={value}, PC=0x00333780")
         print(f"  P3=0x{value:016x} -> " + remote.send(f"P3={value:016x}", timeout=1.0))
         print("  P40=0x0000000000333780 -> " + remote.send("P40=0000000000333780", timeout=1.0))
+        return True
+    return False
+
+
+def emulate_activity_slice_boundary_checkpoint(
+    remote: Remote,
+    snapshot: Snapshot,
+    pc: int,
+) -> bool:
+    if pc == 0x00333E18:
+        # 0x333e18 is `cmpwi r30,0`, immediately followed by
+        # `beq 0x333e68`.  RPCS3's RSP single-step path is unstable here, and
+        # merely removing the software breakpoint can leave the PPU parked on
+        # the restored instruction.  Select the same branch directly.  CR0 is
+        # overwritten by the next compare on the success path before use.
+        r30 = snapshot.reg(30) & 0xFFFFFFFFFFFFFFFF
+        next_pc = 0x00333E68 if r30 == 0 else 0x00333E20
+        print(
+            "  emulating change-world success compare/branch: "
+            f"r30=0x{r30:016x}, pc=0x{next_pc:08x}"
+        )
+        print(f"  P40=0x{next_pc:016x} -> " + remote.send(f"P40={next_pc:016x}", timeout=1.0))
+        return True
+    if pc == 0x00333714:
+        # 0x333714 is `li r4,0x12`.
+        print("  emulating initial-slice event marker: r4=0x12, pc=0x00333718")
+        print("  P4=0x0000000000000012 -> " + remote.send("P4=0000000000000012", timeout=1.0))
+        print("  P40=0x0000000000333718 -> " + remote.send("P40=0000000000333718", timeout=1.0))
         return True
     return False
 
@@ -878,6 +919,179 @@ def dump_generic_regs(s: Snapshot) -> None:
         hexdump("  stack", stack, s.mem(stack, 0xc0))
 
 
+def dump_activity_client_reset_event(s: Snapshot) -> None:
+    """Describe the local activity-client event-0x1f producer/consumer path."""
+
+    pc = s.reg(64) & 0xFFFFFFFF
+    labels = {
+        0x003352EC: "state-apply failure emits activity-client reset event 0x1f",
+        0x00335784: "state-apply sibling failure emits activity-client reset event 0x1f",
+        0x0033AD1C: "state-7 timer expiry emits activity-client reset event 0x1f",
+        0x0092C4D4: "activity-client reset event 0x1f producer entry",
+        0x0092C8E4: "activity-client reset event 0x1f consumer entry",
+    }
+    reg_ids = tuple(range(3, 11)) + tuple(range(24, 32))
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    if pc in (0x0092C4D4, 0x0092C8E4):
+        print(
+            f"  reset tuple role=0x{regs[3] & 0xff:02x} "
+            f"account=0x{regs[4] & 0xff:02x} slot=0x{regs[5] & 0xff:02x}"
+        )
+
+    state_ptr = 0
+    if pc == 0x003352EC:
+        state_ptr = (regs[31] + 0x4E0) & 0xFFFFFFFF
+    elif pc == 0x00335784:
+        state_ptr = (regs[27] + 0x4E0) & 0xFFFFFFFF
+    elif pc == 0x0033AD1C:
+        state_ptr = regs[31] & 0xFFFFFFFF
+    if not invalid_ptr(state_ptr) and state_ptr >= 0x10000:
+        print(f"  activity slot state ptr=0x{state_ptr:08x} state=0x{s.read32(state_ptr):08x}")
+        hexdump("  activity slot state", state_ptr, s.mem(state_ptr, 0x80))
+
+
+def dump_activity_membership_readiness(s: Snapshot) -> None:
+    """Correlate replicated membership materialization with role-0 readiness."""
+
+    pc = s.reg(64) & 0xFFFFFFFF
+    reg_ids = tuple(range(3, 11)) + tuple(range(24, 32))
+    regs = {rid: s.reg(rid) for rid in reg_ids}
+    labels = {
+        0x0027149C: "replicated membership materialization entry",
+        0x002715DC: "target membership group lookup returned",
+        0x00271608: "membership-derived readiness value store",
+        0x0033AB1C: "role-0 readiness transitioned state 6 -> 35",
+        0x0033AB5C: "role-0 readiness watchdog transitioned state 6 -> 36",
+    }
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    client = 0
+    membership = 0
+    group_index = -1
+    materialized_value = -1
+    slot = 0
+    if pc == 0x0027149C:
+        client = regs[3]
+        membership = (client + 0xE08) & 0xFFFFFFFF
+    elif pc == 0x002715DC:
+        client = regs[30]
+        membership = regs[31]
+        group_index = regs[3] if regs[3] < 0x80000000 else regs[3] - 0x100000000
+    elif pc == 0x00271608:
+        client = regs[30]
+        membership = regs[31]
+        group_index = regs[28] if regs[28] < 0x80000000 else regs[28] - 0x100000000
+        materialized_value = regs[3] if regs[3] < 0x80000000 else regs[3] - 0x100000000
+    elif pc in (0x0033AB1C, 0x0033AB5C):
+        client = regs[31]
+        slot = regs[28]
+
+    if not invalid_ptr(client) and client >= 0x10000:
+        print(
+            f"  client=0x{client:08x} readiness(+0x12c)=0x{s.read32(client + 0x12C):08x}"
+        )
+        hexdump("  client readiness", client + 0x120, s.mem(client + 0x120, 0x30))
+    if not invalid_ptr(membership) and membership >= 0x10000:
+        target_key = be64(s.mem(membership, 8))
+        active_groups = s.read32(membership + 0x502C)
+        print(
+            f"  membership=0x{membership:08x} target_key=0x{target_key:016x} "
+            f"active_groups=0x{active_groups:08x} group_index={group_index} "
+            f"materialized_value={materialized_value}"
+        )
+        hexdump("  membership header", membership, s.mem(membership, 0x30))
+        if 0 <= group_index < 0x13:
+            record = membership + group_index * 0x250
+            print(
+                f"  group_record=0x{record:08x} "
+                f"value(+0x250)=0x{s.read8(record + 0x250):02x}"
+            )
+            hexdump("  group record tail", record + 0x240, s.mem(record + 0x240, 0x30))
+    if not invalid_ptr(slot) and slot >= 0x10000:
+        print(f"  role slot=0x{slot:08x} state=0x{s.read32(slot + 0x4E0):08x}")
+        hexdump("  role slot state", slot + 0x4E0, s.mem(slot + 0x4E0, 0x80))
+
+
+def dump_activity_dlc_gate(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    regs = {rid: s.reg(rid) for rid in (3, 4, 5, 27, 28, 29, 30, 31)}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+    print(f"  r1=0x{s.reg(1):08x} pc=0x{pc:08x} lr=0x{s.reg(67):08x}")
+
+    if pc == 0x004701C0:
+        print(f"  active activity index={regs[4] & 0xffff} output=0x{regs[3]:08x}")
+    elif pc == 0x00C5CFD8:
+        expression = regs[4]
+        print(f"  unlock expression=0x{expression:08x}")
+        if not invalid_ptr(expression) and expression >= 0x10000:
+            hexdump("  unlock-expression", expression, s.mem(expression, 0x100))
+    elif pc == 0x00470378:
+        print(f"  first unmet DLC/resource handle=0x{regs[29] & 0xffffffff:08x}")
+
+    for rid in (3, 4, 29, 30, 31):
+        ptr = regs[rid]
+        if invalid_ptr(ptr) or ptr < 0x10000:
+            continue
+        hexdump(f"  r{rid}-pointed", ptr, s.mem(ptr, 0x80))
+
+
+def dump_activity_permission_gate(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    regs = {rid: s.reg(rid) for rid in (3, 4, 5, 6, 7, 8, 25, 26, 28, 29, 30, 31)}
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+    print(f"  r1=0x{s.reg(1):08x} pc=0x{pc:08x} lr=0x{s.reg(67):08x}")
+
+    if pc == 0x00C39AC0:
+        permission_list = regs[3]
+        print(f"  activity-permission list=0x{permission_list:08x}")
+        if not invalid_ptr(permission_list) and permission_list >= 0x10000:
+            count = s.read32(permission_list + 0x10)
+            values = [s.read16(permission_list + 0x14 + index * 2) for index in range(min(count, 0x100))]
+            print(
+                f"  activity-permission list count={count} "
+                f"values={[f'0x{value:04x}' for value in values]}"
+            )
+            hexdump("  activity-permission-list", permission_list, s.mem(permission_list, 0x220))
+    elif pc == 0x00C39BE8:
+        print(
+            "  activity possibility exclusion result: "
+            f"allowed=0x{regs[3] & 0xff:02x} "
+            f"list=0x{regs[28]:08x} activity-index=0x{regs[27] & 0xffff:04x}"
+        )
+    elif pc == 0x00C36E14:
+        print(
+            "  permission predicate results: "
+            f"scalar/rank=0x{regs[26] & 0xff:02x} "
+            f"possibility=0x{regs[25] & 0xff:02x} "
+            f"requirements=0x{regs[3] & 0xff:02x}"
+        )
+    elif pc == 0x0046DBA4:
+        stack = s.reg(1) & 0xFFFFFFFF
+        print(
+            "  permission wrapper outputs: "
+            f"out116=0x{s.read8(stack + 116):02x} "
+            f"out117=0x{s.read8(stack + 117):02x} "
+            f"out118=0x{s.read8(stack + 118):02x} "
+            f"special-current-activity=0x{regs[28] & 0xff:02x}"
+        )
+
+    for rid in (3, 4, 6, 7, 8, 29, 30, 31):
+        ptr = regs[rid]
+        if invalid_ptr(ptr) or ptr < 0x10000:
+            continue
+        hexdump(f"  r{rid}-pointed", ptr, s.mem(ptr, 0x80))
+
+
 def dump_activity_terminal_branch_v124(s: Snapshot) -> None:
     pc = s.reg(64) & 0xFFFFFFFF
     labels = {
@@ -977,6 +1191,62 @@ def dump_activity_terminal_branch_v124(s: Snapshot) -> None:
             f"timer(+0x540)=0x{timer_state:08x}"
         )
         hexdump("  slot +0x4d0", slot + 0x4D0, s.mem(slot + 0x4D0, 0x90))
+
+
+def dump_activity_slot_terminal_v124(s: Snapshot) -> None:
+    pc = s.reg(64) & 0xFFFFFFFF
+    labels = {
+        0x0033A934: "activity-manager mode selected",
+        0x0033A968: "manager mode 8/10 terminal state=0x20",
+        0x0033A99C: "manager mode 4..9 identity-check path",
+        0x0033AA24: "compare manager-record identity with slot identity",
+        0x0033AA34: "identity comparison returned",
+        0x0033AA40: "matching identity selected-account authority check",
+        0x0033AA50: "store activity slot terminal state=0x20",
+    }
+    regs = {rid: s.reg(rid) for rid in tuple(range(3, 12)) + (28, 29, 30, 31)}
+    print(
+        f"  pc=0x{pc:08x} {labels.get(pc, '')} "
+        f"lr=0x{s.reg(67):08x} ctr=0x{s.reg(68):08x}"
+    )
+    print("  " + " ".join(f"r{rid}=0x{value:08x}" for rid, value in regs.items()))
+
+    slot = regs[28]
+    if not invalid_ptr(slot):
+        print(
+            f"  slot=0x{slot:08x} state(+0x4e0)=0x{s.read32(slot + 0x4E0):08x} "
+            f"selected-handle(+0x550)=0x{s.read32(slot + 0x550):08x}"
+        )
+        hexdump("  slot descriptor/identity", slot + 0x4E0, s.mem(slot + 0x4E0, 0xA0))
+
+    manager = regs[3] if pc in (0x0033A934, 0x0033A99C) else 0
+    if not invalid_ptr(manager):
+        print(
+            f"  manager=0x{manager:08x} mode(+0x8468)=0x{s.read32(manager + 0x8468):08x}"
+        )
+        hexdump("  manager mode", manager + 0x8460, s.mem(manager + 0x8460, 0x20))
+
+    # In the identity-check path r29 addresses the selected manager record,
+    # while the 36-byte identity copied from record+0x30 lives at r1+0x70.
+    # At 0x33aa24 the client is about to compare that copy against the slot
+    # identity at r31+0x3c (slot+0x51c).
+    stack = s.reg(1)
+    record = regs[29]
+    if pc in (0x0033AA24, 0x0033AA34, 0x0033AA40, 0x0033AA50):
+        if not invalid_ptr(stack):
+            hexdump("  manager identity copy (r1+0x70)", stack + 0x70, s.mem(stack + 0x70, 0x30))
+        if not invalid_ptr(record):
+            hexdump("  manager record identity (r29+0x30)", record + 0x30, s.mem(record + 0x30, 0x30))
+        if not invalid_ptr(regs[31]):
+            hexdump("  slot identity (r31+0x3c)", regs[31] + 0x3C, s.mem(regs[31] + 0x3C, 0x30))
+
+    selected = regs[30]
+    if not invalid_ptr(selected):
+        print(
+            f"  selected=0x{selected:08x} flags(+0x128)=0x{s.read16(selected + 0x128):04x} "
+            f"active-index(+0x12c)=0x{s.read32(selected + 0x12C):08x}"
+        )
+        hexdump("  selected authority", selected + 0x120, s.mem(selected + 0x120, 0x30))
 
 
 def dump_activity_identity_update_v124(s: Snapshot) -> None:
@@ -2985,7 +3255,7 @@ def follow_stage20_listener_child(remote: Remote, args: argparse.Namespace) -> i
         insert_top()
         for index in range(1, args.max_stops + 1):
             try:
-                stop = remote.send("c", timeout=args.wait_timeout)
+                stop = remote.send("vCont;c", timeout=args.wait_timeout)
             except socket.timeout:
                 print(f"continue timed out after {args.wait_timeout}s")
                 if not args.no_interrupt_on_timeout:
@@ -3058,7 +3328,7 @@ def follow_stage20_listener_child(remote: Remote, args: argparse.Namespace) -> i
                     return 0
 
                 try:
-                    child_stop = remote.send("c", timeout=args.wait_timeout)
+                    child_stop = remote.send("vCont;c", timeout=args.wait_timeout)
                 except socket.timeout:
                     print(f"child continue timed out after {args.wait_timeout}s")
                     if not args.no_interrupt_on_timeout:
@@ -7433,6 +7703,7 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00276300, "1.24 selected-account kind 0x05 handler entry", dump_selected_response_handler),
         Breakpoint(0x00276384, "1.24 selected-account kind 0x05 handler return", dump_selected_response_handler),
         Breakpoint(0x00271494, "1.24 selected-account kind 0x0b core handler entry", dump_selected_response_handler),
+        Breakpoint(0x0027159C, "1.24 selected-account kind 0x0b materialized membership", dump_selected_response_handler),
         Breakpoint(0x0027160C, "1.24 selected-account kind 0x0b core handler return", dump_selected_response_handler),
     ],
     "selected-account-incident-v124": [
@@ -7500,6 +7771,252 @@ PROBES: dict[str, list[Breakpoint]] = {
         Breakpoint(0x00335754, "1.24 activity state6 emits peer_leave_request", dump_activity_terminal_branch_v124),
         Breakpoint(0x002745A0, "1.24 peer_leave_request transport load", dump_activity_terminal_branch_v124),
         Breakpoint(0x002745B0, "1.24 peer_leave_request kind=0x0e", dump_activity_terminal_branch_v124),
+    ],
+    "activity-state6-readiness-v124": [
+        Breakpoint(0x00335704, "1.24 state6 apply reads role state", dump_generic_regs),
+        Breakpoint(0x00335710, "1.24 state6 apply tests activity client", dump_generic_regs),
+        Breakpoint(0x00335718, "1.24 state6 apply reads client readiness flags", dump_generic_regs),
+        Breakpoint(0x00335724, "1.24 state6 apply readiness-flag branch", dump_generic_regs),
+        Breakpoint(0x00335728, "1.24 state6 apply calls transport-ready predicate", dump_generic_regs),
+        Breakpoint(0x00335730, "1.24 state6 apply transport-ready predicate returned", dump_generic_regs),
+        Breakpoint(0x00335738, "1.24 state6 apply accepted readiness", dump_generic_regs),
+        Breakpoint(0x0033575C, "1.24 state6 apply stores state 7", dump_generic_regs),
+        Breakpoint(0x00335764, "1.24 state6 apply enters failure branch", dump_generic_regs),
+        Breakpoint(0x0033AB34, "1.24 activity slot state6 timeout checks client", dump_generic_regs),
+        Breakpoint(0x0033AB3C, "1.24 activity slot state6 compares client time to deadline", dump_generic_regs),
+        Breakpoint(0x0033AB54, "1.24 activity slot state6 timeout gate returned", dump_generic_regs),
+        Breakpoint(0x0033AB60, "1.24 activity slot state6 stores timeout state 36", dump_generic_regs),
+    ],
+    "activity-state6-readiness-minimal-v124": [
+        # Register-only form of the state-6 acceptance probe.  This preserves
+        # the exact branch decisions while avoiding the repeated object
+        # snapshots in activity-state6-readiness-v124 during a fragile world
+        # transition.  At 0x335724 r3 is the masked client readiness bit; at
+        # 0x335730 r3 is the transport-ready predicate result.
+        Breakpoint(0x00335704, "1.24 state6 apply reads role state", dump_generic_regs),
+        Breakpoint(0x0033570C, "1.24 state6 apply role-state branch", dump_generic_regs),
+        Breakpoint(0x00335710, "1.24 state6 apply tests activity client", dump_generic_regs),
+        Breakpoint(0x00335718, "1.24 state6 apply reads client readiness flags", dump_generic_regs),
+        Breakpoint(0x00335724, "1.24 state6 apply readiness-flag branch", dump_generic_regs),
+        Breakpoint(0x00335728, "1.24 state6 apply transport-ready callsite", dump_generic_regs),
+        Breakpoint(0x00335730, "1.24 state6 apply transport-ready returned", dump_generic_regs),
+        Breakpoint(0x00335738, "1.24 state6 apply accepted readiness", dump_generic_regs),
+        Breakpoint(0x0033575C, "1.24 state6 apply stores state 7", dump_generic_regs),
+        Breakpoint(0x00335764, "1.24 state6 apply failure branch", dump_generic_regs),
+        Breakpoint(0x0033578C, "1.24 state6 failure stores state 8", dump_generic_regs),
+        Breakpoint(0x0033AB54, "1.24 activity slot state6 timeout gate returned", dump_generic_regs),
+        Breakpoint(0x0033AB60, "1.24 activity slot state6 stores timeout state 36", dump_generic_regs),
+    ],
+    "activity-world-transition-stage-v124": [
+        # Compare only phase/topology-matched native Mars and Deltas-primary
+        # runs.  This distinguishes failure to begin the activity world
+        # transition from failure to complete it and schedule the initial
+        # slice-set handler.  It deliberately stops before the shared late
+        # role-state watchdog diagnosed by activity-state6-readiness-v124.
+        Breakpoint(0x0036E934, "1.24 activity world-transition tick/body entry", dump_generic_regs),
+        Breakpoint(0x0036EA7C, "1.24 activity world-transition phase selected", dump_generic_regs),
+        Breakpoint(0x0036EB60, "1.24 activity world-transition begins requested activity", dump_generic_regs),
+        Breakpoint(0x0036EB68, "1.24 activity world-transition begin returned", dump_generic_regs),
+        Breakpoint(0x0036EB98, "1.24 activity world-transition active-resource predicate returned", dump_generic_regs),
+        Breakpoint(0x0036EBC0, "1.24 activity world-transition active identity resolved", dump_generic_regs),
+        Breakpoint(0x0036EBD8, "1.24 activity world-transition requested/active identity compare returned", dump_generic_regs),
+        Breakpoint(0x0036EBF8, "1.24 activity world-transition completion accepted", dump_generic_regs),
+        Breakpoint(0x0036EC18, "1.24 activity world-transition completion activates world state", dump_generic_regs),
+        Breakpoint(0x0036EC20, "1.24 activity world-transition completion publishes status 6", dump_generic_regs),
+        Breakpoint(0x00338308, "1.24 post-transition world-state activation helper", dump_generic_regs),
+        Breakpoint(0x0034D514, "1.24 activity world-transition status publisher", dump_generic_regs),
+        Breakpoint(0x003336DC, "1.24 initial-slice-set handler entry", dump_generic_regs),
+        Breakpoint(0x00333714, "1.24 initial-slice-set handler publishes event 0x12", dump_generic_regs),
+        Breakpoint(0x00333764, "1.24 initial-slice-set handler calls TransitionActivitySliceSet", dump_generic_regs),
+        Breakpoint(0x00333658, "1.24 current-slice completion handler entry", dump_generic_regs),
+        Breakpoint(0x00333694, "1.24 current-slice completion handler publishes event 0x11", dump_generic_regs),
+        Breakpoint(0x00355D54, "1.24 TransitionWorldControllerState", dump_generic_regs),
+    ],
+    "activity-task-submit-order-v124": [
+        # Phase-matched native-Mars versus Plains/Oasis discriminator.  The
+        # generic scheduler at 0x00126aa8 walks its 19 slots in ascending
+        # order, so slot 1 (current-slice completion/event 0x11) always wins
+        # over slot 2 (initial-slice install/event 0x12) when both become
+        # ready in the same scheduler pass.  Trace the two concrete producers
+        # and the common submission point to determine which server-derived
+        # condition makes native Mars submit slot 2 in an earlier pass.
+        Breakpoint(0x001268D4, "1.24 generic persistent-task submission entry", dump_generic_regs),
+        Breakpoint(0x00532B90, "1.24 activity-resource state machine submits slot-1 completion task", dump_generic_regs),
+        Breakpoint(0x00532C90, "1.24 activity-resource state machine accepts initial-slice selection", dump_generic_regs),
+        Breakpoint(0x00532E24, "1.24 activity-resource initial-slice readiness status returned", dump_generic_regs),
+        Breakpoint(0x00532E88, "1.24 activity-resource state machine submits slot-2 initial-slice task", dump_generic_regs),
+        Breakpoint(0x00354240, "1.24 world-controller alternate producer submits slot-2 initial-slice task", dump_generic_regs),
+        Breakpoint(0x00333658, "1.24 slot-1 current-slice completion task callback", dump_generic_regs),
+        Breakpoint(0x003336DC, "1.24 slot-2 initial-slice task callback", dump_generic_regs),
+        Breakpoint(0x00333764, "1.24 slot-2 callback calls TransitionActivitySliceSet", dump_generic_regs),
+        Breakpoint(0x0036EBF8, "1.24 activity world-transition completion accepted", dump_generic_regs),
+    ],
+    "activity-resource-request-lifecycle-v124": [
+        # Non-mutating A/B probe for the local scenario-package resource
+        # request made by BeginActivityWorldTransition.  Compare a native
+        # Mars or Deltas-primary positive control with a Plains/Oasis run
+        # before changing any more authority payloads.
+        Breakpoint(0x002096A4, "1.24 activity-resource request entry", dump_generic_regs),
+        Breakpoint(0x00209758, "1.24 activity-resource request handle about to be stored", dump_generic_regs),
+        Breakpoint(0x0020A05C, "1.24 activity-resource request update entry", dump_generic_regs),
+        Breakpoint(0x0020A074, "1.24 activity-resource pending handle about to be loaded", dump_generic_regs),
+        Breakpoint(0x0020A0D8, "1.24 activity-resource first async status returned", dump_generic_regs),
+        Breakpoint(0x0020A134, "1.24 activity-resource second async status returned", dump_generic_regs),
+        Breakpoint(0x0020A13C, "1.24 activity-resource finalize path selected", dump_generic_regs),
+        Breakpoint(0x00209D44, "1.24 activity-resource finalize entry", dump_generic_regs),
+        Breakpoint(0x00209D64, "1.24 activity-resource finalize record resolved", dump_generic_regs),
+        Breakpoint(0x00209ECC, "1.24 activity-resource subordinate request state reset", dump_generic_regs),
+        Breakpoint(0x00209F18, "1.24 activity-resource installed subordinate count test", dump_generic_regs),
+        Breakpoint(0x00209F24, "1.24 activity-resource active byte about to be cleared", dump_generic_regs),
+        Breakpoint(0x00209F40, "1.24 activity-resource finalize exit", dump_generic_regs),
+        Breakpoint(0x0036EB98, "1.24 world-transition active-resource predicate returned", dump_generic_regs),
+        Breakpoint(0x0036EBB0, "1.24 world-transition rejected missing active resource", dump_generic_regs),
+    ],
+    "activity-resource-commit-lifecycle-v124": [
+        # Non-mutating, phase-matched A/B probe for the synchronous
+        # change-world package loader.  New package requests are populated in
+        # the alternate record at manager+4+0x148.  FUN_0020a8fc validates
+        # that record, swaps it into the primary slot, and then tears down the
+        # old primary.  Compare native Mars with Plains/Oasis before changing
+        # any server payloads.
+        Breakpoint(0x00333C78, "1.24 change-world resource manager resolved", dump_generic_regs),
+        Breakpoint(0x00333CAC, "1.24 change-world primary cleanup callsite", dump_generic_regs),
+        Breakpoint(0x00333CB0, "1.24 change-world primary cleanup returned", dump_generic_regs),
+        Breakpoint(0x00333CE8, "1.24 change-world package existence result", dump_generic_regs),
+        Breakpoint(0x00333D1C, "1.24 change-world synchronous package load callsite", dump_generic_regs),
+        Breakpoint(0x00333D20, "1.24 change-world synchronous package load returned", dump_generic_regs),
+        Breakpoint(0x00333E18, "1.24 change-world final success gate", dump_generic_regs),
+        Breakpoint(0x00333E68, "1.24 change-world load-failed path", dump_generic_regs),
+        Breakpoint(0x00333F04, "1.24 change-world failure cleanup callsite", dump_generic_regs),
+        Breakpoint(0x0020A8FC, "1.24 synchronous scenario-package loader entry", dump_generic_regs),
+        Breakpoint(0x0020A94C, "1.24 scenario-package name lookup returned", dump_generic_regs),
+        Breakpoint(0x0020A9F8, "1.24 alternate package request submitted", dump_generic_regs),
+        Breakpoint(0x0020AA30, "1.24 alternate package request wait complete", dump_generic_regs),
+        Breakpoint(0x0020AA80, "1.24 requested package record resolved", dump_generic_regs),
+        Breakpoint(0x0020AAA4, "1.24 requested package readiness returned", dump_generic_regs),
+        Breakpoint(0x0020AB08, "1.24 requested/alternate record pointer compare", dump_generic_regs),
+        Breakpoint(0x0020AB0C, "1.24 alternate-to-primary swap branch", dump_generic_regs),
+        Breakpoint(0x0020ABE4, "1.24 alternate record about to copy into primary", dump_generic_regs),
+        Breakpoint(0x0020ABF4, "1.24 saved primary about to copy into alternate", dump_generic_regs),
+        Breakpoint(0x0020ABF8, "1.24 alternate-to-primary swap complete", dump_generic_regs),
+        Breakpoint(0x0020AC14, "1.24 old-primary alternate cleanup returned", dump_generic_regs),
+        Breakpoint(0x0020AC20, "1.24 promoted primary downstream setup", dump_generic_regs),
+        Breakpoint(0x0020ADAC, "1.24 promoted primary downstream setup accepted", dump_generic_regs),
+        Breakpoint(0x0020ADB0, "1.24 synchronous package loader failure callback path", dump_generic_regs),
+        Breakpoint(0x0020AE04, "1.24 synchronous package loader result", dump_generic_regs),
+        Breakpoint(0x002094AC, "1.24 package-record readiness predicate entry", dump_generic_regs),
+        Breakpoint(0x00209584, "1.24 package-record readiness predicate result", dump_generic_regs),
+        Breakpoint(0x0036EB98, "1.24 world-transition active-resource predicate returned", dump_generic_regs),
+        Breakpoint(0x0036EBB0, "1.24 world-transition rejected missing active resource", dump_generic_regs),
+    ],
+    "activity-change-world-continuation-v124": [
+        # Non-mutating matched A/B probe for the continuation immediately
+        # after the synchronous scenario-package loader has promoted the new
+        # package into the primary activity-resource slot.  FUN_001555c4
+        # returns true without dispatching when no resource is active; with
+        # an active resource it invokes the world/system manager's vtable
+        # slot +0x14.  Native Mars returns true there while Plains/Oasis
+        # returns false and takes the outer load-failed cleanup path.
+        Breakpoint(0x00333D20, "1.24 synchronous scenario-package load returned", dump_generic_regs),
+        Breakpoint(0x001555D4, "1.24 post-package continuation entry arguments", dump_generic_regs),
+        Breakpoint(0x00155618, "1.24 post-package continuation active-resource callsite", dump_generic_regs),
+        Breakpoint(0x0015561C, "1.24 post-package continuation active-resource result", dump_generic_regs),
+        Breakpoint(0x00155634, "1.24 post-package continuation world/system manager callsite", dump_generic_regs),
+        Breakpoint(0x00155654, "1.24 post-package continuation virtual dispatch target and arguments", dump_generic_regs),
+        Breakpoint(0x0015565C, "1.24 post-package continuation virtual dispatch returned", dump_generic_regs),
+        Breakpoint(0x00155668, "1.24 post-package continuation final result selected", dump_generic_regs),
+        Breakpoint(0x00155684, "1.24 post-package continuation return value", dump_generic_regs),
+        Breakpoint(0x00333E18, "1.24 change-world final success gate", dump_generic_regs),
+        Breakpoint(0x00333E68, "1.24 change-world load-failed path", dump_generic_regs),
+        Breakpoint(0x00333F04, "1.24 change-world failure cleanup callsite", dump_generic_regs),
+    ],
+    "activity-checksum-validation-v124": [
+        # Non-mutating matched A/B probe for the checksum gate immediately
+        # before bubble-state validation.  FUN_00272a78 compares decoded
+        # global_activity_state +0x5c with the role-specific checksum at +0x8
+        # in the locally resolved activity resource table.  A mismatch emits
+        # "activity checksum mismatch" and prevents the later validator from
+        # running at all.
+        Breakpoint(0x00335F78, "1.24 activity checksum precheck arguments assembled", dump_generic_regs),
+        Breakpoint(0x00335F8C, "1.24 activity checksum precheck returned", dump_generic_regs),
+        Breakpoint(0x00335F94, "1.24 checksum passed; bubble-state setup begins", dump_generic_regs),
+        Breakpoint(0x00272A78, "1.24 activity checksum validator entry", dump_generic_regs),
+        Breakpoint(0x00272AB4, "1.24 host activity state resolved", dump_generic_regs),
+        Breakpoint(0x00272AD8, "1.24 host activity checksum about to load", dump_generic_regs),
+        Breakpoint(0x00272B18, "1.24 local activity checksum about to load", dump_generic_regs),
+        Breakpoint(0x00272B1C, "1.24 host/local activity checksum compare", dump_generic_regs),
+        Breakpoint(0x00272B2C, "1.24 activity checksum mismatch path", dump_generic_regs),
+        Breakpoint(0x00272B54, "1.24 activity checksum validation result", dump_generic_regs),
+    ],
+    "activity-admission-gates-minimal-v124": [
+        # Minimal, register-only version of the adjacent checksum and bubble
+        # gates.  Use this when the larger memory-capture preset destabilizes
+        # SPU execution.  The checksum compare is r3/r4 at 0x272b1c; the bubble
+        # count compare is r3/r4 at 0x1d85dc.
+        Breakpoint(0x00335F78, "1.24 activity checksum precheck arguments assembled", dump_generic_regs),
+        Breakpoint(0x00335F8C, "1.24 activity checksum precheck returned", dump_generic_regs),
+        Breakpoint(0x00335F94, "1.24 checksum passed; bubble-state setup begins", dump_generic_regs),
+        Breakpoint(0x00335FB0, "1.24 bubble-state validation returned", dump_generic_regs),
+        Breakpoint(0x00272B1C, "1.24 host/local activity checksum compare", dump_generic_regs),
+        Breakpoint(0x00272B2C, "1.24 activity checksum mismatch path", dump_generic_regs),
+        Breakpoint(0x00272B54, "1.24 activity checksum validation result", dump_generic_regs),
+        Breakpoint(0x001D85DC, "1.24 host/resource bubble count compare", dump_generic_regs),
+        Breakpoint(0x001D85E0, "1.24 host/resource bubble count branch", dump_generic_regs),
+        Breakpoint(0x001D8954, "1.24 host/resource bubble count mismatch path", dump_generic_regs),
+        Breakpoint(0x001D89E8, "1.24 bubble-state validation result", dump_generic_regs),
+    ],
+    "activity-change-world-post-admission-minimal-v124": [
+        # Register-only continuation trace for the first decision after the
+        # checksum and bubble gates have passed.  The vtable dispatch in
+        # FUN_001555c4 reaches the 0x35c174 thunk, which calls the world
+        # controller commit wrapper at 0x33600c.  Keep this separate from the
+        # older continuation preset because that preset's memory snapshots
+        # can destabilize RPCS3/SPU execution during the activity transition.
+        Breakpoint(0x00335FC0, "1.24 admitted role activity resource present", dump_generic_regs),
+        Breakpoint(0x00335FC8, "1.24 admitted role post-commit side effect", dump_generic_regs),
+        Breakpoint(0x00335FDC, "1.24 world-controller commit aggregate selected", dump_generic_regs),
+        Breakpoint(0x00336000, "1.24 world-controller commit return value selected", dump_generic_regs),
+        Breakpoint(0x00336040, "1.24 world-controller commit callsite", dump_generic_regs),
+        Breakpoint(0x00336044, "1.24 world-controller commit returned", dump_generic_regs),
+        Breakpoint(0x0035C190, "1.24 world-controller commit thunk callsite", dump_generic_regs),
+        Breakpoint(0x0035C194, "1.24 world-controller commit thunk returned", dump_generic_regs),
+        Breakpoint(0x00155654, "1.24 post-package continuation virtual dispatch", dump_generic_regs),
+        Breakpoint(0x0015565C, "1.24 post-package continuation virtual dispatch returned", dump_generic_regs),
+        Breakpoint(0x00155668, "1.24 post-package continuation result selected", dump_generic_regs),
+        Breakpoint(0x00155684, "1.24 post-package continuation return value", dump_generic_regs),
+        Breakpoint(0x00333E18, "1.24 change-world final success gate", dump_generic_regs),
+        Breakpoint(0x00333E68, "1.24 change-world load-failed path", dump_generic_regs),
+        Breakpoint(0x00333F04, "1.24 change-world failure cleanup callsite", dump_generic_regs),
+    ],
+    "activity-bubble-count-validation-v124": [
+        # Non-mutating matched A/B probe for validation after the separate
+        # activity-checksum precheck has succeeded.  The compare at
+        # 0x001d85dc checks the installed host-state bubble count against the
+        # locally resolved activity resource's bubble count.  A checksum
+        # mismatch at FUN_00272a78 prevents this validator from being called.
+        Breakpoint(0x00335F94, "1.24 bubble-state validation arguments assembled", dump_generic_regs),
+        Breakpoint(0x00335FAC, "1.24 bubble-state validation callsite", dump_generic_regs),
+        Breakpoint(0x00335FB0, "1.24 bubble-state validation returned", dump_generic_regs),
+        Breakpoint(0x001D8468, "1.24 bubble-state validation entry", dump_generic_regs),
+        Breakpoint(0x001D85CC, "1.24 host-state bubble count lookup", dump_generic_regs),
+        Breakpoint(0x001D85D4, "1.24 host-state bubble count source resolved", dump_generic_regs),
+        Breakpoint(0x001D85D8, "1.24 host-state bubble count loaded", dump_generic_regs),
+        Breakpoint(0x001D85DC, "1.24 host/resource bubble count compare", dump_generic_regs),
+        Breakpoint(0x001D85E0, "1.24 host/resource bubble count branch", dump_generic_regs),
+        Breakpoint(0x001D8954, "1.24 host/resource bubble count mismatch path", dump_generic_regs),
+        Breakpoint(0x001D895C, "1.24 mismatch diagnostic host count resolved", dump_generic_regs),
+        Breakpoint(0x001D8978, "1.24 invalid host activity state diagnostic", dump_generic_regs),
+        Breakpoint(0x001D8998, "1.24 activity client bubble count mismatch diagnostic", dump_generic_regs),
+        Breakpoint(0x001D89E8, "1.24 bubble-state validation result", dump_generic_regs),
+    ],
+    "activity-slot-terminal-v124": [
+        Breakpoint(0x0033A934, "1.24 activity-manager mode selected", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033A968, "1.24 manager mode 8/10 stores terminal state 0x20", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033A99C, "1.24 manager mode 4..9 enters identity check", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033AA24, "1.24 compare manager-record and slot identities", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033AA34, "1.24 activity identity comparison returned", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033AA40, "1.24 matching identity selected-account authority check", dump_activity_slot_terminal_v124),
+        Breakpoint(0x0033AA50, "1.24 activity slot terminal state 0x20 writer", dump_activity_slot_terminal_v124),
     ],
     "raw-auth": [
         Breakpoint(0x00828938, "raw registered 0x1d callback", dump_raw_callback),
@@ -11951,6 +12468,64 @@ PROBES["activity-world-transition-v124"] = [
 ]
 
 
+PROBES["activity-dlc-gate-v124"] = [
+    Breakpoint(
+        0x004701C0,
+        "v1.24 activity DLC dependency query (r4=active activity index)",
+        dump_activity_dlc_gate,
+    ),
+    Breakpoint(
+        0x00C5CFD8,
+        "v1.24 CheckUnlockExpressionCont (r4=dependency unlock expression)",
+        dump_activity_dlc_gate,
+    ),
+    Breakpoint(
+        0x00470378,
+        "v1.24 activity DLC query result (r29=first unmet dependency handle or -1)",
+        dump_activity_dlc_gate,
+    ),
+    Breakpoint(
+        0x0036EA38,
+        "v1.24 world-transition DLC failure branch",
+        dump_activity_dlc_gate,
+    ),
+]
+
+
+PROBES["activity-permission-gate-v124"] = [
+    Breakpoint(
+        0x00C39AC0,
+        "v1.24 activity permission-list accessor returned (r3=list)",
+        dump_activity_permission_gate,
+    ),
+    Breakpoint(
+        0x00C39BE8,
+        "v1.24 activity possibility exclusion returned (r3=allowed, r28=list, r27=index)",
+        dump_activity_permission_gate,
+    ),
+    Breakpoint(
+        0x0046DB9C,
+        "v1.24 activity permission aggregate call (r3=activity, r4=activity index, r6/r7/r8=outputs)",
+        dump_activity_permission_gate,
+    ),
+    Breakpoint(
+        0x00C36E14,
+        "v1.24 activity permission predicate results (r26/r25/r3)",
+        dump_activity_permission_gate,
+    ),
+    Breakpoint(
+        0x0046DBA4,
+        "v1.24 activity permission aggregate returned (stack +116/+117/+118)",
+        dump_activity_permission_gate,
+    ),
+    Breakpoint(
+        0x0036EA70,
+        "v1.24 world-transition permission failure branch",
+        dump_activity_permission_gate,
+    ),
+]
+
+
 PROBES["activity-resource-transition-v124"] = [
     Breakpoint(0x00532B20, "v1.24 shell/Orbit resource transition worker entry (r3=name/state object)", dump_generic_regs),
     Breakpoint(0x00532BAC, "v1.24 shell/Orbit resource request queued", dump_generic_regs),
@@ -11967,7 +12542,937 @@ PROBES["activity-resource-transition-v124"] = [
 ]
 
 
+PROBES["activity-kind20-transition-v124"] = [
+    Breakpoint(
+        0x002FCF74,
+        "v1.24 activity-client event callback entry (r4=event, r5=detail; LR identifies publisher)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x002FCFC0,
+        "v1.24 activity-client event callback after common propagation (r28=active client)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x002FCFD4,
+        "v1.24 activity-client event forwarded to activity transport slots",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092EDC4,
+        "v1.24 activity transport-slot event dispatcher entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092EE1C,
+        "v1.24 activity transport-slot event dispatch per slot",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F914,
+        "v1.24 activity transport-slot kind-0x20 scheduler entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F940,
+        "v1.24 activity transport-slot state-object null gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F95C,
+        "v1.24 activity transport-slot first readiness predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F978,
+        "v1.24 activity transport-slot second readiness predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091FA28,
+        "v1.24 activity transport-slot kind-0x20 descriptor prepared",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091FA40,
+        "v1.24 activity transport-slot kind-0x20 generator call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00275E88,
+        "v1.24 selected-account kind-0x20 generator entry",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-slice-kind20-source-v124"] = [
+    Breakpoint(
+        0x00333658,
+        "v1.24 world-controller completion/event-0x11 handler entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333694,
+        "v1.24 world-controller completion event-0x11 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003336A8,
+        "v1.24 world-controller current-slice completion notifier call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003336DC,
+        "v1.24 world-controller initial-slice/event-0x12 handler entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333714,
+        "v1.24 world-controller initial-slice event-0x12 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0033374C,
+        "v1.24 world-controller requested initial slice-set index load",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333764,
+        "v1.24 world-controller TransitionActivitySliceSet call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333768,
+        "v1.24 world-controller TransitionActivitySliceSet returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014C008,
+        "v1.24 notify/unload current activity slice-set entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014C028,
+        "v1.24 current activity slice-set index loaded (r3; -1 skips notification)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014C068,
+        "v1.24 dispatch current slice-set index through activity-client vslot 0x1d8",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0012F5CC,
+        "v1.24 activity-client current-slice notification wrapper entry (r3=index, r4=detail)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0012F5F8,
+        "v1.24 activity-client current-slice notification indirect call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D740,
+        "v1.24 LoadOrUnloadSliceDefinitionBody entry (r5=requested slice-set index)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D7F8,
+        "v1.24 pre-instantiation current-slice unload notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D828,
+        "v1.24 InstantiateActivitySliceSet call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D82C,
+        "v1.24 InstantiateActivitySliceSet returned (r3=success)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D2F8,
+        "v1.24 InstantiateActivitySliceSet entry (r5=slice-set index)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D4B8,
+        "v1.24 current activity slice-set index store (r3 -> state+0x110c)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D6F0,
+        "v1.24 slice-set client-bundle registration aggregate complete",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D700,
+        "v1.24 successful slice-set instantiation notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D720,
+        "v1.24 failed slice-set instantiation cleanup notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0012F60C,
+        "v1.24 successful slice-set notification wrapper entry (r3=index)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x002FCF74,
+        "v1.24 activity-client current-slice callback entry (r4=index, r5=detail)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092EDC4,
+        "v1.24 activity transport-slot current-slice dispatcher entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F938,
+        "v1.24 activity transport-slot live state-object load (manager+0x0c)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F940,
+        "v1.24 activity transport-slot state-object null gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091FA40,
+        "v1.24 activity transport-slot kind-0x20 generator call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00275E88,
+        "v1.24 selected-account kind-0x20 generator entry",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-transport-slot-registration-v124"] = [
+    Breakpoint(
+        0x00335DAC,
+        "v1.24 CommitWorldControllerActivityClientState entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FAC,
+        "v1.24 ValidateAndInstallActivityClientBubbleState call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FB0,
+        "v1.24 ValidateAndInstallActivityClientBubbleState returned (r3=success)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FE0,
+        "v1.24 activity-client commit success gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FFC,
+        "v1.24 activity transport-slot refresh after activity-client commit",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E490,
+        "v1.24 activity transport-slot refresh entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E4A8,
+        "v1.24 activity transport-slot refresh role selector returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E5F4,
+        "v1.24 activity transport-slot clear call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E61C,
+        "v1.24 activity transport-slot refresh active-state gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E650,
+        "v1.24 activity-client object lookup returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E660,
+        "v1.24 activity-client world-state lookup returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E738,
+        "v1.24 activity transport-slot candidate live-object check",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E754,
+        "v1.24 activity transport-slot bind call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F250,
+        "v1.24 activity transport-slot assignment entry (r3=slot, r4=client, r5=world state)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F294,
+        "v1.24 activity transport-slot live world-state pointer store",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-transport-slot-registration-safe-v124"] = [
+    # Avoid function-entry/prologue tracepoints while diagnosing the unrelated
+    # high-CPU freeze seen in run267.  These straight-line call/return/gate
+    # sites still distinguish validation, refresh, clear, lookup, and bind.
+    Breakpoint(
+        0x00335FAC,
+        "v1.24 ValidateAndInstallActivityClientBubbleState call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FB0,
+        "v1.24 ValidateAndInstallActivityClientBubbleState returned (r3=success)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FE0,
+        "v1.24 activity-client commit success gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FFC,
+        "v1.24 activity transport-slot refresh after activity-client commit",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E4A8,
+        "v1.24 activity transport-slot refresh role selector returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E5F4,
+        "v1.24 activity transport-slot clear call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E620,
+        "v1.24 activity transport-slot refresh active-state lookup returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E650,
+        "v1.24 activity-client object lookup returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E660,
+        "v1.24 activity-client world-state lookup returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E738,
+        "v1.24 activity transport-slot candidate live-object check",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E754,
+        "v1.24 activity transport-slot bind call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F294,
+        "v1.24 activity transport-slot live world-state pointer store",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-lifecycle-order-v124"] = [
+    Breakpoint(
+        0x00355D54,
+        "v1.24 TransitionWorldControllerState (r3=target stage, r4=error, r5=detail)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333694,
+        "v1.24 world-controller completion event-0x11 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003336A8,
+        "v1.24 world-controller current-slice completion notifier call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333714,
+        "v1.24 world-controller initial-slice event-0x12 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333764,
+        "v1.24 world-controller TransitionActivitySliceSet call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D700,
+        "v1.24 successful slice-set instantiation notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x002FCF74,
+        "v1.24 activity-client current-slice callback entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092EDC4,
+        "v1.24 activity transport-slot current-slice dispatcher entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F940,
+        "v1.24 activity transport-slot state-object null gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091FA40,
+        "v1.24 activity transport-slot kind-0x20 generator call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FAC,
+        "v1.24 ValidateAndInstallActivityClientBubbleState call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FB0,
+        "v1.24 ValidateAndInstallActivityClientBubbleState returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335528,
+        "v1.24 per-role activity-client teardown refresh call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00338068,
+        "v1.24 all-role activity-client reset refresh call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E490,
+        "v1.24 activity transport-slot refresh entry (LR identifies caller)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E4A8,
+        "v1.24 activity transport-slot role selector returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E5F4,
+        "v1.24 activity transport-slot clear call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E754,
+        "v1.24 activity transport-slot bind call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F294,
+        "v1.24 activity transport-slot live world-state pointer store",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-response-lifecycle-v124"] = [
+    # Arm this focused preset only after the activity card is visible.  The
+    # selected-account dispatch and main-resource apply points then preserve a
+    # useful global ordering with the world-controller/slice lifecycle without
+    # filling the trace ring with character-load resources.
+    Breakpoint(
+        0x005B4210,
+        "v1.24 nonzero BAP 0x7b child apply call (r6=child header, r7=body)",
+        dump_bap7b_child_apply,
+    ),
+    Breakpoint(
+        0x0048E998,
+        "v1.24 selected-account response dispatch (r5=kind, r6=body, r7=length)",
+        dump_selected_kind_dispatch,
+    ),
+    Breakpoint(
+        0x00355D54,
+        "v1.24 TransitionWorldControllerState (r3=target stage, r4=error, r5=detail)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333694,
+        "v1.24 world-controller completion event-0x11 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003336A8,
+        "v1.24 world-controller current-slice completion notifier call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333714,
+        "v1.24 world-controller initial-slice event-0x12 marker",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00333764,
+        "v1.24 world-controller TransitionActivitySliceSet call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0014D700,
+        "v1.24 successful slice-set instantiation notification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x002FCF74,
+        "v1.24 activity-client current-slice callback entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092EDC4,
+        "v1.24 activity transport-slot current-slice dispatcher entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F940,
+        "v1.24 activity transport-slot state-object null gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091FA40,
+        "v1.24 activity transport-slot kind-0x20 generator call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FAC,
+        "v1.24 ValidateAndInstallActivityClientBubbleState call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335FB0,
+        "v1.24 ValidateAndInstallActivityClientBubbleState returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E490,
+        "v1.24 activity transport-slot refresh entry (LR identifies caller)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E4A8,
+        "v1.24 activity transport-slot role selector returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0092E754,
+        "v1.24 activity transport-slot bind call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0091F294,
+        "v1.24 activity transport-slot live world-state pointer store",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0033545C,
+        "v1.24 per-role activity-client reset entry (LR identifies targeted/global caller)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003355E8,
+        "v1.24 targeted per-role activity-client reset wrapper entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335614,
+        "v1.24 targeted per-role activity-client reset call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003386B0,
+        "v1.24 all-role activity-client reset loop entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00338788,
+        "v1.24 all-role activity-client per-role reset call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335528,
+        "v1.24 per-role activity-client reset transport-refresh call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x003352EC,
+        "v1.24 state-apply failure activity-client reset-event call",
+        dump_activity_client_reset_event,
+    ),
+    Breakpoint(
+        0x00335784,
+        "v1.24 state-apply sibling failure activity-client reset-event call",
+        dump_activity_client_reset_event,
+    ),
+    Breakpoint(
+        0x0033AD1C,
+        "v1.24 state-7 timer-expiry activity-client reset-event call",
+        dump_activity_client_reset_event,
+    ),
+    Breakpoint(
+        0x0092C4D4,
+        "v1.24 local activity-client reset event-0x1f producer",
+        dump_activity_client_reset_event,
+    ),
+    Breakpoint(
+        0x0092C8E4,
+        "v1.24 local activity-client reset event-0x1f consumer",
+        dump_activity_client_reset_event,
+    ),
+]
+
+
+PROBES["activity-slice-lifecycle-minimal-v124"] = [
+    # Register-only discriminator derived from the phase-matched run-281
+    # native Mars and run-282 Deltas-primary A/B.  Arm only after the activity
+    # card is visible.  It starts at successful change-world completion and
+    # follows initial-slice publication through transport notification while
+    # retaining the targeted reset path as the negative outcome.
+    Breakpoint(0x00333E18, "v1.24 change-world final success gate", dump_generic_regs),
+    Breakpoint(0x00333714, "v1.24 world-controller initial-slice event-0x12 marker", dump_generic_regs),
+    Breakpoint(0x00333764, "v1.24 world-controller TransitionActivitySliceSet call", dump_generic_regs),
+    Breakpoint(0x0014D700, "v1.24 successful slice-set instantiation notification", dump_generic_regs),
+    Breakpoint(0x00333694, "v1.24 world-controller completion event-0x11 marker", dump_generic_regs),
+    Breakpoint(0x003336A8, "v1.24 world-controller current-slice completion notifier call", dump_generic_regs),
+    Breakpoint(0x002FCF74, "v1.24 activity-client current-slice callback entry", dump_generic_regs),
+    Breakpoint(0x0092EDC4, "v1.24 activity transport-slot current-slice dispatcher entry", dump_generic_regs),
+    Breakpoint(0x0091F940, "v1.24 activity transport-slot state-object null gate", dump_generic_regs),
+    Breakpoint(0x0091FA40, "v1.24 activity transport-slot kind-0x20 generator call", dump_generic_regs),
+    Breakpoint(0x0033545C, "v1.24 per-role activity-client reset entry", dump_generic_regs),
+    Breakpoint(0x003355E8, "v1.24 targeted per-role activity-client reset wrapper entry", dump_generic_regs),
+    Breakpoint(0x00335614, "v1.24 targeted per-role activity-client reset call", dump_generic_regs),
+    Breakpoint(0x00335528, "v1.24 per-role activity-client reset transport-refresh call", dump_generic_regs),
+    Breakpoint(0x003352EC, "v1.24 state-apply failure activity-client reset-event call", dump_generic_regs),
+    Breakpoint(0x00335784, "v1.24 sibling state-apply failure reset-event call", dump_generic_regs),
+    Breakpoint(0x0033AD1C, "v1.24 state-7 timer-expiry activity-client reset-event call", dump_generic_regs),
+    Breakpoint(0x0092C4D4, "v1.24 local activity-client reset event-0x1f producer", dump_generic_regs),
+    Breakpoint(0x0092C8E4, "v1.24 local activity-client reset event-0x1f consumer", dump_generic_regs),
+]
+
+
+PROBES["activity-slice-boundary-narrow-v124"] = [
+    # Low-overhead, phase-validated discriminator for the first boundary after
+    # successful world commit.  The first two PCs are sentinels already proven
+    # to fire in run 345.  Keep this preset small: the 19-point lifecycle trace
+    # in runs 346/347 returned zero hits even though activity TCP opened and is
+    # therefore treated as an instrumentation failure, not a protocol result.
+    Breakpoint(0x00336044, "v1.24 world-controller commit returned sentinel", dump_generic_regs),
+    Breakpoint(0x00333E18, "v1.24 change-world final success sentinel", dump_generic_regs),
+    Breakpoint(0x00333714, "v1.24 world-controller initial-slice event-0x12 marker", dump_generic_regs),
+    Breakpoint(0x00333764, "v1.24 world-controller TransitionActivitySliceSet call", dump_generic_regs),
+    Breakpoint(0x0014D700, "v1.24 successful slice-set instantiation notification", dump_generic_regs),
+    Breakpoint(0x003336A8, "v1.24 world-controller current-slice completion notifier call", dump_generic_regs),
+    Breakpoint(0x002FCF74, "v1.24 activity-client current-slice callback entry", dump_generic_regs),
+    Breakpoint(0x00335784, "v1.24 sibling state-apply failure reset-event call", dump_generic_regs),
+]
+
+
+PROBES["activity-current-slice-publish-v124"] = [
+    # Phase-matched follow-up to run 281 (native Mars callback for slice 0x91)
+    # and run 355 (Plains/Oasis notifier for slice 0x48, but no callback).
+    # Pre-arm before boot: an all-stop breakpoint in this transition crashes
+    # active SPURS/SPU workers, and late-added tracepoints have missed proven
+    # positive sentinels.  This separates an invalid/unregistered publisher
+    # slot from failure inside the global activity-client interface dispatch.
+    Breakpoint(0x00333764, "v1.24 world-controller TransitionActivitySliceSet call", dump_generic_regs),
+    Breakpoint(0x0014D700, "v1.24 successful slice-set instantiation notification", dump_generic_regs),
+    Breakpoint(0x00333694, "v1.24 world-controller completion event-0x11 marker", dump_generic_regs),
+    Breakpoint(0x003336A8, "v1.24 world-controller current-slice completion notifier call", dump_generic_regs),
+    Breakpoint(0x0014C324, "v1.24 current-slice notifier wrapper entry", dump_generic_regs),
+    Breakpoint(0x0014C348, "v1.24 current-slice publisher call site", dump_generic_regs),
+    Breakpoint(0x0014C008, "v1.24 current-slice publisher entry", dump_generic_regs),
+    Breakpoint(0x0014C024, "v1.24 current-slice publisher backing-slot load", dump_generic_regs),
+    Breakpoint(0x0014C02C, "v1.24 current-slice publisher unregistered-slot branch", dump_generic_regs),
+    Breakpoint(0x0014C05C, "v1.24 current-slice publisher interface-dispatch path", dump_generic_regs),
+    Breakpoint(0x0012F5CC, "v1.24 global activity-client current-slice interface wrapper", dump_generic_regs),
+    Breakpoint(0x0012F5F8, "v1.24 global activity-client current-slice direct bctrl", dump_generic_regs),
+    Breakpoint(0x0012F5FC, "v1.24 global activity-client current-slice direct bctrl returned", dump_generic_regs),
+    Breakpoint(0x002FCF74, "v1.24 activity-client current-slice callback entry", dump_generic_regs),
+    Breakpoint(0x0014C318, "v1.24 current-slice publisher cleanup/exit", dump_generic_regs),
+    Breakpoint(0x0033AD1C, "v1.24 state-7 timer-expiry activity-client reset-event call", dump_generic_regs),
+]
+
+
+PROBES["activity-current-slice-slot-lifecycle-v124"] = [
+    # Phase-matched follow-up to native run 356 and Plains/Oasis run 360.
+    # InstantiateActivitySliceSet explicitly stores the requested ordinal at
+    # backing +0x110c before notifying the activity client.  Native retains
+    # 0x91 through event 0x11; Oasis reaches the successful-instantiation site
+    # for 0x48 but its event-0x11 deinstantiation observes -1.  Capture the
+    # write, notification return, event, and eventual clear without stopping
+    # active SPURS workers.
+    Breakpoint(0x0014D4B8, "v1.24 current-slice ordinal store instruction", dump_generic_regs),
+    Breakpoint(0x0014D4BC, "v1.24 current-slice ordinal stored", dump_generic_regs),
+    Breakpoint(0x0014D700, "v1.24 successful slice-set client notification call", dump_generic_regs),
+    Breakpoint(0x0012F60C, "v1.24 slice-set-instantiated activity-client wrapper", dump_generic_regs),
+    Breakpoint(0x0012F634, "v1.24 slice-set-instantiated activity-client direct bctrl", dump_generic_regs),
+    Breakpoint(0x0012F638, "v1.24 slice-set-instantiated activity-client bctrl returned", dump_generic_regs),
+    Breakpoint(0x0014D704, "v1.24 slice-set-instantiated notification returned", dump_generic_regs),
+    Breakpoint(0x0014D72C, "v1.24 InstantiateActivitySliceSet return value", dump_generic_regs),
+    Breakpoint(0x0014D82C, "v1.24 TransitionActivitySliceSet instantiate returned", dump_generic_regs),
+    Breakpoint(0x00333694, "v1.24 world-controller completion event-0x11 marker", dump_generic_regs),
+    Breakpoint(0x003336A8, "v1.24 event-0x11 current-slice deinstantiation call", dump_generic_regs),
+    Breakpoint(0x0014C024, "v1.24 current-slice deinstantiation slot load", dump_generic_regs),
+    Breakpoint(0x0014C05C, "v1.24 valid current-slice callback path", dump_generic_regs),
+    Breakpoint(0x0014C2A8, "v1.24 current-slice slot clear preparation", dump_generic_regs),
+    Breakpoint(0x0014C2AC, "v1.24 current-slice slot clear call", dump_generic_regs),
+    Breakpoint(0x0014C2B0, "v1.24 current-slice slot clear returned", dump_generic_regs),
+    Breakpoint(0x0033AD1C, "v1.24 state-7 timer-expiry activity-client reset-event call", dump_generic_regs),
+]
+
+
+PROBES["activity-transport-accessor-gate-v124"] = [
+    # Phase-matched follow-up to runs 356/357.  Both reached the direct
+    # activity-client callback, but the Plains/Oasis callback did not enter
+    # the transport dispatcher.  FUN_0091cf04 returns the transport singleton
+    # only when the global initialized byte, singleton pointer, and singleton
+    # state word are all nonzero.  Pre-arm before boot and subtract a baseline;
+    # these accessors also run during normal login/orbit setup.
+    Breakpoint(0x003336A8, "v1.24 world-controller current-slice completion notifier call", dump_generic_regs),
+    Breakpoint(0x002FCF74, "v1.24 activity-client current-slice callback entry", dump_generic_regs),
+    Breakpoint(0x002FCF90, "v1.24 activity-client calls activity-transport accessor", dump_generic_regs),
+    Breakpoint(0x0091CF04, "v1.24 activity-transport accessor entry", dump_generic_regs),
+    Breakpoint(0x0091CF1C, "v1.24 activity-transport initialized-byte load", dump_generic_regs),
+    Breakpoint(0x0091CF20, "v1.24 activity-transport initialized-byte compare", dump_generic_regs),
+    Breakpoint(0x0091CF28, "v1.24 activity-transport singleton getter call", dump_generic_regs),
+    Breakpoint(0x0091CF2C, "v1.24 activity-transport singleton getter returned", dump_generic_regs),
+    Breakpoint(0x0091CF34, "v1.24 activity-transport singleton state-word load", dump_generic_regs),
+    Breakpoint(0x0091CF3C, "v1.24 activity-transport singleton state-word compare", dump_generic_regs),
+    Breakpoint(0x0091CF40, "v1.24 activity-transport accessor accepts singleton", dump_generic_regs),
+    Breakpoint(0x0091CF44, "v1.24 activity-transport accessor return", dump_generic_regs),
+    Breakpoint(0x002FCFC0, "v1.24 activity-client transport-pointer null compare", dump_generic_regs),
+    Breakpoint(0x002FCFC4, "v1.24 activity-client transport-pointer null branch", dump_generic_regs),
+    Breakpoint(0x002FCFD4, "v1.24 activity-client current-slice transport call", dump_generic_regs),
+    Breakpoint(0x0092EDC4, "v1.24 activity transport-slot current-slice dispatcher entry", dump_generic_regs),
+    Breakpoint(0x0091F940, "v1.24 activity transport-slot state-object null gate", dump_generic_regs),
+    Breakpoint(0x0091FA40, "v1.24 activity transport-slot kind-0x20 generator call", dump_generic_regs),
+    Breakpoint(0x0033AD1C, "v1.24 state-7 timer-expiry activity-client reset-event call", dump_generic_regs),
+]
+
+
+PROBES["activity-stage32-to-initial-slice-v124"] = [
+    # Passive, register-only discriminator for the stage-32 -> stage-33
+    # boundary.  Pre-arm these PCs through RPCS3_D1_TRACE before boot; adding
+    # them after launch misses the persistent scheduler callbacks, while an
+    # all-stop breakpoint in this phase crashes active SPURS/SPU workers.
+    # FUN_00371844 requests stage 0x21 unless FUN_0033e4a8 returns zero and
+    # FUN_0033d4f8 returns nonzero, in which case it takes the alternate
+    # FUN_0033d950/FUN_00534d0c path and skips stage 33.
+    Breakpoint(0x00336044, "v1.24 world-controller commit returned sentinel", dump_generic_regs),
+    Breakpoint(0x00333E18, "v1.24 change-world final success sentinel", dump_generic_regs),
+    Breakpoint(0x00371844, "v1.24 stage-32 completion handler entry", dump_generic_regs),
+    Breakpoint(0x00371858, "v1.24 stage-32 first readiness predicate returned", dump_generic_regs),
+    Breakpoint(0x00371864, "v1.24 stage-32 alternate predicate returned", dump_generic_regs),
+    Breakpoint(0x0037186C, "v1.24 stage-32 alternate cleanup path", dump_generic_regs),
+    Breakpoint(0x00371870, "v1.24 stage-32 alternate completion path", dump_generic_regs),
+    Breakpoint(0x00371878, "v1.24 stage-32 selects initial-slice stage 0x21", dump_generic_regs),
+    Breakpoint(0x0037187C, "v1.24 stage-32 requests initial-slice stage 0x21", dump_generic_regs),
+    Breakpoint(0x00355D54, "v1.24 world-controller stage transition entry", dump_generic_regs),
+    Breakpoint(0x00333714, "v1.24 initial-slice handler event-0x12 marker", dump_generic_regs),
+    Breakpoint(0x00335784, "v1.24 sibling state-apply failure reset-event call", dump_generic_regs),
+]
+
+
+PROBES["activity-world-bit32-watchdog-v124"] = [
+    Breakpoint(
+        0x00535EE4,
+        "v1.24 global world-controller error latch writer (r4=error; LR identifies source)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F50C,
+        "v1.24 world-controller state-bit-32 handler entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F534,
+        "v1.24 state-bit-32 activity state selector returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F57C,
+        "v1.24 state-bit-32 primary readiness gate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F5A4,
+        "v1.24 state-bit-32 primary asynchronous predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F5D0,
+        "v1.24 state-bit-32 primary timeout raw-error 0x4c site",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F5F0,
+        "v1.24 state-bit-32 alternate state-object predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F618,
+        "v1.24 state-bit-32 alternate equality predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F644,
+        "v1.24 state-bit-32 alternate timeout raw-error 0x4b site",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F650,
+        "v1.24 state-bit-32 common readiness classification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F660,
+        "v1.24 state-bit-32 secondary readiness gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F668,
+        "v1.24 state-bit-32 secondary readiness predicate returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F6A0,
+        "v1.24 state-bit-32 secondary mapped raw-error store",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F6A8,
+        "v1.24 state-bit-32 final readiness classification",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F6EC,
+        "v1.24 state-bit-32 latched-error query call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F6F0,
+        "v1.24 state-bit-32 progress/error-state updater returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035F700,
+        "v1.24 state-bit-32 final raw-error fallback gate",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035E2CC,
+        "v1.24 aggregate world-controller error selector entry",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035E548,
+        "v1.24 aggregate world-controller error selector result",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035FA50,
+        "v1.24 aggregate error selector returned (stack has raw and aggregate errors)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0035FA7C,
+        "v1.24 terminal world-controller transition call",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00355D54,
+        "v1.24 TransitionWorldControllerState (r3=target stage, r4=error, r5=detail)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00335528,
+        "v1.24 per-role activity-client teardown refresh call",
+        dump_generic_regs,
+    ),
+]
+
+
+PROBES["activity-membership-readiness-v124"] = [
+    # Historical gate for this preset: compare a native Mars local-authority
+    # load with the Deltas-primary/Mars-connection hybrid under otherwise
+    # identical v2 prep, projection, and launch timing.  It tests whether the
+    # membership-derived activity-client field at +0x12c becomes usable before
+    # the role-0 state-6 watchdog expires.
+    Breakpoint(
+        0x0027149C,
+        "v1.24 replicated membership materialization entry",
+        dump_activity_membership_readiness,
+    ),
+    Breakpoint(
+        0x002715DC,
+        "v1.24 target membership group lookup returned",
+        dump_activity_membership_readiness,
+    ),
+    Breakpoint(
+        0x00271608,
+        "v1.24 membership-derived activity-client readiness store",
+        dump_activity_membership_readiness,
+    ),
+    Breakpoint(
+        0x0033AB1C,
+        "v1.24 role-0 readiness transition to state 35",
+        dump_activity_membership_readiness,
+    ),
+    Breakpoint(
+        0x0033AB5C,
+        "v1.24 role-0 readiness watchdog transition to state 36",
+        dump_activity_membership_readiness,
+    ),
+    Breakpoint(
+        0x0035F5A4,
+        "v1.24 bit-32 state-to-error mapping returned",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x00535EE4,
+        "v1.24 global world-controller error latch writer",
+        dump_generic_regs,
+    ),
+]
+
+
 PROBES["patrol-plains-load-v124"] = [
+    Breakpoint(
+        0x00355D54,
+        "v1.24 TransitionWorldControllerState (r3=target stage, r4=error, r5=detail)",
+        dump_generic_regs,
+    ),
     Breakpoint(
         0x002096A4,
         "v1.24 activity-manager resource request entry (RPCS3 identity override hook)",
@@ -11981,6 +13486,16 @@ PROBES["patrol-plains-load-v124"] = [
     Breakpoint(
         0x0036EAF4,
         "v1.24 common activity descriptor join (r31+0x600 is the activity identity)",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0036EBB0,
+        "v1.24 activity transition failed because no active activity was installed",
+        dump_generic_regs,
+    ),
+    Breakpoint(
+        0x0036EBF0,
+        "v1.24 activity transition failed because active/requested descriptors differ",
         dump_generic_regs,
     ),
     Breakpoint(
@@ -11998,6 +13513,16 @@ PROBES["patrol-plains-load-v124"] = [
         "v1.24 TransitionActivitySliceSet entry (RPCS3 slice-index override hook)",
         dump_generic_regs,
     ),
+    Breakpoint(
+        0x0014D82C,
+        "v1.24 InstantiateActivitySliceSet returned (r3=success)",
+        dump_generic_regs,
+    ),
+    Breakpoint(0x001D871C, "v1.24 bubble state index valid but local state invalid", dump_generic_regs),
+    Breakpoint(0x001D882C, "v1.24 bubble state index greater than one", dump_generic_regs),
+    Breakpoint(0x001D8850, "v1.24 host/local bubble state mismatch", dump_generic_regs),
+    Breakpoint(0x001D8978, "v1.24 invalid host activity state", dump_generic_regs),
+    Breakpoint(0x001D8998, "v1.24 host/local bubble count mismatch", dump_generic_regs),
 ]
 
 
@@ -12386,6 +13911,47 @@ _ROUTE_SOURCE_PROVENANCE_FEED_PCS = _ROUTE_GATE_OWNER_CORRELATION_FEED_PCS
 
 
 DEFAULT_TRACE_MEMORY_RULES: dict[str, tuple[TraceMemoryRule, ...]] = {
+    "activity-response-lifecycle-v124": (
+        TraceMemoryRule(0x005B4210, 6, 0x0, 0x20),
+        TraceMemoryRule(0x0048E998, 6, 0x0, 0x20),
+        TraceMemoryRule(0x003352EC, 31, 0x4E0, 0x80),
+        TraceMemoryRule(0x00335784, 27, 0x4E0, 0x80),
+        TraceMemoryRule(0x0033AD1C, 31, 0x0, 0x80),
+    ),
+    "activity-world-bit32-watchdog-v124": (
+        TraceMemoryRule(0x00535EE4, 3, 0x0, 0x50),
+        # The bit handler receives its raw-error output pointer in r25.  Record
+        # it around both 15-second timeout branches and the common classifier.
+        TraceMemoryRule(0x0035F5A4, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F5D0, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F618, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F644, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F650, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F6EC, 3, 0x0, 0x50),
+        TraceMemoryRule(0x0035F6EC, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F6F0, 25, 0x0, 0x4),
+        TraceMemoryRule(0x0035F700, 25, 0x0, 0x4),
+        # In the scanner caller, stack+0x70 contains the raw handler error,
+        # stack+0x74 the aggregate override, and stack+0x78 detail bytes.
+        TraceMemoryRule(0x0035FA50, 1, 0x70, 0x10),
+        TraceMemoryRule(0x0035FA7C, 1, 0x70, 0x10),
+    ),
+    "activity-membership-readiness-v124": (
+        TraceMemoryRule(0x0027149C, 3, 0x120, 0x30),
+        TraceMemoryRule(0x0027149C, 3, 0xE00, 0x30),
+        TraceMemoryRule(0x002715DC, 30, 0x120, 0x30),
+        TraceMemoryRule(0x002715DC, 31, 0x0, 0x30),
+        TraceMemoryRule(0x002715DC, 31, 0x240, 0x30),
+        TraceMemoryRule(0x002715DC, 31, 0x5028, 0x10),
+        TraceMemoryRule(0x00271608, 30, 0x120, 0x30),
+        TraceMemoryRule(0x00271608, 31, 0x0, 0x30),
+        TraceMemoryRule(0x00271608, 31, 0x240, 0x30),
+        TraceMemoryRule(0x00271608, 31, 0x5028, 0x10),
+        TraceMemoryRule(0x0033AB1C, 31, 0x120, 0x30),
+        TraceMemoryRule(0x0033AB1C, 28, 0x4E0, 0x80),
+        TraceMemoryRule(0x0033AB5C, 31, 0x120, 0x30),
+        TraceMemoryRule(0x0033AB5C, 28, 0x4E0, 0x80),
+    ),
     "bddtls-session-call-v124": (
         TraceMemoryRule(0x00A63F50, 1, 0x70, 0x30),
     ),
@@ -15482,6 +17048,486 @@ DEFAULT_TRACE_MEMORY_ABS_RULES["activity-terminal-branch-v124"] = (
 )
 DEFAULT_TRACE_DUMP_FILTER_PCS["activity-terminal-branch-v124"] = _ACTIVITY_TERMINAL_BRANCH_V124_PCS
 DEFAULT_TRACE_DUMP_LIMITS["activity-terminal-branch-v124"] = 32
+_ACTIVITY_STATE6_READINESS_V124_PCS = tuple(bp.addr for bp in PROBES["activity-state6-readiness-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-state6-readiness-v124"] = (
+    *(
+        TraceMemoryRule(pc, 27, 0x4D0, 0xA0)
+        for pc in (
+            0x00335704,
+            0x00335710,
+            0x00335718,
+            0x00335724,
+            0x00335728,
+            0x00335730,
+            0x00335738,
+            0x0033575C,
+            0x00335764,
+        )
+    ),
+    *(
+        TraceMemoryRule(pc, 31, 0x120, 0x20)
+        for pc in (
+            0x00335710,
+            0x00335718,
+            0x00335724,
+            0x00335728,
+            0x00335730,
+            0x00335738,
+        )
+    ),
+    *(TraceMemoryRule(pc, 28, 0x4D0, 0xA0) for pc in (0x0033AB34, 0x0033AB3C, 0x0033AB54, 0x0033AB60)),
+    *(TraceMemoryRule(pc, 31, 0x120, 0x20) for pc in (0x0033AB34, 0x0033AB3C)),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-state6-readiness-v124"] = ()
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-state6-readiness-v124"] = _ACTIVITY_STATE6_READINESS_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-state6-readiness-v124"] = 64
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-state6-readiness-minimal-v124"] = (
+    0x00335704,
+    0x0033570C,
+    0x00335710,
+    0x00335718,
+    0x00335724,
+    0x00335728,
+    0x00335730,
+    0x00335738,
+    0x0033575C,
+    0x00335764,
+    0x0033578C,
+    0x0033AB54,
+    0x0033AB60,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-state6-readiness-minimal-v124"] = 16
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-slice-lifecycle-minimal-v124"] = (
+    0x00333E18,
+    0x00333714,
+    0x00333764,
+    0x0014D700,
+    0x00333694,
+    0x003336A8,
+    0x002FCF74,
+    0x0092EDC4,
+    0x0091F940,
+    0x0091FA40,
+    0x0033545C,
+    0x003355E8,
+    0x00335614,
+    0x00335528,
+    0x003352EC,
+    0x00335784,
+    0x0033AD1C,
+    0x0092C4D4,
+    0x0092C8E4,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-slice-lifecycle-minimal-v124"] = 16
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-slice-boundary-narrow-v124"] = (
+    0x00336044,
+    0x00333E18,
+    0x00333714,
+    0x00333764,
+    0x0014D700,
+    0x003336A8,
+    0x002FCF74,
+    0x00335784,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-slice-boundary-narrow-v124"] = 12
+DEFAULT_TRACE_MEMORY_RULES["activity-current-slice-publish-v124"] = (
+    # r29 is the publisher backing object after 0x14c020.  Its +0x110c word
+    # is the current client-local slice ordinal and -1 is the early-exit case.
+    TraceMemoryRule(0x0014C024, 29, 0x1100, 0x20),
+    TraceMemoryRule(0x0014C02C, 29, 0x1100, 0x20),
+    TraceMemoryRule(0x0014C05C, 29, 0x1100, 0x20),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-current-slice-publish-v124"] = (
+    # Global activity-client interface pointer.  Its vtable +0x1d8 is the
+    # descriptor used by the wrapper's direct bctrl.
+    TraceMemoryAbsRule(0x0012F5CC, 0x01897C44, 0x10),
+    TraceMemoryAbsRule(0x0012F5F8, 0x01897C44, 0x10),
+    TraceMemoryAbsRule(0x0012F5FC, 0x01897C44, 0x10),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-current-slice-publish-v124"] = tuple(
+    bp.addr for bp in PROBES["activity-current-slice-publish-v124"]
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-current-slice-publish-v124"] = 12
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-current-slice-slot-lifecycle-v124"] = tuple(
+    # The activity backing object is a stable static allocation in the
+    # v1.24 runs being compared.  +0x110c is 0x60156d8c.
+    TraceMemoryAbsRule(bp.addr, 0x60156D80, 0x20)
+    for bp in PROBES["activity-current-slice-slot-lifecycle-v124"]
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-current-slice-slot-lifecycle-v124"] = tuple(
+    bp.addr for bp in PROBES["activity-current-slice-slot-lifecycle-v124"]
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-current-slice-slot-lifecycle-v124"] = 16
+DEFAULT_TRACE_MEMORY_RULES["activity-transport-accessor-gate-v124"] = (
+    # Capture the singleton returned by FUN_00896c54 at the two downstream
+    # gates and the callback's saved transport pointer after the accessor.
+    TraceMemoryRule(0x0091CF2C, 3, 0x00, 0x10),
+    TraceMemoryRule(0x0091CF34, 3, 0x00, 0x10),
+    TraceMemoryRule(0x002FCFC0, 28, 0x00, 0x10),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-transport-accessor-gate-v124"] = tuple(
+    TraceMemoryAbsRule(pc, 0x01BACD20, 0x20)
+    for pc in (
+        0x002FCF90,
+        0x0091CF04,
+        0x0091CF1C,
+        0x0091CF20,
+        0x0091CF28,
+        0x0091CF2C,
+        0x0091CF34,
+        0x0091CF3C,
+        0x0091CF40,
+        0x0091CF44,
+        0x002FCFC0,
+    )
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-transport-accessor-gate-v124"] = tuple(
+    bp.addr for bp in PROBES["activity-transport-accessor-gate-v124"]
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-transport-accessor-gate-v124"] = 12
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-stage32-to-initial-slice-v124"] = (
+    0x00336044,
+    0x00333E18,
+    0x00371844,
+    0x00371858,
+    0x00371864,
+    0x0037186C,
+    0x00371870,
+    0x00371878,
+    0x0037187C,
+    0x00355D54,
+    0x00333714,
+    0x00335784,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-stage32-to-initial-slice-v124"] = 16
+_ACTIVITY_WORLD_TRANSITION_STAGE_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-world-transition-stage-v124"]
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-world-transition-stage-v124"] = (
+    TraceMemoryRule(0x0036E934, 3, 0x5F0, 0x90),
+    *(
+        TraceMemoryRule(pc, 31, 0x5F0, 0x90)
+        for pc in (
+            0x0036EA7C,
+            0x0036EB60,
+            0x0036EB68,
+            0x0036EB98,
+            0x0036EBC0,
+            0x0036EBD8,
+            0x0036EBF8,
+            0x0036EC18,
+            0x0036EC20,
+        )
+    ),
+    TraceMemoryRule(0x0036EBC0, 3, 0, 0x40),
+    TraceMemoryRule(0x003336DC, 3, 0, 0x20),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-world-transition-stage-v124"] = ()
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-world-transition-stage-v124"] = (
+    _ACTIVITY_WORLD_TRANSITION_STAGE_V124_PCS
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-world-transition-stage-v124"] = 64
+DEFAULT_TRACE_MEMORY_RULES["activity-task-submit-order-v124"] = (
+    # r3 is the persistent scheduler base and r5 is the optional task
+    # payload.  The scheduler header covers callback descriptors at +0x80 and
+    # per-slot ready states at +0x11c; the payload distinguishes the slot-2
+    # slice ordinal from the zero-payload slot-1 completion task.
+    TraceMemoryRule(0x001268D4, 3, 0x70, 0xC0),
+    TraceMemoryRule(0x001268D4, 5, 0x00, 0x20),
+    TraceMemoryRule(0x00333658, 3, 0x00, 0x20),
+    TraceMemoryRule(0x003336DC, 3, 0x00, 0x20),
+)
+# Intentionally omit DEFAULT_TRACE_DUMP_FILTER_PCS for this preset.  Its
+# small tracepoint set is designed to fit in the global hit ring, whose order
+# is the evidence under test; per-PC filtered dumps would discard that order.
+_ACTIVITY_RESOURCE_REQUEST_LIFECYCLE_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-resource-request-lifecycle-v124"]
+)
+_ACTIVITY_RESOURCE_RECORD_CAPTURE_RANGES = (
+    (0x000, 0x40),  # primary active byte and package name
+    (0x140, 0x30),  # alternate active byte and package name
+    (0x288, 0x40),  # request flags/handle and requested package name
+    (0x390, 0x4C),  # subordinate handles and completion status bits
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-resource-request-lifecycle-v124"] = (
+    # At entry r4 is the requested 0x100-byte scenario-package name buffer.
+    TraceMemoryRule(0x002096A4, 4, 0, 0x100),
+    # r28 is the resource record after the async request returns.  Capture
+    # only the semantically relevant ranges so the RSP dump remains bounded.
+    *(TraceMemoryRule(0x00209758, 28, offset, size) for offset, size in _ACTIVITY_RESOURCE_RECORD_CAPTURE_RANGES),
+    # The update loop keeps the record in r31.  The status return values are
+    # in r3 at 0x20a0d8 and 0x20a134.
+    *(
+        TraceMemoryRule(pc, 31, offset, size)
+        for pc in (0x0020A074, 0x0020A0D8, 0x0020A134, 0x0020A13C)
+        for offset, size in _ACTIVITY_RESOURCE_RECORD_CAPTURE_RANGES
+    ),
+    # Finalization resolves the record into r30, then resets the subordinate
+    # handle/status arrays at +0x394/+0x3d4/+0x3d8.
+    *(
+        TraceMemoryRule(pc, 30, offset, size)
+        for pc in (0x00209D64, 0x00209ECC)
+        for offset, size in _ACTIVITY_RESOURCE_RECORD_CAPTURE_RANGES
+    ),
+    # r28 is the selected active/alternate 0x148-byte subrecord at the final
+    # installed-resource count decision and possible active-byte clear.
+    *(
+        TraceMemoryRule(pc, 28, offset, size)
+        for pc in (0x00209F18, 0x00209F24, 0x00209F40)
+        for offset, size in ((0, 0x40), (0x100, 0x48))
+    ),
+    TraceMemoryRule(0x0036EB98, 31, 0x5F0, 0x90),
+    TraceMemoryRule(0x0036EBB0, 31, 0x5F0, 0x90),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-resource-request-lifecycle-v124"] = tuple(
+    TraceMemoryAbsRule(pc, 0x01A27690, 8)
+    for pc in _ACTIVITY_RESOURCE_REQUEST_LIFECYCLE_V124_PCS
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-resource-request-lifecycle-v124"] = (
+    0x002096A4,
+    0x00209758,
+    0x00209D64,
+    0x00209F18,
+    0x00209F24,
+    0x0036EB98,
+    0x0036EBB0,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-resource-request-lifecycle-v124"] = 8
+_ACTIVITY_RESOURCE_COMMIT_LIFECYCLE_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-resource-commit-lifecycle-v124"]
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-resource-commit-lifecycle-v124"] = (
+    # Requested package names at the outer change-world loader and the inner
+    # synchronous loader/readiness predicate.
+    TraceMemoryRule(0x00333CE8, 29, 0, 0x40),
+    TraceMemoryRule(0x00333D1C, 29, 0, 0x40),
+    TraceMemoryRule(0x0020A8FC, 4, 0, 0x100),
+    TraceMemoryRule(0x002094AC, 4, 0, 0x100),
+    # The readiness predicate retains the selected primary/alternate record
+    # in r30 at its common return.  +0x110 and +0x13c are its mode-0 required
+    # resource handles.
+    TraceMemoryRule(0x00209584, 30, 0, 0x40),
+    TraceMemoryRule(0x00209584, 30, 0x100, 0x48),
+    # Before the swap, r27 is the requested record, r26 the primary record,
+    # and r30 the alternate record.  Capture both record headers and resource
+    # handles around the pointer comparison.
+    TraceMemoryRule(0x0020AAA4, 27, 0, 0x40),
+    TraceMemoryRule(0x0020AAA4, 27, 0x100, 0x48),
+    *(
+        TraceMemoryRule(pc, reg, offset, size)
+        for pc in (0x0020AB08, 0x0020AB0C)
+        for reg in (26, 30)
+        for offset, size in ((0, 0x40), (0x100, 0x48))
+    ),
+    # After the swap, r26 remains the promoted primary record.  At 0x20abf8
+    # r29 is still the manager and at 0x20ac14 r30 is manager+4.
+    TraceMemoryRule(0x0020AC14, 30, 0, 0x40),
+    TraceMemoryRule(0x0020AC14, 30, 0x100, 0x190),
+    TraceMemoryRule(0x0020AC20, 26, 0, 0x40),
+    TraceMemoryRule(0x0020AC20, 26, 0x100, 0x48),
+    TraceMemoryRule(0x0036EB98, 31, 0x5F0, 0x90),
+    TraceMemoryRule(0x0036EBB0, 31, 0x5F0, 0x90),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-resource-commit-lifecycle-v124"] = tuple(
+    TraceMemoryAbsRule(pc, 0x01A27690, 8)
+    for pc in _ACTIVITY_RESOURCE_COMMIT_LIFECYCLE_V124_PCS
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-resource-commit-lifecycle-v124"] = (
+    0x00333CE8,
+    0x00333D20,
+    0x00333E18,
+    0x00333E68,
+    0x0020A8FC,
+    0x0020AA30,
+    0x0020AAA4,
+    0x0020AB08,
+    0x0020AB0C,
+    0x0020ABF8,
+    0x0020AC14,
+    0x0020AC20,
+    0x0020ADB0,
+    0x0020AE04,
+    0x002094AC,
+    0x00209584,
+    0x0036EB98,
+    0x0036EBB0,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-resource-commit-lifecycle-v124"] = 16
+_ACTIVITY_CHANGE_WORLD_CONTINUATION_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-change-world-continuation-v124"]
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-change-world-continuation-v124"] = (
+    # FUN_001555c4 receives the completion callback in r3 and the optional
+    # world-state inputs in r7-r9.  Keep the captures bounded but large
+    # enough to expose target/root and small-vector differences.
+    TraceMemoryRule(0x001555D4, 3, 0, 0x20),
+    *(
+        TraceMemoryRule(0x001555D4, reg, 0, 0x100)
+        for reg in (7, 8, 9)
+    ),
+    # At the indirect call r3 is the world/system manager object, r8 is the
+    # resolved method entry, and r4-r7 are the effective method arguments.
+    TraceMemoryRule(0x00155654, 3, 0, 0x40),
+    *(
+        TraceMemoryRule(0x00155654, reg, 0, 0x100)
+        for reg in (4, 5, 6, 7)
+    ),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-change-world-continuation-v124"] = (
+    *(
+        TraceMemoryAbsRule(pc, 0x01897DC8, 0x20)
+        for pc in _ACTIVITY_CHANGE_WORLD_CONTINUATION_V124_PCS
+    ),
+    *(
+        TraceMemoryAbsRule(pc, 0x01A27690, 8)
+        for pc in _ACTIVITY_CHANGE_WORLD_CONTINUATION_V124_PCS
+    ),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-change-world-continuation-v124"] = (
+    0x00333D20,
+    0x001555D4,
+    0x0015561C,
+    0x00155654,
+    0x0015565C,
+    0x00155668,
+    0x00155684,
+    0x00333E18,
+    0x00333E68,
+    0x00333F04,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-change-world-continuation-v124"] = 8
+_ACTIVITY_CHECKSUM_VALIDATION_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-checksum-validation-v124"]
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-checksum-validation-v124"] = (
+    # The validator keeps its selected-account/activity context in r28.  The
+    # host activity state is reached through context+0xdf4, while +0x10 picks
+    # the role-specific local checksum entry.
+    TraceMemoryRule(0x00272A78, 3, 0x0, 0x20),
+    TraceMemoryRule(0x00272A78, 3, 0xDF0, 0x20),
+    # After GetActivityClientHostActivityState, r3 points at the decoded
+    # 0x658-byte state.  Native +0x5c is the checksum loaded at 0x272ad8.
+    TraceMemoryRule(0x00272AB4, 3, 0x0, 0x80),
+    TraceMemoryRule(0x00272AD8, 3, 0x0, 0x80),
+    # Immediately before the local load, r4 points at the role-selected
+    # activity table entry and its checksum is at +0x8.
+    TraceMemoryRule(0x00272B18, 4, 0x0, 0x20),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-checksum-validation-v124"] = (
+    0x00335F78,
+    0x00335F8C,
+    0x00335F94,
+    0x00272A78,
+    0x00272AB4,
+    0x00272AD8,
+    0x00272B18,
+    0x00272B1C,
+    0x00272B2C,
+    0x00272B54,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-checksum-validation-v124"] = 8
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-admission-gates-minimal-v124"] = (
+    0x00335F78,
+    0x00335F8C,
+    0x00335F94,
+    0x00335FB0,
+    0x00272B1C,
+    0x00272B2C,
+    0x00272B54,
+    0x001D85DC,
+    0x001D85E0,
+    0x001D8954,
+    0x001D89E8,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-admission-gates-minimal-v124"] = 8
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-change-world-post-admission-minimal-v124"] = (
+    0x00335FC0,
+    0x00335FC8,
+    0x00335FDC,
+    0x00336000,
+    0x00336040,
+    0x00336044,
+    0x0035C190,
+    0x0035C194,
+    0x00155654,
+    0x0015565C,
+    0x00155668,
+    0x00155684,
+    0x00333E18,
+    0x00333E68,
+    0x00333F04,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-change-world-post-admission-minimal-v124"] = 8
+_ACTIVITY_BUBBLE_COUNT_VALIDATION_V124_PCS = tuple(
+    bp.addr for bp in PROBES["activity-bubble-count-validation-v124"]
+)
+DEFAULT_TRACE_MEMORY_RULES["activity-bubble-count-validation-v124"] = (
+    # At the outer call r3 is the activity-client world state, r5 is the
+    # encoded activity handle, and r6 points at the four-byte state header.
+    TraceMemoryRule(0x00335FAC, 3, 0x0, 0x30),
+    TraceMemoryRule(0x00335FAC, 3, 0x630, 0x240),
+    TraceMemoryRule(0x00335FAC, 6, 0x0, 0x20),
+    # The validator retains the activity-client world state in r17 and the
+    # locally resolved resource descriptor in r15.  Descriptor +0x34 is the
+    # expected bubble count used by the exact compare at 0x001d85dc.
+    *(
+        TraceMemoryRule(pc, 17, 0x0, 0x30)
+        for pc in (0x001D85CC, 0x001D85D8, 0x001D85DC, 0x001D8954, 0x001D89E8)
+    ),
+    *(
+        TraceMemoryRule(pc, 17, 0x630, 0x240)
+        for pc in (0x001D85CC, 0x001D85DC, 0x001D8954, 0x001D89E8)
+    ),
+    *(
+        TraceMemoryRule(pc, 15, 0x0, 0x80)
+        for pc in (0x001D85CC, 0x001D85D8, 0x001D85DC, 0x001D8954)
+    ),
+    # Immediately after GetActivityClientHostActivityState, r3 points at the
+    # installed 0x658-byte host state.  Its +0x10 word is the actual count.
+    TraceMemoryRule(0x001D85D4, 3, 0x0, 0x80),
+    TraceMemoryRule(0x001D895C, 3, 0x0, 0x80),
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-bubble-count-validation-v124"] = (
+    0x00335FAC,
+    0x00335FB0,
+    0x001D8468,
+    0x001D85D4,
+    0x001D85D8,
+    0x001D85DC,
+    0x001D85E0,
+    0x001D8954,
+    0x001D895C,
+    0x001D8978,
+    0x001D8998,
+    0x001D89E8,
+)
+DEFAULT_TRACE_DUMP_LIMITS["activity-bubble-count-validation-v124"] = 8
+_ACTIVITY_SLOT_TERMINAL_V124_PCS = tuple(bp.addr for bp in PROBES["activity-slot-terminal-v124"])
+DEFAULT_TRACE_MEMORY_RULES["activity-slot-terminal-v124"] = (
+    # r28 is the activity slot throughout this state-machine branch.  Its
+    # state starts at +0x4e0, the local 36-byte identity at +0x51c, and the
+    # selected activity handle at +0x550.
+    *(TraceMemoryRule(pc, 28, 0x4D0, 0xA0) for pc in _ACTIVITY_SLOT_TERMINAL_V124_PCS),
+    # At the mode dispatch r3 is the selected activity-manager object.
+    TraceMemoryRule(0x0033A934, 3, 0x8460, 0x20),
+    # The conditional mode-4..9 path copies the manager-record identity to
+    # stack +0x70 and retains the source record in r29.
+    TraceMemoryRule(0x0033AA24, 1, 0x70, 0x30),
+    TraceMemoryRule(0x0033AA24, 29, 0x20, 0x40),
+    TraceMemoryRule(0x0033AA34, 1, 0x70, 0x30),
+    # r30 is the selected activity object resolved from slot +0x550.  The
+    # branch accepts it only when flag 0x8 is present in the halfword at
+    # selected +0x128.
+    TraceMemoryRule(0x0033AA24, 30, 0x120, 0x30),
+    TraceMemoryRule(0x0033AA34, 30, 0x120, 0x30),
+    TraceMemoryRule(0x0033AA40, 30, 0x120, 0x30),
+    TraceMemoryRule(0x0033AA50, 30, 0x120, 0x30),
+)
+DEFAULT_TRACE_MEMORY_ABS_RULES["activity-slot-terminal-v124"] = tuple(
+    TraceMemoryAbsRule(pc, 0x01ACC79C, 0x20) for pc in _ACTIVITY_SLOT_TERMINAL_V124_PCS
+)
+DEFAULT_TRACE_DUMP_FILTER_PCS["activity-slot-terminal-v124"] = _ACTIVITY_SLOT_TERMINAL_V124_PCS
+DEFAULT_TRACE_DUMP_LIMITS["activity-slot-terminal-v124"] = 64
 DEFAULT_TRACE_MEMORY_RULES["selected-account-v230"] = (
     TraceMemoryRule(0x005B3CA0, 7, 0, 0x40),
     TraceMemoryRule(0x005B3CB4, 3, 0, 0x40),
@@ -17958,6 +20004,38 @@ DEFAULT_TRACE_MEMORY_PTR_RULES["stage20-0x24-current-installer"] = (
         for pc in _STAGE20_CURRENT_INSTALLER_FOCUSED_INSTALLER_RETURN_PCS
     ),
 )
+DEFAULT_TRACE_MEMORY_PTR_RULES["activity-resource-request-lifecycle-v124"] = (
+    # The activity-resource manager stores its current 0x3dc-byte record at
+    # manager+4.  Capture the pointee before the request, at each update, and
+    # on entry to finalization.
+    TraceMemoryPtrRule(0x002096A4, 3, 4, 0x40),
+    TraceMemoryPtrRule(0x0020A05C, 3, 4, 0x40),
+    TraceMemoryPtrRule(0x00209D44, 3, 4, 0x40),
+)
+DEFAULT_TRACE_MEMORY_PTR_RULES["activity-resource-commit-lifecycle-v124"] = (
+    # r24 is the manager at the outer change-world callsites; r29 is the
+    # manager throughout the inner synchronous loader.  Capture the current
+    # primary header through manager+4 without dumping the full 0x3dc record.
+    TraceMemoryPtrRule(0x00333CAC, 24, 4, 0x40),
+    TraceMemoryPtrRule(0x00333CB0, 24, 4, 0x40),
+    TraceMemoryPtrRule(0x00333D1C, 3, 4, 0x40),
+    TraceMemoryPtrRule(0x00333D20, 24, 4, 0x40),
+    TraceMemoryPtrRule(0x0020A8FC, 3, 4, 0x40),
+    TraceMemoryPtrRule(0x0020AA30, 29, 4, 0x40),
+    TraceMemoryPtrRule(0x0020ABF8, 29, 4, 0x40),
+    TraceMemoryPtrRule(0x0020AE04, 29, 4, 0x40),
+)
+DEFAULT_TRACE_MEMORY_PTR_RULES["activity-change-world-continuation-v124"] = (
+    # The world/system manager object's first word is its vtable pointer.
+    # Slot +0x14 supplies the method entry used by the indirect dispatch.
+    TraceMemoryPtrRule(0x00155654, 3, 0, 0x40),
+)
+DEFAULT_TRACE_MEMORY_PTR_RULES["activity-bubble-count-validation-v124"] = (
+    # Activity-client world state +8 points at the core whose +0x50b0 region
+    # is returned by GetActivityClientHostActivityState.
+    TraceMemoryPtrRule(0x001D85CC, 17, 0x8, 0x80),
+    TraceMemoryPtrRule(0x001D8954, 17, 0x8, 0x80),
+)
 DEFAULT_TRACE_MEMORY_PTR_RULES["stage20-leaf-source-selector-force-active-auto"] = (
     *DEFAULT_TRACE_MEMORY_PTR_RULES["stage20-leaf-source-selector-lifecycle"],
 )
@@ -18707,7 +20785,7 @@ def collect_dynamic_trace_window(
 ) -> int:
     try:
         print(f"Hc0 -> {remote.send('Hc0', timeout=1.0)}")
-        stop = remote.send("c", timeout=timeout)
+        stop = remote.send("vCont;c", timeout=timeout)
         print(f"dynamic trace continue stop before timeout: {stop}")
     except RemoteClosed as exc:
         print(f"remote closed during dynamic trace continue: {exc}", file=sys.stderr)
@@ -20451,6 +22529,15 @@ def main(argv: list[str]) -> int:
         help="After a one-shot software breakpoint hit, remove it and continue from the same PC on the next loop without single-stepping.",
     )
     parser.add_argument(
+        "--emulate-activity-slice-boundary-checkpoints",
+        action="store_true",
+        help=(
+            "At 0x00333e18, select the original cmpwi/beq outcome and advance PC; "
+            "at 0x00333714, emulate li r4,0x12 and advance PC. This avoids the "
+            "unstable RPCS3 RSP single-step path without changing guest semantics."
+        ),
+    )
+    parser.add_argument(
         "--emulate-stage20-append-return-checkpoint",
         action="store_true",
         help="At 0x00738924, emulate ori r30,r31,0 and advance PC to 0x00738928 after a one-shot hit.",
@@ -20750,6 +22837,11 @@ def main(argv: list[str]) -> int:
         help="Use RPCS3 D1 non-stopping tracepoints instead of software breakpoints, then dump hit counts after --wait-timeout.",
     )
     parser.add_argument(
+        "--trace-dump-on-sigusr1",
+        action="store_true",
+        help="In --trace-only mode, treat SIGUSR1 like the trace timeout: interrupt the target and dump collected hits.",
+    )
+    parser.add_argument(
         "--trace-dump-only",
         action="store_true",
         help="Dump already-armed RPCS3 D1 tracepoints without adding, clearing, continuing, or removing them.",
@@ -20788,6 +22880,13 @@ def main(argv: list[str]) -> int:
         type=parse_memtrace_abs,
         default=[],
         help="Trace writes to a fixed memory range as ADDR:LEN[:NAME], e.g. 0x405af210:0x4:bap-state.",
+    )
+    parser.add_argument(
+        "--watch-abs",
+        action="append",
+        type=parse_memtrace_abs,
+        default=[],
+        help="Set a stopping write watchpoint on ADDR:LEN[:NAME], e.g. 0x405af210:0x4:bap-state.",
     )
     parser.add_argument(
         "--memtrace-no-baseline",
@@ -21404,11 +23503,16 @@ def main(argv: list[str]) -> int:
         print(f"connected {args.host}:{args.port}")
         print(f"qSupported -> {remote.send('qSupported')}")
         print(f"? -> {remote.send('?')}")
+        # RPCS3 schedules the attach-time Emu.Pause() onto its main thread.
+        # Without a short grace period, vCont;c can observe the old running
+        # state and return before that delayed pause lands, leaving the game
+        # paused even though the RSP client is waiting for a stop reply.
+        time.sleep(0.5)
         print(f"Hg0 -> {remote.send('Hg0')}")
         print(f"Hc0 -> {remote.send('Hc0')}")
         if args.probe == "continue-only":
             try:
-                stop = remote.send("c", timeout=0.25)
+                stop = remote.send("vCont;c", timeout=0.25)
                 print(f"c -> unexpected stop while continuing: {stop}")
             except socket.timeout:
                 print("c -> target continued; closing RSP socket")
@@ -21545,8 +23649,18 @@ def main(argv: list[str]) -> int:
                 print(f"Qd1TraceClearHits -> {remote.send('Qd1TraceClearHits', timeout=1.0)}")
                 if memtrace_active:
                     print(f"Qd1MemTraceClearHits -> {remote.send('Qd1MemTraceClearHits', timeout=1.0)}")
+            if args.trace_dump_on_sigusr1:
+                if not hasattr(signal, "SIGUSR1"):
+                    print("--trace-dump-on-sigusr1 is unavailable on this platform", file=sys.stderr)
+                    return 2
+
+                def request_trace_dump(_signum: int, _frame: object) -> None:
+                    raise TraceDumpRequested()
+
+                signal.signal(signal.SIGUSR1, request_trace_dump)
+                print(f"trace SIGUSR1 trigger armed for pid {os.getpid()}")
             try:
-                stop = remote.send("c", timeout=args.wait_timeout)
+                stop = remote.send("vCont;c", timeout=args.wait_timeout)
                 print(f"trace continue stop before timeout: {stop}")
             except RemoteClosed as exc:
                 print(f"remote closed during trace continue: {exc}", file=sys.stderr)
@@ -21557,6 +23671,14 @@ def main(argv: list[str]) -> int:
                     trace_remove_at_end = False
                     print("trace timeout left target running; skipping trace dump/removal")
                     return 0 if args.timeout_ok else 3
+                try:
+                    stop = remote.interrupt(timeout=args.socket_timeout)
+                    print(f"trace interrupt stop: {stop}")
+                except Exception as exc:
+                    print(f"trace interrupt failed: {exc}", file=sys.stderr)
+                    return 4
+            except TraceDumpRequested:
+                print("trace dump requested by SIGUSR1")
                 try:
                     stop = remote.interrupt(timeout=args.socket_timeout)
                     print(f"trace interrupt stop: {stop}")
@@ -21625,11 +23747,14 @@ def main(argv: list[str]) -> int:
             watchpoints.extend(new_watchpoints)
             watchpoint_seen.update((watch.addr, watch.size) for watch in new_watchpoints)
             watch_baselines.update(new_baselines)
+        for watch in args.watch_abs:
+            if add_watchpoint(remote, watchpoints, watchpoint_seen, watch):
+                watch_baselines.update(snapshot_watchpoints(remote, watchpoints[-1:]))
 
         for index in range(1, args.max_stops + 1):
             try:
                 print(f"Hc0 -> {remote.send('Hc0', timeout=1.0)}")
-                stop = remote.send("c", timeout=args.wait_timeout)
+                stop = remote.send("vCont;c", timeout=args.wait_timeout)
             except RemoteClosed as exc:
                 print(f"remote closed during continue: {exc}", file=sys.stderr)
                 return 4
@@ -21651,8 +23776,16 @@ def main(argv: list[str]) -> int:
             pc = parse_stop_pc(stop)
             thread_id = parse_stop_thread(stop)
             if pc is None:
-                print("  no PC in stop packet")
-                continue
+                # RPCS3's GDB stub can emit a valid stop reply containing only
+                # the signal/thread fields.  The target is stopped at this
+                # point, so recover NIP from the register packet rather than
+                # consuming a stop and immediately continuing blind.
+                try:
+                    pc = Snapshot(remote).reg(64) & 0xFFFFFFFF
+                    print(f"  no PC in stop packet; register NIP=0x{pc:08x}")
+                except (RemoteClosed, TimeoutError, socket.timeout) as exc:
+                    print(f"  no PC in stop packet and NIP recovery failed: {exc}")
+                    continue
             try:
                 if thread_id:
                     print(f"  Hg{thread_id} -> {remote.send('Hg' + thread_id)}")
@@ -22192,7 +24325,12 @@ def main(argv: list[str]) -> int:
                             inserted.remove(pc)
                             return 2
                     else:
-                        if args.continue_after_hit_remove:
+                        if (
+                            args.emulate_activity_slice_boundary_checkpoints
+                            and emulate_activity_slice_boundary_checkpoint(remote, snapshot, pc)
+                        ):
+                            pass
+                        elif args.continue_after_hit_remove:
                             print("  continue-after-hit-remove requested; next continue will execute restored instruction")
                         elif (
                             args.probe == "activity-world-transition-force-v124"
@@ -22330,7 +24468,7 @@ def main(argv: list[str]) -> int:
         elif args.resume_target_on_exit:
             try:
                 print(f"Hc0 -> {remote.send('Hc0', timeout=1.0)}")
-                resumed = remote.send("c", timeout=0.25)
+                resumed = remote.send("vCont;c", timeout=0.25)
                 print(f"c -> unexpected stop while resuming: {resumed}")
                 print(f"D -> {remote.send('D', timeout=1.0)}")
             except socket.timeout:

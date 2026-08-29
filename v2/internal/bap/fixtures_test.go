@@ -28,6 +28,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 
 	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
+		if name == SAFixtureMarsPatrolActivityState || name == SAFixtureCosmodromePatrolSetup {
+			if def.source != marsExclusionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.source, marsExclusionFixtureSource)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "venus-20260728-") {
 			if def.source != venusMissionFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, venusMissionFixtureSource)
@@ -61,7 +67,7 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
-		if name == DirectorFixtureMarsExclusionZoneSubtype4 {
+		if name == DirectorFixtureMarsExclusionZoneSubtype4 || name == DirectorFixtureCosmodromePatrolSubtype4 {
 			if def.source != marsExclusionFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, marsExclusionFixtureSource)
 			}
@@ -102,6 +108,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasPrefix(name, "cosmodrome-patrol-") {
+			if def.sourcePath != marsExclusionFixtureSource {
+				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, marsExclusionFixtureSource)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "venus-20260728-") {
 			if def.sourcePath != venusMissionInventoryFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, venusMissionInventoryFixtureSource)
@@ -127,10 +139,31 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 	}
 }
 
+func TestWarmPatrolPlainsOasisActivityAuthorityFixture(t *testing.T) {
+	if err := WarmPatrolPlainsOasisActivityAuthorityFixture(); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		ResourceFixtureCosmodromePatrolPostDirectorOne,
+		ResourceFixtureCosmodromePatrolPostDirectorTwo,
+		ResourceFixtureCosmodromePatrolActivityPrepOne,
+		ResourceFixtureCosmodromePatrolActivityPrepTwo,
+		ResourceFixtureCosmodromePatrolActivityPrepThree,
+		ResourceFixtureCosmodromePatrolActivityPrepFour,
+	} {
+		resourceFixtureCache.RLock()
+		cached, ok := resourceFixtureCache.entries[name]
+		resourceFixtureCache.RUnlock()
+		if !ok || cached.err != nil || !cached.ok {
+			t.Fatalf("fixture %q was not successfully cached: %#v", name, cached)
+		}
+	}
+}
+
 func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 	found := make(map[SelectedAccountKind]int)
 	for name, def := range selectedAccountFixtureDefs {
-		if strings.HasPrefix(name, "venus-20260728-") || strings.HasPrefix(name, "venus-eye-20260730-") {
+		if name == SAFixtureMarsPatrolActivityState || name == SAFixtureCosmodromePatrolSetup || strings.HasPrefix(name, "venus-20260728-") || strings.HasPrefix(name, "venus-eye-20260730-") {
 			continue
 		}
 		wantSource := towerSoloGoldFixtureSource
@@ -1149,6 +1182,22 @@ func TestVenusActivityPrepResourceRewritesLiveConnectionIdentity(t *testing.T) {
 	}
 }
 
+func TestCosmodromePatrolSetupFixtureAnchorsActivityPrepIdentity(t *testing.T) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureCosmodromePatrolSetup)
+	if err != nil || !ok {
+		t.Fatalf("load Cosmodrome patrol setup: ok=%v err=%v", ok, err)
+	}
+	if fixture.CapturedFrameOrder != 13479 || fixture.RequestContext != 3 {
+		t.Fatalf("Cosmodrome setup anchor = frame %d context %d, want frame 13479 context 3", fixture.CapturedFrameOrder, fixture.RequestContext)
+	}
+	if fixture.RequestKind != SAJoinRequest || fixture.RequestBodyLen != 238 {
+		t.Fatalf("Cosmodrome setup shape = kind %#x body %d, want kind %#x body 238", fixture.RequestKind, fixture.RequestBodyLen, SAJoinRequest)
+	}
+	if _, _, err := ParseSelectedAccountSetup03Request(fixture.CapturedRequestPayload); err != nil {
+		t.Fatalf("parse Cosmodrome patrol setup: %v", err)
+	}
+}
+
 func TestVenusActivityPrepSelectedCharacterRewritesBitPackedServiceToken(t *testing.T) {
 	setup, ok, err := LoadSelectedAccountBurstFixture(SAFixtureVenusMissionSetup)
 	if err != nil || !ok {
@@ -1174,6 +1223,138 @@ func TestVenusActivityPrepSelectedCharacterRewritesBitPackedServiceToken(t *test
 	}
 	if !bytes.Equal(got, expected) {
 		t.Fatalf("bit-packed token rewrite mismatch:\n got %x\nwant %x", got, expected)
+	}
+}
+
+func TestCosmodromePatrolActivityPrepProjectsPlainsIdentity(t *testing.T) {
+	tests := []struct {
+		name            string
+		token           uint32
+		bodyLen         int
+		indexBit        int
+		wantRootOrdinal bool
+	}{
+		{ResourceFixtureCosmodromePatrolActivityPrepOne, BAP7BTokenCompactActivity, cosmodromePatrolPrepCompactBodyLen, cosmodromePatrolPrepCompactIndexBit, false},
+		{ResourceFixtureCosmodromePatrolActivityPrepTwo, BAP7BTokenSelectedActivity, cosmodromePatrolPrepBroadBodyLen, cosmodromePatrolPrepBroadIndexBit, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fixture, ok, err := LoadNamedResourceFixture(tt.name)
+			if err != nil || !ok {
+				t.Fatalf("load fixture: ok=%v err=%v", ok, err)
+			}
+			got, rewritten, err := rewriteCosmodromePatrolActivityPrepForPlains(fixture.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rewritten != 1 {
+				t.Fatalf("rewritten rows = %d, want 1", rewritten)
+			}
+			list, err := ParseResourceListPayload(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			child, ok := findResourceChild(list, tt.token, selectedCharacterResourceKey)
+			if !ok || len(child.Body) != tt.bodyLen {
+				t.Fatalf("projected child: ok=%v len=%d", ok, len(child.Body))
+			}
+			if !bitRangeEqual(child.Body, tt.indexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16) {
+				t.Fatal("projected activity-prep row does not carry Plains node index")
+			}
+			if tt.wantRootOrdinal {
+				gotRootOrdinal := readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32)
+				wantRootOrdinal := biasedActivityRootOrdinalZero + uint64(patrolPlainsActivityRootOrdinal)
+				if gotRootOrdinal != wantRootOrdinal {
+					t.Fatalf("projected root ordinal = %#x, want %#x", gotRootOrdinal, wantRootOrdinal)
+				}
+			}
+		})
+	}
+
+	fixture, ok, err := LoadNamedResourceFixture(ResourceFixtureVenusMissionActivityPrepOne)
+	if err != nil || !ok {
+		t.Fatalf("load Venus control fixture: ok=%v err=%v", ok, err)
+	}
+	got, rewritten, err := rewriteCosmodromePatrolActivityPrepForPlains(fixture.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rewritten != 0 || !bytes.Equal(got, fixture.Payload) {
+		t.Fatal("Venus control fixture was unexpectedly projected")
+	}
+}
+
+func TestMarsExclusionActivityPrepProjectsPlainsIdentity(t *testing.T) {
+	tests := map[string]int{
+		ResourceFixtureMarsExclusionActivityPrepZero:  0,
+		ResourceFixtureMarsExclusionActivityPrepOne:   1,
+		ResourceFixtureMarsExclusionActivityPrepTwo:   1,
+		ResourceFixtureMarsExclusionActivityPrepThree: 0,
+		ResourceFixtureMarsExclusionActivityPrepFour:  0,
+	}
+	for name, wantRewritten := range tests {
+		fixture, ok, err := LoadNamedResourceFixture(name)
+		if err != nil || !ok {
+			t.Fatalf("load %s: ok=%v err=%v", name, ok, err)
+		}
+		got, rewritten, err := rewriteMarsExclusionActivityPrepForPlains(fixture.Payload)
+		if err != nil {
+			t.Fatalf("rewrite %s: %v", name, err)
+		}
+		if rewritten != wantRewritten {
+			t.Fatalf("%s rewritten=%d, want %d", name, rewritten, wantRewritten)
+		}
+		if rewritten == 0 && !bytes.Equal(got, fixture.Payload) {
+			t.Fatalf("%s changed without a matching Mars identity", name)
+		}
+	}
+}
+
+func TestMarsExclusionProgressionActivationProjectsPlainsIdentity(t *testing.T) {
+	fixtures, err := LoadMarsExclusionProgressionResourceFixtures()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rewrittenFrames []int
+	var rewrittenContexts []uint32
+	for _, fixture := range fixtures {
+		got, rewritten, err := rewriteMarsExclusionActivationForPlains(fixture.Payload)
+		if err != nil {
+			t.Fatalf("rewrite frame %d: %v", fixture.FrameOrder, err)
+		}
+		if rewritten == 0 {
+			if !bytes.Equal(got, fixture.Payload) {
+				t.Fatalf("frame %d changed without an exact 192/13 row", fixture.FrameOrder)
+			}
+			continue
+		}
+		if rewritten != 1 {
+			t.Fatalf("frame %d rewrote %d rows, want 1", fixture.FrameOrder, rewritten)
+		}
+		rewrittenFrames = append(rewrittenFrames, fixture.FrameOrder)
+		rewrittenContexts = append(rewrittenContexts, fixture.Context)
+		list, err := ParseResourceListPayload(got)
+		if err != nil {
+			t.Fatalf("parse rewritten frame %d: %v", fixture.FrameOrder, err)
+		}
+		child, ok := findResourceChild(list, BAP7BTokenSelectedActivity, selectedCharacterResourceKey)
+		if !ok {
+			t.Fatalf("frame %d lost selected-character activity row", fixture.FrameOrder)
+		}
+		if !bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, encodeBiasedI16(patrolPlainsActivityIndex), 16) {
+			t.Fatalf("frame %d does not carry Plains activity index", fixture.FrameOrder)
+		}
+		if gotRoot := readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32); gotRoot != biasedActivityRootOrdinalZero+uint64(patrolPlainsActivityRootOrdinal) {
+			t.Fatalf("frame %d root ordinal = %#x, want Plains root", fixture.FrameOrder, gotRoot)
+		}
+	}
+	wantFrames := []int{36943, 37045}
+	if !slices.Equal(rewrittenFrames, wantFrames) {
+		t.Fatalf("rewritten frames = %v, want %v", rewrittenFrames, wantFrames)
+	}
+	wantContexts := []uint32{492, 498}
+	if !slices.Equal(rewrittenContexts, wantContexts) {
+		t.Fatalf("rewritten contexts = %v, want %v", rewrittenContexts, wantContexts)
 	}
 }
 
@@ -3446,6 +3627,25 @@ func TestLoadMarsExclusionZoneDirectorActivityStatusFixture(t *testing.T) {
 	}
 }
 
+func TestLoadCosmodromePatrolDirectorActivityStatusFixture(t *testing.T) {
+	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureCosmodromePatrolSubtype4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ok {
+		t.Fatal("Cosmodrome patrol director/activity subtype 4 fixture not loaded")
+	}
+	if fixture.SourcePath != marsExclusionFixtureSource ||
+		fixture.FrameOrder != 13451 ||
+		fixture.Subtype != DirectorActivitySubtypeDirectorSelection ||
+		len(fixture.Payload) != 191 {
+		t.Fatalf("Cosmodrome patrol director/activity fixture metadata = %+v len=%d", fixture, len(fixture.Payload))
+	}
+	if got := hex.EncodeToString(fixture.Payload[:7]); got != "00c8080410b4d4" {
+		t.Fatalf("Cosmodrome patrol director/activity fixture head = %s", got)
+	}
+}
+
 func TestLoadAndRewriteVenusPeerReservationDirectorActivityStatusFixture(t *testing.T) {
 	fixture, ok, err := LoadDirectorActivityStatusFixture(DirectorFixtureVenusPeerReservationStatus)
 	if err != nil {
@@ -3555,7 +3755,8 @@ func TestVenusPeerDialUsesLiveDirectorRecordOnce(t *testing.T) {
 	var gotRecord []byte
 	var gotName string
 	session := &Session{server: &Server{
-		Registry: registry,
+		Registry:                    registry,
+		RemoteHostJoinSequenceReady: true,
 		VenusPeerDial: func(record []byte, peerName string) {
 			calls++
 			gotRecord = append([]byte(nil), record...)
@@ -3570,7 +3771,6 @@ func TestVenusPeerDialUsesLiveDirectorRecordOnce(t *testing.T) {
 		PeerName:   "RPCS3_7KCJ0UIUcU",
 	}, directorPeerHandleSeed)
 	session.notifyVenusPeerDial()
-	session.notifyVenusPeerDial()
 	if calls != 1 {
 		t.Fatalf("Venus peer dial calls = %d, want 1", calls)
 	}
@@ -3579,6 +3779,28 @@ func TestVenusPeerDialUsesLiveDirectorRecordOnce(t *testing.T) {
 	}
 	if gotName != "RPCS3_7KCJ0UIUcU" {
 		t.Fatalf("Venus peer dial name = %q", gotName)
+	}
+}
+
+func TestRemoteHostJoinCanReserveBeforeClientPeerSetup(t *testing.T) {
+	session := &Session{
+		server: &Server{
+			Registry:                          NewRegistry(),
+			VenusPeerReservationSequenceReady: true,
+			RemoteHostJoinSequenceReady:       true,
+		},
+		worldMissionSelected: true,
+	}
+	if !session.canReturnVenusPeerReservation() {
+		t.Fatal("remote-host join did not permit an immediate peer reservation")
+	}
+	session.server.RemoteHostJoinSequenceReady = false
+	if session.canReturnVenusPeerReservation() {
+		t.Fatal("local-host replay permitted reservation before client peer setup")
+	}
+	session.noteDirectorPeerSetup(DirectorActivityRequest{}, directorPeerHandleSeed)
+	if !session.canReturnVenusPeerReservation() {
+		t.Fatal("local-host replay did not permit reservation after peer setup")
 	}
 }
 

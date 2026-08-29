@@ -8,11 +8,31 @@ import (
 	"encoding/hex"
 	"io"
 	"net"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestServerLoadCaptureReplayCached(t *testing.T) {
+	path := t.TempDir() + "/capture.jsonl"
+	if err := os.WriteFile(path, []byte("{\"kind\":\"bap_connection\",\"client\":\"client\",\"server\":\"server\"}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	server := &Server{}
+	first, err := server.loadCaptureReplayCached(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := server.loadCaptureReplayCached(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first != second {
+		t.Fatal("capture replay was parsed more than once")
+	}
+}
 
 func TestLoginResponseShape(t *testing.T) {
 	reply := loginResponse()
@@ -164,6 +184,31 @@ func TestCaptureReplayActivityConnectionIndexOverridesCapturedPort(t *testing.T)
 	}
 	if got := session.selectedConnectionIndex(); got != 2 {
 		t.Fatalf("selected connection index = %d, want 2", got)
+	}
+}
+
+func TestCaptureReplayActivityConnectionSequenceUsesAcceptedConnectionOrder(t *testing.T) {
+	replay := loadCaptureReplayForTest(t, `
+{"kind":"bap_connection","client":"192.0.2.10:1111","server":"198.51.100.20:30001"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c83000"}
+{"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c83001"}
+{"kind":"bap_connection","client":"192.0.2.10:3333","server":"198.51.100.22:30001"}
+{"kind":"bap_frame","direction":"server_to_client","frame_kind":2,"id":31,"context":0,"payload_hex":"00c83002"}
+`)
+	server := &Server{
+		ReplayActivityEndpoint:   "127.0.0.1:30001",
+		ReplayActivityConnection: "0,2",
+	}
+	for attempt, want := range []int{0, 2, 2} {
+		session := replay.newSession()
+		port, policy := server.selectCaptureReplayConnectionForLocalPort(session, "127.0.0.1:30001")
+		if port != "30001" || policy != "activity-connection-sequence" {
+			t.Fatalf("attempt %d selection returned port=%q policy=%q", attempt, port, policy)
+		}
+		if got := session.selectedConnectionIndex(); got != want {
+			t.Fatalf("attempt %d selected connection index = %d, want %d", attempt, got, want)
+		}
 	}
 }
 

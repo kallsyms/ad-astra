@@ -72,6 +72,8 @@ const (
 	SAFixtureVenusMissionPostPeerAuth    = "venus-20260728-selected-account-post-peer-auth"
 	SAFixtureVenusEyePrimaryAuthority23  = "venus-eye-20260730-primary-authority-23"
 	SAFixtureVenusEyeWorldAuthority23    = "venus-eye-20260730-world-authority-23"
+	SAFixtureCosmodromePatrolSetup       = "cosmodrome-patrol-20260730-selected-account-setup"
+	SAFixtureMarsPatrolActivityState     = "mars-patrol-20260730-global-activity-state"
 	SAFixtureVenusWorldSetup             = "venus-20260728-world-selected-account-setup"
 	SAFixtureVenusWorldAuthUpdate1       = "venus-20260728-world-authoritative-update-1"
 	SAFixtureVenusWorldInit              = "venus-20260728-world-selected-account-init"
@@ -122,6 +124,7 @@ const (
 	DirectorFixtureTowerSoloSubtype4          = "tower-solo-gold-director-subtype-4-selection"
 	DirectorFixtureMoonDarkBeyondSubtype4     = "moon-dark-beyond-20260616-director-subtype-4-selection"
 	DirectorFixtureMarsExclusionZoneSubtype4  = "mars-exclusion-zone-20260730-director-subtype-4-selection"
+	DirectorFixtureCosmodromePatrolSubtype4   = "cosmodrome-patrol-20260730-director-subtype-4-selection"
 	DirectorFixtureWorldMissionSubtype4       = "venus-20260728-world-mission-director-subtype-4-selection"
 	DirectorFixtureVenusPeerReservationStatus = "venus-20260728-director-peer-reservation-status"
 
@@ -267,34 +270,41 @@ var selectedAccountFixtureDefs = map[string]selectedAccountBurstDef{
 	SAFixtureVenusMissionPostPeerAuth:   {name: SAFixtureVenusMissionPostPeerAuth, source: venusMissionFixtureSource, context: 42, frameOrder: 14107},
 	SAFixtureVenusEyePrimaryAuthority23: {name: SAFixtureVenusEyePrimaryAuthority23, source: venusEyeMissionFixtureSource, context: 120, frameOrder: 31132},
 	SAFixtureVenusEyeWorldAuthority23:   {name: SAFixtureVenusEyeWorldAuthority23, source: venusEyeMissionFixtureSource, context: 89, frameOrder: 31117, responseFrameOrder: 31136},
-	SAFixtureVenusWorldSetup:            {name: SAFixtureVenusWorldSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 13939},
-	SAFixtureVenusWorldAuthUpdate1:      {name: SAFixtureVenusWorldAuthUpdate1, source: venusMissionFixtureSource, context: 5, frameOrder: 13956},
-	SAFixtureVenusWorldInit:             {name: SAFixtureVenusWorldInit, source: venusMissionFixtureSource, context: 10, frameOrder: 13960},
-	SAFixtureVenusWorldMembership2:      {name: SAFixtureVenusWorldMembership2, source: venusMissionFixtureSource, context: 11, frameOrder: 13998},
-	SAFixtureVenusWorldKind06_5:         {name: SAFixtureVenusWorldKind06_5, source: venusMissionFixtureSource, context: 18, frameOrder: 14021},
-	SAFixtureVenusWorldAuthUpdate5:      {name: SAFixtureVenusWorldAuthUpdate5, source: venusMissionFixtureSource, context: 30, frameOrder: 14034},
-	SAFixtureVenusWorldKind06_19:        {name: SAFixtureVenusWorldKind06_19, source: venusMissionFixtureSource, context: 36, frameOrder: 14040},
-	SAFixtureVenusWorldKind06_26:        {name: SAFixtureVenusWorldKind06_26, source: venusMissionFixtureSource, context: 43, frameOrder: 14061},
-	SAFixtureVenusWorldKind06_31:        {name: SAFixtureVenusWorldKind06_31, source: venusMissionFixtureSource, context: 48, frameOrder: 14073},
-	SAFixtureVenusWorldKind06_33:        {name: SAFixtureVenusWorldKind06_33, source: venusMissionFixtureSource, context: 50, frameOrder: 14079},
-	SAFixtureVenusWorldKind06_34:        {name: SAFixtureVenusWorldKind06_34, source: venusMissionFixtureSource, context: 53, frameOrder: 14095},
-	SAFixtureVenusWorldMembership3:      {name: SAFixtureVenusWorldMembership3, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
-	SAFixtureVenusWorldPostPeerAuth:     {name: SAFixtureVenusWorldPostPeerAuth, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
-	SAFixtureVenusWorldKind06_36:        {name: SAFixtureVenusWorldKind06_36, source: venusMissionFixtureSource, context: 58, frameOrder: 14132},
-	SAFixtureVenusWorldKind06_43:        {name: SAFixtureVenusWorldKind06_43, source: venusMissionFixtureSource, context: 67, frameOrder: 14156},
-	SAFixtureVenusWorldMembership4:      {name: SAFixtureVenusWorldMembership4, source: venusMissionFixtureSource, context: 68, frameOrder: 14167},
-	SAFixtureVenusWorldMembership5:      {name: SAFixtureVenusWorldMembership5, source: venusMissionFixtureSource, context: 69, frameOrder: 14179},
-	SAFixtureVenusWorldKind06_48:        {name: SAFixtureVenusWorldKind06_48, source: venusMissionFixtureSource, context: 76, frameOrder: 14220},
-	SAFixtureVenusWorldKind06_49:        {name: SAFixtureVenusWorldKind06_49, source: venusMissionFixtureSource, context: 78, frameOrder: 14236},
-	SAFixtureVenusWorldKind19_1:         {name: SAFixtureVenusWorldKind19_1, source: venusMissionFixtureSource, context: 85, frameOrder: 14260},
-	SAFixtureVenusWorldAuthUpdate13:     {name: SAFixtureVenusWorldAuthUpdate13, source: venusMissionFixtureSource, context: 89, frameOrder: 14276},
-	SAFixtureVenusWorldKind1A_1:         {name: SAFixtureVenusWorldKind1A_1, source: venusMissionFixtureSource, context: 91, frameOrder: 14295},
-	SAFixtureVenusMissionHostSetup:      {name: SAFixtureVenusMissionHostSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 14192},
-	SAFixtureVenusMissionHostState:      {name: SAFixtureVenusMissionHostState, source: venusMissionFixtureSource, context: 6, frameOrder: 14209},
-	SAFixtureVenusMissionHostAuthorize:  {name: SAFixtureVenusMissionHostAuthorize, source: venusMissionFixtureSource, context: 8, frameOrder: 14215},
-	SAFixtureVenusMissionHostMember3:    {name: SAFixtureVenusMissionHostMember3, source: venusMissionFixtureSource, context: 9, frameOrder: 14224},
-	SAFixtureVenusMissionHostMember4:    {name: SAFixtureVenusMissionHostMember4, source: venusMissionFixtureSource, context: 10, frameOrder: 14232},
-	SAFixtureVenusMissionHostStateSync:  {name: SAFixtureVenusMissionHostStateSync, source: venusMissionFixtureSource, context: 12, frameOrder: 14262},
+	// This is the locally authoritative patrol_deltas_com01 activity socket.
+	// Main-BAP activity-prep rows repeat its setup identity and clocks.
+	SAFixtureCosmodromePatrolSetup: {name: SAFixtureCosmodromePatrolSetup, source: marsExclusionFixtureSource, context: 3, frameOrder: 13479},
+	// This request opens the locally authoritative patrol_deltas_com01 socket.
+	// Its response burst contains a compact, variable-free patrol global-state
+	// row that is a better arbitrary-patrol carrier than Venus mission state.
+	SAFixtureMarsPatrolActivityState:   {name: SAFixtureMarsPatrolActivityState, source: marsExclusionFixtureSource, context: 4, frameOrder: 14340, responseFrameOrder: 14341},
+	SAFixtureVenusWorldSetup:           {name: SAFixtureVenusWorldSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 13939},
+	SAFixtureVenusWorldAuthUpdate1:     {name: SAFixtureVenusWorldAuthUpdate1, source: venusMissionFixtureSource, context: 5, frameOrder: 13956},
+	SAFixtureVenusWorldInit:            {name: SAFixtureVenusWorldInit, source: venusMissionFixtureSource, context: 10, frameOrder: 13960},
+	SAFixtureVenusWorldMembership2:     {name: SAFixtureVenusWorldMembership2, source: venusMissionFixtureSource, context: 11, frameOrder: 13998},
+	SAFixtureVenusWorldKind06_5:        {name: SAFixtureVenusWorldKind06_5, source: venusMissionFixtureSource, context: 18, frameOrder: 14021},
+	SAFixtureVenusWorldAuthUpdate5:     {name: SAFixtureVenusWorldAuthUpdate5, source: venusMissionFixtureSource, context: 30, frameOrder: 14034},
+	SAFixtureVenusWorldKind06_19:       {name: SAFixtureVenusWorldKind06_19, source: venusMissionFixtureSource, context: 36, frameOrder: 14040},
+	SAFixtureVenusWorldKind06_26:       {name: SAFixtureVenusWorldKind06_26, source: venusMissionFixtureSource, context: 43, frameOrder: 14061},
+	SAFixtureVenusWorldKind06_31:       {name: SAFixtureVenusWorldKind06_31, source: venusMissionFixtureSource, context: 48, frameOrder: 14073},
+	SAFixtureVenusWorldKind06_33:       {name: SAFixtureVenusWorldKind06_33, source: venusMissionFixtureSource, context: 50, frameOrder: 14079},
+	SAFixtureVenusWorldKind06_34:       {name: SAFixtureVenusWorldKind06_34, source: venusMissionFixtureSource, context: 53, frameOrder: 14095},
+	SAFixtureVenusWorldMembership3:     {name: SAFixtureVenusWorldMembership3, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
+	SAFixtureVenusWorldPostPeerAuth:    {name: SAFixtureVenusWorldPostPeerAuth, source: venusMissionFixtureSource, context: 55, frameOrder: 14111},
+	SAFixtureVenusWorldKind06_36:       {name: SAFixtureVenusWorldKind06_36, source: venusMissionFixtureSource, context: 58, frameOrder: 14132},
+	SAFixtureVenusWorldKind06_43:       {name: SAFixtureVenusWorldKind06_43, source: venusMissionFixtureSource, context: 67, frameOrder: 14156},
+	SAFixtureVenusWorldMembership4:     {name: SAFixtureVenusWorldMembership4, source: venusMissionFixtureSource, context: 68, frameOrder: 14167},
+	SAFixtureVenusWorldMembership5:     {name: SAFixtureVenusWorldMembership5, source: venusMissionFixtureSource, context: 69, frameOrder: 14179},
+	SAFixtureVenusWorldKind06_48:       {name: SAFixtureVenusWorldKind06_48, source: venusMissionFixtureSource, context: 76, frameOrder: 14220},
+	SAFixtureVenusWorldKind06_49:       {name: SAFixtureVenusWorldKind06_49, source: venusMissionFixtureSource, context: 78, frameOrder: 14236},
+	SAFixtureVenusWorldKind19_1:        {name: SAFixtureVenusWorldKind19_1, source: venusMissionFixtureSource, context: 85, frameOrder: 14260},
+	SAFixtureVenusWorldAuthUpdate13:    {name: SAFixtureVenusWorldAuthUpdate13, source: venusMissionFixtureSource, context: 89, frameOrder: 14276},
+	SAFixtureVenusWorldKind1A_1:        {name: SAFixtureVenusWorldKind1A_1, source: venusMissionFixtureSource, context: 91, frameOrder: 14295},
+	SAFixtureVenusMissionHostSetup:     {name: SAFixtureVenusMissionHostSetup, source: venusMissionFixtureSource, context: 3, frameOrder: 14192},
+	SAFixtureVenusMissionHostState:     {name: SAFixtureVenusMissionHostState, source: venusMissionFixtureSource, context: 6, frameOrder: 14209},
+	SAFixtureVenusMissionHostAuthorize: {name: SAFixtureVenusMissionHostAuthorize, source: venusMissionFixtureSource, context: 8, frameOrder: 14215},
+	SAFixtureVenusMissionHostMember3:   {name: SAFixtureVenusMissionHostMember3, source: venusMissionFixtureSource, context: 9, frameOrder: 14224},
+	SAFixtureVenusMissionHostMember4:   {name: SAFixtureVenusMissionHostMember4, source: venusMissionFixtureSource, context: 10, frameOrder: 14232},
+	SAFixtureVenusMissionHostStateSync: {name: SAFixtureVenusMissionHostStateSync, source: venusMissionFixtureSource, context: 12, frameOrder: 14262},
 	// A later live Venus world socket uses the same 1311-byte heartbeat plus
 	// kind-0x0e/three-byte authority tail emitted by RPCS3's local mission
 	// host. Anchor on the last request in that batch so the fixture includes
@@ -570,6 +580,138 @@ func rewriteVenusActivityPrepResourcePayloadWithClocks(payload, capturedSetup, l
 }
 
 const (
+	cosmodromePatrolPrepCompactBodyLen      = 3
+	cosmodromePatrolPrepCompactIndexBit     = 2
+	cosmodromePatrolPrepBroadBodyLen        = 71
+	cosmodromePatrolPrepBroadIndexBit       = 7
+	cosmodromePatrolPrepBroadRootOrdinalBit = 71
+	cosmodromePatrolActivityRootOrdinal     = uint32(4)
+	marsExclusionActivityIndex              = int16(193)
+	marsExclusionActivityRootOrdinal        = uint32(15)
+	marsExclusionActivationActivityIndex    = int16(192)
+	marsExclusionActivationRootOrdinal      = uint32(13)
+	patrolPlainsActivityRootOrdinal         = uint32(8)
+	biasedActivityRootOrdinalZero           = uint64(0x80000000)
+)
+
+// rewriteCosmodromePatrolActivityPrepForPlains keeps the captured patrol
+// activity-preparation schema and cadence while replacing its portable
+// Activity-node short ID and package-local activity-root ordinal. The compact
+// e274e8af and broad eb4b8439 rows encode the same biased-i16 node at different
+// bit offsets. Only the broad row carries the biased-u32 root ordinal. Deltas
+// is node 90/root 4; the residual patrol_plains_com01 target is node 92/root 8.
+// Other fields in these rows include live selected-account identity and clocks
+// and are projected separately.
+func rewriteCosmodromePatrolActivityPrepForPlains(payload []byte) ([]byte, int, error) {
+	return rewriteActivityPrepForPlains(payload, patrolDeltasActivityIndex, cosmodromePatrolActivityRootOrdinal)
+}
+
+// rewriteMarsExclusionActivityPrepForPlains tests the same portable
+// activity-preparation fields on the proven Exclusion Zone carrier. Mars uses
+// Activity-node 193 and package-local root ordinal 15 in the same compact and
+// broad resource schemas used by the Deltas patrol preparation rows.
+func rewriteMarsExclusionActivityPrepForPlains(payload []byte) ([]byte, int, error) {
+	return rewriteActivityPrepForPlains(payload, marsExclusionActivityIndex, marsExclusionActivityRootOrdinal)
+}
+
+// rewriteMarsExclusionActivationForPlains changes only the exact broad
+// selected-character row that produces the later pre-Launch Mars activation
+// edge. Unlike the final preparation projector, this intentionally does not
+// rewrite compact rows: Run422 established the consumed edge at the broad
+// 192/13 tuple in the progression catch-up stream.
+func rewriteMarsExclusionActivationForPlains(payload []byte) ([]byte, int, error) {
+	list, err := ParseResourceListPayload(append([]byte(nil), payload...))
+	if err != nil {
+		return payload, 0, err
+	}
+	from := encodeBiasedI16(marsExclusionActivationActivityIndex)
+	to := encodeBiasedI16(patrolPlainsActivityIndex)
+	fromRootOrdinal := biasedActivityRootOrdinalZero + uint64(marsExclusionActivationRootOrdinal)
+	rewritten := 0
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			if child.Token != BAP7BTokenSelectedActivity ||
+				child.Key != selectedCharacterResourceKey ||
+				len(child.Body)*8 < cosmodromePatrolPrepBroadRootOrdinalBit+32 ||
+				!bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, from, 16) ||
+				readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32) != fromRootOrdinal {
+				continue
+			}
+			writeBits(child.Body, cosmodromePatrolPrepBroadIndexBit, to, 16)
+			writeMSBUintBits(
+				child.Body,
+				cosmodromePatrolPrepBroadRootOrdinalBit,
+				32,
+				biasedActivityRootOrdinalZero+uint64(patrolPlainsActivityRootOrdinal),
+			)
+			rewritten++
+		}
+	}
+	if rewritten == 0 {
+		return payload, 0, nil
+	}
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return payload, 0, err
+	}
+	return out, rewritten, nil
+}
+
+func rewriteActivityPrepForPlains(payload []byte, sourceIndex int16, sourceRootOrdinal uint32) ([]byte, int, error) {
+	// Parsed child bodies alias the input payload. Clone first so a projection
+	// cannot mutate the process-wide cached fixture used by later sessions.
+	list, err := ParseResourceListPayload(append([]byte(nil), payload...))
+	if err != nil {
+		return payload, 0, err
+	}
+	from := encodeBiasedI16(sourceIndex)
+	to := encodeBiasedI16(patrolPlainsActivityIndex)
+	rewritten := 0
+	for parentIndex := range list.Parents {
+		parent := &list.Parents[parentIndex]
+		for childIndex := range parent.Children {
+			child := &parent.Children[childIndex]
+			switch {
+			case child.Token == BAP7BTokenCompactActivity &&
+				child.Key == selectedCharacterResourceKey &&
+				len(child.Body)*8 >= cosmodromePatrolPrepCompactIndexBit+16:
+				if !bitRangeEqual(child.Body, cosmodromePatrolPrepCompactIndexBit, from, 16) {
+					continue
+				}
+				writeBits(child.Body, cosmodromePatrolPrepCompactIndexBit, to, 16)
+				rewritten++
+			case child.Token == BAP7BTokenSelectedActivity &&
+				child.Key == selectedCharacterResourceKey &&
+				len(child.Body)*8 >= cosmodromePatrolPrepBroadRootOrdinalBit+32:
+				fromRootOrdinal := biasedActivityRootOrdinalZero + uint64(sourceRootOrdinal)
+				if !bitRangeEqual(child.Body, cosmodromePatrolPrepBroadIndexBit, from, 16) ||
+					readMSBUintBits(child.Body, cosmodromePatrolPrepBroadRootOrdinalBit, 32) != fromRootOrdinal {
+					continue
+				}
+				writeBits(child.Body, cosmodromePatrolPrepBroadIndexBit, to, 16)
+				writeMSBUintBits(
+					child.Body,
+					cosmodromePatrolPrepBroadRootOrdinalBit,
+					32,
+					biasedActivityRootOrdinalZero+uint64(patrolPlainsActivityRootOrdinal),
+				)
+				rewritten++
+			}
+		}
+	}
+	if rewritten == 0 {
+		return payload, 0, nil
+	}
+	out, err := list.MarshalPayload()
+	if err != nil {
+		return payload, 0, err
+	}
+	return out, rewritten, nil
+}
+
+const (
 	venusActivityPrepGlobalTicksBit   = 376
 	venusActivityPrepSelectedTicksBit = 396
 	venusActivityPrepDoubleUnixBit    = 460
@@ -827,6 +969,12 @@ var directorActivityStatusFixtureDefs = map[string]directorActivityStatusFixture
 		name:       DirectorFixtureMarsExclusionZoneSubtype4,
 		source:     marsExclusionFixtureSource,
 		frameOrder: 37912,
+		subtype:    DirectorActivitySubtypeDirectorSelection,
+	},
+	DirectorFixtureCosmodromePatrolSubtype4: {
+		name:       DirectorFixtureCosmodromePatrolSubtype4,
+		source:     marsExclusionFixtureSource,
+		frameOrder: 13451,
 		subtype:    DirectorActivitySubtypeDirectorSelection,
 	},
 	DirectorFixtureWorldMissionSubtype4: {
@@ -1713,6 +1861,76 @@ func WarmVenusMissionPeerReservationFixtures() error {
 		}
 		if !ok || fixture.List.ParentCount() == 0 {
 			return fmt.Errorf("Venus peer-reservation resource fixture %q is unavailable", name)
+		}
+	}
+	return nil
+}
+
+// LoadMarsPatrolGlobalActivityStateBody returns the compact global-state body
+// from the locally authoritative patrol_deltas_com01 activity socket. The
+// source burst also contains an ordinary status row, which is intentionally
+// excluded here.
+func LoadMarsPatrolGlobalActivityStateBody() ([]byte, bool, error) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureMarsPatrolActivityState)
+	if err != nil || !ok {
+		return nil, ok, err
+	}
+	var body []byte
+	for _, response := range fixture.Responses {
+		if response.RowKind != SAGlobalActivityState {
+			continue
+		}
+		if body != nil {
+			return nil, false, fmt.Errorf("Mars patrol activity-state fixture has multiple global-state rows")
+		}
+		body = append([]byte(nil), response.Body...)
+	}
+	if body == nil {
+		return nil, false, fmt.Errorf("Mars patrol activity-state fixture has no global-state row")
+	}
+	return body, true, nil
+}
+
+// WarmPatrolPlainsOasisActivityAuthorityFixture avoids scanning the large
+// multi-activity hardware capture inside the launch's timing-sensitive
+// selected-account response and main-BAP resource paths.
+func WarmPatrolPlainsOasisActivityAuthorityFixture() error {
+	body, ok, err := LoadMarsPatrolGlobalActivityStateBody()
+	if err != nil {
+		return err
+	}
+	if !ok || len(body) != patrolGlobalActivityStateBodyLen {
+		return fmt.Errorf("Mars patrol global activity-state fixture has length %d", len(body))
+	}
+	for _, name := range []string{
+		ResourceFixtureCosmodromePatrolPostDirectorOne,
+		ResourceFixtureCosmodromePatrolPostDirectorTwo,
+		ResourceFixtureCosmodromePatrolActivityPrepOne,
+		ResourceFixtureCosmodromePatrolActivityPrepTwo,
+		ResourceFixtureCosmodromePatrolActivityPrepThree,
+		ResourceFixtureCosmodromePatrolActivityPrepFour,
+		// The Plains/Oasis experiment currently uses the installed Exclusion
+		// Zone activity as its Director/admission carrier. Its destination
+		// projection therefore resolves these Mars companions even though the
+		// selected-account authority row is built from the patrol carrier above.
+		// Loading the five prep rows lazily at the semantic activity gate takes
+		// several seconds and turns the client-visible C30 ordering into a disk
+		// timing race. Warm both groups before accepting a connection so the gate
+		// controls publication rather than capture parsing latency.
+		ResourceFixtureMarsExclusionPostDirectorOne,
+		ResourceFixtureMarsExclusionPostDirectorTwo,
+		ResourceFixtureMarsExclusionActivityPrepZero,
+		ResourceFixtureMarsExclusionActivityPrepOne,
+		ResourceFixtureMarsExclusionActivityPrepTwo,
+		ResourceFixtureMarsExclusionActivityPrepThree,
+		ResourceFixtureMarsExclusionActivityPrepFour,
+	} {
+		fixture, ok, err := LoadNamedResourceFixture(name)
+		if err != nil {
+			return err
+		}
+		if !ok || fixture.List.ParentCount() == 0 {
+			return fmt.Errorf("Cosmodrome patrol companion resource fixture %q is unavailable", name)
 		}
 	}
 	return nil

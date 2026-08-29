@@ -407,7 +407,7 @@ Current v1.24 selected-account trace caveat:
 | `0x05` | `0x00276300` | `sensor_auth_update`: forwards the raw body pointer and length through activity-client slot `+0x198`; if that bridge fails, it sets bit `0x0200` in state flags at `state+0x128`. |
 | `0x07` | `0x00271360` | Large resource-like row update; decodes a `0x811c9dc5` sentinel-keyed body and resolves a runtime resource row. |
 | `0x0a` | `0x00e2e9ac` | Compact state update via helper `0x00271224`. |
-| `0x0b` | `0x00271618` -> `0x00271494` | `replicate_membership`: copies the exact `0x5038`-byte persistent membership object, schema-applies the incoming delta through the descriptor behind `0x018ded98`, commits it, calls activity-client bridge `0x0012f474`, and sets readiness bit `0x0100`. The object contains 20 records at stride `0x250` and 40 records at stride `0xd8`; see `notes/packet-structs/0x08-0x09-selected-account.md`. |
+| `0x0b` | `0x00271618` -> `0x00271494` | `replicate_membership`: copies the exact `0x5038`-byte persistent membership object, schema-applies the incoming delta through the descriptor behind `0x018ded98`, commits it, calls activity-client bridge `0x0012f474`, and sets readiness bit `0x0100`. The object contains 20 records at stride `0x250` and 40 records at stride `0xd8`. A load-critical consumer at `0x00351df0` scans the 40 member-like records, matches each record's leading word to world-controller primary/secondary identity, checks a dynamically indexed record byte, and copies a coherent secondary record into controller `+0x490`. Decoded `root.3.2` at object `+0x5010` is a separate 16-byte state/flag/ordinal/key load event controlled by a 53-bit wire leaf; valid Run427 receives Mars `(2,1,0x91,0x811c9dc5)` in three rows. Run429 projected target ordinal `0x48` through all four reachable carriers and every instrumented native consumer, proving this leaf is load-branch active. See `notes/packet-structs/0x08-0x09-selected-account.md`. |
 | `0x12` | `0x00e2e9ec` | Typed selected-account row update. |
 | `0x17` | `0x00e2eb90` | Typed selected-account row update. |
 | `0x18` | `0x00e2eda0` | Typed selected-account row update. |
@@ -1073,18 +1073,28 @@ May 29 settings/economy/activity captures add these boundaries:
   but later visual and flow review withdrew its classification as a sufficient
   destination selector. The captured Ishtar activity key `0x0385bdb2` occurs in
   selected-account membership bitstreams both at bit offset 1 and on byte
-  boundaries. v2 now accepts `-activity-key` and projects a requested 32-bit
+  boundaries. v2 accepts `-activity-key` and can project a requested 32-bit
   value across those rows. With target `0x07c2bdb2`
   (`patrol_plains_com01`), five server rows carried the replacement; the
   offset-1 packed window was `83e15ed940`. The client subsequently rendered the
   same transient Venus flow: Director selection, launch resources, service
   locator, socket/peer topology, package opens, and bdDTLS traffic all remained
-  Ishtar-native. Treat this field as membership metadata, not proof of arbitrary
-  content selection. Neither `patrol_plains_com01` nor `oasis` has been
-  independently selected on the wire. Evidence and correction:
+  Ishtar-native. Treat that legacy field as membership metadata, not proof of
+  arbitrary content selection. Evidence and correction:
   `captures/rpcs3/venus/20260811-patrol-plains-com01-server-driven-world-hud.png`,
   `progress_logs/2026-08-11-patrol-plains-oasis-server-driven.md`, and
   `progress_logs/2026-08-14-moon-solo-replay-resume.md`.
+  The later `patrol-plains-oasis` activity-authority projection is a distinct,
+  stronger experiment: it sends a full named global-activity descriptor for
+  `patrol_plains_com01` (raw descriptor control `2`, active index `92`, FNV1
+  `0x07c2bdb2`) plus activity-local insertion `46`, spawn hash `0x198b9b1f`,
+  Plains activity checksum `0x3997675b`, and 29 bubbles. The FNV of the
+  requested slice-set name (`oasis = 0x299009a8`) is not the checksum field at
+  bit `0x28d`. Older notes and experiments that put `0x299009a8` there were
+  mislabeling or corrupting the checksum. The Venus/Ishtar selector family
+  opens activity TCP for this projection; Tower-to-Mars substitution uses a
+  different multi-request `0x2a` family and did not. Full rendering of an
+  arbitrary named activity plus activity-local slice remains unproven.
 - The clean Moon/The Dark Beyond corpus is
   `captures/ps3/traffic/20260616-172247`. Launch selection frame `245` carries
   `f1=0xa4e2dee90d`, `f2=0xf4b3a6a406`; response frame `246` uses state family
@@ -1167,3 +1177,141 @@ decrypted BAP JSONL outputs. Prefer row key/token fingerprints over exact
 packet positions, because baseline runs have stable generated-token and
 resource-row identities even when heartbeats, async packets, context ids, and
 same-shape payload hashes drift.
+
+## Run430 Post-Admission Boundary
+
+Run430 confirmed exact frame-`38034` membership-acknowledgement admission
+(`7 -> 8`) and its `0x01/0x02/0x0b` response burst. The next capture
+transaction groups four client frames before responding:
+`0x24(seq8), 0x11(state9/trailer18), 0x24(seq9), 0x15(body33)`. The target
+client instead produced `0x11(state8/trailer9), 0x15(body22), 0x24(seq9),
+0x15(body12)`.
+
+Because every capture response in this group is selected-account id `0x09`,
+replay associates the full `0x05/0x0b/0x01/0x02/0x0b` burst with the final
+captured `0x15`. A future adapter should retain the live split-update stages
+and release that burst only on the second live `0x15`, rather than promoting
+it on the first mismatch.
+
+The Run431 derivative now does exactly that. Its staged state machine is
+dormant until exact frame-38034 `7 -> 8` admission, rejects out-of-order or
+wrong-shape requests, and leaves the Run430 mode unchanged. Offline
+connection-20 replay proves that the exact live sequence releases raw capture
+response kinds `05/0b/01/02/0b` with body lengths
+`8704/1711/342/5/1679` and advances the cursor to captured sequence 10.
+
+Run431 validly exercised this path. The projected live kind-`0x01` body grew
+from raw 342 to 351 bytes, so the sent lengths were
+`8704/1711/351/5/1679`. Membership acknowledgement sequence 10 arrived 144 ms
+after release, followed by sequence 11 and later selected-account requests.
+The adaptation therefore crosses the cluster rather than merely sending a
+terminal burst.
+
+Every emitted membership event carrier and both downstream producer phases
+retained target ordinal `0x48`. Absence of request kind `0x06` is not a replay
+gap at this point: valid native Mars Run391 also has no kind `0x06` in its
+complete 45-request sequence. Do not infer or fabricate a sensor-sense update
+at this boundary without new capture or client-consumer evidence.
+
+Run432 shows that the same v62/v42 configuration can take a different live
+request branch. Its projected carriers were `7297/58189`, `1704/13554`, and
+`1680/13381`; none of the four split-update stage logs fired, and activity TCP
+eventually reset. This does not invalidate Run431's exact staged adapter, but
+it means configuration equality is not branch equality. Future matched
+experiments must gate on the actual admission/stage logs rather than assume
+the cluster will recur.
+
+The alternate branch still drove two ordinal-`0x48`
+`TransitionActivitySliceSet` calls through successful nested instantiation
+with no rollback, and all four target Mars 0280 packages opened. The first
+call resolved against the Plains definition (`0x80d00042`), but by the second
+call the same live resolver allocation contained the source Deltas definition
+(`0x80b52003`). This proves successful target content instantiation followed
+by a late definition rebound; it is not evidence that both calls were target
+commits or that a new BAP continuation is required. A raw decode subsequently showed the
+actual Run431 row still carried bootstrap insertion `0x48` and key
+`0x811c9dc5`; it did not carry insertion `46` or spawn `0x198b9b1f`. The next
+experiment therefore stages the real local pair only after the exact split
+cluster completes, while keeping checksum `0x3997675b`. It must establish
+wire carriage before interpreting any insertion-46 consumer.
+
+Run433 established that carriage. Seven early global rows carried
+`0x48/0x811c9dc5/0x3997675b`, and the exact post-split row carried
+`46/0x198b9b1f/0x3997675b`. The client still produced only `0x48` native
+transitions and nested successes. The event/global mismatch is now explicit:
+the last tuple-bearing `root.3.2` row (1713 bytes, bit 13642) still carried
+`2/1/0x48/0x811c9dc5`, then the local-pair global arrived without another
+typed load event. The next server-only comparator changes that final event and
+the post-membership globals together while preserving all earlier scenario
+bootstrap rows.
+
+Run434 shows that “post-membership” is not itself the safe switch point. The
+server emitted the 1680-byte scenario event and immediately emitted a local
+global; the client then never generated the later 1713-byte event path. Thus a
+session milestone set before a response batch is rewritten cannot stand in
+for proof that a later typed carrier was sent.
+
+The corrected comparator uses the emitted 1713-byte carrier as the state-
+machine edge. Before that exact rewrite, globals remain
+`0x48/0x811c9dc5/0x3997675b`. The carrier itself becomes
+`2/1/46/0x198b9b1f`; only following globals become
+`46/0x198b9b1f/0x3997675b`. This ordering preserves the known branch far
+enough to exercise the local event rather than preempting it.
+
+Run435 exposed an earlier equivalent-encoding problem. At the primary local-
+host membership boundary the responding capture uses kind-`0x15` body 13 and
+returns `0x0b(1704)/0x01/0x02`. Successful live runs reach it through a split
+12-byte `0x15`, `0x24`, 13-byte `0x15` sequence. Runs424 and 435 instead sent
+one body-24 kind-`0x15`; because replay matched only body 13, no 1704-byte row
+was released and the later 1713-byte path never formed.
+
+The two body-24 observations share exact bytes 0..17 and 20..23; only the
+two-byte activity-local fragment at 18..19 differs. The new derivative
+matches that prefix/suffix only after primary continuation and the required
+post-`0x30` phase, then maps it to the same captured body-13 response burst.
+It deliberately rejects the later unrelated body-24 update observed in
+Run435.
+
+Run436 then exercised the normal split form and emitted all four carriers.
+Actual typed wire was scenario `72/0x811c9dc5` at body lengths
+7297/1704/1680 and local `46/0x198b9b1f` at 1713. The final event correctly
+gated two later local globals, but the one-shot native adapter still copied
+scenario `0x48` and both scenario transitions succeeded. The 1713-byte row is
+therefore too late to author that copy in this lifecycle.
+
+The pre-copy derivative changes the 1680-byte row to the local pair as well,
+while preserving the 7297/1704 scenario rows and every global before actual
+1713-byte emission. This is a typed-event-only change at the earlier boundary;
+it does not repeat Run434's early global switch. Combined and split membership
+request encodings remain accepted under the same exact phase guards.
+
+Run437 carried the local tuple in the 1680-byte event while the immediately
+following global stayed scenario. The native adapter source nevertheless
+remained scenario `0x48`, and the scenario nested transition succeeded. No
+1713-byte event followed; the local third event changed later request flow but
+did not replace the already-consumed source. The next derivative therefore
+projects the 1704-byte primary-host membership event to local as well, while
+leaving the initial 7297-byte snapshot and all pre-final globals on scenario.
+
+Run438 emitted 1704 and 1680 with the local tuple, retained every global on
+scenario, and still produced a scenario `0x48` adapter source followed by a
+successful scenario transition. The 1704-byte response is therefore not the
+sufficient one-shot author. The remaining all-local-events derivative changes
+the initial 7297-byte snapshot too; later rows remain local when emitted, and
+globals retain the existing final-event gate.
+
+Run439 changed that initial 7297-byte snapshot to
+`2/1/46/0x198b9b1f`. It was the only typed carrier emitted; three globals
+remained scenario and the client disconnected before primary membership.
+Only ingress `0x00338f80` hit. The native source/adapter and every downstream
+slice transition tracepoint were absent, followed by `PORPOISE`. Thus the
+initial snapshot is an early branch input, but the local insertion/spawn pair
+is not a valid drop-in value for its scenario-shaped field. This result is
+`VALID_RUN439_SHORT_BRANCH_NO_SOURCE`, not Outcome C.
+
+The event-carrier sequence should no longer be treated as four interchangeable
+homes for the desired insertion. Runs436--438 move later carriers after the
+one-shot copy; Run439 moves the first carrier before source construction but
+changes the lifecycle incompatibly. Before another server rewrite, identify
+the actual slice-set/insertion producer consumed by the annotated world-
+controller slice-set manager.

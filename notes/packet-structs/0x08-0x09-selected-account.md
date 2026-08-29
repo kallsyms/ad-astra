@@ -561,6 +561,92 @@ as `BapMembershipHeader8`, `BapMembershipGroupRecord`,
 `BapMembershipMemberRecord`, and
 `BapReplicatedMembershipDecoded20536`.
 
+A load-critical member-record consumer is now identified. After the selected
+activity-slot object is resolved, `0x002751d4` returns its membership wrapper
+at object `+0xe00`; the decoded `ReplicatedMembershipDecoded` begins at wrapper
+`+8`, placing `MemberLike[0]` at wrapper `+0x2e50`. Function `0x00351df0`
+iterates all 40 records at stride `0xd8`. It compares the leading record word
+to world-controller identities `+0x98` and `+0x138`; matching records are
+copied wholesale to controller `+0x3b8` and `+0x490`, respectively. The
+secondary copy additionally requires member-record byte
+`+0x38 + controller(+0x3b4)` to equal controller byte `+0x1d0`. These are the
+first concrete inner-field consumers for the member-like array. Their exact
+semantic names remain conservative, but they prove that arbitrary-load
+projection must keep kind `0x0b` membership coherent with kind `0x01` global
+activity identity.
+
+Strict-valid native Mars Run409 supplies the runtime positive control. Before
+the controller's first bit-`0x80` promotion, `0x00351df0` populated secondary
+snapshot `+0x490` with leading value `145`; at promotion, controller byte
+`+0x1d0` and the dynamically indexed member byte were both `1`. No comparison
+input changed in that row. Valid projected target Run399 retained
+`+0x490=-1`. This confirms that the member-like record coherence is the branch
+input missing from the current kind-`0x01`-only authority projection.
+
+The registered root is now identified statically and at runtime. Kind-`0x0b`
+handler `0x00271494` loads provider slot `0x018ded98`; read-only Run410 resolves
+that slot to runtime tuple `0x01aab720`. Its first entry is schema handle
+`0x808009ed`, descriptor base `0x011897fc`, codec `0x01bdff68`, and context
+`0x018e0540`. Handle `0x808009ed` resolves to root `0x0118983c`, whose seven
+fields decode to stride `0x5038`. The member path is root field 3 to
+`0x80800bd7`, array wrapper `0x808051fe` (capacity 40, child stride `0xd8`),
+then child schema `0x80800c6f`. Values in the `0x8080xxxx` range are schema
+handles, not guest pointers.
+
+The load-event source is also a typed member of this same root, not an
+unmodeled gap after the arrays. Root field 3 begins at decoded offset `+0x2e48`
+and uses handle `0x80800bd7`, native stride `0x21e0`. Its field 2 begins at
+field-local `+0x21c8`, hence decoded-object offset `+0x5010`, and uses handle
+`0x80800bf9`, native stride `0x10`. That leaf occupies 53 wire bits and decodes
+as a 3-bit biased state byte at native `+0`, followed through nested handle
+`0x80800e0a` by an 8-bit flag at `+4`, a 10-bit biased ordinal at `+8`, and a
+32-bit key at `+0xc`. The valid Mars runtime value is
+`02000000 01000000 00000091 811c9dc5`; its exact wire bits are
+`01100000001001001001010000001000111001001110111000101`.
+
+That bit pattern occurs once in each of three kind-`0x0b` rows actually sent
+by valid Run427: body length/bit offset `7297/58189`, `1704/13554`, and
+`1680/13381`. All three rows also triggered the existing secondary-membership
+key rewrite, but that rewrite did not touch this `root.3.2` ordinal, so the
+client retained Mars ordinal `0x91`. The underlying connection-20 hardware
+capture has one additional later occurrence in a `1713`-byte body at bit
+offset `13642`; Run427 did not reach that row. A narrow server projection can
+therefore preserve state `2`, flag `1`, and empty key `0x811c9dc5` while
+changing only the biased ordinal from `0x91` to target `0x48` in these exact
+typed occurrences.
+
+Valid Run428 localizes materialization to the activity-launch window. The
+watched decoded address stayed all-zero through title, orbit, card selection,
+and a 90.008-second post-card dwell. After Launch, the constructor/join window
+first produced the empty scaffold
+`00000000 00000000 ffffffff 811c9dc5`; before the later one-shot adapter copy,
+the record became exact Mars
+`02000000 01000000 00000091 811c9dc5`. The two passive observation PCs bound
+the changes to `0x001d9f34..0x00338f80` and
+`0x00338f80..0x003adfe0`; they are checkpoints, not writer addresses. This
+timing agrees with the kind-`0x0b` activity rows as the final tuple source.
+
+Direct child-schema decoding confirms the narrow wire-key offsets. In Mars
+connection 20's 1704-byte carrier, starting `0x80800c6f` at body bit `0x137`
+decodes field 0 as biased `0x80000091` / identity `145`. Its 1680-byte row at
+frame order `38005` does the same at body bit `0x8a`. A later connection-24
+row at frame order `58335` has a real typed `0x80000048` / identity `72` at
+that same `0x8a` position. The later target record is not phase-compatible
+wholesale: its nested 20-byte state array begins with `0x1b`, while the Mars
+carrier record begins with `0x01` and target Run399's controller expects
+`+0x1d0=1`. This supports projecting the key while initially preserving the
+Mars member payload.
+
+Run411 proves that this minimal projection reaches the intended consumer in a
+raw-only target lifecycle. The rewritten record was copied into controller
+`+0x490` with leading identity `72`, its indexed byte matched controller
+`+0x1d0=1`, and the client then set bit `0x80`, promoted resolver ordinal
+`0x48`, polled, produced, emitted kind `0x20`, and advanced the ordinal to
+current. The run's preregistered request-prefix gate failed, so this is not a
+strict semantic outcome; it is strong wire-to-consumer evidence pending an
+unchanged matched-lifecycle repeat. No additional member payload projection is
+currently justified.
+
 The earlier `0x20` “inter-array state” was an arithmetic/layout mistake.
 `0x8 + 20*0x250 + 40*0xd8 + 0x30 == 0x5038` exactly. The decoder stack at
 `0x0027149c` places the member array immediately after the group array.
@@ -635,7 +721,7 @@ kinds:
 | `0x1f` | `query_entity_slot_authority_mask_response` | `2` | Always `body_len=1540`, `payload_len=1561`, trailer `00000000`; three-mask authority-family body plus query metadata, with exact field boundaries still opaque. |
 | `0x20` | `abdicate_authority` | `22` | Always `body_len=1537`, `payload_len=1558`, trailer `00000000`; three-mask authority-family body plus small metadata, with exact field boundaries still opaque. |
 | `0x23` | `connectivity_failure` | `40` | Always `body_len=8`, `payload_len=29`; trailers `94270000`, `022f0000`, `64790000`, `c97e0000`, `36cd0000`, `43a30000`. Body is an 8-byte opaque scalar pair. |
-| `0x24` | `membership_acknowledgement` | `201` | Always `body_len=4`, `payload_len=25`; many small numeric trailers including `00000004` through `0000000a` families. Body is a single big-endian word; current replay treats it as content-keyed. |
+| `0x24` | `membership_acknowledgement` | `201` | Always `body_len=4`, `payload_len=25`; many small numeric trailers including `00000004` through `0000000a` families. Body is a single big-endian word and the final four-byte trailer participates in content-keyed replay matching. Run429 reached live trailer `8` at captured responding trailer `7`; normal replay skipped to a later no-response trailer-`8` exchange. Run430 admitted only exact capture frame `38034` for `7 -> 8` and emitted its `0x01/0x02/0x0b` burst. Capture then had `24(seq8),11,24(seq9),15(body33)` while live split the update as `11,15(body22),24(seq9),15(body12)`. Run431's exact staged adapter consumed only that split form, released the associated five-row burst, and received live sequence 10 144 ms later. This is not evidence for arbitrary trailer normalization. |
 | `0x25` | `send_client_heartbeat` | `127` | Usually `body_len=1311`, `payload_len=1332`, trailer `011c9dc5`; additional 1311-byte trailers and larger bodies such as `3285/3306`. Current matcher preserves body word0/word1, ignores selected counter-like spans at body offsets `8:16`, `526:535`, `562:576`, `981:990`, and `1279:1292`, and keeps the trailer in the match (`internal/bap/replay.go:7590-7638`, `internal/bap/replay_test.go:4187-4216`). |
 | `0x2c` | `report_lag_switch` | `3` | Always `body_len=33`, `payload_len=54`; trailers `00000c00` and `00001f68`. Body starts with a selector-like word, then opaque bytes. |
 | `0x2d` | `connection_quality_report` | `10` | Body families `77/98` trailers `fffffff8`, `00000330`, `00000318`; `45/66` trailers `4ccccd00`, `80000000`, `aaaaab00`; and `93/114` trailer `00000530`. Keep as opaque body with explicit trailer. |

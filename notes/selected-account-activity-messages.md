@@ -620,6 +620,28 @@ fields differ, the next server-side question is which selected-account
 responses or launch/activity records caused the aux object to enter the ready
 state too early.
 
+Run415 extends this historical Tower-local finding to the current
+Plains/Oasis server-driven load. In a fully valid target lifecycle, passive
+trace records four returns at `0x002728dc`: transport readiness is `1` every
+time, while the aux status/readiness pair progresses from `(0,0)` to `(1,1)`.
+The helper then reaches `0x00272910`, and `0x00339440` stores state `6` before
+the target world-controller setter, producer, or transition runs. The later
+queued carrier ordinal `0x91` and role-6 setter occur after state 6, so they
+are not the upstream trigger. The phase-matched next control remains a valid
+native Mars load with the same passive PCs; current retained native traces do
+not prove whether successful progression avoids this early aux overlap.
+
+Run416 proves successful native Mars does not avoid the overlap. It records
+the same four helper tuples, all-gates PC, and `0x00339440` state-6 store, then
+renders with no peer leave and retains activity TCP. In this lifecycle, state
+6 is a shared intermediate state whose later event handling depends on
+coherent role/activity progression; it is not sufficient by itself to predict
+cleanup. Native subsequently produces and transitions `0x91` in both role-2
+and role-6 stages. The target produces `0x48` only in role 2, then its original
+Mars launch event reinstalls `0x91` for role 6 and no second producer follows.
+Keep the older cleanup-state description for paths that actually reach the
+peer-leave handler, but do not use the state-6 writer alone as a failure test.
+
 Follow-up instrumentation note: `tools/rpcs3_rsp_probe.py` has both the broad
 `activity-state-v124` preset and a narrower `activity-terminal-helper-v124`
 preset. Use the narrow preset when focusing on helper `0x0027284c`; the broad

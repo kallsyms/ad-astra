@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import hashlib
 import json
 import pathlib
 import shutil
@@ -61,6 +62,29 @@ CONTENT_MANIFEST_TOKEN_DEFAULT_NEW = padded_ascii(
     "d1-local-config",
     CONTENT_MANIFEST_TOKEN_DEFAULT_SIZE,
 )
+
+# ContinueProcessActivityWorldTransition calls the local activity-DLC predicate,
+# compares its boolean result at 0x0036ea20, then branches around the existing
+# error-0x17 path when that result is false.  Replacing only the conditional
+# branch preserves the predicate call and the rest of the transition state
+# machine while treating its result as admitted.  This is an owned-content
+# compatibility patch for local preservation work, not a server entitlement.
+WORLD_TRANSITION_DLC_REJECTION_BRANCH_VA = 0x0036EA24
+WORLD_TRANSITION_DLC_REJECTION_BRANCH_OLD = bytes.fromhex("4182001c")  # beq 0x0036ea40
+WORLD_TRANSITION_DLC_REJECTION_BRANCH_NEW = bytes.fromhex("4800001c")  # b   0x0036ea40
+
+# The activity permission expression separately tests runtime unlock 0x138b,
+# which maps to local account-offer slot 248 ("The Taken King").  An owned
+# physical copy without its digital RAP decodes that offer as status 1, while
+# CheckRuntimeUnlockFlagCont accepts only status 2.  Keep the compatibility
+# bypass scoped to this one entitlement operand: all other account offers,
+# progression flags, rank checks, and node requirements still use the retail
+# evaluator.
+TTK_ACCOUNT_OFFER_RUNTIME_ID = 0x138B
+RUNTIME_UNLOCK_FLAG_CHECK_VA = 0x00C5BE34
+RUNTIME_UNLOCK_FLAG_CHECK_OLD = bytes.fromhex("7c840734")  # extsh r4,r4
+TTK_ACCOUNT_OFFER_BYPASS_CAVE_VA = 0x010D8EC0
+TTK_ACCOUNT_OFFER_BYPASS_CAVE_SIZE = 0x20
 
 SIGNON_URL_FORMAT_VA = 0x011BA1A0
 SIGNON_URL_FORMAT_SIZE = 0x18
@@ -248,6 +272,53 @@ class Patch:
     new: bytes
     summary: str
     alternative_old: tuple[bytes, ...] = field(default_factory=tuple)
+
+
+def world_transition_dlc_rejection_bypass_patches() -> list[Patch]:
+    cave_va = TTK_ACCOUNT_OFFER_BYPASS_CAVE_VA
+    cave_words = [
+        ppc_extsh(4, 4),
+        ppc_cmpwi(4, TTK_ACCOUNT_OFFER_RUNTIME_ID),
+        ppc_bne(cave_va + 0x08, cave_va + 0x14),
+        ppc_li(3, 1),
+        0x4E800020,  # blr
+        ppc_branch(cave_va + 0x14, RUNTIME_UNLOCK_FLAG_CHECK_VA + 4),
+    ]
+    cave = ppc_words(*cave_words).ljust(TTK_ACCOUNT_OFFER_BYPASS_CAVE_SIZE, b"\x00")
+    return [
+        Patch(
+            name="world-transition DLC rejection branch",
+            va=WORLD_TRANSITION_DLC_REJECTION_BRANCH_VA,
+            old=WORLD_TRANSITION_DLC_REJECTION_BRANCH_OLD,
+            new=WORLD_TRANSITION_DLC_REJECTION_BRANCH_NEW,
+            summary=(
+                "always take the existing admitted path after the local activity-DLC "
+                "predicate; preserve server-selected activity and world state"
+            ),
+        ),
+        Patch(
+            name="Taken King account-offer predicate hook",
+            va=RUNTIME_UNLOCK_FLAG_CHECK_VA,
+            old=RUNTIME_UNLOCK_FLAG_CHECK_OLD,
+            new=ppc_words(
+                ppc_branch(RUNTIME_UNLOCK_FLAG_CHECK_VA, TTK_ACCOUNT_OFFER_BYPASS_CAVE_VA)
+            ),
+            summary=(
+                "route runtime unlock checks through a narrow compatibility shim for "
+                "The Taken King account-offer operand 0x138b"
+            ),
+        ),
+        Patch(
+            name="Taken King account-offer predicate shim",
+            va=TTK_ACCOUNT_OFFER_BYPASS_CAVE_VA,
+            old=b"\x00" * TTK_ACCOUNT_OFFER_BYPASS_CAVE_SIZE,
+            new=cave,
+            summary=(
+                "return true only for runtime unlock 0x138b, then preserve the retail "
+                "runtime-unlock evaluator for every other operand"
+            ),
+        ),
+    ]
 
 
 def add_bap0b_row_identity_marker(cave: bytes) -> bytes:
@@ -9149,6 +9220,7 @@ def patch_eboot(
     patch_demonware_auth_result: bool,
     patch_content_manifest_signature: bool,
     patch_content_manifest_defaults: bool,
+    patch_world_transition_dlc_rejection: bool,
     patch_bap0b_secondary_markers: bool,
     patch_bap0b_dispatch_markers: bool,
     patch_bap_secondary_router_markers: bool,
@@ -9864,6 +9936,8 @@ def patch_eboot(
                 summary="seed engine-config default content manifest token",
             ),
         ])
+    if patch_world_transition_dlc_rejection:
+        patches.extend(world_transition_dlc_rejection_bypass_patches())
     if local_https_port is not None:
         patches.extend(local_https_port_patches(local_https_port))
     if patch_bap0b_secondary_markers:
@@ -9983,7 +10057,8 @@ def patch_eboot(
     if activity_initial_slice_index is not None:
         patches.extend(activity_initial_slice_index_patches(activity_initial_slice_index))
 
-    data = bytearray(source.read_bytes())
+    source_bytes = source.read_bytes()
+    data = bytearray(source_bytes)
     changed, manifest_patches = apply_patches(data, patches)
 
     ca_manifest = None
@@ -10003,6 +10078,8 @@ def patch_eboot(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": str(source),
         "output": str(output),
+        "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+        "output_sha256": hashlib.sha256(data).hexdigest(),
         "demonware_port": demonware_port,
         "voice_port": voice_port,
         "local_https_port": local_https_port,
@@ -10086,6 +10163,15 @@ def main() -> int:
         help=(
             "seed the engine-config default manifest URL/token so the client requests "
             "the local /m manifest without runtime memory writes"
+        ),
+    )
+    parser.add_argument(
+        "--patch-world-transition-dlc-rejection",
+        action="store_true",
+        help=(
+            "owned-content compatibility: bypass the local activity-DLC error-0x17 "
+            "branch and accept only the Taken King account-offer operand 0x138b, "
+            "while preserving the server-selected transition and all other predicates"
         ),
     )
     parser.add_argument(
@@ -10571,6 +10657,7 @@ def main() -> int:
             args.patch_demonware_auth_result,
             args.patch_content_manifest_signature,
             args.patch_content_manifest_defaults,
+            args.patch_world_transition_dlc_rejection,
             args.patch_bap0b_secondary_markers,
             args.patch_bap0b_dispatch_markers,
             args.patch_bap_secondary_router_markers,

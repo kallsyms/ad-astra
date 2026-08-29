@@ -255,7 +255,7 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
 
     if not (0 < capacity <= 4096):
         return None
-    if child_stride_a == 0 or child_stride_a != child_stride_b:
+    if child_stride_a == 0:
         return None
     if capacity * child_stride_a != stride:
         return None
@@ -274,7 +274,7 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
     try:
         _label, child_root = client.schema_root_for_handle(field.nested_handle)
         child_layout = schema_root_layout(client, child_root)
-        actual_field_count, _handle, actual_stride, _bit_span, _extra = read_schema_header(
+        actual_field_count, _handle, actual_stride, _bit_span, actual_extra = read_schema_header(
             client,
             child_root,
             child_layout,
@@ -283,7 +283,14 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
         return None
     if child_stride_a != actual_stride:
         return None
-    if child_field_count not in (0, actual_field_count):
+    # Complex generated array wrappers do not duplicate the child stride and
+    # field count in +0x18/+0x1c.  Membership's 20x0x250 wrapper, for example,
+    # records 0x248 and the child's schema-extra value 0x19 there.  Keep the
+    # stronger capacity*stride and resolved-child-stride checks above, then
+    # accept either the simple-wrapper metadata or this complex form.
+    if not (0 < child_stride_b <= actual_stride):
+        return None
+    if child_field_count not in (0, actual_field_count, actual_extra):
         return None
     return ArrayWrapper(
         capacity=capacity,

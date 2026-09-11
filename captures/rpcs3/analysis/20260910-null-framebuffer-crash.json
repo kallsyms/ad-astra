@@ -1,0 +1,103 @@
+{
+  "description": "RPCS3 null framebuffer lookup interrupted visual trial before a bubble crossing.",
+  "summary": {
+    "status": "harness_error",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "reasoning_effort": "low",
+    "resumed_from": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "session_note": "Fresh game at normal Tower spawn, now using the rebuilt emulator with the PINE socket-leak fix. Deterministic menus completed. The previous fresh-spawn decision was discarded by the live-state guard during the emulator replacement, so no actions from it reached this game. Reset dwell times for this trial; retain route lessons. Find Amanda, then return to Rahool. No memory writes or supervisor controller inputs.",
+    "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+    "started_at": 1789069608.37806,
+    "thread_id": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "error": "emulator stopped during visual driving",
+    "elapsed": 149.88755170372315,
+    "protocol_verified": false
+  },
+  "events": [
+    {
+      "step": 0,
+      "elapsed": 33.85651995369699,
+      "latency": 30.571052625018638,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Fresh Tower Plaza spawn at normal in-world view, bubble 24. The short red-banner stairs are directly ahead; no menu or error.",
+      "memory": "Fresh rebuilt-emulator trial. Plaza bubble 24; dwell not started. Breadcrumb: spawn -> short red-banner stairs ahead.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 63.77558553672861,
+      "latency": 22.254345584020484,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Initial short-stair movement reached level Plaza pavement. Monument stairs are ahead, so turn right toward the blue Vault pillars and correct Rahool route.",
+      "memory": "Fresh trial: Plaza bubble 24 at 52.8s; no dwell. Breadcrumb: spawn -> short stairs/level landing. Next: right 0.3s, then open pavement toward Vault gap and Rahool.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 100.73228962067515,
+      "latency": 32.98611975001404,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Blue Vault pillars fill the view with an open gap ahead toward the red Rahool stall. Walk through the gap on level pavement, avoiding the pillars.",
+      "memory": "Fresh trial: Plaza bubble 24 at 79.0s; no dwell. Breadcrumbs: spawn -> short stairs -> right turn -> Vault pillars/gap. Next forward 3s toward Rahool, keeping clear pavement centered.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 149.33958812069613,
+      "latency": 42.054813000024296,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "The red Rahool stall is visible on the right beyond the Vault pillars; the route is still on level Plaza pavement. Continue through the gap to pass the stall and expose the separate red-banner Hangar stairs.",
+      "memory": "Fresh trial: Plaza bubble 24 at 118.6s; no dwell. Breadcrumbs: spawn -> short stairs -> right turn -> Vault gap -> Rahool stall visible. Continue level pavement; Hangar stairs not yet centered.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    }
+  ],
+  "emulator_sha256": "f1fe4cce5e8d3ad5d5b2f08a790ac470c140a85f37ab07846436c62ffa2fab04",
+  "native_crash": {
+    "pc": "0x558c63746d84",
+    "elf_base": "0x558c5ef01000",
+    "vma": "0x4845d84",
+    "read_address": "0x1c2",
+    "symbol": "rsx::texture_cache_helpers::check_framebuffer_resource<vk::render_target*>",
+    "instruction": "movzwl 0x1c2(%rdi),%r8d",
+    "fd_count": 1304
+  },
+  "fix": "patches/rpcs3/d1-null-bound-surface-fallback.patch",
+  "patched_build_sha256": "eab30a500074ee10d95d58fb398f714e24d2ed988ebee1064561094441ad2cb3"
+}

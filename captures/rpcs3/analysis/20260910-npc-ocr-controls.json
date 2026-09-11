@@ -1,0 +1,16 @@
+{
+  "description": "Exact-name OCR validation, two bounded neutral-white masks. No fuzzy name matching.",
+  "positive": {
+    "image": "captures/rpcs3/analysis/20260910-rahool-ocr-alias.png",
+    "mask175": "Master Raliool",
+    "mask185": "Master Rahool",
+    "matched": true
+  },
+  "negative": {
+    "image": "captures/rpcs3/analysis/20260910-rahool-empty-control.png",
+    "mask175": "+",
+    "mask185": ".",
+    "matched": false
+  },
+  "amanda": "Wider region matched four arrival/dwell frames including horizontal NPC animation."
+}

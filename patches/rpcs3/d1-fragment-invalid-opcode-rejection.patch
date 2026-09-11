@@ -1,0 +1,49 @@
+--- a/rpcs3/Emu/RSX/Program/Assembler/FPToCFG.cpp
++++ b/rpcs3/Emu/RSX/Program/Assembler/FPToCFG.cpp
+@@ -175,10 +175,35 @@
+ 			end = !!dst.end;
+ 			const u32 opcode = dst.opcode | (src1.opcode_hi << 6);
+ 
++			// Reject malformed raw bytecode before CFG annotation/decompilation.
++			// OR16 opcodes are internal IR operations, never raw RSX bytecode.
++			const auto fp_opcode = static_cast<FP_opcode>(opcode);
++			if (opcode >= RSX_FP_OPCODE_OR16_LO || opcode == 0x30 || opcode == 0x32 ||
++				opcode == 0x3f || !FP::is_instruction_valid(fp_opcode))
++			{
++				return invalid("illegal fragment opcode");
++			}
++			if (opcode < RSX_FP_OPCODE_BRK)
++			{
++				const u32 types[] = {src0.reg_type, src1.reg_type, src2.reg_type};
++				const auto operands = FP::get_operand_count(fp_opcode);
++				for (u32 i = 0; i < operands; ++i)
++				{
++					if (types[i] > RSX_FP_REGISTER_TYPE_CONSTANT)
++					{
++						return invalid("invalid source register type");
++					}
++				}
++			}
++
+ 			if (opcode == RSX_FP_OPCODE_NOP)
+ 			{
+ 				if (includes_literal_constant())
+ 				{
++					if (pc + 1 >= instruction_count)
++					{
++						return invalid("truncated NOP literal constant");
++					}
+ 					// Verified behavior on real hardware
+ 					// If any input on a non-flow-control instruction is of literal type the next instruction is assumed to be data
+ 					// You can actually use this behavior to mask off instructions completely
+--- a/rpcs3/Emu/RSX/VK/VKGSRender.cpp
++++ b/rpcs3/Emu/RSX/VK/VKGSRender.cpp
+@@ -614,7 +614,7 @@
+ 	else
+ 		m_vertex_cache = std::make_unique<vk::weak_vertex_cache>();
+ 
+-	m_shaders_cache = std::make_unique<vk::shader_cache>(*m_prog_buffer, "vulkan", "v1.95-d1-cfg-validation-1");
++	m_shaders_cache = std::make_unique<vk::shader_cache>(*m_prog_buffer, "vulkan", "v1.95-d1-cfg-validation-2");
+ 
+ 	for (u32 i = 0; i < m_swapchain->get_swap_image_count(); ++i)
+ 	{

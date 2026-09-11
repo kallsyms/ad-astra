@@ -3,6 +3,10 @@
 This is the concise current packet reference for the updated 1.24/Taken King
 client. Detailed run history lives in `progress_logs/packet-re-20260528.md`.
 
+For the captured Tower/Hangar round trip and v2 handling of selected-account
+`0x15/0x20/0x19/0x1a`, membership, and destination sensor snapshots, see
+`notes/bubble-transitions.md`.
+
 ## Capture Baseline
 
 Current replay baseline:

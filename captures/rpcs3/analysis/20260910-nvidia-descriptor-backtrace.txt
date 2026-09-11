@@ -1,0 +1,18 @@
+Thread 36 "rsx::thread" hit Breakpoint 1, 0x00005d926d5ca780 in thread_ctrl::emergency_exit(std::basic_string_view<char, std::char_traits<char> >) ()
+#0  0x00005d926d5ca780 in thread_ctrl::emergency_exit(std::basic_string_view<char, std::char_traits<char> >) ()
+#1  0x00005d926d5cc20c in signal_handler(int, siginfo_t*, void*) ()
+#2  <signal handler called>
+#3  0x000073442d159852 in ?? () from /proc/2480564/root/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.173.02
+#4  0x00005d926e0efb47 in vk::descriptors::dispatch_manager::flush_all() ()
+#5  0x00005d926e0ef719 in vk::queue_submit(vk::queue_submit_t const&, unsigned int) ()
+#6  0x00005d926e1195a4 in VKGSRender::close_and_submit_command_buffer(vk::fence*, VkSemaphore_T*, VkSemaphore_T*, unsigned int) ()
+#7  0x00005d926e15c634 in VKGSRender::flip(rsx::display_flip_info_t const&) ()
+#8  0x00005d926e0115f0 in rsx::thread::handle_emu_flip(unsigned int) ()
+#9  0x00005d926e010d31 in rsx::thread::do_local_task(rsx::FIFO::state) ()
+#10 0x00005d926e11a350 in VKGSRender::do_local_task(rsx::FIFO::state) ()
+#11 0x00005d926e00fd2c in rsx::thread::on_task() ()
+#12 0x00005d926e00efa9 in rsx::thread::cpu_task() ()
+#13 0x00005d926dd51436 in cpu_thread::operator()() ()
+#14 0x00005d926abf9f76 in named_thread<VKGSRender>::entry_point(thread_base*) ()
+#15 0x00007344c465038b in ?? ()
+#16 0x0000000000000000 in ?? ()

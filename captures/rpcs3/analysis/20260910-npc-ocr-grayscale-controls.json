@@ -1,0 +1,116 @@
+[
+  {
+    "image": "20260910-amanda-ocr-antialias.png",
+    "expected_match": true,
+    "result": {
+      "expected": "Amanda Holliday",
+      "text": "@ AmandaHolliday\n",
+      "matched": true,
+      "region": [
+        0.453125,
+        0.34444444444444444,
+        0.62890625,
+        0.39305555555555555
+      ],
+      "brightness": null,
+      "previous_attempts": [
+        {
+          "expected": "Amanda Holliday",
+          "text": "* Amanda Hollia avy\n",
+          "matched": false,
+          "region": [
+            0.453125,
+            0.34444444444444444,
+            0.62890625,
+            0.39305555555555555
+          ],
+          "brightness": 175
+        },
+        {
+          "expected": "Amanda Holliday",
+          "text": "*; Amanda Fiallia ay\n",
+          "matched": false,
+          "region": [
+            0.453125,
+            0.34444444444444444,
+            0.62890625,
+            0.39305555555555555
+          ],
+          "brightness": 185
+        }
+      ]
+    }
+  },
+  {
+    "image": "20260910-rahool-ocr-alias.png",
+    "expected_match": true,
+    "result": {
+      "expected": "Rahool",
+      "text": "Master Rahool\n",
+      "matched": true,
+      "region": [
+        0.6640625,
+        0.4027777777777778,
+        0.78125,
+        0.4583333333333333
+      ],
+      "brightness": 185,
+      "previous_attempts": [
+        {
+          "expected": "Rahool",
+          "text": "Master Ralaool\n",
+          "matched": false,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.78125,
+            0.4583333333333333
+          ],
+          "brightness": 175
+        }
+      ]
+    }
+  },
+  {
+    "image": "20260910-rahool-empty-control.png",
+    "expected_match": false,
+    "result": {
+      "expected": "Rahool",
+      "text": "",
+      "matched": false,
+      "region": [
+        0.6640625,
+        0.4027777777777778,
+        0.78125,
+        0.4583333333333333
+      ],
+      "brightness": null,
+      "previous_attempts": [
+        {
+          "expected": "Rahool",
+          "text": "+\n",
+          "matched": false,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.78125,
+            0.4583333333333333
+          ],
+          "brightness": 175
+        },
+        {
+          "expected": "Rahool",
+          "text": ":\n",
+          "matched": false,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.78125,
+            0.4583333333333333
+          ],
+          "brightness": 185
+        }
+      ]
+    }
+  }
+]

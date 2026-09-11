@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "mission": "Restoration \u2014 measured opening-area revisit",
+  "selector_hex": "08c395f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Measured in run H; reference 56 is the current insertion/world reference, not a decoded physical bubble number. These hops revisit landmarks and do not complete an objective. Requires the captured opening sensor-state updates.",
+  "hops": [
+    {
+      "id": "facility-road",
+      "position": [
+        4.224875450134277,
+        -674.4854736328125,
+        8.285863876342773
+      ],
+      "angles": [
+        3.055323839187622,
+        7.228252485447229e-08
+      ],
+      "from_bubble": 56,
+      "to_bubble": 56,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        }
+      ],
+      "recorded_at": 1789088519.315182,
+      "source": "captures/rpcs3/analysis/20260910-story/restoration-waypoints.json"
+    },
+    {
+      "id": "cave-junction",
+      "position": [
+        25.60365104675293,
+        -702.7141723632812,
+        3.0157904624938965
+      ],
+      "angles": [
+        1.952582836151123,
+        3.258829650576445e-08
+      ],
+      "from_bubble": 56,
+      "to_bubble": 56,
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        }
+      ],
+      "recorded_at": 1789088389.375836,
+      "source": "captures/rpcs3/analysis/20260910-story/restoration-waypoints.json"
+    },
+    {
+      "id": "crashed-ship-prompt",
+      "position": [
+        -79.35233306884766,
+        -653.9296264648438,
+        6.629633903503418
+      ],
+      "angles": [
+        2.282482862472534,
+        1.9270316897745943e-07
+      ],
+      "from_bubble": 56,
+      "to_bubble": 56,
+      "expect_text": "Deploy Ghost",
+      "dwell_seconds": 3,
+      "actions": [],
+      "recorded_at": 1789090019.370023,
+      "source": "captures/rpcs3/analysis/20260910-story/restoration-ship-prompt.png",
+      "note": "Stop at prompt; hold Square separately to trigger the interaction.",
+      "text_region": [
+        0.46,
+        0.73,
+        0.6,
+        0.785
+      ]
+    }
+  ]
+}

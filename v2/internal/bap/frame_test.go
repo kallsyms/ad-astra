@@ -161,8 +161,8 @@ func TestGeneratedRequestParsers(t *testing.T) {
 		t.Fatalf("quest-progression parser = %+v ok=%v", questProgression, ok)
 	}
 	otherQuestProgression, ok := ParseQuestProgressionRequest([]byte{0x03, 0x88, 0x89, 0x80, 0x23, 0x80, 0x00, 0x7f, 0xff, 0xff, 0xff, 0x00})
-	if !ok || otherQuestProgression.Marker != "" {
-		t.Fatalf("other quest-progression parser = %+v ok=%v, want unrecognized marker", otherQuestProgression, ok)
+	if !ok || otherQuestProgression.Marker != QuestProgressionZavalaRestoration {
+		t.Fatalf("other quest-progression parser = %+v ok=%v, want Zavala marker", otherQuestProgression, ok)
 	}
 	rahoolPayload, err := hex.DecodeString("0385918071800000003518f33e80")
 	if err != nil {

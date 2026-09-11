@@ -28,6 +28,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 
 	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
+		if strings.HasPrefix(name, "restoration-") {
+			if def.source != restorationFixtureSource {
+				t.Fatalf("%s wrong Restoration source: %s", name, def.source)
+			}
+			continue
+		}
 		if name == SAFixtureMarsPatrolActivityState || name == SAFixtureCosmodromePatrolSetup {
 			if def.source != marsExclusionFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, marsExclusionFixtureSource)
@@ -61,6 +67,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
+		if strings.HasPrefix(name, "restoration-") {
+			if def.source != restorationFixtureSource {
+				t.Fatalf("%s wrong Restoration source: %s", name, def.source)
+			}
+			continue
+		}
 		if name == DirectorFixtureMoonDarkBeyondSubtype4 {
 			if def.source != moonDarkBeyondFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.source, moonDarkBeyondFixtureSource)
@@ -84,6 +96,18 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 	assertGoldSource(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource)
 	assertGoldSource(BootstrapResourceFixtureName, bootstrapResourceFixtureSource)
 	for name, def := range resourceFixtureDefs {
+		if strings.HasPrefix(name, "restoration-") {
+			if def.sourcePath != restorationFixtureSource {
+				t.Fatalf("%s wrong Restoration source: %s", name, def.sourcePath)
+			}
+			continue
+		}
+		if name == "zavala-restoration-p0" || name == "zavala-restoration-p4" {
+			if def.sourcePath != "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl" {
+				t.Fatalf("%s wrong quest source: %s", name, def.sourcePath)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "create-warlock-") {
 			if def.sourcePath != createCharacterFixtureSource {
 				t.Fatalf("%s source = %q, want %q", name, def.sourcePath, createCharacterFixtureSource)
@@ -167,6 +191,9 @@ func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 			continue
 		}
 		wantSource := towerSoloGoldFixtureSource
+		if strings.HasPrefix(name, "restoration-") {
+			wantSource = restorationFixtureSource
+		}
 		if strings.HasPrefix(name, "tower-20260529-") {
 			wantSource = towerMissionHostFixtureSource
 		}

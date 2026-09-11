@@ -1,0 +1,4303 @@
+{
+  "scope": "Controller-only game traversal, no pose or camera memory writes. Deterministic menu setup then Luna fast. Supervisor updated route landmarks during trial; not an unattended reliability pass. Original 30-minute harness budget resumed in same conversation/game with original start time.",
+  "summary": {
+    "status": "done",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+    "started_at": 1789062894.526589,
+    "thread_id": "01a08c75-603e-7af1-8411-09b7e5bd83f2",
+    "observation": "Master Rahool remains visibly loaded and Plaza24 remained stable through the required 60-second dwell.",
+    "cleanup_error": "Command '['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'a7950x', 'docker exec -e DISPLAY=:99 d1-bubble-20260910b python3 /run/tools/rpcs3ctl.py pad clear --all']' returned non-zero exit status 1.",
+    "elapsed": 2025.7463964445633,
+    "protocol_verified": true
+  },
+  "original_run_summary": {
+    "status": "budget_exhausted",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+    "started_at": 1789062894.526589,
+    "thread_id": "01a08c75-603e-7af1-8411-09b7e5bd83f2",
+    "elapsed": 1806.9163679589983,
+    "protocol_verified": true
+  },
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "conversation_ids": [
+    "01a08c75-603e-7af1-8411-09b7e5bd83f2"
+  ],
+  "decision_count": 92,
+  "latency_seconds": {
+    "median": 15.050882729003206,
+    "first": 5.33448512502946,
+    "last": 15.018883500015363
+  },
+  "decisions": [
+    {
+      "step": 0,
+      "elapsed": 8.411650291993283,
+      "latency": 5.33448512502946,
+      "observation": "Current Tower Plaza spawn: facing the large blue/white-banner monument stairs. Need take the short red-banner stairs behind/near spawn by moving forward, then turn right toward the Vault pillars.",
+      "memory": "Route start. Tower Plaza bubble 24. No dwell started. Breadcrumbs: spawn -> forward short stairs (~4s) -> right toward Vaults.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 22.531715042016003,
+      "latency": 6.741000125010032,
+      "observation": "On level Plaza pavement after the short-stair movement. Monument is ahead; tall blue Vault pillars are to the right. Turn right toward the Vault approach, then advance through the open gap.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> forward ~4s to level pavement -> right ~40 degrees toward Vault pillars. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 35.05267950001871,
+      "latency": 5.535193374962546,
+      "observation": "Between the tall blue Vault pillars, with the red-canopied stall visible ahead-right and open Plaza pavement ahead. Continue forward through the gap toward the stall.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> short stairs -> right toward Vaults -> through Vault gap (~3s). No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 47.43608016701182,
+      "latency": 5.925972249999177,
+      "observation": "Blocked against a blue Vault pillar with Access Vault visible. Recover by backing away, then turn right to face the open pavement and red stall.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> short stairs -> right -> Vault gap; recovery attempt 1: backed away from Vault. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "elapsed": 59.21440179203637,
+      "latency": 5.814798875013366,
+      "observation": "Recovered into open pavement; Rahool\u2019s red-canopied stall and NPC are directly ahead, with the Vault pillars behind. Advance toward and past the stall while staying on level pavement.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> short stairs -> Vault gap -> hit Vault -> back up and turn right -> Rahool stall ahead. Recovery successful; no dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "elapsed": 72.0105452919961,
+      "latency": 6.421897833992261,
+      "observation": "Master Rahool is clearly loaded on the left; correct red-banner Hangar stairs are ahead-right. Strafe right along the stall front to clear the counter, then approach the stair base.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> strafe right along stall front (~3s). No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "elapsed": 84.73334287502803,
+      "latency": 6.434703167004045,
+      "observation": "Correct red-banner Hangar stairs are centered ahead beneath the Tower Hangar sign. Climb them toward the entrance.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> cleared stall -> red-banner Hangar stairs. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "elapsed": 96.15320758399321,
+      "latency": 5.086715042009018,
+      "observation": "Near the top of the red-banner stairs under the Tower Hangar sign; continue forward into the entry opening.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> cleared stall -> climbed Hangar stairs. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "elapsed": 110.05403295898577,
+      "latency": 8.457005207950715,
+      "observation": "At the Tower Hangar entrance; the curved passage opening is to the left of the red Hangar wall. Turn left and enter the corridor.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> cleared stall -> red-banner stairs -> Tower Hangar entrance. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "elapsed": 123.0196745840367,
+      "latency": 6.940763792023063,
+      "observation": "Inside the Hangar entry corridor, with open floor ahead and the red wall behind-left. Continue forward along the passage toward the scanner frames.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> cleared stall -> red-banner stairs -> entrance -> curved corridor (~2s). No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "elapsed": 137.00854087498737,
+      "latency": 7.486446790979244,
+      "observation": "At the orange-glass security scanner with green edge lights. Pass straight through into the corridor beyond.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> curved corridor -> scanner. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "elapsed": 151.42236383398995,
+      "latency": 8.844747750030365,
+      "observation": "Blocked against the corridor wall just beyond the scanner. Back up, turn left to align with the long corridor, then proceed forward.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> scanner -> recovery from wall (attempt 1). No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "elapsed": 167.42625704203965,
+      "latency": 6.834036416024901,
+      "observation": "Aligned in the long scanner corridor with crates/workbench along the right wall and open passage ahead. Continue forward toward the next bend.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> scanner -> left corridor with crates. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "elapsed": 187.10279308399186,
+      "latency": 13.17158487503184,
+      "observation": "Pressed into the right-wall crates/workbench at the corridor bend. Back away, turn left toward the open passage, then move forward briefly.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> scanner -> crate corridor -> recovery from crate corner (attempt 1). No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "elapsed": 204.10259141703136,
+      "latency": 8.769998374977149,
+      "observation": "Recovered beside stacked crates; open corridor is to the right around the crate corner. Turn right and proceed through the opening.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> scanner -> corridor crates -> recovered beside stacked crates. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "elapsed": 223.95163191703614,
+      "latency": 12.917062791995704,
+      "observation": "Past the crate corner in a long corridor with weapon racks on the right; open path continues ahead toward the next bend.",
+      "memory": "Tower Plaza bubble 24. Breadcrumbs: spawn -> Vault gap -> Rahool loaded -> Hangar stairs -> entrance -> scanner -> crates -> weapon-rack corridor. No dwell started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "elapsed": 241.97952300001634,
+      "latency": 11.715296584006865,
+      "observation": "Actual Tower Hangar bubble 16 is active (2.4s) with Tower Hangar label and industrial crates/work area visible. Need locate a named Hangar NPC and then complete 60-second dwell from this crossing.",
+      "memory": "Arrival crossing timestamp: ~230.2s; Hangar16 began then. Breadcrumbs forward: scanner -> crate corridor -> weapon racks -> Hangar industrial floor. Dwell not yet complete; NPC not yet identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "elapsed": 258.83243716700235,
+      "latency": 10.543390750011895,
+      "observation": "Hangar16 remains active (20.5s), but movement reached a wall beside crates. Recover by backing away, turning right toward the open ship/work area, and proceeding.",
+      "memory": "Hangar16 arrival ~230.2s; dwell elapsed ~20.5s. Industrial Hangar confirmed, named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> Hangar floor -> wall recovery.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 18,
+      "elapsed": 276.7031596250017,
+      "latency": 8.590680249966681,
+      "observation": "Hangar16 active for 40.3s. Recovered beside a wall; a large open doorway/work area is immediately to the right with a vendor marker visible beyond. Strafe right into the opening.",
+      "memory": "Hangar16 arrival ~230.2s; dwell ~40.3s. Industrial space confirmed; named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> Hangar floor -> wall recovery -> doorway right.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 19,
+      "elapsed": 292.07655187504133,
+      "latency": 10.09405329200672,
+      "observation": "Hangar16 active for 54.2s. At the padded-wall doorway/stair area; the large industrial ship/work space opens to the right. Turn right and descend toward the work floor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell ~54.2s. Industrial space confirmed; named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> Hangar floor -> padded doorway.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 20,
+      "elapsed": 308.16464254201856,
+      "latency": 9.06276037497446,
+      "observation": "Hangar16 active for 71.3s. In the industrial ship/work area; vendor marker is to the left behind the railings. Turn left and move toward the workbench area.",
+      "memory": "Hangar16 arrival ~230.2s; dwell requirement met at ~290.2s. Industrial space confirmed; named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship/work area.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 21,
+      "elapsed": 323.7871971669956,
+      "latency": 8.74090591701679,
+      "observation": "Hangar16 active for 87.2s. Purple vendor marker is ahead-left across the hangar work area; continue toward it.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship/work area -> vendor marker ahead-left.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 22,
+      "elapsed": 339.8436435420299,
+      "latency": 9.79576291696867,
+      "observation": "Hangar16 active for 102.2s. Near the marked workbench area; green vendor marker and an orange-suited NPC are visible ahead through the structure. Advance carefully toward the NPC.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship/work area -> marked vendor.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 23,
+      "elapsed": 358.8253619170282,
+      "latency": 13.773742166988086,
+      "observation": "Hangar16 active for 117.2s. The marked vendor and orange-suited worker are just ahead beyond the short steps and opening. Move through the opening toward the workbench.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship/work area -> marked vendor opening.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 24,
+      "elapsed": 380.83578016702086,
+      "latency": 16.759974999993574,
+      "observation": "Hangar16 active for 136.3s. Forward movement is blocked at the railing/structure before the marked workbench. Turn right to face the opening, then advance a short distance.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship/work area -> blocked at vendor opening.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 25,
+      "elapsed": 396.9930597090279,
+      "latency": 10.344539666024502,
+      "observation": "Hangar16 active for 158.8s. Open ship bay is ahead; vendor marker is left behind the partition. Turn left and move toward the marked workbench/NPC area.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor marker left.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 26,
+      "elapsed": 417.7274202500121,
+      "latency": 13.929151499993168,
+      "observation": "Hangar16 active for 176s. Still at the raised doorway/partition with the purple vendor marker and orange worker visible beyond. Move laterally right across the opening to reach the workbench area.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> blocked vendor opening.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 27,
+      "elapsed": 433.5180835420033,
+      "latency": 10.495255667017773,
+      "observation": "Hangar16 active for 195.2s. The opening and short stairs are now centered, with the green vendor marker and orange worker visible beyond. Proceed forward through the opening.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> aligned with vendor opening.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 28,
+      "elapsed": 451.02738691703416,
+      "latency": 11.276840791979339,
+      "observation": "Hangar16 active for 211.9s. Forward remains blocked by the railing; the vendor and orange worker are visible through the opening. Shift farther right to clear the railing before advancing.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor opening blocked by railing.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 29,
+      "elapsed": 467.03004937502556,
+      "latency": 10.754479292023461,
+      "observation": "Hangar16 active for 228.5s. The short stairs and vendor work area are now clearly centered-left beyond the railing; proceed forward through them.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> railing cleared, stairs ahead.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 30,
+      "elapsed": 484.7206673750188,
+      "latency": 11.421696792007424,
+      "observation": "Hangar16 active for 245.5s. Forward remains blocked at the railing despite the aligned view. Shift left to clear the obstruction and approach the marked workbench.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial space confirmed; named NPC label not yet visible. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> repeated railing obstruction.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": -1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 31,
+      "elapsed": 505.7713733339915,
+      "latency": 15.74765233398648,
+      "observation": "Hangar16 active for 262.2s. Now on the wide walkway outside the vendor cage; the cage/workbench is ahead-right and red cables/solid partition are to the left. Per route update, turn left and go around the partition, keeping the cage on the right; do not approach the railing or orange worker.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. NPC not yet identified. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage obstruction -> backed to wide walkway. Next: left along partition ~3s, then right toward workbenches.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 32,
+      "elapsed": 522.1131872090045,
+      "latency": 9.427622833987698,
+      "observation": "Hangar16 active for 284.9s. Cleared the partition and reached the wide walkway; the vendor cage is now on the right. Turn right toward the workbenches and stacked crates for NPC identification.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> backed wide walkway -> left around solid partition. Next: right toward Roni workbench.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 33,
+      "elapsed": 541.3202330420027,
+      "latency": 12.47515262500383,
+      "observation": "Hangar16 active for 301.0s. Facing the workbench area with stacked equipment and the vendor marker ahead; approach the workbench for the NPC label.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> workbench approach. NPC not yet identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 34,
+      "elapsed": 562.8514064170304,
+      "latency": 16.37518516695127,
+      "observation": "Hangar16 active for 318.7s. Forward is blocked at the lower rail/stair edge; the marked workbench is directly to the right beyond it. Strafe right toward the workbench without pushing through the cage railing.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> workbench edge. NPC not yet identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 35,
+      "elapsed": 580.7560559170088,
+      "latency": 12.731863958004396,
+      "observation": "Hangar16 active for 340.2s. The attempted right strafe did not clear the lower rail; recover by backing away from the obstruction before repositioning.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> workbench edge. Recovery from rail attempt 1; NPC not identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 36,
+      "elapsed": 598.2308257500408,
+      "latency": 12.154185040970333,
+      "observation": "Hangar16 active for 358.3s. Backed clear onto the wide walkway beside the solid partition; the vendor marker is behind the partition to the right. Turn left and follow the outside walkway, keeping the partition/cage on the right.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> rail recovery -> clear wide walkway. NPC not identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 37,
+      "elapsed": 619.2120500840247,
+      "latency": 14.031626583018806,
+      "observation": "Hangar16 active for 377.4s. Wide walkway is clear; workbench marker is to the right beyond a low railing, with walkable floor and short stairs visible beyond. Use the authorized jump across the low railing, then move forward.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> clear floor facing workbench side. NPC not identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "press",
+          "control": "cross",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.12
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "step": 38,
+      "elapsed": 636.8161819170346,
+      "latency": 11.81839187501464,
+      "observation": "Hangar16 active for 397.2s. Jump cleared the low railing; the workbench and vendor marker are now clearly ahead-right with short stairs leading up. Move forward toward the workbench.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> jumped low railing -> workbench stairs. NPC not identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 39,
+      "elapsed": 659.0714511250262,
+      "latency": 17.077953542000614,
+      "observation": "Hangar16 active for 414.2s. Movement reached the cable/crate corner below the workbench stairs; the marked workbench is up and to the right. Turn right and climb the short stairs.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> jumped low railing -> cable/crate corner below workbench stairs. NPC not identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 40,
+      "elapsed": 678.0667466250015,
+      "latency": 13.216247166972607,
+      "observation": "Hangar16 active for 437.0s. Reached the industrial workbench area; a yellow worker is visible at the neighboring console, so this is not Roni. The vendor marker is off to the upper-left; inspect the adjacent workbench by turning right and moving slightly forward.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Industrial Hangar confirmed. Breadcrumbs: scanner -> crates -> weapon racks -> padded doorway -> ship bay -> vendor cage -> wide walkway -> around partition -> jumped low railing -> workbench area. Yellow worker seen; Roni not yet identified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 41,
+      "elapsed": 701.3429617920192,
+      "latency": 17.52599429199472,
+      "observation": "Roni 55-30 / Vanguard Quartermaster is clearly identified in the industrial Hangar. Hangar16 dwell has exceeded 60 seconds; begin immediate retrace from the workbench area toward the padded-wall doorway.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s. Roni identified at ~683.8s. Return breadcrumbs reverse: workbench -> cable/crate corner -> jumped low railing -> around partition -> wide walkway -> padded doorway -> scanner corridor -> Plaza24 -> Rahool. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 42,
+      "elapsed": 723.836259209027,
+      "latency": 15.731829249998555,
+      "observation": "Roni is behind-right; still in the Hangar workbench area. The return marker and route toward the padded-wall exit are to the left past the black partition. Turn left and proceed around the workbench.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Roni identified ~683.8s. Return breadcrumbs: workbench -> move left around partition -> cable/crate corner -> wide walkway -> padded doorway -> scanner corridor -> Plaza24. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 43,
+      "elapsed": 741.6959526250139,
+      "latency": 11.225596375006717,
+      "observation": "Hangar16 active for 502.7s. Movement reached the cylinder/partition corner on the left side of the workbench area. Back away, then turn right toward the open hangar walkway for the return route.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Roni identified ~683.8s. Return recovery attempt 1 at workbench-side partition. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 44,
+      "elapsed": 765.5152766249957,
+      "latency": 17.9113400830538,
+      "observation": "Hangar16 active for 519.8s. Roni remains visible ahead from the lower workbench stairs. Begin retrace across the open hangar floor toward the padded-wall doorway, turning left away from the workbench.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Roni identified ~683.8s. Return recovery succeeded: clear of cylinders and back on lower hangar floor. Breadcrumbs reverse: workbench -> lower stairs -> open floor -> padded doorway -> scanner corridor -> Plaza24 -> Rahool. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 45,
+      "elapsed": 790.7190880420385,
+      "latency": 18.5207862079842,
+      "observation": "Hangar16 active for 544.4s. The leftward retrace led back into the cylinder/partition corner. Recover by backing away and turn right toward the open workbench floor; do not continue into the cylinders.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s. Roni identified ~683.8s. Return recovery attempt 2 at cylinders. Breadcrumbs reverse: workbench -> lower stairs -> open floor -> padded doorway -> scanner corridor -> Plaza24. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 46,
+      "elapsed": 815.7874824590399,
+      "latency": 19.161428667022847,
+      "observation": "Hangar16 active for 568.8s. Roni is ahead across the workbench steps; for return, turn fully around before moving so the counter is behind and the open lower floor is ahead.",
+      "memory": "Hangar16 arrival ~230.2s; 60-second dwell completed ~290.2s. Roni identified ~683.8s. Return recovery succeeded to lower floor. Return route: turn around -> descend/leave workbench -> left past solid partition with cage left -> right to padded-wall stairs -> climb -> scanner corridor -> Plaza24 -> Rahool -> Plaza dwell.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 47,
+      "elapsed": 832.6528100839932,
+      "latency": 12.395878416020423,
+      "observation": "Hangar16 active for 592.5s. Turnaround succeeded; open lower floor and the padded-wall doorway staircase are ahead-right. Move across the lower floor toward that staircase.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: turned around -> open lower floor -> padded-wall stairs ahead. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 48,
+      "elapsed": 850.7132598340395,
+      "latency": 11.709380167012569,
+      "observation": "Hangar16 active for 611.2s. Reached the padded-wall doorway staircase; climb it toward the red-lit guard and return corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> open lower floor -> padded-wall stairs. Next: climb stairs -> guard -> left scanner corridor -> Plaza24. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 49,
+      "elapsed": 873.9214866250404,
+      "latency": 16.752200624963734,
+      "observation": "Hangar16 active for 629.4s. At the top of the padded-wall stairs; the return corridor is open to the left along the wall. Turn left and proceed toward the red-lit guard.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> top corridor. Next: left along corridor -> guard -> left scanner corridor -> Plaza24. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 50,
+      "elapsed": 892.2006595840212,
+      "latency": 11.286712750035804,
+      "observation": "Hangar16 active for 653.1s. On the exterior-railed upper corridor with open path ahead; continue toward the guard and scanner corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor. Continue to guard, then left through scanner corridor to Plaza24. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 51,
+      "elapsed": 909.5523110420327,
+      "latency": 11.006990666035563,
+      "observation": "Hangar16 active for 670.7s. On the upper exterior return walkway with the city visible; the path continues ahead around the structure toward the guard/scanner corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor -> exterior walkway. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 52,
+      "elapsed": 930.8533243749989,
+      "latency": 14.919235499983188,
+      "observation": "Hangar16 active for 688.1s. Forward is blocked by the structural beam on the exterior walkway; turn left toward the open ramp and continue around the structure.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor -> exterior walkway -> beam obstruction. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 53,
+      "elapsed": 954.3340407090145,
+      "latency": 16.485823291994166,
+      "observation": "Hangar16 active for 710.0s. Cleared the beam onto an exterior platform; the return route marker is to the left toward the interior structure. Turn left and follow the platform toward the corridor entrance.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor -> exterior walkway -> cleared beam -> exterior platform. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 54,
+      "elapsed": 981.1143372920342,
+      "latency": 19.81895716598956,
+      "observation": "Hangar16 active for 733.5s. Re-entered the ship-bay interior from the exterior platform; the return marker is left and the interior walkway is open ahead-left. Continue toward the padded-wall corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor -> exterior walkway -> platform -> ship-bay interior. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 55,
+      "elapsed": 1006.0041064170073,
+      "latency": 18.52331087505445,
+      "observation": "Hangar16 active for 759.7s. Forward movement is blocked on the ship-bay walkway; the return marker is left toward the interior corridor. Turn left to align with the open route, then move briefly.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall stairs -> upper corridor -> exterior walkway -> platform -> ship-bay interior -> blocked walkway. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 56,
+      "elapsed": 1034.169204875012,
+      "latency": 21.214060792000964,
+      "observation": "Hangar16 active for 785.2s. The city-facing Hangar bay fills the view, which is the wrong return direction. Turn around fully toward the workbenches and the long white padded wall; do not move yet.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return route: workbench -> lower floor -> find black-framed rectangular opening in long padded wall -> enclosed stairs -> guard -> scanner corridor -> Plaza24. Current mistake: city-facing bay; recovery turn required. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 57,
+      "elapsed": 1056.6389772089897,
+      "latency": 18.049429540988058,
+      "observation": "Hangar16 active for 810.8s. The view is still city-facing after two turns; continue rotating right until the workbenches and long padded wall are visible before moving.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return route requires black-framed opening in padded wall; current city-facing view remains wrong. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 58,
+      "elapsed": 1080.0335016670288,
+      "latency": 18.740744874987286,
+      "observation": "Hangar16 active for 833.5s. Found the actual black-framed rectangular opening in the long padded wall on the right, with enclosed stairs visible. Turn right into it and climb toward the guard.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumb: workbench -> lower floor -> padded-wall opening found -> enclosed stairs. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 59,
+      "elapsed": 1125.3272506250069,
+      "latency": 38.31518141698325,
+      "observation": "Hangar16 active for 859.2s. At the enclosed padded-wall stairwell, with stairs rising on the left and the padded wall on the right. Turn left to center the staircase, then climb toward the guard.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> lower floor -> black-framed padded-wall opening -> enclosed stairwell. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 60,
+      "elapsed": 1153.722662916989,
+      "latency": 21.613752417033538,
+      "observation": "Hangar16 active for 904.3s. Reached the top of the enclosed stairs; open corridor continues left around the corner. Turn left and proceed toward the red-lit guard.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> lower floor -> padded-wall opening -> enclosed stairs -> top landing. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 61,
+      "elapsed": 1177.4354184590047,
+      "latency": 16.80733716703253,
+      "observation": "Hangar16 active for 932.8s. Movement reached the dark wall at the top landing; open route is to the left. Turn left farther and proceed along the corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> lower floor -> padded-wall opening -> enclosed stairs -> top landing -> wall obstruction. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 62,
+      "elapsed": 1196.3931740840198,
+      "latency": 11.828613207966555,
+      "observation": "Hangar16 active for 956.8s. Reached the orange-lit corridor near the scanner passage; open route is to the left past the crates and frames. Turn left and proceed toward the guard/scanner.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> lower floor -> padded-wall opening -> enclosed stairs -> top landing -> orange corridor. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 63,
+      "elapsed": 1218.5196364170406,
+      "latency": 15.082881957991049,
+      "observation": "Hangar16 active for 975.6s. Aligned in the orange-lit scanner corridor with crates on the right and scanner frames ahead. Continue forward through the corridor.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> padded-wall opening -> enclosed stairs -> orange corridor -> scanner passage. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 64,
+      "elapsed": 1241.2961235000403,
+      "latency": 16.35561641701497,
+      "observation": "Hangar16 active for 997.1s. Forward reached the crate stack beside the scanner corridor. Back away, turn right toward the open scanner frames, and proceed.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Return breadcrumbs: workbench -> padded-wall opening -> enclosed stairs -> orange corridor -> crate stack -> scanner frames right. Return dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 65,
+      "elapsed": 1265.884462792019,
+      "latency": 15.314109832979739,
+      "observation": "Returned across the boundary: current area is Tower Plaza (bubble 24), active for 2.6s. Still in the scanner-side passage; continue out toward the red-banner stairs and Rahool, then verify his model before Plaza dwell.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 return crossing ~1250.5s. Return breadcrumbs complete: workbench -> padded-wall opening -> enclosed stairs -> orange corridor -> scanner -> Plaza24. Plaza dwell not started; Rahool not yet reverified.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 66,
+      "elapsed": 1289.0499005420133,
+      "latency": 16.807465041987598,
+      "observation": "Tower Plaza bubble 24 active for 24.3s, but movement is pressed against the scanner-side structure. Back away, turn left toward the open exit passage, and proceed toward the Hangar stairs/Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Recovery from scanner-side obstruction attempt 1. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 67,
+      "elapsed": 1315.8427284589852,
+      "latency": 17.426287209033035,
+      "observation": "Tower Plaza bubble 24 active for 50.5s. At the orange scanner passage with open route to the right; turn right and exit toward the red-banner stairs and Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Cleared scanner obstruction and reached orange scanner exit. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 68,
+      "elapsed": 1342.261662917037,
+      "latency": 19.41524845798267,
+      "observation": "Tower Plaza bubble 24 active for 74.9s. Movement reached a wall after leaving the scanner; recover by backing away, turn right toward the open passage, and continue toward the Hangar stairs and Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Scanner exit recovery attempt 1. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 69,
+      "elapsed": 1371.9691675840295,
+      "latency": 20.58740341704106,
+      "observation": "Tower Plaza bubble 24 active for 103.4s. Exited the scanner passage to the Hangar entrance landing; open Plaza pavement and the red-banner route are ahead. Continue toward the stairs and Rahool\u2019s stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> entrance landing. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 70,
+      "elapsed": 1393.1486855419935,
+      "latency": 14.76042916602455,
+      "observation": "Tower Plaza bubble 24 active for 130.4s. On the outer Plaza landing; the red-banner stairs descend on the right toward Rahool\u2019s stall. Turn right and descend toward the stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> Hangar landing -> outer Plaza landing. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 71,
+      "elapsed": 1418.1913920840016,
+      "latency": 18.111635832989123,
+      "observation": "Tower Plaza bubble 24 active for 152.1s. Descended to level Plaza pavement; Vault pillars are ahead with the route gap between them toward Rahool\u2019s red stall. Continue through the open gap, avoiding pillars.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red-banner stairs -> lower Plaza. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 72,
+      "elapsed": 1455.867473750026,
+      "latency": 31.302618457993958,
+      "observation": "Tower Plaza bubble 24 active for 176.6s. Clear level pavement now leads toward the red-canopied stall ahead-left beyond the blue pillar. Continue toward Rahool and inspect the stall for his name/model.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red-banner stairs -> lower Plaza -> cleared Vault gap. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 73,
+      "elapsed": 1479.719449791999,
+      "latency": 17.389543666969985,
+      "observation": "Tower Plaza bubble 24 active for 214.4s. Approaching the red-canopied stall; a vendor figure is visible at the counter. Move slightly closer to verify Master Rahool\u2019s name/model.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red-banner stairs -> lower Plaza -> Vault gap -> stall approach. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 74,
+      "elapsed": 1504.344840667036,
+      "latency": 19.147633541026153,
+      "observation": "Tower Plaza bubble 24 active for 237.2s. The nearby canopy is empty and lacks Rahool\u2019s name/model, so it is not yet valid NPC evidence. Turn around toward the Vault side to locate the red fabric Rahool stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Current canopy empty; Rahool not reverified. Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 75,
+      "elapsed": 1526.2840363750001,
+      "latency": 17.38796420797007,
+      "observation": "Tower Plaza bubble 24 active for 260.9s. Facing the Vault pillars after the empty canopy; route update says Rahool is immediately right at the foot of the red-banner stairs. Turn right in a short observed turn toward the blue outer wall and red fabric stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Current canopy was empty; now at Vault approach. Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 76,
+      "elapsed": 1547.9448161670007,
+      "latency": 17.89278962503886,
+      "observation": "Tower Plaza bubble 24 active for 282.1s. The red-banner Hangar stairs are ahead; the red fabric Rahool stall is just left of the blue Vault pillar at the stair foot. Turn left slightly to bring the stall into view and verify the NPC.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red-banner stairs -> lower Plaza -> empty canopy -> Vault approach -> Hangar stairs foot. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 77,
+      "elapsed": 1570.7608524590032,
+      "latency": 18.996128541999497,
+      "observation": "Tower Plaza bubble 24 active for 303.8s. The red fabric stall is visible at the far right beyond the Vault pillars; turn right to face it and verify Master Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 78,
+      "elapsed": 1592.7427737090038,
+      "latency": 18.18357841600664,
+      "observation": "Tower Plaza bubble 24 active for 326.6s. The camera is facing the Guardian with the red-banner Hangar stairs behind; Rahool\u2019s stall is not visible. Rotate right once more to search the outer-wall side near the stair foot.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 79,
+      "elapsed": 1617.7527125420165,
+      "latency": 21.183653292013332,
+      "observation": "Tower Plaza bubble 24 active for 348.6s. Turned toward the outer railing, which is away from Rahool. Turn around toward the Vault pillars and Hangar stairs; do not move until the inward Plaza route is visible.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Current position is outer landing beyond the red banners; Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 80,
+      "elapsed": 1639.970216042013,
+      "latency": 17.696163832966704,
+      "observation": "Tower Plaza bubble 24 active for 374.3s. This is the white/angular kiosk, not Rahool; vendor icons are on the kiosk\u2019s right. Per route, turn right back toward the Vault pillars to reach Rahool\u2019s red fabric stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Current white kiosk identified as wrong vendor; Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 81,
+      "elapsed": 1667.2302807919914,
+      "latency": 20.27743424999062,
+      "observation": "Tower Plaza bubble 24 active for 399.0s. At the wrong white kiosk with Approach visible. Back away, then strafe right along its front to clear it and regain the Vault/Rahool route.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Wrong kiosk recovery attempt 1; Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 1.5
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 82,
+      "elapsed": 1690.6726387499948,
+      "latency": 15.232457041973248,
+      "observation": "Tower Plaza bubble 24 active for 427.5s. Blue/white monument banners are ahead; this is the wrong direction. Turn right toward the outer blue wall and walk through the open pavement beside the Vault pillars toward Rahool\u2019s red stall.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Wrong kiosk cleared; blue-banner monument now ahead. Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 83,
+      "elapsed": 1716.8423889999976,
+      "latency": 18.979293124983087,
+      "observation": "Tower Plaza bubble 24 active for 449.9s. Accidentally approached the blue/white monument stairs; recover by backing down, turning right toward the outer blue wall, and avoiding further ascent.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Recovery from wrong blue/white stairs attempt 1. Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 84,
+      "elapsed": 1743.5551407090388,
+      "latency": 20.5709275000263,
+      "observation": "Tower Plaza bubble 24 active for 475.0s. Recovered to level pavement beside the blue Vault pillar; an orange/red-canopied stall is visible ahead-left beyond the pillar. Walk through the open pavement on the pillar\u2019s right toward it, then inspect for Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Wrong blue/white stairs recovery succeeded. Rahool not reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 85,
+      "elapsed": 1770.596591959009,
+      "latency": 20.572036082972772,
+      "observation": "Tower Plaza bubble 24 active for 502.1s. Reached the orange/red-canopied stall beside the blue wall; vendor area is ahead-left but NPC label is not visible yet. Turn left and approach slightly to verify Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red stairs -> lower Plaza -> wrong kiosk -> Vault route -> orange canopy stall. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 86,
+      "elapsed": 1801.552523499995,
+      "latency": 24.907403707969934,
+      "observation": "Tower Plaza bubble 24 active for 528.7s. Behind a blue pillar beside the orange/red-canopied stall; vendor work area is immediately to the right. Turn right and approach the stall to verify Rahool.",
+      "memory": "Hangar16 arrival ~230.2s; dwell completed ~290.2s; Roni identified ~683.8s. Plaza24 crossing ~1250.5s. Breadcrumbs: scanner exit -> outer landing -> red stairs -> lower Plaza -> wrong kiosk -> Vault route -> orange canopy -> behind blue pillar. Rahool not yet reverified; Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 0,
+      "elapsed": 1869.240304611565,
+      "latency": 21.224608582968358,
+      "observation": "Tower Plaza bubble 24 active for 600s. At the orange weapon-rack canopy alcove, confirmed not Rahool. Back down the steps, turn right along the blue outer wall, and follow level pavement toward the red fabric stall beside the separate Hangar stairs.",
+      "memory": "Both bubble crossings complete; Hangar16 dwell completed; Roni confirmed. Plaza24 return crossing ~1250.5s. Current wrong orange canopy/weapon-rack alcove; recovery: back down -> right along blue wall -> red Rahool stall. Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 1898.7995756945456,
+      "latency": 20.309568082971964,
+      "observation": "Tower Plaza bubble 24 active for 630.5s. Following the blue outer wall has reached the red fabric stall at the right edge beside the Hangar stairs. Turn right and approach to reveal Rahool\u2019s name/model.",
+      "memory": "Both crossings complete; Hangar16 dwell completed; Roni confirmed. Plaza24 return crossing ~1250.5s. Wrong orange canopy cleared; now at blue wall/red-stall approach. Plaza dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 1924.5727621945553,
+      "latency": 19.721089666010812,
+      "observation": "Master Rahool / Cryptarch is visibly loaded at the red fabric stall. Tower Plaza bubble 24 has remained active for 656.9s; begin the required Plaza dwell now.",
+      "memory": "Both crossings complete; Hangar16 dwell completed; Roni confirmed. Rahool reverified at ~1904.8s. Plaza dwell started ~1904.8s; wait 60 seconds, then finish.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 30
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 1976.4815029445454,
+      "latency": 18.576839999994263,
+      "observation": "Master Rahool remains visibly loaded. Plaza dwell has reached at least 30 seconds; complete the remaining 30 seconds.",
+      "memory": "Both crossings complete; Hangar16 dwell completed; Roni confirmed. Rahool reverified ~1904.8s. Plaza dwell started ~1904.8s; 30s completed, 30s remaining.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 30
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "elapsed": 2024.8839191535371,
+      "latency": 15.018883500015363,
+      "observation": "Master Rahool remains visibly loaded and Plaza24 remained stable through the required 60-second dwell.",
+      "memory": "Route complete: Hangar16 crossing and 60s dwell, Roni 55-30 identified, returned to Plaza24, Master Rahool reverified, and Plaza dwell completed from ~1904.8s to ~1964.8s.",
+      "status": "done",
+      "actions": []
+    }
+  ],
+  "controller_inputs": [
+    {
+      "step": 0,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 4
+      },
+      "started_at": 1789062903.459282,
+      "status": "completed",
+      "ended_at": 1789062907.72517
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789062917.5791,
+      "status": "completed",
+      "ended_at": 1789062918.14215
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789062918.142967,
+      "status": "completed",
+      "ended_at": 1789062921.404479
+    },
+    {
+      "step": 2,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789062930.103719,
+      "status": "completed",
+      "ended_at": 1789062933.369287
+    },
+    {
+      "step": 3,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789062942.4690938,
+      "status": "completed",
+      "ended_at": 1789062944.731041
+    },
+    {
+      "step": 3,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789062944.7317529,
+      "status": "completed",
+      "ended_at": 1789062945.296136
+    },
+    {
+      "step": 4,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789062954.2688189,
+      "status": "completed",
+      "ended_at": 1789062957.527361
+    },
+    {
+      "step": 5,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 3
+      },
+      "started_at": 1789062967.060193,
+      "status": "completed",
+      "ended_at": 1789062970.3197498
+    },
+    {
+      "step": 6,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789062979.7814882,
+      "status": "completed",
+      "ended_at": 1789062983.020947
+    },
+    {
+      "step": 7,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789062991.213376,
+      "status": "completed",
+      "ended_at": 1789062993.461581
+    },
+    {
+      "step": 8,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063005.0775301,
+      "status": "completed",
+      "ended_at": 1789063005.640834
+    },
+    {
+      "step": 8,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063005.641748,
+      "status": "completed",
+      "ended_at": 1789063007.90417
+    },
+    {
+      "step": 9,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063018.08192,
+      "status": "completed",
+      "ended_at": 1789063021.3492868
+    },
+    {
+      "step": 10,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063032.049387,
+      "status": "completed",
+      "ended_at": 1789063034.299146
+    },
+    {
+      "step": 11,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063046.493608,
+      "status": "completed",
+      "ended_at": 1789063048.752819
+    },
+    {
+      "step": 11,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063048.7535229,
+      "status": "completed",
+      "ended_at": 1789063049.311198
+    },
+    {
+      "step": 11,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063049.311986,
+      "status": "completed",
+      "ended_at": 1789063052.5744178
+    },
+    {
+      "step": 12,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063062.491723,
+      "status": "completed",
+      "ended_at": 1789063065.742818
+    },
+    {
+      "step": 13,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063082.162434,
+      "status": "completed",
+      "ended_at": 1789063084.405993
+    },
+    {
+      "step": 13,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063084.406803,
+      "status": "completed",
+      "ended_at": 1789063084.953438
+    },
+    {
+      "step": 13,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063084.954195,
+      "status": "completed",
+      "ended_at": 1789063087.2290409
+    },
+    {
+      "step": 14,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063099.133211,
+      "status": "completed",
+      "ended_at": 1789063099.692384
+    },
+    {
+      "step": 14,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063099.693179,
+      "status": "completed",
+      "ended_at": 1789063102.950347
+    },
+    {
+      "step": 15,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063118.986849,
+      "status": "completed",
+      "ended_at": 1789063122.244017
+    },
+    {
+      "step": 16,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063137.013916,
+      "status": "completed",
+      "ended_at": 1789063140.280113
+    },
+    {
+      "step": 17,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063153.8844512,
+      "status": "completed",
+      "ended_at": 1789063156.1433458
+    },
+    {
+      "step": 17,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063156.144212,
+      "status": "completed",
+      "ended_at": 1789063156.699969
+    },
+    {
+      "step": 17,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063156.700869,
+      "status": "completed",
+      "ended_at": 1789063159.959102
+    },
+    {
+      "step": 18,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789063171.755612,
+      "status": "completed",
+      "ended_at": 1789063174.010726
+    },
+    {
+      "step": 19,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063187.145497,
+      "status": "completed",
+      "ended_at": 1789063187.6934779
+    },
+    {
+      "step": 19,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063187.6942809,
+      "status": "completed",
+      "ended_at": 1789063190.962174
+    },
+    {
+      "step": 20,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063203.2332768,
+      "status": "completed",
+      "ended_at": 1789063203.7940118
+    },
+    {
+      "step": 20,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063203.794837,
+      "status": "completed",
+      "ended_at": 1789063207.0482838
+    },
+    {
+      "step": 21,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063218.825421,
+      "status": "completed",
+      "ended_at": 1789063222.099196
+    },
+    {
+      "step": 22,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063234.880254,
+      "status": "completed",
+      "ended_at": 1789063237.1348412
+    },
+    {
+      "step": 23,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063253.858521,
+      "status": "completed",
+      "ended_at": 1789063256.128278
+    },
+    {
+      "step": 24,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063275.88764,
+      "status": "completed",
+      "ended_at": 1789063276.437737
+    },
+    {
+      "step": 24,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063276.438545,
+      "status": "completed",
+      "ended_at": 1789063278.6977239
+    },
+    {
+      "step": 25,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063292.037566,
+      "status": "completed",
+      "ended_at": 1789063292.587339
+    },
+    {
+      "step": 25,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063292.5881338,
+      "status": "completed",
+      "ended_at": 1789063295.868726
+    },
+    {
+      "step": 26,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789063312.770039,
+      "status": "completed",
+      "ended_at": 1789063315.0356638
+    },
+    {
+      "step": 27,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063328.557031,
+      "status": "completed",
+      "ended_at": 1789063331.8089888
+    },
+    {
+      "step": 28,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789063346.0746949,
+      "status": "completed",
+      "ended_at": 1789063348.3259258
+    },
+    {
+      "step": 29,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063362.0895941,
+      "status": "completed",
+      "ended_at": 1789063365.344567
+    },
+    {
+      "step": 30,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": -1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789063379.773634,
+      "status": "completed",
+      "ended_at": 1789063382.041883
+    },
+    {
+      "step": 31,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063400.84753,
+      "status": "completed",
+      "ended_at": 1789063401.41452
+    },
+    {
+      "step": 31,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063401.415432,
+      "status": "completed",
+      "ended_at": 1789063404.67503
+    },
+    {
+      "step": 32,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063417.161154,
+      "status": "completed",
+      "ended_at": 1789063417.726306
+    },
+    {
+      "step": 32,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063417.727116,
+      "status": "completed",
+      "ended_at": 1789063420.986392
+    },
+    {
+      "step": 33,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063436.3621278,
+      "status": "completed",
+      "ended_at": 1789063438.621879
+    },
+    {
+      "step": 34,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789063457.917483,
+      "status": "completed",
+      "ended_at": 1789063460.170635
+    },
+    {
+      "step": 35,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063475.8187258,
+      "status": "completed",
+      "ended_at": 1789063478.069758
+    },
+    {
+      "step": 36,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063493.298142,
+      "status": "completed",
+      "ended_at": 1789063493.8585339
+    },
+    {
+      "step": 36,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063493.85935,
+      "status": "completed",
+      "ended_at": 1789063497.129354
+    },
+    {
+      "step": 37,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063514.2696168,
+      "status": "completed",
+      "ended_at": 1789063514.813654
+    },
+    {
+      "step": 37,
+      "action": {
+        "kind": "press",
+        "control": "cross",
+        "x": 0,
+        "y": 0,
+        "seconds": 0.12
+      },
+      "started_at": 1789063514.814516,
+      "status": "completed",
+      "ended_at": 1789063515.19782
+    },
+    {
+      "step": 37,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 1.5
+      },
+      "started_at": 1789063515.19871,
+      "status": "completed",
+      "ended_at": 1789063516.9484491
+    },
+    {
+      "step": 38,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063531.864831,
+      "status": "completed",
+      "ended_at": 1789063534.1239831
+    },
+    {
+      "step": 39,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063554.114356,
+      "status": "completed",
+      "ended_at": 1789063554.673953
+    },
+    {
+      "step": 39,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063554.674813,
+      "status": "completed",
+      "ended_at": 1789063556.9280179
+    },
+    {
+      "step": 40,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063573.1487172,
+      "status": "completed",
+      "ended_at": 1789063573.703809
+    },
+    {
+      "step": 40,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789063573.70467,
+      "status": "completed",
+      "ended_at": 1789063575.9647229
+    },
+    {
+      "step": 41,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063596.397671,
+      "status": "completed",
+      "ended_at": 1789063596.94415
+    },
+    {
+      "step": 41,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063596.944881,
+      "status": "completed",
+      "ended_at": 1789063600.20901
+    },
+    {
+      "step": 42,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063618.9078882,
+      "status": "completed",
+      "ended_at": 1789063619.470815
+    },
+    {
+      "step": 42,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063619.471648,
+      "status": "completed",
+      "ended_at": 1789063622.729019
+    },
+    {
+      "step": 43,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063636.7554402,
+      "status": "completed",
+      "ended_at": 1789063639.016012
+    },
+    {
+      "step": 43,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063639.0168698,
+      "status": "completed",
+      "ended_at": 1789063639.574889
+    },
+    {
+      "step": 44,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063660.5929222,
+      "status": "completed",
+      "ended_at": 1789063661.15922
+    },
+    {
+      "step": 44,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063661.160128,
+      "status": "completed",
+      "ended_at": 1789063664.420236
+    },
+    {
+      "step": 45,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789063685.794988,
+      "status": "completed",
+      "ended_at": 1789063688.054018
+    },
+    {
+      "step": 45,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063688.0548859,
+      "status": "completed",
+      "ended_at": 1789063688.618745
+    },
+    {
+      "step": 46,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063710.865798,
+      "status": "completed",
+      "ended_at": 1789063711.532248
+    },
+    {
+      "step": 46,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063711.533067,
+      "status": "completed",
+      "ended_at": 1789063712.183774
+    },
+    {
+      "step": 47,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063727.722634,
+      "status": "completed",
+      "ended_at": 1789063730.976609
+    },
+    {
+      "step": 48,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063745.770468,
+      "status": "completed",
+      "ended_at": 1789063749.036111
+    },
+    {
+      "step": 49,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063768.999435,
+      "status": "completed",
+      "ended_at": 1789063769.54929
+    },
+    {
+      "step": 49,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063769.5500731,
+      "status": "completed",
+      "ended_at": 1789063772.813376
+    },
+    {
+      "step": 50,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063787.239984,
+      "status": "completed",
+      "ended_at": 1789063790.493001
+    },
+    {
+      "step": 51,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063804.609947,
+      "status": "completed",
+      "ended_at": 1789063807.879523
+    },
+    {
+      "step": 52,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063825.938996,
+      "status": "completed",
+      "ended_at": 1789063826.502451
+    },
+    {
+      "step": 52,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063826.5033169,
+      "status": "completed",
+      "ended_at": 1789063829.766432
+    },
+    {
+      "step": 53,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063849.393575,
+      "status": "completed",
+      "ended_at": 1789063849.9507709
+    },
+    {
+      "step": 53,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063849.9515991,
+      "status": "completed",
+      "ended_at": 1789063853.207336
+    },
+    {
+      "step": 54,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063876.1750588,
+      "status": "completed",
+      "ended_at": 1789063879.436714
+    },
+    {
+      "step": 55,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063901.0928981,
+      "status": "completed",
+      "ended_at": 1789063901.648322
+    },
+    {
+      "step": 55,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063901.649132,
+      "status": "completed",
+      "ended_at": 1789063904.914434
+    },
+    {
+      "step": 56,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063929.2434392,
+      "status": "completed",
+      "ended_at": 1789063929.8948412
+    },
+    {
+      "step": 56,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063929.895832,
+      "status": "completed",
+      "ended_at": 1789063930.5589492
+    },
+    {
+      "step": 57,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063951.7122319,
+      "status": "completed",
+      "ended_at": 1789063952.3696141
+    },
+    {
+      "step": 57,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789063952.370434,
+      "status": "completed",
+      "ended_at": 1789063953.025928
+    },
+    {
+      "step": 58,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789063975.095571,
+      "status": "completed",
+      "ended_at": 1789063975.638259
+    },
+    {
+      "step": 58,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789063975.639143,
+      "status": "completed",
+      "ended_at": 1789063978.892122
+    },
+    {
+      "step": 59,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064020.4149399,
+      "status": "completed",
+      "ended_at": 1789064020.974954
+    },
+    {
+      "step": 59,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064020.97579,
+      "status": "completed",
+      "ended_at": 1789064024.238805
+    },
+    {
+      "step": 60,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064048.8040278,
+      "status": "completed",
+      "ended_at": 1789064049.364195
+    },
+    {
+      "step": 60,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064049.3650072,
+      "status": "completed",
+      "ended_at": 1789064052.622666
+    },
+    {
+      "step": 61,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064072.508669,
+      "status": "completed",
+      "ended_at": 1789064073.064781
+    },
+    {
+      "step": 61,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064073.0656378,
+      "status": "completed",
+      "ended_at": 1789064076.330935
+    },
+    {
+      "step": 62,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064091.477194,
+      "status": "completed",
+      "ended_at": 1789064092.031167
+    },
+    {
+      "step": 62,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064092.031979,
+      "status": "completed",
+      "ended_at": 1789064095.293962
+    },
+    {
+      "step": 63,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064113.590024,
+      "status": "completed",
+      "ended_at": 1789064116.853066
+    },
+    {
+      "step": 64,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789064136.374548,
+      "status": "completed",
+      "ended_at": 1789064138.63991
+    },
+    {
+      "step": 64,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064138.640712,
+      "status": "completed",
+      "ended_at": 1789064139.1898618
+    },
+    {
+      "step": 64,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064139.190686,
+      "status": "completed",
+      "ended_at": 1789064142.445573
+    },
+    {
+      "step": 65,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064160.934237,
+      "status": "completed",
+      "ended_at": 1789064164.196416
+    },
+    {
+      "step": 66,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789064184.127854,
+      "status": "completed",
+      "ended_at": 1789064186.387371
+    },
+    {
+      "step": 66,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064186.3881972,
+      "status": "completed",
+      "ended_at": 1789064186.9336782
+    },
+    {
+      "step": 66,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064186.934488,
+      "status": "completed",
+      "ended_at": 1789064190.188107
+    },
+    {
+      "step": 67,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064210.91462,
+      "status": "completed",
+      "ended_at": 1789064211.4637609
+    },
+    {
+      "step": 67,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064211.464563,
+      "status": "completed",
+      "ended_at": 1789064214.727905
+    },
+    {
+      "step": 68,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789064237.328865,
+      "status": "completed",
+      "ended_at": 1789064239.5886772
+    },
+    {
+      "step": 68,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064239.589525,
+      "status": "completed",
+      "ended_at": 1789064240.1585238
+    },
+    {
+      "step": 68,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064240.159335,
+      "status": "completed",
+      "ended_at": 1789064243.4193559
+    },
+    {
+      "step": 69,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064267.064317,
+      "status": "completed",
+      "ended_at": 1789064270.331844
+    },
+    {
+      "step": 70,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064288.2108538,
+      "status": "completed",
+      "ended_at": 1789064288.7588658
+    },
+    {
+      "step": 70,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064288.759647,
+      "status": "completed",
+      "ended_at": 1789064292.021406
+    },
+    {
+      "step": 71,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064313.2608929,
+      "status": "completed",
+      "ended_at": 1789064316.521234
+    },
+    {
+      "step": 72,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064351.001641,
+      "status": "completed",
+      "ended_at": 1789064354.2598999
+    },
+    {
+      "step": 73,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789064374.821003,
+      "status": "completed",
+      "ended_at": 1789064377.0892448
+    },
+    {
+      "step": 74,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064399.4198909,
+      "status": "completed",
+      "ended_at": 1789064400.0832288
+    },
+    {
+      "step": 74,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064400.084097,
+      "status": "completed",
+      "ended_at": 1789064400.753682
+    },
+    {
+      "step": 75,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064421.3637,
+      "status": "completed",
+      "ended_at": 1789064422.025821
+    },
+    {
+      "step": 76,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064443.032201,
+      "status": "completed",
+      "ended_at": 1789064443.59066
+    },
+    {
+      "step": 77,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064465.826167,
+      "status": "completed",
+      "ended_at": 1789064466.486571
+    },
+    {
+      "step": 78,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064487.810176,
+      "status": "completed",
+      "ended_at": 1789064488.472834
+    },
+    {
+      "step": 79,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064512.830765,
+      "status": "completed",
+      "ended_at": 1789064513.488207
+    },
+    {
+      "step": 79,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064513.4889941,
+      "status": "completed",
+      "ended_at": 1789064514.150274
+    },
+    {
+      "step": 80,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064535.044352,
+      "status": "completed",
+      "ended_at": 1789064535.589738
+    },
+    {
+      "step": 80,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064535.5905228,
+      "status": "completed",
+      "ended_at": 1789064538.855032
+    },
+    {
+      "step": 81,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 1.5
+      },
+      "started_at": 1789064562.323477,
+      "status": "completed",
+      "ended_at": 1789064564.088289
+    },
+    {
+      "step": 81,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 3
+      },
+      "started_at": 1789064564.089159,
+      "status": "completed",
+      "ended_at": 1789064567.3499992
+    },
+    {
+      "step": 82,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064585.763841,
+      "status": "completed",
+      "ended_at": 1789064586.3353941
+    },
+    {
+      "step": 82,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064586.33624,
+      "status": "completed",
+      "ended_at": 1789064589.596572
+    },
+    {
+      "step": 83,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789064611.924404,
+      "status": "completed",
+      "ended_at": 1789064614.199425
+    },
+    {
+      "step": 83,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789064614.2001731,
+      "status": "completed",
+      "ended_at": 1789064614.864825
+    },
+    {
+      "step": 84,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064638.653705,
+      "status": "completed",
+      "ended_at": 1789064641.913462
+    },
+    {
+      "step": 85,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064665.682571,
+      "status": "completed",
+      "ended_at": 1789064666.247807
+    },
+    {
+      "step": 85,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789064666.248585,
+      "status": "completed",
+      "ended_at": 1789064668.515004
+    },
+    {
+      "step": 86,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064696.6344802,
+      "status": "completed",
+      "ended_at": 1789064697.1891682
+    },
+    {
+      "step": 86,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789064697.189966,
+      "status": "completed",
+      "ended_at": 1789064699.44694
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789064764.319135,
+      "status": "completed",
+      "ended_at": 1789064766.5723882
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064766.5734231,
+      "status": "completed",
+      "ended_at": 1789064767.138144
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789064767.13887,
+      "status": "completed",
+      "ended_at": 1789064770.397533
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789064793.884716,
+      "status": "completed",
+      "ended_at": 1789064794.4538848
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789064794.4546711,
+      "status": "completed",
+      "ended_at": 1789064796.7196002
+    },
+    {
+      "step": 2,
+      "action": {
+        "kind": "wait",
+        "control": "none",
+        "x": 0,
+        "y": 0,
+        "seconds": 30
+      },
+      "started_at": 1789064819.646254,
+      "status": "completed",
+      "ended_at": 1789064849.651794
+    },
+    {
+      "step": 3,
+      "action": {
+        "kind": "wait",
+        "control": "none",
+        "x": 0,
+        "y": 0,
+        "seconds": 30
+      },
+      "started_at": 1789064871.5486221,
+      "status": "completed",
+      "ended_at": 1789064901.556166
+    }
+  ],
+  "protocol": {
+    "passed": true,
+    "required_dwell_seconds": 60,
+    "sessions": {
+      "0": {
+        "transitions": [],
+        "events": [],
+        "last_client": 1789062509.615699
+      },
+      "1": {
+        "transitions": [
+          {
+            "index": 24,
+            "time": 1789062384.482099,
+            "frame": 372
+          }
+        ],
+        "events": [],
+        "last_client": 1789062510.966547
+      },
+      "2": {
+        "transitions": [],
+        "events": [],
+        "last_client": 1789064906.200288
+      },
+      "3": {
+        "transitions": [
+          {
+            "index": 24,
+            "time": 1789062880.922225,
+            "frame": 714
+          },
+          {
+            "index": 16,
+            "time": 1789063122.339647,
+            "frame": 1199
+          },
+          {
+            "index": 24,
+            "time": 1789064142.500176,
+            "frame": 2796
+          }
+        ],
+        "events": [
+          {
+            "time": 1789062907.9079628,
+            "frame": 802,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789062918.9295712,
+            "frame": 826,
+            "kind": 21,
+            "client": true,
+            "bytes": 13,
+            "authority": {
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 3
+            }
+          },
+          {
+            "time": 1789062984.723328,
+            "frame": 948,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 3
+            }
+          },
+          {
+            "time": 1789063122.207802,
+            "frame": 1193,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789063122.208579,
+            "frame": 1194,
+            "kind": 25,
+            "client": true,
+            "bytes": 1538
+          },
+          {
+            "time": 1789063122.3103192,
+            "frame": 1195,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789063122.310677,
+            "frame": 1197,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 1
+          },
+          {
+            "time": 1789063122.339647,
+            "frame": 1199,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              }
+            }
+          },
+          {
+            "time": 1789063122.410536,
+            "frame": 1205,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789063122.411446,
+            "frame": 1206,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 2
+          },
+          {
+            "time": 1789063122.411554,
+            "frame": 1207,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 2
+              }
+            ]
+          },
+          {
+            "time": 1789063122.411614,
+            "frame": 1208,
+            "kind": 5,
+            "client": false,
+            "bytes": 9127
+          },
+          {
+            "time": 1789063173.124395,
+            "frame": 1298,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789063535.287702,
+            "frame": 1857,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 1
+            }
+          },
+          {
+            "time": 1789063730.567263,
+            "frame": 2147,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789064051.633177,
+            "frame": 2638,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 3
+            }
+          },
+          {
+            "time": 1789064142.367531,
+            "frame": 2790,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789064142.470199,
+            "frame": 2791,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789064142.4704041,
+            "frame": 2793,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 3
+          },
+          {
+            "time": 1789064142.499894,
+            "frame": 2795,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 4
+            }
+          },
+          {
+            "time": 1789064142.500176,
+            "frame": 2796,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "state": 3
+            }
+          },
+          {
+            "time": 1789064142.568029,
+            "frame": 2802,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789064142.568871,
+            "frame": 2803,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 4
+          },
+          {
+            "time": 1789064142.569025,
+            "frame": 2804,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 2
+              }
+            ]
+          },
+          {
+            "time": 1789064142.569081,
+            "frame": 2805,
+            "kind": 5,
+            "client": false,
+            "bytes": 10924
+          },
+          {
+            "time": 1789064315.0017338,
+            "frame": 3079,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789064537.267561,
+            "frame": 3393,
+            "kind": 21,
+            "client": true,
+            "bytes": 13,
+            "authority": {
+              "requested": {
+                "ordinal": 0,
+                "hash": 3512994559,
+                "index": 0,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 4
+            }
+          },
+          {
+            "time": 1789064565.6254878,
+            "frame": 3442,
+            "kind": 21,
+            "client": true,
+            "bytes": 13,
+            "authority": {
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 5
+            }
+          }
+        ],
+        "last_client": 1789064909.352413
+      }
+    },
+    "checks": {
+      "hangar_dwell": true,
+      "plaza_dwell": true,
+      "authority_replies": true,
+      "fresh_epochs": true,
+      "destination_snapshots": true,
+      "sensor_reacquisition": true,
+      "no_leave": true
+    },
+    "connection": 3,
+    "hangar_dwell": 1020.1605288982391,
+    "plaza_dwell": 766.8522369861603
+  },
+  "npc_images": [
+    "captures/rpcs3/analysis/20260910-visual-roni.png",
+    "captures/rpcs3/analysis/20260910-visual-rahool-return.png"
+  ],
+  "runtime_caveat": "Container OOM-killed RPCS3 during final model decision/cleanup: original harness wrongly retained done despite cleanup_error. Final live observation at Unix1789064904.339661 showed Rahool after105.013 seconds stationary; last client traffic1789064909.352413; harness finish1789064920.2729855. Route/NPC/dwell evidence is valid through the live observation, but this is NOT a clean harness/runtime pass. Final liveness and cleanup checks have been tightened."
+}

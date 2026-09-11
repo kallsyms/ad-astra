@@ -564,6 +564,7 @@ type Session struct {
 	closed     atomic.Bool
 
 	mu                              sync.Mutex
+	bubbleMu                        sync.Mutex
 	crypto                          sessionCrypto
 	cryptoReady                     bool
 	serviceToken                    [8]byte
@@ -583,6 +584,7 @@ type Session struct {
 	selectedAccountShortStateSent   bool
 	selectedAccountPostAuthHB4Sent  bool
 	selectedAccountTerminalSent     bool
+	towerBubble                     towerBubbleState
 	bootstrapResourcePushed         bool
 	ackGateResourcePending          bool
 	ackGateSeen                     int
@@ -598,6 +600,10 @@ type Session struct {
 	directorPeerHandle              uint64
 	venusLatePreludeDeadlineArmed   bool
 	venusMissionLateKind12At        time.Time
+	restorationSelected             bool
+	restorationProfileBound         bool
+	restorationSocket               int
+	restorationSent                 map[string]bool
 	worldMissionSelected            bool
 	moonMissionSelected             bool
 	marsMissionSelected             bool
@@ -1354,6 +1360,9 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	)
 	switch plain.ID {
 	case MsgServiceSelectRequest:
+		if err := s.bindRestorationProfile(); err != nil {
+			return err
+		}
 		s.noteWorldMissionActivityPhase()
 		s.ensureDistinctWorldServiceToken()
 		locator := s.serviceSelectLocator()
@@ -1405,6 +1414,12 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 func (s *Session) serviceSelectLocator() string {
 	if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
 		return strings.TrimSpace(s.server.ServiceLocator)
+	}
+	if s.restorationSelectionActive() {
+		if s.restorationSocket == 2 {
+			return restorationSecondaryLocator
+		}
+		return restorationServiceSelectLocator
 	}
 	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasWorldMissionSelection() {
 		// The activity connection is a separate Session, so carry the main
@@ -1860,7 +1875,13 @@ func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) erro
 	}
 	var messages []outboundMessage
 	worldMission := s.worldMissionSelectionActive()
-	if !worldMission {
+	if s.restorationSelectionActive() {
+		var err error
+		messages, err = s.liveSequenceResourceFixtureMessages(ctx, ResourceFixtureTowerSoloPostDirectorOne, ResourceFixtureTowerSoloPostDirectorTwo)
+		if err != nil {
+			return err
+		}
+	} else if !worldMission {
 		var err error
 		messages, err = s.resourceFixtureMessages(ctx,
 			ResourceFixtureTowerSoloPostDirectorOne,
@@ -2641,6 +2662,11 @@ func (s *Session) projectResourceFixtureSequences(ctx context.Context, fixture R
 }
 
 func (s *Session) resourceFixtureNamesForProfile(projectionMode string, name string) []string {
+	if s.restorationSelectionActive() {
+		if replacement, ok := restorationResourceNames[name]; ok {
+			return []string{replacement}
+		}
+	}
 	s.mu.Lock()
 	worldMissionSelected := s.worldMissionSelected
 	cosmodromePatrolSelected := s.cosmodromePatrolSelected
@@ -2751,6 +2777,12 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
+	if s.restorationSelectionActive() {
+		return s.handleRestorationSelectedAccount(ctx, plain, req, ordinal)
+	}
+	if handled, err := s.handleTowerBubble(ctx, req, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 	s.noteVenusMissionLateKind12(req.Kind, ordinal)
 	if req.Kind == SAJoinRequest && ordinal == 1 {
 		s.noteWorldMissionActivityPhase()
@@ -3102,6 +3134,9 @@ func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountRes
 	responses = s.projectSelectedAccountActivityAuthority(responses)
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
+		s.mu.Lock()
+		s.towerBubble.observe(response)
+		s.mu.Unlock()
 		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
 	}
 	return batch
@@ -5264,9 +5299,13 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 				cosmodromePatrolVenusCarrierOverride)
 		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
 		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
-		worldMission := launchSelection && !moonMission && !marsMission &&
-			(!cosmodromePatrol || cosmodromePatrolVenusCarrierOverride) &&
-			!bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw)
+		// Ordinary launches must never implicitly opt into the Venus research
+		// carrier. Explicit carrier overrides above remain available.
+		worldMission := launchSelection && bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
+		s.mu.Lock()
+		s.restorationSelected = restoration
+		s.mu.Unlock()
 		if marsCarrierOverride {
 			slog.Info("v2 applying server-selected activity launch override",
 				"session_id", s.id,
@@ -5291,7 +5330,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
 		s.markCosmodromePatrolSelection(cosmodromePatrol)
-		if moonMission {
+		if restoration {
+			fixtureName = directorFixtureRestoration
+		} else if moonMission {
 			fixtureName = DirectorFixtureMoonDarkBeyondSubtype4
 			s.scheduleMoonActivityPrepResources(ctx)
 		} else if marsMission {
@@ -6157,6 +6198,14 @@ func (s *Session) sendQuestProgressionForGeneratedRequest(ctx context.Context, p
 	if err != nil {
 		return err
 	}
+	if marker == QuestProgressionZavalaRestoration {
+		progression := characterProgressionMap(ctx, s.server.Store, character.ID)
+		state, _ := progression["quest_progression_debug"].(map[string]any)
+		previous, _ := state["marker"].(string)
+		if character.RuntimeKeyHex != "200000000ef35ec8" || previous != QuestProgressionInitial975BTo98B4 {
+			return s.sendGeneratedCompletion(ctx, GeneratedTokenQuestProgression, 1, plain.Context)
+		}
+	}
 	p0Sequence := s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 0x3)
 	p4Sequence := s.nextResourceSeq(ctx)
 	p0Payload, p0List, err := BuildQuestProgressionCharacterStateBundle(marker, p0Sequence)
@@ -6167,7 +6216,7 @@ func (s *Session) sendQuestProgressionForGeneratedRequest(ctx context.Context, p
 	if err != nil {
 		return err
 	}
-	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, questProgressionInitial975BTo98B4Patch(p4Sequence))
+	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, questProgressionPatch(marker, p4Sequence))
 	if err != nil {
 		return err
 	}

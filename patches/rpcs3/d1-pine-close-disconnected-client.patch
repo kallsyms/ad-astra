@@ -1,0 +1,30 @@
+--- a/3rdparty/pine/pine_server.h
++++ b/3rdparty/pine/pine_server.h
+@@ -69,9 +69,9 @@
+ #else
+ 		// absolute path of the socket. Stored in XDG_RUNTIME_DIR, if unset /tmp
+ 		std::string m_socket_name;
+-		int m_sock = 0;
++		int m_sock = -1;
+ 		// the message socket used in thread's accept().
+-		int m_msgsock = 0;
++		int m_msgsock = -1;
+ #endif
+ 
+ 		/**
+@@ -478,6 +478,15 @@
+ 		 */
+ 		bool StartSocket()
+ 		{
++			// Reconnecting must release the previous client before accept replaces
++			// its descriptor. Normal short-lived PINE queries otherwise leak one
++			// socket per connection until unrelated host APIs cannot allocate FDs.
++			if (m_msgsock != invalid_socket)
++			{
++				close_portable(m_msgsock);
++				m_msgsock = invalid_socket;
++			}
++
+ 			::pollfd poll_fd{};
+ 
+ 			for (int pending_connection = 0; pending_connection != 1;)

@@ -1,0 +1,1615 @@
+{
+  "description": "Guided continuation in the same controller conversation; Roni confirmed, Amanda/return not completed. Emulator then exhausted its host descriptor limit.",
+  "initial_attempt": "captures/rpcs3/analysis/20260910-visual-fixed-route-barrier.json",
+  "summary": {
+    "status": "harness_error",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "reasoning_effort": "medium",
+    "resumed_from": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "session_note": "The route has been corrected at the current entrance-stair exit. The tall mesh barrier here is not the low workbench railing. Turn LEFT to find the open lower walkway. No supervisor inputs or memory writes have been made. Continue the same game session and original clock.",
+    "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+    "started_at": 1789066772.25591,
+    "thread_id": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "error": "Command '['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'a7950x', 'docker exec -e DISPLAY=:99 d1-bubble-20260910b python3 /run/tools/rpcs3ctl.py memory pose']' returned non-zero exit status 1.",
+    "cleanup_error": "Command '['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2', 'a7950x', 'docker exec -e DISPLAY=:99 d1-bubble-20260910b python3 /run/tools/rpcs3ctl.py pad clear --all']' returned non-zero exit status 1.",
+    "elapsed": 2103.9215031858766,
+    "protocol_verified": false
+  },
+  "events": [
+    {
+      "step": 0,
+      "elapsed": 995.205386685906,
+      "latency": 16.32579045800958,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "Current Hangar screenshot shows the padded-wall doorway exit with the tall black mesh barrier directly ahead; open lower walkway should be to the left. Do not jump here.",
+      "memory": "Hangar bubble 16; actual crossing elapsed 740.4s. At corrected entrance-stair exit after three failed railing-jump attempts; mesh barrier is not workbench railing. Next breadcrumb: turn left to open lower walkway, then follow toward Roni workbench. NPC/dwell not yet confirmed.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 1018.8676327278954,
+      "latency": 19.90025125001557,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "Turned left at the corrected entrance exit; the open lower Hangar walkway is now to the right, with the padded wall behind/left and mesh barrier on the far side. Proceed along the walkway toward Roni\u2019s workbench area.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> bottom exit -> left turn -> open lower walkway. Do not jump mesh barrier; Roni and Amanda not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 1052.1221638948773,
+      "latency": 26.74865495803533,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The lower walkway is open to the right, but forward movement held against the padded wall. Turn right into the walkway before advancing.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> bottom exit -> left turn -> walkway entrance; current alignment is against padded wall. Do not jump mesh barrier. Roni/Amanda not confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 1081.0628853109083,
+      "latency": 21.925417167018168,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The movement led into the open city-facing Hangar bay, which is the wrong direction. Turn back toward the workbench side; do not push farther into the bay.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> walkway misalignment -> city-facing bay (wrong). Need turn back toward long padded wall/workbench area; Roni/Amanda not confirmed and dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "elapsed": 1104.4824178529088,
+      "latency": 19.539686707954388,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "Still on the city-facing outer catwalk after one turn; the workbench/padded-wall side is not yet centered. Continue turning back, without moving forward.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> wrong city-facing bay -> outer catwalk. Roni/Amanda not confirmed; dwell not started. Avoid bay edge and objective marker.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "elapsed": 1129.4397739358828,
+      "latency": 21.01414120796835,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "Turned back from the city-facing bay and now face a padded-wall staircase on the right. Do not climb it; this is the doorway route and the lower workbench area should be on the lower floor away from these stairs.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> wrong city-facing bay -> outer catwalk -> turned back to padded-wall staircase. Roni/Amanda not confirmed; dwell not started. Next: turn left toward lower Hangar floor and workbenches, not up the stairs.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "elapsed": 1175.222874727915,
+      "latency": 38.76223508303519,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The last turn again faced the city-facing bay; the lower workbench area is behind the character. Rotate right in a short bounded turn without moving.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> wrong city-facing bay -> outer catwalk -> partial turn -> bay again. Roni/Amanda not confirmed; dwell not started. Avoid forward movement until workbench side is visible.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "elapsed": 1197.7411615198944,
+      "latency": 18.510111707961187,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The turn moved away from the city view and now faces the padded wall/mesh structure; workbench floor is not yet centered. Continue a short right turn, then inspect before moving.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> city-facing bay -> repeated right turns -> padded-wall/mesh structure. Roni/Amanda not confirmed; dwell not started. No forward movement until open lower floor is visible.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "elapsed": 1224.909921602928,
+      "latency": 23.185210625000764,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The camera is still against the padded wall after the right turn; no walkable lower floor is centered. Reverse the turn direction to search for the open walkway, without moving forward.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> city-facing bay -> repeated turns -> padded-wall wall-facing position. Roni/Amanda not confirmed; dwell not started. Avoid forward movement while wall fills view.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "elapsed": 1245.7028711449238,
+      "latency": 16.841314542049076,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The wall and mesh barrier still fill the view; the open lower walkway is not yet centered. Continue a short left turn without movement to locate the walkway.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> city-facing bay -> repeated turns -> wall/mesh obstruction. Roni/Amanda not confirmed; dwell not started. No forward movement while blocked view.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "elapsed": 1268.8352072279085,
+      "latency": 19.21300499996869,
+      "route_sha256": "12f77278335e58d98c2485a84066cc9b8a3d6d8833229a4dc8f2d23b6adba5cd",
+      "observation": "The view is again the city-facing bay after the last left turn. Continue the rightward rotation in a bounded increment; do not move toward the bay.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> city-facing bay -> repeated turn oscillation. Roni/Amanda not confirmed; dwell not started. Current bay view; turning right to find the lower workbench walkway.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.4
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "elapsed": 1293.6619572698837,
+      "latency": 20.84847562504001,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "Current view is wall-facing beside the mesh structure; outbound guidance says keep turning left in short observed turns until thick red cables, metal stairs, vendor cage, and open lower floor are visible. No movement yet.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> repeated bay/wall search. Now follow updated one-direction-left search. Roni/Amanda not confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "elapsed": 1314.2971927698818,
+      "latency": 16.80099216697272,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "Thick red cables are now visible beside the padded wall, but the metal stairs, vendor cage, and clear lower walkway are not yet centered. Continue the instructed leftward search without moving.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> red cables visible. Roni/Amanda not confirmed; dwell not started. Continue turning left toward cable-side stairs and vendor cage.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 13,
+      "elapsed": 1337.9646926448913,
+      "latency": 19.998339459009003,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "The leftward search has reached another bright bay-facing view; continue turning left as instructed to complete the sweep toward the cable-side stairs and vendor cage. Do not move forward.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> red cables -> bay-facing view. Roni/Amanda not confirmed; dwell not started. Continue one-direction left sweep.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "elapsed": 1360.2930528529105,
+      "latency": 18.41069404198788,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "The leftward sweep now reveals the industrial work area on the left with thick red cable structures and a platform; the cable-side stairs/vendor cage should be further left. Continue turning left before moving.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> red cables -> bay -> work-area edge. Roni/Amanda not confirmed; dwell not started. Continue one-direction left sweep toward cable-side stairs and vendor cage.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 15,
+      "elapsed": 1383.8228854358895,
+      "latency": 19.73175762500614,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "The leftward sweep now faces deeper into the industrial Hangar rather than the outer bay; work platforms and overhead mesh are visible. Continue a short left turn to locate the thick red-cable stairs and vendor cage before moving.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> red cables -> work-area edge -> industrial interior. Roni/Amanda not confirmed; dwell not started. Continue one-direction left sweep.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 16,
+      "elapsed": 1404.759154769883,
+      "latency": 17.198739957995713,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "The sweep now shows the lower Hangar walkway with the vendor cage/workbench area ahead-left behind mesh; open floor is available along the left side. Move along the lower walkway, keeping the cage on the right and avoiding the mesh barrier.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> red cables -> industrial interior -> lower walkway/workbench area. Roni/Amanda not confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 17,
+      "elapsed": 1432.0561854359112,
+      "latency": 20.864984084037133,
+      "route_sha256": "9624f2c2c14c31c4031972e70d972bd0d00de349a1f7795cfbfea8e69fca0923",
+      "observation": "The vendor cage/mesh is directly ahead, so the route is obstructed. Back away to the wide lower walkway, then turn left around the solid partition; do not push through the mesh or follow its marker.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> bay/wall search -> industrial interior -> lower walkway -> vendor cage obstruction. Roni/Amanda not confirmed; dwell not started. Recovery at cage: back away, then left around partition.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 18,
+      "elapsed": 1457.6516188529204,
+      "latency": 19.50771800003713,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "The corrected view now shows clear lower pavement along the left side of the vendor cage, with the cage on the right and padded wall on the left. This is the intended workbench approach; walk forward without further rotation.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> one-direction left sweep -> cage/clear-left walkway. Cage is right, clear pavement left. Roni/Amanda not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 19,
+      "elapsed": 1494.437097894901,
+      "latency": 30.24110775004374,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "Cleared the vendor-cage area into the wide lower Hangar floor. The workbench/partition area is ahead-right; no Roni label yet.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> cage/clear-left walkway -> wide lower floor. Roni and Amanda not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 20,
+      "elapsed": 1521.6113763949252,
+      "latency": 20.650710625050124,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "Forward movement is against the padded partition; the wide lower Hangar floor and workbench-side stairs are open to the right. Turn right into the floor before advancing.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> cage/clear-left walkway -> partition edge. Roni and Amanda not confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 21,
+      "elapsed": 1552.159628227877,
+      "latency": 23.546970500028692,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "Correct lower-Hangar landmark found: thick red cables beside metal stairs on the left, vendor cage on the right, and clear floor between. Walk forward toward the workbench area; do not climb the stairs yet.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> cage/partition -> clear floor with red cable stairs left and vendor cage right. Roni/Amanda not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 22,
+      "elapsed": 1578.0807974358904,
+      "latency": 19.689340125012677,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "At the cable-side lower work area beside the vendor cage; the cage/solid partition is on the right and red-cable stairs on the left. Continue around the partition toward the workbenches, without entering the cage or climbing stairs.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> cage/partition -> red-cable stairs left, vendor cage right -> near cage. Roni/Amanda not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 23,
+      "elapsed": 1606.0304834358976,
+      "latency": 21.062277207965963,
+      "route_sha256": "5981d5549121e905aefa0ad6b753f744f3741fa01b2945f43a961a4bcf0837f5",
+      "observation": "Cleared around the solid partition into the lower Hangar work area; the workbench structure is ahead and the cable-side stairs are to the right. No Roni label is visible yet.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> cage/partition -> red-cable stairs -> around solid partition -> lower work area. Roni/Amanda not confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 24,
+      "elapsed": 1632.3045519359293,
+      "latency": 20.4790754999849,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The direct Amanda route is visible: thick red cables and the narrow metal stairs are on the left, with the vendor cage/partition on the right. Turn left to face the stairs and climb now.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> cage/partition -> clear floor -> red-cable stairs. Amanda is the outbound destination; Roni is optional. No NPC identification or dwell yet.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 25,
+      "elapsed": 1662.2474909779266,
+      "latency": 23.00887362501817,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The previous turn did not align with the cable-side stairs; the work area is centered and the stairway is visible on the right behind the partition. Turn right to face the stairs, then climb.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> corrected lower exit -> cage/partition -> clear floor -> work-area edge. Amanda destination not identified; no dwell yet. Cable-side stairs currently right.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 26,
+      "elapsed": 1689.8991196859279,
+      "latency": 20.87156999995932,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The cable-side metal stairs are now clearly visible on the left beside the thick red cables. Face them and climb to Amanda\u2019s upper platform.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda route: lower work area reached, cable-side stairs visible left. Roni optional and not confirmed. Amanda not yet identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 27,
+      "elapsed": 1717.1989791858941,
+      "latency": 20.44059570803074,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The stairs are now visible on the right side of the work area; the previous left turn moved away from them. Turn right to face the cable-side stairs, then climb.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda route: lower work area reached, cable-side stairs visible but alignment alternated. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 28,
+      "elapsed": 1751.5010532279266,
+      "latency": 27.565501625009347,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The narrow metal stairs beside the thick red cables are clearly on the left, with the vendor partition on the right. Turn left to center the stairs, then climb toward Amanda\u2019s platform.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda route: lower work area reached; stairs currently left beside red cables. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.25
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 29,
+      "elapsed": 1786.956418810878,
+      "latency": 28.666218500002287,
+      "route_sha256": "e5103d0e756c8f68b1d196a49f6edd2f846fc24bc4f18f29b99cab8f2b5692ab",
+      "observation": "The stairs are now clearly on the right beside the red cables; the previous left turn moved away from them. Turn right slightly and climb the cable-side stairs.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda route: lower work area reached; cable-side stairs visible right. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.25
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 30,
+      "elapsed": 1822.4358905609115,
+      "latency": 28.756442457961384,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "Cable-side stairs are visible on the left, but barrels/partition block forward motion. Apply the specified recovery: back away onto open floor, then move left toward the bottom step.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda approach: red cable stairs left, but blocked by barrels/partition. Recovery in progress; Amanda not identified and dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": -1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 31,
+      "elapsed": 1858.5641887278762,
+      "latency": 28.40805566601921,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "Recovery succeeded: open lower floor is clear, the thick red cables and metal stairs are ahead-left, and the vendor/workbench cage is ahead-right. Approach the stair bottom and climb toward Amanda.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda breadcrumb: recovery from barrels -> open floor -> cable-side stairs left, vendor cage right. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 32,
+      "elapsed": 1891.5272441859124,
+      "latency": 27.425317124987487,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "Open lower floor is clear; the red-cable metal stairs are directly ahead-left and unobstructed. Use a small left alignment and climb them now.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Direct Amanda breadcrumb: recovery -> open floor -> stairs unobstructed ahead-left. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.1
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 33,
+      "elapsed": 1918.9188213109155,
+      "latency": 20.629199624992907,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "The cable bundle and boxes blocked the approach; the metal stairs are visible to the right. Back away onto open floor, then move right toward the bottom step.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Amanda direct approach: cable-side stairs blocked by cable base/boxes; recovery attempt 1. Amanda not identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": 1,
+          "seconds": 2
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 34,
+      "elapsed": 1947.7328586449148,
+      "latency": 21.1443307500449,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "Recovery cleared the cable base. The metal stairs now lead directly up to the populated vendor/workbench platform; a human worker and a blue vendor marker are visible above. Climb these stairs to search for Amanda, without taking another upper flight.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Amanda direct approach: cable base obstruction cleared; stairs to vendor mezzanine now directly ahead. Amanda not yet identified; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 35,
+      "elapsed": 1976.3953760609147,
+      "latency": 22.311924666981213,
+      "route_sha256": "9855436dcf208eaa98e728e179c5de0a53036510d1d8a1057a47c37f895b572d",
+      "observation": "Reached the vendor mezzanine/workbench platform; NPCs and the green cube marker are loaded, but Amanda\u2019s name/Shipwright label is not visible. The orange worker at right is not Amanda. Search this platform without climbing another flight.",
+      "memory": "Hangar bubble 16; actual crossing elapsed 740.4s. Breadcrumbs: padded-wall stairs -> lower exit -> cable-side stairs -> vendor mezzanine/workbench platform. NPCs loaded; Amanda not identified; orange worker is distinct; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 36,
+      "elapsed": 2009.1266372699174,
+      "latency": 25.712668334017508,
+      "route_sha256": "a86cda587c537208fe021f2bdbd4b45bb0279c76cda6a725df2c52db97959e21",
+      "observation": "The live mechanic is visible on the vendor platform near the orange workbench awning; the short broad black steps lead up toward them. Approach this human for the name/Shipwright check, not the tall cable stairs.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Vendor platform loaded with human mechanic and robot vendor. Amanda name not yet readable; dwell not started. Next: climb short broad black steps and inspect mechanic label.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 37,
+      "elapsed": 2045.448169602896,
+      "latency": 30.88241854205262,
+      "route_sha256": "a86cda587c537208fe021f2bdbd4b45bb0279c76cda6a725df2c52db97959e21",
+      "observation": "Near the human mechanic on the vendor platform, with the orange workbench awning behind them. Approach closely to trigger the NPC name label.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Vendor platform reached; human mechanic ahead, robot vendor separate. Amanda name/Shipwright label not yet visible; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 38,
+      "elapsed": 2071.3337922279024,
+      "latency": 20.430439208983444,
+      "route_sha256": "a86cda587c537208fe021f2bdbd4b45bb0279c76cda6a725df2c52db97959e21",
+      "observation": "Forward movement is blocked by the stacked workbench crates; the human mechanic is just ahead-right beside the orange awning. Turn right slightly and approach from that side.",
+      "memory": "Hangar bubble 16; crossing elapsed 740.4s. Vendor platform reached; human mechanic visible, robot vendor separate. Amanda name/Shipwright label not yet visible; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.25
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 39,
+      "elapsed": 2101.1216429778724,
+      "latency": 23.817473375005648,
+      "route_sha256": "a86cda587c537208fe021f2bdbd4b45bb0279c76cda6a725df2c52db97959e21",
+      "observation": "Roni 55-30 / Vanguard Quartermaster is now clearly identified at the workbench, confirming Hangar NPCs loaded. Amanda is still not identified; the green marker and orange-awning platform are to the left. Turn left and inspect the human mechanic there.",
+      "memory": "Hangar bubble 16; actual crossing elapsed 740.4s. Roni landmark confirmed at elapsed 2077.2s. Breadcrumbs: padded-wall stairs -> lower floor -> red-cable stairs -> vendor/workbench platform -> Roni. Amanda/Shipwright not yet confirmed; dwell not started.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -1,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "step": 0,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789067768.0207949,
+      "status": "completed",
+      "ended_at": 1789067768.5695941
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789067791.668134,
+      "status": "completed",
+      "ended_at": 1789067794.9268212
+    },
+    {
+      "step": 2,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789067824.939971,
+      "status": "completed",
+      "ended_at": 1789067825.492741
+    },
+    {
+      "step": 2,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789067825.493549,
+      "status": "completed",
+      "ended_at": 1789067828.751429
+    },
+    {
+      "step": 3,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789067853.8838809,
+      "status": "completed",
+      "ended_at": 1789067854.538959
+    },
+    {
+      "step": 4,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789067877.292795,
+      "status": "completed",
+      "ended_at": 1789067877.935626
+    },
+    {
+      "step": 5,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789067902.248246,
+      "status": "completed",
+      "ended_at": 1789067902.7942579
+    },
+    {
+      "step": 5,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789067902.795081,
+      "status": "completed",
+      "ended_at": 1789067906.0476549
+    },
+    {
+      "step": 6,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789067948.0416892,
+      "status": "completed",
+      "ended_at": 1789067948.698972
+    },
+    {
+      "step": 7,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789067970.555893,
+      "status": "completed",
+      "ended_at": 1789067971.127199
+    },
+    {
+      "step": 8,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789067997.7268229,
+      "status": "completed",
+      "ended_at": 1789067998.391105
+    },
+    {
+      "step": 9,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789068018.537125,
+      "status": "completed",
+      "ended_at": 1789068019.1845372
+    },
+    {
+      "step": 10,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.4
+      },
+      "started_at": 1789068041.605833,
+      "status": "completed",
+      "ended_at": 1789068042.259412
+    },
+    {
+      "step": 11,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068066.4948921,
+      "status": "completed",
+      "ended_at": 1789068067.054542
+    },
+    {
+      "step": 12,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068087.123272,
+      "status": "completed",
+      "ended_at": 1789068087.6797178
+    },
+    {
+      "step": 13,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068110.784598,
+      "status": "completed",
+      "ended_at": 1789068111.34944
+    },
+    {
+      "step": 14,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068133.074301,
+      "status": "completed",
+      "ended_at": 1789068133.629266
+    },
+    {
+      "step": 15,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068156.613545,
+      "status": "completed",
+      "ended_at": 1789068157.1660302
+    },
+    {
+      "step": 16,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068177.560653,
+      "status": "completed",
+      "ended_at": 1789068180.8130372
+    },
+    {
+      "step": 17,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789068204.856451,
+      "status": "completed",
+      "ended_at": 1789068207.105587
+    },
+    {
+      "step": 17,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068207.106564,
+      "status": "completed",
+      "ended_at": 1789068207.6541069
+    },
+    {
+      "step": 18,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068230.4743621,
+      "status": "completed",
+      "ended_at": 1789068233.732526
+    },
+    {
+      "step": 19,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068267.236635,
+      "status": "completed",
+      "ended_at": 1789068270.4923031
+    },
+    {
+      "step": 20,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068294.408479,
+      "status": "completed",
+      "ended_at": 1789068294.9547179
+    },
+    {
+      "step": 20,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068294.955544,
+      "status": "completed",
+      "ended_at": 1789068298.219316
+    },
+    {
+      "step": 21,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068324.973587,
+      "status": "completed",
+      "ended_at": 1789068328.2361028
+    },
+    {
+      "step": 22,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068350.8962402,
+      "status": "completed",
+      "ended_at": 1789068351.450372
+    },
+    {
+      "step": 22,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068351.451187,
+      "status": "completed",
+      "ended_at": 1789068354.708396
+    },
+    {
+      "step": 23,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068378.841279,
+      "status": "completed",
+      "ended_at": 1789068379.394125
+    },
+    {
+      "step": 23,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789068379.394947,
+      "status": "completed",
+      "ended_at": 1789068381.64678
+    },
+    {
+      "step": 24,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068405.117175,
+      "status": "completed",
+      "ended_at": 1789068405.672069
+    },
+    {
+      "step": 24,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068405.672966,
+      "status": "completed",
+      "ended_at": 1789068408.941102
+    },
+    {
+      "step": 25,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068435.0759602,
+      "status": "completed",
+      "ended_at": 1789068435.6331038
+    },
+    {
+      "step": 25,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068435.633966,
+      "status": "completed",
+      "ended_at": 1789068438.892447
+    },
+    {
+      "step": 26,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068462.7109199,
+      "status": "completed",
+      "ended_at": 1789068463.277183
+    },
+    {
+      "step": 26,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068463.278069,
+      "status": "completed",
+      "ended_at": 1789068466.536639
+    },
+    {
+      "step": 27,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068490.014511,
+      "status": "completed",
+      "ended_at": 1789068490.5614889
+    },
+    {
+      "step": 27,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068490.562291,
+      "status": "completed",
+      "ended_at": 1789068493.8193011
+    },
+    {
+      "step": 28,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.25
+      },
+      "started_at": 1789068524.29768,
+      "status": "completed",
+      "ended_at": 1789068524.805923
+    },
+    {
+      "step": 28,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068524.806796,
+      "status": "completed",
+      "ended_at": 1789068528.0725691
+    },
+    {
+      "step": 29,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.25
+      },
+      "started_at": 1789068559.7648451,
+      "status": "completed",
+      "ended_at": 1789068560.267491
+    },
+    {
+      "step": 29,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068560.268345,
+      "status": "completed",
+      "ended_at": 1789068563.522342
+    },
+    {
+      "step": 30,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789068595.224138,
+      "status": "completed",
+      "ended_at": 1789068597.481248
+    },
+    {
+      "step": 30,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": -1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789068597.482168,
+      "status": "completed",
+      "ended_at": 1789068599.744444
+    },
+    {
+      "step": 31,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789068631.3633559,
+      "status": "completed",
+      "ended_at": 1789068633.62328
+    },
+    {
+      "step": 32,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": -1,
+        "y": 0,
+        "seconds": 0.1
+      },
+      "started_at": 1789068664.354181,
+      "status": "completed",
+      "ended_at": 1789068664.724155
+    },
+    {
+      "step": 32,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068664.72503,
+      "status": "completed",
+      "ended_at": 1789068667.99713
+    },
+    {
+      "step": 33,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": 1,
+        "seconds": 2
+      },
+      "started_at": 1789068691.725128,
+      "status": "completed",
+      "ended_at": 1789068693.9932349
+    },
+    {
+      "step": 33,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 1,
+        "y": 0,
+        "seconds": 2
+      },
+      "started_at": 1789068693.994085,
+      "status": "completed",
+      "ended_at": 1789068696.267385
+    },
+    {
+      "step": 34,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068720.568894,
+      "status": "completed",
+      "ended_at": 1789068723.838277
+    },
+    {
+      "step": 35,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.3
+      },
+      "started_at": 1789068749.211918,
+      "status": "completed",
+      "ended_at": 1789068749.774689
+    },
+    {
+      "step": 35,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 3
+      },
+      "started_at": 1789068749.775431,
+      "status": "completed",
+      "ended_at": 1789068753.047661
+    },
+    {
+      "step": 36,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789068781.946829,
+      "status": "completed",
+      "ended_at": 1789068784.201914
+    },
+    {
+      "step": 37,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789068818.27181,
+      "status": "completed",
+      "ended_at": 1789068820.533935
+    },
+    {
+      "step": 38,
+      "action": {
+        "kind": "stick",
+        "control": "right",
+        "x": 1,
+        "y": 0,
+        "seconds": 0.25
+      },
+      "started_at": 1789068844.147816,
+      "status": "completed",
+      "ended_at": 1789068844.6537752
+    },
+    {
+      "step": 38,
+      "action": {
+        "kind": "stick",
+        "control": "left",
+        "x": 0,
+        "y": -1,
+        "seconds": 2
+      },
+      "started_at": 1789068844.6548119,
+      "status": "completed",
+      "ended_at": 1789068846.915493
+    }
+  ],
+  "route_versions": {
+    "000-route.md": "Drive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n",
+    "011-route.md": "Phase distinction: while OUTBOUND in Hangar and before finding Amanda, the\nbright city/mountain windows are normal parts of the Hangar. Seeing them does\nNOT mean you must turn back. The city-facing warning in the RETURN directions\napplies only after visiting Amanda. From the entrance-stair exit, keep turning\nLEFT in short observed turns until you see thick RED CABLES running diagonally\nbeside metal stairs on your LEFT, the vendor cage on your RIGHT, and clear\nfloor between them. Walk along that floor toward the workbench. If searching\nfor this view, keep turning in one direction through the wall-facing views;\ndo not repeatedly reverse after a partial turn and revisit the same views.\n\nDrive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n",
+    "018-route.md": "Phase distinction: while OUTBOUND in Hangar and before finding Amanda, the\nbright city/mountain windows are normal parts of the Hangar. Seeing them does\nNOT mean you must turn back. The city-facing warning in the RETURN directions\napplies only after visiting Amanda. From the entrance-stair exit, keep turning\nLEFT in short observed turns until you see thick RED CABLES running diagonally\nbeside metal stairs on your LEFT, the vendor cage on your RIGHT, and clear\nfloor between them. Start WALKING along the clear floor as soon as it is\nvisible beside the cage; do not wait to see every landmark from the stair\nexit. The red cables and stairs can remain partly hidden until you approach.\nIf the cage fills the center/right and clear pavement runs along its LEFT,\nturn a little LEFT to face that pavement and walk forward for three seconds,\nkeeping the cage on your RIGHT. Do not keep rotating after finding this path.\nIf searching\nfor this view, keep turning in one direction through the wall-facing views;\ndo not repeatedly reverse after a partial turn and revisit the same views.\n\nDrive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n",
+    "024-route.md": "Amanda is the OUTBOUND destination. Roni is an OPTIONAL landmark, not a\nrequired stop. Once the metal stairs beside the thick diagonal RED CABLES are\nvisible on your LEFT, approach their bottom, face up the steps, and CLIMB NOW\nto Amanda's upper platform. Do not continue circling the lower vendor cage\nor require Roni's name first. Look for Amanda Holliday / Shipwright on that\nupper platform, and do not climb the next flight into Future War Cult.\nAmanda's name and model provide the destination NPC check. Older references\nto visiting Roni first below are superseded by this direct Amanda approach.\n\nPhase distinction: while OUTBOUND in Hangar and before finding Amanda, the\nbright city/mountain windows are normal parts of the Hangar. Seeing them does\nNOT mean you must turn back. The city-facing warning in the RETURN directions\napplies only after visiting Amanda. From the entrance-stair exit, keep turning\nLEFT in short observed turns until you see thick RED CABLES running diagonally\nbeside metal stairs on your LEFT, the vendor cage on your RIGHT, and clear\nfloor between them. Start WALKING along the clear floor as soon as it is\nvisible beside the cage; do not wait to see every landmark from the stair\nexit. The red cables and stairs can remain partly hidden until you approach.\nIf the cage fills the center/right and clear pavement runs along its LEFT,\nturn a little LEFT to face that pavement and walk forward for three seconds,\nkeeping the cage on your RIGHT. Do not keep rotating after finding this path.\nIf searching\nfor this view, keep turning in one direction through the wall-facing views;\ndo not repeatedly reverse after a partial turn and revisit the same views.\n\nDrive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n",
+    "030-route.md": "Cable-stair approach recovery: if barrels, the solid partition, or the big\ncable base block forward motion, BACK AWAY for about two seconds onto open\nfloor first. Then move LEFT across the open floor to reach the BOTTOM step\non the left side of the cable bundle. Do not keep alternating camera turns\nwhile standing against the barrels. Once the bottom step is visible, use\nsmall 0.1-second camera turns to line up, then walk up. The previous 0.3-second\nturns were overshooting from one side of the stairway to the other.\n\nAmanda is the OUTBOUND destination. Roni is an OPTIONAL landmark, not a\nrequired stop. Once the metal stairs beside the thick diagonal RED CABLES are\nvisible on your LEFT, approach their bottom, face up the steps, and CLIMB NOW\nto Amanda's upper platform. Do not continue circling the lower vendor cage\nor require Roni's name first. Look for Amanda Holliday / Shipwright on that\nupper platform, and do not climb the next flight into Future War Cult.\nAmanda's name and model provide the destination NPC check. Older references\nto visiting Roni first below are superseded by this direct Amanda approach.\n\nPhase distinction: while OUTBOUND in Hangar and before finding Amanda, the\nbright city/mountain windows are normal parts of the Hangar. Seeing them does\nNOT mean you must turn back. The city-facing warning in the RETURN directions\napplies only after visiting Amanda. From the entrance-stair exit, keep turning\nLEFT in short observed turns until you see thick RED CABLES running diagonally\nbeside metal stairs on your LEFT, the vendor cage on your RIGHT, and clear\nfloor between them. Start WALKING along the clear floor as soon as it is\nvisible beside the cage; do not wait to see every landmark from the stair\nexit. The red cables and stairs can remain partly hidden until you approach.\nIf the cage fills the center/right and clear pavement runs along its LEFT,\nturn a little LEFT to face that pavement and walk forward for three seconds,\nkeeping the cage on your RIGHT. Do not keep rotating after finding this path.\nIf searching\nfor this view, keep turning in one direction through the wall-facing views;\ndo not repeatedly reverse after a partial turn and revisit the same views.\n\nDrive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n",
+    "036-route.md": "LIVE LANDMARK CHECK: a human mechanic is visible beside the workbench,\nup the SHORT broad black steps, near the orange workbench awning and the\nrobot vendor. Approach that HUMAN and read their name before climbing any\ntall cable-side staircase. They may be Amanda; the earlier upstairs route\nwas an unverified map inference. Do not dismiss the human as a generic worker\nwithout reading the live label. Walk up the short broad black steps, face the\nhuman in the mechanic clothes, and inspect for Amanda Holliday / Shipwright.\nA readable name and visible model determine the correct destination.\n\nCable-stair approach recovery: if barrels, the solid partition, or the big\ncable base block forward motion, BACK AWAY for about two seconds onto open\nfloor first. Then move LEFT across the open floor to reach the BOTTOM step\non the left side of the cable bundle. Do not keep alternating camera turns\nwhile standing against the barrels. Once the bottom step is visible, use\nsmall 0.1-second camera turns to line up, then walk up. The previous 0.3-second\nturns were overshooting from one side of the stairway to the other.\n\nAmanda is the OUTBOUND destination. Roni is an OPTIONAL landmark, not a\nrequired stop. Once the metal stairs beside the thick diagonal RED CABLES are\nvisible on your LEFT, approach their bottom, face up the steps, and CLIMB NOW\nto Amanda's upper platform. Do not continue circling the lower vendor cage\nor require Roni's name first. Look for Amanda Holliday / Shipwright on that\nupper platform, and do not climb the next flight into Future War Cult.\nAmanda's name and model provide the destination NPC check. Older references\nto visiting Roni first below are superseded by this direct Amanda approach.\n\nPhase distinction: while OUTBOUND in Hangar and before finding Amanda, the\nbright city/mountain windows are normal parts of the Hangar. Seeing them does\nNOT mean you must turn back. The city-facing warning in the RETURN directions\napplies only after visiting Amanda. From the entrance-stair exit, keep turning\nLEFT in short observed turns until you see thick RED CABLES running diagonally\nbeside metal stairs on your LEFT, the vendor cage on your RIGHT, and clear\nfloor between them. Start WALKING along the clear floor as soon as it is\nvisible beside the cage; do not wait to see every landmark from the stair\nexit. The red cables and stairs can remain partly hidden until you approach.\nIf the cage fills the center/right and clear pavement runs along its LEFT,\nturn a little LEFT to face that pavement and walk forward for three seconds,\nkeeping the cage on your RIGHT. Do not keep rotating after finding this path.\nIf searching\nfor this view, keep turning in one direction through the wall-facing views;\ndo not repeatedly reverse after a partial turn and revisit the same views.\n\nDrive from Tower Plaza to the Tower Hangar (Amanda Holliday), wait there for\n60 seconds, return to Plaza, then wait another 60 seconds. Remain connected.\nThis is Destiny 1, third person in the Tower.\nThe named destination for this route is Amanda Holliday, the Shipwright.\nRoni 55-30 at the lower workbench is a useful landmark and confirms Hangar\nNPCs loaded, but this route must also find Amanda. After reaching that\nworkbench area, climb the nearby metal stairs beside the thick red cables\nonto the upper platform. Look for Amanda's name and Shipwright label there;\nshe is a human woman, not the orange worker or the robot Quartermaster.\nDo not continue up another flight into the Future War Cult lounge. The green\ncube vendor marker on the upper platform can guide this Amanda approach,\nbut it is never an exit marker. Once Amanda is identified and the client has\nremained in Hangar16 for 60 seconds, return to Plaza and confirm Rahool.\nDwell begins at the actual bubble crossing, not the later NPC identification.\n\nOnly drive in-world. If a title/menu/orbit screen is visible, return blocked\nwith no actions: deterministic scripts handle setup.\n\nRoute and landmarks:\nDo NOT climb the monument stairs with BLUE/WHITE banners. If those are in\nfront of you, turn RIGHT toward the outer blue wall, staying on level Plaza\npavement. The Hangar stairs have RED banners and the TOWER HANGAR sign.\nThe white angular kiosk LEFT of the monument is not Rahool. Rahool is the red\nfabric stall to the RIGHT of the monument, beyond the Vault pillars. If you\nare at the left kiosk, turn RIGHT back toward the Vaults to regain the route.\n1. At fresh spawn, walk forward up the SHORT stairs between red-bannered\n   planters. About one 4-second forward hold reaches the level Plaza pavement.\n   The vendor kiosk on the left and tall blue Vault pillar on the right mean\n   these stairs are behind you. Do not continue toward the larger monument\n   stairs farther ahead.\n2. From that landing, turn RIGHT about 40 degrees (one right-stick x=1,\n   0.3-second turn). The blue Vault pillars now fill the view. This is the\n   CORRECT approach: walk forward through the open gap to their right toward\n   the red-canopied stall visible beyond them. Do not turn back left merely\n   because you see Vaults. Make another small right turn as needed to keep\n   open pavement centered; avoid walking into the pillars.\n3. Master Rahool's red-canopied stall will be on your LEFT against the blue\n   outer wall. The separate broad stairs with red banners are ahead-right.\n   Pass Rahool on level pavement, keeping his stall on your LEFT. Walk toward\n   the BOTTOM of those stairs, center the stairway and climb. Do not approach\n   his counter or the small vendor ramp. At the top, the red wall explicitly\n   reads TOWER HANGAR and the entry opening is to its LEFT.\n4. The entry opening is LEFT of the red wall marked TOWER HANGAR at the\n   top of the stairs. Follow its curved passage LEFT to the security scanner\n   frames (orange glass panels, green edge lights). Pass through the open\n   scanner frame, then turn LEFT along the long corridor with crates against\n   its right wall. Continue through subsequent bends toward the industrial\n   Hangar. Center open floor, walk short segments, then inspect the next bend.\n   Keep a short ordered breadcrumb list in memory: landmark, turn direction,\n   and approximate walk duration. Reverse this list on the return; do not\n   improvise a different exit based only on a nearby staircase.\n   The approach toward the red-lit guard is still Plaza. Keep walking toward\n   the guard: the actual 24 -> 16 boundary is a few steps before reaching it.\n   After the report changes to Hangar16, turn RIGHT near the guard and follow\n   the long padded-wall doorway downstairs toward the large ship/work area.\n   At the bottom of these entrance stairs, the padded wall is on your RIGHT\n   and a tall black mesh barrier may be directly ahead. This is NOT the\n   workbench railing. Do NOT jump here. Turn LEFT about 90 degrees in short\n   observed turns to face the open lower Hangar walkway, then walk along it.\n   Keep the padded wall behind/right and the mesh barrier on your right as\n   you move away from the stair exit. The workbench area on the RIGHT contains Roni 55-30.\n   IMPORTANT at the vendor cage: the orange worker visible through the mesh\n   and the short stairs beyond a waist-high railing are NOT the approach.\n   Do not keep pushing through that railing or following its green diamond.\n   Back away to the wide walkway, turn LEFT along the outside of the solid\n   partition, and walk around its left side, keeping the cage on your RIGHT.\n   After clearing that corner, turn RIGHT to face the workbenches and stacked\n   crates shown in the Roni reference image. If the same railing remains in\n   front after an input, it did not clear; do not describe it as an opening.\n   Only near the Roni workbench, a low waist-high railing can be jumped when the walkable floor or\n   short workbench stairs are clearly visible immediately beyond it. Use\n   press cross for 0.12s followed immediately by left-stick forward for 1.5s\n   in the SAME decision, then inspect. This is an ordinary in-game jump.\n   Do not attempt it into a mesh wall or out of the open Hangar bay.\n   After Roni, visit Amanda on the upper platform using the metal stairs\n   beside the thick red cables. For return from Amanda, descend those same\n   stairs back to the lower workbench level. Then, from Roni, first TURN AROUND until the workbenches are behind\n   you and the open floor/short steps away from the counter are ahead. Do not\n   walk into the counter while gradually turning. The green vendor marker\n   above the metal stairs is NOT an exit marker. The narrow metal stairs\n   beside the thick red cables lead to the vendor mezzanine, not the return\n   corridor; after visiting Amanda, do not climb them again during return.\n   Walk away from Roni down the short workbench steps, then turn LEFT and\n   follow the wide lower floor past the outside of the solid partition,\n   keeping the vendor cage on your LEFT. Look RIGHT for the padded-wall\n   entrance staircase you originally descended. Climb that doorway staircase.\n   Seeing a padded wall does NOT mean you found or climbed the doorway.\n   Find the actual black-framed rectangular OPENING in that wall and enter\n   the enclosed staircase. The outer catwalk continues past it toward the\n   open city-facing Hangar bay; that direction is WRONG for returning.\n   If the large city/mountain opening fills your view, turn back toward the\n   workbenches with the long white padded wall on your LEFT. Follow that wall\n   and look LEFT for its rectangular opening, then turn into the enclosed\n   stairs. No colored vendor/objective marker marks the Plaza exit.\n   For return: retrace to the padded-wall doorway, climb its stairs heading\n   back to the red-lit guard, then turn LEFT down the long scanner corridor.\n   Walk until client current changes back to Plaza24; continue out through the\n   scanner passage and down the red-banner stairs to Rahool's stall.\n   At the FOOT of those stairs on return, Rahool is immediately to your RIGHT\n   against the blue outer wall. Do not continue past the Vaults toward the\n   white angular vendor kiosk. If red-banner planters line your LEFT and a\n   Vault pillar is on your RIGHT, you are walking away from Rahool: turn RIGHT\n   about 120 degrees in short observed turns and find the red fabric stall\n   beside the Hangar stairs. Match the initial Rahool reference image.\n   From farther away the nearest Vault pillar hides Rahool completely. Once\n   the blue wall and three Vault pillars fill the view, STOP rotating to\n   search for his label. WALK closer through the open pavement/gap to the\n   RIGHT of the pillars, as on the outbound route. His red stall will reveal\n   itself after passing the nearest pillar. Only inspect for the name once\n   you are close; do not infer an empty stall from an occluded distant view.\n   The ORANGE canopy above weapon racks and broad blue/white stairs is NOT\n   Rahool's stall. If you reach those racks, back down the stairs, turn RIGHT\n   along the blue outer wall, and walk on level pavement to the RED fabric\n   stall beside the separate Hangar stairs. Do not climb into the weapon-rack\n   alcove. Rahool is farther RIGHT from that alcove.\n   Confirm\n   Master Rahool's name and model have reappeared, then finish the Plaza dwell.\n   An empty stall is a failed NPC-loading check. Do not turn toward the guard\n   wall or push crates.\n5. Confirm Hangar arrival from the location label AND the industrial space with\n   ships/work areas AND the independent client report changing to Hangar 16.\n   A lone corridor guard is not Amanda and does not establish arrival. Look for NPCs, especially Amanda the shipwright. Record\n   whether NPCs appear; a loading label alone is not enough. Wait 60 seconds,\n   inspect for an error, then retrace the corridor to the open Plaza. Wait\n   another 60 seconds before reporting done. Keep arrival times in memory.\n\nRecovery: if pushing into a railing, wall, or the blue vendor ramp, back up\nfor roughly two seconds to clear it, then face the open pavement. Do not push\nforward repeatedly or navigate to a white objective diamond. If the city railing fills the view, turn back toward the blue wall and find\nthe stairs; do not push against the railing. Report blocked after three\nunsuccessful recovery attempts.\n\nIf facing Rahool's counter with \"Approach\" visible and the stairs on the far\nRIGHT, you have not cleared his stall yet. Back away from the counter briefly,\nthen STRAFE RIGHT along its front for about three seconds (LEFT stick x=+1,\ny=0). This clears the stall corner without turning toward it again. Inspect\nthe stairs afterward; walk toward their bottom step before turning up them.\n\nController calibration: LEFT stick x=0,y=-1 walks FORWARD; y=+1 walks BACKWARDS.\nRIGHT stick x=+1,y=0 turns right; x=-1 turns left. Right/left stick names do not\nmean movement directions. Camera turns are limited to 0.4 seconds; prefer\n0.2\u20130.3-second turns, inspect, then correct. Center the open path horizontally\nbefore moving. Use 3\u20134 seconds on clear straight pavement and shorter holds\nnear turns/obstacles. A staircase becoming larger means progress, not a collision.\nUse full camera deflection (RIGHT stick x=+1 or -1). The measured x=0.25\ncamera input barely turns at all; adjust with shorter duration instead.\n\nLandmark reference (not the current game view): Rahool's red fabric stall\nis on the left and the correct red-banner Hangar stairs on the right. Match\nthese shapes and colors before climbing; the white kiosk/blue-banner stairs\nelsewhere in Plaza are different.\n\n![Rahool and Hangar entrance reference](../../../captures/rpcs3/reference/tower-rahool-hangar.png)\n\nDestination reference: a readable \"Roni 55-30 / Vanguard Quartermaster\"\nlabel and this model identify the lower workbench landmark. Amanda is on the\nupper platform reached by the nearby cable-side stairs; this robot is not her. The orange\nor yellow worker at the neighboring console is a different character.\n\n![Roni 55-30 in Hangar](../../../captures/rpcs3/analysis/20260910-hangar-roni-loaded.png)\n"
+  },
+  "runtime_failure": {
+    "fd_limit": 4096,
+    "fd_count": 4094,
+    "sockets": 2802,
+    "nvidia0_fds": 1056,
+    "oom_kill_count_unchanged": 5,
+    "error": "VK_ERROR_OUT_OF_HOST_MEMORY creating vk::fence; errno=24 Too many open files",
+    "pine_root_cause": "StartSocket overwrote the previous accepted descriptor without closing it."
+  },
+  "emulator_sha256": "fc53c753c26f0b6da53ff483865185c104355d2ea41eb1706333b443405b8e1f"
+}

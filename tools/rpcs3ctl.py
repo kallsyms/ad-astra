@@ -361,6 +361,16 @@ def pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
+    if sys.platform == "linux":
+        try:
+            # Container PID 1 may not reap exited children. kill(pid, 0)
+            # succeeds for zombies, although they cannot serve PINE or stop.
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+            return state not in {"Z", "X"}
+        except FileNotFoundError:
+            return False
+        except (PermissionError, IndexError):
+            pass
     return True
 
 
@@ -422,7 +432,7 @@ def find_rpcs3_pids() -> list[dict[str, Any]]:
         command_lower = command.lower()
         if "rpcs3ctl.py" in command_lower:
             continue
-        if is_rpcs3_process_command(command) and pid != os.getpid():
+        if is_rpcs3_process_command(command) and pid != os.getpid() and pid_alive(pid):
             matches.append({"pid": pid, "command": command})
     return matches
 
@@ -571,6 +581,17 @@ class PineClient:
     def write(self, name: str, address: int, value: int) -> None:
         opcode, fmt = self.WRITE_OPS[name]
         self._request(bytes([opcode]) + struct.pack("<I", address) + struct.pack(fmt, value))
+
+    def write_many(self, requests: list[tuple[str, int, int]]) -> None:
+        """Submit related memory writes in one IPC batch (does not pause the CPU)."""
+        payload = bytearray()
+        for name, address, value in requests:
+            opcode, fmt = self.WRITE_OPS[name]
+            if not 0 <= address <= 0xFFFFFFFF - struct.calcsize(fmt) + 1:
+                raise ValueError("PINE write address outside guest memory")
+            payload.extend(bytes([opcode]) + struct.pack("<I", address) + struct.pack(fmt, value))
+        if payload:
+            self._request(bytes(payload))
 
     def d1_pad_caps(self) -> dict[str, int]:
         payload = self._request(bytes([D1_PAD_OP_CAPS]))
@@ -873,6 +894,19 @@ def screenshot(
     pid: int | None = None,
     require_window: bool = False,
 ) -> Path:
+    if sys.platform == "linux":
+        if not os.environ.get("DISPLAY"):
+            raise RuntimeError("Linux screenshots require DISPLAY (use the RPCS3 Xvfb display)")
+        if path is None:
+            path = SCREENSHOT_DIR / f"rpcs3-{dt.datetime.now():%Y%m%d-%H%M%S}.png"
+        path = path.expanduser().resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # A dedicated Xvfb display contains only this emulator. Explicitly use
+        # --full-screen there; never silently capture an unrelated desktop.
+        if not full_screen:
+            raise RuntimeError("Linux capture requires --full-screen on a dedicated emulator display")
+        subprocess.run(["import", "-display", os.environ["DISPLAY"], "-window", "root", str(path)], check=True)
+        return path
     if sys.platform != "darwin":
         raise RuntimeError("screenshot capture is currently implemented with macOS screencapture")
 
@@ -1605,6 +1639,7 @@ def run_cursor_command(args: argparse.Namespace) -> dict[str, Any]:
                 trace_file.flush()
             client.d1_pad_set(port=args.port, ttl_ms=max(int(hold_duration * 1000) + 500, 500), **state)
             time.sleep(hold_duration)
+            client.d1_pad_clear(args.port)
 
         raise RuntimeError(f"cursor did not reach target within {args.max_steps} steps")
     finally:
@@ -2631,6 +2666,8 @@ def build_parser() -> argparse.ArgumentParser:
     flow.add_argument("--full-screen", action="store_true")
     flow.set_defaults(func=cmd_flow)
 
+    from rpcs3_memory import configure as configure_memory
+    configure_memory(sub)
     return parser
 
 

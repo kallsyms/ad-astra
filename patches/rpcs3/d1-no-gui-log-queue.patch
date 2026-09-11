@@ -1,0 +1,24 @@
+--- a/rpcs3/rpcs3qt/log_frame.cpp
++++ b/rpcs3/rpcs3qt/log_frame.cpp
+@@ -5,6 +5,7 @@
+ #include "memory_viewer_panel.h"
+ #include "syntax_highlighter.h"
+ 
++#include "Emu/System.h"
+ #include "Utilities/lockless.h"
+ #include "util/asm.hpp"
+ 
+@@ -55,6 +56,13 @@
+ 	void log(u64 stamp, const logs::message& msg, std::string_view prefix, std::string_view text) override
+ 	{
+ 		Q_UNUSED(stamp)
++
++		// No log frame exists to drain this queue during --no-gui/headless runs.
++		// File logging has its own listener and remains enabled.
++		if (!Emu.HasGui())
++		{
++			return;
++		}
+ 
+ 		if (msg <= enabled && (logging_enabled || msg <= logs::level::fatal))
+ 		{

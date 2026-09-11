@@ -455,6 +455,15 @@ def decode_array_entry(
                     f"{field_path}: bool width=1 value={value} "
                     f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
                 )
+            elif field.type_id == 13 and field.bit_width == 0 and field.aux0 == 0x80:
+                raw = [reader.read_uint(32) for _ in range(3)]
+                decoded = [struct.unpack(">f", v.to_bytes(4, "big"))[0] for v in raw]
+                last_scalar_value = None
+                lines.append(f"{field_path}: vector3 width=96 decoded={decoded} {loc} bit=0x{start_bit:x}{presence_text}")
+            elif field.type_id == 35 and field.bit_width == 0:
+                value = reader.read_uint(64)
+                last_scalar_value = value
+                lines.append(f"{field_path}: opaque64 width=64 value=0x{value:016x} {loc} bit=0x{start_bit:x}{presence_text}")
             elif field.bit_width == 0:
                 lines.append(
                     f"{field_path}: {type_name} width=0 undecoded "
@@ -706,6 +715,17 @@ def decode_schema(
                         f"value=0x{value:08x} decoded={decoded:g} "
                         f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
                     )
+            elif field.type_id == 13 and field.bit_width == 0 and field.aux0 == 0x80:
+                raw = [reader.read_uint(32) for _ in range(3)]
+                decoded = [struct.unpack(">f", v.to_bytes(4, "big"))[0] for v in raw]
+                last_scalar_value = None
+                if visible:
+                    print(f"{indent}  {field_path}: vector3 width=96 decoded={decoded} {loc} bit=0x{start_bit:x}{presence_text}")
+            elif field.type_id == 35 and field.bit_width == 0:
+                value = reader.read_uint(64)
+                last_scalar_value = value
+                if visible:
+                    print(f"{indent}  {field_path}: opaque64 width=64 value=0x{value:016x} {loc} bit=0x{start_bit:x}{presence_text}")
             elif field.bit_width == 0:
                 if visible:
                     print(

@@ -1,0 +1,209 @@
+# Story mission survey
+
+## Current live result (September 10)
+
+**Restoration is playable through the crashed-ship approach. No visible enemies,
+attacks, damage or health changes were observed during the opening Steppes survey.**
+Red radar sectors appeared intermittently; that is not proof that enemy actors
+were instantiated. Ghost deploys and scans the ship, but the objective remains
+**RECON THE CRASH SITE — Investigate the downed Guardian ship in the Steppes**.
+No objective completion, combat encounter, darkness zone or reward is verified.
+
+The `tower-solo-gold` Titan starts at level 2/light 8 with **A Titan Rises /
+Retrieve Your Ship** and **Legend of the Titan / Early Days**. Claiming Amanda's
+ship works and changes the UI to **Nothing Left but the Fall / Talk to Zavala**.
+The next captured mission is Restoration. NVIDIA descriptor crashes prevented
+normal Zavala interaction, so the story runs explicitly dispatch Amanda and
+Zavala quest bundles through `/debug/events` in orbit. The resulting level-3 UI
+and selectable Restoration node validate those resource updates, not normal
+vendor completion or persistent quest progress. Relogging still loses this
+quest progression: login projection does not apply `quest_progression_debug`.
+
+All runs use the custom headless RPCS3 build on `a7950x`, with game patch manifest
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+Menus use deterministic inputs. In-world surveying uses `gpt-5.6-luna`, fast
+service tier, low reasoning, one resumed conversation. See the chronological
+`progress_logs/2026-09-10-restoration-launch.md` for failed and successful runs.
+
+## What the startup fix supplies
+
+The arbitrary Venus experiment is preserved at commit `6112513` and local branch
+`research/arbitrary-activity-load-20260910-preserved`. Restoration selector
+`08c395f3cf0b10f4b3a6a406` now chooses its own profile in
+`v2/internal/bap/restoration.go`: activity 163, scenario
+`act_cosmo_m0_5_hangar`, 22 bubbles, insertion reference 56, spawn `2ea8fb98`,
+checksum `31429b32`. Exact experimental selectors remain available.
+
+Primary and secondary connections have distinct tokens and capture-backed
+membership/authority state. The secondary gets the 30,863-byte scene. Client
+`0f` receives ongoing `05` liveness responses, with monotonic sequence/context
+rebasing across slow loads. The primary's two 43-byte `06` messages are distinct:
+`4786c0e0:12:5` with the stream-start bit set is initial sensed state; with that
+bit clear it is player readiness. Treating both as an already-sent startup
+fixture suppressed the player-ready response and left the game loading.
+
+Run H isolated two missing server updates:
+
+- Reference frame 2221's three primary `05` packets (732/68/58 bytes), plus
+  secondary frame 2222, released the first-person player into the Steppes.
+- After reference-48 admission/membership, primary frame 2286's three `05`
+  packets (22/363/750 bytes) activated the first objective and white diamond.
+
+Fresh run J reached first-person play and the opening objective without raw
+activity-packet injection; the quest prerequisite bypass remains. See
+`restoration-automatic-startup.json` and `restoration-automatic-objective.png`
+in the evidence directory.
+
+These responses are now tied to player-ready, authority and membership requests,
+not a timer or the count of arbitrary requests. Secondary initial readiness uses the 19-byte `d7f68da0:1:30` report; counting
+fragments failed when RPCS3 coalesced them differently. This remains a narrow
+capture-backed bootstrap, not a general sensor/state implementation. Reference indices 56 and 48 in this trace are
+insertion/world references of kind 1, **not decoded physical bubble numbers**.
+The older verifier/route fields still call them `bubble`.
+
+## First interaction: exact hardware/live match
+
+Reference: `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`
+and the neighboring human `LOG`. The capture records Restoration launch at
+16:29:17, loaded/quest at 16:30:05, Ghost deployment near 16:30:55, darkness at
+16:33:30, and the end timer at 16:36:54.
+
+At the live crashed-ship prompt, holding Square deploys Ghost. The client sends
+secondary `12` incidents with 17- and 62-byte schema bodies, followed by a
+78-byte `06` beginning with **`d7f68da0:4:52`**. That entire 78-byte sensed body
+is byte-for-byte identical to reference connection 3, frame **2637**. Incident
+bodies differ in live identity/counter fields, but have the same sizes and
+structure. These are selected-account inner kinds, not outer BAP IDs.
+
+Reference primary **2642** clears waypoint sensor `1200a031:32:1`; primary
+**2646** and secondary **2644** contain further authoritative updates. Locally,
+these incident/sense inputs are explicitly unhandled, the server sends only
+liveness updates, Ghost continues scanning and the objective does not change.
+This is a concrete missing progression boundary, not speculation about an
+invisible volume. Evidence including payloads:
+`captures/rpcs3/analysis/20260910-story/restoration-ghost-interaction.json`.
+
+The reference also performs an authority/membership handoff at 2522–2613 and
+opens a third activity connection at 2567, **before** the matched Ghost incident.
+The live run did not perform that handoff. Its precise hosting role and trigger
+are not decoded; do not claim that Ghost directly opens this connection. The
+current implementation rejects a third Restoration activity socket explicitly.
+It must be understood before replaying the rest of the mission as if only two
+independent streams existed.
+
+## Sensors: established model and limits
+
+Sensors are **typed, content-registered state endpoints**, not exclusively
+geometric trigger volumes. A sensed input may report local state or an action;
+authoritative updates can assign player state, update objectives, or distribute
+other content state. This does not yet identify every class or prove that the
+server must simulate enemy AI. Local content already drives movement, interaction
+prompts and Ghost animation. Ownership and authoritative mission/encounter state
+still need server mediation, even in this solo mission.
+
+Server `05` framing: epoch, optional 65-slot ownership/readiness map, sequence,
+stream-start flag, then length-delimited records. Each identifier comprises a
+32-bit key, biased 7-bit variant, and biased 16-bit index. These are resource
+identifiers, not names such as “enemy” or “volume”. Client `06` has a different
+grammar: the first identifier starts after 11 bits; its payload has no matching
+`05` record-length prefix. Only that first identifier is generally decoded.
+
+Native `0x001df644` resolves typed keys through `0x0027a1f8 -> 0x00155c50 ->
+0x00e23548`. Runtime registry resources resolve a sensor handle at `+0x104` via
+`0x0020f368`. The sensor stores sensed schema at `+0x08`, authoritative schema
+at `+0x0c`, and activity association at `+0x3c`. Unknown records can be skipped
+by length. The authoritative consumer decodes reset/presence and schema state;
+sensors with a sensed schema have additional client-state/counter handling.
+Do not blindly echo `06` as `05`.
+
+`tools/rpcs3_sensor_catalog.py` resolved **351 sensors in 17 schema families**
+from the live Restoration registry; 178 other registry resources did not resolve
+as sensors. Durable inventory:
+`captures/rpcs3/analysis/20260910-story/restoration-sensor-catalog.json`.
+
+| Variant | Sensed schema | Authoritative schema | Live count | Established interpretation |
+|---|---|---|---:|---|
+| 1 | `80800357` | `8080071e` | 28 | Bidirectional; movement/interaction-correlated deltas |
+| 3 | `80800830` | `808004fa` | 23 | Bidirectional; varying local-state reports |
+| 4 | `80800387` | `808007d9` | 107 | Includes the exact Ghost interaction report at index 52 |
+| 5 | none | `808029a1` | 104 | Authoritative only; semantics unresolved |
+| 12 | `80802c30` | `808022a5` | 32 | Includes player readiness; schema contains state and an opaque 64-bit field |
+| 15 | none | `808008d0` | 1 | Common 41-bit delta updates nested field-5 counter; counter meaning unresolved |
+| 28 | `808005c3` | `808006eb` | 15 | Bidirectional; local-state reports |
+| 29 | none | `80800463` | 14 | Authoritative only; semantics unresolved |
+| 32 | none | `80802a1b` | 9 | Verified objective waypoint array with 3D positions |
+
+Remaining families are retained in the inventory. Family-4 sensed decoding reaches
+an unsupported width-zero type-34 array codec; treating that tail as guessed
+integers would not establish its action semantics. Type-13/aux-0x80 vector3 and
+opaque type-35 64-bit decoding were added to `decode_bap_schema_bits.py` and
+validated against complete family-32 and family-12 payloads respectively.
+
+`tools/analyze_story_waypoints.py` strictly decodes the observed family-32
+field-8 delta: ten waypoint entries, including source/target typed references,
+kind/mode and float XYZ. It rejects other delta shapes. Reference changes:
+
+| Frame | Sensor | Change | First nonzero marker XYZ |
+|---:|---|---|---|
+| 2286 | `1200a031:32:1` | First crash-site objective | `[-83.913254, -651.806091, 8.775662]` |
+| 2642 | same | Clears after Ghost report | none |
+| 2840 | `1200a031:32:4` | Next marker; live title not verified | `[-15.683627, -706.174500, 0.868348]` |
+| 3265 | same | Clears/state 0 | none |
+
+These are **server marker targets**, not validated player landing positions.
+Four canonical changes decode; 30 other family-32 deltas remain unsupported.
+The authoritative snapshot at frame 3640 adds 100 records near the logged
+first darkness-zone entry. That correlation is not an identified spawn command.
+
+The broader capture inventory (`hardware-sensors.json` beside the other evidence)
+parses all 1,343 server sensor packets across Restoration connection 2, The Dark
+Within connection 9, and a subsequent Earth mission connection 13 (title not
+verified). No selected-account kinds `07/26/27/28` appear there. Their absence
+does not imply all mission logic is local: authoritative sensor deltas continue
+throughout play, and secondary/hosting connections also matter.
+
+## Next implementation, in dependency order
+
+1. Build an activity-instance owner of membership, references, sensor ownership,
+   sequence/version state and authority across its sockets. Decode the additional
+   captured hosting connection and accommodate the solo client's actual branch.
+   Independent timed snapshots are insufficient.
+2. Decode `06` payload/tail and `12` incidents against registered schemas. Start
+   with the exact `d7f68da0:4:52` Ghost report, its two incidents and family-4's
+   type-34 codec. Deduplicate/reject stale inputs; retain per-sensor sensed state.
+3. Implement the first mission transition from those inputs: validate the current
+   objective and actor, apply the corresponding authoritative sensor changes,
+   clear the crash marker and activate the next objective. Frame 2642 alone is
+   only the UI delta; compare 2644/2646 and subsequent records for the rest of the
+   state. Do not grant completion merely because Square was pressed.
+4. Correlate encounter/squad activation and entity ownership with the reference
+   darkness boundary. Determine what client content already simulates, then
+   supply missing authoritative activation/state and completion conditions.
+   No decoded packet yet proves a central-server enemy AI implementation is
+   required. Enemy spawning beyond the stalled opening is still unverified.
+5. Persist earned quest/item/reference changes and project them on login.
+
+## Deterministic revisits
+
+`tools/rpcs3_mission_route.py` replays ordered measured poses with executable
+UUID, exact activity selector, fresh activity traffic, guarded actor/physics
+writes, bounded controller inputs and optional objective OCR. Actor and physics
+lookup now discover the live entity slot and validate its owner, instead of
+assuming Tower's allocation. Both following-camera mode 0 and story mode 4 are
+supported. Physics ownership comes from the entity table, not an accessory slot.
+
+`tools/input_examples/routes/restoration_opening_revisit.json` contains measured
+facility-road, cave-junction and **Deploy Ghost** approach poses. The first two
+passed a live two-hop replay in 18.56 seconds; all three passed in fresh run J
+in **25.77 seconds**, including OCR verification of Deploy Ghost. The first
+three-hop attempt reached the prompt but full-frame OCR missed its text; the
+route now checks a cropped HUD region. See `restoration-revisit-result.json`. The ship pose is
+`[-79.352333, -653.929626, 6.629634]`, yaw/pitch
+`[2.282483, 0.000000193]`. It stops at the prompt; Square is a separate action.
+A hop pass or deployed Ghost is not objective completion.
+
+Visual checkpoint history, measured poses and explicit nulls where actor lookup
+was not yet available are in `restoration-waypoints.json` beside the evidence.
+Only the first objective was activated live; no later completion coordinates
+are claimed. A normal input after a pose write is preferable to landing beyond
+a trigger's entry condition.

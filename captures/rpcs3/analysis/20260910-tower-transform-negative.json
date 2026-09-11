@@ -1,0 +1,223 @@
+{
+  "game": "NPUB31202 01.24",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "field": "0x602ae390",
+  "finding": "Idle transform write follows into camera caches, but normal input restores movement from the pre-write physical position. Not a validated teleport target.",
+  "after_idle_write": {
+    "time_before": 1789048828.198451,
+    "before": {
+      "address": 1613423504,
+      "position": [
+        32.470645904541016,
+        -18.88568115234375,
+        -0.00033676624298095703
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          21.705171585083008,
+          -25.74489974975586,
+          1.13753342628479
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.657090425491333,
+          -0.7538117170333862,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        5.4293413162231445,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "time_after": 1789048829.747589,
+    "after": {
+      "address": 1613423504,
+      "position": [
+        32.470645904541016,
+        -18.88568115234375,
+        -0.00033676624298095703
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          21.705171585083008,
+          -25.74489974975586,
+          1.13753342628479
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.657090425491333,
+          -0.7538117170333862,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        5.4293413162231445,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "bubble_sessions": {
+      "1": [
+        {
+          "index": 24,
+          "time": 1789048563.02723,
+          "frame": 196
+        }
+      ]
+    }
+  },
+  "after_forward": {
+    "time_before": 1789048841.02066,
+    "before": {
+      "address": 1613423504,
+      "position": [
+        32.470645904541016,
+        -18.88568115234375,
+        -0.00033676624298095703
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          21.705171585083008,
+          -25.74489974975586,
+          1.13753342628479
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.657090425491333,
+          -0.7538117170333862,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        5.4293413162231445,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "action": {
+      "kind": "stick",
+      "control": "left",
+      "x": 0.0,
+      "y": -1.0,
+      "seconds": 2.0
+    },
+    "time_after": 1789048845.5565739,
+    "after": {
+      "address": 1613423504,
+      "position": [
+        5.169897556304932,
+        -45.67591094970703,
+        -1.3398553133010864
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        -0.6229386925697327,
+        0.7822706699371338
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          3.103337287902832,
+          -44.09766387939453,
+          0.4410713315010071
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.657090425491333,
+          -0.7538117170333862,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        5.4293413162231445,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "bubble_sessions": {
+      "1": [
+        {
+          "index": 24,
+          "time": 1789048563.02723,
+          "frame": 196
+        }
+      ]
+    }
+  }
+}

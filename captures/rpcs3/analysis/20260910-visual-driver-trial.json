@@ -1,0 +1,65 @@
+{
+  "status": "harness_error",
+  "model": "gpt-5.6-luna",
+  "service_tier": "fast",
+  "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+  "started_at": 1789046972.840679,
+  "thread_id": "01a08aa9-d20b-7ed0-b4af-ca96c4a8f955",
+  "error": "Command '['ssh', '-o', 'BatchMode=yes', 'a7950x', 'docker exec -e DISPLAY=:99 d1-bubble-20260910b python3 /run/tools/rpcs3ctl.py pad stick right --x -1 --y 0 --duration 0.25']' timed out after 45 seconds",
+  "cleanup_error": "Command '['ssh', '-o', 'BatchMode=yes', 'a7950x', 'docker exec -e DISPLAY=:99 d1-bubble-20260910b python3 /run/tools/rpcs3ctl.py pad clear --all']' timed out after 45 seconds",
+  "elapsed": 679.3126064169919,
+  "protocol_verified": false,
+  "decision_count": 22,
+  "median_decision_seconds": 22.094390145502985,
+  "reasoning_effort": "medium",
+  "last_confirmed_actor": {
+    "time": 1789047539.739028,
+    "address": 1613423504,
+    "position": [
+      32.470645904541016,
+      -18.88568115234375,
+      -0.00033676624298095703
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      -0.5056120157241821,
+      0.8627609610557556
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 0,
+      "position": [
+        30.800891876220703,
+        -17.546741485595703,
+        1.7697323560714722
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.657090425491333,
+        -0.7538118362426758,
+        -1.872544572734114e-07
+      ],
+      "up": [
+        1.2304309393584845e-07,
+        -1.4115461510755267e-07,
+        1.0
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      5.4293413162231445,
+      1.0424467689063022e-07
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "emulator_sha256": "95231bc5040c5c7dabdf36d09d768f775eafc1259d2a2b8105a2965eb7c182f3",
+  "outcome": "Plaza only. Host answered ICMP but SSH timed out during banner exchange. No bubble crossing verified. Cause of host failure unknown.",
+  "route_changed_during_trial": true
+}

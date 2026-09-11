@@ -7,6 +7,50 @@ import (
 )
 
 const QuestProgressionInitial975BTo98B4 = "initial_975b_to_98b4"
+const QuestProgressionZavalaRestoration = "zavala_restoration"
+
+// The June 16 Titan's normal Zavala turn-in: request 1612, p0 1613,
+// p4 1614, completion 1618. These remain capture-backed quest deltas;
+// durable login reprojection and general quest evaluation are separate work.
+func buildZavalaQuestBundle(parentType, sequence uint32) ([]byte, ResourceList, error) {
+	name := "zavala-restoration-p4"
+	if parentType == 0 {
+		name = "zavala-restoration-p0"
+	}
+	fixture, ok, err := LoadNamedResourceFixture(name)
+	if err != nil {
+		return nil, ResourceList{}, err
+	}
+	if !ok {
+		return nil, ResourceList{}, fmt.Errorf("missing quest fixture %q", name)
+	}
+	list, err := ParseResourceListPayload(fixture.Payload)
+	if err != nil {
+		return nil, ResourceList{}, err
+	}
+	if len(list.Parents) != 1 || list.Parents[0].Type != parentType {
+		return nil, ResourceList{}, fmt.Errorf("unexpected quest fixture parent")
+	}
+	if sequence != 0 {
+		list.Parents[0].Sequence = sequence
+	}
+	payload, err := list.MarshalPayload()
+	return payload, list, err
+}
+
+func questProgressionPatch(marker string, sequence uint32) map[string]any {
+	if marker != QuestProgressionZavalaRestoration {
+		return questProgressionInitial975BTo98B4Patch(sequence)
+	}
+	return map[string]any{"quest_progression_debug": map[string]any{
+		"quest": "Nothing Left but the Fall", "marker": marker,
+		"from_kind": "0x98b4", "to_kind": "0x98b5",
+		"ui_before":          "Nothing Left but the Fall / Talk to Zavala",
+		"ui_after":           "Nothing Left but the Fall / Restoration",
+		"source_capture":     "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+		"source_frame_order": 1614, "p4_sequence": fmt.Sprintf("0x%x", sequence),
+	}}
+}
 
 // questProgressionInitial975BTo98B4P0Hex is the companion p0
 // character-state update sent immediately before the p4 quest bundle in
@@ -77,6 +121,9 @@ const (
 )
 
 func BuildQuestProgressionCharacterStateBundle(marker string, sequence uint32) ([]byte, ResourceList, error) {
+	if marker == QuestProgressionZavalaRestoration {
+		return buildZavalaQuestBundle(0, sequence)
+	}
 	if normalizeQuestProgressionMarker(marker) != QuestProgressionInitial975BTo98B4 {
 		return nil, ResourceList{}, fmt.Errorf("unsupported quest progression marker %q", marker)
 	}
@@ -102,6 +149,9 @@ func BuildQuestProgressionCharacterStateBundle(marker string, sequence uint32) (
 }
 
 func BuildQuestProgressionBundle(marker string, sequence uint32) ([]byte, ResourceList, error) {
+	if marker == QuestProgressionZavalaRestoration {
+		return buildZavalaQuestBundle(4, sequence)
+	}
 	if normalizeQuestProgressionMarker(marker) != QuestProgressionInitial975BTo98B4 {
 		return nil, ResourceList{}, fmt.Errorf("unsupported quest progression marker %q", marker)
 	}

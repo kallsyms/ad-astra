@@ -311,6 +311,8 @@ var marsExclusionProgressionFixtureCache struct {
 }
 
 var resourceFixtureDefs = map[string]resourceFixtureDef{
+	"zavala-restoration-p0": {name: "zavala-restoration-p0", sourcePath: "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl", frameOrder: 1613},
+	"zavala-restoration-p4": {name: "zavala-restoration-p4", sourcePath: "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl", frameOrder: 1614},
 	BootstrapResourceFixtureName: {
 		name:       BootstrapResourceFixtureName,
 		sourcePath: bootstrapResourceFixtureSource,

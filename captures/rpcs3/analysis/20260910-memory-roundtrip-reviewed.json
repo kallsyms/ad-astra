@@ -1,0 +1,197 @@
+{
+  "trial": "live-t first round trip",
+  "runner_summary": {
+    "status": "failed",
+    "started_at": 1789059951.706424,
+    "route": "tools/input_examples/routes/tower_hangar_boundary.json",
+    "npc_images_require_review": true,
+    "legs": [
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            -0.439083456993103,
+            -42.50377655029297,
+            -1.3651340007781982
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.698734700679779,
+            0.7153809070587158
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              0.09643188118934631,
+              -44.82763671875,
+              0.41579264402389526
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.023539839312434196,
+              0.999722957611084,
+              0.0
+            ],
+            "up": [
+              -0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            1.5472544431686401,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 24,
+          "to": 16,
+          "position": [
+            56.113548,
+            14.905386,
+            2.508094
+          ],
+          "angles": [
+            1.4877402782440186,
+            0
+          ],
+          "forward_seconds": 2,
+          "inspection": {
+            "npc": "Roni 55-30, Vanguard Quartermaster",
+            "position": [
+              104.64701080322266,
+              56.2032470703125,
+              -2.989532947540283
+            ],
+            "angles": [
+              5.918731689453125,
+              0
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789059959.178142,
+        "dwell_completed": 1789060025.129453,
+        "npc_label": {
+          "expected": "Roni 55-30",
+          "text": "aa\n\noo\u201d\n\naJ\n\nan\n\n~J \u201coe\n\n\\\n\na\n\n=i)\n\nRoni 55-30\n\n| 7\n\nVanguard Quartermaster\n\nsy\n\n\u00a5.7\n\nEa\n\n\u201c=\n\nBa\n\n|\n\n\u2014\n\n4\n\na\n\na\n\nae\n\nLs\n\net\n\n=\n\nnd\n",
+          "matched": true
+        }
+      },
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            104.64701080322266,
+            56.2032470703125,
+            -2.989532947540283
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6771888136863708,
+            0.735809326171875
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              102.27783966064453,
+              56.47552490234375,
+              -1.208606243133545
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.934318482875824,
+              -0.35643911361694336,
+              0.0
+            ],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            5.918731689453125,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 16,
+          "to": 24,
+          "position": [
+            59.32,
+            -3.741,
+            2.519
+          ],
+          "angles": [
+            4.9567,
+            0
+          ],
+          "forward_seconds": 4,
+          "inspection": {
+            "npc": "Master Rahool, Cryptarch",
+            "position": [
+              16.99417495727539,
+              -17.50506019592285,
+              -0.006487131118774414
+            ],
+            "angles": [
+              0.3844057023525238,
+              0
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789060034.984116,
+        "dwell_completed": 1789060100.924022,
+        "npc_label": {
+          "expected": "Master Rahool",
+          "text": "I\n\nr\n\nar\n\nFe\n\nSe\n\n=e\n\nay\n\nSL.\n\nwaft.)\n\na\n\ni\n\nl\n\n[Eo\n\nS\n\nos i\n\nY\n\ne\n\n\u2014\n\n=\n\n\u201c\n\nae\n\nbh\n\na\n\nas\n\nSe\n\nap\n\nwl\n\n_\n\n=\n\noe\n\n(Ma\n",
+          "matched": false
+        }
+      }
+    ],
+    "connection": 1,
+    "error": "expected destination NPC label was not visible",
+    "protocol_verified": true,
+    "elapsed": 149.85907793045044
+  },
+  "protocol_checks": {
+    "hangar_dwell": true,
+    "plaza_dwell": true,
+    "authority_replies": true,
+    "fresh_epochs": true,
+    "destination_snapshots": true,
+    "sensor_reacquisition": true,
+    "no_leave": true
+  },
+  "visual_review": {
+    "roni_after_60_seconds": true,
+    "rahool_after_60_seconds": true,
+    "rahool_image": "captures/rpcs3/analysis/20260910-plaza-rahool-return.png",
+    "original_ocr_false_negative": true,
+    "cropped_ocr_text": "_MastemiRahoolln",
+    "cropped_ocr_exact_name": "Rahool"
+  },
+  "interpretation": "Both crossings used one forward input, both dwells completed, and both NPCs rendered. Original full-screen OCR missed Rahool; the new cropped OCR detects him and rejects the empty-stall control."
+}

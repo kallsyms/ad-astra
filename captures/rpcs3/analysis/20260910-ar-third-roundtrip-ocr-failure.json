@@ -1,0 +1,551 @@
+{
+  "summary": {
+    "status": "failed",
+    "started_at": 1789081150.681317,
+    "route": "tools/input_examples/routes/tower_hangar_amanda_boundary.json",
+    "npc_images_require_review": true,
+    "legs": [
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            16.99417495727539,
+            -17.50506019592285,
+            -0.006487131118774414
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            -0.6156754493713379,
+            0.7879998087882996
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              15.07347297668457,
+              -18.918567657470703,
+              1.7744395732879639
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.927021324634552,
+              0.37500855326652527,
+              0.0
+            ],
+            "up": [
+              -0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            0.3844057023525238,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 24,
+          "to": 16,
+          "position": [
+            56.113548,
+            14.905386,
+            2.508094
+          ],
+          "angles": [
+            1.4877402782440186,
+            0
+          ],
+          "forward_seconds": 2,
+          "inspection": {
+            "npc": "Amanda Holliday, Shipwright",
+            "position": [
+              104.56002807617188,
+              64.9455337524414,
+              0.0037267208099365234
+            ],
+            "angles": [
+              0.10973295569419861,
+              0
+            ],
+            "npc_region": [
+              0.453125,
+              0.34444444444444444,
+              0.62890625,
+              0.39305555555555555
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789081158.145065,
+        "load_completed": 1789081163.055826,
+        "dwell_completed": 1789081224.3958578,
+        "npc_label": {
+          "expected": "Amanda Holliday",
+          "text": "= Amanda Holliday\n",
+          "matched": true,
+          "region": [
+            0.453125,
+            0.34444444444444444,
+            0.62890625,
+            0.39305555555555555
+          ],
+          "brightness": 175
+        }
+      },
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            104.56002807617188,
+            64.9455337524414,
+            0.0037267208099365234
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6771888136863708,
+            0.735809326171875
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              102.32793426513672,
+              64.10596466064453,
+              1.7846534252166748
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.9939853549003601,
+              0.10951271653175354,
+              0.0
+            ],
+            "up": [
+              -0.0,
+              0.0,
+              0.9999999403953552
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            0.10973295569419861,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 16,
+          "to": 24,
+          "position": [
+            59.32,
+            -3.741,
+            2.519
+          ],
+          "angles": [
+            4.9567,
+            0
+          ],
+          "forward_seconds": 4,
+          "inspection": {
+            "npc": "Rahool, Cryptarch",
+            "position": [
+              16.99417495727539,
+              -17.50506019592285,
+              -0.006487131118774414
+            ],
+            "angles": [
+              0.3844057023525238,
+              0
+            ],
+            "npc_region": [
+              0.6640625,
+              0.4027777777777778,
+              0.78125,
+              0.4583333333333333
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789081234.190044,
+        "load_completed": 1789081239.147985,
+        "dwell_completed": 1789081300.503614,
+        "npc_label": {
+          "expected": "Rahool",
+          "text": "\u00bbMaste . , A A a 20.\n",
+          "matched": false,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.78125,
+            0.4583333333333333
+          ],
+          "brightness": null,
+          "previous_attempts": [
+            {
+              "expected": "Rahool",
+              "text": "M aster Rakoo!\n",
+              "matched": false,
+              "region": [
+                0.6640625,
+                0.4027777777777778,
+                0.78125,
+                0.4583333333333333
+              ],
+              "brightness": 175
+            },
+            {
+              "expected": "Rahool",
+              "text": "M aster Rakool\n",
+              "matched": false,
+              "region": [
+                0.6640625,
+                0.4027777777777778,
+                0.78125,
+                0.4583333333333333
+              ],
+              "brightness": 185
+            }
+          ]
+        }
+      }
+    ],
+    "connection": 1,
+    "error": "expected destination NPC label was not visible",
+    "failure_screenshot": "failure.png",
+    "protocol_verified": true,
+    "elapsed": 152.1626329421997
+  },
+  "protocol": {
+    "passed": true,
+    "required_dwell_seconds": 60,
+    "sessions": {
+      "0": {
+        "transitions": [],
+        "events": [],
+        "last_client": 1789081300.8913019
+      },
+      "1": {
+        "transitions": [
+          {
+            "index": 24,
+            "time": 1789081039.12675,
+            "frame": 763
+          },
+          {
+            "index": 16,
+            "time": 1789081157.0098891,
+            "frame": 967
+          },
+          {
+            "index": 24,
+            "time": 1789081232.143529,
+            "frame": 1122
+          }
+        ],
+        "events": [
+          {
+            "time": 1789081155.429172,
+            "frame": 952,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 3
+            }
+          },
+          {
+            "time": 1789081156.8773801,
+            "frame": 960,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789081156.877839,
+            "frame": 961,
+            "kind": 25,
+            "client": true,
+            "bytes": 1538
+          },
+          {
+            "time": 1789081156.979973,
+            "frame": 962,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789081156.980254,
+            "frame": 964,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 9
+          },
+          {
+            "time": 1789081157.0092318,
+            "frame": 966,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 4
+            }
+          },
+          {
+            "time": 1789081157.0098891,
+            "frame": 967,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "state": 3
+            }
+          },
+          {
+            "time": 1789081157.100953,
+            "frame": 973,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789081157.102279,
+            "frame": 974,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 10
+          },
+          {
+            "time": 1789081157.102367,
+            "frame": 975,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 4
+              }
+            ]
+          },
+          {
+            "time": 1789081157.1024141,
+            "frame": 976,
+            "kind": 5,
+            "client": false,
+            "bytes": 9127
+          },
+          {
+            "time": 1789081161.7260458,
+            "frame": 995,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789081166.744972,
+            "frame": 1007,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 1
+            }
+          },
+          {
+            "time": 1789081230.710619,
+            "frame": 1106,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789081232.011272,
+            "frame": 1116,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789081232.113864,
+            "frame": 1117,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789081232.114172,
+            "frame": 1119,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 11
+          },
+          {
+            "time": 1789081232.143175,
+            "frame": 1121,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 4
+            }
+          },
+          {
+            "time": 1789081232.143529,
+            "frame": 1122,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "state": 3
+            }
+          },
+          {
+            "time": 1789081232.228461,
+            "frame": 1128,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789081232.229933,
+            "frame": 1129,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 12
+          },
+          {
+            "time": 1789081232.2300448,
+            "frame": 1130,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 4
+              }
+            ]
+          },
+          {
+            "time": 1789081232.230113,
+            "frame": 1131,
+            "kind": 5,
+            "client": false,
+            "bytes": 10800
+          },
+          {
+            "time": 1789081237.745864,
+            "frame": 1155,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          }
+        ],
+        "last_client": 1789081301.9083269
+      }
+    },
+    "checks": {
+      "hangar_dwell": true,
+      "plaza_dwell": true,
+      "authority_replies": true,
+      "fresh_epochs": true,
+      "destination_snapshots": true,
+      "sensor_reacquisition": true,
+      "no_leave": true
+    },
+    "connection": 1,
+    "hangar_dwell": 75.13363981246948,
+    "plaza_dwell": 69.7647979259491
+  },
+  "review": {
+    "rahool_model_and_label_visible": true,
+    "automated_run_passed": false,
+    "reason": "Exact-name OCR misread visible Rahool as Rakool/Rakoo!. Original summary preserved. Both crossings and both 60-second dwells completed.",
+    "subsequent_emulator_status": "paused",
+    "emulator_failure": "rsx::thread: Segfault reading location 0xf0 at 0x00007e4741159852; previously observed NVIDIA fault despite eager descriptor mode.",
+    "fourth_trip_started": false,
+    "generation_reached": 4,
+    "claim_purge_epoch_reached": 12,
+    "images": [
+      "20260910-ar3-amanda.png",
+      "20260910-ar3-rahool.png"
+    ]
+  }
+}

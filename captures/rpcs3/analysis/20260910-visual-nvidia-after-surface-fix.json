@@ -1,0 +1,164 @@
+{
+  "description": "Visual trial17 stopped on recurring NVIDIA native fault after the null-framebuffer and PINE fixes. No bubble round trip completed.",
+  "summary": {
+    "status": "harness_error",
+    "model": "gpt-5.6-luna",
+    "service_tier": "fast",
+    "reasoning_effort": "low",
+    "compact_tokens": 32768,
+    "compact_scope": "body_after_prefix",
+    "resumed_from": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "session_note": "Fresh live game at normal Tower spawn after installing the framebuffer-null fallback and PINE socket fixes. Deterministic menus completed. The previous offline maintenance check sent no inputs. Reset dwell times for this fresh trial. Follow the current consolidated route to Amanda and back to Rahool; use route lessons from the same conversation. No memory writes or supervisor controller inputs.",
+    "route": "tools/input_examples/routes/tower_hangar_roundtrip.md",
+    "started_at": 1789070331.119605,
+    "thread_id": "01a08cb0-8bdb-7472-9a23-47b548ff8be1",
+    "error": "emulator stopped during visual driving",
+    "elapsed": 113.47177987499163,
+    "protocol_verified": false
+  },
+  "events": [
+    {
+      "step": 0,
+      "elapsed": 11.064469832985196,
+      "latency": 7.881325749971438,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Fresh live Tower Plaza spawn; the short red-banner stairs are directly ahead. Climb them to the level Plaza pavement.",
+      "memory": "Fresh trial: Plaza bubble 24 at 17.3s; dwell not started. Breadcrumb: spawn -> short red-banner stairs ahead.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "elapsed": 28.52443729096558,
+      "latency": 9.855081333953422,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Still on the lower Plaza pavement facing the monument; the blue Vault pillars are to the right. Turn right toward the Vault gap.",
+      "memory": "Fresh trial: Plaza bubble 24 at 32.8s. Breadcrumb: spawn -> short-stair approach; not yet confirmed on level landing. Next: right turn toward Vault pillars.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "elapsed": 42.33505391597282,
+      "latency": 9.940821917029098,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Blue Vault pillars now frame the open gap ahead. Walk through the gap on level pavement toward Rahool\u2019s red stall.",
+      "memory": "Fresh trial: Plaza bubble 24 at 46.5s. Breadcrumb: spawn -> short-stair area -> right turn -> Vault pillars/gap. Next: cross gap toward Rahool.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "elapsed": 58.71796358295251,
+      "latency": 9.825748500006739,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "The Vault gap is still ahead with the red stall becoming visible on the right. Continue forward through the gap on level pavement.",
+      "memory": "Fresh trial: Plaza bubble 24 at 63.0s. Breadcrumb: spawn -> short-stair area -> Vault pillars -> gap approach. Rahool stall partially visible right; continue toward it.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "elapsed": 79.1913134159986,
+      "latency": 13.894907457986847,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "A Vault pillar blocks the forward path; Rahool\u2019s red stall is visible just to the right. Strafe right around the pillar on level pavement.",
+      "memory": "Fresh trial: Plaza bubble 24 at 79.4s. Breadcrumb: spawn -> Vault gap -> pillar obstruction; Rahool stall visible right. Clear the pillar before approaching the stall.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "elapsed": 97.05226195795694,
+      "latency": 12.34978270798456,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "Master Rahool\u2019s name and model are clearly visible at the red fabric stall. The Hangar entrance stairs are beyond the stall to the right; turn right to center the separate red-banner stairs.",
+      "memory": "Fresh trial: Plaza bubble 24 at 98.8s. Breadcrumb: spawn -> Vault gap -> cleared pillar -> Master Rahool confirmed. Next: center Hangar stairs without entering Rahool\u2019s counter.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.3
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "elapsed": 112.91314237494953,
+      "latency": 12.061513249995187,
+      "route_sha256": "fc94f17ec68cb7db1f7a50753ce5aede8e723b3b2e66b01a43f9301a7da13d55",
+      "observation": "The separate broad red-banner Hangar stairs are clearly ahead-right beside the red wall. Walk toward their bottom, keeping left of Rahool\u2019s stall.",
+      "memory": "Fresh trial: Plaza bubble 24 at 114.9s. Breadcrumb: Rahool confirmed -> turned right -> Hangar stairs centered ahead-right. Next: approach and climb Hangar stairs.",
+      "status": "continue",
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 3
+        }
+      ]
+    }
+  ],
+  "emulator_sha256": "eab30a500074ee10d95d58fb398f714e24d2ed988ebee1064561094441ad2cb3",
+  "native_crash": {
+    "read_address": "0xf0",
+    "pc": "0x7fd05d159852",
+    "nvidia_module_offset": "0xd59852",
+    "runtime_seconds": 304.174411,
+    "fd_count": 1305,
+    "pine_sockets": 1,
+    "oom_kill_count": 5,
+    "oom_kill_count_changed": false
+  },
+  "latency_seconds": {
+    "median": 9.940821917029098,
+    "min": 7.881325749971438,
+    "max": 13.894907457986847
+  },
+  "final_decision_inputs_sent": false
+}

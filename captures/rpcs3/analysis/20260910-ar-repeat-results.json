@@ -1,0 +1,32 @@
+{
+  "scene_change": "Use initial Plaza scene 917 for every reacquisition; retain live sensor generation, sequence and membership.",
+  "same_activity": true,
+  "trips": [
+    {
+      "evidence": "20260910-ar-initial-plaza-roundtrip.json",
+      "automated_pass": true,
+      "elapsed_seconds": 150.4706
+    },
+    {
+      "evidence": "20260910-ar-second-roundtrip.json",
+      "automated_pass": true,
+      "elapsed_seconds": 151.3164
+    },
+    {
+      "evidence": "20260910-ar-third-roundtrip-ocr-failure.json",
+      "automated_pass": false,
+      "protocol_pass": true,
+      "failure": "NPC OCR false negative; renderer subsequently paused."
+    }
+  ],
+  "completed_crossings": 6,
+  "forward_inputs": 6,
+  "completed_60_second_dwells": 6,
+  "fourth_trip_started": false,
+  "generation_5_verified": false,
+  "long_session_stability_verified": false,
+  "limitations": [
+    "Luna reached Amanda with guided same-thread continuations, but controller-only return navigation remains unreliable.",
+    "The exact differing scene record responsible for earlier return disconnects remains unidentified."
+  ]
+}

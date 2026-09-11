@@ -1,0 +1,522 @@
+{
+  "review": "Both crossings, both 60-second dwells, Roni and Rahool models/name labels visible. Original runner failed because its old crop clipped Rahool text. Revised neutral-white label extraction passes this image and the previous positive, rejects empty-stall control. This is post-run OCR review, not a fresh automated run. NVIDIA RSX read0xf0 fault occurred after completed dwell.",
+  "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "original_summary": {
+    "status": "failed",
+    "started_at": 1789062302.634476,
+    "route": "tools/input_examples/routes/tower_hangar_boundary.json",
+    "npc_images_require_review": true,
+    "legs": [
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            -0.439083456993103,
+            -42.50377655029297,
+            -1.3651340007781982
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.698734700679779,
+            0.7153809070587158
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              0.09643188118934631,
+              -44.82763671875,
+              0.41579264402389526
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.023539839312434196,
+              0.999722957611084,
+              0.0
+            ],
+            "up": [
+              -0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            1.5472544431686401,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 24,
+          "to": 16,
+          "position": [
+            56.113548,
+            14.905386,
+            2.508094
+          ],
+          "angles": [
+            1.4877402782440186,
+            0
+          ],
+          "forward_seconds": 2,
+          "inspection": {
+            "npc": "Roni 55-30, Vanguard Quartermaster",
+            "position": [
+              104.64701080322266,
+              56.2032470703125,
+              -2.989532947540283
+            ],
+            "angles": [
+              5.918731689453125,
+              0
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789062310.293977,
+        "load_completed": 1789062315.260381,
+        "dwell_completed": 1789062376.5359201,
+        "npc_label": {
+          "expected": "Roni 55-30",
+          "text": "- >\n\naa\n\noo\u201d\n\neS\n\na\n\nwit\n\n\\\n\na\n\nti\n\nian\n\n\u2014\n\n| 7\n\n+\n\nRoni 55-30\n\nfanguard Quartermaster\n\nae!\n\nPT\n\n=\n\ni _\n\nLa\n\nee\n\n\u2014s\n\nae a\n\n=\n\na\n\nae\n\n5|\n\n\u2014\n\n\u2014S\u2014\u2014\n\nfa\n\n\u2014\n\n;\n\na\n\nSs\n\n\"Ba\n\nMm\n",
+          "matched": true,
+          "region": null
+        }
+      },
+      {
+        "before": {
+          "address": 1613423504,
+          "position": [
+            104.64701080322266,
+            56.2032470703125,
+            -2.989532947540283
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6771888136863708,
+            0.735809326171875
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 0,
+            "position": [
+              102.27783966064453,
+              56.47552490234375,
+              -1.208606243133545
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.934318482875824,
+              -0.35643911361694336,
+              0.0
+            ],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            5.918731689453125,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "waypoint": {
+          "from": 16,
+          "to": 24,
+          "position": [
+            59.32,
+            -3.741,
+            2.519
+          ],
+          "angles": [
+            4.9567,
+            0
+          ],
+          "forward_seconds": 4,
+          "inspection": {
+            "npc": "Rahool, Cryptarch",
+            "position": [
+              16.99417495727539,
+              -17.50506019592285,
+              -0.006487131118774414
+            ],
+            "angles": [
+              0.3844057023525238,
+              0
+            ],
+            "npc_region": [
+              0.6640625,
+              0.4166666666666667,
+              0.7734375,
+              0.4486111111111111
+            ]
+          }
+        },
+        "forward_inputs": 1,
+        "arrival": 1789062386.433635,
+        "load_completed": 1789062391.369598,
+        "dwell_completed": 1789062452.645082,
+        "npc_label": {
+          "expected": "Rahool",
+          "text": "",
+          "matched": false,
+          "region": [
+            0.6640625,
+            0.4166666666666667,
+            0.7734375,
+            0.4486111111111111
+          ]
+        }
+      }
+    ],
+    "connection": 1,
+    "error": "expected destination NPC label was not visible",
+    "protocol_verified": true,
+    "elapsed": 151.76833701133728
+  },
+  "protocol": {
+    "passed": true,
+    "required_dwell_seconds": 60,
+    "sessions": {
+      "0": {
+        "transitions": [],
+        "events": [],
+        "last_client": 1789062450.0175831
+      },
+      "1": {
+        "transitions": [
+          {
+            "index": 24,
+            "time": 1789062289.0153868,
+            "frame": 143
+          },
+          {
+            "index": 16,
+            "time": 1789062309.214283,
+            "frame": 224
+          },
+          {
+            "index": 24,
+            "time": 1789062384.482099,
+            "frame": 372
+          }
+        ],
+        "events": [
+          {
+            "time": 1789062305.4653802,
+            "frame": 203,
+            "kind": 21,
+            "client": true,
+            "bytes": 13,
+            "authority": {
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "flags": 3,
+              "state": 3
+            }
+          },
+          {
+            "time": 1789062309.0833988,
+            "frame": 218,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789062309.084018,
+            "frame": 219,
+            "kind": 25,
+            "client": true,
+            "bytes": 1538
+          },
+          {
+            "time": 1789062309.184767,
+            "frame": 220,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789062309.185122,
+            "frame": 222,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 1
+          },
+          {
+            "time": 1789062309.214283,
+            "frame": 224,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              }
+            }
+          },
+          {
+            "time": 1789062309.32393,
+            "frame": 230,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789062309.325191,
+            "frame": 231,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 2
+          },
+          {
+            "time": 1789062309.3252711,
+            "frame": 232,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 3,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 2
+              }
+            ]
+          },
+          {
+            "time": 1789062309.32533,
+            "frame": 233,
+            "kind": 5,
+            "client": false,
+            "bytes": 9127
+          },
+          {
+            "time": 1789062313.681799,
+            "frame": 250,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789062318.979976,
+            "frame": 261,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 1
+            }
+          },
+          {
+            "time": 1789062380.515553,
+            "frame": 353,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          },
+          {
+            "time": 1789062384.334079,
+            "frame": 367,
+            "kind": 32,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789062384.4364932,
+            "frame": 368,
+            "kind": 5,
+            "client": false,
+            "bytes": 47,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": false,
+                "owner": 0,
+                "generation": null
+              }
+            ]
+          },
+          {
+            "time": 1789062384.436816,
+            "frame": 370,
+            "kind": 23,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 3
+          },
+          {
+            "time": 1789062384.482099,
+            "frame": 372,
+            "kind": 21,
+            "client": true,
+            "bytes": 22,
+            "authority": {
+              "current": {
+                "ordinal": 24,
+                "hash": 2166136261,
+                "index": 24,
+                "kind": 0,
+                "mode": 1
+              },
+              "requested": {
+                "ordinal": 16,
+                "hash": 2020563948,
+                "index": 16,
+                "kind": 0,
+                "mode": 1
+              },
+              "state": 3
+            }
+          },
+          {
+            "time": 1789062384.615623,
+            "frame": 378,
+            "kind": 26,
+            "client": true,
+            "bytes": 1537
+          },
+          {
+            "time": 1789062384.6169379,
+            "frame": 379,
+            "kind": 24,
+            "client": false,
+            "bytes": 1538,
+            "epoch": 4
+          },
+          {
+            "time": 1789062384.617053,
+            "frame": 380,
+            "kind": 5,
+            "client": false,
+            "bytes": 49,
+            "sensor_owners": [
+              {
+                "slot": 2,
+                "enabled": true,
+                "owner": 1652667995940061184,
+                "generation": 2
+              }
+            ]
+          },
+          {
+            "time": 1789062384.617128,
+            "frame": 381,
+            "kind": 5,
+            "client": false,
+            "bytes": 10924
+          },
+          {
+            "time": 1789062389.932561,
+            "frame": 404,
+            "kind": 21,
+            "client": true,
+            "bytes": 2,
+            "authority": {
+              "state": 2
+            }
+          }
+        ],
+        "last_client": 1789062453.748519
+      }
+    },
+    "checks": {
+      "hangar_dwell": true,
+      "plaza_dwell": true,
+      "authority_replies": true,
+      "fresh_epochs": true,
+      "destination_snapshots": true,
+      "sensor_reacquisition": true,
+      "no_leave": true
+    },
+    "connection": 1,
+    "hangar_dwell": 75.26781606674194,
+    "plaza_dwell": 69.26641988754272
+  },
+  "revised_ocr": {
+    "x": {
+      "expected": "Rahool",
+      "text": "Master Rahool\n",
+      "matched": true,
+      "region": [
+        0.6640625,
+        0.4027777777777778,
+        0.78125,
+        0.4583333333333333
+      ]
+    },
+    "t": {
+      "expected": "Rahool",
+      "text": "Master Rahool\n",
+      "matched": true,
+      "region": [
+        0.6640625,
+        0.4027777777777778,
+        0.78125,
+        0.4583333333333333
+      ]
+    },
+    "q": {
+      "expected": "Rahool",
+      "text": "+\n",
+      "matched": false,
+      "region": [
+        0.6640625,
+        0.4027777777777778,
+        0.78125,
+        0.4583333333333333
+      ]
+    }
+  },
+  "return_image": "captures/rpcs3/analysis/20260910-plaza-return-coalesced-readiness.png"
+}

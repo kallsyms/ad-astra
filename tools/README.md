@@ -3314,3 +3314,368 @@ uv run tools/codex_goal_watchdog.py \
 All watched clients must use that same app-server process. Do not point a
 second app-server at the same active goal session; separate processes can race
 to continue one persisted goal.
+
+### In-world visual driving and bubble verification
+
+`rpcs3_visual_drive.py` runs a Luna controller conversation against an existing
+RPCS3 instance in a dedicated Linux/Xvfb Docker container. Complete title,
+character selection and Tower launch with the existing deterministic input
+scripts first. The visual agent is only for in-world movement; the route tells
+it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
+resumes one exact Codex thread across every screenshot/action turn.
+
+```sh
+python3 tools/rpcs3_visual_drive.py \
+  tools/input_examples/routes/tower_hangar_roundtrip.md \
+  --host a7950x --container <your-rpcs3-container> \
+  --control /run/tools/rpcs3ctl.py --display :99 \
+  --trace .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<run>/visual-drive
+```
+
+The container must have the repo control helper and `rpcs3_memory.py` beside
+it, PINE enabled, ImageMagick `import`, and a writable `/run/shots` directory.
+Only run one controller at a time. The parent validates bounded stick/button/
+wait actions; it never executes model-generated command strings. Codex uses
+read-only sandboxing with shell, connectors, browser/computer tools and code
+execution disabled. The parent performs SSH and RPCS3 operations. The model
+receives screenshots and route text, not SSH credentials or server logs.
+
+Output includes each screenshot, Codex turn log, controller event, thread ID,
+latency, route revisions/SHA256, summary, and a separate protocol verdict.
+Final live-state and controller-release checks must also pass; a model
+completion based on a stale screenshot cannot produce a success exit.
+Output directories must be
+new. The route is reread each turn, so a supervisor can update its instructions
+without abandoning the conversation. A model `done` result is not a pass unless
+the server trace also proves the round trip and dwell traffic. The checker does
+not prove that NPCs are visually correct; review those screenshots separately.
+
+Start a new conversation for each fresh game session by omitting `--resume`;
+all decisions within that session still resume one exact thread. This avoids
+accumulating unrelated failed-run history. To continue an interrupted
+controller in the same game, pass `--resume <thread_id>` from its
+summary and use a new output directory. `--started-at <original Unix time>`
+continues the same trial clock. After restarting the game, omit both `--resume`
+and `--started-at` to begin a fresh conversation and trial clock. The CLI uses the HTTPS
+Responses transport to avoid repeated failed WebSocket handshakes in this setup.
+No model calls occur before fresh Tower traffic and the normal following camera
+are present. Model tools remain disabled on resumed turns too.
+
+```sh
+python3 tools/verify_bubble_roundtrip.py \
+  .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --dwell 60 --since <drive-start-unix-time> \
+  --output .d1/runlogs/<run>/bubble-verdict.json
+```
+
+The checker reads the live current reference, not the requested/preloaded
+reference. It requires Plaza 24 → Hangar 16 → Plaza 24 on the same connection,
+claim/purge replies with advancing epochs, destination sensor-owner
+reacquisition, destination snapshots, both dwell
+periods and no leave within the validation interval. `--since` prevents older
+successful crossings from satisfying a new run.
+
+Linux screenshot capture now uses the same control entry point:
+
+```sh
+DISPLAY=:99 python3 tools/rpcs3ctl.py screenshot /run/shots/current.png --full-screen
+```
+
+Use this only on a dedicated emulator Xvfb display. Linux capture requires
+explicit `--full-screen`; it does not guess a desktop window.
+
+### Bulk RPCS3 guest-memory differences
+
+`rpcs3ctl.py memory snapshot` reads mapped writable PS3 memory from the owned
+Linux RPCS3 process, validating title/version and the guest mapping against
+PINE first. This avoids adding a custom bulk-read opcode to RPCS3. It requires
+permission to read that process's `/proc/<pid>/mem` (the existing isolated GPU
+container setup supplies it). No memory is modified by snapshots or comparison.
+
+```sh
+python3 tools/rpcs3ctl.py memory snapshot --output-dir /run/shots/idle-a
+# Remain stationary, then take idle-b. Move briefly, then take moved.
+python3 tools/rpcs3ctl.py memory snapshot --output-dir /run/shots/idle-b
+python3 tools/rpcs3ctl.py pad stick left --x 0 --y -1 --duration .3
+python3 tools/rpcs3ctl.py memory snapshot --output-dir /run/shots/moved
+
+# Offline, with snapshots copied into ignored local state:
+uv run --with numpy tools/rpcs3ctl.py memory compare \
+  .d1/runlogs/<run>/idle-a .d1/runlogs/<run>/idle-b .d1/runlogs/<run>/moved \
+  --output .d1/runlogs/<run>/candidates.json
+```
+
+The first two samples remove changing idle values; the final sample selects
+bounded finite float changes. Candidates are not proof of character position:
+confirm against separate translation, rotation and return movements before
+writing. Dumps are bulk game/runtime memory and belong only in ignored local
+state. The default guest range is `0x10000..0x80000000`; `--start`/`--end` can
+narrow it. Snapshot manifests record guest addresses, binary identity and timing. Use
+`--include-readonly` for temporarily protected data pages; `--end 0x100000000`
+also includes mapped graphics memory and stacks.
+
+`memory pose` reads the 01.24 camera subsystem's per-player position, velocity,
+forward and up cache. It is observational, not a proven teleport target.
+Snapshots include this pose before and after the bulk read. With stationary
+samples taken at different positions, `memory locate-pose <dump-a> <dump-b>
+--output matches.json` intersects matching XYZ triples. Use `--field forward`
+for orientation copies. It rejects a sample if the pose changed during its read.
+Matching copies still require controlled runtime validation before writing.
+
+`memory locate-motion <dump-a> <dump-b> --output motion.json` finds XYZ vectors
+whose translation matches the camera while allowing a constant offset. Keep
+the camera orientation fixed and allow movement to settle before each sample.
+This can distinguish character-root candidates from camera-position copies;
+the reported offsets are observations, not proof of a writable transform.
+It rejects samples from different processes or with camera rotation/drift.
+
+`memory actor` reads the character transform found by those scans. The default
+`--address auto` scans the live entity table for a unique transform matching the
+local head position. It supports following-camera mode 0 and story first-person
+mode 4. The command validates title/version, running state, camera mode, quaternion
+and local-player identity. Explicit addresses still undergo those checks. The
+old `0x602ae390` Tower allocation is not a universal pointer.
+
+```sh
+python3 tools/rpcs3ctl.py memory actor --physics-component auto
+python3 tools/rpcs3ctl.py memory actor --physics-component auto \
+  --expect <current-x> <current-y> <current-z> \
+  --position <target-x> <target-y> <target-z> \
+  --output /run/shots/new-relocation.json
+```
+
+`--physics-component` resolves the player body through its component/body table
+and verifies ownership against the local transform. It shifts the root and both
+motion-history positions by the same XYZ delta, preserving their fourth words
+and center-of-mass offset, then updates the rendering cache. Half-unit and
+larger relocations survived ordinary walking; see the physics evidence linked
+in `notes/rpcs3-world-driving.md`. On Linux, `auto` finds the current component by the local owner handle and
+validates its body; this handles pool compaction during bubble loading.
+Multiple validated component copies referencing the same body are accepted;
+distinct matching bodies are rejected as ambiguous.
+An explicit address can also be supplied. Mismatched owners or moving histories
+are rejected. The helper requires expected values and a new evidence file.
+PINE batches the writes but does not pause the guest CPU.
+
+Without `--physics-component`, position writes remain disabled unless
+`--allow-unverified-position` is explicitly used for an isolated RE probe.
+Render-cache-only writes produce `idle_only_unverified`; normal movement
+restores the original physics position. They are not teleport evidence.
+
+Camera yaw/pitch are resolved through `read32(0x01b294c4)+0x38`, for local
+player slot zero. `--angles YAW PITCH --expect-angles OLD_YAW OLD_PITCH` writes
+them in radians, optionally together with position. Positive pitch looks down;
+level yaw zero looks along +X, and yaw pi/2 looks along +Y. Both angle writes,
+a combined position/orientation write, and restoration were verified live.
+The command checks the rendered-camera forward vector after settling. The
+visual harness saves separate `*-pose.json` observations for waypoint recording;
+it gives Luna screenshots and controller history only.
+
+`tools/rpcs3_memory_drive.py` runs a measured two-leg boundary route after
+deterministic Tower setup. Its JSON route has a `legs` array for `from: 24,
+to: 16` and then `from: 16, to: 24`; each leg supplies `position` (XYZ),
+`angles` (yaw/pitch radians), and `forward_seconds`. Use poses measured just
+outside each boundary, facing through it. The runner rejects a waypoint if
+relocation itself crosses, sends exactly one forward-stick hold per leg, waits
+for the client's current-bubble report and state-2 load completion, and
+monitors each destination for 60 seconds. The completion check follows the optional NPC inspection relocation: state 3
+can persist while standing in the overlap corridor. It records screenshots and independent protocol evidence. For inspection
+poses it also checks the expected NPC name with Tesseract after the dwell,
+using local Tesseract when installed or Tesseract on the SSH host. Screenshots
+still document whether the model renders correctly. The checked-in `tools/input_examples/routes/tower_hangar_boundary.json`
+contains boundary poses verified with one forward hold per crossing.
+Require both NPC checks as well as protocol success. The runner discovers the current physics component automatically on Linux
+and refuses ambiguous or mismatched ownership. Optional `inspection` poses
+within each destination provide named-NPC views without adding controller
+inputs. These poses have `position`, `angles` and an explanatory `npc` label.
+An optional normalized `npc_region: [left, top, right, bottom]` crops a single
+name line for OCR. Pillow isolates neutral-white label pixels before enlarging
+the crop, and preserves the processed evidence image. If the first mask does
+not read the exact name, a stricter brightness mask and then the original
+grayscale crop are tried; all three still
+require the exact normalized name, with no fuzzy spelling substitutions. Include vertical margin
+for idle camera movement and horizontal NPC animation while excluding the
+second text line. `tools/input_examples/routes/tower_hangar_amanda_boundary.json`
+uses the same boundary crossings with Amanda Holliday and Rahool inspections;
+the original `tower_hangar_boundary.json` checks Roni and Rahool.
+
+```sh
+uv run tools/rpcs3_memory_drive.py tools/input_examples/routes/tower_hangar_amanda_boundary.json \
+  --container <owned-container> \
+  --trace .d1/runlogs/<server-run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<new-memory-trial>
+```
+
+A route may embed up to three local PNG/JPEG landmark references using Markdown
+image links relative to the route file (maximum 5 MiB each). The visual driver
+attaches these at the first decision of each harness run, including resume,
+after the current screenshot; subsequent decisions retain them through the
+same conversation history. The
+Tower route includes recorded Rahool/stairway, cable-stair and Amanda-platform
+references. These are references,
+not current observations or proof of an NPC loading in the live destination.
+
+`tools/rpcs3_tower_setup.py` automates the menu prelude without a model. It
+uses calibrated controller inputs, OCR checkpoints for title/character/orbit,
+and a fresh Plaza reference plus following-camera mode before completing.
+Start the custom emulator and server first; choose `--from-screen character`
+or `--from-screen orbit` only when that is the actual current screen. The SSH
+host needs Tesseract and ImageMagick. The inputs and orbit-button OCR crop
+are calibrated for a 1280×720 display. A failed checkpoint saves its latest
+image and stops.
+
+```sh
+python3 tools/rpcs3_tower_setup.py --container <owned-container> \
+  --trace .d1/runlogs/<server-run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<new-setup>
+```
+
+After it reports `in_world`, run the visual or memory route driver. No Luna
+request is made during this setup.
+
+Long visual sessions use `--compact-tokens 32768` to compact history within
+the same Codex conversation. The threshold counts growth after the carried
+compaction prefix, so a large retained summary does not force compaction on
+every decision. The driver also keeps a stable temporary working directory
+for the duration of a run. The configuration is documented in the
+[Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference#model_auto_compact_token_limit).
+Compaction may take longer than a normal decision; use `--decision-timeout 180`
+for long runs. Route versions, thread ID and timing remain recorded.
+
+For repeated PINE use, apply
+`patches/rpcs3/d1-pine-close-disconnected-client.patch` to the custom emulator.
+It releases disconnected client sockets instead of exhausting host descriptors.
+The Linux build and ordinary-query socket-count check passed. The separate
+`d1-null-bound-surface-fallback.patch` handles a missing cached framebuffer
+surface by using the existing regular texture lookup.
+
+For the optional renderer diagnostic `D1_RPCS3_EAGER_DESCRIPTOR_UPDATES=1`, see
+`patches/rpcs3/d1-eager-descriptor-updates-probe.patch` and the September 10 driving
+log. It tests flush-at-bind updates; it is not a proven general graphics fix.
+
+The visual driver also accepts nonzero `x`/`y` on a `press` action to hold the
+left stick concurrently with the button (for example, jumping forward over a
+low rail). It bounds the duration, gives the pad state an expiry, and clears
+it in `finally`, including interruption. Separate jump/walk actions may land
+before walking starts.
+
+### Story surveys and measured objective routes
+
+`rpcs3_tower_setup.py --stop-at-orbit` runs the deterministic title/character
+sequence and stops before selecting a destination. Use deterministic menu inputs
+until the activity is in-world; reserve Luna for navigation.
+
+`rpcs3_visual_drive.py --objective-survey --selector-hex HEX` follows a checked-in
+route description in one Luna fast conversation. It records actor poses with
+screenshots and writes `checkpoints.jsonl` when the model reports a changed
+objective/marker. These are observations, not verified objective completions.
+Use `--bubble INDEX` (repeatable) for a supported initial bubble; the default is
+Tower24/16. `--resume THREAD_ID --session-note '...'` continues the same chat
+after an interruption. A restarted game must finish deterministic setup first.
+
+Example Tower survey, after the ship has been claimed:
+
+```sh
+python3 tools/rpcs3_visual_drive.py \
+  tools/input_examples/routes/tower_zavala_survey.md \
+  --objective-survey --selector-hex 08fbf5a0f90d10c8cb80f605 \
+  --container d1-bubble-20260910b \
+  --trace .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<run>/zavala-survey
+```
+
+`rpcs3_mission_route.py` replays multiple measured memory/controller hops from one
+JSON file. Run through `uv` for its Pillow dependency. It checks the executable
+UUID, selected activity, fresh client traffic and bubble before resolving the
+actor/physics component; writes are guarded against the observed current pose.
+Each hop has source/destination bubbles, XYZ, yaw/pitch, bounded controller
+`actions`, a dwell and expected text. A normalized `text_region` enables cropped
+OCR; use `verify_bubble_only: true` explicitly for transit points without text.
+The script prints each target pose before writing and saves the write evidence,
+post-hop screenshot and summary. It stops on mismatches and clears controller
+state. Passing a route does not establish quest progression or mission completion.
+
+```sh
+uv run tools/rpcs3_mission_route.py validate \
+  tools/input_examples/routes/tower_retrieve_ship.json
+uv run tools/rpcs3_mission_route.py replay \
+  tools/input_examples/routes/tower_retrieve_ship.json \
+  --container d1-bubble-20260910b \
+  --trace .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<run>/retrieve-ship
+```
+
+The three-hop ship route reaches Amanda's interaction pose; it does not claim
+the ship. `input_examples/amanda_claim_ship.yml` packages the tested menu inputs
+with a Shipwright OCR gate (wrapper dry-run verified). Run that flow with the
+control tool on the emulator host, using `--output-dir`. After the claim,
+`input_examples/routes/tower_amanda_to_zavala.json` returns to Plaza and reaches
+the measured Vanguard-room approach. The normal Zavala interaction is still
+unverified because the renderer crashed on the room descent. An explicit orbit
+diagnostic confirmed the captured quest update exposes Restoration, but the
+original launch received Venus state and failed with urchin. Restoration now
+has its own primary/secondary startup, player readiness and opening objective
+updates. Live surveying reached the crashed ship and deployed Ghost; progression
+stalls at the unhandled incident/sensed-state exchange. No visible enemies were
+observed in that opening survey.
+
+Record another checkpoint while stationary and in-world:
+
+```sh
+uv run tools/rpcs3_mission_route.py record .d1/runlogs/<run>/route.json \
+  --mission 'Restoration' --id ghost-approach --objective 'VISIBLE OBJECTIVE TEXT' \
+  --container d1-bubble-20260910b \
+  --trace .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<run>/ghost-approach
+```
+
+Review the recorded hop's expected text and add any normal trigger-crossing or
+interaction action before replay. `--start-hop ID` resumes at a measured hop
+while retaining live guards. Actor/physics discovery is validated in both Tower
+and Restoration. `input_examples/routes/restoration_opening_revisit.json`
+contains three measured opening-area poses ending at Deploy Ghost. All three
+passed in 25.77 seconds in a fresh run, with a cropped OCR check of the prompt. In this story trace, legacy route
+fields named `bubble` hold insertion/world reference indices 56/48, not decoded
+physical bubble IDs. Promote only reviewed routes and small non-secret evidence
+out of `.d1`.
+
+`analyze_story_sensors.py` inventories selected-account traffic and strictly
+decodes the known server `05` sensor framing. Record payloads remain opaque;
+`variant` is an identifier field, not a proven sensor-class name. Stream-start
+is not labeled a reset. The JSON includes packet counts, ownership maps,
+record keys/bit lengths and unique payload digests; unrecognized bodies remain
+explicitly `unparsed`.
+
+```sh
+python3 tools/analyze_story_sensors.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --connection 2 --connection 9 --connection 13 \
+  --output .d1/runlogs/<run>/hardware-sensors.json
+```
+
+`analyze_story_sensors.py` also extracts the first typed identifier from client
+`06`; it does not pretend the remaining body uses the `05` grammar.
+`rpcs3_sensor_catalog.py` reads the current native sensor registry through PINE,
+resolving key/variant/index to sensed/auth schema handles and activity association.
+Run it beside `rpcs3ctl.py` on the emulator host; it performs no writes:
+
+```sh
+python3 /run/tools/rpcs3_sensor_catalog.py > /run/shots/sensor-catalog.json
+python3 tools/analyze_story_waypoints.py \
+  captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl \
+  --connection 2 --output .d1/runlogs/<run>/reference-waypoints.json
+uv run tools/rpcs3_mission_route.py replay \
+  tools/input_examples/routes/restoration_opening_revisit.json \
+  --container d1-bubble-20260910b \
+  --trace .d1/runlogs/<run>/traces/decrypted_bap.jsonl \
+  --output-dir .d1/runlogs/<run>/opening-revisit
+```
+
+The waypoint analyzer accepts only the verified family-32 ten-entry delta and
+reports unsupported shapes. Its positions are marker targets, not safe teleport
+coordinates. For a visual story survey, add `--camera-mode 4` to
+`rpcs3_visual_drive.py`; keep menu inputs deterministic and use `--resume` to
+retain the same Luna conversation across survey segments.
+
+Current findings and limitations: `notes/story-mission-survey.md`.

@@ -1,0 +1,218 @@
+# In-world Tower automation
+
+Use `tools/rpcs3ctl.py` with the custom emulator. Complete title, character
+selection, orbit, and Tower launch using the deterministic input flows before
+starting an in-world driver. `tools/rpcs3_tower_setup.py` provides the calibrated
+menu inputs with OCR checkpoints and a fresh in-world camera gate.
+Remote Linux testing uses a dedicated Xvfb display
+inside an owned GPU container; local Mac RPCS3 must remain headless.
+
+## Visual driver
+
+`tools/rpcs3_visual_drive.py` takes a checked-in route description, live server
+trace, container, and new output directory. It uses `gpt-5.6-luna` with fast
+service tier. Each decision resumes the exact same Codex conversation; the
+recorded thread ID can also be resumed after a harness restart in the same
+live game. Start a fresh conversation for a fresh emulator/game session.
+The route is sent once and then only when its file changes, preserving context
+without appending the same long instructions to every turn.
+Use `--session-note` to describe the current screen or a recovery instruction. Preserve `--started-at` only
+when continuing the same game trial and dwell clock.
+
+The child receives screenshots and controller history, returns bounded JSON
+actions, and has system-interaction tools disabled. The parent sends controller
+inputs, captures evidence, and separately verifies actual bubble reports.
+Read-only actor observations are saved as `*-pose.json` for waypoint recording
+and are not given to Luna. The route is
+`tools/input_examples/routes/tower_hangar_roundtrip.md`.
+
+## Observed pose fields
+
+These observations apply to the US PS3 01.24 client, local player slot zero,
+Titan in the Tower and Restoration opening. Client patch provenance:
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+
+| Field | Resolution | Evidence |
+| --- | --- | --- |
+| Camera output pose | `read32(0x01b28210) + player_index*0xa4c + 0x460` | XYZ, velocity at +0x10, forward at +0x28, up at +0x34; derived output, not teleport input |
+| Character transform cache | auto-discovered entity table slot; Tower observed `0x602ae390`, Restoration `0x602ae750` | Rendering output; write together with physics state for immediate camera update |
+| Player physics positions | component `0x60522470`, body resolved through its body table; root at body+0x120, motion histories at +0x130/+0x140 | Half-unit and ~20-unit relocations survived ordinary walking |
+| Camera input yaw/pitch | `read32(0x01b294c4) + 0x38` / `+0x3c` | Separate writes and combined pose write/restoration verified |
+
+Angles are radians. The camera forward vector is
+`(cos(yaw)*cos(pitch), sin(yaw)*cos(pitch), -sin(pitch))`.
+Positive pitch looks down. Yaw zero faces +X; pi/2 faces +Y.
+
+`memory actor` now discovers the unique local transform from the entity table
+using head-position and quaternion checks in camera modes 0 or 4. The owner
+handle comes from that entity slot at `+0x0c`, not the accessory table at the
+same index. This distinction was necessary for Restoration (entity index 5).
+Two measured story hops survived relocation plus normal walking in run H.
+
+`memory actor --physics-component auto` discovers the live component from
+the local owner handle and resolves the physics body as
+`read32(read32(component+0xf8) + read32(component+0x14c)*0x40 + 0x20)`.
+In the live-p trial this was `0x3265a000`. The component's owner handle at
+`+0x1c` indexes the transform table (`read32(0x01a1d9e8)`, stride at
+`0x01a1d9ec`); the resolved transform must match the observed local player.
+The helper additionally checks the root against the camera subsystem's head
+position, requires stationary motion histories, and validates pointer ranges,
+finite values, expected position/angles and quaternion length.
+
+Relocation shifts XYZ at body+0x120, +0x130 and +0x140 by the same delta,
+preserving their fourth words and the observed 1.11-unit center-of-mass Z
+offset. It also updates the rendering transform for immediate camera follow.
+Camera input yaw/pitch remain separate. No game-code patch is required.
+The component pool moves during bubble loading: live-p changed from
+`0x60522470` to `0x6038ba20` while the body remained at `0x3265a000`.
+Automatic discovery scans readable Linux guest entity-arena pages, verifies
+the /proc mapping against PINE, and accepts exactly one distinct physics body matching
+the current owner and player physics state. Multiple validated component copies
+may reference that same body; different body candidates remain an error. Other builds/layouts can fail
+the checks. Writes require a new evidence file.
+
+A native hardware watchpoint found guest setter `0x00147818` copying the
+render transform. Caller `0x001bb6b8` resolves the body and derives the render
+pose; the call at `0x001bba54` supplied the decisive upstream evidence.
+The adjacent transform at `0x602ae3b0` is overwritten immediately and is not
+an authoritative position target. Do not use isolated render-cache writes as
+teleport proof.
+
+Durable evidence:
+
+- `captures/rpcs3/analysis/20260910-tower-transform-negative.json`: render-cache-only write snaps back on movement.
+- `captures/rpcs3/analysis/20260910-tower-physics-half-x.json`: physics offset survives normal walking.
+- `captures/rpcs3/analysis/20260910-tower-physics-relocation.json` and `20260910-tower-physics-relocation-walk.json`: larger relocation and subsequent walking near Rahool.
+
+Bulk snapshots and motion scans remain under `rpcs3ctl memory`; keep raw
+dumps in ignored run state. Motion matching alone does not establish ownership.
+
+## Round-trip verification status
+
+`tools/rpcs3_memory_drive.py` consumes measured poses outside each boundary,
+relocates/orients, then sends one forward input per crossing. It requires
+24 -> 16 -> 24, 60 seconds in each destination, fresh authority epochs,
+destination scene streams and no activity leave. Optional within-destination
+inspection poses add no controller inputs. Tesseract checks the expected NPC
+name after each dwell, and screenshots document model rendering.
+
+Fresh live-z passed the complete automated route in 150.7 seconds: two
+single-forward crossings, both 60-second dwells, exact Roni/Rahool name checks,
+and independent protocol verification. Both NPC models were also reviewed.
+Evidence: `captures/rpcs3/analysis/20260910-memory-roundtrip-automated.json`.
+
+The server generates sensor-owner release/reacquire maps, waits for client
+purge before the new scene, and handles readiness coalesced with the crossing
+report. Earlier protocol-only checks passed despite an empty Rahool stall;
+the negative evidence is
+`captures/rpcs3/analysis/20260910-memory-roundtrip-missing-rahool.json`.
+The revised OCR isolates neutral-white label pixels and tolerates idle-camera
+baseline movement. It exactly recognizes both positive controls and rejects
+that empty stall; it does not use fuzzy name matching.
+
+State 3 may persist at the overlap corridor. The runner relocates to the NPC
+inspection pose before requiring state 2; requiring it before movement
+incorrectly blocked a loaded, connected client.
+
+Reliable unattended controller-only navigation remains unproven. Trial 12
+completed both crossings and both NPC/dwell checks with one Luna fast
+conversation (92 decisions, median 15.05 seconds per decision), but required
+route-file clarifications and a budget continuation. RPCS3 was OOM-killed
+during the final model answer/cleanup, after a live image showed Rahool
+105 seconds into the stationary inspection. The original harness wrongly kept
+`done` despite cleanup failure. It now checks live state again before accepting
+`done`, and cleanup failure prevents a success exit. Evidence and exact times:
+`captures/rpcs3/analysis/20260910-visual-roundtrip.json`.
+
+Earlier trials ended on shader compilation or NVIDIA faults. The custom
+emulator includes fragment validation and a headless GUI-log-queue guard.
+The owned container currently uses a 16 GiB cap and Disable ZCull Occlusion Queries;
+memory growth remains a runtime limitation. Do not call inferior functions
+through host GDB during validation. Chronology/build provenance are in
+`progress_logs/2026-09-10-bubble-driving.md`.
+
+The Amanda extension reached the named NPC and completed the Hangar dwell
+using one Luna fast conversation, but failed to retrace the return stairs.
+Across five guided harness continuations it made 98 decisions (median17.80s);
+there were no supervisor controller inputs or pose writes during visual driving.
+The parent ended it at2831.94s. All route revisions, decisions and inputs are in
+`captures/rpcs3/analysis/20260910-visual-amanda-trial.json`. The subsequently
+consolidated checked-in route has no unattended pass. The earlier Roni
+route is preserved at
+`captures/rpcs3/analysis/20260910-visual-route-final.md`.
+
+The driver attaches route PNG/JPEG references on the first decision of each
+harness run (including resume), after the current screenshot. Each turn includes the independent current
+bubble report (no coordinates or memory controls), so corridor/preload activity
+cannot substitute for an actual crossing. Steering and NPC identification use
+screenshots.
+
+Long automation also exposed a PINE client-socket leak: each reconnect
+replaced the accepted descriptor without closing it. A run reached its 4,096
+FD limit and Vulkan fence allocation failed despite available host RAM.
+`patches/rpcs3/d1-pine-close-disconnected-client.patch` fixes that lifecycle.
+The Linux build and five ordinary metadata-query checks passed, retaining
+only the listener after each query. Keep this patch with the other custom
+PINE changes. The failure and check are preserved in
+`captures/rpcs3/analysis/20260910-visual-pine-fd-limit.json` and
+`captures/rpcs3/analysis/20260910-pine-client-close-check.json`.
+
+The visual driver compacts long history in the same conversation after
+32,768 tokens of new context beyond the carried prefix. It uses a stable
+temporary working directory within each harness run. This bounds accumulated
+screenshot history without creating independent controller conversations.
+Long-run decision latency and navigation reliability remain under evaluation.
+The separate null-bound-framebuffer fallback patch builds successfully;
+its crash evidence is `captures/rpcs3/analysis/20260910-null-framebuffer-crash.json`.
+
+The subsequent trial17 still stopped on an NVIDIA null read at module offset
+0xd59852 (address0xf0), with only one PINE listener and no new OOM kill.
+Neither the socket lifecycle fix nor the null-framebuffer fallback resolves
+that independent fault. Same-thread compaction reduced decision latency to
+approximately10–12seconds in this short run; long-run reliability is unproven.
+Evidence: `captures/rpcs3/analysis/20260910-visual-nvidia-after-surface-fix.json`.
+
+A native fatal-exit breakpoint localized the recurring NVIDIA fault to
+`vkUpdateDescriptorSets` during deferred descriptor flushing at frame submit:
+`captures/rpcs3/analysis/20260910-nvidia-descriptor-backtrace.txt`.
+The opt-in `d1-eager-descriptor-updates-probe.patch` tests existing flush-at-bind
+behavior with `D1_RPCS3_EAGER_DESCRIPTOR_UPDATES=1`. The AK run reached Amanda
+and remained connected for over 30 minutes with this setting and cache preload
+disabled; this does not establish a general renderer fix. Validation-layer startup exhausted memory while loading
+more than50,000 cached shader variants. Disabling on-disk shader cache avoids
+that preload without deleting cache files. Validation has been restored off.
+
+A memory return after the long visual session produced `bird` after2312.87s
+in Hangar: current24, claim/purge epochs3/4, sensor reacquisition and scene,
+then activity leave0.44s after the crossing report. The emulator stayed alive.
+Short subsequent Amanda visits returned successfully. The cause is unresolved;
+do not treat the short regression as long-session stability proof. Evidence:
+`captures/rpcs3/analysis/20260910-ak-long-hangar-return.json`.
+
+A subsequent debugger-free Amanda run passed the exact-name check and Hangar
+dwell, then failed on return with photographed `weasel` and retained error
+`0xae`: `captures/rpcs3/analysis/20260910-am3-amanda-return-weasel.json`.
+Thus failure is not restricted to long visual sessions. The memory runner saves
+a failure screenshot immediately when it rejects a run. NPC OCR tries two
+neutral-white masks and an original grayscale crop, requiring the exact name
+in every case; the grayscale fallback handles anti-aliased letters damaged by
+thresholding. Missing-NPC negative controls still fail.
+
+The later scene correction reuses initial Plaza snapshot 917 on reacquisition
+instead of the capture's post-visit 1410. Fresh live-ar passed the entire Amanda
+route in 150.5 seconds, including both reviewed NPC models, exact name checks,
+one forward input per crossing and both 60-second dwells:
+`captures/rpcs3/analysis/20260910-ar-initial-plaza-roundtrip.json`.
+The ordinary checked-in driver supplied this pass; experimental preload waits
+and an earlier-ready membership candidate were discarded after negative tests.
+
+The same live-ar activity passed a second complete automated trip. The third
+completed both one-input crossings and both 60-second dwells, with Amanda and
+Rahool models reviewed, but OCR read Rahool as Rakool and rejected the run.
+Changing Tesseract segmentation alone did not correct the saved image; no
+fuzzy acceptance was added. A subsequent known NVIDIA null-read fault paused
+RPCS3 before trip four. Generation 4/epoch 12 were reached; generation 5 and
+long-session stability remain unverified. The original failed summary and
+screenshots are retained alongside the two passes in
+`captures/rpcs3/analysis/20260910-ar-repeat-results.json`.
+The owned emulator and live-ar server were stopped after saving evidence.

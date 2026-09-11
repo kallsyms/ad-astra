@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Check actual client bubble references, authority replies and dwell traffic."""
+
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+
+
+class Bits:
+    def __init__(self, data):
+        self.data, self.pos = data, 0
+
+    def u(self, n):
+        if self.pos + n > len(self.data) * 8:
+            raise ValueError("truncated schema")
+        v = 0
+        for i in range(n):
+            p = self.pos + i
+            v = (v << 1) | ((self.data[p // 8] >> (7 - p % 8)) & 1)
+        self.pos += n
+        return v
+
+    def absent(self):
+        if self.u(1):
+            raise ValueError("unsupported optional field")
+
+
+def authority(data):
+    b = Bits(data)
+    if b.u(1) != 1:
+        raise ValueError("no authority")
+    identity = {}
+    if b.u(1):
+        # The handoff updates the two u64 identity fields in 0x80800b1f.
+        # Other identity fields remain deliberately unsupported here.
+        for field in range(9):
+            if b.u(1):
+                if field not in (4, 5):
+                    raise ValueError("unsupported identity field")
+                identity[str(field)] = b.u(64)
+    if not b.u(1):
+        b.absent()
+        b.absent()
+        remaining = len(data) * 8 - b.pos
+        if remaining > 7 or b.u(remaining):
+            raise ValueError("unexpected schema tail")
+        return {"identity": identity} if identity else {}
+    d = {}
+    if identity:
+        d["identity"] = identity
+    for name in ("current", "requested"):
+        if b.u(1):
+            ordinal, h, index = b.u(10) - 1, b.u(32), b.u(32) - 0x80000000
+            kind, mode = b.u(2) - 1, b.u(2) - 1
+            b.absent()
+            peer = None
+            if b.u(1):
+                # 0x80800b18: flags, role, counted peer bytes, owner token.
+                # Story references include this even when the peer is empty.
+                flags, role, count = b.u(8), b.u(2) - 1, b.u(8)
+                if count > 128:
+                    raise ValueError("peer record exceeds schema capacity")
+                peer = {"flags": flags, "role": role,
+                        "record": bytes(b.u(8) for _ in range(count)).hex(),
+                        "owner": b.u(64)}
+            d[name] = {
+                "ordinal": ordinal,
+                "hash": h,
+                "index": index,
+                "kind": kind,
+                "mode": mode,
+            }
+            if peer is not None:
+                d[name]["peer"] = peer
+    for name, n, bias in (("flags", 8, 0), ("other_flags", 8, 0), ("state", 3, 1)):
+        if b.u(1):
+            d[name] = b.u(n) - bias
+    b.absent()
+    b.absent()
+    if len(data) * 8 - b.pos > 7 or b.u(len(data) * 8 - b.pos):
+        raise ValueError("unexpected schema tail")
+    return d
+
+
+def sensor_map(data):
+    b = Bits(data)
+    b.u(8)
+    if not b.u(1):
+        return []
+    enabled = [bool(b.u(1)) for _ in range(65)]
+    entries = []
+    if b.u(1):
+        if b.u(1):
+            b.u(32)
+        for slot in range(65):
+            owner = b.u(64) if b.u(1) else None
+            generation = b.u(16) if b.u(1) else None
+            b.u(1)
+            if owner is not None or generation is not None:
+                entries.append(
+                    dict(
+                        slot=slot,
+                        enabled=enabled[slot],
+                        owner=owner,
+                        generation=generation,
+                    )
+                )
+    return entries
+
+
+def analyze(path, dwell=60, since=0):
+    sessions = {}
+    connection_index = -1
+    for line in Path(path).read_text().splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:  # A live writer can leave a partial final line.
+            continue
+        if row.get("kind") == "bap_connection":
+            connection_index += 1
+        if row.get("kind") != "bap_frame":
+            continue
+        c = sessions.setdefault(
+            row.get("conn_index", connection_index),
+            {"transitions": [], "events": [], "last_client": 0},
+        )
+        ts = row["frame_ts"]
+        client = row["direction"] == "client_to_server"
+        if client:
+            c["last_client"] = max(ts, c["last_client"])
+        if row["id"] != (8 if client else 9):
+            continue
+        p = bytes.fromhex(row.get("payload_hex", ""))
+        if len(p) < 17:
+            continue
+        k, n = int.from_bytes(p[9:13], "big"), int.from_bytes(p[13:17], "big")
+        if len(p) != 17 + n + (4 if client else 0):
+            continue
+        event = {
+            "time": ts,
+            "frame": row["frame_order"],
+            "kind": k,
+            "client": client,
+            "bytes": n,
+        }
+        if client and k == 0x15 and p[17:21] == bytes(4):
+            try:
+                event["authority"] = authority(p[21:])
+            except ValueError:
+                pass
+            cur = event.get("authority", {}).get("current")
+            if cur and cur["ordinal"] >= 0 and cur["index"] >= 0:
+                if (
+                    not c["transitions"]
+                    or c["transitions"][-1]["index"] != cur["index"]
+                ):
+                    c["transitions"].append(
+                        {"index": cur["index"], "time": ts, "frame": row["frame_order"]}
+                    )
+        if not client and k in (0x17, 0x18):
+            b = Bits(p[17:])
+            if k == 0x18:
+                b.u(3)
+            event["epoch"] = b.u(8)
+        if not client and k == 5:
+            try:
+                entries = sensor_map(p[17:])
+                if entries:
+                    event["sensor_owners"] = entries
+            except ValueError:
+                pass
+        if ts < since:
+            c["transitions"] = c["transitions"][-1:]
+            continue
+        if k in (0x15, 0x17, 0x18, 0x19, 0x1A, 0x20, 0x0E) or (
+            not client and k == 5 and (n > 1000 or "sensor_owners" in event)
+        ):
+            c["events"].append(event)
+    result = {"passed": False, "required_dwell_seconds": dwell, "sessions": sessions}
+    for conn, c in sessions.items():
+        t = c["transitions"]
+        for i in range(len(t) - 2):
+            a, b, end = t[i : i + 3]
+            if [a["index"], b["index"], end["index"]] != [24, 16, 24]:
+                continue
+            finish = end["time"] + dwell
+            events = [
+                e for e in c["events"] if max(a["time"], since) <= e["time"] <= finish
+            ]
+            claims = [e for e in events if not e["client"] and e["kind"] == 0x17]
+            purges = [e for e in events if not e["client"] and e["kind"] == 0x18]
+            snapshots = [
+                e
+                for e in c["events"]
+                if not e["client"]
+                and e["kind"] == 5
+                and e["bytes"] > 1000
+                and b["time"] <= e["time"] <= max(finish, end["time"] + 1)
+            ]
+            epochs = [e["epoch"] for e in events if "epoch" in e]
+            checks = {
+                "hangar_dwell": end["time"] - b["time"] >= dwell,
+                "plaza_dwell": c["last_client"] - end["time"] >= dwell
+                and (i + 3 >= len(t) or t[i + 3]["time"] >= finish),
+                "authority_replies": len(claims) >= 2 and len(purges) >= 2,
+                "fresh_epochs": len(epochs) >= 4
+                and all(y == (x + 1) % 256 for x, y in zip(epochs, epochs[1:])),
+                "destination_snapshots": any(e["time"] < end["time"] for e in snapshots)
+                and any(end["time"] <= e["time"] <= finish for e in snapshots),
+                "sensor_reacquisition": all(
+                    any(
+                        crossing["time"] <= e["time"] <= crossing["time"] + 30
+                        and owner["slot"] == slot
+                        and owner["enabled"]
+                        and owner["owner"]
+                        and (owner["generation"] or 0) >= 2
+                        for e in events
+                        for owner in e.get("sensor_owners", [])
+                    )
+                    for crossing, slot in ((b, 3), (end, 2))
+                ),
+                "no_leave": not any(e["client"] and e["kind"] == 0x0E for e in events),
+            }
+            result.update(
+                checks=checks,
+                connection=conn,
+                hangar_dwell=end["time"] - b["time"],
+                plaza_dwell=c["last_client"] - end["time"],
+            )
+            result["passed"] = all(checks.values())
+            if result["passed"]:
+                return result
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("trace", type=Path)
+    p.add_argument("--dwell", type=float, default=60)
+    p.add_argument(
+        "--since",
+        type=float,
+        default=0,
+        help="Only validate crossings after this Unix timestamp",
+    )
+    p.add_argument("--output", type=Path)
+    args = p.parse_args()
+    result = analyze(args.trace, args.dwell, args.since)
+    text = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(text)
+    print(text)
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

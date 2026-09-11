@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_story_sensors import frames, sensor_records, first_sense_record
 from analyze_story_waypoints import waypoint_delta
 from rpcs3_mission_route import live_context, validate_route
+from rpcs3_visual_drive import validate
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,6 +63,16 @@ class StoryRouteTests(unittest.TestCase):
         bad['hops'][1]['id'] = bad['hops'][0]['id']
         with self.assertRaises(ValueError):
             validate_route(bad)
+
+    def test_authored_ghost_hold_keeps_visual_limits(self):
+        route = json.loads((ROOT/'tools/input_examples/routes/restoration_ghost_transition.json').read_text())
+        self.assertEqual(len(validate_route(route)), 4)
+        action = route['hops'][-1]['actions'][0]
+        with self.assertRaises(ValueError):
+            validate(dict(status='continue', actions=[action]))
+        route['hops'][-1]['actions'][0]['seconds'] = 9
+        with self.assertRaises(ValueError):
+            validate_route(route)
 
     def test_wrong_activity_stops_before_any_emulator_control(self):
         remote = Mock()

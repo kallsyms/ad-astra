@@ -1,6 +1,6 @@
 # Game Encounter Scripting Spec
 
-Last updated: 2026-06-14
+Last updated: 2026-09-10
 
 This spec proposes the gameplay/encounter logic layer for the v2 Go server.
 The goal is to make Destiny 1 missions, strikes, patrol events, arenas, and
@@ -11,6 +11,42 @@ No blocking questions came up during research. The recommendations below assume
 that the first practical targets are solo/co-op PvE activities, with Tower and
 inventory state remaining useful protocol milestones but not the final
 encounter-authoring model.
+
+## Implemented first slice (September 10)
+
+`v2/internal/game` now embeds a goja JavaScript mission script. The rest of this
+June design remains a proposal, not an inventory of available APIs.
+
+- A Restoration launch creates one Go activity instance shared by its primary
+  and secondary BAP connections. A new launch retires the old instance; old
+  sockets retain their original binding. Role/resume admission for a third host
+  or reconnect is still explicitly unsupported.
+- Scripts return a binder `(function(ctx) { ... })`, register synchronous
+  `ctx.on(name, handler)` handlers, keep JSON data in `ctx.state`, and call
+  `ctx.emit(type, {id: objective})`. The first supported commands are
+  `objective.complete/crash_site` and `objective.activate/access_cosmodrome_network`.
+- Go serializes events, validates decoded client evidence, and projects the
+  named commands to capture-backed authoritative sensor state. JavaScript has
+  no network, filesystem, raw packet writer, inventory grant or enemy-spawn API.
+- SQLite `game_instances` holds versioned state, seen event identities and the
+  pending command outbox. `game_events` appends each committed event. State and
+  event/outbox commit in one revision-checked transaction. Failed delivery keeps
+  the command pending; delivery is at least once, not exactly once.
+- The VM is retained during an instance. Only `ctx.state` is durable: closure
+  variables are not restored. `Open` can recover a known instance ID; `Reload`
+  replaces handlers while retaining state. Automatic network reconnect/process
+  restart admission and script hot-reload endpoints are not implemented.
+- Scripts have a 100 ms execution deadline, bounded call stack, deterministic
+  time/random sources and validated commands. This is for trusted repo scripts,
+  not a memory-isolated sandbox for arbitrary uploaded JavaScript.
+
+The first script correlates the decoded ship sensor with incident IDs 2934 and
+2805 in either order. Their event-specific payload fields still lack names.
+It advances only from `crash_site`, and duplicates cannot reissue progression.
+The next objective is currently projected immediately after that correlation;
+retail dialogue timing and scan-completion scheduling remain to be modeled.
+There are no TS compilation, promises/coroutines, tick scheduler, spawn groups,
+combat, rewards, checkpoint migration or multiplayer authority APIs yet.
 
 ## Summary Decision
 

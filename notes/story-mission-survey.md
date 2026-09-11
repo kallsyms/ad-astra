@@ -2,12 +2,21 @@
 
 ## Current live result (September 10)
 
-**Restoration is playable through the crashed-ship approach. No visible enemies,
-attacks, damage or health changes were observed during the opening Steppes survey.**
-Red radar sectors appeared intermittently; that is not proof that enemy actors
-were instantiated. Ghost deploys and scans the ship, but the objective remains
-**RECON THE CRASH SITE — Investigate the downed Guardian ship in the Steppes**.
-No objective completion, combat encounter, darkness zone or reward is verified.
+**Restoration now advances from RECON THE CRASH SITE to ACCESS COSMODROME
+NETWORK after a real Ghost deployment.** The new shared activity instance
+correlates the two incidents with the decoded ship sensor, runs an event-based
+JavaScript script and emits the authoritative state rows. The next HUD reads
+“Descend into the Cosmodrome tunnels and use Ghost to link to the information
+hub.” See `captures/rpcs3/analysis/20260910-story/restoration-script-transition.json`
+and `restoration-access-network.png` beside it. An independent fresh four-hop
+run passed in 100.71 seconds, including the 60-second live-traffic dwell and
+next-objective OCR. Both activity sockets shared one instance and stayed open.
+
+No visible enemies, attacks, damage or health changes were observed during the
+opening survey. Red radar sectors are not proof of instantiated enemies.
+Combat, darkness-zone progression and mission completion/rewards remain
+unverified. Retail scan/dialogue timing is not implemented: the first script
+activates the next objective immediately after validated interaction evidence.
 
 The `tower-solo-gold` Titan starts at level 2/light 8 with **A Titan Rises /
 Retrieve Your Ship** and **Legend of the Titan / Early Days**. Claiming Amanda's
@@ -76,11 +85,11 @@ bodies differ in live identity/counter fields, but have the same sizes and
 structure. These are selected-account inner kinds, not outer BAP IDs.
 
 Reference primary **2642** clears waypoint sensor `1200a031:32:1`; primary
-**2646** and secondary **2644** contain further authoritative updates. Locally,
-these incident/sense inputs are explicitly unhandled, the server sends only
-liveness updates, Ghost continues scanning and the objective does not change.
-This is a concrete missing progression boundary, not speculation about an
-invisible volume. Evidence including payloads:
+**2646** and secondary **2644** contain further authoritative updates. The
+initial survey stalled here because the inputs were unhandled; the new scripted
+transition now emits those state rows, primary 2652, and the next-objective rows
+at 2840 with live tokens, epochs and sequence numbers. Baseline evidence including
+payloads:
 `captures/rpcs3/analysis/20260910-story/restoration-ghost-interaction.json`.
 
 The reference also performs an authority/membership handoff at 2522–2613 and
@@ -106,7 +115,9 @@ stream-start flag, then length-delimited records. Each identifier comprises a
 32-bit key, biased 7-bit variant, and biased 16-bit index. These are resource
 identifiers, not names such as “enemy” or “volume”. Client `06` has a different
 grammar: the first identifier starts after 11 bits; its payload has no matching
-`05` record-length prefix. Only that first identifier is generally decoded.
+`05` record-length prefix. The Go story decoder now handles complete family-4 records and their sequence
+tail, including multiple records; unsupported mixed families are rejected as a
+whole. Other families still only have an identifier-level survey decoder.
 
 Native `0x001df644` resolves typed keys through `0x0027a1f8 -> 0x00155c50 ->
 0x00e23548`. Runtime registry resources resolve a sensor handle at `+0x104` via
@@ -133,11 +144,22 @@ as sensors. Durable inventory:
 | 29 | none | `80800463` | 14 | Authoritative only; semantics unresolved |
 | 32 | none | `80802a1b` | 9 | Verified objective waypoint array with 3D positions |
 
-Remaining families are retained in the inventory. Family-4 sensed decoding reaches
-an unsupported width-zero type-34 array codec; treating that tail as guessed
-integers would not establish its action semantics. Type-13/aux-0x80 vector3 and
-opaque type-35 64-bit decoding were added to `decode_bap_schema_bits.py` and
-validated against complete family-32 and family-12 payloads respectively.
+Remaining families are retained in the inventory. Type 34 is a dynamically
+schema-tagged value, not a fixed opaque integer. Native `0x00e45604` reads an
+optional schema handle via `80800046`, then decodes that schema at object+0x10.
+The Ghost report carries `80802021` (bool and biased int32) followed by
+`80802a74` (three pairs of biased int32 and float32). Its final sensed sequence
+is 2. `v2/internal/bap/story_decode.go` validates the complete 78-byte body.
+
+Incident schema `8080097d` has a 5-bit event count (maximum 25), 12-bit IDs,
+an optional group of up to 25 uint32 arguments, and a 9-bit payload byte length
+(maximum 500). The Ghost pair has IDs 2934 and 2805, with opaque payloads of 13
+and 58 bytes. These payloads are not yet assigned guessed event field names.
+
+Type-13/aux-0x80 vector3 and observed type-35 64-bit decoding remain in
+`decode_bap_schema_bits.py`. Type 35 is not universally fixed-width: native
+`0x00e45664` selects a schema using runtime state. The Python fallback is only
+validated for the observed family-12 payloads.
 
 `tools/analyze_story_waypoints.py` strictly decodes the observed family-32
 field-8 delta: ten waypoint entries, including source/target typed references,
@@ -147,7 +169,7 @@ kind/mode and float XYZ. It rejects other delta shapes. Reference changes:
 |---:|---|---|---|
 | 2286 | `1200a031:32:1` | First crash-site objective | `[-83.913254, -651.806091, 8.775662]` |
 | 2642 | same | Clears after Ghost report | none |
-| 2840 | `1200a031:32:4` | Next marker; live title not verified | `[-15.683627, -706.174500, 0.868348]` |
+| 2840 | `1200a031:32:4` | Access Cosmodrome Network (verified live) | `[-15.683627, -706.174500, 0.868348]` |
 | 3265 | same | Clears/state 0 | none |
 
 These are **server marker targets**, not validated player landing positions.
@@ -164,18 +186,16 @@ throughout play, and secondary/hosting connections also matter.
 
 ## Next implementation, in dependency order
 
-1. Build an activity-instance owner of membership, references, sensor ownership,
-   sequence/version state and authority across its sockets. Decode the additional
-   captured hosting connection and accommodate the solo client's actual branch.
-   Independent timed snapshots are insufficient.
-2. Decode `06` payload/tail and `12` incidents against registered schemas. Start
-   with the exact `d7f68da0:4:52` Ghost report, its two incidents and family-4's
-   type-34 codec. Deduplicate/reject stale inputs; retain per-sensor sensed state.
-3. Implement the first mission transition from those inputs: validate the current
-   objective and actor, apply the corresponding authoritative sensor changes,
-   clear the crash marker and activate the next objective. Frame 2642 alone is
-   only the UI delta; compare 2644/2646 and subsequent records for the rest of the
-   state. Do not grant completion merely because Square was pressed.
+1. Extend the implemented activity owner and codecs beyond the first two-role
+   Restoration transition. Decode the third hosting connection's role and
+   admission trigger; reconnect/resume also needs an explicit decoded handshake.
+   Runtime state/outbox is durable, but automatic socket/process recovery is not.
+2. Decode further sensed families and event-specific incident payloads, retaining
+   their authority and sequence semantics. The current adapter only translates
+   the fully decoded ship interaction; unsupported batches never partially run.
+3. Model scan completion/dialogue scheduling and the subsequent network-hub
+   interaction. Replace capture-backed entity serializers as codecs become
+   available; do not turn the entire mission recording into a timed replay.
 4. Correlate encounter/squad activation and entity ownership with the reference
    darkness boundary. Determine what client content already simulates, then
    supply missing authoritative activation/state and completion conditions.
@@ -204,6 +224,8 @@ A hop pass or deployed Ghost is not objective completion.
 
 Visual checkpoint history, measured poses and explicit nulls where actor lookup
 was not yet available are in `restoration-waypoints.json` beside the evidence.
-Only the first objective was activated live; no later completion coordinates
-are claimed. A normal input after a pose write is preferable to landing beyond
+The crash-site transition is now verified at the same measured ship pose.
+`restoration_ghost_transition.json` adds a five-second Square hold, navigation
+mode, next-objective OCR and a 60-second live-traffic dwell. It tests this first
+transition, not whole-mission completion. A normal input after a pose write is preferable to landing beyond
 a trigger's entry condition.

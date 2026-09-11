@@ -1,0 +1,196 @@
+package bap
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"log/slog"
+	"sync"
+
+	"github.com/kallsyms/d1-server/v2/internal/game"
+)
+
+// One launch owns mission state and both replication streams. Session keeps
+// transport state; retiring a launch never rebinds its outgoing connections.
+// The current server supports one selected account, not multiplayer admission.
+type activityInstance struct {
+	mu        sync.Mutex
+	id, owner string
+	game      *game.Instance
+	sockets   [2]*Session
+	streams   [2]towerBubbleState // accessed with the corresponding Session.mu held
+	retired   bool
+}
+
+func (s *Session) missionInstance() *activityInstance {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.activity
+}
+func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launchContext uint32) error {
+	s.mu.Lock()
+	old, previousContext := s.activity, s.activityLaunchContext
+	s.mu.Unlock()
+	if selected && old != nil && previousContext == launchContext {
+		return nil
+	}
+	var next *activityInstance
+	if selected {
+		owner := s.id
+		var store game.Store
+		if s.server != nil && s.server.Store != nil {
+			account, character, err := s.server.selectedAccount(ctx)
+			if err != nil {
+				return err
+			}
+			owner = account.ID + "/" + character.ID
+			store = s.server.Store
+		}
+		var nonce [16]byte
+		if _, err := rand.Read(nonce[:]); err != nil {
+			return err
+		}
+		id := "restoration-" + hex.EncodeToString(nonce[:])
+		runtime, err := game.Open(ctx, id, owner, "restoration", game.RestorationScript, store)
+		if err != nil {
+			return err
+		}
+		if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+			return err
+		}
+		next = &activityInstance{id: id, owner: owner, game: runtime}
+		slog.Info("mission instance created", "instance_id", id, "owner", owner)
+	}
+	if old != nil {
+		old.mu.Lock()
+		old.retired = true
+		old.mu.Unlock()
+	}
+	s.mu.Lock()
+	s.activity = next
+	s.activityLaunchContext = launchContext
+	s.mu.Unlock()
+	return nil
+}
+func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
+	if a := s.missionInstance(); a != nil {
+		return a, s.restorationSocket, nil
+	}
+	if s.server == nil || s.server.Registry == nil {
+		return nil, 0, nil
+	}
+	var candidate *activityInstance
+	for _, main := range s.server.Registry.sessionsForRole("main") {
+		if a := main.missionInstance(); a != nil {
+			if candidate != nil && candidate != a {
+				return nil, 0, fmt.Errorf("ambiguous mission admission")
+			}
+			candidate = a
+		}
+	}
+	if candidate == nil {
+		return nil, 0, nil
+	}
+	a := candidate
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.retired {
+		return nil, 0, fmt.Errorf("mission is retired")
+	}
+	for n := range a.sockets {
+		// Reconnect requires an explicit role/resume handshake which is not decoded
+		// yet. Do not guess a closed secondary is a new primary or third host.
+		if a.sockets[n] == nil {
+			a.sockets[n] = s
+			s.mu.Lock()
+			s.activity = a
+			s.restorationSocket = n + 1
+			s.mu.Unlock()
+			return a, n + 1, nil
+		}
+	}
+	return nil, 0, fmt.Errorf("Restoration mission-host/resume admission not implemented")
+}
+
+// Caller holds Session.mu. Role bindings are immutable once admitted.
+func (s *Session) restorationWire() *towerBubbleState {
+	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= 2 {
+		return &s.activity.streams[s.restorationSocket-1]
+	}
+	return &s.towerBubble
+}
+func (a *activityInstance) ready(ctx context.Context) error {
+	if err := a.game.Dispatch(ctx, game.Event{ID: "opening-ready", Type: "activity.ready"}); err != nil {
+		return err
+	}
+	return a.drain(ctx)
+}
+func (a *activityInstance) drain(ctx context.Context) error {
+	return a.game.Drain(ctx, func(c game.Command) error { return a.project(ctx, c) })
+}
+
+// Full decoding must succeed before any record is applied. Unknown families and
+// event-specific incident payloads never acquire guessed mission semantics.
+func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
+	if a.retired || s.restorationSocket != 2 {
+		return nil
+	}
+	if a.game.Snapshot().State["phase"] != "crash_site" {
+		return nil
+	}
+	schema := req.Marshal()[21:]
+	var event game.Event
+	switch req.Kind {
+	case SAIncident:
+		x, err := DecodeStoryIncident(schema)
+		if err != nil {
+			return nil
+		}
+		if len(x.Events) != 1 || len(x.Arguments) != 0 {
+			return nil
+		}
+		id := x.Events[0]
+		if (id != 2934 || len(x.Payload) != 13) && (id != 2805 || len(x.Payload) != 58) {
+			return nil
+		}
+		event = game.Event{ID: fmt.Sprintf("ghost/incident/%d", id), Type: "interaction.evidence", Data: map[string]any{"incident": id}}
+	case SAKind06:
+		x, err := DecodeStorySense(schema)
+		if err != nil || x.Prefix != 0 {
+			return nil
+		}
+		for _, r := range x.Records {
+			if !restorationGhostSense(r) {
+				continue
+			}
+			event = game.Event{ID: fmt.Sprintf("ghost/sense/%d", r.Sequence), Type: "interaction.evidence", Data: map[string]any{"sensor": true, "sequence": r.Sequence, "record": r}}
+			if err := a.game.Dispatch(ctx, event); err != nil {
+				return err
+			}
+			slog.Info("mission sensed interaction", "instance_id", a.id, "sensor", r.Sensor, "sequence", r.Sequence)
+		}
+		return a.drain(ctx)
+	default:
+		return nil
+	}
+	if err := a.game.Dispatch(ctx, event); err != nil {
+		return err
+	}
+	return a.drain(ctx)
+}
+func restorationGhostSense(r StorySenseRecord) bool {
+	if r.Sensor != (StorySensorKey{0xd7f68da0, 4, 52}) || r.State != 1 || !r.Enabled || r.Counter != 0 || r.Words != [2]uint32{1, 0} || len(r.Values) != 2 || r.Sequence == 0 {
+		return false
+	}
+	x, y := r.Values[0], r.Values[1]
+	if x.Schema != 0x80802021 || !x.Bool || len(x.Integers) != 1 || x.Integers[0] != 0 || y.Schema != 0x80802a74 || len(y.Integers) != 6 || len(y.Reals) != 3 {
+		return false
+	}
+	for _, n := range y.Integers {
+		if n != 0 {
+			return false
+		}
+	}
+	return y.Reals[0] == 1 && y.Reals[1] == 0 && y.Reals[2] == 0
+}

@@ -3679,3 +3679,29 @@ coordinates. For a visual story survey, add `--camera-mode 4` to
 retain the same Luna conversation across survey segments.
 
 Current findings and limitations: `notes/story-mission-survey.md`.
+
+### Restoration first mission transition
+
+The server's embedded `v2/internal/game/scripts/restoration.js` now consumes
+validated Ghost evidence from both activity streams and advances to **ACCESS
+COSMODROME NETWORK**. See `notes/game-encounter-scripting-spec.md` for the
+implemented API and its limits. Mission snapshots/outbox live in SQLite
+`game_instances`; `game_events` is the revision-ordered audit log. Debug session
+listings include `activity_instance_id` and `activity_role`.
+
+From a fresh Restoration opening objective, with navigation mode closed:
+
+```sh
+uv run tools/rpcs3_mission_route.py replay \
+  tools/input_examples/routes/restoration_ghost_transition.json \
+  --container d1-bubble-20260910b \
+  --trace "$RUN_DIR/traces/decrypted_bap.jsonl" \
+  --output-dir "$RUN_DIR/ghost-transition"
+```
+
+The four-hop file reaches the measured ship pose, checks **Deploy Ghost**, holds
+Square for five seconds, opens navigation mode, and verifies the new objective
+with OCR after 60 seconds of live traffic. Authored mission routes allow button
+holds up to eight seconds; visual-agent inputs retain their four-second limit.
+The final position is the ship interaction location, not a landing position at
+the next objective. This checks an objective transition, not combat or rewards.

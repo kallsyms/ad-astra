@@ -1,0 +1,711 @@
+{
+  "mission": "Restoration",
+  "character": "Titan",
+  "quest_prerequisite_bypass": true,
+  "objective_before": "RECON THE CRASH SITE",
+  "objective_after": "ACCESS COSMODROME NETWORK",
+  "objective_description": "Descend into the Cosmodrome tunnels and use Ghost to link to the information hub.",
+  "state": {
+    "instance_id": "restoration-ece059ccc50c9f9b0b6a77c56158de60",
+    "activity": "restoration",
+    "owner": "local-account/titan-light8",
+    "script_hash": "38d3c5b314cabb15cd6ee098b5cd418a2189e7c528f494ed3652aae9a7ecdd2d",
+    "revision": 7,
+    "state": {
+      "crashSiteInteracted": true,
+      "ghost": {
+        "2805": true,
+        "2934": true,
+        "sensed": true
+      },
+      "phase": "find_warp_drive"
+    },
+    "seen": {
+      "created": true,
+      "ghost/incident/2805": true,
+      "ghost/incident/2934": true,
+      "ghost/sense/2": true,
+      "opening-ready": true
+    },
+    "pending": []
+  },
+  "events": [
+    {
+      "event_id": "created",
+      "type": "activity.created",
+      "data": null
+    },
+    {
+      "event_id": "opening-ready",
+      "type": "activity.ready",
+      "data": null
+    },
+    {
+      "event_id": "ghost/incident/2934",
+      "type": "interaction.evidence",
+      "data": {
+        "incident": 2934
+      }
+    },
+    {
+      "event_id": "ghost/incident/2805",
+      "type": "interaction.evidence",
+      "data": {
+        "incident": 2805
+      }
+    },
+    {
+      "event_id": "ghost/sense/2",
+      "type": "interaction.evidence",
+      "data": {
+        "sensor": true,
+        "sequence": 2
+      }
+    },
+    {
+      "event_id": "ghost/sense/2/0",
+      "type": "command.delivered",
+      "data": null
+    },
+    {
+      "event_id": "ghost/sense/2/1",
+      "type": "command.delivered",
+      "data": null
+    }
+  ],
+  "inputs": [
+    {
+      "connection": 2,
+      "frame": 578,
+      "time": 1789093726.636586,
+      "kind": 6,
+      "schema_hex": "003afed1b401600d300000003800000000000000100000000b0100404380000000c040153a40000000400000001fc000004000000040000000000000004000000040000000000000000000000100"
+    }
+  ],
+  "outputs": [
+    {
+      "connection": 1,
+      "frame": 579,
+      "time": 1789093726.762562,
+      "body_bytes": 365,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 529,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "1200a031",
+            "variant": 32,
+            "index": 1,
+            "bits": 2478,
+            "sha256": "627f22bf616d70774fa3ae9e010dd40f1c6cf068edbcba8340f0aca7de9b37de"
+          },
+          {
+            "key": "1200a031",
+            "variant": 4,
+            "index": 0,
+            "bits": 93,
+            "sha256": "f8d14ffa7ff66bf38a8645270b37cd6155cb75a6b772dd5bc1f9b79075022759"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "62cd9b758c6178d4e631776bdee92075d1a1e3a3116a6b71fffb7937c70f925d"
+          }
+        ]
+      }
+    },
+    {
+      "connection": 2,
+      "frame": 580,
+      "time": 1789093726.762654,
+      "body_bytes": 69,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 230,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "d7f68da0",
+            "variant": 4,
+            "index": 0,
+            "bits": 414,
+            "sha256": "04e24b92ce929aeaf30eef98448229054efda19e8366bef636027b1eaba4196d"
+          }
+        ]
+      }
+    },
+    {
+      "connection": 1,
+      "frame": 581,
+      "time": 1789093726.76286,
+      "body_bytes": 686,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 530,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 5,
+            "bits": 244,
+            "sha256": "230c5e3ccba7b533cffce7680c5a8a8b5dea5632f0959bf5c44e2a4a322467e9"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 6,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 7,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 8,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 9,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 10,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 11,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 12,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 13,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 14,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 15,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 16,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 17,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 18,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 19,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 20,
+            "bits": 244,
+            "sha256": "964f1a23eaa7b00b51c6dc6d1e0774878584ffa247dc3b9df28868333fa7337f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "476fb0090b4a010163e56830dbeb944cbc5c71d8e52fcef9559d4c51cf050ec1"
+          }
+        ]
+      }
+    },
+    {
+      "connection": 1,
+      "frame": 582,
+      "time": 1789093726.762964,
+      "body_bytes": 59,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 531,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "1200a031",
+            "variant": 32,
+            "index": 1,
+            "bits": 21,
+            "sha256": "439151fc07ebd320924e5beb1f5245e5d0f9e4950b6f12a235926e990dda31b2"
+          },
+          {
+            "key": "0de80b0d",
+            "variant": 5,
+            "index": 4,
+            "bits": 99,
+            "sha256": "19132c6c042097ce9304cc6aa807ed7646a4160649f1f6deb96815aa46ca033d"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "697ce31130eea239b3a92c67f4105acb81999b3408dcea9beeaf51795499e324"
+          }
+        ]
+      }
+    },
+    {
+      "connection": 1,
+      "frame": 583,
+      "time": 1789093726.763545,
+      "body_bytes": 343,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 532,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "1200a031",
+            "variant": 32,
+            "index": 4,
+            "bits": 2481,
+            "sha256": "1774c4eba197c3b1b89455f21546613519b0d7e24f33b5b1e471af6edc1899e3"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "57e331ff1e7e3f7ad9b25a188c12585f5c7846b4f2076ae8e356286e9a98d139"
+          }
+        ]
+      }
+    },
+    {
+      "connection": 1,
+      "frame": 584,
+      "time": 1789093726.763715,
+      "body_bytes": 750,
+      "sensors": {
+        "epoch": 0,
+        "sequence": 533,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 5,
+            "bits": 276,
+            "sha256": "a998f161efd58fe641a849e12757d1f4f44d86571a5278c47fdbd67cac99bced"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 6,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 7,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 8,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 9,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 10,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 11,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 12,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 13,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 14,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 15,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 16,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 17,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 18,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 19,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 12,
+            "index": 20,
+            "bits": 276,
+            "sha256": "c5d4d0f1717aa0094baec6bb1a00adcb4a5e1057a8d871f9868a26bae2024643"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "8cbd7ed26d281c0b4632cf63b5c335f4ba3930bdf8b759e57069dc4922c98199"
+          }
+        ]
+      }
+    }
+  ],
+  "last_client": {
+    "1": 1789093885.066354,
+    "2": 1789093885.8688471
+  },
+  "pose": {
+    "id": "access-network-activated",
+    "objective": "ACCESS COSMODROME NETWORK",
+    "position": [
+      -79.35233306884766,
+      -653.9296264648438,
+      6.629633903503418
+    ],
+    "angles": [
+      2.282482862472534,
+      1.9270316897745943e-07
+    ],
+    "from_bubble": 56,
+    "to_bubble": 56,
+    "actions": [],
+    "expect_text": "ACCESS COSMODROME NETWORK",
+    "dwell_seconds": 2,
+    "recorded_at": 1789093776.841218,
+    "screenshot": "captures/rpcs3/analysis/20260910-story/restoration-access-network.png",
+    "note": "Measured player pose when the next objective was observed. This is the ship interaction location, not the next destination."
+  },
+  "mission_completion": false,
+  "notes": [
+    "The initial run used the provisional internal phase name find_warp_drive; the checked-in code is corrected to access_cosmodrome_network based on the visible HUD.",
+    "The script activates the next objective immediately; retail dialogue timing is not implemented."
+  ],
+  "fresh_verification": {
+    "route": "tools/input_examples/routes/restoration_ghost_transition.json",
+    "status": "route_passed",
+    "elapsed_seconds": 100.71450710296631,
+    "required_dwell_seconds": 60,
+    "state": {
+      "instance_id": "restoration-f81f7382683870f78500dec570a033b4",
+      "activity": "restoration",
+      "owner": "local-account/titan-light8",
+      "script_hash": "6e03183006944eecb4e7bcb0a0009a427892af26a33071957d2bee95c97cf2e6",
+      "revision": 7,
+      "state": {
+        "crashSiteInteracted": true,
+        "ghost": {
+          "2805": true,
+          "2934": true,
+          "sensed": true
+        },
+        "phase": "access_cosmodrome_network"
+      },
+      "seen": {
+        "created": true,
+        "ghost/incident/2805": true,
+        "ghost/incident/2934": true,
+        "ghost/sense/2": true,
+        "opening-ready": true
+      },
+      "pending": []
+    },
+    "events": [
+      {
+        "event_id": "created",
+        "type": "activity.created",
+        "data": null
+      },
+      {
+        "event_id": "opening-ready",
+        "type": "activity.ready",
+        "data": null
+      },
+      {
+        "event_id": "ghost/incident/2934",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2934
+        }
+      },
+      {
+        "event_id": "ghost/incident/2805",
+        "type": "interaction.evidence",
+        "data": {
+          "incident": 2805
+        }
+      },
+      {
+        "event_id": "ghost/sense/2",
+        "type": "interaction.evidence",
+        "data": {
+          "record": {
+            "sensor": {
+              "key": 3623259552,
+              "variant": 4,
+              "index": 52
+            },
+            "state": 1,
+            "enabled": true,
+            "counter": 0,
+            "words": [
+              1,
+              0
+            ],
+            "values": [
+              {
+                "schema": 2155880481,
+                "bool": true,
+                "integers": [
+                  0
+                ]
+              },
+              {
+                "schema": 2155883124,
+                "integers": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "reals": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "sequence": 2
+          },
+          "sensor": true,
+          "sequence": 2
+        }
+      },
+      {
+        "event_id": "ghost/sense/2/0",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "event_id": "ghost/sense/2/1",
+        "type": "command.delivered",
+        "data": null
+      }
+    ],
+    "sessions": [
+      {
+        "id": "main-1",
+        "role": "main",
+        "activity_instance_id": "restoration-f81f7382683870f78500dec570a033b4",
+        "activity_role": null,
+        "closed": false
+      },
+      {
+        "id": "activity-2",
+        "role": "activity",
+        "activity_instance_id": "restoration-f81f7382683870f78500dec570a033b4",
+        "activity_role": 1,
+        "closed": false
+      },
+      {
+        "id": "activity-3",
+        "role": "activity",
+        "activity_instance_id": "restoration-f81f7382683870f78500dec570a033b4",
+        "activity_role": 2,
+        "closed": false
+      }
+    ],
+    "steps": [
+      {
+        "id": "facility-road",
+        "started_at": 1789094225.935442,
+        "text": "&\n\n=\n\n33\n\n~~\n\nie 4\n\ni;\n\n\u2014\n\nse\n\ni my\n\n\u2014\n\n=\n\n=.\n\nFS\n\ny RET\n\nest\n\n*.\n\nhs\n\nSe.\n\nls\n\nwilt\n\neae\n\n37\n\nbie\n\n~~\n\n\u00a5\n\n._\n\nC74\n\n=s\n\n\u2014\n",
+        "ended_at": 1789094233.687169
+      },
+      {
+        "id": "cave-junction",
+        "started_at": 1789094234.6175559,
+        "text": "4\n\n3\n\nie\n\n\u2014~\n\nPe\n\nni\n\n\u2014_\n\n~\n\n\u2014\n\n=\n\nos\n\nL =\n\nthes\n\neS\n\nee\n\nae\n\ni\n\n\\\\\n\nPs\n\nad\n\nea\n\niH\u00bb\n\n1a\n\n<=\n\nig\n\nes\n\na\n\nJe\n\naE\n\nSs\n\n=\n\n\u00a5\n\nms\n\nSs\n\n\u2014\u2014=\n\n=\n\n\u2014=\n\n-s=s\n\n<\n\npee\n\nes\n\nSS.\n\nEa\n\ns\n",
+        "ended_at": 1789094242.315022
+      },
+      {
+        "id": "crashed-ship-prompt",
+        "started_at": 1789094243.394165,
+        "text_check": {
+          "expected": "Deploy Ghost",
+          "text": "Deploy Ghost,\n",
+          "matched": true,
+          "region": [
+            0.46,
+            0.73,
+            0.6,
+            0.785
+          ],
+          "brightness": 175
+        },
+        "text": "Deploy Ghost,\n",
+        "ended_at": 1789094249.75912
+      },
+      {
+        "id": "access-network-activated",
+        "started_at": 1789094250.846346,
+        "text_check": {
+          "expected": "ACCESS COSMODROME NETWORK",
+          "text": "ACCESS COSMODROME NETWORK\n",
+          "matched": true,
+          "region": [
+            0.105,
+            0.255,
+            0.365,
+            0.305
+          ],
+          "brightness": 175
+        },
+        "text": "ACCESS COSMODROME NETWORK\n",
+        "ended_at": 1789094324.540812
+      }
+    ],
+    "ghost_sensed_at": 1789094260.454158,
+    "last_client": {
+      "1": 1789094410.338311,
+      "2": 1789094410.019729
+    },
+    "seconds_after_ghost_by_connection": {
+      "1": 149.884,
+      "2": 149.566
+    },
+    "mission_completion": false
+  }
+}

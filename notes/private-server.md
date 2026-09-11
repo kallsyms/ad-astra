@@ -9,8 +9,8 @@ replay notes for current protocol direction.
 For current local RPCS3 rendering corruption work, see
 `notes/rpcs3-graphics.md`.
 
-For the playable Restoration opening, stalled Ghost interaction, sensor schemas,
-and measured replay route,
+For the playable Restoration opening and first scripted Ghost objective transition,
+sensor decoders, shared activity state, and measured replay routes,
 see `notes/story-mission-survey.md`.
 
 For the v2 solo Tower/Hangar authority and membership handoff, see

@@ -861,3 +861,20 @@ state is committed.
   character-select field findings.
 - `progress_logs/packet-re-20260528.md`: detailed 2026-05-28 RE/run history
   behind the concise packet map.
+
+## September 10: story sensed values and incidents
+
+`v2/internal/bap/story_decode.go` now provides bounded full-message decoders for
+family-4 C06 reports and the C12 incident envelope. See
+`notes/story-mission-survey.md` for the field layout and capture-backed tests.
+The native schema dispatcher at `0x00e30738` uses table `0x01898778`;
+type-34's descriptor points to `0x00e45604`. Runtime `**0x018f0b88` resolves
+`80800046` (optional schema handle), followed by the selected dynamic schema.
+For the 78-byte Ghost report, two dynamic values occupy bits 198–584; the
+32-bit sensed sequence follows at bit 585, then the end flag and zero padding.
+
+C12's schema `8080097d` resolves through `0x018dedc4 -> 0x01aabbf0` in the
+observed runtime. Its event IDs are 12 bits, not byte-aligned uint16s. A
+zero-count non-array wrapper in the descriptor contributes no wire presence
+bit; adding one was the source of the earlier generic-decoder misalignment.
+Event-specific payload bytes still require separate schemas/semantics.

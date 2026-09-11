@@ -64,7 +64,9 @@ def validate_route(route):
             raise ValueError('source and destination bubble required')
         if not isinstance(hop['expect_text'], str) or (not hop['expect_text'].strip() and hop.get('verify_bubble_only') is not True):
             raise ValueError('hop requires objective text or explicit bubble-only verification')
-        validate(dict(status='continue', actions=hop.get('actions', [])))
+        # Authored interaction holds can exceed the visual driver's four-second
+        # observation window (the ship's Ghost deployment needs five seconds).
+        validate(dict(status='continue', actions=hop.get('actions', [])), press_limit=8)
         if not 0 <= hop.get('dwell_seconds', 2) <= 120:
             raise ValueError('invalid dwell')
         region = hop.get('text_region')

@@ -90,7 +90,7 @@ SCHEMA = {
 }
 
 
-def validate(decision):
+def validate(decision, *, press_limit=4):
     if decision["status"] not in ("continue", "done", "blocked", "disconnected"):
         raise ValueError("invalid status")
     if len(decision["actions"]) > 4:
@@ -103,7 +103,8 @@ def validate(decision):
             for k in ("x", "y", "seconds")
         ):
             raise ValueError("non-finite action")
-        if not 0 < a["seconds"] <= (30 if a["kind"] == "wait" else 4):
+        limit = 30 if a["kind"] == "wait" else (press_limit if a["kind"] == "press" else 4)
+        if not 0 < a["seconds"] <= limit:
             raise ValueError("action duration outside limit")
         if not all(-1 <= a[k] <= 1 for k in ("x", "y")):
             raise ValueError("stick outside range")

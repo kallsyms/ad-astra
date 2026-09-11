@@ -92,9 +92,23 @@ func (s *Session) bindRestorationProfile() error {
 	if s.role != "activity" {
 		return nil
 	}
+	s.mu.Lock()
+	bound := s.restorationProfileBound
+	s.mu.Unlock()
+	if bound {
+		return nil
+	}
 	selected := s.restorationSelectionActive()
 	socket := 1
-	if selected && s.server != nil && s.server.Registry != nil {
+	a, attachedSocket, err := s.attachStoryInstance()
+	if err != nil {
+		return err
+	}
+	if a != nil {
+		selected = true
+		socket = attachedSocket
+	}
+	if selected && a == nil && s.server != nil && s.server.Registry != nil {
 		for _, other := range s.server.Registry.sessionsForRole("activity") {
 			if other == s {
 				continue
@@ -219,12 +233,28 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 			return err
 		}
 	}
+	a := s.missionInstance()
+	if a != nil {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.retired {
+			return nil
+		}
+		if err := a.input(ctx, s, req); err != nil {
+			return err
+		}
+	}
 	if req.Kind == SAActivityClientKeepaliveRequest && len(req.Body) == 1 {
+		if a != nil {
+			if err := a.drain(ctx); err != nil {
+				return err
+			}
+		}
 		s.mu.Lock()
 		ready := len(s.selectedAccountLiveSetup) > 0
 		var responses []SelectedAccountResponse
 		if ready {
-			responses = []SelectedAccountResponse{s.towerBubble.sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)}
+			responses = []SelectedAccountResponse{s.restorationWire().sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)}
 		}
 		s.mu.Unlock()
 		if ready {
@@ -355,24 +385,30 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	for i := range responses {
 		// Keepalives continue while content loads. A late captured bootstrap
 		// response must not reuse an envelope context or rewind sensor state.
-		if responses[i].Context <= s.towerBubble.responseContext {
-			responses[i].Context = s.towerBubble.responseContext + 1
+		if responses[i].Context <= s.restorationWire().responseContext {
+			responses[i].Context = s.restorationWire().responseContext + 1
 		}
-		s.towerBubble.responseContext = responses[i].Context
+		s.restorationWire().responseContext = responses[i].Context
 		body := responses[i].Body
 		if responses[i].RowKind == SASensorAuthUpdate && len(body) >= 6 && body[1]&0x80 == 0 {
 			seq := uint32(readMSBUintBits(body, 9, 32))
-			if seq <= s.towerBubble.sensorSequence {
-				seq = s.towerBubble.sensorSequence + 1
+			if seq <= s.restorationWire().sensorSequence {
+				seq = s.restorationWire().sensorSequence + 1
 				writeMSBUintBits(body, 9, 32, uint64(seq))
 			}
-			s.towerBubble.sensorSequence = seq
+			s.restorationWire().sensorSequence = seq
 		}
 	}
 	s.mu.Unlock()
 	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "fixture_burst", []string{name}, responses)
 	if name != "restoration-heartbeat-2" {
-		return s.sendSelectedAccountResponsesAndWait(ctx, responses)
+		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
+			return err
+		}
+		if name == "restoration-opening-objective" && a != nil {
+			return a.ready(ctx)
+		}
+		return nil
 	}
 	// Hardware interleaves main resource frames 1942/43/45 and 1947 with the
 	// activity's frames 1932/37, 1946, 1950. Keep the initial sensor snapshot,
@@ -432,7 +468,7 @@ func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountRespo
 		return responses
 	}
 	for _, other := range s.server.Registry.sessionsForRole("activity") {
-		if other == s || !other.restorationSelectionActive() {
+		if other == s || !other.restorationSelectionActive() || other.missionInstance() != s.missionInstance() {
 			continue
 		}
 		captured, live, ok := other.selectedAccountSetupPayloads()

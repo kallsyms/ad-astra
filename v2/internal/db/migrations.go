@@ -117,4 +117,16 @@ var migrations = []string{
 		created_at TEXT NOT NULL,
 		dispatched_at TEXT NOT NULL DEFAULT ''
 	)`,
+	`CREATE TABLE IF NOT EXISTS game_instances (
+		id TEXT PRIMARY KEY,
+		revision INTEGER NOT NULL,
+		state_json TEXT NOT NULL,
+		updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	)`,
+	`CREATE TABLE IF NOT EXISTS game_events (
+		instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,
+		revision INTEGER NOT NULL,
+		event_json TEXT NOT NULL,
+		PRIMARY KEY(instance_id, revision)
+	)`,
 }

@@ -600,6 +600,8 @@ type Session struct {
 	directorPeerHandle              uint64
 	venusLatePreludeDeadlineArmed   bool
 	venusMissionLateKind12At        time.Time
+	activity                        *activityInstance
+	activityLaunchContext           uint32
 	restorationSelected             bool
 	restorationProfileBound         bool
 	restorationSocket               int
@@ -630,6 +632,8 @@ type Session struct {
 }
 
 type SessionInfo struct {
+	ActivityInstanceID   string   `json:"activity_instance_id,omitempty"`
+	ActivityRole         int      `json:"activity_role,omitempty"`
 	ID                   string   `json:"id"`
 	Role                 string   `json:"role"`
 	Remote               string   `json:"remote"`
@@ -1102,7 +1106,13 @@ func (s *Server) selectedAccount(ctx context.Context) (db.Account, db.Character,
 func (s *Session) Snapshot() SessionInfo {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	instanceID := ""
+	if s.activity != nil {
+		instanceID = s.activity.id
+	}
 	return SessionInfo{
+		ActivityInstanceID:   instanceID,
+		ActivityRole:         s.restorationSocket,
 		ID:                   s.id,
 		Role:                 s.role,
 		Remote:               s.remote,
@@ -3135,7 +3145,7 @@ func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountRes
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
 		s.mu.Lock()
-		s.towerBubble.observe(response)
+		s.restorationWire().observe(response)
 		s.mu.Unlock()
 		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
 	}
@@ -5306,6 +5316,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		s.mu.Lock()
 		s.restorationSelected = restoration
 		s.mu.Unlock()
+		if err := s.selectStoryInstance(ctx, restoration, plain.Context); err != nil {
+			return err
+		}
 		if marsCarrierOverride {
 			slog.Info("v2 applying server-selected activity launch override",
 				"session_id", s.id,

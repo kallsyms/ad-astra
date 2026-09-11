@@ -12,11 +12,17 @@ and `restoration-access-network.png` beside it. An independent fresh four-hop
 run passed in 100.71 seconds, including the 60-second live-traffic dwell and
 next-objective OCR. Both activity sockets shared one instance and stayed open.
 
-No visible enemies, attacks, damage or health changes were observed during the
-opening survey. Red radar sectors are not proof of instantiated enemies.
+The first opening survey saw no enemies, but a later collection survey
+visually found humanoid enemies in the Steppes industrial yard. See
+`captures/rpcs3/analysis/20260910-collection/steppes-yard-enemies.png`.
+Red radar sectors alone are not proof of instantiated enemies.
 Combat, darkness-zone progression and mission completion/rewards remain
 unverified. Retail scan/dialogue timing is not implemented: the first script
 activates the next objective immediately after validated interaction evidence.
+
+For the collection quest candidate, first Dead Ghost pickup, and novel incident
+traffic, see `notes/collection-survey.md`. A successful pickup animation is not
+proof of an inventory award, quest increment, or persistence.
 
 The `tower-solo-gold` Titan starts at level 2/light 8 with **A Titan Rises /
 Retrieve Your Ship** and **Legend of the Titan / Early Days**. Claiming Amanda's

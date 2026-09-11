@@ -1,0 +1,166 @@
+{
+  "run": "collection-revisit-b",
+  "driver": "Luna fast, resumed same conversation",
+  "landmarks": [
+    {
+      "step": 1,
+      "pose": {
+        "time": 1789097994.676692,
+        "address": 1613425232,
+        "position": [
+          25.941673278808594,
+          -692.2611083984375,
+          4.078446865081787
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.6910938024520874,
+          0.7227650880813599
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            25.941673278808594,
+            -692.2611083984375,
+            5.728446960449219
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.3725791573524475,
+            0.9280003905296326,
+            0.0
+          ],
+          "up": [
+            0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          1.952582836151123,
+          3.258829650576445e-08
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "observation": "At 24.8 seconds, the rocky cave mouth is directly ahead at close range. No harvest/open prompt, chest, or enemy visible from the entrance.",
+      "supervisor_assessment": "Actual rock cave entrance/interior; no pickup prompt observed."
+    },
+    {
+      "step": 3,
+      "pose": {
+        "time": 1789098038.596839,
+        "address": 1613425232,
+        "position": [
+          18.332048416137695,
+          -673.3492431640625,
+          5.686054229736328
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.8282901644706726,
+          0.5602993369102478
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            18.332048416137695,
+            -673.3492431640625,
+            7.33605432510376
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.3725791573524475,
+            0.9280003905296326,
+            0.0
+          ],
+          "up": [
+            0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          1.952582836151123,
+          3.258829650576445e-08
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "observation": "At 68.7 seconds, deep inside the first rocky cave under a low ceiling. The interior is empty rock with no Spinmetal, chest, collection prompt, or visible enemy.",
+      "supervisor_assessment": "Actual rock cave entrance/interior; no pickup prompt observed."
+    },
+    {
+      "step": 8,
+      "pose": {
+        "time": 1789098151.479425,
+        "address": 1613425232,
+        "position": [
+          -1.0535942316055298,
+          -664.404296875,
+          9.270624160766602
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.9408165216445923,
+          0.3389163315296173
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -1.0535942316055298,
+            -664.404296875,
+            10.920623779296875
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.512256920337677,
+            0.8588322401046753,
+            0.0
+          ],
+          "up": [
+            0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          2.1086063385009766,
+          7.32333305109023e-08
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "observation": "At 181.6 seconds, entered a narrow covered bay beneath the slanted structure, between corrugated walls and supports. No Spinmetal, chest, collection prompt, or enemy visible.",
+      "supervisor_assessment": "Outdoor alcove against a metal wall; Luna incorrectly called this an entered interior."
+    }
+  ],
+  "limitations": [
+    "Only step 3 is the inspected rock-cave interior. Step 8 is not a second room.",
+    "No resource node or chest interaction is evidenced by these poses."
+  ]
+}

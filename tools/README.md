@@ -3705,3 +3705,37 @@ with OCR after 60 seconds of live traffic. Authored mission routes allow button
 holds up to eight seconds; visual-agent inputs retain their four-second limit.
 The final position is the ship interaction location, not a landing position at
 the next objective. This checks an objective transition, not combat or rewards.
+
+# Collection survey and trace correlation
+
+`input_examples/quests/essential_elements_arc.json` is an explicit debug seed
+for Titan's **A Sword Reforged / Essential Elements (Arc)**. POST it to
+`/debug/quests` on a fresh test server with `main-1` connected. It targets slot
+282 and can replace a quest in that slot. Verify the response's raw kind
+`0x9738` and public hash `0x638f8101`; the observed client displays Materials
+Gathered `0/10` and Arc Ability Kills `0%`. This skips prerequisites and does
+not implement objective counters, loot rolls, or persistence on relog.
+
+`input_examples/routes/cosmodrome_spinmetal_survey.md` is the in-world Luna
+survey description. Finish deterministic loading first. Use the visual driver
+with `--objective-survey`, the Restoration selector, fast Luna, and reuse its
+thread ID with `--resume` across pauses. A Dead Ghost is a separate collectible,
+not a sword material. `input_examples/routes/steppes_shed_dead_ghost.json`
+revisits the first visually discovered Ghost prompt through the existing guarded
+mission-route runner; it deliberately does not collect it. A previously
+collected Ghost may fail the prompt check.
+
+Correlate recorded controller inputs and poses with activity and main traffic:
+
+```sh
+python3 tools/analyze_collection_trial.py RUN/traces/decrypted_bap.jsonl \
+  --drive-dir RUN/luna --drive-dir RUN/luna-resumed \
+  --output RUN/collection-analysis.json
+```
+
+The report includes every pose/visual observation, Square-input windows, C12
+incident envelopes, first C06 identifiers, and S05 sensor records. `--before`
+and `--after` adjust the time window (defaults 2 and 10 seconds). It preserves
+opaque event payloads and does not infer a collected item or a counter increase.
+Use screenshots and separate inventory/quest state evidence to establish those.
+See `progress_logs/2026-09-10-collection-survey.md` for the current experiment.

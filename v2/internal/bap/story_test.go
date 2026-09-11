@@ -11,6 +11,28 @@ import (
 
 const ghostSenseHex = "003afed1b401600d300000003800000000000000100000000b0100404380000000c040153a40000000400000001fc000004000000040000000000000004000000040000000000000000000000100"
 
+// A newly observed collectible, not the Restoration mission scan. This tests
+// the general incident envelope against a live input absent from our original
+// hardware fixtures. No semantics are assigned to the event-specific payload.
+func TestDeadGhostCollectionIncident(t *testing.T) {
+	b, err := hex.DecodeString("12f037889470b89d0c8800000003bcd7b212804000811c9dc5811c9dc5811c9dc5200000000ef35ec80c0003c4dda8b71ca135d50defc3fa1b7b7242edf8383d963ad883d0c1c8260bee30000000e0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	x, err := DecodeStoryIncident(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(x.Events) != 2 || x.Events[0] != 1504 || x.Events[1] != 1777 || len(x.Arguments) != 0 || len(x.Payload) != 74 {
+		t.Fatalf("unexpected collectible incident: %+v", x)
+	}
+	for n := 0; n < len(b); n++ {
+		if _, err := DecodeStoryIncident(b[:n]); err == nil {
+			t.Fatalf("accepted collectible incident truncation %d", n)
+		}
+	}
+}
+
 func TestStoryCaptureDecoders(t *testing.T) {
 	b, _ := hex.DecodeString(ghostSenseHex)
 	x, err := DecodeStorySense(b)

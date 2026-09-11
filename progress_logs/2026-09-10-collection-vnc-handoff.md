@@ -55,3 +55,23 @@ processes: remote emulator PID 115453, local server PID 93635. Remote pad
 state cleared and game window focused for VNC input. Local handoff screenshot
 and pose are under run D. Server, emulator and VNC are deliberately running
 for the user; no automated game driver is controlling the character.
+
+## Second requested reset after emulator crash
+
+The user reported RPCS3 crashing during run D. Inspection found the game process
+paused and a child fatal-error dialog. The log identifies **Emu State Load
+Thread** and `compressed_zstd_serialization_file_handler::handle_file_op()` at
+`serialization_ext.cpp:942`, with `Verification failed (object: 0x0)` and
+`errno=22`. It does not establish what initiated the state load or a server
+cause. Saved full local crash tails and screenshot under run D before stopping
+owned game PID 115453, its error-dialog child 116593, and server PID 93635.
+No save-state restore was attempted by the agent.
+
+Started run E (`.d1/runlogs/collection-handoff-e/`) from a SQLite backup of D,
+using normal baseline game boot and the same custom emulator and VNC display.
+Compact fatal-error provenance is tracked at
+`captures/rpcs3/analysis/20260910-collection/manual-state-load-crash.txt`.
+Run E reached the original Steppes spawn with camera mode 4 and fresh activity
+traffic. The game view was checked, remote-pad input cleared and the window
+focused. Active owned processes for the user's continued VNC session: emulator
+PID 116677, server PID 94019. No automated movement controller remains active.

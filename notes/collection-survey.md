@@ -116,3 +116,21 @@ payloads, first C06 identifiers and S05 record payloads without inventing pickup
 semantics. Generated main requests/completions (`0a/0b`) are retained too.
 Full command shapes and run history are in
 `progress_logs/2026-09-10-collection-survey.md`.
+
+
+## Manual exploration follow-up
+
+The user supplied a Spinmetal image and confirmed it is sparse. Its appearance
+is an upright branching metallic plant with curled silver leaves, not ordinary
+thin grass. The survey route now reflects that reference. Earlier negative
+searches do not establish that resource nodes fail to spawn.
+
+The user then drove through VNC, independently confirmed enemies, reported a
+death, and accidentally crossed a load boundary. At reset request the client
+showed **LOADING** while PINE and activity traffic remained live. Compact
+traffic and the final pose are in
+`captures/rpcs3/analysis/20260910-collection/manual-exploration-incidents.json`.
+New multi-ID incident groups decoded successfully, including
+`[606,1484,1662,2184]`; exact death timing, cause and event meanings are unknown.
+The full session was preserved before the requested restart. Connection and
+reproduction details: `progress_logs/2026-09-10-collection-vnc-handoff.md`.

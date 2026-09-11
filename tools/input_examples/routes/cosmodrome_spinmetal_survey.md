@@ -6,9 +6,12 @@ mission diamond and do not deploy Ghost at the crashed ship.
 
 Find and harvest Spinmetal. Ordinary loot chests and Dead Ghosts are useful
 secondary collection controls, but neither counts toward this sword material
-quest. Revive Dead Ghost is a collectible; Deploy Ghost is a mission interaction. Spinmetal looks like a
-small clump of bright silver metallic grass, often sparkling beside rocks,
-walls, stairs or in small rooms/caves. Look for an explicit harvest/collect or
+quest. Revive Dead Ghost is a collectible; Deploy Ghost is a mission interaction.
+Spinmetal looks like a branching metallic plant: upright stems with curled,
+crumpled silver leaves and irregular forked branches. It is taller and chunkier
+than ordinary grass. Check beside rocks, walls, barrels, stairs and inside
+small rooms/caves. It is sparse, so an empty cave or short search is not enough
+to conclude it is unavailable. Look for an explicit harvest/collect or
 open-chest prompt. Do not label ordinary grass, reflections or a mission beacon
 as a resource without inspecting it closely.
 
@@ -43,3 +46,9 @@ visible enemies too, but avoid fighting. Never say a quest progressed unless
 its displayed count actually changes. The supervisor has verified A Sword Reforged, Essential Elements (Arc):
 Materials Gathered 0/10 and Arc Ability Kills 0%. These counters must not be
 claimed to advance without seeing them change.
+
+Appearance reference supplied by the user: [Spinmetal photograph](https://static.wikia.nocookie.net/destinypedia/images/e/e9/Spinmetal.png/revision/latest/scale-to-width-down/1000?cb=20140622232106).
+For the visual driver, download this image into the run directory and attach
+it through a local Markdown image in the run-specific route copy. The CDN may
+return WebP despite the URL extension; convert it to PNG or JPEG first, as
+required by the visual driver.

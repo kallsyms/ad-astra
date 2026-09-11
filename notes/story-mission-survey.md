@@ -15,8 +15,11 @@ next-objective OCR. Both activity sockets shared one instance and stayed open.
 The first opening survey saw no enemies, but a later collection survey
 visually found humanoid enemies in the Steppes industrial yard. See
 `captures/rpcs3/analysis/20260910-collection/steppes-yard-enemies.png`.
-Red radar sectors alone are not proof of instantiated enemies.
-Combat, darkness-zone progression and mission completion/rewards remain
+The user independently confirmed enemies during subsequent VNC exploration
+and reported dying, then becoming stuck at a load boundary. The death cause
+and individual incident meanings are not established; see the manual trial in
+`notes/collection-survey.md`. Red radar sectors alone are not proof of enemies.
+Combat details, darkness-zone progression and mission completion/rewards remain
 unverified. Retail scan/dialogue timing is not implemented: the first script
 activates the next objective immediately after validated interaction evidence.
 

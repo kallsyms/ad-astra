@@ -104,3 +104,12 @@ python3 tools/ps3_self_patch_in_place.py --help
 Do not wildcard-hijack all `*.signon.*` DNS during physical capture; leave
 `stun*.signon.*` upstream unless deliberately testing NAT behavior. See
 `notes/network-observations.md`.
+
+For the capture CA patch plus local P2P session-key logging, use
+`ps3_capture_patch_elf.py --ca-cert ... --p2p-keylog`. Build, retrieval,
+record format, current addresses, and validation limits are in
+[PS3 P2P key logging](ps3-p2p-keylog.md). The September 11 combined patch
+has exact-image synthetic instruction execution and SELF round-trip
+validation. Two HDD0-path builds survived live peer sessions but could not
+create the log; the corrected HDD1-syscache build is installed and awaits a
+post-relaunch peer session.

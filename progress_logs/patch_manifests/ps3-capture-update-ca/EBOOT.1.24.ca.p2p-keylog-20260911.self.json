@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-09-12T02:24:40.806055+00:00",
+  "purpose": "Original-container PS3 SELF wrapper for capture CA and local P2P key logging",
+  "elf_patch_manifest": "progress_logs/patch_manifests/ps3-capture-update-ca/EBOOT.1.24.ca.p2p-keylog-20260911.patches.json",
+  "original_self": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.BIN",
+  "original_self_sha256": "c8f88c3b74ab633256aea19d4736fcaf02a54a767f8474d1c0f000944834c894",
+  "output_self": ".d1/ps3-capture-update/p2p-keylog-20260911/EBOOT.BIN",
+  "output_self_sha256": "dd2eb9fca3b6f96325fb59211634d04c813db9ccf0dfc29f3d6576c864b1cb73",
+  "output_elf": ".d1/ps3-capture-update/p2p-keylog-20260911/EBOOT.elf",
+  "output_elf_sha256": "af848f4def1dc86bfc5fbe5f88643674c3d91e79e6bbc0872965d4a67167ad66",
+  "elf_size": 26181096,
+  "self_size": 26183840,
+  "changed_metadata_sections": [
+    0
+  ],
+  "roundtrip_decrypted_elf_sha256": "af848f4def1dc86bfc5fbe5f88643674c3d91e79e6bbc0872965d4a67167ad66",
+  "roundtrip_byte_identical": true,
+  "hardware_validation": "pending; neither ELF nor SELF deployed",
+  "synthetic_ppc_tests": [
+    "success record, return and register preservation",
+    "open error return and preservation",
+    "write error closes FD, returns and preserves state"
+  ]
+}

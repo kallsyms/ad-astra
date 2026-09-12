@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-09-12T03:34:32Z",
+  "purpose": "Capture CA plus P2P disk logger using Destiny's writable HDD1 syscache",
+  "elf_patch_manifest": "progress_logs/patch_manifests/ps3-capture-update-ca/EBOOT.1.24.ca.p2p-keylog-hdd1-20260911.patches.json",
+  "original_self": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.BIN",
+  "original_self_sha256": "c8f88c3b74ab633256aea19d4736fcaf02a54a767f8474d1c0f000944834c894",
+  "output_self": ".d1/ps3-capture-update/p2p-keylog-hdd1-20260911/EBOOT.BIN",
+  "output_self_sha256": "2c3630daccb3719538f118b64f31511a6967eb4060d6a294d4d17ed78e80832a",
+  "output_elf": ".d1/ps3-capture-update/p2p-keylog-hdd1-20260911/EBOOT.elf",
+  "output_elf_sha256": "7a3beaf142aacdb38de6e8609f41e20095defa450bb4b72a323df4cd92e867d6",
+  "roundtrip_byte_identical": true,
+  "changed_metadata_sections": [
+    0
+  ],
+  "difference_from_previous_elf": "Only the embedded log path and its zero padding changed; instructions and TLS CA are identical",
+  "console_log_path": "/dev_hdd1/d1-p2p-keys.bin",
+  "hardware_key_logging": "pending"
+}

@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-09-12T02:20:46.815569+00:00",
+  "purpose": "ps3-capture-tls-and-p2p-keylog",
+  "source": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.elf",
+  "output": ".d1/ps3-capture-update/p2p-keylog-20260911/EBOOT.elf",
+  "source_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "output_sha256": "af848f4def1dc86bfc5fbe5f88643674c3d91e79e6bbc0872965d4a67167ad66",
+  "patches": [
+    {
+      "name": "P2P security-ID scratch slot",
+      "va": "0xb554b8",
+      "file_offset": "0xb454b8",
+      "summary": "log successful local bdDTLS session derivation to /dev_hdd0/d1-p2p-keys.bin",
+      "status": "applied",
+      "old_sha256": "2baaed212bebc4ebeeb19752c47ff7c4420adf7806f577722b487a08b605ee13",
+      "new_sha256": "36fc663044661e060f837f2dc08300d7293d382c9cbb52f2308d394dfb95b72e"
+    },
+    {
+      "name": "P2P successful derivation hook",
+      "va": "0xb55a40",
+      "file_offset": "0xb45a40",
+      "summary": "log successful local bdDTLS session derivation to /dev_hdd0/d1-p2p-keys.bin",
+      "status": "applied",
+      "old_sha256": "0384dc0c4c27ac4f2fb4f942cb2c182675d67c61b385d0334023a774474fb507",
+      "new_sha256": "904a11343e05a8a85c88b2bc3b41737c565dc418653846c1860e0ab9d93e3973"
+    },
+    {
+      "name": "P2P local file logger",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "summary": "log successful local bdDTLS session derivation to /dev_hdd0/d1-p2p-keys.bin",
+      "status": "applied",
+      "old_sha256": "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8",
+      "new_sha256": "6b02c8cfb913693fbe50c9b7a567c24c06620fe00d9ffb941b0e8547d6a74c5e"
+    },
+    {
+      "name": "TLS CA bundle",
+      "va": "0x12d3740",
+      "file_offset": "0x12c3740",
+      "summary": "replace embedded HTTPS trust root with .d1/ps3-capture-ca/ca.pem",
+      "status": "applied",
+      "old_sha256": "8afcb13a82b804a7890eaae6429d77bc41b6f540424e3f4222b277ab3b742d1c",
+      "new_sha256": "a450f008e6e0745252e780b6de91dbf72df637f79ec9ac089f14637ebbabb45c"
+    }
+  ]
+}

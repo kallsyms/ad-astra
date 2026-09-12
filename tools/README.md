@@ -3739,3 +3739,21 @@ and `--after` adjust the time window (defaults 2 and 10 seconds). It preserves
 opaque event payloads and does not infer a collected item or a counter increase.
 Use screenshots and separate inventory/quest state evidence to establish those.
 See `progress_logs/2026-09-10-collection-survey.md` for the current experiment.
+
+## PS3 capture P2P key log
+
+`ps3_capture_patch_elf.py --ca-cert .d1/ps3-capture-ca/ca.pem --p2p-keylog`
+combines the existing capture CA patch with local bdDTLS key logging on the
+verified updated ELF. Supply explicit `--source`, `--output`, and a durable
+`--manifest` path. The default console log is `/dev_hdd1/d1-p2p-keys.bin`;
+it appends one record per successful derivation. `ps3_p2p_keylog.py LOG.bin
+--output LOG.json` decodes retrieved records without printing keys to stdout.
+Keep key logs in ignored local state. HDD1 is Destiny's mounted writable
+syscache; the earlier HDD0 and HDD0/tmp variants failed on hardware because
+those root-owned locations are unavailable to the retail title process. See
+`notes/ps3-p2p-keylog.md` for the build, SELF wrapping, retrieval, format, and
+pending hardware validation.
+
+`GhidraTestP2PKeylog.java` executes generated logger instructions headlessly
+against synthetic keys and mocked filesystem calls. Python reader/guard tests
+run with `python3 -m unittest discover -s tools/tests -p test_ps3_p2p_keylog.py`.

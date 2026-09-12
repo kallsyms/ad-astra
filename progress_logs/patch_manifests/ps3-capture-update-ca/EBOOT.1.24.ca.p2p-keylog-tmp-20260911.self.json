@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-09-12T03:12:48.135296+00:00",
+  "purpose": "Capture CA plus P2P disk logger, tmp-directory permissions comparison",
+  "elf_patch_manifest": "progress_logs/patch_manifests/ps3-capture-update-ca/EBOOT.1.24.ca.p2p-keylog-tmp-20260911.patches.json",
+  "original_self": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.BIN",
+  "original_self_sha256": "c8f88c3b74ab633256aea19d4736fcaf02a54a767f8474d1c0f000944834c894",
+  "output_self": ".d1/ps3-capture-update/p2p-keylog-tmp-20260911/EBOOT.BIN",
+  "output_self_sha256": "31484bdcc097aac8734d51d6bbe6d84dd4cea68b9e05a8696aa27c70d05afb72",
+  "output_elf": ".d1/ps3-capture-update/p2p-keylog-tmp-20260911/EBOOT.elf",
+  "output_elf_sha256": "9f5550d3a58b000f14474744e833d800c1aecd7ab821768373b963278129293e",
+  "roundtrip_byte_identical": true,
+  "changed_metadata_sections": [
+    0
+  ],
+  "difference_from_previous_elf": "Only the embedded log path changed; instructions and TLS CA are identical",
+  "console_log_path": "/dev_hdd0/tmp/d1-p2p-keys.bin",
+  "hardware_key_logging": "pending"
+}

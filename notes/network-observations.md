@@ -279,6 +279,14 @@ and `SuffixForHMACKey`. Retail P2P captures therefore cannot be decrypted
 post-fact from HTTPS/BAP logs alone; we need a patched client/shared-key log or
 a local server whose ECC private key we control.
 
+Address correction for the verified updated ELF: the corresponding derivation
+routine is `0x00b55430`; `0x00a68c9c` in older notes belongs to a different
+layout. The optional [local disk logger](ps3-p2p-keylog.md) records successful
+sessions' actual cipher/HMAC keys alongside their security IDs. It has passed
+exact-image synthetic execution and SELF round-trip checks. Live handshakes
+showed that its first HDD0 paths were not title-writable; the corrected
+HDD1-syscache build is installed and awaits a post-relaunch peer session.
+
 Static recovery of the world-controller join-goal codec confirms the decoded
 BAP `0x2b` endpoint/security record's native shape: `BdSecurityId8`, a 36-byte
 Demonware peer address, then `BdSecurityKey16`. The final 16 bytes of the

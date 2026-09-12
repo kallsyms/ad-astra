@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Minimal Destiny PS3 EBOOT ELF TLS patcher for capture runs.
+"""Minimal Destiny PS3 EBOOT ELF patcher for capture runs.
 
 This intentionally avoids the RPCS3/local-private-server patch profile in
-tools/patch_eboot.py.  It only touches HTTPS trust so a physical PS3 can talk
-through a capture MITM while preserving normal network behavior.
+tools/patch_eboot.py. It changes HTTPS trust and optionally logs locally
+negotiated P2P keys to disk, preserving normal network behavior.
 """
 
 from __future__ import annotations
@@ -16,6 +16,8 @@ import json
 import pathlib
 import shutil
 import textwrap
+
+from ps3_p2p_keylog import DEFAULT_LOG_PATH
 
 
 FIRST_LOAD_VADDR = 0x10000
@@ -243,12 +245,18 @@ def patch_elf(args: argparse.Namespace) -> int:
     output = args.output.expanduser()
     if not source.exists():
         raise FileNotFoundError(source)
-    if not args.ca_cert and not args.disable_validation:
-        raise SystemExit("choose --ca-cert, --disable-validation, or both")
+    if not args.ca_cert and not args.disable_validation and not args.p2p_keylog:
+        raise SystemExit("choose --ca-cert, --disable-validation, or --p2p-keylog")
 
     data = bytearray(source.read_bytes())
     original_hash = sha256(data)
     results: list[PatchResult] = []
+
+    if args.p2p_keylog:
+        from ps3_p2p_keylog import patches
+        for name, va, old, new in patches(bytes(data), args.p2p_keylog_path):
+            results.append(apply_bytes_patch(data, name=name, va=va, old=old, new=new,
+                summary=f"log successful local bdDTLS session derivation to {args.p2p_keylog_path}"))
 
     if args.ca_cert:
         results.append(replace_ca_bundle(data, args.ca_cert.expanduser()))
@@ -269,7 +277,7 @@ def patch_elf(args: argparse.Namespace) -> int:
     final_hash = sha256(data)
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "purpose": "ps3-capture-tls-only",
+        "purpose": "ps3-capture-tls-and-p2p-keylog" if args.p2p_keylog else "ps3-capture-tls-only",
         "source": str(source),
         "output": str(output),
         "source_sha256": original_hash,
@@ -282,7 +290,7 @@ def patch_elf(args: argparse.Namespace) -> int:
     if changed:
         print(f"wrote patched ELF: {output}")
     else:
-        print(f"{output} already contained the requested TLS patch(es)")
+        print(f"{output} already contained the requested capture patch(es)")
     print(f"wrote patch manifest: {manifest_path}")
     print(f"output sha256: {final_hash}")
     return 0
@@ -316,6 +324,10 @@ def main() -> int:
         help="patch the TLS verification callback to accept any certificate",
     )
     parser.add_argument("--manifest", type=pathlib.Path, help="optional JSON manifest path")
+    parser.add_argument("--p2p-keylog", action="store_true",
+                        help="log locally negotiated bdDTLS session keys on disk (verified 1.24 ELF only)")
+    parser.add_argument("--p2p-keylog-path", default=DEFAULT_LOG_PATH,
+                        help="PS3 append-only log file path; parent must exist")
     parser.add_argument("--dry-run", action="store_true")
     return patch_elf(parser.parse_args())
 

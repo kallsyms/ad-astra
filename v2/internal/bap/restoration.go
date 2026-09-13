@@ -121,7 +121,7 @@ func (s *Session) bindRestorationProfile() error {
 			}
 		}
 	}
-	if selected && socket > 2 {
+	if selected && socket > 2 && ((socket != 3 && socket != 4) || a == nil) {
 		return fmt.Errorf("Restoration mission-host bootstrap not implemented")
 	}
 	s.mu.Lock()
@@ -266,6 +266,18 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		s.noteSelectedAccountClientPeerRecord(plain.Payload)
 	}
+	if handled, err := s.handleLunarTransition(ctx, req); handled || err != nil {
+		return err
+	}
+	if handled, err := s.handleShoreHandoff(ctx, req, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
+	if handled, err := s.handleShorePhase(ctx, plain, req, ordinal); handled || err != nil {
+		return err
+	}
+	if handled, err := s.handleMothyardsHandoff(ctx, req, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 	name := restorationFixtureForRequest(req, ordinal)
 	if s.restorationSocket == 2 {
 		name = ""
@@ -302,19 +314,47 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 			}
 		}
 	}
+	if preparation := s.mothyardsPreparation(req); preparation != "" {
+		name = preparation
+	} else if continuation := s.mothyardsContinuation(req, ordinal); continuation != "" {
+		name = continuation
+	}
+	if s.darkWithinActive() && darkWithinAdmissionPeer(req) {
+		if s.restorationSocket == 1 {
+			name = "dark-within-admission-peer"
+		}
+		if s.restorationSocket == 2 {
+			name = "dark-within-secondary-admission-peer"
+		}
+	}
 	if name == "" {
+		// Active simulation replaces the client's idle keepalive requests with
+		// C06 sense deltas. A silent server then times out even though the
+		// client is sending continuously. Keep the admitted stream alive without
+		// assigning semantics to unknown sensed fields or replaying actor motion.
+		if req.Kind == SAKind06 && a != nil {
+			if response, ok := a.senseStatus(s, req, time.Now()); ok {
+				return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response})
+			}
+		}
 		// Unknown story input must not enter Tower's late-auth/sensor fallback.
 		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "restoration_unhandled_or_silent", nil, nil)
 		return nil
 	}
-	fixture, ok, err := LoadSelectedAccountBurstFixture(name)
+	return s.sendRestorationSelectedPhase(ctx, plain, req, ordinal, name)
+}
+
+// Caller holds the activity lock. Shared public-host phases preserve the launch descriptor.
+func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int, name string) error {
+	a := s.missionInstance()
+	fixture, ok, err := LoadSelectedAccountBurstFixture(s.storyFixtureName(name))
 	if err != nil {
 		return err
 	}
 	if !ok {
 		return fmt.Errorf("Restoration fixture %q unavailable", name)
 	}
-	if name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
+	if !mothyardsFlexibleRequest(name, req) && name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
 		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "restoration_request_shape_mismatch", []string{name}, nil)
 		return nil
 	}
@@ -325,6 +365,14 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	s.mu.Lock()
 	prerequisite := "restoration-setup"
 	switch name {
+	case "dark-within-admission-peer":
+		prerequisite = "restoration-authority-4"
+	case "dark-within-secondary-admission-peer":
+		prerequisite = "restoration-secondary-setup"
+	case "mothyards-primary-prepare":
+		prerequisite = s.mothyardsBootstrapPrerequisite(1)
+	case "mothyards-secondary-prepare":
+		prerequisite = s.mothyardsBootstrapPrerequisite(2)
 	case "restoration-setup":
 		prerequisite = ""
 	case "restoration-heartbeat-2":
@@ -348,7 +396,7 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	case "restoration-steppes-authority-2":
 		prerequisite = "restoration-steppes-authority-1"
 	case "restoration-opening-objective":
-		prerequisite = "restoration-steppes-authority-2"
+		prerequisite = s.mothyardsBootstrapPrerequisite(1)
 	case "restoration-secondary-player-ready":
 		prerequisite = "restoration-secondary-sense-ready"
 	case "restoration-secondary-steppes-1":
@@ -361,6 +409,14 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 		prerequisite = "restoration-secondary-setup"
 	case "restoration-secondary-member-3", "restoration-secondary-authority-18", "restoration-secondary-sense-ready":
 		prerequisite = "restoration-secondary-init"
+	}
+	if required, ok := mothyardsPrerequisites[name]; ok {
+		prerequisite = required
+	}
+	// Dark Within's revision 7 acknowledges the peer publication, and may
+	// arrive before the separate state-4 authority report on a live client.
+	if a != nil && a.kind == "dark-within" && name == "restoration-member-7" {
+		prerequisite = "dark-within-admission-peer"
 	}
 	if prerequisite != "" && !s.restorationSent[prerequisite] {
 		s.mu.Unlock()
@@ -380,6 +436,10 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 		s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, plain.Payload)
 	}
 	responses := s.rewriteSelectedAccountResponsesWithSetup(fixture.ResponsesForLiveRequest(plain.Payload))
+	responses, err = s.rewriteMothyardsPreparation(name, responses)
+	if err != nil {
+		return err
+	}
 	responses = s.rewriteRestorationSharedState(responses)
 	s.mu.Lock()
 	for i := range responses {
@@ -401,6 +461,17 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	}
 	s.mu.Unlock()
 	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "fixture_burst", []string{name}, responses)
+	if name == "mothyards-primary-prepare" && len(responses) == 3 {
+		// Retail publishes peer membership first, then the account/world
+		// wave 298 ms later (45252 -> 45262). Keep that commit boundary.
+		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[:1]); err != nil {
+			return err
+		}
+		if err := waitContext(ctx, 298*time.Millisecond); err != nil {
+			return err
+		}
+		return s.sendSelectedAccountResponsesAndWait(ctx, responses[1:])
+	}
 	if name != "restoration-heartbeat-2" {
 		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
 			return err

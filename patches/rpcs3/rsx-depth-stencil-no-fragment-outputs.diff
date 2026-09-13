@@ -1,0 +1,89 @@
+--- a/rpcs3/Emu/RSX/RSXThread.cpp
++++ b/rpcs3/Emu/RSX/RSXThread.cpp
+@@ -1998,6 +1998,33 @@
+ 
+ 	void thread::prefetch_fragment_program()
+ 	{
++		// Without exports or fragment-dependent rejection, the shader has no
++		// observable effect. In particular, depth/stencil passes may bind no
++		// valid fragment program. Preserve their fixed-function side effects.
++		bool disabled = !(m_ctx->register_state->shader_control() &
++			(CELL_GCM_SHADER_CONTROL_DEPTH_EXPORT | RSX_SHADER_CONTROL_USES_KIL)) &&
++			!m_ctx->register_state->alpha_test_enabled() &&
++			!m_ctx->register_state->msaa_alpha_to_coverage_enabled();
++		const auto targets = rsx::utility::get_rtt_indexes(m_ctx->register_state->surface_color_target());
++		for (uint i = 0; disabled && i < targets.size(); ++i)
++		{
++			disabled = !m_ctx->register_state->color_write_enabled(i);
++		}
++		for (const auto& texture : method_registers.fragment_textures)
++		{
++			if (texture.enabled() && texture.alpha_kill_enabled())
++			{
++				disabled = false;
++				break;
++			}
++		}
++		if (disabled != m_fragment_program_disabled)
++		{
++			m_fragment_program_disabled = disabled;
++			m_graphics_state |= rsx::pipeline_state::fragment_program_ucode_dirty |
++				rsx::pipeline_state::fragment_program_state_dirty;
++		}
++
+ 		if (!m_graphics_state.test(rsx::pipeline_state::fragment_program_ucode_dirty))
+ 		{
+ 			return;
+@@ -2011,15 +2038,33 @@
+ 		const auto [program_offset, program_location] = method_registers.shader_program_address();
+ 		const auto prev_textures_reference_mask = current_fp_metadata.referenced_textures_mask;
+ 
+-		auto data_ptr = vm::base(rsx::get_address(program_offset, program_location));
+-		current_fp_metadata = program_hash_util::fragment_program_utils::analyse_fragment_program(data_ptr);
+-
+-		current_fragment_program.data = (static_cast<u8*>(data_ptr) + current_fp_metadata.program_start_offset);
+-		current_fragment_program.offset = program_offset + current_fp_metadata.program_start_offset;
+-		current_fragment_program.ucode_length = current_fp_metadata.program_ucode_length;
+-		current_fragment_program.total_length = current_fp_metadata.program_ucode_length + current_fp_metadata.program_start_offset;
+-		current_fragment_program.texture_state.import(current_fp_texture_state, current_fp_metadata.referenced_textures_mask);
+-		current_fragment_program.valid = true;
++		const u32 program_address = rsx::get_address(program_offset, program_location);
++		if (m_fragment_program_disabled)
++		{
++			alignas(16) static std::array<u32, 4> no_output_program = { 0x00000100, 0, 0, 0 };
++			current_fp_metadata = {};
++			current_fp_metadata.program_ucode_length = 16;
++			current_fp_metadata.is_nop_shader = true;
++
++			current_fragment_program.data = no_output_program.data();
++			current_fragment_program.offset = 0;
++			current_fragment_program.ucode_length = 16;
++			current_fragment_program.total_length = 16;
++			current_fragment_program.texture_state.import(current_fp_texture_state, 0);
++			current_fragment_program.valid = true;
++		}
++		else
++		{
++			auto data_ptr = vm::base(program_address);
++			current_fp_metadata = program_hash_util::fragment_program_utils::analyse_fragment_program(data_ptr);
++
++			current_fragment_program.data = (static_cast<u8*>(data_ptr) + current_fp_metadata.program_start_offset);
++			current_fragment_program.offset = program_offset + current_fp_metadata.program_start_offset;
++			current_fragment_program.ucode_length = current_fp_metadata.program_ucode_length;
++			current_fragment_program.total_length = current_fp_metadata.program_ucode_length + current_fp_metadata.program_start_offset;
++			current_fragment_program.texture_state.import(current_fp_texture_state, current_fp_metadata.referenced_textures_mask);
++			current_fragment_program.valid = true;
++		}
+ 
+ 		if (!m_graphics_state.test(rsx::pipeline_state::fragment_program_state_dirty))
+ 		{
+--- a/rpcs3/Emu/RSX/RSXThread.h
++++ b/rpcs3/Emu/RSX/RSXThread.h
+@@ -266,6 +266,7 @@
+ 
+ 		RSXVertexProgram current_vertex_program = {};
+ 		RSXFragmentProgram current_fragment_program = {};
++		bool m_fragment_program_disabled = false;
+ 
+ 		vertex_program_texture_state current_vp_texture_state = {};
+ 		fragment_program_texture_state current_fp_texture_state = {};

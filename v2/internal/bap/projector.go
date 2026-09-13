@@ -764,7 +764,11 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 		if projectionErr != nil {
 			return nil, projectionErr
 		}
-		return applyCharacterUnlockFlagOverrides(payload, unlockFlagOverrides)
+		payload, err := applyCharacterUnlockFlagOverrides(payload, unlockFlagOverrides)
+		if err != nil {
+			return nil, err
+		}
+		return ProjectPersistedQuestProgress(ctx, store, characterID, payload)
 	}
 	items, err := store.ItemsForCharacter(ctx, characterID)
 	if err != nil {
@@ -820,6 +824,9 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 
 func characterInventoryFixtureName(ctx context.Context, store *db.Store, characterID string) string {
 	progression := characterProgressionMap(ctx, store, characterID)
+	if progression["guardian_intro"] == true {
+		return "guardian-inventory"
+	}
 	if normalizeProjectedDestination(progression["last_destination"]) == "venus" ||
 		normalizeProjectedDestination(progression["orbit_background"]) == "venus" {
 		return ResourceFixtureVenusMissionInventory
@@ -3064,6 +3071,24 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 	fixtureKinds := make(map[uint64]uint16)
 	var itemTemplate []byte
 	var weaponItemTemplate []byte
+	weaponTemplates := make(map[string][]byte)
+	weaponKeys := make(map[uint64]string)
+	for _, child := range parent.Children {
+		if child.Token != selectedCharacterSummaryChildToken {
+			continue
+		}
+		keys, present, err := selectedEquipmentPrefix(child.Body)
+		if err != nil {
+			return nil, fmt.Errorf("weapon template equipment: %w", err)
+		}
+		if present {
+			for bucket, slot := range map[string]int{"primary": 6, "special": 7, "heavy": 8} {
+				if keys[slot] != 0 {
+					weaponKeys[keys[slot]] = bucket
+				}
+			}
+		}
+	}
 	existing := make(map[uint64]bool)
 	for i := range parent.Children {
 		child := &parent.Children[i]
@@ -3072,6 +3097,9 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		}
 		if len(child.Body) >= itemRowBodyLen && itemTemplate == nil {
 			itemTemplate = append([]byte(nil), child.Body...)
+		}
+		if bucket, ok := weaponKeys[child.Key]; ok && len(child.Body) >= itemRowBodyLen {
+			weaponTemplates[bucket] = append([]byte(nil), child.Body...)
 		}
 		if len(child.Body) >= itemRowBodyLen && child.Key == 0x60000019d4579372 {
 			// The first runtime row in the selected-character fixture is an
@@ -3087,6 +3115,28 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			existing[child.Key] = true
 		}
 	}
+	if fixture.Name == "guardian-inventory" && weaponItemTemplate == nil {
+		if _, needed := itemsByKey[0x60000019d4579372]; needed {
+			grant, ok, err := LoadNamedResourceFixture("guardian-grant-p4")
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				return nil, fmt.Errorf("intro weapon serializer unavailable")
+			}
+			for _, p := range grant.List.Parents {
+				for _, child := range p.Children {
+					if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4579372 {
+						weaponItemTemplate = append([]byte(nil), child.Body...)
+					}
+				}
+			}
+			if weaponItemTemplate == nil {
+				return nil, fmt.Errorf("intro weapon row missing")
+			}
+		}
+	}
+
 	if itemTemplate == nil {
 		itemTemplate = projectRuntimeItemRow(0, 0)
 	}
@@ -3113,7 +3163,9 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 			continue
 		}
 		template := itemTemplate
-		if isWeaponDBItem(item) && weaponItemTemplate != nil {
+		if weapon := weaponTemplates[strings.ToLower(item.Bucket)]; len(weapon) != 0 {
+			template = weapon
+		} else if isWeaponDBItem(item) && weaponItemTemplate != nil {
 			template = weaponItemTemplate
 		}
 		body := append([]byte(nil), template...)
@@ -3128,6 +3180,9 @@ func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.It
 		return nil, err
 	} else if ok {
 		parent.Children = append(parent.Children, child)
+	}
+	if err := projectEquippedWeapons(parent, items); err != nil {
+		return nil, err
 	}
 	return list.MarshalPayload()
 }
@@ -3281,6 +3336,10 @@ func rewriteRuntimeItemRow(body []byte, runtimeKey uint64, rawKind uint16) {
 
 func rewriteRuntimeItemRowForDBItem(body []byte, runtimeKey uint64, item db.Item) {
 	rawKind := uint16(item.RawBAPKind)
+	if bounty, ok := buildBountyRuntimeRow(runtimeKey, rawKind); ok && len(body) == len(bounty) {
+		copy(body, bounty)
+		return
+	}
 	rewriteRuntimeItemRow(body, runtimeKey, rawKind)
 	if !isQuestDBItem(item) || len(body) < questRuntimeTailSelectorOffset+2 {
 		return

@@ -271,16 +271,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if bootstrap.ID != MsgResourceList || bootstrap.Context != 1 {
 		t.Fatalf("bootstrap resource = id %#x ctx %d", bootstrap.ID, bootstrap.Context)
 	}
-	bootstrapFixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !ok {
-		t.Fatal("bootstrap resource fixture not loaded")
-	}
-	if !bytes.Equal(bootstrap.Payload, bootstrapFixture.Payload) {
-		t.Fatalf("bootstrap resource payload did not use capture fixture")
-	}
+	assertAccountSnapshotRoster(t, bootstrap.Payload, []uint64{0x200000000ef35ec8})
 
 	identityReq, err := hex.DecodeString("000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000")
 	if err != nil {
@@ -1147,7 +1138,7 @@ func TestGeneratedCreateCharacterLiveTitanPayloadPersistsTitan(t *testing.T) {
 	}
 }
 
-func TestGeneratedEmptyRosterUsesCreateFixtureWithoutPersistingCharacter(t *testing.T) {
+func TestGeneratedEmptyRosterUsesDatabaseWithoutPersistingCharacter(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
 	if err != nil {
@@ -1172,19 +1163,10 @@ func TestGeneratedEmptyRosterUsesCreateFixtureWithoutPersistingCharacter(t *test
 	if len(batch.messages) != 1 {
 		t.Fatalf("empty roster response batch len = %d, want 1", len(batch.messages))
 	}
-	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !ok {
-		t.Fatal("empty roster fixture unavailable")
-	}
 	if batch.messages[0].msgID != MsgGeneratedResponse || batch.messages[0].context != 5 {
 		t.Fatalf("empty roster response metadata = id %#x ctx %d", batch.messages[0].msgID, batch.messages[0].context)
 	}
-	if !bytes.Equal(batch.messages[0].payload, fixture.Payload) {
-		t.Fatalf("empty roster response len=%d want len=%d", len(batch.messages[0].payload), len(fixture.Payload))
-	}
+	assertRosterKeys(t, batch.messages[0].payload, nil)
 	characters, err := store.ListCharacters(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -1194,7 +1176,7 @@ func TestGeneratedEmptyRosterUsesCreateFixtureWithoutPersistingCharacter(t *test
 	}
 }
 
-func TestGeneratedRosterForPersistedCreateUsesCreateFixture(t *testing.T) {
+func TestGeneratedRosterForPersistedCreateUsesDatabase(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
 	if err != nil {
@@ -1232,19 +1214,10 @@ func TestGeneratedRosterForPersistedCreateUsesCreateFixture(t *testing.T) {
 	if len(batch.messages) != 1 {
 		t.Fatalf("persisted create roster response batch len = %d, want 1", len(batch.messages))
 	}
-	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !ok {
-		t.Fatal("create roster fixture unavailable")
-	}
 	if batch.messages[0].msgID != MsgGeneratedResponse || batch.messages[0].context != 5 {
 		t.Fatalf("persisted create roster response metadata = id %#x ctx %d", batch.messages[0].msgID, batch.messages[0].context)
 	}
-	if !bytes.Equal(batch.messages[0].payload, fixture.Payload) {
-		t.Fatalf("persisted create roster response len=%d want len=%d", len(batch.messages[0].payload), len(fixture.Payload))
-	}
+	assertRosterKeys(t, batch.messages[0].payload, []uint64{mustHexKey(t, created.Character.RuntimeKeyHex)})
 }
 
 func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
@@ -1721,7 +1694,7 @@ func TestResourceFixtureMessagesUseDestinationProjectionMode(t *testing.T) {
 	}
 }
 
-func TestGeneratedCompletionUsesVenusRosterForVenusProjection(t *testing.T) {
+func TestGeneratedCompletionRosterIgnoresDestinationCapture(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -1743,16 +1716,7 @@ func TestGeneratedCompletionUsesVenusRosterForVenusProjection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, ok, err := LoadVenusMissionRosterGeneratedResponseFixture()
-	if err != nil || !ok {
-		t.Fatalf("load Venus roster fixture ok=%v err=%v", ok, err)
-	}
-	if message.msgID != MsgGeneratedResponse ||
-		message.context != 5 ||
-		!bytes.Equal(message.payload, want.Payload) {
-		t.Fatalf("Venus roster message id=%#x ctx=%d len=%d, want id=%#x ctx=5 len=%d",
-			message.msgID, message.context, len(message.payload), MsgGeneratedResponse, len(want.Payload))
-	}
+	assertRosterKeys(t, message.payload, []uint64{0x200000000ef35ec8})
 }
 
 func TestGeneratedCompletionProjectsSimpleFixtureStatusToLiveSequence(t *testing.T) {
@@ -2570,4 +2534,14 @@ func selectedAccountRequestPayload(kind uint32, body []byte) []byte {
 	copy(out[17:], body)
 	copy(out[17+len(body):], []byte{0xca, 0xfe, 0xba, 0xbe})
 	return out
+}
+
+func TestEmptyOutboundBatchDoesNotWaitForWriter(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	// A canceled context makes the old implementation return an error instead
+	// of leaving this regression test hung indefinitely. No writer is needed.
+	if err := (&Session{}).enqueueBatchAndWait(ctx, nil); err != nil {
+		t.Fatalf("empty batch waited for an acknowledgement: %v", err)
+	}
 }

@@ -1,0 +1,213 @@
+{
+  "platform": "a7950x RTX3060Ti, custom RPCS3 Vulkan, headless X11",
+  "base_commit": "8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd",
+  "baseline_binary_sha256": "4e8bd1020965cb16fbced0326bc745af007c7ed02e6309d8744b7ed965cca6cd",
+  "fixed_binary_sha256": "1414baa4cc8188fc6c9f226f0cc9d32f72045b41c8a2ab9c379e22ed98b7ba34",
+  "patch": "patches/rpcs3/rsx-preserve-render-target-read-timestamps.patch",
+  "patch_sha256": "b96f2b77cb28cb5cee2c5c606423eb1422da50233f0dcf2e98f162aa3e6507b6",
+  "settings": {
+    "Shader Mode": "Legacy Recompiler (single-threaded)",
+    "Read Color Buffers": true,
+    "Write Color Buffers": true,
+    "Strict Rendering Mode": false,
+    "Strict Texture Flushing": false
+  },
+  "route": "tools/input_examples/routes/dark_within_graphics_check.json",
+  "roi_pixels": {
+    "x": 20,
+    "y": 365,
+    "width": 650,
+    "height": 200
+  },
+  "bright_frame_threshold_YAVG": 100,
+  "control": {
+    "start": 88.49094033241272,
+    "frames": 1247,
+    "bright_frames": 44,
+    "events": [
+      [
+        91.9,
+        165.227
+      ],
+      [
+        92.333,
+        169.315
+      ],
+      [
+        92.6,
+        168.29
+      ],
+      [
+        94.667,
+        154.164
+      ],
+      [
+        94.8,
+        154.247
+      ],
+      [
+        97.133,
+        167.578
+      ],
+      [
+        97.667,
+        168.481
+      ],
+      [
+        98.033,
+        165.498
+      ],
+      [
+        98.467,
+        161.718
+      ],
+      [
+        98.5,
+        161.709
+      ],
+      [
+        98.733,
+        161.768
+      ],
+      [
+        100.0,
+        156.754
+      ],
+      [
+        100.033,
+        156.757
+      ],
+      [
+        101.633,
+        157.27
+      ],
+      [
+        103.567,
+        158.641
+      ],
+      [
+        103.6,
+        158.638
+      ],
+      [
+        103.933,
+        159.793
+      ],
+      [
+        104.633,
+        159.714
+      ],
+      [
+        105.667,
+        162.179
+      ],
+      [
+        106.4,
+        162.839
+      ],
+      [
+        107.767,
+        164.014
+      ],
+      [
+        109.167,
+        163.918
+      ],
+      [
+        109.5,
+        164.031
+      ],
+      [
+        110.033,
+        163.15
+      ],
+      [
+        110.267,
+        163.2
+      ],
+      [
+        113.0,
+        152.91
+      ],
+      [
+        114.933,
+        140.864
+      ],
+      [
+        116.8,
+        141.867
+      ],
+      [
+        117.6,
+        142.081
+      ],
+      [
+        117.633,
+        142.082
+      ],
+      [
+        120.9,
+        136.35
+      ],
+      [
+        121.3,
+        136.549
+      ],
+      [
+        121.533,
+        136.576
+      ],
+      [
+        122.767,
+        136.371
+      ],
+      [
+        124.367,
+        158.277
+      ],
+      [
+        126.333,
+        159.843
+      ],
+      [
+        126.667,
+        159.861
+      ],
+      [
+        127.333,
+        162.916
+      ],
+      [
+        127.367,
+        162.915
+      ],
+      [
+        128.0,
+        162.975
+      ],
+      [
+        128.033,
+        162.974
+      ],
+      [
+        128.233,
+        162.946
+      ],
+      [
+        128.267,
+        162.943
+      ],
+      [
+        129.067,
+        162.873
+      ]
+    ]
+  },
+  "fixed": {
+    "start": 86.6756637096405,
+    "frames": 1661,
+    "bright_frames": 0,
+    "max_luma": 30.6163
+  },
+  "scope": "Indoor ROI after checkpoint; supplements visual comparison, not a general image-quality oracle. No full mission completion claim."
+}

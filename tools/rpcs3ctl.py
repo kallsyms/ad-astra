@@ -72,6 +72,7 @@ D1_PAD_OP_CLEAR = 0xD1
 D1_PAD_OP_GET = 0xD2
 D1_PAD_OP_CAPS = 0xD3
 D1_SCREENSHOT_OP = 0xD4
+D1_RSX_CAPTURE_OP = 0xD7
 D1_PAD_ALL_PORTS = 0xFF
 D1_PAD_BUTTON_BITS = {
     "dpad_up": 0,
@@ -1653,6 +1654,12 @@ def cmd_cursor(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_rsx_capture(args: argparse.Namespace) -> int:
+    PineClient(args.ipc_port)._request(bytes([D1_RSX_CAPTURE_OP]))
+    print("RSX capture requested; check the RPCS3 config captures directory for the completed .rrc.gz file.")
+    return 0
+
+
 def cmd_screenshot(args: argparse.Namespace) -> int:
     if args.native:
         PineClient(args.ipc_port).d1_screenshot()
@@ -1661,6 +1668,45 @@ def cmd_screenshot(args: argparse.Namespace) -> int:
     out = screenshot(Path(args.path) if args.path else None, args.full_screen, args.pid)
     print(out)
     return 0
+
+
+def cmd_emulation_state(args: argparse.Namespace) -> int:
+    """Use the custom build's ordinary game-window Pause/Play shortcut."""
+    if sys.platform != "linux" or not os.environ.get("DISPLAY"):
+        raise RuntimeError("pause/resume currently requires the dedicated Linux X11 emulator display")
+    pid = read_pid()
+    if pid is None:
+        raise RuntimeError("no tracked RPCS3 process")
+    client = PineClient(args.port)
+    desired = args.emulation_state
+    before = client.status()["status"]
+    if before == desired:
+        print_json(dict(status=desired, changed=False, pid=pid))
+        return 0
+    if before not in ("running", "paused"):
+        raise RuntimeError("game is not running or paused")
+    game_id = client.query_string("id")
+    candidates = subprocess.check_output(
+        ["xdotool", "search", "--onlyvisible", "--pid", str(pid)], text=True
+    ).split()
+    windows = []
+    for window in candidates:
+        title = subprocess.check_output(["xdotool", "getwindowname", window], text=True)
+        if game_id and f"[{game_id}]" in title:
+            windows.append(window)
+    if len(windows) != 1:
+        raise RuntimeError(f"expected one tracked game window, found {len(windows)}")
+    # Toggle exactly once, then verify through PINE; never retry an ambiguous
+    # shortcut, which could undo a delayed transition.
+    subprocess.run(["xdotool", "windowfocus", "--sync", windows[0],
+                    "key", "--clearmodifiers", "ctrl+p"], check=True, timeout=5)
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if client.status()["status"] == desired:
+            print_json(dict(status=desired, changed=True, pid=pid, window=windows[0]))
+            return 0
+        time.sleep(0.1)
+    raise RuntimeError(f"shortcut did not reach {desired}; inspect PINE before another action")
 
 
 def cmd_tap(args: argparse.Namespace) -> int:
@@ -2539,6 +2585,11 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--port", type=int, default=DEFAULT_IPC_PORT)
     status.set_defaults(func=cmd_status)
 
+    for name, state in (("pause", "paused"), ("resume", "running")):
+        command = sub.add_parser(name, help=f"Set tracked Linux game window to {state}, verified by PINE.")
+        command.add_argument("--port", type=int, default=DEFAULT_IPC_PORT)
+        command.set_defaults(func=cmd_emulation_state, emulation_state=state)
+
     pine = sub.add_parser("pine", help="Run a single PINE IPC query.")
     pine.add_argument("command", choices=sorted(["status", *PineClient.STRING_OPS, *PineClient.READ_OPS, *PineClient.WRITE_OPS]))
     pine.add_argument("address", nargs="?")
@@ -2624,6 +2675,10 @@ def build_parser() -> argparse.ArgumentParser:
         cursor_move.add_argument("--click-duration", type=float, default=0.08)
         cursor_move.add_argument("--trace", help="Append cursor movement trace JSONL to this path.")
         cursor_move.set_defaults(func=cmd_cursor)
+
+    rsx_capture = sub.add_parser("rsx-capture", help="Request the next RSX frame capture (custom build; pauses emulation after saving).")
+    rsx_capture.add_argument("--ipc-port", type=int, default=28012)
+    rsx_capture.set_defaults(func=cmd_rsx_capture)
 
     shot = sub.add_parser("screenshot", help="Capture the RPCS3 window/full screen, or request an in-renderer screenshot.")
     shot.add_argument("path", nargs="?")

@@ -2,6 +2,23 @@
 
 The Go server module is `github.com/kallsyms/d1-server`.
 
+Quest objective progress now has generic transactional persistence and login/
+launch reprojection, using 744 investment quest/bounty definitions. See
+`notes/quest-progress-persistence.md` for the API, replay protection, scope and
+validation. Quest finalization/rewards and harvest eligibility remain separate.
+
+Spinmetal collection follow-up: a live Mothyards harvest emits C12
+`[1504,2677]`, but automatic inventory/rare-quest awards remain missing.
+Independent probes now verify ordinary Spinmetal insertion and Essential
+Elements' positional quest counters (`80801732.root.6`, 33-byte delta).
+The completion trial shows that full counters produce Completed UI only;
+quest advancement/removal, rewards and completion history require additional
+server transactions. See `notes/quest-completion.md` for live and retail evidence.
+The bounded codec and `quest_objective_probe` diagnostic are implemented;
+they do not implement or persist a rare-drop roll. See
+`notes/collection-survey.md` and
+`progress_logs/2026-09-11-spinmetal-quest-counters.md`.
+
 This note is the current server reference. Old Stage20 synthetic-bootstrap
 iteration notes were removed from the live reference set; use the capture and
 replay notes for current protocol direction.
@@ -12,6 +29,13 @@ For current local RPCS3 rendering corruption work, see
 For the playable Restoration opening and first scripted Ghost objective transition,
 sensor decoders, shared activity state, and measured replay routes,
 see `notes/story-mission-survey.md`.
+
+For database-derived character selector membership and card fields, including
+the remaining preview limitation, see `notes/character-roster.md`.
+
+For the isolated A Guardian Rises intro seed and first-weapon protocol work,
+see `notes/guardian-intro.md`. The isolated demo now reaches a live Khvostov
+pickup and verified firing (25 to 24 rounds); it does not complete the full mission.
 
 For the v2 solo Tower/Hangar authority and membership handoff, see
 `notes/bubble-transitions.md`, including the June 16 hardware round-trip capture.
@@ -2978,3 +3002,53 @@ authored elsewhere. Re-read Runs158--170 and 214--216 before proposing another
 early-global mutation: those older runs already show that incoherent early
 target globals fail sooner. Static/capture provenance of the world-controller
 slice-set inputs is the current blocker and next task.
+
+### September 11 native Cosmodrome Patrol initial admission
+
+The native Director selector 08f4baea4f10d7e5ee830d now uses a Patrol launch
+instance and the initial July 30 streams 10/11 bootstrap instead of the Tower
+fallback. Headless RPCS3 rendered playable Steppes 56, enemies, death and
+respawn. Both user-supplied Spinmetal comparison spots were visited and a
+two-hop memory replay passed; neither showed a resource node or harvest
+prompt. This validates initial Steppes admission only, not later Patrol
+bubble handoffs or collection accounting. See `notes/collection-survey.md`
+and `captures/rpcs3/analysis/20260911-collection/patrol-spinmetal-comparison.json`.
+The test used an isolated level 17/Mars-catchup Director fixture; explicit
+research carrier modes retain their earlier separate path.
+
+
+### Mothyards Spinmetal activation resolved (2026-09-11)
+
+A clean native Patrol run created and collected Spinmetal using one 28-byte
+S05 record body for `bdf9e3c6:4:3`, authoritative schema `808007d9`. The
+baseline scene starts these controllers inactive; the server lacks their later
+activation/lifecycle updates. A change counter plus enabled boolean controls
+creation/removal; same-counter boolean edits did not change the visible node.
+The client chooses a placement and reports placement-like state in C06, so a
+PS3 pickup coordinate alone does not locate the current instance's node.
+
+C12 `[1504,2677]` matches the hardware harvest, but local inventory credit is
+still missing. The scoped probe is reproducible and remains opt-in; it is not
+an implemented respawn/quest controller. See `notes/collectible-initialization.md`
+and `captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json`.
+
+## Bounty reconciliation (2026-09-12)
+
+See [bounty-reconciliation.md](bounty-reconciliation.md): native Patrol kill
+reports now drive persisted Invincible progress, and item-aware `0192` claims
+atomically remove supported completed bounties and award character XP/Vanguard
+reputation. A live 29/30 → kill → X Complete trial passed. Support is explicitly
+bounded to two validated claim/history mappings; reward amounts now come from
+the package-derived catalog for261 active bounties. Arbitrary fresh acquisition
+and broader combat predicates remain incomplete.
+
+### September 12 mission reconciliation
+
+The Dark Within now completes through generated live kill/precision/death
+statistics, progressive combat XP, atomic completion XP/item receipts, a visible
+30-second countdown, typed rewards, mission summary and return to orbit.
+See `notes/mission-reconciliation.md` for hardware evidence, live validation and
+remaining limits (fixed observed loot policy, capture-backed encounter controls,
+additional stat meanings and gameplay equipment). Durable evidence:
+`captures/ps3/analysis/20260912-mission-reconciliation/` and
+`captures/rpcs3/analysis/20260912-mission-reconciliation/`.

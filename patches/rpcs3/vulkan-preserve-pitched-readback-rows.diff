@@ -1,0 +1,36 @@
+--- a/rpcs3/Emu/RSX/VK/VKTextureCache.h
++++ b/rpcs3/Emu/RSX/VK/VKTextureCache.h
+@@ -240,18 +240,14 @@
+ 			}
+ 
+ 			const auto internal_bpp = vk::get_format_texel_width(vram_texture->format());
+-			const auto valid_range = get_confirmed_range();
++			auto valid_range = get_confirmed_range();
+ 
+ 			if (const auto section_range = get_section_range(); section_range != valid_range)
+ 			{
+ 				if (const auto offset = (valid_range.start - get_section_base()))
+ 				{
+ 					transfer_y = offset / rsx_pitch;
+-					transfer_x = (offset % rsx_pitch) / internal_bpp;
+-
+-					ensure(transfer_width >= transfer_x);
+ 					ensure(transfer_height >= transfer_y);
+-					transfer_width -= transfer_x;
+ 					transfer_height -= transfer_y;
+ 				}
+ 
+@@ -262,6 +258,13 @@
+ 					ensure(transfer_height >= row_count);
+ 					transfer_height -= row_count;
+ 				}
++
++				// A confirmed byte interval can begin partway through the first row
++				// while containing pixels farther left in subsequent rows. Read the
++				// full intersected rows; flush() still commits only the confirmed range.
++				valid_range = utils::address_range32::start_length(
++					get_section_base() + transfer_y * rsx_pitch,
++					(transfer_height - 1) * rsx_pitch + transfer_width * internal_bpp);
+ 			}
+ 
+ 			areai src_area;

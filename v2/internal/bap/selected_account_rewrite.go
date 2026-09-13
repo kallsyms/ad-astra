@@ -115,10 +115,9 @@ var (
 	venusRosterCapturedLevelFloat10 = []byte{0x41, 0x23, 0x04, 0x53}
 )
 
-// rewriteResourceListCharacterLevel projects the authoritative level fields
-// in full capture-backed Venus character-state rows. It intentionally leaves
-// the adjacent Light/power field and every progression/inventory field intact.
-// Compact 0x30d274d2 deltas and rows from other captures are left untouched.
+// rewriteResourceListCharacterLevel updates present level fields in gameplay
+// schema808017fd.root3 (80801855). It leaves Light, equipment and all absent
+// fields unchanged. Selector cards are independently synthesized from the DB.
 func rewriteResourceListCharacterLevel(payload []byte, level uint32) ([]byte, int, error) {
 	if level == 0 || level > 40 {
 		return payload, 0, nil
@@ -127,37 +126,55 @@ func rewriteResourceListCharacterLevel(payload []byte, level uint32) ([]byte, in
 	if err != nil {
 		return payload, 0, err
 	}
-	var integer [4]byte
-	var fractional [4]byte
-	binary.BigEndian.PutUint32(integer[:], level+0x80000000)
-	binary.BigEndian.PutUint32(fractional[:], math.Float32bits(float32(level)))
 	rewritten := 0
-	for parentIndex := range list.Parents {
-		parent := &list.Parents[parentIndex]
-		for childIndex := range parent.Children {
-			child := &parent.Children[childIndex]
-			if child.Token != BAP7BTokenCharacterState ||
-				child.Key != selectedCharacterResourceKey ||
-				len(child.Body) != venusCharacterStateBodyLen ||
-				!bitRangeEqual(child.Body, venusCharacterStateLevelBit, venusRosterCapturedLevel10, 32) ||
-				!bitRangeEqual(child.Body, venusCharacterStateLevelFloatBit, venusRosterCapturedLevelFloat10, 32) ||
-				!bitRangeEqual(child.Body, venusCharacterStateLevelMaxFloatBit, venusRosterCapturedLevelFloat10, 32) {
+	for pi := range list.Parents {
+		p := &list.Parents[pi]
+		if p.Type != 0 {
+			continue
+		}
+		for ci := range p.Children {
+			c := &p.Children[ci]
+			if c.Token != BAP7BTokenCharacterState || c.Key != selectedCharacterResourceKey || len(c.Body) == 0 {
 				continue
 			}
-			writeBits(child.Body, venusCharacterStateLevelBit, integer[:], 32)
-			writeBits(child.Body, venusCharacterStateLevelFloatBit, fractional[:], 32)
-			writeBits(child.Body, venusCharacterStateLevelMaxFloatBit, fractional[:], 32)
-			rewritten++
+			r := newBubbleReader(c.Body)
+			skipSelectedAppearancePrefix(r)
+			if !r.bit() {
+				if r.err != nil {
+					return payload, 0, r.err
+				}
+				continue
+			}
+			changed := false
+			for field := range 3 {
+				if !r.bit() {
+					continue
+				}
+				bit := r.BitOffset()
+				r.u(32)
+				if r.err != nil {
+					return payload, 0, r.err
+				}
+				value := uint64(math.Float32bits(float32(level)))
+				if field == 0 {
+					value = uint64(level) + 0x80000000
+				}
+				writeMSBUintBits(c.Body, bit, 32, value)
+				changed = true
+			}
+			if r.err != nil {
+				return payload, 0, r.err
+			}
+			if changed {
+				rewritten++
+			}
 		}
 	}
 	if rewritten == 0 {
 		return payload, 0, nil
 	}
 	out, err := list.MarshalPayload()
-	if err != nil {
-		return payload, 0, err
-	}
-	return out, rewritten, nil
+	return out, rewritten, err
 }
 
 // rewriteVenusRosterFirstCharacterLevel projects the three level values in the
@@ -795,6 +812,10 @@ func (f SelectedAccountBurstFixture) ResponsesForLiveRequest(livePayload []byte)
 	}
 	out := make([]SelectedAccountResponse, 0, len(f.Responses))
 	for _, response := range f.Responses {
+		// Match the original captured echo before any partial identity/token
+		// rewrites change it. Otherwise the exact-prefix guard always fails
+		// when those fields differ and leaves stale peer data in the reply.
+		response, _ = rewriteSelectedAccountJoinResultMirror(response, f.CapturedRequestPayload, livePayload)
 		payload := response.Marshal()
 		payload, _ = rewriteSelectedAccountTokenPayload(payload, f.CapturedToken[:], liveReq.ServiceToken[:])
 		payload, _ = rewriteSelectedAccountRequestPayload(payload, f.CapturedRequestPayload, livePayload)
@@ -807,7 +828,6 @@ func (f SelectedAccountBurstFixture) ResponsesForLiveRequest(livePayload []byte)
 			continue
 		}
 		rewritten.Context = response.Context
-		rewritten, _ = rewriteSelectedAccountJoinResultMirror(rewritten, f.CapturedRequestPayload, livePayload)
 		out = append(out, rewritten)
 	}
 	return out
@@ -849,6 +869,20 @@ func rewriteSelectedAccountResponseWithSetup(response SelectedAccountResponse, c
 	if rewrittenPayload, ok := rewriteSelectedAccountSetupDerivedPayload(payload, capturedSetup, liveSetup); ok {
 		payload = rewrittenPayload
 		rewritten = true
+	}
+	// Sensor records pack the activity service reference at different bit
+	// offsets depending on the preceding ownership map and records. The
+	// shifted byte mirror above only reaches the small startup snapshot.
+	// The intro 0x12 admission response also embeds two such references.
+	if response.RowKind == SASensorAuthUpdate || response.RowKind == 0x12 {
+		captured, cok := parseSelectedAccountSetupDerivedFields(capturedSetup)
+		live, lok := parseSelectedAccountSetupDerivedFields(liveSetup)
+		if cok && lok && !allZeroBytes(captured.serviceTokenSuffix) {
+			out := append([]byte(nil), payload...)
+			if replaceAllEqualLengthBits(out[17:], captured.serviceTokenSuffix, live.serviceTokenSuffix) {
+				payload, rewritten = out, true
+			}
+		}
 	}
 	if rewrittenPayload, ok := rewriteSelectedAccountIdentityBitsPayload(payload, capturedSetup, liveSetup); ok {
 		payload = rewrittenPayload

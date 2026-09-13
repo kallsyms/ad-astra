@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/hex"
+	"strings"
 	"testing"
 	"time"
 
@@ -65,7 +66,7 @@ func TestRestorationDirectorAndReturnToTower(t *testing.T) {
 
 func TestRestorationBootstrapCaptureAndLiveToken(t *testing.T) {
 	for name, def := range selectedAccountFixtureDefs {
-		if def.source != restorationFixtureSource {
+		if def.source != restorationFixtureSource || strings.HasPrefix(name, "dark-within-") {
 			continue
 		}
 		fixture, ok, err := LoadSelectedAccountBurstFixture(name)

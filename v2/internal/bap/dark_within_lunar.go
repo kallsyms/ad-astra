@@ -1,0 +1,283 @@
+package bap
+
+// June 16 connection 9/11: the Lunar Complex is private reference 64,
+// carried by the primary activity stream. It does not open another host.
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"time"
+)
+
+type lunarTransition struct {
+	mothyardsHandoff
+	stage          int
+	claimScheduled bool
+	flags          *byte
+}
+
+// The request generation changes when the player walks away and approaches
+// again. Keep the native peer table, but acknowledge this live generation.
+func rewriteLunarFlags(body []byte, flags *byte) []byte {
+	if flags == nil {
+		return body
+	}
+	r := newBubbleReader(body)
+	r.u(67)    // membership revision and single member prefix
+	r.absent() // no identity in native preload
+	if !r.bit() {
+		return body
+	}
+	readWorldReference(r)
+	requested := readWorldReference(r)
+	if !lunarReference(requested) || !r.bit() || r.err != nil {
+		return body
+	}
+	out := append([]byte(nil), body...)
+	writeMSBUintBits(out, r.BitOffset(), 8, uint64(*flags))
+	return out
+}
+
+func init() {
+	for name, def := range map[string]selectedAccountBurstDef{
+		"lunar-primary-preload": {conn: 9, frameOrder: 45900, context: 119, responseFrameOrder: 45901},
+		"lunar-primary-loaded":  {conn: 9, frameOrder: 46137, context: 163, responseFrameOrder: 46143},
+		"lunar-primary-ready":   {conn: 9, frameOrder: 46175, context: 168, responseFrameOrder: 46177},
+		"lunar-source-preload":  {conn: 11, frameOrder: 45899, context: 206, responseFrameOrder: 45906},
+		"lunar-source-loaded":   {conn: 11, frameOrder: 46138, context: 285, responseFrameOrder: 46141},
+		"lunar-source-ready":    {conn: 11, frameOrder: 46174, context: 300, responseFrameOrder: 46183},
+		"lunar-primary-scene":   {conn: 9, frameOrder: 46214, context: 175, responseFrameOrder: 46221},
+		"lunar-source-scene":    {conn: 11, frameOrder: 46213, context: 313, responseFrameOrder: 46231},
+	} {
+		def.name, def.source = name, restorationFixtureSource
+		selectedAccountFixtureDefs[name] = def
+	}
+}
+
+func lunarReference(r *worldReference) bool {
+	return r != nil && r.Ordinal == 64 && r.Index == 64 && r.Hash == 0xf6b24ff4 && r.Kind == 0
+}
+
+func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) error {
+	f, found, err := LoadSelectedAccountBurstFixture(name)
+	if err != nil {
+		return err
+	}
+	if !found {
+		return fmt.Errorf("missing Lunar Complex phase %s", name)
+	}
+	// Both streams are already admitted. Rebase captured peer/setup fields
+	// using their own original startup, not the boundary request's shape.
+	rows, err := s.rewriteMothyardsPreparation("mothyards-lunar", f.Responses)
+	if err != nil {
+		return err
+	}
+	rows = s.rewriteRestorationSharedState(rows)
+	var out []SelectedAccountResponse
+	for _, row := range rows {
+		if row.RowKind == SAReplicateMembership {
+			row.Body = rewriteLunarFlags(row.Body, s.lunarTransition.flags)
+		}
+		if scene {
+			if row.RowKind != SASensorAuthUpdate || len(row.Body) < 1000 {
+				continue
+			}
+		} else if row.RowKind == SASensorAuthUpdate || row.RowKind == SAIncident {
+			continue
+		}
+		s.mu.Lock()
+		b := s.restorationWire()
+		if row.RowKind == SASensorAuthUpdate {
+			preserveStoryActivationClock(b, row.Body)
+			row = b.sensorResponse(s.serviceToken, row.Body)
+		} else {
+			row = b.response(s.serviceToken, row.RowKind, row.Body)
+		}
+		s.mu.Unlock()
+		out = append(out, row)
+	}
+	if len(out) == 0 {
+		return fmt.Errorf("empty Lunar Complex phase %s", name)
+	}
+	slog.Info("Lunar Complex phase", "session", s.id, "phase", name)
+	return s.sendSelectedAccountResponsesAndWait(ctx, out)
+}
+
+// Called with the activity lock held. Ownership masks always come from the
+// current client. Only the native membership/scene serializers are fixtures.
+func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccountRequest) (bool, error) {
+	if !s.darkWithinActive() || (s.restorationSocket != 1 && s.restorationSocket != 3) {
+		return false, nil
+	}
+	selector, data, ok := selectedAccountSchemaBody(req)
+	if !ok || selector != 0 {
+		return false, nil
+	}
+	h := &s.lunarTransition
+	prefix := "lunar-primary-"
+	if s.restorationSocket == 3 {
+		prefix = "lunar-source-"
+	}
+	if req.Kind == SAClientAuthoritativeDataUpdate {
+		d, valid := decodeWorldAuthority(data)
+		if !valid {
+			return false, nil
+		}
+		if d.Current != nil && !lunarReference(d.Current) {
+			h.current = d.Current
+		}
+		if d.Requested != nil {
+			if !h.crossed && !lunarReference(d.Current) && (h.requested == nil || h.requested.Index != d.Requested.Index || d.Flags != nil && h.flags != nil && *d.Flags != *h.flags) {
+				h.stage = 0
+			}
+			h.requested = d.Requested
+		}
+		if d.Flags != nil {
+			h.flags = d.Flags
+		}
+		if lunarReference(h.requested) && !lunarReference(d.Current) && !h.crossed {
+			target := 1
+			if d.State != nil && *d.State > 0 {
+				target = min(int(*d.State), 3)
+			}
+			// A memory hop may replace the preloaded reference without an
+			// intermediate state-1 packet. Still commit each admission stage.
+			previousStage := h.stage
+			for h.stage < target {
+				name := []string{"preload", "loaded", "ready"}[h.stage]
+				if err := s.lunarFixture(ctx, prefix+name, false); err != nil {
+					return true, err
+				}
+				h.stage++
+			}
+			// A reference-only update may precede the client's actual load
+			// request. Acknowledge a repeated stage with its current state.
+			if d.State != nil && target == previousStage {
+				s.mu.Lock()
+				b := s.restorationWire()
+				row := b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(worldAuthority{State: d.State}))
+				s.mu.Unlock()
+				if err := s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}); err != nil {
+					return true, err
+				}
+			}
+			return true, nil
+		}
+		if lunarReference(d.Current) && h.stage > 0 && h.abdicated && !h.crossed {
+			h.crossed = true
+			h.destination = d
+			h.destination.State = nil
+			return true, s.lunarDestination(ctx)
+		}
+		return false, nil
+	}
+	if h.stage == 0 {
+		return false, nil
+	}
+	switch req.Kind {
+	case 0x20, 0x19:
+		expected := entityMaskBytes + 1
+		if req.Kind == 0x19 {
+			expected++
+		}
+		if len(data) != expected || h.crossed || !lunarReference(h.requested) {
+			return false, nil
+		}
+		for i := range h.release {
+			h.release[i] |= data[i+1]
+		}
+		h.abdicated = true
+		if s.restorationSocket == 3 && !h.claimScheduled {
+			h.claimScheduled = true
+			time.AfterFunc(100*time.Millisecond, func() {
+				s.activity.mu.Lock()
+				defer s.activity.mu.Unlock()
+				if ctx.Err() != nil || s.closed.Load() || s.activity.retired {
+					return
+				}
+				if err := s.lunarClaim(ctx); err != nil {
+					slog.Warn("Lunar Complex claim", "error", err)
+				}
+			})
+		}
+		return true, nil
+	case 0x1a:
+		if s.restorationSocket != 3 || !h.claimed || h.purged || len(data) != entityMaskBytes+1 {
+			return false, nil
+		}
+		r := newBubbleReader(data)
+		kind := r.u(3)
+		var w SchemaBitWriter
+		s.mu.Lock()
+		b := s.restorationWire()
+		epoch := b.epoch + 1
+		s.mu.Unlock()
+		w.WriteUint(kind, 3)
+		w.WriteUint(uint64(epoch), 8)
+		for i := 0; i < entityMaskBytes; i++ {
+			w.WriteUint(r.u(8), 8)
+		}
+		if !r.padding() {
+			return false, nil
+		}
+		s.mu.Lock()
+		b.epoch = epoch
+		row := b.response(req.ServiceToken, 0x18, w.Bytes())
+		s.mu.Unlock()
+		if err := s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}); err != nil {
+			return true, err
+		}
+		h.purged = true
+		if h.crossed {
+			return true, s.lunarDestination(ctx)
+		}
+		return true, nil
+	}
+	return false, nil
+}
+
+func (s *Session) lunarClaim(ctx context.Context) error {
+	h := &s.lunarTransition
+	if h.claimed || !h.abdicated {
+		return nil
+	}
+	s.mu.Lock()
+	b := s.restorationWire()
+	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, 6, false)}
+	if h.current != nil {
+		ref := *h.current
+		ref.Ordinal = -1
+		ref.Peer = nil
+		out = append(out, b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(worldAuthority{Current: &ref})))
+	}
+	b.epoch++
+	body := append([]byte{b.epoch}, h.release[:]...)
+	body = append(body, 0xa0)
+	out = append(out, b.response(s.serviceToken, 0x17, body))
+	s.mu.Unlock()
+	h.claimed = true
+	return s.sendSelectedAccountResponsesAndWait(ctx, out)
+}
+
+func (s *Session) lunarDestination(ctx context.Context) error {
+	h := &s.lunarTransition
+	if s.restorationSocket == 3 && !h.purged {
+		return nil
+	}
+	s.mu.Lock()
+	b := s.restorationWire()
+	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, 6, true), b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(h.destination))}
+	s.mu.Unlock()
+	if err := s.sendSelectedAccountResponsesAndWait(ctx, out); err != nil {
+		return err
+	}
+	name := "lunar-primary-scene"
+	if s.restorationSocket == 3 {
+		name = "lunar-source-scene"
+	}
+	if err := s.lunarFixture(ctx, name, true); err != nil {
+		return err
+	}
+	// A scene bootstrap must not replace this launch's accumulated counters.
+	return s.activity.projectMissionStats(ctx)
+}

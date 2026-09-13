@@ -1,0 +1,31 @@
+{
+  "date": "2026-09-13",
+  "upstream_base": "8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd",
+  "patch": "patches/rpcs3/vulkan-preserve-pitched-readback-rows.diff",
+  "guest_repro_sha256": "574f4289169358f63c58310680d093176d335dfdf1e41bd13a5725458c5f4b8e",
+  "mac_binary_sha256": "6ca4e261ab5d8cc6a784441864c9a38699a5f24dfe015aebbea3351a651cfcec",
+  "settings": {
+    "Force CPU Blit": false,
+    "Read Color Buffers": true,
+    "Write Color Buffers": true,
+    "Strict Rendering Mode": false,
+    "preview_shader_workaround_enabled": false,
+    "shader_recompiler": "legacy"
+  },
+  "hardware_ps3_tested": false,
+  "linux_fixed_build_tested": false,
+  "mac_build_command": "cmake --build .d1/rpcs3-src/build-d1-gdb-llvm19-pbfix-sdlhid-off --target rpcs3 --parallel 6",
+  "mac_build_exit_code": 0,
+  "mac_live_validation": {
+    "rotation_sweeps": 8,
+    "seconds_per_sweep": 5,
+    "right_stick_x": [
+      0.4,
+      -0.4
+    ],
+    "idle_seconds": 30,
+    "fresh_screenshot_required": true,
+    "result": "no rainbow or red buildup observed"
+  },
+  "tower_regression": "not completed: baboon during activity loading"
+}

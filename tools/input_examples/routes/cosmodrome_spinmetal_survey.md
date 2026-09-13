@@ -17,10 +17,25 @@ as a resource without inspecting it closely.
 
 Explore the nearby small concrete buildings, their lower rooms and stairs, the
 rock/cave edges bordering the open field, then the large rusted industrial
-structure. Walk using normal controller input; do not go through a loading
-corridor to another named area in this initial survey. If you see a doorway
-leading underground, explore only a short distance, then return to the open
-field. Look carefully from several angles before declaring a spot empty.
+structure. Walk using normal controller input. This expanded survey MUST leave the Steppes
+and explore other named areas. The earlier shed and shallow rock cave were
+already searched. Prioritize the Mothyards (aircraft wrecks), then Forgotten
+Shore (ships/coast), Skywatch, the Divide, and Rocketyard as reachable. Treat
+that as a coverage checklist, not directions through walls. Follow traversable
+roads and connecting corridors, using landmarks to avoid revisiting the same
+small patch. Explore side rooms and cave recesses in each new area. Do not
+claim the whole map explored if named areas remain inaccessible or unvisited.
+
+At every new named area, stop and make a checkpoint describing the name,
+landmarks, visible enemies/resources, and the corridor just traversed. Wait at
+least 30 seconds with short wait actions before continuing, watching for errors.
+A live insertion reference may remain 56 across physical area changes: use
+onscreen area names and landmarks, not that reference alone. If LOADING sticks
+for 30 seconds or an error appears, stop as blocked/disconnected with a precise
+checkpoint; the supervisor will inspect the traffic and repair transitions.
+When possible cross back once after inspecting each new area and checkpoint
+the successful return, then continue to unexplored areas. Do not run blindly
+into combat; back away from red radar/enemies and use cover if health drops.
 
 At EACH explicit collection prompt:
 1. Stop moving and set checkpoint to a unique label describing the landmark,
@@ -31,16 +46,23 @@ At EACH explicit collection prompt:
    assume a collected item was awarded if no notification/count is visible.
 4. Seek the next distinct collectible. Do not repeatedly farm one invisible spot.
 
-Stop with done after three distinct collection attempts and their observed
-results. A few nearby patches of ground do not constitute a full search.
+After the FIRST actual Spinmetal harvest, wait at least ten seconds, then
+stop with done so the supervisor can inspect inventory/quest/packet state.
+The same conversation will resume for additional nodes after that inspection. A few nearby patches of ground do not constitute a full search.
 Actually enter at least two accessible buildings or caves and inspect their
 rooms, then walk around the large rusty structure and inspect its base. Closed
 doors and outdoor alcoves against metal walls do not count as interiors.
 If you cannot enter a second room, report that honestly instead of relabeling
 an outdoor space. Spend
 at least 40 observations exploring before stopping for lack of resources,
-unless disconnected or physically trapped. Stop with blocked if these places
-contain no collection prompts, and summarize the distinct interiors inspected.
+unless disconnected or physically trapped. Do not stop for an empty Steppes search; continue toward a named destination
+that has not been inspected. If blocked by geometry, describe it and try a
+second plausible exit before stopping. Summarize actual coverage precisely.
+When moving beside a wall, turn the camera toward your travel direction before
+judging whether the path is blocked. A successful strafe leaves the same wall
+in view if the camera did not turn; do not undo that progress just because the
+wall remains visible. An opening on screen left calls for left strafe (x=-1),
+not right strafe; prefer facing the opening and walking forward.
 Keep direction/orientation notes in memory. Report any
 visible enemies too, but avoid fighting. Never say a quest progressed unless
 its displayed count actually changes. The supervisor has verified A Sword Reforged, Essential Elements (Arc):

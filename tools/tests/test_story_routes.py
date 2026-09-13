@@ -8,13 +8,47 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_story_sensors import frames, sensor_records, first_sense_record
 from analyze_story_waypoints import waypoint_delta
-from rpcs3_mission_route import live_context, validate_route
+from rpcs3_mission_route import live_context, validate_route, observed_trigger_signals
 from rpcs3_visual_drive import validate
+from rpcs3_visual_drive import primary_activity_connection
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class StoryRouteTests(unittest.TestCase):
+    def test_trigger_guard_is_scoped_to_current_launch_and_connection(self):
+        fixture = json.loads((ROOT/'captures/ps3/analysis/20260912-mission-reconciliation/trigger47.json').read_text())
+        conn, row = fixture['connection'], fixture['frame']
+        with patch('rpcs3_mission_route.frames', return_value=[(conn, row)]):
+            self.assertEqual(observed_trigger_signals(Path('unused'), conn, row['frame_ts']), {'41d61614:29:47'})
+            self.assertEqual(observed_trigger_signals(Path('unused'), conn+1, 0), set())
+            self.assertEqual(observed_trigger_signals(Path('unused'), conn, row['frame_ts']+.001), set())
+
+    def test_primary_binding_survives_world_retirement_but_not_primary_failure(self):
+        sessions = {
+            1: dict(events=[dict(time=101, client=False, kind=5)],
+                    transitions=[dict(time=102, index=48)], last_client=120),
+            2: dict(events=[dict(time=103, client=False, kind=5),
+                            dict(time=121, client=True, kind=14)],
+                    transitions=[dict(time=104, index=48)], last_client=121),
+            3: dict(events=[dict(time=110, client=False, kind=5)],
+                    transitions=[dict(time=111, index=48)], last_client=122),
+        }
+        self.assertEqual(primary_activity_connection(sessions, 100), 1)
+        remote = Mock()
+        remote.ctl.side_effect = [Mock(stdout='{"status":"running"}'), Mock(stdout='{"uuid":"test"}')]
+        with patch('rpcs3_mission_route.latest_selection', return_value=('0801', 100)), \
+             patch('rpcs3_mission_route.analyze', return_value={'sessions': sessions}), \
+             patch('rpcs3_mission_route.time.time', return_value=123):
+            self.assertEqual(live_context(remote, Path('unused'), '0801')[:2], (1, 48))
+        sessions[1]['last_client'] = 100
+        remote.ctl.side_effect = [Mock(stdout='{"status":"running"}')]
+        with patch('rpcs3_mission_route.latest_selection', return_value=('0801', 100)), \
+             patch('rpcs3_mission_route.analyze', return_value={'sessions': sessions}), \
+             patch('rpcs3_mission_route.time.time', return_value=123):
+            with self.assertRaisesRegex(RuntimeError, 'traffic stalled'):
+                live_context(remote, Path('unused'), '0801')
+
     def test_restoration_marker_and_ghost_reference(self):
         path = ROOT/'captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl'
         marker = ghost = None
@@ -80,6 +114,17 @@ class StoryRouteTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'wrong mission'):
                 live_context(remote, Path('unused'), '0802')
         remote.ctl.assert_not_called()
+
+class IntroAuthorityPrefixTests(unittest.TestCase):
+    def test_combined_goal_delta_keeps_current_reference(self):
+        from verify_bubble_roundtrip import authority
+        payload = bytes.fromhex('b1c7abb08cd6000001c1480102393b8afffffffea1cc021c7abb08cd600000f600')
+        with self.assertRaises(ValueError):
+            authority(payload)
+        result = authority(payload, allow_unparsed_tail=True)
+        self.assertEqual(result['current']['index'], 112)
+        self.assertEqual(result['state'], 5)
+        self.assertGreater(result['unparsed_tail_bit'], 0)
 
 
 if __name__ == '__main__':

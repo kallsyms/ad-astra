@@ -1,0 +1,49 @@
+package bap
+
+import (
+	"context"
+	"fmt"
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/game"
+	"strings"
+)
+
+func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) error {
+	if a.kind != "dark-within" || c.Type != "activity.xp" || c.Amount <= 0 || c.Amount > 200 || a.sockets[0] == nil {
+		return fmt.Errorf("invalid mission XP command")
+	}
+	server := a.sockets[0].server
+	if server == nil || server.Store == nil || server.Registry == nil {
+		return fmt.Errorf("mission XP services unavailable")
+	}
+	owner := strings.SplitN(a.owner, "/", 2)
+	if len(owner) != 2 {
+		return fmt.Errorf("invalid mission XP owner")
+	}
+	var main *Session
+	for _, s := range server.Registry.sessionsForRole("main") {
+		if s.missionInstance() == a && !s.closed.Load() {
+			if main != nil {
+				return fmt.Errorf("ambiguous XP stream")
+			}
+			main = s
+		}
+	}
+	if main == nil {
+		return fmt.Errorf("mission XP stream unavailable")
+	}
+	_, _, err := server.Store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: c.ID, AccountID: owner[0], CharacterID: owner[1], Progressions: []db.ActivityProgressionAward{{Slot: 3, Amount: c.Amount}, {Slot: 5, Amount: c.Amount}}})
+	if err != nil {
+		return err
+	}
+	progress, err := server.Store.ListRewardProgressions(ctx, owner[1])
+	if err != nil {
+		return err
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: 4, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
+	payload, err := list.MarshalPayload()
+	if err != nil {
+		return err
+	}
+	return main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)})
+}

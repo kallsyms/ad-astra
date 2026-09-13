@@ -383,6 +383,7 @@ def reassemble(segments: list[tuple[int, bytes]]) -> bytes:
             if overlap >= len(payload):
                 continue
             payload = payload[overlap:]
+            seq += overlap
         elif seq > next_seq:
             out += b"\x00" * min(seq - next_seq, 4096)
         out += payload
@@ -408,6 +409,7 @@ def reassemble_with_spans(segments: list[tuple[int, bytes, float, int]]) -> tupl
             if overlap >= len(payload):
                 continue
             payload = payload[overlap:]
+            seq += overlap
         elif seq > next_seq:
             gap = min(seq - next_seq, 4096)
             if gap:
@@ -604,6 +606,8 @@ def decrypt_bap_direction_docs(
     current_nonce = bytearray(nonce)
     pos = 0
     frame_index = 0
+    span_index = 0
+    delivered_ts = 0.0
     while pos + 6 <= len(stream):
         if stream[pos] != 1:
             break
@@ -616,7 +620,13 @@ def decrypt_bap_direction_docs(
         doc: dict[str, Any] = {"kind": "bap_frame", "direction": direction, "frame_index": frame_index, "frame_kind": kind}
         frame_time = span_time_for_offset(spans, pos)
         if frame_time is not None:
-            doc["frame_ts"] = frame_time[0]
+            # TCP cannot deliver a later frame before a missing earlier
+            # segment. Timestamp the complete received prefix, not merely
+            # the packet holding the frame's first byte.
+            while span_index < len(spans) and spans[span_index][0] < end:
+                delivered_ts = max(delivered_ts, spans[span_index][2])
+                span_index += 1
+            doc["frame_ts"] = max(frame_time[0], delivered_ts)
             doc["frame_order"] = frame_time[1]
             doc["frame_offset"] = pos
         if kind == 2:
@@ -648,6 +658,11 @@ def decrypt_bap_direction_docs(
         docs.append(doc)
         frame_index += 1
         pos = end
+    if pos != len(stream):
+        docs.append({"kind": "bap_stream_error", "direction": direction,
+                     "frame_offset": pos, "remaining_bytes": len(stream)-pos,
+                     "frame_ts": delivered_ts,
+                     "error": "incomplete or invalid BAP frame; stream decoding stopped"})
     return docs
 
 
@@ -655,9 +670,9 @@ def bap_frame_sort_key(doc: dict[str, Any]) -> tuple[float, int, int, int, int]:
     direction_order = 0 if doc.get("direction") == "client_to_server" else 1
     return (
         float(doc.get("frame_ts", 0.0)),
-        int(doc.get("frame_order", 0)),
         direction_order,
         int(doc.get("frame_offset", 0)),
+        int(doc.get("frame_order", 0)),
         int(doc.get("frame_index", 0)),
     )
 

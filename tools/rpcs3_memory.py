@@ -65,14 +65,33 @@ def floats(client, address, count):
     ]
 
 
+def referenced_player_transform(client, player):
+    """Resolve agreeing player-owner caches through the live generation table.
+
+    Observed at player+DC/+440 in 1.24. Unlike head position, these handles
+    remain stable during damage flinch. Both caches and table generation must
+    agree; a stale respawn handle is not accepted.
+    """
+    table, stride, first, second = client.read_many([
+        ("read32", 0x01A1D9E8), ("read32", 0x01A1D9EC),
+        ("read32", player + 0xDC), ("read32", player + 0x440)])
+    if (stride != 0xC0 or not 0x60000000 <= table < 0x68000000
+            or first != second or first == 0xFFFFFFFF):
+        raise RuntimeError("player entity references do not agree")
+    row = table + (first & 0x1FFF) * stride
+    if client.read("read32", row + 0xC) != first:
+        raise RuntimeError("player entity generation changed")
+    return row + 0x90
+
+
 def actor_snapshot(client, address):
     """Identify the player transform; this is not authoritative physics state."""
     if (
         client.query_string("id") != "NPUB31202"
         or client.query_string("game-version") != "01.24"
-        or client.status()["status"] != "running"
+        or client.status()["status"] not in ("running", "paused")
     ):
-        raise RuntimeError("expected running Destiny NPUB31202 01.24")
+        raise RuntimeError("expected running or paused Destiny NPUB31202 01.24")
     if address % 16 or not 0x60000010 <= address < 0x70000000:
         raise ValueError("actor transform must be aligned in the observed actor arena")
     camera = pose_snapshot(client)
@@ -88,7 +107,9 @@ def actor_snapshot(client, address):
         raise RuntimeError("actor transform signature mismatch")
     expected_root = [head[0], head[1], head[2] - 1.65]
     if max(abs(a - b) for a, b in zip(position, expected_root)) > 0.05:
-        raise RuntimeError("transform does not match the local player's root")
+        if (max(abs(a - b) for a, b in zip(position, expected_root)) > 3
+                or referenced_player_transform(client, player) != address):
+            raise RuntimeError("transform does not match the local player's root")
     if camera["player_index"] != 0:
         raise RuntimeError("only local player slot zero has been validated")
     inputs = client.read("read32", 0x01B294C4)
@@ -141,6 +162,12 @@ def discover_actor_address(client):
         os.close(fd)
     candidates = []
     for offset in range(0, len(data) - stride + 1, stride):
+        # The arena scan also covers stale/adjacent copies of transforms.
+        # A live table row's generation handle must identify its own slot,
+        # just as physics-component discovery requires before any write.
+        owner = struct.unpack_from(">I", data, offset + 0xC)[0]
+        if owner == 0xFFFFFFFF or owner & 0x1FFF != offset // stride:
+            continue
         values = struct.unpack_from(">8f", data, offset + 0x80)
         if (all(math.isfinite(v) for v in values)
                 and abs(sum(v*v for v in values[:4]) - 1) < 0.01
@@ -148,7 +175,14 @@ def discover_actor_address(client):
                 and max(abs(a-b) for a,b in zip(values[4:7], root)) < 0.05):
             candidates.append(table + offset + 0x90)
     if len(candidates) != 1:
-        raise RuntimeError(f"expected one local-player transform, found {len(candidates)}")
+        address = referenced_player_transform(client, players + camera["player_index"] * 0xA4C)
+        if candidates and address not in candidates:
+            raise RuntimeError("coincident transforms do not include the referenced player")
+        # Validate quaternion, nearby head, executable and the same owner
+        # references. Another live entity can share the player's position;
+        # agreement between both player references disambiguates that case.
+        actor_snapshot(client, address)
+        return address
     return candidates[0]
 
 
@@ -268,17 +302,21 @@ def actor(args):
     from rpcs3ctl import PineClient
 
     client = PineClient(args.ipc_port)
-    if args.address == "auto":
+    auto_address = args.address == "auto"
+    if auto_address:
         args.address = discover_actor_address(client)
     before = actor_snapshot(client, args.address)
     component = getattr(args, "physics_component", None)
-    if component == "auto":
+    auto_component = component == "auto"
+    if auto_component:
         component = discover_physics_component(client, before)
     if component is not None:
         before["physics"] = physics_snapshot(client, before, component)
     if args.position is None and args.angles is None:
         print(json.dumps(before))
         return 0
+    if client.status()["status"] != "running":
+        raise RuntimeError("actor writes require running gameplay")
     if (
         args.position is not None
         and component is None
@@ -346,11 +384,18 @@ def actor(args):
     try:
         client.write_many(writes)
         time.sleep(1)
-        evidence["after"] = actor_snapshot(client, args.address)
+        # Area loading can compact/reallocate entity components during the
+        # released frame. Re-resolve auto-selected objects, then apply the same
+        # ownership, uniqueness and stationary-pose checks to the live objects.
+        # Explicit addresses retain their original strict lifetime check.
+        after_address = discover_actor_address(client) if auto_address else args.address
+        evidence["after"] = actor_snapshot(client, after_address)
         if component is not None:
+            after_component = discover_physics_component(client, evidence["after"]) if auto_component else component
             evidence["after"]["physics"] = physics_snapshot(
-                client, evidence["after"], component
+                client, evidence["after"], after_component
             )
+            evidence["reacquired"] = {"actor_address": after_address, "physics_component": after_component}
         if evidence["after"]["uuid"] != before["uuid"]:
             raise RuntimeError("game identity changed during relocation")
         if (
@@ -508,6 +553,8 @@ def configure(sub):
         "memory", help="Snapshot/diff guest memory of the owned Linux RPCS3 process."
     )
     commands = parser.add_subparsers(dest="memory_command", required=True)
+    from rpcs3_vitals import configure as configure_vitals
+    configure_vitals(commands)
     peek = commands.add_parser(
         "pose",
         help="Read the 01.24 camera subsystem player pose cache; observational only.",

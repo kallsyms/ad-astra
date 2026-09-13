@@ -44,7 +44,7 @@ int TransitionWorldControllerState(
     char *detail_message);
 ```
 
-On an accepted error transition it records a timestamp at world-controller
+On an accepted error transition it queues the target stage at world-controller
 offset `+0x128`, records the numeric error at `+0x12c`, tears down activity,
 session, replication, and related state, and queues the target stage. The
 common failure target is stage `0x19`/25, `setup:orbit_loading`. That is why

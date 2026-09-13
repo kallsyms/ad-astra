@@ -8,12 +8,95 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rpcs3_visual_drive import validate, decide, Remote
-from verify_bubble_roundtrip import analyze
+from verify_bubble_roundtrip import analyze, authority
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class DrivingTests(unittest.TestCase):
+    def test_heading_levels_vertical_view_with_bounded_pad_input(self):
+        from types import SimpleNamespace
+        remote = Remote("unused", "unused", "unused", ":99")
+        views = iter([[0, 0, 1], [1, 0, 0]])
+        def ctl(*args):
+            if args == ("memory", "pose"):
+                return SimpleNamespace(stdout=json.dumps(dict(camera_mode=4, forward=next(views))))
+            return SimpleNamespace(stdout="")
+        with patch.object(remote, "ctl", side_effect=ctl) as mock:
+            result = remote.action(dict(kind="face", control="right", x=1, y=0, seconds=4))
+        self.assertTrue(result["reached"])
+        self.assertEqual(result["pulses"][0]["reason"], "level_vertical_view")
+        self.assertLessEqual(result["pulses"][0]["seconds"], .15)
+        self.assertEqual(result["pulses"][0]["y"], 1)
+        self.assertEqual(mock.call_args_list[-1].args, ("pad", "clear"))
+
+    def test_super_uses_both_triggers_including_while_moving(self):
+        remote = Remote("unused", "unused", "unused", ":99")
+        action = dict(kind="press", control="super", x=0, y=0, seconds=.5)
+        validate(dict(status="continue", actions=[action]))
+        with patch.object(remote, "ctl") as ctl:
+            remote.action(action)
+        self.assertEqual(ctl.call_args.args, ("pad", "press", "l2", "r2", "--duration", .5))
+        action['y'] = -1
+        with patch.object(remote, "ctl") as ctl, patch("rpcs3_visual_drive.time.sleep"):
+            remote.action(action)
+        args = ctl.call_args_list[0].args
+        self.assertEqual(args[:4], ("pad", "set", "--buttons", "l2,r2"))
+        self.assertEqual(args[args.index("--l2")+1], 255)
+        self.assertEqual(args[args.index("--r2")+1], 255)
+        self.assertEqual(ctl.call_args_list[-1].args, ("pad", "clear"))
+
+    def test_tiny_negative_camera_angle_survives_cli(self):
+        import argparse
+        remote = Remote("unused", "unused", "unused", ":99")
+        with patch.object(remote, "command") as command:
+            remote.ctl("memory", "actor", "--expect-angles", 3.14, -8.4e-5)
+        argv = command.call_args.args[0]
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--expect-angles", nargs=2, type=float)
+        parsed = parser.parse_args(argv[4:])
+        self.assertAlmostEqual(parsed.expect_angles[1], -8.4e-5)
+
+    def test_initial_host_identity_retains_embedded_peer_report(self):
+        fixture = json.loads((ROOT / "captures/rpcs3/analysis/20260911-collection/shore-host-initial-state.json").read_text())
+        data = bytes.fromhex(fixture["frame"]["payload_hex"])[21:]
+        decoded = authority(data)
+        self.assertEqual(decoded["current"]["index"], 48)
+        self.assertEqual(decoded["requested"]["index"], 88)
+        self.assertEqual(decoded["requested"]["peer"]["role"], 1)
+        self.assertEqual(decoded["requested"]["peer"]["owner"], 0)
+        self.assertEqual(len(bytes.fromhex(decoded["identity"]["1"])), 128)
+        for size in range(len(data)):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                authority(data[:size])
+        with self.assertRaises(ValueError):
+            authority(data + b"\x01")
+
+    def test_heading_uses_shortest_controller_turn_and_clears_pad(self):
+        import math
+        from types import SimpleNamespace
+        action = {"kind": "face", "control": "right", "x": math.cos(2.8), "y": math.sin(2.8), "seconds": 4}
+        with self.assertRaises(ValueError):
+            validate({"status": "continue", "actions": [action]})
+        validate({"status": "continue", "actions": [action]}, allow_face=True)
+        angles = iter([-2.8, 3.0, 2.8])
+        def ctl(*args):
+            if args == ("memory", "pose"):
+                angle = next(angles)
+                return SimpleNamespace(stdout=json.dumps({"camera_mode": 4, "forward": [math.cos(angle), math.sin(angle), 0]}))
+            return SimpleNamespace(stdout="")
+        remote = Remote("unused", "unused", "unused", ":99")
+        with patch.object(remote, "ctl", side_effect=ctl) as mock:
+            result = remote.action(action)
+        self.assertTrue(result["reached"])
+        self.assertEqual([p["x"] for p in result["pulses"]], [1, 1])
+        self.assertTrue(all(p["seconds"] <= 0.3 for p in result["pulses"]))
+        self.assertEqual(mock.call_args_list[-1].args, ("pad", "clear"))
+        with patch.object(remote, "ctl", return_value=SimpleNamespace(stdout='{"camera_mode":1}')) as mock:
+            with self.assertRaises(RuntimeError):
+                remote.action(action)
+            self.assertEqual(mock.call_args_list[-1].args, ("pad", "clear"))
+
     def test_moving_jump_releases_pad_even_when_wait_interrupted(self):
         remote = Remote("unused", "unused", "unused", ":99")
         action = {"kind": "press", "control": "cross", "x": 0, "y": -1, "seconds": 1}

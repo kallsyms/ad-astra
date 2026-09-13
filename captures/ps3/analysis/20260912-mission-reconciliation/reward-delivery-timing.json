@@ -1,0 +1,117 @@
+{
+  "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "interpretation": "Items are created in pending slots before results; the same IDs move into normal gear slots after Continue/Director request 0068.",
+  "frames": [
+    {
+      "frame_order": 5341,
+      "timestamp": 1781653007.220439,
+      "references": [
+        {
+          "slot": 163,
+          "kind": "80cf",
+          "key": "60000019d5b19eee"
+        },
+        {
+          "slot": 164,
+          "kind": "87e7",
+          "key": "60000019d5b19eef"
+        }
+      ],
+      "selected_payload_bytes": 593,
+      "selected_decoded_bits": 4739,
+      "remaining_bits": 5
+    },
+    {
+      "frame_order": 5713,
+      "timestamp": 1781653089.733659,
+      "references": [
+        {
+          "slot": 55,
+          "kind": "80cf",
+          "key": "60000019d5b19eee"
+        },
+        {
+          "slot": 103,
+          "kind": "87e7",
+          "key": "60000019d5b19eef"
+        },
+        {
+          "slot": 163,
+          "kind": "7fff",
+          "key": "0"
+        },
+        {
+          "slot": 164,
+          "kind": "7fff",
+          "key": "0"
+        }
+      ],
+      "selected_payload_bytes": 893,
+      "selected_decoded_bits": 6946,
+      "remaining_bits": 198
+    },
+    {
+      "frame_order": 51408,
+      "timestamp": 1781653874.355295,
+      "references": [
+        {
+          "slot": 163,
+          "kind": "80e5",
+          "key": "60000019d5a3ea3b"
+        },
+        {
+          "slot": 164,
+          "kind": "87ee",
+          "key": "60000019d593af0b"
+        }
+      ],
+      "selected_payload_bytes": 593,
+      "selected_decoded_bits": 4739,
+      "remaining_bits": 5
+    },
+    {
+      "frame_order": 54781,
+      "timestamp": 1781653929.146506,
+      "references": [
+        {
+          "slot": 65,
+          "kind": "80e5",
+          "key": "60000019d5a3ea3b"
+        },
+        {
+          "slot": 95,
+          "kind": "87ee",
+          "key": "60000019d593af0b"
+        },
+        {
+          "slot": 163,
+          "kind": "7fff",
+          "key": "0"
+        },
+        {
+          "slot": 164,
+          "kind": "7fff",
+          "key": "0"
+        }
+      ],
+      "selected_payload_bytes": 4483,
+      "selected_decoded_bits": 35860,
+      "remaining_bits": 4
+    }
+  ],
+  "return_requests": [
+    {
+      "mission": "Restoration",
+      "frame_order": 5707,
+      "token": "0068",
+      "response_frame": 5713
+    },
+    {
+      "mission": "The Dark Within",
+      "frame_order": 54776,
+      "token": "0068",
+      "response_frame": 54781
+    }
+  ],
+  "decoder_note": "Selected membership is an early prefix. Restoration return frame5713 has 198 trailing bits not consumed by the current decoder; the fully decoded membership prefix establishes the transfer independently of that tail."
+}

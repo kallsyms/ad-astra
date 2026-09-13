@@ -1,0 +1,11 @@
+Run G, read-only host GDB attachment after visual/traffic stall; detached automatically.
+No inferior calls or writes. Native RPCS3 elapsed14:04 illegal-fragment burst.
+RPCS3 SHA256 4e8bd1020965cb16fbced0326bc745af007c7ed02e6309d8744b7ed965cca6cd.
+
+Thread 56 (LWP 3838666 "rsx::thread"):
+#0  0x0000709bdf9d5d0b in sched_yield () from /proc/3838500/root/lib/x86_64-linux-gnu/libc.so.6
+#1  0x00005cf46a02cbf8 in rsx::thread::on_task() ()
+#2  0x00005cf46a02c029 in rsx::thread::cpu_task() ()
+#3  0x00005cf469d6e4b6 in cpu_thread::operator()() ()
+#4  0x00005cf466c16ff6 in named_thread<VKGSRender>::entry_point(thread_base*) ()
+#5  0x0000709bd34b038b in ?? ()

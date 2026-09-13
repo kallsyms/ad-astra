@@ -1,0 +1,428 @@
+{
+  "reference_capture": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+  "reference_connection": 8,
+  "reference_events": [
+    {
+      "frame": 10956,
+      "time": 1785478249.369952,
+      "direction": "client_to_server",
+      "packet_id": "0a",
+      "context": 28,
+      "body_hex": "0192b000000cebde51b94b79c000000080"
+    },
+    {
+      "frame": 10958,
+      "time": 1785478249.402158,
+      "direction": "server_to_client",
+      "packet_id": "7b",
+      "context": 15,
+      "parents": [
+        {
+          "type": 4,
+          "sequence": 10,
+          "children": [
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7bca372",
+              "bytes": 0,
+              "body_hex": ""
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d5b18973",
+              "bytes": 0,
+              "body_hex": ""
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d42416a9",
+              "bytes": 15,
+              "body_hex": "0f0002311180000dacc00017ab8000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7afb9d0",
+              "bytes": 15,
+              "body_hex": "0f0000154b80000258c00005528000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7905535",
+              "bytes": 15,
+              "body_hex": "0f0000110980000258c00004420000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7afb962",
+              "bytes": 15,
+              "body_hex": "0f000004b180000258c000012c0000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79050a6",
+              "bytes": 15,
+              "body_hex": "0f000031d980000258c00007dc8000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79aa28a",
+              "bytes": 15,
+              "body_hex": "0f000004f780000258c000013d8000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79aa350",
+              "bytes": 15,
+              "body_hex": "0f000004b180000258c000012c0000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7d7d9d5",
+              "bytes": 155
+            },
+            {
+              "token": "b5df2907",
+              "key": "4000000007bad13f",
+              "bytes": 324
+            },
+            {
+              "token": "eb4b8439",
+              "key": "200000000ef35ec8",
+              "bytes": 4707,
+              "slot_282": [
+                {
+                  "slot": 282,
+                  "kind": 38701,
+                  "key": 6917529138636511701,
+                  "meta": [
+                    null,
+                    292,
+                    null
+                  ],
+                  "start_bit": 1592,
+                  "end_bit": 1709
+                }
+              ],
+              "decoded_bits": 37654,
+              "padding_bits": 2,
+              "padding_value": 0,
+              "state_array_lines": [
+                "root.0.11: values=1480:0x3@0x10d6"
+              ],
+              "progression_lines": [
+                "root.0.8.1[3].0: u32-ish width=32 value=0x8000133f decoded=4927 off=0x4 bit=0x4 tag=0x1 bit=0x8b7 presence=1",
+                "root.0.8.1[3].1: u32-ish width=32 value=0x80000dac decoded=3500 off=0x8 bit=0x8 tag=0x2 bit=0x8d8 presence=1",
+                "root.0.8.1[3].2: u32-ish width=32 value=0x80002f57 decoded=12119 off=0xc bit=0xc tag=0x3 bit=0x8f9 presence=1",
+                "root.0.8.1[5].0: u32-ish width=32 value=0x80011888 decoded=71816 off=0x4 bit=0x4 tag=0x1 bit=0x91f presence=1",
+                "root.0.8.1[5].1: u32-ish width=32 value=0x80000dac decoded=3500 off=0x8 bit=0x8 tag=0x2 bit=0x940 presence=1",
+                "root.0.8.1[5].2: u32-ish width=32 value=0x80002f57 decoded=12119 off=0xc bit=0xc tag=0x3 bit=0x961 presence=1",
+                "root.0.8.1[17].0: u32-ish width=32 value=0x80000041 decoded=65 off=0x4 bit=0x4 tag=0x1 bit=0x9af presence=1",
+                "root.0.8.1[17].1: u32-ish width=32 value=0x80000041 decoded=65 off=0x8 bit=0x8 tag=0x2 bit=0x9d0 presence=1",
+                "root.0.8.1[17].2: u32-ish width=32 value=0x80000041 decoded=65 off=0xc bit=0xc tag=0x3 bit=0x9f1 presence=1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 10962,
+      "time": 1785478249.402276,
+      "direction": "server_to_client",
+      "packet_id": "0b",
+      "context": 28,
+      "body_hex": "00c801921800000000"
+    },
+    {
+      "frame": 11287,
+      "time": 1785478319.994178,
+      "direction": "client_to_server",
+      "packet_id": "0a",
+      "context": 50,
+      "body_hex": "038887800080007fffffff00"
+    },
+    {
+      "frame": 11289,
+      "time": 1785478320.021364,
+      "direction": "server_to_client",
+      "packet_id": "7b",
+      "context": 29,
+      "parents": [
+        {
+          "type": 4,
+          "sequence": 20,
+          "children": [
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7d7d9d5",
+              "bytes": 0,
+              "body_hex": ""
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d42416a9",
+              "bytes": 15,
+              "body_hex": "0f000234f980000fa0c00018a58000"
+            },
+            {
+              "token": "eb4b8439",
+              "key": "200000000ef35ec8",
+              "bytes": 4656,
+              "slot_282": [
+                {
+                  "slot": 282,
+                  "kind": 32767,
+                  "key": 0,
+                  "meta": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "start_bit": 1416,
+                  "end_bit": 1597
+                }
+              ],
+              "decoded_bits": 37248,
+              "padding_bits": 0,
+              "padding_value": 0,
+              "state_array_lines": [
+                "root.0.11: values=18:0x3@0x98a"
+              ],
+              "progression_lines": [
+                "root.0.8.1[3].0: u32-ish width=32 value=0x800001f4 decoded=500 off=0x4 bit=0x4 tag=0x1 bit=0x7a5 presence=1",
+                "root.0.8.1[3].1: u32-ish width=32 value=0x80000fa0 decoded=4000 off=0x8 bit=0x8 tag=0x2 bit=0x7c6 presence=1",
+                "root.0.8.1[3].2: u32-ish width=32 value=0x8000314b decoded=12619 off=0xc bit=0xc tag=0x3 bit=0x7e7 presence=1",
+                "root.0.8.1[5].0: u32-ish width=32 value=0x80011a7c decoded=72316 off=0x4 bit=0x4 tag=0x1 bit=0x80d presence=1",
+                "root.0.8.1[5].1: u32-ish width=32 value=0x80000fa0 decoded=4000 off=0x8 bit=0x8 tag=0x2 bit=0x82e presence=1",
+                "root.0.8.1[5].2: u32-ish width=32 value=0x8000314b decoded=12619 off=0xc bit=0xc tag=0x3 bit=0x84f presence=1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 11293,
+      "time": 1785478320.021523,
+      "direction": "server_to_client",
+      "packet_id": "0b",
+      "context": 50,
+      "body_hex": "00c803881800000140"
+    },
+    {
+      "frame": 25836,
+      "time": 1785478720.804571,
+      "direction": "client_to_server",
+      "packet_id": "0a",
+      "context": 198,
+      "body_hex": "0192b000000cebebdd84cb7f4000000080"
+    },
+    {
+      "frame": 25838,
+      "time": 1785478720.833026,
+      "direction": "server_to_client",
+      "packet_id": "7b",
+      "context": 154,
+      "parents": [
+        {
+          "type": 4,
+          "sequence": 86,
+          "children": [
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7d7bb09",
+              "bytes": 0,
+              "body_hex": ""
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d42416a9",
+              "bytes": 15,
+              "body_hex": "0f00024b3f80001ac3c0001e370000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7afb9d0",
+              "bytes": 15,
+              "body_hex": "0f000019338000044cc000064c8000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7905535",
+              "bytes": 15,
+              "body_hex": "0f000014f18000044cc000053c0000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d7d7c663",
+              "bytes": 15,
+              "body_hex": "0f000003e9800001f4c00000fa0000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79050a6",
+              "bytes": 15,
+              "body_hex": "0f000035c18000044cc00008d68000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79aa28a",
+              "bytes": 15,
+              "body_hex": "0f000008df8000044cc00002378000"
+            },
+            {
+              "token": "0eb6ac38",
+              "key": "60000019d79aa350",
+              "bytes": 15,
+              "body_hex": "0f000008998000044cc00002260000"
+            },
+            {
+              "token": "eb4b8439",
+              "key": "200000000ef35ec8",
+              "bytes": 4665,
+              "slot_282": [],
+              "decoded_bits": 37314,
+              "padding_bits": 6,
+              "padding_value": 0,
+              "state_array_lines": [
+                "root.0.11: values=1491:0x3@0xf8d"
+              ],
+              "progression_lines": [
+                "root.0.8.1[3].0: u32-ish width=32 value=0x80000b23 decoded=2851 off=0x4 bit=0x4 tag=0x1 bit=0x787 presence=1",
+                "root.0.8.1[3].1: u32-ish width=32 value=0x80001ac3 decoded=6851 off=0x8 bit=0x8 tag=0x2 bit=0x7a8 presence=1",
+                "root.0.8.1[3].2: u32-ish width=32 value=0x80003c6e decoded=15470 off=0xc bit=0xc tag=0x3 bit=0x7c9 presence=1",
+                "root.0.8.1[5].0: u32-ish width=32 value=0x8001259f decoded=75167 off=0x4 bit=0x4 tag=0x1 bit=0x7ef presence=1",
+                "root.0.8.1[5].1: u32-ish width=32 value=0x80001ac3 decoded=6851 off=0x8 bit=0x8 tag=0x2 bit=0x810 presence=1",
+                "root.0.8.1[5].2: u32-ish width=32 value=0x80003c6e decoded=15470 off=0xc bit=0xc tag=0x3 bit=0x831 presence=1",
+                "root.0.8.1[17].0: u32-ish width=32 value=0x80000073 decoded=115 off=0x4 bit=0x4 tag=0x1 bit=0x87f presence=1",
+                "root.0.8.1[17].1: u32-ish width=32 value=0x80000073 decoded=115 off=0x8 bit=0x8 tag=0x2 bit=0x8a0 presence=1",
+                "root.0.8.1[17].2: u32-ish width=32 value=0x80000073 decoded=115 off=0xc bit=0xc tag=0x3 bit=0x8c1 presence=1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 25843,
+      "time": 1785478720.833295,
+      "direction": "server_to_client",
+      "packet_id": "0b",
+      "context": 198,
+      "body_hex": "00c801921800000000"
+    }
+  ],
+  "live": {
+    "mission": "Cosmodrome Patrol",
+    "character": "titan-light8",
+    "quest": "Essential Elements (Arc)",
+    "quest_kind": "9738",
+    "quest_runtime_key": "60000019d457b1aa",
+    "node": {
+      "handle": "7afac1e5",
+      "component_address": 1615577152,
+      "definition_tag": "80ccbef3",
+      "type_tag": "808034a1",
+      "entity_owner": "30fb8135",
+      "position": [
+        -375.00146484375,
+        -619.0541381835938,
+        10.747931480407715
+      ]
+    },
+    "harvest": {
+      "connection": 3,
+      "frame": 2163,
+      "time": 1789195118.6383371,
+      "packet_id": "08",
+      "inner_kind": "12",
+      "schema_hex": "12f053a8941a0f2d928800000003bcd7b212800000811c9dc5811c9dc5811c9dc5200000000ef35ec80c0003c4dda8b71ca1304510b3ab81a5b01bd396c2387770061883586ee8257ef0f0000000c0",
+      "incident": {
+        "events": [
+          1504,
+          2677
+        ],
+        "arguments": [],
+        "payload_hex": "0d0796c94400000001de6bd909400000408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26ed45b8e5098228859d5c0d2d80de9cb611c3bb8030c41ac377412bf787800000060"
+      }
+    },
+    "prepare": {
+      "time": 1789194822.834414,
+      "diagnostic": true,
+      "persisted": false,
+      "request": {
+        "type": "quest_objective_probe",
+        "session_id": "main-1",
+        "payload": {
+          "runtime_key_hex": "60000019d457b1aa",
+          "materials": 9,
+          "arc_kills": 500
+        }
+      },
+      "response": {
+        "id": 63,
+        "result": {
+          "event_id": 63,
+          "sessions": 1,
+          "type": "quest_objective_probe"
+        },
+        "status": "sent"
+      }
+    },
+    "final_counter": {
+      "time": 1789195268.520206,
+      "diagnostic": true,
+      "persisted": false,
+      "request": {
+        "type": "quest_objective_probe",
+        "session_id": "main-1",
+        "payload": {
+          "runtime_key_hex": "60000019d457b1aa",
+          "materials": 10,
+          "arc_kills": 500
+        }
+      },
+      "response": {
+        "id": 64,
+        "result": {
+          "event_id": 64,
+          "sessions": 1,
+          "type": "quest_objective_probe"
+        },
+        "status": "sent"
+      }
+    },
+    "observation_end": 1789195359.9460611,
+    "windows": [
+      {
+        "label": "after_harvest_before_final_probe",
+        "seconds": 149.88186883926392,
+        "generated_requests": {
+          "02bd": 5,
+          "02be": 5
+        },
+        "main_resource_frames": []
+      },
+      {
+        "label": "after_final_probe",
+        "seconds": 91.42585515975952,
+        "generated_requests": {
+          "02bd": 3,
+          "02be": 3
+        },
+        "main_resource_frames": [
+          2539
+        ]
+      }
+    ],
+    "limits": [
+      "Counter probes are diagnostic and non-persistent. No native rare-core award was observed.",
+      "Essential Elements is a quest step, not the final step of the entire sword quest.",
+      "Selected root.0.11 raw 3 (bias 1 => 2) correlates with completion; its index mapping and enum semantics remain unproven."
+    ],
+    "ui": {
+      "after_harvest": "9/10 materials, 100% Arc kills",
+      "after_final_counter": "Completed + gold checkmark; Track disappears; Details and Abandon remain. Quest stays in log; no claim action, advancement, or rewards observed."
+    }
+  }
+}

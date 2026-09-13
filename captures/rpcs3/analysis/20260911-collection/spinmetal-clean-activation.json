@@ -1,0 +1,142 @@
+{
+  "run": "2026-09-11 clean H",
+  "scope": "Normal Patrol bootstrap, matched level-17 DB, only one live S05 activation; no choice/timing/global-state override or injected incident.",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "probe": {
+    "id": "single-bdf3-normal-bootstrap-h",
+    "role": 3,
+    "bubble": 48,
+    "body_hex": "000000000077bf3c78c16000c0000017780000001c08e4ee2807fff0"
+  },
+  "activation_rows": [
+    {
+      "frame": 1271,
+      "record": {
+        "key": "bdf9e3c6",
+        "variant": 4,
+        "index": 3,
+        "bits": 93,
+        "sha256": "cada08278bd7fb1e6df0896af110f0ffa8547b041d833d08aada19b4f27bcabc",
+        "payload_hex": "e0000000702393b8a01fffc0"
+      }
+    }
+  ],
+  "interactable_count": 6,
+  "spinmetal_nodes": [
+    {
+      "definition_tag": "80ccbef3",
+      "type_tag": "808034a1",
+      "position": [
+        -396.21832275390625,
+        -597.8320922851562,
+        9.281135559082031
+      ]
+    }
+  ],
+  "harvest": {
+    "frame": 1952,
+    "time": 1789191812.044898,
+    "connection": 3,
+    "events": [
+      1504,
+      2677
+    ],
+    "arguments": [],
+    "payload_hex": "7b93b6604400000001de6bd909400100408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26ed45b8e50944b511e2c68bdd05de9cb611c3c61bf2c415754141147f88800000060",
+    "position": [
+      -396.21832275390625,
+      -597.8320922851562,
+      9.281135559082031
+    ]
+  },
+  "main_inventory_updates_after_harvest": [],
+  "observed_through": 1789191917.051608,
+  "handoff": {
+    "scope": "First public-area 48 entry only; no visual/pickup/return verification",
+    "checks": {
+      "three_current_references": true,
+      "live_claim": true,
+      "live_purge": true,
+      "scene_1": true,
+      "sequence_1": true,
+      "scene_2": true,
+      "sequence_2": true,
+      "scene_3": true,
+      "sequence_3": true
+    },
+    "streams": {
+      "1": {
+        "current_frame": 1152,
+        "scenes": [
+          {
+            "frame": 1164,
+            "records": 21,
+            "sequence": 287,
+            "keys": [
+              "4786c0e0"
+            ]
+          }
+        ],
+        "sequence_monotonic": true
+      },
+      "2": {
+        "current_frame": 1126,
+        "scenes": [
+          {
+            "frame": 1131,
+            "records": 97,
+            "sequence": 68,
+            "keys": [
+              "d7f68da0",
+              "eaaf16e2",
+              "ed3c5b0a"
+            ]
+          }
+        ],
+        "sequence_monotonic": true
+      },
+      "3": {
+        "current_frame": 1146,
+        "scenes": [
+          {
+            "frame": 1156,
+            "records": 341,
+            "sequence": 19,
+            "keys": [
+              "00b02852",
+              "358ebae1",
+              "a2f66e1a",
+              "bdf9e3c6",
+              "eaaf16e2"
+            ]
+          },
+          {
+            "frame": 1271,
+            "records": 1,
+            "sequence": 20,
+            "keys": [
+              "bdf9e3c6"
+            ]
+          }
+        ],
+        "sequence_monotonic": true
+      }
+    },
+    "claim": {
+      "frame": 1117,
+      "epoch": 1,
+      "release_frames": [
+        1113,
+        1114
+      ],
+      "mask_sha256": "43381ff4a73d1f97ce97359a8bb2c1f0801e8c626fd209189501949dc01ff432"
+    },
+    "purge": {
+      "request": 1128,
+      "response": 1129,
+      "epoch": 2
+    },
+    "passed": true
+  }
+}

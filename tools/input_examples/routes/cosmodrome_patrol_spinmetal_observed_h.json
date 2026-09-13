@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "mission": "Cosmodrome Patrol \u2014 observed H Spinmetal landing and harvest",
+  "selector_hex": "08f4baea4f10d7e5ee830d",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Observed H node only: resource [-396.218323,-597.832092,9.281136], bdf9e3c6:4:3 counter 1. Activations choose different placements; confirm a matching live interactable before using this example. The guarded landing and six-second Square hold passed and emitted C12 [1504,2677]; inventory credit was absent.",
+  "hops": [
+    {
+      "id": "single-record-spinmetal",
+      "position": [
+        -394.71832275390625,
+        -597.8320922851562,
+        9.281135559082031
+      ],
+      "angles": [
+        3.14159265,
+        0.4
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 0,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 6
+        }
+      ],
+      "source": "captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json",
+      "recorded_at": 1789191812.044898
+    }
+  ]
+}

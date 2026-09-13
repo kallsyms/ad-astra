@@ -1129,6 +1129,10 @@ not present in the retail capture.
 
 ## Character-Select Row
 
+V2 now generates roster membership and card identity/level/light from the DB.
+See `notes/character-roster.md` for the envelope, account-snapshot projection,
+and corrected cached-stat mapping.
+
 The visible roster card is backed by decoded row schema `0x80801954`, key
 `200000000ef35ec8`. In observed local replay runs, its row base was stable at
 `0x600dded8` after generated response `0x0b ctx5`.
@@ -1151,11 +1155,11 @@ Top-level schema fields:
 
 | Field | Row offset | Type | Nested handle | Meaning |
 | --- | --- | --- | --- | --- |
-| 0 | `0x08` | u64 | - | race/species enum |
-| 1 | `0x0c` | nested | `0x808017fc` | small byte fields, visible role unknown |
+| 0 | `0x08` | u64 | - | character key |
+| 1 | `0x0c` | nested | `0x808017fc` | race, gender, class |
 | 2 | `0x30` | nested | `0x8080181a` | compact appearance/customization-like block |
-| 3 | `0x68` | nested | `0x80801755` | first nested u32 is visible level |
-| 4 | `0x930` | nested | `0x80801855` | equipment/resource-like block |
+| 3 | `0x68` | nested | `0x80801755` | play-time/history metadata |
+| 4 | `0x930` | nested | `0x80801855` | level, loadout and cached stats |
 | 5 | `0x84` | nested/ref | `0x80801923` | hash/ref or generated/repeated-like metadata |
 
 The visible power offsets do not appear as direct fixed fields in this root;

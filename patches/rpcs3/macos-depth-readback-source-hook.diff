@@ -1,0 +1,27 @@
+diff --git a/rpcs3/Emu/RSX/VK/VKTexture.cpp b/rpcs3/Emu/RSX/VK/VKTexture.cpp
+--- a/rpcs3/Emu/RSX/VK/VKTexture.cpp
++++ b/rpcs3/Emu/RSX/VK/VKTexture.cpp
+@@ -50,8 +50,22 @@
+ 		const vk::image* src,
+ 		const vk::buffer* dst,
+ 		const VkBufferImageCopy& region,
+-		const image_readback_options_t& options)
++		const image_readback_options_t& requested_options)
+ 	{
++		auto options = requested_options;
++		// Typeless depth-to-color transfers also expose guest depth bits. They
++		// bypass framebuffer DMA, so recover the range from their source RTT.
++		if (!options.depth_transform.enabled &&
++			src->format_class() == RSX_FORMAT_CLASS_DEPTH24_FLOAT_X8_PACK32)
++		{
++			if (const auto* surface = dynamic_cast<const render_target*>(src);
++				surface && surface->has_depth_readback_transform())
++			{
++				options.depth_transform.enabled = true;
++				options.depth_transform.scale = surface->get_depth_readback_scale();
++				options.depth_transform.bias = surface->get_depth_readback_bias();
++			}
++		}
+ 		// Always validate
+ 		ensure(src->current_layout == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL || src->current_layout == VK_IMAGE_LAYOUT_GENERAL);
+ 

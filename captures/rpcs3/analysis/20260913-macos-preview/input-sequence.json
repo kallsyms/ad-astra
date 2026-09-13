@@ -1,0 +1,66 @@
+{
+  "start": "Orbit, same level-2 Exo Titan, open Character with Start",
+  "sequence": [
+    {
+      "input": "start",
+      "duration": 0.2
+    },
+    {
+      "wait": 5,
+      "screenshot": "initial"
+    },
+    {
+      "wait": 25,
+      "screenshot": "idle30"
+    },
+    {
+      "input": "right stick",
+      "x": 0.8,
+      "y": 0,
+      "duration": 2
+    },
+    {
+      "wait": 3,
+      "screenshot": "rotated"
+    },
+    {
+      "wait": 27,
+      "screenshot": "rotated30"
+    },
+    {
+      "input": "right stick",
+      "x": -0.8,
+      "y": 0,
+      "duration": 2
+    },
+    {
+      "wait": 3,
+      "screenshot": "returned"
+    },
+    {
+      "wait": 30,
+      "screenshot": "returned30"
+    }
+  ],
+  "follow_up": {
+    "cycles": 8,
+    "cycle": [
+      {
+        "input": "right stick",
+        "x": 0.8,
+        "y": 0,
+        "duration": 1
+      },
+      {
+        "input": "right stick",
+        "x": -0.8,
+        "y": 0,
+        "duration": 1
+      }
+    ],
+    "screenshot": "sweep8",
+    "wait": 30,
+    "last_screenshot": "sweep8-idle30"
+  },
+  "timing": "Wall-clock seconds, plus control/screenshot overhead; native Mac screenshots include a 2-second write wait."
+}

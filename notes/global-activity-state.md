@@ -314,7 +314,7 @@ Provisional semantic labels, explicitly not recovered preimages, are:
 
 | Hash(es) | Provisional label | Evidence/confidence |
 | ---: | --- | --- |
-| `0x13bde3ae/af/ac` | `reserved_or_unobserved_global_bool_0/1/2` | Always false in tracked states; hash algebra is consistent with one unknown name ending in `0/1/2` |
+| `0x13bde3ae/af/ac` | `unknown_global_bool_0/1/2` | Initially all false; `ae` is true in September 11 Patrol. Hash algebra is consistent with one unknown name ending in `0/1/2` |
 | `0x78c87fdd` | `reserved_or_unobserved_global_bool_3` | Always false |
 | `0xcad58de0/e3` | `reserved_or_unobserved_global_bool_4/5` | Always false; hashes are compatible with a numbered/name-family pair but do not prove one |
 | `0x4bf49688` | `reserved_or_unobserved_global_bool_6` | Always false |
@@ -324,9 +324,11 @@ Provisional semantic labels, explicitly not recovered preimages, are:
 | `0x3f6557c9` | `character_story_gate_intermediate_b` | Always changes with the preceding hash in available captures |
 | `0x039c3505` | `character_story_gate_late` | Last observed false bit; becomes true after further Mars progression, but not proven to mean Mars |
 
-All first eight common booleans were false in every fully decoded tracked
-state. That only supports `reserved_or_unobserved` under the current capture
-coverage; they could belong to expansion, playlist, tutorial, account, or
+In that earlier corpus, all first eight common booleans were false. The
+September 11 PS3 Patrol capture (`20260911-192704`, primary connection 2,
+frames 4681 and 5427) subsequently has `0x13bde3ae = true`. Its meaning
+remains unresolved; the earlier `reserved_or_unobserved` label is no longer
+evidence that it is unused. The other previously unobserved flags could belong to expansion, playlist, tutorial, account, or
 special-event cases not represented here.
 
 The three `0x13bde3a*` values are mathematically consistent with one name

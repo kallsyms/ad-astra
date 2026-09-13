@@ -40,6 +40,10 @@ func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 	if out.Prefix != 0 && out.Prefix != 512 {
 		return out, fmt.Errorf("unsupported sense prefix %d", out.Prefix)
 	}
+	return decodeStorySenseTail(r, len(data), out)
+}
+
+func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (StorySenseUpdate, error) {
 	for r.bit() && r.err == nil {
 		if len(out.Records) >= 64 {
 			return out, fmt.Errorf("too many sensed records")
@@ -84,7 +88,7 @@ func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 		x.Sequence = uint32(r.u(32))
 		out.Records = append(out.Records, x)
 	}
-	if err := storyPadding(r, len(data)); err != nil {
+	if err := storyPadding(r, size); err != nil {
 		return StorySenseUpdate{}, err
 	}
 	return out, nil
@@ -139,4 +143,19 @@ func storyPadding(r *bubbleReader, size int) error {
 		return fmt.Errorf("unexpected story message tail")
 	}
 	return r.err
+}
+
+// DecodeSensorIncident2665 supports the observed 49-byte form only. The
+// leading event header is still opaque; these offsets identify the character
+// and typed sensor in all examples from the original intro capture. Do not
+// apply this layout to other incident IDs or payload sizes.
+func DecodeSensorIncident2665(x StoryIncident) (uint64, StorySensorKey, error) {
+	if len(x.Events) != 1 || x.Events[0] != 2665 || len(x.Arguments) != 0 || len(x.Payload) != 49 {
+		return 0, StorySensorKey{}, fmt.Errorf("unsupported sensor incident shape")
+	}
+	p := x.Payload
+	return readMSBUintBits(p, 35, 64), StorySensorKey{
+		Key: uint32(readMSBUintBits(p, 303, 32)), Variant: int(readMSBUintBits(p, 335, 7)) - 1,
+		Index: int(readMSBUintBits(p, 342, 16)) - 32768,
+	}, nil
 }

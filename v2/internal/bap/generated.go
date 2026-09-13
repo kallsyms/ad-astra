@@ -47,6 +47,9 @@ type EquipItemRequest struct {
 }
 
 type UseRewardPackageRequest struct {
+	HasKey     bool
+	RawKind    uint16
+	Count      int32
 	PackageKey uint64
 	Tail       []byte
 }
@@ -112,11 +115,14 @@ func ParseRahoolDecryptionRequest(payload []byte) (RahoolDecryptionRequest, bool
 
 func ParseUseRewardPackageRequest(payload []byte) (UseRewardPackageRequest, bool) {
 	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenUseRewardPackage || len(payload) != 17 {
+	if !ok || token != GeneratedTokenUseRewardPackage || len(payload) != 17 || readMSBUintBits(payload, 129, 7) != 0 {
 		return UseRewardPackageRequest{}, false
 	}
 	return UseRewardPackageRequest{
-		PackageKey: binary.BigEndian.Uint64(payload[2:10]),
+		HasKey:     readMSBUintBits(payload, 16, 1) != 0,
+		PackageKey: readMSBUintBits(payload, 17, 64),
+		RawKind:    uint16(readMSBUintBits(payload, 81, 16)),
+		Count:      int32(readMSBUintBits(payload, 97, 32) - 0x80000000),
 		Tail:       append([]byte(nil), payload[10:]...),
 	}, true
 }

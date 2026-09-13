@@ -19,8 +19,16 @@ type SelectedReferenceEntry struct {
 }
 
 func BuildSelectedReferenceDeltaBody(count uint32, entries []SelectedReferenceEntry) ([]byte, error) {
-	if count > 0x7fffffff {
-		return nil, fmt.Errorf("selected reference count %d exceeds biased i32 max", count)
+	return buildSelectedReferenceDeltaBody(&count, entries)
+}
+
+// Removal changes membership without rewinding the next ordering index.
+func BuildSelectedReferenceEntriesBody(entries []SelectedReferenceEntry) ([]byte, error) {
+	return buildSelectedReferenceDeltaBody(nil, entries)
+}
+func buildSelectedReferenceDeltaBody(count *uint32, entries []SelectedReferenceEntry) ([]byte, error) {
+	if count != nil && *count > 0x7fffffff {
+		return nil, fmt.Errorf("selected reference count %d exceeds biased i32 max", *count)
 	}
 	slotEntries := make(map[int]SelectedReferenceEntry, len(entries))
 	for _, entry := range entries {
@@ -40,8 +48,10 @@ func BuildSelectedReferenceDeltaBody(count uint32, entries []SelectedReferenceEn
 	w.WriteBit(false) // root.0.2 absent
 	w.WriteBit(true)  // root.0.3 present
 
-	w.WriteBit(true) // root.0.3.0 present
-	w.WriteUint(uint64(selectedReferenceCountBias+count), 32)
+	w.WriteBit(count != nil) // root.0.3.0 optional next ordering index
+	if count != nil {
+		w.WriteUint(uint64(selectedReferenceCountBias+*count), 32)
+	}
 	w.WriteBit(true) // root.0.3.1 array present
 
 	for slot := 0; slot < selectedReferenceArraySlotCount; slot++ {

@@ -152,21 +152,27 @@ Additional container/type anchors include
 `world_controller_transition_manager` at `0x012f6500` and
 `world_controller_session_container` at `0x012f6cb0`.
 
-The world-controller bootflow table at `0x012f7f40` includes these consecutive
+The world-controller bootflow table starts at `0x012f7f00` (`pregame` at
+index 0) and includes these consecutive
 late setup/activity states:
 
 | Stage | Name |
 | ---: | --- |
-| 27 | `setup:activity_session_creation` |
-| 28 | `setup:matchmaking` |
-| 29 | `setup:activity_host_setup` |
-| 30 | `setup:prologue_intro_loading` |
-| 31 | `setup:orbit_outro` |
-| 32 | `setup:activity_world_transition` |
-| 33 | `activity:initial_slice_set_loading` |
-| 34 | `activity:physics_join` |
-| 35 | `activity:in_world` |
-| 36 | `activity:watch_video` |
+| 28 | `setup:activity_session_creation` |
+| 29 | `setup:matchmaking` |
+| 30 | `setup:activity_host_setup` |
+| 31 | `setup:prologue_intro_loading` |
+| 32 | `setup:orbit_outro` |
+| 33 | `setup:activity_world_transition` |
+| 34 | `activity:initial_slice_set_loading` |
+| 35 | `activity:physics_join` |
+| 36 | `activity:in_world` |
+| 37 | `activity:watch_video` |
+
+The earlier table was off by one. Direct pointer-table inspection places
+`activity:in_world` at `0x012f7f90` and `activity:watch_video` at
+`0x012f7f94`. Stage 36 during the Guardian intro is therefore normal in-world
+state, not evidence that a movie is still active.
 
 This ordering is direct evidence that the session/host control plane is settled
 before the initial slice-set is loaded and before physics join. A packet replay

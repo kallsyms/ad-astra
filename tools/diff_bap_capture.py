@@ -81,7 +81,7 @@ def load_frames(path: Path) -> list[Frame]:
             frames.append(
                 Frame(
                     run=path.parent.name,
-                    conn_index=max(conn_index, 0),
+                    conn_index=int(doc.get("conn_index", max(conn_index, 0))),
                     direction=str(doc.get("direction", "")),
                     frame_index=int(doc.get("frame_index", -1)),
                     frame_order=int(doc["frame_order"]) if doc.get("frame_order") is not None else None,

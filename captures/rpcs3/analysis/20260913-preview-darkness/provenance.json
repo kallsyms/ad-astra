@@ -1,0 +1,32 @@
+{
+  "hardware_test_version": 4,
+  "self_sha256": "30122ee1c94e331c35c589fdd17b21fbc240a2d386f2810a95625f132f8da0da",
+  "replay": "Linux RenderDoc rpcs3_2026.09.13_13.59_frame3480.rdc",
+  "intervention": "Event 830 fragment shader: replace only OpKill with OpReturn; shared shader affects stencil volume passes. Screenshots event 2055.",
+  "limitations": "Replay predates atlas readback fix; lingering rainbow pixels in these two images are separate. Live Mac NOP probe remains dark.",
+  "repro_version7_self_sha256": "af8f17c67d7127eaaa16c3bad081b8dcf05bf68c0a6b01fb4733c4f861b30ce2",
+  "live_mac_ab": {
+    "fixed_a": "mac-copy-format-fixed-a.png",
+    "original_b": "mac-copy-format-old-b.png",
+    "fixed_c": "mac-copy-format-fixed-c.png",
+    "intervention": "Only the copied-image descriptor format_class was switched between source format and allocated destination format. Same process, stationary inventory view, 8 seconds between switches. Shared stencil correction enabled throughout. No shader replacement or new depth-sampling/barrier correction.",
+    "result": "Original source-type metadata makes the character dark; destination-type metadata restores illumination."
+  },
+  "final_mac": {
+    "binary_sha256": "b5645e455cbeecb8e10e009125d2bb19657396e5cba44536b1794b12d0914ccd",
+    "upstream_head": "8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd",
+    "shader_cache": "v1.95-preview-copy-format",
+    "mode": "Headless Vulkan, Legacy Recompiler; no new shader/dump/metadata-toggle probes",
+    "checks": [
+      "Fresh process, title -> Titan -> orbit -> inventory",
+      "Right-stick x=1 for 0.8 seconds, 4-second settle",
+      "Right-stick x=-1 for 0.8 seconds, 4-second settle",
+      "30-second idle; fresh native screenshot; PINE running"
+    ],
+    "images": [
+      "mac-final-preview.png",
+      "mac-final-rotated.png",
+      "mac-final-stable.png"
+    ]
+  }
+}

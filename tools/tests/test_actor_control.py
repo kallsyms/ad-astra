@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import struct
 from pathlib import Path
 import sys
 import tempfile
@@ -14,6 +15,93 @@ from rpcs3_memory_drive import route_legs
 
 
 class ActorControlTests(unittest.TestCase):
+    def test_auto_relocation_revalidates_components_after_compaction(self):
+        before = {"address": 0x602AE390, "position": [1, 2, 3], "uuid": "test"}
+        after = {"address": 0x602AE450, "position": [2, 3, 4], "uuid": "test"}
+        physics = {"component": 0x60522470, "body": 0x3265A000,
+                   "positions": [[1, 2, 3, 0], [1, 2, 4.11, 0], [1, 2, 4.11, 0]]}
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("rpcs3ctl.PineClient") as client,
+            patch("rpcs3_memory.actor_snapshot", side_effect=[before, after]),
+            patch("rpcs3_memory.discover_actor_address", side_effect=[before["address"], after["address"]]),
+            patch("rpcs3_memory.discover_physics_component", side_effect=[0x60522470, 0x60522570]),
+            patch("rpcs3_memory.physics_snapshot", side_effect=[physics, {"component": 0x60522570}]) as snapshot,
+            patch("rpcs3_memory.time.sleep"),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            client.return_value.status.return_value = {"status": "running"}
+            args = SimpleNamespace(ipc_port=28012, address="auto", physics_component="auto",
+                position=[2, 3, 4], expect=[1, 2, 3], angles=None,
+                output=str(Path(folder)/"write.json"))
+            actor(args)
+            proof = json.loads(Path(args.output).read_text())
+            self.assertEqual(proof["status"], "applied")
+            self.assertEqual(proof["reacquired"], {"actor_address": after["address"], "physics_component": 0x60522570})
+            snapshot.assert_called_with(client.return_value, after, 0x60522570)
+            client.return_value.write_many.assert_called_once()
+
+    def test_actor_discovery_rejects_stale_transform_copies(self):
+        from unittest.mock import Mock
+        from rpcs3_memory import discover_actor_address
+
+        data = bytearray(3 * 0xC0)
+        for i in range(3):
+            struct.pack_into(">8f", data, i*0xC0+0x80, 0, 0, 0, 1, 1, 2, 3, 1)
+        # Only slot 1 has its own live owner handle. The other rows copy it.
+        for i in range(3):
+            struct.pack_into(">I", data, i*0xC0+0xC, 0x1EFB8001)
+        client = Mock()
+        client.read_many.return_value = [0x602AE300, 0xC0, 0x306E8FB0]
+        client.read.return_value = 0x12345678
+        with (
+            patch("rpcs3_memory.sys.platform", "linux"),
+            patch("rpcs3_memory.pose_snapshot", return_value={"camera_mode": 4, "player_index": 0}),
+            patch("rpcs3_memory.floats", return_value=[1, 2, 4.65]),
+            patch("rpcs3ctl.read_pid", return_value=123),
+            patch("pathlib.Path.read_text", return_value="rpcs3"),
+            patch("pathlib.Path.open", return_value=io.StringIO("vm::g_base_addr = 100000000")),
+            patch("rpcs3_memory.os.open", return_value=10),
+            patch("rpcs3_memory.os.close"),
+            patch("rpcs3_memory.os.pread", side_effect=[bytes.fromhex("12345678"), data]),
+        ):
+            self.assertEqual(discover_actor_address(client), 0x602AE300+0xC0+0x90)
+        client.write_many.assert_not_called()
+
+    def test_coincident_live_entities_require_player_reference_match(self):
+        from unittest.mock import Mock
+        from rpcs3_memory import discover_actor_address
+        data = bytearray(2 * 0xC0)
+        table = 0x602AE300
+        for i in range(2):
+            struct.pack_into(">8f", data, i*0xC0+0x80, 0, 0, 0, 1, 1, 2, 3, 1)
+            struct.pack_into(">I", data, i*0xC0+0xC, 0x1EFB8000+i)
+        client = Mock()
+        client.read_many.return_value = [table, 0xC0, 0x306E8FB0]
+        client.read.return_value = 0x12345678
+        for referenced in [table+0xC0+0x90, table+3*0xC0+0x90]:
+            with (
+                patch("rpcs3_memory.sys.platform", "linux"),
+                patch("rpcs3_memory.pose_snapshot", return_value={"camera_mode": 4, "player_index": 0}),
+                patch("rpcs3_memory.floats", return_value=[1, 2, 4.65]),
+                patch("rpcs3ctl.read_pid", return_value=123),
+                patch("pathlib.Path.read_text", return_value="rpcs3"),
+                patch("pathlib.Path.open", return_value=io.StringIO("vm::g_base_addr = 100000000")),
+                patch("rpcs3_memory.os.open", return_value=10),
+                patch("rpcs3_memory.os.close"),
+                patch("rpcs3_memory.os.pread", side_effect=[bytes.fromhex("12345678"), data]),
+                patch("rpcs3_memory.referenced_player_transform", return_value=referenced),
+                patch("rpcs3_memory.actor_snapshot") as snapshot,
+            ):
+                if referenced == table+0xC0+0x90:
+                    self.assertEqual(discover_actor_address(client), referenced)
+                    snapshot.assert_called_once_with(client, referenced)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "referenced player"):
+                        discover_actor_address(client)
+                    snapshot.assert_not_called()
+        client.write_many.assert_not_called()
+
     def test_physics_requires_local_owner_and_stationary_motion_history(self):
         from unittest.mock import Mock
 
@@ -101,6 +189,7 @@ class ActorControlTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as tmp,
             patch("rpcs3ctl.PineClient") as client,
         ):
+            client.return_value.status.return_value = {"status": "running"}
             args = SimpleNamespace(
                 ipc_port=28012,
                 angles=None,

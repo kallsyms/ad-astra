@@ -109,10 +109,9 @@ type Server struct {
 	// authority state. The receiving client still resolves and validates that ID
 	// against its own installed catalog and local access state.
 	ActivityAuthorityOverride string
-	// RosterLevelOverride projects the first character in the known Venus
-	// generated-roster fixture and its authoritative selected-character state
-	// snapshot to a server-selected level. Zero preserves the capture. Narrow
-	// shape guards prevent applying the bit offsets to different layouts.
+	// RosterLevelOverride is the legacy-named diagnostic for the captured
+	// selected-character state snapshot. The character selector always uses
+	// database levels. Narrow shape guards constrain snapshot rewrites.
 	RosterLevelOverride uint32
 	// CharacterInventoryFixtureOverride selects a capture-backed full
 	// selected-character inventory/progression snapshot independently from the
@@ -128,6 +127,8 @@ type Server struct {
 	// after the post-Director batch, then publishes them only after the activity
 	// replayer observes the client's first pre-0x30 selected-account poll.
 	ActivityPrepGateFile string
+	// PatrolSensorProbeFile is an opt-in local diagnostic; never enabled by default.
+	PatrolSensorProbeFile string
 	// ActivityPrepGateDelay preserves the client-processing interval between
 	// the external activity boundary and publication of the prebuilt main-BAP
 	// resources. It is distinct from the launch-anchor ActivityPrepDelay.
@@ -153,10 +154,12 @@ type Server struct {
 }
 
 type outboundMessage struct {
-	frameKind byte
-	msgID     uint16
-	context   uint32
-	payload   []byte
+	// Set only after a validated, committed bounty claim; applied after replay projection.
+	bountyClaimKey uint64
+	frameKind      byte
+	msgID          uint16
+	context        uint32
+	payload        []byte
 }
 
 type outboundBatch struct {
@@ -552,16 +555,18 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
-	id         string
-	role       string
-	remote     string
-	local      string
-	server     *Server
-	conn       net.Conn
-	outbound   chan outboundBatch
-	outboundMu sync.RWMutex
-	connIndex  int
-	closed     atomic.Bool
+	id           string
+	role         string
+	remote       string
+	local        string
+	server       *Server
+	conn         net.Conn
+	outbound     chan outboundBatch
+	outboundMu   sync.RWMutex
+	projectionMu sync.Mutex
+	questSyncMu  sync.Mutex
+	connIndex    int
+	closed       atomic.Bool
 
 	mu                              sync.Mutex
 	bubbleMu                        sync.Mutex
@@ -606,6 +611,18 @@ type Session struct {
 	restorationProfileBound         bool
 	restorationSocket               int
 	restorationSent                 map[string]bool
+	mothyardsHandoff                mothyardsHandoff
+	lunarTransition                 lunarTransition
+	mothyardsRequested              bool
+	mothyardsRevisions              map[uint32]uint32
+	mothyardsWorldAcked             bool
+	mothyardsWorldPeerReady         bool
+	shorePreparation                shorePreparationState
+	shoreHandoff                    shoreHandoffState
+	guardianLoadGoal                *guardianLoadGoal
+	guardianSceneStarted            time.Time
+	guardianLightsStarted           time.Time
+	guardianLastStatus              time.Time
 	worldMissionSelected            bool
 	moonMissionSelected             bool
 	marsMissionSelected             bool
@@ -1222,6 +1239,10 @@ func (s *Session) enqueueBatch(ctx context.Context, batch []outboundMessage) err
 }
 
 func (s *Session) enqueueBatchAndWait(ctx context.Context, batch []outboundMessage) error {
+	// Silent capture phases have no writer acknowledgement to wait for.
+	if len(batch) == 0 {
+		return nil
+	}
 	done := make(chan error, 1)
 	if err := s.enqueueBatchInternal(ctx, batch, done); err != nil {
 		return err
@@ -1235,6 +1256,9 @@ func (s *Session) enqueueBatchAndWait(ctx context.Context, batch []outboundMessa
 }
 
 func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMessage, done chan error) error {
+	// Keep DB projection and queue insertion in the same order across senders.
+	s.projectionMu.Lock()
+	defer s.projectionMu.Unlock()
 	if len(batch) == 0 {
 		return nil
 	}
@@ -1244,6 +1268,27 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 			s.reserveAppContextAfter(msg.context)
 		}
 		if msg.msgID == MsgResourceList {
+			if s.server != nil && s.server.Store != nil {
+				projected, err := s.projectAccountRosterMembership(ctx, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project account roster: %w", err)
+				}
+				msg.payload = projected
+				if s.role == "main" {
+					characterID, err := s.selectedCharacterID(ctx)
+					if err != nil {
+						return err
+					}
+					msg.payload, err = ProjectPersistedQuestProgress(ctx, s.server.Store, characterID, msg.payload)
+					if err != nil {
+						return fmt.Errorf("project quest progress: %w", err)
+					}
+					msg.payload, err = ProjectPersistedEquipment(ctx, s.server.Store, characterID, msg.payload)
+					if err != nil {
+						return fmt.Errorf("project equipment: %w", err)
+					}
+				}
+			}
 			if s.server != nil && s.server.RosterLevelOverride != 0 {
 				projected, rewritten, err := rewriteResourceListCharacterLevel(msg.payload, s.server.RosterLevelOverride)
 				if err != nil {
@@ -1261,6 +1306,13 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 						"level", s.server.RosterLevelOverride,
 						"rows", rewritten,
 					)
+				}
+			}
+			if msg.bountyClaimKey != 0 {
+				var err error
+				msg.payload, err = appendBountyClaimTombstone(msg.payload, msg.bountyClaimKey)
+				if err != nil {
+					return err
 				}
 			}
 			s.observeOutboundResourcePayload(ctx, msg.payload)
@@ -1370,8 +1422,14 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	)
 	switch plain.ID {
 	case MsgServiceSelectRequest:
-		if err := s.bindRestorationProfile(); err != nil {
+		patrol, err := s.bindPatrolProfile()
+		if err != nil {
 			return err
+		}
+		if !patrol {
+			if err := s.bindRestorationProfile(); err != nil {
+				return err
+			}
 		}
 		s.noteWorldMissionActivityPhase()
 		s.ensureDistinctWorldServiceToken()
@@ -1422,12 +1480,33 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 }
 
 func (s *Session) serviceSelectLocator() string {
+	if s.patrolProfileActive() {
+		if s.restorationSocket == 3 {
+			return mothyardsServiceLocator
+		}
+		if s.restorationSocket == 2 {
+			return patrolSteppesLocator
+		}
+		return cosmodromePatrolServiceSelectLocator
+	}
+	if s.guardianIntro(context.Background()) {
+		return "Thu_05282026_230734_404644@x64@tiger.service@N15C03VM0332"
+	}
 	if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
 		return strings.TrimSpace(s.server.ServiceLocator)
 	}
 	if s.restorationSelectionActive() {
+		if s.restorationSocket == 4 {
+			return shoreServiceLocator
+		}
+		if s.restorationSocket == 3 {
+			return mothyardsServiceLocator
+		}
 		if s.restorationSocket == 2 {
 			return restorationSecondaryLocator
+		}
+		if s.darkWithinActive() {
+			return darkWithinServiceLocator
 		}
 		return restorationServiceSelectLocator
 	}
@@ -1535,6 +1614,9 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 		return nil
 	}
 	fixtureName := BootstrapResourceFixtureName
+	if s.guardianIntro(ctx) {
+		fixtureName = "guardian-bootstrap"
+	}
 	venusMissionBootstrap := s.destinationProjectionMode(ctx) == DestinationProjectionModeVenusMission
 	if venusMissionBootstrap {
 		fixtureName = ResourceFixtureVenusMissionBootstrap
@@ -1645,6 +1727,22 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		}
 	}
 	ordinal := s.noteGeneratedToken(token)
+	if token == 0x00ce {
+		s.consumePendingCreateRoster()
+		message, err := s.characterRosterMessage(ctx, plain.Context)
+		if err != nil {
+			return err
+		}
+		return s.enqueue(ctx, message)
+	}
+	if token == 0x0068 {
+		if err := s.deliverMissionRewardsOnReturn(ctx); err != nil {
+			return err
+		}
+	}
+	if handled, err := s.handleGuardianGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 	if handled, err := s.handleCreateFlowGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
@@ -1699,7 +1797,7 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		}
 		return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 	case GeneratedTokenUseRewardPackage:
-		return s.sendItemReceivedForGeneratedPackageUse(ctx, plain)
+		return s.handleRewardPackageUse(ctx, plain)
 	case GeneratedTokenVaultTransfer:
 		if req, ok := ParseVaultTransferRequest(plain.Payload); ok && IsCapturedContainerClaim0195(req) {
 			return s.sendContainerClaimForGeneratedRequest(ctx, plain, req)
@@ -1804,19 +1902,6 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 
 func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, ordinal int, context uint32) (bool, error) {
 	switch token {
-	case 0x00ce:
-		if ordinal == 1 && s.hasNoStoredCharacters(ctx) {
-			return true, s.sendCreateEmptyRosterCompletion(ctx, context)
-		}
-		if ordinal == 1 && s.selectedCharacterCreatedByBAP(ctx) {
-			return true, s.sendPersistedCreateRosterCompletion(ctx, context)
-		}
-		if s.consumePendingCreateRoster() {
-			return true, s.sendCreateRosterCompletion(ctx, context)
-		}
-		if ordinal == 1 && s.selectedCharacterClass(ctx) == "warlock" {
-			return true, s.sendWarlockRosterCompletion(ctx, context)
-		}
 	case 0x00cd:
 		if s.isCreateFlowActive() {
 			return true, s.sendCreateSummaryCompletion(ctx, context)
@@ -1841,18 +1926,6 @@ func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, o
 		}
 	}
 	return false, nil
-}
-
-func (s *Session) hasNoStoredCharacters(ctx context.Context) bool {
-	if s.server == nil || s.server.Store == nil {
-		return false
-	}
-	characters, err := s.server.Store.ListCharacters(ctx)
-	if err != nil {
-		slog.Warn("v2 character roster query failed", "session_id", s.id, "err", err)
-		return false
-	}
-	return len(characters) == 0
 }
 
 func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) error {
@@ -1885,7 +1958,7 @@ func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) erro
 	}
 	var messages []outboundMessage
 	worldMission := s.worldMissionSelectionActive()
-	if s.restorationSelectionActive() {
+	if s.restorationSelectionActive() || s.cosmodromePatrolSelectionActive() {
 		var err error
 		messages, err = s.liveSequenceResourceFixtureMessages(ctx, ResourceFixtureTowerSoloPostDirectorOne, ResourceFixtureTowerSoloPostDirectorTwo)
 		if err != nil {
@@ -2005,52 +2078,6 @@ func (s *Session) sendGeneratedCompletion(ctx context.Context, token uint16, ord
 	return s.enqueue(ctx, msg)
 }
 
-func (s *Session) sendCreateRosterCompletion(ctx context.Context, context uint32) error {
-	fixture, ok, err := LoadCreateRosterGeneratedResponseFixture()
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
-	}
-	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
-}
-
-func (s *Session) sendCreateEmptyRosterCompletion(ctx context.Context, context uint32) error {
-	fixture, ok, err := LoadCreateEmptyRosterGeneratedResponseFixture()
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
-	}
-	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
-}
-
-func (s *Session) sendPersistedCreateRosterCompletion(ctx context.Context, context uint32) error {
-	if s.selectedCharacterClass(ctx) == "warlock" {
-		return s.sendWarlockRosterCompletion(ctx, context)
-	}
-	// This create-flow fixture is the narrowest known boundary that exposes a
-	// single Titan/create-slot roster without the Tower fixture's extra captured
-	// Warlock row. Keep Hunter/Titan here until 0x00ce roster rows are decoded.
-	return s.sendCreateEmptyRosterCompletion(ctx, context)
-}
-
-func (s *Session) sendWarlockRosterCompletion(ctx context.Context, context uint32) error {
-	fixture, ok, err := LoadWarlockRosterGeneratedResponseFixture()
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return s.sendGeneratedCompletion(ctx, 0x00ce, 1, context)
-	}
-	payload := s.projectGeneratedFixturePayload(0x00ce, fixture.Payload)
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
-}
-
 func (s *Session) sendCreateSummaryCompletion(ctx context.Context, context uint32) error {
 	fixture, ok, err := LoadCreateSummaryGeneratedResponseFixture()
 	if err != nil {
@@ -2095,16 +2122,10 @@ func fixtureContextForCreateResource(name string) uint32 {
 }
 
 func (s *Session) generatedCompletionMessage(token uint16, ordinal int, responseContext uint32) (outboundMessage, error) {
-	var fixture GeneratedResponseFixture
-	var ok bool
-	var err error
-	if token == 0x00ce &&
-		ordinal == 1 &&
-		s.destinationProjectionMode(context.Background()) == DestinationProjectionModeVenusMission {
-		fixture, ok, err = LoadVenusMissionRosterGeneratedResponseFixture()
-	} else {
-		fixture, ok, err = LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
+	if token == 0x00ce {
+		return s.characterRosterMessage(context.Background(), responseContext)
 	}
+	fixture, ok, err := LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
 	if err != nil {
 		slog.Warn("v2 generated fixture load failed",
 			"session_id", s.id,
@@ -2123,15 +2144,6 @@ func (s *Session) generatedCompletionMessage(token uint16, ordinal int, response
 func (s *Session) projectGeneratedFixturePayload(token uint16, payload []byte) []byte {
 	if _, ok := generatedStatusSequence(payload); ok {
 		return NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()
-	}
-	if token == 0x00ce && s.server != nil && s.server.RosterLevelOverride != 0 {
-		if projected, ok := rewriteVenusRosterFirstCharacterLevel(payload, s.server.RosterLevelOverride); ok {
-			payload = projected
-			slog.Info("v2 projected capture-backed roster level",
-				"session_id", s.id,
-				"level", s.server.RosterLevelOverride,
-			)
-		}
 	}
 	s.advanceGeneratedSequenceFromFixture(payload)
 	return payload
@@ -2186,6 +2198,9 @@ func (s *Session) noteGeneratedAckGate(ctx context.Context) error {
 	}
 	s.mu.Unlock()
 
+	if s.guardianIntro(ctx) {
+		return s.sendResourceFixtures(ctx, "guardian-ack-1", "guardian-ack-2")
+	}
 	if createReady {
 		return s.sendCreateAckGateResources(ctx)
 	}
@@ -2674,7 +2689,7 @@ func (s *Session) projectResourceFixtureSequences(ctx context.Context, fixture R
 func (s *Session) resourceFixtureNamesForProfile(projectionMode string, name string) []string {
 	if s.restorationSelectionActive() {
 		if replacement, ok := restorationResourceNames[name]; ok {
-			return []string{replacement}
+			return []string{s.storyFixtureName(replacement)}
 		}
 	}
 	s.mu.Lock()
@@ -2787,6 +2802,12 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
+	if s.guardianIntro(ctx) {
+		return s.handleGuardianSelectedAccount(ctx, plain, req, ordinal)
+	}
+	if s.patrolProfileActive() {
+		return s.handlePatrolSelectedAccount(ctx, plain, req, ordinal)
+	}
 	if s.restorationSelectionActive() {
 		return s.handleRestorationSelectedAccount(ctx, plain, req, ordinal)
 	}
@@ -5309,14 +5330,22 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 				cosmodromePatrolVenusCarrierOverride)
 		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
 		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
-		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw)
+		darkWithin := bytes.Equal(req.SelectionRaw, darkWithinDirectorSelectionRaw)
+		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin
 		// Ordinary launches must never implicitly opt into the Venus research
 		// carrier. Explicit carrier overrides above remain available.
 		worldMission := launchSelection && bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
 		s.mu.Lock()
 		s.restorationSelected = restoration
 		s.mu.Unlock()
-		if err := s.selectStoryInstance(ctx, restoration, plain.Context); err != nil {
+		activityKind := "restoration"
+		if darkWithin {
+			activityKind = "dark-within"
+		}
+		if cosmodromePatrol {
+			activityKind = "cosmodrome-patrol"
+		}
+		if err := s.selectStoryInstance(ctx, restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
 			return err
 		}
 		if marsCarrierOverride {
@@ -5343,8 +5372,13 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
 		s.markCosmodromePatrolSelection(cosmodromePatrol)
-		if restoration {
+		if bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx) {
+			fixtureName = "guardian-director"
+		} else if restoration {
 			fixtureName = directorFixtureRestoration
+			if darkWithin {
+				fixtureName = "dark-within-director"
+			}
 		} else if moonMission {
 			fixtureName = DirectorFixtureMoonDarkBeyondSubtype4
 			s.scheduleMoonActivityPrepResources(ctx)
@@ -5730,7 +5764,7 @@ func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) er
 	if err := s.enqueueBatch(ctx, messages); err != nil {
 		return err
 	}
-	if s.role == "main" && s.cosmodromePatrolSelectionActive() {
+	if s.role == "main" && s.cosmodromePatrolSelectionActive() && s.missionInstance() == nil {
 		// The Director-selection-relative timer varied by more than a second in
 		// otherwise identical RPCS3 runs, sometimes publishing prep before the
 		// external activity socket had even logged in. The handoff request is a
@@ -6335,6 +6369,36 @@ func (s *Session) moveItemByRuntimeKey(ctx context.Context, runtimeKey uint64, c
 
 func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) error {
 	switch event.Type {
+	case "equipment_sync":
+		if s.role != "main" {
+			return nil
+		}
+		cid, err := s.selectedCharacterID(ctx)
+		if err != nil {
+			return err
+		}
+		payload, err := BuildEquippedWeaponUpdate(ctx, s.server.Store, cid, s.nextResourceSeq(ctx))
+		if err != nil {
+			return err
+		}
+		items, err := s.server.Store.ItemsForCharacter(ctx, cid)
+		if err != nil {
+			return err
+		}
+		body, err := buildGameplayEquipmentBody(items)
+		if err != nil {
+			return err
+		}
+		world := ResourceList{Parents: []ResourceParent{{Type: 0, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
+		worldPayload, err := world.MarshalPayload()
+		if err != nil {
+			return err
+		}
+		return s.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), worldPayload), outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)})
+	case "quest_progress_sync":
+		return s.pushPersistedQuestProgress(ctx, event.Payload)
+	case "quest_objective_probe":
+		return s.pushQuestObjectiveProbe(ctx, event.Payload)
 	case "raw_bap":
 		var req struct {
 			ID         any    `json:"id"`
@@ -6501,6 +6565,11 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		}
 		return s.pushRahoolDecryptionBundle(ctx, req.Marker, req.Sequence)
 	case "grant_item", "equip_item", "move_item":
+		// Inventory resource lists belong to the investment connection.
+		// Publishing one on an activity stream makes the client tear it down.
+		if s.role == "activity" {
+			return nil
+		}
 		return s.pushCharacterInventory(ctx)
 	default:
 		return nil

@@ -3,12 +3,44 @@ package game_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"testing"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
 	"github.com/kallsyms/d1-server/v2/internal/game"
 )
+
+func TestDarkWithinOpeningAndGhost(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.Open(ctx, "dark-test", "titan", "dark-within", game.DarkWithinScript, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dispatch := func(e game.Event) {
+		t.Helper()
+		if err := i.Dispatch(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dispatch(game.Event{ID: "ready", Type: "activity.ready"})
+	dispatch(game.Event{ID: "arrival", Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:13"}})
+	dispatch(game.Event{ID: "ghost-a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}})
+	dispatch(game.Event{ID: "ghost-sense", Type: "interaction.evidence", Data: map[string]any{"sensor": true}})
+	if i.Snapshot().State["phase"] != "deploy_ghost" {
+		t.Fatal("advanced before interaction finished")
+	}
+	dispatch(game.Event{ID: "ghost-b", Type: "interaction.evidence", Data: map[string]any{"incident": 2805}})
+	dispatch(game.Event{ID: "ghost-b", Type: "interaction.evidence", Data: map[string]any{"incident": 2805}})
+	s := i.Snapshot()
+	if s.State["phase"] != "enter_hive" || len(s.Pending) != 3 {
+		t.Fatalf("unexpected transition: %+v", s)
+	}
+	dispatch(game.Event{ID: "inside", Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:14"}})
+	if i.Snapshot().State["phase"] != "combat" || len(i.Snapshot().Pending) != 4 {
+		t.Fatal("missing Hive encounter transition")
+	}
+}
 
 func TestDurableMissionCorrelationAndOutbox(t *testing.T) {
 	ctx := context.Background()
@@ -116,5 +148,177 @@ func TestConcurrentStoreRevisionConflict(t *testing.T) {
 	}
 	if b.Snapshot().Revision != 0 {
 		t.Fatal("failed CAS changed memory")
+	}
+}
+
+func TestMissionCombatPersistsWithoutDuplicateCredit(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	open := func(id string) *game.Instance {
+		i, e := game.Open(ctx, id, "titan", "dark-within", game.DarkWithinScript, store)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return i
+	}
+	i := open("mission")
+	e := game.Event{ID: "kill/1", Type: "combat.report", Data: map[string]any{"kind": "kill", "precision": true}}
+	if err = i.Dispatch(ctx, e); err != nil {
+		t.Fatal(err)
+	}
+	rev := i.Snapshot().Revision
+	i = open("mission")
+	if err = i.Dispatch(ctx, e); err != nil {
+		t.Fatal(err)
+	}
+	if i.Snapshot().Revision != rev || len(i.Snapshot().Pending) != 1 {
+		t.Fatal("duplicate credited")
+	}
+	stats := i.Snapshot().State["stats"].(map[string]any)
+	if stats["kills"] != float64(1) || stats["precision"] != float64(1) || stats["deaths"] != float64(0) {
+		t.Fatalf("stats=%+v", stats)
+	}
+	if open("another").Snapshot().State["stats"] != nil {
+		t.Fatal("stats crossed activity instances")
+	}
+}
+
+func TestDarkWithinFinalKillRequiresEncounterPhase(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.Open(ctx, "dark-final", "titan", "dark-within", game.DarkWithinScript, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(id, kind string, data map[string]any) {
+		t.Helper()
+		if err := i.Dispatch(ctx, game.Event{ID: id, Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	boss := map[string]any{"kind": "kill", "encounter": "dark_wizard"}
+	send("created", "activity.created", nil)
+	send("early", "combat.report", boss)
+	if i.Snapshot().State["phase"] == "hive_cleared" {
+		t.Fatal("early kill completed encounter")
+	}
+	send("ready", "activity.ready", nil)
+	send("arrival", "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:13"})
+	send("ghost-a", "interaction.evidence", map[string]any{"incident": 2934})
+	send("ghost-b", "interaction.evidence", map[string]any{"incident": 2805})
+	send("ghost-sense", "interaction.evidence", map[string]any{"sensor": true})
+	send("combat-area", "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:14"})
+	send("ordinary", "combat.report", map[string]any{"kind": "kill"})
+	if i.Snapshot().State["phase"] != "combat" {
+		t.Fatal("ordinary kill completed encounter")
+	}
+	send("wizard", "combat.report", boss)
+	revision := i.Snapshot().Revision
+	send("wizard", "combat.report", boss)
+	if i.Snapshot().State["phase"] != "hive_cleared" || i.Snapshot().Revision != revision {
+		t.Fatal("final kill not idempotent")
+	}
+	// Super companion kills can arrive after the Wizard report, during the
+	// countdown; a death after the results snapshot must not change totals.
+	send("companion", "combat.report", map[string]any{"kind": "kill"})
+	send("countdown", "mission.countdown.elapsed", nil)
+	statsBefore := fmt.Sprint(i.Snapshot().State["stats"])
+	send("late-death", "combat.report", map[string]any{"kind": "death"})
+	if fmt.Sprint(i.Snapshot().State["stats"]) != statsBefore {
+		t.Fatal("postgame report changed final stats")
+	}
+	completed := 0
+	for _, c := range i.Snapshot().Pending {
+		if c.Type == "objective.complete" && c.Objective == "dark_hive" {
+			completed++
+		}
+	}
+	if completed != 1 {
+		t.Fatalf("completion count %d", completed)
+	}
+}
+
+func TestDarkWithinInteriorTriggersDoNotFabricateCombat(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.Open(ctx, "dark-triggers", "titan", "dark-within", game.DarkWithinScript, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(id, kind string, data map[string]any) {
+		t.Helper()
+		if err := i.Dispatch(ctx, game.Event{ID: id, Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	signal := map[string]any{"sensor": "41d61614:29:48"}
+	send("created", "activity.created", nil)
+	send("too-early", "sensor.signal", signal)
+	send("ready", "activity.ready", nil)
+	send("arrival", "sensor.signal", map[string]any{"sensor": "ff4a0c1a:29:13"})
+	send("ghost-a", "interaction.evidence", map[string]any{"incident": 2934})
+	send("ghost-b", "interaction.evidence", map[string]any{"incident": 2805})
+	send("ghost-sense", "interaction.evidence", map[string]any{"sensor": true})
+	send("sensor/41d61614:29:48", "sensor.signal", signal)
+	send("sensor/41d61614:29:48", "sensor.signal", signal)
+	snap := i.Snapshot()
+	if snap.State["phase"] != "enter_hive" || snap.State["stats"] != nil {
+		t.Fatal("trigger fabricated objective progress or combat")
+	}
+	count := 0
+	for _, c := range snap.Pending {
+		if c.Type == "encounter.activate" {
+			count++
+			if c.Objective != "dark_lunar_48" {
+				t.Fatal(c)
+			}
+		}
+	}
+	if count != 1 {
+		t.Fatalf("encounter activation count %d", count)
+	}
+}
+
+func TestDarkWithinLaterEncounterSignals(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.Open(ctx, "dark-later", "titan", "dark-within", game.DarkWithinScript, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	events := []game.Event{
+		{ID: "create", Type: "activity.created"}, {ID: "ready", Type: "activity.ready"},
+		{ID: "arrival", Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:13"}},
+		{ID: "ghost-a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}},
+		{ID: "ghost-b", Type: "interaction.evidence", Data: map[string]any{"incident": 2805}},
+		{ID: "ghost-c", Type: "interaction.evidence", Data: map[string]any{"sensor": true}},
+		{ID: "combat", Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:14"}},
+	}
+	for _, e := range events {
+		if err := i.Dispatch(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, n := range []string{"52", "53", "54", "55"} {
+		e := game.Event{ID: "signal/" + n, Type: "sensor.signal", Data: map[string]any{"sensor": "41d61614:29:" + n}}
+		for retry := 0; retry < 2; retry++ {
+			if err := i.Dispatch(ctx, e); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	snap := i.Snapshot()
+	if snap.State["phase"] != "combat" || snap.State["stats"] != nil {
+		t.Fatal(snap.State)
+	}
+	count := 0
+	for _, c := range snap.Pending {
+		if c.Type == "encounter.activate" {
+			count++
+		}
+	}
+	if count != 4 {
+		t.Fatalf("expected four distinct encounter responses, got %d", count)
 	}
 }

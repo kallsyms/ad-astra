@@ -7,20 +7,28 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
+	"time"
 
 	"github.com/kallsyms/d1-server/v2/internal/game"
 )
 
-// One launch owns mission state and both replication streams. Session keeps
+// One launch owns mission state and its replication streams. Session keeps
 // transport state; retiring a launch never rebinds its outgoing connections.
 // The current server supports one selected account, not multiplayer admission.
 type activityInstance struct {
-	mu        sync.Mutex
-	id, owner string
-	game      *game.Instance
-	sockets   [2]*Session
-	streams   [2]towerBubbleState // accessed with the corresponding Session.mu held
-	retired   bool
+	mu                      sync.Mutex
+	id, owner               string
+	kind                    string
+	game                    *game.Instance
+	startedAt               time.Time
+	gameplayStartedAt       time.Time
+	gameplayCompletedAt     time.Time
+	resultsScheduled        bool
+	missionStatsInitialized bool
+	lastSenseStatus         [4]time.Time // activity lock; bounded liveness during active simulation
+	sockets                 [4]*Session
+	streams                 [4]towerBubbleState // accessed with the corresponding Session.mu held
+	retired                 bool
 }
 
 func (s *Session) missionInstance() *activityInstance {
@@ -28,11 +36,15 @@ func (s *Session) missionInstance() *activityInstance {
 	defer s.mu.Unlock()
 	return s.activity
 }
-func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launchContext uint32) error {
+func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launchContext uint32, kinds ...string) error {
+	kind := "restoration"
+	if len(kinds) != 0 && kinds[0] != "" {
+		kind = kinds[0]
+	}
 	s.mu.Lock()
 	old, previousContext := s.activity, s.activityLaunchContext
 	s.mu.Unlock()
-	if selected && old != nil && previousContext == launchContext {
+	if selected && old != nil && old.kind == kind && previousContext == launchContext {
 		return nil
 	}
 	var next *activityInstance
@@ -51,15 +63,25 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		if _, err := rand.Read(nonce[:]); err != nil {
 			return err
 		}
-		id := "restoration-" + hex.EncodeToString(nonce[:])
-		runtime, err := game.Open(ctx, id, owner, "restoration", game.RestorationScript, store)
-		if err != nil {
-			return err
+		id := kind + "-" + hex.EncodeToString(nonce[:])
+		var runtime *game.Instance
+		if kind == "restoration" || kind == "dark-within" {
+			var err error
+			script := game.RestorationScript
+			if kind == "dark-within" {
+				script = game.DarkWithinScript
+			}
+			runtime, err = game.Open(ctx, id, owner, kind, script, store)
+			if err != nil {
+				return err
+			}
+			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+				return err
+			}
+		} else if kind != "cosmodrome-patrol" {
+			return fmt.Errorf("unknown activity kind %q", kind)
 		}
-		if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
-			return err
-		}
-		next = &activityInstance{id: id, owner: owner, game: runtime}
+		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
 		slog.Info("mission instance created", "instance_id", id, "owner", owner)
 	}
 	if old != nil {
@@ -99,9 +121,30 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 		return nil, 0, fmt.Errorf("mission is retired")
 	}
 	for n := range a.sockets {
+		if a.kind == "cosmodrome-patrol" && n >= 3 {
+			return nil, 0, fmt.Errorf("Patrol supports initial streams and the first Mothyards host")
+		}
 		// Reconnect requires an explicit role/resume handshake which is not decoded
 		// yet. Do not guess a closed secondary is a new primary or third host.
 		if a.sockets[n] == nil {
+			if n == 2 {
+				primary := a.sockets[0]
+				primary.mu.Lock()
+				prepared := primary.restorationSent["mothyards-primary-prepare"] && primary.mothyardsRequested && !primary.closed.Load()
+				primary.mu.Unlock()
+				if !prepared {
+					return nil, 0, fmt.Errorf("public host admission requires a prepared Mothyards peer")
+				}
+			}
+			if n == 3 {
+				primary := a.sockets[0]
+				primary.mu.Lock()
+				prepared := primary.restorationSent["shore-primary-ready"] && primary.shorePreparation.requested && !primary.closed.Load()
+				primary.mu.Unlock()
+				if !prepared {
+					return nil, 0, fmt.Errorf("public host admission requires a prepared shore peer")
+				}
+			}
 			a.sockets[n] = s
 			s.mu.Lock()
 			s.activity = a
@@ -115,25 +158,57 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.
 func (s *Session) restorationWire() *towerBubbleState {
-	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= 2 {
+	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= len(s.activity.streams) {
 		return &s.activity.streams[s.restorationSocket-1]
 	}
 	return &s.towerBubble
 }
 func (a *activityInstance) ready(ctx context.Context) error {
+	if a.gameplayStartedAt.IsZero() {
+		a.gameplayStartedAt = time.Now()
+	}
 	if err := a.game.Dispatch(ctx, game.Event{ID: "opening-ready", Type: "activity.ready"}); err != nil {
 		return err
 	}
 	return a.drain(ctx)
 }
 func (a *activityInstance) drain(ctx context.Context) error {
-	return a.game.Drain(ctx, func(c game.Command) error { return a.project(ctx, c) })
+	// Drain holds the runtime mutex while delivering its outbox. Read the
+	// projection state first; the caller's activity lock prevents new input.
+	snapshot := a.game.Snapshot()
+	return a.game.Drain(ctx, func(c game.Command) error {
+		if c.Type == "activity.complete" {
+			return a.completeMission(ctx)
+		}
+		if c.Type == "activity.results" {
+			if err := a.sendMissionCountdown(ctx, 0); err != nil {
+				return err
+			}
+			return a.project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
+		}
+		if c.Type == "activity.xp" {
+			return a.awardMissionXP(ctx, c)
+		}
+		if c.Type == "activity.stats" {
+			return a.projectMissionStatsState(ctx, snapshot.State["stats"])
+		}
+		return a.project(ctx, c)
+	})
 }
 
 // Full decoding must succeed before any record is applied. Unknown families and
 // event-specific incident payloads never acquire guessed mission semantics.
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
-	if a.retired || s.restorationSocket != 2 {
+	if a.retired {
+		return nil
+	}
+	if a.kind == "dark-within" {
+		if err := a.missionCombatInput(ctx, s, req); err != nil {
+			return err
+		}
+		return a.darkWithinObjectiveInput(ctx, s, req)
+	}
+	if a.kind != "restoration" || s.restorationSocket != 2 {
 		return nil
 	}
 	if a.game.Snapshot().State["phase"] != "crash_site" {

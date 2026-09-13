@@ -60,6 +60,7 @@ type Config struct {
 	CharacterInventoryFixtureOverride string
 	ActivityPrepDelay                 time.Duration
 	ActivityPrepGateFile              string
+	PatrolSensorProbeFile             string
 	ActivityPrepGateDelay             time.Duration
 	ActivityPrepGateRowDelay          time.Duration
 	ActivityPostDirectorGateFile      string
@@ -299,6 +300,7 @@ func Run(ctx context.Context, cfg Config) error {
 				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
 				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
+				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
@@ -331,6 +333,7 @@ func Run(ctx context.Context, cfg Config) error {
 				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
 				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
+				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,

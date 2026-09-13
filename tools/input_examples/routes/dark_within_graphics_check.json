@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "mission": "The Dark Within \u2014 Steppes and Lunar Complex graphics check",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Five measured hops ending at the Ghost door, for graphics validation. Does not deploy Ghost or complete the mission.",
+  "hops": [
+    {
+      "id": "western-loading-boundary",
+      "position": [
+        -182.78961181640625,
+        -713.6121826171875,
+        -3.3823204040527344
+      ],
+      "angles": [
+        2.8342015743255615,
+        -0.004573277197778225
+      ],
+      "from_bubble": 56,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        }
+      ],
+      "recorded_at": 1789099661.922077,
+      "source": "captures/rpcs3/analysis/20260910-collection/manual-exploration-incidents.json"
+    },
+    {
+      "id": "second-wreck-open-approach",
+      "position": [
+        -331.4693908691406,
+        -615.3008422851562,
+        10.088499069213867
+      ],
+      "angles": [
+        3.9269908169872414,
+        0
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [],
+      "recorded_at": 1789157144.993761,
+      "source": "captures/rpcs3/analysis/20260911-collection/mothyards-second-wreck.json",
+      "note": "Measured exterior before northern tree/hull trap. Face southwest to inspect lower side."
+    },
+    {
+      "id": "lunar-complex-entrance-interior",
+      "position": [
+        -530.6749267578125,
+        -536.9484252929688,
+        39.497432708740234
+      ],
+      "angles": [
+        3.141592653589793,
+        0
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [],
+      "recorded_at": 1789158232.1608331,
+      "source": "captures/rpcs3/analysis/20260911-collection/mothyards-lunar-entrance.json",
+      "note": "Measured entrance remains Mothyards 48; private Lunar Complex 64 begins farther inside. Hand off to the visual driver promptly to move out of exterior enemy fire."
+    },
+    {
+      "id": "lunar-private-load-volume",
+      "position": [
+        -548.7880859375,
+        -564.252197265625,
+        39.68387222290039
+      ],
+      "angles": [
+        4.71238898038469,
+        0
+      ],
+      "from_bubble": 48,
+      "to_bubble": 64,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.25
+        }
+      ],
+      "note": "W crossed from48 to64 without death using the U measured respawn pose; retain real forward input and verify both membership and a playable actor.",
+      "source": "captures/rpcs3/analysis/20260912-mission-reconciliation/w-safe-entry.json"
+    },
+    {
+      "id": "lunar-ghost-door",
+      "position": [
+        -555,
+        -589,
+        39.5
+      ],
+      "angles": [
+        4.71238898038,
+        0
+      ],
+      "from_bubble": 64,
+      "to_bubble": 64,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 0.6
+        }
+      ],
+      "source": "captures/rpcs3/analysis/20260912-mission-reconciliation/lunar-ghost-door-pose.json"
+    }
+  ]
+}

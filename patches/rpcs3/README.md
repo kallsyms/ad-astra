@@ -13,6 +13,42 @@ git apply ../../patches/rpcs3/d1-remote-pad-control.patch
 `d1-remote-pad-control.patch` adds the D1 PINE remote-pad opcodes and pad-thread
 overlay used by `tools/rpcs3ctl.py pad ...` and `tools/rpcs3ctl.py cursor ...`.
 
+`macos-normalized-depth-readback.diff` preserves the Mac Tower fog correction
+and its prior local depth-normalization prerequisites. It restores source
+render-target depth scale/bias before D24F packing in the shared image readback
+path, including typeless transfers. It applies to clean RPCS3 commit
+`8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd` (apply-check passed); equivalent code
+was built and verified headlessly in the existing custom Mac tree. That tree
+already contains these changes, so do not reapply the consolidated patch there.
+This is independent of the read-timestamp fix below. See
+[`notes/rpcs3-macos-depth-readback.md`](../../notes/rpcs3-macos-depth-readback.md)
+for same-process off/on evidence and validation scope.
+
+`macos-depth-readback-source-hook.diff` is only the new common-path hook,
+relative to the pre-task custom source. It requires the existing depth metadata
+and compute-transform plumbing. Use it to inspect the isolated change, or the
+consolidated patch above to obtain that plumbing too; they are alternatives,
+not consecutive patches.
+
+`vulkan-preserve-render-target-read-timestamps.diff` is the minimal upstream
+candidate after hunk isolation: Vulkan timestamp preservation alone fixes the
+Steppes band with both async and legacy compilation and passes the standalone
+alias test. The shared gather hunk is unnecessary for that reference scene.
+See `tools/rsx_alias_repro/README.md` and
+`progress_logs/2026-09-13-rpcs3-hunk-isolation-and-repro.md`.
+The earlier two-file patch below is retained as tested deployment/history.
+
+`rsx-preserve-render-target-read-timestamps.patch` keeps CPU-backed render-target
+reads from receiving fresh GPU-write timestamps, and excludes CPU-only aliases
+from shader-source gathers. This prevents stale LUT data overwriting Destiny's
+Steppes screen-effect mask. It targets the preserved Linux `8c36f4a68` tree;
+local Mac diagnostic edits can require manual context adjustment. The timestamp
+fix also removes the indoor lighting flashes with `Shader Mode: Async Recompiler
+(multi-threaded)`: the rollback control had 87/2,246 bright frames versus
+0/2,243 with the fix. Retain RCB/WCB and leave strict modes off. See
+`notes/rpcs3-scene-artifacts.md` and
+`progress_logs/2026-09-12-rpcs3-async-flashing.md` for validation.
+
 `d1-rsx-invalid-fragment-shader-tolerance.patch` relaxes a few RSX fragment
 program hard aborts that Destiny can hit while loading Tower content in the D1
 private-server replay environment. It lets invalid/unimplemented fragment
@@ -57,8 +93,9 @@ bit and appends terminal `MOV H4.w, 1.0` and `MOV R2.w, 1.0` instructions,
 covering both half and 32-bit color exports. This replaces the old in-source
 Vulkan shader rewrite. Install the YAML as a local Patch Manager file and
 enable `Fix character preview rainbowing` for `NPUB31202` 01.24.
-Enable it only on the affected MoltenVK setup; native Vulkan with working
-attachment feedback loops should leave this workaround disabled.
+This is a historical workaround. The September 13 Tower depth and preview
+atlas corrections are validated with it disabled; see
+`notes/rpcs3-preview-atlas-readback.md` before enabling it on the current build.
 
 `d1-fragment-invalid-opcode-rejection.patch` applies **after**
 `d1-fragment-cfg-validation.patch`. It rejects illegal raw fragment opcodes
@@ -102,3 +139,38 @@ flush-at-bind path instead of deferring supported writes until queue submission.
 The default is unchanged. A native NVIDIA crash was localized to deferred
 `vkUpdateDescriptorSets`; the specific invalid resource is not yet identified.
 The Linux build passed. This probe is not a claimed general lifetime fix.
+
+`vulkan-preserve-pitched-readback-rows.diff` fixes Vulkan cached texture readback
+cropping every row at the first confirmed byte's X coordinate. It reads whole
+intersected rows into DMA while retaining the original confirmed guest writeback
+range. This preserves earlier atlas writes to the left on subsequent rows.
+Apply from RPCS3 root; the clean patch targets upstream
+`8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd` and is independent of the Mac
+depth-readback patches. The original Mac and Linux lose 12,288 synthetic atlas
+pixels; the corrected Mac passes all 131,072. Repro and independent verifier:
+`tools/rsx_blit_pitch_repro/`. Details: `notes/rpcs3-preview-atlas-readback.md`.
+
+### Character-preview lighting (September 13)
+
+Three small patches target upstream
+`8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd`:
+
+- `rsx-honor-fragment-kill-control.diff`: gate legacy shader KIL on shader-control
+  USES_KIL. Version-7 `tools/rsx_stencil_repro/` results match physical PS3
+  byte-for-byte with this correction; the interpreter already gates KIL.
+- `rsx-depth-stencil-no-fragment-outputs.diff`: use an empty fragment program
+  when it cannot affect color, depth export, or fragment rejection. This
+  preserves Destiny's stencil-only light volumes instead of using the invalid
+  program's discard fallback. Verified in live Linux inventory.
+- `rsx-describe-copied-depth-format.diff`: describe a deferred image using its
+  allocated destination format. Mac's floating-depth to integer-depth feedback
+  copy was incorrectly described as floating depth. Same-session A/B/A restores
+  and removes the preview darkness by changing only this metadata.
+
+Apply from the RPCS3 root. Use `git apply --ignore-whitespace` for CRLF baseline
+files. All three pass clean-HEAD apply checks. Regenerate cached shaders after
+changing the decoder; this workspace uses cache suffix
+`v1.95-preview-copy-format`. Live custom builds also retain the prior atlas and
+normalized-depth readback corrections. Details and evidence:
+`notes/rpcs3-preview-lighting.md` and
+`captures/rpcs3/analysis/20260913-preview-darkness/`.

@@ -209,6 +209,8 @@ type towerBubbleState struct {
 	memberVersion             byte
 	sensorEpoch               byte
 	sensorSequence            uint32
+	sensorClockAt             time.Time
+	sensorClockFrame          uint32
 	sensorOwners              [65]bubbleSensorOwner
 	sensorReleased            int // Slot plus one; zero means no pending reacquisition.
 	sensorOwner               uint64
@@ -243,10 +245,10 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 			}
 		}
 	case SAGlobalActivityState:
+		b.global = append([]byte(nil), resp.Body...)
 		if len(resp.Body) == 302 && readMSBUintBits(resp.Body, globalActivityBubbleCountBit, 32) == 0x80000005 &&
 			readMSBUintBits(resp.Body, globalActivityChecksumBit, 32) == 0xdf967705 {
 			b.tower = true
-			b.global = append([]byte(nil), resp.Body...)
 		}
 	case 0x02:
 		b.world = append([]byte(nil), resp.Body...)

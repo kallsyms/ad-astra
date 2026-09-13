@@ -17,6 +17,9 @@ import (
 //go:embed scripts/restoration.js
 var RestorationScript string
 
+//go:embed scripts/dark_within.js
+var DarkWithinScript string
+
 type Event struct {
 	ID   string         `json:"event_id"`
 	Type string         `json:"type"`
@@ -26,6 +29,7 @@ type Command struct {
 	ID        string `json:"command_id"`
 	Type      string `json:"type"`
 	Objective string `json:"objective"`
+	Amount    int32  `json:"amount,omitempty"`
 }
 type Snapshot struct {
 	ID         string          `json:"instance_id"`
@@ -99,11 +103,27 @@ func (i *Instance) bind() error {
 	if err := i.host.Set("emit", func(call goja.FunctionCall) goja.Value {
 		kind := call.Argument(0).String()
 		o := call.Argument(1).ToObject(i.vm).Get("id").String()
-		supported := kind == "objective.complete" && o == "crash_site" || kind == "objective.activate" && o == "access_cosmodrome_network"
+		supported := kind == "objective.complete" && o == "crash_site" || kind == "objective.activate" && o == "access_cosmodrome_network" || kind == "activity.stats" && o == "current"
+		if i.snapshot.Activity == "dark-within" && kind == "encounter.activate" {
+			switch o {
+			case "dark_lunar_47", "dark_lunar_48", "dark_lunar_49", "dark_lunar_50", "dark_lunar_51", "dark_lunar_52", "dark_lunar_53", "dark_lunar_54", "dark_lunar_55":
+				supported = true
+			}
+		}
+		if i.snapshot.Activity == "dark-within" {
+			supported = supported || kind == "objective.activate" && (o == "dark_reach_skywatch" || o == "dark_deploy_ghost" || o == "dark_enter_hive" || o == "dark_clear_hive")
+			supported = supported || kind == "objective.complete" && o == "dark_hive"
+			supported = supported || (kind == "activity.complete" || kind == "activity.results") && o == "dark_within"
+		}
+		amount := int64(0)
+		if i.snapshot.Activity == "dark-within" && kind == "activity.xp" && o == "combat" {
+			amount = call.Argument(1).ToObject(i.vm).Get("amount").ToInteger()
+			supported = amount > 0 && amount <= 200
+		}
 		if !supported || len(i.emitted) >= 16 {
 			panic(i.vm.NewTypeError("unsupported command"))
 		}
-		i.emitted = append(i.emitted, Command{Type: kind, Objective: o})
+		i.emitted = append(i.emitted, Command{Type: kind, Objective: o, Amount: int32(amount)})
 		return goja.Undefined()
 	}); err != nil {
 		return err

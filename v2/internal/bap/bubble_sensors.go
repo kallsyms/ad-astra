@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"time"
 )
 
 const towerBubbleCaptureSource = "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl"
@@ -82,8 +83,23 @@ func (b *towerBubbleState) sensorResponse(token [8]byte, body []byte) SelectedAc
 	body = append([]byte(nil), body...)
 	if len(body) >= 6 && body[1]&0x80 == 0 {
 		body[0] = b.sensorEpoch
+		b.advanceSensorClock(time.Now())
 		b.sensorSequence++
 		writeMSBUintBits(body, 9, 32, uint64(b.sensorSequence))
 	}
 	return b.response(token, SASensorAuthUpdate, body)
+}
+
+// Native Dark Within S05 frame429 ->1796 spans136.409seconds: the
+// authoritative sequence is also a10Hz simulation clock. Sparse transport
+// updates must not slow it to one tick per outgoing packet.
+func (b *towerBubbleState) advanceSensorClock(now time.Time) {
+	if b.sensorClockAt.IsZero() || now.Before(b.sensorClockAt) {
+		return
+	}
+	ticks := uint64(now.Sub(b.sensorClockAt) / (100 * time.Millisecond))
+	frame := uint64(b.sensorClockFrame) + ticks
+	if frame < 0xffffffff && frame > uint64(b.sensorSequence) {
+		b.sensorSequence = uint32(frame)
+	}
 }

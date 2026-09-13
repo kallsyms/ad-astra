@@ -1,0 +1,290 @@
+{
+  "scope": "Live harvest observation plus independently controlled, non-persistent investment projections; no retail rare-drop roll implemented or observed",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "quest": {
+    "kind": "9738",
+    "hash": "638f8101",
+    "name": "Essential Elements (Arc)",
+    "runtime_key": "60000019d457b1a9",
+    "objectives": [
+      {
+        "public_hash": 2634200877,
+        "target": 10,
+        "runtime_slot": 0,
+        "package_counter_index": 447
+      },
+      {
+        "public_hash": 2392690548,
+        "target": 500,
+        "runtime_slot": 1,
+        "package_counter_index": 448
+      }
+    ],
+    "definition_tag": "80a62e20",
+    "definition_sha256": "12a3c61509d5a265f976b0dca907679af2de5f1c1b187a16a5e5dfc1523d9a19",
+    "selector_array_type": "808019c3 (package array, not the proven wire UI association)",
+    "selector_array_type_offset": 228,
+    "earlier_u16_objective_refs": [
+      377,
+      378
+    ],
+    "full_runtime_root5_bit": 853,
+    "full_runtime_root6_bit": 982,
+    "wire_progress": "80801732.root.6, eight positional i32 values; root.5 untouched"
+  },
+  "counter_probes": [
+    {
+      "time": 1789193345.5623739,
+      "indices": [
+        447,
+        448
+      ],
+      "values": [
+        1,
+        0
+      ],
+      "sequence": 373,
+      "body_hex": "0606fe0701fffdfffdfffdfffdfffdffff0000000300000001000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 54,
+        "result": {
+          "event_id": 54,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.5 and root.6",
+      "observed_display": {
+        "materials": "1/10",
+        "arc": "0%"
+      },
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789193390.259509,
+      "indices": [
+        447,
+        448
+      ],
+      "values": [
+        2,
+        50
+      ],
+      "sequence": 374,
+      "body_hex": "0606fe0701fffdfffdfffdfffdfffdffff0000000500000065000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 55,
+        "result": {
+          "event_id": 55,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.5 and root.6",
+      "observed_display": {
+        "materials": "2/10",
+        "arc": "10%"
+      },
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789193431.066598,
+      "indices": [
+        447,
+        448
+      ],
+      "values": [
+        0,
+        0
+      ],
+      "sequence": 375,
+      "body_hex": "0606fe0701fffdfffdfffdfffdfffdffff0000000100000001000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 56,
+        "result": {
+          "event_id": 56,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.5 and root.6",
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789194049.17439,
+      "indices": [
+        448,
+        447
+      ],
+      "values": [
+        50,
+        2
+      ],
+      "sequence": 377,
+      "body_hex": "06070206fdfffdfffdfffdfffdfffdffff0000006500000005000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 58,
+        "result": {
+          "event_id": 58,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.5 and root.6",
+      "observed_display": {
+        "materials": "10/10",
+        "arc": "0%"
+      },
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789194190.9623969,
+      "indices": [
+        -1,
+        -1
+      ],
+      "values": [
+        1,
+        0
+      ],
+      "sequence": 378,
+      "body_hex": "05fffdfffdfffdfffdfffdfffdfffdffff0000000300000001000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 59,
+        "result": {
+          "event_id": 59,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.5 and root.6",
+      "observed_display": {
+        "materials": "1/10",
+        "arc": "0%"
+      },
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789194209.0298429,
+      "indices": [
+        0,
+        1
+      ],
+      "values": [
+        2,
+        50
+      ],
+      "sequence": 379,
+      "body_hex": "030000000500000065000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 60,
+        "result": {
+          "event_id": 60,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.6 only",
+      "observed_display": {
+        "materials": "2/10",
+        "arc": "10%"
+      },
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    },
+    {
+      "time": 1789194304.1336389,
+      "indices": [
+        0,
+        1
+      ],
+      "values": [
+        0,
+        0
+      ],
+      "sequence": 380,
+      "body_hex": "030000000100000001000000010000000100000001000000010000000100000000",
+      "response": {
+        "id": 61,
+        "result": {
+          "event_id": 61,
+          "sessions": 1,
+          "type": "raw_bap"
+        },
+        "status": "sent"
+      },
+      "form": "root.6 only",
+      "indices_argument_meaning": "root.5 selector array for the 49-byte form; ignored by the values-only probe"
+    }
+  ],
+  "node": {
+    "handle": "09fac1ef",
+    "component_address": 1615572496,
+    "definition_tag": "80ccbef3",
+    "type_tag": "808034a1",
+    "entity_owner": "24fb8137",
+    "position": [
+      -352.0863037109375,
+      -575.0645751953125,
+      11.206280708312988
+    ]
+  },
+  "harvest": {
+    "connection": 3,
+    "frame": 2038,
+    "time": 1789193537.456169,
+    "packet_id": "08",
+    "inner_kind": "12",
+    "schema_hex": "12f053a894cbee458a8800000003bcd7b212800600811c9dc5811c9dc5811c9dc5200000000ef35ec80c0003c4dda8b71ca132c7b21830b246895bd396c2387601619881f8844826699db0000000c0",
+    "incident": {
+      "events": [
+        1504,
+        2677
+      ],
+      "arguments": [],
+      "payload_hex": "65f722c54400000001de6bd909400300408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26ed45b8e509963d90c18592344ade9cb611c3b00b0cc40fc42241334ced800000060"
+    }
+  },
+  "post_harvest_quest": {
+    "materials": 0,
+    "arc_percent": 0
+  },
+  "unprompted_resource_updates_before_inventory_probe": [
+    {
+      "connection": 0,
+      "frame": 2718,
+      "time": 1789193807.854712,
+      "packet_id": "7b",
+      "payload_hex": "00000001000000044000000007bad13f000001780000000001eb4b8439200000000ef35ec8000000e51c00000fa400000000001863a8000000000000000600000007000003e78000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "observation_until": 1789193807.8549562,
+  "ordinary_inventory_probe": {
+    "time": 1789193807.8549562,
+    "scope": "Controlled ordinary Spinmetal stack projection, not an automatic or persisted harvest award",
+    "body_hex": "1c00000fa400000000001863a8000000000000000600000007000003e78000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "sequence": 376,
+    "response": {
+      "id": 57,
+      "result": {
+        "event_id": 57,
+        "sessions": 1,
+        "type": "raw_bap"
+      },
+      "status": "sent"
+    }
+  },
+  "ordinary_inventory_effect": "Spinmetal appeared in Materials, quest remained 0/10 and 0%",
+  "limitations": [
+    "The quest had to be reseeded after launch: captured main updates replaced its selected reference despite a DB-seeded item.",
+    "Registered interactable remains in catalog after harvest; registration alone is not visibility.",
+    "No persistent inventory or quest award was implemented by this probe."
+  ],
+  "controls_conclusion": "Quest UI uses positional root.6 values; root.5 selectors can remain all -1. Root.5 broader semantics unresolved."
+}

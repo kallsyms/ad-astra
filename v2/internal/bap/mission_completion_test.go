@@ -1,0 +1,219 @@
+package bap
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/game"
+)
+
+func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, slot := range []int{3, 5} {
+		if err := store.InitializeRewardProgression(ctx, character.ID, db.RewardProgression{EntryCount: 37, Slot: slot, Values: [3]int32{0, 6150, 6150}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Match the live character's existing high quest/reference overlay.
+	key := "60000019f0000282"
+	_, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Bucket: "heavy", Container: "backpack", StackCount: 1, SelectedRef: &db.SelectedItemReferenceInput{CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 0x93b0, Slot: 282, SelectedCount: 112}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := game.Open(ctx, "completion-test", account.ID+"/"+character.ID, "dark-within", game.DarkWithinScript, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = g.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
+		t.Fatal(err)
+	}
+	server := &Server{Store: store, Registry: NewRegistry()}
+	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: "dark-within", game: g, startedAt: time.Now().Add(-time.Minute)}
+	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
+	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
+	a.sockets[0] = primary
+	server.Registry.register(main)
+	server.Registry.register(primary)
+	var mu sync.Mutex
+	var mainMessages []outboundMessage
+	for _, s := range []*Session{main, primary} {
+		go func(s *Session) {
+			for {
+				select {
+				case batch := <-s.outbound:
+					if s == main {
+						mu.Lock()
+						mainMessages = append(mainMessages, batch.messages...)
+						mu.Unlock()
+					}
+					if batch.done != nil {
+						batch.done <- nil
+					}
+				case <-ctx.Done():
+					return
+				}
+			}
+		}(s)
+	}
+	if err = a.completeMission(ctx); err != nil {
+		t.Fatal(err)
+	}
+	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
+	if err != nil || !found || len(receipt.Items) != 2 || receipt.CompletedAtUnixMilli <= 0 {
+		t.Fatalf("receipt %+v %v", receipt, err)
+	}
+	if err = a.completeMission(ctx); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	messages := append([]outboundMessage(nil), mainMessages...)
+	mu.Unlock()
+	if len(messages) != 4 {
+		t.Fatalf("investment messages %d", len(messages))
+	}
+	for _, n := range []int{0, 2} {
+		list, err := ParseResourceListPayload(messages[n].payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range receipt.Items {
+			key, _ := parseHexUint64(item.RuntimeKeyHex)
+			found := false
+			for _, p := range list.Parents {
+				for _, c := range p.Children {
+					if c.Token == runtimeItemChildToken && c.Key == key {
+						found = true
+					}
+				}
+			}
+			if !found {
+				t.Fatalf("committed reward %s absent from publication", item.RuntimeKeyHex)
+			}
+		}
+	}
+	progress, err := store.ListRewardProgressions(ctx, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range progress {
+		if p.Values != [3]int32{3500, 9650, 9650} {
+			t.Fatalf("completion XP duplicated or missing: %+v", p)
+		}
+	}
+	items, err := store.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	matches := 0
+	for _, item := range items {
+		for _, reward := range receipt.Items {
+			if item.RuntimeKeyHex == reward.RuntimeKeyHex {
+				matches++
+			}
+		}
+	}
+	if matches != 2 {
+		t.Fatalf("retry item count %d", matches)
+	}
+
+	for _, reward := range receipt.Items {
+		item, err := store.ItemByRuntimeKey(ctx, reward.RuntimeKeyHex)
+		if err != nil || item.Container != "inventory" || reward.SelectedRef.Slot < 163 || reward.SelectedRef.Slot > 164 {
+			t.Fatalf("reward delivered before Continue: %+v %v", item, err)
+		}
+	}
+	// A Director request during live gameplay/countdown cannot deliver rewards.
+	if err = main.deliverMissionRewardsOnReturn(ctx); err != nil {
+		t.Fatal(err)
+	}
+	pending, err := store.PendingActivityAwards(ctx, character.ID)
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("early delivery: %+v %v", pending, err)
+	}
+	// Reach postgame through the real mission script while its socket stays
+	// connected. Merely opening a summary must still leave rewards pending.
+	for i, event := range []game.Event{
+		{Type: "activity.ready"},
+		{Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:13"}},
+		{Type: "interaction.evidence", Data: map[string]any{"incident": 2934}},
+		{Type: "interaction.evidence", Data: map[string]any{"incident": 2805, "sensor": true}},
+		{Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:14"}},
+		{Type: "combat.report", Data: map[string]any{"kind": "kill", "encounter": "dark_wizard"}},
+		{Type: "mission.countdown.elapsed"},
+	} {
+		event.ID = fmt.Sprintf("return-test-%d", i)
+		if err = g.Dispatch(ctx, event); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if g.Snapshot().State["phase"] != "postgame" {
+		t.Fatal("test did not reach postgame")
+	}
+	if err = main.handleGenerated(ctx, Plaintext{Payload: []byte{0, 0xcd, 0}, Context: 500}); err != nil {
+		t.Fatal(err)
+	}
+	pending, err = store.PendingActivityAwards(ctx, character.ID)
+	if err != nil || len(pending) != 1 {
+		t.Fatal("summary request delivered rewards", err)
+	}
+	if err = main.handleGenerated(ctx, Plaintext{Payload: []byte{0, 0x68, 0}, Context: 501}); err != nil {
+		t.Fatal(err)
+	}
+	if err = main.handleGenerated(ctx, Plaintext{Payload: []byte{0, 0x68, 0}, Context: 502}); err != nil {
+		t.Fatal(err)
+	}
+	pending, err = store.PendingActivityAwards(ctx, character.ID)
+	if err != nil || len(pending) != 0 {
+		t.Fatal("return did not deliver rewards", err)
+	}
+	for _, reward := range receipt.Items {
+		item, err := store.ItemByRuntimeKey(ctx, reward.RuntimeKeyHex)
+		if err != nil || item.Container != "backpack" {
+			t.Fatalf("reward still pending: %+v %v", item, err)
+		}
+		ref, err := store.SelectedItemReference(ctx, character.ID, reward.RuntimeKeyHex)
+		if err != nil || ref.Slot == reward.SelectedRef.Slot {
+			t.Fatalf("reference not transferred: %+v %v", ref, err)
+		}
+	}
+	if err = a.completeMission(ctx); err != nil {
+		t.Fatal("late completion retry", err)
+	}
+}
+
+func TestMissionRewardBucketCapacity(t *testing.T) {
+	kind := uint16(0x87ee)
+	var entries []SelectedReferenceEntry
+	for slot := 93; slot < 103; slot++ {
+		key := uint64(1000 + slot)
+		entries = append(entries, SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key})
+	}
+	body, err := BuildSelectedReferenceDeltaBody(100, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: 4, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Body: body}}}}}
+	if _, _, err = missionRewardReferenceSlotsInRange(list, nil, 1, 93, 103); err == nil {
+		t.Fatal("full weapon bucket spilled into another selected bucket")
+	}
+	// The overlay must also reserve slots absent from the capture baseline.
+	refs := []db.SelectedItemReference{{Slot: 163}, {Slot: 164}}
+	if _, _, err = missionRewardReferenceSlotsInRange(list, refs, 2, 163, 165); err == nil {
+		t.Fatal("pending reward collision")
+	}
+}

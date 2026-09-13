@@ -26,11 +26,10 @@ from resolve_bap7b_descriptors import (
 )
 
 
-# Width-zero type-2 fields dispatch through a runtime codec object rather than
-# naming their concrete schema in the field entry. The v1.24 codec singleton
-# for hash 0x9b01d2bb contains handle 0x80800e33 at runtime (global object
-# 0x01ab4280). Keep this narrow until more runtime codec mappings are proven.
-DYNAMIC_TYPE2_SCHEMA_HANDLES = {0x9B01D2BB: 0x80800E33}
+# Type-2 fields are single-bit booleans, including width-zero fields with a
+# hashed metadata reference. The former 9b01d2bb -> 80800e33 override mistook
+# adjacent runtime metadata for a nested codec: mission completion root.0.6.5
+# consumes one bit (June 16 frame 51408), not a nested schema.
 
 
 @dataclass(frozen=True)
@@ -141,10 +140,10 @@ def decode_single_scalar_schema(
         selector_present, selected_handle = read_optional_schema_handle(reader)
         return f"schema-handle:0x{selected_handle:08x}/present:{selector_present}"
     if field.type_id == 11:
-        width = field.bit_width or field.aux1
-        if width != 32:
-            return unsupported()
+        width = field.aux1 if 0 < field.aux1 < 32 else 32
         raw = reader.read_uint(width)
+        if width != 32:
+            return f"real32/quantized-code:{raw}/width:{width}"
         value = struct.unpack(">f", raw.to_bytes(4, "big"))[0]
         return f"real32:0x{raw:08x}/value:{value:g}"
     if field.type_id == 1:
@@ -262,7 +261,33 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
 
     if field.type_id != 1:
         if child_field_count != 0 or field.has_presence:
-            return None
+            # These roster/loadout arrays encode a presence bit per s16.
+            # Treating each wrapper as one scalar shifted all later cached
+            # stat fields. Both have a one-field, two-byte element layout.
+            roster_s16 = (
+                _handle in (0x808045C4, 0x8080599A)
+                and child_field_count == 1 and child_stride_a == child_stride_b == 2
+                and field.type_id == 4 and field.bit_width == 16 and field.has_presence
+            )
+            sensor_state_array = (
+                _handle in (0x808040B9, 0x8080411B) and capacity == 24
+                and child_field_count == 1 and child_stride_a == child_stride_b == 1
+                and field.type_id == 3 and field.has_presence
+                and field.bit_width == (7 if _handle == 0x808040B9 else 6)
+            )
+            selected_state_array = (
+                _handle == 0x80804C21 and capacity == 2048
+                and child_field_count == 1 and child_stride_a == child_stride_b == 1
+                and field.type_id == 3 and field.has_presence
+                and field.bit_width == 2 and field.aux0 == 1
+            )
+            activity_stat_array = (
+                (_handle, capacity) in ((0x80804635, 64), (0x8080440C, 24), (0x8080439F, 24))
+                and child_field_count == 1 and child_stride_a == child_stride_b == 4
+                and field.type_id == 11 and field.has_presence
+            )
+            if not (roster_s16 or sensor_state_array or selected_state_array or activity_stat_array):
+                return None
         return ArrayWrapper(
             capacity=capacity,
             child_handle=None,
@@ -305,6 +330,8 @@ def read_scalar_array_element(reader: BitReader, field: Field) -> tuple[bool, in
         return False, None
     if field.type_id == 2:
         return True, reader.read_bit()
+    if field.type_id == 11:
+        return True, reader.read_uint(field.aux1 if 0 < field.aux1 < 32 else 32)
     if field.type_id == 23:
         _selector_present, selected_handle = read_optional_schema_handle(reader)
         return True, selected_handle
@@ -385,24 +412,6 @@ def decode_array_entry(
                     ),
                 )
                 last_scalar_value = None
-            elif field.type_id == 2 and field.bit_width == 0 and field.bit_or_hash in DYNAMIC_TYPE2_SCHEMA_HANDLES:
-                dynamic_handle = DYNAMIC_TYPE2_SCHEMA_HANDLES[field.bit_or_hash]
-                lines.append(
-                    f"{field_path}: dynamic nested handle=0x{dynamic_handle:08x} "
-                    f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
-                )
-                decode_schema(
-                    client,
-                    reader,
-                    dynamic_handle,
-                    depth=0,
-                    max_depth=-1,
-                    path=field_path,
-                    seen=seen,
-                    decode_arrays=True,
-                    array_show_empty=False,
-                    array_entry_limit=0,
-                )
             elif field.type_id == 23:
                 selector_present, selected_handle = read_optional_schema_handle(reader)
                 last_scalar_value = selected_handle
@@ -437,15 +446,13 @@ def decode_array_entry(
                         array_entry_limit=0,
                     )
             elif field.type_id == 11:
-                width = field.bit_width or field.aux1
-                if width != 32:
-                    raise ValueError(f"unsupported real32 width {width}")
+                width = field.aux1 if 0 < field.aux1 < 32 else 32
                 value = reader.read_uint(width)
-                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0]
+                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0] if width == 32 else f"quantized-code:{value}"
                 last_scalar_value = value
                 lines.append(
-                    f"{field_path}: real32 width=32 value=0x{value:08x} "
-                    f"decoded={decoded:g} {loc} tag=0x{field.tag:x} "
+                    f"{field_path}: real32 width={width} value=0x{value:08x} "
+                    f"decoded={decoded} {loc} tag=0x{field.tag:x} "
                     f"bit=0x{start_bit:x}{presence_text}"
                 )
             elif field.type_id == 2:
@@ -536,6 +543,20 @@ def decode_schema(
                 f"start_bit=0x{reader.nbit:x}"
             )
         if wrapper.scalar_field is not None:
+            if wrapper.scalar_field.type_id == 34:
+                for index in range(entry_count):
+                    if wrapper.scalar_field.has_presence and not reader.read_bit():
+                        continue
+                    present, selected_handle = read_optional_schema_handle(reader)
+                    if visible:
+                        print(f"{indent}  {path}[{index}]: dynamic-schema handle=0x{selected_handle:08x} selector_presence={present}")
+                    if present:
+                        decode_schema(client, reader, selected_handle, depth=depth + 1,
+                                      max_depth=max_depth, path=f"{path}[{index}].value",
+                                      seen=seen, decode_arrays=decode_arrays,
+                                      array_show_empty=array_show_empty,
+                                      array_entry_limit=array_entry_limit)
+                return
             values: list[str] = []
             raw_values: list[int] = []
             for index in range(entry_count):
@@ -640,25 +661,6 @@ def decode_schema(
                     ),
                 )
                 last_scalar_value = None
-            elif field.type_id == 2 and field.bit_width == 0 and field.bit_or_hash in DYNAMIC_TYPE2_SCHEMA_HANDLES:
-                dynamic_handle = DYNAMIC_TYPE2_SCHEMA_HANDLES[field.bit_or_hash]
-                if visible:
-                    print(
-                        f"{indent}  {field_path}: dynamic nested handle=0x{dynamic_handle:08x} "
-                        f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
-                    )
-                decode_schema(
-                    client,
-                    reader,
-                    dynamic_handle,
-                    depth=depth + 1,
-                    max_depth=max_depth,
-                    path=field_path,
-                    seen=seen,
-                    decode_arrays=decode_arrays,
-                    array_show_empty=array_show_empty,
-                    array_entry_limit=array_entry_limit,
-                )
             elif field.type_id == 2:
                 value = reader.read_bit()
                 last_scalar_value = value
@@ -703,16 +705,14 @@ def decode_schema(
                         array_entry_limit=array_entry_limit,
                     )
             elif field.type_id == 11:
-                width = field.bit_width or field.aux1
-                if width != 32:
-                    raise ValueError(f"unsupported real32 width {width}")
+                width = field.aux1 if 0 < field.aux1 < 32 else 32
                 value = reader.read_uint(width)
-                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0]
+                decoded = struct.unpack(">f", value.to_bytes(4, "big"))[0] if width == 32 else f"quantized-code:{value}"
                 last_scalar_value = value
                 if visible:
                     print(
-                        f"{indent}  {field_path}: real32 width=32 "
-                        f"value=0x{value:08x} decoded={decoded:g} "
+                        f"{indent}  {field_path}: real32 width={width} "
+                        f"value=0x{value:08x} decoded={decoded} "
                         f"{loc} tag=0x{field.tag:x} bit=0x{start_bit:x}{presence_text}"
                     )
             elif field.type_id == 13 and field.bit_width == 0 and field.aux0 == 0x80:
@@ -845,7 +845,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--elf-image", default=".d1/ps3-capture/EBOOT.1.24.elf")
     parser.add_argument("--elf-address-delta", type=parse_int, default=0x10000)
-    parser.add_argument("--handle", type=parse_int, required=True)
+    schema = parser.add_mutually_exclusive_group(required=True)
+    schema.add_argument("--handle", type=parse_int)
+    schema.add_argument("--token", type=parse_int, help="resolve the resource token through its static v1.24 descriptor")
     parser.add_argument(
         "--start-bit",
         type=parse_int,
@@ -903,6 +905,9 @@ def main() -> None:
         parser.error("pass --payload-hex or --jsonl")
 
     client = ElfImageClient(Path(args.elf_image), args.elf_address_delta)
+    if args.token is not None:
+        args.handle, root = client.schema_handle_for_token(args.token)
+        print(f"token=0x{args.token:08x} handle=0x{args.handle:08x} root=0x{root:08x}")
     payloads: list[tuple[str, bytes]] = []
     if args.payload_hex:
         payloads.append(("payload", parse_payload_hex(args.payload_hex)))

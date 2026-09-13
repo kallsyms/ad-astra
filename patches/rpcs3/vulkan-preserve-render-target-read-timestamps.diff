@@ -1,0 +1,16 @@
+diff --git a/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp b/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
+index 736b886a7749d1047aef843ccf47e90056da6a8d..2dd32a6e5999ebb85b8e28c9fdcf966e62aa03f0 100644
+--- a/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
++++ b/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
+@@ -986,7 +986,10 @@ namespace vk
+ 				initialize_memory(cmd, access);
+ 
+ 				ensure(state_flags == rsx::surface_state_flags::ready);
+-				on_write(rsx::get_shared_tag(), static_cast<rsx::surface_state_flags>(msaa_flags));
++				// A read may materialize CPU backing, but it must not promote an
++				// old alias above newer GPU writes when cached surfaces are merged.
++				on_write(access.is_write() ? rsx::get_shared_tag() : 0,
++					static_cast<rsx::surface_state_flags>(msaa_flags));
+ 			}
+ 
+ 			if (msaa_flags & rsx::surface_state_flags::require_resolve)

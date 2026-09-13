@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "mission": "Restoration \u2014 Mothyards collection survey entry",
+  "selector_hex": "08c395f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Replay only measured ground: user western boundary, then Luna aircraft-wreck-field checkpoint. Requires working Mothyards host admission. Reference48/30s dwell alone do not prove entities or collectible accounting work.",
+  "hops": [
+    {
+      "id": "western-loading-boundary",
+      "position": [
+        -182.78961181640625,
+        -713.6121826171875,
+        -3.3823204040527344
+      ],
+      "angles": [
+        2.8342015743255615,
+        -0.004573277197778225
+      ],
+      "from_bubble": 56,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        }
+      ],
+      "recorded_at": 1789099661.922077,
+      "source": "captures/rpcs3/analysis/20260910-collection/manual-exploration-incidents.json"
+    },
+    {
+      "id": "mothyards-wreck-field",
+      "position": [
+        -268.796142578125,
+        -801.9613037109375,
+        1.5458441972732544
+      ],
+      "angles": [
+        3.454713821411133,
+        -0.004573197104036808
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 30,
+      "actions": [],
+      "recorded_at": 1789153568.7594528,
+      "source": "captures/rpcs3/analysis/20260911-collection/mothyards-first-entry.json"
+    }
+  ]
+}

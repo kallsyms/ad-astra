@@ -105,7 +105,11 @@ func TestStoryProjectionCaptureAvailable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 6 {
+	wanted := 0
+	for _, list := range storyObjectiveRows {
+		wanted += len(list)
+	}
+	if len(rows) != wanted {
 		t.Fatalf("rows=%d", len(rows))
 	}
 	for key, row := range rows {

@@ -242,6 +242,14 @@ Field boundaries:
 
 ### `0x30d274d2` Character Snapshot/Settings
 
+**2026-09-12 correction:** the actual token descriptor resolves to
+`808017fd` at root `01161f3c`, with five fields and gameplay progression
+at root3. `80801954` is the distinct selector-card token `7d473c17`,
+with six fields. Earlier prefix-only alignment below was insufficient
+to identify the schema. Use `decode_bap_schema_bits.py --token 0x30d274d2`
+to resolve the embedded codec directly; see `notes/mission-reconciliation.md`.
+
+
 Evidence:
 
 - `notes/bap-structification-inventory.md` classifies this as

@@ -1,0 +1,219 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strings"
+
+	"github.com/kallsyms/d1-server/v2/internal/game"
+)
+
+type missionStats struct {
+	Kills     int `json:"kills"`
+	Precision int `json:"precision"`
+	Deaths    int `json:"deaths"`
+}
+
+// June 16 solo missions: these reports reconcile with the authoritative
+// family-15 counters. Companion medal/damage tags do not count as extra kills.
+func classifyMissionCombat(in StoryIncident) (kind, serial string, precision bool) {
+	if len(in.Arguments) != 0 || len(in.Payload) < 176 || len(in.Payload) > 220 || len(in.Payload)%4 != 0 || readMSBUintBits(in.Payload, 32, 3) != 2 {
+		return "", "", false
+	}
+	has := func(v uint16) bool {
+		for _, x := range in.Events {
+			if x == v {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(606) {
+		return "", "", false
+	}
+	if has(1484) && has(1893) && !has(1662) {
+		kind, precision = "kill", has(1948) && has(3053)
+	} else if has(1662) && has(2184) {
+		kind = "death"
+	} else {
+		return "", "", false
+	}
+	return kind, hex.EncodeToString(in.Payload[:4]), precision
+}
+
+func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
+	if req.Kind != SAIncident || s.server == nil || s.server.Store == nil {
+		return nil
+	}
+	in, err := DecodeStoryIncident(req.Marshal()[21:])
+	if err != nil {
+		return nil
+	}
+	kind, serial, precision := classifyMissionCombat(in)
+	if kind == "" {
+		return nil
+	}
+	owner := strings.SplitN(a.owner, "/", 2)
+	if len(owner) != 2 {
+		return fmt.Errorf("invalid mission owner")
+	}
+	character, err := s.server.Store.Character(ctx, owner[1])
+	if err != nil {
+		return err
+	}
+	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
+		return nil
+	}
+	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "xp": darkWithinCombatXP(in)}}
+	// June 16 frame 51219: the final Wizard's owned kill report. Generic
+	// damage, cleanup and public-stream kills must not finish this encounter.
+	if a.kind == "dark-within" && s.restorationSocket == 1 && darkWithinWizardKill(in) {
+		event.Data["encounter"] = "dark_wizard"
+	}
+	if err := a.game.Dispatch(ctx, event); err != nil {
+		return err
+	}
+	return a.drain(ctx)
+}
+
+func darkWithinWizardKill(in StoryIncident) bool {
+	kind, _, _ := classifyMissionCombat(in)
+	if kind != "kill" {
+		return false
+	}
+	var wizard, encounter bool
+	for _, tag := range in.Events {
+		wizard = wizard || tag == 2620
+		encounter = encounter || tag == 402
+	}
+	return wizard && encounter
+}
+
+// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
+// changes validated counters: kill count, precision fraction/count and the
+// two native solo death counters. The record's enclosing stream supplies its
+// epoch and sequence; no capture clock or another player's stats are copied.
+func buildMissionStatsSensor(stats missionStats) ([]byte, error) {
+	return buildMissionStatsSensorState(stats, false)
+}
+
+func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
+	if stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {
+		return nil, fmt.Errorf("invalid mission statistics")
+	}
+	values := map[int]float32{0: float32(stats.Kills), 4: 0, 18: float32(stats.Precision), 20: float32(stats.Deaths), 22: float32(stats.Deaths)}
+	if initialize {
+		for i := 0; i < 23; i++ {
+			if _, exists := values[i]; !exists {
+				values[i] = 0
+			}
+		}
+	}
+	if stats.Kills != 0 {
+		values[4] = float32(stats.Precision) / float32(stats.Kills)
+	}
+	var record SchemaBitWriter
+	record.WriteBit(false) // no reset
+	record.WriteBit(true)  // authoritative state present
+	record.WriteBit(true)  // player list delta
+	record.WriteUint(1, 5)
+	record.WriteBit(false) // retain player identity
+	record.WriteBit(false) // native player flag
+	record.WriteBit(true)  // statistics
+	record.WriteUint(23, 7)
+	for i := 0; i < 23; i++ {
+		v, ok := values[i]
+		record.WriteBit(ok)
+		if ok {
+			record.WriteUint(uint64(math.Float32bits(v)), 32)
+		}
+	}
+	record.WriteBit(false) // rewards unchanged
+	for i := 1; i < 6; i++ {
+		record.WriteBit(false)
+	}
+	var body SchemaBitWriter
+	body.WriteUint(0, 8)
+	body.WriteBit(false)
+	body.WriteUint(0, 32)
+	body.WriteBit(false)
+	body.WriteBit(true)
+	body.WriteUint(0x4786c0e0, 32)
+	body.WriteUint(16, 7)
+	body.WriteUint(32768, 16)
+	body.WriteUint(uint64(record.BitLen()), 32)
+	for i := 0; i < record.BitLen(); i++ {
+		body.WriteBit(readMSBUintBits(record.Bytes(), i, 1) != 0)
+	}
+	body.WriteBit(false)
+	return body.Bytes(), nil
+}
+
+func (a *activityInstance) projectMissionStats(ctx context.Context) error {
+	return a.projectMissionStatsState(ctx, a.game.Snapshot().State["stats"])
+}
+
+func (a *activityInstance) projectMissionStatsState(ctx context.Context, state any) error {
+	var stats missionStats
+	b, err := json.Marshal(state)
+	if err != nil {
+		return err
+	}
+	if err = json.Unmarshal(b, &stats); err != nil {
+		return err
+	}
+	body, err := buildMissionStatsSensorState(stats, !a.missionStatsInitialized)
+	if err != nil {
+		return err
+	}
+	primary := a.sockets[0]
+	if primary == nil || primary.closed.Load() {
+		return fmt.Errorf("mission primary unavailable")
+	}
+	primary.mu.Lock()
+	response := primary.restorationWire().sensorResponse(primary.serviceToken, body)
+	primary.mu.Unlock()
+	if err := primary.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response}); err != nil {
+		return err
+	}
+	a.missionStatsInitialized = true
+	return nil
+}
+
+// This policy reproduces every coalesced Dark Within XP snapshot in June16:
+// combat35/140/615/655, final935 combat +3500 completion. Unknown or
+// ambiguous classes earn no guessed XP; other activities need their own rules.
+func darkWithinCombatXP(in StoryIncident) int32 {
+	kind, _, _ := classifyMissionCombat(in)
+	if kind != "kill" {
+		return 0
+	}
+	var value int32
+	matches := 0
+	for _, tag := range in.Events {
+		switch tag {
+		case 2942:
+			value = 15
+			matches++
+		case 1286, 2547:
+			value = 20
+			matches++
+		case 2633:
+			value = 35
+			matches++
+		case 1899:
+			value = 55
+			matches++
+		case 2620:
+			value = 200
+			matches++
+		}
+	}
+	if matches != 1 {
+		return 0
+	}
+	return value
+}

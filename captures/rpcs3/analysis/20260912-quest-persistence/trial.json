@@ -1,0 +1,427 @@
+{
+  "scope": "Controlled generic objective persistence; no real loot or kill eligibility claim.",
+  "emulator": "headless a7950x custom RPCS3 / Docker d1-bubble-20260910b",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "database_reused": true,
+  "quests": {},
+  "runs": {
+    "initial_login": {
+      "counter_row_count": 594,
+      "first_row_for_each_value": [
+        {
+          "frame": 22,
+          "time": 1789196519.858582,
+          "sequence": 55,
+          "key": "60000019d457b1ab",
+          "body_hex": "030000002f00000001000000010000000100000001000000010000000100000000"
+        },
+        {
+          "frame": 22,
+          "time": 1789196519.858582,
+          "sequence": 55,
+          "key": "60000019d457b1aa",
+          "body_hex": "0300000013000003e9000000010000000100000001000000010000000100000000"
+        },
+        {
+          "frame": 690,
+          "time": 1789196781.149107,
+          "sequence": 367,
+          "key": "60000019d457b1aa",
+          "body_hex": "0300000015000003e9000000010000000100000001000000010000000100000000"
+        },
+        {
+          "frame": 693,
+          "time": 1789196784.269156,
+          "sequence": 368,
+          "key": "60000019d457b1ab",
+          "body_hex": "030000003100000001000000010000000100000001000000010000000100000000"
+        }
+      ]
+    },
+    "server_and_emulator_restart": {
+      "counter_row_count": 592,
+      "first_row_for_each_value": [
+        {
+          "frame": 22,
+          "time": 1789196932.964258,
+          "sequence": 55,
+          "key": "60000019d457b1ab",
+          "body_hex": "030000003100000001000000010000000100000001000000010000000100000000"
+        },
+        {
+          "frame": 22,
+          "time": 1789196932.964258,
+          "sequence": 55,
+          "key": "60000019d457b1aa",
+          "body_hex": "0300000015000003e9000000010000000100000001000000010000000100000000"
+        }
+      ]
+    }
+  },
+  "initialize-essential": {
+    "request": {
+      "mode": "set",
+      "objectives": [
+        {
+          "objective_hash": 2634200877,
+          "value": 9
+        },
+        {
+          "objective_hash": 2392690548,
+          "value": 500
+        }
+      ],
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b1aa",
+      "event_id": "persistence-baseline"
+    },
+    "sent": true,
+    "response": {
+      "applied": true,
+      "delivery": {
+        "sessions": 0
+      },
+      "persisted": true,
+      "quest": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1aa",
+        "definition": {
+          "raw_kind": 38712,
+          "public_hash": 1670349057,
+          "name": "Essential Elements",
+          "objectives": [
+            {
+              "hash": 2634200877,
+              "target": 10
+            },
+            {
+              "hash": 2392690548,
+              "target": 500
+            }
+          ]
+        },
+        "values": [
+          9,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 1,
+        "updated_at": "2026-09-12T07:00:12.86761Z",
+        "objectives_complete": false
+      },
+      "sessions": 0
+    }
+  },
+  "initialize-slay": {
+    "request": {
+      "mode": "set",
+      "objectives": [
+        {
+          "objective_hash": 472255096,
+          "value": 23
+        }
+      ],
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b1ab",
+      "event_id": "slay-baseline"
+    },
+    "sent": true,
+    "response": {
+      "applied": true,
+      "delivery": {
+        "sessions": 0
+      },
+      "persisted": true,
+      "quest": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1ab",
+        "definition": {
+          "raw_kind": 38850,
+          "public_hash": 2532529290,
+          "name": "Slay Enemies",
+          "objectives": [
+            {
+              "hash": 472255096,
+              "target": 50
+            }
+          ]
+        },
+        "values": [
+          23,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 1,
+        "updated_at": "2026-09-12T07:00:25.893567Z",
+        "objectives_complete": false
+      },
+      "sessions": 0
+    }
+  },
+  "credit-essential": {
+    "request": {
+      "mode": "increment",
+      "objectives": [
+        {
+          "objective_hash": 2634200877,
+          "value": 1
+        }
+      ],
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b1aa",
+      "event_id": "validated-material-1"
+    },
+    "sent": true,
+    "response": {
+      "applied": true,
+      "delivery": {
+        "sessions": 1
+      },
+      "persisted": true,
+      "quest": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1aa",
+        "definition": {
+          "raw_kind": 38712,
+          "public_hash": 1670349057,
+          "name": "Essential Elements",
+          "objectives": [
+            {
+              "hash": 2634200877,
+              "target": 10
+            },
+            {
+              "hash": 2392690548,
+              "target": 500
+            }
+          ]
+        },
+        "values": [
+          10,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:21.148157Z",
+        "objectives_complete": true
+      },
+      "sessions": 0
+    }
+  },
+  "credit-slay": {
+    "request": {
+      "mode": "increment",
+      "objectives": [
+        {
+          "objective_hash": 472255096,
+          "value": 1
+        }
+      ],
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b1ab",
+      "event_id": "validated-kill-1"
+    },
+    "sent": true,
+    "response": {
+      "applied": true,
+      "delivery": {
+        "sessions": 1
+      },
+      "persisted": true,
+      "quest": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1ab",
+        "definition": {
+          "raw_kind": 38850,
+          "public_hash": 2532529290,
+          "name": "Slay Enemies",
+          "objectives": [
+            {
+              "hash": 472255096,
+              "target": 50
+            }
+          ]
+        },
+        "values": [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:24.268197Z",
+        "objectives_complete": false
+      },
+      "sessions": 0
+    }
+  },
+  "reopened": {
+    "character_id": "titan-light8",
+    "definitions": [
+      {
+        "definition": {
+          "raw_kind": 38712,
+          "public_hash": 1670349057,
+          "name": "Essential Elements",
+          "objectives": [
+            {
+              "hash": 2634200877,
+              "target": 10
+            },
+            {
+              "hash": 2392690548,
+              "target": 500
+            }
+          ]
+        },
+        "runtime_key_hex": "60000019d457b1aa"
+      },
+      {
+        "definition": {
+          "raw_kind": 38850,
+          "public_hash": 2532529290,
+          "name": "Slay Enemies",
+          "objectives": [
+            {
+              "hash": 472255096,
+              "target": 50
+            }
+          ]
+        },
+        "runtime_key_hex": "60000019d457b1ab"
+      }
+    ],
+    "quests": [
+      {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1ab",
+        "definition": {
+          "raw_kind": 38850,
+          "public_hash": 2532529290,
+          "name": "Slay Enemies",
+          "objectives": [
+            {
+              "hash": 472255096,
+              "target": 50
+            }
+          ]
+        },
+        "values": [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:24.268197Z",
+        "objectives_complete": false
+      },
+      {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1aa",
+        "definition": {
+          "raw_kind": 38712,
+          "public_hash": 1670349057,
+          "name": "Essential Elements",
+          "objectives": [
+            {
+              "hash": 2634200877,
+              "target": 10
+            },
+            {
+              "hash": 2392690548,
+              "target": 500
+            }
+          ]
+        },
+        "values": [
+          10,
+          500,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:21.148157Z",
+        "objectives_complete": true
+      }
+    ]
+  },
+  "retry_slay_after_restart": {
+    "request": {
+      "mode": "increment",
+      "objectives": [
+        {
+          "objective_hash": 472255096,
+          "value": 1
+        }
+      ],
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b1ab",
+      "event_id": "validated-kill-1"
+    },
+    "sent": true,
+    "response": {
+      "applied": false,
+      "delivery": {
+        "sessions": 1
+      },
+      "persisted": true,
+      "quest": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b1ab",
+        "definition": {
+          "raw_kind": 38850,
+          "public_hash": 2532529290,
+          "name": "Slay Enemies",
+          "objectives": [
+            {
+              "hash": 472255096,
+              "target": 50
+            }
+          ]
+        },
+        "values": [
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-12T07:06:24.268197Z",
+        "objectives_complete": false
+      }
+    }
+  }
+}

@@ -18,7 +18,7 @@ import time
 
 from analyze_bap_activity_launches import parse_proto_fields, bytes_field, varint_field
 from analyze_story_sensors import frames
-from rpcs3_visual_drive import Remote, validate
+from rpcs3_visual_drive import Remote, validate, primary_activity_connection
 from rpcs3_memory_drive import inspect_npc_label
 from verify_bubble_roundtrip import analyze
 
@@ -39,6 +39,29 @@ def latest_selection(trace):
 
 def latest_selector(trace):
     return latest_selection(trace)[0]
+
+
+def observed_trigger_signals(trace, connection, since):
+    """Read only the complete observed 2665 trigger form from this launch."""
+    from analyze_collection_trial import incident
+    from verify_bubble_roundtrip import Bits
+    found = set()
+    for conn, row in frames(trace):
+        if conn != connection or row['id'] != 8 or row['frame_ts'] < since:
+            continue
+        p = bytes.fromhex(row['payload_hex'])
+        if p[9:13] != b'\0\0\0\x12' or p[17:21] != bytes(4):
+            continue
+        try:
+            x = incident(p[21:])
+            data = bytes.fromhex(x['payload_hex'])
+            if x['events'] != [2665] or x['arguments'] or len(data) != 49:
+                continue
+            b = Bits(data); b.pos = 303
+            found.add(f'{b.u(32):08x}:{b.u(7)-1}:{b.u(16)-32768}')
+        except (ValueError, IndexError):
+            continue
+    return found
 
 
 def validate_route(route):
@@ -69,13 +92,17 @@ def validate_route(route):
         validate(dict(status='continue', actions=hop.get('actions', [])), press_limit=8)
         if not 0 <= hop.get('dwell_seconds', 2) <= 120:
             raise ValueError('invalid dwell')
+        if hop.get('expect_signal') is not None and not re.fullmatch(r'[0-9a-f]{8}:\d{1,3}:\d{1,5}', hop['expect_signal']):
+            raise ValueError('invalid expected trigger signal')
+        if 'preserve_view' in hop and not isinstance(hop['preserve_view'], bool):
+            raise ValueError('preserve_view must be a boolean')
         region = hop.get('text_region')
         if region is not None and (len(region) != 4 or not all(math.isfinite(v) and 0 <= v <= 1 for v in region) or region[0] >= region[2] or region[1] >= region[3]):
             raise ValueError('invalid text region')
     return hops
 
 
-def live_context(remote, trace, selector, connection=None, since=0):
+def live_context(remote, trace, selector, connection=None, since=0, *, require_actor=True):
     selected, selected_at = latest_selection(trace)
     if selected != selector:
         raise RuntimeError('activity selector changed or wrong mission')
@@ -83,14 +110,17 @@ def live_context(remote, trace, selector, connection=None, since=0):
         raise RuntimeError('emulator is not running')
     sessions = analyze(trace)['sessions']
     if connection is None:
-        eligible = [(k, s) for k, s in sessions.items() if s['transitions'] and s['transitions'][-1]['time'] >= selected_at and time.time()-s['last_client'] < 15]
-        if not eligible:
-            raise RuntimeError('no fresh decoded in-world bubble; finish menu/loading first')
-        connection, _ = max(eligible, key=lambda pair: pair[1]['last_client'])
+        connection = primary_activity_connection(sessions, selected_at)
     s = sessions[connection]
     if time.time()-s['last_client'] >= 15 or any(e['client'] and e['kind'] == 14 for e in s['events']):
         raise RuntimeError('activity left or traffic stalled')
-    actor = json.loads(remote.ctl('memory', 'actor').stdout)
+    if require_actor:
+        actor = json.loads(remote.ctl('memory', 'actor').stdout)
+    else:
+        camera = json.loads(remote.ctl('memory', 'pose').stdout)
+        if camera['camera_mode'] not in (0, 4):
+            raise RuntimeError('playable camera ended during controller sequence')
+        actor = {'camera': camera}
     return connection, s['transitions'][-1]['index'], actor
 
 
@@ -176,19 +206,54 @@ def main():
                 result['steps'].append(step)
                 evidence = f"/run/shots/mission-{int(start*1000)}-{hop['id']}.json"
                 print(json.dumps(dict(hop=hop['id'], position=hop['position'], angles=hop['angles'])), flush=True)
+                write_failed = False
                 try:
+                    view_args = [] if hop.get('preserve_view') else [
+                        '--expect-angles', *actor['angles'], '--angles', *hop['angles']]
                     remote.ctl('memory', 'actor', '--physics-component', 'auto',
-                               '--expect', *actor['position'], '--expect-angles', *actor['angles'],
-                               '--position', *hop['position'], '--angles', *hop['angles'], '--output', evidence)
+                               '--expect', *actor['position'], '--position', *hop['position'],
+                               *view_args, '--output', evidence)
+                except Exception as exc:
+                    write_failed = True
+                    detail = getattr(exc, 'stderr', None)
+                    if isinstance(detail, bytes):
+                        detail = detail.decode(errors='replace').strip()
+                    step['write_error'] = detail or str(exc)
+                    raise RuntimeError(step['write_error']) from exc
                 finally:
-                    with (out/f"{hop['id']}-write.json").open('wb') as f:
-                        remote.command(['cat', evidence], stdout=f)
+                    try:
+                        with (out/f"{hop['id']}-write.json").open('wb') as f:
+                            remote.command(['cat', evidence], stdout=f)
+                    except Exception as exc:
+                        # Pre-write guards may reject the request before any
+                        # evidence file exists. Preserve the original error.
+                        step['write_evidence_error'] = str(exc)
+                        if not write_failed:
+                            raise
                 for action in hop.get('actions', []):
-                    live_context(remote, args.trace, selector, conn, start)
+                    # Super/jump animations can temporarily detach the camera
+                    # from the root; only writes require a matched transform.
+                    live_context(remote, args.trace, selector, conn, start, require_actor=False)
                     remote.action(action)
+                    # Let released input reach the next rendered pose before
+                    # comparing the camera with the actor transform. Sprint
+                    # can otherwise leave these reads on adjacent frames.
+                    if action['kind'] != 'wait':
+                        time.sleep(0.5)
                 deadline = time.monotonic()+30
+                actor_settle_deadline = time.monotonic()+8
                 while True:
-                    _, bubble, actor = live_context(remote, args.trace, selector, conn, start)
+                    try:
+                        _, bubble, actor = live_context(remote, args.trace, selector, conn, start)
+                    except subprocess.CalledProcessError:
+                        # A super may still own the camera after its input hold.
+                        # Retry read-only actor acquisition briefly; never retry
+                        # the memory write or bypass a selector/network guard.
+                        if time.monotonic() >= actor_settle_deadline:
+                            raise
+                        step['actor_settle_retries'] = step.get('actor_settle_retries', 0)+1
+                        time.sleep(0.25)
+                        continue
                     if bubble == hop['to_bubble']:
                         break
                     if time.monotonic() >= deadline:
@@ -196,7 +261,7 @@ def main():
                     time.sleep(1)
                 deadline = time.monotonic()+hop.get('dwell_seconds', 2)
                 while time.monotonic() < deadline:
-                    _, bubble, _ = live_context(remote, args.trace, selector, conn, start)
+                    _, bubble, _ = live_context(remote, args.trace, selector, conn, start, require_actor=False)
                     if bubble != hop['to_bubble']:
                         raise RuntimeError('left destination during dwell')
                     time.sleep(min(1, max(0, deadline-time.monotonic())))
@@ -211,6 +276,11 @@ def main():
                 normalize = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
                 if hop['expect_text'] and normalize(hop['expect_text']) not in normalize(text):
                     raise RuntimeError('expected objective text not recognized; inspect saved screenshot')
+                if hop.get('expect_signal'):
+                    signals = observed_trigger_signals(args.trace, conn, latest_selection(args.trace)[1])
+                    step['observed_signals'] = sorted(signals)
+                    if hop['expect_signal'] not in signals:
+                        raise RuntimeError('expected trigger signal not observed in this launch')
                 live_context(remote, args.trace, selector, conn, start)
             result['status'] = 'route_passed'
     except (Exception, KeyboardInterrupt) as exc:

@@ -1,0 +1,31 @@
+--- a/rpcs3/Emu/RSX/Common/surface_store.h
++++ b/rpcs3/Emu/RSX/Common/surface_store.h
+@@ -1119,9 +1119,11 @@
+ 						continue;
+ 
+ 					auto surface = it->second.get();
+-					if (access.is_transfer() && access.is_read() && surface->write_through())
+-					{
+-						// The surface has no data other than what can be loaded from CPU
++					if (access.is_read() && surface->write_through())
++					{
++						// CPU-only aliases are not GPU sources, including for shader reads.
++						// Initializing one here would give it a fresh write tag and could
++						// overwrite newer rendered data during the subsequent merge.
+ 						continue;
+ 					}
+ 
+--- a/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
++++ b/rpcs3/Emu/RSX/VK/VKRenderTargets.cpp
+@@ -986,7 +986,10 @@
+ 				initialize_memory(cmd, access);
+ 
+ 				ensure(state_flags == rsx::surface_state_flags::ready);
+-				on_write(rsx::get_shared_tag(), static_cast<rsx::surface_state_flags>(msaa_flags));
++				// A read may materialize CPU backing, but it must not promote an
++				// old alias above newer GPU writes when cached surfaces are merged.
++				on_write(access.is_write() ? rsx::get_shared_tag() : 0,
++					static_cast<rsx::surface_state_flags>(msaa_flags));
+ 			}
+ 
+ 			if (msaa_flags & rsx::surface_state_flags::require_resolve)

@@ -1,0 +1,86 @@
+{
+  "scope": "First Mothyards entry only; no visual/pickup/return verification",
+  "checks": {
+    "three_current_references": true,
+    "live_claim": true,
+    "live_purge": true,
+    "scene_1": true,
+    "sequence_1": true,
+    "scene_2": true,
+    "sequence_2": true,
+    "scene_3": true,
+    "sequence_3": true
+  },
+  "streams": {
+    "1": {
+      "current_frame": 501,
+      "scenes": [
+        {
+          "frame": 507,
+          "records": 56,
+          "sequence": 506,
+          "keys": [
+            "41d61614",
+            "4786c0e0",
+            "51f665ba",
+            "6071a5f0",
+            "8bd80dbe",
+            "bdf3e29c",
+            "ff4a0c1a"
+          ]
+        }
+      ],
+      "sequence_monotonic": true
+    },
+    "2": {
+      "current_frame": 479,
+      "scenes": [
+        {
+          "frame": 484,
+          "records": 97,
+          "sequence": 214,
+          "keys": [
+            "d7f68da0",
+            "eaaf16e2",
+            "ed3c5b0a"
+          ]
+        }
+      ],
+      "sequence_monotonic": true
+    },
+    "3": {
+      "current_frame": 515,
+      "scenes": [
+        {
+          "frame": 519,
+          "records": 341,
+          "sequence": 19,
+          "keys": [
+            "00b02852",
+            "358ebae1",
+            "a2f66e1a",
+            "bdf9e3c6",
+            "eaaf16e2"
+          ]
+        }
+      ],
+      "sequence_monotonic": true
+    }
+  },
+  "claim": {
+    "frame": 470,
+    "epoch": 1,
+    "release_frames": [
+      466,
+      467
+    ],
+    "mask_sha256": "c37ec1613924fcfad606940e5fd3a5cbb210b09f0964311ce607ad61a6d56836"
+  },
+  "purge": {
+    "request": 481,
+    "response": 482,
+    "epoch": 2
+  },
+  "passed": true,
+  "later_trial_outcome": "RPCS3 renderer/game stall at native14:04 during Luna exploration; no resource collected. First entry verifier does not validate long-run renderer health."
+}

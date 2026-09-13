@@ -1,0 +1,170 @@
+package db
+
+import (
+	"context"
+	"encoding/json"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestActivityAwardReceiptAndRollback(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "awards.sqlite")
+	s, err := Open(ctx, path, "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID})
+	if err = s.CommitGameState(ctx, "mission", 0, state, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.InitializeRewardProgression(ctx, c.ID, RewardProgression{EntryCount: 8, Slot: 3, Values: [3]int32{10, 100, 1000}}); err != nil {
+		t.Fatal(err)
+	}
+	award := ActivityAward{InstanceID: "mission", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 35}}, Items: []GrantItemInput{{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, PublicHash: 0x592fb552, Bucket: "primary", Container: "backpack", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: "60000019f0000001", RawBAPKind: 0x87ee, Slot: 1, SelectedCount: 112}}}}
+	// A late inventory failure must roll back the preceding XP update.
+	bad := award
+	bad.Items = append([]GrantItemInput(nil), award.Items...)
+	bad.Items[0].CharacterID = "another-character"
+	if _, _, err = s.ApplyActivityAward(ctx, bad); err == nil {
+		t.Fatal("foreign reward accepted")
+	}
+	p, _ := s.ListRewardProgressions(ctx, c.ID)
+	if p[0].Values != [3]int32{10, 100, 1000} {
+		t.Fatal("XP escaped rollback")
+	}
+	receipt, applied, err := s.ApplyActivityAward(ctx, award)
+	if err != nil || !applied {
+		t.Fatalf("award: %v %v", applied, err)
+	}
+	s.Close()
+	s, err = Open(ctx, path, "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	// A retry with a different proposed roll returns the committed roll.
+	retry := award
+	retry.Items = nil
+	retry.Progressions = []ActivityProgressionAward{{Slot: 3, Amount: 999}}
+	got, applied, err := s.ApplyActivityAward(ctx, retry)
+	if err != nil || applied || !reflect.DeepEqual(receipt, got) {
+		t.Fatalf("retry: %+v %v %v", got, applied, err)
+	}
+	p, _ = s.ListRewardProgressions(ctx, c.ID)
+	if p[0].Values != [3]int32{45, 135, 1035} {
+		t.Fatal("duplicate XP", p)
+	}
+	// Another award cannot overwrite the first award's item or slot.
+	award.EventID = "collision"
+	if _, _, err = s.ApplyActivityAward(ctx, award); err == nil {
+		t.Fatal("item collision accepted")
+	}
+	p, _ = s.ListRewardProgressions(ctx, c.ID)
+	if p[0].Values != [3]int32{45, 135, 1035} {
+		t.Fatal("collision leaked XP")
+	}
+	award.CharacterID = "not-owned"
+	if _, _, err = s.ApplyActivityAward(ctx, award); err == nil {
+		t.Fatal("foreign character accepted")
+	}
+}
+
+func TestDeferredActivityAwardDelivery(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "pending.sqlite")
+	s, err := Open(ctx, path, "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID})
+	if err = s.CommitGameState(ctx, "pending", 0, state, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.InitializeRewardProgression(ctx, c.ID, RewardProgression{EntryCount: 8, Slot: 3, Values: [3]int32{10, 100, 1000}}); err != nil {
+		t.Fatal(err)
+	}
+	award := ActivityAward{InstanceID: "pending", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, DeferItemsUntilReturn: true, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 35}}}
+	for i, key := range []string{"60000019f0000163", "60000019f0000164"} {
+		award.Items = append(award.Items, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Bucket: "primary", Container: "inventory", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x87ee, Slot: 163 + i, SelectedCount: 112}})
+	}
+	if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range award.Items {
+		if err = s.EquipItem(ctx, c.ID, item.RuntimeKeyHex, item.Bucket); err == nil {
+			t.Fatal("equipped pending reward")
+		}
+		if err = s.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err == nil {
+			t.Fatal("moved pending reward")
+		}
+		if _, err = s.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
+			t.Fatal("deleted pending reward")
+		}
+	}
+	s.Close()
+	s, err = Open(ctx, path, "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	pending, err := s.PendingActivityAwards(ctx, c.ID)
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("pending recovery: %+v %v", pending, err)
+	}
+	var refs []SelectedItemReferenceInput
+	for i, item := range award.Items {
+		refs = append(refs, SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: 95 + i, SelectedCount: 114})
+	}
+	// A collision on the second item must roll back the first transfer, too.
+	bad := append([]SelectedItemReferenceInput(nil), refs...)
+	bad[1].Slot = bad[0].Slot
+	if _, err = s.DeliverActivityAward(ctx, "pending", "complete", c.ID, bad); err == nil {
+		t.Fatal("colliding delivery accepted")
+	}
+	for _, item := range award.Items {
+		got, err := s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+		if err != nil || got.Container != "inventory" {
+			t.Fatalf("partial delivery escaped rollback: %+v %v", got, err)
+		}
+	}
+	for attempt := 0; attempt < 2; attempt++ {
+		applied, err := s.DeliverActivityAward(ctx, "pending", "complete", c.ID, refs)
+		if err != nil || applied != (attempt == 0) {
+			t.Fatalf("delivery %d: %v %v", attempt, applied, err)
+		}
+	}
+	for i, item := range award.Items {
+		got, err := s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+		if err != nil || got.Container != "backpack" {
+			t.Fatalf("delivery: %+v %v", got, err)
+		}
+		ref, err := s.SelectedItemReference(ctx, c.ID, item.RuntimeKeyHex)
+		if err != nil || ref.Slot != refs[i].Slot {
+			t.Fatalf("membership: %+v %v", ref, err)
+		}
+	}
+	if _, applied, err := s.ApplyActivityAward(ctx, award); err != nil || applied {
+		t.Fatalf("completion retry: %v %v", applied, err)
+	}
+	pending, err = s.PendingActivityAwards(ctx, c.ID)
+	if err != nil || len(pending) != 0 {
+		t.Fatalf("restaged delivery: %+v %v", pending, err)
+	}
+	p, _ := s.ListRewardProgressions(ctx, c.ID)
+	if p[0].Values != [3]int32{45, 135, 1035} {
+		t.Fatal("delivery changed XP", p)
+	}
+	if err = s.EquipItem(ctx, c.ID, award.Items[0].RuntimeKeyHex, "primary"); err != nil {
+		t.Fatal("delivered item unusable", err)
+	}
+}

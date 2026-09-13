@@ -4,7 +4,35 @@ This note tracks the current model for Destiny 1 Tower graphics corruption in
 the local custom RPCS3 build. Chronological run details live in
 `progress_logs/2026-06-13-rpcs3-graphics.md`.
 
-## 2026-07-26 (CURRENT): MoltenVK extension path works, RPCS3 fallback stabilizes the preview
+For the current headless Linux Steppes color strip and Lunar Complex lighting
+fixes, see [RPCS3 scene artifacts](rpcs3-scene-artifacts.md). The MoltenVK
+investigation below concerns the separate local Mac renderer.
+
+## 2026-09-13: Character-preview lighting
+
+See [character-preview lighting](rpcs3-preview-lighting.md) for the shared
+stencil/KIL fixes, physical PS3 shader tests, and the deferred depth-copy
+format correction that restores Mac inventory lighting.
+
+## 2026-09-13: Tower fog fixed at depth readback
+
+The subsequent residual preview investigation found a shared Vulkan atlas
+readback bug. See [character preview atlas readback](rpcs3-preview-atlas-readback.md)
+for the isolated fix and standalone regression test. The July feedback-loop
+explanation below is historical and does not explain this texture data loss;
+the July shader workaround is disabled in the current comparison.
+
+Headless live Linux/Mac stage comparison found that the Mac's derived distance
+texture was nearly constant at the far plane. Recovering source render-target
+depth scale/bias in `vk::copy_image_to_buffer` fixes the Tower fog and white
+rectangles. Same-session off/on testing reproduced and removed the artifact.
+See [Mac normalized depth readback](rpcs3-macos-depth-readback.md) for the code,
+numerical comparison, screenshots, and remaining preview speckling.
+
+The July preview workaround below was disabled for this test. Its findings
+concern a separate residual material problem, not the Tower fog's root cause.
+
+## 2026-07-26: MoltenVK extension path and preview workaround
 
 A local MoltenVK fork based on commit `458870543b9bcf6b0edd6f90aaa776707b310d96`
 now advertises and enables `VK_EXT_attachment_feedback_loop_layout` v2 on macOS
@@ -22,13 +50,14 @@ The standalone feature probe reports `extension=yes` and `feature=yes` on the
 Apple M2. RPCS3's log confirms `Using VK_EXT_attachment_feedback_loop_layout`.
 Patch: `patches/moltenvk/d1-attachment-feedback-loop-layout.patch`.
 
-The extension path alone does **not** make Destiny match the correct
+The extension path alone did **not** make Destiny match the then-used
 NVIDIA/Vulkan reference. Cross-encoder barriers, an RPCS3 self-dependent
 renderpass/persistent feedback layout, and a Metal pass-restart implementation
-all left the character preview red/rainbow. Metal cannot preserve the exact
-same-pass tile attachment read/write behavior used by this workload.
+all left the character preview red/rainbow. Those experiments did not isolate
+the later-proven atlas data loss and do not establish a Metal limitation as
+the cause of this symptom.
 
-The working Mac fallback is now a local Patch Manager YAML:
+The July Mac fallback was a local Patch Manager YAML:
 `patches/rpcs3/destiny-preview-rainbow.yml`. The generic RPCS3 support is
 reproducible from
 `patches/rpcs3/rsx-fragment-patch-manager.patch`; it adds an

@@ -1,0 +1,245 @@
+package db
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"time"
+)
+
+// ActivityAward is a server decision, never a client-supplied grant request.
+// EventID identifies either an incremental award or the final completion grant.
+// Persisting the decision keeps retries from rerolling loot or duplicating XP.
+type ActivityAward struct {
+	InstanceID            string                     `json:"instance_id"`
+	EventID               string                     `json:"event_id"`
+	AccountID             string                     `json:"account_id"`
+	CharacterID           string                     `json:"character_id"`
+	DeferItemsUntilReturn bool                       `json:"defer_items_until_return,omitempty"`
+	CompletedAtUnixMilli  int64                      `json:"completed_at_unix_milli,omitempty"`
+	Progressions          []ActivityProgressionAward `json:"progressions,omitempty"`
+	Items                 []GrantItemInput           `json:"items,omitempty"`
+}
+
+type ActivityProgressionAward struct {
+	Slot   int   `json:"slot"`
+	Amount int32 `json:"amount"`
+}
+
+// ActivityAwardReceipt retrieves a previously committed decision. This lets
+// delivery retries proceed even if no new inventory reference slots are free.
+func (s *Store) ActivityAwardReceipt(ctx context.Context, instanceID, eventID, characterID string) (ActivityAward, bool, error) {
+	var encoded string
+	err := s.db.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&encoded)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ActivityAward{}, false, nil
+	}
+	if err != nil {
+		return ActivityAward{}, false, err
+	}
+	var receipt ActivityAward
+	if err = json.Unmarshal([]byte(encoded), &receipt); err != nil {
+		return ActivityAward{}, false, err
+	}
+	return receipt, true, nil
+}
+
+// ApplyActivityAward commits the immutable award receipt, inventory and XP
+// together. On retry the stored decision wins, including its original loot roll.
+// Callers must project the returned receipt, not their newly proposed award.
+func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (ActivityAward, bool, error) {
+	fail := func(err error) (ActivityAward, bool, error) { return ActivityAward{}, false, err }
+	if award.InstanceID == "" || award.EventID == "" || len(award.EventID) > 256 {
+		return fail(fmt.Errorf("activity award identity required"))
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fail(err)
+	}
+	defer tx.Rollback()
+	var owner, state string
+	if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, award.CharacterID).Scan(&owner); err != nil || owner != award.AccountID {
+		return fail(fmt.Errorf("activity award character ownership mismatch"))
+	}
+	if err = tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, award.InstanceID).Scan(&state); err != nil {
+		return fail(err)
+	}
+	var instance struct {
+		Owner string `json:"owner"`
+	}
+	if err = json.Unmarshal([]byte(state), &instance); err != nil || instance.Owner != award.AccountID+"/"+award.CharacterID {
+		return fail(fmt.Errorf("activity award instance ownership mismatch"))
+	}
+	var stored string
+	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, award.InstanceID, award.EventID, award.CharacterID).Scan(&stored)
+	if err == nil {
+		var receipt ActivityAward
+		if err = json.Unmarshal([]byte(stored), &receipt); err != nil {
+			return fail(err)
+		}
+		return receipt, false, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fail(err)
+	}
+	if len(award.Progressions) == 0 && len(award.Items) == 0 {
+		return fail(fmt.Errorf("empty activity award"))
+	}
+	for _, p := range award.Progressions {
+		if p.Slot < 0 || p.Slot >= 127 || p.Amount <= 0 {
+			return fail(fmt.Errorf("invalid activity progression award"))
+		}
+		var values [3]int64
+		if err = tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, award.CharacterID, p.Slot).Scan(&values[0], &values[1], &values[2]); err != nil {
+			return fail(fmt.Errorf("activity progression %d requires a baseline: %w", p.Slot, err))
+		}
+		for i := range values {
+			values[i] += int64(p.Amount)
+			if values[i] > math.MaxInt32 {
+				return fail(fmt.Errorf("activity progression overflow"))
+			}
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, values[0], values[1], values[2], award.CharacterID, p.Slot); err != nil {
+			return fail(err)
+		}
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	for _, item := range award.Items {
+		if item.CharacterID != award.CharacterID || item.OwnerAccountID != award.AccountID || item.RuntimeKeyHex == "" || item.RawBAPKind == 0 || (item.Container != "backpack" && !(award.DeferItemsUntilReturn && item.Container == "inventory")) || item.StackCount <= 0 || item.SelectedRef == nil {
+			return fail(fmt.Errorf("invalid activity inventory award"))
+		}
+		r := item.SelectedRef
+		if r.CharacterID != item.CharacterID || r.RuntimeKeyHex != item.RuntimeKeyHex || r.RawBAPKind != item.RawBAPKind {
+			return fail(fmt.Errorf("activity reward reference mismatch"))
+		}
+		var occupied int
+		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&occupied); err != nil {
+			return fail(err)
+		}
+		if occupied != 0 {
+			return fail(fmt.Errorf("activity item key already exists"))
+		}
+		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM selected_item_references WHERE character_id=? AND slot=?`, item.CharacterID, r.Slot).Scan(&occupied); err != nil {
+			return fail(err)
+		}
+		if occupied != 0 {
+			return fail(fmt.Errorf("activity reward reference slot occupied"))
+		}
+		if err = grantItemTx(ctx, tx, item, now); err != nil {
+			return fail(err)
+		}
+	}
+	encoded, err := json.Marshal(award)
+	if err != nil {
+		return fail(err)
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,?,?,?)`, award.InstanceID, award.EventID, award.CharacterID, string(encoded)); err != nil {
+		return fail(err)
+	}
+	if award.DeferItemsUntilReturn {
+		for _, item := range award.Items {
+			if item.Container != "inventory" {
+				return fail(fmt.Errorf("deferred reward must use pending inventory"))
+			}
+			if _, err = tx.ExecContext(ctx, `INSERT INTO activity_pending_rewards(runtime_key_hex,instance_id,event_id,character_id) VALUES(?,?,?,?)`, item.RuntimeKeyHex, award.InstanceID, award.EventID, award.CharacterID); err != nil {
+				return fail(err)
+			}
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return fail(err)
+	}
+	return award, true, nil
+}
+
+// PendingActivityAwards survives a disconnect between results and Director return.
+func (s *Store) PendingActivityAwards(ctx context.Context, characterID string) ([]ActivityAward, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT a.receipt_json FROM activity_awards a JOIN activity_pending_rewards p USING(instance_id,event_id,character_id) WHERE a.character_id=? ORDER BY a.instance_id,a.event_id`, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var awards []ActivityAward
+	for rows.Next() {
+		var encoded string
+		var award ActivityAward
+		if err = rows.Scan(&encoded); err != nil {
+			return nil, err
+		}
+		if err = json.Unmarshal([]byte(encoded), &award); err != nil {
+			return nil, err
+		}
+		awards = append(awards, award)
+	}
+	return awards, rows.Err()
+}
+
+// DeliverActivityAward moves existing pending identities; it never grants or
+// rerolls items or XP. Destination slots must be checked against the projected
+// capture baseline by the caller, and DB collisions are checked here atomically.
+func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, characterID string, destinations []SelectedItemReferenceInput) (bool, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, err
+	}
+	defer tx.Rollback()
+	var pending int
+	if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM activity_pending_rewards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&pending); err != nil {
+		return false, err
+	}
+	if pending == 0 {
+		return false, nil
+	}
+	var encoded string
+	if err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&encoded); err != nil {
+		return false, err
+	}
+	var award ActivityAward
+	if err = json.Unmarshal([]byte(encoded), &award); err != nil {
+		return false, err
+	}
+	if !award.DeferItemsUntilReturn || pending != len(award.Items) || pending != len(destinations) {
+		return false, fmt.Errorf("incomplete pending activity award")
+	}
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	for i, item := range award.Items {
+		ref := destinations[i]
+		if ref.CharacterID != characterID || ref.RuntimeKeyHex != item.RuntimeKeyHex || ref.RawBAPKind != item.RawBAPKind || ref.Slot < 0 || ref.Slot >= 320 || ref.Slot == item.SelectedRef.Slot {
+			return false, fmt.Errorf("invalid activity delivery destination")
+		}
+		var occupied int
+		if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM selected_item_references WHERE character_id=? AND slot=?`, characterID, ref.Slot).Scan(&occupied); err != nil {
+			return false, err
+		}
+		if occupied != 0 {
+			return false, fmt.Errorf("activity delivery slot occupied")
+		}
+		// Delete only inside this transaction to release the pending-item guard.
+		res, e := tx.ExecContext(ctx, `DELETE FROM activity_pending_rewards WHERE runtime_key_hex=? AND instance_id=? AND event_id=? AND character_id=?`, item.RuntimeKeyHex, instanceID, eventID, characterID)
+		if e != nil {
+			return false, e
+		}
+		n, e := res.RowsAffected()
+		if e != nil || n != 1 {
+			return false, fmt.Errorf("pending activity item missing")
+		}
+		res, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack',updated_at=? WHERE runtime_key_hex=? AND character_id=? AND owner_account_id=? AND container='inventory'`, now, item.RuntimeKeyHex, characterID, award.AccountID)
+		if e != nil {
+			return false, e
+		}
+		n, e = res.RowsAffected()
+		if e != nil || n != 1 {
+			return false, fmt.Errorf("pending activity item ownership changed")
+		}
+		if err = upsertSelectedItemReferenceTx(ctx, tx, ref, now); err != nil {
+			return false, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return false, err
+	}
+	return true, nil
+}

@@ -14,6 +14,7 @@ import shlex
 import subprocess
 import tempfile
 import time
+from rpcs3_decision_pause import thinking_pause
 
 
 def route_reference_images(route):
@@ -37,6 +38,7 @@ def route_reference_images(route):
     return refs
 
 
+BUTTON_ALIASES = {"super": ("l2", "r2"), "aim_fire": ("l1", "r1")}
 BUTTONS = (
     "cross",
     "circle",
@@ -54,6 +56,7 @@ BUTTONS = (
     "dpad_down",
     "dpad_left",
     "dpad_right",
+    *BUTTON_ALIASES,
 )
 SCHEMA = {
     "type": "object",
@@ -75,7 +78,7 @@ SCHEMA = {
                 "additionalProperties": False,
                 "required": ["kind", "control", "x", "y", "seconds"],
                 "properties": {
-                    "kind": {"type": "string", "enum": ["stick", "press", "wait"]},
+                    "kind": {"type": "string", "enum": ["stick", "press", "wait", "face"]},
                     "control": {
                         "type": "string",
                         "enum": ["left", "right", "none", *BUTTONS],
@@ -90,13 +93,13 @@ SCHEMA = {
 }
 
 
-def validate(decision, *, press_limit=4):
+def validate(decision, *, press_limit=4, allow_face=False):
     if decision["status"] not in ("continue", "done", "blocked", "disconnected"):
         raise ValueError("invalid status")
     if len(decision["actions"]) > 4:
         raise ValueError("at most four actions per observation")
     for a in decision["actions"]:
-        if a["kind"] not in ("stick", "press", "wait"):
+        if a["kind"] not in ("stick", "press", "wait", "face"):
             raise ValueError("invalid action")
         if not all(
             isinstance(a[k], (int, float)) and math.isfinite(a[k])
@@ -108,6 +111,8 @@ def validate(decision, *, press_limit=4):
             raise ValueError("action duration outside limit")
         if not all(-1 <= a[k] <= 1 for k in ("x", "y")):
             raise ValueError("stick outside range")
+        if a["kind"] == "face" and (not allow_face or a["control"] != "right" or math.hypot(a["x"], a["y"]) < 0.1):
+            raise ValueError("face requires navigation telemetry and a nonzero world direction")
         if a["kind"] == "stick" and a["control"] not in ("left", "right"):
             raise ValueError("invalid stick")
         if a["kind"] == "stick" and a["control"] == "right" and a["seconds"] > 0.4:
@@ -117,6 +122,22 @@ def validate(decision, *, press_limit=4):
         if a["kind"] == "press" and a["control"] not in BUTTONS:
             raise ValueError("invalid button")
     return decision
+
+
+def primary_activity_connection(sessions, selected_at):
+    """Our server admits the launch's primary stream before its world hosts.
+
+    Bind by that stable admission order, not by the last packet timestamp:
+    world hosts legitimately retire after a public-area handoff. Do not
+    exclude stale/left candidates here; the caller must fail if primary dies.
+    """
+    candidates = [key for key, session in sessions.items()
+                  if session['events'] and session['events'][0]['time'] >= selected_at
+                  and session['transitions']
+                  and session['transitions'][-1]['time'] >= selected_at]
+    if not candidates:
+        raise RuntimeError('no decoded primary stream for the selected launch')
+    return min(candidates, key=int)
 
 
 class Remote:
@@ -157,6 +178,9 @@ class Remote:
         )
 
     def ctl(self, *args):
+        # argparse treats negative scientific notation as an option name.
+        # Tiny measured camera angles must survive the CLI round trip.
+        args = [format(v, '.17f') if isinstance(v, float) else str(v) for v in args]
         return self.command(
             ["python3", self.control, *map(str, args)],
             stdout=subprocess.PIPE,
@@ -169,7 +193,46 @@ class Remote:
             self.command(["cat", "/run/shots/driver.png"], stdout=f)
 
     def action(self, a):
-        if a["kind"] == "wait":
+        self.action_details = None
+        if a["kind"] == "face":
+            target = math.atan2(a["y"], a["x"])
+            detail = self.action_details = {"target_yaw": target, "pulses": [], "reached": False}
+            deadline = time.monotonic() + a["seconds"]
+            try:
+                for _ in range(16):
+                    pose = json.loads(self.ctl("memory", "pose").stdout)
+                    if pose.get("camera_mode") != 4:
+                        raise RuntimeError("playable camera ended during heading control")
+                    fx, fy, fz = pose["forward"]
+                    if not all(math.isfinite(v) for v in (fx, fy, fz)):
+                        raise RuntimeError("invalid camera direction during heading control")
+                    if math.hypot(fx, fy) < 0.2:
+                        if time.monotonic() >= deadline:
+                            raise RuntimeError("camera remained vertical during heading control")
+                        # Damage flinch or a prior look input can leave the
+                        # view vertical. Level it with ordinary pad input before
+                        # computing a meaningful horizontal heading.
+                        y = 1 if fz > 0 else -1
+                        duration = min(.15, deadline - time.monotonic())
+                        detail["pulses"].append({"x": 0, "y": y, "seconds": duration,
+                                                 "reason": "level_vertical_view", "time": time.time()})
+                        self.ctl("pad", "stick", "right", "--x", 0, "--y", y, "--duration", duration)
+                        continue
+                    yaw = math.atan2(fy, fx)
+                    error = (target - yaw + math.pi) % (2 * math.pi) - math.pi
+                    detail.update(final_yaw=yaw, error_radians=error, reached=abs(error) <= 0.1)
+                    if detail["reached"] or time.monotonic() >= deadline:
+                        return detail
+                    duration = min(0.3, max(0.025, abs(error) / 2.3), deadline - time.monotonic())
+                    if duration <= 0:
+                        return detail
+                    x = -1 if error > 0 else 1
+                    detail["pulses"].append({"x": x, "seconds": duration, "before_yaw": yaw, "time": time.time()})
+                    self.ctl("pad", "stick", "right", "--x", x, "--y", 0, "--duration", duration)
+                return detail
+            finally:
+                self.ctl("pad", "clear")
+        elif a["kind"] == "wait":
             time.sleep(a["seconds"])
         elif a["kind"] == "stick":
             self.ctl(
@@ -187,26 +250,45 @@ class Remote:
             # Keep the button and movement concurrent (e.g. jump over a rail).
             # TTL releases the overlay even if the controller process dies.
             from rpcs3ctl import normalized_axis_to_raw
+            buttons = BUTTON_ALIASES.get(a["control"], (a["control"],))
 
             try:
                 self.ctl(
-                    "pad", "set", "--buttons", a["control"],
+                    "pad", "set", "--buttons", ",".join(buttons),
                     "--lx", normalized_axis_to_raw(a["x"]),
                     "--ly", normalized_axis_to_raw(a["y"]),
-                    "--l2", 255 if a["control"] == "l2" else 0,
-                    "--r2", 255 if a["control"] == "r2" else 0,
+                    "--l2", 255 if "l2" in buttons else 0,
+                    "--r2", 255 if "r2" in buttons else 0,
                     "--ttl-ms", int(a["seconds"] * 1000) + 500,
                 )
                 time.sleep(a["seconds"])
             finally:
                 self.ctl("pad", "clear")
         else:
-            self.ctl("pad", "press", a["control"], "--duration", a["seconds"])
+            buttons = BUTTON_ALIASES.get(a["control"], (a["control"],))
+            self.ctl("pad", "press", *buttons, "--duration", a["seconds"])
+
+
+def settle_super_camera(remote, expected_mode, timeout=8):
+    """A Titan super briefly switches first person to the following camera."""
+    if expected_mode != 4:
+        return
+    deadline = time.monotonic() + timeout
+    while True:
+        mode = json.loads(remote.ctl("memory", "pose").stdout)["camera_mode"]
+        if mode == expected_mode:
+            return
+        if mode != 0 or time.monotonic() >= deadline:
+            raise RuntimeError("playable camera did not return after super")
+        time.sleep(.25)
 
 
 def decide(args, screenshot, prompt, folder, thread_id=None):
     schema = folder / "schema.json"
-    schema.write_text(json.dumps(SCHEMA))
+    schema_object = json.loads(json.dumps(SCHEMA))
+    if not getattr(args, "navigation_telemetry", False):
+        schema_object["properties"]["actions"]["items"]["properties"]["kind"]["enum"].remove("face")
+    schema.write_text(json.dumps(schema_object))
     output = folder / "decision.json"
     # Ignore connector/project configuration and disable system-interaction tools.
     # Only validated JSON is translated to RPCS3 actions by the parent process.
@@ -234,9 +316,9 @@ def decide(args, screenshot, prompt, folder, thread_id=None):
         "-c",
         "project_doc_max_bytes=0",
         "-c",
-        f"model_auto_compact_token_limit={getattr(args, 'compact_tokens', 32768)}",
+        f"model_auto_compact_token_limit={getattr(args, 'compact_tokens', 98304)}",
         "-c",
-        'model_auto_compact_token_limit_scope="body_after_prefix"',
+        'model_auto_compact_token_limit_scope="total"',
         "--output-schema",
         str(schema),
         "-o",
@@ -332,9 +414,13 @@ def main():
     ap.add_argument("--max-steps", type=int, default=120)
     ap.add_argument("--max-seconds", type=float, default=1800)
     ap.add_argument("--decision-timeout", type=float, default=90)
-    ap.add_argument("--compact-tokens", type=int, default=32768,
+    ap.add_argument("--pause-while-thinking", action="store_true",
+                    help="Pause the emulator during model decisions, with brief periodic network pumps; logs all pauses")
+    ap.add_argument("--compact-tokens", type=int, default=98304,
                     help="Compact long screenshot history within the same conversation")
     ap.add_argument("--objective-survey", action="store_true", help="record objective observations without asserting round-trip or mission completion")
+    ap.add_argument("--navigation-telemetry", action="store_true",
+                    help="Supply measured position and heading to the controller agent; default remains visual only")
     ap.add_argument("--selector-hex", help="require this exact Director activity selection throughout the survey")
     ap.add_argument("--bubble", type=int, action="append", help="accepted initial bubble index; defaults to Tower 24/16")
     ap.add_argument("--camera-mode", type=int, default=0, choices=[0, 4],
@@ -365,7 +451,10 @@ def main():
     }
     if not eligible:
         raise RuntimeError("No fresh in-world reference for the selected activity; finish deterministic setup first")
-    connection = max(eligible, key=lambda key: eligible[key]["last_client"])
+    connection = (primary_activity_connection(initial['sessions'], selected_at)
+                  if args.selector_hex else max(eligible, key=lambda key: eligible[key]['last_client']))
+    if connection not in eligible:
+        raise RuntimeError('selected launch primary is stale, left, or outside the expected bubble')
     remote = Remote(args.host, args.container, args.control, args.display)
     controller_workspace = tempfile.TemporaryDirectory(prefix="d1-controller-session-")
     args.controller_cwd = controller_workspace.name
@@ -388,9 +477,10 @@ def main():
         "status": "budget_exhausted",
         "model": args.model,
         "service_tier": "fast",
+        "navigation_telemetry": args.navigation_telemetry,
         "reasoning_effort": args.reasoning_effort,
         "compact_tokens": args.compact_tokens,
-        "compact_scope": "body_after_prefix",
+        "compact_scope": "total",
         "resumed_from": args.resume,
         "session_note": args.session_note,
         "route": str(args.route),
@@ -447,56 +537,78 @@ def main():
             if time.monotonic() - start > args.max_seconds:
                 break
             require_live_world()
-            shot = out / f"{step:03d}.png"
-            remote.shot(shot)
-            # Preserve measured waypoints for the separate memory-based test.
-            # These observations are not supplied to the visual driver.
-            try:
-                waypoint = json.loads(remote.ctl("memory", "actor").stdout)
-            except Exception as exc:
-                waypoint = {"unavailable": str(exc)}
-            (out / f"{step:03d}-pose.json").write_text(
-                json.dumps({"time": time.time(), **waypoint}, indent=2) + "\n"
-            )
-            current_route = args.route.read_text()
-            if step == 0 or current_route != route:
-                (out / f"{step:03d}-route.md").write_text(current_route)
-            prompt = f"""You solely drive Destiny 1 through controller actions. No tools, commands, file access, or code. Return only the requested JSON. The FIRST attached image is the current screenshot. Additional images are fixed landmark references from the route, NOT current observations. Use the first image as current truth.
-Route:\n{current_route}\nPrevious state:\n{memory}\nLast actual decisions (do not repeat unsuccessful inputs):\n{json.dumps(history[-6:])}\nElapsed wall time: {time.monotonic() - start:.1f}s. Step {step}.
-Actions: stick left moves character/menu cursor; stick right turns camera; Y=-1 forward/up. press control is a controller button. wait does nothing. Max FOUR actions, each stick/press <=4 seconds, wait <=30 seconds. Prefer one short movement then observe; camera turns usually 0.1-0.4 seconds, not several seconds. For press, x/y optionally hold the LEFT stick concurrently (cross with x=0,y=-1 jumps forward); use x=y=0 for stationary buttons/waits; seconds must be POSITIVE for all actions (e.g. press cross seconds=0.7). Maintain concise route progress and useful calibrations in memory. Do not claim a crossing merely because assets preloaded. If a disconnect/error is visible, report disconnected and no actions. Report blocked after repeated unsuccessful recovery. done requires visiting destination, waiting, returning and waiting, as specified. Memory must include arrival timestamps for dwell checks. Do not select done during menus/loading."""
-            if thread_id:
-                clock_note = (
-                    "Drive clock restarted for this trial."
-                    if step == 0 and not args.started_at
-                    else "Drive clock continues."
-                )
-                prompt = f"Latest screenshot after the actions below. Same controller conversation. {clock_note} Elapsed {time.monotonic() - start:.1f}s. Previous result: {json.dumps(history[-1])}. Compare with earlier images; previous conclusions may be wrong. Observe current scene, choose bounded actions and return the same JSON schema. Maximum four actions; camera holds <=0.4s, movement <=4s, waits <=30s. A press may use x/y to hold the LEFT stick concurrently; cross with x=0,y=-1 jumps forward. Keep concise route breadcrumbs and arrival times in memory."
-                if current_route != route or step == 0:
-                    prompt += f"\nRoute update: {current_route}"
-            route = current_route
-            prompt += "\n" + bubble_feedback()
-            if args.objective_survey:
-                prompt += "\nOBJECTIVE SURVEY: follow this route's stopping condition. No Tower round-trip requirement. Set checkpoint to the newly visible objective/marker description whenever it changes; otherwise empty. Do not infer completion from reaching coordinates."
-            if step == 0 and args.session_note:
-                prompt += f"\nSupervisor update: {args.session_note}"
-            args.refresh_references = step == 0
-            if args.refresh_references:
-                prompt += "\nThe FIRST attached image is the current view. Other attached images are fixed landmark references, not current observations."
-            # No repository instructions or writable workspace are exposed to the child.
-            with tempfile.TemporaryDirectory(prefix="d1-controller-") as tmp:
-                folder = Path(tmp)
+            # Pause observation/telemetry too: scanning the actor can take seconds.
+            with thinking_pause(remote, out / "emulation-pauses.jsonl", args.pause_while_thinking):
+                shot = out / f"{step:03d}.png"
+                remote.shot(shot)
+                # Preserve measured waypoints for the separate memory-based test.
+                # Default visual-only runs save these for later replay. Optional
+                # navigation assistance exposes reads, never memory-write controls.
                 try:
-                    decision, latency, thread_id = decide(
-                        args, shot, prompt, folder, thread_id
+                    waypoint = json.loads(remote.ctl("memory", "actor").stdout)
+                except Exception as exc:
+                    waypoint = {"unavailable": str(exc)}
+                (out / f"{step:03d}-pose.json").write_text(
+                    json.dumps({"time": time.time(), **waypoint}, indent=2) + "\n"
+                )
+                current_route = args.route.read_text()
+                if step == 0 or current_route != route:
+                    (out / f"{step:03d}-route.md").write_text(current_route)
+                prompt = f"""You solely drive Destiny 1 through controller actions. No tools, commands, file access, or code. Return only the requested JSON. The FIRST attached image is the current screenshot. Additional images are fixed landmark references from the route, NOT current observations. Use the first image as current truth.
+    Route:\n{current_route}\nPrevious state:\n{memory}\nLast actual decisions (do not repeat unsuccessful inputs):\n{json.dumps(history[-6:])}\nElapsed wall time: {time.monotonic() - start:.1f}s. Step {step}.
+    Actions: stick left moves character/menu cursor; stick right turns camera; Y=-1 forward/up. press control is a controller button. wait does nothing. Max FOUR actions, each stick/press <=4 seconds, wait <=30 seconds. Prefer one short movement then observe; camera turns usually 0.1-0.4 seconds, not several seconds. For press, x/y optionally hold the LEFT stick concurrently (cross with x=0,y=-1 jumps forward); use x=y=0 for stationary buttons/waits; seconds must be POSITIVE for all actions (e.g. press cross seconds=0.7). Maintain concise route progress and useful calibrations in memory. Do not claim a crossing merely because assets preloaded. If a disconnect/error is visible, report disconnected and no actions. Report blocked after repeated unsuccessful recovery. done requires visiting destination, waiting, returning and waiting, as specified. Memory must include arrival timestamps for dwell checks. Do not select done during menus/loading."""
+                if thread_id:
+                    clock_note = (
+                        "Drive clock restarted for this trial."
+                        if step == 0 and not args.started_at
+                        else "Drive clock continues."
                     )
-                    result["thread_id"] = thread_id
-                finally:
-                    if (folder / "agent.jsonl").exists():
-                        (out / f"{step:03d}-agent.jsonl").write_bytes(
-                            (folder / "agent.jsonl").read_bytes()
+                    prompt = f"Latest screenshot after the actions below. Same controller conversation. {clock_note} Elapsed {time.monotonic() - start:.1f}s. Previous result: {json.dumps(history[-1])}. Compare with earlier images; previous conclusions may be wrong. Observe current scene, choose bounded actions and return the same JSON schema. Maximum four actions; camera holds <=0.4s, movement <=4s, waits <=30s. A press may use x/y to hold the LEFT stick concurrently; cross with x=0,y=-1 jumps forward. Keep concise route breadcrumbs and arrival times in memory."
+                    if current_route != route or step == 0:
+                        prompt += f"\nRoute update: {current_route}"
+                route = current_route
+                if args.navigation_telemetry:
+                    forward = waypoint.get("camera", {}).get("forward")
+                    movement_basis = {}
+                    if forward and len(forward) == 3:
+                        movement_basis = {
+                            "left_stick_forward_y_minus_1_world_xy": forward[:2],
+                            "left_stick_right_x_plus_1_world_xy": [forward[1], -forward[0]],
+                        }
+                    prompt += "\nMeasured navigation (read-only, not a completion signal): " + json.dumps({
+                        "position": waypoint.get("position"),
+                        "angles_radians": waypoint.get("angles"),
+                        "camera_forward": waypoint.get("camera", {}).get("forward"),
+                        **movement_basis,
+                    })
+                    prompt += "\nMap axes: yaw 0 faces +X, pi/2 +Y, pi -X, 3pi/2 -Y. Compare positions across turns to detect blocked movement and retracing. Terrain and safe paths still require the screenshot; coordinates are not permission to walk through walls or over cliffs."
+                    prompt += "\nMovement vectors above are for the LEFT stick. Facing west, right strafe (+1 X) moves north (+Y); left strafe moves south. Prefer turning to face a clear path and walking forward over navigating backward. The RIGHT stick only turns/tilts the camera."
+                    prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'
+                prompt += "\n" + bubble_feedback()
+                if args.objective_survey:
+                    prompt += "\nOBJECTIVE SURVEY: follow this route's stopping condition. No Tower round-trip requirement. Set checkpoint to the newly visible objective/marker description whenever it changes; otherwise empty. Do not infer completion from reaching coordinates."
+                if step == 0 and args.session_note:
+                    prompt += f"\nSupervisor update: {args.session_note}"
+                if args.pause_while_thinking:
+                    prompt += "\nEmulator pause assistance is enabled while you decide; brief periodic network pumps can advance the scene slightly. All requested controller actions execute with the game running. Paused wall time does not count as an in-world dwell."
+                args.refresh_references = step == 0
+                if args.refresh_references:
+                    prompt += "\nThe FIRST attached image is the current view. Other attached images are fixed landmark references, not current observations."
+                # No repository instructions or writable workspace are exposed to the child.
+                with tempfile.TemporaryDirectory(prefix="d1-controller-") as tmp:
+                    folder = Path(tmp)
+                    try:
+                        decision, latency, thread_id = decide(
+                            args, shot, prompt, folder, thread_id
                         )
+                        result["thread_id"] = thread_id
+                    finally:
+                        if (folder / "agent.jsonl").exists():
+                            (out / f"{step:03d}-agent.jsonl").write_bytes(
+                                (folder / "agent.jsonl").read_bytes()
+                            )
             try:
-                validate(decision)
+                validate(decision, allow_face=args.navigation_telemetry)
             except (ValueError, KeyError, TypeError) as exc:
                 decision = {
                     "status": "continue",
@@ -539,12 +651,18 @@ Actions: stick left moves character/menu cursor; stick right turns camera; Y=-1 
                     "started_at": time.time(),
                 }
                 try:
-                    remote.action(action)
+                    receipt = remote.action(action)
+                    if action.get("control") == "super" and action.get("kind") == "press":
+                        settle_super_camera(remote, args.camera_mode)
+                    if receipt is not None:
+                        decision.setdefault("execution", []).append(receipt)
                     input_record["status"] = "completed"
                 except BaseException as exc:
                     input_record.update(status="interrupted_or_failed", error=str(exc))
                     raise
                 finally:
+                    if remote.action_details is not None:
+                        input_record["detail"] = remote.action_details
                     input_record["ended_at"] = time.time()
                     with (out / "inputs.jsonl").open("a") as f:
                         f.write(json.dumps(input_record) + "\n")

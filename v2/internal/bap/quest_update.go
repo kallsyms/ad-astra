@@ -267,6 +267,9 @@ func isCapturedQuestUpdate98B9To98BAInput(input QuestUpdateBundleInput) bool {
 }
 
 func projectQuestRuntimeRow(runtimeKey uint64, rawKind uint16, tailSelector uint16) []byte {
+	if body, ok := buildBountyRuntimeRow(runtimeKey, rawKind); ok {
+		return body
+	}
 	body := projectRuntimeItemRow(runtimeKey, rawKind)
 	if tailSelector == 0 {
 		if def, ok := KnownQuestKindByRawKind(rawKind); ok {

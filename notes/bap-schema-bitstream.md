@@ -1,5 +1,26 @@
 # BAP Schema Bitstream Notes
 
+## Selected-character completion-state array (September 11)
+
+`80801743.root.0.11` resolves to `80804c21`: 2048 presence-gated
+2-bit scalar entries, bias 1. The previous decoder read one scalar and lost
+alignment for all later fields. `array_wrapper_for_schema` now recognizes
+this exact descriptor. Three hardware bounty/final-quest responses set raw 3
+(decoded 2) at indices 1480, 18 and 1491; the array's index mapping and enum
+meaning remain open. Full selected bodies now decode to zero padding only.
+See `notes/quest-completion.md` and `tools/tests/test_quest_completion_schema.py`.
+
+## Essential Elements numeric objective delta (September 11)
+
+Live controls isolate quest item `0eb6ac38` / schema `80801732.root.6` as
+eight positional, biased signed32 objective values. For kind9738, slots0/1
+display Materials Gathered (/10) and Arc Ability Kills (/500, as percent).
+A33-byte delta with root.0..5 absent and root.6 present is sufficient; the
+root.5 array may remain entirely-1. Swapping selector/value pairs did not
+preserve the UI, ruling out the initial selector-keyed interpretation.
+See `notes/collection-survey.md` for the controls and durable evidence.
+`quest_objectives.go` implements only this bounded sparse numeric form.
+
 This file is the current canonical summary of the BAP `0x7b` child-body
 encoding. It combines the older synthetic type4/class2 discoveries with the
 newer v1.24 static schema resolver work. Treat this as a working model, not a
@@ -190,8 +211,12 @@ Known scalar behavior:
   destination's first word, then decodes the selected schema payload when the
   handle is not `-1` (`DecodeSchemaDynamicFieldBody`, `0x00e458d0`).
 - Generated type `11` is `real32`: `DecodeSchemaReal32Body` at `0x00e44a04`
-  consumes 32 bits and stores the native IEEE-754 float. Global activity
-  variable-map captures include `0.0` and `1.75` values.
+  consumes `aux1` bits when that descriptor word is in 1..31, through
+  quantized reader `0x00bef314`; otherwise it consumes 32 IEEE-754 bits.
+  The descriptor width word is an upper-bound float in the quantized case,
+  not a bit count. Actor sensed state uses 4- and 7-bit quantized values.
+  The decoder reports their raw codes until normalization is established.
+  Global activity variable-map captures use IEEE values such as `0.0` and `1.75`.
 - The optional/dynamic handle selector at `DecodeSchemaHandleSelectorBody`
   (`0x00e451a0`) consumes a one-bit presence marker followed by a 32-bit
   schema handle when present.
@@ -878,3 +903,32 @@ observed runtime. Its event IDs are 12 bits, not byte-aligned uint16s. A
 zero-count non-array wrapper in the descriptor contributes no wire presence
 bit; adding one was the source of the earlier generic-decoder misalignment.
 Event-specific payload bytes still require separate schemas/semantics.
+
+## Initial public-host identity and authority
+
+C15's outer presence bit precedes `80800c56`. Its optional identity child
+`80800b1f` has nine presence-tagged fields: a 4-bit scalar, a fixed 128-byte
+array, four 64-bit scalars, two 32-bit scalars, and a fixed 8-byte array.
+The arrays have no count prefix. Preserve their raw encoded bytes when
+round-tripping; the locator array's signed-byte encoding is distinct from
+plain ASCII. The smaller handoff deltas commonly contain only fields 4/5,
+but limiting the decoder to those loses initial peer reports.
+
+In `captures/rpcs3/analysis/20260911-collection/shore-host-initial-state.json`,
+the full identity and current48/requested88 share one packet. Requested peer
+role1 has its 78-byte record and owner0; the next small delta supplies role2
+and the assigned owner. Static decoding at bit1 consumes3014 of3016bits,
+leaving two zero padding bits. Go and Python readers now accept this complete
+identity shape while still rejecting unsupported goal tails. This is wire
+framing evidence; it does not by itself prove a completed destination load.
+
+### Token-derived character gameplay schema (September12 correction)
+
+Static token descriptors distinguish `30d274d2`→`808017fd`
+(root`01161f3c`) from card token`7d473c17`→`80801954`
+(root`011c99b0`). Their shared prefix does not make them interchangeable.
+The intro gun-grant frame1201 decodes to980bits plus4 padding with the
+former. Its field3.6 is the20-entry gameplay equipment array; slot6
+contains key60000019d4579372/kind8e0e. The decoder's new `--token`
+option resolves and validates the embedded static codec instead of
+requiring a guessed handle.

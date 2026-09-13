@@ -1,0 +1,269 @@
+diff --git a/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXVertexPrologue.glsl b/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXVertexPrologue.glsl
+--- a/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXVertexPrologue.glsl
++++ b/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXVertexPrologue.glsl
+@@ -30,28 +30,32 @@
+ 	}
+ }
+ #elif defined(_EMULATE_ZCLIP_XFORM_FALLBACK)
++// Devices without fp64 and an unrestricted viewport depth range still need
++// the same inverse viewport transform as the standard path.  Keeping the
++// calculation in fp32 loses some precision but preserves the full ordering;
++// the former 0.99..1.0 compression collapses distinct RSX depths and destroys
++// exact-zero masks used by later depth-tested fullscreen passes.
+ vec4 apply_zclip_xform(
+ 	const in vec4 pos,
+ 	const in float near_plane,
+ 	const in float far_plane)
+ {
+-	float d = float(pos.z / pos.w);
+-	if (d < 0.f && d >= near_plane)
++	if (pos.w != 0.0)
+ 	{
+-		// Clamp
+-		d = 0.f;
++		const float real_n = min(far_plane, near_plane);
++		const float real_f = max(far_plane, near_plane);
++		const float depth_range = real_f - real_n;
++		const float inv_range = (depth_range > 0.000001) ? (1.0 / (depth_range * pos.w)) : 0.0;
++		const float actual_d = (pos.z - (real_n * pos.w)) * inv_range;
++		const float nearest_d = floor(actual_d + 0.5);
++		const float epsilon = (inv_range * pos.w) / 16777215.;
++		const float d = _select(actual_d, nearest_d, abs(actual_d - nearest_d) < epsilon);
++		return vec4(pos.xy, d * pos.w, pos.w);
+ 	}
+-	else if (d > 1.f && d <= far_plane)
+-	{
+-		// Compress Z and store towards highest end of the range
+-		d = min(1., 0.99 + (0.01 * (pos.z - near_plane) / (far_plane - near_plane)));
+-	}
+-	else // This catch-call also handles w=0 since d=inf
++	else
+ 	{
+ 		return pos;
+ 	}
+-
+-	return vec4(pos.x, pos.y, d * pos.w, pos.w);
+ }
+ #endif
+ 
+diff --git a/rpcs3/Emu/RSX/VK/VKRenderTargets.h b/rpcs3/Emu/RSX/VK/VKRenderTargets.h
+--- a/rpcs3/Emu/RSX/VK/VKRenderTargets.h
++++ b/rpcs3/Emu/RSX/VK/VKRenderTargets.h
+@@ -72,6 +72,13 @@
+ 		// Cyclic reference hazard tracking
+ 		image_reference_sync_barrier m_cyclic_ref_tracker;
+ 
++		// Devices without VK_EXT_depth_range_unrestricted store the inverse-
++		// viewport depth in [0, 1]. Retain the range used by the last depth write
++		// so framebuffer readback can reconstruct the native RSX D24F value.
++		f32 m_depth_readback_scale = 1.f;
++		f32 m_depth_readback_bias = 0.f;
++		bool m_depth_readback_transform = false;
++
+ 		// Memory spilling support
+ 		std::unique_ptr<vk::buffer> m_spilled_mem;
+ 
+@@ -104,6 +111,17 @@
+ 		bool is_bound = false;          // set when the surface is bound for rendering
+ 
+ 		using viewable_image::viewable_image;
++
++		void set_depth_readback_transform(bool enabled, f32 scale = 1.f, f32 bias = 0.f)
++		{
++			m_depth_readback_transform = enabled;
++			m_depth_readback_scale = scale;
++			m_depth_readback_bias = bias;
++		}
++
++		bool has_depth_readback_transform() const { return m_depth_readback_transform; }
++		f32 get_depth_readback_scale() const { return m_depth_readback_scale; }
++		f32 get_depth_readback_bias() const { return m_depth_readback_bias; }
+ 
+ 		vk::viewable_image* get_surface(rsx::surface_access access_type) override;
+ 		bool is_depth_surface() const override;
+@@ -387,6 +405,10 @@
+ 			}
+ 
+ 			sink->on_clone_from(ref);
++			sink->set_depth_readback_transform(
++				ref->has_depth_readback_transform(),
++				ref->get_depth_readback_scale(),
++				ref->get_depth_readback_bias());
+ 
+ 			if (!sink->old_contents.empty())
+ 			{
+@@ -618,6 +640,13 @@
+ 
+ 			// inject post-transfer barrier
+ 			image_readback_options_t options{};
++			if (surface->format_class() == RSX_FORMAT_CLASS_DEPTH24_FLOAT_X8_PACK32 &&
++				surface->has_depth_readback_transform())
++			{
++				options.depth_transform.enabled = true;
++				options.depth_transform.scale = surface->get_depth_readback_scale();
++				options.depth_transform.bias = surface->get_depth_readback_bias();
++			}
+ 			options.sync_region =
+ 			{
+ 				.offset = src_offset_in_buffer,
+diff --git a/rpcs3/Emu/RSX/VK/VKDraw.cpp b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+--- a/rpcs3/Emu/RSX/VK/VKDraw.cpp
++++ b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+@@ -1362,6 +1362,15 @@
+ 		m_current_command_buffer->flags &= ~(vk::command_buffer::cb_has_conditional_render);
+ 	}
+ 
++	if (auto* depth_surface = m_rtts.m_bound_depth_stencil.second;
++		depth_surface && m_framebuffer_layout.zeta_write_enabled)
++	{
++		depth_surface->set_depth_readback_transform(
++			!m_device->get_unrestricted_depth_range_support(),
++			rsx::method_registers.clip_max() - rsx::method_registers.clip_min(),
++			rsx::method_registers.clip_min());
++	}
++
+ 	m_rtts.on_write(m_framebuffer_layout.color_write_enabled, m_framebuffer_layout.zeta_write_enabled);
+ 
+ 	rsx::thread::end();
+diff --git a/rpcs3/Emu/RSX/VK/VKGSRender.cpp b/rpcs3/Emu/RSX/VK/VKGSRender.cpp
+--- a/rpcs3/Emu/RSX/VK/VKGSRender.cpp
++++ b/rpcs3/Emu/RSX/VK/VKGSRender.cpp
+@@ -1513,6 +1513,14 @@
+ 
+ 	if (update_color || update_z)
+ 	{
++		if (update_z)
++		{
++			m_rtts.m_bound_depth_stencil.second->set_depth_readback_transform(
++				!m_device->get_unrestricted_depth_range_support(),
++				rsx::method_registers.clip_max() - rsx::method_registers.clip_min(),
++				rsx::method_registers.clip_min());
++		}
++
+ 		m_rtts.on_write({ update_color, update_color, update_color, update_color }, update_z);
+ 	}
+ 
+diff --git a/rpcs3/Emu/RSX/VK/VKHelpers.h b/rpcs3/Emu/RSX/VK/VKHelpers.h
+--- a/rpcs3/Emu/RSX/VK/VKHelpers.h
++++ b/rpcs3/Emu/RSX/VK/VKHelpers.h
+@@ -37,6 +37,14 @@
+ 	struct image_readback_options_t
+ 	{
+ 		bool swap_bytes = false;
++		struct
++		{
++			f32 scale = 1.f;
++			f32 bias = 0.f;
++			bool enabled = false;
++
++			operator bool() const { return enabled; }
++		} depth_transform {};
+ 		struct
+ 		{
+ 			u64 offset = 0;
+diff --git a/rpcs3/Emu/RSX/VK/VKCompute.cpp b/rpcs3/Emu/RSX/VK/VKCompute.cpp
+--- a/rpcs3/Emu/RSX/VK/VKCompute.cpp
++++ b/rpcs3/Emu/RSX/VK/VKCompute.cpp
+@@ -273,12 +273,15 @@
+ 	cs_interleave_task::cs_interleave_task()
+ 	{
+ 		use_push_constants = true;
+-		push_constants_size = 16;
++		push_constants_size = 32;
+ 
+ 		variables =
+ 			"	uint block_length = params[0].x >> 2;\n"
+ 			"	uint z_offset = params[0].y >> 2;\n"
+ 			"	uint s_offset = params[0].z >> 2;\n"
++			"	float depth_scale = uintBitsToFloat(params[1].x);\n"
++			"	float depth_bias = uintBitsToFloat(params[1].y);\n"
++			"	bool transform_depth = params[1].z != 0;\n"
+ 			"	uint depth;\n"
+ 			"	uint stencil;\n"
+ 			"	uint stencil_shift;\n"
+@@ -291,9 +294,15 @@
+ 		m_program->bind_uniform({ *m_data, m_data_offset, m_ssbo_length }, 0, 0);
+ 	}
+ 
+-	void cs_interleave_task::run(const vk::command_buffer& cmd, const vk::buffer* data, u32 data_offset, u32 data_length, u32 zeta_offset, u32 stencil_offset)
+-	{
+-		m_params = { data_length, zeta_offset - data_offset, stencil_offset - data_offset, 0 };
++	void cs_interleave_task::run(const vk::command_buffer& cmd, const vk::buffer* data,
++		u32 data_offset, u32 data_length, u32 zeta_offset, u32 stencil_offset,
++		f32 depth_scale, f32 depth_bias, bool transform_depth)
++	{
++		m_params =
++		{
++			data_length, zeta_offset - data_offset, stencil_offset - data_offset, 0,
++			std::bit_cast<u32>(depth_scale), std::bit_cast<u32>(depth_bias), transform_depth, 0
++		};
+ 
+ 		ensure(stencil_offset > data_offset);
+ 		m_ssbo_length = stencil_offset + (data_length / 4) - data_offset;
+diff --git a/rpcs3/Emu/RSX/VK/VKCompute.h b/rpcs3/Emu/RSX/VK/VKCompute.h
+--- a/rpcs3/Emu/RSX/VK/VKCompute.h
++++ b/rpcs3/Emu/RSX/VK/VKCompute.h
+@@ -129,7 +129,9 @@
+ 
+ 		void bind_resources(const vk::command_buffer& cmd) override;
+ 
+-		void run(const vk::command_buffer& cmd, const vk::buffer* data, u32 data_offset, u32 data_length, u32 zeta_offset, u32 stencil_offset);
++		void run(const vk::command_buffer& cmd, const vk::buffer* data, u32 data_offset, u32 data_length,
++			u32 zeta_offset, u32 stencil_offset, f32 depth_scale = 1.f,
++			f32 depth_bias = 0.f, bool transform_depth = false);
+ 	};
+ 
+ 	template<bool _SwapBytes = false>
+@@ -181,7 +183,13 @@
+ 			else
+ 			{
+ 				work_kernel +=
+-				"		depth = f32_to_d24f(data[index + z_offset]);\n";
++					"		uint depth_bits = data[index + z_offset];\n"
++					"		if (transform_depth)\n"
++					"		{\n"
++					"			const float normalized_depth = uintBitsToFloat(depth_bits);\n"
++					"			depth_bits = floatBitsToUint(fma(normalized_depth, depth_scale, depth_bias));\n"
++					"		}\n"
++					"		depth = f32_to_d24f(depth_bits);\n";
+ 			}
+ 
+ 			work_kernel +=
+diff --git a/rpcs3/Emu/RSX/VK/VKTexture.cpp b/rpcs3/Emu/RSX/VK/VKTexture.cpp
+--- a/rpcs3/Emu/RSX/VK/VKTexture.cpp
++++ b/rpcs3/Emu/RSX/VK/VKTexture.cpp
+@@ -50,8 +50,22 @@
+ 		const vk::image* src,
+ 		const vk::buffer* dst,
+ 		const VkBufferImageCopy& region,
+-		const image_readback_options_t& options)
++		const image_readback_options_t& requested_options)
+ 	{
++		auto options = requested_options;
++		// Typeless depth-to-color transfers also expose guest depth bits. They
++		// bypass framebuffer DMA, so recover the range from their source RTT.
++		if (!options.depth_transform.enabled &&
++			src->format_class() == RSX_FORMAT_CLASS_DEPTH24_FLOAT_X8_PACK32)
++		{
++			if (const auto* surface = dynamic_cast<const render_target*>(src);
++				surface && surface->has_depth_readback_transform())
++			{
++				options.depth_transform.enabled = true;
++				options.depth_transform.scale = surface->get_depth_readback_scale();
++				options.depth_transform.bias = surface->get_depth_readback_bias();
++			}
++		}
+ 		// Always validate
+ 		ensure(src->current_layout == VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL || src->current_layout == VK_IMAGE_LAYOUT_GENERAL);
+ 
+@@ -197,7 +211,9 @@
+ 				VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+ 				VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT);
+ 
+-			job->run(cmd, dst, data_offset, packed_length, z_offset, s_offset);
++			job->run(cmd, dst, data_offset, packed_length, z_offset, s_offset,
++				options.depth_transform.scale, options.depth_transform.bias,
++				options.depth_transform.enabled);
+ 
+ 			if (options.sync_region)
+ 			{

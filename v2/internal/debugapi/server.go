@@ -232,6 +232,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleCharacters(w, r)
 	case r.Method == http.MethodGet && path == "/debug/items":
 		s.handleItems(w, r)
+	case r.Method == http.MethodGet && path == "/debug/bounties":
+		s.handleBounties(w, r)
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests/progress":
+		s.handleQuestProgress(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests":
 		s.handleQuests(w, r)
 	case r.Method == http.MethodGet && path == "/debug/unlock_flags":

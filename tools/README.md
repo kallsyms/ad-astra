@@ -3450,7 +3450,9 @@ and verifies ownership against the local transform. It shifts the root and both
 motion-history positions by the same XYZ delta, preserving their fourth words
 and center-of-mass offset, then updates the rendering cache. Half-unit and
 larger relocations survived ordinary walking; see the physics evidence linked
-in `notes/rpcs3-world-driving.md`. On Linux, `auto` finds the current component by the local owner handle and
+in `notes/rpcs3-world-driving.md`. Actor discovery requires the transform row's owner handle to identify that
+row, excluding stale and adjacent copies of the same position. On Linux,
+`auto` finds the current component by the local owner handle and
 validates its body; this handles pool compaction during bubble loading.
 Multiple validated component copies referencing the same body are accepted;
 distinct matching bodies are rejected as ambiguous.
@@ -3565,6 +3567,27 @@ before walking starts.
 `rpcs3_tower_setup.py --stop-at-orbit` runs the deterministic title/character
 sequence and stops before selecting a destination. Use deterministic menu inputs
 until the activity is in-world; reserve Luna for navigation.
+The character checkpoint accepts the database's single Titan card and uses its
+centered layout; it no longer requires a replay-only Warlock to be present.
+
+`rpcs3_guardian_intro.py` prepares a fresh `guardian-intro` seed using the
+captured unarmed level-one Titan. Start the server and headless custom emulator
+first, then pass `--container`, `--trace` and a new `--output-dir`. It selects the
+first character and sends Circle skip holds during cinematics. It stops when the
+first-person camera and player actor resolve, without moving the character.
+The checked-in `routes/guardian_first_weapon.md` description (under
+`tools/input_examples/`) is for the subsequent Luna survey; use selector
+`0889ddb6f00610f4b3a6a406`, initial `--bubble 112` and `--camera-mode 4`.
+`guardian_first_weapon.json` in that directory contains 24 measured hops through
+pickup and a brief R1 firing check; read its validation status before use.
+The final two screenshots check the loaded-ammunition HUD for 25 then 24.
+These checks require the 1280x720 layout used by the remote setup. `guardian_first_weapon_acquire.md` is the
+separate pickup/fire observation stage. Use `verify_guardian_weapon.py
+--trace PATH --db PATH --output PATH` to correlate the live pickup incident,
+Khvostov publication and persisted primary equip. `grant_verified` is server
+state evidence; `usability_verified` stays false until a separate real-input
+and visual/ammo check establishes firing. The memory route runner waits briefly
+after controller release so camera/actor comparison does not race sprinting.
 
 `rpcs3_visual_drive.py --objective-survey --selector-hex HEX` follows a checked-in
 route description in one Luna fast conversation. It records actor poses with
@@ -3572,7 +3595,13 @@ screenshots and writes `checkpoints.jsonl` when the model reports a changed
 objective/marker. These are observations, not verified objective completions.
 Use `--bubble INDEX` (repeatable) for a supported initial bubble; the default is
 Tower24/16. `--resume THREAD_ID --session-note '...'` continues the same chat
-after an interruption. A restarted game must finish deterministic setup first.
+after an interruption. Compaction counts the full active context (`total`);
+counting only growth after the carried prefix allowed each resumed screenshot
+request to retain an ever-growing history. The default threshold is 98,304
+tokens: the observed compactor retains recent user screenshots, so a 32K
+threshold caused repeated compaction without getting below that threshold.
+A restarted game must finish
+deterministic setup first.
 
 Example Tower survey, after the ship has been claimed:
 
@@ -3716,6 +3745,14 @@ for Titan's **A Sword Reforged / Essential Elements (Arc)**. POST it to
 Gathered `0/10` and Arc Ability Kills `0%`. This skips prerequisites and does
 not implement objective counters, loot rolls, or persistence on relog.
 
+On the dedicated Linux X11 emulator display, `rpcs3ctl.py pause` and `resume`
+set the tracked game window's state using RPCS3's normal Ctrl+P shortcut, then
+verify it through PINE. Commands are idempotent and reject an ambiguous game
+window. This is a manual diagnostic control, not a visual-driver mode. A live
+39-second pause in the collection survey caused the public host to disconnect
+on resume, and server reconnection admission remains unimplemented. Do not
+count paused time as a stability dwell or use long pauses between live inputs.
+
 `input_examples/routes/cosmodrome_spinmetal_survey.md` is the in-world Luna
 survey description. Finish deterministic loading first. Use the visual driver
 with `--objective-survey`, the Restoration selector, fast Luna, and reuse its
@@ -3724,6 +3761,67 @@ not a sword material. `input_examples/routes/steppes_shed_dead_ghost.json`
 revisits the first visually discovered Ghost prompt through the existing guarded
 mission-route runner; it deliberately does not collect it. A previously
 collected Ghost may fail the prompt check.
+The expanded survey now permits other Cosmodrome areas, records named-area
+checkpoints and 30-second dwells, and pauses after the first Spinmetal harvest
+for independent inventory/quest verification. This is a test instruction, not
+a claim that those transitions or pickup accounting already work. Update live
+route files with an atomic rename so the driver cannot read an empty file
+while it is being rewritten. Optional `--navigation-telemetry` supplies the
+already measured actor position, camera heading, and forward/right movement
+vectors to Luna, helping it detect
+retracing or blocked movement. It does not expose memory writes to the agent;
+the default remains visual-only driving. The run summary records this mode. With
+telemetry enabled, Luna also gets a bounded `face` action: for example
+`{"kind":"face","control":"right","x":-1,"y":0,"seconds":4}` requests
+west. Here x/y describe a world direction. The helper reads the camera heading
+and sends ordinary right-stick pulses, stopping within 0.1 radians or at the
+time limit. It writes no game memory. Pulse timing and the final heading error
+are saved in `inputs.jsonl` and returned to the conversation; a completed action
+can still report `reached: false`. Inspect the next image before walking.
+
+`input_examples/routes/steppes_west_loading_probe.json` revisits the user's
+recorded western loading pause. It is a failure-reproduction probe, not a
+successful Mothyards route or a collection test. The memory helper re-discovers
+auto-selected actor/physics components after a write because loading can move
+them; uniqueness, ownership and stationary-pose checks still apply. A failed
+post-write check does not imply rollback: inspect its evidence and live pose
+before another action.
+
+`input_examples/routes/cosmodrome_lunar_approach.json` extends the measured
+Mothyards route to the guarded industrial building interior. Its three hops
+stay within the 250-unit relocation limit. The interior is exposed to enemies;
+this route is a position revisit, not combat safety or a subsequent named-area
+transition test. All source poses are retained in the September 11 collection
+evidence. Pre-write guard failures now retain their original error even if no
+remote write-evidence file was created.
+
+`verify_shore_handoff.py TRACE --output RESULT.json` checks the first
+48-to-88 crossing on primary/source/new-host connections1/3/4: live claims,
+purge masks, current references, source/destination scenes, sequences, and
+primary slot-6 ownership restoration. The hardware Warmind capture passes;
+the pre-fix live loading trial fails. It proves neither visible entities,
+collection accounting nor return traversal.
+
+`input_examples/routes/cosmodrome_forgotten_shore_entry.json` uses four measured
+hops through the Mothyards waterfall canyon, then a controller advance into
+the first public88/86308fe4 boundary and a30-second dwell. The original run
+stalled there; the route is intended to test the scoped shore-host path.
+It does not harvest resources or verify a return crossing.
+
+`input_examples/routes/cosmodrome_northern_cliff.json` combines six measured
+Mothyards approaches through the western incline and northern cliff base.
+It preserves ground reached by controller for continued resource surveys.
+The route format is validated; the complete six-hop sequence has not yet been
+replayed end to end. It does not assert cave entry, a further area crossing,
+or a resource award.
+
+`input_examples/routes/cosmodrome_mothyards_entry.json` expects public reference
+48 after that boundary, then revisits Luna's measured aircraft-wreck-field
+position and dwells for 30 seconds. Coordinates and visual observations are
+preserved in `captures/rpcs3/analysis/20260911-collection/mothyards-first-entry.json`.
+Run it with `rpcs3_mission_route.py replay` after deterministic Restoration
+loading. This route checks position/reference stability; verify destination
+scene traffic and actual pickup awards separately.
 
 Correlate recorded controller inputs and poses with activity and main traffic:
 
@@ -3739,6 +3837,126 @@ and `--after` adjust the time window (defaults 2 and 10 seconds). It preserves
 opaque event payloads and does not infer a collected item or a counter increase.
 Use screenshots and separate inventory/quest state evidence to establish those.
 See `progress_logs/2026-09-10-collection-survey.md` for the current experiment.
+
+
+For a fresh Guardian intro run, after starting the `guardian-intro` server and
+headless emulator (use a new DB and output directories per attempt):
+
+```sh
+uv run tools/rpcs3_guardian_intro.py --container CONTAINER \
+  --trace RUN/traces/decrypted_bap.jsonl --output-dir RUN/setup
+uv run tools/rpcs3_mission_route.py replay \
+  tools/input_examples/routes/guardian_first_weapon.json --container CONTAINER \
+  --trace RUN/traces/decrypted_bap.jsonl --output-dir RUN/route
+python3 tools/verify_guardian_weapon.py --trace RUN/traces/decrypted_bap.jsonl \
+  --db RUN/server.sqlite --output RUN/grant-check.json
+```
+
+Review the final two route screenshots alongside the grant check. Route success
+is scoped to its checks; `mission_completion_verified` remains false because
+this demo stops at the first usable gun.
+
+To record that route continuously, finish the deterministic setup above, then
+run the recording wrapper instead of the ordinary route replay:
+
+```sh
+uv run tools/rpcs3_record_guardian_intro.py --container CONTAINER \
+  --trace RUN/traces/decrypted_bap.jsonl --db RUN/server.sqlite \
+  --output-dir RUN/movie --audio-server tcp:127.0.0.1:47139 \
+  --audio-source d1_intro_recording.monitor
+```
+
+The wrapper captures the headless container's 1280×720 X display at 30 fps with
+FFmpeg, retains every route input, and adds a three-second pause immediately
+after each memory relocation. Existing destination dwells are kept at three
+seconds or longer. After the route's pickup and first shot, it fires twice more
+and checks that each short trigger press consumes one to three rounds (the
+Khvostov is automatic). The output includes an
+uncut `a-guardian-rises.mp4`, the materialized route, screenshots, grant evidence,
+and encoder/probe logs. Keep the large footage in ignored run state.
+
+Before starting RPCS3, enable Cubeb audio and route it to a dedicated Pulse sink
+with `PULSE_SERVER` and `PULSE_SINK`; the source above is that sink's monitor.
+Verify it contains game audio. The wrapper expects FFmpeg with `x11grab`, Pulse,
+and libx264 in the container. It neither configures audio nor starts/stops the
+emulator or server. Restore the original audio configuration and remove only
+the Pulse modules created for the run during cleanup. See
+`progress_logs/2026-09-11-guardian-intro-video.md` for the tested remote setup.
+
+
+The schema decoder recognizes per-element presence in the fixed s16 arrays
+`808045c4` and `8080599a`. These occur before the roster's cached stat fields;
+without this handling, later field offsets are wrong. See
+`notes/character-roster.md` for the database-generated `0x00ce` envelope and
+its corresponding account-snapshot membership projection.
+
+`verify_mothyards_handoff.py RUN/traces/decrypted_bap.jsonl --output RESULT.json`
+checks the first public Mothyards entry: three current48 references, live
+C20/C19 mask union in S17, matching C1a/S18 purge, per-stream scene records and
+monotonic S05 sequences. Defaults are primary/source/host connection indices
+1/2/3; override with the corresponding flags. It passes run G and rejects
+run F's missing ownership/scene exchange. It does not verify visible entities,
+return crossings, long-running emulator health, or pickup accounting.
+
+Story visual and memory-route runs bind monitoring to the primary activity
+connection of the selected launch. Retirement of an old public-area host does
+not terminate a healthy run; a stale or departed primary still does. This
+prevents source-host retirement during successive bubble crossings from being
+mistaken for an activity disconnect.
+
+`tools/input_examples/routes/cosmodrome_shore_coast.json` extends the measured
+Forgotten Shore entry with Luna's coastal-road checkpoint. The entry includes
+a loading pause and a second one-second forward input: the first short input
+can stop before the actual crossing. Both routes preserve the 250-unit hop
+limit and standard activity/pose guards; neither is a collection script.
+
+## Measured Shore survey endpoints
+
+`input_examples/routes/cosmodrome_shore_survey.json` extends the five-hop
+Shore entry with measured hull, boat-overlook, seawall-base, and road stops.
+Use `rpcs3_mission_route.py replay` with the usual container, trace, and output
+directory arguments. The complete nine-hop sequence has not yet been replayed;
+only its entry and individual endpoint revisits were verified. It contains no
+pickup or quest-progress assertion. Known terrain-clipping and out-of-bounds
+probes are excluded and recorded in
+`captures/rpcs3/analysis/20260911-collection/shore-manual-survey-q.json`.
+
+## Retail Spinmetal comparison endpoints
+
+`input_examples/routes/cosmodrome_patrol_ps3_spinmetal.json` adds two newer
+PS3-reported Mothyards resource locations to the verified native entry route.
+Both were recorded read-only while the user drove VNC (rusty panels, then a
+cargo truck). The complete four-hop route is format-validated but has not
+been replayed. It does not assert resource visibility or collection.
+
+`input_examples/routes/cosmodrome_patrol_spinmetal_references.json` selects
+native Patrol (`08f4baea4f10d7e5ee830d`) for guarded memory replay of both
+user-matched locations. Both roots are now measured; the two-hop replay passed
+in 16.7 seconds with a three-second dwell at each endpoint. Run with
+`rpcs3_mission_route.py replay` and the usual container, trace and output
+directory arguments after loading the correct activity. The second hop uses
+level pitch: looking down steeply at the cab exceeds the current actor-camera
+matching tolerance. These are comparison locations, not guaranteed resource
+spawns or collection assertions. No Spinmetal node or prompt was observed.
+The original Restoration-context references remain separately preserved.
+
+## Patrol initialization record audit
+
+For the first native Patrol Mothyards crossing, replay
+`input_examples/routes/cosmodrome_patrol_mothyards_entry.json` using
+`rpcs3_mission_route.py` with the usual container, trace and output arguments.
+The measured two-hop route passed in 46.7 seconds including a 30-second dwell;
+`verify_mothyards_handoff.py` passed all nine wire checks. It asserts neither
+return travel nor resource collection.
+
+`compare_patrol_sensor_snapshots.py LIVE_TRACE --output REPORT.json` compares
+native Patrol's three initial sensor record sets against July 30 hardware.
+Use `--live-primary` and `--live-world` when the live connection indices differ
+from 1/2. The input must isolate one launch; ambiguous matching snapshots are
+rejected. Output includes missing/extra identifiers, payload-hash equality,
+and a summary of later reference updates. It does not decode collectible
+semantics, validate ownership, or send packets. See
+`notes/collectible-initialization.md` for the static trace and limits.
 
 ## PS3 capture P2P key log
 
@@ -3757,3 +3975,380 @@ pending hardware validation.
 `GhidraTestP2PKeylog.java` executes generated logger instructions headlessly
 against synthetic keys and mocked filesystem calls. Python reader/guard tests
 run with `python3 -m unittest discover -s tools/tests -p test_ps3_p2p_keylog.py`.
+
+### Scoped Patrol state experiments
+
+`patrol_sensor_probe.py` prepares an exact captured S05 subset for the optional
+v2 `-patrol-sensor-probe-file <local-json-path>` diagnostic. It requires an
+explicit capture connection/frame and key:variant:index selection, checks
+framing, and writes the request atomically. The server applies each unique ID
+once after a completed first Mothyards crossing, on the requested live role
+(1 primary, 2 old world, 3 Mothyards), with live epoch and sequence values.
+
+```sh
+python3 tools/patrol_sensor_probe.py <decrypted-bap.jsonl> \
+  --connection 4 --frame 6633 --record 'a2f66e1a:3:21' \
+  --role 3 --id pre-pickup-21 --output .d1/runlogs/<run>/probe.json
+```
+
+Use `--phase scene --role 3 --record '*:*:*'` with a frame containing one
+unambiguous record body to replace the complete initial destination scene.
+This takes effect on the next crossing, not on an already loaded scene.
+`--phase scene-add --role 1` appends disjoint primary records while retaining
+the live common/player family; overlapping identifiers are rejected.
+`--phase bootstrap-choice --role 1 --record '4786c0e0:16:3'` changes only
+field 7 of complete common-family-16 states from startup through crossing.
+Supply the file before launching. The field feeds a client weighted choice;
+the chosen objects are not identified, so this is not a known resource-spawn
+control. This phase accepts one or more unique complete 341-bit records from
+`4786c0e0:16:3`, `0ec11855:16:180`, and `0ec11855:16:182`; only field 7 of
+each is projected. These are the three choice fields differing in the matched
+September 11 Patrol bootstrap.
+The manually prepared JSON can alternatively specify `row_kind:1` for a
+complete 195/351-byte Cosmodrome S01 descriptor, with the default live phase.
+For live S05 timing experiments, a manually prepared `tick` requests an exact
+header counter greater than the stream's current value (maximum `0x7ffffffe`).
+The server rejects rewinds. This does not interpret or adjust counters inside
+the record payload; prepare those separately if the experiment requires it.
+Ownership, entity authority, and inventory rows are not accepted. Remove the
+probe file or omit the server flag for ordinary behavior. These are experiments,
+not a collectible implementation; negative screenshots do not prove that the
+client applied every requested field.
+
+
+`rpcs3_interactables.py` reads Destiny 1.24's registered interactable-component
+list through PINE and resolves associated entity positions. Run it beside
+`rpcs3ctl.py` on the emulator host:
+
+```sh
+python3 rpcs3_interactables.py --near -277.408 -684.729 7.787 --output interactables.json
+```
+
+It checks the game/version, pool and entity bounds, observed node layout,
+resource identity, and list links. Unexpected layouts or concurrent changes
+raise an error; retry on a stable in-world frame. It currently supports the
+observed resource-rooted node at offset `0x140`, not every native component
+layout. A listed object is not necessarily usable, and absence does not rule
+out another interaction mechanism. The optional distance is to the entity
+position, not a measured interaction radius. This tool performs no writes.
+
+The Mothyards Spinmetal probe now has a bounded field override for the verified
+93-bit `bdf9e3c6:4:0..6` form. For example, frame 6064 of the September 11
+reference activates index 3 with change counter 1 / enabled=true:
+
+```sh
+python3 tools/patrol_sensor_probe.py <20260911-192704-decrypted-bap.jsonl> \
+  --connection 4 --frame 6064 --record 'bdf9e3c6:4:3' --role 3 \
+  --id spinmetal-on-1 --output .d1/runlogs/<run>/probe.json
+```
+
+To remove that node, use a new diagnostic ID plus
+`--change-counter 2 --enabled false`; to create another, use a new ID plus
+`--change-counter 3 --enabled true`. Both options are required together and
+only supported for this live destination probe. The counter must advance from
+the controller's current state; changing only the boolean did not change the
+node in the observed trial. This creates/removes world objects, not inventory
+items. Fresh activations can choose different placements. Query
+`rpcs3_interactables.py` for live definition `80ccbef3` / type `808034a1`, then
+review a safe player approach before making a route from that entity position.
+The entity position itself is not a validated player landing coordinate.
+
+A clean normal-bootstrap run created one Spinmetal using only the 28-byte
+S05 record body above. Exact activation records and the later hardware
+counter-2/false, counter-3/true lifecycle are in
+`captures/ps3/analysis/20260911-spinmetal/`. See
+`notes/collectible-initialization.md` for the remaining inventory/respawn work.
+
+`input_examples/routes/cosmodrome_patrol_spinmetal_observed_h.json` records the
+clean H node's verified player landing and Square hold. It is an observed
+placement example, not a guarantee of the same spawn on another activation;
+confirm the matching live node before replaying it.
+# Essential Elements counter probe
+
+`quest_objective_probe.py` isolates quest UI projection from harvest/loot
+policy. Load and verify **Essential Elements (Arc)** on the selected character
+first. The checked-in spec sets Materials Gathered to 1 and Arc kills to 0.
+Use the runtime key returned by `/debug/quests`, not a key copied from another
+run. Captured launch updates can replace a pre-login quest reference; verify
+the quest in the live menu after launch.
+
+```sh
+python3 tools/quest_objective_probe.py \
+  tools/input_examples/quests/essential_elements_arc_progress.json \
+  --runtime-key <current-quest-runtime-key> --session main-1 \
+  --base-url http://192.168.1.196:8080 \
+  --output .d1/runlogs/<run>/quest-probe.json --send
+```
+
+Without `--send`, it prints and records the proposed event. The v2 server
+validates the selected character's quest and allocates live app/resource
+sequences. This is an explicit **non-persistent diagnostic**, not a loot
+grant or automatic collection handler. It replaces the eight positional
+objective values (unused slots zero), leaving other item fields unchanged.
+Materials accept 0..10; Arc kills accept 0..500 (50 displays 10%). A spec with
+both zero resets the UI. Reload also restores the server's baseline state.
+
+`cosmodrome_spinmetal_quest_observed_a.json` under `input_examples/routes/`
+records the September 11 successful six-second Square harvest approach.
+Validate the current node position with `rpcs3_interactables.py` before using
+it; a fresh activation can choose another placement. The route proves travel
+and controller input, not inventory credit. Packet and visual evidence are in
+`captures/rpcs3/analysis/20260911-collection/spinmetal-quest-counter-trial.json`.
+
+For the completion trial, use `essential_elements_arc_almost_complete.json`
+(9 materials / 500 kills), harvest a verified live node, inspect the trace,
+then use `essential_elements_arc_complete.json` (10 / 500) to isolate the final
+counter presentation. Both specs live beside the progress spec and use the
+same command. The second send is explicitly a diagnostic, not automatic
+credit for the preceding harvest. The completed tooltip has no claim action;
+see `notes/quest-completion.md` for the retail comparison and missing server
+transactions. The offline schema decoder also now recognizes selected
+`80804c21` as the 2048-entry presence-gated 2-bit array; its tail alignment is
+covered by `python3 -m unittest tools.tests.test_quest_completion_schema`.
+
+# Persistent generic quest progress
+
+`quest_progress.py` reads `/debug/quests/progress` or submits a file containing
+`mode` (`set`/`increment`) and `objectives` (`objective_hash`/`value`). Supply
+`--character`, `--output`, and, for writes, `--runtime-key` and `--event-id`.
+Writes require `--send`; without it the exact request is saved for review.
+`--base-url` selects the local server. The first write must set every objective
+in the definition; later partial updates preserve other counters. Reuse an
+event ID when retrying one award. Writes are durable even without a connected
+client. The API separates persistence from delivery failures.
+
+Examples under `input_examples/quests/`: `essential_elements_arc_persist.json`,
+`essential_elements_arc_credit.json`, and `eliksni_hunting_persist.json`. These
+are generic persistence specs, distinct from the older transient
+`quest_objective_probe.py` format. That diagnostic now rejects managed quests.
+See `notes/quest-progress-persistence.md` for commands and implementation scope.
+
+`generate_quest_objectives.py --manifest <public SQLite manifest>
+--kind-table <80a5f241 extracted bin> --output
+v2/internal/investment/quest_objectives.json` rebuilds the embedded objective
+catalog. It joins item types 4/12 to their ordered objective hashes/targets and
+records input hashes. The current catalog has 744 numeric quest/bounty kinds.
+
+## Bounty reconciliation trials
+
+`analyze_bounty_reconciliation.py` correlates incremental counter updates with
+C12 kill incidents and records the separate `0192` claim. It is read-only:
+
+```sh
+python3 tools/analyze_bounty_reconciliation.py \
+  captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl \
+  --runtime-key 60000019d7d7bb09 \
+  --output .d1/runlogs/bounty-analysis.json
+```
+
+Seed an **offline disposable database copy**, before starting its server:
+
+```sh
+go run ./v2/cmd/d1-bounty-seed -db .d1/runlogs/bounty-trial/server.sqlite \
+  -spec tools/input_examples/bounty_invincible_trial.json
+```
+
+The specification supplies an imported Invincible runtime identity, 29/30
+progress and explicit character-XP/Vanguard-reputation baselines. It is not a
+production bounty vendor. Existing reward baselines cannot be overwritten;
+use a fresh DB copy for another trial. GET `/debug/bounties?character_id=...`
+returns persisted claim receipts and reward progressions without modifying them.
+
+`input_examples/routes/cosmodrome_bounty_last_kill.md` is a bounded in-world
+visual-driver task for the existing contiguous-chat `rpcs3_visual_drive.py`
+harness. Use deterministic menus to enter Patrol first. The successful manual
+controller sequence and current limitations are in
+`progress_logs/2026-09-12-bounty-reconciliation.md`; protocol details are in
+`notes/bounty-reconciliation.md`.
+
+`analyze_mission_reconciliation.py CAPTURE --connection N [--connection N]
+--main-connection 0 --start UNIX_SECONDS --end UNIX_SECONDS --output report.json`
+correlates capture-supported solo kill/precision/death incidents with sparse XP
+updates and runtime inventory changes. Explicit windows prevent mixing successive
+missions. See `notes/mission-reconciliation.md` for scope and current wire findings.
+
+`rpcs3_dark_within.py --container NAME --trace TRACE --output-dir RUN [--explore]`
+uses deterministic menus to select The Dark Within, waits for a playable actor,
+and replays the measured three-hop Mothyards approach. `--explore` then starts
+one persistent Luna conversation with low reasoning effort and the fast tier,
+using `input_examples/routes/dark_within_explore.md`. The default route is a short survey. For the validated full mission route,
+use the wizard approach and completion options documented below. Start the custom headless emulator/server first.
+
+For repeatable graphics checks at the Steppes spawn, add `--stop-after-load`.
+This saves `spawn.json` and `spawn.png` and returns before any route movement.
+`rpcs3ctl.py rsx-capture` requests a native RSX frame capture through the custom
+PINE extension; RPCS3 pauses after saving it. Resume explicitly afterward.
+Capture success does not establish replay fidelity: the current Destiny native
+RRC replay can fail shader reconstruction, so validate rendering in live play.
+
+For the Steppes-to-Lunar-Complex graphics check, use
+`--route tools/input_examples/routes/dark_within_graphics_check.json` instead
+of `--stop-after-load`. It ends at the Ghost door without deploying Ghost.
+Record the load and route with `rpcs3_recording.py`, then retain at least 40 seconds
+indoors for intermittent-flash checks. See `notes/rpcs3-scene-artifacts.md` for
+the tested custom build, shader mode, before/after evidence and validation limits.
+
+For the experimental Dark Within private-area/Ghost route, pass
+`--route tools/input_examples/routes/dark_within_ghost_door.json` to
+`rpcs3_dark_within.py`. The interior checkpoint produced real arrival and Ghost
+interaction reports; the shortened boundary hop and physical door progression
+are still being retested. Route success does not certify mission completion.
+
+`rpcs3_dark_within.py --route tools/input_examples/routes/dark_within_first_wave.json`
+adds the measured Ghost interaction and first Hive room to the deterministic
+mission launch. Route success means only navigation succeeded; inspect live
+mission incidents, persisted counters and the results UI separately.
+
+`rpcs3_recording.py start --metadata .d1/runlogs/<run>/recording.json` records the
+remote headless game display (video-only by default). After a successful trial,
+use `finish --metadata <same-file> --output <new-file.mp4>`; for a failed trial,
+use `discard --metadata <same-file>` to stop its verified recorder PID and delete
+its large remote video. Encoder logs and metadata remain for diagnosis. A
+30-minute recording cap bounds unattended disk use. Optional audio requires
+`--audio-server` and a dedicated game `--audio-monitor` ending in `.monitor`.
+
+For in-world visual decisions, `rpcs3_visual_drive.py --pause-while-thinking`
+pauses RPCS3 while Luna decides, with a brief network pump every seven seconds.
+Each controller action runs unpaused. `emulation-pauses.jsonl` records verified
+pause/resume receipts; cleanup resumes even when the model request fails. This
+assistance is not invulnerability, and paused time is not a stability dwell.
+Keep `--resume THREAD_ID` to retain the same driving conversation.
+
+`rpcs3ctl.py memory vitals` reads the observed Destiny 1.24 local-player HUD
+health/shield fields. Writes to these fields changed the bar but did not prevent
+real deaths in sustained combat; the tool deliberately exposes read-only values.
+
+For resource-row decoding, prefer an actual token when available:
+`python3 tools/decode_bap_schema_bits.py --token 0x30d274d2 --payload-hex HEX`.
+This resolves the v1.24 static descriptor and avoids confusing a shared
+prefix with the complete codec. Live interleaved trace analysis now honors
+explicit per-frame connection IDs.
+
+`rpcs3_dark_within.py` accepts `--from-screen title|character|orbit`,
+`--visual-route FILE`, `--resume THREAD_ID`, and `--pause-while-thinking`.
+It still validates the selected activity and measured route before handing
+control to Luna. The experimental debug `equipment_sync` event now emits
+both gameplay(page0) and inventory(page4) equipment state using independent
+parent sequences; its full in-world launcher behavior is not yet validated.
+
+### Explicit mission-trial progression baseline
+
+Before starting a server against a disposable trial DB, seed known progression
+values with `go run ./v2/cmd/d1-activity-seed -db <trial.sqlite> -spec
+tools/input_examples/dark_within_trial.json`. The helper refuses a character
+that already has persisted reward progressions. This is an offline test setup,
+not a gameplay award; later combat/completion uses durable activity receipts.
+
+### Diagnostic vitality assistance
+
+Inside the custom Linux RPCS3 container, `python3 /run/tools/rpcs3_vitality_assist.py`
+inspects the unique local-player vitality component. For an explicitly assisted
+mission test, `--scale 100 --output /run/shots/vitality.json` raises the known
+82.5 shield /85 health limits to8250/8500. `--restore /run/shots/vitality.json
+--output /run/shots/vitality-restored.json` restores the saved limits only when
+the same process/player and expected modified values still match. A respawn or
+restart can replace this state; never reuse an old component address. The helper
+requires the supported 1.24 executable and refuses stacked/nonbaseline changes.
+This is a maximum-vitality probe, not a verified invincibility flag. Videos using
+it should disclose assistance. `rpcs3ctl.py memory vitals` remains read-only HUD
+telemetry and is not itself an authoritative write target.
+
+
+For the Dark Within approach, `tools/rpcs3_dark_within.py --vitality-scale 100`
+explicitly enables the guarded diagnostic vitality helper after spawn. Use
+`--route tools/input_examples/routes/dark_within_wizard_approach.json` for the
+west-stair route: the office waypoint lies beyond the actual objective trigger.
+Route hops may specify `expect_signal` as `key:family:index`; verification is
+scoped to the selected launch and primary activity connection. `preserve_view:
+true` performs position-only relocation, useful when damage flinch prevents an
+angle write from settling. Heading then belongs to controller inputs. This
+eight-hop route was validated in completed AC/AD mission runs.
+
+For read/write health experiments, `rpcs3_vitality_assist.py --refresh-seconds 60
+--output /run/shots/damage-refresh.jsonl` is a bounded, opt-in player damage-pool
+probe. It clears the two measured shield/health damage fractions after validating
+executable, current owner and schema80802c31; it records every write and refuses a
+new respawn owner. A grenade produced shield damage50/82.5. Sustained survival is
+not yet verified; this is not a discovered invincibility flag and is not enabled
+by the mission runner. Do not present it as working god mode.
+
+`rpcs3_mission_target.py` is a read-only current-unit lookup for the Gotra
+instance (definition80cd0476), validated against its visible nameplate. It
+checks the current table generation and component owner, and refuses missing or
+ambiguous targets. This prevents treating an old boss spawn coordinate as the
+boss's current position.
+
+`rpcs3_dark_within.py --boss-super` adds `rpcs3_dark_within_boss.py` after the
+checked travel route. The helper records the live target, moves only the player
+onto the measured final-room floor beside it, waits3seconds, and sends the real
+L2+R2 input. It assumes a charged Titan super; the validated trial starts a fresh emulator.
+Replaying immediately after spending the super does not restore its charge. Its output preserves player write
+receipts, the controller command and before/after screenshots. The helper killed Gotra in completed AC/AD runs. Route/attack success alone
+does not assert reward delivery; use the results verifier below.
+
+`rpcs3_mission_results.py --container NAME --output-dir RUN/results` waits for
+Activity Rewards, reviews Mission Summary and Advancement, holds Triangle for
+four seconds, and requires the orbit UI. Screenshots and controller receipts
+are retained. `rpcs3_dark_within.py --finish-results` invokes it after combat.
+The complete assisted command is:
+
+```sh
+python3 tools/rpcs3_dark_within.py --container NAME --trace TRACE \
+  --output-dir RUN --from-screen title \
+  --route tools/input_examples/routes/dark_within_wizard_approach.json \
+  --vitality-scale 100 --boss-super --finish-results
+```
+
+Start recording after `RUN/spawn.json` appears and finish after results return
+to orbit. This records memory-assisted travel and real controller combat; the
+optional vitality scale is diagnostic assistance, not working god mode. The
+Director flow uses OCR checkpoints before advancing each menu.
+
+### Quest order and reward metadata
+
+`analyze_quest_rules.py` extracts declared quest successors and advertised
+reward values. It cross-checks optional active package rows against the public
+manifest, rejecting wrong patch identities, conflicting extracts, malformed
+relative pointers, invalid counts and inconsistent quest order.
+
+```sh
+python3 tools/analyze_quest_rules.py --manifest MANIFEST.sqlite \
+  --kind-table ACTIVE_80a5f241.bin --rows EXTRACTED_0131_PATCH4_ROWS \
+  --output quest-rules.json
+```
+
+The catalog is research data, not permission to advance or grant rewards.
+Numeric zero values, vendor conditions, completion history and loot roll rules
+must not be guessed. See `notes/quest-definition-rules.md` for the two decoded
+package components and their limits.
+
+`generate_bounty_rewards.py --manifest MANIFEST.sqlite --kind-table
+ACTIVE_80a5f241.bin --rows EXTRACTED_0131_PATCH4_ROWS --output
+v2/internal/investment/bounty_rewards.json` produces the server's embedded bounty
+reward catalog. Unlike the broader research catalog, this requires a matching
+package row for every active manifest bounty and checks all declared values.
+Zero entries remain metadata; generation does not authorize claims or guess
+history indices, combat predicates, item quantities, or progression-slot mappings.
+
+### Standalone RSX alias test
+
+`rsx_alias_repro/` contains a PSL1GHT test, shaders, build rules and pixel
+checker for overlapping render-target reconstruction. It demonstrates the
+Vulkan read-timestamp bug independently of Destiny. See
+[its README](rsx_alias_repro/README.md) for the test-specific RCB/WCB settings,
+ELF/SELF build, expected images, and hardware-validation status.
+
+### RSX atlas readback regression
+
+`rsx_blit_pitch_repro/` builds a standalone PSL1GHT test for partial-row Vulkan
+readback corruption. It assembles seven synthetic atlas tiles and independently
+checks every output pixel with `verify.py`. See
+[`rsx_blit_pitch_repro/README.md`](rsx_blit_pitch_repro/README.md) for build/run
+commands. No Destiny assets or server are needed.
+
+### RSX fragment discard/stencil test
+
+`rsx_stencil_repro/` contains an asset-free PSL1GHT/Cg test of fragment KIL
+versus `NV4097_SET_SHADER_CONTROL` bit 0x80, with color and stencil readbacks.
+See its README for building, running, and the result checker. Version 7 has
+matching physical-PS3 and corrected Linux Vulkan results.

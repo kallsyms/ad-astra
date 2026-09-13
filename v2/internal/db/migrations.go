@@ -129,4 +129,63 @@ var migrations = []string{
 		event_json TEXT NOT NULL,
 		PRIMARY KEY(instance_id, revision)
 	)`,
+	`CREATE TABLE IF NOT EXISTS quest_progress (
+		runtime_key_hex TEXT PRIMARY KEY REFERENCES items(runtime_key_hex) ON DELETE CASCADE,
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		definition_json TEXT NOT NULL,
+		values_json TEXT NOT NULL,
+		revision INTEGER NOT NULL CHECK(revision > 0),
+		updated_at TEXT NOT NULL
+	)`,
+	`CREATE TABLE IF NOT EXISTS quest_progress_events (
+		runtime_key_hex TEXT NOT NULL REFERENCES quest_progress(runtime_key_hex) ON DELETE CASCADE,
+		event_id TEXT NOT NULL,
+		request_json TEXT NOT NULL,
+		PRIMARY KEY(runtime_key_hex, event_id)
+	)`,
+	`CREATE TRIGGER IF NOT EXISTS quest_progress_identity_changed
+	AFTER UPDATE OF character_id, raw_bap_kind, public_hash ON items
+	WHEN OLD.character_id IS NOT NEW.character_id OR OLD.raw_bap_kind != NEW.raw_bap_kind
+		OR OLD.public_hash != NEW.public_hash
+	BEGIN DELETE FROM quest_progress WHERE runtime_key_hex = OLD.runtime_key_hex; END`,
+	`CREATE TABLE IF NOT EXISTS reward_progressions (
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		slot INTEGER NOT NULL CHECK(slot >= 0 AND slot < 127),
+		value0 INTEGER NOT NULL CHECK(value0 >= 0 AND value0 <= 2147483647),
+		value1 INTEGER NOT NULL CHECK(value1 >= 0 AND value1 <= 2147483647),
+		value2 INTEGER NOT NULL CHECK(value2 >= 0 AND value2 <= 2147483647),
+		PRIMARY KEY(character_id,slot)
+	)`,
+	`CREATE TABLE IF NOT EXISTS bounty_claims (
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		runtime_key_hex TEXT NOT NULL,
+		receipt_json TEXT NOT NULL,
+		PRIMARY KEY(character_id,runtime_key_hex)
+	)`,
+	`CREATE TABLE IF NOT EXISTS reward_progression_layouts (
+ character_id TEXT PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,
+ entry_count INTEGER NOT NULL CHECK(entry_count > 0 AND entry_count <= 127)
+ )`,
+	`CREATE TABLE IF NOT EXISTS activity_awards (
+		instance_id TEXT NOT NULL REFERENCES game_instances(id),
+		event_id TEXT NOT NULL,
+		character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+		receipt_json TEXT NOT NULL,
+		PRIMARY KEY(instance_id,event_id,character_id)
+	)`,
+	`CREATE TABLE IF NOT EXISTS activity_pending_rewards (
+        runtime_key_hex TEXT PRIMARY KEY REFERENCES items(runtime_key_hex),
+        instance_id TEXT NOT NULL,
+        event_id TEXT NOT NULL,
+        character_id TEXT NOT NULL,
+        FOREIGN KEY(instance_id,event_id,character_id) REFERENCES activity_awards(instance_id,event_id,character_id) ON DELETE CASCADE
+    )`,
+	`CREATE TRIGGER IF NOT EXISTS pending_activity_reward_update
+    BEFORE UPDATE ON items
+    WHEN EXISTS(SELECT 1 FROM activity_pending_rewards WHERE runtime_key_hex=OLD.runtime_key_hex)
+    BEGIN SELECT RAISE(ABORT, 'activity reward is pending results return'); END`,
+	`CREATE TRIGGER IF NOT EXISTS pending_activity_reward_delete
+    BEFORE DELETE ON items
+    WHEN EXISTS(SELECT 1 FROM activity_pending_rewards WHERE runtime_key_hex=OLD.runtime_key_hex)
+    BEGIN SELECT RAISE(ABORT, 'activity reward is pending results return'); END`,
 }

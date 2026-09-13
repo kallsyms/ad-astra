@@ -69,7 +69,7 @@ def main():
             if all(re.sub(r"[^a-z0-9]", "", word.lower()) in normalized for word in words):
                 events.append({"checkpoint": name, "time": time.time(), "text": text})
                 print(json.dumps(events[-1]), flush=True)
-                return
+                return text
             time.sleep(3)
         raise RuntimeError(f"{name} checkpoint timed out; inspect saved image")
 
@@ -103,10 +103,16 @@ def main():
             checkpoint("title", ["press", "play"])
             press("cross", 0.7)
         if args.from_screen != "orbit":
-            checkpoint("character", ["titan", "warlock"])
-            # Same calibrated inputs as from_charselect_titan_orbit_fast.
-            stick(0.85, -0.45, 1.2)
-            stick(0, 0.45, 0.35)
+            # The database roster may contain only the seeded Titan.
+            roster_text = checkpoint("character", ["titan"])
+            if "warlock" not in roster_text and "hunter" not in roster_text:
+                # The database's single card is centered lower than the old
+                # three-card capture; select it from the initial cursor.
+                stick(0.85, -0.2, 0.7)
+            else:
+                # Original three-card layout.
+                stick(0.85, -0.45, 1.2)
+                stick(0, 0.45, 0.35)
             time.sleep(0.25)
             press("cross", 0.3)
             time.sleep(0.25)

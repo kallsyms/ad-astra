@@ -26,19 +26,20 @@ class Bits:
             raise ValueError("unsupported optional field")
 
 
-def authority(data):
+def authority(data, *, allow_unparsed_tail=False):
     b = Bits(data)
     if b.u(1) != 1:
         raise ValueError("no authority")
     identity = {}
     if b.u(1):
-        # The handoff updates the two u64 identity fields in 0x80800b1f.
-        # Other identity fields remain deliberately unsupported here.
+        # 80800b1f can accompany the first new-host peer report. Arrays are
+        # fixed-capacity raw wire bytes, not counted strings.
         for field in range(9):
             if b.u(1):
-                if field not in (4, 5):
-                    raise ValueError("unsupported identity field")
-                identity[str(field)] = b.u(64)
+                if field in (1, 8):
+                    identity[str(field)] = bytes(b.u(8) for _ in range(128 if field == 1 else 8)).hex()
+                else:
+                    identity[str(field)] = b.u(4 if field == 0 else 32 if field in (6, 7) else 64)
     if not b.u(1):
         b.absent()
         b.absent()
@@ -76,6 +77,12 @@ def authority(data):
     for name, n, bias in (("flags", 8, 0), ("other_flags", 8, 0), ("state", 3, 1)):
         if b.u(1):
             d[name] = b.u(n) - bias
+    if allow_unparsed_tail:
+        # Some intro C15 messages append goal/member deltas. The authority
+        # prefix is independently delimited; retain its exact ending offset
+        # rather than claiming to decode those unrelated fields.
+        d["unparsed_tail_bit"] = b.pos
+        return d
     b.absent()
     b.absent()
     if len(data) * 8 - b.pos > 7 or b.u(len(data) * 8 - b.pos):
@@ -148,7 +155,10 @@ def analyze(path, dwell=60, since=0):
             try:
                 event["authority"] = authority(p[21:])
             except ValueError:
-                pass
+                try:
+                    event["authority"] = authority(p[21:], allow_unparsed_tail=True)
+                except ValueError:
+                    pass
             cur = event.get("authority", {}).get("current")
             if cur and cur["ordinal"] >= 0 and cur["index"] >= 0:
                 if (

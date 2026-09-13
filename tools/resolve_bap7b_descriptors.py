@@ -126,6 +126,28 @@ class ElfImageClient:
         offset = self._offset(address, size)
         return int.from_bytes(self.data[offset : offset + size], "big")
 
+    def schema_handle_for_token(self, token: int) -> tuple[int, int]:
+        """Resolve the descriptor's embedded wire schema, not its shared base."""
+        pattern = logical32(token).to_bytes(4, "big")
+        candidates = set()
+        start = 0
+        while (offset := self.data.find(pattern, start)) >= 0:
+            start = offset + 1
+            if offset % 4:
+                continue
+            # v1.24 token descriptor: token at+4, embedded codec at+0x40.
+            root = offset + self.address_delta - 4 + 0x40
+            try:
+                handle = self.read("read32", root)
+                valid, _ = validate_schema_root(self, root, expected_handle=handle)
+                if valid and schema_root_layout(self, root) == SCHEMA_LAYOUT_INLINE124:
+                    candidates.add((handle, root))
+            except (ValueError, OverflowError):
+                continue
+        if len(candidates) != 1:
+            raise ValueError(f"token0x{token:08x}: expected one valid embedded schema, found {sorted(candidates)}")
+        return candidates.pop()
+
     def schema_root_candidates_for_handle(self, handle: int) -> list[tuple[str, int]]:
         pattern = logical32(handle).to_bytes(4, "big")
         candidates: list[tuple[str, int]] = []
@@ -295,7 +317,10 @@ def validate_inline124_schema_root(client: PineClient, root: int, expected_handl
             return False, f"field {index} has implausible type {type_id}"
         if stride and bit_or_hash == object_offset and object_offset > stride:
             return False, f"field {index} object offset 0x{object_offset:x} exceeds stride 0x{stride:x}"
-        if bits > MAX_SCHEMA_BIT_SPAN:
+        # Inline real32 metadata stores a floating-point upper bound here;
+        # +0x14 selects quantized width (1..31), or full IEEE-754 (otherwise).
+        # Native decoder: 1.24 DecodeSchemaReal32Body at 0x00e44a04.
+        if bits > MAX_SCHEMA_BIT_SPAN and type_id != 11:
             return False, f"field {index} bit width/span 0x{bits:x} exceeds max 0x{MAX_SCHEMA_BIT_SPAN:x}"
         if type_id == 1 and (payload & 0xFFFF0000) != 0x80800000:
             return False, f"field {index} nested handle 0x{payload:08x} is implausible"

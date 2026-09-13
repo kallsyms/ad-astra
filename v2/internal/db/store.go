@@ -204,6 +204,9 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 		return nil, err
 	}
 	store := &Store{db: database}
+	// SQLite pragmas are connection-local. Keep one configured connection and
+	// serialize write transactions (including idempotent quest increments).
+	database.SetMaxOpenConns(1)
 	if err := store.configure(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
@@ -213,7 +216,7 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 		return nil, err
 	}
 	if seed != "none" {
-		if err := store.SeedDefault(ctx); err != nil {
+		if err := store.seedDefault(ctx, seed == "guardian-intro"); err != nil {
 			_ = database.Close()
 			return nil, err
 		}
@@ -291,6 +294,10 @@ func (s *Store) ensureColumn(ctx context.Context, table, column, alter string) e
 }
 
 func (s *Store) SeedDefault(ctx context.Context) error {
+	return s.seedDefault(ctx, false)
+}
+
+func (s *Store) seedDefault(ctx context.Context, intro bool) error {
 	var count int
 	if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM accounts`).Scan(&count); err != nil {
 		return err
@@ -299,6 +306,12 @@ func (s *Store) SeedDefault(ctx context.Context) error {
 		return nil
 	}
 
+	characterID, level, light := "titan-light8", 2, 8
+	progression := `{"first_run_cinematics_played":true}`
+	if intro {
+		characterID, level, light = "titan-intro", 1, 0
+		progression = `{"guardian_intro":true,"first_run_cinematics_played":false}`
+	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -309,7 +322,7 @@ func (s *Store) SeedDefault(ctx context.Context) error {
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		"local-account", "User_1", "4000000007bad13f", "titan-light8", "0000f1376a2dc728", now, now); err != nil {
+		"local-account", "User_1", "4000000007bad13f", characterID, "0000f1376a2dc728", now, now); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, `
@@ -317,8 +330,8 @@ INSERT INTO characters (
 	id, account_id, runtime_key_hex, class, race, gender, level, light, power,
 	appearance_json, progression_json, created_at, updated_at
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		"titan-light8", "local-account", "200000000ef35ec8", "titan", "exo", "masculine", 2, 8, 8,
-		`{"source":"titan-light8"}`, `{"first_run_cinematics_played":true}`, now, now); err != nil {
+		characterID, "local-account", "200000000ef35ec8", "titan", "exo", "masculine", level, light, light,
+		`{"source":"titan-light8"}`, progression, now, now); err != nil {
 		return err
 	}
 	for _, container := range []struct {
@@ -334,14 +347,14 @@ INSERT INTO characters (
 		if _, err := tx.ExecContext(ctx, `
 INSERT INTO containers (id, account_id, character_id, name, kind, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			container.id, "local-account", "titan-light8", container.name, container.kind, now, now); err != nil {
+			container.id, "local-account", characterID, container.name, container.kind, now, now); err != nil {
 			return err
 		}
 	}
 	items := []GrantItemInput{
 		{
 			OwnerAccountID: "local-account",
-			CharacterID:    "titan-light8",
+			CharacterID:    characterID,
 			RuntimeKeyHex:  "60000019d4484597",
 			PublicHash:     0x6873ae9c,
 			RawBAPKind:     0x8e17,
@@ -353,7 +366,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		},
 		{
 			OwnerAccountID: "local-account",
-			CharacterID:    "titan-light8",
+			CharacterID:    characterID,
 			RuntimeKeyHex:  "60000019d4579372",
 			PublicHash:     0x1cba8a98,
 			RawBAPKind:     0x8e0e,
@@ -363,6 +376,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			PowerLevel:     8,
 			StackCount:     1,
 		},
+	}
+	if intro {
+		items = nil
 	}
 	for _, item := range items {
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
@@ -827,6 +843,14 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 }
 
 func grantItemTx(ctx context.Context, tx *sql.Tx, item GrantItemInput, now string) error {
+	var retired int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM bounty_claims WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&retired); err != nil {
+		return err
+	}
+	if retired != 0 {
+		return fmt.Errorf("runtime key was redeemed and cannot be reused")
+	}
+
 	if item.StackCount == 0 {
 		item.StackCount = 1
 	}
@@ -1231,7 +1255,7 @@ func nextCharacterRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) 
 func nextItemRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {
 	const base uint64 = 0x60000019d457b198
 	next := base
-	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM items`)
+	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM items UNION SELECT runtime_key_hex FROM bounty_claims`)
 	if err != nil {
 		return 0, err
 	}

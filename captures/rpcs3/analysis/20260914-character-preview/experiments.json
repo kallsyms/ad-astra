@@ -1,0 +1,163 @@
+{
+  "source": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl frame110, card200000000ef35ec8",
+  "unarmed_source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl frame256 (identical frame389 Titan card)",
+  "trials": {
+    "a": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6
+        ]
+      },
+      "200000000ef38748": {
+        "Base": "full",
+        "Fields": [
+          6
+        ]
+      }
+    },
+    "b": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "200000000ef38748": {
+        "Base": "full",
+        "Fields": [
+          8
+        ]
+      }
+    },
+    "c": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ]
+      },
+      "200000000ef38748": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          10,
+          11
+        ]
+      }
+    },
+    "d": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1
+        ]
+      },
+      "200000000ef38748": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "e": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "200000000ef38748": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ]
+      }
+    },
+    "f": {
+      "200000000ef38648": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "EmptyWeapons": true
+      },
+      "200000000ef38748": {
+        "Base": "minimal",
+        "Fields": [
+          6,
+          9
+        ],
+        "EquipmentFields": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "g": {
+      "200000000ef38648": {
+        "Base": "full",
+        "NativeCard": "/run/native-unarmed-card.hex",
+        "OriginalAppearance": true
+      },
+      "200000000ef38748": {
+        "Base": "full"
+      }
+    }
+  },
+  "caution": "First-card results after cold launches are the independent ablations. Hover results can be delayed and affected by prior preview state; later generated valid Titan did load after an invalid initial test character. Do not infer independent necessity from second-card results.",
+  "unarmed_card_sha256": "42631592bde196c6ae1426b06841c10b17f4f34491d6b88d8ad015cb6b2795d3",
+  "first_card_results": {
+    "a": "blank: complete equipment only",
+    "b": "visible: equipment and summary8/9/10/11",
+    "c": "visible: equipment and summary9",
+    "d": "blank: equipment0/1 only plus summary9",
+    "e": "visible: equipment0..4 plus summary9 (no dye overrides)",
+    "f": "blank: same as e but weapon slots6/7/8 explicitly empty",
+    "g": "blank: complete native unarmed Exo Titan card, retaining native appearance"
+  }
+}

@@ -4479,7 +4479,7 @@ it no longer exposes unauthenticated management routes.
   `set_destination` flow action now use `/Sandbox/` and the same token
   environment variable. `quest_objective_probe.py --session` is no longer
   needed: the server selects only the authenticated account's main stream.
-- To regenerate the small item identity/eligibility catalog:
+- To regenerate the item identity, eligibility, and preview-visual catalog:
 
   ```sh
   python3 tools/generate_api_item_catalog.py \
@@ -4490,7 +4490,10 @@ it no longer exposes unauthenticated management routes.
 
   This joins the active PS3 package kind table to manifest item hashes. It
   emits metadata only and records the input SHA-256 hashes; no game package
-  binary, API key or provider credential is included.
+  binary, API key or provider credential is included. `visualDefinition` keeps
+  the equipping block's weapon sandbox pattern index, gear art arrangement
+  index, and class-specific arrangements. These generate the character
+  selector equipment records independently of captured item instances.
 
 To obtain the RPCN linking proof without uploading your RPCN password to Ad
 Astra, quit RPCS3 and run:

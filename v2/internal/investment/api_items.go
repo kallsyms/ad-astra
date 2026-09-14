@@ -9,20 +9,49 @@ import (
 var apiItemsJSON []byte
 
 type APIItemDefinition struct {
-	Hash            uint32   `json:"itemHash"`
-	Name            string   `json:"itemName"`
-	BucketHash      uint32   `json:"bucketTypeHash"`
-	ClassType       int      `json:"classType"`
-	Equippable      bool     `json:"equippable"`
-	NonTransferable bool     `json:"nonTransferrable"`
-	MaxStack        int      `json:"maxStackSize"`
-	TierType        int      `json:"tierType"`
-	ItemType        int      `json:"itemType"`
-	ItemSubType     int      `json:"itemSubType"`
-	TalentGridHash  uint32   `json:"talentGridHash"`
-	ObjectiveHashes []uint32 `json:"objectiveHashes"`
-	QuestlineHash   uint32   `json:"questlineItemHash"`
-	RawKind         uint16   `json:"rawBAPKind"`
+	Hash            uint32                `json:"itemHash"`
+	Name            string                `json:"itemName"`
+	BucketHash      uint32                `json:"bucketTypeHash"`
+	ClassType       int                   `json:"classType"`
+	Equippable      bool                  `json:"equippable"`
+	NonTransferable bool                  `json:"nonTransferrable"`
+	MaxStack        int                   `json:"maxStackSize"`
+	TierType        int                   `json:"tierType"`
+	ItemType        int                   `json:"itemType"`
+	ItemSubType     int                   `json:"itemSubType"`
+	TalentGridHash  uint32                `json:"talentGridHash"`
+	ObjectiveHashes []uint32              `json:"objectiveHashes"`
+	QuestlineHash   uint32                `json:"questlineItemHash"`
+	RawKind         uint16                `json:"rawBAPKind"`
+	Visual          *ItemVisualDefinition `json:"visualDefinition,omitempty"`
+}
+
+// These compact indices are supplied by the D1 manifest's equippingBlock.
+// They are distinct from the inventory item kind and public item hash.
+type ItemVisualDefinition struct {
+	WeaponPattern  int                  `json:"weaponSandboxPatternIndex"`
+	ArtArrangement int                  `json:"gearArtArrangementIndex"`
+	Arrangements   []ItemArtArrangement `json:"arrangements"`
+}
+
+type ItemArtArrangement struct {
+	ClassHash uint32 `json:"classHash"`
+	Index     int    `json:"gearArtArrangementIndex"`
+}
+
+func (v ItemVisualDefinition) ArrangementForClass(class string) int {
+	hash := map[string]uint32{"titan": 3655393761, "hunter": 671679327, "warlock": 2271682572}[class]
+	for _, a := range v.Arrangements {
+		if hash != 0 && a.ClassHash == hash {
+			return a.Index
+		}
+	}
+	for _, a := range v.Arrangements {
+		if a.ClassHash == 0 {
+			return a.Index
+		}
+	}
+	return v.ArtArrangement
 }
 
 var apiItems = func() map[uint32]APIItemDefinition {

@@ -188,10 +188,10 @@ var starterLoadoutTemplates = []starterLoadoutTemplate{
 	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped"},
 	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped"},
 	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped"},
-	{RawBAPKind: 0x833d, Name: "Starter Ship", Bucket: "ship", Container: "equipped"},
-	{RawBAPKind: 0x8d70, Name: "Starter Emblem", Bucket: "emblem", Container: "equipped"},
-	{RawBAPKind: 0x9176, Name: "Starter Shader", Bucket: "shader", Container: "inventory"},
-	{RawBAPKind: 0x975d, Name: "Starter Emote", Bucket: "emote", Container: "inventory"},
+	{RawBAPKind: 0x833d, Name: "Starter Emblem", Bucket: "emblem", Container: "equipped"},
+	{RawBAPKind: 0x8d70, Name: "Default Shader", Bucket: "shader", Container: "equipped"},
+	{RawBAPKind: 0x9176, Name: "Point", Bucket: "emote", Container: "equipped"},
+	{RawBAPKind: 0x975d, Name: "Escape the Cosmodrome", Bucket: "quest", Container: "inventory"},
 }
 
 func Open(ctx context.Context, path string, seed string) (*Store, error) {
@@ -225,6 +225,10 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	if err := store.migrate(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
+	}
+	if err := store.repairLegacyStarterBuckets(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("repair legacy starter buckets: %w", err)
 	}
 	if seed != "none" {
 		if err := store.seedDefault(ctx, seed == "guardian-intro"); err != nil {

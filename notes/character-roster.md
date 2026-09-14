@@ -48,12 +48,54 @@ Roster cards emit stored appearance. Outgoing selected/gameplay resource
 snapshots replace present identity and appearance fields from the selected
 character after account-key projection. Sparse updates and other players' rows
 are preserved. Seeds/imports without PS3 customization cannot supply a face to
-the roster. The normal selector still lacks complete equipment/visual-summary
-initialization and can show an empty 3D preview. A September14 diagnostic using
-a captured visual summary plus the DB appearance rendered both saved custom
-characters after a client/server restart; this diagnostic is not the normal
-roster path. The complete appearance survives DB and wire round trips. `0x00cd`
+the roster. The complete appearance survives DB and wire round trips. `0x00cd`
 still has a separate capture-backed serializer.
+
+### Selector equipment and preview initialization
+
+`80801855.6` now contains twenty generated `8080183c` equipment records, using
+only this character's equipped DB items. Each record carries the instance key,
+raw item kind, weapon sandbox pattern index, gear art arrangement index, and
+initial `80801069` metadata (`811c9dc5`, decoded zero). The two visual indices
+come from the manifest's `equippingBlock`, joined to the active PS3 kind table;
+class-specific arrangements take precedence over the generic arrangement.
+They are not item kinds or public hashes. Full semantics of `80801069` remain
+unresolved; its initial values are grounded in the hardware roster.
+
+The slot mapping is subclass0, helmet1, gauntlets2, chest3, legs4, class item5,
+primary6, special7, heavy8, ship9, Sparrow10, Ghost11, emblem12, shader13,
+emote14, horn15. Unknown slots stay empty. A genuinely empty weapon has key0
+and all three kind/pattern/model indices -1. Empty ship/Sparrow slots retain
+key0 with default visual definitions `8dbd`/`8dc9`, exactly as the newly
+created Warlock in frame389 of `20260528-235221`; these do not grant items.
+
+`80801855.9` is explicitly initialized to sixteen present -1 selectors.
+Omitting it is not equivalent to supplying an empty vector. Cold-launch
+ablations rendered with equipment plus field9 and failed with equipment alone.
+Equipment keys/kinds/model IDs alone also failed; including the nested initial
+metadata produced a model. Optional dye overrides are not synthesized, so
+custom shaders/dyes and arbitrary rolled visual state are not yet reproduced.
+
+A separate limitation remains before the first gun: the complete native,
+unarmed Exo Titan card from hardware `20260528-235221` frame256 also displays
+no model. This points to client behavior rather than just missing fields in
+our generated card; no client fix or fake starter weapon is installed.
+Hover tests require time for assets to load and are not a substitute for a
+cold launch. One old test character also has cross-class equipped armor, so it is not a
+valid control for the normal loadout path. The server does not silently
+replace such equipment.
+
+Creation's old common-item assignments were shifted: `833d` is an emblem,
+`8d70` a shader, `9176` an emote, and `975d` the intro quest. New characters
+receive those items in their actual buckets, with the class's starter emblem.
+A transactional startup repair corrects only these exact legacy pairs on
+`created_by=bap-0x01f5`, starter-version1 profiles, preserving item keys,
+ownership, and later valid equipment. It is tested on SQLite and PostgreSQL.
+
+A cold launch with the valid armed Titan renders its saved appearance and DB
+loadout using only the generated roster. The 783-byte live response and
+screenshot are in `captures/rpcs3/analysis/20260914-character-preview/`.
+Experiment details: `progress_logs/2026-09-14-character-preview.md`.
 
 Implementation: `v2/internal/bap/roster.go`. Tests cover the hardware envelope,
 malformed lengths/padding, zero-to-three members, account filtering, class/race/

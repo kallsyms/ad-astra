@@ -18,6 +18,9 @@ func starterLoadoutForClass(class string) []starterLoadoutTemplate {
 		if i < len(kinds) {
 			out[i].RawBAPKind = kinds[i]
 		}
+		if out[i].Bucket == "emblem" {
+			out[i].RawBAPKind = map[string]int{"titan": 0x833a, "hunter": 0x8337, "warlock": 0x833d}[class]
+		}
 		if d, ok := investment.APIItemByRawKind(uint16(out[i].RawBAPKind)); ok {
 			out[i].PublicHash = int64(d.Hash)
 			out[i].Name = d.Name

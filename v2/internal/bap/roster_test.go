@@ -126,7 +126,22 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 			r.u(32)
 		}
 		for j := 4; j < 12; j++ {
-			if r.bit() {
+			if j == 6 {
+				equipment := readRosterEquipment(t, r)
+				for slot, e := range equipment {
+					if slot == 9 || slot == 10 {
+						if e.key != 0 {
+							t.Fatal("default vehicle owns an item")
+						}
+						continue
+					}
+					if e.key != 0 || e.kind != 0x7fff || e.pattern != -1 || e.arrangement != -1 {
+						t.Fatal("unexpected equipment")
+					}
+				}
+			} else if j == 9 {
+				assertEmptyRosterSelectors(t, r)
+			} else if r.bit() {
 				t.Fatal("unexpected fixture fields")
 			}
 		}

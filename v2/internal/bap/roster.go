@@ -37,7 +37,7 @@ func ParseCharacterRoster(payload []byte) (ResourceList, error) {
 // sixteen-bit byte count. Its account row (80801951) enumerates the roster;
 // each character card is a separate 80801954 row. Neither count nor membership
 // may be inherited from an activity or character-creation capture.
-func BuildCharacterRoster(account db.Account, characters []db.Character, sequence uint32) ([]byte, error) {
+func BuildCharacterRoster(account db.Account, characters []db.Character, sequence uint32, items ...db.Item) ([]byte, error) {
 	accountKey, err := strconv.ParseUint(account.ParentKeyHex, 16, 64)
 	if err != nil {
 		return nil, fmt.Errorf("roster account key: %w", err)
@@ -54,7 +54,7 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 			return nil, fmt.Errorf("invalid or duplicate roster character key %q", c.RuntimeKeyHex)
 		}
 		seen[key] = true
-		body, err := buildRosterCard(c, key)
+		body, err := buildRosterCard(c, key, items...)
 		if err != nil {
 			return nil, err
 		}
@@ -100,7 +100,7 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 	return out.Bytes(), nil
 }
 
-func buildRosterCard(c db.Character, key uint64) ([]byte, error) {
+func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, error) {
 	race, okRace := map[string]uint64{"human": 0, "awoken": 1, "exo": 2}[c.Race]
 	class, okClass := map[string]uint64{"titan": 0, "hunter": 1, "warlock": 2}[c.Class]
 	gender, okGender := map[string]uint64{"masculine": 0, "feminine": 1}[c.Gender]
@@ -134,6 +134,22 @@ func buildRosterCard(c db.Character, key uint64) ([]byte, error) {
 		w.WriteUint(uint64(math.Float32bits(value)), 32)
 	}
 	for i := 4; i < 16; i++ {
+		if i == 6 {
+			if err := writeRosterEquipment(&w, c, items); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		if i == 9 {
+			// A full roster initializes the unused visual selector entries.
+			// Absence is a sparse update, not an explicit empty vector.
+			w.WriteBit(true)
+			for range 16 {
+				w.WriteBit(true)
+				w.WriteUint(0x7fff, 16)
+			}
+			continue
+		}
 		if i != 12 {
 			w.WriteBit(false) // No replayed equipment or unlocks.
 			continue
@@ -162,7 +178,11 @@ func (s *Session) characterRosterMessage(ctx context.Context, responseContext ui
 	if err != nil {
 		return outboundMessage{}, err
 	}
-	payload, err := BuildCharacterRoster(account, characters, 0)
+	items, err := s.server.Store.ListItems(ctx)
+	if err != nil {
+		return outboundMessage{}, err
+	}
+	payload, err := BuildCharacterRoster(account, characters, 0, items...)
 	if err != nil {
 		return outboundMessage{}, err
 	}

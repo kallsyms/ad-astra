@@ -17,6 +17,9 @@ out=[]
 for hit in scan_kind_table_row(a.kind_table):
  if hit.public_hash not in items:continue
  row={k:items[hit.public_hash].get(k) for k in fields}
+ block=items[hit.public_hash].get('equippingBlock')
+ if block:
+  row['visualDefinition']={k:block[k] for k in ['weaponSandboxPatternIndex','gearArtArrangementIndex','arrangements'] if k in block}
  row['rawBAPKind']=hit.compact_kind
  out.append(row)
 a.output.write_text(json.dumps({'kindTableSHA256':hashlib.sha256(a.kind_table.read_bytes()).hexdigest(),'manifestSHA256':hashlib.sha256(a.manifest.read_bytes()).hexdigest(),'items':out},separators=(',',':'))+'\n')

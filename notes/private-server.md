@@ -46,7 +46,8 @@ sensor decoders, shared activity state, and measured replay routes,
 see `notes/story-mission-survey.md`.
 
 For database-derived character selector membership and card fields, including
-the remaining preview limitation, see `notes/character-roster.md`.
+preview initialization and the remaining unarmed-preview limitation, see
+`notes/character-roster.md`.
 
 For the isolated A Guardian Rises intro seed and first-weapon protocol work,
 see `notes/guardian-intro.md`. The isolated demo now reaches a live Khvostov

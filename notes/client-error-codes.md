@@ -12,14 +12,29 @@ python3 tools/client_error_catalog.py lookup baboon
 python3 tools/client_error_catalog.py lookup 0xae
 python3 tools/client_error_catalog.py lookup olive --json
 python3 tools/client_error_catalog.py trace /path/to/saved-native-trace.txt
+python3 tools/client_error_catalog.py coverage
 ```
 
 Lookup needs no game files or emulator. `tools/data/client_errors_124.json`
-contains all **284 numeric slots**, **218 named codes**, **153 activity/session
+contains all **284 numeric slots**, **238 named codes**, **153 activity/session
 translation entries**, and default assignments for **38 world-controller
-predicates**. Manually investigated causes are maintained separately in
-`tools/data/client_error_conditions_124.json`. Names can repeat: `0x2a` and
+predicates**. Investigated conditions are maintained by family in
+`tools/data/client_error_re/*.json`, with evidence addresses and explicit
+`proven`, `inferred`, or `unresolved` annotations. Names can repeat: `0x2a` and
 `0x4c` both map to Oxen. Lookup returns every match.
+
+`coverage` reports the strongest annotation for each code, **not** proof that
+every producer or ultimate cause is understood. A proven path can coexist with
+an unresolved detail; Bee's replicated reason-7 route is proven, for example,
+but the upstream meaning of reason 7 is still unknown. Internal transition
+reasons and defensive branches are also included in the 284 slots.
+
+The detailed investigations are:
+
+- [Activity-slot states and matchmaking specials](client-errors-activity-slots.md).
+- [All 38 controller predicates and character-data failures](client-errors-controller.md).
+- [Replicated session reasons and public-transition phases](client-errors-session-public.md).
+- [Startup, content, and direct transition failures](client-errors-startup-transitions.md).
 
 `trace` reads saved custom RPCS3 `hit,...` records at `0x00355d54` and
 `0x00535ee4`, emits JSONL, and omits normal transitions and unrelated register
@@ -43,7 +58,9 @@ reveal their arguments.
 | `0x17` / 23 | Banana | World-transition DLC/dependency check failed, `0x0036ea24 -> 0x0036ea38`. |
 | `0x18` / 24 | Urchin | Separate world-transition permission check failed, `0x0036ea70`. |
 | `0x37` / 55 | Lime | Transition completed without an active activity (`0x0036ebb0`), or with a different 0x28-byte activity identity (`0x0036ebf0`). |
-| `0xaf..0xb4` | Chicken, Pig, Pigeon, Pony, Porcupine, Porpoise | Predicate 19's activity-client result family. Results 2..6 map to `0xb0..0xb4` through `0x0035d348`. The upstream result enum's full semantics remain unresolved. |
+| `0xaf..0xb4` | Chicken, Pig, Pigeon, Pony, Porcupine, Porpoise | Character-data readiness or startup timeout (Chicken); missing descriptor (Pig); missing requested subentry (Pigeon); missing destination/free slot (Pony); installed identity mismatch (Porcupine); incoming ordinal is not stored ordinal + 1 (Porpoise). See the controller note for producer addresses. |
+| `0x7d..0x80` | Termite, Toad, Turkey, Turtle | Configuration-download URL missing, HTTP 404, GUID mismatch, and signature failure, respectively. Native diagnostic strings distinguish these cases. |
+| `0x11a` | Raptor | Platform-reported network MTU below the configured minimum, unless the bypass setting is enabled. |
 
 For Baboon, `0x00275a5c` returns elapsed time from the activity transport's
 timestamp, or zero if it is `-1`. The state-6 handler distinguishes invalid
@@ -104,8 +121,11 @@ index table `0x01abc79c`, index offset `bank*8 + domain*4`, record stride
 
 States 31 and 35 can take a more specific session-reason path. Table entries
 are not proof that every entry is reachable in every phase. Bee is primary
-session reason 7, Beaver reason 6, and Beetle reason 8; their upstream reason
-producers still need investigation before assigning narrower semantic names.
+session reason 7, Beaver reason 6, and Beetle reason 8. The value comes from
+replicated membership/event data (member-record `+0x248`) through category-11
+setters; the numeric values' individual meanings remain unresolved. Reason 0
+is rejected before indexing, so some apparent table rows are unreachable
+through this translator. See the session/public note.
 
 Public-transition predicate 36 uses `0x012f9a90` to dispatch phases 8..19.
 Some phases call the activity/session translator and use their named fallback
@@ -132,7 +152,10 @@ not ordinals or guessed names. The patch-5 string export returned zero-filled
 headers for several globals containers, so this pass uses the readable
 patch-4 English bank and explicitly marks unresolved strings. Fixing that
 extraction issue is separate work. Old package text is not proof of current
-dialog wording.
+dialog wording. The name extractor accepts both "searching for" and "search
+for" variants, plus the bare "search" wording used by Oyster. This recovered
+20 names that the first catalog pass incorrectly classified as non-codename
+dialogs.
 
 All numeric slots are extracted; not every failure producer has a semantic
 annotation. The catalog distinguishes named dialogs, dialogs without animal

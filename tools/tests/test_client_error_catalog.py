@@ -2,10 +2,11 @@ import json
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from client_error_catalog import CATALOG, decode_bank, decode_trace, error_name, table
+from client_error_catalog import CATALOG, coverage, decode_bank, decode_trace, error_name, load_conditions, table
 
 
 class ClientErrorCatalogTests(unittest.TestCase):
@@ -26,6 +27,11 @@ class ClientErrorCatalogTests(unittest.TestCase):
 
     def test_ambiguous_names_are_not_collapsed(self):
         self.assertEqual([row["code"] for row in self.catalog["errors"] if row["name"] == "oxen"], [42, 76])
+
+    def test_checked_in_annotations_match_the_validated_family_sources(self):
+        conditions = load_conditions()
+        for entry in self.catalog["errors"]:
+            self.assertEqual(entry["conditions"], conditions.get(entry["id"], []), entry["id"])
 
     def test_trace_ignores_unrelated_registers_and_normal_transitions(self):
         raw = (
@@ -52,7 +58,33 @@ class ClientErrorCatalogTests(unittest.TestCase):
     def test_localized_name_extraction(self):
         self.assertEqual(error_name("Visit help.bungie.net and search for error code:\nweasel"), "weasel")
         self.assertEqual(error_name("Find more info by searching for:\nbaboon"), "baboon")
+        self.assertEqual(error_name("Visit help.bungie.net and search for:\ncattle"), "cattle")
+        self.assertEqual(error_name("Visit help.bungie.net and search\noyster"), "oyster")
+        self.assertIsNone(error_name("Visit help.bungie.net and search for: Storage Space"))
         self.assertIsNone(error_name("You have been returned to Orbit because you were inactive."))
+
+    def test_family_annotations_keep_independent_causes_and_validate_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            families = root / "families"
+            families.mkdir()
+            for name, meaning in [("a", "timeout"), ("b", "public timeout")]:
+                (families / f"{name}.json").write_text(json.dumps({"0x068": [
+                    {"meaning": meaning, "evidence": "0x0033ab60", "confidence": "proven"}]}))
+            result = load_conditions(families)
+            self.assertEqual([c["meaning"] for c in result["0x068"]], ["timeout", "public timeout"])
+            self.assertEqual(result["0x068"][1]["source"], "b.json")
+            (families / "bad.json").write_text(json.dumps({"0x068": [{"meaning": "guess"}]}))
+            with self.assertRaisesRegex(ValueError, "invalid condition"):
+                load_conditions(families)
+
+    def test_coverage_does_not_promote_unresolved_annotations(self):
+        rows = [{"id": "0x001", "name": None, "conditions": []},
+                {"id": "0x002", "name": "example", "conditions": [{"confidence": "unresolved"}]},
+                {"id": "0x003", "name": None, "conditions": [{"confidence": "inferred"}]}]
+        report = coverage({"errors": rows})
+        self.assertEqual(report["counts"], {"proven": 0, "inferred": 1, "unresolved": 1, "unannotated": 1})
+        self.assertEqual(report["codes"]["unresolved"], ["0x002"])
 
     def test_two_part_shifted_string_and_empty_string(self):
         container = bytearray(40)

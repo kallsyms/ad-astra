@@ -4609,6 +4609,7 @@ catalog and needs neither an emulator nor local game assets:
 python3 tools/client_error_catalog.py lookup baboon
 python3 tools/client_error_catalog.py lookup 0xbc --json
 python3 tools/client_error_catalog.py trace <saved-rpcs3-native-trace.txt>
+python3 tools/client_error_catalog.py coverage
 python3 -m unittest discover -s tools/tests -p test_client_error_catalog.py
 ```
 
@@ -4647,7 +4648,11 @@ python3 tools/client_error_catalog.py build \
 The builder checks the pristine ELF SHA256, decodes its startup constructor
 without executing it, reads the translation tables, and joins dialog/body
 hashes to English strings. It fails on unexpected constructor instructions or
-malformed tables. It merges manually researched annotations from
-`tools/data/client_error_conditions_124.json`. Do not replace unresolved causes
+malformed tables. It merges researched annotations from
+`tools/data/client_error_re/*.json`, validates their code keys and evidence
+levels, and retains contributions from multiple families to the same code.
+Lookup shows `proven`, `inferred`, or `unresolved` beside each annotation.
+`coverage` reports the strongest annotation per code; it does not claim that
+every upstream cause is known. Do not replace unresolved causes
 with guesses based on the UI wording. Package revision details, limitations,
 native addresses and evidence are in `notes/client-error-codes.md`.

@@ -74,12 +74,15 @@ invalid.
 | `0x0036ebb0` | `0x37` | `Transition completed, but we don't have an active activity.` |
 | `0x0036ebf0` | `0x37` | `Transition completed, but was not correct.` |
 
-`MapSubsystemFailureToWorldControllerError` at `0x00535ccc` is another useful
+`MapSubsystemFailureToWorldControllerError` starts at `0x00535cc8`
+(`0x00535ccc` is its second instruction, despite the old Ghidra entry label).
+It is another useful
 pre-localization hook. When its first argument is `2` and its second argument
 is below `14`, it maps the input outcome to error codes `0x79`, `0x7a`,
-`0xa5..0xab`, or `0x114`, all targeting stage `0x19`. The input outcome names
-are not yet recovered, so log both arguments rather than naming them from the
-animal error eventually shown by the UI.
+`0xa5..0xab`, or `0x114`, all targeting stage `0x19`. These are boot-flow/SignOn results: the startup state handler translates HTTP
+and decoded response outcomes before this mapper. Log both arguments; see
+`notes/client-errors-controller.md` and `tools/data/client_error_re/auth.json`
+for the upstream mappings and unresolved server-reason enum names.
 
 ## Activity World-Transition Identity Gate
 

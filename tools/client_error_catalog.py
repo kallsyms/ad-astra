@@ -18,7 +18,7 @@ from elf_ppc_refs import parse_sections
 
 DATA = Path(__file__).resolve().parent / "data"
 CATALOG = DATA / "client_errors_124.json"
-RULES = DATA / "client_error_conditions_124.json"
+RE_RULES = DATA / "client_error_re"
 ELF_SHA256 = "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206"
 
 
@@ -79,8 +79,39 @@ def decode_bank(container: bytes, english: bytes) -> dict[int, str]:
 
 
 def error_name(text: str) -> str | None:
-    match = re.search(r"(?:error code\s*:?|searching for:)\s*([a-z]+)\s*\.?$", text, re.I)
+    match = re.search(r"(?:error code\s*:?|search(?:ing)? for\s*:?|search)\s*([a-z]+)\s*\.?$", text, re.I)
     return match.group(1).lower() if match else None
+
+
+def load_conditions(families: Path = RE_RULES) -> dict[str, list[dict]]:
+    """Different family files can contribute to the same code (for example a
+    public-transition predicate and its upstream phase producer).
+    """
+    result: dict[str, list[dict]] = {}
+    for path in sorted(families.glob("*.json")):
+        for code, conditions in json.loads(path.read_text()).items():
+            if not re.fullmatch(r"0x[0-9a-f]{3}", code) or int(code, 16) >= 0x11c:
+                raise ValueError(f"invalid error code {code!r} in {path}")
+            if not isinstance(conditions, list) or not conditions:
+                raise ValueError(f"empty or invalid conditions for {code} in {path}")
+            for condition in conditions:
+                if (condition.get("confidence") not in ("proven", "inferred", "unresolved")
+                        or not condition.get("meaning") or not condition.get("evidence")):
+                    raise ValueError(f"invalid condition for {code} in {path}")
+                result.setdefault(code, []).append(dict(condition, source=path.name))
+    return result
+
+
+def coverage(catalog: dict) -> dict:
+    groups: dict[str, list[str]] = {k: [] for k in ("proven", "inferred", "unresolved", "unannotated")}
+    for entry in catalog["errors"]:
+        levels = {c.get("confidence", "unresolved") for c in entry["conditions"]}
+        level = next((k for k in groups if k in levels), "unannotated")
+        groups[level].append(entry["id"])
+    return {"scope": "Best-supported annotation per code, not proof that every producer is traced.",
+            "total": len(catalog["errors"]),
+            "named": sum(e["name"] is not None for e in catalog["errors"]),
+            "counts": {k: len(v) for k, v in groups.items()}, "codes": groups}
 
 
 class Elf:
@@ -173,7 +204,7 @@ def build(args: argparse.Namespace) -> None:
         if key in rows:
             raise ValueError(f"duplicate dialog ID {key:#x}")
         rows[key] = (offset, word(dialogs, offset + 12))
-    conditions = json.loads(RULES.read_text())
+    conditions = load_conditions()
     mappings = session_mappings(elf)
     for entry in entries:
         dialog = rows.get(int(entry["dialog_hash"], 16))
@@ -246,6 +277,8 @@ def main() -> None:
     trace = sub.add_parser("trace", help="decode saved custom RPCS3 hit records without contacting the emulator")
     trace.add_argument("path", type=Path)
     trace.add_argument("--catalog", type=Path, default=CATALOG)
+    report = sub.add_parser("coverage", help="report evidence strength and remaining untraced codes")
+    report.add_argument("--catalog", type=Path, default=CATALOG)
     generate = sub.add_parser("build")
     generate.add_argument("--elf", type=Path, required=True)
     generate.add_argument("--banks", type=Path, required=True)
@@ -258,6 +291,9 @@ def main() -> None:
         build(args)
         return
     catalog = json.loads(args.catalog.read_text())
+    if args.command == "coverage":
+        print(json.dumps(coverage(catalog), indent=2))
+        return
     if args.command == "trace":
         for event in decode_trace(args.path.read_text(), catalog):
             print(json.dumps(event))
@@ -276,7 +312,7 @@ def main() -> None:
         print(f"{entry['id']} ({entry['code']}): {entry['name'] or entry['resolution']}")
         print(f"Dialog {entry['dialog_hash']}; initializer {entry['initializer_pc']}")
         for condition in entry["conditions"]:
-            print(f"  {condition['meaning']}")
+            print(f"  [{condition.get('confidence', 'unrated')}] {condition['meaning']}")
             print(f"  Evidence: {condition['evidence']}")
         for mapping in entry["state_mappings"]:
             print("  " + json.dumps(mapping, sort_keys=True))

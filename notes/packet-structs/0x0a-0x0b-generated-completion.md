@@ -66,9 +66,10 @@ type CreateCharacterRequest struct {
     Token uint16 // 0x01f5.
     Body  []byte // opaque creation/customization bitstream.
     // Known body-relative MSB bit fields:
-    // class: bit 16 len 2, 0=Warlock, 1=Titan, 2=Hunter.
-    // race: bit 20 len 2, 0=Human, 1=Awoken, 2=Exo.
-    // gender: bit 22 len 1, 0=masculine, 1=feminine.
+    // Three (present:1 + biased-u8:8) fields: race, gender, class.
+    // Values after subtracting 128: race 0=Human/1=Awoken/2=Exo,
+    // gender 0=masculine/1=feminine, class 0=Titan/1=Hunter/2=Warlock.
+    // Bit27: fixed 234-bit appearance schema8080181a.
 }
 
 type SelectCharacterRequest struct {
@@ -90,7 +91,7 @@ Field evidence:
 | Request `Token` | `GeneratedRequestToken` in `internal/bap/generated.go` reads `payload[:2]`; capture scan groups all `0x0a` bodies by that value. |
 | `EquipItemRequest` | `ParseEquipItemRequest` requires token `0x0193`, payload length `11`, `u64` at `2:10`, and tail at `10`; Ghidra `0x00471ca4` loads token `0x0193`. |
 | `VaultTransferRequest` | `ParseVaultTransferRequest` requires token `0x0195`, length `19`, operation at `2:4`, key at `4:12`, and seven-byte tail; `notes/bap-packet-map.md` records vault/postmaster captures using this form. |
-| `CreateCharacterRequest` | `captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl` frame order `363` sends token `0x01f5` when the user finishes character creation. The current v2 parser strips the two-byte token, keeps most of the body opaque, and decodes class/race/gender as body-relative MSB bit fields. The captured Warlock request decodes to `class=warlock`, `race=human`, `gender=masculine`; a later live Titan RPCS3 request decoded to `class=titan`, `race=human`, `gender=masculine`. |
+| `CreateCharacterRequest` | `captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl` frame order `363` sends token `0x01f5` when the user finishes character creation. The current v2 parser strips the two-byte token, keeps most of the body opaque, and decodes class/race/gender as body-relative MSB bit fields. The captured Warlock request decodes to `class=warlock`, `race=human`, `gender=masculine`; the later `c0607010...` Titan request actually decodes to `class=titan`, `race=human`, `gender=feminine` (September 14 correction). |
 | `SelectCharacterRequest` | `ParseSelectCharacterRequest` requires token `0x01f8`, length `11`; Ghidra `0x00472420` loads token `0x01f8`. |
 | `ChangeCharacterRequest` | `ParseChangeCharacterRequest` requires token `0x01f9`, length `3`; Ghidra `0x00472e58` loads token `0x01f9`; captured body is `01f900`. |
 | Common `GeneratedStatus` | `generatedZeroAStatusPayload` in `internal/bap/replay.go` rewrites the common `00c8 token 18 seq` template; capture scan shows 242 common nine-byte responses. |
@@ -109,6 +110,10 @@ using MSB-first bit numbering:
 
 | Body bit offset | Length | Meaning | Observed values |
 | --- | --- | --- | --- |
-| `16` | `2` | class | `0=Warlock`, `1=Titan`, `2=Hunter` |
-| `20` | `2` | race/species | `0=Human`, `1=Awoken`, `2=Exo` |
-| `22` | `1` | gender/body type | `0=masculine`, `1=feminine` |
+| `0` | `9` | present + race/species biased u8 | `0=Human`, `1=Awoken`, `2=Exo` |
+| `9` | `9` | present + gender biased u8 | `0=masculine`, `1=feminine` |
+| `18` | `9` | present + class biased u8 | `0=Titan`, `1=Hunter`, `2=Warlock` |
+| `27` | `234` | fixed appearance `8080181a` | copied unchanged into character resource root2 |
+
+Subtract 128 from each encoded u8. All three presence bits must be set in
+creation. The former overlapping bit16/20/22 interpretation was wrong.

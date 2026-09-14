@@ -1390,6 +1390,10 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 					}
 					characterID := character.ID
 					if characterID != "" {
+						msg.payload, err = projectCreatedLoadout(ctx, s.server.Store, character, msg.payload)
+						if err != nil {
+							return fmt.Errorf("project created loadout: %w", err)
+						}
 						msg.payload, err = ProjectPersistedQuestProgress(ctx, s.server.Store, characterID, msg.payload)
 						if err != nil {
 							return fmt.Errorf("project quest progress: %w", err)
@@ -1436,6 +1440,10 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 				msg.payload, err = s.projectLocalAccountResourceKeys(ctx, msg.payload)
 				if err != nil {
 					return fmt.Errorf("project account identity: %w", err)
+				}
+				msg.payload, err = s.projectPersistedAppearance(ctx, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project character appearance: %w", err)
 				}
 			}
 			s.observeOutboundResourcePayload(ctx, msg.payload)
@@ -6121,8 +6129,17 @@ func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []
 		slog.Warn("v2 bap outbound resource sequence observation failed", "session_id", s.id, "err", err)
 		return
 	}
+	accountKey := uint64(defaultAccountParentKey)
+	if s.server != nil && s.server.Store != nil {
+		account, _, err := s.accountProjectionState(ctx)
+		if err == nil {
+			if key, err := parseHexUint64(account.ParentKeyHex); err == nil {
+				accountKey = key
+			}
+		}
+	}
 	for _, parent := range list.Parents {
-		if parent.Type != 4 || parent.Key != defaultAccountParentKey {
+		if parent.Type != 4 || parent.Key != accountKey && parent.Key != defaultAccountParentKey {
 			continue
 		}
 		s.reserveResourceSequenceAfter(parent.Sequence)

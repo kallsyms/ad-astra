@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
 )
 
 const (
@@ -133,9 +135,24 @@ func ParseCreateCharacterRequest(payload []byte) (CreateCharacterRequest, bool) 
 		return CreateCharacterRequest{}, false
 	}
 	body := payload[2:]
-	classCode := readMSBUintBits(body, 16, 2)
-	raceCode := readMSBUintBits(body, 20, 2)
-	genderCode := readMSBUintBits(body, 22, 1)
+	// 808017fc: three presence-tagged, 128-biased bytes, followed by
+	// the fixed 234-bit 8080181a appearance. Hardware create frame363 and
+	// selected-character frame364 (20260528-235221) carry identical bits.
+	if len(body)*8 < 27+db.CharacterAppearanceBits {
+		return CreateCharacterRequest{}, false
+	}
+	r := newBubbleReader(body)
+	var values [3]uint64
+	for i := range values {
+		if !r.bit() {
+			return CreateCharacterRequest{}, false
+		}
+		values[i] = r.u(8) - 128
+	}
+	raceCode, genderCode, classCode := values[0], values[1], values[2]
+	if r.err != nil || raceCode > 2 || genderCode > 1 || classCode > 2 {
+		return CreateCharacterRequest{}, false
+	}
 	return CreateCharacterRequest{
 		Class:   classFromCreateCode(classCode),
 		Race:    raceFromCreateCode(raceCode),
@@ -145,16 +162,7 @@ func ParseCreateCharacterRequest(payload []byte) (CreateCharacterRequest, bool) 
 }
 
 func classFromCreateCode(code uint64) string {
-	switch code {
-	case 0:
-		return "warlock"
-	case 1:
-		return "titan"
-	case 2:
-		return "hunter"
-	default:
-		return "titan"
-	}
+	return []string{"titan", "hunter", "warlock"}[code]
 }
 
 func raceFromCreateCode(code uint64) string {

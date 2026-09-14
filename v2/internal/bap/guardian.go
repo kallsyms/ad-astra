@@ -159,7 +159,11 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 			}
 		}
 	case SAIncident:
-		name = guardianCinematicIncident(schema)
+		key, err := s.guardianCharacterKey(ctx)
+		if err != nil {
+			return err
+		}
+		name = guardianCinematicIncident(schema, key)
 		if name == "" {
 			return s.handleGuardianIncident(ctx, req, schema)
 		}
@@ -346,6 +350,10 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 	}
 	responses := s.rewriteSelectedAccountResponsesWithSetup(fixture.ResponsesForLiveRequest(plain.Payload))
 	responses = s.rewriteSelectedAccountResponsesWithClientPeerRecord(responses)
+	responses, err = s.rewriteGuardianCharacter(ctx, responses)
+	if err != nil {
+		return err
+	}
 	responses = s.rewriteGuardianGoals(responses)
 	// The C1a acknowledgment owns the transfer completion. The delayed
 	// requested-state fixture overlaps this captured response group.
@@ -400,7 +408,11 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 		return nil
 	}
 	slog.Info("guardian sensor incident", "sensor", sensor, "character", fmt.Sprintf("%016x", characterKey))
-	if characterKey != 0x200000000ef35ec8 {
+	liveKey, err := s.guardianCharacterKey(ctx)
+	if err != nil {
+		return err
+	}
+	if characterKey != liveKey {
 		return nil
 	}
 	effects := map[StorySensorKey]string{
@@ -506,12 +518,18 @@ func guardianPlayerAdmission(data []byte) (string, bool) {
 	// health fraction. Neither changes the ready/started cue.
 	state := readMSBUintBits(data, 134, 3)
 	health := readMSBUintBits(data, 142, 32)
+	// 80800540.6 is a separate two-bit player metadata enum. The male
+	// capture sends1; the live female character sends2. It is not readiness.
+	metadata := readMSBUintBits(data, 137, 2)
+	if metadata != 1 && metadata != 2 {
+		return "", false
+	}
 	if (state != 1 && state != 2) || (health != 0 && health != 0x3f800000) {
 		return "", false
 	}
 	template, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b120fe000000000000000000000000060000080000000000000010")
 	for bit := 0; bit < len(data)*8; bit++ {
-		if bit == 0 || bit == 132 || (bit >= 134 && bit < 137) || (bit >= 142 && bit < 174) || (bit >= 308 && bit < 340) {
+		if bit == 0 || bit == 132 || (bit >= 134 && bit < 139) || (bit >= 142 && bit < 174) || (bit >= 308 && bit < 340) {
 			continue
 		}
 		if readMSBUintBits(data, bit, 1) != readMSBUintBits(template, bit, 1) {
@@ -526,13 +544,13 @@ func guardianPlayerAdmission(data []byte) (string, bool) {
 
 // Cinematic notifications share the sensor-instance envelope. Only the two
 // intro movie sensors and their captured ended/retired events are supported.
-func guardianCinematicIncident(schema []byte) string {
+func guardianCinematicIncident(schema []byte, characterKey uint64) string {
 	x, err := DecodeStoryIncident(schema)
 	if err != nil || len(x.Events) != 1 || len(x.Arguments) != 0 || len(x.Payload) != 53 {
 		return ""
 	}
 	p := x.Payload
-	if readMSBUintBits(p, 35, 64) != 0x200000000ef35ec8 || readMSBUintBits(p, 303, 32) != 0x992bb471 || readMSBUintBits(p, 335, 7) != 7 {
+	if readMSBUintBits(p, 35, 64) != characterKey || readMSBUintBits(p, 303, 32) != 0x992bb471 || readMSBUintBits(p, 335, 7) != 7 {
 		return ""
 	}
 	index := int(readMSBUintBits(p, 342, 16)) - 32768

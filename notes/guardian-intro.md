@@ -2,9 +2,11 @@
 
 The isolated v2 `guardian-intro` seed uses the original level-one Titan
 (`200000000ef35ec8`) with no weapon granted in the DB. The captured starting
-inventory supplies the starter armor/subclass. This is a focused intro fixture,
-not a general fresh-character creation implementation. The regular seed is
-unchanged. Activity selector: `0889ddb6f00610f4b3a6a406` (public hash 1846390409).
+inventory supplies the starter armor/subclass. Fresh game-created characters now
+also enter this adapter, with DB identity, appearance and class-specific starter
+items projected into the bounded admission fixtures. Live creation through
+playable intro entry was verified on September14 (see
+`progress_logs/2026-09-14-character-creation.md`). The regular seed is unchanged. Activity selector: `0889ddb6f00610f4b3a6a406` (public hash 1846390409).
 
 ## Reference integrity
 
@@ -129,8 +131,9 @@ in bubble 24. Walking forward 1.5 seconds reaches the rifle. The route includes
 these measured poses and separate ammunition checks; full mission completion
 is deliberately outside this endpoint. Family 40 scene commands and several
 objective payloads still use bounded capture fixtures. General encounter AI,
-mission scripting, reward recovery and arbitrary character binding remain
-separate work.
+mission scripting and reward recovery remain separate work. Intro admission,
+cinematic events and mission incidents now bind the selected DB character, but
+the first-gun grant still has a capture-specific weapon key/account assumption.
 
 
 A second fresh run, AD, passed all 24 saved hops in 337.09 seconds without

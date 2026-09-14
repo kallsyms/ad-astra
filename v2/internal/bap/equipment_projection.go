@@ -284,7 +284,7 @@ func skipSelectedAppearancePrefix(r *bubbleReader) {
 			}
 		}
 	}
-	if r.bit() { // fixed appearance schema8080181a, including two s16[3] colors
+	if r.bit() { // fixed appearance schema8080181a, including two s16[3] selector arrays
 		for _, n := range []int{16, 8, 8, 8, 16, 16, 16, 48, 48, 16, 32, 2} {
 			r.u(n)
 		}

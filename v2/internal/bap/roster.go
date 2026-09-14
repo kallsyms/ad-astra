@@ -115,7 +115,16 @@ func buildRosterCard(c db.Character, key uint64) ([]byte, error) {
 		w.WriteBit(true)
 		w.WriteUint(128+value, 8)
 	}
-	w.WriteBit(false) // .2: appearance; no captured face/customization fallback.
+	appearance, err := db.CharacterAppearance(c.AppearanceJSON)
+	if err != nil {
+		return nil, err
+	}
+	w.WriteBit(appearance != nil) // .2: exact persisted 8080181a customization.
+	if appearance != nil {
+		for i := range db.CharacterAppearanceBits {
+			w.WriteUint(readMSBUintBits(appearance, i, 1), 1)
+		}
+	}
 	w.WriteBit(false) // .3: play-time/history metadata.
 	w.WriteBit(true)  // .4 -> 80801855: visible progression/loadout.
 	w.WriteBit(true)

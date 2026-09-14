@@ -911,18 +911,16 @@ May 29 settings/economy/activity captures add these boundaries:
   second `0x00ce` roster request and receives the 4177-byte one-character
   roster body used again on the next launch
   (`captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl`).
-  Known `0x01f5` create-request fields are body-relative after stripping the
-  two-byte token: MSB bit `16` length `2` is class
-  (`0=warlock`, `1=titan`, `2=hunter`), bit `20` length `2` is race
-  (`0=human`, `1=awoken`, `2=exo`), and bit `22` length `1` is gender
-  (`0=masculine`, `1=feminine`). The pre-create `0x00ce` fixture currently
-  used by v2 to expose the create slot is still capture-backed and includes
-  visible captured roster-card material; treat it as an unknown UI boundary,
-  not as a decoded empty-roster schema. Runtime validation in
-  `v2-rpcs3-20260614-create3-relaunch2` showed that BAP-created Titan
-  relaunches should use this 2149-byte create-flow roster boundary rather than
-  the generic 4177-byte Tower-solo `0x00ce` fixture, because the Tower fixture
-  exposes an extra captured Warlock row that is not present in SQLite.
+  The create body begins with `808017fc`: three presence-tagged,
+  128-biased u8 values for race, gender and class (9 bits each). Values are
+  Human/Awoken/Exo 0/1/2, masculine/feminine 0/1, Titan/Hunter/Warlock 0/1/2.
+  The old overlapping bit16/20/22 interpretation was incorrect: it mistook
+  gender for class and decoded a female Awoken Titan as a male Human.
+  At body bit27, fixed schema `8080181a` carries 234 appearance bits. Hardware
+  frame364 copies those bits verbatim into selected-character root2 at bit94.
+  See `notes/character-roster.md` for persistence/projection. Both pre-create
+  and post-create `0x00ce` rosters are synthesized from the authenticated DB
+  account; historical captured-roster workarounds are obsolete.
 - Director destination selection uses a compact protobuf-like `0x2a/0x2b`
   cluster. The launch/session transition also introduces alternate p0/p2
   parent keys such as `40000000019de606`, `4000000007b1957b`, and

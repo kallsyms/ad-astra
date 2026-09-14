@@ -440,3 +440,19 @@ func TestGuardianLoadGoalValue(t *testing.T) {
 		t.Fatalf("rewritten membership goals: %d", changed)
 	}
 }
+
+func TestGuardianFemalePlayerAdmission(t *testing.T) {
+	data, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b140fe000000000000000000000000060000080000000000000010")
+	phase, ok := guardianPlayerAdmission(data)
+	if !ok || phase != "ready" {
+		t.Fatalf("female admission: %q %v", phase, ok)
+	}
+	writeMSBUintBits(data, 132, 1, 1)
+	if phase, ok = guardianPlayerAdmission(data); !ok || phase != "started" {
+		t.Fatalf("female started: %q %v", phase, ok)
+	}
+	writeMSBUintBits(data, 137, 2, 0)
+	if _, ok := guardianPlayerAdmission(data); ok {
+		t.Fatal("invalid metadata accepted")
+	}
+}

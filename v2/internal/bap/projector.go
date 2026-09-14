@@ -3237,7 +3237,7 @@ func projectCharacterResourceFixture(fixture ResourceFixture, character db.Chara
 			} else if replacement, ok := itemKeysByCaptured[child.Key]; ok {
 				child.Key = replacement
 			}
-			replaceAllU64(child.Body, capturedCreateCharacterKey, characterKey)
+			replaceCharacterKeyBits(child.Body, capturedCreateCharacterKey, characterKey)
 			for capturedKey, replacement := range itemKeysByCaptured {
 				replaceAllU64(child.Body, capturedKey, replacement)
 			}

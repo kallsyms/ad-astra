@@ -779,7 +779,7 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	}
 	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
 	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
-	progressionJSON := fmt.Sprintf(`{"created_by":"bap-0x01f5","default_subclass":%q,"first_run_cinematics_played":false}`, defaultSubclass(input.Class))
+	progressionJSON := fmt.Sprintf(`{"created_by":"bap-0x01f5","default_subclass":%q,"guardian_intro":true,"starter_inventory_version":1,"first_run_cinematics_played":false}`, defaultSubclass(input.Class))
 
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO characters (
@@ -813,7 +813,12 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	if err != nil {
 		return "", err
 	}
-	for _, template := range starterLoadoutTemplates {
+	// Keep locally allocated starter IDs outside captured fixture ranges. A
+	// captured item and another new item must never share an alias key.
+	if itemKey < 0x6001000000000000 {
+		itemKey = 0x6001000000000000
+	}
+	for _, template := range starterLoadoutForClass(input.Class) {
 		item := GrantItemInput{
 			OwnerAccountID: accountID,
 			CharacterID:    characterID,
@@ -1423,6 +1428,9 @@ func AppearanceJSONFromRawCreatePayload(class, race, gender string, payload []by
 		"race":        race,
 		"gender":      gender,
 		"payload_hex": hex.EncodeToString(payload),
+	}
+	if appearance, err := appearanceFromCreateBody(payload); err == nil {
+		doc["schema_8080181a_hex"] = hex.EncodeToString(appearance)
 	}
 	encoded, err := json.Marshal(doc)
 	if err != nil {

@@ -143,6 +143,10 @@ func (s *Session) sendGuardianEffect(ctx context.Context, req SelectedAccountReq
 		s.mu.Unlock()
 		responses = append(responses, r)
 	}
+	responses, err = s.rewriteGuardianCharacter(ctx, responses)
+	if err != nil {
+		return err
+	}
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
 		return err
 	}

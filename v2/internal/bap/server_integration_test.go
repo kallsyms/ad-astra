@@ -1127,7 +1127,7 @@ func TestGeneratedCreateCharacterLiveTitanPayloadPersistsTitan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if character.Class != "titan" || character.Race != "human" || character.Gender != "masculine" {
+	if character.Class != "titan" || character.Race != "human" || character.Gender != "feminine" {
 		t.Fatalf("live titan created selected character = %+v", character)
 	}
 	items, err := store.ItemsForCharacter(ctx, character.ID)

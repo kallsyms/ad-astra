@@ -201,7 +201,7 @@ func TestGeneratedRequestParsers(t *testing.T) {
 		t.Fatal(err)
 	}
 	titanCreate, ok := ParseCreateCharacterRequest(titanCreatePayload)
-	if !ok || titanCreate.Class != "titan" || titanCreate.Race != "human" || titanCreate.Gender != "masculine" || len(titanCreate.RawBody) != len(titanCreatePayload)-2 {
+	if !ok || titanCreate.Class != "titan" || titanCreate.Race != "human" || titanCreate.Gender != "feminine" || len(titanCreate.RawBody) != len(titanCreatePayload)-2 {
 		t.Fatalf("titan create-character parser = %+v ok=%v", titanCreate, ok)
 	}
 	selectCharacter, ok := ParseSelectCharacterRequest([]byte{0x01, 0xf8, 0x20, 0x00, 0x00, 0x00, 0x0e, 0xf3, 0x5e, 0xc8, 0x00})

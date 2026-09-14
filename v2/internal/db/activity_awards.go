@@ -157,7 +157,7 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 
 // PendingActivityAwards survives a disconnect between results and Director return.
 func (s *Store) PendingActivityAwards(ctx context.Context, characterID string) ([]ActivityAward, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT a.receipt_json FROM activity_awards a JOIN activity_pending_rewards p USING(instance_id,event_id,character_id) WHERE a.character_id=? ORDER BY a.instance_id,a.event_id`, characterID)
+	rows, err := s.db.QueryContext(ctx, `SELECT a.receipt_json FROM activity_awards a WHERE a.character_id=? AND EXISTS(SELECT 1 FROM activity_pending_rewards p WHERE p.instance_id=a.instance_id AND p.event_id=a.event_id AND p.character_id=a.character_id) ORDER BY a.instance_id,a.event_id`, characterID)
 	if err != nil {
 		return nil, err
 	}

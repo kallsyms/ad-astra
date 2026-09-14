@@ -1,0 +1,144 @@
+package bap
+
+import (
+	"context"
+	"net"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/wire"
+)
+
+func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "auth.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	token, err := store.IssueLogin(ctx, "test-issuer", "42", "Player", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.AuthenticateLogin(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, role := range []string{"main", "activity"} {
+		for _, valid := range []bool{false, true} {
+			t.Run(role+map[bool]string{false: "-forged", true: "-valid"}[valid], func(t *testing.T) {
+				server := &Server{Store: store, Registry: NewRegistry(), Role: role, RequireAuthentication: true}
+				remote, client := net.Pipe()
+				defer client.Close()
+				client.SetDeadline(time.Now().Add(3 * time.Second))
+				done := make(chan struct{})
+				go func() { server.handleConn(ctx, remote); close(done) }()
+				credential := append([]byte(nil), token...)
+				if !valid {
+					credential[0] ^= 1
+				}
+				enc := wire.NewEncoder()
+				enc.Bytes(1, credential)
+				enc.Varint(2, 1)
+				writeClear(t, client, MsgSessionLoginReq, 0, enc.BytesValue())
+				if !valid {
+					if _, err := ReadFrame(client, 1024); err == nil {
+						t.Fatal("forged token accepted")
+					}
+					if len(server.Registry.Sessions()) != 0 {
+						t.Fatal("unauthenticated session registered")
+					}
+				} else {
+					login := readClear(t, client)
+					if login.ID != MsgSessionLoginResp {
+						t.Fatal("missing login response")
+					}
+					plaintext, ok, err := sessionPlaintextFromLoginPayload(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+					if err != nil || !ok {
+						t.Fatal("bad session crypto", err)
+					}
+					if string(plaintext[28:]) != "\x04\x04\x04\x04" {
+						t.Fatal("invalid PKCS7 padding in session reply")
+					}
+					if string(plaintext) == string(sessionPlaintext()) {
+						t.Fatal("fixed session key reused")
+					}
+					sessions := server.Registry.Sessions()
+					if len(sessions) != 1 {
+						t.Fatal("session not registered")
+					}
+					persisted, err := store.ActivitySession(ctx, sessions[0].ID)
+					if err != nil || persisted.AccountID != account {
+						t.Fatal("wrong account binding", err)
+					}
+				}
+				client.Close()
+				select {
+				case <-done:
+				case <-time.After(3 * time.Second):
+					t.Fatal("session did not close")
+				}
+			})
+		}
+	}
+}
+
+func TestAuthenticatedTowerStreamsBehindSameNAT(t *testing.T) {
+	r := NewRegistry()
+	server := &Server{RequireAuthentication: true, Registry: r}
+	alice := &Session{id: "a", role: "main", remote: "192.0.2.1:1", authenticatedAccountID: "alice", server: server}
+	bob := &Session{id: "b", role: "main", remote: "192.0.2.1:2", authenticatedAccountID: "bob", server: server}
+	r.register(alice)
+	r.register(bob)
+	activity := &Session{role: "activity", remote: "192.0.2.1:3", authenticatedAccountID: "bob", server: server}
+	if activity.towerMain() != bob {
+		t.Fatal("activity bound by source IP instead of authenticated account")
+	}
+}
+
+func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "new.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	token, err := store.IssueLogin(ctx, "issuer", "42", "NewPlayer", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.AuthenticateLogin(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := store.WithAccount(ctx, account)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{role: "main", server: &Server{Store: view, RequireAuthentication: true}, outbound: make(chan outboundBatch, 2)}
+	roster, err := s.characterRosterMessage(ctx, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertRosterKeys(t, roster.payload, nil)
+	if err = s.enqueue(ctx, roster); err != nil {
+		t.Fatal(err)
+	}
+	fixture, ok, err := LoadNamedResourceFixture("guardian-bootstrap")
+	if err != nil || !ok {
+		t.Fatal("missing fixture", err)
+	}
+	if err = s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
+		t.Fatal("new account bootstrap failed", err)
+	}
+	<-s.outbound
+	payload := (<-s.outbound).messages[0].payload
+	assertAccountSnapshotRoster(t, payload, nil)
+	accounts, err := view.ListAccounts(ctx)
+	if err != nil || len(accounts) != 1 || accounts[0].ID != account {
+		t.Fatal("new account fell back to seed", err)
+	}
+}

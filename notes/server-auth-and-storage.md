@@ -1,0 +1,143 @@
+# RPCN authentication, private STUN, and PostgreSQL
+
+The v2 server requires authenticated RPCN SignOn by default. Historical replay
+and physical-PS3 research must explicitly pass `-insecure-local-auth`; those
+workflows are not identity verification. This change does not secure the older
+`cmd/d1-server` replay server.
+
+## RPCN identity
+
+Destiny 1.24 sends the NP ticket in SignOn protobuf field 2. RPCN signs the
+complete `0x3000` user section, including its TLV header, with ECDSA/secp224k1
+and SHA224. Its `0x3002` signature section contains `RPCN` and an ASN.1 DER
+signature. This is **not** NIST P224. See the upstream implementation:
+
+- [ticket.rs, reviewed revision 6ada8fe0](https://github.com/RipleyTom/rpcn/blob/6ada8fe0b5cc5f70c8b7d6a120f8304a0b86c256/src/server/client/ticket.rs)
+- [RPCN signing configuration](https://github.com/RipleyTom/rpcn/blob/6ada8fe0b5cc5f70c8b7d6a120f8304a0b86c256/rpcn.cfg)
+- [Official RPCN public key](https://github.com/RipleyTom/rpcn/blob/6ada8fe0b5cc5f70c8b7d6a120f8304a0b86c256/ticket_public.pem)
+
+`v2/internal/rpcnauth` validates the pinned key, signature, full envelope,
+field types/lengths, service ID, user ID, issue time and expiry. RPCN tickets
+last 15 minutes and are backdated one minute. Unsigned tickets, PSN tickets,
+wrong-service tickets and altered/expired tickets are rejected. Self-hosted
+RPCN must use `SignTickets=true`, a private secp224k1 key, and
+`SignTicketsDigest=SHA224`. D1 receives **only the public key**. The key shipped
+by upstream RPCN is appropriate only when trusting that RPCN deployment;
+self-hosted RPCN needs its own public key.
+
+Launch with the usual endpoint/certificate/content flags plus:
+
+```sh
+.d1/bin/d1-v2-server serve \
+  -rpcn-public-key /path/to/trusted-rpcn-public.pem \
+  -rpcn-service-id UP0002-BLUS31181_00 \
+  -seed none
+```
+
+The service default is the value observed from the current US 1.24 client,
+including its digital installation. Configure the exact expected service ID
+for another edition; never accept an arbitrary client-supplied service.
+
+Identity is `(SHA256(public-key DER), signed numeric RPCN user ID)`, not an
+online name or source IP. New identities receive an empty database account;
+normal character creation fills it. To associate an existing preserved account,
+an operator can insert an explicit `rpcn_identities(issuer,user_id,account_id)`
+row while the client is offline. A display-name match never claims an existing
+account. Trust-key rotation similarly needs an explicit identity migration.
+
+A successful HTTPS SignOn issues a random 32-byte opaque session blob. Only
+its SHA256 hash, account ID and expiry are stored in `login_sessions`.
+The session lifetime follows SignOn's four-hour refresh period; the short NP
+ticket is validated at issuance. Client C19 protobuf field 1 echoes this blob.
+Both main and activity BAP listeners validate it before registering a session
+or loading account data, and issue fresh random transport key/nonce material.
+A later server process can verify the same credential through the shared DB.
+Authenticated Tower streams bind by account, allowing distinct users behind
+one NAT. Online-name lookup uses the verified identity.
+
+Secure mode disables `/debug/`, refuses cleartext SignOn, rejects IP account
+bindings/cleartext-HTTPS compatibility mode, and omits credential bodies from
+HTTP/BAP traces. The bdAuth HTTP entry point also verifies its supplied NP
+ticket before responding; its existing synthetic Demonware response remains
+research scaffolding and is not a new production lobby implementation.
+An NP ticket or issued credential remains a bearer credential: possessing a
+valid one permits its use until expiry. These changes do not redesign the
+retail transport's encryption or replace gameplay authorization with anticheat.
+
+## Private STUN
+
+The implementation was retained and is actively used: RFC STUN, Demonware
+NAT/IP discovery and Destiny's four-byte SignOn probes are handled locally.
+V2 defaults now match the split-loopback setup:
+`-stun 127.0.0.2:3478,127.0.0.2:3074`. SignOn's alternate-source probe requires
+the same port on a second reachable IP. Loopback derives `127.0.0.3`; a LAN or
+public deployment must configure `-stun-alternate-ip SECOND_IP` and actually
+assign/route that address to the server. Keep UDP 3658 available to RPCS3.
+
+Install complete RPCS3 hostname redirection with:
+
+```sh
+python3 tools/rpcs3ctl.py network \
+  --d1-server-ip 127.0.0.1 --d1-stun-ip 127.0.0.2
+```
+
+Restart RPCS3 afterward. The preset places the specific Demonware and SignOn
+STUN patterns before the game-domain catchalls, including `ps3stun.signon.*`.
+For remote clients substitute reachable server/STUN IPs. It replaces the swap
+list and cannot be combined with manual swap changes. A physical console
+needs equivalent DNS redirection. Retail traffic-capture instructions that
+leave STUN upstream are a separate workflow, not private-server configuration.
+
+## PostgreSQL and SQLite
+
+`db.Open` accepts SQLite paths and `postgres://` / `postgresql://` URLs. The
+server's `-db` default reads `D1_DATABASE_URL`, falling back to the existing
+local SQLite path when unset. Production can set the environment variable
+without putting its password into a launch command. Use PostgreSQL TLS
+verification appropriate to the deployment, e.g. `sslmode=verify-full`.
+
+The implementation retains handwritten SQL, `database/sql` scanning and
+transactions, with pgx's stdlib driver and sqlx's placeholder rebinder only.
+There is no ORM. PostgreSQL uses 64-bit integer columns to preserve SQLite's
+integer range and unsigned game hashes, identity columns for generated IDs,
+`RETURNING`, and PostgreSQL equivalents of the quest/pending-reward triggers.
+
+Read/modify/write transactions take a PostgreSQL transaction advisory lock,
+coordinating key allocation, quest increments, reward redemption and sequence
+allocation across independent server pools. This is deliberately coarse;
+writes serialize across accounts until narrower locking is implemented.
+Standalone atomic updates and reads remain concurrent. Activity session IDs
+are UUID-based instead of restarting at `main-1` in each process.
+Database sharing does **not** distribute the in-memory Tower/mission registry;
+instance routing remains a separate deployment concern.
+
+An offline migration tool copies durable state between either backend:
+
+```sh
+# Stop all source writers. Destination must be empty; it is never overwritten.
+D1_DATABASE_URL='postgres://user@host/destiny?sslmode=verify-full' \
+  go run ./v2/cmd/d1-db-copy -source .d1/v2/server.sqlite
+```
+
+It creates/upgrades schemas and copies account, character, inventory,
+quest/bounty, mission/reward and RPCN identity records transactionally. Live
+activity connections, login credentials and debug commands are omitted;
+clients log in again. PostgreSQL generated item-plug IDs are advanced past
+copied IDs. Keep the source as the rollback copy.
+
+Verification:
+
+```sh
+go test ./...
+D1_TEST_POSTGRES='postgres://postgres@127.0.0.1:55432/d1test?sslmode=disable' \
+  go test ./v2/internal/db
+```
+
+The second command runs the same persistence tests in isolated PostgreSQL
+schemas, including reopen, concurrent increments, claims, deferred rewards,
+identity isolation, independent connection pools, and SQLite/PostgreSQL copy
+round trips. The test DB user must be allowed to create/drop those schemas.
+The integration run used PostgreSQL 17 and a signed local RPCN, and reached
+the Tower with authenticated main/activity BAP streams and private NAT replies.
+See `captures/rpcs3/20260913-auth-postgres/verification.json` and
+`progress_logs/2026-09-13-auth-postgres-stun.md`.

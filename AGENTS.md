@@ -114,6 +114,7 @@ it running while RPCS3 is active. Use the local SignOn certificate and the
 RUN_DIR=.d1/runlogs/<run-label>
 mkdir -p "$RUN_DIR"
 go run ./v2/cmd/d1-v2-server serve \
+  -insecure-local-auth \
   -db "$RUN_DIR/server.sqlite" \
   -http 127.0.0.1:8080 \
   -https 127.0.0.1:8443 \

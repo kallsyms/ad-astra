@@ -20,7 +20,11 @@ func main() {
 
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfg := app.Config{}
-	fs.StringVar(&cfg.DBPath, "db", ".d1/v2/server.sqlite", "SQLite database path")
+	fs.StringVar(&cfg.RPCNPublicKeyFile, "rpcn-public-key", "", "trusted RPCN secp224k1 PUBLIC KEY PEM (required unless insecure local auth)")
+	fs.StringVar(&cfg.RPCNServiceID, "rpcn-service-id", "UP0002-BLUS31181_00", "expected signed NP ticket service ID")
+	fs.BoolVar(&cfg.InsecureLocalAuth, "insecure-local-auth", false, "UNSAFE: allow unsigned offline research logins and debug API")
+
+	fs.StringVar(&cfg.DBPath, "db", databaseDefault(), "SQLite path or PostgreSQL postgres:// connection URL")
 	fs.StringVar(&cfg.HTTPAddr, "http", "127.0.0.1:8080", "HTTP listen address")
 	fs.StringVar(&cfg.HTTPSAddr, "https", "127.0.0.1:8443", "HTTPS listen address")
 	fs.StringVar(&cfg.CertFile, "cert", "", "TLS certificate file")
@@ -28,7 +32,7 @@ func main() {
 	fs.StringVar(&cfg.BAPMainAddr, "bap-main", "127.0.0.1:10000", "main BAP TCP listen address")
 	fs.StringVar(&cfg.BAPActivityAddr, "bap-activity", "127.0.0.1:30001", "activity BAP TCP listen address; use external to advertise the default endpoint without binding it")
 	fs.StringVar(&cfg.STUNAlternateIP, "stun-alternate-ip", "", "explicit local IP for alternate-source SignOn NAT replies")
-	fs.StringVar(&cfg.STUNAddrs, "stun", "127.0.0.1:3478,127.0.0.1:3074", "comma-separated STUN UDP listen addresses")
+	fs.StringVar(&cfg.STUNAddrs, "stun", "127.0.0.2:3478,127.0.0.2:3074", "comma-separated STUN UDP listen addresses")
 	fs.StringVar(&cfg.WorldUDPAddrs, "world-udp", "", "comma-separated world/activity UDP listen addresses")
 	fs.StringVar(&cfg.TraceDir, "trace-dir", ".d1/v2/traces", "directory for v2 BAP JSONL traces")
 	fs.StringVar(&cfg.Seed, "seed", "tower-solo-gold", "initial DB seed name: tower-solo-gold, d1-showcase, guardian-intro, or none")
@@ -67,4 +71,11 @@ func main() {
 		logger.Error("v2 server failed", "err", err)
 		os.Exit(1)
 	}
+}
+
+func databaseDefault() string {
+	if dsn := os.Getenv("D1_DATABASE_URL"); dsn != "" {
+		return dsn
+	}
+	return ".d1/v2/server.sqlite"
 }

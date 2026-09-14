@@ -1,6 +1,9 @@
 # Shared Tower instances
 
-The opt-in v2 `-shared-tower` path admits local test profiles to one Tower.
+The opt-in v2 `-shared-tower` path admits authenticated profiles to one Tower.
+Signed RPCN sessions bind main/activity streams by verified account, including
+clients behind the same NAT. See `notes/server-auth-and-storage.md`.
+For offline research, `-insecure-local-auth` enables the legacy harness:
 `-local-account-bindings` maps distinct client source IPs to DB accounts; this
 is test routing, not an authentication mechanism. `tools/clone_local_account.py`
 creates a second local profile with distinct parent, character and item keys.

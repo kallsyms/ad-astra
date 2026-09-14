@@ -12,7 +12,7 @@ import (
 func questStore(t *testing.T) (*Store, string, string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "quests.sqlite")
-	s, err := Open(context.Background(), path, "tower-solo-gold")
+	s, err := openBackendStore(t, context.Background(), path, "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestQuestProgressPersistenceAndIdempotentPartialUpdates(t *testing.T) {
 	if err = s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	reopened, err := Open(ctx, path, "tower-solo-gold")
+	reopened, err := openBackendStore(t, ctx, path, "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

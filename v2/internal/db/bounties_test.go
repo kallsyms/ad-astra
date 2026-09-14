@@ -10,7 +10,7 @@ import (
 func TestBountyClaimAtomicOwnedCompleteAndDurable(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "bounties.sqlite")
-	s, err := Open(ctx, path, "tower-solo-gold")
+	s, err := openBackendStore(t, ctx, path, "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestBountyClaimAtomicOwnedCompleteAndDurable(t *testing.T) {
 		t.Fatalf("rewards %+v", ps)
 	}
 	s.Close()
-	s, err = Open(ctx, path, "tower-solo-gold")
+	s, err = openBackendStore(t, ctx, path, "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

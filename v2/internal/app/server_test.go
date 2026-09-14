@@ -1,6 +1,9 @@
 package app
 
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestRosterLevelOverrideValidation(t *testing.T) {
 	if err := validateRosterLevelOverride(40); err != nil {
@@ -45,5 +48,18 @@ func TestRetailContentBaseURLOverride(t *testing.T) {
 	const want = "http://127.0.0.1:9090/custom"
 	if got != want {
 		t.Fatalf("retailContentBaseURL = %q, want %q", got, want)
+	}
+}
+
+func TestAuthenticationConfigurationFailsClosed(t *testing.T) {
+	for _, cfg := range []Config{
+		{},
+		{RPCNPublicKeyFile: "key.pem", InsecureLocalAuth: true},
+		{RPCNPublicKeyFile: "key.pem", LocalAccountBindingsFile: "bindings.json"},
+		{RPCNPublicKeyFile: "key.pem", HTTPSCleartextOK: true},
+	} {
+		if err := Run(context.Background(), cfg); err == nil {
+			t.Fatal("unsafe authentication configuration accepted")
+		}
 	}
 }

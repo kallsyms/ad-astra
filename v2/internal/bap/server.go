@@ -3,6 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/binary"
@@ -20,6 +21,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
 )
@@ -76,13 +79,14 @@ const (
 )
 
 type Server struct {
-	SharedTower          bool
-	TowerSensorProbeFile string
-	Addr                 string
-	Role                 string
-	ActivityEndpoint     string
-	WorldEndpoint        string
-	ServiceLocator       string
+	RequireAuthentication bool
+	SharedTower           bool
+	TowerSensorProbeFile  string
+	Addr                  string
+	Role                  string
+	ActivityEndpoint      string
+	WorldEndpoint         string
+	ServiceLocator        string
 	// VenusActivityPrepResourcesReady is enabled only with the reconstructed
 	// Venus peer-reservation sequence. The resource bodies are rewritten with
 	// the live activity identity and must follow the accepted c63-c71 spine.
@@ -559,25 +563,26 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
-	sharedTower         *towerInstance
-	sharedTowerMain     *Session // immutable binding, protected by Registry.towerMu
-	sharedTowerSelected bool
-	sharedTowerPeer     []byte
-	sharedTowerName     string
-	localOnlineName     string                    // protected by mu; first self lookup in local-account harness
-	publicResources     map[uint32]ResourceParent // public pages 0/2 only, protected by mu
-	id                  string
-	role                string
-	remote              string
-	local               string
-	server              *Server
-	conn                net.Conn
-	outbound            chan outboundBatch
-	outboundMu          sync.RWMutex
-	projectionMu        sync.Mutex
-	questSyncMu         sync.Mutex
-	connIndex           int
-	closed              atomic.Bool
+	authenticatedAccountID string // immutable after credential verification
+	sharedTower            *towerInstance
+	sharedTowerMain        *Session // immutable binding, protected by Registry.towerMu
+	sharedTowerSelected    bool
+	sharedTowerPeer        []byte
+	sharedTowerName        string
+	localOnlineName        string                    // protected by mu; first self lookup in local-account harness
+	publicResources        map[uint32]ResourceParent // public pages 0/2 only, protected by mu
+	id                     string
+	role                   string
+	remote                 string
+	local                  string
+	server                 *Server
+	conn                   net.Conn
+	outbound               chan outboundBatch
+	outboundMu             sync.RWMutex
+	projectionMu           sync.Mutex
+	questSyncMu            sync.Mutex
+	connIndex              int
+	closed                 atomic.Bool
 
 	mu                              sync.Mutex
 	bubbleMu                        sync.Mutex
@@ -1013,6 +1018,31 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 }
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
+	var authenticatedLogin *Frame
+	var authenticatedAccountID string
+	if s.RequireAuthentication {
+		if len(s.LocalAccountBindings) != 0 {
+			_ = conn.Close()
+			return
+		}
+		frame, account, err := s.authenticateConnection(ctx, conn)
+		if err != nil {
+			_ = conn.Close()
+			slog.Warn("BAP authentication rejected")
+			return
+		}
+		view, err := s.Store.WithAccount(ctx, account)
+		if err != nil {
+			_ = conn.Close()
+			return
+		}
+		bound := *s
+		bound.Store = view
+		s = &bound
+		authenticatedLogin = &frame
+		authenticatedAccountID = account
+	}
+
 	if len(s.LocalAccountBindings) != 0 {
 		accountID, ok := s.LocalAccountBindings[connectionHost(conn.RemoteAddr().String())]
 		if !ok || s.Store == nil {
@@ -1034,21 +1064,22 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		registry = NewRegistry()
 		s.Registry = registry
 	}
-	id := fmt.Sprintf("%s-%d", normalizedRole(s.Role), registry.next())
+	id := fmt.Sprintf("%s-%s", normalizedRole(s.Role), uuid.NewString())
 	session := &Session{
-		id:                   id,
-		role:                 normalizedRole(s.Role),
-		remote:               conn.RemoteAddr().String(),
-		local:                conn.LocalAddr().String(),
-		server:               s,
-		conn:                 conn,
-		outbound:             make(chan outboundBatch, 64),
-		connIndex:            -1,
-		nextGeneratedSeq:     defaultGeneratedSequenceStart,
-		nextResourceSequence: defaultResourceSequenceStart,
-		nextAppSequence:      1,
-		generatedTokenCounts: make(map[uint16]int),
-		selectedKindCounts:   make(map[SelectedAccountKind]int),
+		authenticatedAccountID: authenticatedAccountID,
+		id:                     id,
+		role:                   normalizedRole(s.Role),
+		remote:                 conn.RemoteAddr().String(),
+		local:                  conn.LocalAddr().String(),
+		server:                 s,
+		conn:                   conn,
+		outbound:               make(chan outboundBatch, 64),
+		connIndex:              -1,
+		nextGeneratedSeq:       defaultGeneratedSequenceStart,
+		nextResourceSequence:   defaultResourceSequenceStart,
+		nextAppSequence:        1,
+		generatedTokenCounts:   make(map[uint16]int),
+		selectedKindCounts:     make(map[SelectedAccountKind]int),
 	}
 	if s.Tracer != nil {
 		session.connIndex = s.Tracer.RecordConnection(session.remote, session.local)
@@ -1065,6 +1096,9 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 			}
 		}
 		if err == nil {
+			if s.RequireAuthentication {
+				session.localOnlineName = account.DisplayName
+			}
 			token, err := hex.DecodeString(account.ServiceTokenHex)
 			if err == nil {
 				copy(session.serviceToken[:], token)
@@ -1112,6 +1146,11 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		session.writer(ctx)
 	}()
 
+	if authenticatedLogin != nil {
+		if err := session.handleFrame(ctx, *authenticatedLogin); err != nil {
+			return
+		}
+	}
 	for {
 		frame, err := ReadFrame(conn, s.MaxFrameBody)
 		if err != nil {
@@ -1297,8 +1336,8 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 		if msg.frameKind == FrameKindEncrypted {
 			s.reserveAppContextAfter(msg.context)
 		}
-		if msg.msgID == MsgGeneratedResponse && len(msg.payload) >= 4 && binary.BigEndian.Uint16(msg.payload[2:4]) == 0x01f7 && s.server != nil && len(s.server.LocalAccountBindings) != 0 {
-			account, _, err := s.server.Store.SelectedAccount(ctx)
+		if msg.msgID == MsgGeneratedResponse && len(msg.payload) >= 4 && binary.BigEndian.Uint16(msg.payload[2:4]) == 0x01f7 && s.server != nil && (len(s.server.LocalAccountBindings) != 0 || s.server.RequireAuthentication) {
+			account, _, err := s.accountProjectionState(ctx)
 			if err != nil {
 				return err
 			}
@@ -1315,17 +1354,20 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 		if msg.msgID == MsgResourceList && !msg.publicPeerResource {
 			if s.server != nil && s.server.Store != nil {
 				if s.role == "main" {
-					characterID, err := s.selectedCharacterID(ctx)
+					_, character, err := s.accountProjectionState(ctx)
 					if err != nil {
 						return err
 					}
-					msg.payload, err = ProjectPersistedQuestProgress(ctx, s.server.Store, characterID, msg.payload)
-					if err != nil {
-						return fmt.Errorf("project quest progress: %w", err)
-					}
-					msg.payload, err = ProjectPersistedEquipment(ctx, s.server.Store, characterID, msg.payload)
-					if err != nil {
-						return fmt.Errorf("project equipment: %w", err)
+					characterID := character.ID
+					if characterID != "" {
+						msg.payload, err = ProjectPersistedQuestProgress(ctx, s.server.Store, characterID, msg.payload)
+						if err != nil {
+							return fmt.Errorf("project quest progress: %w", err)
+						}
+						msg.payload, err = ProjectPersistedEquipment(ctx, s.server.Store, characterID, msg.payload)
+						if err != nil {
+							return fmt.Errorf("project equipment: %w", err)
+						}
 					}
 				}
 			}
@@ -1422,7 +1464,9 @@ func (s *Session) decryptFrame(body []byte) (Plaintext, error) {
 
 func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 	s.recordClientMessage(plain.ID)
-	s.traceClient(FrameKindClear, plain)
+	if !s.server.RequireAuthentication || plain.ID != MsgSessionLoginReq {
+		s.traceClient(FrameKindClear, plain)
+	}
 	slog.Info("v2 bap clear message",
 		"session_id", s.id,
 		"id", fmt.Sprintf("0x%04x", plain.ID),
@@ -1447,15 +1491,31 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 			payload:   payload,
 		})
 	case MsgSessionLoginReq:
+		plaintext := sessionPlaintext()
+		if s.server.RequireAuthentication {
+			if s.cryptoReady {
+				return fmt.Errorf("duplicate session login")
+			}
+			for i := 28; i < len(plaintext); i++ {
+				plaintext[i] = 4
+			}
+			if _, err := rand.Read(plaintext[:28]); err != nil {
+				return err
+			}
+		}
+		response := loginResponsePayload()
+		if s.server.RequireAuthentication {
+			response = append([]byte{0, 200}, sessionRecordWithPlaintextAndKeys(plaintext, retailBAPTokenKey, retailBAPTokenMACKey)...)
+		}
 		s.mu.Lock()
-		s.crypto = newSessionCrypto()
+		s.crypto = newSessionCryptoFromPlaintext(plaintext)
 		s.cryptoReady = true
 		s.mu.Unlock()
 		return s.enqueue(ctx, outboundMessage{
 			frameKind: FrameKindClear,
 			msgID:     MsgSessionLoginResp,
 			context:   plain.Context,
-			payload:   loginResponsePayload(),
+			payload:   response,
 		})
 	default:
 		return nil
@@ -1670,8 +1730,8 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 		return err
 	}
 	gate := append([]byte(nil), bootstrapResourceGatePayload...)
-	if s.server != nil && len(s.server.LocalAccountBindings) != 0 {
-		account, _, err := s.server.Store.SelectedAccount(ctx)
+	if s.server != nil && (len(s.server.LocalAccountBindings) != 0 || s.server.RequireAuthentication) {
+		account, _, err := s.accountProjectionState(ctx)
 		if err != nil {
 			return err
 		}
@@ -6224,7 +6284,7 @@ func (s *Session) pushConstructedCharacterInventory(ctx context.Context, charact
 func (s *Session) sendContainerClaimForGeneratedRequest(ctx context.Context, plain Plaintext, req VaultTransferRequest) error {
 	parentKeyHex := fmt.Sprintf("%016x", defaultAccountParentKey)
 	if s.server != nil && s.server.Store != nil {
-		if account, _, err := s.server.Store.SelectedAccount(ctx); err == nil && strings.TrimSpace(account.ParentKeyHex) != "" {
+		if account, _, err := s.accountProjectionState(ctx); err == nil && strings.TrimSpace(account.ParentKeyHex) != "" {
 			parentKeyHex = account.ParentKeyHex
 		}
 	}

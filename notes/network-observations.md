@@ -1,5 +1,11 @@
 # Network Observations
 
+For private-server operation, redirect all Destiny STUN names to the local
+STUN listeners using `rpcs3ctl.py network --d1-server-ip IP --d1-stun-ip IP`.
+See `notes/server-auth-and-storage.md`. Historical instructions below about
+letting STUN resolve upstream concern retail capture, not private operation.
+
+
 Use this file for transient findings from RPCS3/Destiny traffic inspection. Keep the root README focused on project scope.
 
 ## DNS and Redirects

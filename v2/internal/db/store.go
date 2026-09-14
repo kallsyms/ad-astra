@@ -10,13 +10,14 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
 )
 
 type Store struct {
-	db        *sql.DB
+	db        *database
 	accountID string // connection-local view; shares the underlying DB
 }
 
@@ -197,17 +198,26 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	if path == "" {
 		return nil, errors.New("db path is required")
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return nil, err
+	driver := "sqlite"
+	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
+		driver = "pgx"
+	} else {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return nil, err
+		}
 	}
-	database, err := sql.Open("sqlite", path)
+	database, err := sql.Open(driver, path)
 	if err != nil {
 		return nil, err
 	}
-	store := &Store{db: database}
+	store := &Store{db: wrapDatabase(database, driver == "pgx")}
 	// SQLite pragmas are connection-local. Keep one configured connection and
 	// serialize write transactions (including idempotent quest increments).
-	database.SetMaxOpenConns(1)
+	if driver == "sqlite" {
+		database.SetMaxOpenConns(1)
+	} else {
+		database.SetMaxOpenConns(16)
+	}
 	if err := store.configure(ctx); err != nil {
 		_ = database.Close()
 		return nil, err
@@ -238,11 +248,14 @@ func (s *Store) Close() error {
 	return s.db.Close()
 }
 
-func (s *Store) DB() *sql.DB {
+func (s *Store) DB() *database {
 	return s.db
 }
 
 func (s *Store) configure(ctx context.Context) error {
+	if s.db.postgres {
+		return s.db.PingContext(ctx)
+	}
 	pragmas := []string{
 		`PRAGMA journal_mode=WAL`,
 		`PRAGMA foreign_keys=ON`,
@@ -257,6 +270,9 @@ func (s *Store) configure(ctx context.Context) error {
 }
 
 func (s *Store) migrate(ctx context.Context) error {
+	if s.db.postgres {
+		return s.migratePostgres(ctx)
+	}
 	for i, stmt := range migrations {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
 			return fmt.Errorf("migration %d: %w", i+1, err)
@@ -299,13 +315,6 @@ func (s *Store) SeedDefault(ctx context.Context) error {
 }
 
 func (s *Store) seedDefault(ctx context.Context, intro bool) error {
-	var count int
-	if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM accounts`).Scan(&count); err != nil {
-		return err
-	}
-	if count > 0 {
-		return nil
-	}
 
 	characterID, level, light := "titan-light8", 2, 8
 	progression := `{"first_run_cinematics_played":true}`
@@ -319,6 +328,14 @@ func (s *Store) seedDefault(ctx context.Context, intro bool) error {
 		return err
 	}
 	defer tx.Rollback()
+
+	var count int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM accounts`).Scan(&count); err != nil {
+		return err
+	}
+	if count > 0 {
+		return nil
+	}
 
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
@@ -480,6 +497,9 @@ func (s *Store) SeedShowcase(ctx context.Context) error {
 }
 
 func (s *Store) EnsureDefaultAccount(ctx context.Context) (Account, error) {
+	if s.accountID != "" {
+		return s.Account(ctx, s.accountID)
+	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	_, err := s.db.ExecContext(ctx, `
 INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
@@ -580,7 +600,7 @@ ORDER BY owner_account_id, character_id, bucket, id`, s.accountID, s.accountID)
 func (s *Store) SelectedAccount(ctx context.Context) (Account, Character, error) {
 	var account Account
 	err := s.db.QueryRowContext(ctx, `
-SELECT id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at
+SELECT id, display_name, parent_key_hex, coalesce(selected_character_id,''), service_token_hex, created_at, updated_at
 FROM accounts
 WHERE (? = '' OR id = ?)
 ORDER BY id
@@ -614,13 +634,18 @@ func (s *Store) UpdateCharacterProgression(ctx context.Context, characterID stri
 	if characterID == "" {
 		return Character{}, errors.New("character id is required")
 	}
-	character, err := s.Character(ctx, characterID)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return Character{}, err
 	}
+	defer tx.Rollback()
+	var progression string
+	if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=? AND (?='' OR account_id=?)`, characterID, s.accountID, s.accountID).Scan(&progression); err != nil {
+		return Character{}, err
+	}
 	current := map[string]any{}
-	if character.ProgressionJSON != "" {
-		if err := json.Unmarshal([]byte(character.ProgressionJSON), &current); err != nil {
+	if progression != "" {
+		if err := json.Unmarshal([]byte(progression), &current); err != nil {
 			return Character{}, fmt.Errorf("progression_json for %s: %w", characterID, err)
 		}
 	}
@@ -639,9 +664,12 @@ func (s *Store) UpdateCharacterProgression(ctx context.Context, characterID stri
 		return Character{}, err
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	if _, err := s.db.ExecContext(ctx, `
+	if _, err := tx.ExecContext(ctx, `
 UPDATE characters SET progression_json = ?, updated_at = ? WHERE id = ?`,
 		string(encoded), now, characterID); err != nil {
+		return Character{}, err
+	}
+	if err := tx.Commit(); err != nil {
 		return Character{}, err
 	}
 	return s.Character(ctx, characterID)
@@ -652,8 +680,8 @@ func (s *Store) ItemsForCharacter(ctx context.Context, characterID string) ([]It
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
        raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
 FROM items
-WHERE character_id = ? OR container IN ('vault', 'postmaster')
-ORDER BY container, bucket, id`, characterID)
+WHERE (character_id = ? OR container IN ('vault', 'postmaster')) AND owner_account_id=(SELECT account_id FROM characters WHERE id=?) AND (?='' OR owner_account_id=?)
+ORDER BY container, bucket, id`, characterID, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -815,7 +843,7 @@ UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
 	return CreatedCharacter{Character: character, Items: items}, nil
 }
 
-func ensureDefaultAccountTx(ctx context.Context, tx *sql.Tx, now string) error {
+func ensureDefaultAccountTx(ctx context.Context, tx *transaction, now string) error {
 	_, err := tx.ExecContext(ctx, `
 INSERT INTO accounts (id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -853,7 +881,7 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 	return fmt.Sprintf("%016x", key), nil
 }
 
-func grantItemTx(ctx context.Context, tx *sql.Tx, item GrantItemInput, now string) error {
+func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
 	var retired int
 	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM bounty_claims WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&retired); err != nil {
 		return err
@@ -920,7 +948,7 @@ VALUES (?, ?, ?, ?, ?, ?)`,
 	return nil
 }
 
-func upsertSelectedItemReferenceTx(ctx context.Context, tx *sql.Tx, ref SelectedItemReferenceInput, now string) error {
+func upsertSelectedItemReferenceTx(ctx context.Context, tx *transaction, ref SelectedItemReferenceInput, now string) error {
 	if ref.CharacterID == "" {
 		return errors.New("selected reference character id is required")
 	}
@@ -955,7 +983,7 @@ func (s *Store) ItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (Ite
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
        raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
 FROM items
-WHERE runtime_key_hex = ?`, runtimeKeyHex).Scan(
+WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.accountID, s.accountID).Scan(
 		&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.RuntimeKeyHex,
 		&item.PublicHash, &item.RawBAPKind, &item.Name, &item.Bucket, &item.Container,
 		&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt,
@@ -1019,6 +1047,11 @@ func (s *Store) EquipItem(ctx context.Context, characterID string, runtimeKeyHex
 		return err
 	}
 	defer tx.Rollback()
+	var owner string
+	if err := tx.QueryRowContext(ctx, `SELECT c.account_id FROM characters c JOIN items i ON i.owner_account_id=c.account_id WHERE c.id=? AND i.runtime_key_hex=? AND (?='' OR c.account_id=?)`, characterID, runtimeKeyHex, s.accountID, s.accountID).Scan(&owner); err != nil {
+		return err
+	}
+
 	if _, err := tx.ExecContext(ctx, `
 UPDATE items SET container = 'backpack', updated_at = ?
 WHERE character_id = ? AND bucket = ? AND container = 'equipped'`,
@@ -1046,13 +1079,13 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	_, err := s.db.ExecContext(ctx, `
-UPDATE items SET container = ?, updated_at = ? WHERE runtime_key_hex = ?`,
-		container, now, runtimeKeyHex)
+UPDATE items SET container = ?, updated_at = ? WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`,
+		container, now, runtimeKeyHex, s.accountID, s.accountID)
 	return err
 }
 
 func (s *Store) DeleteItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (bool, error) {
-	res, err := s.db.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex = ?`, runtimeKeyHex)
+	res, err := s.db.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.accountID, s.accountID)
 	if err != nil {
 		return false, err
 	}
@@ -1170,8 +1203,8 @@ func (s *Store) NextResourceSequence(ctx context.Context, sessionID string, pare
 	}
 	defer tx.Rollback()
 	if _, err := tx.ExecContext(ctx, `
-INSERT OR IGNORE INTO resource_sequences (session_id, parent_type, parent_key_hex, next_sequence)
-VALUES (?, ?, ?, ?)`, sessionID, parentType, parentKeyHex, seed); err != nil {
+INSERT INTO resource_sequences (session_id, parent_type, parent_key_hex, next_sequence)
+VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`, sessionID, parentType, parentKeyHex, seed); err != nil {
 		return 0, err
 	}
 	var current uint32
@@ -1196,14 +1229,15 @@ WHERE session_id = ? AND parent_type = ? AND parent_key_hex = ?`,
 
 func (s *Store) InsertDebugEvent(ctx context.Context, eventType, sessionID, payload string) (int64, error) {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	res, err := s.db.ExecContext(ctx, `
+	var id int64
+	err := s.db.QueryRowContext(ctx, `
 INSERT INTO debug_events (type, status, session_id, payload_json, created_at)
-VALUES (?, 'queued', ?, ?, ?)`,
-		eventType, sessionID, payload, now)
+VALUES (?, 'queued', ?, ?, ?) RETURNING id`,
+		eventType, sessionID, payload, now).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
-	return res.LastInsertId()
+	return id, nil
 }
 
 func (s *Store) MarkDebugEvent(ctx context.Context, id int64, status, result string) error {
@@ -1236,7 +1270,7 @@ func nullableIntPtr(value sql.NullInt64) *int {
 	return &out
 }
 
-func nextCharacterRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {
+func nextCharacterRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) {
 	const (
 		base uint64 = 0x200000000ef38648
 		step uint64 = 0x100
@@ -1263,7 +1297,7 @@ func nextCharacterRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) 
 	return next, rows.Err()
 }
 
-func nextItemRuntimeKeyTx(ctx context.Context, tx *sql.Tx) (uint64, error) {
+func nextItemRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) {
 	const base uint64 = 0x60000019d457b198
 	next := base
 	rows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM items UNION SELECT runtime_key_hex FROM bounty_claims`)

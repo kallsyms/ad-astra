@@ -13,10 +13,10 @@ import (
 // Shared membership and sensor messages must never pass through this function:
 // their keys identify multiple live players rather than the fixture's self.
 func (s *Session) projectLocalAccountResourceKeys(ctx context.Context, payload []byte) ([]byte, error) {
-	if s.server == nil || len(s.server.LocalAccountBindings) == 0 {
+	if s.server == nil || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
 		return payload, nil
 	}
-	a, c, err := s.server.Store.SelectedAccount(ctx)
+	a, c, err := s.accountProjectionState(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -24,20 +24,26 @@ func (s *Session) projectLocalAccountResourceKeys(ctx context.Context, payload [
 	if err != nil {
 		return nil, err
 	}
-	ck, err := strconv.ParseUint(c.RuntimeKeyHex, 16, 64)
-	if err != nil {
-		return nil, err
+	pairs := [][2]uint64{{defaultAccountParentKey, ak}}
+	if c.ID != "" {
+		ck, err := strconv.ParseUint(c.RuntimeKeyHex, 16, 64)
+		if err != nil {
+			return nil, err
+		}
+		pairs = append(pairs, [2]uint64{selectedCharacterResourceKey, ck})
 	}
 	list, err := ParseResourceListPayload(payload)
 	if err != nil {
 		return nil, err
 	}
-	pairs := [][2]uint64{{defaultAccountParentKey, ak}, {selectedCharacterResourceKey, ck}}
+
 	var profile struct {
 		Aliases map[string]string `json:"fixture_runtime_key_aliases"`
 	}
-	if err := json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
-		return nil, err
+	if c.ProgressionJSON != "" {
+		if err := json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
+			return nil, err
+		}
 	}
 	var sources []string
 	for source := range profile.Aliases {

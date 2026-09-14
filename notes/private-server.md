@@ -2,6 +2,11 @@
 
 The Go server module is `github.com/kallsyms/d1-server`.
 
+V2 now requires signed RPCN authentication unless `-insecure-local-auth` is
+explicitly selected for research. PostgreSQL and SQLite share the handwritten
+SQL persistence layer; private STUN has a complete RPCS3 routing preset. See
+`notes/server-auth-and-storage.md` for launch flags, migration, and verification.
+
 Quest objective progress now has generic transactional persistence and login/
 launch reprojection, using 744 investment quest/bounty definitions. See
 `notes/quest-progress-persistence.md` for the API, replay protection, scope and

@@ -29,11 +29,15 @@ import (
 	"github.com/kallsyms/d1-server/v2/internal/debugapi"
 	d1http "github.com/kallsyms/d1-server/v2/internal/http"
 	"github.com/kallsyms/d1-server/v2/internal/manifest"
+	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"github.com/kallsyms/d1-server/v2/internal/signon"
 	"github.com/kallsyms/d1-server/v2/internal/stun"
 )
 
 type Config struct {
+	RPCNPublicKeyFile                 string
+	RPCNServiceID                     string
+	InsecureLocalAuth                 bool
 	STUNAlternateIP                   string
 	SharedTower                       bool
 	LocalAccountBindingsFile          string
@@ -72,6 +76,16 @@ type Config struct {
 }
 
 func Run(ctx context.Context, cfg Config) error {
+	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
+		return fmt.Errorf("stun-alternate-ip must be an IPv4 address")
+	}
+	if !cfg.InsecureLocalAuth && cfg.RPCNPublicKeyFile == "" {
+		return fmt.Errorf("RPCN authentication requires -rpcn-public-key (use -insecure-local-auth only for offline research)")
+	}
+	if cfg.RPCNPublicKeyFile != "" && (cfg.InsecureLocalAuth || cfg.LocalAccountBindingsFile != "" || cfg.HTTPSCleartextOK) {
+		return fmt.Errorf("RPCN authentication cannot be combined with insecure login, IP account bindings, or cleartext HTTPS")
+	}
+
 	if cfg.DBPath == "" {
 		cfg.DBPath = ".d1/v2/server.sqlite"
 	}
@@ -93,7 +107,7 @@ func Run(ctx context.Context, cfg Config) error {
 		cfg.BAPActivityAddr = ""
 	}
 	if cfg.STUNAddrs == "" {
-		cfg.STUNAddrs = "127.0.0.1:3478,127.0.0.1:3074"
+		cfg.STUNAddrs = "127.0.0.2:3478,127.0.0.2:3074"
 	}
 	if cfg.Seed == "" {
 		cfg.Seed = "tower-solo-gold"
@@ -196,13 +210,17 @@ func Run(ctx context.Context, cfg Config) error {
 	defer tracer.Close()
 
 	registry := bap.NewRegistry()
-	gameHandler, err := newGameHTTPHandler(cfg)
+	gameHandler, err := newGameHTTPHandler(cfg, store)
 	if err != nil {
 		return err
 	}
 	debugHandler := &debugapi.Server{Store: store, Dispatcher: registry}
 	mux := http.NewServeMux()
-	mux.Handle("/debug/", debugHandler)
+	if cfg.InsecureLocalAuth {
+		mux.Handle("/debug/", debugHandler)
+	} else {
+		mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	}
 	mux.Handle("/", gameHandler)
 
 	var wg sync.WaitGroup
@@ -311,6 +329,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPMainAddr,
 				Role:                              "main",
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
@@ -347,6 +366,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPActivityAddr,
 				Role:                              "activity",
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
@@ -405,7 +425,7 @@ func validateRosterLevelOverride(level uint64) error {
 	return nil
 }
 
-func newGameHTTPHandler(cfg Config) (*d1http.Server, error) {
+func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error) {
 	sessionBlob, err := signon.SessionBlobFromHexOrDefault("")
 	if err != nil {
 		return nil, err
@@ -415,7 +435,24 @@ func newGameHTTPHandler(cfg Config) (*d1http.Server, error) {
 		return nil, err
 	}
 	contentBaseURL := retailContentBaseURL(cfg)
+	var verifier *rpcnauth.Verifier
+	var issue func(context.Context, string, string, string, time.Time) ([]byte, error)
+	if cfg.RPCNPublicKeyFile != "" {
+		key, err := os.ReadFile(cfg.RPCNPublicKeyFile)
+		if err != nil {
+			return nil, err
+		}
+		verifier, err = rpcnauth.New(key, cfg.RPCNServiceID)
+		if err != nil {
+			return nil, err
+		}
+		if len(stores) == 0 {
+			return nil, fmt.Errorf("RPCN authentication requires database")
+		}
+		issue = stores[0].IssueLogin
+	}
 	return d1http.New(d1http.Config{
+		RPCN: verifier, IssueLogin: issue,
 		LogBodies: true,
 		SignOn: signon.Options{
 			SiloID:               1,

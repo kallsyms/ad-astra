@@ -1,0 +1,69 @@
+package db
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"time"
+)
+
+// IssueLogin binds a verified issuer/user pair, never an online-name or remote
+// address, to an account. Only a hash of the random bearer is persisted.
+func (s *Store) IssueLogin(ctx context.Context, issuer, user, name string, expires time.Time) ([]byte, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var account string
+	err = tx.QueryRowContext(ctx, `SELECT account_id FROM rpcn_identities WHERE issuer=? AND user_id=?`, issuer, user).Scan(&account)
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	if errors.Is(err, sql.ErrNoRows) {
+		id := sha256.Sum256([]byte(issuer + ":" + user))
+		account = "rpcn-" + hex.EncodeToString(id[:16])
+		var keys [16]byte
+		if _, err = rand.Read(keys[:]); err != nil {
+			return nil, err
+		}
+		keys[0] = (keys[0] & 15) | 0x40
+		_, err = tx.ExecContext(ctx, `INSERT INTO accounts(id,display_name,parent_key_hex,service_token_hex,created_at,updated_at) VALUES(?,?,?,?,?,?)`, account, name, hex.EncodeToString(keys[:8]), hex.EncodeToString(keys[8:]), now, now)
+		if err != nil {
+			return nil, err
+		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO rpcn_identities(issuer,user_id,account_id) VALUES(?,?,?)`, issuer, user, account)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE accounts SET display_name=?,updated_at=? WHERE id=?`, name, now, account); err != nil {
+		return nil, err
+	}
+	token := make([]byte, 32)
+	if _, err = rand.Read(token); err != nil {
+		return nil, err
+	}
+	hash := sha256.Sum256(token)
+	if _, err = tx.ExecContext(ctx, `DELETE FROM login_sessions WHERE expires_ms<=?`, time.Now().UnixMilli()); err != nil {
+		return nil, err
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO login_sessions(token_hash,account_id,expires_ms) VALUES(?,?,?)`, hex.EncodeToString(hash[:]), account, expires.UnixMilli()); err != nil {
+		return nil, err
+	}
+	return token, tx.Commit()
+}
+func (s *Store) AuthenticateLogin(ctx context.Context, token []byte) (string, error) {
+	if len(token) != 32 {
+		return "", errors.New("invalid login credential")
+	}
+	hash := sha256.Sum256(token)
+	var account string
+	err := s.db.QueryRowContext(ctx, `SELECT account_id FROM login_sessions WHERE token_hash=? AND expires_ms>?`, hex.EncodeToString(hash[:]), time.Now().UnixMilli()).Scan(&account)
+	if err != nil {
+		return "", fmt.Errorf("login credential rejected: %w", err)
+	}
+	return account, nil
+}

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 func (s *Store) LoadGameState(ctx context.Context, id string) ([]byte, error) {
@@ -25,7 +26,7 @@ func (s *Store) CommitGameState(ctx context.Context, id string, revision uint64,
 	if revision == 0 {
 		result, err = tx.ExecContext(ctx, "INSERT INTO game_instances(id,revision,state_json) VALUES(?,1,?) ON CONFLICT(id) DO NOTHING", id, string(state))
 	} else {
-		result, err = tx.ExecContext(ctx, "UPDATE game_instances SET revision = ?, state_json = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND revision = ?", revision+1, string(state), id, revision)
+		result, err = tx.ExecContext(ctx, "UPDATE game_instances SET revision = ?, state_json = ?, updated_at = ? WHERE id = ? AND revision = ?", revision+1, string(state), time.Now().UTC().Format(time.RFC3339Nano), id, revision)
 	}
 	if err != nil {
 		return err

@@ -188,4 +188,11 @@ var migrations = []string{
     BEFORE DELETE ON items
     WHEN EXISTS(SELECT 1 FROM activity_pending_rewards WHERE runtime_key_hex=OLD.runtime_key_hex)
     BEGIN SELECT RAISE(ABORT, 'activity reward is pending results return'); END`,
+	`CREATE TABLE IF NOT EXISTS rpcn_identities (
+ issuer TEXT NOT NULL, user_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id),
+ PRIMARY KEY(issuer,user_id), UNIQUE(issuer,account_id))`,
+	`CREATE TABLE IF NOT EXISTS login_sessions (
+ token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ expires_ms INTEGER NOT NULL)`,
+	`CREATE INDEX IF NOT EXISTS login_sessions_expiry ON login_sessions(expires_ms)`,
 }

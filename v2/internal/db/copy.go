@@ -1,0 +1,77 @@
+package db
+
+import (
+	"context"
+	"fmt"
+	"strings"
+)
+
+// Durable state in foreign-key order. Live connections, login credentials and
+// queued debug commands deliberately do not survive an offline database move.
+var durableTables = []string{"accounts", "characters", "containers", "items", "item_plugs", "selected_item_references", "character_equipment", "game_instances", "game_events", "quest_progress", "quest_progress_events", "reward_progressions", "bounty_claims", "reward_progression_layouts", "activity_awards", "activity_pending_rewards", "rpcn_identities"}
+
+// CopyTo copies an offline source into an empty destination transactionally.
+// Callers must stop source writers for the duration of the copy.
+func (s *Store) CopyTo(ctx context.Context, destination *Store) (map[string]int, error) {
+	tx, err := destination.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	for _, table := range durableTables {
+		var count int
+		if err = tx.QueryRowContext(ctx, "SELECT count(*) FROM "+table).Scan(&count); err != nil {
+			return nil, err
+		}
+		if count != 0 {
+			return nil, fmt.Errorf("destination table %s is not empty", table)
+		}
+	}
+	counts := map[string]int{}
+	for _, table := range durableTables {
+		rows, err := s.db.QueryContext(ctx, "SELECT * FROM "+table)
+		if err != nil {
+			return nil, err
+		}
+		columns, err := rows.Columns()
+		if err != nil {
+			rows.Close()
+			return nil, err
+		}
+		// Column names come only from our own schema, never from a CLI query.
+		quoted := make([]string, len(columns))
+		marks := make([]string, len(columns))
+		for i, column := range columns {
+			quoted[i] = `"` + strings.ReplaceAll(column, `"`, `""`) + `"`
+			marks[i] = "?"
+		}
+		insert := "INSERT INTO " + table + " (" + strings.Join(quoted, ",") + ") VALUES (" + strings.Join(marks, ",") + ")"
+		for rows.Next() {
+			values := make([]any, len(columns))
+			pointers := make([]any, len(columns))
+			for i := range values {
+				pointers[i] = &values[i]
+			}
+			if err = rows.Scan(pointers...); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			if _, err = tx.ExecContext(ctx, insert, values...); err != nil {
+				rows.Close()
+				return nil, fmt.Errorf("copy %s: %w", table, err)
+			}
+			counts[table]++
+		}
+		err = rows.Err()
+		rows.Close()
+		if err != nil {
+			return nil, err
+		}
+	}
+	if destination.db.postgres {
+		if _, err = tx.ExecContext(ctx, `SELECT setval(pg_get_serial_sequence('item_plugs','id'),coalesce((SELECT max(id)+1 FROM item_plugs),1),false)`); err != nil {
+			return nil, err
+		}
+	}
+	return counts, tx.Commit()
+}

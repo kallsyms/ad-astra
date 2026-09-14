@@ -1250,6 +1250,18 @@ def cmd_enable_ipc(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def d1_network_swaps(server_ip: str, stun_ip: str) -> list[dict[str, str]]:
+    """Specific NAT routes precede game-domain catchalls; no upstream fallback."""
+    server_ip, stun_ip = validate_ipv4(server_ip), validate_ipv4(stun_ip)
+    nat = ["dev-stun.demonware.net", "destiny-stun.*.demonware.net",
+           "stun*.signon.deadorbit.net", "stun*.signon.gravityshavings.net",
+           "ps3stun.signon.deadorbit.net", "ps3stun.signon.gravityshavings.net"]
+    game = ["*.deadorbit.net", "*.gravityshavings.net", "*.demonware.net",
+            "*.bungie.net", "*.d.net"]
+    return [normalize_swap_entry(f"{pattern}={ip}")
+            for patterns, ip in ((nat, stun_ip), (game, server_ip)) for pattern in patterns]
+
 def cmd_network(args: argparse.Namespace) -> int:
     current = read_net_config()
     updates: dict[str, str] = {}
@@ -1280,6 +1292,13 @@ def cmd_network(args: argparse.Namespace) -> int:
             entry = normalize_swap_entry(raw_entry)
             by_pattern[entry["pattern"].lower()] = entry
         updates["IP swap list"] = format_swap_list(list(by_pattern.values()))
+
+    if args.d1_server_ip is not None or args.d1_stun_ip is not None:
+        if args.swap_list is not None or args.add_swap or args.clear_swaps:
+            raise ValueError("D1 network preset cannot be combined with manual swap changes")
+        swaps = d1_network_swaps(args.d1_server_ip or "127.0.0.1",
+                                 args.d1_stun_ip or "127.0.0.2")
+        updates["IP swap list"] = format_swap_list(swaps)
 
     if updates:
         if find_rpcs3_pids():
@@ -2546,6 +2565,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["true", "false"],
         help="Set RPCS3's deterministic PSID-derived ethernet address.",
     )
+    network.add_argument("--d1-server-ip", help="Install complete private-server DNS redirection preset.")
+    network.add_argument("--d1-stun-ip", help="Private STUN IPv4 for the D1 preset (default 127.0.0.2).")
     network.add_argument("--swap-list", help="Replace IP swap list, formatted as 'host=ip&&*.domain=ip'.")
     network.add_argument("--add-swap", action="append", help="Add or replace one host pattern mapping, formatted as 'host=ip'.")
     network.add_argument("--clear-swaps", action="store_true", help="Clear existing IP/Host switches before applying additions.")

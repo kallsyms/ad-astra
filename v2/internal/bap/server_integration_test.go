@@ -3,6 +3,7 @@ package bap
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -454,7 +455,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		}
 	}
 
-	session, err := store.ActivitySession(ctx, "main-1")
+	session, err := store.ActivitySession(ctx, server.Registry.Sessions()[0].ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1246,7 +1247,11 @@ func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
 	var session db.ActivitySession
 	deadline := time.Now().Add(time.Second)
 	for time.Now().Before(deadline) {
-		session, err = store.ActivitySession(ctx, "main-1")
+		if sessions := server.Registry.Sessions(); len(sessions) > 0 {
+			session, err = store.ActivitySession(ctx, sessions[0].ID)
+		} else {
+			err = sql.ErrNoRows
+		}
 		if err == nil {
 			break
 		}
@@ -1258,7 +1263,7 @@ func TestNoSeedBAPSessionPersistsActivitySessionWithoutCharacter(t *testing.T) {
 	if session.AccountID != "local-account" || session.CharacterID != "" {
 		t.Fatalf("activity session = %+v", session)
 	}
-	if _, err := store.NextResourceSequence(ctx, "main-1", 4, "4000000007bad13f", 0x37); err != nil {
+	if _, err := store.NextResourceSequence(ctx, session.ID, 4, "4000000007bad13f", 0x37); err != nil {
 		t.Fatalf("resource sequence after no-seed session: %v", err)
 	}
 

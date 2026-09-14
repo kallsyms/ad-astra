@@ -46,7 +46,7 @@ func TestOpenSeedsDomainState(t *testing.T) {
 func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "server.sqlite")
-	store, err := Open(ctx, path, "d1-showcase")
+	store, err := openBackendStore(t, ctx, path, "d1-showcase")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 	}
 
 	// Reopening a showcase database reapplies the named seed idempotently.
-	store, err = Open(ctx, path, "d1-showcase")
+	store, err = openBackendStore(t, ctx, path, "d1-showcase")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 
 func TestCreateCharacterBootstrapsAccountFromEmptyStore(t *testing.T) {
 	ctx := context.Background()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
+	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "server.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -456,7 +456,7 @@ func TestUpdateCharacterProgressionMergesPatch(t *testing.T) {
 
 func openTestStore(t *testing.T, ctx context.Context) *Store {
 	t.Helper()
-	store, err := Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
 		t.Fatal(err)
 	}

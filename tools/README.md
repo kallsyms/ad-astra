@@ -4438,3 +4438,23 @@ For a departure/rejoin trial, pass `--join-existing` with one `--container` and
 a fresh output directory. It boots/drives only that guest; the surviving world
 host and the server stay running. If that guest is already in orbit, omit
 `--boot-path` and pass `--from-screen orbit`.
+
+
+## Authenticated server setup and database migration
+
+V2 now requires `-rpcn-public-key PATH` and a signed RPCN ticket. Existing
+research/debug examples require explicit `-insecure-local-auth`; IP account
+bindings are accepted only in that research mode. See
+`notes/server-auth-and-storage.md` for the complete configuration and limits.
+
+`python3 tools/rpcs3ctl.py network --d1-server-ip IP --d1-stun-ip IP` installs
+all game and STUN redirects, with specific NAT routes before domain catchalls.
+It replaces the swap list; restart the emulator afterward. Configure a second
+reachable server IP with `-stun-alternate-ip` for non-loopback SignOn NAT tests.
+
+`go run ./v2/cmd/d1-db-copy -source SQLITE_PATH -destination POSTGRES_URL`
+copies an offline database into an empty destination, preserving durable
+character/inventory/quest/reward state and omitting live sessions/credentials.
+Either argument supports either backend. `D1_DATABASE_URL` supplies the default
+destination, and also the v2 server's database default. Stop source writers
+first; a populated destination is rejected. No ORM is used.

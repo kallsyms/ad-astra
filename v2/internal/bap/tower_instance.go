@@ -37,16 +37,19 @@ func connectionHost(address string) string {
 	return host
 }
 
-// Until SignOn issues individual authenticated account tickets, the local
-// harness gives each emulator its own network address. Refuse ambiguous
-// admission rather than binding an activity stream to an arbitrary main.
+// Bind authenticated streams by account, including clients behind the same NAT.
+// Offline harnesses retain their explicit address-based binding.
 func (s *Session) towerMain() *Session {
 	if s.role == "main" {
 		return s
 	}
 	var result *Session
 	for _, main := range s.server.Registry.sessionsForRole("main") {
-		if connectionHost(main.remote) != connectionHost(s.remote) {
+		if s.server.RequireAuthentication {
+			if s.authenticatedAccountID == "" || main.authenticatedAccountID != s.authenticatedAccountID {
+				continue
+			}
+		} else if connectionHost(main.remote) != connectionHost(s.remote) {
 			continue
 		}
 		if result != nil {
@@ -74,6 +77,9 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 	if req.Subtype == DirectorActivitySubtypePeerSetup && len(req.PeerRecord) == 60 {
 		s.sharedTowerPeer = append([]byte(nil), req.PeerRecord...)
 		s.sharedTowerName = req.PeerName
+		if s.server.RequireAuthentication {
+			s.sharedTowerName = s.localOnlineName
+		}
 	}
 	if req.Subtype != DirectorActivitySubtypePeerReservation {
 		return nil

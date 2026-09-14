@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"testing"
+	"time"
 )
 
 func TestAccountViewsSelectIndependently(t *testing.T) {
@@ -59,5 +60,64 @@ func TestAccountViewsSelectIndependently(t *testing.T) {
 	}
 	if _, err := s.WithAccount(ctx, "missing"); err == nil {
 		t.Fatal("missing account accepted")
+	}
+}
+
+func TestBoundInventoryCannotMutateAnotherAccount(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t, ctx)
+	defer s.Close()
+	token, err := s.IssueLogin(ctx, "issuer", "second", "Second", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := s.AuthenticateLogin(ctx, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := s.WithAccount(ctx, account)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := view.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, original, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := s.ItemsForCharacter(ctx, original.ID)
+	if err != nil || len(items) == 0 {
+		t.Fatal(err)
+	}
+	item := items[0]
+	if _, err := view.ItemByRuntimeKey(ctx, item.RuntimeKeyHex); err == nil {
+		t.Fatal("read another account item")
+	}
+	if err = view.EquipItem(ctx, created.Character.ID, item.RuntimeKeyHex, item.Bucket); err == nil {
+		t.Fatal("stole another account's item")
+	}
+	if removed, err := view.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err != nil || removed {
+		t.Fatal("deleted another account's item", err)
+	}
+	if err = view.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil || after.Container != item.Container {
+		t.Fatal("moved another account's item", err)
+	}
+	if err = s.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err != nil {
+		t.Fatal(err)
+	}
+	visible, err := view.ItemsForCharacter(ctx, created.Character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, i := range visible {
+		if i.OwnerAccountID != account {
+			t.Fatal("vault leaked another account")
+		}
 	}
 }

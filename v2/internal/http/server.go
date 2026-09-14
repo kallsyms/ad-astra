@@ -2,10 +2,12 @@ package http
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	nethttp "net/http"
@@ -16,6 +18,7 @@ import (
 
 	"github.com/kallsyms/d1-server/v2/internal/demonware"
 	"github.com/kallsyms/d1-server/v2/internal/manifest"
+	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"github.com/kallsyms/d1-server/v2/internal/signon"
 	"github.com/kallsyms/d1-server/v2/internal/wire"
 )
@@ -23,6 +26,8 @@ import (
 const maxLoggedBody = 4096
 
 type Config struct {
+	RPCN            *rpcnauth.Verifier
+	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
 	LogBodies       bool
 	SignOn          signon.Options
 	ContentManifest manifest.Options
@@ -47,6 +52,10 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 		nethttp.Error(w, "failed to read request body", nethttp.StatusBadRequest)
 		return
 	}
+	if truncated {
+		nethttp.Error(w, "request too large", nethttp.StatusRequestEntityTooLarge)
+		return
+	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 
 	host := normalizeHost(r.Host)
@@ -67,7 +76,7 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 	if truncated {
 		attrs = append(attrs, "body_truncated", true)
 	}
-	if s.cfg.LogBodies && len(body) > 0 {
+	if s.cfg.LogBodies && s.cfg.RPCN == nil && len(body) > 0 {
 		attrs = append(attrs, "body_hex", hex.EncodeToString(body))
 	}
 	slog.Info("request", attrs...)
@@ -94,14 +103,52 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 }
 
 func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
-	if fields, err := wire.Parse(body); err == nil {
+	if fields, err := wire.Parse(body); err == nil && s.cfg.RPCN == nil {
 		slog.Info("decoded signon request", "fields", wire.Summary(fields))
-	} else if len(body) != 0 {
+	} else if len(body) != 0 && err != nil {
 		slog.Warn("failed to decode signon request", "err", err)
 	}
 
+	opts := s.cfg.SignOn
+	if s.cfg.RPCN != nil {
+		if r.TLS == nil {
+			nethttp.Error(w, "TLS required", nethttp.StatusForbidden)
+			return
+		}
+		fields, err := wire.Parse(body)
+		var ticket []byte
+		for _, f := range fields {
+			if f.Number == 2 {
+				if ticket != nil || f.Type != wire.TypeBytes {
+					err = fmt.Errorf("duplicate or invalid ticket")
+					break
+				}
+				ticket = f.Bytes
+			}
+		}
+		if err != nil {
+			nethttp.Error(w, "invalid signon", nethttp.StatusBadRequest)
+			return
+		}
+		identity, err := s.cfg.RPCN.Verify(ticket, time.Now())
+		if err != nil {
+			nethttp.Error(w, "RPCN authentication failed", nethttp.StatusUnauthorized)
+			return
+		}
+		if s.cfg.IssueLogin == nil {
+			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
+			return
+		}
+		credential, err := s.cfg.IssueLogin(r.Context(), identity.Issuer, identity.UserID, identity.OnlineID, time.Now().Add(time.Duration(opts.RefreshSeconds)*time.Second))
+		if err != nil {
+			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
+			return
+		}
+		opts.SessionBlob = credential
+		opts.RetailLocalSession = true
+	}
 	attempt := s.signOnRequests.Add(1)
-	response := signon.ResponseForRequest(s.cfg.SignOn, attempt, body)
+	response := signon.ResponseForRequest(opts, attempt, body)
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
 	w.Header().Set("Cache-Control", "no-store")
@@ -134,6 +181,17 @@ func (s *Server) handleContentManifest(w nethttp.ResponseWriter, r *nethttp.Requ
 
 func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
 	req := parseDemonwareAuthRequest(body)
+	if s.cfg.RPCN != nil {
+		identity, err := s.cfg.RPCN.Verify(req.DecodedToken, time.Now())
+		if err != nil {
+			nethttp.Error(w, "RPCN authentication failed", nethttp.StatusUnauthorized)
+			return
+		}
+		req.Username = identity.OnlineID
+	}
+	if len(req.DecodedToken) >= 56 {
+		demonware.SetTokenSessionKey(req.DecodedToken[32:56])
+	}
 	clientTicket := buildClientTicket(req)
 	serverTicket := buildServerTicket(req)
 
@@ -149,6 +207,7 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 }
 
 type demonwareAuthRequest struct {
+	Username     string
 	Token        string
 	AuthTask     uint64
 	IVSeed       uint64
@@ -209,9 +268,6 @@ func parseDemonwareAuthRequest(body []byte) demonwareAuthRequest {
 	req.Token = extra.Token
 	if token, err := base64.StdEncoding.DecodeString(req.Token); err == nil {
 		req.DecodedToken = token
-		if len(token) >= 56 {
-			demonware.SetTokenSessionKey(token[32:56])
-		}
 	}
 
 	slog.Info("decoded demonware auth request",
@@ -263,6 +319,9 @@ func buildClientTicket(req demonwareAuthRequest) []byte {
 		if idx := bytes.IndexByte(req.DecodedToken[64:], 0); idx > 0 {
 			username = string(req.DecodedToken[64 : 64+idx])
 		}
+	}
+	if req.Username != "" {
+		username = req.Username
 	}
 	copy(ticket[0x21:0x61], []byte(username))
 	copy(ticket[0x61:0x79], req.SessionKey[:])

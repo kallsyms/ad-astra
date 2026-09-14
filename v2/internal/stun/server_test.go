@@ -7,6 +7,7 @@ import (
 	"net"
 	"slices"
 	"testing"
+	"time"
 )
 
 func TestDemonwareNATDiscoveryResponseUsesMappedAndServerSockAddrs(t *testing.T) {
@@ -630,6 +631,49 @@ func TestSignonNATProbeUsesEachLivePeer(t *testing.T) {
 	for _, remote := range []*net.UDPAddr{nil, {IP: net.ParseIP("::1"), Port: 3074}, {IP: net.IPv4(1, 2, 3, 4), Port: 0}} {
 		if _, ok := demonwareSignonNATProbeResponse([]byte{0, 1, 0, 1}, remote); ok {
 			t.Fatal("invalid peer accepted")
+		}
+	}
+}
+
+// Exercise actual sockets, including the alternate source required by Destiny's
+// four-byte SignOn NAT protocol, without contacting a retail endpoint.
+func TestPrivateNATOverUDP(t *testing.T) {
+	primary, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer primary.Close()
+	client, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	s := &Server{SignonAlternateIP: net.IPv4(127, 0, 0, 2)}
+	for _, variant := range []byte{1, 2} {
+		packet := []byte{0, 1, 0, variant}
+		if _, err = client.WriteToUDP(packet, primary.LocalAddr().(*net.UDPAddr)); err != nil {
+			t.Fatal(err)
+		}
+		primary.SetReadDeadline(time.Now().Add(time.Second))
+		buf := make([]byte, 1500)
+		n, remote, err := primary.ReadFromUDP(buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = s.handlePacket(primary, remote, buf[:n]); err != nil {
+			t.Fatal(err)
+		}
+		client.SetReadDeadline(time.Now().Add(time.Second))
+		n, source, err := client.ReadFromUDP(buf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, _ := demonwareSignonNATProbeResponse(packet, client.LocalAddr().(*net.UDPAddr))
+		if !bytes.Equal(buf[:n], want) {
+			t.Fatal("NAT reply differs")
+		}
+		if source.Port != primary.LocalAddr().(*net.UDPAddr).Port || !source.IP.Equal(net.IPv4(127, 0, 0, variant)) {
+			t.Fatalf("wrong source: %s", source)
 		}
 	}
 }

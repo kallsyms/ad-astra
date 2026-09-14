@@ -8,7 +8,7 @@ import (
 
 func TestMissionWeaponGrantIsAtomicAndIdempotent(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -11,7 +11,7 @@ import (
 func TestActivityAwardReceiptAndRollback(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "awards.sqlite")
-	s, err := Open(ctx, path, "guardian-intro")
+	s, err := openBackendStore(t, ctx, path, "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestActivityAwardReceiptAndRollback(t *testing.T) {
 		t.Fatalf("award: %v %v", applied, err)
 	}
 	s.Close()
-	s, err = Open(ctx, path, "guardian-intro")
+	s, err = openBackendStore(t, ctx, path, "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestActivityAwardReceiptAndRollback(t *testing.T) {
 func TestDeferredActivityAwardDelivery(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "pending.sqlite")
-	s, err := Open(ctx, path, "guardian-intro")
+	s, err := openBackendStore(t, ctx, path, "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 		}
 	}
 	s.Close()
-	s, err = Open(ctx, path, "guardian-intro")
+	s, err = openBackendStore(t, ctx, path, "guardian-intro")
 	if err != nil {
 		t.Fatal(err)
 	}

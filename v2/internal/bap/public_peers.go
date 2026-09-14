@@ -11,7 +11,7 @@ import (
 // name lookup is the client's own online identity; subsequent lookups can be
 // batches of peers (retail Sept11 frame589 has two 36-byte entries).
 func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || !s.server.SharedTower || len(s.server.LocalAccountBindings) == 0 {
+	if s.server == nil || !s.server.SharedTower || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
 		return false, nil
 	}
 	p := plain.Payload

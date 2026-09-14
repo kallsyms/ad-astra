@@ -80,15 +80,16 @@ const (
 )
 
 type Server struct {
-	Metrics               *observability.Metrics
-	RequireAuthentication bool
-	SharedTower           bool
-	TowerSensorProbeFile  string
-	Addr                  string
-	Role                  string
-	ActivityEndpoint      string
-	WorldEndpoint         string
-	ServiceLocator        string
+	Metrics                 *observability.Metrics
+	RequireAuthentication   bool
+	SharedTower             bool
+	ExperimentalStrikePeers bool // discovery works; shared strike world admission is incomplete
+	TowerSensorProbeFile    string
+	Addr                    string
+	Role                    string
+	ActivityEndpoint        string
+	WorldEndpoint           string
+	ServiceLocator          string
 	// VenusActivityPrepResourcesReady is enabled only with the reconstructed
 	// Venus peer-reservation sequence. The resource bodies are rewritten with
 	// the live activity identity and must follow the accepted c63-c71 spine.
@@ -675,6 +676,7 @@ type SessionInfo struct {
 }
 
 type Registry struct {
+	matchmaker                   strikeMatchmaker
 	towerMu                      sync.Mutex
 	tower                        *towerInstance
 	mu                           sync.RWMutex
@@ -1135,6 +1137,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
 		registry.unregister(session.id)
 		session.outboundMu.Lock()
@@ -1591,6 +1594,9 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	case MsgDirectorActivityReq:
 		return s.handleDirector(ctx, plain)
 	case MsgActivityHandoffReq:
+		if s.server != nil && s.server.Registry != nil {
+			s.server.Registry.matchmaker.launching(s)
+		}
 		return s.handleActivityHandoff(ctx, plain)
 	case MsgActivityStateReport:
 		return s.handleActivityStateReport(ctx, plain)
@@ -1630,6 +1636,12 @@ func (s *Session) serviceSelectLocator() string {
 	}
 	if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
 		return strings.TrimSpace(s.server.ServiceLocator)
+	}
+	if s.strikeActive() {
+		if s.restorationSocket == 2 {
+			return "Wed_07292026_213428_291664@x64@tiger.service@N15C04VM0431"
+		}
+		return "Wed_07292026_213808_282784@x64@tiger.service@N15C04VM0431"
 	}
 	if s.restorationSelectionActive() {
 		if s.restorationSocket == 4 {
@@ -5396,8 +5408,18 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if err != nil {
 		return err
 	}
+	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
+		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && kind == 4110605575 && !bytes.Equal(req.SelectionRaw, devilsLairSelection) {
+			// Matchmaking is reusable, but a strike also needs its own world
+			// admission profile. Never silently launch the Tower fallback here.
+			return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
+		}
+	}
 	var payload []byte
 	sharedPayload := s.towerDirector(req)
+	if match := s.matchmakingDirector(req); len(match) != 0 {
+		sharedPayload = match
+	}
 	peerPrepCompletionCandidate := false
 	peerDialCandidate := false
 	latePreludeDeadlineCandidate := false
@@ -5441,7 +5463,8 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
 		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
 		darkWithin := bytes.Equal(req.SelectionRaw, darkWithinDirectorSelectionRaw)
-		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin
+		strike := bytes.Equal(req.SelectionRaw, devilsLairSelection)
+		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin || strike
 		// Ordinary launches must never implicitly opt into the Venus research
 		// carrier. Explicit carrier overrides above remain available.
 		worldMission := launchSelection && bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
@@ -5449,6 +5472,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		s.restorationSelected = restoration
 		s.mu.Unlock()
 		activityKind := "restoration"
+		if strike {
+			activityKind = "devils-lair"
+		}
 		if darkWithin {
 			activityKind = "dark-within"
 		}
@@ -5488,6 +5514,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			fixtureName = directorFixtureRestoration
 			if darkWithin {
 				fixtureName = "dark-within-director"
+			}
+			if strike {
+				fixtureName = "strike-director"
 			}
 		} else if moonMission {
 			fixtureName = DirectorFixtureMoonDarkBeyondSubtype4

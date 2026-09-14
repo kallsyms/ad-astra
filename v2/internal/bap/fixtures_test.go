@@ -28,6 +28,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 
 	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
+		if strings.HasPrefix(name, "strike-") {
+			if def.source != strikeFixtureSource {
+				t.Fatalf("%s wrong strike source", name)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.source != guardianSource {
 				t.Fatalf("%s wrong Guardian source", name)
@@ -73,6 +79,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		assertGoldSource(name, def.source)
 	}
 	for name, def := range directorActivityStatusFixtureDefs {
+		if strings.HasPrefix(name, "strike-") {
+			if def.source != strikeFixtureSource {
+				t.Fatalf("%s wrong strike source", name)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.source != guardianSource {
 				t.Fatalf("%s wrong Guardian source", name)
@@ -108,6 +120,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 	assertGoldSource(DefaultCharacterInventoryFixtureName, defaultCharacterInventoryFixtureSource)
 	assertGoldSource(BootstrapResourceFixtureName, bootstrapResourceFixtureSource)
 	for name, def := range resourceFixtureDefs {
+		if strings.HasPrefix(name, "strike-") {
+			if def.sourcePath != strikeFixtureSource {
+				t.Fatalf("%s wrong strike source", name)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.sourcePath != guardianSource {
 				t.Fatalf("%s wrong Guardian source", name)
@@ -209,6 +227,9 @@ func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 			continue
 		}
 		wantSource := towerSoloGoldFixtureSource
+		if strings.HasPrefix(name, "strike-") {
+			wantSource = strikeFixtureSource
+		}
 		if strings.HasPrefix(name, "patrol-") {
 			wantSource = marsExclusionFixtureSource
 		}

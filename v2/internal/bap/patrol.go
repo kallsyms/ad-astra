@@ -54,6 +54,9 @@ func (s *Session) bindPatrolProfile() (bool, error) {
 	}
 	selected := false
 	for _, m := range s.server.Registry.sessionsForRole("main") {
+		if !s.matchesActivityAccount(m) {
+			continue
+		}
 		if a := m.missionInstance(); a != nil && a.kind == "cosmodrome-patrol" {
 			selected = true
 		}

@@ -1,5 +1,29 @@
 # RPCS3 Automation Tools
 
+## Strike matchmaking reference
+
+`rpcs3_strike_setup.py --container <name> --output-dir <new-directory>` drives
+stable orbit to the Devils' Lair search through `rpcs3ctl.py` with screenshot/OCR
+checks. It uses SSH, remote Tesseract and the same custom emulator containers as
+`rpcs3_tower_setup.py`. `--stop-before-launch` stages a client at confirmation,
+which is useful when testing overlapping searches from two accounts.
+`--from-screen earth|confirmation` resumes after a reviewed checkpoint.
+If final OCR is inconclusive, status is `launch_requested`; inspect the saved
+image or BAP trace before sending more inputs.
+
+`analyze_strike_matchmaking.py <decrypted_bap.jsonl> [...]` finds native strike
+selections and summarizes peer-publication/search polling times and the main
+activity handoff. It does not print peer connection keys. If necessary, first
+decrypt the original pcap and HTTPS log with `ps3_decrypt_capture.py`.
+The July27/29 Devils' Lair comparison is documented in
+`captures/ps3/analysis/20260914-strike-matchmaking/README.md`.
+
+`input_examples/orbit_launch_devils_lair.d1script` drives stable orbit through
+Earth, level8/Normal Devils' Lair, and Launch at1280x720. It requires an eligible
+character. Dismiss any first-login popup and wait out progression notifications
+before running it with `rpcs3ctl.py script`; verify the final screen says
+“Searching for Guardians” rather than assuming timing-only inputs succeeded.
+
 `rpcs3ctl.py` is a dependency-free helper for the early Destiny 1 private-server workflow.
 
 RPCS3 has a real IPC layer, PINE, but it is not a full remote-control API. PINE can report emulator status, current title metadata, and read/write emulated memory. Launching, stopping, screenshots, and input still need to be handled outside PINE.

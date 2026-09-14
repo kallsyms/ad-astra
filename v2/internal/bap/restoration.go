@@ -149,6 +149,9 @@ func (s *Session) restorationSelectionActive() bool {
 	}
 	if s.server != nil && s.server.Registry != nil {
 		for _, main := range s.server.Registry.sessionsForRole("main") {
+			if !s.matchesActivityAccount(main) {
+				continue
+			}
 			main.mu.Lock()
 			selected = main.restorationSelected
 			main.mu.Unlock()
@@ -327,6 +330,7 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 			name = "dark-within-secondary-admission-peer"
 		}
 	}
+	name = s.strikePhase(req, name)
 	if name == "" {
 		// Active simulation replaces the client's idle keepalive requests with
 		// C06 sense deltas. A silent server then times out even though the
@@ -365,10 +369,20 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	s.mu.Lock()
 	prerequisite := "restoration-setup"
 	switch name {
-	case "dark-within-admission-peer":
+	case "dark-within-admission-peer", "strike-admission-peer":
 		prerequisite = "restoration-authority-4"
-	case "dark-within-secondary-admission-peer":
+	case "dark-within-secondary-admission-peer", "strike-secondary-admission-peer":
 		prerequisite = "restoration-secondary-setup"
+	case "strike-peer-confirm":
+		prerequisite = "restoration-member-7"
+	case "strike-rocketyard-ready":
+		prerequisite = "restoration-member-9"
+	case "strike-secondary-rocketyard-ready":
+		prerequisite = "restoration-secondary-authority-18"
+	case "strike-rocketyard-clear":
+		prerequisite = "strike-rocketyard-ready"
+	case "strike-secondary-rocketyard-clear":
+		prerequisite = "strike-secondary-rocketyard-ready"
 	case "mothyards-primary-prepare":
 		prerequisite = s.mothyardsBootstrapPrerequisite(1)
 	case "mothyards-secondary-prepare":
@@ -415,8 +429,13 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	}
 	// Dark Within's revision 7 acknowledges the peer publication, and may
 	// arrive before the separate state-4 authority report on a live client.
-	if a != nil && a.kind == "dark-within" && name == "restoration-member-7" {
-		prerequisite = "dark-within-admission-peer"
+	if a != nil && name == "restoration-member-7" {
+		if a.kind == "dark-within" {
+			prerequisite = "dark-within-admission-peer"
+		}
+		if a.kind == "devils-lair" {
+			prerequisite = "strike-admission-peer"
+		}
 	}
 	if prerequisite != "" && !s.restorationSent[prerequisite] {
 		s.mu.Unlock()
@@ -512,6 +531,9 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 	}
 	clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
 	for _, target := range s.server.Registry.sessionsForRole("main") {
+		if !s.matchesActivityAccount(target) || (s.missionInstance() != nil && target.missionInstance() != s.missionInstance()) {
+			continue
+		}
 		messages, err := target.liveSequenceResourceFixtureMessages(ctx, names...)
 		if err != nil {
 			return err
@@ -535,6 +557,18 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 // response envelope's token and therefore need an additional rewrite.
 func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountResponse) []SelectedAccountResponse {
 	responses = s.rewriteSelectedAccountResponsesWithClientPeerRecord(responses)
+	if s.strikeActive() {
+		if _, live, ok := s.selectedAccountSetupPayloads(); ok {
+			if req, err := ParseSelectedAccountRequest(live); err == nil {
+				_, data, valid := selectedAccountSchemaBody(req)
+				if valid {
+					for i := range responses {
+						responses[i] = projectStrikeIdentity(responses[i], data)
+					}
+				}
+			}
+		}
+	}
 	if s.server == nil || s.server.Registry == nil {
 		return responses
 	}

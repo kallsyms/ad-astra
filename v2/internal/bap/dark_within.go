@@ -15,6 +15,9 @@ func (s *Session) darkWithinActive() bool {
 	return false
 }
 func (s *Session) storyFixtureName(name string) string {
+	if s.strikeActive() && strings.HasPrefix(name, "restoration-") {
+		return "strike-" + strings.TrimPrefix(name, "restoration-")
+	}
 	if s.darkWithinActive() && strings.HasPrefix(name, "restoration-") {
 		return "dark-within-" + strings.TrimPrefix(name, "restoration-")
 	}

@@ -11,7 +11,10 @@ func (a *activityInstance) senseStatus(s *Session, req SelectedAccountRequest, n
 	}
 	// Initial admission and cross-host handoffs have their own sensor-map
 	// ordering. Only enable this after the private scene has been published.
-	if a.kind != "dark-within" || !s.lunarTransition.crossed {
+	s.mu.Lock()
+	strikeReady := a.kind == "devils-lair" && (s.restorationSent["restoration-handoff"] || s.restorationSent["restoration-secondary-init"])
+	s.mu.Unlock()
+	if !strikeReady && (a.kind != "dark-within" || !s.lunarTransition.crossed) {
 		return SelectedAccountResponse{}, false
 	}
 	s.mu.Lock()

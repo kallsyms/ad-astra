@@ -1,5 +1,8 @@
 # Local Private Server
 
+Strike matchmaking protocol, queue scope and Devils' Lair admission:
+`notes/strike-matchmaking.md`.
+
 Current monitoring and Prometheus endpoints: `notes/metrics.md`.
 
 Current API/account architecture: `notes/ad-astra-api-and-accounts.md`.

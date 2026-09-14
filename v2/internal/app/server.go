@@ -49,6 +49,7 @@ type Config struct {
 	InsecureLocalAuth                 bool
 	STUNAlternateIP                   string
 	SharedTower                       bool
+	ExperimentalStrikePeers           bool
 	LocalAccountBindingsFile          string
 	DBPath                            string
 	HTTPAddr                          string
@@ -393,6 +394,7 @@ func Run(ctx context.Context, cfg Config) error {
 				LocalAccountBindings:              accountBindings,
 				Registry:                          registry,
 				SharedTower:                       cfg.SharedTower,
+				ExperimentalStrikePeers:           cfg.ExperimentalStrikePeers,
 				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
@@ -431,6 +433,7 @@ func Run(ctx context.Context, cfg Config) error {
 				LocalAccountBindings:              accountBindings,
 				Registry:                          registry,
 				SharedTower:                       cfg.SharedTower,
+				ExperimentalStrikePeers:           cfg.ExperimentalStrikePeers,
 				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)

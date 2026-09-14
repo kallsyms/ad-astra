@@ -14,7 +14,7 @@ import (
 
 // One launch owns mission state and its replication streams. Session keeps
 // transport state; retiring a launch never rebinds its outgoing connections.
-// The current server supports one selected account, not multiplayer admission.
+// Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
 	mu                      sync.Mutex
 	id, owner               string
@@ -78,7 +78,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			if err = runtime.Dispatch(ctx, game.Event{ID: "created", Type: "activity.created"}); err != nil {
 				return err
 			}
-		} else if kind != "cosmodrome-patrol" {
+		} else if kind != "cosmodrome-patrol" && kind != "devils-lair" {
 			return fmt.Errorf("unknown activity kind %q", kind)
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
@@ -110,6 +110,9 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 	}
 	var candidate *activityInstance
 	for _, main := range s.server.Registry.sessionsForRole("main") {
+		if !s.matchesActivityAccount(main) {
+			continue
+		}
 		if a := main.missionInstance(); a != nil {
 			if candidate != nil && candidate != a {
 				return nil, 0, fmt.Errorf("ambiguous mission admission")
@@ -179,6 +182,9 @@ func (a *activityInstance) ready(ctx context.Context) error {
 	return a.drain(ctx)
 }
 func (a *activityInstance) drain(ctx context.Context) error {
+	if a.game == nil {
+		return nil
+	}
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
@@ -274,4 +280,16 @@ func restorationGhostSense(r StorySenseRecord) bool {
 		}
 	}
 	return y.Reals[0] == 1 && y.Reals[1] == 0 && y.Reals[2] == 0
+}
+
+// Account binding is independent of source port, so authenticated clients behind
+// one NAT cannot accidentally attach to another player's mission.
+func (s *Session) matchesActivityAccount(main *Session) bool {
+	if s.server != nil && s.server.RequireAuthentication {
+		return s.authenticatedAccountID != "" && s.authenticatedAccountID == main.authenticatedAccountID
+	}
+	if host := connectionHost(s.remote); host != "" {
+		return host == connectionHost(main.remote)
+	}
+	return true // transport-free unit harnesses still detect ambiguous selection
 }

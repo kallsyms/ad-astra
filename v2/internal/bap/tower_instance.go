@@ -108,6 +108,10 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 // The Director delivers the complete bdSecurityID/address/key record unchanged
 // to the joining client. UDP negotiation is between clients, not our STUN service.
 func BuildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name string) []byte {
+	return buildPeerDirectorStatus(req, record, name, 400)
+}
+
+func buildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name string, field2 uint64) []byte {
 	if len(record) != 60 || name == "" {
 		return BuildNoPeerDirectorStatus(req)
 	}
@@ -120,7 +124,7 @@ func BuildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name st
 	peer.Fixed32(5, 0x3f800000)
 	list := wire.NewEncoder()
 	list.Bytes(1, peer.BytesValue())
-	list.Varint(2, 400)
+	list.Varint(2, field2)
 	body := wire.NewEncoder()
 	body.Bytes(3, list.BytesValue())
 	return BuildDirectorActivityStatus(req, body.BytesValue())

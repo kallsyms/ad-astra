@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 )
@@ -48,6 +49,7 @@ type gameMetrics struct {
 	registry                                   *Registry
 	connected, active, players, worlds, queues *prometheus.Desc
 	activityPlayers, activityWorlds            *prometheus.Desc
+	matchmakingPlayers, matchmakingGroups      *prometheus.Desc
 }
 
 func NewMetricsCollector(r *Registry) prometheus.Collector {
@@ -60,16 +62,21 @@ func NewMetricsCollector(r *Registry) prometheus.Collector {
 		prometheus.NewDesc("ad_astra_bap_outbound_batches_queued", "Queued outbound batches summed across live sessions.", []string{"role"}, labels),
 		prometheus.NewDesc("ad_astra_activity_players", "Admitted accounts by bounded activity name.", []string{"activity"}, labels),
 		prometheus.NewDesc("ad_astra_activity_world_instances", "Live admitted world instances by bounded activity name.", []string{"activity"}, labels),
+		prometheus.NewDesc("ad_astra_matchmaking_searches", "Unexpired strike searches awaiting activity handoff.", nil, labels),
+		prometheus.NewDesc("ad_astra_matchmaking_groups", "FIFO strike search groups with waiting accounts; not proof of joined fireteams.", nil, labels),
 	}
 }
 func (c *gameMetrics) Describe(ch chan<- *prometheus.Desc) {
-	for _, d := range []*prometheus.Desc{c.connected, c.active, c.players, c.worlds, c.queues, c.activityPlayers, c.activityWorlds} {
+	for _, d := range []*prometheus.Desc{c.connected, c.active, c.players, c.worlds, c.queues, c.activityPlayers, c.activityWorlds, c.matchmakingPlayers, c.matchmakingGroups} {
 		ch <- d
 	}
 }
 
 func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 	r := c.registry
+	searching, groups := r.matchmaker.count(time.Now())
+	ch <- prometheus.MustNewConstMetric(c.matchmakingPlayers, prometheus.GaugeValue, float64(searching))
+	ch <- prometheus.MustNewConstMetric(c.matchmakingGroups, prometheus.GaugeValue, float64(groups))
 	// Never hold the registry mutex while taking a session/instance mutex: the
 	// gameplay paths use instance -> registry and instance -> session ordering.
 	r.mu.RLock()
@@ -80,7 +87,7 @@ func (c *gameMetrics) Collect(ch chan<- prometheus.Metric) {
 	r.mu.RUnlock()
 	activityPlayers := map[string]map[string]bool{}
 	activityWorlds := map[string]map[any]bool{}
-	for _, name := range []string{"tower", "reef", "guardian-rises", "restoration", "dark-within", "cosmodrome-patrol", "moon-replay", "venus-replay", "mars-replay", "dreadnaught-replay", "unknown"} {
+	for _, name := range []string{"tower", "reef", "guardian-rises", "restoration", "dark-within", "devils-lair", "cosmodrome-patrol", "moon-replay", "venus-replay", "mars-replay", "dreadnaught-replay", "unknown"} {
 		activityPlayers[name] = map[string]bool{}
 		activityWorlds[name] = map[any]bool{}
 	}

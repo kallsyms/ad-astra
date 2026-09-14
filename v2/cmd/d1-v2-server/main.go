@@ -20,9 +20,14 @@ func main() {
 
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfg := app.Config{}
+	fs.StringVar(&cfg.APIOrigin, "api-origin", os.Getenv("AD_ASTRA_API_ORIGIN"), "public API origin for browser OAuth callback")
+	fs.BoolVar(&cfg.Sandbox, "sandbox", false, "enable authenticated account-scoped /Sandbox/ APIs")
+	fs.StringVar(&cfg.IdentityURL, "identity-url", os.Getenv("AD_ASTRA_IDENTITY_URL"), "Ad Astra account service HTTPS origin")
+	fs.StringVar(&cfg.IdentityClientID, "identity-client-id", os.Getenv("AD_ASTRA_CLIENT_ID"), "registered environment OAuth client ID")
+	cfg.IdentityClientSecret = os.Getenv("AD_ASTRA_CLIENT_SECRET")
 	fs.StringVar(&cfg.RPCNPublicKeyFile, "rpcn-public-key", "", "trusted RPCN secp224k1 PUBLIC KEY PEM (required unless insecure local auth)")
 	fs.StringVar(&cfg.RPCNServiceID, "rpcn-service-id", "UP0002-BLUS31181_00", "expected signed NP ticket service ID")
-	fs.BoolVar(&cfg.InsecureLocalAuth, "insecure-local-auth", false, "UNSAFE: allow unsigned offline research logins and debug API")
+	fs.BoolVar(&cfg.InsecureLocalAuth, "insecure-local-auth", false, "UNSAFE: allow unsigned offline research game logins (API authentication is still required)")
 
 	fs.StringVar(&cfg.DBPath, "db", databaseDefault(), "SQLite path or PostgreSQL postgres:// connection URL")
 	fs.StringVar(&cfg.HTTPAddr, "http", "127.0.0.1:8080", "HTTP listen address")

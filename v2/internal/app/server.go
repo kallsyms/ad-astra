@@ -26,8 +26,9 @@ import (
 
 	"github.com/kallsyms/d1-server/v2/internal/bap"
 	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/debugapi"
+	"github.com/kallsyms/d1-server/v2/internal/destinyapi"
 	d1http "github.com/kallsyms/d1-server/v2/internal/http"
+	"github.com/kallsyms/d1-server/v2/internal/identity"
 	"github.com/kallsyms/d1-server/v2/internal/manifest"
 	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"github.com/kallsyms/d1-server/v2/internal/signon"
@@ -35,6 +36,11 @@ import (
 )
 
 type Config struct {
+	APIOrigin                         string
+	Sandbox                           bool
+	IdentityURL                       string
+	IdentityClientID                  string
+	IdentityClientSecret              string
 	RPCNPublicKeyFile                 string
 	RPCNServiceID                     string
 	InsecureLocalAuth                 bool
@@ -214,13 +220,28 @@ func Run(ctx context.Context, cfg Config) error {
 	if err != nil {
 		return err
 	}
-	debugHandler := &debugapi.Server{Store: store, Dispatcher: registry}
-	mux := http.NewServeMux()
-	if cfg.InsecureLocalAuth {
-		mux.Handle("/debug/", debugHandler)
-	} else {
-		mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	identityClient := identity.Client{URL: cfg.IdentityURL, ID: cfg.IdentityClientID, Secret: cfg.IdentityClientSecret}
+	var auth destinyapi.Authenticator
+	if cfg.IdentityURL != "" {
+		if err := identityClient.Validate(); err != nil {
+			return err
+		}
+		auth = identityClient
 	}
+	if cfg.Sandbox && auth == nil {
+		return fmt.Errorf("-sandbox requires Ad Astra identity configuration")
+	}
+	if cfg.APIOrigin != "" {
+		if err := (identity.Client{URL: cfg.APIOrigin, ID: cfg.IdentityClientID, Secret: cfg.IdentityClientSecret}).Validate(); err != nil {
+			return fmt.Errorf("API origin: %w", err)
+		}
+	}
+	api := &destinyapi.Server{APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
+	mux := http.NewServeMux()
+	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/Sandbox/", "/AdAstra/"} {
+		mux.Handle(prefix, api)
+	}
+	mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.Handle("/", gameHandler)
 
 	var wg sync.WaitGroup

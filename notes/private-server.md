@@ -1,5 +1,10 @@
 # Local Private Server
 
+Current API/account architecture: `notes/ad-astra-api-and-accounts.md`.
+Ad Astra OAuth is a separate service; game API mutations require its bearer
+tokens, and research routes require `-sandbox` under `/Sandbox/`. `/debug/` is
+no longer exposed, even by `-insecure-local-auth`.
+
 The Go server module is `github.com/kallsyms/d1-server`.
 
 V2 now requires signed RPCN authentication unless `-insecure-local-auth` is

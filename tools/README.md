@@ -4458,3 +4458,53 @@ character/inventory/quest/reward state and omitting live sessions/credentials.
 Either argument supports either backend. `D1_DATABASE_URL` supplies the default
 destination, and also the v2 server's database default. Stop source writers
 first; a populated destination is rejected. No ORM is used.
+
+### Ad Astra accounts, API calls and sandbox migration
+
+See `notes/ad-astra-api-and-accounts.md` for service setup, endpoint support,
+Bungie linking/import fidelity, and the independent `ad-astra-auth` binary.
+`/debug/` is retired. `-insecure-local-auth` only affects game SignOn/BAP;
+it no longer exposes unauthenticated management routes.
+
+- `python3 tools/ad_astra_config.py --live-url <origin> --sandbox-url <origin>`
+  creates private consumer registrations, a random account encryption key,
+  and per-service `.env` files in `.d1/ad-astra/`. It never overwrites an
+  existing configuration. For local testing add
+  `--origin http://127.0.0.1:8090` and use loopback environment origins.
+- `python3 tools/ad_astra_api.py <url> [--body request.json]` makes a GET or
+  JSON POST. Supply an account-UI OAuth token in `AD_ASTRA_ACCESS_TOKEN` for
+  mutations and `/Sandbox/` routes. The tool refuses to forward credentials
+  across redirects or non-TLS URLs other than loopback development/tunnels.
+- `quest_progress.py`, `quest_objective_probe.py`, and RPCS3's
+  `set_destination` flow action now use `/Sandbox/` and the same token
+  environment variable. `quest_objective_probe.py --session` is no longer
+  needed: the server selects only the authenticated account's main stream.
+- To regenerate the small item identity/eligibility catalog:
+
+  ```sh
+  python3 tools/generate_api_item_catalog.py \
+    --kind-table <extracted-active-80a5f241-row.bin> \
+    --manifest <D1-world-manifest.sqlite> \
+    --output v2/internal/investment/api_items.json
+  ```
+
+  This joins the active PS3 package kind table to manifest item hashes. It
+  emits metadata only and records the input SHA-256 hashes; no game package
+  binary, API key or provider credential is included.
+
+To obtain the RPCN linking proof without uploading your RPCN password to Ad
+Astra, quit RPCS3 and run:
+
+```sh
+uv run --with PyYAML tools/rpcn_link_ticket.py \
+  --rpcn-config /path/to/rpcs3/rpcn.yml \
+  --output .d1/rpcn-link-ticket.txt
+```
+
+Paste the resulting base64 ticket into the account UI while it is fresh.
+RPCN credentials stay local and go only to RPCN over validated TLS. For a
+self-hosted RPCN deployment use `--ca-file`, or an independently verified
+`--tls-cert-sha256` DER certificate pin. The helper supports RPCN protocol
+versions30–32 and refuses unknown versions before sending credentials. This
+helper's wire contract is covered by `tools/tests/test_rpcn_link_ticket.py`;
+its networking path has not been exercised against a live RPCN server here.

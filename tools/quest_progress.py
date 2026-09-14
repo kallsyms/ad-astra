@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 import urllib.parse
-import urllib.request
+from ad_astra_api import request_json
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     p.add_argument('--send', action='store_true')
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
-    url = a.base_url.rstrip('/') + '/debug/quests/progress'
+    url = a.base_url.rstrip('/') + '/Sandbox/quests/progress'
     if a.spec:
         if not a.runtime_key or not a.event_id:
             p.error('--runtime-key and --event-id required for a mutation')
@@ -31,12 +31,9 @@ def main():
         request = dict(spec, character_id=a.character, runtime_key_hex=a.runtime_key, event_id=a.event_id)
         result = {'request': request, 'sent': a.send}
         if a.send:
-            req = urllib.request.Request(url, data=json.dumps(request).encode(), headers={'Content-Type': 'application/json'})
-            with urllib.request.urlopen(req, timeout=30) as response:
-                result['response'] = json.load(response)
+            result['response'] = request_json(url, request)
     else:
-        with urllib.request.urlopen(url + '?' + urllib.parse.urlencode({'character_id': a.character}), timeout=30) as response:
-            result = json.load(response)
+        result = request_json(url + '?' + urllib.parse.urlencode({'character_id': a.character}))
     a.output.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
 

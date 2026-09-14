@@ -3150,9 +3150,6 @@ func (s *Server) applyGrantItem(ctx context.Context, payload json.RawMessage) (d
 	if input.Bucket == "" {
 		input.Bucket = "primary"
 	}
-	if input.RuntimeKeyHex == "" {
-		return db.Item{}, fmt.Errorf("payload.runtime_key_hex is required")
-	}
 	return s.Store.GrantItem(ctx, input)
 }
 

@@ -55,7 +55,9 @@ A later server process can verify the same credential through the shared DB.
 Authenticated Tower streams bind by account, allowing distinct users behind
 one NAT. Online-name lookup uses the verified identity.
 
-Secure mode disables `/debug/`, refuses cleartext SignOn, rejects IP account
+`/debug/` is now disabled in all modes. Authenticated research APIs use
+`/Sandbox/` with `-sandbox`; see `notes/ad-astra-api-and-accounts.md`.
+Secure game mode refuses cleartext SignOn, rejects IP account
 bindings/cleartext-HTTPS compatibility mode, and omits credential bodies from
 HTTP/BAP traces. The bdAuth HTTP entry point also verifies its supplied NP
 ticket before responding; its existing synthetic Demonware response remains
@@ -121,7 +123,7 @@ D1_DATABASE_URL='postgres://user@host/destiny?sslmode=verify-full' \
 
 It creates/upgrades schemas and copies account, character, inventory,
 quest/bounty, mission/reward and RPCN identity records transactionally. Live
-activity connections, login credentials and debug commands are omitted;
+activity connections, login credentials, pending API authorization codes and debug commands are omitted;
 clients log in again. PostgreSQL generated item-plug IDs are advanced past
 copied IDs. Keep the source as the rollback copy.
 

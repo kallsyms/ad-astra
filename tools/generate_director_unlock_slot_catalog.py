@@ -704,7 +704,7 @@ def write_markdown(
     lines.extend(
         [
             "",
-            "The debug API returns the complete per-slot `usages` list, including exact expression indices/hashes, node short IDs/public hashes, manifest definition hashes, and JSON field paths. Use `GET /debug/unlock_flags?used_only=true` for only the rows in this table, or `q=<text>` to search the derived names and usage evidence.",
+            "The authenticated Sandbox API returns the complete per-slot `usages` list, including exact expression indices/hashes, node short IDs/public hashes, manifest definition hashes, and JSON field paths. Use `GET /Sandbox/unlock_flags?used_only=true` for only the rows in this table, or `q=<text>` to search the derived names and usage evidence.",
             "",
             "## Runtime IDs Without A Selected-Character Slot Join",
             "",

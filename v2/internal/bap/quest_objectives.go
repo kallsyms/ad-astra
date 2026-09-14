@@ -86,7 +86,7 @@ func (s *Session) pushQuestObjectiveProbe(ctx context.Context, payload json.RawM
 	}
 	for _, state := range states {
 		if state.RuntimeKeyHex == item.RuntimeKeyHex {
-			return fmt.Errorf("quest has persisted progress; use /debug/quests/progress")
+			return fmt.Errorf("quest has persisted progress; use /Sandbox/quests/progress")
 		}
 	}
 	body, err := BuildQuestObjectiveDelta([]int32{*req.Materials, *req.ArcKills})

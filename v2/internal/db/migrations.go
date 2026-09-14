@@ -195,4 +195,8 @@ var migrations = []string{
  token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
  expires_ms INTEGER NOT NULL)`,
 	`CREATE INDEX IF NOT EXISTS login_sessions_expiry ON login_sessions(expires_ms)`,
+	`CREATE TABLE IF NOT EXISTS api_item_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, tracked INTEGER NOT NULL DEFAULT 0)`,
+	`CREATE TABLE IF NOT EXISTS bungie_imports(membership_type INTEGER NOT NULL, membership_id TEXT NOT NULL, source_character_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), character_id TEXT NOT NULL, snapshot_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_character_id))`,
+	`CREATE TABLE IF NOT EXISTS api_authorizations(state TEXT PRIMARY KEY,cookie TEXT NOT NULL,verifier TEXT NOT NULL,expiry INTEGER NOT NULL)`,
+	`CREATE TABLE IF NOT EXISTS api_imported_items(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, source_json TEXT NOT NULL, equip_required_level INTEGER NOT NULL DEFAULT 0)`,
 }

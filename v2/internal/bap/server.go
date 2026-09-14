@@ -6522,6 +6522,8 @@ func (s *Session) moveItemByRuntimeKey(ctx context.Context, runtimeKey uint64, c
 
 func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) error {
 	switch event.Type {
+	case "api_inventory_sync":
+		return s.pushAPIInventory(ctx, event)
 	case "equipment_sync":
 		if s.role != "main" {
 			return nil
@@ -6972,4 +6974,27 @@ func parseDebugMsgID(value any) (uint16, error) {
 	default:
 		return 0, fmt.Errorf("debug BAP id has unsupported type %T", value)
 	}
+}
+
+// DispatchAccountEvent never broadcasts an API user's changes to another
+// account, including parallel main/activity connections on the same IP.
+func (r *Registry) DispatchAccountEvent(ctx context.Context, account string, event DebugEvent) (map[string]any, error) {
+	r.mu.RLock()
+	var targets []*Session
+	for _, s := range r.sessions {
+		if event.Type == "quest_objective_probe" && s.role != "main" {
+			continue
+		}
+		if s.authenticatedAccountID == account && !s.closed.Load() && (event.SessionID == "" || event.SessionID == s.id) {
+			targets = append(targets, s)
+		}
+	}
+	r.mu.RUnlock()
+	result := map[string]any{"sessions": len(targets)}
+	for _, s := range targets {
+		if e := s.dispatchDebugEvent(ctx, event); e != nil {
+			return result, e
+		}
+	}
+	return result, nil
 }

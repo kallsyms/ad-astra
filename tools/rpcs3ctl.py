@@ -2240,31 +2240,25 @@ class FlowRunner:
     def execute_set_destination(self, spec: Any) -> dict[str, Any]:
         if isinstance(spec, str):
             destination = spec
-            url = "http://127.0.0.1:8080/debug/last_destination"
+            url = "http://127.0.0.1:8080/Sandbox/last_destination"
             timeout = 5.0
         else:
             mapping = flow_mapping(spec, "set_destination")
             destination = str(mapping.get("destination", "")).strip()
-            url = str(mapping.get("url", "http://127.0.0.1:8080/debug/last_destination"))
+            url = str(mapping.get("url", "http://127.0.0.1:8080/Sandbox/last_destination"))
             timeout = float(mapping.get("timeout", 5.0))
         if not destination:
             raise ValueError("set_destination expects a destination name")
         if self.args.dry_run:
             return {"destination": destination, "url": url}
 
-        body = json.dumps({"destination": destination}).encode("utf-8")
-        request = urllib.request.Request(
-            url,
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+        from ad_astra_api import request_json
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                status = response.status
-                response_body = response.read().decode("utf-8", errors="replace")
+            decoded = request_json(url, {"destination": destination}, timeout=timeout)
+            status = 200
+            response_body = json.dumps(decoded)
         except urllib.error.URLError as exc:
-            raise RuntimeError(f"destination debug request failed: {exc}") from exc
+            raise RuntimeError(f"destination sandbox request failed: {exc}") from exc
         result: dict[str, Any] = {
             "destination": destination,
             "url": url,

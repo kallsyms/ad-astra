@@ -1,0 +1,262 @@
+# Ad Astra accounts and Destiny API
+
+The previous STUN/RPCN/PostgreSQL work is committed in `03d1098`.
+
+`v2/cmd/ad-astra-auth` is an independent account/OAuth service. It owns its own
+SQLite or PostgreSQL database; it does not open a game database. The v2 game
+server consumes its tokens. Live and sandbox use separate game databases and
+OAuth client IDs, while sharing the account service and linked identities.
+
+## Identity and authorization
+
+- Local account registration/login uses bcrypt and SCS persistent sessions.
+  Passwords are 12–72 bytes. There is no email dependency or password-recovery
+  service yet. Session cookies are HttpOnly, SameSite=Lax and Secure for HTTPS
+  origins. Form actions require a session CSRF token; login rotates the session.
+- OAuth uses `go-oauth2/oauth2/v4`: authorization code + mandatory S256 PKCE,
+  exact registered redirect URIs, 5-minute codes, 15-minute access tokens,
+  rotating refresh tokens with a 24-hour absolute lifetime, and revocation.
+  Only preconfigured confidential environment clients can exchange tokens.
+  Password, implicit and client-credentials grants are disabled.
+- SQL transactions cover the library's entire code/refresh exchange. PostgreSQL
+  uses an advisory transaction lock across replicas. Refresh redemption
+  explicitly checks the requesting client ID; the library manager alone does
+  not enforce that binding. Failed exchanges roll back consumption.
+- The account UI can issue an OAuth access token for the selected environment,
+  and revoke all the user's tokens. Alternatively, visit the game's
+  `/AdAstra/Authorize/` for the normal login/consent/callback flow. Tokens are
+  shown in the response body, never placed in redirect URLs or localStorage.
+- Game APIs introspect with authenticated server-to-server requests. Tokens
+  must have the requesting environment's client ID, `destiny` scope, and a
+  valid expiry. Live tokens cannot mutate sandbox, or vice versa.
+- RPCN links require a fresh base64 NP ticket validated by the same pinned-key
+  verifier as SignOn: signature, envelope, time, service and numeric user ID.
+  The issuer/key fingerprint and signed user ID identify ownership; names do
+  not. A provider identity cannot be linked to two Ad Astra accounts. Multiple
+  RPCN links and one Bungie account per Ad Astra account are supported.
+- `tools/rpcn_link_ticket.py` obtains a ticket from your local RPCS3 RPCN config
+  while the emulator is stopped. Credentials remain local and travel only to
+  RPCN over verified/pinned TLS; paste only the resulting short-lived base64
+  ticket into the link form. See `tools/README.md`.
+- Game SignOn continues to use RPCN tickets directly. The API resolves linked
+  issuer/user pairs through the same `rpcn_identities` mapping, preserving old
+  game accounts. Linking does not copy/merge another user's data. Ad Astra is
+  not an extra dependency for an already configured game's RPCN SignOn path.
+- OAuth credentials, provider access tokens and web sessions are encrypted at
+  rest with AES-GCM using a separately configured 32-byte key. Token indexes
+  contain hashes. Back up this key with the account database, outside Git.
+- Credential-bearing network calls require HTTPS, except explicit loopback
+  development URLs. Put the HTTP account listener behind an HTTPS reverse proxy
+  in production. The configured origin, rather than forwarded request headers,
+  determines redirects and cookie security. Password throttling uses a SQL
+  fixed-window limit by IP and username. Behind a proxy, configure
+  `-trusted-proxies` with its CIDRs and have the proxy overwrite `X-Real-IP`.
+  Forwarded IPs from other peers are ignored; the default trusts no proxy.
+
+## Bungie linking and import
+
+Register this **exact** redirect URI for public Bungie app **54896**:
+
+```
+https://ad-astra.ghost.enterprises/oauth/bungie/callback
+```
+
+The callback is `<-origin>/oauth/bungie/callback`. `golang.org/x/oauth2` sends
+`client_id` without a secret or scope parameter, per Bungie's public-client
+flow. The user must reauthorize after its access token expires; public clients
+receive no refresh token. Supply the app's API key through `BUNGIE_API_KEY`.
+No supplied API key or provider credential is committed.
+
+Bungie state is random, expires in ten minutes, binds to both the Ad Astra user
+and browser session, and is consumed atomically. The authenticated
+`/Platform/User/GetMembershipsForCurrentUser/` response establishes ownership.
+Public character/profile responses alone are never proof of ownership.
+
+The account UI selects a character and target environment/RPCN link. The game
+server calls `/internal/import` using its service credential and the user's
+OAuth token. The account service rechecks membership ownership and retrieves
+D1 account, character inventory and progression from Bungie. A caller cannot
+POST their own inventory snapshot to obtain live items.
+
+Imports create a new character transactionally, retain an existing selected
+character, enforce the three-character limit, allocate fresh runtime IDs, and
+record a unique receipt for the source membership/character in that environment.
+Retries return the original result. The source cannot be imported into another
+RPCN account in the same environment, and deleting a character does not erase
+its receipt. Live and sandbox each permit their own import.
+
+The current materialized fields are class/race/gender, level/light, compatible
+item identities, counts, equipment, power and lock state. `api_items.json`
+contains 6,489 entries joined from the active PS3 `0x80a5f241` table and the
+public D1 manifest; hashes are not guessed or mapped through a small weapon
+allowlist. This also provides class/transfer/stack/exotic metadata for the API.
+The generated artifact includes source SHA-256 hashes; regenerate with
+`tools/generate_api_item_catalog.py`.
+
+**Import fidelity is incomplete.** Full upstream character/item/progression
+payloads are retained as provenance, and original item details are available
+through the API with new local IDs. Random rolls/talent nodes, appearance
+palette/index translation, Director unlocks and quest/bounty gameplay counters
+are not yet materialized into the game protocol. Quest/bounty items and items
+absent from this PS3 build are reported as skipped. Starter gear remains where
+no compatible imported equipment replaces it. Character imports exclude the
+shared vault and currencies. This is not a lossless in-game clone of the live
+account. The UI/import response reports these limits; preserved source data
+allows a later converter without requiring another fetch.
+
+Bungie's public D1 account/inventory/progression responses were read successfully
+with the user-provided account on September 13, 2026. Provider consent and import
+were exercised against a controlled HTTP provider and both real local services;
+actual Bungie OAuth consent awaits registering the public callback and deploying
+that origin. No live Bungie account was modified.
+
+## API surface
+
+The canonical root is `/D1/Platform/Destiny/`; `/Platform/Destiny/` is an alias.
+RPCN is membership type `2`. Membership, character and instance IDs are decimal
+**strings**, converted from local runtime keys. Do not use JavaScript Numbers
+for these IDs. Successful responses use Bungie's `Response`, `ErrorCode: 1`,
+`ErrorStatus: "Success"`, `ThrottleSeconds`, `Message` and `MessageData` envelope;
+account/inventory/progression data uses `Response.data`.
+
+| Method | Path below Destiny root | Behavior |
+|---|---|---|
+| GET | `SearchDestinyPlayer/2/{displayName}/` | Anonymous local player lookup |
+| GET | `2/Account/{membershipId}/` or `.../Summary/` | Anonymous account/character projection |
+| GET | `2/Account/{membershipId}/Items/` | Anonymous account item projection |
+| GET | `2/Account/{membershipId}/Character/{characterId}/` | Anonymous character projection |
+| GET | `.../Character/{characterId}/Inventory/` or `.../Inventory/Summary/` | Categorized buckets; Summary returns a flat items/currencies list |
+| GET | `.../Character/{characterId}/Inventory/{itemInstanceId}/` | Single owned character item |
+| GET | `.../Character/{characterId}/Progression/` | Character level and preserved imported progression |
+| GET | `2/MyAccount/Vault/` or `.../Vault/Summary/` | Token selects “MyAccount”; `membershipId` disambiguates multiple RPCN links |
+| POST | `EquipItem/`, `EquipItems/` | Owned character inventory, class/known imported level checks, exotic limits; atomic writes |
+| POST | `TransferItem/` | Owned character↔vault, unequipped/transferable items, bounded counts and capacity; partial stacks split transactionally |
+| POST | `SetLockState/`, `SetQuestTrackedState/` | Persist owned item/quest state |
+
+Public profile reads are anonymous. `MyAccount` is inherently caller-relative,
+so it needs a bearer even though it is read-only. No API keys are issued.
+Mutations accept D1 fields (`membershipType`, `characterId`, `itemId`, `itemIds`,
+`itemReferenceHash`, `stackSize`, `transferToVault`, `state`) and always validate
+ownership. Live transfers/equipment use dedicated transaction methods rather
+than the unrestricted research helpers.
+
+This implements the applicable inventory/account subset, not all 60 endpoints
+or full response-field fidelity. Missing telemetry remains unavailable/default,
+not imported from unrelated captures. Historical/activity/vendor/Grimoire APIs,
+manifest downloads, full progression-slot-to-public-hash projection, and every
+item eligibility rule are not implemented. `EquipItems` currently applies the
+batch atomically. Failure envelopes use HTTP-derived error codes rather than
+claiming a complete mapping of Bungie's proprietary error enum. Unsupported
+routes fail explicitly. In-game rendering of newly imported rolls/armor and
+all API mutation types has not been dynamically verified in RPCS3.
+
+Inventory pushes target only the authenticated account's connections. API
+updates strip activity/Director initialization from the old inventory carrier;
+they do not replay mission initialization on a live API mutation. If transport
+delivery fails after a committed mutation, the API reports success with
+`X-Ad-Astra-Delivery: deferred`, logs the delivery failure, and login reloads the
+persisted state. This is not a cross-process delivery bus: with multiple game
+server processes, a client on another process observes the DB change on reload.
+
+## Sandbox migration
+
+`/debug/` is disabled in **every** mode, including `-insecure-local-auth`.
+That flag now bypasses game authentication only; it never bypasses API auth.
+`-sandbox` requires identity configuration and enables authenticated,
+account-scoped `/Sandbox/` routes:
+
+- `characters`, `items`, `bounties`, `quests`, `quests/progress`;
+- `unlock_flags`, `character_unlock_flags`;
+- `item_received`, `quest_progression`, `last_destination`;
+- `events` for `grant_item`, `equip_item`, `move_item`, and the existing bounded
+  `quest_objective_probe` diagnostic.
+
+These retain the old request objects and database IDs; use
+`GET /Sandbox/characters` to discover character IDs. Append
+`?membershipId=<decimal-id>` when more than one RPCN account is linked.
+Explicit foreign owners, characters, runtime items and arbitrary session
+selection are rejected. Raw packet injection is not an account-facing API.
+Omitting `runtime_key_hex` for `grant_item` allocates a new ID inside the SQL
+transaction. Quests/bounties can still be granted via the existing typed grant
+and quest endpoints, and their counters set through `quests/progress`.
+
+Export `AD_ASTRA_ACCESS_TOKEN` before using `tools/ad_astra_api.py`,
+`tools/quest_progress.py`, `tools/quest_objective_probe.py`, or RPCS3's
+`set_destination` flow action. These use `/Sandbox/` and never log the bearer.
+Old progress-log commands describe historical insecure runs; do not re-enable
+an unauthenticated debug listener to make those commands work.
+
+## Running the services
+
+Generate private config once (the helper refuses to overwrite keys):
+
+```sh
+python3 tools/ad_astra_config.py \
+  --live-url https://live.example.invalid \
+  --sandbox-url https://sandbox.example.invalid
+
+go build -o .d1/bin/ad-astra-auth ./v2/cmd/ad-astra-auth
+go build -o .d1/bin/d1-v2-server ./v2/cmd/d1-v2-server
+```
+
+Replace example environment origins with real origins before generation.
+For entirely local testing, set `--origin http://127.0.0.1:8090` and loopback
+URLs for each game server. The environment callback is
+`<environment-origin>/AdAstra/Callback/`, separate from Bungie's callback.
+
+Account-service shell:
+
+```sh
+source .d1/ad-astra/auth.env
+# Supply BUNGIE_API_KEY through your secret configuration.
+.d1/bin/ad-astra-auth \
+  -db .d1/ad-astra/accounts.sqlite \
+  -consumers .d1/ad-astra/consumers.json \
+  -rpcn-public-key /path/to/trusted-rpcn-public.pem \
+  -origin https://ad-astra.ghost.enterprises \
+  -listen 127.0.0.1:8090
+```
+
+A PostgreSQL URL can replace the SQLite path, or use `AD_ASTRA_DATABASE_URL`.
+All replicas need the same encryption key, client registrations and RPCN trust
+configuration. No game data should be stored in this account-service database.
+
+Game-service shell, in addition to its existing network/certificate flags:
+
+```sh
+source .d1/ad-astra/live.env
+.d1/bin/d1-v2-server serve \
+  -db .d1/ad-astra/live.sqlite -seed none \
+  -rpcn-public-key /path/to/trusted-rpcn-public.pem
+```
+
+For the other environment, source `sandbox.env`, choose its own database and
+listen addresses, and add `-sandbox`. PostgreSQL game databases remain supported.
+`AD_ASTRA_CLIENT_SECRET` is read from the environment rather than a CLI flag.
+The generation helper exports the other identity/API-origin flags as well.
+
+Example with an OAuth access token obtained from the account UI:
+
+```sh
+python3 tools/ad_astra_api.py \
+  https://live.example.invalid/D1/Platform/Destiny/SearchDestinyPlayer/2/Player/
+
+python3 tools/ad_astra_api.py \
+  https://sandbox.example.invalid/Sandbox/events --body grant.json
+```
+
+Example `grant.json` (use your own sandbox character DB ID):
+
+```json
+{"type":"grant_item","payload":{"character_id":"character-...","public_hash":481987224,"raw_bap_kind":36366,"name":"Khvostov 7G-02","bucket":"primary","container":"backpack","stack_count":1}}
+```
+
+## Sources
+
+- [D1 endpoint reference](https://destinydevs.github.io/BungieNetPlatform/docs/Endpoints)
+- [Bungie OAuth documentation](https://github.com/Bungie-net/api/wiki/OAuth-Documentation)
+- [go-oauth2](https://github.com/go-oauth2/oauth2)
+- [SCS](https://github.com/alexedwards/scs)
+- [Go OAuth client](https://pkg.go.dev/golang.org/x/oauth2)
+- Package mapping: `notes/private-server.md`, active kind table section.
+- Visual evidence: `captures/web/20260914-ad-astra/account-ui.png`.

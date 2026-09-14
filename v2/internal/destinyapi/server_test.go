@@ -1,0 +1,143 @@
+package destinyapi
+
+import (
+	"context"
+	"encoding/json"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/identity"
+)
+
+type testAuth struct{}
+
+func (testAuth) Authenticate(ctx context.Context, token string) (identity.Principal, error) {
+	if token != "alice" {
+		return identity.Principal{}, nil
+	}
+	return identity.Principal{Active: true, Subject: "aa-alice", RPCN: []identity.RPCNLink{{Issuer: "issuer", UserID: "alice", OnlineID: "Alice"}}}, nil
+}
+func apiSetup(t *testing.T) (*Server, db.Character, db.Character) {
+	t.Helper()
+	ctx := context.Background()
+	store, e := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { store.Close() })
+	chars := []db.Character{}
+	for _, name := range []string{"alice", "bob"} {
+		a, e := store.ResolveRPCNAccount(ctx, "issuer", name, name)
+		if e != nil {
+			t.Fatal(e)
+		}
+		scoped, e := store.WithAccount(ctx, a.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		c, e := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan"})
+		if e != nil {
+			t.Fatal(e)
+		}
+		chars = append(chars, c.Character)
+	}
+	return &Server{Store: store, Auth: testAuth{}, Sandbox: true}, chars[0], chars[1]
+}
+func call(s *Server, method, path, token, body string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(method, path, strings.NewReader(body))
+	if token != "" {
+		r.Header.Set("Authorization", "Bearer "+token)
+	}
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	return w
+}
+func TestAnonymousProjectionAndOwnedMutations(t *testing.T) {
+	s, alice, bob := apiSetup(t)
+	ctx := context.Background()
+	a, _ := s.Store.Account(ctx, alice.AccountID)
+	path := "/D1/Platform/Destiny/2/Account/" + id(a.ParentKeyHex) + "/"
+	w := call(s, "GET", path, "", "")
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"membershipId":"`+id(a.ParentKeyHex)+`"`) {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	summary := call(s, "GET", path+"Character/"+id(alice.RuntimeKeyHex)+"/Inventory/Summary/", "", "")
+	var summaryData struct{ Response struct{ Data map[string]any } }
+	if json.Unmarshal(summary.Body.Bytes(), &summaryData) != nil || summaryData.Response.Data["items"] == nil || summaryData.Response.Data["buckets"] != nil {
+		t.Fatal("inventory summary must use flat items", summary.Body.String())
+	}
+	for _, secret := range []string{"service_token", "appearance_json", a.ServiceTokenHex} {
+		if strings.Contains(w.Body.String(), secret) {
+			t.Fatal("private field leaked")
+		}
+	}
+	scoped, _ := s.Store.WithAccount(ctx, a.ID)
+	item, e := scoped.GrantItem(ctx, db.GrantItemInput{CharacterID: alice.ID, PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", StackCount: 1})
+	if e != nil {
+		t.Fatal(e)
+	}
+	body := `{"membershipType":2,"characterId":"` + id(alice.RuntimeKeyHex) + `","itemId":"` + id(item.RuntimeKeyHex) + `","state":true}`
+	for _, token := range []string{"", "bad"} {
+		w = call(s, "POST", "/D1/Platform/Destiny/SetLockState/", token, body)
+		if w.Code != 401 {
+			t.Fatal("unauthenticated mutation", w.Code)
+		}
+	}
+	w = call(s, "POST", "/D1/Platform/Destiny/SetLockState/", "alice", strings.Replace(body, id(alice.RuntimeKeyHex), id(bob.RuntimeKeyHex), 1))
+	if w.Code != 403 {
+		t.Fatal("foreign character", w.Code, w.Body.String())
+	}
+	w = call(s, "POST", "/D1/Platform/Destiny/SetLockState/", "alice", body)
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	stored, _ := scoped.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if !stored.Locked {
+		t.Fatal("lock was not persisted")
+	}
+	w = call(s, "GET", path+"Character/"+id(alice.RuntimeKeyHex)+"/Inventory/", "", "")
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"itemInstanceId":"`+id(item.RuntimeKeyHex)+`"`) {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+func TestSandboxFlagAndNestedOwnership(t *testing.T) {
+	s, alice, bob := apiSetup(t)
+	body := `{"type":"grant_item","payload":{"character_id":"` + alice.ID + `","runtime_key_hex":"60000020ffffffff","raw_bap_kind":36366,"public_hash":481674904,"bucket":"primary","container":"backpack"}}`
+	s.Sandbox = false
+	w := call(s, "POST", "/Sandbox/events", "alice", body)
+	if w.Code != 404 {
+		t.Fatal("sandbox exposed in live")
+	}
+	s.Sandbox = true
+	w = call(s, "POST", "/Sandbox/events", "", body)
+	if w.Code != 401 {
+		t.Fatal("sandbox auth bypass")
+	}
+	w = call(s, "POST", "/Sandbox/events", "alice", strings.Replace(body, alice.ID, bob.ID, 1))
+	if w.Code != 403 {
+		t.Fatal("foreign grant", w.Code, w.Body.String())
+	}
+	w = call(s, "POST", "/Sandbox/events", "alice", strings.Replace(body, `"character_id"`, `"CHARACTER_ID"`, 1))
+	if w.Code != 202 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	w = call(s, "POST", "/Sandbox/events", "alice", strings.Replace(body, `"grant_item"`, `"raw_bap"`, 1))
+	if w.Code != 400 {
+		t.Fatal("raw event API exposed")
+	}
+	// Go's JSON decoder matches tags without regard to case. Uppercase must not
+	// bypass the ownership check, nor duplicate fields merged by a typed decoder.
+	foreign := strings.Replace(strings.Replace(body, alice.ID, bob.ID, 1), `"character_id"`, `"CHARACTER_ID"`, 1)
+	w = call(s, "POST", "/Sandbox/events", "alice", foreign)
+	if w.Code != 403 {
+		t.Fatal("case-fold ownership bypass", w.Code)
+	}
+	var parsed any
+	if e := json.Unmarshal(w.Body.Bytes(), &parsed); e != nil {
+		t.Fatal(e)
+	}
+}

@@ -1,0 +1,267 @@
+package accountservice
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"golang.org/x/oauth2"
+)
+
+func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
+	uid := s.require(w, r)
+	if uid == "" {
+		return
+	}
+	if s.Config.BungieAPIKey == "" {
+		http.Error(w, "Bungie API key is not configured", 503)
+		return
+	}
+	state := random()
+	_, e := s.Store.exec(r.Context(), `INSERT INTO aa_states(token,user_id,session_hash,expiry) VALUES(?,?,?,?)`, digest(state), uid, digest(s.Sessions.Token(r.Context())), time.Now().Add(10*time.Minute).Unix())
+	if e != nil {
+		http.Error(w, "could not begin linking", 500)
+		return
+	}
+	http.Redirect(w, r, s.Bungie.AuthCodeURL(state), 303)
+}
+func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
+	uid := s.require(w, r)
+	if uid == "" {
+		return
+	}
+	var found string
+	e := s.Store.row(r.Context(), `DELETE FROM aa_states WHERE token=? AND user_id=? AND session_hash=? AND expiry>? RETURNING user_id`, digest(r.URL.Query().Get("state")), uid, digest(s.Sessions.Token(r.Context())), time.Now().Unix()).Scan(&found)
+	if e != nil {
+		http.Error(w, "invalid or expired linking state", 400)
+		return
+	}
+	if r.URL.Query().Get("error") != "" {
+		s.notice(w, r, "Bungie linking was cancelled.")
+		return
+	}
+	ctx := context.WithValue(r.Context(), oauth2.HTTPClient, s.HTTP)
+	token, e := s.Bungie.Exchange(ctx, r.URL.Query().Get("code"))
+	if e != nil {
+		http.Error(w, "Bungie code exchange failed; please retry linking", 502)
+		return
+	}
+	// Membership ownership comes from the authenticated current-user endpoint,
+	// never a membership ID submitted by the user or from a public profile.
+	var profile struct {
+		User struct {
+			ID   string `json:"membershipId"`
+			Name string `json:"displayName"`
+		} `json:"bungieNetUser"`
+	}
+	if e = s.bungieGet(r.Context(), token.AccessToken, "/Platform/User/GetMembershipsForCurrentUser/", &profile); e != nil || profile.User.ID == "" {
+		http.Error(w, "could not verify Bungie account ownership", 502)
+		return
+	}
+	raw, _ := json.Marshal(token)
+	if e = s.Store.link(r.Context(), uid, "bungie", "bungie.net", profile.User.ID, profile.User.Name, s.Store.encrypt(raw)); e != nil {
+		http.Error(w, "Bungie account is already linked or could not be saved", 409)
+		return
+	}
+	s.notice(w, r, "Bungie account linked. Choose a character and environment below.")
+}
+func (s *Server) bungieGet(ctx context.Context, token, path string, out any) error {
+	r, e := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(s.Config.BungieBaseURL, "/")+path, nil)
+	if e != nil {
+		return e
+	}
+	r.Header.Set("X-API-Key", s.Config.BungieAPIKey)
+	r.Header.Set("Authorization", "Bearer "+token)
+	resp, e := s.HTTP.Do(r)
+	if e != nil {
+		return e
+	}
+	var envelope struct {
+		Response  json.RawMessage `json:"Response"`
+		ErrorCode int             `json:"ErrorCode"`
+	}
+	if e = decodeResponse(resp, &envelope); e != nil {
+		return e
+	}
+	if envelope.ErrorCode != 1 {
+		return fmt.Errorf("Bungie error %d", envelope.ErrorCode)
+	}
+	return json.Unmarshal(envelope.Response, out)
+}
+func (s *Server) bungieToken(ctx context.Context, uid string) (*oauth2.Token, error) {
+	var raw string
+	e := s.Store.row(ctx, `SELECT credential FROM aa_links WHERE user_id=? AND provider='bungie' ORDER BY external_id LIMIT 1`, uid).Scan(&raw)
+	if e != nil {
+		return nil, errors.New("link a Bungie account first")
+	}
+	b, e := s.Store.decrypt(raw)
+	if e != nil {
+		return nil, e
+	}
+	var t oauth2.Token
+	if e = json.Unmarshal(b, &t); e != nil {
+		return nil, e
+	}
+	if !t.Valid() {
+		return nil, errors.New("Bungie authorization expired; link again (public clients have no refresh token)")
+	}
+	return &t, nil
+}
+
+type membership struct {
+	ID   string `json:"membershipId"`
+	Type int    `json:"membershipType"`
+	Name string `json:"displayName"`
+}
+
+func (s *Server) memberships(ctx context.Context, token string) ([]membership, error) {
+	var p struct {
+		Memberships []membership `json:"destinyMemberships"`
+	}
+	e := s.bungieGet(ctx, token, "/Platform/User/GetMembershipsForCurrentUser/", &p)
+	return p.Memberships, e
+}
+
+type importRequest struct {
+	Token          string `json:"token"`
+	MembershipType int    `json:"membershipType"`
+	MembershipID   string `json:"membershipId"`
+	CharacterID    string `json:"characterId"`
+	RPCNIssuer     string `json:"rpcnIssuer"`
+	RPCNUserID     string `json:"rpcnUserId"`
+}
+
+func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest) (identity.Snapshot, error) {
+	var out identity.Snapshot
+	t, e := s.bungieToken(ctx, uid)
+	if e != nil {
+		return out, e
+	}
+	members, e := s.memberships(ctx, t.AccessToken)
+	if e != nil {
+		return out, e
+	}
+	owned := false
+	for _, m := range members {
+		if m.ID == in.MembershipID && m.Type == in.MembershipType && (m.Type == 1 || m.Type == 2) {
+			owned = true
+		}
+	}
+	if !owned {
+		return out, errors.New("membership does not belong to the linked Bungie account")
+	}
+	base := fmt.Sprintf("/D1/Platform/Destiny/%d/Account/%s/", in.MembershipType, url.PathEscape(in.MembershipID))
+	var account struct {
+		Data struct {
+			Characters []identity.Character `json:"characters"`
+		} `json:"data"`
+	}
+	if e = s.bungieGet(ctx, t.AccessToken, base, &account); e != nil {
+		return out, e
+	}
+	found := false
+	for _, c := range account.Data.Characters {
+		if c.Base.CharacterID == in.CharacterID {
+			out.Character = c
+			found = true
+			break
+		}
+	}
+	if !found {
+		return out, errors.New("character does not belong to that membership")
+	}
+	base += "Character/" + url.PathEscape(in.CharacterID) + "/"
+	var inventory struct {
+		Data identity.Inventory `json:"data"`
+	}
+	if e = s.bungieGet(ctx, t.AccessToken, base+"Inventory/", &inventory); e != nil {
+		return out, e
+	}
+	var progression struct {
+		Data json.RawMessage `json:"data"`
+	}
+	if e = s.bungieGet(ctx, t.AccessToken, base+"Progression/", &progression); e != nil {
+		return out, e
+	}
+	out.MembershipID = in.MembershipID
+	out.MembershipType = in.MembershipType
+	out.Inventory = inventory.Data
+	out.Progression = progression.Data
+	return out, nil
+}
+func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.service(w, r)
+	if !ok {
+		return
+	}
+	var in importRequest
+	if json.NewDecoder(r.Body).Decode(&in) != nil {
+		http.Error(w, "invalid request", 400)
+		return
+	}
+	p, e := s.principal(r.Context(), in.Token, c.ID)
+	if e != nil {
+		http.Error(w, "invalid access token", 401)
+		return
+	}
+	out, e := s.fetchSnapshot(r.Context(), p.Subject, in)
+	if e != nil {
+		http.Error(w, e.Error(), 400)
+		return
+	}
+	send(w, 200, out)
+}
+func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
+	uid := s.require(w, r)
+	if uid == "" {
+		return
+	}
+	c, ok := s.consumer(r.FormValue("environment"))
+	if !ok {
+		http.Error(w, "unknown environment", 400)
+		return
+	}
+	var in importRequest
+	if json.Unmarshal([]byte(r.FormValue("character")), &in) != nil {
+		http.Error(w, "select a character", 400)
+		return
+	}
+	var link identity.RPCNLink
+	if json.Unmarshal([]byte(r.FormValue("rpcn")), &link) != nil {
+		http.Error(w, "select an RPCN account", 400)
+		return
+	}
+	in.RPCNIssuer = link.Issuer
+	in.RPCNUserID = link.UserID
+	token, e := s.issueForUI(r.Context(), uid, c)
+	if e != nil {
+		http.Error(w, "could not authorize import", 500)
+		return
+	}
+	defer s.Manager.RemoveAccessToken(r.Context(), token)
+	b, _ := json.Marshal(in)
+	req, e := http.NewRequestWithContext(r.Context(), "POST", strings.TrimRight(c.APIURL, "/")+"/AdAstra/Import/", strings.NewReader(string(b)))
+	if e != nil {
+		http.Error(w, "invalid environment configuration", 500)
+		return
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Content-Type", "application/json")
+	resp, e := s.HTTP.Do(req)
+	if e != nil {
+		http.Error(w, "environment unavailable", 502)
+		return
+	}
+	var result json.RawMessage
+	if e = decodeResponse(resp, &result); e != nil {
+		http.Error(w, "import rejected by environment: "+e.Error(), 502)
+		return
+	}
+	s.notice(w, r, "Import result: "+string(result))
+}

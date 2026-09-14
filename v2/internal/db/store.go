@@ -728,20 +728,40 @@ func (s *Store) CreateCharacter(ctx context.Context, input CreateCharacterInput)
 	}
 	defer tx.Rollback()
 
+	characterID, err := s.createCharacterTx(ctx, tx, input, now)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return CreatedCharacter{}, err
+	}
+
+	character, err := s.Character(ctx, characterID)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	items, err := s.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		return CreatedCharacter{}, err
+	}
+	return CreatedCharacter{Character: character, Items: items}, nil
+}
+
+func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input CreateCharacterInput, now string) (string, error) {
 	accountID := input.AccountID
 	if s.accountID != "" {
 		if accountID != "" && accountID != s.accountID {
-			return CreatedCharacter{}, errors.New("character account differs from connection account")
+			return "", errors.New("character account differs from connection account")
 		}
 		accountID = s.accountID
 	}
 	if accountID == "" {
 		if err := tx.QueryRowContext(ctx, `SELECT id FROM accounts ORDER BY id LIMIT 1`).Scan(&accountID); err != nil {
 			if !errors.Is(err, sql.ErrNoRows) {
-				return CreatedCharacter{}, err
+				return "", err
 			}
 			if err := ensureDefaultAccountTx(ctx, tx, now); err != nil {
-				return CreatedCharacter{}, err
+				return "", err
 			}
 			accountID = "local-account"
 		}
@@ -750,12 +770,12 @@ func (s *Store) CreateCharacter(ctx context.Context, input CreateCharacterInput)
 		input.AppearanceJSON = "{}"
 	}
 	if !json.Valid([]byte(input.AppearanceJSON)) {
-		return CreatedCharacter{}, errors.New("appearance_json must be valid JSON")
+		return "", errors.New("appearance_json must be valid JSON")
 	}
 
 	runtimeKey, err := nextCharacterRuntimeKeyTx(ctx, tx)
 	if err != nil {
-		return CreatedCharacter{}, err
+		return "", err
 	}
 	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
 	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
@@ -768,7 +788,7 @@ INSERT INTO characters (
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		characterID, accountID, runtimeKeyHex, input.Class, input.Race, input.Gender, 1, 0, 0,
 		input.AppearanceJSON, progressionJSON, now, now); err != nil {
-		return CreatedCharacter{}, err
+		return "", err
 	}
 
 	for _, container := range []struct {
@@ -785,13 +805,13 @@ INSERT INTO characters (
 INSERT INTO containers (id, account_id, character_id, name, kind, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			fmt.Sprintf("%s-%s", characterID, container.id), accountID, characterID, container.name, container.kind, now, now); err != nil {
-			return CreatedCharacter{}, err
+			return "", err
 		}
 	}
 
 	itemKey, err := nextItemRuntimeKeyTx(ctx, tx)
 	if err != nil {
-		return CreatedCharacter{}, err
+		return "", err
 	}
 	for _, template := range starterLoadoutTemplates {
 		item := GrantItemInput{
@@ -807,7 +827,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			StackCount:     1,
 		}
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
-			return CreatedCharacter{}, err
+			return "", err
 		}
 		if item.Container == "equipped" {
 			if _, err := tx.ExecContext(ctx, `
@@ -817,7 +837,7 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 	item_id = excluded.item_id,
 	updated_at = excluded.updated_at`,
 				characterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
-				return CreatedCharacter{}, err
+				return "", err
 			}
 		}
 		itemKey++
@@ -826,21 +846,10 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 	if _, err := tx.ExecContext(ctx, `
 UPDATE accounts SET selected_character_id = ?, updated_at = ? WHERE id = ?`,
 		characterID, now, accountID); err != nil {
-		return CreatedCharacter{}, err
-	}
-	if err := tx.Commit(); err != nil {
-		return CreatedCharacter{}, err
+		return "", err
 	}
 
-	character, err := s.Character(ctx, characterID)
-	if err != nil {
-		return CreatedCharacter{}, err
-	}
-	items, err := s.ItemsForCharacter(ctx, characterID)
-	if err != nil {
-		return CreatedCharacter{}, err
-	}
-	return CreatedCharacter{Character: character, Items: items}, nil
+	return characterID, nil
 }
 
 func ensureDefaultAccountTx(ctx context.Context, tx *transaction, now string) error {
@@ -859,6 +868,30 @@ func (s *Store) GrantItem(ctx context.Context, item GrantItemInput) (Item, error
 		return Item{}, err
 	}
 	defer tx.Rollback()
+	if s.accountID != "" {
+		if item.OwnerAccountID != "" && item.OwnerAccountID != s.accountID {
+			return Item{}, errors.New("item owner differs from authenticated account")
+		}
+		item.OwnerAccountID = s.accountID
+		var owner string
+		if err := tx.QueryRowContext(ctx, "SELECT account_id FROM characters WHERE id=?", item.CharacterID).Scan(&owner); err != nil || owner != s.accountID {
+			return Item{}, errors.New("item character is not owned")
+		}
+	}
+	if item.RuntimeKeyHex != "" {
+		key, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(item.RuntimeKeyHex), "0x"), 16, 64)
+		if err != nil || key>>60 != 6 {
+			return Item{}, errors.New("runtime item key must be a 64-bit item resource ID")
+		}
+		item.RuntimeKeyHex = fmt.Sprintf("%016x", key)
+	}
+	if item.RuntimeKeyHex == "" {
+		key, err := nextItemRuntimeKeyTx(ctx, tx)
+		if err != nil {
+			return Item{}, err
+		}
+		item.RuntimeKeyHex = fmt.Sprintf("%016x", key)
+	}
 	if err := grantItemTx(ctx, tx, item, now); err != nil {
 		return Item{}, err
 	}
@@ -882,6 +915,14 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 }
 
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
+	var existingOwner string
+	err := tx.QueryRowContext(ctx, "SELECT owner_account_id FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner)
+	if err == nil && existingOwner != item.OwnerAccountID {
+		return errors.New("runtime item belongs to another account")
+	}
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
 	var retired int
 	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM bounty_claims WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&retired); err != nil {
 		return err

@@ -82,10 +82,16 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			return fmt.Errorf("unknown activity kind %q", kind)
 		}
 		next = &activityInstance{id: id, owner: owner, kind: kind, game: runtime, startedAt: time.Now()}
+		if s.server != nil {
+			s.server.Metrics.WorldEvent(kind, "created")
+		}
 		slog.Info("mission instance created", "instance_id", id, "owner", owner)
 	}
 	if old != nil {
 		old.mu.Lock()
+		if !old.retired && s.server != nil {
+			s.server.Metrics.WorldEvent(old.kind, "retired")
+		}
 		old.retired = true
 		old.mu.Unlock()
 	}

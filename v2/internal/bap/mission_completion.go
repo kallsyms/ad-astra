@@ -94,6 +94,9 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 			return err
 		}
 	}
+	if applied {
+		primary.server.Metrics.WorldEvent(a.kind, "completed")
+	}
 	a.gameplayCompletedAt = time.UnixMilli(receipt.CompletedAtUnixMilli)
 	if !a.gameplayStartedAt.IsZero() {
 		record, n, e := buildMissionClockRecord(int32(max(time.Duration(0), a.gameplayCompletedAt.Sub(a.gameplayStartedAt)) / (100 * time.Millisecond)))

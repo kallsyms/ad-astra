@@ -1,0 +1,28 @@
+groups:
+  - name: ad-astra
+    rules:
+      - alert: AdAstraServiceDown
+        expr: up{job=~"ad-astra-.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Ad Astra scrape failed: {{ $labels.instance }}'
+      - alert: AdAstraHTTPFailures
+        expr: |
+          (sum by (job, instance, environment, service) (rate(ad_astra_http_requests_total{status=~"5.."}[5m]))
+          / sum by (job, instance, environment, service) (rate(ad_astra_http_requests_total[5m])) > 0.05)
+          and on (job, instance, environment, service)
+          (sum by (job, instance, environment, service) (increase(ad_astra_http_requests_total[5m])) > 20)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'More than 5% of HTTP requests are failing: {{ $labels.instance }}'
+      - alert: AdAstraBAPQueueBacklog
+        expr: ad_astra_bap_outbound_batches_queued > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'BAP outbound queue remains nonempty: {{ $labels.instance }}'

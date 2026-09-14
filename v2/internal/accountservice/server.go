@@ -25,6 +25,7 @@ import (
 	"github.com/go-oauth2/oauth2/v4/models"
 	osrv "github.com/go-oauth2/oauth2/v4/server"
 	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
@@ -38,6 +39,7 @@ type Consumer struct {
 	Name        string `json:"name"`
 }
 type Config struct {
+	Metrics            *observability.Metrics
 	TrustedProxies     []netip.Prefix
 	Origin             string
 	BungieClientID     string
@@ -131,6 +133,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 	if h == nil {
 		h = &http.Client{Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
+	h = cfg.Metrics.Client(h, "providers_and_game")
 	s := &Server{Store: store, Config: cfg, HTTP: h}
 	s.Sessions = scs.New()
 	s.Sessions.Store = store
@@ -281,6 +284,8 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	s.signIn(w, r, uid)
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	result := "rejected"
+	defer func() { s.Config.Metrics.Auth("password", result) }()
 	name, pass, ok := s.passwordRequest(w, r)
 	if !ok {
 		return
@@ -295,6 +300,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid credentials", 401)
 		return
 	}
+	result = "success"
 	s.signIn(w, r, uid)
 }
 func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
@@ -332,6 +338,11 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, e := s.Config.RPCN.Verify(ticket, time.Now())
+	result := "success"
+	if e != nil {
+		result = "rejected"
+	}
+	s.Config.Metrics.Auth("rpcn_link", result)
 	if e != nil {
 		http.Error(w, "RPCN signature, service or expiry check failed", 401)
 		return
@@ -392,6 +403,11 @@ func (s *Server) introspect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, e := s.principal(r.Context(), body.Token, c.ID)
+	result := "success"
+	if e != nil || !p.Active {
+		result = "rejected"
+	}
+	s.Config.Metrics.Auth("introspection", result)
 	if e != nil {
 		send(w, 200, identity.Principal{Active: false})
 		return
@@ -403,6 +419,8 @@ func (s *Server) introspect(w http.ResponseWriter, r *http.Request) {
 // does separate read/remove/create calls, so the transaction also prevents two
 // replicas redeeming one code or refresh token concurrently.
 func (s *Server) token(w http.ResponseWriter, r *http.Request) {
+	result := "rejected"
+	defer func() { s.Config.Metrics.Auth("oauth_exchange", result) }()
 	if _, ok := s.service(w, r); !ok {
 		return
 	}
@@ -427,6 +445,7 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		send(w, 400, map[string]string{"error": "invalid_grant"})
 		return
 	}
+	result = "success"
 	buf.copy(w)
 }
 

@@ -15,12 +15,14 @@ import (
 	"github.com/kallsyms/d1-server/v2/internal/bap"
 	"github.com/kallsyms/d1-server/v2/internal/db"
 	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 )
 
 type Authenticator interface {
 	Authenticate(context.Context, string) (identity.Principal, error)
 }
 type Server struct {
+	Metrics   *observability.Metrics
 	APIOrigin string
 	Store     *db.Store
 	Auth      Authenticator
@@ -65,7 +67,10 @@ func decode(r *http.Request, v any) error {
 	return nil
 }
 func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (identity.Principal, bool) {
+	result := "rejected"
+	defer func() { s.Metrics.Auth("api_bearer", result) }()
 	if s.Auth == nil {
+		result = "unavailable"
 		fail(w, 503, "Ad Astra identity service is not configured")
 		return identity.Principal{}, false
 	}
@@ -80,6 +85,7 @@ func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (identity.
 		fail(w, 401, "Valid Ad Astra token and linked RPCN account required")
 		return p, false
 	}
+	result = "success"
 	return p, true
 }
 func (s *Server) owned(ctx context.Context, p identity.Principal, accountID string) bool {

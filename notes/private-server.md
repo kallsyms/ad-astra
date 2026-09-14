@@ -1,5 +1,7 @@
 # Local Private Server
 
+Current monitoring and Prometheus endpoints: `notes/metrics.md`.
+
 Current API/account architecture: `notes/ad-astra-api-and-accounts.md`.
 Ad Astra OAuth is a separate service; game API mutations require its bearer
 tokens, and research routes require `-sandbox` under `/Sandbox/`. `/debug/` is

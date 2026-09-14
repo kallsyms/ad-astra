@@ -1,0 +1,74 @@
+package observability
+
+import (
+	"net/http"
+	"strings"
+)
+
+// Templates are an allowlist. Wildcards consume exactly one segment and are
+// never copied into a label. Aliases share a metric series.
+func match(path string, templates []string) string {
+	p := strings.Split(strings.Trim(path, "/"), "/")
+	for _, t := range templates {
+		parts := strings.Split(strings.Trim(t, "/"), "/")
+		if len(p) != len(parts) {
+			continue
+		}
+		ok := true
+		for i, v := range parts {
+			if v != "*" && v != p[i] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return t
+		}
+	}
+	return "unmatched"
+}
+
+var authRoutes = []string{"/", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
+
+func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
+
+var apiRoutes = []string{
+	"/SearchDestinyPlayer/*/*", "/2/Account/*", "/2/Account/*/Summary", "/2/Account/*/Items", "/2/Account/*/Character/*", "/2/Account/*/Character/*/Inventory", "/2/Account/*/Character/*/Inventory/Summary", "/2/Account/*/Character/*/Inventory/*", "/2/Account/*/Character/*/Progression", "/2/MyAccount/Vault", "/2/MyAccount/Vault/Summary",
+	"/EquipItem", "/EquipItems", "/TransferItem", "/SetLockState", "/SetQuestTrackedState",
+}
+var sandboxRoutes = []string{"/characters", "/items", "/quests", "/quests/progress", "/bounties", "/unlock_flags", "/character_unlock_flags", "/item_received", "/quest_progression", "/last_destination", "/events"}
+
+func GameRoute(r *http.Request) (string, string) {
+	p := r.URL.Path
+	for _, prefix := range []string{"/D1/Platform/Destiny", "/Platform/Destiny"} {
+		if strings.HasPrefix(p, prefix+"/") {
+			return "api", match(strings.TrimPrefix(p, prefix), apiRoutes)
+		}
+	}
+	if strings.HasPrefix(p, "/Sandbox/") {
+		return "sandbox", match(strings.TrimPrefix(p, "/Sandbox"), sandboxRoutes)
+	}
+	if strings.HasPrefix(p, "/AdAstra/") {
+		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
+	}
+	p = strings.ToLower(p)
+	host := strings.ToLower(r.Host)
+	switch {
+	case p == "/m" || strings.Contains(p, "manifest"):
+		return "game", "manifest"
+	case strings.Contains(host, "signon.") || p == "/signon" || strings.HasSuffix(p, "/signon"):
+		return "game", "signon"
+	case strings.Contains(host, "demonware.net") && strings.Contains(p, "/auth"):
+		return "game", "demonware_auth"
+	case strings.HasPrefix(p, "/retail/"):
+		return "game", "content"
+	case strings.Contains(p, "ticket_drop") || strings.Contains(p, "upload"):
+		return "game", "upload"
+	case strings.Contains(p, "motd"):
+		return "game", "motd"
+	case strings.Contains(p, "version"):
+		return "game", "version"
+	default:
+		return "game", "unmatched"
+	}
+}

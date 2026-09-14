@@ -7,6 +7,9 @@ SQLite or PostgreSQL database; it does not open a game database. The v2 game
 server consumes its tokens. Live and sandbox use separate game databases and
 OAuth client IDs, while sharing the account service and linked identities.
 
+For Prometheus endpoints, service metrics, and deployment examples, see
+`notes/metrics.md`.
+
 ## Identity and authorization
 
 - Local account registration/login uses bcrypt and SCS persistent sessions.

@@ -13,6 +13,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 )
 
 type RPCNLink struct {
@@ -29,6 +31,7 @@ type Principal struct {
 	RPCN     []RPCNLink `json:"rpcn"`
 }
 type Client struct {
+	Metrics         *observability.Metrics
 	URL, ID, Secret string
 	HTTP            *http.Client
 }
@@ -58,7 +61,7 @@ func (c Client) Call(ctx context.Context, path string, body any, out any) error 
 	if h == nil {
 		h = &http.Client{Timeout: 45 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
-	resp, e := h.Do(r)
+	resp, e := c.Metrics.Client(h, "accounts").Do(r)
 	if e != nil {
 		return e
 	}

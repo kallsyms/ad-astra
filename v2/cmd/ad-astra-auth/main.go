@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/d1-server/v2/internal/accountservice"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 )
 
@@ -26,6 +27,7 @@ func main() {
 	}
 }
 func run() error {
+	metricsAddr := flag.String("metrics", "127.0.0.1:9092", "Prometheus operator listen address; empty disables")
 	addr := flag.String("listen", "127.0.0.1:8090", "HTTP listen address (deploy behind HTTPS proxy)")
 	origin := flag.String("origin", "https://ad-astra.ghost.enterprises", "public HTTPS origin")
 	dbpath := flag.String("db", os.Getenv("AD_ASTRA_DATABASE_URL"), "SQLite path or PostgreSQL URL; defaults to AD_ASTRA_DATABASE_URL")
@@ -76,13 +78,19 @@ func run() error {
 		return e
 	}
 	defer store.SQL.Close()
-	handler, e := accountservice.New(store, accountservice.Config{TrustedProxies: trusted, Origin: *origin, BungieClientID: *bungieID, BungieAPIKey: os.Getenv("BUNGIE_API_KEY"), Consumers: clients, RPCN: verifier})
+	metrics := observability.New("auth", store.SQL.DB)
+	handler, e := accountservice.New(store, accountservice.Config{Metrics: metrics, TrustedProxies: trusted, Origin: *origin, BungieClientID: *bungieID, BungieAPIKey: os.Getenv("BUNGIE_API_KEY"), Consumers: clients, RPCN: verifier})
 	if e != nil {
 		return e
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	srv := &http.Server{Addr: *addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
+	metricsFailed, stopMetrics, e := metrics.Listen(*metricsAddr)
+	if e != nil {
+		return fmt.Errorf("metrics listener: %w", e)
+	}
+	defer stopMetrics()
+	srv := &http.Server{Addr: *addr, ConnState: metrics.HTTPConnState("auth_http"), Handler: metrics.HTTP(handler, observability.AuthRoute), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		ticker := time.NewTicker(10 * time.Minute)
 		defer ticker.Stop()
@@ -98,6 +106,14 @@ func run() error {
 					log.Print("account cleanup failed")
 				}
 			}
+		}
+	}()
+	go func() {
+		select {
+		case err := <-metricsFailed:
+			log.Printf("metrics listener failed: %v", err)
+			cancel()
+		case <-ctx.Done():
 		}
 	}()
 	log.Printf("Ad Astra accounts listening on %s; Bungie callback %s/oauth/bungie/callback", *addr, *origin)

@@ -88,6 +88,7 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		r.tower = &towerInstance{host: s, members: map[*Session]bool{s: true}}
 		s.sharedTower = r.tower
 		s.sharedTowerMain = s
+		s.server.Metrics.WorldEvent("tower", "created")
 		slog.Info("shared Tower created", "host", s.id)
 		return nil
 	}
@@ -173,6 +174,7 @@ func (s *Session) closeTowerGeneration() {
 		}
 	}
 	if hostGone && successor == nil {
+		s.server.Metrics.WorldEvent("tower", "retired")
 		a.retired = true
 		if r.tower == a {
 			r.tower = nil
@@ -197,6 +199,7 @@ func (s *Session) closeTowerGeneration() {
 			successor.mu.Unlock()
 			a.host, a.world = successor.sharedTowerMain, successor
 			a.promoted, a.managed = true, true
+			s.server.Metrics.WorldEvent("tower", "host_promoted")
 		}
 		delete(a.members, main)
 		a.state.Members = append([]bubbleMember(nil), a.state.Members...)

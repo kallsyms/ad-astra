@@ -1,0 +1,27 @@
+# Run Prometheus on the same host as these loopback listeners, or replace targets
+# with private addresses and bind -metrics to that private interface.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - alerts.yml
+scrape_configs:
+  - job_name: ad-astra-d1
+    static_configs:
+      - targets: ['127.0.0.1:9091']
+        labels:
+          environment: live
+      # Run sandbox with -metrics 127.0.0.1:9093 before enabling this target.
+      # - targets: ['127.0.0.1:9093']
+      #   labels:
+      #     environment: sandbox
+  - job_name: ad-astra-auth
+    static_configs:
+      - targets: ['127.0.0.1:9092']
+        labels:
+          environment: shared
+  # Optional host-wide CPU, memory, disk and network metrics on Linux. Install
+  # node_exporter separately; process_* above measures only each service.
+  # - job_name: node
+  #   static_configs:
+  #     - targets: ['127.0.0.1:9100']

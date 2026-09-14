@@ -4508,3 +4508,22 @@ self-hosted RPCN deployment use `--ca-file`, or an independently verified
 versions30–32 and refuses unknown versions before sending credentials. This
 helper's wire contract is covered by `tools/tests/test_rpcn_link_ticket.py`;
 its networking path has not been exercised against a live RPCN server here.
+
+### Service metrics smoke test
+
+`metrics_smoke.py` starts the current game and account binaries with isolated
+SQLite databases and unused loopback ports, exercises anonymous API reads,
+rejected OAuth exchange, malformed BAP teardown, and a real STUN binding, then
+checks both Prometheus scrapes for traffic, pool stats, and process memory.
+It stops only its own processes, needs no live credentials/emulator, and refuses
+to overwrite its output directory. Process RSS validation on macOS needs a CGO
+build. See `notes/metrics.md` for scrape configuration and Grafana dashboard.
+
+```sh
+go build -o .d1/bin/d1-v2-server ./v2/cmd/d1-v2-server
+go build -o .d1/bin/ad-astra-auth ./v2/cmd/ad-astra-auth
+python3 tools/metrics_smoke.py \
+  --d1-binary .d1/bin/d1-v2-server \
+  --auth-binary .d1/bin/ad-astra-auth \
+  --output-dir .d1/runlogs/metrics-smoke-unique-label
+```

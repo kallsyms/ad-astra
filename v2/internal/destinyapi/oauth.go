@@ -59,9 +59,9 @@ func (s *Server) browserAuthorization(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	if s.Identity.HTTP != nil {
-		ctx = context.WithValue(ctx, oauth2.HTTPClient, s.Identity.HTTP)
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, s.Metrics.Client(s.Identity.HTTP, "accounts"))
 	} else {
-		ctx = context.WithValue(ctx, oauth2.HTTPClient, &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }})
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, s.Metrics.Client(&http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, "accounts"))
 	}
 	token, e := cfg.Exchange(ctx, r.URL.Query().Get("code"), oauth2.VerifierOption(verifier))
 	if e != nil {

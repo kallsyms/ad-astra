@@ -18,6 +18,7 @@ import (
 
 	"github.com/kallsyms/d1-server/v2/internal/demonware"
 	"github.com/kallsyms/d1-server/v2/internal/manifest"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"github.com/kallsyms/d1-server/v2/internal/signon"
 	"github.com/kallsyms/d1-server/v2/internal/wire"
@@ -26,6 +27,7 @@ import (
 const maxLoggedBody = 4096
 
 type Config struct {
+	Metrics         *observability.Metrics
 	RPCN            *rpcnauth.Verifier
 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
 	LogBodies       bool
@@ -131,6 +133,11 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			return
 		}
 		identity, err := s.cfg.RPCN.Verify(ticket, time.Now())
+		result := "success"
+		if err != nil {
+			result = "rejected"
+		}
+		s.cfg.Metrics.Auth("rpcn_signon", result)
 		if err != nil {
 			nethttp.Error(w, "RPCN authentication failed", nethttp.StatusUnauthorized)
 			return

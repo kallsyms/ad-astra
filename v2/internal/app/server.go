@@ -30,12 +30,15 @@ import (
 	d1http "github.com/kallsyms/d1-server/v2/internal/http"
 	"github.com/kallsyms/d1-server/v2/internal/identity"
 	"github.com/kallsyms/d1-server/v2/internal/manifest"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
 	"github.com/kallsyms/d1-server/v2/internal/signon"
 	"github.com/kallsyms/d1-server/v2/internal/stun"
 )
 
 type Config struct {
+	MetricsAddr                       string
+	metrics                           *observability.Metrics
 	APIOrigin                         string
 	Sandbox                           bool
 	IdentityURL                       string
@@ -82,6 +85,8 @@ type Config struct {
 }
 
 func Run(ctx context.Context, cfg Config) error {
+	ctx, cancelRun := context.WithCancel(ctx)
+	defer cancelRun()
 	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
 		return fmt.Errorf("stun-alternate-ip must be an IPv4 address")
 	}
@@ -180,6 +185,8 @@ func Run(ctx context.Context, cfg Config) error {
 		return err
 	}
 	defer store.Close()
+	metrics := observability.New("d1", store.DB().DB)
+	cfg.metrics = metrics
 	var accountBindings map[string]string
 	if cfg.LocalAccountBindingsFile != "" {
 		raw, err := os.ReadFile(cfg.LocalAccountBindingsFile)
@@ -216,11 +223,12 @@ func Run(ctx context.Context, cfg Config) error {
 	defer tracer.Close()
 
 	registry := bap.NewRegistry()
+	metrics.Registry.MustRegister(bap.NewMetricsCollector(registry))
 	gameHandler, err := newGameHTTPHandler(cfg, store)
 	if err != nil {
 		return err
 	}
-	identityClient := identity.Client{URL: cfg.IdentityURL, ID: cfg.IdentityClientID, Secret: cfg.IdentityClientSecret}
+	identityClient := identity.Client{Metrics: metrics, URL: cfg.IdentityURL, ID: cfg.IdentityClientID, Secret: cfg.IdentityClientSecret}
 	var auth destinyapi.Authenticator
 	if cfg.IdentityURL != "" {
 		if err := identityClient.Validate(); err != nil {
@@ -236,13 +244,19 @@ func Run(ctx context.Context, cfg Config) error {
 			return fmt.Errorf("API origin: %w", err)
 		}
 	}
-	api := &destinyapi.Server{APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
+	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
 	mux := http.NewServeMux()
 	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/Sandbox/", "/AdAstra/"} {
 		mux.Handle(prefix, api)
 	}
 	mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	mux.Handle("/", gameHandler)
+	handler := metrics.HTTP(mux, observability.GameRoute)
+	metricsFailed, stopMetrics, err := metrics.Listen(cfg.MetricsAddr)
+	if err != nil {
+		return fmt.Errorf("metrics listener: %w", err)
+	}
+	defer stopMetrics()
 
 	var wg sync.WaitGroup
 	errs := make(chan error, 16)
@@ -274,7 +288,7 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 
 	if cfg.HTTPAddr != "" {
-		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+		srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ConnState: metrics.HTTPConnState("http"), ReadHeaderTimeout: 10 * time.Second}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -292,7 +306,7 @@ func Run(ctx context.Context, cfg Config) error {
 			return err
 		}
 		tlsConfig := legacyTLSConfig(cert)
-		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: mux, ReadHeaderTimeout: 10 * time.Second, TLSConfig: tlsConfig}
+		srv := &http.Server{Addr: cfg.HTTPSAddr, Handler: handler, ConnState: metrics.HTTPConnState("https"), ReadHeaderTimeout: 10 * time.Second, TLSConfig: tlsConfig}
 		httpServers = append(httpServers, srv)
 		wg.Add(1)
 		go func() {
@@ -318,7 +332,8 @@ func Run(ctx context.Context, cfg Config) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if err := (&stun.Server{Addr: addr, SignonAlternateIP: net.ParseIP(cfg.STUNAlternateIP)}).ListenAndServe(ctx); err != nil {
+			if err := (&stun.Server{Metrics: metrics,
+				Addr: addr, SignonAlternateIP: net.ParseIP(cfg.STUNAlternateIP)}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("stun listener %s: %w", addr, err)
 			}
 		}()
@@ -334,6 +349,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&stun.Server{
+				Metrics:               metrics,
 				Addr:                  addr,
 				Role:                  "world",
 				VenusPeerProbeProfile: cfg.VenusPeerReservationSequence,
@@ -350,6 +366,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPMainAddr,
 				Role:                              "main",
@@ -387,6 +404,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPActivityAddr,
 				Role:                              "activity",
@@ -424,8 +442,10 @@ func Run(ctx context.Context, cfg Config) error {
 	select {
 	case <-ctx.Done():
 	case runErr = <-errs:
+	case runErr = <-metricsFailed:
 	}
 
+	cancelRun()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	for _, srv := range httpServers {
@@ -472,7 +492,7 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 		}
 		issue = stores[0].IssueLogin
 	}
-	return d1http.New(d1http.Config{
+	return d1http.New(d1http.Config{Metrics: cfg.metrics,
 		RPCN: verifier, IssueLogin: issue,
 		LogBodies: true,
 		SignOn: signon.Options{

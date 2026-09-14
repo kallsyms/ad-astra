@@ -25,6 +25,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 )
 
 const (
@@ -79,6 +80,7 @@ const (
 )
 
 type Server struct {
+	Metrics               *observability.Metrics
 	RequireAuthentication bool
 	SharedTower           bool
 	TowerSensorProbeFile  string
@@ -563,6 +565,9 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
+	metricsAccountID       string // immutable; no identity labels are exported
+	metricsActivity        string // protected by mu; bounded activity name
+	metricsDestination     string // protected by mu; set after successful activity admission
 	authenticatedAccountID string // immutable after credential verification
 	sharedTower            *towerInstance
 	sharedTowerMain        *Session // immutable binding, protected by Registry.towerMu
@@ -1018,6 +1023,18 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 }
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
+	transport := "bap_" + normalizedRole(s.Role)
+	done := s.Metrics.Connection(transport)
+	reason := "closed"
+	defer func() {
+		if ctx.Err() != nil {
+			reason = "shutdown"
+		}
+		done(reason)
+	}()
+	conn = s.Metrics.Conn(conn, transport)
+	stopClose := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stopClose()
 	var authenticatedLogin *Frame
 	var authenticatedAccountID string
 	if s.RequireAuthentication {
@@ -1028,6 +1045,8 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		frame, account, err := s.authenticateConnection(ctx, conn)
 		if err != nil {
 			_ = conn.Close()
+			reason = "authentication"
+			s.Metrics.Auth("bap", "rejected")
 			slog.Warn("BAP authentication rejected")
 			return
 		}
@@ -1041,8 +1060,12 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		s = &bound
 		authenticatedLogin = &frame
 		authenticatedAccountID = account
+		s.Metrics.Auth("bap", "success")
 	}
 
+	if !s.RequireAuthentication {
+		s.Metrics.Auth("bap", "bypassed")
+	}
 	if len(s.LocalAccountBindings) != 0 {
 		accountID, ok := s.LocalAccountBindings[connectionHost(conn.RemoteAddr().String())]
 		if !ok || s.Store == nil {
@@ -1096,6 +1119,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 			}
 		}
 		if err == nil {
+			session.metricsAccountID = account.ID
 			if s.RequireAuthentication {
 				session.localOnlineName = account.DisplayName
 			}
@@ -1155,15 +1179,20 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		frame, err := ReadFrame(conn, s.MaxFrameBody)
 		if err != nil {
 			if errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) {
+				reason = "peer_closed"
 				return
 			}
 			if ctx.Err() != nil {
 				return
 			}
+			reason = "read_error"
+			s.Metrics.Error(transport, "read")
 			slog.Warn("v2 bap frame read failed", "session_id", session.id, "err", err)
 			return
 		}
 		if err := session.handleFrame(ctx, frame); err != nil {
+			reason = "protocol_error"
+			s.Metrics.Error(transport, "handle")
 			slog.Warn("v2 bap frame handling failed", "session_id", session.id, "err", err)
 			return
 		}
@@ -1226,6 +1255,7 @@ func (s *Session) writer(ctx context.Context) {
 			}
 			batchErr := s.writeMessages(batch.messages)
 			if batchErr != nil {
+				s.server.Metrics.Error("bap_"+s.role, "write")
 				slog.Warn("v2 bap write failed", "session_id", s.id, "message_count", len(batch.messages), "err", batchErr)
 				if batch.done != nil {
 					batch.done <- batchErr
@@ -2921,7 +2951,7 @@ func (s *Session) destinationProjectionMode(ctx context.Context) string {
 	return CharacterDestinationProjectionMode(ctx, s.server.Store, character.ID)
 }
 
-func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) error {
+func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (handleErr error) {
 	req, err := ParseSelectedAccountRequest(plain.Payload)
 	if err != nil {
 		return err
@@ -2931,6 +2961,13 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 	s.mu.Unlock()
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
+	}
+	if s.server != nil && s.server.Metrics != nil && s.role == "activity" && req.Kind == SAJoinRequest {
+		defer func() {
+			if handleErr == nil {
+				s.noteMetricsAdmission(ctx)
+			}
+		}()
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
 	if handled, err := s.handleSharedTower(ctx, req, ordinal, plain.Context); handled || err != nil {
@@ -6026,12 +6063,18 @@ func (s *Session) traceClient(frameKind byte, plain Plaintext) {
 }
 
 func (s *Session) recordClientMessage(msgID uint16) {
+	if s.server != nil {
+		s.server.Metrics.Message("bap_"+s.role, "in")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.clientIDs = append(s.clientIDs, msgID)
 }
 
 func (s *Session) recordServerMessage(msgID uint16) {
+	if s.server != nil {
+		s.server.Metrics.Message("bap_"+s.role, "out")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.serverIDs = append(s.serverIDs, msgID)

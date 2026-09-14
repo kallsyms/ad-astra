@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/cxmcc/tiger"
+	"github.com/kallsyms/d1-server/v2/internal/observability"
 	"golang.org/x/sys/unix"
 )
 
@@ -110,6 +111,7 @@ func mustDecodeStaticHex(s string) []byte {
 }
 
 type Server struct {
+	Metrics               *observability.Metrics
 	SignonAlternateIP     net.IP
 	Addr                  string
 	Role                  string
@@ -242,8 +244,15 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 			}
 			return err
 		}
+		transport := "stun"
+		if s.Role == "world" {
+			transport = "world_udp"
+		}
+		s.Metrics.Message(transport, "in")
+		s.Metrics.Bytes(transport, "in", n)
 		packet := buf[:n]
 		if err := s.handlePacket(conn, remote, packet); err != nil {
+			s.Metrics.Error(transport, "handle")
 			slog.Warn(s.ignoredPacketMessage(),
 				"local", conn.LocalAddr().String(),
 				"remote", remote.String(),
@@ -320,7 +329,7 @@ func (s *Server) dialVenusPeer(ctx context.Context, conn *net.UDPConn, setup Ven
 	intro = append(intro, demonwareVenusPeerIntroToken...)
 	intro = append(intro, endpoint...)
 	intro = append(intro, endpoint...)
-	if _, err := conn.WriteToUDP(intro, remote); err != nil {
+	if _, err := s.writePacket(conn, intro, remote); err != nil {
 		return err
 	}
 	slog.Info("demonware Venus inbound peer intro sent",
@@ -337,7 +346,7 @@ func (s *Server) dialVenusPeer(ctx context.Context, conn *net.UDPConn, setup Ven
 		}
 		probe := append([]byte(nil), template...)
 		copy(probe[13:17], securityID[:4])
-		if _, err := conn.WriteToUDP(probe, remote); err != nil {
+		if _, err := s.writePacket(conn, probe, remote); err != nil {
 			return err
 		}
 		slog.Info("demonware Venus inbound peer probe sent",
@@ -351,7 +360,7 @@ func (s *Server) dialVenusPeer(ctx context.Context, conn *net.UDPConn, setup Ven
 		return err
 	}
 	init := demonwareBDDTLSInitRequest(demonwareVenusBDDTLSInitiatorTag, securityID)
-	if _, err := conn.WriteToUDP(init, remote); err != nil {
+	if _, err := s.writePacket(conn, init, remote); err != nil {
 		return err
 	}
 	slog.Info("demonware Venus inbound bddtls init sent",
@@ -435,7 +444,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 			defer source.Close()
 		}
 
-		_, err := source.WriteToUDP(response, remote)
+		_, err := s.writePacket(source, response, remote)
 		if err == nil {
 			slog.Info("demonware signon nat probe response",
 				"local", conn.LocalAddr().String(),
@@ -447,7 +456,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return err
 	}
 	if response, ok := demonwareNATTraversalResponse(packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware nat traversal response",
 				"local", conn.LocalAddr().String(),
@@ -458,7 +467,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return err
 	}
 	if response, ok := demonwarePeerIntroResponse(packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware peer intro response",
 				"local", conn.LocalAddr().String(),
@@ -469,7 +478,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return err
 	}
 	if response, ok := s.demonwarePeerProbeResponse(packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware peer probe response",
 				"local", conn.LocalAddr().String(),
@@ -487,7 +496,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return err
 	}
 	if response, ok := s.demonwareBDDTLSInitAckResponse(remote, packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware bddtls init ack",
 				"local", conn.LocalAddr().String(),
@@ -498,7 +507,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return err
 	}
 	if response, ok := s.demonwareBDDTLSCookieAckResponse(remote, packet); ok {
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware bddtls cookie ack",
 				"local", conn.LocalAddr().String(),
@@ -515,7 +524,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		return nil
 	}
 	if len(packet) < 20 {
-		return handleDemonwareNATPacket(conn, remote, packet)
+		return s.handleDemonwareNATPacket(conn, remote, packet)
 	}
 	msgType := binary.BigEndian.Uint16(packet[0:2])
 	msgLen := int(binary.BigEndian.Uint16(packet[2:4]))
@@ -548,7 +557,7 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		binary.BigEndian.PutUint16(response[2:4], uint16(len(response)-20))
 	}
 
-	_, err := conn.WriteToUDP(response, remote)
+	_, err := s.writePacket(conn, response, remote)
 	if err == nil {
 		slog.Info("stun binding response", "remote", remote.String())
 	}
@@ -700,7 +709,7 @@ func (s *Server) handleDemonwareBDDTLSInitAck(conn *net.UDPConn, remote *net.UDP
 	if len(echo) == 0 {
 		return true, fmt.Errorf("build bdDTLS cookie echo")
 	}
-	if _, err := conn.WriteToUDP(echo, remote); err != nil {
+	if _, err := s.writePacket(conn, echo, remote); err != nil {
 		return true, err
 	}
 	slog.Info("demonware Venus inbound bddtls cookie echo sent",
@@ -791,7 +800,7 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 		return true, nil
 	}
 	for i, initialData := range session.initialData {
-		if _, err := conn.WriteToUDP(initialData, remote); err != nil {
+		if _, err := s.writePacket(conn, initialData, remote); err != nil {
 			return true, err
 		}
 		if i+1 < len(session.initialData) {
@@ -1309,7 +1318,7 @@ func (s *Server) handleDemonwareBDDTLSData(conn *net.UDPConn, remote *net.UDPAdd
 		if err != nil {
 			return true, err
 		}
-		if _, err := conn.WriteToUDP(response, remote); err != nil {
+		if _, err := s.writePacket(conn, response, remote); err != nil {
 			return true, err
 		}
 		slog.Info("demonware bddtls data sent",
@@ -2051,6 +2060,9 @@ func leftPadBytes(data []byte, width int) []byte {
 }
 
 func handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
+	return (&Server{}).handleDemonwareNATPacket(conn, remote, packet)
+}
+func (s *Server) handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 	slog.Info("demonware nat packet",
 		"local", conn.LocalAddr().String(),
 		"remote", remote.String(),
@@ -2059,7 +2071,7 @@ func handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 
 	if len(packet) == 3 && packet[0] == demonwareIPDiscoveryPacket && packet[1] == 0x03 && packet[2] == 0x00 {
 		response := buildDemonwareIPDiscoveryResponse(remote)
-		_, err := conn.WriteToUDP(response, remote)
+		_, err := s.writePacket(conn, response, remote)
 		if err == nil {
 			slog.Info("demonware ip discovery response",
 				"local", conn.LocalAddr().String(),
@@ -2098,7 +2110,7 @@ func handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		defer source.Close()
 	}
 
-	_, err := source.WriteToUDP(response, remote)
+	_, err := s.writePacket(source, response, remote)
 	if err == nil {
 		slog.Info("demonware nat discovery response",
 			"local", conn.LocalAddr().String(),
@@ -2187,4 +2199,19 @@ func setReusePort(network, address string, c syscall.RawConn) error {
 		return err
 	}
 	return controlErr
+}
+
+func (s *Server) writePacket(conn *net.UDPConn, data []byte, remote *net.UDPAddr) (int, error) {
+	n, err := conn.WriteToUDP(data, remote)
+	transport := "stun"
+	if s.isWorldRole() {
+		transport = "world_udp"
+	}
+	s.Metrics.Bytes(transport, "out", n)
+	if err != nil {
+		s.Metrics.Error(transport, "write")
+	} else {
+		s.Metrics.Message(transport, "out")
+	}
+	return n, err
 }

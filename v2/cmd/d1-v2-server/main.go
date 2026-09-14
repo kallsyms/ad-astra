@@ -21,6 +21,7 @@ func main() {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfg := app.Config{}
 	fs.StringVar(&cfg.APIOrigin, "api-origin", os.Getenv("AD_ASTRA_API_ORIGIN"), "public API origin for browser OAuth callback")
+	fs.StringVar(&cfg.MetricsAddr, "metrics", "127.0.0.1:9091", "Prometheus operator listen address; empty disables")
 	fs.BoolVar(&cfg.Sandbox, "sandbox", false, "enable authenticated account-scoped /Sandbox/ APIs")
 	fs.StringVar(&cfg.IdentityURL, "identity-url", os.Getenv("AD_ASTRA_IDENTITY_URL"), "Ad Astra account service HTTPS origin")
 	fs.StringVar(&cfg.IdentityClientID, "identity-client-id", os.Getenv("AD_ASTRA_CLIENT_ID"), "registered environment OAuth client ID")

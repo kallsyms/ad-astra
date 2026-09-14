@@ -209,6 +209,8 @@ type towerBubbleState struct {
 	memberVersion             byte
 	sensorEpoch               byte
 	sensorSequence            uint32
+	sensorCount               uint32
+	sensorCountPresent        bool
 	sensorClockAt             time.Time
 	sensorClockFrame          uint32
 	sensorOwners              [65]bubbleSensorOwner

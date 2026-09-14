@@ -19,6 +19,12 @@ func (a *towerInstance) playerScene(body []byte, onlySlot int) ([]byte, error) {
 		}
 	}
 	a.mu.Unlock()
+	return worldPlayerScene(body, onlySlot, characters, sensed, 0x40aebf90, 4)
+}
+
+// Player schemas are shared across worlds; their content key and first slot
+// are supplied by the activity's own snapshot, never by a Tower scene.
+func worldPlayerScene(body []byte, onlySlot int, characters [20]uint64, sensed [20]*towerPlayerSense, key uint32, first int) ([]byte, error) {
 	type record struct {
 		key            uint32
 		variant, index int
@@ -34,19 +40,21 @@ func (a *towerInstance) playerScene(body []byte, onlySlot int) ([]byte, error) {
 	full := r.bit()
 	var records []record
 	var player []byte
+	playerBits := 0
 	for r.bit() && r.err == nil {
 		q := record{key: uint32(r.u(32)), variant: int(r.u(7)) - 1, index: int(r.u(16)) - 32768, bits: int(r.u(32))}
 		if q.bits < 0 || q.bits > len(body)*8-r.BitOffset() {
 			return nil, fmt.Errorf("invalid player scene record")
 		}
 		q.data = readOpaqueBits(r, q.bits)
-		if q.key == 0x40aebf90 && q.variant == 12 && q.index == 4 && q.bits == 520 {
+		if q.key == key && q.variant == 12 && q.index == first && (q.bits == 520 || q.bits == 244) {
 			player = append([]byte(nil), q.data...)
+			playerBits = q.bits
 		}
 		records = append(records, q)
 	}
 	if !r.padding() || len(player) == 0 {
-		return nil, fmt.Errorf("missing initial Tower player sensor")
+		return nil, fmt.Errorf("missing initial world player sensor")
 	}
 	var w SchemaBitWriter
 	w.WriteUint(epoch, 8)
@@ -54,13 +62,13 @@ func (a *towerInstance) playerScene(body []byte, onlySlot int) ([]byte, error) {
 	w.WriteUint(seq, 32)
 	w.WriteBit(full && onlySlot < 0)
 	for _, q := range records {
-		slot := q.index - 4
-		isPlayer := q.key == 0x40aebf90 && q.variant == 12 && slot >= 0 && slot < 20
-		isCommon := q.key == 0x40aebf90 && q.variant == 15 && q.index == 0
+		slot := q.index - first
+		isPlayer := q.key == key && q.variant == 12 && slot >= 0 && slot < 20
+		isCommon := q.key == key && q.variant == 15 && q.index == 0
 		if onlySlot >= 0 && !isCommon && (!isPlayer || slot != onlySlot) {
 			continue
 		}
-		if isCommon {
+		if isCommon && q.bits >= 900 {
 			var err error
 			q.data, q.bits, err = towerCommonPlayers(q.data, q.bits, characters, onlySlot >= 0)
 			if err != nil {
@@ -69,7 +77,7 @@ func (a *towerInstance) playerScene(body []byte, onlySlot int) ([]byte, error) {
 		}
 		if isPlayer && (characters[slot] != 0 || onlySlot == slot) {
 			q.data = append([]byte(nil), player...)
-			q.bits = 520
+			q.bits = playerBits
 			writeMSBUintBits(q.data, 112, 64, characters[slot])
 			if sensed[slot] != nil {
 				for bit := 0; bit < 110; bit++ {
@@ -147,25 +155,31 @@ type towerPlayerSense struct {
 }
 
 func towerPlayerSenseIndex(data []byte) (int, bool) {
+	return worldPlayerSenseIndex(data, 0x40aebf90, 4)
+}
+func worldPlayerSenseIndex(data []byte, key uint32, first int) (int, bool) {
 	if len(data) != 43 {
 		return 0, false
 	}
 	r := newBubbleReader(data)
 	prefix := r.u(10)
-	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != 0x40aebf90 || r.u(7) != 13 {
+	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != uint64(key) || r.u(7) != 13 {
 		return 0, false
 	}
-	slot := int(r.u(16)) - 32768 - 4
+	slot := int(r.u(16)) - 32768 - first
 	return slot, slot >= 0 && slot < 20
 }
 
 func decodeTowerPlayerSense(data []byte, slot int) (*towerPlayerSense, bool) {
+	return decodeWorldPlayerSense(data, slot, 0x40aebf90, 4)
+}
+func decodeWorldPlayerSense(data []byte, slot int, key uint32, first int) (*towerPlayerSense, bool) {
 	if len(data) != 43 || slot < 0 || slot >= 20 {
 		return nil, false
 	}
 	r := newBubbleReader(data)
 	prefix := r.u(10)
-	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != 0x40aebf90 || r.u(7) != 13 || int(r.u(16))-32768 != slot+4 || !r.bit() {
+	if prefix != 0 && prefix != 512 || !r.bit() || r.u(32) != uint64(key) || r.u(7) != 13 || int(r.u(16))-32768 != slot+first || !r.bit() {
 		return nil, false
 	}
 	if readMSBUintBits(data, 139, 3) != 0 || readMSBUintBits(data, 255, 4) != 0 {

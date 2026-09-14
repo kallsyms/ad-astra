@@ -168,6 +168,9 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.
 func (s *Session) restorationWire() *towerBubbleState {
+	if s.strikeGuest {
+		return &s.towerBubble
+	}
 	if s.activity != nil && s.restorationSocket >= 1 && s.restorationSocket <= len(s.activity.streams) {
 		return &s.activity.streams[s.restorationSocket-1]
 	}

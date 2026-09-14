@@ -1,0 +1,42 @@
+{
+  "source": "run 13, isolated paired RPCS3 strike trial, September 14 2026",
+  "native_error": {
+    "pc": "0x35fa7c",
+    "error": "0x43",
+    "predicate": 21,
+    "failed_load_check": "0x4885c8"
+  },
+  "identity_responses": [
+    {
+      "frame": 50,
+      "connection": 0,
+      "name": "D1TowerGuest",
+      "returned_account": "4000000008bad13f"
+    },
+    {
+      "frame": 611,
+      "connection": 1,
+      "name": "RPCS3_7KCJ0UIUcU",
+      "returned_account": "4000000007bad13f"
+    },
+    {
+      "frame": 1253,
+      "connection": 0,
+      "name": "RPCS3_7KCJ0UIUcU",
+      "returned_account": "4000000008bad13f"
+    },
+    {
+      "frame": 1256,
+      "connection": 1,
+      "name": "D1TowerGuest",
+      "returned_account": "4000000007bad13f"
+    },
+    {
+      "frame": 1943,
+      "connection": 0,
+      "name": "D1TowerGuest",
+      "returned_account": "4000000008bad13f"
+    }
+  ],
+  "finding": "Peer-name lookups returned the caller account; the shared public identity/data path was gated by SharedTower only. First response on each connection resolves self correctly; subsequent peer resolution repeats that same account incorrectly."
+}

@@ -1,0 +1,154 @@
+{
+  "result": "PASS: native 2/3 search, shared strike insertion and mutual named avatars with controller movement",
+  "activity": {
+    "name": "The Devils\u2019 Lair",
+    "hash": 4227723344,
+    "type": 4110605575,
+    "difficulty": "level 8 / Normal",
+    "spawn": "Rocketyard, Cosmodrome"
+  },
+  "search": {
+    "host_selection_utc": "2026-09-14T20:27:40.735Z",
+    "guest_selection_utc": "2026-09-14T20:27:40.741Z",
+    "deadline_utc": "2026-09-14T20:28:40.735Z"
+  },
+  "shared_guest_join_utc": {
+    "private": "2026-09-14T20:28:46.214Z",
+    "public": "2026-09-14T20:29:08.498Z"
+  },
+  "host_container": 2,
+  "guest_container": 1,
+  "evidence": {
+    "search": [
+      "client1-search.png",
+      "client2-search.png"
+    ],
+    "mutual_visibility": [
+      "client1-sees-client2.png",
+      "client2-sees-client1.png"
+    ],
+    "mutual_frame_source": "165 seconds into simultaneous run16-world.mp4 recordings, before the later guest stall",
+    "controller_inputs": "controller-inputs.jsonl",
+    "replication_readiness": [
+      "client1-views.json",
+      "client2-views.json"
+    ]
+  },
+  "emulator": {
+    "host": "a7950x",
+    "headless": true,
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "binary_sha256": "1414baa4cc8188fc6c9f226f0cc9d32f72045b41c8a2ab9c379e22ed98b7ba34",
+    "game_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "additional_game_patches_or_memory_writes": false
+  },
+  "limits": [
+    "Experimental Devils Lair initial two-player admission only; full strike progression, three players, crossings, and strike migration/rejoin unverified.",
+    "Guest RPCS3 frame/traffic stalled around 20:33:04 UTC after over three minutes in world; simultaneous RSX illegal-fragment-opcode errors were recorded. Host continued. Cause not fixed or conclusively attributed.",
+    "This is an isolated local-account binding trial with two distinct RPCN accounts, not an authentication end-to-end test."
+  ],
+  "connections": [
+    {
+      "index": 0,
+      "client_container": 2,
+      "role": "main",
+      "first_frame_utc": "2026-09-14T20:26:40.867687+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:36:21.055822+00:00",
+      "selected_account_requests": {}
+    },
+    {
+      "index": 1,
+      "client_container": 1,
+      "role": "main",
+      "first_frame_utc": "2026-09-14T20:26:40.973775+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:33:04.946289+00:00",
+      "selected_account_requests": {}
+    },
+    {
+      "index": 2,
+      "client_container": 2,
+      "role": "private strike",
+      "first_frame_utc": "2026-09-14T20:28:44.018486+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:36:20.540197+00:00",
+      "selected_account_requests": {
+        "C03": 1,
+        "C06": 2,
+        "C0c": 1,
+        "C0f": 218,
+        "C11": 2,
+        "C15": 9,
+        "C24": 17,
+        "C25": 4,
+        "C2f": 7,
+        "C30": 1
+      }
+    },
+    {
+      "index": 3,
+      "client_container": 1,
+      "role": "private strike",
+      "first_frame_utc": "2026-09-14T20:28:45.491686+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:33:03.728538+00:00",
+      "selected_account_requests": {
+        "C03": 1,
+        "C06": 2,
+        "C0f": 121,
+        "C11": 2,
+        "C15": 11,
+        "C24": 13,
+        "C25": 3,
+        "C2c": 1,
+        "C2f": 4,
+        "C30": 1
+      }
+    },
+    {
+      "index": 4,
+      "client_container": 2,
+      "role": "public Rocketyard",
+      "first_frame_utc": "2026-09-14T20:29:04.985965+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:36:20.412184+00:00",
+      "selected_account_requests": {
+        "C03": 1,
+        "C06": 182,
+        "C0c": 1,
+        "C0f": 139,
+        "C11": 2,
+        "C12": 16,
+        "C15": 5,
+        "C16": 1,
+        "C24": 10,
+        "C2c": 42,
+        "C2d": 7
+      }
+    },
+    {
+      "index": 5,
+      "client_container": 1,
+      "role": "public Rocketyard",
+      "first_frame_utc": "2026-09-14T20:29:07.816723+00:00",
+      "last_frame_before_evidence_snapshot_utc": "2026-09-14T20:33:04.763131+00:00",
+      "selected_account_requests": {
+        "C03": 1,
+        "C06": 3,
+        "C0f": 110,
+        "C11": 2,
+        "C12": 1,
+        "C15": 5,
+        "C16": 1,
+        "C24": 5,
+        "C2c": 4,
+        "C2d": 4
+      }
+    }
+  ],
+  "video": {
+    "local_path": ".d1/runlogs/strike-pair-live-20260914/strike-2-of-3-demo.mp4",
+    "sha256": "f86efc20f7e92c40fcf341032da4a4191cda748d3f4b08d55cebb287ab5595e3",
+    "bytes": 21647734,
+    "duration_seconds": 182.933333,
+    "edited": true,
+    "audio": false
+  }
+}

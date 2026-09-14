@@ -1,11 +1,13 @@
 # Strike matchmaking
 
-**Verified default:** native search, 60-second timeout and solo Devils' Lair
-insertion. **Experimental:** cross-account offers form a native 2/3 search group.
-The last live trial stalled at the host's C0c reservation; the subsequent
-static RE pass implements that response and identity/revision handling, but
-has not verified guest insertion. Peer offers
-therefore require `-experimental-strike-peers`; ordinary launches offer self.
+**Verified:** native search, a 60-second fill deadline, solo insertion, and
+experimental two-player Devils' Lair insertion after native 2/3 matchmaking.
+The September 14 live pair saw each other's named avatars in the Rocketyard,
+with controller movement and firing, and stayed connected for several minutes.
+Screenshots and a bounded verification record are in
+`captures/rpcs3/20260914-strike-pair/`.
+Cross-account offers still require `-experimental-strike-peers`; ordinary
+launches offer self.
 
 ## Wire evidence
 
@@ -45,19 +47,17 @@ indefinitely. Reservations do not fabricate joined membership or UI counts.
 Cross-account publication is gated separately from the queue. The two-emulator
 trial verified direct UDP traffic and native 2/3 UI on both clients. The host
 then sends `SARequestPeerReservation` (C0c, 45-byte body) during private activity
-bootstrap. The static RE follow-up implements a generation-checked reserved-slot
+bootstrap. The admission adapter implements a generation-checked reserved-slot
 membership delta, retains the following 171-byte C15 identity update, and maps
 extra live membership revisions back to the appropriate bootstrap ack phases.
-See `notes/strike-admission.md` for native addresses, tests and remaining scope.
-Enabling peer offers remains an admission experiment, not supported joint play.
-The default self response prevents unrelated players' simultaneous launches
-from entering that stalled path.
-
-Next work: correlate guest C03 with the host's reserved shared instance and
-supply shared entity allocation and sensor ownership for both
-private strike and public Rocketyard streams. The Tower's admission adapter is
-useful reference code but its Tower scene/player snapshots cannot simply be
-substituted into a strike.
+See `notes/strike-admission.md` for native addresses, tests and scope.
+The guest now binds C03 to the host's reserved shared instance and receives
+shared entity/sensor state for both private strike and public Rocketyard
+streams. Live fixes also cover bit-packed cross-stream service references,
+C11 full-scene refresh, cross-account identity lookup, and public profile caches
+keyed by account as well as page type. See `notes/strike-admission.md` for the
+native error predicates and `progress_logs/2026-09-14-strike-pair-live.md` for
+the failed comparisons and passing trial.
 
 The reusable peer queue is separate from world admission. The currently
 implemented strike admission profile is level 8/Normal Devils' Lair. Other
@@ -99,3 +99,9 @@ Live validation details belong in
 `progress_logs/2026-09-14-strike-matchmaking.md`.
 Screenshots and bounded result summaries are under
 `captures/rpcs3/analysis/20260914-strike-matchmaking/`.
+
+Live-trial stability limit: after over three minutes in-world the guest RPCS3
+frame and BAP traffic stalled, with concurrent RSX illegal-fragment-opcode
+errors; the host continued. The cause remains unresolved. The recorded mutual
+visibility/movement precedes that stall; see the evidence README and progress
+log for the exact boundary.

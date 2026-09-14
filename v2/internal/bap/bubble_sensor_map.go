@@ -29,12 +29,13 @@ func (b *towerBubbleState) observeSensorMap(body []byte) {
 	r.u(8)
 	r.u(1)
 	owners := b.sensorOwners
+	count, countPresent := b.sensorCount, b.sensorCountPresent
 	for i := range owners {
 		owners[i].enabled = r.bit()
 	}
 	if r.bit() { // Schema delta present.
 		if r.bit() {
-			r.u(32) // Bubble count; topology is checked by global state.
+			count, countPresent = uint32(r.u(32)), true
 		}
 		for i := range owners {
 			if r.bit() {
@@ -51,6 +52,7 @@ func (b *towerBubbleState) observeSensorMap(body []byte) {
 		return
 	}
 	b.sensorOwners = owners
+	b.sensorCount, b.sensorCountPresent = count, countPresent
 	for _, owner := range owners {
 		if owner.enabled && owner.owner != 0 {
 			b.sensorOwner = owner.owner

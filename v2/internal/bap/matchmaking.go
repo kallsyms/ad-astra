@@ -208,3 +208,19 @@ func (m *strikeMatchmaker) count(now time.Time) (int, int) {
 	}
 	return players, groups
 }
+
+func (m *strikeMatchmaker) participants(s *Session) []*Session {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	g, _ := m.findLocked(s)
+	if g == nil {
+		return nil
+	}
+	var out []*Session
+	for _, member := range g.members {
+		if !member.session.closed.Load() {
+			out = append(out, member.session)
+		}
+	}
+	return out
+}

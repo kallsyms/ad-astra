@@ -76,28 +76,7 @@ func decodeWorldAuthority(data []byte) (worldAuthority, bool) {
 func readWorldDelta(r *bubbleReader) worldAuthority {
 	d := worldAuthority{Identity: make(map[int]uint64), IdentityArrays: make(map[int][]byte)}
 	if r.bit() {
-		for i := 0; i < 9; i++ {
-			if r.bit() {
-				switch i {
-				case 0:
-					d.Identity[i] = r.u(4)
-				case 1, 8:
-					n := 128
-					if i == 8 {
-						n = 8
-					}
-					v := make([]byte, n)
-					for j := range v {
-						v[j] = byte(r.u(8))
-					}
-					d.IdentityArrays[i] = v
-				case 6, 7:
-					d.Identity[i] = r.u(32)
-				default:
-					d.Identity[i] = r.u(64)
-				}
-			}
-		}
+		readWorldIdentity(r, &d)
 	}
 	if r.bit() {
 		d.WorldPresent = true
@@ -122,6 +101,32 @@ func readWorldDelta(r *bubbleReader) worldAuthority {
 		d.GoalState = readOpaqueBits(r, 85)
 	}
 	return d
+}
+
+// 80800b1f appears both in C03 join data and C15 authority deltas.
+func readWorldIdentity(r *bubbleReader, d *worldAuthority) {
+	for i := 0; i < 9; i++ {
+		if r.bit() {
+			switch i {
+			case 0:
+				d.Identity[i] = r.u(4)
+			case 1, 8:
+				n := 128
+				if i == 8 {
+					n = 8
+				}
+				v := make([]byte, n)
+				for j := range v {
+					v[j] = byte(r.u(8))
+				}
+				d.IdentityArrays[i] = v
+			case 6, 7:
+				d.Identity[i] = r.u(32)
+			default:
+				d.Identity[i] = r.u(64)
+			}
+		}
+	}
 }
 
 func writeWorldReference(w *SchemaBitWriter, v *worldReference) {

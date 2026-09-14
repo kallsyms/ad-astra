@@ -1,0 +1,29 @@
+{
+  "test": "native two-player Devils Lair public admission",
+  "run": "2026-09-14 run 11",
+  "emulator_sha256": "1414baa4cc8188fc6c9f226f0cc9d32f72045b41c8a2ab9c379e22ed98b7ba34",
+  "guest_ppu": "Interpreter (static)",
+  "host_ppu": "LLVM",
+  "game_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "game_memory_writes": false,
+  "join_utc": "2026-09-14T19:55:36.993Z",
+  "disconnect_utc": "2026-09-14T19:55:37.335Z",
+  "comparison": {
+    "pc": "0x00350fec",
+    "inequality_return": 1,
+    "target_reference_service": "0000f1376a2dc72a",
+    "replicated_peer_service": "0000f13707098e8d",
+    "network_records_equal": true
+  },
+  "terminal_store": {
+    "pc": "0x00351014",
+    "phase": 16
+  },
+  "error_mapping": {
+    "jump_table": "0x012f9a90",
+    "index": 16,
+    "target": "0x0035f850",
+    "error": "0xbc"
+  },
+  "redactions": "Network records and their transient P2P key material omitted."
+}

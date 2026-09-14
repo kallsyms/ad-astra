@@ -7,9 +7,9 @@ import (
 	"fmt"
 )
 
-// Initial host admission only. Each private/public activity stream has its own
-// membership and generation. The activity mutex protects this state. Enabled
-// by ExperimentalStrikePeers; guest world allocation/scene admission is pending.
+// Each private/public strike world has its own membership, reservations and
+// shared scene. The activity mutex protects this state. Enabled by
+// ExperimentalStrikePeers; per-peer transport state stays on Session.
 type strikeAdmissionState struct {
 	membership towerMembership
 	reserved   [strikeFireteamSize][]byte
@@ -17,6 +17,11 @@ type strikeAdmissionState struct {
 	// Additional live deltas advance S0b's revision. Keep captured bootstrap
 	// acknowledgements tied to the actual packet sent, not its old revision.
 	bootstrapAcks map[uint32]uint32 // live revision -> captured revision
+	host          *Session
+	guests        map[*Session]int
+	allocated     [entityMaskBytes]byte
+	scene         []byte
+	playerSense   [20]*towerPlayerSense
 }
 
 func (s *Session) strikeAdmission() *strikeAdmissionState {
@@ -39,6 +44,23 @@ func (a *strikeAdmissionState) bootstrap(row SelectedAccountResponse) SelectedAc
 		return row
 	}
 	capturedRevision := m.Revision
+	for peer, slot := range a.guests {
+		if !peer.closed.Load() {
+			m.Slots[slot] = a.membership.Slots[slot]
+		}
+	}
+	if len(a.guests) != 0 {
+		connected := uint32(1)
+		if a.membership.Counters[0] != nil {
+			connected = *a.membership.Counters[0]
+		}
+		m.Counters[0] = &connected
+		if m.Members != nil {
+			for _, slot := range a.guests {
+				strikeMemberUse(&m, slot, a.membership.Slots[slot].Authority)
+			}
+		}
+	}
 	mask := uint32(1)
 	if m.Counters[1] != nil {
 		mask = *m.Counters[1]
@@ -62,6 +84,10 @@ func (a *strikeAdmissionState) bootstrap(row SelectedAccountResponse) SelectedAc
 		m.Revision = a.membership.Revision + 1
 	}
 	mergeTowerMembership(&a.membership, m)
+	if len(a.guests) != 0 {
+		a.membership.enableRequestedRecipients()
+		m.Counters[2] = a.membership.Counters[2]
+	}
 	if a.bootstrapAcks == nil {
 		a.bootstrapAcks = make(map[uint32]uint32)
 	}
@@ -180,6 +206,9 @@ func (s *Session) handleStrikeAdmission(ctx context.Context, req SelectedAccount
 	if a == nil {
 		return false, nil
 	}
+	if handled, err := s.handleStrikeWorld(ctx, a, req); handled || err != nil {
+		return handled, err
+	}
 	_, data, ok := selectedAccountSchemaBody(req)
 	if !ok {
 		return false, nil
@@ -210,5 +239,8 @@ func (s *Session) handleStrikeAdmission(ctx context.Context, req SelectedAccount
 	r := s.restorationWire().response(req.ServiceToken, SAReplicateMembership, m.marshal())
 	s.mu.Unlock()
 	s.traceSelectedAccountResolution(req, ordinal, requestContext, "strike_host_admission", nil, []SelectedAccountResponse{r})
-	return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+	if err := s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r}); err != nil {
+		return true, err
+	}
+	return true, s.publishStrikeRows(ctx, []SelectedAccountResponse{r}, false)
 }

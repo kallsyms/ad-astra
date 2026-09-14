@@ -11,6 +11,14 @@ which is useful when testing overlapping searches from two accounts.
 If final OCR is inconclusive, status is `launch_requested`; inspect the saved
 image or BAP trace before sending more inputs.
 
+`rpcs3_strike_pair.py --containers <first> <second> --output-dir <new-directory>`
+stages two already-running, headless RPCS3 clients from the title screen, launches
+both strike searches together, and records search/handoff/world/stability views.
+Use `--from-screen orbit` when both clients are already in orbit. Both must use
+separate RPCN accounts and network identities, pointing at the same server.
+The script records inputs and screenshots; inspect both world views to establish
+mutual visibility. It does not infer success from elapsed time or open sockets.
+
 `analyze_strike_matchmaking.py <decrypted_bap.jsonl> [...]` finds native strike
 selections and summarizes peer-publication/search polling times and the main
 activity handoff. It does not print peer connection keys. If necessary, first

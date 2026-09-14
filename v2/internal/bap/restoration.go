@@ -506,6 +506,9 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
 			return err
 		}
+		if err := s.publishStrikeRows(ctx, responses, false); err != nil {
+			return err
+		}
 		if name == "restoration-opening-objective" && a != nil {
 			return a.ready(ctx)
 		}
@@ -529,7 +532,10 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	if err := s.sendRestorationPrep(ctx, ResourceFixtureTowerSoloActivityPrepFour); err != nil {
 		return err
 	}
-	return s.sendSelectedAccountResponsesAndWait(ctx, responses[6:])
+	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[6:]); err != nil {
+		return err
+	}
+	return s.publishStrikeRows(ctx, responses, false)
 }
 
 func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) error {
@@ -542,7 +548,7 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 	}
 	clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
 	for _, target := range s.server.Registry.sessionsForRole("main") {
-		if !s.matchesActivityAccount(target) || (s.missionInstance() != nil && target.missionInstance() != s.missionInstance()) {
+		if !s.matchesActivityAccount(target) || (!s.strikeGuest && s.missionInstance() != nil && target.missionInstance() != s.missionInstance()) {
 			continue
 		}
 		messages, err := target.liveSequenceResourceFixtureMessages(ctx, names...)
@@ -579,17 +585,12 @@ func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountRespo
 				}
 			}
 		}
-		if admission := s.strikeAdmission(); admission != nil {
-			for i := range responses {
-				responses[i] = admission.bootstrap(responses[i])
-			}
-		}
 	}
 	if s.server == nil || s.server.Registry == nil {
-		return responses
+		return s.observeStrikeBootstrap(responses)
 	}
 	for _, other := range s.server.Registry.sessionsForRole("activity") {
-		if other == s || !other.restorationSelectionActive() || other.missionInstance() != s.missionInstance() {
+		if other == s || !s.matchesActivityAccount(other) || !other.restorationSelectionActive() || other.missionInstance() != s.missionInstance() {
 			continue
 		}
 		captured, live, ok := other.selectedAccountSetupPayloads()
@@ -605,8 +606,27 @@ func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountRespo
 			continue
 		}
 		for i := range responses {
-			responses[i].Body = rewriteSelectedAccountTokenBytes(responses[i].Body, a.ServiceToken[:], b.ServiceToken[:])
+			if selectedAccountTokensCanRewrite(a.ServiceToken[:], b.ServiceToken[:]) {
+				responses[i].Body = append([]byte(nil), responses[i].Body...)
+				// Membership worldPeer.Owner and authority identity fields are
+				// bit-packed; byte-only replacement leaves captured stream IDs.
+				replaceAllEqualLengthBits(responses[i].Body, a.ServiceToken[:], b.ServiceToken[:])
+			}
 		}
+	}
+	return s.observeStrikeBootstrap(responses)
+}
+
+// Shared snapshots must contain live references to both streams. Caching before
+// the cross-stream rewrite retained captured service identities in membership,
+// even though the host received rewritten rows. A later guest snapshot then
+// disagreed with the destination identity already negotiated over P2P.
+func (s *Session) observeStrikeBootstrap(responses []SelectedAccountResponse) []SelectedAccountResponse {
+	if admission := s.strikeAdmission(); admission != nil {
+		for i := range responses {
+			responses[i] = admission.bootstrap(responses[i])
+		}
+		responses = s.projectStrikeWorldRows(responses)
 	}
 	return responses
 }

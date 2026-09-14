@@ -83,7 +83,7 @@ type Server struct {
 	Metrics                 *observability.Metrics
 	RequireAuthentication   bool
 	SharedTower             bool
-	ExperimentalStrikePeers bool // discovery works; shared strike world admission is incomplete
+	ExperimentalStrikePeers bool // initial two-player Devils Lair admission; see notes/strike-admission.md for limits
 	TowerSensorProbeFile    string
 	Addr                    string
 	Role                    string
@@ -562,8 +562,8 @@ type Session struct {
 	sharedTowerSelected    bool
 	sharedTowerPeer        []byte
 	sharedTowerName        string
-	localOnlineName        string                    // protected by mu; first self lookup in local-account harness
-	publicResources        map[uint32]ResourceParent // public pages 0/2 only, protected by mu
+	localOnlineName        string                               // protected by mu; first self lookup in local-account harness
+	publicResources        map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
 	id                     string
 	role                   string
 	remote                 string
@@ -577,84 +577,86 @@ type Session struct {
 	connIndex              int
 	closed                 atomic.Bool
 
-	mu                              sync.Mutex
-	bubbleMu                        sync.Mutex
-	crypto                          sessionCrypto
-	cryptoReady                     bool
-	serviceToken                    [8]byte
-	nextGeneratedSeq                uint32
-	nextResourceSequence            uint32
-	nextAppSequence                 uint32
-	generatedTokenCounts            map[uint16]int
-	selectedKindCounts              map[SelectedAccountKind]int
-	selectedAccountCapturedSetup    []byte
-	selectedAccountLiveSetup        []byte
-	selectedAccountClientPeerRecord []byte
-	selectedAccountHostAuthority10  []byte
-	selectedAccountHostAuthority13  []byte
-	selectedAccountLatePollStatus   bool
-	selectedAccountPendingAuth9     bool
-	selectedAccountAuth9Sent        bool
-	selectedAccountShortStateSent   bool
-	selectedAccountPostAuthHB4Sent  bool
-	selectedAccountTerminalSent     bool
-	towerBubble                     towerBubbleState
-	bootstrapResourcePushed         bool
-	ackGateResourcePending          bool
-	ackGateSeen                     int
-	ackGateResourcesSent            bool
-	directorResourcePushed          bool
-	postDirector02BEArmed           bool
-	postDirector02BEMapResources    bool
-	activityPrepResourcesPushed     bool
-	venusPreLateResourcePending     bool
-	venusLateResourcePairPending    bool
-	directorPeerSetupSeen           bool
-	directorPeerName                string
-	directorPeerHandle              uint64
-	venusLatePreludeDeadlineArmed   bool
-	venusMissionLateKind12At        time.Time
-	activity                        *activityInstance
-	activityLaunchContext           uint32
-	restorationSelected             bool
-	restorationProfileBound         bool
-	restorationSocket               int
-	restorationSent                 map[string]bool
-	mothyardsHandoff                mothyardsHandoff
-	lunarTransition                 lunarTransition
-	mothyardsRequested              bool
-	mothyardsRevisions              map[uint32]uint32
-	mothyardsWorldAcked             bool
-	mothyardsWorldPeerReady         bool
-	shorePreparation                shorePreparationState
-	shoreHandoff                    shoreHandoffState
-	guardianLoadGoal                *guardianLoadGoal
-	guardianSceneStarted            time.Time
-	guardianLightsStarted           time.Time
-	guardianLastStatus              time.Time
-	worldMissionSelected            bool
-	moonMissionSelected             bool
-	marsMissionSelected             bool
-	cosmodromePatrolSelected        bool
-	activityHandoffAt               time.Time
-	worldMissionSecondaryActivity   bool
-	worldMissionHostActivity        bool
-	venusActivityHandoffCount       int
-	venusApplicationChallengeSent   bool
-	venusMissionPeerPrep            *venusMissionPeerPrepBurst
-	venusPostPeerAuthPending        bool
-	pendingDirectorStatus20         bool
-	pendingDirectorStatus20Context  uint32
-	pendingDirector0068             bool
-	pendingDirector0068Context      uint32
-	pendingDirector0068Ordinal      int
-	createFlowActive                bool
-	pendingCreateRoster             bool
-	createdCharacterID              string
-	createAckGateResourcePending    bool
-	createAckGateSeen               int
-	clientIDs                       []uint16
-	serverIDs                       []uint16
+	mu                                sync.Mutex
+	bubbleMu                          sync.Mutex
+	crypto                            sessionCrypto
+	cryptoReady                       bool
+	serviceToken                      [8]byte
+	nextGeneratedSeq                  uint32
+	nextResourceSequence              uint32
+	nextAppSequence                   uint32
+	generatedTokenCounts              map[uint16]int
+	selectedKindCounts                map[SelectedAccountKind]int
+	selectedAccountCapturedSetup      []byte
+	selectedAccountLiveSetup          []byte
+	selectedAccountClientPeerRecord   []byte
+	selectedAccountHostAuthority10    []byte
+	selectedAccountHostAuthority13    []byte
+	selectedAccountLatePollStatus     bool
+	selectedAccountPendingAuth9       bool
+	selectedAccountAuth9Sent          bool
+	selectedAccountShortStateSent     bool
+	selectedAccountPostAuthHB4Sent    bool
+	selectedAccountTerminalSent       bool
+	towerBubble                       towerBubbleState
+	bootstrapResourcePushed           bool
+	ackGateResourcePending            bool
+	ackGateSeen                       int
+	ackGateResourcesSent              bool
+	directorResourcePushed            bool
+	postDirector02BEArmed             bool
+	postDirector02BEMapResources      bool
+	activityPrepResourcesPushed       bool
+	venusPreLateResourcePending       bool
+	venusLateResourcePairPending      bool
+	directorPeerSetupSeen             bool
+	directorPeerName                  string
+	directorPeerHandle                uint64
+	venusLatePreludeDeadlineArmed     bool
+	venusMissionLateKind12At          time.Time
+	activity                          *activityInstance
+	activityLaunchContext             uint32
+	restorationSelected               bool
+	restorationProfileBound           bool
+	restorationSocket                 int
+	restorationSent                   map[string]bool
+	strikeGuest                       bool
+	strikeSceneReady, strikeSceneSent bool // activity mutex
+	mothyardsHandoff                  mothyardsHandoff
+	lunarTransition                   lunarTransition
+	mothyardsRequested                bool
+	mothyardsRevisions                map[uint32]uint32
+	mothyardsWorldAcked               bool
+	mothyardsWorldPeerReady           bool
+	shorePreparation                  shorePreparationState
+	shoreHandoff                      shoreHandoffState
+	guardianLoadGoal                  *guardianLoadGoal
+	guardianSceneStarted              time.Time
+	guardianLightsStarted             time.Time
+	guardianLastStatus                time.Time
+	worldMissionSelected              bool
+	moonMissionSelected               bool
+	marsMissionSelected               bool
+	cosmodromePatrolSelected          bool
+	activityHandoffAt                 time.Time
+	worldMissionSecondaryActivity     bool
+	worldMissionHostActivity          bool
+	venusActivityHandoffCount         int
+	venusApplicationChallengeSent     bool
+	venusMissionPeerPrep              *venusMissionPeerPrepBurst
+	venusPostPeerAuthPending          bool
+	pendingDirectorStatus20           bool
+	pendingDirectorStatus20Context    uint32
+	pendingDirector0068               bool
+	pendingDirector0068Context        uint32
+	pendingDirector0068Ordinal        int
+	createFlowActive                  bool
+	pendingCreateRoster               bool
+	createdCharacterID                string
+	createAckGateResourcePending      bool
+	createAckGateSeen                 int
+	clientIDs                         []uint16
+	serverIDs                         []uint16
 }
 
 type SessionInfo struct {
@@ -2942,6 +2944,11 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 		}()
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
+	if req.Kind == SAJoinRequest {
+		if err := s.bindStrikeGuest(req); err != nil {
+			return err
+		}
+	}
 	if handled, err := s.handleSharedTower(ctx, req, ordinal, plain.Context); handled || err != nil {
 		return err
 	}

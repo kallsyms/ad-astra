@@ -51,7 +51,7 @@ func main() {
 	fs.BoolVar(&cfg.VenusPeerReservationSequence, "venus-peer-reservation-sequence", false, "experimental: enable the reconstructed Venus peer-reservation sequence")
 	fs.BoolVar(&cfg.RemoteHostJoinSequence, "remote-host-join-sequence", false, "experimental: make the local client join the advertised activity host instead of accepting an inbound peer")
 	fs.BoolVar(&cfg.SharedTower, "shared-tower", false, "enable shared Tower peer admission (isolated client network addresses required)")
-	fs.BoolVar(&cfg.ExperimentalStrikePeers, "experimental-strike-peers", false, "experimental: offer queued strike peers; shared mission admission is not implemented (normal launches use the verified solo fallback)")
+	fs.BoolVar(&cfg.ExperimentalStrikePeers, "experimental-strike-peers", false, "experimental: enable queued peers and shared Devils Lair startup (normal launches use the verified solo fallback)")
 	fs.StringVar(&cfg.LocalAccountBindingsFile, "local-account-bindings", "", "local harness JSON map of client IPs to existing DB accounts; not authentication")
 	fs.Uint64Var(&cfg.ActivityKeyOverride, "activity-key", 0, "experimental: replace the Ishtar selected-account activity key with this 32-bit value")
 	fs.StringVar(&cfg.ActivityLaunchOverride, "activity-launch-override", "", "experimental: route a working launch selector through a server-selected captured activity; known values: mars-exclusion, cosmodrome-patrol, cosmodrome-patrol-venus-carrier")

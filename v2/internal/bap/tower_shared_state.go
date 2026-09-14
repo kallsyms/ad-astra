@@ -858,13 +858,17 @@ func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req S
 func (a *towerInstance) allocateEntities(counts [3]int) ([]byte, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	return allocateWorldEntities(&a.allocated, counts)
+}
+
+func allocateWorldEntities(allocated *[entityMaskBytes]byte, counts [3]int) ([]byte, error) {
 	grant := make([]byte, entityMaskBytes)
 	for pool, count := range counts {
 		if count < 0 || count > 4096 {
 			return nil, fmt.Errorf("invalid entity pool allocation")
 		}
 		for bit := pool * 4096; bit < (pool+1)*4096 && count > 0; bit++ {
-			if bitAt(a.allocated[:], bit) == 0 {
+			if bitAt(allocated[:], bit) == 0 {
 				setBit(grant, bit, 1)
 				count--
 			}
@@ -874,7 +878,7 @@ func (a *towerInstance) allocateEntities(counts [3]int) ([]byte, error) {
 		}
 	}
 	for i, b := range grant {
-		a.allocated[i] |= b
+		allocated[i] |= b
 	}
 	return grant, nil
 }

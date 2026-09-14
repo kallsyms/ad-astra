@@ -38,10 +38,18 @@ def main() -> None:
         ocr = 'tesseract stdin stdout --psm 11'
         if name == 'searching':
             ocr = 'convert png:- -crop 450x65+215+85 -resize 300% png:- | tesseract stdin stdout --psm 7'
+        elif name == 'confirmation':
+            ocr = 'convert png:- -crop 600x70+155+577 -resize 200% png:- | tesseract stdin stdout --psm 7'
         result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', args.host,
                                  ocr],
                                 input=path.read_bytes(), capture_output=True, check=True, timeout=25)
         text = result.stdout.decode(errors='replace')
+        if name == 'confirmation':
+            launch = subprocess.run(
+                ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', args.host,
+                 'convert png:- -crop 240x50+922+524 -resize 300% -colorspace gray -threshold 70% png:- | tesseract stdin stdout --psm 7'],
+                input=path.read_bytes(), capture_output=True, check=True, timeout=25)
+            text += '\n' + launch.stdout.decode(errors='replace')
         events.append({'screen': name, 'time': time.time(), 'text': text})
         return re.sub('[^a-z0-9]', '', text.lower())
 
@@ -76,9 +84,9 @@ def main() -> None:
             press()
             time.sleep(3)
         text = screen('confirmation')
-        # The green Launch button often disappears in OCR. The selected
-        # activity plus its difficulty also distinguish this from the map.
-        if 'devilslair' not in text or not ('launch' in text or ('level8' in text and 'normal' in text)):
+        # Read the title and Launch button separately; whole-frame OCR loses
+        # the button against its green background.
+        if 'devilslai' not in text or 'launch' not in text:
             raise RuntimeError('Devils Lair confirmation not reached; check eligibility')
         if args.stop_before_launch:
             status = 'ready_to_launch'

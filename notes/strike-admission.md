@@ -1,11 +1,11 @@
 # Strike host reservation and admission
 
-The first multiplayer strike stall has three server-side causes: ignored C0c
-reservations, ignored identity-only C15 updates, and a solo bootstrap that would
-overwrite live membership state and misinterpret its changed revision numbers.
-`v2/internal/bap/strike_admission.go` handles those host-side exchanges under
-`-experimental-strike-peers`. This is statically tested; joint guest insertion
-has not been verified with this change.
+Two-player Devils' Lair admission is verified live under
+`-experimental-strike-peers`: native 2/3 search, shared private/public worlds,
+mutual named avatars, movement and firing. The September 14 trial used two
+headless custom RPCS3 clients on A7950X with separate RPCN accounts. Evidence is
+under `captures/rpcs3/20260914-strike-pair/`; run history is in
+`progress_logs/2026-09-14-strike-pair-live.md`.
 
 ## Native evidence (PS3 1.24)
 
@@ -51,22 +51,26 @@ after two inserted membership updates. Treating that as the old phase 9 would
 skip the peer-publication step. Acknowledgements of unsent revisions cannot
 advance startup.
 
-## Remaining admission work
+## Shared guest admission and limits
 
-The guest must bind its C03 to the host's reserved world. The current generic
-story binder associates each account with its own launch; it must gain an
-explicit shared-strike admission path, validated against the guest's account,
-reservation identity and launch generation. The guest then needs the host's
-membership/global/world state, its own disjoint entity allocation, and correctly
-projected player sensors. Private strike and public Rocketyard streams must
-stay distinct throughout. The Tower implementation is a useful model for these
-steps, but its player scene cannot be reused as a strike scene.
+Guest C03 binds to a matching reserved identity in the authenticated account's
+matchmaking cohort. The shared launch retains separate private strike and
+public Rocketyard memberships. Each guest receives the host's global/world
+state and sensor topology, its own disjoint entity allocation and transport
+sequence state, and player sensors projected from connected character keys.
+C15 updates merge the guest's requested/current world references. Host phase
+updates reach the guests; C11 requests resend a full scene with a fresh sequence.
 
-The new code deliberately leaves the experimental flag disabled by default.
-The next live trial should first establish that C0c receives S0b with mask 3,
-the host identity update is echoed, and the guest proceeds to C03. Only then
-can that trial establish the next actual client-side wait; the static tests
-are not evidence of a completed multiplayer mission load.
+The private player sensor layout is key `4786c0e0`, family 12, first slot 5;
+the public layout is `eaaf16e2`, family 12, first slot 0. These reuse the common
+player codec with activity-specific layouts, not a Tower scene. The initial
+ownership topology contains 22 entries. The host remains authoritative; the
+guest does not receive fabricated sensor ownership.
+
+The live result establishes initial two-player admission and replication in
+level-8/Normal Devils' Lair. Three-player insertion, shared strike bubble
+crossings, strike host migration/rejoining, and completing the strike are not
+verified. The experimental flag remains opt-in.
 
 ## Reproduction
 
@@ -82,3 +86,39 @@ go test ./v2/internal/bap -run 'TestStrike.*(Reservation|Membership|Admission|Ac
 
 The script forces analysis instructions in the read-only project and Ghidra
 discards those analysis changes. It does not patch an ELF or a running client.
+
+## Shared-world trial findings (September 14)
+
+The guest C03 now binds to a reservation in the same matchmaking cohort. Each
+private/public world retains its host membership, disjoint entity allocation,
+22-entry sensor topology and activity-specific player layout. Guest transport
+sequences remain separate from the host's, and C11 refresh requests receive a
+full scene. These changes remain under the experimental flag; the two-player live
+insertion and mutual-visibility trial passed.
+
+Two additional admission failures have concrete native/wire explanations:
+
+- Membership contains bit-packed references to the other activity service.
+  Byte-only token rewriting and caching before that rewrite preserved the
+  captured public service ID in private `Current.Peer.Owner`. Native `350cd8`
+  compared that with the live target service, set phase 16 at `351014`, and
+  failed with cockatoo through predicate 36 in `35eadc`. Rewriting complete
+  64-bit references at bit boundaries before caching eliminates that branch.
+  The reduced comparison is in
+  `progress_logs/evidence/20260914-strike-pair-live/identity-mismatch.json`.
+- Peer identity/public-resource helpers were enabled only by `SharedTower`.
+  A strike lookup of the other online name consequently returned the caller's
+  own account key. The subsequent olive predicate 21 calls `35cdec`, whose
+  continuation checks failed character/data loads through `4885c8`. Enabling
+  these helpers for experimental strikes resolves names to the correct account
+  and serves public pages 0/2, preserving the existing exclusion of private
+  inventory page 4. Public snapshots must also be cached by (page type, account key): later
+  fixture rows for unrelated captured accounts otherwise evict the live
+  profile. Run 16 verifies the corrected lookup and snapshot path through
+  fly-in and mutual in-world visibility.
+
+Live-trial stability limit: after over three minutes in-world the guest RPCS3
+frame and BAP traffic stalled, with concurrent RSX illegal-fragment-opcode
+errors; the host continued. The cause remains unresolved. The recorded mutual
+visibility/movement precedes that stall; see the evidence README and progress
+log for the exact boundary.

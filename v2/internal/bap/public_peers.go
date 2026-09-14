@@ -11,7 +11,7 @@ import (
 // name lookup is the client's own online identity; subsequent lookups can be
 // batches of peers (retail Sept11 frame589 has two 36-byte entries).
 func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || !s.server.SharedTower || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
+	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
 		return false, nil
 	}
 	p := plain.Payload
@@ -54,12 +54,17 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 	return true, s.sendEncrypted(ctx, MsgIdentityLookupStatus, plain.Context, NewIdentityLookupStatus(p, keys...).Marshal())
 }
 
+type publicResourceKey struct {
+	Type    uint32
+	Account uint64
+}
+
 // These pages are the public account/character views requested by C0c types
 // 0 and 2. Keep a full snapshot followed by its sparse child updates, in wire
 // order; replacing a sparse body would erase fields absent from that delta.
 // Private inventory page4 and roster page3 must never enter this cache.
 func (s *Session) observePublicResources(payload []byte) {
-	if s.server == nil || !s.server.SharedTower || s.role != "main" {
+	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" {
 		return
 	}
 	list, err := ParseResourceListPayload(payload)
@@ -69,15 +74,16 @@ func (s *Session) observePublicResources(payload []byte) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.publicResources == nil {
-		s.publicResources = map[uint32]ResourceParent{}
+		s.publicResources = map[publicResourceKey]ResourceParent{}
 	}
 	for _, p := range list.Parents {
 		if p.Type != 0 && p.Type != 2 {
 			continue
 		}
-		old, ok := s.publicResources[p.Type]
+		key := publicResourceKey{p.Type, p.Key}
+		old, ok := s.publicResources[key]
 		if p.Flags&1 != 0 {
-			s.publicResources[p.Type] = p
+			s.publicResources[key] = p
 			continue
 		}
 		if !ok || old.Key != p.Key {
@@ -85,12 +91,12 @@ func (s *Session) observePublicResources(payload []byte) {
 		}
 		old.Sequence = p.Sequence
 		old.Children = append(old.Children, p.Children...)
-		s.publicResources[p.Type] = old
+		s.publicResources[key] = old
 	}
 }
 
 func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) (bool, error) {
-	if s.server == nil || !s.server.SharedTower || s.role != "main" || len(plain.Payload) != 9 {
+	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || s.role != "main" || len(plain.Payload) != 9 {
 		return false, nil
 	}
 	typ, key := uint32(plain.Payload[0]), binary.BigEndian.Uint64(plain.Payload[1:])
@@ -101,10 +107,26 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		if peer == s {
 			continue
 		}
+		// Bootstrap fixtures can also contain public pages for captured peers.
+		// Serve only this authenticated session's own account, and key the cache
+		// by account as well as page type so those rows cannot evict its data.
+		if peer.server.Store == nil {
+			continue
+		}
+		account, _, err := peer.server.Store.SelectedAccount(ctx)
+		if err != nil {
+			return true, err
+		}
+		peerKey, err := parseHexUint64(account.ParentKeyHex)
+		if err != nil {
+			return true, err
+		}
+		if peerKey != key {
+			continue
+		}
 		peer.mu.Lock()
-		p, ok := peer.publicResources[typ]
+		p, ok := peer.publicResources[publicResourceKey{typ, key}]
 		var payload []byte
-		var err error
 		if ok && p.Key == key {
 			payload, err = (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
 		}

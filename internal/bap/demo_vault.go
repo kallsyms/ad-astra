@@ -266,10 +266,6 @@ func rewriteResourceListItemKind(payload []byte, cfg itemKindRewriteConfig) ([]b
 	return out, true
 }
 
-func rewriteDemoVaultCapturedWeaponPrimaryItemKind(body []byte, override uint16) bool {
-	return rewriteResourceListPrimaryItemKind(body, demoVaultCapturedWeaponItemKindRaw, override)
-}
-
 func rewriteResourceListPrimaryItemKind(body []byte, source uint16, override uint16) bool {
 	if len(body)*8 < demoVaultItemKindValueBit+demoVaultItemKindValueWidth {
 		return false

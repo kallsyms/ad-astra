@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 // This preservation demo uses the two observed starter rewards. It does not

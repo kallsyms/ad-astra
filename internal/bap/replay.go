@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/d1-server/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 type captureReplay struct {
@@ -83,14 +83,6 @@ type captureReplayJSONRecord struct {
 	FrameTS     *float64 `json:"frame_ts"`
 	FrameOrder  int      `json:"frame_order"`
 	FrameOffset int      `json:"frame_offset"`
-}
-
-type resourceReplayFrame struct {
-	ConnectionIndex int
-	Context         uint32
-	FrameOrder      int
-	FrameOffset     int
-	List            ResourceList
 }
 
 type captureReplaySession struct {
@@ -1061,26 +1053,6 @@ func (c *capturedBAPConnection) phaseAtEventIndex(eventIndex int) int {
 		return c.timelinePhaseAtEvent[len(c.timelinePhaseAtEvent)-1]
 	}
 	return c.timelinePhaseAtEvent[eventIndex]
-}
-
-func (r *captureReplay) resourceFrames() []resourceReplayFrame {
-	var out []resourceReplayFrame
-	for i := range r.connections {
-		conn := &r.connections[i]
-		for _, frame := range conn.serverFrames {
-			if frame.id != 0x7b || frame.resource == nil {
-				continue
-			}
-			out = append(out, resourceReplayFrame{
-				ConnectionIndex: i,
-				Context:         frame.context,
-				FrameOrder:      frame.frameOrder,
-				FrameOffset:     frame.frameOffset,
-				List:            frame.resource.Clone(),
-			})
-		}
-	}
-	return out
 }
 
 func (r *captureReplay) newSession() *captureReplaySession {
@@ -3488,22 +3460,6 @@ func (s *captureReplaySession) noteSelectedAccountTerminalResponse(clientID uint
 	s.dropPendingSelectedAccountExchanges()
 }
 
-func (s *captureReplaySession) futureSelectedAccountExactPayloadMatch(payload []byte) bool {
-	if s.conn == nil {
-		return false
-	}
-	for i := s.eventIndex; i < len(s.conn.events); i++ {
-		frame := s.conn.events[i]
-		if frame.direction != "client_to_server" || frame.id != 0x08 {
-			continue
-		}
-		if capturedSelectedAccountPayloadsExactlyMatch(frame.payload, payload) {
-			return true
-		}
-	}
-	return false
-}
-
 func (s *captureReplaySession) futureSelectedAccountCompatiblePayloadMatch(payload []byte) bool {
 	if s.conn == nil {
 		return false
@@ -5433,7 +5389,7 @@ func (s *captureReplaySession) futureSelectedAccountPostProbe15Frames(payload []
 				selectedAccountTerminalModeUsesPreTerminalPollStatus(s.selectedAccountTerminalMode) &&
 				s.selectedAccountPost25PollShouldPreserveNonStatus15Branch(endIndex, serverFrames))
 		if s.selectedAccountPromotePost15Skipped24Response || forceSkipped24 {
-			serverFrames, endIndex = s.appendSelectedAccountPost15Skipped24Response(serverFrames, endIndex, forceSkipped24)
+			serverFrames, _ = s.appendSelectedAccountPost15Skipped24Response(serverFrames, endIndex, forceSkipped24)
 			if forceSkipped24 {
 				s.selectedAccountDeferredShort15EventIndex = -1
 				s.selectedAccountDeferredShort15PollCount = 0
@@ -5881,18 +5837,6 @@ func (s *captureReplaySession) rememberSelectedAccountFrameFromFrames(frames []c
 	}
 }
 
-func (s *captureReplaySession) repeatedSelectedAccountFrame() ([]capturedBAPFrame, bool) {
-	if s.lastSelectedAccountFrame == nil {
-		return nil, false
-	}
-	frame := *s.lastSelectedAccountFrame
-	frame.context = s.nextSelectedAccountContext
-	frame.payload = append([]byte(nil), frame.payload...)
-	frame.resource = nil
-	s.nextSelectedAccountContext++
-	return []capturedBAPFrame{frame}, true
-}
-
 func (s *captureReplaySession) rememberGenerated02BEStatusFromFrames(frames []capturedBAPFrame) {
 	for i := len(frames) - 1; i >= 0; i-- {
 		if capturedGeneratedStatusToken(frames[i]) != 0x02be {
@@ -6038,14 +5982,6 @@ func generatedZeroAStatusPayload(token uint16, template []byte) []byte {
 		binary.BigEndian.PutUint16(payload[2:4], token)
 	}
 	return payload
-}
-
-func (s *captureReplaySession) repeatedGenerated02BEStatusBeforeSkippedAck(context uint32, payload []byte) ([]capturedBAPFrame, bool) {
-	if s.last02BEStatus == nil || !s.generated02BEPollBeforeCapturedSkippedAck(payload) {
-		return nil, false
-	}
-
-	return s.repeatedGenerated02BEStatus(context, payload)
 }
 
 func (s *captureReplaySession) generated02BEPollShouldDefer(payload []byte) bool {
@@ -7033,15 +6969,6 @@ func (s *captureReplaySession) timelineSearchStopsAt(clientID uint16, payload []
 func (s *captureReplaySession) consumeSyntheticResponse(clientID uint16, context uint32, payload []byte) bool {
 	_, ok := s.framesForClient(clientID, context, payload)
 	return ok
-}
-
-func (s *captureReplaySession) queueSkippedTimelineResponseExchanges(start, end int) {
-	s.queueForcedResponseExchanges(s.skippedTimelineResponseExchanges(start, end))
-}
-
-func (s *captureReplaySession) skippedTimelineResponseExchanges(start, end int) []forcedCapturedExchange {
-	_, exchanges := s.skippedTimelineResponsePlan(start, end, false)
-	return exchanges
 }
 
 func (s *captureReplaySession) skippedTimelineResponsePlan(start, end int, promoteServerFrames bool) ([]capturedBAPFrame, []forcedCapturedExchange) {
@@ -11429,25 +11356,6 @@ type selectedAccountDiffSpan struct {
 	start         int
 	end           int
 	allowZeroLive bool
-}
-
-func selectedAccountRequestDiffSpans(capturedRequest, liveRequest []byte) []selectedAccountDiffSpan {
-	if len(capturedRequest) != len(liveRequest) {
-		return nil
-	}
-	var spans []selectedAccountDiffSpan
-	for i := 0; i < len(capturedRequest); {
-		if capturedRequest[i] == liveRequest[i] {
-			i++
-			continue
-		}
-		start := i
-		for i < len(capturedRequest) && capturedRequest[i] != liveRequest[i] {
-			i++
-		}
-		spans = append(spans, selectedAccountDiffSpan{start: start, end: i})
-	}
-	return spans
 }
 
 func (s *Server) rewriteCaptureReplayActivityEndpoint(id uint16, payload []byte) ([]byte, bool) {

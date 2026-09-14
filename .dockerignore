@@ -1,0 +1,14 @@
+# Explicit allowlist: never send emulator state, keys, DBs, captures or history
+# to a builder (including a remote one).
+**
+!Dockerfile
+!go.mod
+!go.sum
+!internal/
+!internal/**
+!v2/
+!v2/**
+# Only compile-time Go sources and embedded metadata/scripts are needed.
+**/*_test.go
+**/testdata/
+v2/README.md

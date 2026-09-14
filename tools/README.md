@@ -4530,3 +4530,11 @@ python3 tools/metrics_smoke.py \
   --auth-binary .d1/bin/ad-astra-auth \
   --output-dir .d1/runlogs/metrics-smoke-unique-label
 ```
+
+## Container smoke checks
+
+`check_container_image.py <d1-server|auth> <image-tag>` starts a disposable,
+non-root service container and checks SQLite, HTTP and metrics. It requires
+Python 3 and a local Docker daemon, uses only a test public key, and cleans up
+its containers and temporary state even on failure. See
+[`deploy/README.md`](../deploy/README.md) for image build commands and CI details.

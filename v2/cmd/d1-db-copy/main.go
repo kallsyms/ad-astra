@@ -6,9 +6,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/kallsyms/d1-server/v2/internal/db"
 	"os"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func main() {

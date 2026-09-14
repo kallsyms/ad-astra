@@ -24,7 +24,7 @@ func (s *Session) applyTowerProbe(ctx context.Context, a *towerInstance) error {
 		return err
 	}
 	if len(raw) > 256<<10 {
-		return fmt.Errorf("Tower sensor probe too large")
+		return fmt.Errorf("tower sensor probe too large")
 	}
 	var p struct {
 		ID   string `json:"id"`

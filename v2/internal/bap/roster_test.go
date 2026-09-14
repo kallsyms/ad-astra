@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func mustHexKey(t *testing.T, value string) uint64 {
@@ -113,7 +113,8 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("identity %v want %v", got, want)
 		}
-		if r.bit() || r.bit() || !r.bit() || !r.bit() {
+		first, second, third, fourth := r.bit(), r.bit(), r.bit(), r.bit()
+		if first || second || !third || !fourth {
 			t.Fatal("invalid card fields")
 		}
 		if int(r.u(32)-0x80000000) != chars[i].Level {

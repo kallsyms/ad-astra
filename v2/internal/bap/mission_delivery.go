@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 // June 16 main 54776/54781: Director initialization after results moves

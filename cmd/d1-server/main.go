@@ -23,12 +23,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kallsyms/d1-server/internal/bap"
-	d1http "github.com/kallsyms/d1-server/internal/http"
-	"github.com/kallsyms/d1-server/internal/lobby"
-	"github.com/kallsyms/d1-server/internal/manifest"
-	"github.com/kallsyms/d1-server/internal/signon"
-	"github.com/kallsyms/d1-server/internal/stun"
+	"github.com/kallsyms/ad-astra/internal/bap"
+	d1http "github.com/kallsyms/ad-astra/internal/http"
+	"github.com/kallsyms/ad-astra/internal/lobby"
+	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
+	"github.com/kallsyms/ad-astra/internal/stun"
 )
 
 func main() {

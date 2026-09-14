@@ -58,7 +58,7 @@ func (s *Session) mothyardsScene() ([]byte, error) {
 		}
 		return s.patrolSceneProbe(rows[0].Body)
 	}
-	return nil, fmt.Errorf("Mothyards scene has no sensor records")
+	return nil, fmt.Errorf("mothyards scene has no sensor records")
 }
 
 // Called under the activity lock. Session state is held only while constructing

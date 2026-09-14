@@ -24,16 +24,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/bap"
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/destinyapi"
-	d1http "github.com/kallsyms/d1-server/v2/internal/http"
-	"github.com/kallsyms/d1-server/v2/internal/identity"
-	"github.com/kallsyms/d1-server/v2/internal/manifest"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
-	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
-	"github.com/kallsyms/d1-server/v2/internal/signon"
-	"github.com/kallsyms/d1-server/v2/internal/stun"
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/manifest"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/signon"
+	"github.com/kallsyms/ad-astra/v2/internal/stun"
 )
 
 type Config struct {

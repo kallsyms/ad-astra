@@ -222,10 +222,6 @@ func blackGardenQuestRuntimeBodyFromHex(bodyHex string, key uint64, kind uint16,
 	return body, nil
 }
 
-func blackGardenQuestSelectedBody() ([]byte, error) {
-	return blackGardenQuestSelectedBodyWithOptions(defaultBlackGardenQuestDiagnosticOptions())
-}
-
 func blackGardenQuestSelectedBodyWithOptions(options blackGardenQuestDiagnosticOptions) ([]byte, error) {
 	return selectedReferenceDeltaBody(options.Count, blackGardenQuestSelectedEntriesWithOptions(options))
 }

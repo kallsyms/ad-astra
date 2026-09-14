@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"golang.org/x/oauth2"
 )
 
@@ -20,7 +20,7 @@ func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.Config.BungieAPIKey == "" {
-		http.Error(w, "Bungie API key is not configured", 503)
+		http.Error(w, "Bungie API key is not configured", http.StatusServiceUnavailable)
 		return
 	}
 	state := random()
@@ -29,7 +29,7 @@ func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not begin linking", 500)
 		return
 	}
-	http.Redirect(w, r, s.Bungie.AuthCodeURL(state), 303)
+	http.Redirect(w, r, s.Bungie.AuthCodeURL(state), http.StatusSeeOther)
 }
 func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)
@@ -49,7 +49,7 @@ func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 	ctx := context.WithValue(r.Context(), oauth2.HTTPClient, s.HTTP)
 	token, e := s.Bungie.Exchange(ctx, r.URL.Query().Get("code"))
 	if e != nil {
-		http.Error(w, "Bungie code exchange failed; please retry linking", 502)
+		http.Error(w, "Bungie code exchange failed; please retry linking", http.StatusBadGateway)
 		return
 	}
 	// Membership ownership comes from the authenticated current-user endpoint,
@@ -61,12 +61,12 @@ func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 		} `json:"bungieNetUser"`
 	}
 	if e = s.bungieGet(r.Context(), token.AccessToken, "/Platform/User/GetMembershipsForCurrentUser/", &profile); e != nil || profile.User.ID == "" {
-		http.Error(w, "could not verify Bungie account ownership", 502)
+		http.Error(w, "could not verify Bungie account ownership", http.StatusBadGateway)
 		return
 	}
 	raw, _ := json.Marshal(token)
 	if e = s.Store.link(r.Context(), uid, "bungie", "bungie.net", profile.User.ID, profile.User.Name, s.Store.encrypt(raw)); e != nil {
-		http.Error(w, "Bungie account is already linked or could not be saved", 409)
+		http.Error(w, "Bungie account is already linked or could not be saved", http.StatusConflict)
 		return
 	}
 	s.notice(w, r, "Bungie account linked. Choose a character and environment below.")
@@ -90,7 +90,7 @@ func (s *Server) bungieGet(ctx context.Context, token, path string, out any) err
 		return e
 	}
 	if envelope.ErrorCode != 1 {
-		return fmt.Errorf("Bungie error %d", envelope.ErrorCode)
+		return fmt.Errorf("bungie error %d", envelope.ErrorCode)
 	}
 	return json.Unmarshal(envelope.Response, out)
 }
@@ -109,7 +109,7 @@ func (s *Server) bungieToken(ctx context.Context, uid string) (*oauth2.Token, er
 		return nil, e
 	}
 	if !t.Valid() {
-		return nil, errors.New("Bungie authorization expired; link again (public clients have no refresh token)")
+		return nil, errors.New("bungie authorization expired; link again (public clients have no refresh token)")
 	}
 	return &t, nil
 }
@@ -207,7 +207,7 @@ func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	p, e := s.principal(r.Context(), in.Token, c.ID)
 	if e != nil {
-		http.Error(w, "invalid access token", 401)
+		http.Error(w, "invalid access token", http.StatusUnauthorized)
 		return
 	}
 	out, e := s.fetchSnapshot(r.Context(), p.Subject, in)
@@ -255,12 +255,12 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	req.Header.Set("Content-Type", "application/json")
 	resp, e := s.HTTP.Do(req)
 	if e != nil {
-		http.Error(w, "environment unavailable", 502)
+		http.Error(w, "environment unavailable", http.StatusBadGateway)
 		return
 	}
 	var result json.RawMessage
 	if e = decodeResponse(resp, &result); e != nil {
-		http.Error(w, "import rejected by environment: "+e.Error(), 502)
+		http.Error(w, "import rejected by environment: "+e.Error(), http.StatusBadGateway)
 		return
 	}
 	s.notice(w, r, "Import result: "+string(result))

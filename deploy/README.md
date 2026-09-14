@@ -1,0 +1,130 @@
+# Ad Astra services and CI
+
+The Go module is `github.com/kallsyms/ad-astra`. The active game service is
+`v2/cmd/d1-v2-server`; it includes the Destiny API, game protocols, STUN and
+operator metrics. `v2/cmd/ad-astra-auth` is the independent account/OAuth
+service. The older `cmd/d1-server` is research/replay tooling, not a published
+service.
+
+## Checks
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
+
+- `gofmt` checks every tracked Go file.
+- Staticcheck v0.8.1 checks all packages with its default checks enabled.
+- `go test ./...` runs with SQLite and again with PostgreSQL 17. The existing
+  database/auth test helpers isolate PostgreSQL tests in temporary schemas.
+
+Reproduce the checks from the repository root, using the Go version in `go.mod`:
+
+```sh
+git ls-files -z '*.go' | xargs -0 gofmt -l
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...
+go test ./...
+D1_TEST_POSTGRES='postgres://user:password@localhost:5432/ad_astra_test?sslmode=disable' go test ./...
+```
+
+The first command must print nothing. Format with `gofmt -w` before committing.
+Use a disposable database for the PostgreSQL tests. The few `SA1019` exceptions
+are line-scoped and explain the unsupported legacy curves: RPCN secp224k1 and
+Demonware P-224 ECDH. No check is globally disabled.
+
+## Images
+
+After the checks pass on each push to `main`, CI builds and smoke-tests Linux
+amd64 images, then publishes:
+
+- `ghcr.io/kallsyms/ad-astra/d1-server:sha-<full-commit-sha>`
+- `ghcr.io/kallsyms/ad-astra/auth:sha-<full-commit-sha>`
+
+Commit tags let deployments select exactly what was tested. There is no mutable
+`latest` tag and no run cancellation that could skip a main build. Publishing
+uses the repository's `GITHUB_TOKEN` with `packages: write`; no personal access
+token or additional registry secret is needed. Actions must be enabled and
+repository policy must permit that permission. Set package visibility in GHCR
+if anonymous image pulls are desired. Creating these workflows does not push
+the local Git commits or publish images until they reach GitHub.
+
+`setup-go` caches Go dependencies/build output for checks. Image builds cache
+module downloads in a Docker layer and export intermediate layers with
+`type=gha,mode=max`, separately scoped per service. The Go compiler cache mount
+is also saved/restored with `actions/cache` and `buildkit-cache-dance`: ordinary
+[GHA layer caching does not preserve cache mounts](https://docs.docker.com/build/ci/github-actions/cache/#cache-mounts).
+Smoke testing loads a local tag; the subsequent publish step reuses the build.
+All workflow actions are pinned to commit SHAs.
+
+Build and test the same images with any local Docker/Buildx daemon:
+
+```sh
+docker buildx build --load --target d1-server -t ad-astra:d1-server .
+docker buildx build --load --target auth -t ad-astra:auth .
+python3 tools/check_container_image.py d1-server ad-astra:d1-server
+python3 tools/check_container_image.py auth ad-astra:auth
+```
+
+The smoke script creates temporary configuration and containers, tests real
+SQLite/HTTP/metrics startup with UID 65532 and a read-only root filesystem,
+checks that anonymous item mutation fails, then removes the containers/state.
+It uses a test **public** key, not an RPCN account or private key. It does not
+launch RPCS3 or claim to test gameplay.
+
+## Runtime configuration
+
+Both images are static Go binaries with CA certificates, run as UID/GID 65532,
+and contain no shell. `/data` is writable state; mount a volume there for
+SQLite/traces. PostgreSQL can instead be selected with `D1_DATABASE_URL`
+(game) or `AD_ASTRA_DATABASE_URL` (auth). Mounted configuration and certificates
+must be readable by UID 65532. Scratch images support overriding arguments;
+`docker run --rm ad-astra:d1-server -h` and `ad-astra:auth -h` list all flags.
+The game entrypoint already includes `serve`.
+
+The game still depends on operator-provided capture fixtures. Mount the
+repository's required `captures/` tree read-only at `/app/captures`; the current
+fixture paths are defined in `v2/internal/bap/`. Mount game packages separately
+if using `-package-dir`, or provide `-content-manifest-file` and the corresponding
+content configuration. `.dockerignore` excludes captures, emulator state,
+private keys, databases and history from the build context. Images are not
+self-contained retail content bundles.
+
+A game container needs its trusted RPCN public key and TLS files. An example
+argument list (replace addresses/content options with the deployment's values):
+
+```sh
+docker run --rm --name ad-astra-game \
+  -v ad-astra-game-data:/data \
+  -v /path/to/config:/config:ro \
+  -v /path/to/captures:/app/captures:ro \
+  -p 8080:8080 -p 8443:8443 -p 10000:10000 -p 30001:30001 \
+  -p 3478:3478/udp -p 3074:3074/udp \
+  --env-file /path/to/game.env \
+  ad-astra:d1-server \
+  -http 0.0.0.0:8080 -https 0.0.0.0:8443 \
+  -bap-main 0.0.0.0:10000 -bap-activity 0.0.0.0:30001 \
+  -stun 0.0.0.0:3478,0.0.0.0:3074 \
+  -cert /config/signon.crt -key /config/signon.key \
+  -rpcn-public-key /config/rpcn-public.pem -seed none -trace-dir /data/traces
+```
+
+Passing any arguments replaces the image's default argument list, so include
+the container listen addresses explicitly. Defaults leave metrics on loopback;
+set `-metrics 0.0.0.0:9091` (game) or `:9092` (auth) and expose that port only on
+the operator network when using an external Prometheus server. The image never
+enables sandbox or insecure game authentication automatically.
+
+Auth needs `AD_ASTRA_ENCRYPTION_KEY` (base64 of 32 random bytes), its consumers
+JSON, and Bungie/RPCN configuration. For example:
+
+```sh
+docker run --rm --name ad-astra-auth \
+  -v ad-astra-auth-data:/data -v /path/to/config:/config:ro \
+  --env-file /path/to/auth.env -p 127.0.0.1:8090:8090 \
+  ad-astra:auth -listen 0.0.0.0:8090 \
+  -origin https://ad-astra.ghost.enterprises \
+  -consumers /config/consumers.json -rpcn-public-key /config/rpcn-public.pem
+```
+
+Put auth behind HTTPS. See [account/API configuration](../notes/ad-astra-api-and-accounts.md)
+and [RPCN, STUN and database configuration](../notes/server-auth-and-storage.md)
+for consumer registration, trusted proxies, DNS redirection and reachable
+advertised endpoints. A Docker port mapping alone does not configure client
+DNS or STUN alternate-source routing.

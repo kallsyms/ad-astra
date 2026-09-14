@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/stun"
+	"github.com/kallsyms/ad-astra/v2/internal/stun"
 )
 
 func run() error {

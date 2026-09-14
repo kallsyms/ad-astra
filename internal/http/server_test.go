@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/kallsyms/d1-server/internal/signon"
-	"github.com/kallsyms/d1-server/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/signon"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 func TestSignOnHandler(t *testing.T) {

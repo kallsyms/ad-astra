@@ -217,10 +217,6 @@ func (s *Server) isWorldRole() bool {
 	return strings.EqualFold(strings.TrimSpace(s.Role), "world")
 }
 
-func handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
-	return (&Server{bddtlsSessions: make(map[string]*demonwareBDDTLSSession)}).handlePacket(conn, remote, packet)
-}
-
 func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {
 	if looksLikeDemonwareNATTraversalKeepAlive(packet) {
 		slog.Info("demonware nat traversal keepalive",
@@ -523,6 +519,7 @@ func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *de
 func newBDDTLSSession(securityID []byte) *demonwareBDDTLSSession {
 	curve := elliptic.P224()
 	privateKey := append([]byte(nil), demonwareBDDTLSServerPrivateScalar...)
+	//lint:ignore SA1019 Demonware requires P-224 ECDH, which crypto/ecdh does not support.
 	x, y := curve.ScalarBaseMult(privateKey)
 	return &demonwareBDDTLSSession{
 		securityID: append([]byte(nil), securityID...),
@@ -542,6 +539,7 @@ func (s *demonwareBDDTLSSession) deriveCandidates(clientPublicKey []byte) error 
 	if err != nil {
 		return err
 	}
+	//lint:ignore SA1019 Demonware requires P-224 ECDH, which crypto/ecdh does not support.
 	sharedX, _ := elliptic.P224().ScalarMult(x, y, s.privateKey)
 	sharedSecrets := demonwareBDDTLSSharedSecretVariants(sharedX.Bytes())
 	base := make([]demonwareBDDTLSKeyCandidate, 0, 512)
@@ -1461,19 +1459,6 @@ func demonwareBDDTLSIVDiagnostic(kind demonwareBDDTLSIVKind, plaintext []byte) s
 	)
 }
 
-func demonwareBDDTLSLegacyIV(block cipher.Block, tag []byte, seq uint32) []byte {
-	seqBytes := make([]byte, 4)
-	binary.BigEndian.PutUint32(seqBytes, seq)
-	hashedSeq := fnv1a32(seqBytes)
-	ivSeed := make([]byte, aes.BlockSize)
-	binary.LittleEndian.PutUint32(ivSeed[:4], hashedSeq)
-	ivSeed[4] = tag[1]
-	ivSeed[5] = tag[0]
-	out := make([]byte, aes.BlockSize)
-	block.Encrypt(out, ivSeed)
-	return out
-}
-
 func fnv1a32(data []byte) uint32 {
 	h := uint32(0x811c9dc5)
 	for _, b := range data {
@@ -1532,6 +1517,7 @@ func decodeBDDTLSP224PublicKey(data []byte) (*big.Int, *big.Int, error) {
 	if next != len(der) {
 		return nil, nil, fmt.Errorf("trailing P-224 key data: %d bytes", len(der)-next)
 	}
+	//lint:ignore SA1019 Demonware requires P-224 ECDH, which crypto/ecdh does not support.
 	if !elliptic.P224().IsOnCurve(x, y) {
 		return nil, nil, fmt.Errorf("P-224 public key is not on curve")
 	}

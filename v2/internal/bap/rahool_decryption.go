@@ -59,7 +59,7 @@ func BuildRahoolDecryptionBundle(marker string, sequence uint32) ([]byte, Resour
 		return nil, ResourceList{}, err
 	}
 	if len(list.Parents) != 1 {
-		return nil, ResourceList{}, fmt.Errorf("Rahool decryption fixture parent count = %d, want 1", len(list.Parents))
+		return nil, ResourceList{}, fmt.Errorf("rahool decryption fixture parent count = %d, want 1", len(list.Parents))
 	}
 	if sequence != 0 {
 		list.Parents[0].Sequence = sequence

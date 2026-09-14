@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/bap"
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/identity"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
 )
 
 type Authenticator interface {

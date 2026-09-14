@@ -21,7 +21,7 @@ import (
 	"time"
 
 	oauth "github.com/go-oauth2/oauth2/v4"
-	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"golang.org/x/oauth2"
 )
 

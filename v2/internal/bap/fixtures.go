@@ -1049,14 +1049,6 @@ func selectedAccountFixtureNamesForRequest(req SelectedAccountRequest, ordinal i
 	return []string{name}
 }
 
-func selectedAccountKind06FixtureNameForPayload(payload []byte) string {
-	names := selectedAccountKind06FixtureNamesForPayload(payload)
-	if len(names) == 0 {
-		return ""
-	}
-	return names[0]
-}
-
 func selectedAccountKind06FixtureNamesForPayload(payload []byte) []string {
 	if selectedAccountRequestKind(payload) != SAKind06 {
 		return nil
@@ -1837,7 +1829,7 @@ func WarmVenusMissionPeerReservationFixtures() error {
 			return err
 		}
 		if !ok || len(fixture.Responses) != wantResponses {
-			return fmt.Errorf("Venus peer-reservation fixture %q has %d responses", name, len(fixture.Responses))
+			return fmt.Errorf("venus peer-reservation fixture %q has %d responses", name, len(fixture.Responses))
 		}
 	}
 	for _, name := range []string{
@@ -1860,7 +1852,7 @@ func WarmVenusMissionPeerReservationFixtures() error {
 			return err
 		}
 		if !ok || fixture.List.ParentCount() == 0 {
-			return fmt.Errorf("Venus peer-reservation resource fixture %q is unavailable", name)
+			return fmt.Errorf("venus peer-reservation resource fixture %q is unavailable", name)
 		}
 	}
 	return nil
@@ -1881,12 +1873,12 @@ func LoadMarsPatrolGlobalActivityStateBody() ([]byte, bool, error) {
 			continue
 		}
 		if body != nil {
-			return nil, false, fmt.Errorf("Mars patrol activity-state fixture has multiple global-state rows")
+			return nil, false, fmt.Errorf("mars patrol activity-state fixture has multiple global-state rows")
 		}
 		body = append([]byte(nil), response.Body...)
 	}
 	if body == nil {
-		return nil, false, fmt.Errorf("Mars patrol activity-state fixture has no global-state row")
+		return nil, false, fmt.Errorf("mars patrol activity-state fixture has no global-state row")
 	}
 	return body, true, nil
 }
@@ -1900,7 +1892,7 @@ func WarmPatrolPlainsOasisActivityAuthorityFixture() error {
 		return err
 	}
 	if !ok || len(body) != patrolGlobalActivityStateBodyLen {
-		return fmt.Errorf("Mars patrol global activity-state fixture has length %d", len(body))
+		return fmt.Errorf("mars patrol global activity-state fixture has length %d", len(body))
 	}
 	for _, name := range []string{
 		ResourceFixtureCosmodromePatrolPostDirectorOne,
@@ -1930,7 +1922,7 @@ func WarmPatrolPlainsOasisActivityAuthorityFixture() error {
 			return err
 		}
 		if !ok || fixture.List.ParentCount() == 0 {
-			return fmt.Errorf("Cosmodrome patrol companion resource fixture %q is unavailable", name)
+			return fmt.Errorf("cosmodrome patrol companion resource fixture %q is unavailable", name)
 		}
 	}
 	return nil

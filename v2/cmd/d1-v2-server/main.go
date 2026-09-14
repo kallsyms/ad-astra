@@ -9,7 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/kallsyms/d1-server/v2/internal/app"
+	"github.com/kallsyms/ad-astra/v2/internal/app"
 )
 
 func main() {

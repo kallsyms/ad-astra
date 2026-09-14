@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 func TestAuthenticatedBAPRejectsBypassAndBindsAccount(t *testing.T) {

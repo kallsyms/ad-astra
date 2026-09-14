@@ -39,7 +39,7 @@ func (s *Server) browserAuthorization(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		http.SetCookie(w, &http.Cookie{Name: "ad_astra_authorization", Value: cookie, Path: "/AdAstra/", HttpOnly: true, Secure: strings.HasPrefix(s.APIOrigin, "https://"), SameSite: http.SameSiteLaxMode, MaxAge: 600})
-		http.Redirect(w, r, cfg.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier)), 302)
+		http.Redirect(w, r, cfg.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier)), http.StatusFound)
 		return
 	}
 	cookie, e := r.Cookie("ad_astra_authorization")

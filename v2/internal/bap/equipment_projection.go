@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 // Selected-character schema80801714 field5 is the complete twenty-key equipped

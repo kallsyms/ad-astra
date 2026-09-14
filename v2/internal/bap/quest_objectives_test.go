@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func TestQuestObjectiveLiveVectors(t *testing.T) {

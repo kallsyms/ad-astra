@@ -3,8 +3,8 @@ package bap
 import (
 	"fmt"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // 808045d9 contains twenty 8080183c records. Slots 0..15 are identified

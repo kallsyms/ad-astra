@@ -9,7 +9,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 // Bounty rows have no gear plugs. Reusing the inventory's first armor row

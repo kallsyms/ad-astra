@@ -8,7 +8,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 type missionStats struct {

@@ -7,7 +7,7 @@ import (
 	"net"
 	"sync"
 
-	"github.com/kallsyms/d1-server/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 // towerInstance owns admission and the lifetime of the client's world host.

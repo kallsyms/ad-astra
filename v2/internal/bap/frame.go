@@ -83,10 +83,6 @@ func loginResponsePayload() []byte {
 	return payload
 }
 
-func loginResponseForContext(context uint32) []byte {
-	return BuildClearBAPMessage(MsgSessionLoginResp, context, loginResponsePayload())
-}
-
 func sessionRecord() []byte {
 	return sessionRecordWithPlaintextAndKeys(sessionPlaintext(), retailBAPTokenKey, retailBAPTokenMACKey)
 }
@@ -119,12 +115,6 @@ func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
 
 func encryptedBAPMessage(crypto *sessionCrypto, msgID uint16, context uint32, payload []byte) ([]byte, error) {
 	return encryptedMessage(crypto, BuildPlaintext(msgID, context, payload))
-}
-
-func encryptedStatusResponse(crypto *sessionCrypto, msgID uint16, context uint32, status uint16) ([]byte, error) {
-	payload := make([]byte, 2)
-	binary.BigEndian.PutUint16(payload, status)
-	return encryptedBAPMessage(crypto, msgID, context, payload)
 }
 
 func encryptedMessage(crypto *sessionCrypto, plaintext []byte) ([]byte, error) {

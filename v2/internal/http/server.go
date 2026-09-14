@@ -16,12 +16,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/demonware"
-	"github.com/kallsyms/d1-server/v2/internal/manifest"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
-	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
-	"github.com/kallsyms/d1-server/v2/internal/signon"
-	"github.com/kallsyms/d1-server/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/demonware"
+	"github.com/kallsyms/ad-astra/v2/internal/manifest"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/signon"
+	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 const maxLoggedBody = 4096

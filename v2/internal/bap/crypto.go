@@ -67,14 +67,6 @@ var retailBAPTokenMACKey = []byte{
 	0xf7, 0xb0, 0xa9, 0x39, 0xb0, 0xdd, 0xb0, 0x43,
 }
 
-func sessionCryptoFromLoginPayload(payload []byte, key []byte, macKey []byte) (sessionCrypto, bool, error) {
-	plaintext, ok, err := sessionPlaintextFromLoginPayload(payload, key, macKey)
-	if err != nil || !ok {
-		return sessionCrypto{}, ok, err
-	}
-	return newSessionCryptoFromPlaintext(plaintext), true, nil
-}
-
 func sessionPlaintextFromLoginPayload(payload []byte, key []byte, macKey []byte) ([]byte, bool, error) {
 	if len(key) < aes.BlockSize || len(macKey) < aes.BlockSize {
 		return nil, false, nil

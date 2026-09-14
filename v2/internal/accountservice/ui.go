@@ -6,7 +6,7 @@ import (
 	"html/template"
 	"net/http"
 
-	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 )
 
 type choice struct{ Label, Value string }

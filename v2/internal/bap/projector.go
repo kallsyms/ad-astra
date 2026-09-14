@@ -14,8 +14,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const (
@@ -1598,7 +1598,7 @@ func projectReefBisectionInventoryFixture(mode string, sequence uint32) ([]byte,
 		switch mode {
 		case DestinationProjectionModeReefTowerAddRefsSelected:
 			if !replaceResourceChild(parent, sourceParent, BAP7BTokenSelectedActivity, selectedCharacterResourceKey) {
-				return nil, fmt.Errorf("Reef source fixture missing selected-character body")
+				return nil, fmt.Errorf("reef source fixture missing selected-character body")
 			}
 		case DestinationProjectionModeReefTowerAddRefsSelectedLow,
 			DestinationProjectionModeReefTowerAddRefsSelectedMid,
@@ -1634,11 +1634,11 @@ func projectReefBisectionInventoryFixture(mode string, sequence uint32) ([]byte,
 			}
 		case DestinationProjectionModeReefTowerAddRefsRuntime82C6:
 			if !replaceResourceChild(parent, sourceParent, runtimeItemChildToken, 0x60000019d42416a9) {
-				return nil, fmt.Errorf("Reef source fixture missing shared 0x82c6 runtime row")
+				return nil, fmt.Errorf("reef source fixture missing shared 0x82c6 runtime row")
 			}
 		case DestinationProjectionModeReefTowerAddRefsAccount:
 			if !replaceResourceChild(parent, sourceParent, BAP7BTokenAccountContainer, defaultAccountParentKey) {
-				return nil, fmt.Errorf("Reef source fixture missing account-container body")
+				return nil, fmt.Errorf("reef source fixture missing account-container body")
 			}
 		}
 	case DestinationProjectionModeReefTowerAccountOnly,
@@ -2992,7 +2992,7 @@ func LoadMarsExclusionProgressionResourceFixtures() ([]ResourceFixture, error) {
 			return
 		}
 		if got := len(marsExclusionProgressionFixtureCache.fixtures); got != marsExclusionProgressionFrameCount {
-			marsExclusionProgressionFixtureCache.err = fmt.Errorf("Mars Exclusion progression resource fixture count %d, want %d", got, marsExclusionProgressionFrameCount)
+			marsExclusionProgressionFixtureCache.err = fmt.Errorf("mars Exclusion progression resource fixture count %d, want %d", got, marsExclusionProgressionFrameCount)
 		}
 	})
 	if marsExclusionProgressionFixtureCache.err != nil {

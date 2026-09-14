@@ -122,7 +122,7 @@ func (s *Session) bindRestorationProfile() error {
 		}
 	}
 	if selected && socket > 2 && ((socket != 3 && socket != 4) || a == nil) {
-		return fmt.Errorf("Restoration mission-host bootstrap not implemented")
+		return fmt.Errorf("restoration mission-host bootstrap not implemented")
 	}
 	s.mu.Lock()
 	s.restorationSelected = selected
@@ -352,7 +352,7 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 		return err
 	}
 	if !ok {
-		return fmt.Errorf("Restoration fixture %q unavailable", name)
+		return fmt.Errorf("restoration fixture %q unavailable", name)
 	}
 	if !mothyardsFlexibleRequest(name, req) && name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
 		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "restoration_request_shape_mismatch", []string{name}, nil)
@@ -485,7 +485,7 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	// activity's frames 1932/37, 1946, 1950. Keep the initial sensor snapshot,
 	// main activity ownership, and membership/global state in that order.
 	if len(responses) != 7 {
-		return fmt.Errorf("Restoration heartbeat-2: unexpected response count %d", len(responses))
+		return fmt.Errorf("restoration heartbeat-2: unexpected response count %d", len(responses))
 	}
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[:3]); err != nil {
 		return err
@@ -508,7 +508,7 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 	}
 	captured, live, ok := s.selectedAccountSetupPayloads()
 	if !ok {
-		return fmt.Errorf("Restoration activity prep requires a live join")
+		return fmt.Errorf("restoration activity prep requires a live join")
 	}
 	clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
 	for _, target := range s.server.Registry.sessionsForRole("main") {

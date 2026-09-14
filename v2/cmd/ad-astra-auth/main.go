@@ -16,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/accountservice"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
-	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/accountservice"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 )
 
 func main() {

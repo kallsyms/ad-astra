@@ -140,7 +140,7 @@ func BuildXanderQuestAcceptBundle(input XanderQuestAcceptInput) ([]byte, Resourc
 		return nil, ResourceList{}, err
 	}
 	if len(list.Parents) != 1 {
-		return nil, ResourceList{}, fmt.Errorf("Xander quest accept fixture parent count = %d, want 1", len(list.Parents))
+		return nil, ResourceList{}, fmt.Errorf("xander quest accept fixture parent count = %d, want 1", len(list.Parents))
 	}
 	parent := &list.Parents[0]
 	if strings.TrimSpace(input.ParentKeyHex) != "" {

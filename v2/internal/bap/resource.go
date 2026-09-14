@@ -290,11 +290,3 @@ func (l ResourceList) Clone() ResourceList {
 	}
 	return out
 }
-
-func resourceListPayload(list ResourceList) []byte {
-	payload, err := list.MarshalPayload()
-	if err != nil {
-		panic(err)
-	}
-	return payload
-}

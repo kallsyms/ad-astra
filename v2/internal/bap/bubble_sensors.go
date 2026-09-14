@@ -71,7 +71,7 @@ func towerBubbleSensorSnapshot(index int32, token [8]byte) ([]byte, error) {
 	}
 	resp, ok := towerBubbleSensors.rows[frame]
 	if !ok {
-		return nil, fmt.Errorf("Tower sensor frame %d missing from %s", frame, towerBubbleCaptureSource)
+		return nil, fmt.Errorf("tower sensor frame %d missing from %s", frame, towerBubbleCaptureSource)
 	}
 	return rewriteSelectedAccountTokenBytes(append([]byte(nil), resp.Body...), resp.ServiceToken[:], token[:]), nil
 }

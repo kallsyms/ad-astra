@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 // One launch owns mission state and its replication streams. Session keeps
@@ -128,7 +128,7 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 	}
 	for n := range a.sockets {
 		if a.kind == "cosmodrome-patrol" && n >= 3 {
-			return nil, 0, fmt.Errorf("Patrol supports initial streams and the first Mothyards host")
+			return nil, 0, fmt.Errorf("patrol supports initial streams and the first Mothyards host")
 		}
 		// Reconnect requires an explicit role/resume handshake which is not decoded
 		// yet. Do not guess a closed secondary is a new primary or third host.
@@ -159,7 +159,7 @@ func (s *Session) attachStoryInstance() (*activityInstance, int, error) {
 			return a, n + 1, nil
 		}
 	}
-	return nil, 0, fmt.Errorf("Restoration mission-host/resume admission not implemented")
+	return nil, 0, fmt.Errorf("restoration mission-host/resume admission not implemented")
 }
 
 // Caller holds Session.mu. Role bindings are immutable once admitted.

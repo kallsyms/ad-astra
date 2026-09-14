@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/destinyapi"
-	"github.com/kallsyms/d1-server/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"golang.org/x/oauth2"
 )
 
@@ -29,7 +29,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	}
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer provider-token" || r.Header.Get("X-API-Key") != "test-key" {
-			http.Error(w, "missing provider credentials", 401)
+			http.Error(w, "missing provider credentials", http.StatusUnauthorized)
 			return
 		}
 		var response any

@@ -37,6 +37,7 @@ func testVerifier(t *testing.T) (*Verifier, *ecdsa.PrivateKey) {
 		t.Fatal(err)
 	}
 	oid, _ := asn1.Marshal(koblitz.OIDNamedCurveSecp224k1)
+	//lint:ignore SA1019 RPCN requires secp224k1, unsupported by the modern standard-library ECDSA and ECDH key APIs.
 	point := elliptic.Marshal(key.Curve, key.X, key.Y)
 	der, err := asn1.Marshal(struct {
 		Algorithm pkix.AlgorithmIdentifier

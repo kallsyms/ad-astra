@@ -9,7 +9,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // Progression counters have three independent accumulation windows on the

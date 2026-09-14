@@ -14,10 +14,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kallsyms/d1-server/internal/demonware"
-	"github.com/kallsyms/d1-server/internal/manifest"
-	"github.com/kallsyms/d1-server/internal/signon"
-	"github.com/kallsyms/d1-server/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/demonware"
+	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 const maxLoggedBody = 4096

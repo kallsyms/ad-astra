@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 type QuestObjectiveChange struct {

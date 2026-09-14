@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kallsyms/d1-server/internal/demonware"
+	"github.com/kallsyms/ad-astra/internal/demonware"
 )
 
 const idleTimeout = 30 * time.Minute

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 type previewEquipment struct {
@@ -36,7 +36,8 @@ func readRosterEquipment(t *testing.T, r *bubbleReader) [20]previewEquipment {
 			t.Fatal("absent art arrangement")
 		}
 		out[i].arrangement = int(r.u(16)) - 32768
-		if !r.bit() || !r.bit() || r.u(32) != 0x811c9dc5 || !r.bit() || r.u(32) != 0x80000000 {
+		statePresent, hashPresent := r.bit(), r.bit()
+		if !statePresent || !hashPresent || r.u(32) != 0x811c9dc5 || !r.bit() || r.u(32) != 0x80000000 {
 			t.Fatal("missing/invalid initial equipment state")
 		}
 		if r.bit() {
@@ -82,11 +83,13 @@ func previewFromRoster(t *testing.T, payload []byte, key uint64) [20]previewEqui
 			}
 			r.u(32)
 		}
-		if r.bit() || r.bit() {
+		firstField, secondField := r.bit(), r.bit()
+		if firstField || secondField {
 			t.Fatal("unexpected summary fields")
 		}
 		e := readRosterEquipment(t, r)
-		if r.bit() || r.bit() {
+		firstArray, secondArray := r.bit(), r.bit()
+		if firstArray || secondArray {
 			t.Fatal("unexpected summary arrays")
 		}
 		assertEmptyRosterSelectors(t, r)

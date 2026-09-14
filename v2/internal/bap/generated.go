@@ -3,9 +3,8 @@ package bap
 import (
 	"bytes"
 	"encoding/binary"
-	"fmt"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 const (
@@ -17,9 +16,6 @@ const (
 	GeneratedTokenChangeCharacter  uint16 = 0x01f9
 	GeneratedTokenRahoolDecryption uint16 = 0x0385
 	GeneratedTokenQuestProgression uint16 = 0x0388
-
-	identityLookupRequestLen = 40
-	identityLookupParentKey  = 0x4000000007bad13f
 )
 
 var rahoolDecryptionEngramTo8149RequestPayload = []byte{0x03, 0x85, 0x91, 0x80, 0x71, 0x80, 0x00, 0x00, 0x00, 0x35, 0x18, 0xf3, 0x3e, 0x80}
@@ -214,88 +210,4 @@ func ParseSelectCharacterRequest(payload []byte) (SelectCharacterRequest, bool) 
 		CharacterKey: binary.BigEndian.Uint64(payload[2:10]),
 		Tail:         payload[10],
 	}, true
-}
-
-func buildIdentityLookupResponse(requestPayload []byte) ([]byte, bool) {
-	return buildIdentityLookupResponseWithParentKey(requestPayload, identityLookupParentKey)
-}
-
-func buildIdentityLookupResponseWithParentKey(requestPayload []byte, parentKey uint64) ([]byte, bool) {
-	if len(requestPayload) != identityLookupRequestLen {
-		return nil, false
-	}
-	response := make([]byte, 2+len(requestPayload)+8)
-	binary.BigEndian.PutUint16(response[:2], 200)
-	copy(response[2:], requestPayload)
-	binary.BigEndian.PutUint64(response[2+len(requestPayload):], parentKey)
-	return response, true
-}
-
-func generatedRequestLogAttrs(msgID uint16, payload []byte) []any {
-	if msgID != 0x0a {
-		return nil
-	}
-	token, ok := GeneratedRequestToken(payload)
-	if !ok {
-		return nil
-	}
-
-	attrs := []any{
-		"generated_token", fmt.Sprintf("0x%04x", token),
-	}
-	switch token {
-	case GeneratedTokenCreateCharacter:
-		if request, ok := ParseCreateCharacterRequest(payload); ok {
-			attrs = append(attrs,
-				"generated_class", request.Class,
-				"generated_race", request.Race,
-				"generated_gender", request.Gender,
-			)
-		}
-	case GeneratedTokenUseRewardPackage:
-		if request, ok := ParseUseRewardPackageRequest(payload); ok {
-			attrs = append(attrs,
-				"generated_package_key", fmt.Sprintf("0x%016x", request.PackageKey),
-				"generated_tail", fmt.Sprintf("0x%x", request.Tail),
-			)
-		}
-	case GeneratedTokenRahoolDecryption:
-		if request, ok := ParseRahoolDecryptionRequest(payload); ok && request.Marker != "" {
-			attrs = append(attrs, "generated_marker", request.Marker)
-		}
-	case GeneratedTokenQuestProgression:
-		if request, ok := ParseQuestProgressionRequest(payload); ok && request.Marker != "" {
-			attrs = append(attrs, "generated_marker", request.Marker)
-		}
-	case GeneratedTokenEquipItem:
-		if request, ok := ParseEquipItemRequest(payload); ok {
-			attrs = append(attrs,
-				"generated_item_key", fmt.Sprintf("0x%016x", request.ItemKey),
-				"generated_tail", fmt.Sprintf("0x%02x", request.Tail),
-			)
-		}
-	case GeneratedTokenVaultTransfer:
-		if request, ok := ParseVaultTransferRequest(payload); ok {
-			attrs = append(attrs,
-				"generated_transfer_op", fmt.Sprintf("0x%04x", request.Operation),
-				"generated_item_key", fmt.Sprintf("0x%016x", request.ItemKey),
-				"generated_tail", fmt.Sprintf("0x%x", request.Tail),
-			)
-			if IsCapturedContainerClaim0195(request) {
-				attrs = append(attrs, "generated_marker", ContainerClaimSterling0195)
-			}
-		}
-	case GeneratedTokenSelectCharacter:
-		if request, ok := ParseSelectCharacterRequest(payload); ok {
-			attrs = append(attrs,
-				"generated_character_key", fmt.Sprintf("0x%016x", request.CharacterKey),
-				"generated_tail", fmt.Sprintf("0x%02x", request.Tail),
-			)
-		}
-	case GeneratedTokenChangeCharacter:
-		if request, ok := ParseChangeCharacterRequest(payload); ok {
-			attrs = append(attrs, "generated_tail", fmt.Sprintf("0x%02x", request.Tail))
-		}
-	}
-	return attrs
 }

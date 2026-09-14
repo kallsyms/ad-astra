@@ -162,15 +162,6 @@ func inventoryAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
 	return out, nil
 }
 
-func inventoryAcquisitionMeta3Payload(sequence uint32) ([]byte, error) {
-	meta3 := int32(inventoryAcquisitionSelectedMeta4)
-	return inventoryAcquisitionSelectedDeltaPayload(sequence, [3]*int32{
-		int32Value(inventoryAcquisitionSelectedMeta2),
-		int32Value(inventoryAcquisitionSelectedMeta3),
-		&meta3,
-	})
-}
-
 func inventoryGearAcquisitionDiagnosticPayload(sequence uint32) ([]byte, error) {
 	selectedBody, err := inventoryGearAcquisitionSelectedBody()
 	if err != nil {

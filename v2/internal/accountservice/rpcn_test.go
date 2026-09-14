@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/deatil/go-cryptobin/elliptic/koblitz"
-	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 )
 
 // Same NP ticket wire contract as rpcnauth's verifier tests, signed afresh for
@@ -27,6 +27,7 @@ func linkingTicket(t *testing.T) (*rpcnauth.Verifier, []byte) {
 		t.Fatal(e)
 	}
 	oid, _ := asn1.Marshal(koblitz.OIDNamedCurveSecp224k1)
+	//lint:ignore SA1019 RPCN requires secp224k1, unsupported by the modern standard-library ECDSA and ECDH key APIs.
 	point := elliptic.Marshal(key.Curve, key.X, key.Y)
 	der, e := asn1.Marshal(struct {
 		Algorithm pkix.AlgorithmIdentifier

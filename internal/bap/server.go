@@ -1794,17 +1794,6 @@ func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
 	return record
 }
 
-func frame(msgID uint16, payload []byte) []byte {
-	bodyLen := 6 + len(payload)
-	out := make([]byte, 6+bodyLen)
-	out[0] = 0x01
-	out[1] = 0x02
-	binary.BigEndian.PutUint32(out[2:6], uint32(bodyLen))
-	binary.BigEndian.PutUint16(out[6:8], msgID)
-	copy(out[12:], payload)
-	return out
-}
-
 func encryptedStatusResponse(crypto *sessionCrypto, msgID uint16, context uint32, status uint16) ([]byte, error) {
 	plaintext := make([]byte, 8)
 	binary.BigEndian.PutUint16(plaintext[0:2], msgID)

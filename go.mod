@@ -1,4 +1,4 @@
-module github.com/kallsyms/d1-server
+module github.com/kallsyms/ad-astra
 
 go 1.26.3
 

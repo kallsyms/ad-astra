@@ -66,7 +66,7 @@ func (s *Session) bindPatrolProfile() (bool, error) {
 		return true, err
 	}
 	if a == nil || a.kind != "cosmodrome-patrol" {
-		return true, fmt.Errorf("Patrol admission has no matching launch")
+		return true, fmt.Errorf("patrol admission has no matching launch")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -164,7 +164,7 @@ func (s *Session) patrolPhase(req SelectedAccountRequest, ordinal int) (string, 
 func (s *Session) handlePatrolSelectedAccount(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) error {
 	a := s.missionInstance()
 	if a == nil {
-		return fmt.Errorf("Patrol input without launch")
+		return fmt.Errorf("patrol input without launch")
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -240,7 +240,7 @@ func (s *Session) sendPatrolPhase(ctx context.Context, plain Plaintext, req Sele
 		return fmt.Errorf("missing %s", name)
 	}
 	if req.Kind != f.RequestKind {
-		return fmt.Errorf("Patrol phase kind mismatch")
+		return fmt.Errorf("patrol phase kind mismatch")
 	}
 	if req.Kind == SASendClientHeartbeat && !selectedAccountHeartbeatPayloadsMatch(f.CapturedRequestPayload, plain.Payload) {
 		return nil
@@ -269,7 +269,7 @@ func (s *Session) sendPatrolPhase(ctx context.Context, plain Plaintext, req Sele
 		cr, e1 := ParseSelectedAccountRequest(captured)
 		lr, e2 := ParseSelectedAccountRequest(live)
 		if e1 != nil || e2 != nil {
-			return fmt.Errorf("Patrol linked setup invalid")
+			return fmt.Errorf("patrol linked setup invalid")
 		}
 		for i := range responses {
 			responses[i].Body = rewriteSelectedAccountTokenBytes(responses[i].Body, cr.ServiceToken[:], lr.ServiceToken[:])
@@ -300,7 +300,7 @@ func (s *Session) sendPatrolPhase(ctx context.Context, plain Plaintext, req Sele
 	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "patrol_bootstrap", []string{name}, responses)
 	if name == "patrol-ready" {
 		if len(responses) != 6 {
-			return fmt.Errorf("Patrol readiness burst count %d", len(responses))
+			return fmt.Errorf("patrol readiness burst count %d", len(responses))
 		}
 		if err := s.sendSelectedAccountResponsesAndWait(ctx, responses[:2]); err != nil {
 			return err

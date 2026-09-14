@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // API mutations recheck ownership inside the same transaction as the write.

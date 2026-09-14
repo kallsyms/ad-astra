@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kallsyms/d1-server/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 // Capture-backed serializers for the first Restoration transition. These are

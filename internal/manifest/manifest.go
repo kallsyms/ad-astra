@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kallsyms/d1-server/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 const SecondaryToken = "d1-local-config"

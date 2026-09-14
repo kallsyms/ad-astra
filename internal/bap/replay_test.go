@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kallsyms/d1-server/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 func TestCaptureReplaySchedulesStartupFramesInServerStreamOrder(t *testing.T) {

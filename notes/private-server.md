@@ -7,7 +7,7 @@ Ad Astra OAuth is a separate service; game API mutations require its bearer
 tokens, and research routes require `-sandbox` under `/Sandbox/`. `/debug/` is
 no longer exposed, even by `-insecure-local-auth`.
 
-The Go server module is `github.com/kallsyms/d1-server`.
+The Go server module is `github.com/kallsyms/ad-astra`.
 
 V2 now requires signed RPCN authentication unless `-insecure-local-auth` is
 explicitly selected for research. PostgreSQL and SQLite share the handwritten

@@ -52,11 +52,13 @@ func New(publicPEM []byte, service string) (*Verifier, error) {
 		return nil, errors.New("RPCN key must use secp224k1")
 	}
 	curve := koblitz.P224k1()
+	//lint:ignore SA1019 RPCN requires secp224k1, unsupported by the modern standard-library ECDSA and ECDH key APIs.
 	x, y := elliptic.Unmarshal(curve, spki.Key.Bytes)
 	if x == nil || spki.Key.BitLength != len(spki.Key.Bytes)*8 {
 		return nil, errors.New("invalid RPCN public point")
 	}
 	fingerprint := sha256.Sum256(block.Bytes)
+	//lint:ignore SA1019 RPCN requires secp224k1, unsupported by the modern standard-library ECDSA and ECDH key APIs.
 	return &Verifier{&ecdsa.PublicKey{Curve: curve, X: x, Y: y}, hex.EncodeToString(fingerprint[:]), service}, nil
 }
 

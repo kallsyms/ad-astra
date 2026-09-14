@@ -24,9 +24,9 @@ import (
 	"github.com/go-oauth2/oauth2/v4/manage"
 	"github.com/go-oauth2/oauth2/v4/models"
 	osrv "github.com/go-oauth2/oauth2/v4/server"
-	"github.com/kallsyms/d1-server/v2/internal/identity"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
-	"github.com/kallsyms/d1-server/v2/internal/rpcnauth"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
 )
@@ -218,11 +218,11 @@ func New(store *Store, cfg Config) (*Server, error) {
 		}
 		if r.Method == "POST" && !strings.HasPrefix(r.URL.Path, "/internal/") && r.URL.Path != "/oauth/token" && r.URL.Path != "/oauth/revoke" {
 			if r.Header.Get("Origin") != "" && r.Header.Get("Origin") != cfg.Origin {
-				http.Error(w, "invalid origin", 403)
+				http.Error(w, "invalid origin", http.StatusForbidden)
 				return
 			}
 			if r.ParseForm() != nil || subtle.ConstantTimeCompare([]byte(r.FormValue("csrf")), []byte(s.Sessions.GetString(r.Context(), "csrf"))) != 1 {
-				http.Error(w, "invalid CSRF token", 403)
+				http.Error(w, "invalid CSRF token", http.StatusForbidden)
 				return
 			}
 		}
@@ -235,7 +235,7 @@ func (s *Server) uid(r *http.Request) string                       { return s.Se
 func (s *Server) require(w http.ResponseWriter, r *http.Request) string {
 	u := s.uid(r)
 	if u == "" {
-		http.Error(w, "sign in first", 401)
+		http.Error(w, "sign in first", http.StatusUnauthorized)
 	}
 	return u
 }
@@ -256,7 +256,7 @@ func (s *Server) passwordRequest(w http.ResponseWriter, r *http.Request) (string
 	host := s.clientIP(r)
 	name := strings.ToLower(strings.TrimSpace(r.FormValue("username")))
 	if !s.Store.allow(r.Context(), "ip:"+host) || !s.Store.allow(r.Context(), "user:"+name) {
-		http.Error(w, "try again in a few minutes", 429)
+		http.Error(w, "try again in a few minutes", http.StatusTooManyRequests)
 		return "", "", false
 	}
 	pass := r.FormValue("password")
@@ -278,7 +278,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	}
 	uid := random()
 	if _, e = s.Store.exec(r.Context(), `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, uid, name, string(hash), time.Now().Unix()); e != nil {
-		http.Error(w, "username unavailable", 409)
+		http.Error(w, "username unavailable", http.StatusConflict)
 		return
 	}
 	s.signIn(w, r, uid)
@@ -297,7 +297,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	valid := bcrypt.CompareHashAndPassword([]byte(hash), []byte(pass)) == nil
 	if e != nil || !valid {
-		http.Error(w, "invalid credentials", 401)
+		http.Error(w, "invalid credentials", http.StatusUnauthorized)
 		return
 	}
 	result = "success"
@@ -311,7 +311,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
 	s.Sessions.Put(r.Context(), "uid", uid)
 	s.Sessions.Put(r.Context(), "csrf", random())
 	if target := s.Sessions.PopString(r.Context(), "return_to"); strings.HasPrefix(target, "/oauth/authorize?") {
-		http.Redirect(w, r, target, 303)
+		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
 	}
 	s.notice(w, r, "Signed in.")
@@ -321,7 +321,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "session unavailable", 500)
 		return
 	}
-	http.Redirect(w, r, "/", 303)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)
@@ -329,7 +329,7 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.Config.RPCN == nil {
-		http.Error(w, "RPCN verification is not configured", 503)
+		http.Error(w, "RPCN verification is not configured", http.StatusServiceUnavailable)
 		return
 	}
 	ticket, e := base64.StdEncoding.DecodeString(strings.TrimSpace(r.FormValue("ticket")))
@@ -344,11 +344,11 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 	}
 	s.Config.Metrics.Auth("rpcn_link", result)
 	if e != nil {
-		http.Error(w, "RPCN signature, service or expiry check failed", 401)
+		http.Error(w, "RPCN signature, service or expiry check failed", http.StatusUnauthorized)
 		return
 	}
 	if e = s.Store.link(r.Context(), uid, "rpcn", id.Issuer, id.UserID, id.OnlineID, ""); e != nil {
-		http.Error(w, "RPCN account is already linked or could not be saved", 409)
+		http.Error(w, "RPCN account is already linked or could not be saved", http.StatusConflict)
 		return
 	}
 	s.notice(w, r, "RPCN account linked: "+id.OnlineID)
@@ -515,11 +515,11 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.uid(r) == "" {
 		if r.Method != "GET" {
-			http.Error(w, "sign in first", 401)
+			http.Error(w, "sign in first", http.StatusUnauthorized)
 			return
 		}
 		s.Sessions.Put(r.Context(), "return_to", r.URL.RequestURI())
-		http.Redirect(w, r, "/", 303)
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 	if r.Method == "GET" {
@@ -528,7 +528,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.FormValue("approve") != "yes" {
-		http.Error(w, "authorization declined", 403)
+		http.Error(w, "authorization declined", http.StatusForbidden)
 		return
 	}
 	if e := s.OAuth.HandleAuthorizeRequest(w, r); e != nil {

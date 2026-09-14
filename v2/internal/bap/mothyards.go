@@ -63,11 +63,11 @@ func (s *Session) rewriteMothyardsPreparation(name string, responses []SelectedA
 		return nil, err
 	}
 	if !found {
-		return nil, fmt.Errorf("Mothyards source setup unavailable: %s", source)
+		return nil, fmt.Errorf("mothyards source setup unavailable: %s", source)
 	}
 	_, live, ok := s.selectedAccountSetupPayloads()
 	if !ok {
-		return nil, fmt.Errorf("Mothyards preparation requires live setup")
+		return nil, fmt.Errorf("mothyards preparation requires live setup")
 	}
 	s.mu.Lock()
 	global := append([]byte(nil), s.restorationWire().global...)
@@ -75,7 +75,7 @@ func (s *Session) rewriteMothyardsPreparation(name string, responses []SelectedA
 	crossed := s.mothyardsHandoff.crossed
 	s.mu.Unlock()
 	if len(global) == 0 && s.restorationSocket != 3 {
-		return nil, fmt.Errorf("Mothyards preparation requires current activity descriptor")
+		return nil, fmt.Errorf("mothyards preparation requires current activity descriptor")
 	}
 	// The third socket joins after the primary advertises the new public
 	// peer. Its setup must use that transport record, not the recording's.

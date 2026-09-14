@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kallsyms/d1-server/v2/internal/bap"
-	"github.com/kallsyms/d1-server/v2/internal/debugapi"
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/debugapi"
 )
 
 type accountDispatcher struct {

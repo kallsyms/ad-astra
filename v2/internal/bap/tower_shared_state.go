@@ -280,7 +280,7 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	a.mu.Lock()
 	if a.retired || s != a.world {
 		a.mu.Unlock()
-		return true, fmt.Errorf("Tower reservation from non-host stream")
+		return true, fmt.Errorf("tower reservation from non-host stream")
 	}
 	m := towerMembership{Groups: a.state.Groups}
 	mask := uint32(0)
@@ -305,7 +305,7 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 		}
 		if slot < 0 {
 			a.mu.Unlock()
-			return true, fmt.Errorf("Tower reservation capacity exceeded")
+			return true, fmt.Errorf("tower reservation capacity exceeded")
 		}
 		m.Slots[slot].Identity = id
 		mask |= 1 << slot
@@ -443,7 +443,7 @@ func (s *Session) releaseTowerReservation(ctx context.Context, a *towerInstance,
 	a.mu.Lock()
 	if a.world != s {
 		a.mu.Unlock()
-		return fmt.Errorf("Tower release from non-host stream")
+		return fmt.Errorf("tower release from non-host stream")
 	}
 	reserved, connected := uint32(0), uint32(0)
 	if a.state.Counters[1] != nil {
@@ -581,7 +581,7 @@ func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) e
 func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req SelectedAccountRequest) (bool, error) {
 	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureTowerSoloSetup)
 	if err != nil || !ok {
-		return true, fmt.Errorf("Tower bootstrap unavailable: %v", err)
+		return true, fmt.Errorf("tower bootstrap unavailable: %v", err)
 	}
 	live := req.Marshal()
 	s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, live)
@@ -614,7 +614,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	a.mu.Lock()
 	if a.retired || !a.members[s.sharedTowerMain] {
 		a.mu.Unlock()
-		return true, fmt.Errorf("Tower join is not admitted by Director")
+		return true, fmt.Errorf("tower join is not admitted by Director")
 	}
 	slot := -1
 	for i, g := range a.state.Slots {
@@ -625,7 +625,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	}
 	if slot < 0 {
 		a.mu.Unlock()
-		return true, fmt.Errorf("Tower join has no peer reservation")
+		return true, fmt.Errorf("tower join has no peer reservation")
 	}
 	local.Authority.Identity[0] = 2 // connected to an existing world host
 	local.Authority.Identity[3] = 0
@@ -869,7 +869,7 @@ func (a *towerInstance) allocateEntities(counts [3]int) ([]byte, error) {
 			}
 		}
 		if count != 0 {
-			return nil, fmt.Errorf("Tower entity pool %d exhausted", pool)
+			return nil, fmt.Errorf("tower entity pool %d exhausted", pool)
 		}
 	}
 	for i, b := range grant {

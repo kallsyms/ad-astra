@@ -50,12 +50,10 @@ func TestShorePreloadAndStateDeltaAreScoped(t *testing.T) {
 	if name, pre := s.shorePhase(req, 1); name != "shore-primary-preload" || pre != "" {
 		t.Fatal(name, pre)
 	}
-	f = loadSelectedAccountBurstFixtureForTest(t, "shore-primary-empty-peer")
-	p := append([]byte(nil), f.CapturedRequestPayload...)
 	// Use the actual state-only schema emitted by RPCS3 at live frame6105.
 	// Start from a captured readiness-only request; retain its framing.
 	ready := loadSelectedAccountBurstFixtureForTest(t, "shore-primary-ready")
-	p = append([]byte(nil), ready.CapturedRequestPayload...)
+	p := append([]byte(nil), ready.CapturedRequestPayload...)
 	p[len(p)-1] = 0x60 // state2 in the final three-bit field (a160)
 	delta, _ := ParseSelectedAccountRequest(p)
 	if name, pre := s.shorePhase(delta, 2); name != "shore-primary-empty-peer" || pre != "shore-primary-preload" {

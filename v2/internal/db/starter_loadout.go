@@ -1,6 +1,6 @@
 package db
 
-import "github.com/kallsyms/d1-server/v2/internal/investment"
+import "github.com/kallsyms/ad-astra/v2/internal/investment"
 
 // The old create prototype renamed a Warlock loadout for every class but kept
 // its item kinds. These starter definitions use the manifest's class-specific

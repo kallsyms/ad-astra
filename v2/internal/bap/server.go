@@ -24,8 +24,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/kallsyms/d1-server/v2/internal/db"
-	"github.com/kallsyms/d1-server/v2/internal/observability"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/observability"
 )
 
 const (
@@ -402,19 +402,6 @@ func (p *venusMissionPeerPrepBurst) claimNativeWorldState(session *Session) ([]S
 	return append([]SelectedAccountResponse(nil), p.worldResponses...), true
 }
 
-func (p *venusMissionPeerPrepBurst) markNativePrimaryTail(session *Session) bool {
-	if p == nil || session == nil {
-		return false
-	}
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if session != p.primary || p.primaryTailSent {
-		return false
-	}
-	p.primaryTailSent = true
-	return true
-}
-
 func (p *venusMissionPeerPrepBurst) armNativeWorldCommit(session *Session) bool {
 	if p == nil || session == nil {
 		return false
@@ -691,7 +678,6 @@ type Registry struct {
 	towerMu                      sync.Mutex
 	tower                        *towerInstance
 	mu                           sync.RWMutex
-	nextID                       uint64
 	sessions                     map[string]*Session
 	startedAt                    time.Time
 	characterSelectedAt          time.Time
@@ -1199,10 +1185,6 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	}
 }
 
-func (r *Registry) next() uint64 {
-	return atomic.AddUint64(&r.nextID, 1)
-}
-
 func normalizedRole(role string) string {
 	role = strings.TrimSpace(role)
 	if role == "" {
@@ -1267,10 +1249,6 @@ func (s *Session) writer(ctx context.Context) {
 			}
 		}
 	}
-}
-
-func (s *Session) writeMessage(msg outboundMessage) error {
-	return s.writeMessages([]outboundMessage{msg})
 }
 
 // writeMessages preserves an outbound batch as one transport write. Captured
@@ -2562,42 +2540,12 @@ func (s *Session) createFlowCharacterID(ctx context.Context) string {
 	return character.ID
 }
 
-func (s *Session) selectedCharacterClass(ctx context.Context) string {
-	if s.server == nil || s.server.Store == nil {
-		return ""
-	}
-	_, character, err := s.server.Store.SelectedAccount(ctx)
-	if err != nil {
-		return ""
-	}
-	return character.Class
-}
-
-func (s *Session) selectedCharacterCreatedByBAP(ctx context.Context) bool {
-	if s.server == nil || s.server.Store == nil {
-		return false
-	}
-	_, character, err := s.server.Store.SelectedAccount(ctx)
-	if err != nil {
-		return false
-	}
-	return strings.Contains(character.ProgressionJSON, `"created_by":"bap-0x01f5"`)
-}
-
 func (s *Session) sendResourceFixtures(ctx context.Context, names ...string) error {
 	messages, err := s.resourceFixtureMessages(ctx, names...)
 	if err != nil {
 		return err
 	}
 	return s.enqueueBatch(ctx, messages)
-}
-
-func (s *Session) sendResourceFixturesAndWait(ctx context.Context, names ...string) error {
-	messages, err := s.resourceFixtureMessages(ctx, names...)
-	if err != nil {
-		return err
-	}
-	return s.enqueueBatchAndWait(ctx, messages)
 }
 
 func (s *Session) resourceFixtureMessages(ctx context.Context, names ...string) ([]outboundMessage, error) {
@@ -2762,7 +2710,7 @@ func (s *Session) loadExternalCosmodromePatrolActivitySetup() ([]byte, []byte, v
 		return nil, nil, venusActivityPrepClocks{}, err
 	}
 	if !ok {
-		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("Cosmodrome patrol activity setup fixture unavailable")
+		return nil, nil, venusActivityPrepClocks{}, fmt.Errorf("cosmodrome patrol activity setup fixture unavailable")
 	}
 	clocks := venusActivityPrepClocks{Unix: uint32(time.Now().Unix())}
 	if s.server.Registry != nil {
@@ -3218,11 +3166,6 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	resp := newSelectedAccountMinimalStatusResponse(req)
 	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "minimal_status", fixtureNames, []SelectedAccountResponse{resp})
 	return s.sendSelectedAccountResponse(ctx, plain.Context, resp)
-}
-
-func (s *Session) sendSelectedAccountMinimalStatus(ctx context.Context, responseContext uint32, req SelectedAccountRequest) error {
-	resp := newSelectedAccountMinimalStatusResponse(req)
-	return s.sendSelectedAccountResponse(ctx, responseContext, resp)
 }
 
 func (s *Session) sendSelectedAccountResponse(ctx context.Context, responseContext uint32, resp SelectedAccountResponse) error {
@@ -3685,7 +3628,7 @@ func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Conte
 			return fixtureErr
 		}
 		if !fixtureOK {
-			return fmt.Errorf("Venus activity setup fixture unavailable")
+			return fmt.Errorf("venus activity setup fixture unavailable")
 		}
 		clocks := venusActivityPrepClocks{Unix: uint32(time.Now().Unix())}
 		if s.server != nil && s.server.Registry != nil {
@@ -3952,7 +3895,7 @@ func (s *Session) prepareVenusMissionPeerPrepAndWorldState() (*venusMissionPeerP
 			return nil, loadErr
 		}
 		if !loaded || len(fixture.Responses) != wantResponses {
-			return nil, fmt.Errorf("Venus post-peer fixture %q has %d responses", name, len(fixture.Responses))
+			return nil, fmt.Errorf("venus post-peer fixture %q has %d responses", name, len(fixture.Responses))
 		}
 	}
 	if s.server == nil || s.server.Registry == nil {
@@ -4204,41 +4147,6 @@ func (s *Session) sendVenusMissionNativeWorldState(
 		"response_count", len(responses),
 	)
 	return true, nil
-}
-
-func sendVenusMissionNativePairedCommit(
-	ctx context.Context,
-	primary, world *Session,
-	primaryTail, worldResponses []SelectedAccountResponse,
-) error {
-	if primary == nil || world == nil || len(primaryTail) != 2 || len(worldResponses) != 4 {
-		return errors.New("invalid Venus native paired commit")
-	}
-	primaryDone := make(chan error, 1)
-	worldDone := make(chan error, 1)
-	if err := primary.enqueueBatchInternal(ctx, primary.selectedAccountResponseMessages(primaryTail), primaryDone); err != nil {
-		return err
-	}
-	if err := world.enqueueBatchInternal(ctx, world.selectedAccountResponseMessages(worldResponses), worldDone); err != nil {
-		return err
-	}
-	for primaryDone != nil || worldDone != nil {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case err := <-primaryDone:
-			primaryDone = nil
-			if err != nil {
-				return err
-			}
-		case err := <-worldDone:
-			worldDone = nil
-			if err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
 
 func (s *Session) hasWorldMissionSecondaryActivity() bool {

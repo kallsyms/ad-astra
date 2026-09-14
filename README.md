@@ -1,3 +1,10 @@
+# Ad Astra
+
+Destiny 1 preservation server: `github.com/kallsyms/ad-astra`.
+
+See [service images and CI](deploy/README.md) for builds, checks and deployment,
+and [current server status](notes/private-server.md) for implementation status.
+
 # Overview
 The goal of this project is to lay the foundation for Destiny 1 private servers.
 Destiny 1 is not playable without network (and Bungie's servers), however after Sony's acquisition they have been... not doing well to say the least.

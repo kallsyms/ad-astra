@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
-	"github.com/kallsyms/d1-server/v2/internal/game"
 	"math"
 	"os"
 	"testing"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 func TestMissionStatsOutboxDoesNotReenterRuntimeLock(t *testing.T) {
@@ -122,7 +123,8 @@ func TestMissionStatsWireCounters(t *testing.T) {
 	n := r.u(32)
 	start := r.BitOffset()
 	r.absent()
-	if !r.bit() || !r.bit() || r.u(5) != 1 {
+	listPresent, countPresent := r.bit(), r.bit()
+	if !listPresent || !countPresent || r.u(5) != 1 {
 		t.Fatal("missing player list")
 	}
 	r.absent()

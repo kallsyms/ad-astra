@@ -3,8 +3,9 @@ package bap
 import (
 	"context"
 	"fmt"
-	"github.com/kallsyms/d1-server/v2/internal/game"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 func (a *activityInstance) darkWithinObjectiveInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {

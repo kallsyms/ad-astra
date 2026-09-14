@@ -21,7 +21,7 @@ func charView(a db.Account, c db.Character) map[string]any {
 		"awoken": 2803282938,
 		"exo":    898834093}
 	gender := 0
-	if c.Gender == "female" {
+	if c.Gender == "female" || c.Gender == "feminine" {
 		gender = 1
 	}
 	genderHashes := []uint32{3111576190, 2204441813}

@@ -20,6 +20,7 @@ var rosterEquipmentSlots = map[string]int{
 func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) error {
 	type entry struct {
 		key                        uint64
+		dyes                       []db.ItemDye
 		kind, pattern, arrangement int
 	}
 	var slots [20]entry
@@ -50,7 +51,7 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		if slots[slot].key != 0 {
 			return fmt.Errorf("duplicate roster equipment slot %d for %s", slot, c.ID)
 		}
-		e := entry{key: key, kind: item.RawBAPKind, pattern: -1, arrangement: -1}
+		e := entry{key: key, kind: item.RawBAPKind, pattern: -1, arrangement: -1, dyes: item.Dyes}
 		if d, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok && d.Visual != nil {
 			e.pattern, e.arrangement = d.Visual.WeaponPattern, d.Visual.ArrangementForClass(c.Class)
 		}
@@ -75,7 +76,25 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		w.WriteUint(0x811c9dc5, 32)
 		w.WriteBit(true)
 		w.WriteUint(0x80000000, 32)
-		w.WriteBit(false) // Optional six-entry dye override array.
+		writeEquipmentDyes(w, e.dyes)
 	}
 	return nil
+}
+
+// 808046bc holds six optional (channel index, palette index) pairs.
+func writeEquipmentDyes(w *SchemaBitWriter, dyes []db.ItemDye) {
+	w.WriteBit(dyes != nil)
+	if dyes == nil {
+		return
+	}
+	for n := range 6 {
+		channel, color := -1, -1
+		if n < len(dyes) {
+			channel, color = dyes[n].Channel, dyes[n].Color
+		}
+		w.WriteBit(true)
+		w.WriteUint(uint64(channel+128), 8)
+		w.WriteBit(true)
+		w.WriteUint(uint64(color+32768), 16)
+	}
 }

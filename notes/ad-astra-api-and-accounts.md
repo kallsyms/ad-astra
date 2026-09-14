@@ -96,16 +96,20 @@ allowlist. This also provides class/transfer/stack/exotic metadata for the API.
 The generated artifact includes source SHA-256 hashes; regenerate with
 `tools/generate_api_item_catalog.py`.
 
-**Import fidelity is incomplete.** Full upstream character/item/progression
-payloads are retained as provenance, and original item details are available
-through the API with new local IDs. Random rolls/talent nodes, appearance
-palette/index translation, Director unlocks and quest/bounty gameplay counters
-are not yet materialized into the game protocol. Quest/bounty items and items
-absent from this PS3 build are reported as skipped. Starter gear remains where
-no compatible imported equipment replaces it. Character imports exclude the
-shared vault and currencies. This is not a lossless in-game clone of the live
-account. The UI/import response reports these limits; preserved source data
-allows a later converter without requiring another fetch.
+Talent choices/activation and item XP now have normalized persistent state and
+native item projections. Imported face/palette indices, active equipment dyes,
+armor/shader selection, and numeric quest/bounty progress are also materialized.
+Unknown PS3 talent layouts and incomplete quest counter exports are reported as
+skipped instead of borrowing a captured roll or resetting counters. API reads
+use current quest progress after gameplay changes. See
+[the import fidelity notes](bungie-import-fidelity.md) for protocol evidence,
+generation instructions, and the remaining appearance/random-parameter limits.
+
+Full upstream character/item/progression payloads remain provenance. Import is
+still not a lossless account clone: it excludes Director/account unlocks,
+shared vault/currencies, and two unexported hair/feature color channels. Starter
+gear remains where no compatible imported equipment replaces it. Existing
+import receipts remain idempotent and are not automatically backfilled.
 
 Bungie's public D1 account/inventory/progression responses were read successfully
 with the user-provided account on September 13, 2026. Provider consent and import

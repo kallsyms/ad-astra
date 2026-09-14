@@ -3,9 +3,12 @@ package accountservice
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -13,6 +16,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"golang.org/x/oauth2"
 )
 
@@ -27,6 +31,15 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	if e := auth.Store.link(ctx, "alice", "bungie", "bungie.net", "99", "Alice", auth.Store.encrypt(bt)); e != nil {
 		t.Fatal(e)
 	}
+	var sourceWeapon map[string]any
+	weaponJSON, e := os.ReadFile("../db/testdata/bungie_weapon_roll.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = json.Unmarshal(weaponJSON, &sourceWeapon); e != nil {
+		t.Fatal(e)
+	}
+	sourceWeapon["dyes"] = []map[string]uint32{{"channelHash": 1667433279, "dyeHash": 3302544747}}
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer provider-token" || r.Header.Get("X-API-Key") != "test-key" {
 			http.Error(w, "missing provider credentials", http.StatusUnauthorized)
@@ -39,7 +52,17 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		case "/D1/Platform/Destiny/1/Account/member/":
 			response = map[string]any{"data": map[string]any{"characters": []map[string]any{{"characterBase": map[string]any{"membershipId": "member", "characterId": "char", "classType": 0, "raceHash": uint32(3887404748), "genderType": 0, "powerLevel": 100}, "characterLevel": 20}}}}
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Inventory/":
-			response = map[string]any{"data": map[string]any{"buckets": map[string]any{"Equippable": []map[string]any{{"bucketHash": 1498876634, "items": []map[string]any{{"itemHash": uint32(0x1cba8a98), "itemInstanceId": "source-item", "stackSize": 1, "isEquipped": true}}}}}}}
+			// Provider order differs from the PS3 objective slot order.
+			quest, _ := investment.QuestByRawKind(0x9738)
+			sourceQuest := map[string]any{"itemHash": quest.PublicHash, "itemInstanceId": "source-quest", "stackSize": 1, "state": 2, "objectives": []map[string]any{
+				{"objectiveHash": uint32(2392690548), "progress": 500, "isComplete": true},
+				{"objectiveHash": uint32(2634200877), "progress": 9, "isComplete": false},
+			}}
+			response = map[string]any{"data": map[string]any{"buckets": map[string]any{
+				"Equippable": []map[string]any{{"bucketHash": 1498876634, "items": []map[string]any{sourceWeapon}}},
+				"Item":       []map[string]any{{"bucketHash": 1801258597, "items": []map[string]any{sourceQuest}}},
+			}}}
+
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Progression/":
 			response = map[string]any{"data": map[string]any{"progressions": []any{}}}
 		default:
@@ -75,7 +98,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		var out struct{ Response db.ImportResult }
 		e = json.NewDecoder(resp.Body).Decode(&out)
 		resp.Body.Close()
-		if resp.StatusCode != 200 || e != nil || out.Response.ImportedItems != 1 || out.Response.AlreadyImported != (i == 1) {
+		if resp.StatusCode != 200 || e != nil || out.Response.ImportedItems != 2 || out.Response.AlreadyImported != (i == 1) {
 			t.Fatal(resp.StatusCode, out, e)
 		}
 	}
@@ -87,6 +110,62 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	chars, e := scoped.ListCharacters(ctx)
 	if e != nil || len(chars) != 1 || chars[0].Level != 20 {
 		t.Fatal(chars, e)
+	}
+	talents, e := scoped.ItemTalentsForCharacter(ctx, chars[0].ID)
+	if e != nil || len(talents) != 1 || talents[0].State.Rolls != [8]byte{0, 1, 1, 1, 0, 2, 0, 0} {
+		t.Fatal(talents, e)
+	}
+	progress, e := scoped.ListQuestProgress(ctx, chars[0].ID)
+	if e != nil || len(progress) != 1 || progress[0].Values != [8]int32{9, 500} {
+		t.Fatal(progress, e)
+	}
+	items, e := scoped.ItemsForCharacter(ctx, chars[0].ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	foundDyes := false
+	for _, item := range items {
+		if item.RuntimeKeyHex == talents[0].RuntimeKeyHex {
+			foundDyes = len(item.Dyes) == 1 && item.Dyes[0].Channel == 5 && item.Dyes[0].Color == 4276
+		}
+	}
+	if !foundDyes {
+		t.Fatal("equipment dye state was lost across provider/account/game boundary")
+	}
+	// The source JSON says 9, but API reads must reflect later gameplay.
+	if _, _, e = scoped.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: chars[0].ID, RuntimeKeyHex: progress[0].RuntimeKeyHex, EventID: "after-import-pickup", Mode: "increment", Objectives: []db.QuestObjectiveChange{{Hash: 2634200877, Value: 1}}}); e != nil {
+		t.Fatal(e)
+	}
+	memberID, _ := strconv.ParseUint(a.ParentKeyHex, 16, 64)
+	characterID, _ := strconv.ParseUint(chars[0].RuntimeKeyHex, 16, 64)
+	inventoryResponse, e := http.Get(fmt.Sprintf("%s/D1/Platform/Destiny/2/Account/%d/Character/%d/Inventory/", game.URL, memberID, characterID))
+	if e != nil {
+		t.Fatal(e)
+	}
+	var inventory struct {
+		Response struct {
+			Data identity.Inventory `json:"data"`
+		}
+	}
+	e = json.NewDecoder(inventoryResponse.Body).Decode(&inventory)
+	inventoryResponse.Body.Close()
+	if e != nil || inventoryResponse.StatusCode != 200 {
+		t.Fatal(e, inventoryResponse.StatusCode)
+	}
+	foundCounter := false
+	for _, buckets := range inventory.Response.Data.Buckets {
+		for _, bucket := range buckets {
+			for _, item := range bucket.Items {
+				for _, objective := range item.Objectives {
+					if objective.Hash == 2634200877 {
+						foundCounter = objective.Progress != nil && *objective.Progress == 10 && objective.Complete
+					}
+				}
+			}
+		}
+	}
+	if !foundCounter {
+		t.Fatal("API restored stale source counters")
 	}
 	// The same signed RPCN identity used by game SignOn selects the imported DB
 	// account; a fresh login bearer must not create a second account/roster.

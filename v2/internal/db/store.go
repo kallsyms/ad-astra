@@ -47,21 +47,26 @@ type Character struct {
 	UpdatedAt       string `json:"updated_at"`
 }
 
+type ItemDye struct {
+	Channel int `json:"channel"`
+	Color   int `json:"color"`
+}
 type Item struct {
-	ID             string `json:"id"`
-	OwnerAccountID string `json:"owner_account_id"`
-	CharacterID    string `json:"character_id"`
-	RuntimeKeyHex  string `json:"runtime_key_hex"`
-	PublicHash     int64  `json:"public_hash"`
-	RawBAPKind     int    `json:"raw_bap_kind"`
-	Name           string `json:"name"`
-	Bucket         string `json:"bucket"`
-	Container      string `json:"container"`
-	PowerLevel     int    `json:"power_level"`
-	StackCount     int    `json:"stack_count"`
-	Locked         bool   `json:"locked"`
-	CreatedAt      string `json:"created_at"`
-	UpdatedAt      string `json:"updated_at"`
+	Dyes           []ItemDye `json:"dyes,omitempty"`
+	ID             string    `json:"id"`
+	OwnerAccountID string    `json:"owner_account_id"`
+	CharacterID    string    `json:"character_id"`
+	RuntimeKeyHex  string    `json:"runtime_key_hex"`
+	PublicHash     int64     `json:"public_hash"`
+	RawBAPKind     int       `json:"raw_bap_kind"`
+	Name           string    `json:"name"`
+	Bucket         string    `json:"bucket"`
+	Container      string    `json:"container"`
+	PowerLevel     int       `json:"power_level"`
+	StackCount     int       `json:"stack_count"`
+	Locked         bool      `json:"locked"`
+	CreatedAt      string    `json:"created_at"`
+	UpdatedAt      string    `json:"updated_at"`
 }
 
 type ItemPlug struct {
@@ -578,7 +583,8 @@ ORDER BY account_id, id`, s.accountID, s.accountID)
 func (s *Store) ListItems(ctx context.Context) ([]Item, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
-       raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
+       raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at,
+       (SELECT state_json FROM item_visual_state WHERE item_id=items.id)
 FROM items
 WHERE (? = '' OR owner_account_id = ?)
 ORDER BY owner_account_id, character_id, bucket, id`, s.accountID, s.accountID)
@@ -589,12 +595,18 @@ ORDER BY owner_account_id, character_id, bucket, id`, s.accountID, s.accountID)
 	var out []Item
 	for rows.Next() {
 		var item Item
+		var visual sql.NullString
 		if err := rows.Scan(
 			&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.RuntimeKeyHex,
 			&item.PublicHash, &item.RawBAPKind, &item.Name, &item.Bucket, &item.Container,
-			&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt,
+			&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt, &visual,
 		); err != nil {
 			return nil, err
+		}
+		if visual.Valid {
+			if err := json.Unmarshal([]byte(visual.String), &item.Dyes); err != nil {
+				return nil, err
+			}
 		}
 		out = append(out, item)
 	}
@@ -682,7 +694,8 @@ UPDATE characters SET progression_json = ?, updated_at = ? WHERE id = ?`,
 func (s *Store) ItemsForCharacter(ctx context.Context, characterID string) ([]Item, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
-       raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
+       raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at,
+       (SELECT state_json FROM item_visual_state WHERE item_id=items.id)
 FROM items
 WHERE (character_id = ? OR container IN ('vault', 'postmaster')) AND owner_account_id=(SELECT account_id FROM characters WHERE id=?) AND (?='' OR owner_account_id=?)
 ORDER BY container, bucket, id`, characterID, characterID, s.accountID, s.accountID)
@@ -693,12 +706,18 @@ ORDER BY container, bucket, id`, characterID, characterID, s.accountID, s.accoun
 	var out []Item
 	for rows.Next() {
 		var item Item
+		var visual sql.NullString
 		if err := rows.Scan(
 			&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.RuntimeKeyHex,
 			&item.PublicHash, &item.RawBAPKind, &item.Name, &item.Bucket, &item.Container,
-			&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt,
+			&item.PowerLevel, &item.StackCount, &item.Locked, &item.CreatedAt, &item.UpdatedAt, &visual,
 		); err != nil {
 			return nil, err
+		}
+		if visual.Valid {
+			if err := json.Unmarshal([]byte(visual.String), &item.Dyes); err != nil {
+				return nil, err
+			}
 		}
 		out = append(out, item)
 	}

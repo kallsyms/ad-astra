@@ -4538,3 +4538,30 @@ non-root service container and checks SQLite, HTTP and metrics. It requires
 Python 3 and a local Docker daemon, uses only a test public key, and cleans up
 its containers and temporary state even on failure. See
 [`deploy/README.md`](../deploy/README.md) for image build commands and CI details.
+
+## Bungie import catalogs
+
+`generate_import_customization_catalog.py` and
+`generate_import_talent_catalog.py` produce numeric hash/index/roll metadata for
+character imports. They do not emit game assets. Read
+`notes/bungie-import-fidelity.md` for the client functions and schemas behind
+the mappings. Extract from the coherent active 1.24 package view, with `_012f_4`
+and `_0131_4` as the highest variants for those package IDs; latest-only `_5`
+lookup resolves different entries at some of these tag indices.
+
+```sh
+python3 tools/generate_import_customization_catalog.py \
+  --faces <extracted>/80a5e20d_ref-808016fe_type-10_subtype-00.bin \
+  --channels <extracted>/80a5e20e_ref-808017f6_type-10_subtype-00.bin \
+  --colors <extracted>/80a5e20f_ref-80801906_type-10_subtype-00.bin \
+  --output v2/internal/investment/customization.json
+
+python3 tools/generate_import_talent_catalog.py \
+  --table <extracted>/80a5e1ec_ref-808018c2_type-10_subtype-00.bin \
+  --grids <directory-containing-referenced-80801963-grid-extracts> \
+  --manifest <D1-world-sql-content-database> \
+  --output v2/internal/investment/talent_grids.json
+```
+
+Catalogs record SHA-256 provenance. Their paths are inputs; the repository does
+not depend on ignored local package extracts at runtime or in Go tests.

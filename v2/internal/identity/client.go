@@ -105,6 +105,12 @@ type Character struct {
 	Raw   json.RawMessage `json:"source,omitempty"`
 }
 type CharacterBase struct {
+	PeerView struct {
+		Equipment []struct {
+			Hash uint32 `json:"itemHash"`
+			Dyes []Dye  `json:"dyes"`
+		} `json:"equipment"`
+	} `json:"peerView"`
 	RaceHash      uint32          `json:"raceHash"`
 	MembershipID  string          `json:"membershipId"`
 	CharacterID   string          `json:"characterId"`
@@ -121,18 +127,50 @@ type Bucket struct {
 	Hash  uint32 `json:"bucketHash"`
 	Items []Item `json:"items"`
 }
+type Dye struct {
+	ChannelHash uint32 `json:"channelHash"`
+	DyeHash     uint32 `json:"dyeHash"`
+}
 type Item struct {
-	EquipRequiredLevel int    `json:"equipRequiredLevel"`
-	Hash               uint32 `json:"itemHash"`
-	ID                 string `json:"itemInstanceId"`
-	Equipped           bool   `json:"isEquipped"`
-	Stack              int    `json:"stackSize"`
-	Locked             bool   `json:"locked"`
-	State              int    `json:"state"`
+	Dyes               []Dye           `json:"dyes,omitempty"`
+	Nodes              []TalentNode    `json:"nodes,omitempty"`
+	Objectives         []ItemObjective `json:"objectives,omitempty"`
+	TalentGridHash     uint32          `json:"talentGridHash,omitempty"`
+	Progression        *Progression    `json:"progression,omitempty"`
+	ItemLevel          int             `json:"itemLevel"`
+	QualityLevel       int             `json:"qualityLevel"`
+	EquipRequiredLevel int             `json:"equipRequiredLevel"`
+	Hash               uint32          `json:"itemHash"`
+	ID                 string          `json:"itemInstanceId"`
+	Equipped           bool            `json:"isEquipped"`
+	Stack              int             `json:"stackSize"`
+	Locked             bool            `json:"locked"`
+	State              int             `json:"state"`
 	PrimaryStat        *struct {
 		Value int `json:"value"`
 	} `json:"primaryStat"`
 	Raw json.RawMessage `json:"source,omitempty"`
+}
+
+type TalentNode struct {
+	Hash      uint32 `json:"nodeHash"`
+	Step      int    `json:"stepIndex"`
+	Activated bool   `json:"isActivated"`
+	State     int    `json:"state"`
+	Hidden    bool   `json:"hidden"`
+}
+
+type ItemObjective struct {
+	Hash     uint32 `json:"objectiveHash"`
+	Progress *int32 `json:"progress"`
+	Complete bool   `json:"isComplete"`
+}
+
+type Progression struct {
+	Hash    uint32 `json:"progressionHash"`
+	Current int32  `json:"currentProgress"`
+	Daily   int32  `json:"dailyProgress"`
+	Weekly  int32  `json:"weeklyProgress"`
 }
 
 func (i *Item) UnmarshalJSON(b []byte) error {

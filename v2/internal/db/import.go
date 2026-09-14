@@ -66,12 +66,15 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 	if race == "" {
 		race = "human"
 	}
-	gender := "male"
+	gender := "masculine"
 	if c.Base.GenderType == 1 {
-		gender = "female"
+		gender = "feminine"
 	}
-	appearance, _ := json.Marshal(map[string]any{"source": "bungie-import", "customization": c.Base.Customization})
-	cid, e := s.createCharacterTx(ctx, tx, CreateCharacterInput{AccountID: s.accountID, Class: []string{"titan", "hunter", "warlock"}[c.Base.ClassType], Race: race, Gender: gender, AppearanceJSON: string(appearance)}, now)
+	appearance, appearanceWarnings, e := importAppearance(c.Base.Customization)
+	if e != nil {
+		return result, e
+	}
+	cid, e := s.createCharacterTx(ctx, tx, CreateCharacterInput{AccountID: s.accountID, Class: []string{"titan", "hunter", "warlock"}[c.Base.ClassType], Race: race, Gender: gender, AppearanceJSON: appearance}, now)
 	if e != nil {
 		return result, e
 	}
@@ -86,13 +89,14 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 	}
 	result.CharacterID = cid
 	result.Skipped = []uint32{}
-	result.Warnings = []string{"Item identities, counts, equipment, level and light are imported. Random rolls/talent nodes, appearance indices, unlock flags and quest counters are retained as source data but not translated to gameplay state yet.", "Starter equipment remains in slots without a supported imported item. Account vault and shared currencies are not included in character inventory imports."}
+	result.Warnings = append(appearanceWarnings, "Starter equipment remains in slots without a supported imported item. Account vault, shared currencies, and account-wide unlock flags are not included in character imports.")
 	key, e := nextItemRuntimeKeyTx(ctx, tx)
 	if e != nil {
 		return result, e
 	}
 	seen := map[string]bool{}
 	equipped := map[string]bool{}
+	gearSlot := 0
 	// Stable category order makes allocated IDs deterministic for the snapshot.
 	for _, category := range []string{"Equippable", "Item", "Invisible"} {
 		for _, bucket := range snapshot.Inventory.Buckets[category] {
@@ -105,9 +109,36 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 				}
 				def, ok := investment.APIItemByHash(i.Hash)
 				name := investment.BucketName(def.BucketHash)
-				if !ok || name == "" || i.Stack < 1 || i.Stack > def.MaxStack || name == "quest" || name == "bounty" {
+				if !ok || name == "" || i.Stack < 1 || i.Stack > def.MaxStack {
 					result.Skipped = append(result.Skipped, i.Hash)
 					continue
+				}
+				var questDef investment.QuestDefinition
+				var questValues [8]int32
+				if name == "quest" || name == "bounty" {
+					var supported bool
+					questDef, supported = investment.QuestByRawKind(def.RawKind)
+					var questErr error
+					if !supported || questDef.PublicHash != i.Hash {
+						questErr = fmt.Errorf("no matching PS3 objective definition")
+					} else {
+						questValues, questErr = importedQuestProgress(i, questDef)
+					}
+					if questErr != nil {
+						result.Skipped = append(result.Skipped, i.Hash)
+						result.Warnings = append(result.Warnings, fmt.Sprintf("%s (%d): %v", def.Name, i.Hash, questErr))
+						continue
+					}
+				}
+				var talent *investment.TalentState
+				if def.TalentGridHash != 0 {
+					state, talentErr := importTalents(i, def)
+					if talentErr != nil {
+						result.Skipped = append(result.Skipped, i.Hash)
+						result.Warnings = append(result.Warnings, fmt.Sprintf("%s (%d) skipped: %v", def.Name, i.Hash, talentErr))
+						continue
+					}
+					talent = &state
 				}
 				container := "backpack"
 				if bucket.Hash == 215593132 {
@@ -125,8 +156,59 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 					power = i.PrimaryStat.Value
 				}
 				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&1 != 0}
+				if len(questDef.Objectives) == 0 {
+					if gearSlot >= 256 {
+						return result, fmt.Errorf("import exceeds inventory reference capacity")
+					}
+					zero := 0
+					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, SelectedCount: 320, Meta0: &i.Stack, Meta1: &zero, Meta2: &zero, Source: "bungie-import"}
+					gearSlot++
+				}
 				if e = grantItemTx(ctx, tx, item, now); e != nil {
 					return result, e
+				}
+				dyes := i.Dyes
+				if dyes == nil && i.Equipped {
+					for _, equipment := range c.Base.PeerView.Equipment {
+						if equipment.Hash == i.Hash {
+							dyes = equipment.Dyes
+							break
+						}
+					}
+				}
+				if dyes != nil {
+					visual, visualErr := importDyes(dyes)
+					if visualErr != nil {
+						result.Warnings = append(result.Warnings, fmt.Sprintf("%s (%d) dyes: %v", def.Name, i.Hash, visualErr))
+					} else {
+						encoded, _ := json.Marshal(visual)
+						if _, e = tx.ExecContext(ctx, `INSERT INTO item_visual_state(item_id,state_json) VALUES(?,?)`, item.RuntimeKeyHex, string(encoded)); e != nil {
+							return result, e
+						}
+					}
+				}
+				if talent != nil {
+					state, _ := json.Marshal(talent)
+					if _, e = tx.ExecContext(ctx, `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?)`, item.RuntimeKeyHex, string(state)); e != nil {
+						return result, e
+					}
+				}
+
+				if len(questDef.Objectives) != 0 {
+					if e = importQuestTx(ctx, tx, item, questDef, questValues, now); e != nil {
+						return result, e
+					}
+				}
+				if i.State&2 != 0 {
+					if _, e = tx.ExecContext(ctx, `INSERT INTO api_item_state(item_id,tracked) VALUES(?,1)`, item.RuntimeKeyHex); e != nil {
+						return result, e
+					}
+				}
+				if len(i.Raw) == 0 {
+					i.Raw, e = json.Marshal(i)
+					if e != nil {
+						return result, e
+					}
 				}
 				if len(i.Raw) > 0 {
 					if _, e = tx.ExecContext(ctx, `INSERT INTO api_imported_items(item_id,source_json,equip_required_level) VALUES(?,?,?)`, item.RuntimeKeyHex, string(i.Raw), i.EquipRequiredLevel); e != nil {

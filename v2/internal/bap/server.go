@@ -1372,6 +1372,10 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 						if err != nil {
 							return fmt.Errorf("project created loadout: %w", err)
 						}
+						msg.payload, err = ProjectPersistedItemTalents(ctx, s.server.Store, characterID, msg.payload)
+						if err != nil {
+							return fmt.Errorf("project item talents: %w", err)
+						}
 						msg.payload, err = ProjectPersistedQuestProgress(ctx, s.server.Store, characterID, msg.payload)
 						if err != nil {
 							return fmt.Errorf("project quest progress: %w", err)

@@ -10,9 +10,8 @@ import (
 )
 
 // Selected-character schema80801714 field5 is the complete twenty-key equipped
-// table (808045da). Weapon slots6/7/8 are primary/special/heavy. Preserve every
-// other slot from the current fixture while the remaining equipment types are
-// being decoded; never manufacture empty armor/subclass slots.
+// table (808045da). Weapon slots6/7/8 are primary/special/heavy. Use the same decoded slot mapping as the roster for armor, cosmetics and
+// weapons; preserve only slots that the database does not override.
 func selectedEquipmentPrefix(body []byte) ([20]uint64, bool, error) {
 	var keys [20]uint64
 	r := newBubbleReader(body)
@@ -77,7 +76,7 @@ func projectEquippedWeapons(parent *ResourceParent, items []db.Item) error {
 		if item.Container != "equipped" {
 			continue
 		}
-		slot, ok := map[string]int{"primary": 6, "special": 7, "heavy": 8}[strings.ToLower(item.Bucket)]
+		slot, ok := rosterEquipmentSlots[strings.ToLower(item.Bucket)]
 		if !ok {
 			continue
 		}
@@ -123,7 +122,7 @@ func projectEquippedWeapons(parent *ResourceParent, items []db.Item) error {
 }
 
 // ProjectPersistedEquipment prevents later capture-backed progression updates
-// from reinstalling captured weapons. Sparse updates with no equipment table
+// from reinstalling captured equipment. Sparse updates with no equipment table
 // retain their original initialization order.
 func ProjectPersistedEquipment(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
 	list, err := ParseResourceListPayload(payload)
@@ -332,10 +331,11 @@ func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
 	type weapon struct {
 		key  uint64
 		kind uint16
+		dyes []db.ItemDye
 	}
 	slots := map[int]weapon{}
 	for _, item := range items {
-		slot, ok := map[string]int{"primary": 6, "special": 7, "heavy": 8}[item.Bucket]
+		slot, ok := rosterEquipmentSlots[item.Bucket]
 		if !ok || item.Container != "equipped" {
 			continue
 		}
@@ -346,7 +346,7 @@ func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
 		if _, exists := slots[slot]; exists {
 			return nil, fmt.Errorf("duplicate gameplay equipment slot%d", slot)
 		}
-		slots[slot] = weapon{key, uint16(item.RawBAPKind)}
+		slots[slot] = weapon{key, uint16(item.RawBAPKind), item.Dyes}
 	}
 	if len(slots) == 0 {
 		return nil, nil
@@ -370,9 +370,10 @@ func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
 		if ok {
 			w.WriteUint(uint64(v.kind), 16)
 		}
-		for range 4 {
+		for range 3 {
 			w.WriteBit(false)
 		}
+		writeEquipmentDyes(&w, v.dyes)
 	}
 	for range 9 {
 		w.WriteBit(false)

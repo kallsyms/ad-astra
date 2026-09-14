@@ -50,7 +50,7 @@ func TestAPITransferAtomicityAndImportIdempotence(t *testing.T) {
 	if e = s.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: c.ID, ItemKey: item.RuntimeKeyHex, Amount: 1}); e != nil {
 		t.Fatal(e)
 	}
-	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "source-account", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-account", CharacterID: "source-char", ClassType: 2, PowerLevel: 200, RaceHash: 2803282938}, Level: 40}, Progression: json.RawMessage(`{"progressions":[]}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Hash: 1498876634, Items: []identity.Item{{Hash: 0x1cba8a98, ID: "source-item", Stack: 1, Equipped: true}, {Hash: 123456, ID: "unsupported", Stack: 1}}}}}}}
+	snapshot := identity.Snapshot{MembershipType: 1, MembershipID: "source-account", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source-account", CharacterID: "source-char", ClassType: 2, PowerLevel: 200, RaceHash: 2803282938}, Level: 40}, Progression: json.RawMessage(`{"progressions":[]}`), Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Hash: 1498876634, Items: []identity.Item{{Hash: 0x1cba8a98, ID: "source-item", Stack: 1, Equipped: true, Nodes: []identity.TalentNode{{Hash: 0, Activated: true}}}, {Hash: 123456, ID: "unsupported", Stack: 1}}}}}}}
 	result, e := s.ImportBungieCharacter(ctx, snapshot)
 	if e != nil {
 		t.Fatal(e)

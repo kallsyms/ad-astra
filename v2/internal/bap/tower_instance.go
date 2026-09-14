@@ -1,0 +1,234 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/binary"
+	"log/slog"
+	"net"
+	"sync"
+
+	"github.com/kallsyms/d1-server/v2/internal/wire"
+)
+
+// towerInstance owns admission and the lifetime of the client's world host.
+// Host departure promotes a loaded survivor, or retires an empty/unready room.
+type towerInstance struct {
+	mu              sync.Mutex
+	events          sync.Mutex // serialize state changes and their wire publication
+	host            *Session
+	members         map[*Session]bool
+	retired         bool
+	world           *Session
+	state           towerMembership
+	streams         map[*Session]int
+	allocated       [entityMaskBytes]byte
+	playerSense     [20]*towerPlayerSense
+	lastProbe       string
+	departed        uint32 // pending membership removals, published by the activity loop
+	managed         bool   // once peers join, never fall back to solo replay after departure
+	authorityQuery  uint32
+	recovery        *towerRecovery
+	promoted        bool
+	migratedSensors *[65]bubbleSensorOwner
+}
+
+func connectionHost(address string) string {
+	host, _, _ := net.SplitHostPort(address)
+	return host
+}
+
+// Until SignOn issues individual authenticated account tickets, the local
+// harness gives each emulator its own network address. Refuse ambiguous
+// admission rather than binding an activity stream to an arbitrary main.
+func (s *Session) towerMain() *Session {
+	if s.role == "main" {
+		return s
+	}
+	var result *Session
+	for _, main := range s.server.Registry.sessionsForRole("main") {
+		if connectionHost(main.remote) != connectionHost(s.remote) {
+			continue
+		}
+		if result != nil {
+			return nil
+		}
+		result = main
+	}
+	return result
+}
+
+func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
+	if !s.server.SharedTower || s.role != "main" {
+		return nil
+	}
+	r := s.server.Registry
+	r.towerMu.Lock()
+	defer r.towerMu.Unlock()
+	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
+		s.sharedTowerSelected = bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		return nil
+	}
+	if !s.sharedTowerSelected {
+		return nil
+	}
+	if req.Subtype == DirectorActivitySubtypePeerSetup && len(req.PeerRecord) == 60 {
+		s.sharedTowerPeer = append([]byte(nil), req.PeerRecord...)
+		s.sharedTowerName = req.PeerName
+	}
+	if req.Subtype != DirectorActivitySubtypePeerReservation {
+		return nil
+	}
+	if r.tower == nil {
+		r.tower = &towerInstance{host: s, members: map[*Session]bool{s: true}}
+		s.sharedTower = r.tower
+		s.sharedTowerMain = s
+		slog.Info("shared Tower created", "host", s.id)
+		return nil
+	}
+	a := r.tower
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.retired || a.host == s || len(a.host.sharedTowerPeer) != 60 {
+		return nil
+	}
+	a.members[s] = true
+	s.sharedTower = a
+	s.sharedTowerMain = s
+	slog.Info("shared Tower peer advertised", "host", a.host.id, "joiner", s.id, "peer_name", a.host.sharedTowerName)
+	return BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
+}
+
+// The Director delivers the complete bdSecurityID/address/key record unchanged
+// to the joining client. UDP negotiation is between clients, not our STUN service.
+func BuildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name string) []byte {
+	if len(record) != 60 || name == "" {
+		return BuildNoPeerDirectorStatus(req)
+	}
+	re := wire.NewEncoder()
+	re.Bytes(1, record)
+	peer := wire.NewEncoder()
+	peer.Bytes(1, re.BytesValue())
+	peer.Bytes(2, []byte(name))
+	peer.Fixed32(3, 0x3f800000)
+	peer.Fixed32(5, 0x3f800000)
+	list := wire.NewEncoder()
+	list.Bytes(1, peer.BytesValue())
+	list.Varint(2, 400)
+	body := wire.NewEncoder()
+	body.Bytes(3, list.BytesValue())
+	return BuildDirectorActivityStatus(req, body.BytesValue())
+}
+
+func (s *Session) bindTowerStream() {
+	if s == nil || s.server == nil || !s.server.SharedTower || s.server.Registry == nil {
+		return
+	}
+	r := s.server.Registry
+	r.towerMu.Lock()
+	defer r.towerMu.Unlock()
+	if s.sharedTowerMain != nil {
+		return
+	}
+	main := s.towerMain()
+	if main != nil && main.sharedTower != nil {
+		s.sharedTowerMain = main
+		s.sharedTower = main.sharedTower
+	}
+}
+
+func (s *Session) closeTowerGeneration() {
+	if s == nil || s.server == nil || !s.server.SharedTower || s.server.Registry == nil {
+		return
+	}
+	r := s.server.Registry
+	r.towerMu.Lock()
+	a, main := s.sharedTower, s.sharedTowerMain
+	if a == nil || main == nil {
+		r.towerMu.Unlock()
+		return
+	}
+	a.mu.Lock()
+	if a.retired || !a.members[main] {
+		a.mu.Unlock()
+		r.towerMu.Unlock()
+		return
+	}
+	hostGone := main == a.host
+	// Keep slot identities stable. A loaded survivor can take over the same
+	// world without rejoining; incomplete admissions cannot host it safely.
+	var successor *Session
+	if hostGone {
+		bestSlot := 20
+		for peer, slot := range a.streams {
+			g := a.state.Slots[slot]
+			if peer.sharedTowerMain != main && !peer.closed.Load() && a.members[peer.sharedTowerMain] && len(g.Identity) == 40 && g.Authority != nil && g.Authority.Current != nil && g.Authority.Current.Index >= 0 && slot < bestSlot {
+				successor, bestSlot = peer, slot
+			}
+		}
+	}
+	if hostGone && successor == nil {
+		a.retired = true
+		if r.tower == a {
+			r.tower = nil
+		}
+	} else {
+		if successor != nil {
+			oldSlot, newSlot := a.streams[a.world], a.streams[successor]
+			oldOwner := binary.BigEndian.Uint64(a.state.Slots[oldSlot].Identity[:8])
+			newOwner := binary.BigEndian.Uint64(a.state.Slots[newSlot].Identity[:8])
+			a.world.mu.Lock()
+			owners, epoch := a.world.towerBubble.sensorOwners, a.world.towerBubble.epoch
+			a.world.mu.Unlock()
+			for i := range owners {
+				if owners[i].owner == oldOwner && oldOwner != 0 {
+					owners[i].owner = newOwner
+					owners[i].generation++
+				}
+			}
+			a.migratedSensors = &owners
+			successor.mu.Lock()
+			successor.towerBubble.epoch = epoch
+			successor.mu.Unlock()
+			a.host, a.world = successor.sharedTowerMain, successor
+			a.promoted, a.managed = true, true
+		}
+		delete(a.members, main)
+		a.state.Members = append([]bubbleMember(nil), a.state.Members...)
+		for stream, slot := range a.streams {
+			if stream.sharedTowerMain == main {
+				delete(a.streams, stream)
+				bit := uint32(1) << slot
+				a.departed |= bit
+				for i, mask := range a.state.Counters {
+					if mask != nil && i != 1 {
+						value := *mask &^ bit
+						a.state.Counters[i] = &value
+					}
+				}
+				a.playerSense[slot] = nil
+				for i := range a.state.Members {
+					a.state.Members[i].Count &^= bit
+					a.state.Members[i].GroupStates[slot] = 0
+				}
+			}
+		}
+	}
+	var closing []*Session
+	r.mu.RLock()
+	for _, peer := range r.sessions {
+		if peer != s && peer.sharedTower == a && (a.retired || peer.sharedTowerMain == main) {
+			closing = append(closing, peer)
+		}
+	}
+	r.mu.RUnlock()
+	a.mu.Unlock()
+	r.towerMu.Unlock()
+	// Snapshot immutable generation bindings before releasing the lock. A late
+	// close from this generation cannot retire a newly admitted world host.
+	for _, peer := range closing {
+		if peer.conn != nil {
+			_ = peer.conn.Close()
+		}
+	}
+	slog.Info("shared Tower client departed", "client", main.id, "host_departed", hostGone, "closed_streams", len(closing))
+}

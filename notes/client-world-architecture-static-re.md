@@ -352,8 +352,12 @@ join and all six checked Venus join pairs, the 398-byte `join_result` body is:
 The native request sender is now named `SendSelectedAccountJoinRequest` at
 `0x002742dc`. It stores a `0xfe`-byte native request snapshot at selected-account
 offset `+0xb38`, matching the later correlation behavior. The 160-byte wire
-tail remains to be internally split, but it is no longer accurate to describe
-the full 398-byte result as opaque.
+tail is partly decoded: `80800a58.root.7` is the 8-bit entity-replication epoch
+at bit 0xbf2 in the 398-byte success body. September 11 Tower joins at epochs
+0x6b and 0x7b precede S2a advances to 0x6c and 0x7c. A new guest must inherit
+the current instance epoch after ownership changes; zero is only valid for
+an epoch-zero world. See `notes/shared-tower.md`. Other tail fields remain
+under investigation.
 
 Known join-result text includes `none`, `in_progress`, `generic_error`,
 `session_not_joinable`, `failed_to_find_session`, `not_enough_space`,

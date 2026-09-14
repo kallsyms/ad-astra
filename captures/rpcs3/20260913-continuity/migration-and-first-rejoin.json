@@ -1,0 +1,166 @@
+{
+  "host_loss": {
+    "requested_at": 1789355542.585984,
+    "stopped_container": "d1-tower-pair-1-20260913",
+    "survivor": "d1-tower-pair-2-20260913",
+    "command_completed_at": 1789355543.387991
+  },
+  "surviving_activity_connection": 3,
+  "host_process_restarted": false,
+  "server_restarted": false,
+  "memory_writes": false,
+  "diagnostic_elf": false,
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "post_migration_mutual_visibility": true,
+  "repeat_guest_loss": {
+    "requested_at": 1789356371.974283,
+    "guest": "d1-tower-pair-1-20260913",
+    "surviving_host": "d1-tower-pair-2-20260913",
+    "stopped_at": 1789356373.934357
+  },
+  "join_epochs": [
+    {
+      "time": 1789355249.8015034,
+      "connection": 2,
+      "epoch": 0
+    },
+    {
+      "time": 1789355360.2646792,
+      "connection": 3,
+      "epoch": 0
+    },
+    {
+      "time": 1789355773.77806,
+      "connection": 5,
+      "epoch": 3
+    }
+  ],
+  "recovery_events": [
+    {
+      "time": 1789355545.52474,
+      "direction": "server_to_client",
+      "kind": "2a",
+      "frame": 1117
+    },
+    {
+      "time": 1789355545.5258298,
+      "direction": "server_to_client",
+      "kind": "1b",
+      "frame": 1122
+    },
+    {
+      "time": 1789355546.1086814,
+      "direction": "client_to_server",
+      "kind": "1c",
+      "frame": 1125
+    },
+    {
+      "time": 1789355546.1092885,
+      "direction": "server_to_client",
+      "kind": "1d",
+      "frame": 1126
+    },
+    {
+      "time": 1789355546.410686,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 1127
+    },
+    {
+      "time": 1789355546.412088,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 1128
+    },
+    {
+      "time": 1789355546.41301,
+      "direction": "client_to_server",
+      "kind": "1f",
+      "frame": 1129
+    },
+    {
+      "time": 1789355546.4138455,
+      "direction": "server_to_client",
+      "kind": "17",
+      "frame": 1130
+    },
+    {
+      "time": 1789355546.9198403,
+      "direction": "client_to_server",
+      "kind": "1a",
+      "frame": 1132
+    },
+    {
+      "time": 1789355546.921716,
+      "direction": "server_to_client",
+      "kind": "18",
+      "frame": 1133
+    },
+    {
+      "time": 1789356374.73061,
+      "direction": "server_to_client",
+      "kind": "2a",
+      "frame": 3438
+    },
+    {
+      "time": 1789356374.7317238,
+      "direction": "server_to_client",
+      "kind": "1b",
+      "frame": 3443
+    },
+    {
+      "time": 1789356375.260725,
+      "direction": "client_to_server",
+      "kind": "1c",
+      "frame": 3446
+    },
+    {
+      "time": 1789356375.2613275,
+      "direction": "server_to_client",
+      "kind": "1d",
+      "frame": 3447
+    },
+    {
+      "time": 1789356375.5268364,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 3450
+    },
+    {
+      "time": 1789356375.5278966,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 3451
+    },
+    {
+      "time": 1789356375.5288153,
+      "direction": "client_to_server",
+      "kind": "1f",
+      "frame": 3452
+    },
+    {
+      "time": 1789356375.5292807,
+      "direction": "server_to_client",
+      "kind": "17",
+      "frame": 3453
+    },
+    {
+      "time": 1789356375.7816133,
+      "direction": "client_to_server",
+      "kind": "1a",
+      "frame": 3454
+    },
+    {
+      "time": 1789356375.7827184,
+      "direction": "server_to_client",
+      "kind": "18",
+      "frame": 3455
+    }
+  ],
+  "survivor_keepalives_after_host_loss": 480,
+  "survivor_keepalives_after_repeat_guest_loss": 160,
+  "survivor_last_activity_time": 1789356749.0969138,
+  "verified_at": 1789357088.695494,
+  "repeat_guest_rejoin_verified": false,
+  "repeat_guest_rejoin_error": "Timed out before C0c; triggered reservation-release investigation."
+}

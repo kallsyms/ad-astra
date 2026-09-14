@@ -151,7 +151,8 @@ def analyze(path, dwell=60, since=0):
             "client": client,
             "bytes": n,
         }
-        if client and k == 0x15 and p[17:21] == bytes(4):
+        if client and k == 0x15:
+            event["selector"] = int.from_bytes(p[17:21], "big")
             try:
                 event["authority"] = authority(p[21:])
             except ValueError:

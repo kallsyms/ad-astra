@@ -1,0 +1,190 @@
+{
+  "build": "server-host-release",
+  "guest_departure": {
+    "requested_at": 1789358704.034849,
+    "guest": "d1-tower-pair-2-20260913",
+    "surviving_host": "d1-tower-pair-1-20260913",
+    "build": "server-host-release",
+    "stopped_at": 1789358705.392155
+  },
+  "host_departure": {
+    "requested_at": 1789359136.569023,
+    "stopped_container": "d1-tower-pair-1-20260913",
+    "survivor": "d1-tower-pair-2-20260913",
+    "build": "server-host-release",
+    "stopped_at": 1789359137.4793448
+  },
+  "surviving_connections": {
+    "guest_loss": 2,
+    "host_loss": 5
+  },
+  "memory_writes": false,
+  "diagnostic_elf": false,
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "join_epochs": [
+    {
+      "time": 1789358502.5386214,
+      "connection": 2,
+      "epoch": 0
+    },
+    {
+      "time": 1789358608.6377227,
+      "connection": 3,
+      "epoch": 0
+    },
+    {
+      "time": 1789358895.0546935,
+      "connection": 5,
+      "epoch": 3
+    },
+    {
+      "time": 1789359328.5132873,
+      "connection": 7,
+      "epoch": 6
+    }
+  ],
+  "release_requests": [
+    {
+      "time": 1789358737.1253922,
+      "connection": 2,
+      "mac": "1ac6fca434af0000"
+    },
+    {
+      "time": 1789359147.9167874,
+      "connection": 5,
+      "mac": "827b314a5a230000"
+    }
+  ],
+  "recovery_events": [
+    {
+      "time": 1789359138.44796,
+      "direction": "server_to_client",
+      "kind": "2a",
+      "frame": 2160
+    },
+    {
+      "time": 1789359138.449506,
+      "direction": "server_to_client",
+      "kind": "1b",
+      "frame": 2165
+    },
+    {
+      "time": 1789359139.0957417,
+      "direction": "client_to_server",
+      "kind": "1c",
+      "frame": 2168
+    },
+    {
+      "time": 1789359139.0964217,
+      "direction": "server_to_client",
+      "kind": "1d",
+      "frame": 2169
+    },
+    {
+      "time": 1789359139.3643398,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 2170
+    },
+    {
+      "time": 1789359139.3654497,
+      "direction": "client_to_server",
+      "kind": "1e",
+      "frame": 2171
+    },
+    {
+      "time": 1789359139.3660934,
+      "direction": "client_to_server",
+      "kind": "1f",
+      "frame": 2172,
+      "owned_count": 351
+    },
+    {
+      "time": 1789359139.3667636,
+      "direction": "server_to_client",
+      "kind": "17",
+      "frame": 2173,
+      "claimed_count": 703
+    },
+    {
+      "time": 1789359139.8601837,
+      "direction": "client_to_server",
+      "kind": "1a",
+      "frame": 2175,
+      "purged_count": 653
+    },
+    {
+      "time": 1789359139.8627172,
+      "direction": "server_to_client",
+      "kind": "18",
+      "frame": 2176
+    }
+  ],
+  "last_survivor_frame_time": 1789359400.7023847,
+  "keepalives_after_host_loss": 105,
+  "verified_at": 1789359474.481096,
+  "guest_rejoin_mutual_visibility_verified": true,
+  "post_migration_mutual_visibility_verified": true,
+  "server_restarted_during_trial": false,
+  "final_replication_views": {
+    "1": {
+      "manager": 812185600,
+      "views": [
+        {
+          "domain": 0,
+          "slot": 0,
+          "address": 812487920,
+          "active": true,
+          "failure": 0,
+          "current_phase": 5,
+          "current_id": 1,
+          "previous_id": -1,
+          "retired_id": -1,
+          "requested_phase": 5,
+          "requested_id": 1,
+          "has_signature": true,
+          "signature_sha256": "2d6d40bed210a3cfe4b641142213c893378af4422a12788c2cfc2569715c5c0b",
+          "ready": true,
+          "high_ready": true,
+          "entity_send_enabled": true,
+          "entity_pending_counts": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "2": {
+      "manager": 812185600,
+      "views": [
+        {
+          "domain": 0,
+          "slot": 0,
+          "address": 812487920,
+          "active": true,
+          "failure": 0,
+          "current_phase": 5,
+          "current_id": 1,
+          "previous_id": -1,
+          "retired_id": -1,
+          "requested_phase": 5,
+          "requested_id": 1,
+          "has_signature": true,
+          "signature_sha256": "2d6d40bed210a3cfe4b641142213c893378af4422a12788c2cfc2569715c5c0b",
+          "ready": true,
+          "high_ready": true,
+          "entity_send_enabled": true,
+          "entity_pending_counts": [
+            0,
+            4,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "server_binary_sha256": "82b0c2561272e874483349fcfa09f369b575eaefbbc4c105ab83a3d7d5547a6f"
+}

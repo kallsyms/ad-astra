@@ -1,0 +1,879 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"fmt"
+	"log/slog"
+	"time"
+)
+
+// The trailing 20-bit membership fields are bit masks, not counts:
+// retail reserves slot 1 by changing the second mask from 1 to 3.
+func mergeTowerMembership(dst *towerMembership, d towerMembership) {
+	dst.Revision, dst.Groups = d.Revision, d.Groups
+	for i, g := range d.Slots {
+		p := &dst.Slots[i]
+		if g.Identity != nil {
+			p.Identity = g.Identity
+		}
+		if g.Role != nil {
+			p.Role = g.Role
+		}
+		if g.Authority != nil {
+			if p.Authority == nil {
+				p.Authority = &worldAuthority{}
+			}
+			mergeWorldAuthority(p.Authority, *g.Authority)
+		}
+	}
+	if d.Members != nil {
+		dst.Members = d.Members
+		dst.Load = d.Load
+	}
+	if d.Owner != nil {
+		dst.Owner = d.Owner
+	}
+	for i, p := range d.Counters {
+		if p != nil {
+			dst.Counters[i] = p
+		}
+	}
+}
+func mergeWorldAuthority(dst *worldAuthority, d worldAuthority) {
+	if dst.Identity == nil {
+		dst.Identity = map[int]uint64{}
+	}
+	if dst.IdentityArrays == nil {
+		dst.IdentityArrays = map[int][]byte{}
+	}
+	for k, v := range d.Identity {
+		dst.Identity[k] = v
+	}
+	for k, v := range d.IdentityArrays {
+		dst.IdentityArrays[k] = v
+	}
+	if d.Current != nil {
+		dst.Current = d.Current
+	}
+	if d.Requested != nil {
+		dst.Requested = d.Requested
+	}
+	if d.Flags != nil {
+		dst.Flags = d.Flags
+	}
+	if d.OtherFlags != nil {
+		dst.OtherFlags = d.OtherFlags
+	}
+	if d.State != nil {
+		dst.State = d.State
+	}
+	dst.WorldPresent = dst.WorldPresent || d.WorldPresent
+	if d.ExtraState != nil {
+		dst.ExtraState = d.ExtraState
+	}
+	if d.GoalState != nil {
+		dst.GoalState = d.GoalState
+	}
+}
+func (s *Session) towerRoom() *towerInstance {
+	if s.server == nil || !s.server.SharedTower {
+		return nil
+	}
+	s.server.Registry.towerMu.Lock()
+	defer s.server.Registry.towerMu.Unlock()
+	return s.sharedTower
+}
+
+// A newly elected host can be any local profile. Correct the solo bootstrap
+// before it initializes the shared model; later multi-player rows retain all
+// participants' identities and must not undergo self-key substitutions.
+func (s *Session) projectSoloTowerIdentity(response SelectedAccountResponse) SelectedAccountResponse {
+	a := s.towerRoom()
+	if a == nil || s.role != "activity" {
+		return response
+	}
+	// Bootstrap fixture rows are triggered by independent client events. A
+	// slow load can deliver their sensor sequences in a different order from
+	// retail; never send an older sequence after a newer keepalive.
+	if response.RowKind == SASensorAuthUpdate && len(response.Body) >= 6 && response.Body[1]&0x80 == 0 {
+		s.mu.Lock()
+		if seq := uint32(readMSBUintBits(response.Body, 9, 32)); seq < s.towerBubble.sensorSequence {
+			response.Body = append([]byte(nil), response.Body...)
+			s.towerBubble.sensorSequence++
+			writeMSBUintBits(response.Body, 9, 32, uint64(s.towerBubble.sensorSequence))
+		}
+		s.mu.Unlock()
+	}
+	a.mu.Lock()
+	soloHost := !a.retired && !a.managed && s.sharedTowerMain == a.host && len(a.streams) <= 1
+	a.mu.Unlock()
+	if !soloHost {
+		return response
+	}
+	_, live, ok := s.selectedAccountSetupPayloads()
+	if !ok {
+		return response
+	}
+	req, err := ParseSelectedAccountRequest(live)
+	if err != nil {
+		return response
+	}
+	_, data, ok := selectedAccountSchemaBody(req)
+	if !ok || len(data) < 52 {
+		return response
+	}
+	var key [8]byte
+	binary.BigEndian.PutUint64(key[:], selectedCharacterResourceKey)
+	if bytes.Equal(key[:], data[36:44]) {
+		return response
+	}
+	if response.RowKind == SAReplicateMembership {
+		if m, ok := decodeTowerMembership(response.Body); ok && m.Slots[0].Identity != nil {
+			copy(m.Slots[0].Identity[:32], data[12:44])
+			response.Body = m.marshal()
+		}
+	}
+	if response.RowKind == SASensorAuthUpdate {
+		response.Body = append([]byte(nil), response.Body...)
+		replaceAllEqualLengthBits(response.Body, key[:], data[36:44])
+	}
+	return response
+}
+func (s *Session) observeSharedTower(response SelectedAccountResponse) {
+	a := s.towerRoom()
+	if a == nil || s.role != "activity" {
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.retired || s.sharedTowerMain != a.host {
+		return
+	}
+	if a.world == nil {
+		a.world = s
+		a.streams = map[*Session]int{s: 0}
+	}
+	if a.world != s {
+		return
+	}
+	if response.RowKind == 0 && len(response.Body) == entityMaskBytes {
+		for i, b := range response.Body {
+			a.allocated[i] |= b
+		}
+	}
+	if response.RowKind == SAReplicateMembership {
+		if m, ok := decodeTowerMembership(response.Body); ok {
+			mergeTowerMembership(&a.state, m)
+		}
+	}
+}
+
+// A peer request contains a 32-bit request/version word, a five-bit array
+// count, and that many 40-byte identities (80800c2d). July 28 frame 1256
+// reserves the identity subsequently echoed in frame 1283, slot 1.
+func decodeTowerReservations(data []byte) (uint32, [][]byte, bool) {
+	r := newBubbleReader(data)
+	seq := uint32(r.u(32))
+	n := int(r.u(5))
+	if n < 1 || n > 20 {
+		return 0, nil, false
+	}
+	ids := make([][]byte, n)
+	for i := range ids {
+		ids[i] = readOpaqueBits(r, 320)
+	}
+	return seq, ids, r.padding()
+}
+func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequest, ordinal int, requestContext uint32) (bool, error) {
+	s.bindTowerStream()
+	a := s.towerRoom()
+	if a == nil {
+		return false, nil
+	}
+	a.events.Lock()
+	defer a.events.Unlock()
+	if req.Kind == SAPeerLeaveRequest {
+		s.closeTowerGeneration()
+		if s.conn != nil {
+			_ = s.conn.Close()
+		}
+		return true, nil
+	}
+	if err := a.flushDepartures(ctx); err != nil {
+		return true, err
+	}
+	a.mu.Lock()
+	isGuest := s.sharedTowerMain != a.host
+	isWorld := a.world == s
+	hostSlot := a.streams[a.world]
+	hostAuth := a.state.Slots[hostSlot].Authority
+	hostLoaded := hostAuth != nil && hostAuth.Current != nil && hostAuth.Current.Index >= 0
+	_, joined := a.streams[s]
+	shared := a.managed || len(a.streams) > 1 || req.Kind == 0x13 && a.world == s
+	a.mu.Unlock()
+	// Reserving a peer changes the host's identity revision before that peer
+	// opens its activity stream. The solo bubble handler does not mirror these
+	// identity-only deltas. Keep them in the shared snapshot even with one
+	// participant, otherwise the guest receives the host's stale revision.
+	if req.Kind == SAClientAuthoritativeDataUpdate && isWorld && hostLoaded && !shared {
+		_, data, valid := selectedAccountSchemaBody(req)
+		auth, decoded := decodeWorldAuthority(data)
+		if valid && decoded && !auth.WorldPresent && auth.ExtraState == nil && auth.GoalState == nil && (len(auth.Identity) != 0 || len(auth.IdentityArrays) != 0) {
+			d := towerMembership{}
+			d.Slots[hostSlot].Authority = &auth
+			return true, a.emitMembership(ctx, d)
+		}
+	}
+	if req.Kind == SAKind06 {
+		_, data, _ := selectedAccountSchemaBody(req)
+		if slot, fresh := a.observePlayerSense(s, data); fresh {
+			if shared {
+				body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+				if err != nil {
+					return true, err
+				}
+				body, err = a.playerScene(body, slot)
+				if err != nil {
+					return true, err
+				}
+				a.mu.Lock()
+				var targets []*Session
+				for peer := range a.streams {
+					targets = append(targets, peer)
+				}
+				a.mu.Unlock()
+				for _, peer := range targets {
+					peer.mu.Lock()
+					row := peer.towerBubble.sensorResponse(peer.serviceToken, body)
+					peer.mu.Unlock()
+					if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
+						return true, err
+					}
+				}
+			}
+		}
+	}
+	if req.Kind == SAJoinRequest && isGuest {
+		return s.joinSharedTower(ctx, a, req)
+	}
+	if (isGuest && joined) || shared {
+		if handled, err := s.updateSharedTower(ctx, a, req); handled || err != nil {
+			return handled, err
+		}
+	}
+	if req.Kind == SAReleasePeerReservation {
+		return true, s.releaseTowerReservation(ctx, a, req)
+	}
+	if req.Kind != SARequestPeerReservation {
+		return false, nil
+	}
+	_, data, ok := selectedAccountSchemaBody(req)
+	if !ok {
+		return true, fmt.Errorf("missing Tower reservation selector")
+	}
+	seq, ids, ok := decodeTowerReservations(data)
+	if !ok {
+		return true, fmt.Errorf("invalid Tower reservation")
+	}
+	a.mu.Lock()
+	if a.retired || s != a.world {
+		a.mu.Unlock()
+		return true, fmt.Errorf("Tower reservation from non-host stream")
+	}
+	m := towerMembership{Groups: a.state.Groups}
+	mask := uint32(0)
+	if p := a.state.Counters[1]; p != nil {
+		mask = *p
+	}
+	for _, id := range ids {
+		slot := -1
+		for i, g := range a.state.Slots {
+			if len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], id[:32]) {
+				slot = i
+				break
+			}
+		}
+		if slot < 0 {
+			for i := 0; i < 20; i++ {
+				if i != hostSlot && mask&(1<<i) == 0 {
+					slot = i
+					break
+				}
+			}
+		}
+		if slot < 0 {
+			a.mu.Unlock()
+			return true, fmt.Errorf("Tower reservation capacity exceeded")
+		}
+		m.Slots[slot].Identity = id
+		mask |= 1 << slot
+	}
+	m.Counters[1] = &mask
+	// Catch up the solo bootstrap's omitted recipient-mask delta. Reservations
+	// do not themselves become replication recipients.
+	a.state.enableRequestedRecipients()
+	m.Counters[2] = a.state.Counters[2]
+	a.mu.Unlock()
+	s.bubbleMu.Lock()
+	s.mu.Lock()
+	s.towerBubble.revision++
+	m.Revision = s.towerBubble.revision
+	resp := s.towerBubble.response(req.ServiceToken, SAReplicateMembership, m.marshal())
+	s.mu.Unlock()
+	s.bubbleMu.Unlock()
+	slog.Info("shared Tower reserved peers", "session", s.id, "request", seq, "mask", mask)
+	s.traceSelectedAccountResolution(req, ordinal, requestContext, "shared_tower_reservation", nil, []SelectedAccountResponse{resp})
+	return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{resp})
+}
+
+// A broadcast failure belongs to its destination, not to the client whose
+// event caused the broadcast. Bound acknowledgement waits even if that peer's
+// writer has exited while its reader is still waiting for TCP input.
+func (a *towerInstance) publishToPeer(ctx context.Context, peer *Session, rows []SelectedAccountResponse) error {
+	a.mu.Lock()
+	active := !a.retired && a.members[peer.sharedTowerMain]
+	a.mu.Unlock()
+	if !active {
+		return nil
+	}
+	sendCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	if err := peer.sendSelectedAccountResponsesAndWait(sendCtx, rows); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		slog.Warn("shared Tower peer write failed", "session", peer.id, "error", err)
+		peer.closeTowerGeneration()
+		if peer.conn != nil {
+			_ = peer.conn.Close()
+		}
+	}
+	return nil
+}
+
+// Disconnect callbacks may run while another stream holds events. Queue their
+// removals under mu, then publish on the next serialized activity request.
+func (a *towerInstance) flushDepartures(ctx context.Context) error {
+	a.mu.Lock()
+	mask := a.departed
+	if mask == 0 || a.retired {
+		a.mu.Unlock()
+		return nil
+	}
+	a.departed = 0
+	d := towerMembership{Members: append([]bubbleMember(nil), a.state.Members...), Load: append([]byte(nil), a.state.Load...)}
+	for i, value := range a.state.Counters {
+		if value != nil {
+			copy := *value
+			d.Counters[i] = &copy
+		}
+	}
+	for i := range d.Slots {
+		if mask&(1<<i) != 0 {
+			d.Slots[i].Authority = clearedTowerAuthority()
+		}
+	}
+	if a.promoted {
+		a.promoted = false
+		slot := a.streams[a.world]
+		d.Owner = append([]byte(nil), a.state.Slots[slot].Identity[:8]...)
+		a.state.Groups++
+		d.Slots[slot].Authority = &worldAuthority{Identity: map[int]uint64{0: 3, 7: 0x80000001}, IdentityArrays: map[int][]byte{8: d.Owner}}
+		for i := range d.Members {
+			m := &d.Members[i]
+			if m.Index < 0 || m.Group < 0 || mask&(1<<m.Group) == 0 {
+				continue
+			}
+			m.Group, m.Owner = int8(slot), 1
+			m.Flags++
+			for _, pair := range []struct {
+				source      *worldReference
+				destination **worldReference
+			}{
+				{a.state.Slots[slot].Authority.Current, &d.Slots[slot].Authority.Current},
+				{a.state.Slots[slot].Authority.Requested, &d.Slots[slot].Authority.Requested},
+			} {
+				if pair.source != nil && pair.source.Index == m.Index {
+					ref := *pair.source
+					ref.Peer = &worldPeer{Flags: m.Flags - 1, Role: 0}
+					*pair.destination = &ref
+				}
+			}
+		}
+		slog.Info("shared Tower world host migrated", "host", a.host.id, "slot", slot, "generation", a.state.Groups)
+	}
+	a.mu.Unlock()
+	// Retail advances the replication epoch before withdrawing an established
+	// recipient (September 11 frames 2084 and 15865). Without that barrier the
+	// native replication view may treat the lost send gate as a fatal failure.
+	if err := a.advanceEpoch(ctx); err != nil {
+		return err
+	}
+	if err := a.emitMembership(ctx, d); err != nil {
+		return err
+	}
+	for slot := range d.Slots {
+		if mask&(1<<slot) == 0 {
+			continue
+		}
+		body, err := towerBubbleSensorSnapshot(24, [8]byte{})
+		if err == nil {
+			body, err = a.playerScene(body, slot)
+		}
+		if err != nil {
+			return err
+		}
+		if err := a.publishPlayerScene(ctx, body); err != nil {
+			return err
+		}
+	}
+	return a.beginRecovery(ctx)
+}
+
+// The native host remembers reservations by MAC (275690/271174). It only
+// removes that cache entry after sending C0d and observing reservation loss
+// (2758a8). Clearing the mask at TCP loss suppresses every future C0c for it.
+func (s *Session) releaseTowerReservation(ctx context.Context, a *towerInstance, req SelectedAccountRequest) error {
+	_, data, ok := selectedAccountSchemaBody(req)
+	if !ok || len(data) != 16 {
+		return fmt.Errorf("invalid Tower reservation release")
+	}
+	a.mu.Lock()
+	if a.world != s {
+		a.mu.Unlock()
+		return fmt.Errorf("Tower release from non-host stream")
+	}
+	reserved, connected := uint32(0), uint32(0)
+	if a.state.Counters[1] != nil {
+		reserved = *a.state.Counters[1]
+	}
+	if a.state.Counters[0] != nil {
+		connected = *a.state.Counters[0]
+	}
+	d := towerMembership{}
+	found := false
+	for slot, group := range a.state.Slots {
+		bit := uint32(1) << slot
+		if reserved&bit == 0 || connected&bit != 0 || len(group.Identity) != 40 || !bytes.Equal(group.Identity[:8], data[8:16]) {
+			continue
+		}
+		reserved &^= bit
+		d.Slots[slot].Identity = make([]byte, 40)
+		d.Slots[slot].Authority = releasedTowerAuthority()
+		found = true
+	}
+	a.mu.Unlock()
+	if !found {
+		return nil
+	}
+	d.Counters[1] = &reserved
+	return a.emitMembership(ctx, d)
+}
+
+// Retail frame 2086 follows invalidation (2084) with an empty reusable slot.
+// The biased revision defaults differ from the invalid -1 sentinels above.
+func releasedTowerAuthority() *worldAuthority {
+	return &worldAuthority{
+		Identity: map[int]uint64{5: 0, 6: 0x80000000, 7: 0x80000000},
+		Current:  &worldReference{}, Requested: &worldReference{}, WorldPresent: true,
+		GoalState: []byte{0x20, 0, 8, 0, 0, 0, 4, 0, 0, 0, 0},
+	}
+}
+
+// Retail's departed-group delta (September 11 frame 15865) invalidates the
+// peer revisions and both bubble references, not just its role and address.
+func clearedTowerAuthority() *worldAuthority {
+	zero, state := byte(0), int8(0)
+	emptyReference := func() *worldReference {
+		return &worldReference{bubbleReference: bubbleReference{Ordinal: -1, Hash: 2166136261, Index: -1}, Peer: &worldPeer{Record: []byte{}}}
+	}
+	return &worldAuthority{
+		Identity:       map[int]uint64{0: 0, 2: 0, 3: 0, 5: ^uint64(0), 6: 0x7fffffff, 7: 0x7fffffff},
+		IdentityArrays: map[int][]byte{1: bytes.Repeat([]byte{0x80}, 128), 8: make([]byte, 8)},
+		Current:        emptyReference(), Requested: emptyReference(), Flags: &zero, State: &state, WorldPresent: true,
+	}
+}
+
+func (a *towerInstance) publishPlayerScene(ctx context.Context, body []byte) error {
+	a.mu.Lock()
+	var peers []*Session
+	for peer := range a.streams {
+		peers = append(peers, peer)
+	}
+	a.mu.Unlock()
+	for _, peer := range peers {
+		peer.mu.Lock()
+		row := peer.towerBubble.sensorResponse(peer.serviceToken, body)
+		peer.mu.Unlock()
+		if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (a *towerInstance) advanceEpoch(ctx context.Context) error {
+	a.mu.Lock()
+	var targets []*Session
+	for peer := range a.streams {
+		targets = append(targets, peer)
+	}
+	world := a.world
+	a.mu.Unlock()
+	if world == nil {
+		return nil
+	}
+	world.mu.Lock()
+	epoch := world.towerBubble.epoch + 1
+	world.mu.Unlock()
+	for _, peer := range targets {
+		peer.mu.Lock()
+		peer.towerBubble.epoch = epoch
+		row := peer.towerBubble.response(peer.serviceToken, 0x2a, []byte{epoch, 0})
+		peer.mu.Unlock()
+		if err := a.publishToPeer(ctx, peer, []SelectedAccountResponse{row}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (a *towerInstance) emitMembership(ctx context.Context, d towerMembership) error {
+	a.mu.Lock()
+	if a.retired {
+		a.mu.Unlock()
+		return nil
+	}
+	d.Revision = a.state.Revision + 1
+	d.Groups = a.state.Groups
+	mergeTowerMembership(&a.state, d)
+	if a.state.enableRequestedRecipients() {
+		d.Counters[2] = a.state.Counters[2]
+	}
+	targets := make([]*Session, 0, len(a.streams))
+	for s := range a.streams {
+		targets = append(targets, s)
+	}
+	a.mu.Unlock()
+	body := d.marshal()
+	for _, s := range targets {
+		s.bubbleMu.Lock()
+		s.mu.Lock()
+		b := &s.towerBubble
+		r := b.response(s.serviceToken, SAReplicateMembership, body)
+		responses := []SelectedAccountResponse{r}
+		if len(b.global) != 0 {
+			responses = append(responses, b.response(s.serviceToken, 1, append([]byte(nil), b.global...)))
+		}
+		if len(b.world) != 0 {
+			responses = append(responses, b.response(s.serviceToken, 2, append([]byte(nil), b.world...)))
+		}
+		s.mu.Unlock()
+		s.bubbleMu.Unlock()
+		if err := a.publishToPeer(ctx, s, responses); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req SelectedAccountRequest) (bool, error) {
+	fixture, ok, err := LoadSelectedAccountBurstFixture(SAFixtureTowerSoloSetup)
+	if err != nil || !ok {
+		return true, fmt.Errorf("Tower bootstrap unavailable: %v", err)
+	}
+	live := req.Marshal()
+	s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, live)
+	rows := s.rewriteSelectedAccountResponsesWithSetup(fixture.ResponsesForLiveRequest(live))
+	var local towerGroup
+	var joinResult, allocation []byte
+	for _, r := range rows {
+		switch r.RowKind {
+		case 4:
+			joinResult = r.Body
+		case 0:
+			allocation = r.Body
+		case SAReplicateMembership:
+			if m, ok := decodeTowerMembership(r.Body); ok {
+				local = m.Slots[0]
+			}
+		}
+	}
+	if len(local.Identity) != 40 || local.Authority == nil || len(joinResult) == 0 {
+		return true, fmt.Errorf("incomplete Tower bootstrap")
+	}
+	// C03 carries the same 40-byte identity as the peer reservation, with
+	// its final nonce filled in. The legacy fixture substitutions do not
+	// rewrite every account/character field when a second profile is used.
+	_, joinData, valid := selectedAccountSchemaBody(req)
+	if !valid || len(joinData) < 52 {
+		return true, fmt.Errorf("incomplete Tower join identity")
+	}
+	local.Identity = append([]byte(nil), joinData[12:52]...)
+	a.mu.Lock()
+	if a.retired || !a.members[s.sharedTowerMain] {
+		a.mu.Unlock()
+		return true, fmt.Errorf("Tower join is not admitted by Director")
+	}
+	slot := -1
+	for i, g := range a.state.Slots {
+		if i != a.streams[a.world] && len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], local.Identity[:32]) {
+			slot = i
+			break
+		}
+	}
+	if slot < 0 {
+		a.mu.Unlock()
+		return true, fmt.Errorf("Tower join has no peer reservation")
+	}
+	local.Authority.Identity[0] = 2 // connected to an existing world host
+	local.Authority.Identity[3] = 0
+	local.Authority.IdentityArrays[8] = append([]byte(nil), a.state.Owner...)
+	a.state.Slots[slot] = local
+	a.playerSense[slot] = nil
+	mask := uint32(1 << slot)
+	if p := a.state.Counters[0]; p != nil {
+		mask |= *p
+	}
+	a.state.Counters[0] = &mask
+	reserved := uint32(1 << slot)
+	if p := a.state.Counters[1]; p != nil {
+		reserved |= *p
+	}
+	a.state.Counters[1] = &reserved
+	a.state.Revision++
+	if a.streams == nil {
+		a.streams = map[*Session]int{a.world: 0}
+	}
+	a.streams[s] = slot
+	a.managed = true
+	snapshot, ok := decodeTowerMembership(a.state.marshal())
+	host := a.world
+	a.mu.Unlock()
+	if !ok {
+		return true, fmt.Errorf("invalid shared Tower snapshot")
+	}
+	// Allocate from the shared world pool; the host may already have
+	// hundreds of indices beyond its initial hundred-slot bootstrap grant.
+	counts := [3]int{}
+	for bit := 0; bit < len(allocation)*8; bit++ {
+		if bitAt(allocation, bit) != 0 {
+			counts[bit/4096]++
+		}
+	}
+	shifted, err := a.allocateEntities(counts)
+	if err != nil {
+		return true, err
+	}
+	host.mu.Lock()
+	global := append([]byte(nil), host.towerBubble.global...)
+	world := append([]byte(nil), host.towerBubble.world...)
+	owners := host.towerBubble.sensorOwners
+	epoch := host.towerBubble.epoch
+	host.mu.Unlock()
+	joinResult, err = towerJoinResultEpoch(joinResult, epoch)
+	if err != nil {
+		return true, err
+	}
+	var w SchemaBitWriter
+	w.WriteUint(0, 8)
+	w.WriteBit(true)
+	for range 65 {
+		w.WriteBit(false)
+	}
+	w.WriteBit(true)
+	w.WriteBit(true)
+	w.WriteUint(0x80000005, 32)
+	for _, o := range owners {
+		w.WriteBit(o.owner != 0)
+		if o.owner != 0 {
+			w.WriteUint(o.owner, 64)
+		}
+		w.WriteBit(o.owner != 0)
+		if o.owner != 0 {
+			w.WriteUint(uint64(o.generation), 16)
+		}
+		w.WriteBit(o.ready)
+	}
+	w.WriteUint(0, 32)
+	w.WriteBit(false)
+	w.WriteBit(false)
+	s.mu.Lock()
+	b := &s.towerBubble
+	b.revision = snapshot.Revision
+	b.epoch = epoch
+	responses := []SelectedAccountResponse{b.response(req.ServiceToken, 4, joinResult), b.response(req.ServiceToken, 5, w.Bytes()), b.response(req.ServiceToken, 0, shifted), b.response(req.ServiceToken, SAReplicateMembership, snapshot.marshal()), b.response(req.ServiceToken, 1, global), b.response(req.ServiceToken, 2, world)}
+	s.mu.Unlock()
+	slog.Info("shared Tower joined existing world", "session", s.id, "host", host.id, "slot", slot)
+	if err := s.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
+		return true, err
+	}
+	// Notify existing streams that the reservation now has a live participant.
+	d := towerMembership{}
+	d.Slots[slot] = local
+	d.Counters[0] = &mask
+	d.Counters[1] = &reserved
+	if err := a.emitMembership(ctx, d); err != nil {
+		return true, err
+	}
+	body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+	if err != nil {
+		return true, err
+	}
+	body, err = a.playerScene(body, slot)
+	if err != nil {
+		return true, err
+	}
+	host.mu.Lock()
+	row := host.towerBubble.sensorResponse(host.serviceToken, body)
+	host.mu.Unlock()
+	return true, a.publishToPeer(ctx, host, []SelectedAccountResponse{row})
+}
+
+func (s *Session) updateSharedTower(ctx context.Context, a *towerInstance, req SelectedAccountRequest) (bool, error) {
+	_, data, ok := selectedAccountSchemaBody(req)
+	if !ok {
+		return false, nil
+	}
+	a.mu.Lock()
+	slot, joined := a.streams[s]
+	isWorld := s == a.world
+	a.mu.Unlock()
+	if !joined {
+		return false, nil
+	}
+	if handled, err := s.handleTowerRecovery(ctx, a, req.Kind, data); handled || err != nil {
+		return handled, err
+	}
+	switch req.Kind {
+	case SAClientAuthoritativeDataUpdate:
+		auth, ok := decodeWorldAuthority(data)
+		if !ok {
+			return true, fmt.Errorf("unsupported shared Tower authority update")
+		}
+		d := towerMembership{}
+		d.Slots[slot].Authority = &auth
+		if auth.Current != nil || auth.Requested != nil || auth.Flags != nil {
+			a.mu.Lock()
+			d.Members = append([]bubbleMember(nil), a.state.Members...)
+			d.Load = append([]byte(nil), a.state.Load...)
+			current, requested := a.state.Slots[slot].Authority.Current, a.state.Slots[slot].Authority.Requested
+			if auth.Current != nil {
+				current = auth.Current
+			}
+			if auth.Requested != nil {
+				requested = auth.Requested
+			}
+			for i := range d.Members {
+				m := &d.Members[i]
+				if m.Index < 0 {
+					continue
+				}
+				used := current != nil && current.Index == m.Index || requested != nil && requested.Index == m.Index
+				if used {
+					m.Count |= 1 << slot
+					if auth.Flags != nil {
+						m.GroupStates[slot] = *auth.Flags
+					}
+				} else {
+					m.Count &^= 1 << slot
+				}
+			}
+			a.mu.Unlock()
+		}
+		if err := a.emitMembership(ctx, d); err != nil {
+			return true, err
+		}
+		s.mu.Lock()
+		needsScene := !isWorld && !s.towerBubble.snapshotSent
+		s.towerBubble.snapshotSent = true
+		s.mu.Unlock()
+		if needsScene {
+			body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+			if err == nil {
+				body, err = a.playerScene(body, -1)
+			}
+			if err != nil {
+				return true, err
+			}
+			s.mu.Lock()
+			r := s.towerBubble.sensorResponse(req.ServiceToken, body)
+			s.mu.Unlock()
+			return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+		}
+		return true, nil
+	case SAActivityClientRequestRefresh:
+		body, err := towerBubbleSensorSnapshot(24, req.ServiceToken)
+		if err == nil {
+			body, err = a.playerScene(body, -1)
+		}
+		if err != nil {
+			return true, err
+		}
+		s.mu.Lock()
+		r := s.towerBubble.sensorResponse(req.ServiceToken, body)
+		s.mu.Unlock()
+		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+	case SAClientIdentityUpdate, SAMembershipAcknowledgement, SAKind06, SAIncident, SAHighWater:
+		return true, nil
+	case SASendClientHeartbeat:
+		s.mu.Lock()
+		heartbeat := s.selectedKindCounts[SASendClientHeartbeat]
+		s.mu.Unlock()
+		if heartbeat == 2 {
+			return true, s.pushMainActivityPrepResources(ctx)
+		}
+		return true, nil
+	case SAActivityClientKeepaliveRequest:
+		if err := s.applyTowerProbe(ctx, a); err != nil {
+			return true, err
+		}
+		status := newSelectedAccountMinimalStatusResponse(req)
+		s.mu.Lock()
+		r := s.towerBubble.sensorResponse(req.ServiceToken, status.Body)
+		s.mu.Unlock()
+		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+	case 0x13:
+		if len(data) != 4 {
+			return true, fmt.Errorf("invalid entity allocation request")
+		}
+		count := int(binary.BigEndian.Uint32(data) ^ 0x80000000)
+		if count < 1 || count > 4096 {
+			return true, fmt.Errorf("invalid entity allocation count %d", count)
+		}
+		mask, err := a.allocateEntities([3]int{count, 0, 0})
+		if err != nil {
+			return true, err
+		}
+		s.mu.Lock()
+		r := s.towerBubble.response(req.ServiceToken, 0, mask)
+		s.mu.Unlock()
+		return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{r})
+	}
+	return false, nil
+}
+
+func (a *towerInstance) allocateEntities(counts [3]int) ([]byte, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	grant := make([]byte, entityMaskBytes)
+	for pool, count := range counts {
+		if count < 0 || count > 4096 {
+			return nil, fmt.Errorf("invalid entity pool allocation")
+		}
+		for bit := pool * 4096; bit < (pool+1)*4096 && count > 0; bit++ {
+			if bitAt(a.allocated[:], bit) == 0 {
+				setBit(grant, bit, 1)
+				count--
+			}
+		}
+		if count != 0 {
+			return nil, fmt.Errorf("Tower entity pool %d exhausted", pool)
+		}
+	}
+	for i, b := range grant {
+		a.allocated[i] |= b
+	}
+	return grant, nil
+}

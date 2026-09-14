@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-09-13T22:06:14.332026+00:00",
+  "purpose": "Local-only P2P session-key diagnostics, preserving existing network patches",
+  "base_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "source_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "output": ".d1/runlogs/multiplayer-20260913/EBOOT.local-p2p-keylog.elf",
+  "output_sha256": "18ad87ff296d4f6f267a899c8bd0a42c8115cfc28672186fe67391d0493de743",
+  "patches": [
+    {
+      "name": "P2P security-ID scratch slot",
+      "va": "0xb554b8",
+      "file_offset": "0xb454b8",
+      "old_sha256": "2baaed212bebc4ebeeb19752c47ff7c4420adf7806f577722b487a08b605ee13",
+      "new_sha256": "36fc663044661e060f837f2dc08300d7293d382c9cbb52f2308d394dfb95b72e",
+      "bytes": 4
+    },
+    {
+      "name": "P2P successful derivation hook",
+      "va": "0xb55a40",
+      "file_offset": "0xb45a40",
+      "old_sha256": "0384dc0c4c27ac4f2fb4f942cb2c182675d67c61b385d0334023a774474fb507",
+      "new_sha256": "904a11343e05a8a85c88b2bc3b41737c565dc418653846c1860e0ab9d93e3973",
+      "bytes": 4
+    },
+    {
+      "name": "P2P local file logger",
+      "va": "0x10d8ec0",
+      "file_offset": "0x10c8ec0",
+      "old_sha256": "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8",
+      "new_sha256": "af58a3f4f84baad176d6eb314298745b3b4a4a969223a43b976fbe88943c9651",
+      "bytes": 768
+    }
+  ]
+}

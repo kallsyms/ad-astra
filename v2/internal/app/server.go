@@ -8,6 +8,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"fmt"
@@ -33,6 +34,9 @@ import (
 )
 
 type Config struct {
+	STUNAlternateIP                   string
+	SharedTower                       bool
+	LocalAccountBindingsFile          string
 	DBPath                            string
 	HTTPAddr                          string
 	HTTPSAddr                         string
@@ -61,6 +65,7 @@ type Config struct {
 	ActivityPrepDelay                 time.Duration
 	ActivityPrepGateFile              string
 	PatrolSensorProbeFile             string
+	TowerSensorProbeFile              string
 	ActivityPrepGateDelay             time.Duration
 	ActivityPrepGateRowDelay          time.Duration
 	ActivityPostDirectorGateFile      string
@@ -155,6 +160,27 @@ func Run(ctx context.Context, cfg Config) error {
 		return err
 	}
 	defer store.Close()
+	var accountBindings map[string]string
+	if cfg.LocalAccountBindingsFile != "" {
+		raw, err := os.ReadFile(cfg.LocalAccountBindingsFile)
+		if err != nil {
+			return err
+		}
+		if err := json.Unmarshal(raw, &accountBindings); err != nil {
+			return err
+		}
+		if len(accountBindings) == 0 {
+			return fmt.Errorf("empty local account bindings")
+		}
+		for ip, id := range accountBindings {
+			if net.ParseIP(ip) == nil || id == "" {
+				return fmt.Errorf("invalid local account binding %q", ip)
+			}
+			if _, err := store.Account(ctx, id); err != nil {
+				return fmt.Errorf("local account %q: %w", id, err)
+			}
+		}
+	}
 
 	tracePath := ""
 	if strings.TrimSpace(cfg.TraceDir) != "" {
@@ -253,7 +279,7 @@ func Run(ctx context.Context, cfg Config) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if err := (&stun.Server{Addr: addr}).ListenAndServe(ctx); err != nil {
+			if err := (&stun.Server{Addr: addr, SignonAlternateIP: net.ParseIP(cfg.STUNAlternateIP)}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("stun listener %s: %w", addr, err)
 			}
 		}()
@@ -301,12 +327,15 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
+				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
 				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
+				LocalAccountBindings:              accountBindings,
 				Registry:                          registry,
+				SharedTower:                       cfg.SharedTower,
 				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
@@ -334,12 +363,15 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
+				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
 				VenusPeerDial:                     venusPeerDial,
 				Store:                             store,
+				LocalAccountBindings:              accountBindings,
 				Registry:                          registry,
+				SharedTower:                       cfg.SharedTower,
 				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
 				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)

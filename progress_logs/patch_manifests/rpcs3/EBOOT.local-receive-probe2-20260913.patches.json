@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-09-13T23:31:36.856448+00:00",
+  "purpose": "Read-only replication decode return markers; no game-state or protocol changes",
+  "base_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.local-p2p-keylog-20260913.patches.json",
+  "source_sha256": "18ad87ff296d4f6f267a899c8bd0a42c8115cfc28672186fe67391d0493de743",
+  "output": ".d1/runlogs/multiplayer-20260913/EBOOT.local-receive-probe2.elf",
+  "output_sha256": "9848d9d05235e022c45e9ccb2de6103029e6866946028767665b773eca0be18e",
+  "patches": [
+    {
+      "name": "decode header result trampoline",
+      "va": "0x10d9080",
+      "file_offset": "0x10c9080",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d8001a7906c3ce0936c3ce4938c3ce893ac3cec930c3cf0926c3cf481780000916c3cf881780004916c3cfc81780008916c3d008178000c916c3d0481780010916c3d08607e00004b819cb0"
+    },
+    {
+      "name": "decode header result",
+      "va": "0x8f2d74",
+      "file_offset": "0x8e2d74",
+      "old": "607e0000",
+      "new": "487e630c"
+    },
+    {
+      "name": "decode body result trampoline",
+      "va": "0x10d90cc",
+      "file_offset": "0x10c90cc",
+      "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d8001a7906c3d20936c3d24938c3d2893ac3d2c930c3d30926c3d3481780000916c3d3881780004916c3d3c81780008916c3d408178000c916c3d4481780010916c3d48808100704b819cbc"
+    },
+    {
+      "name": "decode body result",
+      "va": "0x8f2dcc",
+      "file_offset": "0x8e2dcc",
+      "old": "80810070",
+      "new": "487e6300"
+    },
+    {
+      "name": "receive return counters trampoline",
+      "va": "0x10d9118",
+      "file_offset": "0x10c9118",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "3d8001a7934c3d5493cc3d5057cb173a398c3c607d6b6214818b0000398c0001918b000063c300004b81a0c8"
+    },
+    {
+      "name": "receive return counters",
+      "va": "0x8f3204",
+      "file_offset": "0x8e3204",
+      "old": "63c30000",
+      "new": "487e5f14"
+    }
+  ]
+}

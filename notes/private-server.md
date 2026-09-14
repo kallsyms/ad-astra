@@ -23,6 +23,9 @@ This note is the current server reference. Old Stage20 synthetic-bootstrap
 iteration notes were removed from the live reference set; use the capture and
 replay notes for current protocol direction.
 
+For the opt-in shared Tower, peer admission, replication masks and world-host
+migration, see `notes/shared-tower.md`.
+
 For current local RPCS3 rendering corruption work, see
 `notes/rpcs3-graphics.md`.
 

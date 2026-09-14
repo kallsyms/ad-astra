@@ -132,7 +132,27 @@ def main():
             time.sleep(3)
             stick(1, 0.45, 1)
             time.sleep(0.5)
-            press("cross", 1.2)
+            # The Launch outline becomes bright only while the controller
+            # cursor is over it. Correct the timed diagonal on the dedicated
+            # 1280x720 display before pressing Cross.
+            for attempt in range(9):
+                remote.shot(out / "launch.png")
+                probe = remote.command([
+                    "python3", "-c",
+                    "from PIL import Image; "
+                    "im=Image.open('/run/shots/driver.png').convert('RGB'); "
+                    "print(max(sum(min(im.getpixel((x,y)))>150 "
+                    "for x in range(905,1145)) for y in range(505,565)))",
+                ], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                if int(probe.stdout) > 180:
+                    # The outline lights while the cursor still overlaps the
+                    # upper edge; move its center inside the clickable area.
+                    stick(0, 1, 0.2)
+                    press("cross", 0.5)
+                    break
+                stick(1, 0.45, 0.12)
+            else:
+                raise RuntimeError("controller cursor did not highlight Tower Launch")
             time.sleep(15)
             press("cross", 1.2)
             deadline = time.monotonic() + 180

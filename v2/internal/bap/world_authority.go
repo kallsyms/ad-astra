@@ -19,7 +19,8 @@ type worldPeer struct {
 
 type worldReference struct {
 	bubbleReference
-	Peer *worldPeer
+	Peer  *worldPeer
+	Extra *byte
 }
 
 type worldAuthority struct {
@@ -28,6 +29,9 @@ type worldAuthority struct {
 	Current, Requested *worldReference
 	Flags, OtherFlags  *byte
 	State              *int8
+	WorldPresent       bool
+	ExtraState         []byte
+	GoalState          []byte
 }
 
 func readWorldReference(r *bubbleReader) *worldReference {
@@ -38,7 +42,10 @@ func readWorldReference(r *bubbleReader) *worldReference {
 		Ordinal: int32(r.u(10)) - 1, Hash: uint32(r.u(32)),
 		Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Mode: int8(r.u(2)) - 1,
 	}}
-	r.absent()
+	if r.bit() {
+		x := byte(r.u(8))
+		v.Extra = &x
+	}
 	if r.bit() {
 		p := &worldPeer{Flags: byte(r.u(8)), Role: int8(r.u(2)) - 1}
 		n := int(r.u(8))
@@ -62,6 +69,12 @@ func decodeWorldAuthority(data []byte) (worldAuthority, bool) {
 	if !r.bit() {
 		return d, false
 	}
+	d = readWorldDelta(r)
+	return d, r.padding()
+}
+
+func readWorldDelta(r *bubbleReader) worldAuthority {
+	d := worldAuthority{Identity: make(map[int]uint64), IdentityArrays: make(map[int][]byte)}
 	if r.bit() {
 		for i := 0; i < 9; i++ {
 			if r.bit() {
@@ -87,6 +100,7 @@ func decodeWorldAuthority(data []byte) (worldAuthority, bool) {
 		}
 	}
 	if r.bit() {
+		d.WorldPresent = true
 		d.Current, d.Requested = readWorldReference(r), readWorldReference(r)
 		if r.bit() {
 			v := byte(r.u(8))
@@ -101,9 +115,13 @@ func decodeWorldAuthority(data []byte) (worldAuthority, bool) {
 			d.State = &v
 		}
 	}
-	r.absent()
-	r.absent()
-	return d, r.padding()
+	if r.bit() {
+		d.ExtraState = readOpaqueBits(r, 43)
+	}
+	if r.bit() {
+		d.GoalState = readOpaqueBits(r, 85)
+	}
+	return d
 }
 
 func writeWorldReference(w *SchemaBitWriter, v *worldReference) {
@@ -116,7 +134,10 @@ func writeWorldReference(w *SchemaBitWriter, v *worldReference) {
 	w.WriteUint(uint64(uint32(v.Index)^0x80000000), 32)
 	w.WriteUint(uint64(v.Kind+1), 2)
 	w.WriteUint(uint64(v.Mode+1), 2)
-	w.WriteBit(false)
+	w.WriteBit(v.Extra != nil)
+	if v.Extra != nil {
+		w.WriteUint(uint64(*v.Extra), 8)
+	}
 	w.WriteBit(v.Peer != nil)
 	if p := v.Peer; p != nil {
 		w.WriteUint(uint64(p.Flags), 8)
@@ -154,20 +175,30 @@ func writeWorldDelta(w *SchemaBitWriter, d worldAuthority) {
 			}
 		}
 	}
-	w.WriteBit(true)
-	writeWorldReference(w, d.Current)
-	writeWorldReference(w, d.Requested)
-	for _, v := range []*byte{d.Flags, d.OtherFlags} {
-		w.WriteBit(v != nil)
-		if v != nil {
-			w.WriteUint(uint64(*v), 8)
+	hasWorld := d.WorldPresent || d.Current != nil || d.Requested != nil || d.Flags != nil || d.OtherFlags != nil || d.State != nil
+	w.WriteBit(hasWorld)
+	if hasWorld {
+		writeWorldReference(w, d.Current)
+		writeWorldReference(w, d.Requested)
+		for _, v := range []*byte{d.Flags, d.OtherFlags} {
+			w.WriteBit(v != nil)
+			if v != nil {
+				w.WriteUint(uint64(*v), 8)
+			}
+		}
+		w.WriteBit(d.State != nil)
+		if d.State != nil {
+			w.WriteUint(uint64(*d.State+1), 3)
 		}
 	}
-	w.WriteBit(d.State != nil)
-	if d.State != nil {
-		w.WriteUint(uint64(*d.State+1), 3)
+	w.WriteBit(d.ExtraState != nil)
+	if d.ExtraState != nil {
+		writeOpaqueBits(w, d.ExtraState, 43)
 	}
-	w.WriteUint(0, 2)
+	w.WriteBit(d.GoalState != nil)
+	if d.GoalState != nil {
+		writeOpaqueBits(w, d.GoalState, 85)
+	}
 }
 
 func (b *towerBubbleState) worldMembership(d worldAuthority) []byte {

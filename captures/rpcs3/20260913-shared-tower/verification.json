@@ -1,0 +1,79 @@
+{
+  "date": "2026-09-13",
+  "activity": "Tower Plaza",
+  "runtime_host": "a3950x",
+  "gpu": "NVIDIA RTX 2060 SUPER",
+  "emulator": "RPCS3 custom 8c36f4a6 Linux build",
+  "rpcn_revision": "dc851bf5c7d4007001023c210d595bbd5eace262",
+  "server_sha256": "c77f3d74eba37ab9ec5b5450d8da7f9b5833a84b7580a5b77657394ac1706d63",
+  "elf_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "diagnostic_elf": false,
+  "memory_writes": false,
+  "participants": [
+    {
+      "rpcn": "RPCS3_7KCJ0UIUcU",
+      "container": "d1-tower-pair-1-20260913",
+      "role": "world host",
+      "main": "main-1",
+      "activity": "activity-3",
+      "sees": "D1TowerGuest"
+    },
+    {
+      "rpcn": "D1TowerGuest",
+      "container": "d1-tower-pair-2-20260913",
+      "role": "guest",
+      "main": "main-2",
+      "activity": "activity-4",
+      "sees": "RPCS3_7KCJ0UIUcU"
+    }
+  ],
+  "verified": [
+    "mutual named avatar visibility",
+    "controller movement in both directions",
+    "wave and dance animations",
+    "host loss closes three parallel streams",
+    "guest Weasel reset, dismissed to title without restarting guest emulator",
+    "former guest becomes new world host and accepts original player, with mutual visibility"
+  ],
+  "host_disconnect_utc": "2026-09-14T00:16:12.521Z",
+  "video_source_duration_seconds": 145.1,
+  "screenshots": {
+    "guest-sees-host.png": "6a4d3b3c1a158c9987e9183cf76f7794403c87e566b025f4c34ca49a4fcaf704",
+    "host-sees-guest.png": "b545e9dda297731f301c8e916848092cc621545dbc042c2dfec20d8f67ddcec7",
+    "host-disconnect-reset.png": "3954020ab6bfd0d095dcbdb1ebbb89128ae6a915ae221380a2844e776f658d27",
+    "new-host-sees-guest.png": "826b4ef729832fc8c6f40d5e68359e25fe2b391ee9e4fdc42dbf5c3177fdbe7d",
+    "new-guest-sees-host.png": "7d1dba551f435554add65ee2e00a9ea1b01b63e14e7802f32582ed38246fd37b"
+  },
+  "new_generation": {
+    "host_rpcn": "D1TowerGuest",
+    "host_main": "main-5",
+    "host_activity": "activity-7",
+    "guest_rpcn": "RPCS3_7KCJ0UIUcU",
+    "guest_main": "main-6",
+    "guest_activity": "activity-8",
+    "created_utc": "2026-09-14T00:19:12.675Z",
+    "guest_joined_utc": "2026-09-14T00:20:46.205Z",
+    "same_server_process": true,
+    "new_host_emulator_restarted": false,
+    "both_in_world": true,
+    "mutual_visibility_verified": true
+  },
+  "demo": {
+    "local_path": ".d1/runlogs/multiplayer-20260913/shared-tower-demo.mp4",
+    "duration_seconds": 137.166667,
+    "size_bytes": 27258584,
+    "resolution": [
+      2560,
+      768
+    ],
+    "layout": "world host left, joining player right",
+    "audio": false,
+    "full_decode_verified": true
+  },
+  "additional_guest_departure_test": {
+    "guest_stopped_utc": "2026-09-14T00:22:49.579Z",
+    "host_disconnected_utc": "2026-09-14T00:23:12.238Z",
+    "host_remained_in_world": false,
+    "status": "Unresolved guest-only teardown issue; distinct from the verified host-loss reset/new-host test."
+  }
+}

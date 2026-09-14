@@ -16,13 +16,14 @@ not mean the retail game process can create a file there.
 The corrected build logs to **`/dev_hdd1/d1-p2p-keys.bin`**. Destiny mounts
 `/dev_hdd1` as its writable syscache during boot; on the same failed run it
 created `/dev_hdd1/iaa.txt` at the current boot time. This proves the intended
-process has write access there. The corrected SELF is installed and
-download-verified, but requires a Destiny relaunch and another peer negotiation
-for hardware validation. Its SELF SHA256 is
+process has write access there. The corrected SELF was installed and download-verified. The September 11
+`20260911-214510` capture subsequently produced a usable key log. Its SELF SHA256 is
 `2c3630daccb3719538f118b64f31511a6967eb4060d6a294d4d17ed78e80832a`.
 Provenance is the `p2p-keylog-hdd1-20260911` manifest pair under
-`progress_logs/patch_manifests/ps3-capture-update-ca/`. No successful offline
-P2P decryption is claimed yet.
+`progress_logs/patch_manifests/ps3-capture-update-ca/`. On September 13, the native bdDTLS decoder authenticated all 13,659 data
+packets in that capture across four directional streams. The accompanying BAP
+trace includes a Tower world-host migration; see `notes/shared-tower.md` and
+`captures/ps3/analysis/20260913-continuity/README.md`.
 
 ## Build and retrieve
 

@@ -168,7 +168,7 @@ func (s *Session) rosterDatabaseState(ctx context.Context) (db.Account, []db.Cha
 	if err != nil {
 		return db.Account{}, nil, err
 	}
-	// Match the current single-account server selection, including accounts
+	// Match the connection's account view, including accounts
 	// with no selected character. Reading a roster must not seed a character.
 	account := db.Account{ID: "local-account", ParentKeyHex: fmt.Sprintf("%016x", defaultAccountParentKey)}
 	if len(accounts) > 0 {

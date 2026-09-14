@@ -1,6 +1,8 @@
 package stun
 
 import (
+	"bytes"
+	"encoding/binary"
 	"encoding/hex"
 	"net"
 	"slices"
@@ -72,7 +74,7 @@ func TestDemonwareIPDiscoveryResponseUsesMappedSockAddr(t *testing.T) {
 }
 
 func TestDemonwareSignonNATProbeResponse(t *testing.T) {
-	got, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x01})
+	got, ok := demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x01}, &net.UDPAddr{IP: net.IPv4(107, 130, 99, 10), Port: 2401})
 	if !ok {
 		t.Fatal("expected signon NAT probe response")
 	}
@@ -86,7 +88,7 @@ func TestDemonwareSignonNATProbeResponse(t *testing.T) {
 		t.Fatalf("response = %x, want %x", got, want)
 	}
 
-	got, ok = demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02})
+	got, ok = demonwareSignonNATProbeResponse([]byte{0x00, 0x01, 0x00, 0x02}, &net.UDPAddr{IP: net.IPv4(107, 130, 99, 10), Port: 2401})
 	if !ok {
 		t.Fatal("expected alternate-source probe response")
 	}
@@ -604,4 +606,30 @@ func mustDecodeHex(t *testing.T, s string) []byte {
 		t.Fatalf("decode hex: %v", err)
 	}
 	return out
+}
+
+func TestSignonNATProbeUsesEachLivePeer(t *testing.T) {
+	// Hardware July 28: 107.130.99.10:3074 encoded with this mask.
+	hardware := mustDecodeHex(t, "000100011d4195b6fabe76c3f6bcf6bc")
+	got, ok := demonwareSignonNATProbeResponse([]byte{0, 1, 0, 1}, &net.UDPAddr{IP: net.IPv4(107, 130, 99, 10), Port: 3074})
+	if !ok || !bytes.Equal(got, hardware) {
+		t.Fatalf("hardware encoding %x", got)
+	}
+	for _, remote := range []*net.UDPAddr{{IP: net.IPv4(172, 30, 13, 11), Port: 3074}, {IP: net.IPv4(172, 30, 13, 12), Port: 3074}, {IP: net.IPv4(192, 168, 1, 4), Port: 49215}} {
+		got, ok := demonwareSignonNATProbeResponse([]byte{0, 1, 0, 2}, remote)
+		if !ok {
+			t.Fatal("live peer rejected")
+		}
+		mask := binary.BigEndian.Uint32(got[10:14])
+		ip := binary.BigEndian.Uint32(got[4:8]) ^ mask
+		port := binary.BigEndian.Uint16(got[8:10]) ^ uint16(mask)
+		if ip != binary.BigEndian.Uint32(remote.IP.To4()) || int(port) != remote.Port {
+			t.Fatalf("wrong mapped endpoint %v", remote)
+		}
+	}
+	for _, remote := range []*net.UDPAddr{nil, {IP: net.ParseIP("::1"), Port: 3074}, {IP: net.IPv4(1, 2, 3, 4), Port: 0}} {
+		if _, ok := demonwareSignonNATProbeResponse([]byte{0, 1, 0, 1}, remote); ok {
+			t.Fatal("invalid peer accepted")
+		}
+	}
 }

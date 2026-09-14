@@ -76,11 +76,13 @@ const (
 )
 
 type Server struct {
-	Addr             string
-	Role             string
-	ActivityEndpoint string
-	WorldEndpoint    string
-	ServiceLocator   string
+	SharedTower          bool
+	TowerSensorProbeFile string
+	Addr                 string
+	Role                 string
+	ActivityEndpoint     string
+	WorldEndpoint        string
+	ServiceLocator       string
 	// VenusActivityPrepResourcesReady is enabled only with the reconstructed
 	// Venus peer-reservation sequence. The resource bodies are rewritten with
 	// the live activity identity and must follow the accepted c63-c71 spine.
@@ -146,14 +148,16 @@ type Server struct {
 	// Director has accepted the live client's peer-setup record and reaches
 	// the first Venus reservation poll. Retail's successful Venus path is
 	// inbound: another peer probes and opens bdDTLS toward this record.
-	VenusPeerDial func(record []byte, peerName string)
-	Store         *db.Store
-	Registry      *Registry
-	Tracer        *FrameTracer
-	MaxFrameBody  int
+	VenusPeerDial        func(record []byte, peerName string)
+	Store                *db.Store
+	LocalAccountBindings map[string]string // explicit local harness IP -> DB account; not authentication
+	Registry             *Registry
+	Tracer               *FrameTracer
+	MaxFrameBody         int
 }
 
 type outboundMessage struct {
+	publicPeerResource bool // already projected for another account; never rewrite as self
 	// Set only after a validated, committed bounty claim; applied after replay projection.
 	bountyClaimKey uint64
 	frameKind      byte
@@ -555,18 +559,25 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
-	id           string
-	role         string
-	remote       string
-	local        string
-	server       *Server
-	conn         net.Conn
-	outbound     chan outboundBatch
-	outboundMu   sync.RWMutex
-	projectionMu sync.Mutex
-	questSyncMu  sync.Mutex
-	connIndex    int
-	closed       atomic.Bool
+	sharedTower         *towerInstance
+	sharedTowerMain     *Session // immutable binding, protected by Registry.towerMu
+	sharedTowerSelected bool
+	sharedTowerPeer     []byte
+	sharedTowerName     string
+	localOnlineName     string                    // protected by mu; first self lookup in local-account harness
+	publicResources     map[uint32]ResourceParent // public pages 0/2 only, protected by mu
+	id                  string
+	role                string
+	remote              string
+	local               string
+	server              *Server
+	conn                net.Conn
+	outbound            chan outboundBatch
+	outboundMu          sync.RWMutex
+	projectionMu        sync.Mutex
+	questSyncMu         sync.Mutex
+	connIndex           int
+	closed              atomic.Bool
 
 	mu                              sync.Mutex
 	bubbleMu                        sync.Mutex
@@ -667,6 +678,8 @@ type SessionInfo struct {
 }
 
 type Registry struct {
+	towerMu                      sync.Mutex
+	tower                        *towerInstance
 	mu                           sync.RWMutex
 	nextID                       uint64
 	sessions                     map[string]*Session
@@ -1000,6 +1013,22 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 }
 
 func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
+	if len(s.LocalAccountBindings) != 0 {
+		accountID, ok := s.LocalAccountBindings[connectionHost(conn.RemoteAddr().String())]
+		if !ok || s.Store == nil {
+			_ = conn.Close()
+			return
+		}
+		store, err := s.Store.WithAccount(ctx, accountID)
+		if err != nil {
+			slog.Warn("local account binding unavailable", "account", accountID, "err", err)
+			_ = conn.Close()
+			return
+		}
+		bound := *s
+		bound.Store = store
+		s = &bound
+	}
 	registry := s.Registry
 	if registry == nil {
 		registry = NewRegistry()
@@ -1062,6 +1091,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		session.closeTowerGeneration()
 		registry.unregister(session.id)
 		session.outboundMu.Lock()
 		close(session.outbound)
@@ -1267,13 +1297,23 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 		if msg.frameKind == FrameKindEncrypted {
 			s.reserveAppContextAfter(msg.context)
 		}
-		if msg.msgID == MsgResourceList {
+		if msg.msgID == MsgGeneratedResponse && len(msg.payload) >= 4 && binary.BigEndian.Uint16(msg.payload[2:4]) == 0x01f7 && s.server != nil && len(s.server.LocalAccountBindings) != 0 {
+			account, _, err := s.server.Store.SelectedAccount(ctx)
+			if err != nil {
+				return err
+			}
+			key, err := parseHexUint64(account.ParentKeyHex)
+			if err != nil {
+				return err
+			}
+			var before, after [8]byte
+			binary.BigEndian.PutUint64(before[:], defaultAccountParentKey)
+			binary.BigEndian.PutUint64(after[:], key)
+			msg.payload = append([]byte(nil), msg.payload...)
+			replaceAllEqualLengthBits(msg.payload, before[:], after[:])
+		}
+		if msg.msgID == MsgResourceList && !msg.publicPeerResource {
 			if s.server != nil && s.server.Store != nil {
-				projected, err := s.projectAccountRosterMembership(ctx, msg.payload)
-				if err != nil {
-					return fmt.Errorf("project account roster: %w", err)
-				}
-				msg.payload = projected
 				if s.role == "main" {
 					characterID, err := s.selectedCharacterID(ctx)
 					if err != nil {
@@ -1315,7 +1355,19 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 					return err
 				}
 			}
+			if s.server != nil && s.server.Store != nil {
+				var err error
+				msg.payload, err = s.projectAccountRosterMembership(ctx, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project account roster: %w", err)
+				}
+				msg.payload, err = s.projectLocalAccountResourceKeys(ctx, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project account identity: %w", err)
+				}
+			}
 			s.observeOutboundResourcePayload(ctx, msg.payload)
+			s.observePublicResources(msg.payload)
 		}
 		msg.payload = append([]byte(nil), msg.payload...)
 		copied[i] = msg
@@ -1422,6 +1474,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	)
 	switch plain.ID {
 	case MsgServiceSelectRequest:
+		s.bindTowerStream()
 		patrol, err := s.bindPatrolProfile()
 		if err != nil {
 			return err
@@ -1437,6 +1490,9 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		status := NewServiceSelectStatus(s.currentServiceToken(), locator)
 		return s.sendEncrypted(ctx, MsgServiceSelectStatus, plain.Context, status.Marshal())
 	case MsgIdentityLookupReq:
+		if handled, err := s.handleLocalIdentityLookup(ctx, plain); handled || err != nil {
+			return err
+		}
 		if !IsKnownIdentityLookupRequestLen(len(plain.Payload)) {
 			return fmt.Errorf("unsupported identity lookup payload length %d", len(plain.Payload))
 		}
@@ -1607,10 +1663,25 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 	if err := s.sendEncryptedStatus(ctx, 0x0d, plain.Context, StatusOK); err != nil {
 		return err
 	}
+	if handled, err := s.sendPublicPeerResources(ctx, plain); handled || err != nil {
+		return err
+	}
 	if err := s.noteGeneratedAckGate(ctx); err != nil {
 		return err
 	}
-	if s.role != "main" || !bytes.Equal(plain.Payload, bootstrapResourceGatePayload) || !s.consumeBootstrapResourcePush() {
+	gate := append([]byte(nil), bootstrapResourceGatePayload...)
+	if s.server != nil && len(s.server.LocalAccountBindings) != 0 {
+		account, _, err := s.server.Store.SelectedAccount(ctx)
+		if err != nil {
+			return err
+		}
+		key, err := parseHexUint64(account.ParentKeyHex)
+		if err != nil {
+			return err
+		}
+		binary.BigEndian.PutUint64(gate[1:], key)
+	}
+	if s.role != "main" || !bytes.Equal(plain.Payload, gate) || !s.consumeBootstrapResourcePush() {
 		return nil
 	}
 	fixtureName := BootstrapResourceFixtureName
@@ -2802,6 +2873,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, hex.EncodeToString(req.ServiceToken[:]), "selected-account", "")
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
+	if handled, err := s.handleSharedTower(ctx, req, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 	if s.guardianIntro(ctx) {
 		return s.handleGuardianSelectedAccount(ctx, plain, req, ordinal)
 	}
@@ -3014,6 +3088,15 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) er
 		}
 	}
 	if selectedAccountShouldSuppressResponseForResolvedFixture(req, ordinal, fixtureName) {
+		if req.Kind == SAActivityClientKeepaliveRequest && s.role == "activity" && s.towerRoom() != nil {
+			s.mu.Lock()
+			if s.towerBubble.tower {
+				resp := s.towerBubble.sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)
+				s.mu.Unlock()
+				return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{resp})
+			}
+			s.mu.Unlock()
+		}
 		if s.shouldAnswerSelectedAccountLatePoll(req, ordinal) {
 			resp := newSelectedAccountMinimalStatusResponse(req)
 			s.traceSelectedAccountResolution(req, ordinal, plain.Context, "late_poll_minimal_status", fixtureNames, []SelectedAccountResponse{resp})
@@ -3165,9 +3248,11 @@ func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountRes
 	responses = s.projectSelectedAccountActivityAuthority(responses)
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
+		response = s.projectSoloTowerIdentity(response)
 		s.mu.Lock()
 		s.restorationWire().observe(response)
 		s.mu.Unlock()
+		s.observeSharedTower(response)
 		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
 	}
 	return batch
@@ -4524,6 +4609,9 @@ func (s *Session) pushMainActivityPrepResources(ctx context.Context) error {
 		return nil
 	}
 	for _, session := range s.server.Registry.sessionsForRole("main") {
+		if s.server.SharedTower && s.towerMain() != session {
+			continue
+		}
 		if err := session.sendActivityPrepResources(ctx); err != nil {
 			return err
 		}
@@ -5292,11 +5380,16 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		return err
 	}
 	var payload []byte
+	sharedPayload := s.towerDirector(req)
 	peerPrepCompletionCandidate := false
 	peerDialCandidate := false
 	latePreludeDeadlineCandidate := false
 	switch req.Subtype {
 	case DirectorActivitySubtypePeerReservation:
+		if len(sharedPayload) != 0 {
+			payload = sharedPayload
+			break
+		}
 		if s.canReturnVenusPeerReservation() {
 			if peerPayload, ok := s.venusPeerReservationStatus(req); ok {
 				payload = peerPayload

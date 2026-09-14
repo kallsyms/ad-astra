@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/cxmcc/tiger"
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -109,6 +110,7 @@ func mustDecodeStaticHex(s string) []byte {
 }
 
 type Server struct {
+	SignonAlternateIP     net.IP
 	Addr                  string
 	Role                  string
 	VenusPeerProbeProfile bool
@@ -410,11 +412,15 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 		)
 		return nil
 	}
-	if response, ok := demonwareSignonNATProbeResponse(packet); ok {
+	if response, ok := demonwareSignonNATProbeResponse(packet, remote); ok {
 		source := conn
 		closeSource := false
 		if packet[3] == 0x02 {
 			alternate, ok := alternateSignonNATSourceAddr(localUDPAddr(conn))
+			if ip := s.SignonAlternateIP.To4(); ip != nil {
+				alternate = &net.UDPAddr{IP: ip, Port: localUDPAddr(conn).Port}
+				ok = true
+			}
 			if !ok {
 				return fmt.Errorf("derive alternate signon NAT probe source from %s", conn.LocalAddr())
 			}
@@ -598,27 +604,27 @@ func looksLikeDemonwareNATTraversalKeepAlive(packet []byte) bool {
 		packet[2] == 0x00
 }
 
-func demonwareSignonNATProbeResponse(packet []byte) ([]byte, bool) {
-	if len(packet) != 4 || packet[0] != 0x00 || packet[1] != 0x01 || packet[2] != 0x00 {
+// The retail SignOn probe obfuscates IPv4 with the response's 32-bit
+// mask, and its port with the low 16 bits. July 28 hardware response
+// 000100011d4195b6fabe76c3f6bcf6bc decodes to 107.130.99.10:3074.
+// Returning the captured tuple aliases every live client's public endpoint.
+func demonwareSignonNATProbeResponse(packet []byte, remote *net.UDPAddr) ([]byte, bool) {
+	if len(packet) != 4 || packet[0] != 0 || packet[1] != 1 || packet[2] != 0 || remote == nil || remote.IP.To4() == nil || remote.Port <= 0 || remote.Port > 65535 {
 		return nil, false
 	}
-
 	switch packet[3] {
-	case 0x01, 0x02:
-		return append(append([]byte(nil), packet...), []byte{
-			0x1d, 0x41, 0x95, 0xb6,
-			0xff, 0xdd, 0x76, 0xc3,
-			0xf6, 0xbc, 0xf6, 0xbc,
-		}...), true
-	case 0x04:
-		return append(append([]byte(nil), packet...), []byte{
-			0x1d, 0x41, 0x95, 0xb6,
-			0x57, 0xfa, 0x76, 0xc3,
-			0xf6, 0xbc, 0xf6, 0xbc,
-		}...), true
+	case 1, 2, 4:
 	default:
 		return nil, false
 	}
+	const mask uint32 = 0x76c3f6bc
+	out := make([]byte, 16)
+	copy(out, packet)
+	binary.BigEndian.PutUint32(out[4:8], binary.BigEndian.Uint32(remote.IP.To4())^mask)
+	binary.BigEndian.PutUint16(out[8:10], uint16(remote.Port)^uint16(mask&0xffff))
+	binary.BigEndian.PutUint32(out[10:14], mask)
+	binary.BigEndian.PutUint16(out[14:16], uint16(mask&0xffff))
+	return out, true
 }
 
 func demonwareNATTraversalResponse(packet []byte) ([]byte, bool) {
@@ -2173,7 +2179,7 @@ func setReusePort(network, address string, c syscall.RawConn) error {
 			controlErr = err
 			return
 		}
-		if err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1); err != nil {
+		if err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, unix.SO_REUSEPORT, 1); err != nil {
 			controlErr = err
 			return
 		}

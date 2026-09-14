@@ -16,7 +16,8 @@ import (
 )
 
 type Store struct {
-	db *sql.DB
+	db        *sql.DB
+	accountID string // connection-local view; shares the underlying DB
 }
 
 type Account struct {
@@ -495,7 +496,8 @@ func (s *Store) ListAccounts(ctx context.Context) ([]Account, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT id, display_name, parent_key_hex, coalesce(selected_character_id, ''), service_token_hex, created_at, updated_at
 FROM accounts
-ORDER BY id`)
+WHERE (? = '' OR id = ?)
+ORDER BY id`, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -528,7 +530,8 @@ func (s *Store) ListCharacters(ctx context.Context) ([]Character, error) {
 SELECT id, account_id, runtime_key_hex, class, race, gender, level, light, power,
        appearance_json, progression_json, created_at, updated_at
 FROM characters
-ORDER BY account_id, id`)
+WHERE (? = '' OR account_id = ?)
+ORDER BY account_id, id`, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -553,7 +556,8 @@ func (s *Store) ListItems(ctx context.Context) ([]Item, error) {
 SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public_hash,
        raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at
 FROM items
-ORDER BY owner_account_id, character_id, bucket, id`)
+WHERE (? = '' OR owner_account_id = ?)
+ORDER BY owner_account_id, character_id, bucket, id`, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -578,8 +582,9 @@ func (s *Store) SelectedAccount(ctx context.Context) (Account, Character, error)
 	err := s.db.QueryRowContext(ctx, `
 SELECT id, display_name, parent_key_hex, selected_character_id, service_token_hex, created_at, updated_at
 FROM accounts
+WHERE (? = '' OR id = ?)
 ORDER BY id
-LIMIT 1`).Scan(&account.ID, &account.DisplayName, &account.ParentKeyHex, &account.SelectedCharacterID, &account.ServiceTokenHex, &account.CreatedAt, &account.UpdatedAt)
+LIMIT 1`, s.accountID, s.accountID).Scan(&account.ID, &account.DisplayName, &account.ParentKeyHex, &account.SelectedCharacterID, &account.ServiceTokenHex, &account.CreatedAt, &account.UpdatedAt)
 	if err != nil {
 		return Account{}, Character{}, err
 	}
@@ -597,7 +602,7 @@ func (s *Store) Character(ctx context.Context, id string) (Character, error) {
 SELECT id, account_id, runtime_key_hex, class, race, gender, level, light, power,
        appearance_json, progression_json, created_at, updated_at
 FROM characters
-WHERE id = ?`, id).Scan(
+WHERE id = ? AND (? = '' OR account_id = ?)`, id, s.accountID, s.accountID).Scan(
 		&character.ID, &character.AccountID, &character.RuntimeKeyHex, &character.Class,
 		&character.Race, &character.Gender, &character.Level, &character.Light, &character.Power,
 		&character.AppearanceJSON, &character.ProgressionJSON, &character.CreatedAt, &character.UpdatedAt,
@@ -696,6 +701,12 @@ func (s *Store) CreateCharacter(ctx context.Context, input CreateCharacterInput)
 	defer tx.Rollback()
 
 	accountID := input.AccountID
+	if s.accountID != "" {
+		if accountID != "" && accountID != s.accountID {
+			return CreatedCharacter{}, errors.New("character account differs from connection account")
+		}
+		accountID = s.accountID
+	}
 	if accountID == "" {
 		if err := tx.QueryRowContext(ctx, `SELECT id FROM accounts ORDER BY id LIMIT 1`).Scan(&accountID); err != nil {
 			if !errors.Is(err, sql.ErrNoRows) {

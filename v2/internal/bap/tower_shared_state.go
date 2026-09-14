@@ -170,12 +170,13 @@ func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	}
 }
 
-// A peer request contains a 32-bit request/version word, a five-bit array
+// A peer request contains the 32-bit membership generation, a five-bit array
 // count, and that many 40-byte identities (80800c2d). July 28 frame 1256
 // reserves the identity subsequently echoed in frame 1283, slot 1.
+// Native 273ff8 -> 13db80 copies membership+4 (Groups), not its revision.
 func decodeTowerReservations(data []byte) (uint32, [][]byte, bool) {
 	r := newBubbleReader(data)
-	seq := uint32(r.u(32))
+	generation := uint32(r.u(32))
 	n := int(r.u(5))
 	if n < 1 || n > 20 {
 		return 0, nil, false
@@ -184,7 +185,7 @@ func decodeTowerReservations(data []byte) (uint32, [][]byte, bool) {
 	for i := range ids {
 		ids[i] = readOpaqueBits(r, 320)
 	}
-	return seq, ids, r.padding()
+	return generation, ids, r.padding()
 }
 func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequest, ordinal int, requestContext uint32) (bool, error) {
 	s.bindTowerStream()

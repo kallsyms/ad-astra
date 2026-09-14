@@ -1,8 +1,10 @@
 # Strike matchmaking
 
 **Verified default:** native search, 60-second timeout and solo Devils' Lair
-insertion. **Experimental:** cross-account offers form a native 2/3 search group,
-but joint mission admission stalls at the host's C0c reservation. Peer offers
+insertion. **Experimental:** cross-account offers form a native 2/3 search group.
+The last live trial stalled at the host's C0c reservation; the subsequent
+static RE pass implements that response and identity/revision handling, but
+has not verified guest insertion. Peer offers
 therefore require `-experimental-strike-peers`; ordinary launches offer self.
 
 ## Wire evidence
@@ -43,14 +45,16 @@ indefinitely. Reservations do not fabricate joined membership or UI counts.
 Cross-account publication is gated separately from the queue. The two-emulator
 trial verified direct UDP traffic and native 2/3 UI on both clients. The host
 then sends `SARequestPeerReservation` (C0c, 45-byte body) during private activity
-bootstrap. The current strike adapter cannot turn that into shared membership,
-so enabling peer offers is an admission experiment, not supported joint play.
+bootstrap. The static RE follow-up implements a generation-checked reserved-slot
+membership delta, retains the following 171-byte C15 identity update, and maps
+extra live membership revisions back to the appropriate bootstrap ack phases.
+See `notes/strike-admission.md` for native addresses, tests and remaining scope.
+Enabling peer offers remains an admission experiment, not supported joint play.
 The default self response prevents unrelated players' simultaneous launches
 from entering that stalled path.
 
-Next work: reuse the existing reservation/membership codecs, retain reserved
-slots across strike bootstrap deltas, correlate guest C03 with that shared
-instance, and supply shared entity allocation and sensor ownership for both
+Next work: correlate guest C03 with the host's reserved shared instance and
+supply shared entity allocation and sensor ownership for both
 private strike and public Rocketyard streams. The Tower's admission adapter is
 useful reference code but its Tower scene/player snapshots cannot simply be
 substituted into a strike.

@@ -269,6 +269,9 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		s.noteSelectedAccountClientPeerRecord(plain.Payload)
 	}
+	if handled, err := s.handleStrikeAdmission(ctx, req, ordinal, plain.Context); handled || err != nil {
+		return err
+	}
 	if handled, err := s.handleLunarTransition(ctx, req); handled || err != nil {
 		return err
 	}
@@ -281,7 +284,15 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	if handled, err := s.handleMothyardsHandoff(ctx, req, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
-	name := restorationFixtureForRequest(req, ordinal)
+	phaseReq := req
+	if admission := s.strikeAdmission(); admission != nil && req.Kind == SAMembershipAcknowledgement {
+		payload := req.Marshal()
+		if len(payload) == 25 {
+			binary.BigEndian.PutUint32(payload[21:], admission.bootstrapAck(binary.BigEndian.Uint32(payload[21:])))
+			phaseReq, _ = ParseSelectedAccountRequest(payload)
+		}
+	}
+	name := restorationFixtureForRequest(phaseReq, ordinal)
 	if s.restorationSocket == 2 {
 		name = ""
 		switch req.Kind {
@@ -312,7 +323,7 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 				name = "restoration-secondary-sense-ready"
 			}
 		case SAMembershipAcknowledgement:
-			if bytes.Equal(plain.Payload[21:], []byte{0, 0, 0, 3}) {
+			if bytes.Equal(phaseReq.Marshal()[21:], []byte{0, 0, 0, 3}) {
 				name = "restoration-secondary-member-3"
 			}
 		}
@@ -330,7 +341,7 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 			name = "dark-within-secondary-admission-peer"
 		}
 	}
-	name = s.strikePhase(req, name)
+	name = s.strikePhase(phaseReq, name)
 	if name == "" {
 		// Active simulation replaces the client's idle keepalive requests with
 		// C06 sense deltas. A silent server then times out even though the
@@ -566,6 +577,11 @@ func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountRespo
 						responses[i] = projectStrikeIdentity(responses[i], data)
 					}
 				}
+			}
+		}
+		if admission := s.strikeAdmission(); admission != nil {
+			for i := range responses {
+				responses[i] = admission.bootstrap(responses[i])
 			}
 		}
 	}

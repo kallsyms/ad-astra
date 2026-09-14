@@ -1,0 +1,33 @@
+{
+  "binary": "Destiny PS3 1.24 EBOOT.1.24.elf",
+  "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "analysis": "Read-only headless Ghidra; critical branches checked against original PPC instructions",
+  "prior_live_pair": {
+    "membership_frame": 1400,
+    "membership_revision": 2,
+    "membership_generation": 1,
+    "connected_mask": 1,
+    "reserved_mask": 1,
+    "entity_recipient_mask": 0,
+    "reservation_frame": 1406,
+    "reservation_body_bytes": 45,
+    "reservation_generation": 1,
+    "requested_peers": 1,
+    "identity_update_frame": 1407,
+    "identity_update_body_bytes": 171,
+    "identity_fields": [
+      0,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "identity_array_bytes": {
+      "1": 128,
+      "8": 8
+    },
+    "contains_world_delta": false
+  },
+  "validation": "Static and server regression tests only; no new two-emulator insertion trial"
+}

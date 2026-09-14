@@ -27,7 +27,8 @@ type activityInstance struct {
 	missionStatsInitialized bool
 	lastSenseStatus         [4]time.Time // activity lock; bounded liveness during active simulation
 	sockets                 [4]*Session
-	streams                 [4]towerBubbleState // accessed with the corresponding Session.mu held
+	streams                 [4]towerBubbleState     // accessed with the corresponding Session.mu held
+	strikeAdmission         [2]strikeAdmissionState // activity mutex; separate private/public generations
 	retired                 bool
 }
 

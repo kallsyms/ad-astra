@@ -5452,6 +5452,8 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		latePreludeDeadlineCandidate = s.claimVenusLatePreludeDeadline(req)
 		payload = BuildHandleDirectorStatus(req, handle)
 	case DirectorActivitySubtypeLaunchGate:
+		// The client decides when its negotiated fireteam is ready. The search
+		// deadline is a fallback for incomplete teams, never a launch barrier.
 		payload = BuildLaunchGateDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
 		fixtureName := DirectorFixtureTowerSoloSubtype4

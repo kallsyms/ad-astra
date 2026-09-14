@@ -44,6 +44,15 @@ reservation. Launched hosts do not accept new reservations. A failed negotiation
 falls back to self at the search deadline rather than retrying an old peer
 indefinitely. Reservations do not fabricate joined membership or UI counts.
 
+The server does not hold launch until that deadline: subtype 3 receives its
+success response immediately, and C10 starts handoff without consulting the
+queue timer. A native full-fireteam launch request can therefore proceed early.
+Do not expire the queue when three slots are reserved; this would replace host
+offers with self offers before P2P membership is necessarily established.
+`TestStrikeFullGroupAllowsLaunchBeforeDeadline` covers the server response and
+continued discovery with three reservations. Native 3/3 early departure has
+not yet been verified in a live three-client trial.
+
 Cross-account publication is gated separately from the queue. The two-emulator
 trial verified direct UDP traffic and native 2/3 UI on both clients. The host
 then sends `SARequestPeerReservation` (C0c, 45-byte body) during private activity

@@ -41,6 +41,52 @@ func TestStrikeSearchFIFOAndTimeout(t *testing.T) {
 	}
 }
 
+func TestStrikeFullGroupAllowsLaunchBeforeDeadline(t *testing.T) {
+	r := NewRegistry()
+	srv := &Server{Registry: r, ExperimentalStrikePeers: true}
+	now := time.Now()
+	var sessions []*Session
+	for i := range strikeFireteamSize {
+		s := &Session{
+			id: fmt.Sprint(i), authenticatedAccountID: fmt.Sprint(i),
+			role: "main", server: srv, outbound: make(chan outboundBatch, 1),
+		}
+		sessions = append(sessions, s)
+		r.matchmaker.enter(s, devilsLairSelection, now)
+		r.matchmaker.publish(s, bytes.Repeat([]byte{byte(i + 1)}, 60), s.id)
+	}
+	// Filling reservations must not expire discovery: guests still need to
+	// negotiate their actual membership with the host over P2P.
+	for _, guest := range sessions[1:] {
+		if _, name := r.matchmaker.candidate(guest, now.Add(time.Second), true); name != sessions[0].id {
+			t.Fatal("full queue stopped offering the host before the join completed")
+		}
+	}
+	// The native client requests launch when ready. The server must acknowledge
+	// it even though the incomplete-fireteam fallback deadline is still ahead.
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	err := sessions[0].handleDirector(ctx, Plaintext{Context: 42, Payload: []byte{0x08, 2, 0x10, 3, 0x18, 123}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case batch := <-sessions[0].outbound:
+		if len(batch.messages) != 1 {
+			t.Fatalf("launch responses: %d", len(batch.messages))
+		}
+		msg := batch.messages[0]
+		if msg.msgID != MsgDirectorActivityResp || msg.context != 42 || !bytes.Equal(msg.payload, []byte{0, 0xc8, 8, 3, 0x10, 123, 0x2a, 0}) {
+			t.Fatal("early launch did not receive the native success response")
+		}
+	default:
+		t.Fatal("launch acknowledgement deferred")
+	}
+	if deadline := r.matchmaker.groups[0].deadline; !deadline.Equal(now.Add(strikeMatchmakingWait)) || !time.Now().Before(deadline) {
+		t.Fatal("launch waited for or changed the search deadline")
+	}
+}
+
 func TestStrikeConcurrentSearchCleanup(t *testing.T) {
 	m := new(strikeMatchmaker)
 	var wg sync.WaitGroup

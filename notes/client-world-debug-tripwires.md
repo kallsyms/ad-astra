@@ -4,6 +4,9 @@ This note records static v1.24 client diagnostics and explicit failure gates
 that are useful while bringing up arbitrary activities, slice-sets, and bubble
 transitions. Addresses are virtual addresses in `EBOOT.1.24.elf`.
 
+For numeric codes, animal names and failure translation tables, see
+[Client error codes](client-error-codes.md) and `tools/client_error_catalog.py`.
+
 The important distinction is between:
 
 - a diagnostic point that exposes the first failed predicate;
@@ -23,7 +26,7 @@ considering a narrow diagnostic bypass.
 | `0x0036ebb0` | no-active-activity error | Async transition completed but no active activity exists. |
 | `0x0036ebf0` | wrong-active-activity error | Requested and active 0x28-byte activity descriptors do not match. |
 | `0x00360418` | spaceflight hold branch | Intentional deterministic world-controller pause controlled by `g_world_controller_spaceflight_hold_loop`. |
-| `0x00340194` | `GetWorldControllerStateManager` | Returns the typed controller state manager: current stage, 38 handlers, transition timestamp, and error code. |
+| `0x00340194` | `GetWorldControllerStateManager` | Returns the typed controller state manager: current stage, 38 handlers, requested stage, and error code. |
 | `0x001d8468` | `ValidateAndInstallActivityClientBubbleState` | Host/local bubble count and state-index reconciliation. |
 | `0x001d871c`, `0x001d882c`, `0x001d8850`, `0x001d8978`, `0x001d8998` | bubble diagnostics | Exact bubble validation failure before client state is reset. |
 | `0x0014d828` | `InstantiateActivitySliceSet` call | New slice index, previous slice index, spawn/transition selector, and local instantiation result. |

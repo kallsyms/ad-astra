@@ -1,5 +1,8 @@
 # Local Private Server
 
+Client disconnect/error diagnoses and numeric-to-animal lookup:
+`notes/client-error-codes.md` and `tools/client_error_catalog.py`.
+
 Strike matchmaking protocol, queue scope and Devils' Lair admission:
 `notes/strike-matchmaking.md`.
 

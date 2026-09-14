@@ -1,0 +1,170 @@
+{
+  "0x068": [
+    {
+      "meaning": "Primary activity slot timed out while in state 6; it becomes failure state 36 (0x24). The elapsed-time check reads the activity transport timestamp, compares against configured timeout plus grace, and also requires the diagnostic gate. This is a timeout symptom; it does not by itself prove packet loss.",
+      "evidence": "0x0033aaa4..0x0033ab60; 0x00275a5c; 0x0035dd14; table 0x012f9d9c[36-9]. Prior live watchpoint: progress_logs/2026-08-11-patrol-plains-oasis-server-driven.md, run 317."
+    }
+  ],
+  "0x043": [
+    {
+      "meaning": "World-controller predicate 21 reports failure when peer character/data readiness (0x0035cdec) returns 5. Its 0x004885c8 readiness check returns false when tracked resource requests remain outstanding or the manager at +0x330 reports a problem. Incorrect remote account resolution and missing public profile snapshots caused this in the strike pair trial.",
+      "evidence": "0x0035ead4 case 21; 0x0035cdec/0x0035cdf4; notes/strike-admission.md; progress_logs/2026-09-14-strike-pair-live.md."
+    }
+  ],
+  "0x0bc": [
+    {
+      "meaning": "Public world transition phase 16, selected by world-controller predicate 36. One proven upstream cause is a mismatch between cached Current.Peer.Owner service identity and the live target public service; phase 16 is set at 0x00351014. Other writers of this phase must be considered.",
+      "evidence": "0x0035f850; 0x00350648; 0x00350cd8..0x00351014; progress_logs/evidence/20260914-strike-pair-live/identity-mismatch.json."
+    }
+  ],
+  "0x0ad": [
+    {
+      "meaning": "Primary outbound BAP connection failed to start, or its configured connection timeout elapsed. The name does not distinguish those branches.",
+      "evidence": "0x003631e0 and 0x003632b8"
+    }
+  ],
+  "0x096": [
+    {
+      "meaning": "Failed to initiate the player Demonware connection.",
+      "evidence": "0x003625d0"
+    }
+  ],
+  "0x0a3": [
+    {
+      "meaning": "IP resolution timed out before the Demonware connection.",
+      "evidence": "0x003626b4"
+    }
+  ],
+  "0x095": [
+    {
+      "meaning": "Demonware lobby did not reach connected state before timeout.",
+      "evidence": "0x003626e4"
+    }
+  ],
+  "0x017": [
+    {
+      "meaning": "Requested world transition fails the local DLC/dependency eligibility check.",
+      "evidence": "0x0036ea24 -> 0x0036ea38"
+    }
+  ],
+  "0x018": [
+    {
+      "meaning": "Requested world transition fails the separate permission/eligibility check.",
+      "evidence": "0x0036ea70"
+    }
+  ],
+  "0x037": [
+    {
+      "meaning": "Async world transition completed with no active activity, or an active activity whose 0x28-byte descriptor differs from the request.",
+      "evidence": "0x0036ebb0 and 0x0036ebf0"
+    }
+  ],
+  "0x0af": [
+    {
+      "meaning": "Activity-client failure predicate 19: no usable activity-client result; outcome values 2..6 instead select pig/pigeon/pony/porcupine/porpoise.",
+      "evidence": "0x0035ead4 case 19; 0x0035d348"
+    }
+  ],
+  "0x0b0": [
+    {
+      "meaning": "Activity-client result 2 translated by predicate 19. The result enum semantic name is not yet recovered.",
+      "evidence": "0x0035d348 case 2"
+    }
+  ],
+  "0x0b1": [
+    {
+      "meaning": "Activity-client result 3 translated by predicate 19. The result enum semantic name is not yet recovered.",
+      "evidence": "0x0035d348 case 3"
+    }
+  ],
+  "0x0b2": [
+    {
+      "meaning": "Activity-client result 4 translated by predicate 19. The result enum semantic name is not yet recovered.",
+      "evidence": "0x0035d348 case 4"
+    }
+  ],
+  "0x0b3": [
+    {
+      "meaning": "Activity-client result 5 translated by predicate 19. The result enum semantic name is not yet recovered.",
+      "evidence": "0x0035d348 case 5"
+    }
+  ],
+  "0x0b4": [
+    {
+      "meaning": "Activity-client result 6 translated by predicate 19. Do not equate this with a socket timeout without the upstream result producer.",
+      "evidence": "0x0035d348 case 6"
+    }
+  ],
+  "0x0ae": [
+    {
+      "meaning": "Required primary BAP service slot 0 is not ready. Predicate 17 requires 0x00475d50(0) == 3, which means a resolved connection object with internal state +0x10f8 == 8. Missing handles/objects, idle, connecting or failed states all fail this gate. The name alone does not identify which prerequisite was lost.",
+      "evidence": "0x0035ead4 case 17; 0x00475d50/0x00475d58; 0x008c6d3c/0x008c6d4c/0x008c6d60/0x008c34f4."
+    }
+  ],
+  "0x0b7": [
+    {
+      "meaning": "Public world transition phase 8 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[8] and error assignment 0x0035f7a0."
+    }
+  ],
+  "0x0b8": [
+    {
+      "meaning": "Public world transition phase 9 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[9] and error assignment 0x0035f7ac."
+    }
+  ],
+  "0x0b9": [
+    {
+      "meaning": "Public world transition phase 10 selected by predicate 36. This is the fallback when the activity/session translator does not supply a more specific error.",
+      "evidence": "Jump table 0x012f9a90[10] and error assignment 0x0035f7e0."
+    }
+  ],
+  "0x0ba": [
+    {
+      "meaning": "Public world transition phase 11 selected by predicate 36. This is the fallback when the activity/session translator does not supply a more specific error.",
+      "evidence": "Jump table 0x012f9a90[11] and error assignment 0x0035f814."
+    }
+  ],
+  "0x0bb": [
+    {
+      "meaning": "Public world transition phase 12 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[12] and error assignment 0x0035f820."
+    }
+  ],
+  "0x10c": [
+    {
+      "meaning": "Public world transition phase 13 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[13] and error assignment 0x0035f82c."
+    }
+  ],
+  "0x10d": [
+    {
+      "meaning": "Public world transition phase 14 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[14] and error assignment 0x0035f838."
+    }
+  ],
+  "0x10e": [
+    {
+      "meaning": "Public world transition phase 15 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[15] and error assignment 0x0035f844."
+    }
+  ],
+  "0x0bd": [
+    {
+      "meaning": "Public world transition phase 17 selected by predicate 36. This is the fallback when the activity/session translator does not supply a more specific error.",
+      "evidence": "Jump table 0x012f9a90[17] and error assignment 0x0035f884."
+    }
+  ],
+  "0x0e4": [
+    {
+      "meaning": "Public world transition phase 18 selected by predicate 36. This is the fallback when the activity/session translator does not supply a more specific error.",
+      "evidence": "Jump table 0x012f9a90[18] and error assignment 0x0035f8b8."
+    }
+  ],
+  "0x10b": [
+    {
+      "meaning": "Public world transition phase 19 selected by predicate 36. The phase's upstream semantic cause is not yet annotated.",
+      "evidence": "Jump table 0x012f9a90[19] and error assignment 0x0035f8c4."
+    }
+  ]
+}

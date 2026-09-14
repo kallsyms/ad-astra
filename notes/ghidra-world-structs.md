@@ -132,7 +132,7 @@ bounded nine-bit quantization. `WorldControllerNetworkQuality644` contains 20
 | `ActivityResourceRecordPartial` | `ActivityIdentity40 identity` at `+0`; request handle/state at `+0x290`, where `-1` is idle |
 | `ActivityResourceManagerPartial` | current record pointer at `+4` |
 | `WorldControllerTransitionManagerPartial` | phase flags at `+0x522`; shell-precache selector at `+0x530`; release handle/tick counter at `+0x568/+0x570`; transition parameter at `+0x5f8`; requested identity at `+0x600`; copied activity values at `+0x628/+0x630`; phase/result words at `+0x660/+0x668/+0x670` |
-| `WorldControllerStateManagerPartial` | 38 state-handler pointers at `+0x80`; current stage at `+0x118`; transition timestamp at `+0x128`; error code at `+0x12c` |
+| `WorldControllerStateManagerPartial` | 38 state-handler pointers at `+0x80`; current stage at `+0x118`; requested stage at `+0x128`; error code at `+0x12c`. Old Ghidra name `dwTransitionTimestamp` is stale; see `client-error-codes.md`. |
 | `HostActivityBubbleState84` | state flags/unknowns through `+0x0f`, bubble count at `+0x10`, 64 signed per-bubble state selectors at `+0x14` |
 | `GlobalActivityStateEntry24` | variable-key FNV1 at `+0`, selected value-schema handle at `+4`, 16-byte native value union at `+8` |
 | `GlobalActivityStateVariableMap1204` | count at `+0`, 50 `GlobalActivityStateEntry24` records at `+4` |

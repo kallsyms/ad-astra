@@ -4597,3 +4597,57 @@ python3 tools/generate_import_talent_catalog.py \
 
 Catalogs record SHA-256 provenance. Their paths are inputs; the repository does
 not depend on ignored local package extracts at runtime or in Go tests.
+
+## Client error codes
+
+`client_error_catalog.py` resolves PS3 1.24 numeric client errors to animal
+names, annotated failure predicates and activity/session translation entries.
+It does not equate these with BAP/HTTP status values. Lookup uses the checked-in
+catalog and needs neither an emulator nor local game assets:
+
+```sh
+python3 tools/client_error_catalog.py lookup baboon
+python3 tools/client_error_catalog.py lookup 0xbc --json
+python3 tools/client_error_catalog.py trace <saved-rpcs3-native-trace.txt>
+python3 -m unittest discover -s tools/tests -p test_client_error_catalog.py
+```
+
+The `trace` command reads custom RPCS3 `hit,...` records from the central
+transition (`0x00355d54`) or error latch (`0x00535ee4`) and emits reduced JSONL
+with numeric code, name, LR, target stage where applicable, and known causes.
+It omits unrelated register/memory data, which may contain peer keys. Existing
+`rpcs3_rsp_probe.py` presets such as `activity-lifecycle-order-v124` can capture
+the transition hook using the custom build. Follow the RPCS3 skill and normal
+`rpcs3ctl.py` setup before live tracing. This tool does not arm any hooks itself.
+
+For regeneration, copy `pkg_export_string_banks.rs` to `examples/` in the local
+`tiger-pkg` crate (tested with 0.20.1), then build and run it:
+
+```sh
+cargo build --example pkg_export_string_banks
+target/debug/examples/pkg_export_string_banks <packages> <ignored-bank-dir>
+```
+
+Use the existing Oodle runtime and readable base/patch package set. Keep its
+DLL beside the runtime or in its working directory as required by linoodle.
+Use a separate working directory for each package set's lookup caches. Missing
+English rows are reported as skips. The helper exports game assets; keep all
+output ignored. Its output filenames pair `<tag>_container.bin` with
+`<tag>_english.bin`. Extract UI globals tag `80814001`, class `80802ae1`, with
+the crate's `tag_meta --extract-dir` helper. Then:
+
+```sh
+python3 tools/client_error_catalog.py build \
+  --elf <pristine-1.24-EBOOT.elf> \
+  --banks <ignored-bank-dir> --container 80aa24d6 \
+  --dialogs <ignored-rows>/80814001_ref-80802ae1_type-10_subtype-00.bin \
+  --output tools/data/client_errors_124.json
+```
+
+The builder checks the pristine ELF SHA256, decodes its startup constructor
+without executing it, reads the translation tables, and joins dialog/body
+hashes to English strings. It fails on unexpected constructor instructions or
+malformed tables. It merges manually researched annotations from
+`tools/data/client_error_conditions_124.json`. Do not replace unresolved causes
+with guesses based on the UI wording. Package revision details, limitations,
+native addresses and evidence are in `notes/client-error-codes.md`.

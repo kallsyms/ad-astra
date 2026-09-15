@@ -14,6 +14,10 @@ including two A Guardian Rises entries), and 36 vendor groups with 114 offers.
 It is metadata, not an executable grant policy. Existing Dark Within demo
 rewards have not been replaced or extrapolated to other missions.
 
+See [quest-reward-web-sources.md](quest-reward-web-sources.md) for the subsequent
+web survey: historical campaign XP amounts, one-time Legendary Mark awards and
+named expansion quest turn-ins. These remain separately qualified evidence.
+
 ## Package validation
 
 All three parents and all 31 steps were independently extracted from the active

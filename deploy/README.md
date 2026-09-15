@@ -46,7 +46,8 @@ if anonymous image pulls are desired. Creating these workflows does not push
 the local Git commits or publish images until they reach GitHub.
 
 Both architectures must pass the same non-root, read-only SQLite/HTTP/metrics
-smoke test before a tag is published. Docker selects the architecture matching
+smoke test before a tag is published. CI also reads the published manifest back
+from GHCR and checks that both architectures are present. Docker selects the architecture matching
 the deployment host when pulling that tag. The Go build stages run on
 `BUILDPLATFORM` and use `TARGETOS`/`TARGETARCH` to cross-compile static binaries;
 QEMU is used only to run the ARM64 smoke test on the AMD64 CI runner. See

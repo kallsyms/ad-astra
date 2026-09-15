@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/cxmcc/tiger"
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -1656,11 +1657,11 @@ func appendDemonwareSockAddr(dst []byte, addr *net.UDPAddr) []byte {
 func setReusePort(network, address string, c syscall.RawConn) error {
 	var controlErr error
 	if err := c.Control(func(fd uintptr) {
-		if err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); err != nil {
+		if err := unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEADDR, 1); err != nil {
 			controlErr = err
 			return
 		}
-		if err := syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1); err != nil {
+		if err := unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEPORT, 1); err != nil {
 			controlErr = err
 			return
 		}

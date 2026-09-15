@@ -35,7 +35,7 @@ func storedItemView(ctx context.Context, store *db.Store, item db.Item, def inve
 		stat = investment.StatAttack
 	}
 	view["primaryStat"] = nil
-	if def.ItemType == investment.ItemTypeWeapon || def.ItemType == investment.ItemTypeArmor {
+	if def.ContributesToLight() {
 		view["primaryStat"] = map[string]any{"statHash": stat, "value": item.PowerLevel, "maximumValue": 0}
 	}
 	talent, err := store.ItemTalents(ctx, item.ID)

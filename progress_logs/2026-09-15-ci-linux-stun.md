@@ -30,3 +30,10 @@ new disposable PostgreSQL container on loopback port55439. The first remote
 copy omitted capture fixtures; those test failures were setup failures, resolved
 by copying the tracked fixture inputs and rerunning both matrices. No test
 was disabled. Existing emulator containers and service processes were untouched.
+
+## Hosted verification
+
+Committed/pushed as `f3f6eb8`. GitHub Actions run
+https://github.com/kallsyms/ad-astra/actions/runs/35017529701 completed successfully:
+gofmt, staticcheck, SQLite tests, PostgreSQL tests, and both GHCR image
+publications (auth and d1-server) all passed.

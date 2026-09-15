@@ -3,11 +3,77 @@ package destinyapi
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
+
+func TestAPIImportedLightUsesTakenKingCap(t *testing.T) {
+	s, c, _ := apiSetup(t)
+	ctx := context.Background()
+	store, err := s.Store.WithAccount(ctx, c.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("../db/testdata/bungie_weapon_roll.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var weapon identity.Item
+	if err = json.Unmarshal(raw, &weapon); err != nil {
+		t.Fatal(err)
+	}
+	weapon.PrimaryStat.Value = 400
+	weapon.Raw, err = json.Marshal(weapon)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap := identity.Snapshot{MembershipType: 1, MembershipID: "source", Character: identity.Character{
+		Base: identity.CharacterBase{MembershipID: "source", CharacterID: "one", PowerLevel: 400}, Level: 40,
+		Raw: json.RawMessage(`{"characterBase":{"powerLevel":400,"stats":{"STAT_LIGHT":{"value":400}}}}`),
+	}, Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{weapon}}}}}}
+	result, err := store.ImportBungieCharacter(ctx, snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imported, err := store.Character(ctx, result.CharacterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.Account(ctx, c.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := storedCharView(ctx, store, account, imported)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := view["characterBase"].(map[string]any)
+	if base["powerLevel"] != 335 || base["stats"].(map[string]any)["STAT_LIGHT"].(map[string]any)["value"] != 335 {
+		t.Fatal("source Light leaked into API", base)
+	}
+	items, err := store.ItemsForCharacter(ctx, result.CharacterID)
+	if err != nil || len(items) != 1 {
+		t.Fatal(items, err)
+	}
+	item := itemView(ctx, store, items[0])
+	if item["primaryStat"].(map[string]any)["value"] != 335 || item["itemLevel"] != 48 {
+		t.Fatal("source Attack leaked into API or base level was changed", item)
+	}
+	// Ghosts and artifacts also have Defense, despite not all being classified
+	// as armor in the manifest. Their primary stat must not disappear in the API.
+	for _, bucket := range []string{"ghost", "artifact"} {
+		def := investment.APIItemDefinition{BucketHash: investment.BucketHash(bucket)}
+		item := storedItemView(ctx, store, items[0], def, map[string]any{})
+		stat := item["primaryStat"].(map[string]any)
+		if stat["value"] != 335 || stat["statHash"] != investment.StatDefense {
+			t.Fatal(bucket, stat)
+		}
+	}
+}
 
 func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 	s, c, _ := apiSetup(t)

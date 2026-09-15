@@ -32,7 +32,7 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, errors.New("authenticated account required")
 	}
 	c := snapshot.Character
-	if c.Base.CharacterID == "" || c.Base.MembershipID != snapshot.MembershipID || c.Base.ClassType < 0 || c.Base.ClassType > 2 || c.Level < 1 || c.Level > 40 {
+	if c.Base.CharacterID == "" || c.Base.MembershipID != snapshot.MembershipID || c.Base.ClassType < 0 || c.Base.ClassType > 2 || c.Level < 1 || c.Level > 40 || c.Base.PowerLevel < 0 {
 		return result, errors.New("invalid Bungie character")
 	}
 	tx, e := s.db.BeginTx(ctx, nil)
@@ -108,7 +108,8 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, e
 	}
 	progression, _ := json.Marshal(map[string]any{"created_by": "bungie-import", "first_run_cinematics_played": true, "bungie_progression": json.RawMessage(snapshot.Progression), "bungie_source_character_id": c.Base.CharacterID, "bungie_character": c.Raw, "bungie_advisors": snapshot.Advisors, "bungie_activities": snapshot.Activities})
-	if _, e = tx.ExecContext(ctx, `UPDATE characters SET level=?,light=?,power=?,progression_json=? WHERE id=?`, c.Level, c.Base.PowerLevel, c.Base.PowerLevel, string(progression), cid); e != nil {
+	light := min(c.Base.PowerLevel, investment.MaxLightTakenKing)
+	if _, e = tx.ExecContext(ctx, `UPDATE characters SET level=?,light=?,power=?,progression_json=? WHERE id=?`, c.Level, light, light, string(progression), cid); e != nil {
 		return result, e
 	}
 	if oldSelected.Valid && oldSelected.String != "" {
@@ -124,6 +125,9 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 	result.CharacterID = cid
 	result.Skipped = []uint32{}
 	result.Warnings = append(appearanceWarnings, snapshot.Warnings...)
+	if light != c.Base.PowerLevel {
+		result.Warnings = append(result.Warnings, fmt.Sprintf("Character Light reduced from %d to the PS3 Taken King maximum of %d", c.Base.PowerLevel, light))
+	}
 	if e = s.importItemsTx(ctx, tx, snapshot, snapshot.Inventory, cid, false, now, &result); e != nil {
 		return result, e
 	}
@@ -172,8 +176,16 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					}
 				}
 				def, ok := investment.APIItemByHash(i.Hash)
+				// This catalog is joined against the active PS3 package kind table,
+				// not the full final D1 manifest. Never alias a newer item by name:
+				// e.g. Year 1 and Rise of Iron Gjallarhorn have distinct hashes.
+				if !ok {
+					result.Skipped = append(result.Skipped, i.Hash)
+					result.Warnings = append(result.Warnings, fmt.Sprintf("Item %d skipped: unavailable in the PS3 Taken King item catalog", i.Hash))
+					continue
+				}
 				name := investment.BucketName(def.BucketHash)
-				if !ok || name == "" || i.Stack < 1 || i.Stack > def.MaxStack {
+				if name == "" || i.Stack < 1 || i.Stack > def.MaxStack {
 					result.Skipped = append(result.Skipped, i.Hash)
 					continue
 				}
@@ -236,6 +248,10 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 				power := 0
 				if i.PrimaryStat != nil {
 					power = i.PrimaryStat.Value
+				}
+				if def.ContributesToLight() && power > investment.MaxLightTakenKing {
+					result.Warnings = append(result.Warnings, fmt.Sprintf("%s (%d, source item %s): Attack/Defense reduced from %d to the PS3 Taken King maximum of %d", def.Name, i.Hash, i.ID, power, investment.MaxLightTakenKing))
+					power = investment.MaxLightTakenKing
 				}
 				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&investment.ItemStateLocked != 0}
 				if !shared {

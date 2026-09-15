@@ -7,6 +7,7 @@ import (
 	"math"
 
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func (s *Store) importAccountTx(ctx context.Context, tx *transaction, snapshot identity.Snapshot, now string, result *ImportResult) error {
@@ -45,6 +46,11 @@ func (s *Store) importAccountTx(ctx context.Context, tx *transaction, snapshot i
 		seen[currency.Hash] = currency.Value
 		if currency.Hash == 0 || currency.Value < 0 || currency.Value > math.MaxInt32 {
 			return fmt.Errorf("invalid imported currency")
+		}
+		if _, ok := investment.APIItemByHash(currency.Hash); !ok {
+			result.Skipped = append(result.Skipped, currency.Hash)
+			result.Warnings = append(result.Warnings, fmt.Sprintf("Currency %d skipped: unavailable in the PS3 Taken King item catalog", currency.Hash))
+			continue
 		}
 		if _, err = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?) ON CONFLICT(account_id,public_hash) DO NOTHING`, s.accountID, currency.Hash, currency.Value); err != nil {
 			return err

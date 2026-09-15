@@ -27,6 +27,31 @@ set. It skips incompatible items with a reason rather than assigning captured
 perks. Original provider JSON remains provenance; it is not the authoritative
 quest counter store after import.
 
+## PS3 / Taken King compatibility
+
+New imports cap character Light/power and equipment Attack/Defense at **335**,
+the April 2016 Taken King limit. Bungie's [legacy console policy](https://help.bungie.net/hc/en-us/articles/360049497531-Destiny-1-on-Legacy-Consoles)
+retains content through Update 2.3.1; the [Light update history](https://destinygamewiki.com/mediawiki/index.php?redirect=no&title=Light)
+records the April increase from 320 to 335. The cap applies to all ten Light
+slots, including Ghosts and artifacts, across equipped, backpack, postmaster,
+account and vault imports. Values below the limit are preserved. Base item
+level, quality, talent rolls, XP, stack sizes and currency balances are not
+Light values and are not truncated by this rule. The import reports reductions.
+
+`api_items.json` is an allowlist joined to the active PS3 item-kind table, not
+the complete final D1 manifest. All 6,489 entries were checked against that
+table on September 15, 2026. Unknown hashes are skipped with a compatibility
+warning in every inventory container and in shared currency balances. This
+excludes Rise of Iron-only weapons, armor/artifacts, quests, materials and
+currencies such as Silver Dust. Items are matched by exact hash, never by name
+(Year 1 Gjallarhorn is supported; its Year 3 version is a different item).
+Compatible Taken King items infused above 335 are retained with capped power.
+
+Raw provider snapshots remain unchanged as provenance. API character and item
+views overlay stored capped values. Ghost/artifact Defense uses that same
+projection. Existing import receipts remain idempotent: this change does not
+reimport or retroactively rewrite characters/items already imported before it.
+
 ## Talent wire mapping
 
 `item_talent_state` stores normalized `investment.TalentState`. Its item FK

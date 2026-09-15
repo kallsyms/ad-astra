@@ -27,6 +27,12 @@ Package extraction must use the correct patch generation: the observed
 `80a62xxx` handles resolve against investment package `0131_4`, not latest-only
 `0131_5`. The analyzer rejects mismatched public hashes and conflicting extracts.
 
+A subsequent base-campaign pass checked all three parents and all 31 steps
+of Nothing Left but the Fall, Against the Hive and Fruit of the Garden. Its
+separate embedded catalog also joins concrete vendor offers; see
+[story-rewards.md](story-rewards.md). This does not extend package validation
+to all 884 records in the earlier research catalog.
+
 ## Ordered successors
 
 Public `questlineItemHash` links a step to its parent inventory definition.

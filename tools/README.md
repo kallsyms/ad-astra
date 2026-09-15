@@ -4362,6 +4362,23 @@ package row for every active manifest bounty and checks all declared values.
 Zero entries remain metadata; generation does not authorize claims or guess
 history indices, combat predicates, item quantities, or progression-slot mappings.
 
+`generate_story_rewards.py` builds the embedded base-campaign reward catalog:
+
+```sh
+python3 tools/generate_story_rewards.py --manifest MANIFEST.sqlite \
+  --kind-table ACTIVE_80a5f241.bin --rows EXTRACTED_0131_PATCH4_ROWS \
+  --output v2/internal/investment/story_rewards.json
+```
+
+It requires package validation of all three quest parents and 31 steps, selects
+normal campaign activities, and preserves concrete vendor offers and costs.
+Use coherent investment package generation `0131_4`, not latest-only patch5.
+The small `tools/data/story_reward_references.json` adds web-sourced campaign
+reward evidence; override it with `--references`. SHA256 provenance is emitted
+for every input and checked package row. Zero declarations, hidden vendor
+groups and documented campaign rewards do not authorize grants. See
+[`notes/story-rewards.md`](../notes/story-rewards.md) for coverage and limitations.
+
 ### Standalone RSX alias test
 
 `rsx_alias_repro/` contains a PSL1GHT test, shaders, build rules and pixel

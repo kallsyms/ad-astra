@@ -47,6 +47,11 @@ RPCS3 has a real IPC layer, PINE, but it is not a full remote-control API. PINE 
 
 ## Setup
 
+The reusable Destiny game configuration is checked in at
+[`configs/rpcs3/config_NPUB31202.yml`](../configs/rpcs3/config_NPUB31202.yml).
+See its [installation and networking notes](../configs/rpcs3/README.md) before
+copying it into RPCS3's `custom_configs/` directory.
+
 Enable RPCS3 IPC once:
 
 ```sh

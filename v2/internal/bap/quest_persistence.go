@@ -17,7 +17,11 @@ func ProjectPersistedQuestProgress(ctx context.Context, store *db.Store, charact
 	if err != nil {
 		return nil, err
 	}
-	return projectBountyRedemptions(ctx, store, characterID, payload)
+	payload, err = projectBountyRedemptions(ctx, store, characterID, payload)
+	if err != nil {
+		return nil, err
+	}
+	return projectImportedCharacterReferences(ctx, store, characterID, payload)
 }
 func projectActiveQuestProgress(ctx context.Context, store *db.Store, characterID string, payload []byte) ([]byte, error) {
 	progress, err := store.ListQuestProgress(ctx, characterID)

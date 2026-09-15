@@ -158,15 +158,20 @@ func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest
 	}
 	base := fmt.Sprintf("/D1/Platform/Destiny/%d/Account/%s/", in.MembershipType, url.PathEscape(in.MembershipID))
 	var account struct {
-		Data struct {
-			Characters []identity.Character `json:"characters"`
-		} `json:"data"`
+		Data json.RawMessage `json:"data"`
 	}
 	if e = s.bungieGet(ctx, t.AccessToken, base, &account); e != nil {
 		return out, e
 	}
+	var accountData struct {
+		Characters []identity.Character `json:"characters"`
+		Inventory  identity.Inventory   `json:"inventory"`
+	}
+	if e = json.Unmarshal(account.Data, &accountData); e != nil {
+		return out, e
+	}
 	found := false
-	for _, c := range account.Data.Characters {
+	for _, c := range accountData.Characters {
 		if c.Base.CharacterID == in.CharacterID {
 			out.Character = c
 			found = true
@@ -176,6 +181,39 @@ func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest
 	if !found {
 		return out, errors.New("character does not belong to that membership")
 	}
+	out.Account = &identity.AccountSnapshot{Inventory: accountData.Inventory}
+	// Vault is private: a failure must not be recorded as a successfully imported
+	// empty account. Ownership was checked above for this membership type.
+	var vault struct {
+		Data struct {
+			Buckets    []identity.Bucket   `json:"buckets"`
+			Currencies []identity.Currency `json:"currencies"`
+		} `json:"data"`
+	}
+	if e = s.bungieGet(ctx, t.AccessToken, fmt.Sprintf("/D1/Platform/Destiny/%d/MyAccount/Vault/", in.MembershipType), &vault); e != nil {
+		return out, fmt.Errorf("fetch private vault: %w", e)
+	}
+	if vault.Data.Buckets == nil {
+		return out, fmt.Errorf("private vault response did not include buckets")
+	}
+	out.Account.Vault = vault.Data.Buckets
+	if len(vault.Data.Currencies) > 0 {
+		out.Account.Inventory.Currencies = append(out.Account.Inventory.Currencies, vault.Data.Currencies...)
+	}
+	// Keep account metadata as provenance, without provider credentials.
+	out.Account.Raw = account.Data
+	optional := func(path string, target *json.RawMessage) {
+		var response struct {
+			Data json.RawMessage `json:"data"`
+		}
+		if err := s.bungieGet(ctx, t.AccessToken, path, &response); err != nil {
+			out.Warnings = append(out.Warnings, fmt.Sprintf("Optional Bungie endpoint %s unavailable: %v", path, err))
+			return
+		}
+		*target = response.Data
+	}
+	optional(base+"Advisors/", &out.Account.Advisors)
+	optional(base+"Triumphs/", &out.Account.Triumphs)
 	base += "Character/" + url.PathEscape(in.CharacterID) + "/"
 	var inventory struct {
 		Data identity.Inventory `json:"data"`
@@ -193,6 +231,9 @@ func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest
 	out.MembershipType = in.MembershipType
 	out.Inventory = inventory.Data
 	out.Progression = progression.Data
+	optional(base+"Complete/", &out.Complete)
+	optional(base+"Activities/", &out.Activities)
+	optional(base+"Advisors/V2/", &out.Advisors)
 	return out, nil
 }
 func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {

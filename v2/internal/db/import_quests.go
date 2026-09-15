@@ -47,24 +47,8 @@ func importedQuestProgress(item identity.Item, def investment.QuestDefinition) (
 }
 
 func importQuestTx(ctx context.Context, tx *transaction, item GrantItemInput, def investment.QuestDefinition, values [8]int32, now string) error {
-	// Imported characters have no captured slot ownership. Reserve the same high
-	// quest region used by retail inventories, and fail instead of replacing an
-	// existing reference when that bounded array fills up.
-	var slot int
-	for slot = 256; slot < 320; slot++ {
-		var count int
-		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM selected_item_references WHERE character_id=? AND slot=?`, item.CharacterID, slot).Scan(&count); err != nil {
-			return err
-		}
-		if count == 0 {
-			break
-		}
-	}
-	if slot == 320 {
-		return fmt.Errorf("import exceeds selected quest reference capacity")
-	}
-	if err := upsertSelectedItemReferenceTx(ctx, tx, SelectedItemReferenceInput{CharacterID: item.CharacterID, RuntimeKeyHex: item.RuntimeKeyHex, RawBAPKind: item.RawBAPKind, Slot: slot, SelectedCount: 320, Source: "bungie-import"}, now); err != nil {
-		return err
+	if item.SelectedRef == nil {
+		return fmt.Errorf("quest import requires an allocated inventory reference")
 	}
 	definition, _ := json.Marshal(def)
 	counters, _ := json.Marshal(values)

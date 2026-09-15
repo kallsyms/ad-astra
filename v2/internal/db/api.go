@@ -117,8 +117,10 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 			}
 			var count int
 			if dest == "vault" {
-				e = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE owner_account_id=? AND container='vault'`, owner).Scan(&count)
-				if count >= 108 {
+				hash := investment.VaultBucketHash(item.Bucket)
+				layout, _ := investment.InventoryLayout(hash)
+				count, e = vaultBucketCountTx(ctx, tx, owner, hash)
+				if count >= layout.Capacity {
 					return errors.New("vault full")
 				}
 			} else {
@@ -202,6 +204,12 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 			return errors.New("only one exotic weapon and one exotic armor item can be equipped")
 		}
 	}
+	if in.Action == "TransferItem" || in.Action == "PullFromPostmaster" {
+		if e := rebuildImportedReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
+			return e
+		}
+	}
+
 	return tx.Commit()
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {

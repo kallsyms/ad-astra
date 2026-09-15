@@ -13,11 +13,17 @@ import (
 )
 
 type ImportResult struct {
-	CharacterID     string   `json:"characterId"`
-	ImportedItems   int      `json:"importedItems"`
-	Skipped         []uint32 `json:"skippedItemHashes"`
-	Warnings        []string `json:"warnings"`
-	AlreadyImported bool     `json:"alreadyImported"`
+	CharacterID            string   `json:"characterId"`
+	ImportedItems          int      `json:"importedItems"`
+	ImportedVaultItems     int      `json:"importedVaultItems"`
+	ImportedCurrencies     int      `json:"importedCurrencies"`
+	ImportedProgressions   int      `json:"importedProgressions"`
+	ImportedActivities     int      `json:"importedActivities"`
+	ImportedQuestHistory   int      `json:"importedQuestHistory"`
+	AccountAlreadyImported bool     `json:"accountAlreadyImported"`
+	Skipped                []uint32 `json:"skippedItemHashes"`
+	Warnings               []string `json:"warnings"`
+	AlreadyImported        bool     `json:"alreadyImported"`
 }
 
 func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Snapshot) (ImportResult, error) {
@@ -44,7 +50,23 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 			return result, e
 		}
 		result.AlreadyImported = true
-		return result, nil
+		result.ImportedVaultItems, result.ImportedCurrencies = 0, 0
+		result.Warnings = append(result.Warnings, snapshot.Warnings...)
+		// Add previously unavailable components without recreating a deleted
+		// character, rewinding a live counter, or claiming a quest/reward.
+		var live int
+		if e = tx.QueryRowContext(ctx, `SELECT count(*) FROM characters WHERE id=? AND account_id=?`, result.CharacterID, s.accountID).Scan(&live); e != nil {
+			return result, e
+		}
+		if live > 0 {
+			if e = importProgressionsTx(ctx, tx, snapshot, result.CharacterID, &result); e != nil {
+				return result, e
+			}
+		}
+		if e = s.importAccountTx(ctx, tx, snapshot, time.Now().UTC().Format(time.RFC3339Nano), &result); e != nil {
+			return result, e
+		}
+		return result, tx.Commit()
 	}
 	if !errors.Is(e, sql.ErrNoRows) {
 		return result, e
@@ -63,8 +85,11 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	race := map[uint32]string{2803282938: "awoken", 3887404748: "human", 898834093: "exo"}[c.Base.RaceHash]
-	if race == "" {
+	if race == "" && c.Base.RaceHash == 0 {
 		race = "human"
+	}
+	if race == "" {
+		return result, errors.New("unsupported Bungie race")
 	}
 	gender := "masculine"
 	if c.Base.GenderType == 1 {
@@ -78,7 +103,7 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 	if e != nil {
 		return result, e
 	}
-	progression, _ := json.Marshal(map[string]any{"created_by": "bungie-import", "first_run_cinematics_played": true, "bungie_progression": json.RawMessage(snapshot.Progression), "bungie_source_character_id": c.Base.CharacterID, "bungie_character": c.Raw})
+	progression, _ := json.Marshal(map[string]any{"created_by": "bungie-import", "first_run_cinematics_played": true, "bungie_progression": json.RawMessage(snapshot.Progression), "bungie_source_character_id": c.Base.CharacterID, "bungie_character": c.Raw, "bungie_advisors": snapshot.Advisors, "bungie_activities": snapshot.Activities})
 	if _, e = tx.ExecContext(ctx, `UPDATE characters SET level=?,light=?,power=?,progression_json=? WHERE id=?`, c.Level, c.Base.PowerLevel, c.Base.PowerLevel, string(progression), cid); e != nil {
 		return result, e
 	}
@@ -87,25 +112,61 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 			return result, e
 		}
 	}
+	// Character creation seeds the intro quest. It is not part of an imported
+	// inventory and must not resurrect a quest the source has already finished.
+	if _, e = tx.ExecContext(ctx, `DELETE FROM items WHERE character_id=? AND container!='equipped'`, cid); e != nil {
+		return result, e
+	}
 	result.CharacterID = cid
 	result.Skipped = []uint32{}
-	result.Warnings = append(appearanceWarnings, "Starter equipment remains in slots without a supported imported item. Account vault, shared currencies, and account-wide unlock flags are not included in character imports.")
-	key, e := nextItemRuntimeKeyTx(ctx, tx)
+	result.Warnings = append(appearanceWarnings, snapshot.Warnings...)
+	result.Warnings = append(result.Warnings, "Starter equipment is retained only in slots without a supported equipped import.")
+	if e = s.importItemsTx(ctx, tx, snapshot, snapshot.Inventory, cid, false, now, &result); e != nil {
+		return result, e
+	}
+	if e = rebuildImportedReferencesTx(ctx, tx, cid, now); e != nil {
+		return result, e
+	}
+	if e = importProgressionsTx(ctx, tx, snapshot, cid, &result); e != nil {
+		return result, e
+	}
+	if e = s.importAccountTx(ctx, tx, snapshot, now, &result); e != nil {
+		return result, e
+	}
+
+	raw, _ := json.Marshal(snapshot)
+	encoded, _ := json.Marshal(result)
+	_, e = tx.ExecContext(ctx, `INSERT INTO bungie_imports(membership_type,membership_id,source_character_id,account_id,character_id,snapshot_json,result_json,created_at) VALUES(?,?,?,?,?,?,?,?)`, snapshot.MembershipType, snapshot.MembershipID, c.Base.CharacterID, s.accountID, cid, string(raw), string(encoded), now)
 	if e != nil {
 		return result, e
 	}
+	return result, tx.Commit()
+}
+
+func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot identity.Snapshot, inventory identity.Inventory, cid string, shared bool, now string, result *ImportResult) error {
+	key, e := nextItemRuntimeKeyTx(ctx, tx)
+	if e != nil {
+		return e
+	}
 	seen := map[string]bool{}
 	equipped := map[string]bool{}
-	gearSlot := 0
+	used := map[uint32]int{}
 	// Stable category order makes allocated IDs deterministic for the snapshot.
-	for _, category := range []string{"Equippable", "Item", "Invisible"} {
-		for _, bucket := range snapshot.Inventory.Buckets[category] {
+	for _, category := range []string{"Equippable", "Item", "Invisible", "Currency"} {
+		for _, bucket := range inventory.Buckets[category] {
 			for _, i := range bucket.Items {
 				if i.ID != "" && i.ID != "0" {
 					if seen[i.ID] {
 						continue
 					}
 					seen[i.ID] = true
+					var exists int
+					if e = tx.QueryRowContext(ctx, `SELECT count(*) FROM bungie_item_receipts WHERE membership_type=? AND membership_id=? AND source_item_id=?`, snapshot.MembershipType, snapshot.MembershipID, i.ID).Scan(&exists); e != nil {
+						return e
+					}
+					if exists != 0 {
+						continue
+					}
 				}
 				def, ok := investment.APIItemByHash(i.Hash)
 				name := investment.BucketName(def.BucketHash)
@@ -115,6 +176,11 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 				}
 				var questDef investment.QuestDefinition
 				var questValues [8]int32
+				if shared && (name == "quest" || name == "bounty") {
+					result.Skipped = append(result.Skipped, i.Hash)
+					result.Warnings = append(result.Warnings, "Shared quest/bounty item has no character owner")
+					continue
+				}
 				if name == "quest" || name == "bounty" {
 					var supported bool
 					questDef, supported = investment.QuestByRawKind(def.RawKind)
@@ -141,14 +207,27 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 					talent = &state
 				}
 				container := "backpack"
+				if shared {
+					container = "vault"
+					layoutHash := investment.VaultBucketHash(name)
+					layout, _ := investment.InventoryLayout(layoutHash)
+					// Count both account and vault source batches, including earlier imports.
+					count, err := vaultBucketCountTx(ctx, tx, s.accountID, layoutHash)
+					if err != nil {
+						return err
+					}
+					if count >= layout.Capacity {
+						return fmt.Errorf("import exceeds vault bucket %d capacity", layoutHash)
+					}
+				}
 				if bucket.Hash == 215593132 {
 					container = "postmaster"
 				}
-				if i.Equipped && def.Equippable && !equipped[name] {
+				if !shared && i.Equipped && def.Equippable && !equipped[name] {
 					container = "equipped"
 					equipped[name] = true
-					if _, e = tx.ExecContext(ctx, `UPDATE items SET container='backpack' WHERE character_id=? AND bucket=? AND container='equipped'`, cid, name); e != nil {
-						return result, e
+					if _, e = tx.ExecContext(ctx, `DELETE FROM items WHERE character_id=? AND bucket=? AND container='equipped'`, cid, name); e != nil {
+						return e
 					}
 				}
 				power := 0
@@ -156,20 +235,29 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 					power = i.PrimaryStat.Value
 				}
 				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&1 != 0}
-				if len(questDef.Objectives) == 0 {
-					if gearSlot >= 256 {
-						return result, fmt.Errorf("import exceeds inventory reference capacity")
+				if !shared {
+					layoutHash := def.BucketHash
+					if container == "postmaster" {
+						layoutHash = 215593132
 					}
+					layout, ok := investment.InventoryLayout(layoutHash)
+					if !ok || layout.Shared {
+						return fmt.Errorf("missing character inventory layout for %d", layoutHash)
+					}
+					if used[layoutHash] >= layout.Capacity {
+						return fmt.Errorf("import exceeds %s reference capacity", name)
+					}
+					gearSlot := layout.Start + used[layoutHash]
 					zero := 0
-					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, SelectedCount: 320, Meta0: &i.Stack, Meta1: &zero, Meta2: &zero, Source: "bungie-import"}
-					gearSlot++
+					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, SelectedCount: 320, Meta0: &i.Stack, Meta1: &gearSlot, Meta2: &zero, Source: "bungie-import"}
+					used[layoutHash]++
 				}
 				if e = grantItemTx(ctx, tx, item, now); e != nil {
-					return result, e
+					return e
 				}
 				dyes := i.Dyes
 				if dyes == nil && i.Equipped {
-					for _, equipment := range c.Base.PeerView.Equipment {
+					for _, equipment := range snapshot.Character.Base.PeerView.Equipment {
 						if equipment.Hash == i.Hash {
 							dyes = equipment.Dyes
 							break
@@ -183,53 +271,55 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 					} else {
 						encoded, _ := json.Marshal(visual)
 						if _, e = tx.ExecContext(ctx, `INSERT INTO item_visual_state(item_id,state_json) VALUES(?,?)`, item.RuntimeKeyHex, string(encoded)); e != nil {
-							return result, e
+							return e
 						}
 					}
 				}
 				if talent != nil {
 					state, _ := json.Marshal(talent)
 					if _, e = tx.ExecContext(ctx, `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?)`, item.RuntimeKeyHex, string(state)); e != nil {
-						return result, e
+						return e
 					}
 				}
 
 				if len(questDef.Objectives) != 0 {
 					if e = importQuestTx(ctx, tx, item, questDef, questValues, now); e != nil {
-						return result, e
+						return e
 					}
 				}
 				if i.State&2 != 0 {
 					if _, e = tx.ExecContext(ctx, `INSERT INTO api_item_state(item_id,tracked) VALUES(?,1)`, item.RuntimeKeyHex); e != nil {
-						return result, e
+						return e
 					}
 				}
 				if len(i.Raw) == 0 {
 					i.Raw, e = json.Marshal(i)
 					if e != nil {
-						return result, e
+						return e
 					}
 				}
 				if len(i.Raw) > 0 {
 					if _, e = tx.ExecContext(ctx, `INSERT INTO api_imported_items(item_id,source_json,equip_required_level) VALUES(?,?,?)`, item.RuntimeKeyHex, string(i.Raw), i.EquipRequiredLevel); e != nil {
-						return result, e
+						return e
 					}
 				}
 				if container == "equipped" {
 					if _, e = tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(character_id,bucket) DO UPDATE SET item_id=excluded.item_id,updated_at=excluded.updated_at`, cid, name, item.RuntimeKeyHex, now, now); e != nil {
-						return result, e
+						return e
+					}
+				}
+				if i.ID != "" && i.ID != "0" {
+					if _, e = tx.ExecContext(ctx, `INSERT INTO bungie_item_receipts(membership_type,membership_id,source_item_id,runtime_key_hex) VALUES(?,?,?,?)`, snapshot.MembershipType, snapshot.MembershipID, i.ID, item.RuntimeKeyHex); e != nil {
+						return e
 					}
 				}
 				key++
 				result.ImportedItems++
+				if shared {
+					result.ImportedVaultItems++
+				}
 			}
 		}
 	}
-	raw, _ := json.Marshal(snapshot)
-	encoded, _ := json.Marshal(result)
-	_, e = tx.ExecContext(ctx, `INSERT INTO bungie_imports(membership_type,membership_id,source_character_id,account_id,character_id,snapshot_json,result_json,created_at) VALUES(?,?,?,?,?,?,?,?)`, snapshot.MembershipType, snapshot.MembershipID, c.Base.CharacterID, s.accountID, cid, string(raw), string(encoded), now)
-	if e != nil {
-		return result, e
-	}
-	return result, tx.Commit()
+	return nil
 }

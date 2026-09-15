@@ -101,8 +101,17 @@ func TestImportWireProjectionSurvivesCapturedRefreshAndKeepsOtherFields(t *testi
 		t.Fatal("projected another owner's talent state", err)
 	}
 	refs, err := scoped.ListSelectedItemReferences(ctx, result.CharacterID)
-	if err != nil || len(refs) != 1 || refs[0].RuntimeKeyHex != states[0].RuntimeKeyHex {
-		t.Fatal("imported backpack membership missing", refs, err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, ref := range refs {
+		if ref.RuntimeKeyHex == states[0].RuntimeKeyHex {
+			found = ref.Slot == 93
+		}
+	}
+	if !found {
+		t.Fatal("imported primary is outside its package bucket range", refs)
 	}
 }
 

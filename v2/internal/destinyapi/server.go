@@ -238,6 +238,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					data(w, map[string]any{"item": itemView(r.Context(), scoped, i)})
 					return
 				}
+			case "Activities":
+				if len(parts) == 6 {
+					activities, err := scoped.ImportedActivityAccess(r.Context(), c.ID)
+					if err != nil {
+						fail(w, 500, "Activities unavailable")
+						return
+					}
+					data(w, map[string]any{"available": activities})
+					return
+				}
 			case "Progression":
 				if len(parts) == 6 {
 					s.progression(w, r, scoped, c)

@@ -4595,6 +4595,26 @@ python3 tools/generate_import_talent_catalog.py \
   --output v2/internal/investment/talent_grids.json
 ```
 
+`generate_import_bucket_catalog.py` exports character/account reference ranges
+from the active inventory layout and bucket-hash tables.
+`generate_import_progression_catalog.py` exports the 37 native character
+progression slots and joins public XP/rank thresholds. Use the same coherent
+package view described above and an extracted SQLite manifest, not its ZIP:
+
+```sh
+python3 tools/generate_import_bucket_catalog.py \
+  --layout <extracted>/80a5f239_ref-80801766_type-10_subtype-00.bin \
+  --hashes <extracted>/80a5e1fd_ref-80801937_type-10_subtype-00.bin \
+  --output v2/internal/investment/import_buckets.json
+
+python3 tools/generate_import_progression_catalog.py \
+  --table <extracted>/80a60da6_ref-808010e1_type-10_subtype-00.bin \
+  --manifest <D1-world-sql-content-database> \
+  --output v2/internal/investment/import_progressions.json
+
+python3 -m unittest discover -s tools/tests -p test_import_catalogs.py
+```
+
 Catalogs record SHA-256 provenance. Their paths are inputs; the repository does
 not depend on ignored local package extracts at runtime or in Go tests.
 

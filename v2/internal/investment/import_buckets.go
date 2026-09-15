@@ -1,0 +1,43 @@
+package investment
+
+import (
+	_ "embed"
+	"encoding/json"
+)
+
+type InventoryBucketLayout struct {
+	Hash     uint32 `json:"hash"`
+	Index    int    `json:"index"`
+	Start    int    `json:"start"`
+	Capacity int    `json:"capacity"`
+	Shared   bool   `json:"shared"`
+}
+
+//go:embed import_buckets.json
+var importBucketsJSON []byte
+var importBuckets = func() map[uint32]InventoryBucketLayout {
+	var c struct{ Buckets []InventoryBucketLayout }
+	if err := json.Unmarshal(importBucketsJSON, &c); err != nil {
+		panic(err)
+	}
+	out := map[uint32]InventoryBucketLayout{}
+	for _, d := range c.Buckets {
+		out[d.Hash] = d
+	}
+	return out
+}()
+
+func InventoryLayout(hash uint32) (InventoryBucketLayout, bool) {
+	d, ok := importBuckets[hash]
+	return d, ok
+}
+func VaultBucketHash(bucket string) uint32 {
+	switch bucket {
+	case "primary", "special", "heavy":
+		return 4046403665
+	case "helmet", "gauntlets", "chest", "legs", "class_item", "artifact":
+		return 3003523923
+	default:
+		return 138197802
+	}
+}

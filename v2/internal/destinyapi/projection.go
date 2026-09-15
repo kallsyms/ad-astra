@@ -164,6 +164,11 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 
 }
 func (s *Server) accountView(w http.ResponseWriter, r *http.Request, store *db.Store, a db.Account) {
+	currencies, e := store.AccountCurrencies(r.Context())
+	if e != nil {
+		fail(w, 500, "Currencies unavailable")
+		return
+	}
 	chars, e := store.ListCharacters(r.Context())
 	if e != nil {
 		fail(w, 500,
@@ -178,13 +183,18 @@ func (s *Server) accountView(w http.ResponseWriter, r *http.Request, store *db.S
 		"membershipType": 2,
 		"characters":     out,
 		"inventory": map[string]any{"items": []any{},
-			"currencies": []any{}},
+			"currencies": currencies},
 		"grimoireScore":  0,
 		"vendorReceipts": []any{},
 		"dateLastPlayed": a.UpdatedAt,
 		"versions":       0})
 }
 func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Store, c db.Character, vault, summary bool) {
+	currencies, e := store.AccountCurrencies(r.Context())
+	if e != nil {
+		fail(w, 500, "Currencies unavailable")
+		return
+	}
 	items, e := store.ListItems(r.Context())
 	if e != nil {
 		fail(w, 500,
@@ -198,7 +208,7 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 				out = append(out, itemView(r.Context(), store, i))
 			}
 		}
-		data(w, map[string]any{"items": out, "currencies": []any{}})
+		data(w, map[string]any{"items": out, "currencies": currencies})
 		return
 	}
 	type bucket struct {
@@ -215,6 +225,9 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 			continue
 		}
 		hash := investment.BucketHashes[i.Bucket]
+		if vault {
+			hash = investment.VaultBucketHash(i.Bucket)
+		}
 		if i.Container == "postmaster" || i.Container == "lost_items" {
 			hash = 215593132
 		}
@@ -234,7 +247,7 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 			out = append(out, byHash[h])
 		}
 		data(w, map[string]any{"buckets": out,
-			"currencies": []any{}})
+			"currencies": currencies})
 		return
 	}
 	out := map[string][]any{"Equippable": {},
@@ -255,20 +268,30 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		out[category] = append(out[category], byHash[h])
 	}
 	data(w, map[string]any{"buckets": out,
-		"currencies": []any{}})
+		"currencies": currencies})
 }
 func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.Store, c db.Character) {
 	var saved map[string]any
 	json.Unmarshal([]byte(c.ProgressionJSON), &saved)
-	progressions := []any{}
-	if imported, ok := saved["bungie_progression"].(map[string]any); ok {
-		if p, ok := imported["progressions"].([]any); ok {
-			progressions = p
+	progressions, err := store.ProgressionView(r.Context(), c.ID)
+	if err != nil {
+		fail(w, 500, "Progression unavailable")
+		return
+	}
+	var imported map[string]any
+	if p, ok := saved["bungie_progression"].(map[string]any); ok {
+		imported = p
+	}
+	result := map[string]any{"progressions": progressions, "baseCharacterLevel": c.Level, "isPrestigeLevel": false, "percentToNextLevel": 0, "factionProgressionHash": 0}
+	for _, key := range []string{"isPrestigeLevel", "percentToNextLevel", "factionProgressionHash", "levelProgression"} {
+		if value, ok := imported[key]; ok {
+			result[key] = value
 		}
 	}
-	data(w, map[string]any{"progressions": progressions,
-		"baseCharacterLevel":     c.Level,
-		"isPrestigeLevel":        false,
-		"percentToNextLevel":     0,
-		"factionProgressionHash": 0})
+	for _, p := range progressions {
+		if p["progressionHash"] == float64(1716568313) {
+			result["levelProgression"] = p
+		}
+	}
+	data(w, result)
 }

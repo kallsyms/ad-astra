@@ -40,9 +40,11 @@ same operation at frame 10956, with a separate Bounty Hunter quest advance.
 
 Selected-character root 8 carries a seven-bit active progression count (37 in
 this reference), followed by capacity for 127 sparse entries. Slot **3** is
-character XP; slot **17** is Vanguard reputation. Slot **5** instead mirrors
-Striker XP: runtime item `60000019d42416a9`, kind `82c6`, public hash
-2455559914. Do not confuse that subclass row with character XP.
+character XP; slot **17** is Vanguard reputation. The package mapping now identifies slot **5** as `character_level`
+(public hash 1716568313), correcting the earlier Striker-XP interpretation.
+The subclass runtime item `60000019d42416a9`, kind `82c6`, has a separate
+progression which happened to advance alongside it. See
+`notes/bungie-import-fidelity.md` for all 37 mapped character slots.
 
 Invincible awards 2500 XP and 50 reputation; Eliksni Hunting awards 3000 and
 65. Each progression has three accumulation fields, not three separate

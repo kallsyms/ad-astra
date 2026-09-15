@@ -50,7 +50,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		case "/Platform/User/GetMembershipsForCurrentUser/":
 			response = map[string]any{"destinyMemberships": []map[string]any{{"membershipType": 1, "membershipId": "member"}}}
 		case "/D1/Platform/Destiny/1/Account/member/":
-			response = map[string]any{"data": map[string]any{"characters": []map[string]any{{"characterBase": map[string]any{"membershipId": "member", "characterId": "char", "classType": 0, "raceHash": uint32(3887404748), "genderType": 0, "powerLevel": 100}, "characterLevel": 20}}}}
+			response = map[string]any{"data": map[string]any{"inventory": map[string]any{"currencies": []map[string]any{{"itemHash": uint32(3159615086), "value": 12345}}}, "characters": []map[string]any{{"characterBase": map[string]any{"membershipId": "member", "characterId": "char", "classType": 0, "raceHash": uint32(3887404748), "genderType": 0, "powerLevel": 100}, "characterLevel": 20}}}}
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Inventory/":
 			// Provider order differs from the PS3 objective slot order.
 			quest, _ := investment.QuestByRawKind(0x9738)
@@ -63,8 +63,21 @@ func TestAccountServiceToGameImport(t *testing.T) {
 				"Item":       []map[string]any{{"bucketHash": 1801258597, "items": []map[string]any{sourceQuest}}},
 			}}}
 
+		case "/D1/Platform/Destiny/1/MyAccount/Vault/":
+			vaultWeapon := map[string]any{}
+			for k, v := range sourceWeapon {
+				vaultWeapon[k] = v
+			}
+			vaultWeapon["itemInstanceId"] = "vault-weapon"
+			vaultWeapon["isEquipped"] = false
+			response = map[string]any{"data": map[string]any{"buckets": []any{map[string]any{"bucketHash": uint32(4046403665), "items": []any{vaultWeapon}}}}}
+
 		case "/D1/Platform/Destiny/1/Account/member/Character/char/Progression/":
-			response = map[string]any{"data": map[string]any{"progressions": []any{}}}
+			response = map[string]any{"data": map[string]any{"progressions": []any{map[string]any{"progressionHash": uint32(3233510749), "currentProgress": 1500, "dailyProgress": 50, "weeklyProgress": 100, "level": 1}}}}
+		case "/D1/Platform/Destiny/1/Account/member/Character/char/Activities/":
+			response = map[string]any{"data": map[string]any{"available": []any{map[string]any{"activityHash": uint32(123), "canLead": true, "isCompleted": true}}}}
+		case "/D1/Platform/Destiny/1/Account/member/Character/char/Advisors/V2/":
+			response = map[string]any{"data": map[string]any{"quests": map[string]any{"456": map[string]any{"questHash": uint32(456), "completed": true}}}}
 		default:
 			http.NotFound(w, r)
 			return
@@ -98,7 +111,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		var out struct{ Response db.ImportResult }
 		e = json.NewDecoder(resp.Body).Decode(&out)
 		resp.Body.Close()
-		if resp.StatusCode != 200 || e != nil || out.Response.ImportedItems != 2 || out.Response.AlreadyImported != (i == 1) {
+		if resp.StatusCode != 200 || e != nil || out.Response.ImportedItems != 3 || out.Response.AlreadyImported != (i == 1) {
 			t.Fatal(resp.StatusCode, out, e)
 		}
 	}
@@ -112,12 +125,28 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		t.Fatal(chars, e)
 	}
 	talents, e := scoped.ItemTalentsForCharacter(ctx, chars[0].ID)
-	if e != nil || len(talents) != 1 || talents[0].State.Rolls != [8]byte{0, 1, 1, 1, 0, 2, 0, 0} {
+	if e != nil || len(talents) != 2 || talents[0].State.Rolls != [8]byte{0, 1, 1, 1, 0, 2, 0, 0} {
 		t.Fatal(talents, e)
 	}
 	progress, e := scoped.ListQuestProgress(ctx, chars[0].ID)
 	if e != nil || len(progress) != 1 || progress[0].Values != [8]int32{9, 500} {
 		t.Fatal(progress, e)
+	}
+	balances, e := scoped.AccountCurrencies(ctx)
+	if e != nil || len(balances) != 1 || balances[0].Value != 12345 {
+		t.Fatal(balances, e)
+	}
+	reputation, e := scoped.ListRewardProgressions(ctx, chars[0].ID)
+	if e != nil || len(reputation) != 1 || reputation[0].Slot != 17 || reputation[0].Values != [3]int32{1500, 50, 100} {
+		t.Fatal(reputation, e)
+	}
+	history, e := scoped.ImportedQuestHistory(ctx, chars[0].ID)
+	if e != nil || len(history) != 1 {
+		t.Fatal(history, e)
+	}
+	activities, e := scoped.ImportedActivityAccess(ctx, chars[0].ID)
+	if e != nil || len(activities) != 1 {
+		t.Fatal(activities, e)
 	}
 	items, e := scoped.ItemsForCharacter(ctx, chars[0].ID)
 	if e != nil {

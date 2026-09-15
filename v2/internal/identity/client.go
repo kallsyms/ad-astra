@@ -93,11 +93,16 @@ func Bearer(r *http.Request) string {
 // Snapshot retains upstream payloads for provenance, alongside the fields the
 // game can materialize. Bungie IDs remain strings throughout.
 type Snapshot struct {
-	MembershipType int             `json:"membershipType"`
-	MembershipID   string          `json:"membershipId"`
-	Character      Character       `json:"character"`
-	Inventory      Inventory       `json:"inventory"`
-	Progression    json.RawMessage `json:"progression"`
+	Complete       json.RawMessage  `json:"complete,omitempty"`
+	MembershipType int              `json:"membershipType"`
+	MembershipID   string           `json:"membershipId"`
+	Character      Character        `json:"character"`
+	Inventory      Inventory        `json:"inventory"`
+	Progression    json.RawMessage  `json:"progression"`
+	Account        *AccountSnapshot `json:"account,omitempty"`
+	Activities     json.RawMessage  `json:"activities,omitempty"`
+	Advisors       json.RawMessage  `json:"advisors,omitempty"`
+	Warnings       []string         `json:"warnings,omitempty"`
 }
 type Character struct {
 	Base  CharacterBase   `json:"characterBase"`
@@ -121,7 +126,8 @@ type CharacterBase struct {
 	Customization json.RawMessage `json:"customization"`
 }
 type Inventory struct {
-	Buckets map[string][]Bucket `json:"buckets"`
+	Buckets    map[string][]Bucket `json:"buckets"`
+	Currencies []Currency          `json:"currencies,omitempty"`
 }
 type Bucket struct {
 	Hash  uint32 `json:"bucketHash"`
@@ -196,4 +202,18 @@ func (c *Character) UnmarshalJSON(b []byte) error {
 		c.Raw = append([]byte(nil), b...)
 	}
 	return nil
+}
+
+// AccountSnapshot is fetched with the linked owner's OAuth token. A pointer in
+// Snapshot distinguishes an older character-only snapshot from an empty vault.
+type AccountSnapshot struct {
+	Inventory Inventory       `json:"inventory"`
+	Vault     []Bucket        `json:"vault"`
+	Raw       json.RawMessage `json:"source,omitempty"`
+	Advisors  json.RawMessage `json:"advisors,omitempty"`
+	Triumphs  json.RawMessage `json:"triumphs,omitempty"`
+}
+type Currency struct {
+	Hash  uint32 `json:"itemHash"`
+	Value int64  `json:"value"`
 }

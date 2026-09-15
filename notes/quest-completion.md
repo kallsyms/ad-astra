@@ -61,7 +61,9 @@ the runtime key. Broader request semantics remain to be mapped.
 The final Xander turn-in increments runtime progression row
 `60000019d42416a9`, `80801732.root.4.0`, from `[71816,3500,12119]` to
 `[72316,4000,12619]`: +500 in each field. The selected-character progression
-mirror `root.0.8.1[5]` receives the same values. This is Striker subclass XP (kind `82c6`, public hash 2455559914), distinct
+mirror `root.0.8.1[5]` receives the same values. The item row is Striker subclass XP (kind `82c6`, public hash 2455559914).
+The package mapping identified September 14 shows selected slot 5 is instead
+`character_level` (hash 1716568313); both advanced together here. It is distinct
 from character XP at selected progression slot 3 and quest objective `root.6`.
 The full reward policy and accumulation-window meanings remain incomplete. Do not count
 three mirrored progression fields as three separate rewards.

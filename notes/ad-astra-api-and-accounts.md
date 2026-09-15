@@ -1,5 +1,12 @@
 # Ad Astra accounts and Destiny API
 
+Current import coverage and boundaries: `notes/bungie-import-fidelity.md`.
+Account vault/currency and native character XP/reputation import were added
+September 14, including package-derived inventory slots. Older character-only
+imports can add missing account/progression components without rewinding gameplay.
+Director access and reported completion are preserved as exported facts; raw
+Director flags and the full native completion history cannot yet be reconstructed.
+
 The previous STUN/RPCN/PostgreSQL work is committed in `03d1098`.
 
 `v2/cmd/ad-astra-auth` is an independent account/OAuth service. It owns its own
@@ -78,13 +85,15 @@ Public character/profile responses alone are never proof of ownership.
 The account UI selects a character and target environment/RPCN link. The game
 server calls `/internal/import` using its service credential and the user's
 OAuth token. The account service rechecks membership ownership and retrieves
-D1 account, character inventory and progression from Bungie. A caller cannot
+D1 account, private vault, character inventory and progression from Bungie,
+plus optional activity/advisor/complete-character metadata. A caller cannot
 POST their own inventory snapshot to obtain live items.
 
 Imports create a new character transactionally, retain an existing selected
 character, enforce the three-character limit, allocate fresh runtime IDs, and
 record a unique receipt for the source membership/character in that environment.
-Retries return the original result. The source cannot be imported into another
+Retries retain the original character and can fill missing account/progression
+components without resetting gameplay. The source cannot be imported into another
 RPCN account in the same environment, and deleting a character does not erase
 its receipt. Live and sandbox each permit their own import.
 
@@ -105,11 +114,14 @@ use current quest progress after gameplay changes. See
 [the import fidelity notes](bungie-import-fidelity.md) for protocol evidence,
 generation instructions, and the remaining appearance/random-parameter limits.
 
-Full upstream character/item/progression payloads remain provenance. Import is
-still not a lossless account clone: it excludes Director/account unlocks,
-shared vault/currencies, and two unexported hair/feature color channels. Starter
-gear remains where no compatible imported equipment replaces it. Existing
-import receipts remain idempotent and are not automatically backfilled.
+Shared vault items and currencies are imported once per account, with source
+item receipts surviving local dismantling. Package mappings restore native
+character XP and reputation counters. Exported activity access and explicit
+advisor completion facts are persisted separately. Full provider payloads
+remain provenance. Raw Director flags, complete redeemed-quest history and two
+unexported hair/feature color channels are not reconstructed. Starter equipment
+remains only where no compatible imported equipment replaces it; the seeded
+intro quest is removed.
 
 Bungie's public D1 account/inventory/progression responses were read successfully
 with the user-provided account on September 13, 2026. Provider consent and import
@@ -134,7 +146,8 @@ account/inventory/progression data uses `Response.data`.
 | GET | `2/Account/{membershipId}/Character/{characterId}/` | Anonymous character projection |
 | GET | `.../Character/{characterId}/Inventory/` or `.../Inventory/Summary/` | Categorized buckets; Summary returns a flat items/currencies list |
 | GET | `.../Character/{characterId}/Inventory/{itemInstanceId}/` | Single owned character item |
-| GET | `.../Character/{characterId}/Progression/` | Character level and preserved imported progression |
+| GET | `.../Character/{characterId}/Progression/` | Imported progression with current native XP/reputation counters |
+| GET | `.../Character/{characterId}/Activities/` | Preserved exported activity access/completion facts |
 | GET | `2/MyAccount/Vault/` or `.../Vault/Summary/` | Token selects “MyAccount”; `membershipId` disambiguates multiple RPCN links |
 | POST | `EquipItem/`, `EquipItems/` | Owned character inventory, class/known imported level checks, exotic limits; atomic writes |
 | POST | `TransferItem/` | Owned character↔vault, unequipped/transferable items, bounded counts and capacity; partial stacks split transactionally |
@@ -149,7 +162,7 @@ than the unrestricted research helpers.
 
 This implements the applicable inventory/account subset, not all 60 endpoints
 or full response-field fidelity. Missing telemetry remains unavailable/default,
-not imported from unrelated captures. Historical/activity/vendor/Grimoire APIs,
+not imported from unrelated captures. Activity history, vendor and Grimoire APIs,
 manifest downloads, full progression-slot-to-public-hash projection, and every
 item eligibility rule are not implemented. `EquipItems` currently applies the
 batch atomically. Failure envelopes use HTTP-derived error codes rather than

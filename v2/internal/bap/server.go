@@ -1366,6 +1366,11 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 		}
 		if msg.msgID == MsgResourceList && !msg.publicPeerResource {
 			if s.server != nil && s.server.Store != nil {
+				var err error
+				msg.payload, err = projectImportedAccountState(ctx, s.server.Store, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project imported account: %w", err)
+				}
 				if s.role == "main" {
 					_, character, err := s.accountProjectionState(ctx)
 					if err != nil {

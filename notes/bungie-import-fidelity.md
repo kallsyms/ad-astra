@@ -1,15 +1,21 @@
 # Bungie character import fidelity
 
 The authenticated import now materializes compatible D1 talent rolls, active
-character/equipment appearance, and current numeric quest/bounty objectives.
+character/equipment appearance, current numeric quest/bounty objectives, shared
+vault items, currencies, and character XP/reputation. Exported activity access
+and explicit advisor completion facts are retained separately.
 It does not award completion rewards during import. Provider IDs never become
 local item keys, and import retries never rewind subsequent gameplay progress.
 
 ## Provider data
 
-The account service fetches the selected character, its private Inventory and
-Progression using the linked Bungie OAuth token. The public Inventory response
-can omit private/unequipped items: an empty public quest bucket is not evidence
+The account service fetches the account, selected character, private Inventory,
+Progression and private `MyAccount/Vault/` using the linked Bungie OAuth token.
+Vault failure or a missing buckets array aborts import instead of recording an
+empty vault. Optional account Advisors/Triumphs and character Complete,
+Activities and Advisors/V2 are retained, with fetch failures reported. These
+endpoints are listed in the [official D1 API help](https://www.bungie.net/d1/platform/destiny/help/).
+The public Inventory response can omit private/unequipped items: an empty public quest bucket is not evidence
 that there are no active quests. A read-only D1 API check on September 14, 2026
 confirmed `nodes`, `talentGridHash`, item `progression`, item levels,
 `characterBase.customization`, and `characterBase.peerView.equipment[].dyes`.
@@ -104,27 +110,118 @@ Missing/foreign/duplicate/negative/inconsistent objectives are reported as
 skipped. Explicit complete-without-progress can supply the definition's target;
 missing incomplete counters cannot silently become zero. Inventory capacity is
 bounded, and failure rolls back the character and import receipt together.
-Regular inventory references use slots below 256; quest/bounty references use
-256..319, with their existing eight positional progress counters.
+Import references use the active package bucket ranges, including bounties
+250..265 and quests 278..309 (up to eight positional objective counters each).
+The earlier flat gear/256..319 quest allocation was incorrect. Postmaster uses
+189..208. Capacity violations roll back the entire transaction. Full imported
+membership projections clear unused captured slots. Retained starter equipment
+gets valid references; replaced starter equipment and the seeded intro quest
+are removed. API vault transfers rebuild imported character references.
 
 Tests cover provider/account-service/game-API transport, reordered objectives,
 subsequent 9-to-10 pickup progress, restart, idempotent re-import, tracked state,
 current API counter output, owner isolation, and native serializers.
 
-## Remaining boundaries
+## Account inventory and progression (September 14)
 
-- Import is still a one-time snapshot per environment. Existing receipts are
-  not automatically re-run or rewritten by this change; this avoids resetting
-  progress on characters imported by an older version.
-- Shared vault, shared currencies, and account-wide/Director unlock flags remain
-  outside the character import.
-- Only the PS3-compatible definitions can be used. Unknown talent layouts are
-  skipped; unsupported appearance/dye hashes are reported. A supported item
-  can still lack its custom dye override if those hashes are unavailable.
-- Roll variables not constrained by exported node choices use the canonical
-  zero value. Extra hidden randomized art/stat parameters and the unexported
-  material-cost variant are not reconstructed. Talent rolls here means the
-  exported node choices/activation, not every internal random parameter.
-- This work validates protocol serialization, persistence, and API integration.
-  It has not yet visually compared an actual OAuth-imported character against
-  the live game. No RPCS3 session or client patch was needed for this pass.
+The importer now has a separate account receipt keyed by source membership and
+bound to one destination RPCN account per environment. Vault and currency are
+materialized once; another character import cannot reset spent balances or
+resurrect a dismantled/transferred source instance. A source-item ledger survives
+local item deletion. Older character-only receipts can add the account component
+and missing progression/activity/history records without recreating deleted
+characters, replacing existing native counters, or rewinding active quests.
+These additions and the new character import are transactional on SQLite and
+PostgreSQL. All new tables participate in `d1-db-copy`.
+
+Shared items have no character owner. Vault items use the same supported roll,
+level, lock and dye import as character items. Currencies are independent
+account balances, keyed by public item hash, and are returned by account,
+inventory and vault API reads. Unsupported currency identities remain stored;
+only compatible item/bucket definitions can be emitted to the PS3.
+
+`80a5f239` (`80801766`) joins bucket indices to `80a5e1fd` (`80801937`). The
+numeric catalog and source hashes are in `v2/internal/investment/import_buckets.json`:
+
+| Account inventory range | Contents |
+| --- | --- |
+| 20..127 | Vault armor (108) |
+| 128..199 | Vault general items (72) |
+| 200..307 | Vault weapons (108) |
+| 308 | Glimmer |
+| 309 | Silver |
+| 310 | Legendary Marks |
+
+Account `808018c7.root.6` contains 326 references. Currency references have a
+zero instance key and balance in metadata field 0. June 8 frame 118 has Glimmer
+kind `8365`, slot 308, key 0, balance 50. June 9's vault deposit has the weapon
+at slot 200, quantity 1. The outbound account projection emits current DB vault
+items and replaces the complete shared reference array; captured balances and
+unused vault entries cannot overwrite it. Per-item talent projection follows
+this materialization. These serializers are tested; this pass did not perform
+a fresh OAuth-to-RPCS3 visual import trial.
+
+`80a60da6` (`808010e1`) contains an account progression array followed by the
+37-slot character progression mapping. `v2/internal/investment/import_progressions.json`
+retains the latter and joins public rank thresholds:
+
+| Selected progression slot | Public hash | Name |
+| --- | --- | --- |
+| 3 | 3298204156 | character_display_xp |
+| 5 | 1716568313 | character_level |
+| 6 | 2030054750 | character_prestige |
+| 17 | 3233510749 | Vanguard reputation |
+
+**Correction:** slot 5 is character level progression. Earlier notes called it
+Striker XP because both counters advanced together. The runtime subclass item
+has its own talent progression; the numeric equality did not identify slot 5.
+Imported current/daily/weekly counters initialize `reward_progressions`, and
+existing native login/mission/reward overlays use them. The API overlays live
+counters onto stored public progression metadata, updating rank thresholds
+when counters change. Unknown hashes retain their exported rank/XP metadata
+and receive a warning rather than being assigned an arbitrary PS3 slot.
+Faction pledge metadata (`factionProgressionHash`) is retained in API progression;
+this does not establish a separate native faction-pledge wire mapping.
+
+## Director and completion history boundaries
+
+Character `Activities/` supplies `canLead`, `canJoin`, `isVisible`, `isCompleted`
+and difficulty metadata. These facts are stored in `imported_activity_access`
+and served by the local Activities endpoint. Explicit advisor quest
+`completed=true` records are stored in `imported_quest_history`. This means
+**reported completion**, not a locally executed turn-in, reward receipt, or
+proof that an entire questline was redeemed. Current completed-but-unredeemed
+quest and bounty items remain in inventory. No rewards are issued on import.
+
+The public/authenticated endpoint contract and inspected responses do not supply
+the raw PS3 unlock/status arrays. Director eligibility evaluates package
+expressions against selected unlock flags and other inputs; quest item presence
+alone is insufficient. Activity availability is the result of these expressions,
+not enough information to uniquely recover their inputs. The existing 1,628
+public flag-hash → runtime-ID/source-slot mapping remains valid, but it does not
+supply the missing account's values. Do not turn `canLead=true` or an advisor
+completion into blanket raw `7` overrides.
+
+The separate 2,048-entry completion-state array has a few capture-proven bounty
+indices, not a complete public-quest-hash mapping. The importer preserves
+exported completion evidence without inventing those indices. Complete quest
+history and exact Director restoration remain unavailable from the observed
+export; active steps, reported completion and activity access remain distinct.
+See `notes/director-unlock-tables.md` and `notes/quest-completion.md`.
+
+## Other remaining boundaries
+
+- Character inventory is a snapshot, not continuous Bungie synchronization.
+  Retries add missing supported components but never replace live inventory or
+  earned/spent counters. Optional endpoint omissions are reported.
+- Only PS3-compatible item definitions and talent layouts can materialize.
+  Unsupported appearance/dye hashes are reported; a supported item can still
+  lack an unavailable dye override.
+- Unconstrained roll variables use canonical zero. Hidden randomized art/stat
+  parameters and the unexported material-cost variant are not reconstructed.
+- Two additional hair/feature color channels remain unresolved.
+- Account metadata, advisors, complete-character and triumph payloads are retained
+  as provenance; this is not a claim that every field has a native game mapping.
+- Serialization, persistence, provider-to-game API integration and both SQL
+  backends are tested. Actual Bungie OAuth consent and visual in-game comparison
+  still require a separate live trial.

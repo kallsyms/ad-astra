@@ -21,7 +21,11 @@ func ProjectPersistedQuestProgress(ctx context.Context, store *db.Store, charact
 	if err != nil {
 		return nil, err
 	}
-	return projectImportedCharacterReferences(ctx, store, characterID, payload)
+	payload, err = projectStoredCharacterReferences(ctx, store, characterID, payload)
+	if err != nil {
+		return nil, err
+	}
+	return ProjectStoredProgression(ctx, store, characterID, payload)
 }
 func projectActiveQuestProgress(ctx context.Context, store *db.Store, characterID string, payload []byte) ([]byte, error) {
 	progress, err := store.ListQuestProgress(ctx, characterID)
@@ -42,13 +46,19 @@ func projectActiveQuestProgress(ctx context.Context, store *db.Store, characterI
 	}
 	for pi := range list.Parents {
 		parent := &list.Parents[pi]
-		if parent.Type != 4 || parent.Key != defaultAccountParentKey {
+		if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
 			continue
 		}
 		summary := false
+		membership := false
 		for _, child := range parent.Children {
 			if child.Token == selectedCharacterSummaryChildToken {
 				summary = true
+				_, _, present, e := apiMembershipPrefix(child.Body)
+				if e != nil {
+					return nil, e
+				}
+				membership = membership || present
 			}
 		}
 		overlayRefs := []db.SelectedItemReference{}
@@ -104,7 +114,7 @@ func projectActiveQuestProgress(ctx context.Context, store *db.Store, characterI
 			}
 			kept = append(kept, ResourceChild{Token: runtimeItemChildToken, Key: key, Body: body})
 			parent.Children = kept
-			if summary {
+			if summary && !membership {
 				overlayRefs = append(overlayRefs, ref)
 			}
 		}
@@ -157,7 +167,7 @@ func (s *Session) pushPersistedQuestProgress(ctx context.Context, payload json.R
 	if len(progress) == 0 {
 		return nil
 	}
-	parent := ResourceParent{Type: 4, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx)}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx)}
 	for _, state := range progress {
 		key, err := parseHexUint64(state.RuntimeKeyHex)
 		if err != nil {

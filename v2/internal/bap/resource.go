@@ -29,6 +29,14 @@ type ResourceList struct {
 	Parents []ResourceParent
 }
 
+// Parent namespaces select the client resource manager; they are not row kinds.
+const (
+	ResourceParentWorld           uint32 = 0
+	ResourceParentCompactActivity uint32 = 2
+	ResourceParentRoster          uint32 = 3
+	ResourceParentInvestment      uint32 = 4
+)
+
 type ResourceParent struct {
 	Type     uint32
 	Key      uint64

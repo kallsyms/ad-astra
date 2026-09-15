@@ -144,6 +144,14 @@ context `2` through `0x80801743` consumes the early schema fields, reports
 snapshots; it finds the Moon-unlocked/Xander accepted row at bit `0xc8df` as
 kind `0x972c`, key `0x60000019d5b18973`.
 
+**September 15 correction:** the following describes historical three-bit
+probes, not a three-bit scalar schema. The complete structural decoder resolves
+selected 80801714 root.11 as 2048 entries, each with a presence bit and two
+value bits. The old value-aligned probe includes the next entry's presence bit;
+`3/5/7` therefore correspond to native values `1/2/3`. Director flags and
+completion history use this same array. Production projection now uses schema
+spans and stored native history; fixed byte-length anchors are obsolete.
+
 The residual full-snapshot tail also carries live-proven Director gates in a
 packed 3-bit sequence. The sequence was initially mis-bounded at `668` slots
 and its later diagnostic anchor was still 15 bits late. The true long-layout
@@ -932,3 +940,21 @@ former. Its field3.6 is the20-entry gameplay equipment array; slot6
 contains key60000019d4579372/kind8e0e. The decoder's new `--token`
 option resolves and validates the embedded static codec instead of
 requiring a guessed handle.
+
+
+## September15: stored equipment gameplay stat vectors
+
+World808017fd build fields13/14/15 contain16 signed8-index/signed32-value
+pairs for the primary/special/heavy weapon. Empty entries use index-1,value0.
+The active package item's80801806 component0x20 references8080178b and its
+counted8080190c array of8-byte entries. These are raw gameplay inputs; public
+API display stats are interpolated and cannot be copied into this vector.
+Khvostov80a61be2/public1cba8a98 has12 non-Light entries, exactly matching the
+hardware `guardian-grant-p0` fixture after stored Attack is applied at index11.
+Raw stat23=32 yields a25-round magazine; omission yielded12 in RPCS3.
+Native talent properties also contain80804628 signed16 passive perk indices;
+Khvostov's active intrinsic contributes417 to build field9. The current server
+uses package definitions plus owned equipment/talents for these fields.
+Generators: `tools/generate_gameplay_weapon_stats.py` and
+`tools/generate_import_talent_catalog.py`. Additional talent-stat arithmetic and
+full aggregate character attributes remain unimplemented.

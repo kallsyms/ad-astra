@@ -920,7 +920,7 @@ var selectedAccountLargeOpaqueRowKinds = map[SelectedAccountKind]bool{
 	SelectedAccountKind(0x02): true,
 	SelectedAccountKind(0x04): true,
 	SelectedAccountKind(0x05): true,
-	SelectedAccountKind(0x12): true,
+	SAIncident:                true,
 	SelectedAccountKind(0x17): true,
 	SelectedAccountKind(0x18): true,
 	SelectedAccountKind(0x25): true,
@@ -934,14 +934,14 @@ type generatedResponseFixtureKey struct {
 }
 
 var generatedResponseFixtureDefs = map[generatedResponseFixtureKey]generatedResponseDef{
-	{token: 0x01f7, ordinal: 1}: {name: GeneratedFixtureTowerSoloProfileGate, source: towerSoloGoldFixtureSource, frameOrder: 108, token: 0x01f7, ordinal: 1},
-	{token: 0x00ce, ordinal: 1}: {name: GeneratedFixtureTowerSoloRoster, source: towerSoloGoldFixtureSource, frameOrder: 110, token: 0x00ce, ordinal: 1},
-	{token: 0x00cd, ordinal: 1}: {name: GeneratedFixtureTowerSoloSummary, source: towerSoloGoldFixtureSource, frameOrder: 181, token: 0x00cd, ordinal: 1},
-	{token: 0x00cd, ordinal: 2}: {name: GeneratedFixtureTowerSoloSummary2, source: towerSoloGoldFixtureSource, frameOrder: 504, token: 0x00cd, ordinal: 2},
-	{token: 0x02be, ordinal: 1}: {name: GeneratedFixtureTowerSolo02BEFirst, source: towerSoloGoldFixtureSource, frameOrder: 191, token: 0x02be, ordinal: 1},
-	{token: 0x02be, ordinal: 2}: {name: GeneratedFixtureTowerSolo02BESecond, source: towerSoloGoldFixtureSource, frameOrder: 208, token: 0x02be, ordinal: 2},
-	{token: 0x02be, ordinal: 3}: {name: GeneratedFixtureTowerSolo02BEThird, source: towerSoloGoldFixtureSource, frameOrder: 239, token: 0x02be, ordinal: 3},
-	{token: 0x0068, ordinal: 1}: {name: GeneratedFixtureTowerSolo0068, source: towerSoloGoldFixtureSource, frameOrder: 214, token: 0x0068, ordinal: 1},
+	{token: GeneratedTokenProfileGate, ordinal: 1}:           {name: GeneratedFixtureTowerSoloProfileGate, source: towerSoloGoldFixtureSource, frameOrder: 108, token: GeneratedTokenProfileGate, ordinal: 1},
+	{token: GeneratedTokenCharacterRoster, ordinal: 1}:       {name: GeneratedFixtureTowerSoloRoster, source: towerSoloGoldFixtureSource, frameOrder: 110, token: GeneratedTokenCharacterRoster, ordinal: 1},
+	{token: GeneratedTokenSummary, ordinal: 1}:               {name: GeneratedFixtureTowerSoloSummary, source: towerSoloGoldFixtureSource, frameOrder: 181, token: GeneratedTokenSummary, ordinal: 1},
+	{token: GeneratedTokenSummary, ordinal: 2}:               {name: GeneratedFixtureTowerSoloSummary2, source: towerSoloGoldFixtureSource, frameOrder: 504, token: GeneratedTokenSummary, ordinal: 2},
+	{token: GeneratedTokenActivityParticipation, ordinal: 1}: {name: GeneratedFixtureTowerSolo02BEFirst, source: towerSoloGoldFixtureSource, frameOrder: 191, token: GeneratedTokenActivityParticipation, ordinal: 1},
+	{token: GeneratedTokenActivityParticipation, ordinal: 2}: {name: GeneratedFixtureTowerSolo02BESecond, source: towerSoloGoldFixtureSource, frameOrder: 208, token: GeneratedTokenActivityParticipation, ordinal: 2},
+	{token: GeneratedTokenActivityParticipation, ordinal: 3}: {name: GeneratedFixtureTowerSolo02BEThird, source: towerSoloGoldFixtureSource, frameOrder: 239, token: GeneratedTokenActivityParticipation, ordinal: 3},
+	{token: 0x0068, ordinal: 1}:                              {name: GeneratedFixtureTowerSolo0068, source: towerSoloGoldFixtureSource, frameOrder: 214, token: 0x0068, ordinal: 1},
 }
 
 var retailPrefaceFixtureDefs = map[string]retailPrefaceDef{
@@ -2057,7 +2057,7 @@ func LoadCreateRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool,
 		name:       GeneratedFixtureCreateRoster,
 		source:     createCharacterFixtureSource,
 		frameOrder: 389,
-		token:      0x00ce,
+		token:      GeneratedTokenCharacterRoster,
 		ordinal:    2,
 	})
 }
@@ -2067,7 +2067,7 @@ func LoadVenusMissionRosterGeneratedResponseFixture() (GeneratedResponseFixture,
 		name:       GeneratedFixtureVenusMissionRoster,
 		source:     venusMissionInventoryFixtureSource,
 		frameOrder: 566,
-		token:      0x00ce,
+		token:      GeneratedTokenCharacterRoster,
 		ordinal:    1,
 	})
 }
@@ -2077,7 +2077,7 @@ func LoadCreateEmptyRosterGeneratedResponseFixture() (GeneratedResponseFixture, 
 		name:       GeneratedFixtureCreateEmptyRoster,
 		source:     createCharacterFixtureSource,
 		frameOrder: 256,
-		token:      0x00ce,
+		token:      GeneratedTokenCharacterRoster,
 		ordinal:    1,
 	})
 }
@@ -2087,7 +2087,7 @@ func LoadCreateSummaryGeneratedResponseFixture() (GeneratedResponseFixture, bool
 		name:       GeneratedFixtureCreateSummary,
 		source:     createCharacterFixtureSource,
 		frameOrder: 413,
-		token:      0x00cd,
+		token:      GeneratedTokenSummary,
 		ordinal:    1,
 	})
 }
@@ -2097,7 +2097,7 @@ func LoadWarlockRosterGeneratedResponseFixture() (GeneratedResponseFixture, bool
 		name:       GeneratedFixtureWarlockRoster,
 		source:     warlockPostCreateFixtureSource,
 		frameOrder: 449,
-		token:      0x00ce,
+		token:      GeneratedTokenCharacterRoster,
 		ordinal:    1,
 	})
 }

@@ -125,7 +125,13 @@ func TestAccountServiceToGameImport(t *testing.T) {
 		t.Fatal(chars, e)
 	}
 	talents, e := scoped.ItemTalentsForCharacter(ctx, chars[0].ID)
-	if e != nil || len(talents) != 2 || talents[0].State.Rolls != [8]byte{0, 1, 1, 1, 0, 2, 0, 0} {
+	var firearms []db.ItemTalentState
+	for _, talent := range talents {
+		if talent.State.Grid == 326 {
+			firearms = append(firearms, talent)
+		}
+	}
+	if e != nil || len(firearms) != 2 || firearms[0].State.Rolls != [8]byte{0, 1, 1, 1, 0, 2, 0, 0} {
 		t.Fatal(talents, e)
 	}
 	progress, e := scoped.ListQuestProgress(ctx, chars[0].ID)

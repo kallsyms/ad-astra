@@ -75,8 +75,18 @@ func TestBountyProjectionSurvivesReplayAndSlotReuse(t *testing.T) {
 			}
 			tombstones++
 		}
-		if ch.Token == selectedCharacterSummaryChildToken && len(ch.Body) > 200 && ch.Body[0] == 0x14 {
-			clears++
+		if ch.Token == selectedCharacterSummaryChildToken {
+			_, entries, present, e := apiMembershipPrefix(ch.Body)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if present {
+				for _, entry := range entries {
+					if entry.Slot == 256 && entry.Key != nil && *entry.Key == 0 {
+						clears++
+					}
+				}
+			}
 		}
 	}
 	if tombstones != 0 || clears != 1 {
@@ -171,10 +181,33 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 		t.Fatal(len(seen))
 	}
 	body := buildBountyProgressionDelta([]db.RewardProgression{{EntryCount: 37, Slot: 5, Values: [3]int32{71816, 3500, 12119}}, {EntryCount: 37, Slot: 17, Values: [3]int32{65, 65, 65}}}, nil)
-	golden, _ := hex.DecodeString("00a500000c0008c446000036b300005eae00000000000c0000020e00000107000000820000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
-	if !bytes.Equal(body, golden) {
-		t.Fatalf("sparse progression encoding %x", body)
+	spans, err := selectedFieldSpans(body)
+	if err != nil || !spans[8].Present {
+		t.Fatal("invalid progression delta", err)
 	}
+	r := newBubbleReader(body)
+	r.nbit = spans[8].Start + 1
+	if r.u(7) != 37 {
+		t.Fatal("progression count")
+	}
+	for slot := range 37 {
+		for range 3 {
+			present := r.bit()
+			if present != (slot == 5 || slot == 17) {
+				t.Fatal("unexpected progression slot", slot)
+			}
+			if present {
+				r.u(32)
+			}
+		}
+		if r.bit() {
+			t.Fatal("unexpected definition change")
+		}
+	}
+	if r.nbit != spans[8].End {
+		t.Fatal("wrote beyond declared count")
+	}
+
 }
 
 func TestBountyRowMatchesNativeWithoutArmorTalents(t *testing.T) {
@@ -246,10 +279,8 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 		t.Fatalf("reward duplication %+v", ps)
 	}
 	items, _ := store.ItemsForCharacter(ctx, c.ID)
-	for _, i := range items {
-		if i.RawBAPKind == 0x954b {
-			t.Fatal("bounty granted Chroma")
-		}
+	if len(items) != 20 {
+		t.Fatal("claim changed unrelated starter inventory", len(items))
 	}
 	writeMSBUintBits(raw, 81, 16, 0x96f3)
 	if err = s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 199, Payload: raw}); err != nil {

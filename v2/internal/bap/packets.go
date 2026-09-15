@@ -853,6 +853,12 @@ func (r ActivityStateReport40) Marshal() []byte {
 	return out
 }
 
+// Mode 4 carries an IPv4 endpoint; mode 16 carries eight 16-bit values.
+const (
+	ActivityStateModeDirect = 4
+	ActivityStateModeRelay  = 16
+)
+
 type CapturedActivityState116 struct {
 	OpaquePrefix [0x18]byte
 	Report       ActivityStateReport40

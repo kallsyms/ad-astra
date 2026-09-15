@@ -112,6 +112,17 @@ func (s *Store) importAccountTx(ctx context.Context, tx *transaction, snapshot i
 }
 
 func (s *Store) AccountCurrencies(ctx context.Context) ([]identity.Currency, error) {
+	if s.accountID == "" {
+		a, err := s.EnsureDefaultAccount(ctx)
+		if err != nil {
+			return nil, err
+		}
+		view, err := s.WithAccount(ctx, a.ID)
+		if err != nil {
+			return nil, err
+		}
+		return view.AccountCurrencies(ctx)
+	}
 	rows, err := s.db.QueryContext(ctx, `SELECT public_hash,value FROM account_currencies WHERE account_id=? ORDER BY public_hash`, s.accountID)
 	if err != nil {
 		return nil, err

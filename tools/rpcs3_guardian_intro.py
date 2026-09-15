@@ -54,7 +54,7 @@ def main():
                     r.ctl('pad', 'press', 'cross', '--duration', '.3')
                     time.sleep(.25)
                 selected = True
-                print('Selected first Titan card', flush=True)
+                print('Selected first character card', flush=True)
             if selected and sync and not skipped:
                 time.sleep(8)
                 r.ctl('pad', 'press', 'circle', '--duration', '3')
@@ -64,7 +64,7 @@ def main():
             if intro:
                 try:
                     pose = json.loads(r.ctl('memory', 'pose').stdout)
-                    if pose['camera_mode'] == 4:
+                    if pose['camera_mode'] in (0, 4):
                         actor = json.loads(r.ctl('memory', 'actor').stdout)
                         r.shot(args.output_dir / 'in-world.png')
                         (args.output_dir / 'pose.json').write_text(json.dumps(actor, indent=2)+'\n')

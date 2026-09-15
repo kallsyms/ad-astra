@@ -21,6 +21,9 @@ func starterLoadoutForClass(class string) []starterLoadoutTemplate {
 		if out[i].Bucket == "emblem" {
 			out[i].RawBAPKind = map[string]int{"titan": 0x833a, "hunter": 0x8337, "warlock": 0x833d}[class]
 		}
+		if out[i].Bucket == "quest" {
+			out[i].RawBAPKind = map[string]int{"titan": 0x9755, "hunter": 0x974d, "warlock": 0x975d}[class]
+		}
 		if d, ok := investment.APIItemByRawKind(uint16(out[i].RawBAPKind)); ok {
 			out[i].PublicHash = int64(d.Hash)
 			out[i].Name = d.Name

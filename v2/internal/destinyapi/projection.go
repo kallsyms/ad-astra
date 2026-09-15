@@ -11,39 +11,28 @@ import (
 )
 
 func charView(a db.Account, c db.Character) map[string]any {
-	classes := map[string]int{"titan": 0,
-		"hunter":  1,
-		"warlock": 2}
-	classHashes := map[string]uint32{"titan": 3655393761,
-		"hunter":  671679327,
-		"warlock": 2271682572}
-	raceHashes := map[string]uint32{"human": 3887404748,
-		"awoken": 2803282938,
-		"exo":    898834093}
-	gender := 0
-	if c.Gender == "female" || c.Gender == "feminine" {
-		gender = 1
-	}
-	genderHashes := []uint32{3111576190, 2204441813}
+	class, _ := investment.ParseClass(c.Class)
+	race, _ := investment.ParseRace(c.Race)
+	gender, _ := investment.ParseGender(c.Gender)
 	view := map[string]any{"characterBase": map[string]any{"membershipId": id(a.ParentKeyHex),
-		"membershipType":           2,
+		"membershipType":           investment.MembershipPlayStation,
 		"characterId":              id(c.RuntimeKeyHex),
-		"classType":                classes[c.Class],
-		"classHash":                classHashes[c.Class],
-		"raceHash":                 raceHashes[c.Race],
-		"genderType":               gender,
-		"genderHash":               genderHashes[gender],
+		"classType":                int(class),
+		"classHash":                class.Hash(),
+		"raceHash":                 race.Hash(),
+		"genderType":               int(gender),
+		"genderHash":               gender.Hash(),
 		"powerLevel":               c.Light,
 		"dateLastPlayed":           c.UpdatedAt,
 		"minutesPlayedThisSession": "0",
 		"minutesPlayedTotal":       "0",
 		"currentActivityHash":      0,
 		"lastCompletedStoryHash":   0,
-		"stats": map[string]any{"STAT_LIGHT": map[string]any{"statHash": uint32(2391494160),
+		"stats": map[string]any{"STAT_LIGHT": map[string]any{"statHash": investment.StatLight,
 			"value":        c.Light,
 			"maximumValue": 0}},
-		"customization": map[string]any{},
-		"grimoireScore": 0,
+		"customization": db.CharacterCustomization(c),
+		"grimoireScore": db.CharacterGrimoireScore(c),
 		"peerView":      map[string]any{"equipment": []any{}}},
 		"characterLevel":     c.Level,
 		"baseCharacterLevel": c.Level,
@@ -64,7 +53,8 @@ func charView(a db.Account, c db.Character) map[string]any {
 					"characterId",
 					"powerLevel",
 					"dateLastPlayed",
-					"classType",
+					"classType", "classHash", "raceHash", "genderHash", "customization",
+					"currentActivityHash", "grimoireScore",
 					"genderType"} {
 					base[k] = current[k]
 				}
@@ -77,14 +67,75 @@ func charView(a db.Account, c db.Character) map[string]any {
 	return view
 
 }
+
+// Account exports preserve historical provider fields while current equipment,
+// identity and progression are always projected from the local store.
+func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Character) (map[string]any, error) {
+	view := charView(a, c)
+	items, err := store.ItemsForCharacter(ctx, c.ID)
+	if err != nil {
+		return nil, err
+	}
+	// Imported image paths are metadata for one emblem, not future choices.
+	var previousEmblem uint32
+	encodedEmblem, _ := json.Marshal(view["emblemHash"])
+	_ = json.Unmarshal(encodedEmblem, &previousEmblem)
+	view["emblemHash"] = uint32(0)
+	equipment := []any{}
+	for _, item := range items {
+		if item.CharacterID != c.ID || item.Container != "equipped" {
+			continue
+		}
+		hash := uint32(item.PublicHash)
+		if d, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok {
+			hash = d.Hash
+		}
+		equipment = append(equipment, map[string]any{"itemHash": hash, "dyes": publicDyes(item.Dyes)})
+		if item.Bucket == "emblem" {
+			view["emblemHash"] = hash
+		}
+	}
+	if previousEmblem == 0 || previousEmblem != view["emblemHash"] {
+		view["emblemPath"], view["backgroundPath"] = "", ""
+	}
+	base := view["characterBase"].(map[string]any)
+	base["peerView"] = map[string]any{"equipment": equipment}
+	// Full attribute aggregation is not implemented; provider-time totals
+	// become stale when equipment or talents change. Emit only owned totals.
+	stats := map[string]any{}
+	stats["STAT_LIGHT"] = map[string]any{"statHash": investment.StatLight, "value": c.Light, "maximumValue": 0}
+	base["stats"] = stats
+	progresses, err := store.ProgressionView(ctx, c.ID)
+	if err != nil {
+		return nil, err
+	}
+	view["percentToNextLevel"] = 0
+	for _, p := range progresses {
+		if p["progressionHash"] != float64(investment.ProgressionCharacterLevel) {
+			continue
+		}
+		// Rank is calculated from the same current counter as the native projection.
+		if d, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel); ok {
+			raw, _ := json.Marshal(p["currentProgress"])
+			var total int64
+			json.Unmarshal(raw, &total)
+			_, current, next := d.Rank(total)
+			if next > 0 {
+				view["percentToNextLevel"] = float64(current) * 100 / float64(next)
+			}
+		}
+	}
+	return view, nil
+}
+
 func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 	tracked, _ := store.APIItemTracked(ctx, i.ID)
 	state := 0
 	if i.Locked {
-		state |= 1
+		state |= investment.ItemStateLocked
 	}
 	if tracked {
-		state |= 2
+		state |= investment.ItemStateTracked
 	}
 	def, _ := investment.APIItemByHash(uint32(i.PublicHash))
 	if i.PublicHash == 0 {
@@ -108,11 +159,15 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 		}
 	}
 
-	location := 1
+	location := investment.ItemLocationInventory
 	if i.Container == "vault" {
-		location = 2
+		location = investment.ItemLocationVault
 	} else if i.Container == "postmaster" || i.Container == "lost_items" {
-		location = 4
+		location = investment.ItemLocationPostmaster
+	}
+	primaryStat := investment.StatDefense
+	if def.ItemType == investment.ItemTypeWeapon {
+		primaryStat = investment.StatAttack
 	}
 	view := map[string]any{"itemHash": uint32(i.PublicHash),
 		"itemInstanceId":     id(i.RuntimeKeyHex),
@@ -134,9 +189,9 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 		"isLocked":           i.Locked,
 		"state":              state,
 		"location":           location,
-		"bucketHash":         investment.BucketHashes[i.Bucket],
+		"bucketHash":         investment.BucketHash(i.Bucket),
 		"transferStatus":     0,
-		"primaryStat": map[string]any{"statHash": uint32(3897883278),
+		"primaryStat": map[string]any{"statHash": primaryStat,
 			"value":        i.PowerLevel,
 			"maximumValue": 0},
 		"objectives": objectives}
@@ -157,10 +212,10 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 			if len(objectives) > 0 {
 				source["objectives"] = objectives
 			}
-			return source
+			return storedItemView(ctx, store, i, def, source)
 		}
 	}
-	return view
+	return storedItemView(ctx, store, i, def, view)
 
 }
 func (s *Server) accountView(w http.ResponseWriter, r *http.Request, store *db.Store, a db.Account) {
@@ -176,15 +231,22 @@ func (s *Server) accountView(w http.ResponseWriter, r *http.Request, store *db.S
 		return
 	}
 	out := []any{}
+	score := 0
 	for _, c := range chars {
-		out = append(out, charView(a, c))
+		score = max(score, db.CharacterGrimoireScore(c))
+		view, err := storedCharView(r.Context(), store, a, c)
+		if err != nil {
+			fail(w, 500, "Character unavailable")
+			return
+		}
+		out = append(out, view)
 	}
 	data(w, map[string]any{"membershipId": id(a.ParentKeyHex),
-		"membershipType": 2,
+		"membershipType": investment.MembershipPlayStation,
 		"characters":     out,
 		"inventory": map[string]any{"items": []any{},
 			"currencies": currencies},
-		"grimoireScore":  0,
+		"grimoireScore":  score,
 		"vendorReceipts": []any{},
 		"dateLastPlayed": a.UpdatedAt,
 		"versions":       0})
@@ -224,7 +286,7 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		} else if i.CharacterID != c.ID || i.Container == "vault" {
 			continue
 		}
-		hash := investment.BucketHashes[i.Bucket]
+		hash := investment.BucketHash(i.Bucket)
 		if vault {
 			hash = investment.VaultBucketHash(i.Bucket)
 		}
@@ -289,8 +351,18 @@ func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.S
 		}
 	}
 	for _, p := range progressions {
-		if p["progressionHash"] == float64(1716568313) {
+		if p["progressionHash"] == float64(investment.ProgressionCharacterLevel) {
 			result["levelProgression"] = p
+			if d, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel); ok {
+				raw, _ := json.Marshal(p["currentProgress"])
+				var total int64
+				json.Unmarshal(raw, &total)
+				_, current, next := d.Rank(total)
+				result["percentToNextLevel"] = 0
+				if next > 0 {
+					result["percentToNextLevel"] = float64(current) * 100 / float64(next)
+				}
+			}
 		}
 	}
 	data(w, result)

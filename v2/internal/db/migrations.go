@@ -221,4 +221,9 @@ var migrations = []string{
 	`CREATE TABLE IF NOT EXISTS imported_activity_access (
  character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
  public_hash INTEGER NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))`,
+	`CREATE TABLE IF NOT EXISTS account_preferences(account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, state_hex TEXT NOT NULL, helmet_mode INTEGER CHECK(helmet_mode IN (1,2)))`,
+	// The legacy class_ability bucket represents the unequipped alternate subclass.
+	// It is not a second gameplay equipment slot.
+	`DELETE FROM character_equipment WHERE bucket='class_ability'`,
+	`UPDATE items SET container='inventory' WHERE bucket='class_ability' AND container='equipped'`,
 }

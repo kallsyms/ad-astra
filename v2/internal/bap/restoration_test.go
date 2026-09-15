@@ -41,7 +41,7 @@ func TestRestorationDirectorAndReturnToTower(t *testing.T) {
 	if !ok || !bytes.Equal(got, want) {
 		t.Fatal("Restoration Director payload/token mismatch")
 	}
-	if s.worldMissionSelected || !activity.restorationSelectionActive() || activity.serviceSelectLocator() != restorationServiceSelectLocator {
+	if s.worldMissionSelected || !activity.restorationSelectionActive() || activity.serviceSelectLocator() != "ad-astra@"+activity.id+"@tiger.service" {
 		t.Fatal("Restoration incorrectly classified")
 	}
 	for from, to := range restorationResourceNames {
@@ -50,7 +50,7 @@ func TestRestorationDirectorAndReturnToTower(t *testing.T) {
 		}
 	}
 	selectActivity(towerDirectorSelectionRaw)
-	if activity.restorationSelectionActive() || activity.serviceSelectLocator() != defaultServiceSelectLocator {
+	if activity.restorationSelectionActive() || activity.serviceSelectLocator() != "ad-astra@"+activity.id+"@tiger.service" {
 		t.Fatal("Restoration leaked into next Tower launch")
 	}
 	selectActivity(venusIshtarDirectorSelectionRaw)
@@ -186,7 +186,7 @@ func TestRestorationPrepInterleaveAndLiveVersions(t *testing.T) {
 	go func() {
 		done <- activity.handleRestorationSelectedAccount(ctx, Plaintext{Context: 55, Payload: req.Marshal()}, req, 2)
 	}()
-	sequences := map[uint32]uint32{4: ^uint32(0)}
+	sequences := map[uint32]uint32{} // all live resource allocators start at revision one
 	for _, step := range []struct {
 		s     *Session
 		kinds []SelectedAccountKind
@@ -309,7 +309,7 @@ func TestRestorationSecondaryDoesNotReusePrimaryJoin(t *testing.T) {
 	if err := second.bindRestorationProfile(); err != nil {
 		t.Fatal(err)
 	}
-	if second.restorationSocket != 2 || second.currentServiceToken() == first.currentServiceToken() || second.serviceSelectLocator() != restorationSecondaryLocator {
+	if second.restorationSocket != 2 || second.currentServiceToken() == first.currentServiceToken() || second.serviceSelectLocator() != "ad-astra@"+second.id+"@tiger.service" {
 		t.Fatal("secondary did not receive distinct identity/profile")
 	}
 	first.closed.Store(true)

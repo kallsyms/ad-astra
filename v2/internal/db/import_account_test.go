@@ -57,6 +57,7 @@ func TestAccountImportPersistsOnceAndDoesNotRewind(t *testing.T) {
 		t.Fatal("vault missing")
 	}
 	talents, err := s.ItemTalentsForCharacter(ctx, result.CharacterID)
+	talents = importedFirearmTalents(talents)
 	if err != nil || len(talents) != 1 || talents[0].State.Rolls[1] != 1 {
 		t.Fatal(talents, err)
 	}
@@ -210,6 +211,7 @@ func TestImportedVaultTransfersKeepReferenceOwnershipAndRolls(t *testing.T) {
 			t.Fatal("reference membership did not follow transfer", found, toVault)
 		}
 		talents, err := s.ItemTalentsForCharacter(ctx, result.CharacterID)
+		talents = importedFirearmTalents(talents)
 		if err != nil || len(talents) != 1 || talents[0].State.Rolls[1] != 1 {
 			t.Fatal(talents, err)
 		}

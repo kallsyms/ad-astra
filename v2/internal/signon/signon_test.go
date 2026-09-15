@@ -5,12 +5,13 @@ import (
 	"encoding/binary"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 func TestSuccessResponseShape(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		SiloID:         6,
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("authority"),
@@ -45,7 +46,7 @@ func TestSuccessResponseShape(t *testing.T) {
 }
 
 func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		SiloID:         6,
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("authority"),
@@ -76,17 +77,17 @@ func TestSuccessResponseCanIncludeRetailContentConfig(t *testing.T) {
 	if len(success[3].Bytes) != 248 {
 		t.Fatalf("retail session blob length = %d, want 248", len(success[3].Bytes))
 	}
-	assertVarint(t, success[4], 5, 1780039795)
+	assertVarint(t, success[4], 5, 1780037979+DefaultRefreshSeconds)
 	assertVarint(t, success[5], 6, 0x0100007f)
 	assertVarint(t, success[6], 7, 10000)
 	assertBytesField(t, success[7], 9)
-	assertVarint(t, success[8], 11, 172800)
+	assertVarint(t, success[8], 11, DefaultRefreshSeconds)
 }
 
 func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 	const baseURL = "http://127.0.0.1:8080"
 	const path = "/m"
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		BAPIP:                net.IPv4(127, 0, 0, 1),
 		BAPPort:              10000,
 		RetailContent:        true,
@@ -126,7 +127,7 @@ func TestSuccessResponseCanOverrideRetailContentBaseURL(t *testing.T) {
 }
 
 func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		SessionBlob:        []byte("local-authority"),
 		BAPIP:              net.IPv4(127, 0, 0, 1),
 		BAPPort:            10000,
@@ -148,7 +149,7 @@ func TestSuccessResponseCanUseRetailKeysWithLocalSessionBlob(t *testing.T) {
 }
 
 func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("local-authority"),
 		BAPIP:          net.IPv4(127, 0, 0, 1),
@@ -176,7 +177,7 @@ func TestSuccessResponseCanUseRetailKeysWithoutRetailContentConfig(t *testing.T)
 }
 
 func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("local-authority"),
 		BAPIP:          net.IPv4(127, 0, 0, 1),
@@ -196,7 +197,7 @@ func TestSuccessResponseCanUseRetailRootMetadataWithoutRetailContentConfig(t *te
 	assertBytesEqual(t, root[3], 6, []byte("test-version"))
 	assertVarint(t, root[4], 8, 8)
 	assertBytesField(t, root[5], 10)
-	assertVarint(t, root[6], 12, 1779866995)
+	assertVarint(t, root[6], 12, 1780037979)
 	assertBytesEqual(t, root[7], 13, []byte("ProdRetail:500"))
 	assertVarint(t, root[8], 14, 1803707146)
 }
@@ -206,7 +207,7 @@ func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
 	req.Varint(1, 2)
 	req.Bytes(11, nil)
 
-	resp := ResponseForRequest(Options{
+	resp := ResponseForRequest(Options{ServerTime: time.Unix(1780037979, 0),
 		ContentVersion: "test-version",
 		SessionBlob:    []byte("local-authority"),
 		BAPIP:          net.IPv4(127, 0, 0, 1),
@@ -225,7 +226,7 @@ func TestResponseForRequestSuppressesRetailRootFlagsOnOptOut(t *testing.T) {
 	assertVarint(t, root[2], 5, 10441370370567307264)
 	assertBytesEqual(t, root[3], 6, []byte("test-version"))
 	assertBytesField(t, root[4], 10)
-	assertVarint(t, root[5], 12, 1779866995)
+	assertVarint(t, root[5], 12, 1780037979)
 	assertBytesEqual(t, root[6], 13, []byte("ProdRetail:500"))
 	assertVarint(t, root[7], 14, 1803707146)
 }
@@ -247,7 +248,7 @@ func TestSignOnOptOutRequestRequiresEmptyBytesField11(t *testing.T) {
 }
 
 func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
-	resp := SuccessResponse(Options{
+	resp := SuccessResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		FeatureFlags:    0,
 		FeatureFlagsSet: true,
 		SessionBlob:     []byte("authority"),
@@ -262,7 +263,7 @@ func TestSuccessResponseFeatureFlagsOverrideZero(t *testing.T) {
 }
 
 func TestAccountDetailResponseShape(t *testing.T) {
-	resp := AccountDetailResponse(Options{
+	resp := AccountDetailResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		SiloID:         6,
 		ContentVersion: "test-version",
 		RefreshSeconds: 99,
@@ -292,7 +293,7 @@ func TestAccountDetailResponseShape(t *testing.T) {
 }
 
 func TestAccountDetailMatrixResponseShape(t *testing.T) {
-	resp := AccountDetailMatrixResponse(Options{
+	resp := AccountDetailMatrixResponse(Options{ServerTime: time.Unix(1780037979, 0),
 		SiloID:         6,
 		ContentVersion: "test-version",
 		RefreshSeconds: 99,
@@ -327,7 +328,7 @@ func TestAccountDetailMatrixResponseShape(t *testing.T) {
 }
 
 func TestResponseAccountDetailOnce(t *testing.T) {
-	opts := Options{Mode: ModeAccountDetailOnce}
+	opts := Options{ServerTime: time.Unix(1780037979, 0), Mode: ModeAccountDetailOnce}
 
 	first, err := wire.Parse(Response(opts, 1))
 	if err != nil {
@@ -343,7 +344,7 @@ func TestResponseAccountDetailOnce(t *testing.T) {
 }
 
 func TestResponseAccountDetailMatrixOnce(t *testing.T) {
-	opts := Options{Mode: ModeAccountDetailMatrixOnce}
+	opts := Options{ServerTime: time.Unix(1780037979, 0), Mode: ModeAccountDetailMatrixOnce}
 
 	first, err := wire.Parse(Response(opts, 1))
 	if err != nil {

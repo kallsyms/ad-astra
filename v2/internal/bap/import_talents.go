@@ -54,7 +54,7 @@ func ProjectPersistedItemTalents(ctx context.Context, store *db.Store, cid strin
 	}
 	for n := range list.Parents {
 		p := &list.Parents[n]
-		if p.Type != 4 || p.Key != defaultAccountParentKey {
+		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
 			continue
 		}
 		for _, state := range states {

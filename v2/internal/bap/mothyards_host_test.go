@@ -58,7 +58,7 @@ func TestMothyardsHostAdmissionIsScopedToPreparedLaunch(t *testing.T) {
 	if err := host.bindRestorationProfile(); err != nil {
 		t.Fatal(err)
 	}
-	if host.restorationSocket != 3 || host.serviceSelectLocator() != mothyardsServiceLocator || host.missionInstance() != a {
+	if host.restorationSocket != 3 || host.serviceSelectLocator() != "ad-astra@"+host.id+"@tiger.service" || host.missionInstance() != a {
 		t.Fatal("host was not attached to the prepared launch")
 	}
 	extra := &Session{role: "activity", server: server}

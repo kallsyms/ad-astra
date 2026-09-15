@@ -157,7 +157,7 @@ func TestShoreFourthHostRequiresPreparedLaunch(t *testing.T) {
 	if err := host.bindRestorationProfile(); err != nil {
 		t.Fatal(err)
 	}
-	if host.restorationSocket != 4 || host.serviceSelectLocator() != shoreServiceLocator || host.missionInstance() != a {
+	if host.restorationSocket != 4 || host.serviceSelectLocator() != "ad-astra@"+host.id+"@tiger.service" || host.missionInstance() != a {
 		t.Fatal("incorrect fourth host binding")
 	}
 	extra := &Session{role: "activity", server: server}

@@ -92,7 +92,7 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		if !delivered {
 			continue
 		}
-		payload, err = (ResourceList{Parents: []ResourceParent{{Type: 4, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body}}}}}).MarshalPayload()
+		payload, err = (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body}}}}}).MarshalPayload()
 		if err != nil {
 			return err
 		}

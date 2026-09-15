@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -259,7 +260,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if got := hex.EncodeToString(service.Payload[3:11]); got != "0000f1376a2dc728" {
 		t.Fatalf("service token = %s", got)
 	}
-	if got := string(bytes.TrimRight(service.Payload[11:], "\x00")); got != "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431" {
+	if got := string(bytes.TrimRight(service.Payload[11:], "\x00")); !strings.HasPrefix(got, "ad-astra@main-") || !strings.HasSuffix(got, "@tiger.service") {
 		t.Fatalf("service locator = %q", got)
 	}
 
@@ -425,8 +426,13 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if got := hex.EncodeToString(activityState.Payload[0x2c:0x32]); got != "7f000001020c" {
 		t.Fatalf("activity-state public endpoint = %s", got)
 	}
-	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != 0x0c020004 {
+	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != ActivityStateModeDirect {
 		t.Fatalf("activity-state tail marker = %#x", got)
+	}
+	for _, block := range [][]byte{activityState.Payload[:0x18], activityState.Payload[0x40:0x68], activityState.Payload[0x70:]} {
+		if !bytes.Equal(block, make([]byte, len(block))) {
+			t.Fatal("foreign activity security state survived")
+		}
 	}
 	if got := hex.EncodeToString(activityState.Payload[0x6c:0x70]); got != "7f000001" {
 		t.Fatalf("activity-state world IP = %s", got)
@@ -490,7 +496,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	}
 }
 
-func TestSelectCharacterFallsBackForStaleRuntimeKey(t *testing.T) {
+func TestSelectCharacterRejectsStaleRuntimeKey(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -511,8 +517,8 @@ func TestSelectCharacterFallsBackForStaleRuntimeKey(t *testing.T) {
 		id:     "test-session",
 		server: &Server{Store: store},
 	}
-	if err := session.selectCharacterByRuntimeKey(ctx, 0x200000000ef38648); err != nil {
-		t.Fatal(err)
+	if err := session.selectCharacterByRuntimeKey(ctx, 0x200000000ef38648); err == nil {
+		t.Fatal("unknown character key accepted")
 	}
 	_, character, err := store.SelectedAccount(ctx)
 	if err != nil {
@@ -576,163 +582,6 @@ func TestGeneratedCreateCharacterPersistsAndRespondsWithNewKey(t *testing.T) {
 	}
 }
 
-func TestGeneratedUseRewardPackagePersistsAndRespondsWithItemBundle(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
-		ID:              "test-session",
-		AccountID:       "local-account",
-		CharacterID:     "titan-light8",
-		Kind:            "main",
-		NextAppSequence: 755,
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	session := &Session{
-		id:                   "test-session",
-		server:               &Server{Store: store},
-		outbound:             make(chan outboundBatch, 1),
-		nextGeneratedSeq:     0x999,
-		nextResourceSequence: 0x18b,
-		generatedTokenCounts: make(map[uint16]int),
-	}
-	payload, err := hex.DecodeString("019200000000000000004af14000000080")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1161, Payload: payload}); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-session.outbound
-	if len(batch.messages) != 2 {
-		t.Fatalf("package-use response batch len = %d, want 2", len(batch.messages))
-	}
-	resource := batch.messages[0]
-	if resource.msgID != MsgResourceList || resource.context != 755 {
-		t.Fatalf("first package-use response = id %#x ctx %d, want 0x7b ctx 755", resource.msgID, resource.context)
-	}
-	list, err := ParseResourceListPayload(resource.payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if list.ParentCount() != 1 || list.ChildCount() != 2 {
-		t.Fatalf("package-use resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
-	}
-	parent := list.Parents[0]
-	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x18b {
-		t.Fatalf("package-use parent = %+v", parent)
-	}
-	var runtimeKey uint64
-	for _, child := range parent.Children {
-		switch child.Token {
-		case selectedCharacterSummaryChildToken:
-			if child.Key != selectedCharacterResourceKey {
-				t.Fatalf("selected child key = %#x, want %#x", child.Key, selectedCharacterResourceKey)
-			}
-		case runtimeItemChildToken:
-			runtimeKey = child.Key
-			if len(child.Body) != itemRowBodyLen {
-				t.Fatalf("runtime child body len = %d, want %d", len(child.Body), itemRowBodyLen)
-			}
-			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x954b {
-				t.Fatalf("runtime item kind = %#x, want 0x954b", got)
-			}
-		default:
-			t.Fatalf("unexpected package-use child token %#x", child.Token)
-		}
-	}
-	if runtimeKey == 0 {
-		t.Fatal("runtime item child missing")
-	}
-	item, err := store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", runtimeKey))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if item.Name != "debug-generated-sterling-0x954b" || item.RawBAPKind != 0x954b || item.Container != "backpack" {
-		t.Fatalf("persisted package-use item = %+v", item)
-	}
-	ref, err := store.SelectedItemReference(ctx, "titan-light8", item.RuntimeKeyHex)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if ref.Slot != 59 || ref.SelectedCount != 112 || ref.RawBAPKind != 0x954b || ref.Source != ItemReceivedSterling954B {
-		t.Fatalf("persisted package-use selected reference = %+v", ref)
-	}
-	completion := batch.messages[1]
-	wantCompletion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
-	if completion.msgID != MsgGeneratedResponse || completion.context != 1161 || !bytes.Equal(completion.payload, wantCompletion) {
-		t.Fatalf("package-use completion = id %#x ctx %d payload %x, want id %#x ctx 1161 payload %x",
-			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
-	}
-}
-
-func TestGeneratedContainerClaimRespondsWithCapturedCadence(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
-		ID:              "test-session",
-		AccountID:       "local-account",
-		CharacterID:     "titan-light8",
-		Kind:            "main",
-		NextAppSequence: 751,
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	session := &Session{
-		id:                   "test-session",
-		server:               &Server{Store: store},
-		outbound:             make(chan outboundBatch, 1),
-		nextGeneratedSeq:     0x999,
-		nextResourceSequence: 0x187,
-		generatedTokenCounts: make(map[uint16]int),
-	}
-	payload, err := hex.DecodeString("01959495000000000000000096158000000100")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1151, Payload: payload}); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-session.outbound
-	if len(batch.messages) != 2 {
-		t.Fatalf("container-claim response batch len = %d, want 2", len(batch.messages))
-	}
-	resource := batch.messages[0]
-	if resource.msgID != MsgResourceList || resource.context != 751 {
-		t.Fatalf("container-claim resource = id %#x ctx %d, want 0x7b ctx 751", resource.msgID, resource.context)
-	}
-	list, err := ParseResourceListPayload(resource.payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if list.ParentCount() != 1 || list.ChildCount() != 2 {
-		t.Fatalf("container-claim resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
-	}
-	parent := list.Parents[0]
-	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x187 {
-		t.Fatalf("container-claim parent = %+v", parent)
-	}
-	if parent.Children[0].Token != accountSummaryChildToken || parent.Children[1].Token != selectedCharacterSummaryChildToken {
-		t.Fatalf("container-claim children = %#x/%#x, want account + selected summaries", parent.Children[0].Token, parent.Children[1].Token)
-	}
-	completion := batch.messages[1]
-	wantCompletion := NewGeneratedStatus(GeneratedTokenVaultTransfer, 0x1870).Marshal()
-	if completion.msgID != MsgGeneratedResponse || completion.context != 1151 || !bytes.Equal(completion.payload, wantCompletion) {
-		t.Fatalf("container-claim completion = id %#x ctx %d payload %x, want id %#x ctx 1151 payload %x",
-			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
-	}
-}
-
 func TestDebugItemReceivedBundleCanIncludeGeneratedCompletion(t *testing.T) {
 	ctx := context.Background()
 	session := &Session{
@@ -774,90 +623,6 @@ func TestDebugItemReceivedBundleCanIncludeGeneratedCompletion(t *testing.T) {
 	if completion.msgID != MsgGeneratedResponse || completion.context != 1161 || !bytes.Equal(completion.payload, wantCompletion) {
 		t.Fatalf("debug item-received completion = id %#x ctx %d payload %x, want id %#x ctx 1161 payload %x",
 			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
-	}
-}
-
-func TestGeneratedQuestProgressionPersistsAndRespondsWithCapturedCadence(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
-		ID:              "test-session",
-		AccountID:       "local-account",
-		CharacterID:     "titan-light8",
-		Kind:            "main",
-		NextAppSequence: 20,
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	session := &Session{
-		id:                   "test-session",
-		server:               &Server{Store: store},
-		outbound:             make(chan outboundBatch, 1),
-		nextGeneratedSeq:     0x999,
-		nextResourceSequence: 0x0f,
-		generatedTokenCounts: make(map[uint16]int),
-	}
-	payload, err := hex.DecodeString("038896800180008000004400")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 85, Payload: payload}); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-session.outbound
-	if len(batch.messages) != 3 {
-		t.Fatalf("quest-progression response batch len = %d, want 3", len(batch.messages))
-	}
-	p0 := batch.messages[0]
-	if p0.msgID != MsgResourceList || p0.context != 20 {
-		t.Fatalf("quest p0 response = id %#x ctx %d, want 0x7b ctx 20", p0.msgID, p0.context)
-	}
-	p0List, err := ParseResourceListPayload(p0.payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p0List.ParentCount() != 1 || p0List.ChildCount() != 1 || p0List.Parents[0].Type != 0 || p0List.Parents[0].Sequence != 0x3 {
-		t.Fatalf("quest p0 list = %+v", p0List)
-	}
-	if child := p0List.Parents[0].Children[0]; child.Token != BAP7BTokenCharacterState || child.Key != selectedCharacterResourceKey || len(child.Body) != 46 {
-		t.Fatalf("quest p0 child = token %#x key %#x len %d", child.Token, child.Key, len(child.Body))
-	}
-	p4 := batch.messages[1]
-	if p4.msgID != MsgResourceList || p4.context != 21 {
-		t.Fatalf("quest p4 response = id %#x ctx %d, want 0x7b ctx 21", p4.msgID, p4.context)
-	}
-	p4List, err := ParseResourceListPayload(p4.payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p4List.ParentCount() != 1 || p4List.ChildCount() != 7 || p4List.Parents[0].Type != 4 || p4List.Parents[0].Sequence != 0x0f {
-		t.Fatalf("quest p4 list = %+v", p4List)
-	}
-	if got := readMSBUintBits(p4List.Parents[0].Children[4].Body, itemKindBitOffset, itemKindBitWidth); got != 0x98b4 {
-		t.Fatalf("quest p4 new item kind = %#x, want 0x98b4", got)
-	}
-	completion := batch.messages[2]
-	wantCompletion := NewGeneratedStatus(GeneratedTokenQuestProgression, 0x0f0).Marshal()
-	if completion.msgID != MsgGeneratedResponse || completion.context != 85 || !bytes.Equal(completion.payload, wantCompletion) {
-		t.Fatalf("quest completion = id %#x ctx %d payload %x, want id %#x ctx 85 payload %x",
-			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
-	}
-	character, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var progression map[string]any
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
-		t.Fatal(err)
-	}
-	debugState, ok := progression["quest_progression_debug"].(map[string]any)
-	if !ok || debugState["marker"] != QuestProgressionInitial975BTo98B4 || debugState["p4_sequence"] != "0xf" {
-		t.Fatalf("quest progression debug state = %#v", progression["quest_progression_debug"])
 	}
 }
 
@@ -990,98 +755,6 @@ func TestDebugQuestProgressionBundleAllocatesAfterObservedFixtureSequence(t *tes
 	}
 	if list.ParentCount() != 1 || list.Parents[0].Sequence != 0x39 {
 		t.Fatalf("debug p4-only quest sequence after fixture = %+v", list)
-	}
-}
-
-func TestGeneratedRahoolDecryptionPersistsAndRespondsWithCapturedCadence(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	if _, err := store.GrantItem(ctx, db.GrantItemInput{
-		OwnerAccountID: "local-account",
-		CharacterID:    "titan-light8",
-		RuntimeKeyHex:  "60000019d5b19ad0",
-		RawBAPKind:     0x87af,
-		Name:           "Encrypted Engram",
-		Bucket:         "engram",
-		Container:      "backpack",
-		StackCount:     1,
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{
-		ID:              "test-session",
-		AccountID:       "local-account",
-		CharacterID:     "titan-light8",
-		Kind:            "main",
-		NextAppSequence: 690,
-	}); err != nil {
-		t.Fatal(err)
-	}
-
-	session := &Session{
-		id:                   "test-session",
-		server:               &Server{Store: store},
-		outbound:             make(chan outboundBatch, 1),
-		nextGeneratedSeq:     0x999,
-		nextResourceSequence: 0x15f,
-		generatedTokenCounts: make(map[uint16]int),
-	}
-	payload, err := hex.DecodeString("0385918071800000003518f33e80")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 1061, Payload: payload}); err != nil {
-		t.Fatal(err)
-	}
-	batch := <-session.outbound
-	if len(batch.messages) != 2 {
-		t.Fatalf("Rahool response batch len = %d, want 2", len(batch.messages))
-	}
-	resource := batch.messages[0]
-	if resource.msgID != MsgResourceList || resource.context != 690 {
-		t.Fatalf("Rahool resource response = id %#x ctx %d, want 0x7b ctx 690", resource.msgID, resource.context)
-	}
-	list, err := ParseResourceListPayload(resource.payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if list.ParentCount() != 1 || list.ChildCount() != 4 || list.Parents[0].Type != 4 || list.Parents[0].Sequence != 0x15f {
-		t.Fatalf("Rahool resource list = %+v", list)
-	}
-	if got := readMSBUintBits(list.Parents[0].Children[1].Body, itemKindBitOffset, itemKindBitWidth); got != 0x8149 {
-		t.Fatalf("Rahool decoded item kind = %#x, want 0x8149", got)
-	}
-	completion := batch.messages[1]
-	wantCompletion := NewGeneratedStatus(GeneratedTokenRahoolDecryption, 0x15f0).Marshal()
-	if completion.msgID != MsgGeneratedResponse || completion.context != 1061 || !bytes.Equal(completion.payload, wantCompletion) {
-		t.Fatalf("Rahool completion = id %#x ctx %d payload %x, want id %#x ctx 1061 payload %x",
-			completion.msgID, completion.context, completion.payload, MsgGeneratedResponse, wantCompletion)
-	}
-	if _, err := store.ItemByRuntimeKey(ctx, "60000019d5b19ad0"); err == nil {
-		t.Fatal("Rahool engram item still exists")
-	}
-	item, err := store.ItemByRuntimeKey(ctx, "60000019d5b179f9")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if item.RawBAPKind != 0x8149 || item.Container != "backpack" {
-		t.Fatalf("Rahool decoded item = %+v", item)
-	}
-	character, err := store.Character(ctx, "titan-light8")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var progression map[string]any
-	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
-		t.Fatal(err)
-	}
-	debugState, ok := progression["rahool_decryption_debug"].(map[string]any)
-	if !ok || debugState["marker"] != RahoolDecryptionEngramTo8149 || debugState["p4_sequence"] != "0x15f" {
-		t.Fatalf("Rahool debug state = %#v", progression["rahool_decryption_debug"])
 	}
 }
 
@@ -1726,7 +1399,7 @@ func TestGeneratedCompletionRosterIgnoresDestinationCapture(t *testing.T) {
 
 func TestGeneratedCompletionProjectsSimpleFixtureStatusToLiveSequence(t *testing.T) {
 	session := &Session{nextGeneratedSeq: 0x620}
-	message, err := session.generatedCompletionMessage(0x02be, 3, 218)
+	message, err := session.generatedCompletionMessage(GeneratedTokenActivityParticipation, 3, 218)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1867,7 +1540,7 @@ func TestWorldMissionSelectionProjectsActivityServiceLocator(t *testing.T) {
 		role:   "activity",
 		server: &Server{Registry: registry},
 	}
-	if got := activitySession.serviceSelectLocator(); got != venusMissionServiceSelectLocator {
+	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
 		t.Fatalf("Venus service locator = %q", got)
 	}
 }
@@ -1893,7 +1566,7 @@ func TestMoonMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) 
 		role:   "activity",
 		server: &Server{Registry: registry},
 	}
-	if got := activitySession.serviceSelectLocator(); got != moonDarkBeyondServiceSelectLocator {
+	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
 		t.Fatalf("Moon service locator = %q", got)
 	}
 }
@@ -1919,12 +1592,12 @@ func TestMarsMissionSelectionProjectsSingleActivityServiceLocator(t *testing.T) 
 		role:   "activity",
 		server: &Server{Registry: registry},
 	}
-	if got := activitySession.serviceSelectLocator(); got != marsExclusionServiceSelectLocator {
+	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
 		t.Fatalf("Mars service locator = %q", got)
 	}
 }
 
-func TestCosmodromePatrolSelectionProjectsCapturedServiceLocator(t *testing.T) {
+func TestCosmodromePatrolSelectionProjectsLocalServiceLocator(t *testing.T) {
 	registry := NewRegistry()
 	mainSession := &Session{
 		id:                       "main-1",
@@ -1941,7 +1614,7 @@ func TestCosmodromePatrolSelectionProjectsCapturedServiceLocator(t *testing.T) {
 		role:   "activity",
 		server: &Server{Registry: registry},
 	}
-	if got := activitySession.serviceSelectLocator(); got != cosmodromePatrolServiceSelectLocator {
+	if got := activitySession.serviceSelectLocator(); got != "ad-astra@activity-2@tiger.service" {
 		t.Fatalf("Cosmodrome patrol service locator = %q", got)
 	}
 }
@@ -2278,7 +1951,7 @@ func TestVenusPeerSequenceProjectsSelectionResourcesOntoLiveVersions(t *testing.
 		server:               &Server{Store: store, VenusPeerReservationSequenceReady: true},
 		outbound:             make(chan outboundBatch, 2),
 		nextGeneratedSeq:     defaultGeneratedSequenceStart,
-		generatedTokenCounts: map[uint16]int{0x02be: 2},
+		generatedTokenCounts: map[uint16]int{GeneratedTokenActivityParticipation: 2},
 		nextResourceSequence: 7,
 	}
 
@@ -2390,7 +2063,7 @@ func TestVenusGeneratedBoundaryReleasesLateResourcePair(t *testing.T) {
 		worldMissionSelected:         true,
 		nextGeneratedSeq:             defaultGeneratedSequenceStart,
 		nextResourceSequence:         0x12,
-		generatedTokenCounts:         map[uint16]int{0x02be: 7},
+		generatedTokenCounts:         map[uint16]int{GeneratedTokenActivityParticipation: 7},
 		venusLateResourcePairPending: true,
 	}
 	if err := session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 199, Payload: []byte{0x02, 0xbe, 0x00}}); err != nil {
@@ -2548,5 +2221,70 @@ func TestEmptyOutboundBatchDoesNotWaitForWriter(t *testing.T) {
 	// of leaving this regression test hung indefinitely. No writer is needed.
 	if err := (&Session{}).enqueueBatchAndWait(ctx, nil); err != nil {
 		t.Fatalf("empty batch waited for an acknowledgement: %v", err)
+	}
+}
+
+func TestCapturedInventoryActionsDoNotGrantReplayItems(t *testing.T) {
+	for _, hexPayload := range []string{
+		"019200000000000000004af14000000080",
+		"01959495000000000000000096158000000100",
+		"038896800180008000004400",
+		"0385918071800000003518f33e80",
+	} {
+		t.Run(hexPayload[:4], func(t *testing.T) {
+			ctx := context.Background()
+			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			before, err := store.ListItems(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, character, err := store.SelectedAccount(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			session := &Session{id: "reject-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
+			payload, _ := hex.DecodeString(hexPayload)
+			if err = session.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 42, Payload: payload}); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case batch := <-session.outbound:
+				token, _ := GeneratedRequestToken(payload)
+				if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse || !bytes.Equal(batch.messages[0].payload, NewGeneratedStatus(token, 1).Marshal()) {
+					t.Fatal("expected explicit rejection without replay records")
+				}
+			default:
+				t.Fatal("missing rejection")
+			}
+			after, err := store.ListItems(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, _ := json.Marshal(before)
+			a, _ := json.Marshal(after)
+			if !bytes.Equal(a, b) {
+				t.Fatal("rejected request changed inventory")
+			}
+			updated, err := store.Character(ctx, character.ID)
+			if err != nil || updated.ProgressionJSON != character.ProgressionJSON {
+				t.Fatal("rejected request advanced quest")
+			}
+		})
+	}
+}
+
+func TestServiceLocatorUsesLiveConnectionIdentityAndExplicitOverride(t *testing.T) {
+	a := &Session{id: "activity-a", server: &Server{}}
+	b := &Session{id: "activity-b", server: a.server}
+	if a.serviceSelectLocator() != "ad-astra@activity-a@tiger.service" || a.serviceSelectLocator() == b.serviceSelectLocator() {
+		t.Fatal("service locator did not identify its live connection")
+	}
+	a.server.ServiceLocator = " local-test-service "
+	if a.serviceSelectLocator() != "local-test-service" {
+		t.Fatal("explicit locator override ignored")
 	}
 }

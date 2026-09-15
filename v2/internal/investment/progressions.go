@@ -5,6 +5,12 @@ import (
 	"encoding/json"
 )
 
+// Public progression hashes, resolved to native slots through the package catalog.
+const (
+	ProgressionCharacterLevel uint32 = 1716568313
+	ProgressionDisplayXP      uint32 = 3298204156
+)
+
 type ProgressionDefinition struct {
 	Hash    uint32  `json:"hash"`
 	Slot    int     `json:"slot"`

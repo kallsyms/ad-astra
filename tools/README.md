@@ -4676,3 +4676,46 @@ Lookup shows `proven`, `inferred`, or `unresolved` beside each annotation.
 every upstream cause is known. Do not replace unresolved causes
 with guesses based on the UI wording. Package revision details, limitations,
 native addresses and evidence are in `notes/client-error-codes.md`.
+
+### Stored-state audit maintenance
+
+- `go run ./v2/cmd/d1-fixture-catalog` exports the explicitly named offline demo
+  inventory/progression seed from durable capture evidence. Run `-h` for output
+  options. It is not part of login or item granting; runtime initialization reads
+  the checked-in definition catalog and persists it once.
+- `python3 tools/generate_selected_schema.py --elf <retail-1.24-ELF> --output
+  v2/internal/bap/selected_schema.json` exports structural schema metadata only.
+  The server uses it to locate optional fields without fixed body-length offsets.
+- `go run ./v2/cmd/d1-literal-audit -output <inventory.csv>` enumerates numeric
+  literals in production Go (including the historical replay server), with
+  file, line, scope and conservative classification. See
+  `notes/server-state-audit.md` for state owners and limitations.
+
+`tools/generate_quest_selectors.py` augments the public quest/objective catalog
+with native 1.24 objective indices from inventory component `80801a06`, array
+`808019c3`. Run it after regenerating public quest objectives. Use the active
+kind table and item rows from the matching package generation (`0131_4` for
+`80a62...`); it rejects hash/count mismatches. It emits per-row source hashes,
+not game assets or player counters:
+
+```sh
+python3 tools/generate_quest_selectors.py \
+  --catalog v2/internal/investment/quest_objectives.json \
+  --kind-table <active-80a5f241-row> --rows <extracted-item-rows> \
+  --output v2/internal/investment/quest_objectives.json
+```
+
+The state audit's `go run ./v2/cmd/d1-literal-audit -output <path.csv>` inventories
+numeric literals in non-test Go code, including named constants and historical
+replay tools. It records file/line/scope instead of assigning speculative names
+to unknown protocol offsets. See `notes/server-state-audit.md` for state owners.
+`generate_import_talent_catalog.py` also exports native ability pattern IDs,
+used with persisted node/step/roll selections to initialize gameplay abilities.
+
+`generate_gameplay_weapon_stats.py --kind-table <active 80801933 table>
+--manifest <D1 manifest SQLite> --rows <coherent patch4 item extracts>
+--output v2/internal/investment/weapon_stats.json` exports native weapon base
+stat inputs from `80801806.0x20 -> 8080178b -> 8080190c`. It validates item
+identity and array headers; public display values must not replace raw gameplay
+values. The talent catalog generator also exports `80804628` passive perk indices
+from each native property, resolved against stored node/step/random selections.

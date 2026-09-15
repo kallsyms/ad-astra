@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"golang.org/x/oauth2"
 )
 
@@ -26,7 +27,7 @@ func (s *Server) startBungie(w http.ResponseWriter, r *http.Request) {
 	state := random()
 	_, e := s.Store.exec(r.Context(), `INSERT INTO aa_states(token,user_id,session_hash,expiry) VALUES(?,?,?,?)`, digest(state), uid, digest(s.Sessions.Token(r.Context())), time.Now().Add(10*time.Minute).Unix())
 	if e != nil {
-		http.Error(w, "could not begin linking", 500)
+		http.Error(w, "could not begin linking", http.StatusInternalServerError)
 		return
 	}
 	http.Redirect(w, r, s.Bungie.AuthCodeURL(state), http.StatusSeeOther)
@@ -39,7 +40,7 @@ func (s *Server) finishBungie(w http.ResponseWriter, r *http.Request) {
 	var found string
 	e := s.Store.row(r.Context(), `DELETE FROM aa_states WHERE token=? AND user_id=? AND session_hash=? AND expiry>? RETURNING user_id`, digest(r.URL.Query().Get("state")), uid, digest(s.Sessions.Token(r.Context())), time.Now().Unix()).Scan(&found)
 	if e != nil {
-		http.Error(w, "invalid or expired linking state", 400)
+		http.Error(w, "invalid or expired linking state", http.StatusBadRequest)
 		return
 	}
 	if r.URL.Query().Get("error") != "" {
@@ -149,7 +150,7 @@ func (s *Server) fetchSnapshot(ctx context.Context, uid string, in importRequest
 	}
 	owned := false
 	for _, m := range members {
-		if m.ID == in.MembershipID && m.Type == in.MembershipType && (m.Type == 1 || m.Type == 2) {
+		if m.ID == in.MembershipID && m.Type == in.MembershipType && (m.Type == investment.MembershipXbox || m.Type == investment.MembershipPlayStation) {
 			owned = true
 		}
 	}
@@ -243,7 +244,7 @@ func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	var in importRequest
 	if json.NewDecoder(r.Body).Decode(&in) != nil {
-		http.Error(w, "invalid request", 400)
+		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
 	p, e := s.principal(r.Context(), in.Token, c.ID)
@@ -253,7 +254,7 @@ func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 	}
 	out, e := s.fetchSnapshot(r.Context(), p.Subject, in)
 	if e != nil {
-		http.Error(w, e.Error(), 400)
+		http.Error(w, e.Error(), http.StatusBadRequest)
 		return
 	}
 	send(w, 200, out)
@@ -265,31 +266,31 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	}
 	c, ok := s.consumer(r.FormValue("environment"))
 	if !ok {
-		http.Error(w, "unknown environment", 400)
+		http.Error(w, "unknown environment", http.StatusBadRequest)
 		return
 	}
 	var in importRequest
 	if json.Unmarshal([]byte(r.FormValue("character")), &in) != nil {
-		http.Error(w, "select a character", 400)
+		http.Error(w, "select a character", http.StatusBadRequest)
 		return
 	}
 	var link identity.RPCNLink
 	if json.Unmarshal([]byte(r.FormValue("rpcn")), &link) != nil {
-		http.Error(w, "select an RPCN account", 400)
+		http.Error(w, "select an RPCN account", http.StatusBadRequest)
 		return
 	}
 	in.RPCNIssuer = link.Issuer
 	in.RPCNUserID = link.UserID
 	token, e := s.issueForUI(r.Context(), uid, c)
 	if e != nil {
-		http.Error(w, "could not authorize import", 500)
+		http.Error(w, "could not authorize import", http.StatusInternalServerError)
 		return
 	}
 	defer s.Manager.RemoveAccessToken(r.Context(), token)
 	b, _ := json.Marshal(in)
 	req, e := http.NewRequestWithContext(r.Context(), "POST", strings.TrimRight(c.APIURL, "/")+"/AdAstra/Import/", strings.NewReader(string(b)))
 	if e != nil {
-		http.Error(w, "invalid environment configuration", 500)
+		http.Error(w, "invalid environment configuration", http.StatusInternalServerError)
 		return
 	}
 	req.Header.Set("Authorization", "Bearer "+token)

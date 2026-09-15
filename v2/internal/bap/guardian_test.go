@@ -154,8 +154,13 @@ func TestGuardianIntroSeedAndBootstrap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 0 {
-		t.Fatalf("intro must not start with a granted weapon: %+v", items)
+	if len(items) != 13 {
+		t.Fatalf("starter item count = %d", len(items))
+	}
+	for _, item := range items {
+		if isWeaponDBItem(item) {
+			t.Fatal("intro started with weapon", item)
+		}
 	}
 	if got := characterInventoryFixtureName(ctx, store, c.ID); got != "guardian-inventory" {
 		t.Fatal(got)
@@ -454,5 +459,129 @@ func TestGuardianFemalePlayerAdmission(t *testing.T) {
 	writeMSBUintBits(data, 137, 2, 0)
 	if _, ok := guardianPlayerAdmission(data); ok {
 		t.Fatal("invalid metadata accepted")
+	}
+}
+
+// The audited client requests 20 after its second 02be acknowledgement, while
+// the old captured inventory caused 20 before that gate. Both orderings must
+// leave intro preparation with the intro adapter, never the orbit snapshot.
+func TestGuardianStatus20DoesNotInjectOrbitPreparation(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for _, acknowledged := range []bool{false, true} {
+		s := &Session{id: "intro-order", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2), ackGateResourcesSent: acknowledged}
+		if !s.guardianIntro(ctx) {
+			t.Fatal("intro seed missing")
+		}
+		if err := s.handleStatus20(ctx, Plaintext{ID: 0x20, Context: 44}); err != nil {
+			t.Fatal(err)
+		}
+		if s.pendingDirectorStatus20 || s.directorResourcePushed {
+			t.Fatal("intro entered orbit preparation")
+		}
+		b := <-s.outbound
+		if len(b.messages) != 1 || b.messages[0].msgID != 0x21 || !bytes.Equal(b.messages[0].payload, []byte{0, 200, 32, 0}) {
+			t.Fatal("unexpected intro status response")
+		}
+		if err := s.handleStatus12(ctx, Plaintext{ID: 0x12, Context: 46, Payload: []byte{0, 0x4c, 0x54, 0x86, 0xfb, 0x7e, 0x3c, 0}}); err != nil {
+			t.Fatal(err)
+		}
+		b = <-s.outbound
+		if len(b.messages) != 1 || b.messages[0].msgID != 0x13 {
+			t.Fatal("status12 injected orbit state")
+		}
+	}
+}
+
+func TestLiveResourceSequenceOmitsUnusedCaptureRevisions(t *testing.T) {
+	s := &Session{}
+	ctx := context.Background()
+	key := uint64(0x4000000000000123)
+	// Initial snapshot may start at its seed; subsequent pages are contiguous
+	// even if the capture included an activity-preparation page we did not send.
+	if got := s.nextResourceSeqForParent(ctx, ResourceParentCompactActivity, key, 36); got != 36 {
+		t.Fatal(got)
+	}
+	if got := s.nextResourceSeqForParent(ctx, ResourceParentCompactActivity, key, 37); got != 37 {
+		t.Fatal(got)
+	}
+	if got := s.nextResourceSeqForParent(ctx, ResourceParentCompactActivity, key, 39); got != 38 {
+		t.Fatalf("captured revision gap survived: %d", got)
+	}
+}
+
+func TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord(t *testing.T) {
+	// Candidate30 frame1012: family1:77 followed by family4:0, no family2.
+	raw, _ := decodeEmbeddedHex("003f81c8b460a013602f00000002bf81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
+	if !guardianGhostStateAcknowledged(raw) {
+		t.Fatal("independent auxiliary record hid Ghost acknowledgment")
+	}
+	for n := range len(raw) {
+		if guardianGhostStateAcknowledged(raw[:n]) {
+			t.Fatalf("accepted truncated report %d", n)
+		}
+	}
+	for _, bit := range []int{11, 43, 50, 80, 114 + 1, len(raw)*8 - 1} {
+		bad := append([]byte(nil), raw...)
+		bad[bit/8] ^= 1 << (7 - bit%8)
+		if guardianGhostStateAcknowledged(bad) {
+			t.Fatalf("accepted altered auxiliary/identity/padding bit %d", bit)
+		}
+	}
+}
+
+func TestGuardianInitializedWarlockAdmission(t *testing.T) {
+	// a3950x candidate33 frame166: P0 had arrived before this report. Earlier
+	// successful trials admitted the player before P0, with auxiliary enum1.
+	data, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b240fe000000000000000000000000060000080000000000000010")
+	if phase, ok := guardianPlayerAdmission(data); !ok || phase != "ready" {
+		t.Fatalf("initialized Warlock: %q %v", phase, ok)
+	}
+	writeMSBUintBits(data, 132, 1, 1)
+	if phase, ok := guardianPlayerAdmission(data); !ok || phase != "started" {
+		t.Fatalf("initialized Warlock started: %q %v", phase, ok)
+	}
+	for n := range len(data) {
+		if _, ok := guardianPlayerAdmission(data[:n]); ok {
+			t.Fatalf("accepted truncation %d", n)
+		}
+	}
+	for _, bit := range []int{15, 35, 92, 133, 140, 175, 300, 343} {
+		changed := append([]byte(nil), data...)
+		changed[bit/8] ^= 1 << (7 - bit%8)
+		if _, ok := guardianPlayerAdmission(changed); ok {
+			t.Fatalf("accepted changed framing/identity/opaque field %d", bit)
+		}
+	}
+}
+
+func TestGuardianAlternateAuxiliaryGhostAcknowledgment(t *testing.T) {
+	// a3950x candidate35 frame1377: family1:86, compact family2:87, family4:0.
+	raw, _ := decodeEmbeddedHex("003f81c8b460a015a1085e000000057f039168c1c02bc5000000020840000000ff81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
+	if !guardianGhostStateAcknowledged(raw) {
+		t.Fatal("alternate auxiliary states hid Ghost acknowledgment")
+	}
+	for n := range len(raw) {
+		if guardianGhostStateAcknowledged(raw[:n]) {
+			t.Fatalf("accepted truncation %d", n)
+		}
+	}
+	for _, bit := range []int{10, 43, 65, 88, 121, 170, 220, 258, 291, len(raw)*8 - 1} {
+		bad := append([]byte(nil), raw...)
+		bad[bit/8] ^= 1 << (7 - bit%8)
+		if guardianGhostStateAcknowledged(bad) {
+			t.Fatalf("accepted altered framing/state %d", bit)
+		}
+	}
+	// Sequence changes cannot alter whether the typed Ghost state is acknowledged.
+	changed := append([]byte(nil), raw...)
+	writeMSBUintBits(changed, 89, 32, 12345)
+	writeMSBUintBits(changed, 226, 32, 54321)
+	if !guardianGhostStateAcknowledged(changed) {
+		t.Fatal("auxiliary sequences treated as captured constants")
 	}
 }

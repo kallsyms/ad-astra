@@ -158,8 +158,8 @@ func TestRosterDatabaseMembershipAndIdentity(t *testing.T) {
 				t.Fatal("missing stat value")
 			}
 			value := int(r.u(32)) - 0x80000000
-			if j < 2 {
-				if id != j*2 || value != chars[i].Light {
+			if j == 0 {
+				if id != 0 || value != chars[i].Light {
 					t.Fatal("cached light is not from DB")
 				}
 			} else if id != -1 || value != 0 {
@@ -267,24 +267,47 @@ func TestAccountSnapshotCannotRestoreCapturedRoster(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("fixture: %v", err)
 	}
-	original, oldEnd := assertAccountSnapshotRoster(t, fixture.Payload, []uint64{0x200000000ef35ec8, 0x200000000ef38648})
+	original, _ := assertAccountSnapshotRoster(t, fixture.Payload, []uint64{0x200000000ef35ec8, 0x200000000ef38648})
 	originalCopy := append([]byte{}, original...)
 	if err := s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 1, fixture.Payload)); err != nil {
 		t.Fatal(err)
 	}
 	got := (<-s.outbound).messages[0].payload
-	body, end := assertAccountSnapshotRoster(t, got, []uint64{0x200000000ef35ec8})
+	body, _ := assertAccountSnapshotRoster(t, got, []uint64{0x200000000ef35ec8})
 	if !reflect.DeepEqual(original, originalCopy) {
 		t.Fatal("mutated fixture")
 	}
-	if len(body)*8-end != len(original)*8-oldEnd {
-		t.Fatal("changed account tail length")
+	// Membership/vault state is authoritative; unowned optional account
+	// metadata must not survive the captured snapshot.
+	before, e := schemaFieldSpans(original, 0x808018c7)
+	if e != nil {
+		t.Fatal(e)
 	}
-	for i := 0; i < len(body)*8-end; i++ {
-		if readMSBUintBits(body, end+i, 1) != readMSBUintBits(original, oldEnd+i, 1) {
-			t.Fatalf("changed unrelated account tail bit %d", i)
+	after, e := schemaFieldSpans(body, 0x808018c7)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for field := range before {
+		if field == 4 || field == 5 || field >= 7 {
+			if after[field].Present {
+				t.Fatal("captured account metadata survived", field)
+			}
+			continue
+		}
+		if field == 1 || field == 6 {
+			continue
+		}
+		a, b := before[field], after[field]
+		if a.End-a.Start != b.End-b.Start {
+			t.Fatal("unrelated account field length", field)
+		}
+		for bit := 0; bit < a.End-a.Start; bit++ {
+			if readMSBUintBits(original, a.Start+bit, 1) != readMSBUintBits(body, b.Start+bit, 1) {
+				t.Fatal("unrelated account field changed", field)
+			}
 		}
 	}
+
 	// The account update must not reintroduce captured keys after another
 	// character is created in this same DB/session.
 	if _, err := store.CreateCharacter(ctx, db.CreateCharacterInput{Class: "hunter", Race: "awoken", Gender: "feminine"}); err != nil {
@@ -302,5 +325,20 @@ func TestAccountSnapshotCannotRestoreCapturedRoster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	assertAccountSnapshotRoster(t, got, keys)
+	// Select the newly created character and exercise the complete outbound
+	// pipeline, including fixture identity replacement. The original Titan's
+	// legitimate key must remain in the roster exactly once.
+	for _, c := range characters {
+		if c.Class == "hunter" {
+			if err := store.SelectCharacter(ctx, c.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
+		t.Fatal(err)
+	}
+	got = (<-s.outbound).messages[0].payload
 	assertAccountSnapshotRoster(t, got, keys)
 }

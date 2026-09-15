@@ -101,6 +101,7 @@ func TestImportedQuestAndRollSurviveRestartAndFurtherProgress(t *testing.T) {
 		t.Fatal(result, err)
 	}
 	talents, err := store.ItemTalentsForCharacter(ctx, result.CharacterID)
+	talents = importedFirearmTalents(talents)
 	if err != nil || len(talents) != 1 {
 		t.Fatal(talents, err)
 	}
@@ -133,6 +134,7 @@ func TestImportedQuestAndRollSurviveRestartAndFurtherProgress(t *testing.T) {
 	}
 	defer reopened.Close()
 	states, err := reopened.ItemTalentsForCharacter(ctx, result.CharacterID)
+	states = importedFirearmTalents(states)
 	if err != nil || !reflect.DeepEqual(states, talents) {
 		t.Fatal(states, err)
 	}
@@ -246,4 +248,16 @@ func TestImportRejectsConflictingSharedRollVariable(t *testing.T) {
 	if _, err := importTalents(item, def); err == nil || !strings.Contains(err.Error(), "incompatible random choices") {
 		t.Fatal("accepted incompatible shared roll", err)
 	}
+}
+
+// The imported firearm fixture uses grid 326; starter items now also have
+// persisted native talent state and must not be mistaken for that firearm.
+func importedFirearmTalents(all []ItemTalentState) []ItemTalentState {
+	var out []ItemTalentState
+	for _, v := range all {
+		if v.State.Grid == 326 {
+			out = append(out, v)
+		}
+	}
+	return out
 }

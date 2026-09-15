@@ -10,8 +10,6 @@ import (
 	"fmt"
 )
 
-const patrolSteppesLocator = "Thu_07302026_223912_301796@x64@tiger.service@N15C04VM0431"
-
 func init() {
 	for name, d := range map[string]selectedAccountBurstDef{
 		"patrol-setup":              {conn: 10, frameOrder: 13479, context: 3},
@@ -82,7 +80,7 @@ func (s *Session) bindPatrolProfile() (bool, error) {
 }
 
 func patrolReference(r *worldReference) bool {
-	return r != nil && r.Ordinal == 56 && r.Index == 56 && r.Hash == 0x811c9dc5 && r.Kind == 1
+	return r != nil && r.Ordinal == 56 && r.Index == 56 && r.Hash == EmptyDefinitionHash && r.Kind == 1
 }
 
 func (s *Session) patrolPhase(req SelectedAccountRequest, ordinal int) (string, string) {

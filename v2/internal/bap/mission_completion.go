@@ -74,6 +74,8 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 			return err
 		}
 		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true}
+		// June 16 completion frame 51408 sets native history entry 43.
+		award.CompletedHistory = []int{43}
 		award.Progressions = []db.ActivityProgressionAward{{Slot: 3, Amount: 3500}, {Slot: 5, Amount: 3500}}
 		for i, reward := range []struct {
 			kind         int
@@ -117,7 +119,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		return err
 	}
 	var rewards []missionRewardItem
-	admission := ResourceParent{Type: 4, Key: defaultAccountParentKey, Sequence: list.Parents[0].Sequence}
+	admission := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: list.Parents[0].Sequence}
 	var memberships []SelectedReferenceEntry
 	nextOrder := 0
 	for _, item := range receipt.Items {
@@ -175,7 +177,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	primary.mu.Lock()
 	token := primary.serviceToken
 	primary.mu.Unlock()
-	status := ResourceList{Parents: []ResourceParent{{Type: 4, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildMissionCompletedStatus(token)}}}}}
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildMissionCompletedStatus(token)}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
 		return err
@@ -297,14 +299,13 @@ func buildMissionRecordBody(key StorySensorKey, record []byte, n int) ([]byte, e
 	return w.Bytes(), nil
 }
 
-// Until all captured membership has been imported into the DB, allocation must
-// consider both its projected baseline and persisted references. A low DB-only
-// maximum is not evidence that a client-visible inventory slot is empty.
+// Both inputs are derived from stored membership. Pending rewards reserve their
+// dedicated slots until the player continues past the results page.
 func missionRewardReferenceSlotsInRange(list ResourceList, refs []db.SelectedItemReference, n, start, end int) ([]int, int, error) {
 	used := map[int]bool{}
 	next := 0
 	for _, p := range list.Parents {
-		if p.Type != 4 {
+		if p.Type != ResourceParentInvestment {
 			continue
 		}
 		for _, c := range p.Children {

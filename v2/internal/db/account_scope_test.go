@@ -101,8 +101,8 @@ func TestBoundInventoryCannotMutateAnotherAccount(t *testing.T) {
 	if removed, err := view.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err != nil || removed {
 		t.Fatal("deleted another account's item", err)
 	}
-	if err = view.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err != nil {
-		t.Fatal(err)
+	if err = view.MoveItem(ctx, item.RuntimeKeyHex, "vault"); err == nil {
+		t.Fatal("moving an unowned item should fail")
 	}
 	after, err := s.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
 	if err != nil || after.Container != item.Container {

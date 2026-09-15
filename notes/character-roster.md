@@ -1,5 +1,14 @@
 # Database character roster
 
+## September 15 state ownership update
+
+The September 15 audit additionally projects DB Light into cached stat ID 0,
+DB/package-ranked fractional level, and stored Grimoire. Stat ID 2 is not proven
+to mean Light and is no longer assigned Light. Fixture key replacement precedes
+DB roster synthesis so selecting a newly created character cannot alias its
+sibling's membership key. Change Character now sends native P0/P2/P4 cache
+invalidation while retaining DB ownership. See [state audit](server-state-audit.md).
+
 V2 generated response `0x00ce` is synthesized from the database on every
 request, including Guardian intro, empty accounts, post-create refreshes,
 Warlock selection and destination-specific flows. Captured roster fixtures
@@ -69,12 +78,17 @@ and all three kind/pattern/model indices -1. Empty ship/Sparrow slots retain
 key0 with default visual definitions `8dbd`/`8dc9`, exactly as the newly
 created Warlock in frame389 of `20260528-235221`; these do not grant items.
 
-`80801855.9` is explicitly initialized to sixteen present -1 selectors.
+The roster initializes `80801855.9` to sixteen present -1 values. The later
+September15 gameplay investigation identifies these as passive sandbox-perk
+indices (Khvostov talent property declares417, matching the world grant).
+Gameplay projection now resolves the active stored talent selections.
 Omitting it is not equivalent to supplying an empty vector. Cold-launch
 ablations rendered with equipment plus field9 and failed with equipment alone.
 Equipment keys/kinds/model IDs alone also failed; including the nested initial
-metadata produced a model. Optional dye overrides are not synthesized, so
-custom shaders/dyes and arbitrary rolled visual state are not yet reproduced.
+metadata produced a model. The September 15 audit adds resolved material palettes from manifest default
+and locked dyes, equipped shader colors and current instance overrides. These
+are joined to the active palette/channel catalogs; unmapped later-content
+palettes cannot be invented.
 
 A separate limitation remains before the first gun: the complete native,
 unarmed Exo Titan card from hardware `20260528-235221` frame256 also displays

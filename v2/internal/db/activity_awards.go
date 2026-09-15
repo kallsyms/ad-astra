@@ -14,6 +14,7 @@ import (
 // EventID identifies either an incremental award or the final completion grant.
 // Persisting the decision keeps retries from rerolling loot or duplicating XP.
 type ActivityAward struct {
+	CompletedHistory      []int                      `json:"completed_history,omitempty"`
 	InstanceID            string                     `json:"instance_id"`
 	EventID               string                     `json:"event_id"`
 	AccountID             string                     `json:"account_id"`
@@ -85,7 +86,7 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
 	}
-	if len(award.Progressions) == 0 && len(award.Items) == 0 {
+	if len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.CompletedHistory) == 0 {
 		return fail(fmt.Errorf("empty activity award"))
 	}
 	for _, p := range award.Progressions {
@@ -93,6 +94,9 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 			return fail(fmt.Errorf("invalid activity progression award"))
 		}
 		var values [3]int64
+		if err = initializeMissingRewardProgressionTx(ctx, tx, award.CharacterID, p.Slot); err != nil {
+			return fail(err)
+		}
 		if err = tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, award.CharacterID, p.Slot).Scan(&values[0], &values[1], &values[2]); err != nil {
 			return fail(fmt.Errorf("activity progression %d requires a baseline: %w", p.Slot, err))
 		}
@@ -131,6 +135,12 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 		if err = grantItemTx(ctx, tx, item, now); err != nil {
 			return fail(err)
 		}
+	}
+	if err = syncCharacterLevelTx(ctx, tx, award.CharacterID); err != nil {
+		return fail(err)
+	}
+	if err = completeNativeHistoryTx(ctx, tx, award.CharacterID, award.CompletedHistory); err != nil {
+		return fail(err)
 	}
 	encoded, err := json.Marshal(award)
 	if err != nil {
@@ -178,8 +188,8 @@ func (s *Store) PendingActivityAwards(ctx context.Context, characterID string) (
 }
 
 // DeliverActivityAward moves existing pending identities; it never grants or
-// rerolls items or XP. Destination slots must be checked against the projected
-// capture baseline by the caller, and DB collisions are checked here atomically.
+// rerolls items or XP. Destination slots come from current stored references;
+// DB collisions are checked here atomically.
 func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, characterID string, destinations []SelectedItemReferenceInput) (bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {

@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const rosterAccountToken = 0xa2ac2c74
@@ -16,7 +17,7 @@ const rosterCharacterToken = 0x7d473c17
 // character-list response as an opaque generated completion fixture.
 func ParseCharacterRoster(payload []byte) (ResourceList, error) {
 	r := newBubbleReader(payload)
-	if r.u(16) != StatusOK || r.u(16) != 0x00ce || r.u(5) != 3 {
+	if r.u(16) != StatusOK || r.u(16) != uint64(GeneratedTokenCharacterRoster) || r.u(5) != 3 {
 		return ResourceList{}, fmt.Errorf("invalid character roster envelope")
 	}
 	n := int(r.u(16))
@@ -82,7 +83,7 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 		w.WriteUint(0x8000, 16)
 	}
 	children := append([]ResourceChild{{Token: rosterAccountToken, Key: accountKey, Body: w.Bytes()}}, cards...)
-	resource, err := (ResourceList{Parents: []ResourceParent{{Type: 3, Key: accountKey, Sequence: sequence, Flags: 1, Children: children}}}).MarshalPayload()
+	resource, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentRoster, Key: accountKey, Sequence: sequence, Flags: 1, Children: children}}}).MarshalPayload()
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +92,7 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 	}
 	var out SchemaBitWriter
 	out.WriteUint(StatusOK, 16)
-	out.WriteUint(0x00ce, 16)
+	out.WriteUint(uint64(GeneratedTokenCharacterRoster), 16)
 	out.WriteUint(3, 5)
 	out.WriteUint(uint64(len(resource)), 16)
 	for _, b := range resource {
@@ -101,9 +102,9 @@ func BuildCharacterRoster(account db.Account, characters []db.Character, sequenc
 }
 
 func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, error) {
-	race, okRace := map[string]uint64{"human": 0, "awoken": 1, "exo": 2}[c.Race]
-	class, okClass := map[string]uint64{"titan": 0, "hunter": 1, "warlock": 2}[c.Class]
-	gender, okGender := map[string]uint64{"masculine": 0, "feminine": 1}[c.Gender]
+	race, okRace := investment.ParseRace(c.Race)
+	class, okClass := investment.ParseClass(c.Class)
+	gender, okGender := investment.ParseGender(c.Gender)
 	if !okRace || !okClass || !okGender || c.Level < 1 || c.Level > 40 || c.Light < 0 {
 		return nil, fmt.Errorf("invalid roster card values for %s", c.ID)
 	}
@@ -111,7 +112,7 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 	w.WriteBit(true) // 80801954.0: keyed identity.
 	w.WriteUint(key, 64)
 	w.WriteBit(true) // .1 -> 808017fc: race, gender, class.
-	for _, value := range []uint64{race, gender, class} {
+	for _, value := range []uint64{uint64(race), uint64(gender), uint64(class)} {
 		w.WriteBit(true)
 		w.WriteUint(128+value, 8)
 	}
@@ -155,13 +156,13 @@ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, erro
 			continue
 		}
 		// 80804703: sixteen 808017e3 stat-id/value pairs. The selector
-		// reads cached stat IDs 0 and 2 for card and summary light; the
+		// reads cached stat ID 0 for Light; the
 		// floating-point progression field above is insufficient.
 		w.WriteBit(true)
 		for slot := 0; slot < 16; slot++ {
 			stat, value := int64(-1), int64(0)
-			if slot < 2 {
-				stat, value = int64(slot*2), int64(c.Light)
+			if slot == 0 {
+				stat, value = 0, int64(c.Light)
 			}
 			w.WriteBit(true)
 			w.WriteUint(uint64(128+stat), 8)

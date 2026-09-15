@@ -114,9 +114,9 @@ Import references use the active package bucket ranges, including bounties
 250..265 and quests 278..309 (up to eight positional objective counters each).
 The earlier flat gear/256..319 quest allocation was incorrect. Postmaster uses
 189..208. Capacity violations roll back the entire transaction. Full imported
-membership projections clear unused captured slots. Retained starter equipment
-gets valid references; replaced starter equipment and the seeded intro quest
-are removed. API vault transfers rebuild imported character references.
+membership projections clear unused captured slots. All temporary character-creation starter items are removed before import;
+missing or unsupported exports do not receive substitute possessions. API vault
+transfers rebuild character references for imported and non-imported characters.
 
 Tests cover provider/account-service/game-API transport, reordered objectives,
 subsequent 9-to-10 pickup progress, restart, idempotent re-import, tracked state,
@@ -202,7 +202,8 @@ public flag-hash → runtime-ID/source-slot mapping remains valid, but it does n
 supply the missing account's values. Do not turn `canLead=true` or an advisor
 completion into blanket raw `7` overrides.
 
-The separate 2,048-entry completion-state array has a few capture-proven bounty
+The 2,048-entry selected root.11 array is the same native history/Director
+array (September 15 schema correction). It has a few capture-proven bounty
 indices, not a complete public-quest-hash mapping. The importer preserves
 exported completion evidence without inventing those indices. Complete quest
 history and exact Director restoration remain unavailable from the observed
@@ -225,3 +226,12 @@ See `notes/director-unlock-tables.md` and `notes/quest-completion.md`.
 - Serialization, persistence, provider-to-game API integration and both SQL
   backends are tested. Actual Bungie OAuth consent and visual in-game comparison
   still require a separate live trial.
+
+## Local changes after import (September 15)
+
+Provider snapshots retain only metadata not mapped locally. API responses overlay
+current DB identity, customization, equipped items, level/Light, native dyes,
+item talents/XP, current objective counters and lock/location state. Displayed
+activity is cleared when no authoritative live activity view is available,
+rather than retaining the provider's old activity. See
+[server state audit](server-state-audit.md) for wire projection and limitations.

@@ -68,6 +68,7 @@ func TestImportWireProjectionSurvivesCapturedRefreshAndKeepsOtherFields(t *testi
 		t.Fatal(err)
 	}
 	states, err := scoped.ItemTalentsForCharacter(ctx, result.CharacterID)
+	states = importedFirearmTalents(states)
 	if err != nil || len(states) != 1 {
 		t.Fatal(states, err)
 	}
@@ -130,33 +131,9 @@ func TestArmorAndShaderUseSameSlotsInSelectedAndGameplayEquipment(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Decode the sparse 80801702 equipment wrapper, independently of the builder.
-	r := newBubbleReader(body)
-	r.u(3)
-	if !r.bit() {
-		t.Fatal("missing identity wrapper")
-	}
-	r.u(6)
-	if !r.bit() {
-		t.Fatal("missing equipment")
-	}
-	for slot := range 20 {
-		hasKey := r.bit()
-		var key uint64
-		if hasKey {
-			key = r.u(64)
-		}
-		hasKind := r.bit()
-		if hasKind {
-			r.u(16)
-		}
-		r.u(4)
-		if (slot == 1 || slot == 13) != hasKey || hasKey != hasKind || (hasKey && key != keys[slot]) {
-			t.Fatal("wrong gameplay equipment", slot, key)
-		}
-	}
-	if r.err != nil {
-		t.Fatal(r.err)
+	got, kinds := decodeGameplayEquipmentForTest(t, body)
+	if got != keys || kinds[1] != 0x8158 || kinds[13] != 0x954b {
+		t.Fatal("gameplay and selected equipment disagree")
 	}
 }
 
@@ -204,4 +181,16 @@ func TestImportedDyeAndLevelWireFields(t *testing.T) {
 	if !r.bit() || r.u(16) != 32768 || r.bit() || !r.bit() {
 		t.Fatal("bad quality/talent prefix")
 	}
+}
+
+// The imported firearm fixture uses grid 326; starter items now also have
+// persisted native talent state and must not be mistaken for that firearm.
+func importedFirearmTalents(all []db.ItemTalentState) []db.ItemTalentState {
+	var out []db.ItemTalentState
+	for _, v := range all {
+		if v.State.Grid == 326 {
+			out = append(out, v)
+		}
+	}
+	return out
 }

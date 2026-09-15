@@ -84,7 +84,11 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, e
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	race := map[uint32]string{2803282938: "awoken", 3887404748: "human", 898834093: "exo"}[c.Base.RaceHash]
+	raceCode, knownRace := investment.RaceByHash(c.Base.RaceHash)
+	race := ""
+	if knownRace {
+		race = raceCode.String()
+	}
 	if race == "" && c.Base.RaceHash == 0 {
 		race = "human"
 	}
@@ -92,7 +96,7 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, errors.New("unsupported Bungie race")
 	}
 	gender := "masculine"
-	if c.Base.GenderType == 1 {
+	if c.Base.GenderType == int(investment.GenderFeminine) {
 		gender = "feminine"
 	}
 	appearance, appearanceWarnings, e := importAppearance(c.Base.Customization)
@@ -112,19 +116,18 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 			return result, e
 		}
 	}
-	// Character creation seeds the intro quest. It is not part of an imported
-	// inventory and must not resurrect a quest the source has already finished.
-	if _, e = tx.ExecContext(ctx, `DELETE FROM items WHERE character_id=? AND container!='equipped'`, cid); e != nil {
+	// Character creation grants starter items. An import owns exactly the
+	// supported exported inventory; omitted/unsupported slots must stay empty.
+	if _, e = tx.ExecContext(ctx, `DELETE FROM items WHERE character_id=?`, cid); e != nil {
 		return result, e
 	}
 	result.CharacterID = cid
 	result.Skipped = []uint32{}
 	result.Warnings = append(appearanceWarnings, snapshot.Warnings...)
-	result.Warnings = append(result.Warnings, "Starter equipment is retained only in slots without a supported equipped import.")
 	if e = s.importItemsTx(ctx, tx, snapshot, snapshot.Inventory, cid, false, now, &result); e != nil {
 		return result, e
 	}
-	if e = rebuildImportedReferencesTx(ctx, tx, cid, now); e != nil {
+	if e = rebuildCharacterReferencesTx(ctx, tx, cid, now); e != nil {
 		return result, e
 	}
 	if e = importProgressionsTx(ctx, tx, snapshot, cid, &result); e != nil {
@@ -220,7 +223,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 						return fmt.Errorf("import exceeds vault bucket %d capacity", layoutHash)
 					}
 				}
-				if bucket.Hash == 215593132 {
+				if bucket.Hash == investment.BucketLostItems {
 					container = "postmaster"
 				}
 				if !shared && i.Equipped && def.Equippable && !equipped[name] {
@@ -234,11 +237,11 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 				if i.PrimaryStat != nil {
 					power = i.PrimaryStat.Value
 				}
-				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&1 != 0}
+				item := GrantItemInput{OwnerAccountID: s.accountID, CharacterID: cid, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(i.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: name, Container: container, PowerLevel: power, StackCount: i.Stack, Locked: i.Locked || i.State&investment.ItemStateLocked != 0}
 				if !shared {
 					layoutHash := def.BucketHash
 					if container == "postmaster" {
-						layoutHash = 215593132
+						layoutHash = investment.BucketLostItems
 					}
 					layout, ok := investment.InventoryLayout(layoutHash)
 					if !ok || layout.Shared {
@@ -277,7 +280,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 				}
 				if talent != nil {
 					state, _ := json.Marshal(talent)
-					if _, e = tx.ExecContext(ctx, `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?)`, item.RuntimeKeyHex, string(state)); e != nil {
+					if _, e = tx.ExecContext(ctx, `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?) ON CONFLICT(item_id) DO UPDATE SET state_json=excluded.state_json`, item.RuntimeKeyHex, string(state)); e != nil {
 						return e
 					}
 				}
@@ -287,7 +290,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 						return e
 					}
 				}
-				if i.State&2 != 0 {
+				if i.State&investment.ItemStateTracked != 0 {
 					if _, e = tx.ExecContext(ctx, `INSERT INTO api_item_state(item_id,tracked) VALUES(?,1)`, item.RuntimeKeyHex); e != nil {
 						return e
 					}

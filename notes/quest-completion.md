@@ -1,5 +1,14 @@
 # Quest objective completion and finalization
 
+## September 15 state ownership update
+
+The September 15 state audit replaces captured progression baselines with
+persisted character baselines (zero for an uninitialized character). Award/claim
+transactions synchronize character level and native completion history. Selected
+root.11 is the same 2048-entry array used by Director flags; its values are two
+bits, not three. Root.8 emits exactly its declared progression count (37 in the
+demo), not the capacity of 127. See [state audit](server-state-audit.md).
+
 September 12 follow-up: generic objective persistence and reprojection are now
 implemented. See `notes/quest-progress-persistence.md`. The September 11 trial
 below used the older transient probe; finalization/reward observations remain

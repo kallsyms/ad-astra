@@ -1,8 +1,8 @@
 # A Guardian Rises: first weapon
 
 The isolated v2 `guardian-intro` seed uses the original level-one Titan
-(`200000000ef35ec8`) with no weapon granted in the DB. The captured starting
-inventory supplies the starter armor/subclass. Fresh game-created characters now
+(`200000000ef35ec8`) with no weapon granted in the DB. The explicit demo seed materializes the starter inventory and talent state
+once in the database; outbound fixtures cannot recreate deleted or moved items. Fresh game-created characters now
 also enter this adapter, with DB identity, appearance and class-specific starter
 items projected into the bounded admission fixtures. Live creation through
 playable intro entry was verified on September14 (see
@@ -19,6 +19,23 @@ respect delivery of the complete TCP prefix; first-byte timestamps alone
 misorder application frames. Do not infer server silence from the old output.
 
 ## Current protocol model
+
+- Fresh game-created characters persist a 2048-entry native history baseline:
+  source index673 is true (initial Restoration eligibility), other entries are
+  known false. It was isolated by changing only the saved baseline and restarting;
+  it is not a borrowed list of the captured character’s completed quests.
+- Family12 admission uses its actual ready/started bits, independently of
+  auxiliary metadata. A pre-build report carries enum1; the initialized Warlock
+  carries4. Treating that auxiliary enum as readiness caused a loading stall
+  only when P0 arrived before the client admission report. Its exact semantic
+  mapping is not yet confirmed.
+- Main C02be is decoded through schema8080193c. Its live phase/state/ready
+  tuple controls preparation stages; repeated reports during movies are
+  acknowledged without advancing. Skipped transient stages are caught up in
+  order. Request ordinal alone is not a loading state.
+- World ability slots come from equipped item talent selections and native
+  ability definitions. The alternate subclass is an inventory item, not a
+  second active build. Unsupported modifier/stat vectors are omitted.
 
 - Main-connection bootstrap and selected inventory precede activity admission.
   Service references in large S05 and S12 messages need bit-aligned rewriting;
@@ -57,7 +74,11 @@ misorder application frames. Do not infer server silence from the old output.
   capture; the underlying entity command/animation semantics remain partial.
   The Guardian adapter also recognizes the complete bounded combined report
   seen in AB (family2:87 followed by4:0), with the optional short family1:77
-  prefix seen in AA. Other unknown mixed records remain unsupported.
+  prefix seen in AA. The September15 Warlock also sends family1:77
+  followed directly by4:0, without family2. A second live Warlock report batches
+  family1:86 and a compact family2:87 before4:0 (111/137-bit auxiliary records,
+  including their sequence words). Each prefix is independently
+  validated; other unknown mixed records remain unsupported.
 - First pickup in hardware is C12 event 2665 from `992bb471:29:35` (frame 1199),
   followed by main resource pages 0, 4, 4 (1201/1202/1204). They add the selected
   reference, grant Khvostov and equip it. The later event 2280 already contains
@@ -76,9 +97,11 @@ family29's `80800463` payload includes an activation frame. Hardware1194 uses
 the captured frame as a monotonic lower bound, matching admission serialization.
 This is a bounded replay-clock repair, not a general clock codec for every schema.
 
-The focused handler persists an idempotent grant/equip transaction for runtime
-key `60000019d4579372`, raw kind `8e0e`, public hash `1cba8a98`. Its captured
-selected reference is slot 93, count 15, metadata 1/14. Objective serializers
+The handler persists an idempotent grant/equip transaction for raw kind `8e0e`,
+public hash `1cba8a98`. The instance key is derived from account and character
+identity; an already-owned legacy instance retains its key. A durable receipt
+prevents duplicate triggers or deletion from granting it again. References,
+item state and equipment are synthesized from the owned DB inventory. Objective serializers
 remain capture-backed and triggered by live events. This is not yet a general
 sensor scripting implementation. AC verified live acquisition and usability:
 walking toward the crate emitted mission29:35, and a brief R1 input reduced
@@ -106,9 +129,9 @@ acknowledgments use C06.
 
 Use `tools/rpcs3_guardian_intro.py` for deterministic title/character/cinematic
 setup, then the Luna fast continuous-conversation harness with
-`tools/input_examples/routes/guardian_first_weapon.md`. Camera mode 4 and a
-resolved actor are required before movement or waypoint recording. Mode-5
-cinematic camera coordinates must not become replay waypoints.
+`tools/input_examples/routes/guardian_first_weapon.md`. A playable camera (mode0 or4) and a
+resolved actor are required before movement or waypoint recording. Cinematic
+camera coordinates must not become replay waypoints.
 
 Run history is in
 `progress_logs/2026-09-10-guardian-first-weapon.md`. The required stopping point
@@ -143,3 +166,16 @@ equip. Reserve ammunition differed (293 in AD versus 184 in AC), so the route
 checks only the loaded magazine count. This does not establish deterministic
 reserve-ammo initialization. AD evidence and final screenshots are saved beside
 the AC evidence with the `replay-` prefix.
+
+
+### September15 owned weapon gameplay initialization
+
+World build weapon fields13/14/15 require raw gameplay stats, not API display
+bars. Omitting them produced a12-round Khvostov despite successful acquisition.
+Active package item80a61be2 (public1cba8a98) contains the8080178b/8080190c base
+stat array; its12 non-Light values match the hardware grant, using stored Attack.
+The selected native talent contributes passive perk417 to build field9.
+`weapon_stats.json` and `talent_grids.json` supply these definitions; current
+owned equipment and talents select them. Candidate39 cold-reconnected with the
+owned gun, displayed25 rounds and fired to24. Additional talent-stat arithmetic
+is not yet implemented. See the September15 state audit for evidence.

@@ -6,14 +6,14 @@ import (
 	"fmt"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func characterIdentity(c db.Character) [3]uint64 {
-	return [3]uint64{
-		map[string]uint64{"human": 0, "awoken": 1, "exo": 2}[c.Race],
-		map[string]uint64{"masculine": 0, "feminine": 1}[c.Gender],
-		map[string]uint64{"titan": 0, "hunter": 1, "warlock": 2}[c.Class],
-	}
+	race, _ := investment.ParseRace(c.Race)
+	gender, _ := investment.ParseGender(c.Gender)
+	class, _ := investment.ParseClass(c.Class)
+	return [3]uint64{uint64(race), uint64(gender), uint64(class)}
 }
 
 // All three character resources begin with key, identity and appearance. Only
@@ -38,6 +38,7 @@ func projectAppearanceBody(body []byte, c db.Character, appearance []byte) ([]by
 			}
 		}
 	}
+	appearanceBit := r.BitOffset()
 	if r.bit() {
 		for i := range db.CharacterAppearanceBits {
 			at := r.BitOffset()
@@ -45,6 +46,17 @@ func projectAppearanceBody(body []byte, c db.Character, appearance []byte) ([]by
 			if r.err == nil && appearance != nil {
 				writeMSBUintBits(out, at, 1, readMSBUintBits(appearance, i, 1))
 			}
+		}
+		if appearance == nil && r.err == nil {
+			var w SchemaBitWriter
+			for at := 0; at < appearanceBit; at++ {
+				w.WriteBit(readMSBUintBits(out, at, 1) != 0)
+			}
+			w.WriteBit(false)
+			for at := r.BitOffset(); at < len(body)*8; at++ {
+				w.WriteBit(readMSBUintBits(out, at, 1) != 0)
+			}
+			out = w.Bytes()
 		}
 	}
 	return out, r.err

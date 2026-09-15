@@ -1,5 +1,13 @@
 # Bounty reconciliation
 
+## September 15 state ownership update
+
+Bounty claims now initialize missing XP counters from stored character state
+or zero, and atomically persist level and native history with the claim receipt.
+The 2048-entry selected root.11 history is also the Director flag array. Its
+native values have two bits; old three-bit probes included an adjacent presence
+bit. See [state audit](server-state-audit.md).
+
 ## Observed protocol
 
 Hardware reference: `captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl`.
@@ -91,12 +99,17 @@ absent (5/16). `restarted-projection.json` confirms the saved reward values were
 sent and no claimed-bounty row was replayed. The receipt and balances remained
 identical.
 
-The live seed uses the original imported runtime identity
-`60000019d7d7bb09`. Inserting an arbitrary fresh identity still triggered a
-client completion-callback failure during initialization; its remaining
-capture-backed dependencies are unresolved. Do not describe this as verified
-arbitrary bounty acquisition. Generic claim transactions accept other owned
-identities in tests, but that is not equivalent to a full live acquisition flow.
+The September12 seed used the original imported runtime identity
+`60000019d7d7bb09`; arbitrary identities failed initialization at that time.
+The September15 state audit resolved the owned-item projection dependencies.
+Candidate39 cold-loaded a DB-seeded Invincible with fresh identity
+`6001a0d170000001` at30/30, displayed Completed and the2500 XP/50 reputation
+rewards, and redeemed it through the native UI. The server removed only that
+Titan's bounty and wrote one claim receipt. With no captured counter baseline,
+slot3 became[2500,2500,2500] and slot17 became[50,50,50]; the Warlock's counters
+and inventory were unaffected. Evidence is under
+`captures/rpcs3/analysis/20260915-state-audit/`. This verifies initialization
+and redemption of a fresh owned identity, not a general vendor acquisition flow.
 
 
 ### Counter identity versus combat incident type

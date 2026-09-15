@@ -740,35 +740,25 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 	if store == nil {
 		return nil, fmt.Errorf("nil DB store")
 	}
-	character, err := store.Character(ctx, characterID)
+	_, err := store.Character(ctx, characterID)
 	if err != nil {
 		return nil, err
 	}
-	unlockFlagOverrides, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
-	if err != nil {
-		return nil, fmt.Errorf("character %s unlock flags: %w", characterID, err)
-	}
 	mode := CharacterDestinationProjectionMode(ctx, store, characterID)
-	if mode == DestinationProjectionModeMarsExclusionZoneFullCompanions {
-		// Mars visibility and the two direct statuses on Director node 0x00c1
-		// are distinct. The retail Exclusion Zone launch snapshot has the book
-		// visibility flag exposed while both node statuses remain at their
-		// captured pre-completion value. Preserve any explicit character override.
-		for sourceSlot, value := range map[int]uint8{70: 7, 555: 3, 556: 3} {
-			if _, exists := unlockFlagOverrides[sourceSlot]; !exists {
-				unlockFlagOverrides[sourceSlot] = value
-			}
-		}
-	}
-	applyUnlockFlagOverrides := func(payload []byte, projectionErr error) ([]byte, error) {
+	projectStoredState := func(payload []byte, projectionErr error) ([]byte, error) {
 		if projectionErr != nil {
 			return nil, projectionErr
 		}
-		payload, err := applyCharacterUnlockFlagOverrides(payload, unlockFlagOverrides)
+		var err error
+		payload, err = ProjectStoredInventory(ctx, store, characterID, payload)
 		if err != nil {
 			return nil, err
 		}
-		return ProjectPersistedQuestProgress(ctx, store, characterID, payload)
+		payload, err = ProjectPersistedQuestProgress(ctx, store, characterID, payload)
+		if err != nil {
+			return nil, err
+		}
+		return ProjectPersistedEquipment(ctx, store, characterID, payload)
 	}
 	items, err := store.ItemsForCharacter(ctx, characterID)
 	if err != nil {
@@ -784,7 +774,7 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 			name = characterInventoryFixtureName(ctx, store, characterID)
 		}
 		if opts.FixtureName == "" && isReefBisectionMode(mode) {
-			return applyUnlockFlagOverrides(projectMixedDestinationInventoryFixture(mode, sequence))
+			return projectStoredState(projectMixedDestinationInventoryFixture(mode, sequence))
 		}
 		if opts.FixtureName == "" && name == ResourceFixtureMoonUnlockedInventory {
 			switch {
@@ -793,13 +783,13 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 			case mode == DestinationProjectionModeMoonWorldsGrave:
 				name = ResourceFixtureMoonWorldsGraveInventory
 			case isMixedDestinationInventoryMode(mode):
-				return applyUnlockFlagOverrides(projectMixedDestinationInventoryFixture(mode, sequence))
+				return projectStoredState(projectMixedDestinationInventoryFixture(mode, sequence))
 			}
 		}
 		if fixture, ok, err := LoadNamedResourceFixture(name); err != nil {
 			return nil, err
 		} else if ok {
-			return applyUnlockFlagOverrides(projectCharacterInventoryFromFixture(fixture, items, selectedRefs, sequence))
+			return projectStoredState(projectCharacterInventoryFromFixture(fixture, items, selectedRefs, sequence))
 		}
 	}
 	parent := ResourceParent{
@@ -819,7 +809,7 @@ func ProjectCharacterInventoryWithOptions(ctx context.Context, store *db.Store, 
 			Body:  projectRuntimeItemRow(runtimeKey, uint16(item.RawBAPKind)),
 		})
 	}
-	return applyUnlockFlagOverrides(ResourceList{Parents: []ResourceParent{parent}}.MarshalPayload())
+	return projectStoredState(ResourceList{Parents: []ResourceParent{parent}}.MarshalPayload())
 }
 
 func characterInventoryFixtureName(ctx context.Context, store *db.Store, characterID string) string {
@@ -1970,10 +1960,6 @@ const reefSelectedBodyThreeBitEntryShortAnchor = 0x37ce * 8
 const reefSelectedBodyThreeBitEntryCount = 668
 const reefSelectedBodyUnlockFlagCapacity = 2048
 const reefSelectedBodyUnlockFlagAnchor = reefSelectedBodyThreeBitEntryAnchor - 5*3
-const reefSelectedBodyUnlockFlagShortAnchor = reefSelectedBodyThreeBitEntryShortAnchor - 5*3
-
-const selectedCharacterUnlockFlagLongBodyLength = 20416
-const selectedCharacterUnlockFlagShortBodyLength = 20338
 
 func reefSelectedBodyExactThreeBitEntries(mode string) []int {
 	switch mode {
@@ -2056,31 +2042,6 @@ func CharacterUnlockFlagValues(payload []byte) (map[int]uint8, error) {
 	return values, nil
 }
 
-func applyCharacterUnlockFlagOverrides(payload []byte, values map[int]uint8) ([]byte, error) {
-	if len(values) == 0 {
-		return payload, nil
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, err
-	}
-	body, anchorBit, err := selectedCharacterUnlockFlagBody(list)
-	if err != nil {
-		return nil, err
-	}
-	for _, sourceSlot := range investment.SortedSourceSlots(values) {
-		value := values[sourceSlot]
-		if sourceSlot < 0 || sourceSlot >= investment.UnlockFlagCount {
-			return nil, fmt.Errorf("unlock-flag source slot %d is outside the active investment table", sourceSlot)
-		}
-		if value > 7 {
-			return nil, fmt.Errorf("unlock-flag source slot %d value %d exceeds three bits", sourceSlot, value)
-		}
-		writeMSBUintBits(body, anchorBit+sourceSlot*3, 3, uint64(value))
-	}
-	return list.MarshalPayload()
-}
-
 func selectedCharacterUnlockFlagBody(list ResourceList) ([]byte, int, error) {
 	var candidateLengths []int
 	for parentIndex := range list.Parents {
@@ -2091,11 +2052,17 @@ func selectedCharacterUnlockFlagBody(list ResourceList) ([]byte, int, error) {
 				continue
 			}
 			candidateLengths = append(candidateLengths, len(child.Body))
-			switch len(child.Body) {
-			case selectedCharacterUnlockFlagLongBodyLength:
-				return child.Body, reefSelectedBodyUnlockFlagAnchor, nil
-			case selectedCharacterUnlockFlagShortBodyLength:
-				return child.Body, reefSelectedBodyUnlockFlagShortAnchor, nil
+			spans, err := selectedFieldSpans(child.Body)
+			if err != nil {
+				return nil, 0, err
+			}
+			if spans[11].Present {
+				// Full initialization contains presence + two native value bits
+				// per entry. The legacy API exposes value<<1|presence(next).
+				if spans[11].End-spans[11].Start != 1+2048*3 {
+					return nil, 0, fmt.Errorf("sparse history requires native projection")
+				}
+				return child.Body, spans[11].Start + 2, nil
 			}
 		}
 	}
@@ -3037,154 +3004,9 @@ func resolveRepoRelativePath(path string) (string, error) {
 }
 
 func projectCharacterInventoryFromFixture(fixture ResourceFixture, items []db.Item, selectedRefs []db.SelectedItemReference, sequence uint32) ([]byte, error) {
-	if len(fixture.List.Parents) == 0 {
-		return nil, fmt.Errorf("resource fixture %q has no parents", fixture.Name)
-	}
-	if fixture.Name == ResourceFixtureMoonUnlockedInventory ||
-		fixture.Name == ResourceFixtureVenusMissionInventory ||
-		fixture.Name == ResourceFixtureReefUnlockedInventory {
-		return projectResourceFixtureListOnly(fixture, sequence)
-	}
-	list := fixture.List.Clone()
-	parent := &list.Parents[0]
-	parent.Type = 4
-	parent.Key = defaultAccountParentKey
-	parent.Sequence = sequence
-
-	itemsByKey := make(map[uint64]db.Item, len(items))
-	for _, item := range items {
-		key, err := parseHexUint64(item.RuntimeKeyHex)
-		if err != nil {
-			return nil, fmt.Errorf("item %s runtime key: %w", item.ID, err)
-		}
-		itemsByKey[key] = item
-	}
-	selectedRefsByKey := make(map[uint64]db.SelectedItemReference, len(selectedRefs))
-	for _, ref := range selectedRefs {
-		key, err := parseHexUint64(ref.RuntimeKeyHex)
-		if err != nil {
-			return nil, fmt.Errorf("selected reference %s runtime key: %w", ref.RuntimeKeyHex, err)
-		}
-		selectedRefsByKey[key] = ref
-	}
-
-	fixtureKinds := make(map[uint64]uint16)
-	var itemTemplate []byte
-	var weaponItemTemplate []byte
-	weaponTemplates := make(map[string][]byte)
-	weaponKeys := make(map[uint64]string)
-	for _, child := range parent.Children {
-		if child.Token != selectedCharacterSummaryChildToken {
-			continue
-		}
-		keys, present, err := selectedEquipmentPrefix(child.Body)
-		if err != nil {
-			return nil, fmt.Errorf("weapon template equipment: %w", err)
-		}
-		if present {
-			for bucket, slot := range map[string]int{"primary": 6, "special": 7, "heavy": 8} {
-				if keys[slot] != 0 {
-					weaponKeys[keys[slot]] = bucket
-				}
-			}
-		}
-	}
-	existing := make(map[uint64]bool)
-	for i := range parent.Children {
-		child := &parent.Children[i]
-		if child.Token != runtimeItemChildToken {
-			continue
-		}
-		if len(child.Body) >= itemRowBodyLen && itemTemplate == nil {
-			itemTemplate = append([]byte(nil), child.Body...)
-		}
-		if bucket, ok := weaponKeys[child.Key]; ok && len(child.Body) >= itemRowBodyLen {
-			weaponTemplates[bucket] = append([]byte(nil), child.Body...)
-		}
-		if len(child.Body) >= itemRowBodyLen && child.Key == 0x60000019d4579372 {
-			// The first runtime row in the selected-character fixture is an
-			// armor item. Weapon rows carry additional category-specific fields,
-			// so use the captured Khvostov row when materializing DB-only weapons.
-			weaponItemTemplate = append([]byte(nil), child.Body...)
-		}
-		if len(child.Body)*8 >= itemKindBitOffset+itemKindBitWidth {
-			fixtureKinds[child.Key] = uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth))
-		}
-		if item, ok := itemsByKey[child.Key]; ok {
-			rewriteRuntimeItemRowForDBItem(child.Body, child.Key, item)
-			existing[child.Key] = true
-		}
-	}
-	if fixture.Name == "guardian-inventory" && weaponItemTemplate == nil {
-		if _, needed := itemsByKey[0x60000019d4579372]; needed {
-			grant, ok, err := LoadNamedResourceFixture("guardian-grant-p4")
-			if err != nil {
-				return nil, err
-			}
-			if !ok {
-				return nil, fmt.Errorf("intro weapon serializer unavailable")
-			}
-			for _, p := range grant.List.Parents {
-				for _, child := range p.Children {
-					if child.Token == runtimeItemChildToken && child.Key == 0x60000019d4579372 {
-						weaponItemTemplate = append([]byte(nil), child.Body...)
-					}
-				}
-			}
-			if weaponItemTemplate == nil {
-				return nil, fmt.Errorf("intro weapon row missing")
-			}
-		}
-	}
-
-	if itemTemplate == nil {
-		itemTemplate = projectRuntimeItemRow(0, 0)
-	}
-
-	for i := range parent.Children {
-		child := &parent.Children[i]
-		if child.Token == runtimeItemChildToken {
-			continue
-		}
-		for key, item := range itemsByKey {
-			sourceKind, ok := fixtureKinds[key]
-			if !ok || sourceKind == 0 || sourceKind == uint16(item.RawBAPKind) {
-				continue
-			}
-			if ref, ok := selectedRefsByKey[key]; ok {
-				rewriteResourceListSelectedReference(child.Body, key, sourceKind, uint16(item.RawBAPKind), ref)
-			}
-			rewriteResourceListItemReferences(child.Body, key, sourceKind, uint16(item.RawBAPKind))
-		}
-	}
-
-	for key, item := range itemsByKey {
-		if existing[key] {
-			continue
-		}
-		template := itemTemplate
-		if weapon := weaponTemplates[strings.ToLower(item.Bucket)]; len(weapon) != 0 {
-			template = weapon
-		} else if isWeaponDBItem(item) && weaponItemTemplate != nil {
-			template = weaponItemTemplate
-		}
-		body := append([]byte(nil), template...)
-		rewriteRuntimeItemRowForDBItem(body, key, item)
-		parent.Children = append(parent.Children, ResourceChild{
-			Token: runtimeItemChildToken,
-			Key:   key,
-			Body:  body,
-		})
-	}
-	if child, ok, err := buildSelectedReferenceOverlayChild(selectedRefs); err != nil {
-		return nil, err
-	} else if ok {
-		parent.Children = append(parent.Children, child)
-	}
-	if err := projectEquippedWeapons(parent, items); err != nil {
-		return nil, err
-	}
-	return list.MarshalPayload()
+	// Retain only this snapshot's initialization choreography. The caller runs
+	// complete stored inventory/equipment projections for every destination.
+	return projectResourceFixtureListOnly(fixture, sequence)
 }
 
 func isWeaponDBItem(item db.Item) bool {
@@ -3334,29 +3156,6 @@ func rewriteRuntimeItemRow(body []byte, runtimeKey uint64, rawKind uint16) {
 	writeMSBUintBits(body, itemKindBitOffset, itemKindBitWidth, uint64(rawKind))
 }
 
-func rewriteRuntimeItemRowForDBItem(body []byte, runtimeKey uint64, item db.Item) {
-	rawKind := uint16(item.RawBAPKind)
-	if bounty, ok := buildBountyRuntimeRow(runtimeKey, rawKind); ok && len(body) == len(bounty) {
-		copy(body, bounty)
-		return
-	}
-	rewriteRuntimeItemRow(body, runtimeKey, rawKind)
-	if !isQuestDBItem(item) || len(body) < questRuntimeTailSelectorOffset+2 {
-		return
-	}
-	if def, ok := KnownQuestKindByRawKind(rawKind); ok {
-		binary.BigEndian.PutUint16(body[questRuntimeTailSelectorOffset:questRuntimeTailSelectorOffset+2], def.TailSelector)
-	}
-}
-
-func isQuestDBItem(item db.Item) bool {
-	if strings.EqualFold(item.Bucket, "quest") {
-		return true
-	}
-	_, ok := KnownQuestKindByRawKind(uint16(item.RawBAPKind))
-	return ok
-}
-
 func buildSelectedReferenceOverlayChild(selectedRefs []db.SelectedItemReference) (ResourceChild, bool, error) {
 	if len(selectedRefs) == 0 {
 		return ResourceChild{}, false, nil
@@ -3411,63 +3210,6 @@ func selectedReferenceMetaInt32(value *int) (*int32, error) {
 	}
 	out := int32(*value)
 	return &out, nil
-}
-
-func rewriteResourceListItemReferences(body []byte, targetKey uint64, sourceKind uint16, overrideKind uint16) int {
-	bitLen := len(body) * 8
-	if bitLen < 64+itemReferenceKindBeforeKey {
-		return 0
-	}
-
-	rewrites := 0
-	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
-		if readMSBUintBits(body, keyBit, 64) != targetKey {
-			continue
-		}
-		kindBit := keyBit - itemReferenceKindBeforeKey
-		if kindBit < 0 || kindBit+itemKindBitWidth > bitLen {
-			continue
-		}
-		if current := readMSBUintBits(body, kindBit, itemKindBitWidth); current != uint64(sourceKind) {
-			continue
-		}
-		writeMSBUintBits(body, kindBit, itemKindBitWidth, uint64(overrideKind))
-		rewrites++
-	}
-	return rewrites
-}
-
-func rewriteResourceListSelectedReference(body []byte, targetKey uint64, sourceKind uint16, overrideKind uint16, ref db.SelectedItemReference) int {
-	bitLen := len(body) * 8
-	if bitLen < 64+itemReferenceKindBeforeKey+1 {
-		return 0
-	}
-
-	rewrites := 0
-	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
-		if readMSBUintBits(body, keyBit, 64) != targetKey {
-			continue
-		}
-		kindBit := keyBit - itemReferenceKindBeforeKey
-		kindPresentBit := kindBit - 1
-		keyPresentBit := keyBit - 1
-		if kindPresentBit < 0 || keyPresentBit < 0 || kindBit+itemKindBitWidth > bitLen {
-			continue
-		}
-		if readMSBUintBits(body, kindPresentBit, 1) != 1 || readMSBUintBits(body, keyPresentBit, 1) != 1 {
-			continue
-		}
-		if current := readMSBUintBits(body, kindBit, itemKindBitWidth); current != uint64(sourceKind) {
-			continue
-		}
-		writeMSBUintBits(body, kindBit, itemKindBitWidth, uint64(overrideKind))
-		metaBit := keyBit + 64
-		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta0)
-		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta1)
-		rewriteOptionalSelectedReferenceMeta(body, bitLen, &metaBit, ref.Meta2)
-		rewrites++
-	}
-	return rewrites
 }
 
 func rewriteResourceListSelectedReferenceKeyKindMeta(body []byte, sourceKey uint64, targetKey uint64, sourceKind uint16, targetKind uint16, ref db.SelectedItemReference) int {

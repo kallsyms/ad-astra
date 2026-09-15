@@ -275,6 +275,11 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
                 and field.type_id == 3 and field.has_presence
                 and field.bit_width == (7 if _handle == 0x808040B9 else 6)
             )
+            selected_scalar_array = (
+                _handle in (0x80801082, 0x80801086, 0x808016D2, 0x8080471B, 0x8080472B, 0x80804625, 0x808047D8, 0x80804B0C)
+                and field.has_presence and child_stride_a == child_stride_b
+                and field.type_id in (3, 5, 6, 9, 11)
+            )
             selected_state_array = (
                 _handle == 0x80804C21 and capacity == 2048
                 and child_field_count == 1 and child_stride_a == child_stride_b == 1
@@ -291,7 +296,7 @@ def array_wrapper_for_schema(client: ElfImageClient, root: int, layout: str, fie
                 and child_field_count == 2 and child_stride_a == child_stride_b == 8
                 and field.type_id == 6 and field.bit_width == 64 and field.has_presence
             )
-            if not (roster_s16 or sensor_state_array or selected_state_array or activity_stat_array or account_u64):
+            if not (roster_s16 or sensor_state_array or selected_scalar_array or selected_state_array or activity_stat_array or account_u64):
                 return None
         return ArrayWrapper(
             capacity=capacity,

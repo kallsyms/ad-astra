@@ -1,17 +1,17 @@
 package bap
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // Selected-character schema80801714 field5 is the complete twenty-key equipped
 // table (808045da). Weapon slots6/7/8 are primary/special/heavy. Use the same decoded slot mapping as the roster for armor, cosmetics and
-// weapons; preserve only slots that the database does not override.
+// weapons; empty stored slots explicitly clear previous equipment.
 func selectedEquipmentPrefix(body []byte) ([20]uint64, bool, error) {
 	var keys [20]uint64
 	r := newBubbleReader(body)
@@ -89,35 +89,22 @@ func projectEquippedWeapons(parent *ResourceParent, items []db.Item) error {
 		}
 		overrides[slot] = key
 	}
-	if len(overrides) == 0 {
-		return nil
-	}
 	var keys [20]uint64
-	found := false
-	for _, child := range parent.Children {
-		if child.Token != selectedCharacterSummaryChildToken {
-			continue
-		}
-		v, present, err := selectedEquipmentPrefix(child.Body)
-		if err != nil {
-			return fmt.Errorf("selected equipment prefix: %w", err)
-		}
-		if present {
-			keys, found = v, true
-		}
-	}
-	if !found {
-		return fmt.Errorf("equipped weapon projection requires a baseline equipment table")
-	}
-	changed := false
 	for slot, key := range overrides {
-		changed = changed || keys[slot] != key
 		keys[slot] = key
 	}
-	if !changed {
-		return nil
+	replacement := buildSelectedEquipmentBody(keys)
+	for i := range parent.Children {
+		ch := &parent.Children[i]
+		if ch.Token != selectedCharacterSummaryChildToken || len(ch.Body) == 0 {
+			continue
+		}
+		var err error
+		ch.Body, err = replaceSelectedField(ch.Body, 5, replacement)
+		if err != nil {
+			return err
+		}
 	}
-	parent.Children = append(parent.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildSelectedEquipmentBody(keys)})
 	return nil
 }
 
@@ -136,7 +123,7 @@ func ProjectPersistedEquipment(ctx context.Context, store *db.Store, cid string,
 		if parent.Key != defaultAccountParentKey {
 			continue
 		}
-		if parent.Type == 0 {
+		if parent.Type == ResourceParentWorld {
 			hasCharacter := false
 			for _, child := range parent.Children {
 				hasCharacter = hasCharacter || (child.Token == BAP7BTokenCharacterState && child.Key == selectedCharacterResourceKey && len(child.Body) > 0)
@@ -151,19 +138,27 @@ func ProjectPersistedEquipment(ctx context.Context, store *db.Store, cid string,
 				}
 				loaded = true
 			}
-			body, e := buildGameplayEquipmentBody(items)
+			character, e := store.Character(ctx, cid)
 			if e != nil {
 				return nil, e
 			}
-			if len(body) != 0 {
-				last := parent.Children[len(parent.Children)-1]
-				if last.Token != BAP7BTokenCharacterState || !bytes.Equal(last.Body, body) {
-					parent.Children = append(parent.Children, ResourceChild{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body})
+			body, e := buildGameplayEquipmentBody(items, character.Class)
+			if e != nil {
+				return nil, e
+			}
+			for ci := range parent.Children {
+				ch := &parent.Children[ci]
+				if ch.Token != BAP7BTokenCharacterState || ch.Key != selectedCharacterResourceKey || len(ch.Body) == 0 {
+					continue
+				}
+				ch.Body, err = replaceSchemaPath(ch.Body, body, SchemaWorldCharacter, 3, 6)
+				if err != nil {
+					return nil, err
 				}
 			}
 			continue
 		}
-		if parent.Type != 4 {
+		if parent.Type != ResourceParentInvestment {
 			continue
 		}
 		has := false
@@ -224,7 +219,7 @@ func BuildEquippedWeaponUpdate(ctx context.Context, store *db.Store, cid string,
 	if err != nil {
 		return nil, err
 	}
-	parent := ResourceParent{Type: 4, Key: defaultAccountParentKey, Sequence: sequence}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence}
 	var keys [20]uint64
 	found := false
 	installed := map[uint64]bool{}
@@ -327,11 +322,12 @@ func selectedReferencePrefix(body []byte) (map[uint64]SelectedReferenceEntry, er
 // Page0 token30d274d2 uses schema808017fd, not selector-card80801954.
 // Its field3.6 is twenty sparse gameplay equipment records8080183c. Inventory
 // membership alone does not update these world-facing key/kind pairs.
-func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
+func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, error) {
 	type weapon struct {
-		key  uint64
-		kind uint16
-		dyes []db.ItemDye
+		key                  uint64
+		kind                 uint16
+		dyes                 []db.ItemDye
+		pattern, arrangement int
 	}
 	slots := map[int]weapon{}
 	for _, item := range items {
@@ -346,10 +342,15 @@ func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
 		if _, exists := slots[slot]; exists {
 			return nil, fmt.Errorf("duplicate gameplay equipment slot%d", slot)
 		}
-		slots[slot] = weapon{key, uint16(item.RawBAPKind), item.Dyes}
-	}
-	if len(slots) == 0 {
-		return nil, nil
+		v := weapon{key: key, kind: uint16(item.RawBAPKind), dyes: resolvedEquipmentDyes(item, items), pattern: -1, arrangement: -1}
+		class := investment.ClassTitan.String()
+		if len(classes) > 0 {
+			class = classes[0]
+		}
+		if d, ok := investment.APIItemByRawKind(v.kind); ok && d.Visual != nil {
+			v.pattern, v.arrangement = d.Visual.WeaponPattern, d.Visual.ArrangementForClass(class)
+		}
+		slots[slot] = v
 	}
 	var w SchemaBitWriter
 	for range 3 {
@@ -362,16 +363,25 @@ func buildGameplayEquipmentBody(items []db.Item) ([]byte, error) {
 	w.WriteBit(true)
 	for slot := range 20 {
 		v, ok := slots[slot]
-		w.WriteBit(ok)
-		if ok {
-			w.WriteUint(v.key, 64)
+		if !ok {
+			v.kind, v.pattern, v.arrangement = 0x7fff, -1, -1
+			v.dyes = []db.ItemDye{}
 		}
-		w.WriteBit(ok)
-		if ok {
-			w.WriteUint(uint64(v.kind), 16)
+		w.WriteBit(true)
+		w.WriteUint(v.key, 64)
+		w.WriteBit(true)
+		w.WriteUint(uint64(v.kind), 16)
+		for _, value := range []int{v.pattern, v.arrangement} {
+			w.WriteBit(true)
+			w.WriteUint(uint64(uint16(value)^0x8000), 16)
 		}
-		for range 3 {
-			w.WriteBit(false)
+		w.WriteBit(true)
+		w.WriteBit(true)
+		w.WriteUint(EmptyDefinitionHash, 32)
+		w.WriteBit(true)
+		w.WriteUint(0x80000000, 32)
+		if v.dyes == nil {
+			v.dyes = []db.ItemDye{}
 		}
 		writeEquipmentDyes(&w, v.dyes)
 	}

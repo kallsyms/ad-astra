@@ -13,7 +13,7 @@ import (
 // Shared membership and sensor messages must never pass through this function:
 // their keys identify multiple live players rather than the fixture's self.
 func (s *Session) projectLocalAccountResourceKeys(ctx context.Context, payload []byte) ([]byte, error) {
-	if s.server == nil || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
+	if s.server == nil || s.server.Store == nil {
 		return payload, nil
 	}
 	a, c, err := s.accountProjectionState(ctx)
@@ -80,4 +80,13 @@ func (s *Session) projectLocalAccountResourceKeys(ctx context.Context, payload [
 		}
 	}
 	return list.MarshalPayload()
+}
+
+// Assigned before registration; no DB queries or mutable selection lookup is
+// needed while inspecting other sessions under the registry lock.
+func (s *Session) registryAccountID() string {
+	if s.authenticatedAccountID != "" {
+		return s.authenticatedAccountID
+	}
+	return s.metricsAccountID
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 )
 
@@ -165,7 +166,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		out := []any{}
 		for _, a := range accounts {
 			if strings.EqualFold(a.DisplayName, parts[2]) {
-				out = append(out, map[string]any{"membershipType": 2, "membershipId": id(a.ParentKeyHex), "displayName": a.DisplayName, "iconPath": ""})
+				out = append(out, map[string]any{"membershipType": investment.MembershipPlayStation, "membershipId": id(a.ParentKeyHex), "displayName": a.DisplayName, "iconPath": ""})
 			}
 		}
 		reply(w, out)
@@ -203,7 +204,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			views := []any{}
 			for _, c := range chars {
-				views = append(views, charView(a, c))
+				view, err := storedCharView(r.Context(), scoped, a, c)
+				if err != nil {
+					fail(w, 500, "Character unavailable")
+					return
+				}
+				views = append(views, view)
 			}
 			data(w, map[string]any{"items": out, "characters": views})
 			return
@@ -215,7 +221,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if len(parts) == 5 {
-				data(w, charView(a, c))
+				view, err := storedCharView(r.Context(), scoped, a, c)
+				if err != nil {
+					fail(w, 500, "Character unavailable")
+					return
+				}
+				data(w, view)
 				return
 			}
 			switch parts[5] {
@@ -311,7 +322,7 @@ func (s *Server) mutate(w http.ResponseWriter, r *http.Request, action string) {
 		fail(w, 400, e.Error())
 		return
 	}
-	if in.MembershipType != 2 {
+	if in.MembershipType != investment.MembershipPlayStation {
 		fail(w, 400, "RPCN membershipType is 2")
 		return
 	}

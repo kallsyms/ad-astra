@@ -243,8 +243,6 @@ func (s *Session) rewriteShoreResponses(responses []SelectedAccountResponse) ([]
 	return s.rewriteRestorationSharedState(responses), nil
 }
 
-const shoreServiceLocator = "Tue_06162026_152357_686596@x64@tiger.service@N15C03VM0332"
-
 func (s *Session) handleShorePhase(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) (bool, error) {
 	name, prerequisite := s.shorePhase(req, ordinal)
 	if name == "" {

@@ -94,42 +94,7 @@ func TestZavalaQuestNormalTurnIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	batch := <-s.outbound
-	if len(batch.messages) != 3 {
-		t.Fatalf("turn-in batch = %d", len(batch.messages))
-	}
-	var sequence uint32
-	for i, name := range []string{"zavala-restoration-p0", "zavala-restoration-p4"} {
-		msg := batch.messages[i]
-		fixture, ok, err := LoadNamedResourceFixture(name)
-		if err != nil || !ok {
-			t.Fatalf("fixture %s: %v", name, err)
-		}
-		got, err := ParseResourceListPayload(msg.payload)
-		if err != nil {
-			t.Fatal(err)
-		}
-		fixture.List.Parents[0].Sequence = got.Parents[0].Sequence
-		expected, err := fixture.List.MarshalPayload()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if msg.msgID != MsgResourceList || !bytes.Equal(msg.payload, expected) {
-			t.Fatalf("%s differs from capture", name)
-		}
-		sequence = got.Parents[0].Sequence
-	}
-	if !bytes.Equal(batch.messages[2].payload, NewGeneratedStatus(GeneratedTokenQuestProgression, sequence<<4).Marshal()) || batch.messages[2].context != 99 {
-		t.Fatal("completion does not refer to live p4 sequence and request context")
-	}
-	state := characterProgressionMap(ctx, store, "titan-light8")["quest_progression_debug"].(map[string]any)
-	if state["marker"] != QuestProgressionZavalaRestoration {
-		t.Fatal("progression marker not saved")
-	}
-	// Retrying the same turn-in must not grant a second quest transition.
-	if err := s.handleGenerated(ctx, request); err != nil {
-		t.Fatal(err)
-	}
-	if batch := <-s.outbound; len(batch.messages) != 1 {
-		t.Fatal("repeated turn-in sent resources")
+	if len(batch.messages) != 1 || !bytes.Equal(batch.messages[0].payload, NewGeneratedStatus(GeneratedTokenQuestProgression, 1).Marshal()) {
+		t.Fatal("unverified legacy quest sequence must not advance")
 	}
 }

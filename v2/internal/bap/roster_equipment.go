@@ -51,7 +51,7 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		if slots[slot].key != 0 {
 			return fmt.Errorf("duplicate roster equipment slot %d for %s", slot, c.ID)
 		}
-		e := entry{key: key, kind: item.RawBAPKind, pattern: -1, arrangement: -1, dyes: item.Dyes}
+		e := entry{key: key, kind: item.RawBAPKind, pattern: -1, arrangement: -1, dyes: resolvedEquipmentDyes(item, items)}
 		if d, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok && d.Visual != nil {
 			e.pattern, e.arrangement = d.Visual.WeaponPattern, d.Visual.ArrangementForClass(c.Class)
 		}
@@ -73,7 +73,7 @@ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) e
 		// semantics of this pair are not yet established.
 		w.WriteBit(true)
 		w.WriteBit(true)
-		w.WriteUint(0x811c9dc5, 32)
+		w.WriteUint(EmptyDefinitionHash, 32)
 		w.WriteBit(true)
 		w.WriteUint(0x80000000, 32)
 		writeEquipmentDyes(w, e.dyes)

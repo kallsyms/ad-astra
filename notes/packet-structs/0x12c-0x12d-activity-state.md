@@ -293,11 +293,9 @@ unions. The synthetic mode-4 and mode-16 payloads should stay named generator
 functions because they are sparse local builders rather than decoded retail
 state.
 
-That is structural, not semantic, completion. The current v2 path loads the
-116-byte server push from the peerful June 9 capture, rewrites the two embedded
-socket addresses and the world IP, and preserves the still-opaque header/state
-blocks plus the captured `WorldToken`. Using that blob during a solo
-Venus launch therefore imports foreign session/peer state even though its
-endpoint fields look local. Until the common state blocks can be generated from
-the local activity session, prefer a no-peer path or a fully local builder over
-treating endpoint rewriting as a complete projection.
+The September 15 v2 audit replaced the peerful June 9 fixture with a local
+mode-4 response carrying the client's current report and configured endpoint.
+Unowned opaque/security fields and WorldToken are zero. This removes foreign
+session state; it does not implement an external authoritative-world DTLS
+service. Historical replay builders above remain research tools. The active
+shared-world peer coordination uses its own instance/session state.

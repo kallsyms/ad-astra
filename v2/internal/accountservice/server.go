@@ -261,7 +261,7 @@ func (s *Server) passwordRequest(w http.ResponseWriter, r *http.Request) (string
 	}
 	pass := r.FormValue("password")
 	if !usernamePattern.MatchString(name) || len(pass) < 12 || len(pass) > 72 {
-		http.Error(w, "use a 3–32 character username and a 12–72 byte password", 400)
+		http.Error(w, "use a 3–32 character username and a 12–72 byte password", http.StatusBadRequest)
 		return "", "", false
 	}
 	return name, pass, true
@@ -273,7 +273,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	}
 	hash, e := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
 	if e != nil {
-		http.Error(w, "password processing failed", 500)
+		http.Error(w, "password processing failed", http.StatusInternalServerError)
 		return
 	}
 	uid := random()
@@ -305,7 +305,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
 	if e := s.Sessions.RenewToken(r.Context()); e != nil {
-		http.Error(w, "session unavailable", 500)
+		http.Error(w, "session unavailable", http.StatusInternalServerError)
 		return
 	}
 	s.Sessions.Put(r.Context(), "uid", uid)
@@ -318,7 +318,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if e := s.Sessions.Destroy(r.Context()); e != nil {
-		http.Error(w, "session unavailable", 500)
+		http.Error(w, "session unavailable", http.StatusInternalServerError)
 		return
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -334,7 +334,7 @@ func (s *Server) linkRPCN(w http.ResponseWriter, r *http.Request) {
 	}
 	ticket, e := base64.StdEncoding.DecodeString(strings.TrimSpace(r.FormValue("ticket")))
 	if e != nil {
-		http.Error(w, "ticket must be base64", 400)
+		http.Error(w, "ticket must be base64", http.StatusBadRequest)
 		return
 	}
 	id, e := s.Config.RPCN.Verify(ticket, time.Now())
@@ -399,7 +399,7 @@ func (s *Server) introspect(w http.ResponseWriter, r *http.Request) {
 		Token string `json:"token"`
 	}
 	if json.NewDecoder(r.Body).Decode(&body) != nil {
-		http.Error(w, "invalid request", 400)
+		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
 	p, e := s.principal(r.Context(), body.Token, c.ID)
@@ -477,7 +477,7 @@ func (s *Server) revoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.ParseForm() != nil {
-		http.Error(w, "invalid request", 400)
+		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
 	token := r.FormValue("token")
@@ -498,19 +498,19 @@ func (s *Server) revoke(w http.ResponseWriter, r *http.Request) {
 		return s.Store.RemoveByAccess(ctx, t.GetAccess())
 	})
 	if e != nil {
-		http.Error(w, "revocation unavailable", 500)
+		http.Error(w, "revocation unavailable", http.StatusInternalServerError)
 		return
 	}
-	w.WriteHeader(200)
+	w.WriteHeader(http.StatusOK)
 }
 func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 	if r.ParseForm() != nil {
-		http.Error(w, "invalid request", 400)
+		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
 	c, ok := s.consumer(r.FormValue("client_id"))
 	if !ok || r.FormValue("redirect_uri") != c.RedirectURI || r.FormValue("response_type") != "code" || r.FormValue("scope") != "destiny" || r.FormValue("state") == "" || len(r.FormValue("state")) > 512 || len(r.URL.RawQuery) > 4096 || r.FormValue("code_challenge_method") != "S256" || len(r.FormValue("code_challenge")) != 43 {
-		http.Error(w, "invalid OAuth request", 400)
+		http.Error(w, "invalid OAuth request", http.StatusBadRequest)
 		return
 	}
 	if s.uid(r) == "" {
@@ -532,7 +532,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if e := s.OAuth.HandleAuthorizeRequest(w, r); e != nil {
-		http.Error(w, "authorization failed", 400)
+		http.Error(w, "authorization failed", http.StatusBadRequest)
 	}
 }
 func (s *Server) discovery(w http.ResponseWriter, r *http.Request) {
@@ -575,12 +575,12 @@ func (s *Server) apiToken(w http.ResponseWriter, r *http.Request) {
 	}
 	c, ok := s.consumer(r.FormValue("environment"))
 	if !ok {
-		http.Error(w, "unknown environment", 400)
+		http.Error(w, "unknown environment", http.StatusBadRequest)
 		return
 	}
 	token, e := s.issueForUI(r.Context(), uid, c)
 	if e != nil {
-		http.Error(w, "could not issue token", 500)
+		http.Error(w, "could not issue token", http.StatusInternalServerError)
 		return
 	}
 	s.notice(w, r, "OAuth access token for "+c.Name+" (expires in 15 minutes):\n"+token)
@@ -594,7 +594,7 @@ func (s *Server) revokeUserTokens(w http.ResponseWriter, r *http.Request) {
 		_, e := s.Store.exec(ctx, "DELETE FROM aa_tokens WHERE user_id=?", uid)
 		return e
 	}); e != nil {
-		http.Error(w, "could not revoke tokens", 500)
+		http.Error(w, "could not revoke tokens", http.StatusInternalServerError)
 		return
 	}
 	s.notice(w, r, "All API tokens and pending authorization codes revoked.")

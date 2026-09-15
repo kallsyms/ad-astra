@@ -20,14 +20,14 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 	if e != nil {
 		return nil, e
 	}
-	parent := ResourceParent{Type: 4, Key: defaultAccountParentKey, Sequence: sequence}
+	parent := ResourceParent{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence}
 	for _, p := range list.Parents {
-		if p.Type != 4 {
+		if p.Type != ResourceParentInvestment {
 			continue
 		}
 		for _, child := range p.Children {
 			switch child.Token {
-			case runtimeItemChildToken, 0xb5df2907:
+			case runtimeItemChildToken:
 				parent.Children = append(parent.Children, child)
 			case selectedCharacterSummaryChildToken:
 				if child.Key != selectedCharacterResourceKey {
@@ -54,6 +54,27 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 			}
 		}
 	}
+	items, err := store.ItemsForCharacter(ctx, cid)
+	if err != nil {
+		return nil, err
+	}
+	c, err := store.Character(ctx, cid)
+	if err != nil {
+		return nil, err
+	}
+	accountStore, err := store.WithAccount(ctx, c.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	currencies, err := accountStore.AccountCurrencies(ctx)
+	if err != nil {
+		return nil, err
+	}
+	accountBody, err := buildStoredAccountReferences(items, currencies)
+	if err != nil {
+		return nil, err
+	}
+	parent.Children = append(parent.Children, ResourceChild{Token: accountSummaryChildToken, Key: defaultAccountParentKey, Body: accountBody})
 	if len(parent.Children) == 0 {
 		return nil, fmt.Errorf("no inventory delta")
 	}
@@ -86,13 +107,17 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if e != nil {
 		return e
 	}
-	body, e := buildGameplayEquipmentBody(items)
+	character, e := s.server.Store.Character(ctx, cid)
+	if e != nil {
+		return e
+	}
+	body, e := buildGameplayEquipmentBody(items, character.Class)
 	if e != nil {
 		return e
 	}
 	messages := []outboundMessage{}
 	if len(body) > 0 {
-		world := ResourceList{Parents: []ResourceParent{{Type: 0, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
+		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
 		worldPayload, e := world.MarshalPayload()
 		if e != nil {
 			return e

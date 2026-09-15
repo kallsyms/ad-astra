@@ -1,5 +1,13 @@
 # Local Private Server
 
+## September 15 state ownership update
+
+The September 15 [server state ownership audit](server-state-audit.md) tracks
+removal of captured player records, explicit demo initialization, account-scoped
+settings and activity state, full stored inventory/progression projection, and
+remaining unsupported actions. Its live trial record distinguishes confirmed
+flows from work still requiring verification.
+
 Client disconnect/error diagnoses and numeric-to-animal lookup:
 `notes/client-error-codes.md` and `tools/client_error_catalog.py`.
 

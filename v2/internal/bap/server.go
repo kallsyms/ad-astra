@@ -29,14 +29,6 @@ import (
 )
 
 const (
-	defaultServiceSelectLocator          = "Mon_06082026_200752_567300@x64@tiger.service@N15C04VM0431"
-	moonDarkBeyondServiceSelectLocator   = "Tue_06162026_123249_718304@x64@tiger.service@N15C04VM0431"
-	marsExclusionServiceSelectLocator    = "Thu_07302026_230319_319244@x64@tiger.service@N15C03VM0332"
-	cosmodromePatrolServiceSelectLocator = "Thu_07302026_215939_270004@x64@tiger.service@N15C04VM0431"
-	venusMissionServiceSelectLocator     = "Tue_07282026_114211_261596@x64@tiger.service@N15C04VM0431"
-)
-
-const (
 	ActivityLaunchOverrideMarsExclusion                      = "mars-exclusion"
 	ActivityLaunchOverrideCosmodromePatrol                   = "cosmodrome-patrol"
 	ActivityLaunchOverrideCosmodromePatrolVenusCarrier       = "cosmodrome-patrol-venus-carrier"
@@ -164,7 +156,9 @@ type Server struct {
 }
 
 type outboundMessage struct {
-	publicPeerResource bool // already projected for another account; never rewrite as self
+	invalidateSelectedResources bool // native cache teardown; never rehydrate tombstones
+	diagnosticItemState         bool // explicit sandbox-only observation probe, never capture replay
+	publicPeerResource          bool // already projected for another account; never rewrite as self
 	// Set only after a validated, committed bounty claim; applied after replay projection.
 	bountyClaimKey uint64
 	frameKind      byte
@@ -584,6 +578,7 @@ type Session struct {
 	serviceToken                      [8]byte
 	nextGeneratedSeq                  uint32
 	nextResourceSequence              uint32
+	resourceSequences                 map[publicResourceKey]uint32 // next revision after actual outbound pages; protected by mu
 	nextAppSequence                   uint32
 	generatedTokenCounts              map[uint16]int
 	selectedKindCounts                map[SelectedAccountKind]int
@@ -634,6 +629,7 @@ type Session struct {
 	guardianSceneStarted              time.Time
 	guardianLightsStarted             time.Time
 	guardianLastStatus                time.Time
+	guardianParticipationStage        int
 	worldMissionSelected              bool
 	moonMissionSelected               bool
 	marsMissionSelected               bool
@@ -678,19 +674,41 @@ type SessionInfo struct {
 }
 
 type Registry struct {
-	matchmaker                   strikeMatchmaker
-	towerMu                      sync.Mutex
-	tower                        *towerInstance
-	mu                           sync.RWMutex
-	sessions                     map[string]*Session
-	startedAt                    time.Time
+	matchmaker                strikeMatchmaker
+	towerMu                   sync.Mutex
+	tower                     *towerInstance
+	mu                        sync.RWMutex
+	sessions                  map[string]*Session
+	startedAt                 time.Time
+	legacyActivities          map[string]*legacyActivityState
+	directorPeerHandleCounter uint64
+}
+
+// Legacy capture choreography is scoped to the authenticated account. The
+// modern Tower/strike paths use activityInstance; this state only coordinates
+// parallel streams for one legacy launch and is reset on character selection.
+type legacyActivityState struct {
 	characterSelectedAt          time.Time
 	worldMissionHandoff          bool
 	worldMissionClientPeerRecord []byte
 	worldMissionLatePreludeSent  bool
 	worldMissionPeerPrepReleased bool
 	worldMissionPeerDialNotified bool
-	directorPeerHandleCounter    uint64
+}
+
+// Caller holds Registry.mu. The empty key supports isolated protocol tests.
+func (r *Registry) legacyActivityLocked(account []string) *legacyActivityState {
+	key := ""
+	if len(account) > 0 {
+		key = account[0]
+	}
+	if r.legacyActivities == nil {
+		r.legacyActivities = map[string]*legacyActivityState{}
+	}
+	if r.legacyActivities[key] == nil {
+		r.legacyActivities[key] = &legacyActivityState{}
+	}
+	return r.legacyActivities[key]
 }
 
 type DebugEvent struct {
@@ -707,7 +725,7 @@ func NewRegistry() *Registry {
 	}
 }
 
-func (r *Registry) noteCharacterSelected(at time.Time) {
+func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
 	if r == nil {
 		return
 	}
@@ -716,10 +734,10 @@ func (r *Registry) noteCharacterSelected(at time.Time) {
 	if r.startedAt.IsZero() {
 		r.startedAt = at
 	}
-	r.characterSelectedAt = at
+	*r.legacyActivityLocked(account) = legacyActivityState{characterSelectedAt: at}
 }
 
-func (r *Registry) venusActivityPrepClocks(at time.Time) venusActivityPrepClocks {
+func (r *Registry) venusActivityPrepClocks(at time.Time, account ...string) venusActivityPrepClocks {
 	clocks := venusActivityPrepClocks{
 		Unix:         uint32(at.Unix()),
 		RewriteTicks: true,
@@ -727,10 +745,10 @@ func (r *Registry) venusActivityPrepClocks(at time.Time) venusActivityPrepClocks
 	if r == nil {
 		return clocks
 	}
-	r.mu.RLock()
+	r.mu.Lock()
 	startedAt := r.startedAt
-	selectedAt := r.characterSelectedAt
-	r.mu.RUnlock()
+	selectedAt := r.legacyActivityLocked(account).characterSelectedAt
+	r.mu.Unlock()
 	if !startedAt.IsZero() && at.After(startedAt) {
 		clocks.GlobalTicks = uint32(at.Sub(startedAt) / (time.Second / 8))
 	}
@@ -792,8 +810,11 @@ func (r *Registry) sessionsForRole(role string) []*Session {
 	return out
 }
 
-func (r *Registry) hasWorldMissionSelection() bool {
+func (r *Registry) hasWorldMissionSelection(account ...string) bool {
 	for _, session := range r.sessionsForRole("main") {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		session.mu.Lock()
 		selected := session.worldMissionSelected
 		session.mu.Unlock()
@@ -804,8 +825,11 @@ func (r *Registry) hasWorldMissionSelection() bool {
 	return false
 }
 
-func (r *Registry) hasMoonMissionSelection() bool {
+func (r *Registry) hasMoonMissionSelection(account ...string) bool {
 	for _, session := range r.sessionsForRole("main") {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		session.mu.Lock()
 		selected := session.moonMissionSelected
 		session.mu.Unlock()
@@ -816,8 +840,11 @@ func (r *Registry) hasMoonMissionSelection() bool {
 	return false
 }
 
-func (r *Registry) hasMarsMissionSelection() bool {
+func (r *Registry) hasMarsMissionSelection(account ...string) bool {
 	for _, session := range r.sessionsForRole("main") {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		session.mu.Lock()
 		selected := session.marsMissionSelected
 		session.mu.Unlock()
@@ -828,8 +855,11 @@ func (r *Registry) hasMarsMissionSelection() bool {
 	return false
 }
 
-func (r *Registry) hasCosmodromePatrolSelection() bool {
+func (r *Registry) hasCosmodromePatrolSelection(account ...string) bool {
 	for _, session := range r.sessionsForRole("main") {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		session.mu.Lock()
 		selected := session.cosmodromePatrolSelected
 		session.mu.Unlock()
@@ -840,95 +870,98 @@ func (r *Registry) hasCosmodromePatrolSelection() bool {
 	return false
 }
 
-func (r *Registry) noteWorldMissionHandoff() {
+func (r *Registry) noteWorldMissionHandoff(account ...string) {
 	if r == nil {
 		return
 	}
 	r.mu.Lock()
-	r.worldMissionHandoff = true
+	r.legacyActivityLocked(account).worldMissionHandoff = true
 	r.mu.Unlock()
 }
 
-func (r *Registry) hasWorldMissionHandoff() bool {
+func (r *Registry) hasWorldMissionHandoff(account ...string) bool {
 	if r == nil {
 		return false
 	}
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return r.worldMissionHandoff
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.legacyActivityLocked(account).worldMissionHandoff
 }
 
-func (r *Registry) noteWorldMissionClientPeerRecord(record []byte) {
+func (r *Registry) noteWorldMissionClientPeerRecord(record []byte, account ...string) {
 	if r == nil || len(record) != selectedAccountPeerRecordLen {
 		return
 	}
 	r.mu.Lock()
-	r.worldMissionClientPeerRecord = append([]byte(nil), record...)
+	r.legacyActivityLocked(account).worldMissionClientPeerRecord = append([]byte(nil), record...)
 	r.mu.Unlock()
 }
 
-func (r *Registry) worldMissionClientPeerRecordSnapshot() []byte {
+func (r *Registry) worldMissionClientPeerRecordSnapshot(account ...string) []byte {
 	if r == nil {
 		return nil
 	}
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return append([]byte(nil), r.worldMissionClientPeerRecord...)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]byte(nil), r.legacyActivityLocked(account).worldMissionClientPeerRecord...)
 }
 
-func (r *Registry) claimWorldMissionPeerDial() ([]byte, bool) {
+func (r *Registry) claimWorldMissionPeerDial(account ...string) ([]byte, bool) {
 	if r == nil {
 		return nil, false
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.worldMissionPeerDialNotified || len(r.worldMissionClientPeerRecord) != selectedAccountPeerRecordLen {
+	if r.legacyActivityLocked(account).worldMissionPeerDialNotified || len(r.legacyActivityLocked(account).worldMissionClientPeerRecord) != selectedAccountPeerRecordLen {
 		return nil, false
 	}
-	r.worldMissionPeerDialNotified = true
-	return append([]byte(nil), r.worldMissionClientPeerRecord...), true
+	r.legacyActivityLocked(account).worldMissionPeerDialNotified = true
+	return append([]byte(nil), r.legacyActivityLocked(account).worldMissionClientPeerRecord...), true
 }
 
-func (r *Registry) consumeWorldMissionLatePrelude() bool {
+func (r *Registry) consumeWorldMissionLatePrelude(account ...string) bool {
 	if r == nil {
 		return false
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.worldMissionLatePreludeSent {
+	if r.legacyActivityLocked(account).worldMissionLatePreludeSent {
 		return false
 	}
-	r.worldMissionLatePreludeSent = true
+	r.legacyActivityLocked(account).worldMissionLatePreludeSent = true
 	return true
 }
 
-func (r *Registry) worldMissionLatePreludeWasSent() bool {
-	if r == nil {
-		return false
-	}
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return r.worldMissionLatePreludeSent
-}
-
-func (r *Registry) consumeWorldMissionPeerPrepArm() bool {
+func (r *Registry) worldMissionLatePreludeWasSent(account ...string) bool {
 	if r == nil {
 		return false
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.worldMissionPeerPrepReleased {
+	return r.legacyActivityLocked(account).worldMissionLatePreludeSent
+}
+
+func (r *Registry) consumeWorldMissionPeerPrepArm(account ...string) bool {
+	if r == nil {
 		return false
 	}
-	r.worldMissionPeerPrepReleased = true
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.legacyActivityLocked(account).worldMissionPeerPrepReleased {
+		return false
+	}
+	r.legacyActivityLocked(account).worldMissionPeerPrepReleased = true
 	return true
 }
 
-func (r *Registry) hasOtherActiveSession(role, id string) bool {
+func (r *Registry) hasOtherActiveSession(role, id string, account ...string) bool {
 	role = normalizedRole(role)
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	for _, session := range r.sessions {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		if session.id != id && session.role == role && !session.closed.Load() {
 			return true
 		}
@@ -936,13 +969,16 @@ func (r *Registry) hasOtherActiveSession(role, id string) bool {
 	return false
 }
 
-func (r *Registry) otherActivityServiceToken(id string) ([8]byte, bool) {
+func (r *Registry) otherActivityServiceToken(id string, account ...string) ([8]byte, bool) {
 	if r == nil {
 		return [8]byte{}, false
 	}
 	r.mu.RLock()
 	var sessions []*Session
 	for _, session := range r.sessions {
+		if len(account) > 0 && session.registryAccountID() != account[0] {
+			continue
+		}
 		if session.id != id && session.role == "activity" && !session.closed.Load() {
 			sessions = append(sessions, session)
 		}
@@ -1346,10 +1382,13 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 	}
 	copied := make([]outboundMessage, len(batch))
 	for i, msg := range batch {
+		if msg.msgID == MsgGeneratedResponse {
+			msg.payload = projectGeneratedClock(msg.payload, time.Now())
+		}
 		if msg.frameKind == FrameKindEncrypted {
 			s.reserveAppContextAfter(msg.context)
 		}
-		if msg.msgID == MsgGeneratedResponse && len(msg.payload) >= 4 && binary.BigEndian.Uint16(msg.payload[2:4]) == 0x01f7 && s.server != nil && (len(s.server.LocalAccountBindings) != 0 || s.server.RequireAuthentication) {
+		if msg.msgID == MsgGeneratedResponse && len(msg.payload) >= 4 && binary.BigEndian.Uint16(msg.payload[2:4]) == GeneratedTokenProfileGate && s.server != nil && s.server.Store != nil {
 			account, _, err := s.accountProjectionState(ctx)
 			if err != nil {
 				return err
@@ -1364,17 +1403,33 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 			msg.payload = append([]byte(nil), msg.payload...)
 			replaceAllEqualLengthBits(msg.payload, before[:], after[:])
 		}
-		if msg.msgID == MsgResourceList && !msg.publicPeerResource {
+		if msg.msgID == MsgResourceList && !msg.publicPeerResource && !msg.invalidateSelectedResources {
 			if s.server != nil && s.server.Store != nil {
 				var err error
-				msg.payload, err = projectImportedAccountState(ctx, s.server.Store, msg.payload)
+				msg.payload, err = projectStoredAccountInventory(ctx, s.server.Store, msg.payload)
 				if err != nil {
 					return fmt.Errorf("project imported account: %w", err)
 				}
-				if s.role == "main" {
+				{ // Self resources on parallel activity streams use the same stored character.
 					_, character, err := s.accountProjectionState(ctx)
 					if err != nil {
 						return err
+					}
+					if character.ID != "" {
+						msg.payload, _, err = rewriteResourceListCharacterLevel(msg.payload, uint32(character.Level))
+						if err != nil {
+							return err
+						}
+						key, e := parseHexUint64(character.RuntimeKeyHex)
+						if e != nil {
+							return e
+						}
+						if key != selectedCharacterResourceKey {
+							msg.payload, _, err = rewriteResourceListCharacterLevelForKey(msg.payload, uint32(character.Level), key)
+							if err != nil {
+								return err
+							}
+						}
 					}
 					characterID := character.ID
 					if characterID != "" {
@@ -1382,7 +1437,15 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 						if err != nil {
 							return fmt.Errorf("project created loadout: %w", err)
 						}
-						msg.payload, err = ProjectPersistedItemTalents(ctx, s.server.Store, characterID, msg.payload)
+						if !msg.diagnosticItemState {
+							msg.payload, err = ProjectStoredInventory(ctx, s.server.Store, characterID, msg.payload)
+						}
+						if err != nil {
+							return fmt.Errorf("project stored inventory: %w", err)
+						}
+						if !msg.diagnosticItemState {
+							msg.payload, err = ProjectPersistedItemTalents(ctx, s.server.Store, characterID, msg.payload)
+						}
 						if err != nil {
 							return fmt.Errorf("project item talents: %w", err)
 						}
@@ -1425,13 +1488,15 @@ func (s *Session) enqueueBatchInternal(ctx context.Context, batch []outboundMess
 			}
 			if s.server != nil && s.server.Store != nil {
 				var err error
-				msg.payload, err = s.projectAccountRosterMembership(ctx, msg.payload)
-				if err != nil {
-					return fmt.Errorf("project account roster: %w", err)
-				}
 				msg.payload, err = s.projectLocalAccountResourceKeys(ctx, msg.payload)
 				if err != nil {
 					return fmt.Errorf("project account identity: %w", err)
+				}
+				// Fixture aliases must not rewrite an actual sibling's key in
+				// the database-owned roster (e.g. selecting a new Warlock).
+				msg.payload, err = s.projectAccountRosterMembership(ctx, msg.payload)
+				if err != nil {
+					return fmt.Errorf("project account roster: %w", err)
 				}
 				msg.payload, err = s.projectPersistedAppearance(ctx, msg.payload)
 				if err != nil {
@@ -1628,66 +1693,13 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	}
 }
 
+// The locator is the identity of this service connection, not a destination
+// definition. Captured dates and Bungie VM names describe a different server.
 func (s *Session) serviceSelectLocator() string {
-	if s.patrolProfileActive() {
-		if s.restorationSocket == 3 {
-			return mothyardsServiceLocator
-		}
-		if s.restorationSocket == 2 {
-			return patrolSteppesLocator
-		}
-		return cosmodromePatrolServiceSelectLocator
-	}
-	if s.guardianIntro(context.Background()) {
-		return "Thu_05282026_230734_404644@x64@tiger.service@N15C03VM0332"
-	}
 	if s.server != nil && strings.TrimSpace(s.server.ServiceLocator) != "" {
 		return strings.TrimSpace(s.server.ServiceLocator)
 	}
-	if s.strikeActive() {
-		if s.restorationSocket == 2 {
-			return "Wed_07292026_213428_291664@x64@tiger.service@N15C04VM0431"
-		}
-		return "Wed_07292026_213808_282784@x64@tiger.service@N15C04VM0431"
-	}
-	if s.restorationSelectionActive() {
-		if s.restorationSocket == 4 {
-			return shoreServiceLocator
-		}
-		if s.restorationSocket == 3 {
-			return mothyardsServiceLocator
-		}
-		if s.restorationSocket == 2 {
-			return restorationSecondaryLocator
-		}
-		if s.darkWithinActive() {
-			return darkWithinServiceLocator
-		}
-		return restorationServiceSelectLocator
-	}
-	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasWorldMissionSelection() {
-		// The activity connection is a separate Session, so carry the main
-		// connection's launch selection across the shared registry. A service
-		// locator is capture-instance state; do not mix the Tower locator into
-		// the Venus activity exchange.
-		return venusMissionServiceSelectLocator
-	}
-	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasMoonMissionSelection() {
-		// The clean Dark Beyond capture is a single, local-authority activity
-		// session. Preserve its capture-instance locator without activating the
-		// multi-socket Venus peer/world branch.
-		return moonDarkBeyondServiceSelectLocator
-	}
-	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasMarsMissionSelection() {
-		// The captured Exclusion Zone launch is also a single local-authority
-		// activity session. Keep its instance locator separate from both the
-		// Tower default and Venus's peer/world topology.
-		return marsExclusionServiceSelectLocator
-	}
-	if s.server != nil && s.server.Registry != nil && s.server.Registry.hasCosmodromePatrolSelection() {
-		return cosmodromePatrolServiceSelectLocator
-	}
-	return defaultServiceSelectLocator
+	return "ad-astra@" + s.id + "@tiger.service"
 }
 
 func (s *Session) worldMissionSelectionActive() bool {
@@ -1699,7 +1711,7 @@ func (s *Session) worldMissionSelectionActive() bool {
 	}
 	return s.server != nil &&
 		s.server.Registry != nil &&
-		s.server.Registry.hasWorldMissionSelection()
+		s.server.Registry.hasWorldMissionSelection(s.registryAccountID())
 }
 
 func isPatrolPlainsOasisAuthorityOverride(value string) bool {
@@ -1733,7 +1745,7 @@ func (s *Session) cosmodromePatrolSelectionActive() bool {
 	}
 	return s.server != nil &&
 		s.server.Registry != nil &&
-		s.server.Registry.hasCosmodromePatrolSelection()
+		s.server.Registry.hasCosmodromePatrolSelection(s.registryAccountID())
 }
 
 func (s *Session) marsMissionSelectionActive() bool {
@@ -1745,7 +1757,7 @@ func (s *Session) marsMissionSelectionActive() bool {
 	}
 	return s.server != nil &&
 		s.server.Registry != nil &&
-		s.server.Registry.hasMarsMissionSelection()
+		s.server.Registry.hasMarsMissionSelection(s.registryAccountID())
 }
 
 func (s *Session) usesMarsActivityHandoffPrep() bool {
@@ -1769,7 +1781,7 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 		return err
 	}
 	gate := append([]byte(nil), bootstrapResourceGatePayload...)
-	if s.server != nil && (len(s.server.LocalAccountBindings) != 0 || s.server.RequireAuthentication) {
+	if s.server != nil && s.server.Store != nil {
 		account, _, err := s.accountProjectionState(ctx)
 		if err != nil {
 			return err
@@ -1833,12 +1845,21 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	if !ok {
 		return fmt.Errorf("generated request without token")
 	}
+	if token == GeneratedTokenEquipItem || token == GeneratedTokenVaultTransfer {
+		return s.handleInventoryAction(ctx, plain, token)
+	}
+	if token == GeneratedTokenSettingsWrite {
+		return s.handleSettingsWrite(ctx, plain)
+	}
+	if token == GeneratedTokenChangeCharacter {
+		return s.handleChangeCharacter(ctx, plain)
+	}
 	if token == GeneratedTokenCreateCharacter {
 		return s.handleCreateCharacter(ctx, plain)
 	}
 	if token == GeneratedTokenSelectCharacter {
 		if _, ok := ParseSelectCharacterRequest(plain.Payload); ok && s.server != nil && s.server.Registry != nil {
-			s.server.Registry.noteCharacterSelected(time.Now())
+			s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())
 		}
 	}
 	if s.server != nil && s.server.Store != nil {
@@ -1874,30 +1895,11 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 					return err
 				}
 			}
-		case GeneratedTokenEquipItem:
-			if req, ok := ParseEquipItemRequest(plain.Payload); ok {
-				if err := s.equipItemByRuntimeKey(ctx, req.ItemKey); err != nil {
-					return err
-				}
-				if err := s.pushCharacterInventory(ctx); err != nil {
-					return err
-				}
-			}
-		case GeneratedTokenVaultTransfer:
-			if req, ok := ParseVaultTransferRequest(plain.Payload); ok {
-				if !IsCapturedContainerClaim0195(req) {
-					if err := s.moveItemByRuntimeKey(ctx, req.ItemKey, "vault"); err != nil {
-						return err
-					}
-					if err := s.pushCharacterInventory(ctx); err != nil {
-						return err
-					}
-				}
-			}
+
 		}
 	}
 	ordinal := s.noteGeneratedToken(token)
-	if token == 0x00ce {
+	if token == GeneratedTokenCharacterRoster {
 		s.consumePendingCreateRoster()
 		message, err := s.characterRosterMessage(ctx, plain.Context)
 		if err != nil {
@@ -1910,7 +1912,10 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 			return err
 		}
 	}
-	if handled, err := s.handleGuardianGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
+	if token == GeneratedTokenActivityParticipation && s.guardianIntro(ctx) {
+		return s.handleGuardianParticipation(ctx, plain.Payload, plain.Context)
+	}
+	if handled, err := s.handleGuardianGenerated(ctx, token, plain.Context); handled || err != nil {
 		return err
 	}
 	if handled, err := s.handleCreateFlowGenerated(ctx, token, ordinal, plain.Context); handled || err != nil {
@@ -1918,7 +1923,7 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	}
 
 	switch token {
-	case 0x02be:
+	case GeneratedTokenActivityParticipation:
 		if s.venusMissionPeerSequenceActive(ctx) && s.consumeVenusPreLateResourcePending() {
 			return s.sendLiveVenusResourcesAndCompletion(ctx, plain.Context, ordinal,
 				ResourceFixtureVenusMissionPreLatePeerState,
@@ -1968,18 +1973,11 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 	case GeneratedTokenUseRewardPackage:
 		return s.handleRewardPackageUse(ctx, plain)
-	case GeneratedTokenVaultTransfer:
-		if req, ok := ParseVaultTransferRequest(plain.Payload); ok && IsCapturedContainerClaim0195(req) {
-			return s.sendContainerClaimForGeneratedRequest(ctx, plain, req)
-		}
-	case GeneratedTokenQuestProgression:
-		if req, ok := ParseQuestProgressionRequest(plain.Payload); ok && req.Marker != "" {
-			return s.sendQuestProgressionForGeneratedRequest(ctx, plain, req.Marker)
-		}
-	case GeneratedTokenRahoolDecryption:
-		if req, ok := ParseRahoolDecryptionRequest(plain.Payload); ok && req.Marker != "" {
-			return s.sendRahoolDecryptionForGeneratedRequest(ctx, plain, req.Marker)
-		}
+	case GeneratedTokenQuestProgression, GeneratedTokenRahoolDecryption:
+		// The former exact-capture handlers granted fixed item keys and replayed
+		// another character's progression. Until source actions and reward rules are
+		// decoded, fail without changing inventory or claiming successful advancement.
+		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(token, 1).Marshal())
 	}
 	return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 }
@@ -1989,7 +1987,7 @@ func (s *Session) sendVenusMissionInitialSecond02BE(ctx context.Context, context
 	if err != nil {
 		return err
 	}
-	completion, err := s.generatedCompletionMessage(0x02be, 2, context)
+	completion, err := s.generatedCompletionMessage(GeneratedTokenActivityParticipation, 2, context)
 	if err != nil {
 		return err
 	}
@@ -2012,7 +2010,7 @@ func (s *Session) sendLiveVenusResourcesAndCompletion(
 	if err != nil {
 		return err
 	}
-	completion, err := s.generatedCompletionMessage(0x02be, ordinal, context)
+	completion, err := s.generatedCompletionMessage(GeneratedTokenActivityParticipation, ordinal, context)
 	if err != nil {
 		return err
 	}
@@ -2028,7 +2026,7 @@ func (s *Session) sendVenusLateResourcePairAndCompletion(ctx context.Context, co
 	if err != nil {
 		return err
 	}
-	completion, err := s.generatedCompletionMessage(0x02be, ordinal, context)
+	completion, err := s.generatedCompletionMessage(GeneratedTokenActivityParticipation, ordinal, context)
 	if err != nil {
 		return err
 	}
@@ -2072,11 +2070,11 @@ func (s *Session) handleCreateCharacter(ctx context.Context, plain Plaintext) er
 
 func (s *Session) handleCreateFlowGenerated(ctx context.Context, token uint16, ordinal int, context uint32) (bool, error) {
 	switch token {
-	case 0x00cd:
+	case GeneratedTokenSummary:
 		if s.isCreateFlowActive() {
 			return true, s.sendCreateSummaryCompletion(ctx, context)
 		}
-	case 0x02be:
+	case GeneratedTokenActivityParticipation:
 		if s.isCreateFlowActive() {
 			switch ordinal {
 			case 1:
@@ -2167,7 +2165,7 @@ func (s *Session) sendPostDirector02BE(ctx context.Context, context uint32) erro
 	// those deltas outside the peer-sequence experiment. When the explicit
 	// sequence is active, the matching post-selection request is present and the
 	// matching resource pair is emitted above with live parent sequences.
-	completion, err := s.generatedCompletionMessage(0x02be, 3, context)
+	completion, err := s.generatedCompletionMessage(GeneratedTokenActivityParticipation, 3, context)
 	if err != nil {
 		return err
 	}
@@ -2254,9 +2252,9 @@ func (s *Session) sendCreateSummaryCompletion(ctx context.Context, context uint3
 		return err
 	}
 	if !ok {
-		return s.sendGeneratedCompletion(ctx, 0x00cd, 1, context)
+		return s.sendGeneratedCompletion(ctx, GeneratedTokenSummary, 1, context)
 	}
-	payload := s.projectGeneratedFixturePayload(0x00cd, fixture.Payload)
+	payload := s.projectGeneratedFixturePayload(GeneratedTokenSummary, fixture.Payload)
 	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, context, payload))
 }
 
@@ -2292,7 +2290,7 @@ func fixtureContextForCreateResource(name string) uint32 {
 }
 
 func (s *Session) generatedCompletionMessage(token uint16, ordinal int, responseContext uint32) (outboundMessage, error) {
-	if token == 0x00ce {
+	if token == GeneratedTokenCharacterRoster {
 		return s.characterRosterMessage(context.Background(), responseContext)
 	}
 	fixture, ok, err := LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
@@ -2417,6 +2415,12 @@ func (s *Session) sendCreateAckGateResources(ctx context.Context) error {
 }
 
 func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
+	// Intro preparation is emitted by its generated-request adapter. A 20
+	// arriving after the initial resource acknowledgements must not inject
+	// the ordinary orbit/Director snapshot into this cinematic launch.
+	if s.guardianIntro(ctx) {
+		return s.sendEncrypted(ctx, 0x21, plain.Context, []byte{0x00, 0xc8, 0x20, 0x00})
+	}
 	if s.deferDirectorStatus20(plain.Context) {
 		return nil
 	}
@@ -2737,7 +2741,7 @@ func (s *Session) loadExternalCosmodromePatrolActivitySetup() ([]byte, []byte, v
 	}
 	clocks := venusActivityPrepClocks{Unix: uint32(time.Now().Unix())}
 	if s.server.Registry != nil {
-		clocks = s.server.Registry.venusActivityPrepClocks(time.Now())
+		clocks = s.server.Registry.venusActivityPrepClocks(time.Now(), s.registryAccountID())
 	}
 	return captured.CapturedRequestPayload, liveSetup, clocks, nil
 }
@@ -2790,7 +2794,7 @@ func (s *Session) liveSequenceResourceFixtureMessages(ctx context.Context, names
 			list := fixture.List.Clone()
 			for i := range list.Parents {
 				parent := &list.Parents[i]
-				if parent.Type == 4 && parent.Key == defaultAccountParentKey {
+				if parent.Type == ResourceParentInvestment && parent.Key == defaultAccountParentKey {
 					parent.Sequence = s.nextResourceSeq(ctx)
 					continue
 				}
@@ -2813,7 +2817,7 @@ func (s *Session) projectResourceFixtureSequences(ctx context.Context, fixture R
 	list := fixture.List.Clone()
 	for i := range list.Parents {
 		parent := &list.Parents[i]
-		if parent.Type == 4 && parent.Key == defaultAccountParentKey {
+		if parent.Type == ResourceParentInvestment && parent.Key == defaultAccountParentKey {
 			parent.Sequence = s.nextResourceSeq(ctx)
 			continue
 		}
@@ -2899,6 +2903,13 @@ func (s *Session) markDirectorSelection(worldMission bool, launchSelection bool)
 	s.postDirector02BEMapResources = false
 	s.activityPrepResourcesPushed = false
 	s.mu.Unlock()
+	if launchSelection && s.server != nil && s.server.Registry != nil {
+		r := s.server.Registry
+		r.mu.Lock()
+		state := r.legacyActivityLocked([]string{s.registryAccountID()})
+		*state = legacyActivityState{characterSelectedAt: state.characterSelectedAt}
+		r.mu.Unlock()
+	}
 }
 
 func (s *Session) markMoonMissionSelection(selected bool) {
@@ -2990,7 +3001,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	}
 	if s.server != nil && s.server.VenusPeerReservationSequenceReady &&
 		s.matchesVenusMissionLatePreludeSensor(req) &&
-		s.server.Registry.worldMissionLatePreludeWasSent() {
+		s.server.Registry.worldMissionLatePreludeWasSent(s.registryAccountID()) {
 		// The Director-anchored deadline can publish this server-push family
 		// before a low-FPS RPCS3 client reaches the corresponding sensor write.
 		// Consume the delayed sensor without replaying the same rows twice.
@@ -3118,7 +3129,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 			}
 			if len(fixtureNames) == 1 && fixtureNames[0] == SAFixtureVenusEyePrimaryAuthority23 &&
 				s.server != nil && s.server.Registry != nil {
-				liveRecord := s.server.Registry.worldMissionClientPeerRecordSnapshot()
+				liveRecord := s.server.Registry.worldMissionClientPeerRecordSnapshot(s.registryAccountID())
 				if len(liveRecord) == selectedAccountPeerRecordLen {
 					for i := range responses {
 						responses[i], _ = rewriteSelectedAccountResponsePeerRecords(responses[i], liveRecord)
@@ -3131,7 +3142,7 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 			if s.isWorldMissionSecondaryActivity() {
 				linkedToken := req.ServiceToken
 				if s.server != nil && s.server.Registry != nil {
-					if primaryToken, ok := s.server.Registry.otherActivityServiceToken(s.id); ok {
+					if primaryToken, ok := s.server.Registry.otherActivityServiceToken(s.id, s.registryAccountID()); ok {
 						linkedToken = primaryToken
 					}
 				}
@@ -3660,7 +3671,7 @@ func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Conte
 		}
 		clocks := venusActivityPrepClocks{Unix: uint32(time.Now().Unix())}
 		if s.server != nil && s.server.Registry != nil {
-			clocks = s.server.Registry.venusActivityPrepClocks(time.Now())
+			clocks = s.server.Registry.venusActivityPrepClocks(time.Now(), s.registryAccountID())
 		}
 		for i := range messages {
 			if payload, rewritten := rewriteVenusActivityPrepResourcePayload(messages[i].payload, venusSetup.CapturedRequestPayload, liveSetup, clocks); rewritten {
@@ -3711,7 +3722,7 @@ func (s *Session) shouldReleaseVenusMissionLatePrelude(req SelectedAccountReques
 	if !s.matchesVenusMissionLatePreludeSensor(req) {
 		return false
 	}
-	return s.server.Registry.consumeWorldMissionLatePrelude()
+	return s.server.Registry.consumeWorldMissionLatePrelude(s.registryAccountID())
 }
 
 // shouldArmVenusMissionPeerPrep matches the earlier local world sensor that
@@ -3729,7 +3740,7 @@ func (s *Session) shouldArmVenusMissionPeerPrep(req SelectedAccountRequest) bool
 		s.server == nil || s.server.Registry == nil {
 		return false
 	}
-	return s.server.Registry.consumeWorldMissionPeerPrepArm()
+	return s.server.Registry.consumeWorldMissionPeerPrepArm(s.registryAccountID())
 }
 
 func (s *Session) sendVenusMissionLatePrelude(
@@ -3856,7 +3867,7 @@ func (s *Session) sendVenusMissionLatePrelude(
 		return true, err
 	}
 	for _, batch := range resourceBatches {
-		clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
+		clocks := s.server.Registry.venusActivityPrepClocks(time.Now(), s.registryAccountID())
 		for i := range batch.first {
 			if payload, rewritten := rewriteVenusLateClockResourcePayload(batch.first[i].payload, clocks); rewritten {
 				batch.first[i].payload = payload
@@ -3953,7 +3964,7 @@ func (s *Session) prepareVenusMissionPeerPrepAndWorldState() (*venusMissionPeerP
 	}
 
 	worldToken := world.currentServiceToken()
-	livePeerRecord := s.server.Registry.worldMissionClientPeerRecordSnapshot()
+	livePeerRecord := s.server.Registry.worldMissionClientPeerRecordSnapshot(s.registryAccountID())
 	prepareBurst := func(target *Session, fixture SelectedAccountBurstFixture) (SelectedAccountRequest, []byte, []SelectedAccountResponse, error) {
 		liveReq, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
 		if err != nil {
@@ -4061,7 +4072,7 @@ func (s *Session) ensureVenusMissionPeerPrepForNativeAuthority(
 	// trace. Let that socket prepare and publish the one shared burst while the
 	// near-simultaneous primary request waits for it. This is also a fallback for
 	// runs where the earlier live sensor does not match the heuristic arm shape.
-	if s.isWorldMissionSecondaryActivity() && s.server.Registry.consumeWorldMissionPeerPrepArm() {
+	if s.isWorldMissionSecondaryActivity() && s.server.Registry.consumeWorldMissionPeerPrepArm(s.registryAccountID()) {
 		peerPrep, err := s.prepareVenusMissionPeerPrepAndWorldState()
 		if err != nil {
 			return nil, err
@@ -4198,7 +4209,7 @@ func (s *Session) shouldUseVenusMissionHeartbeatPeerPrepFallback(req SelectedAcc
 	// resulting 13-byte authorities claim their role-specific responses. Racing
 	// the heartbeat against that prelude can otherwise consume the prepared
 	// burst at the same instant as the late sensor and suppress native authority.
-	return s.server == nil || s.server.Registry == nil || !s.server.Registry.worldMissionLatePreludeWasSent()
+	return s.server == nil || s.server.Registry == nil || !s.server.Registry.worldMissionLatePreludeWasSent(s.registryAccountID())
 }
 
 func (s *Session) sendVenusMissionPeerPrepHead(
@@ -5063,8 +5074,8 @@ func (s *Session) noteWorldMissionActivityPhase() {
 	if s.role != "activity" || !s.worldMissionSelectionActive() || s.server == nil || s.server.Registry == nil {
 		return
 	}
-	host := s.server.Registry.hasWorldMissionHandoff()
-	secondary := !host && s.server.Registry.hasOtherActiveSession("activity", s.id)
+	host := s.server.Registry.hasWorldMissionHandoff(s.registryAccountID())
+	secondary := !host && s.server.Registry.hasOtherActiveSession("activity", s.id, s.registryAccountID())
 	s.mu.Lock()
 	s.worldMissionSecondaryActivity = secondary
 	s.worldMissionHostActivity = host
@@ -5125,7 +5136,7 @@ func (s *Session) noteSelectedAccountClientPeerRecord(payload []byte) {
 	s.selectedAccountClientPeerRecord = record
 	s.mu.Unlock()
 	if s.isWorldMissionSecondaryActivity() && s.server != nil && s.server.Registry != nil {
-		s.server.Registry.noteWorldMissionClientPeerRecord(record)
+		s.server.Registry.noteWorldMissionClientPeerRecord(record, s.registryAccountID())
 	}
 }
 
@@ -5142,7 +5153,7 @@ func (s *Session) rewriteSelectedAccountResponsesWithClientPeerRecord(responses 
 		// the live client's transport identity. Retail repeats that same peer
 		// record in host setup and membership rows; do not leave the captured
 		// hardware console's endpoints and security material in those rows.
-		liveRecord = s.server.Registry.worldMissionClientPeerRecordSnapshot()
+		liveRecord = s.server.Registry.worldMissionClientPeerRecordSnapshot(s.registryAccountID())
 	}
 	if len(liveRecord) != selectedAccountPeerRecordLen || len(responses) == 0 {
 		return responses
@@ -5219,7 +5230,7 @@ func (s *Session) noteSelectedAccountFixtureBurst(req SelectedAccountRequest, pa
 	sentAuth9 := false
 	for _, name := range fixtureNames {
 		if name == SAFixtureVenusMissionWorldHandoff && s.server != nil && s.server.Registry != nil {
-			s.server.Registry.noteWorldMissionHandoff()
+			s.server.Registry.noteWorldMissionHandoff(s.registryAccountID())
 		}
 		if name == SAFixtureTowerSoloAuthUpdate9 {
 			sentAuth9 = true
@@ -5595,7 +5606,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	if peerDialCandidate {
 		s.notifyVenusPeerDial()
 	}
-	if latePreludeDeadlineCandidate && s.server.Registry.consumeWorldMissionLatePrelude() {
+	if latePreludeDeadlineCandidate && s.server.Registry.consumeWorldMissionLatePrelude(s.registryAccountID()) {
 		go s.sendVenusMissionLatePreludeFromDirector(ctx, plain.Context)
 	}
 	if peerPrepCompletionCandidate {
@@ -5624,7 +5635,7 @@ func (s *Session) canReturnVenusPeerReservation() bool {
 
 func (s *Session) shouldHoldVenusMissionZeroPeerSetupResponse(req DirectorActivityRequest) bool {
 	if s.server == nil || s.server.Registry == nil || !s.server.VenusPeerReservationSequenceReady ||
-		!s.worldMissionSelectionActive() || !s.server.Registry.worldMissionLatePreludeWasSent() ||
+		!s.worldMissionSelectionActive() || !s.server.Registry.worldMissionLatePreludeWasSent(s.registryAccountID()) ||
 		req.Subtype != DirectorActivitySubtypePeerSetup || !req.PeerSetupPhasePresent ||
 		req.PeerSetupPhase != 1 || len(req.PeerSetupIdentityState) != 20 {
 		return false
@@ -5697,7 +5708,7 @@ func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest, handle uint
 	}
 	s.mu.Unlock()
 	if len(req.PeerRecord) == selectedAccountPeerRecordLen && s.server != nil && s.server.Registry != nil {
-		s.server.Registry.noteWorldMissionClientPeerRecord(req.PeerRecord)
+		s.server.Registry.noteWorldMissionClientPeerRecord(req.PeerRecord, s.registryAccountID())
 		if s.server.RemoteHostJoinSequenceReady {
 			s.notifyVenusPeerDial()
 		}
@@ -5708,7 +5719,7 @@ func (s *Session) notifyVenusPeerDial() {
 	if s == nil || s.server == nil || s.server.Registry == nil || s.server.VenusPeerDial == nil {
 		return
 	}
-	record, ok := s.server.Registry.claimWorldMissionPeerDial()
+	record, ok := s.server.Registry.claimWorldMissionPeerDial(s.registryAccountID())
 	if !ok {
 		return
 	}
@@ -5953,18 +5964,7 @@ func (s *Session) handleActivityStateReport(ctx context.Context, plain Plaintext
 		return fmt.Errorf("activity-state report marker = %#x, want 0x24", report.Marker)
 	}
 	endpoint := s.activityWorldEndpoint(report)
-	var state CapturedActivityState116
-	if fixture, ok, err := LoadActivityStateFixture(""); err != nil {
-		slog.Warn("v2 activity-state fixture load failed",
-			"session_id", s.id,
-			"err", err,
-		)
-		state = capturedActivityStateFallback(report)
-	} else if ok {
-		state = fixture.State
-	} else {
-		state = capturedActivityStateFallback(report)
-	}
+	state := localActivityState(report)
 	state.RewriteWorldEndpoint(endpoint)
 	if s.server != nil && s.server.Store != nil {
 		_ = s.server.Store.UpdateActivitySessionRuntime(ctx, s.id, "", "activity-state", "")
@@ -5989,11 +5989,10 @@ func (s *Session) activityWorldEndpoint(report ActivityStateReport40) DemonwareS
 	return override
 }
 
-func capturedActivityStateFallback(report ActivityStateReport40) CapturedActivityState116 {
+func localActivityState(report ActivityStateReport40) CapturedActivityState116 {
 	state := CapturedActivityState116{
 		Report:     report,
-		TailMarker: 0x0c020004,
-		WorldToken: 1,
+		TailMarker: ActivityStateModeDirect,
 	}
 	copy(state.WorldIP[:], report.PrivateEndpoint.IP[:])
 	return state
@@ -6061,20 +6060,8 @@ func (s *Session) nextGeneratedSequence() uint32 {
 }
 
 func (s *Session) nextResourceSeq(ctx context.Context) uint32 {
-	if s.server != nil && s.server.Store != nil {
-		seq, err := s.server.Store.NextResourceSequence(ctx, s.id, 4, fmt.Sprintf("%016x", defaultAccountParentKey), s.peekResourceSequence())
-		if err == nil {
-			s.mu.Lock()
-			s.nextResourceSequence = seq + 1
-			s.mu.Unlock()
-			return seq
-		}
-		slog.Warn("v2 bap resource sequence persistence failed", "session_id", s.id, "err", err)
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	seq := s.nextResourceSequence
-	s.nextResourceSequence++
+	seq := s.nextResourceSeqForParent(ctx, ResourceParentInvestment, defaultAccountParentKey, s.peekResourceSequence())
+	s.reserveResourceSequenceAfter(seq)
 	return seq
 }
 
@@ -6094,7 +6081,16 @@ func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []
 		}
 	}
 	for _, parent := range list.Parents {
-		if parent.Type != 4 || parent.Key != accountKey && parent.Key != defaultAccountParentKey {
+		s.mu.Lock()
+		if s.resourceSequences == nil {
+			s.resourceSequences = map[publicResourceKey]uint32{}
+		}
+		key := publicResourceKey{parent.Type, parent.Key}
+		if parent.Sequence < math.MaxUint32 && s.resourceSequences[key] <= parent.Sequence {
+			s.resourceSequences[key] = parent.Sequence + 1
+		}
+		s.mu.Unlock()
+		if parent.Type != ResourceParentInvestment || parent.Key != accountKey && parent.Key != defaultAccountParentKey {
 			continue
 		}
 		s.reserveResourceSequenceAfter(parent.Sequence)
@@ -6114,7 +6110,7 @@ func (s *Session) reserveResourceSequenceAfter(sequence uint32) {
 
 func (s *Session) resetAccountResourceSequenceAfter(list ResourceList) {
 	for _, parent := range list.Parents {
-		if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence == math.MaxUint32 {
+		if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey || parent.Sequence == math.MaxUint32 {
 			continue
 		}
 		s.mu.Lock()
@@ -6125,6 +6121,32 @@ func (s *Session) resetAccountResourceSequenceAfter(list ResourceList) {
 }
 
 func (s *Session) nextResourceSeqForParent(ctx context.Context, parentType uint32, parentKey uint64, seed uint32) uint32 {
+	// The DB allocator may not have seen a fixture-backed full snapshot. Its
+	// next revision must be above every page actually sent to this client.
+	if parentKey == defaultAccountParentKey && s.server != nil && s.server.Store != nil {
+		if account, _, err := s.accountProjectionState(ctx); err == nil {
+			if key, err := parseHexUint64(account.ParentKeyHex); err == nil {
+				parentKey = key
+			}
+		}
+	}
+	s.mu.Lock()
+	if s.resourceSequences == nil {
+		s.resourceSequences = map[publicResourceKey]uint32{}
+	}
+	key := publicResourceKey{parentType, parentKey}
+	if next, initialized := s.resourceSequences[key]; initialized {
+		// A capture may contain pages this live session never needed. Once
+		// initialized, revisions must be contiguous, not floored by the next
+		// captured page's revision (e.g. intro P2 37 followed by captured 39).
+		seed = next
+	}
+	if parentType == ResourceParentInvestment {
+		seed = max(seed, s.nextResourceSequence)
+	}
+	seed = max(seed, 1)
+	s.resourceSequences[key] = seed + 1
+	s.mu.Unlock()
 	if seed == 0 {
 		seed = 1
 	}
@@ -6193,23 +6215,6 @@ func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey ui
 		if strings.EqualFold(character.RuntimeKeyHex, want) {
 			return s.server.Store.SelectCharacter(ctx, character.ID)
 		}
-	}
-	if _, selected, err := s.server.Store.SelectedAccount(ctx); err == nil && selected.ID != "" {
-		slog.Warn("v2 bap selected stale character runtime key; falling back to selected DB character",
-			"session_id", s.id,
-			"requested_runtime_key", want,
-			"selected_character_id", selected.ID,
-			"selected_runtime_key", selected.RuntimeKeyHex)
-		return s.server.Store.SelectCharacter(ctx, selected.ID)
-	}
-	if len(characters) == 1 {
-		character := characters[0]
-		slog.Warn("v2 bap selected stale character runtime key; falling back to only DB character",
-			"session_id", s.id,
-			"requested_runtime_key", want,
-			"selected_character_id", character.ID,
-			"selected_runtime_key", character.RuntimeKeyHex)
-		return s.server.Store.SelectCharacter(ctx, character.ID)
 	}
 	return fmt.Errorf("character runtime key %s not found", want)
 }
@@ -6296,245 +6301,6 @@ func (s *Session) pushConstructedCharacterInventory(ctx context.Context, charact
 	return s.sendEncrypted(ctx, MsgResourceList, sendContext, payload)
 }
 
-func (s *Session) sendContainerClaimForGeneratedRequest(ctx context.Context, plain Plaintext, req VaultTransferRequest) error {
-	parentKeyHex := fmt.Sprintf("%016x", defaultAccountParentKey)
-	if s.server != nil && s.server.Store != nil {
-		if account, _, err := s.accountProjectionState(ctx); err == nil && strings.TrimSpace(account.ParentKeyHex) != "" {
-			parentKeyHex = account.ParentKeyHex
-		}
-	}
-	sequence := s.nextResourceSeq(ctx)
-	payload, list, err := BuildContainerClaimBundle(ContainerClaimBundleInput{
-		ParentKeyHex: parentKeyHex,
-		Sequence:     sequence,
-		Marker:       ContainerClaimSterling0195,
-	})
-	if err != nil {
-		return err
-	}
-	sum := sha256.Sum256(payload)
-	resourceContext := s.nextAppSeq(ctx)
-	slog.Info("v2 bap sending generated container claim bundle",
-		"session_id", s.id,
-		"generated_context", plain.Context,
-		"operation", fmt.Sprintf("0x%04x", req.Operation),
-		"tail", fmt.Sprintf("0x%x", req.Tail),
-		"bap_id", "0x7b",
-		"context", resourceContext,
-		"sequence", sequence,
-		"parent_count", list.ParentCount(),
-		"child_count", list.ChildCount(),
-		"payload_len", len(payload),
-		"payload_sha256", hex.EncodeToString(sum[:]),
-		"children", resourceChildLogSummaries(list))
-	completion := NewGeneratedStatus(GeneratedTokenVaultTransfer, sequence<<4).Marshal()
-	return s.enqueueBatch(ctx, []outboundMessage{
-		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
-	})
-}
-
-func (s *Session) sendItemReceivedForGeneratedPackageUse(ctx context.Context, plain Plaintext) error {
-	if s.server == nil || s.server.Store == nil {
-		return s.sendGeneratedCompletion(ctx, GeneratedTokenUseRewardPackage, 1, plain.Context)
-	}
-	account, character, err := s.server.Store.SelectedAccount(ctx)
-	if err != nil {
-		return err
-	}
-	runtimeKeyHex, err := s.server.Store.NextItemRuntimeKey(ctx)
-	if err != nil {
-		return err
-	}
-	const rawKind = 0x954b
-	meta0 := itemReceivedSterling954BMeta0
-	meta1 := itemReceivedSterling954BMeta1
-	item, err := s.server.Store.GrantItem(ctx, db.GrantItemInput{
-		OwnerAccountID: account.ID,
-		CharacterID:    character.ID,
-		RuntimeKeyHex:  runtimeKeyHex,
-		RawBAPKind:     rawKind,
-		Name:           "debug-generated-sterling-0x954b",
-		Bucket:         "materials",
-		Container:      "backpack",
-		StackCount:     1,
-		SelectedRef: &db.SelectedItemReferenceInput{
-			CharacterID:   character.ID,
-			RuntimeKeyHex: runtimeKeyHex,
-			RawBAPKind:    rawKind,
-			Slot:          itemReceivedSterling954BSelectedSlot,
-			SelectedCount: itemReceivedSterling954BSelectedCount,
-			Meta0:         &meta0,
-			Meta1:         &meta1,
-			Source:        ItemReceivedSterling954B,
-		},
-	})
-	if err != nil {
-		return err
-	}
-	sequence := s.nextResourceSeq(ctx)
-	payload, list, err := BuildItemReceivedBundle(ItemReceivedBundleInput{
-		ParentKeyHex:  account.ParentKeyHex,
-		Sequence:      sequence,
-		RuntimeKeyHex: item.RuntimeKeyHex,
-		RawBAPKind:    rawKind,
-		Marker:        ItemReceivedSterling954B,
-	})
-	if err != nil {
-		return err
-	}
-	sum := sha256.Sum256(payload)
-	resourceContext := s.nextAppSeq(ctx)
-	slog.Info("v2 bap sending generated package-use item received bundle",
-		"session_id", s.id,
-		"generated_context", plain.Context,
-		"bap_id", "0x7b",
-		"context", resourceContext,
-		"sequence", sequence,
-		"runtime_key", item.RuntimeKeyHex,
-		"raw_bap_kind", fmt.Sprintf("0x%04x", rawKind),
-		"parent_count", list.ParentCount(),
-		"child_count", list.ChildCount(),
-		"payload_len", len(payload),
-		"payload_sha256", hex.EncodeToString(sum[:]),
-		"children", resourceChildLogSummaries(list))
-	completion := NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()
-	return s.enqueueBatch(ctx, []outboundMessage{
-		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
-	})
-}
-
-func (s *Session) sendQuestProgressionForGeneratedRequest(ctx context.Context, plain Plaintext, marker string) error {
-	if s.server == nil || s.server.Store == nil {
-		return s.sendGeneratedCompletion(ctx, GeneratedTokenQuestProgression, 1, plain.Context)
-	}
-	_, character, err := s.server.Store.SelectedAccount(ctx)
-	if err != nil {
-		return err
-	}
-	if marker == QuestProgressionZavalaRestoration {
-		progression := characterProgressionMap(ctx, s.server.Store, character.ID)
-		state, _ := progression["quest_progression_debug"].(map[string]any)
-		previous, _ := state["marker"].(string)
-		if character.RuntimeKeyHex != "200000000ef35ec8" || previous != QuestProgressionInitial975BTo98B4 {
-			return s.sendGeneratedCompletion(ctx, GeneratedTokenQuestProgression, 1, plain.Context)
-		}
-	}
-	p0Sequence := s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 0x3)
-	p4Sequence := s.nextResourceSeq(ctx)
-	p0Payload, p0List, err := BuildQuestProgressionCharacterStateBundle(marker, p0Sequence)
-	if err != nil {
-		return err
-	}
-	p4Payload, p4List, err := BuildQuestProgressionBundle(marker, p4Sequence)
-	if err != nil {
-		return err
-	}
-	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, questProgressionPatch(marker, p4Sequence))
-	if err != nil {
-		return err
-	}
-	p0Context := s.nextAppSeq(ctx)
-	p4Context := s.nextAppSeq(ctx)
-	p0Sum := sha256.Sum256(p0Payload)
-	p4Sum := sha256.Sum256(p4Payload)
-	completion := NewGeneratedStatus(GeneratedTokenQuestProgression, p4Sequence<<4).Marshal()
-	slog.Info("v2 bap sending generated quest progression bundle",
-		"session_id", s.id,
-		"character_id", updated.ID,
-		"generated_context", plain.Context,
-		"marker", normalizeQuestProgressionMarker(marker),
-		"p0_context", p0Context,
-		"p0_sequence", p0Sequence,
-		"p0_child_count", p0List.ChildCount(),
-		"p0_payload_len", len(p0Payload),
-		"p0_payload_sha256", hex.EncodeToString(p0Sum[:]),
-		"p4_context", p4Context,
-		"p4_sequence", p4Sequence,
-		"p4_child_count", p4List.ChildCount(),
-		"p4_payload_len", len(p4Payload),
-		"p4_payload_sha256", hex.EncodeToString(p4Sum[:]))
-	return s.enqueueBatch(ctx, []outboundMessage{
-		outboundEncryptedMessage(MsgResourceList, p0Context, p0Payload),
-		outboundEncryptedMessage(MsgResourceList, p4Context, p4Payload),
-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
-	})
-}
-
-func (s *Session) sendRahoolDecryptionForGeneratedRequest(ctx context.Context, plain Plaintext, marker string) error {
-	if s.server == nil || s.server.Store == nil {
-		return s.sendGeneratedCompletion(ctx, GeneratedTokenRahoolDecryption, 1, plain.Context)
-	}
-	account, character, err := s.server.Store.SelectedAccount(ctx)
-	if err != nil {
-		return err
-	}
-	sequence := s.nextResourceSeq(ctx)
-	removed, err := s.server.Store.DeleteItemByRuntimeKey(ctx, "60000019d5b19ad0")
-	if err != nil {
-		return err
-	}
-	item, err := s.server.Store.GrantItem(ctx, db.GrantItemInput{
-		OwnerAccountID: account.ID,
-		CharacterID:    character.ID,
-		RuntimeKeyHex:  "60000019d5b179f9",
-		RawBAPKind:     0x8149,
-		Name:           "Rahool decrypted item 0x8149",
-		Bucket:         "decoded",
-		Container:      "backpack",
-		StackCount:     1,
-	})
-	if err != nil {
-		return err
-	}
-	updated, err := s.server.Store.UpdateCharacterProgression(ctx, character.ID, rahoolDecryptionEngramTo8149Patch(sequence))
-	if err != nil {
-		return err
-	}
-	payload, list, err := BuildRahoolDecryptionBundle(marker, sequence)
-	if err != nil {
-		return err
-	}
-	resourceContext := s.nextAppSeq(ctx)
-	sum := sha256.Sum256(payload)
-	completion := NewGeneratedStatus(GeneratedTokenRahoolDecryption, sequence<<4).Marshal()
-	slog.Info("v2 bap sending generated Rahool decryption bundle",
-		"session_id", s.id,
-		"character_id", updated.ID,
-		"generated_context", plain.Context,
-		"marker", normalizeRahoolDecryptionMarker(marker),
-		"engram_removed", removed,
-		"decoded_runtime_key", item.RuntimeKeyHex,
-		"raw_bap_kind", fmt.Sprintf("0x%04x", item.RawBAPKind),
-		"context", resourceContext,
-		"sequence", sequence,
-		"child_count", list.ChildCount(),
-		"payload_len", len(payload),
-		"payload_sha256", hex.EncodeToString(sum[:]))
-	return s.enqueueBatch(ctx, []outboundMessage{
-		outboundEncryptedMessage(MsgResourceList, resourceContext, payload),
-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, completion),
-	})
-}
-
-func (s *Session) equipItemByRuntimeKey(ctx context.Context, runtimeKey uint64) error {
-	key := fmt.Sprintf("%016x", runtimeKey)
-	item, err := s.server.Store.ItemByRuntimeKey(ctx, key)
-	if err != nil {
-		return err
-	}
-	characterID, err := s.selectedCharacterID(ctx)
-	if err != nil {
-		return err
-	}
-	return s.server.Store.EquipItem(ctx, characterID, key, item.Bucket)
-}
-
-func (s *Session) moveItemByRuntimeKey(ctx context.Context, runtimeKey uint64, container string) error {
-	return s.server.Store.MoveItem(ctx, fmt.Sprintf("%016x", runtimeKey), container)
-}
-
 func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) error {
 	switch event.Type {
 	case "api_inventory_sync":
@@ -6555,11 +6321,15 @@ func (s *Session) dispatchDebugEvent(ctx context.Context, event DebugEvent) erro
 		if err != nil {
 			return err
 		}
-		body, err := buildGameplayEquipmentBody(items)
+		character, err := s.server.Store.Character(ctx, cid)
 		if err != nil {
 			return err
 		}
-		world := ResourceList{Parents: []ResourceParent{{Type: 0, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
+		body, err := buildGameplayEquipmentBody(items, character.Class)
+		if err != nil {
+			return err
+		}
+		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}
 		worldPayload, err := world.MarshalPayload()
 		if err != nil {
 			return err

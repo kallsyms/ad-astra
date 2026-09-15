@@ -20,7 +20,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		data["Username"] = name
 		links, e := s.links(r.Context(), uid)
 		if e != nil {
-			http.Error(w, "account unavailable", 500)
+			http.Error(w, "account unavailable", http.StatusInternalServerError)
 			return
 		}
 		choices := []choice{}

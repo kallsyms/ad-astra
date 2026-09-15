@@ -2,6 +2,13 @@ package investment
 
 // Reward amounts come from the package catalog. Claim-history indices and
 // wire progression slots below are separately capture-validated mappings.
+const (
+	BountyKindInvincible     uint16 = 0x96fe
+	BountyKindEliksniHunting uint16 = 0x96f3
+	RewardExperience         uint32 = 3006793116
+	RewardVanguardReputation uint32 = 3110575382
+)
+
 type BountyReward struct {
 	Hash            uint32 `json:"hash"`
 	Amount          int32  `json:"amount"`
@@ -27,9 +34,9 @@ func supportedBountyDefinition(declaration BountyRewardDeclaration) (BountyDefin
 	// declaration alone does not establish correct redemption for a new kind.
 	kind := declaration.RawKind
 	switch kind {
-	case 0x96fe: // Invincible!
+	case BountyKindInvincible: // Invincible!
 		d.HistoryIndex = 1491
-	case 0x96f3: // Eliksni Hunting
+	case BountyKindEliksniHunting: // Eliksni Hunting
 		d.HistoryIndex = 1480
 	default:
 		return d, false
@@ -44,9 +51,9 @@ func supportedBountyDefinition(declaration BountyRewardDeclaration) (BountyDefin
 		}
 		var slot int
 		switch reward.Hash {
-		case 3006793116: // Experience
+		case RewardExperience: // Experience
 			slot = 3
-		case 3110575382: // Vanguard Reputation
+		case RewardVanguardReputation: // Vanguard Reputation
 			slot = 17
 		default:
 			return BountyDefinition{}, false // Never partially grant a reward list.

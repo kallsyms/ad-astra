@@ -119,6 +119,9 @@ var (
 // schema808017fd.root3 (80801855). It leaves Light, equipment and all absent
 // fields unchanged. Selector cards are independently synthesized from the DB.
 func rewriteResourceListCharacterLevel(payload []byte, level uint32) ([]byte, int, error) {
+	return rewriteResourceListCharacterLevelForKey(payload, level, selectedCharacterResourceKey)
+}
+func rewriteResourceListCharacterLevelForKey(payload []byte, level uint32, key uint64) ([]byte, int, error) {
 	if level == 0 || level > 40 {
 		return payload, 0, nil
 	}
@@ -129,12 +132,12 @@ func rewriteResourceListCharacterLevel(payload []byte, level uint32) ([]byte, in
 	rewritten := 0
 	for pi := range list.Parents {
 		p := &list.Parents[pi]
-		if p.Type != 0 {
+		if p.Type != ResourceParentWorld {
 			continue
 		}
 		for ci := range p.Children {
 			c := &p.Children[ci]
-			if c.Token != BAP7BTokenCharacterState || c.Key != selectedCharacterResourceKey || len(c.Body) == 0 {
+			if c.Token != BAP7BTokenCharacterState || c.Key != key || len(c.Body) == 0 {
 				continue
 			}
 			r := newBubbleReader(c.Body)
@@ -462,7 +465,7 @@ func buildPatrolPlainsOasisGlobalActivityState(patrolCarrier []byte, activityInd
 		appendBool(variable.key, variable.value)
 	}
 
-	writeMSBUintBits(projected, bit, 32, 0x811c9dc5)
+	writeMSBUintBits(projected, bit, 32, EmptyDefinitionHash)
 	bit += 32
 	bit++
 	writeMSBUintBits(projected, bit, 64, readMSBUintBits(patrolCarrier, patrolCarrierWorldserverTimeBit, 64))

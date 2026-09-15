@@ -92,20 +92,3 @@ func normalizeRahoolDecryptionMarker(marker string) string {
 		return text
 	}
 }
-
-func rahoolDecryptionEngramTo8149Patch(sequence uint32) map[string]any {
-	return map[string]any{
-		"rahool_decryption_debug": map[string]any{
-			"marker":                      RahoolDecryptionEngramTo8149,
-			"generated_token":             "0x0385",
-			"source_capture":              "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
-			"source_request_frame_order":  78638,
-			"source_response_frame_order": 78639,
-			"engram_runtime_key":          "0x60000019d5b19ad0",
-			"decoded_runtime_key":         "0x60000019d5b179f9",
-			"decoded_raw_bap_kind":        "0x8149",
-			"p4_sequence":                 fmt.Sprintf("0x%x", sequence),
-			"selected_ref_metadata":       "-,91,-",
-		},
-	}
-}

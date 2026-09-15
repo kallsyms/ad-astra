@@ -66,10 +66,7 @@ func TestPatrolAdmissionAndRetirement(t *testing.T) {
 		if err != nil || s.missionInstance() != old || s.restorationSocket != n || s.restorationSelectionActive() {
 			t.Fatalf("bad Patrol binding %d: %v", n, err)
 		}
-		locator := cosmodromePatrolServiceSelectLocator
-		if n == 2 {
-			locator = patrolSteppesLocator
-		}
+		locator := "ad-astra@activity@tiger.service"
 		if s.serviceSelectLocator() != locator {
 			t.Fatal("wrong locator")
 		}
@@ -164,7 +161,7 @@ func TestPatrolMothyardsReadinessAndAdmission(t *testing.T) {
 	if _, err := host.bindPatrolProfile(); err != nil {
 		t.Fatal(err)
 	}
-	if host.restorationSocket != 3 || host.serviceSelectLocator() != mothyardsServiceLocator {
+	if host.restorationSocket != 3 || host.serviceSelectLocator() != "ad-astra@"+host.id+"@tiger.service" {
 		t.Fatal("wrong public-host binding")
 	}
 	fourth := &Session{role: "activity", server: server}

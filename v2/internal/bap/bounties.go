@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // Bounty rows have no gear plugs. Reusing the inventory's first armor row
@@ -18,9 +19,9 @@ import (
 func buildBountyRuntimeRow(key uint64, kind uint16) ([]byte, bool) {
 	selector := uint64(0)
 	switch kind {
-	case 0x96fe:
+	case investment.BountyKindInvincible:
 		selector = 388
-	case 0x96f3:
+	case investment.BountyKindEliksniHunting:
 		selector = 377
 	default:
 		return nil, false
@@ -73,12 +74,6 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 	if !ok {
 		return fmt.Errorf("malformed reward-package request")
 	}
-	// Preserve only the exact historical stack-package probe. Arbitrary
-	// nonzero item keys must never fall through to the Chroma grant.
-	sterling, _ := hex.DecodeString("019200000000000000004af14000000080")
-	if bytes.Equal(plain.Payload, sterling) {
-		return s.sendItemReceivedForGeneratedPackageUse(ctx, plain)
-	}
 	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
 		return s.sendBountyStatus(ctx, plain.Context, 1)
 	}
@@ -103,7 +98,7 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 	// A minimal selected delta triggers the authoritative projection, including
 	// cleared slots, history, and current reward balances on retry. A repeated
 	// deletion of an already absent row is not a valid client update.
-	list := ResourceList{Parents: []ResourceParent{{Type: 4, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
+	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)}}}}}
 	body, err := list.MarshalPayload()
 	if err != nil {
 		return err
@@ -139,7 +134,7 @@ func buildBountyProgressionDelta(progress []db.RewardProgression, claims []db.Bo
 		case field == 8 && len(bySlot) > 0:
 			w.WriteBit(true)
 			w.WriteUint(uint64(progress[0].EntryCount), 7)
-			for slot := 0; slot < 127; slot++ {
+			for slot := 0; slot < progress[0].EntryCount; slot++ {
 				v, ok := bySlot[slot]
 				for _, x := range v {
 					w.WriteBit(ok)
@@ -169,11 +164,7 @@ func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, 
 	if err != nil {
 		return nil, err
 	}
-	progress, err := store.ListRewardProgressions(ctx, cid)
-	if err != nil {
-		return nil, err
-	}
-	if len(claims) == 0 && len(progress) == 0 {
+	if len(claims) == 0 {
 		return payload, nil
 	}
 	refs, err := store.ListSelectedItemReferences(ctx, cid)
@@ -190,15 +181,19 @@ func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, 
 	}
 	for pi := range list.Parents {
 		p := &list.Parents[pi]
-		if p.Type != 4 || p.Key != defaultAccountParentKey {
+		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
 			continue
 		}
 		summary := false
-		progressionUpdate := false
+		membership := false
 		for _, ch := range p.Children {
 			summary = summary || ch.Token == selectedCharacterSummaryChildToken
-			if ch.Token == selectedCharacterSummaryChildToken && selectedProgressionPresent(ch.Body) {
-				progressionUpdate = true
+			if ch.Token == selectedCharacterSummaryChildToken {
+				_, _, present, e := apiMembershipPrefix(ch.Body)
+				if e != nil {
+					return nil, e
+				}
+				membership = membership || present
 			}
 		}
 		for _, claim := range claims {
@@ -217,7 +212,7 @@ func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, 
 				kept = append(kept, ch)
 			}
 			p.Children = kept
-			if summary && !occupied[claim.Slot] {
+			if summary && !membership && !occupied[claim.Slot] {
 				kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
 				body, e := BuildSelectedReferenceEntriesBody([]SelectedReferenceEntry{{Slot: claim.Slot, Kind: &kind, Key: &key, Meta: [3]*int32{&zero, &zero, nil}}})
 				if e != nil {
@@ -225,9 +220,6 @@ func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, 
 				}
 				p.Children = appendUniqueSelected(p.Children, body)
 			}
-		}
-		if progressionUpdate {
-			p.Children = appendUniqueSelected(p.Children, buildBountyProgressionDelta(progress, claims))
 		}
 	}
 	return list.MarshalPayload()
@@ -240,56 +232,25 @@ func projectBountyRedemptions(ctx context.Context, store *db.Store, cid string, 
 // the earlier inventory snapshot, which only installs item membership.
 func selectedProgressionPresent(body []byte) bool {
 	r := newBubbleReader(body)
-	for i := 0; i < 3; i++ {
-		if r.bit() {
-			return false
-		}
-	}
-	if r.bit() {
-		if r.bit() {
-			r.u(32)
-		}
-		if r.bit() {
-			for i := 0; i < 320; i++ {
-				for _, width := range []int{16, 64, 32, 32, 32} {
-					if r.bit() {
-						r.u(width)
-					}
-				}
+	for _, f := range selectedSchemas[0x80801714].Fields[:8] {
+		if !r.bit() {
+			if r.err != nil {
+				return false
 			}
+			continue
 		}
-	}
-	// 808019ff: two optional i16s, then 16 sparse 80801a02 entries.
-	if r.bit() {
-		for i := 0; i < 2; i++ {
-			if r.bit() {
-				r.u(16)
+		if f.Nested != 0 {
+			if _, err := scanSelectedSchema(r, f.Nested, -1, 0); err != nil {
+				return false
 			}
+		} else {
+			r.u(f.Width)
 		}
-		if r.bit() {
-			for i := 0; i < 16; i++ {
-				for _, width := range []int{16, 32, 4, 2} {
-					if r.bit() {
-						r.u(width)
-					}
-				}
-			}
-		}
-	}
-	if r.bit() { // root.5 is not decoded here.
-		return false
-	}
-	if r.bit() { // root.6: 808017b9 activity status, including its final bool.
-		for _, width := range []int{16, 16, 32, 32, 64, 1} {
-			r.u(width)
-		}
-	}
-	if r.bit() { // root.7 is not decoded here.
-		return false
 	}
 	present := r.bit()
 	return r.err == nil && present
 }
+
 func appendUniqueSelected(children []ResourceChild, body []byte) []ResourceChild {
 	kept := children[:0]
 	for _, ch := range children {
@@ -360,7 +321,7 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 		return err
 	}
 	for _, state := range states {
-		if state.Definition.RawKind != 0x96fe || state.ObjectivesComplete {
+		if state.Definition.RawKind != investment.BountyKindInvincible || state.ObjectivesComplete {
 			continue
 		}
 		mode, value := "increment", int32(1)
@@ -392,7 +353,7 @@ func appendBountyClaimTombstone(payload []byte, key uint64) ([]byte, error) {
 	}
 	for i := range list.Parents {
 		p := &list.Parents[i]
-		if p.Type == 4 && p.Key == defaultAccountParentKey {
+		if p.Type == ResourceParentInvestment && p.Key == defaultAccountParentKey {
 			p.Children = append([]ResourceChild{{Token: runtimeItemChildToken, Key: key}}, p.Children...)
 			return list.MarshalPayload()
 		}

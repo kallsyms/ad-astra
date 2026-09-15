@@ -38,20 +38,6 @@ func buildZavalaQuestBundle(parentType, sequence uint32) ([]byte, ResourceList, 
 	return payload, list, err
 }
 
-func questProgressionPatch(marker string, sequence uint32) map[string]any {
-	if marker != QuestProgressionZavalaRestoration {
-		return questProgressionInitial975BTo98B4Patch(sequence)
-	}
-	return map[string]any{"quest_progression_debug": map[string]any{
-		"quest": "Nothing Left but the Fall", "marker": marker,
-		"from_kind": "0x98b4", "to_kind": "0x98b5",
-		"ui_before":          "Nothing Left but the Fall / Talk to Zavala",
-		"ui_after":           "Nothing Left but the Fall / Restoration",
-		"source_capture":     "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
-		"source_frame_order": 1614, "p4_sequence": fmt.Sprintf("0x%x", sequence),
-	}}
-}
-
 // questProgressionInitial975BTo98B4P0Hex is the companion p0
 // character-state update sent immediately before the p4 quest bundle in
 // captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
@@ -191,27 +177,6 @@ func normalizeQuestProgressionMarker(marker string) string {
 		return QuestProgressionInitial975BTo98B4
 	default:
 		return text
-	}
-}
-
-func questProgressionInitial975BTo98B4Patch(sequence uint32) map[string]any {
-	return map[string]any{
-		"quest_progression_debug": map[string]any{
-			"quest":              "A Titan Rises",
-			"marker":             QuestProgressionInitial975BTo98B4,
-			"from_kind":          "0x975b",
-			"to_kind":            "0x98b4",
-			"to_runtime_key":     "0x60000019d5b1808f",
-			"selected_slot":      278,
-			"selected_metadata":  "-,59,-",
-			"objective_row_key":  "0x60000019d42416a9",
-			"objective_tuple":    "4210/1000/1000",
-			"ui_before":          "A Titan Rises / Retrieve Your Ship",
-			"ui_after":           "Nothing Left but the Fall / Talk to Zavala",
-			"source_capture":     "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
-			"source_frame_order": 1280,
-			"p4_sequence":        fmt.Sprintf("0x%x", sequence),
-		},
 	}
 }
 

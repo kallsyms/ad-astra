@@ -32,8 +32,14 @@ func TestMissionWeaponGrantIsAtomicAndIdempotent(t *testing.T) {
 		t.Fatalf("equipment=%d err=%v", count, err)
 	}
 	items, err := s.ItemsForCharacter(ctx, c.ID)
-	if err != nil || len(items) != 1 {
+	if err != nil || len(items) != 14 {
 		t.Fatalf("items=%+v err=%v", items, err)
+	}
+	if removed, err := s.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex); err != nil || !removed {
+		t.Fatal(removed, err)
+	}
+	if created, err := s.GrantMissionWeaponOnce(ctx, item); err != nil || created {
+		t.Fatal("retry resurrected dismantled weapon", created, err)
 	}
 	// The foreign-key failure must leave neither the item nor equipment behind.
 	item.CharacterID = "missing"
@@ -41,7 +47,7 @@ func TestMissionWeaponGrantIsAtomicAndIdempotent(t *testing.T) {
 	if _, err := s.GrantMissionWeaponOnce(ctx, item); err == nil {
 		t.Fatal("invalid owner accepted")
 	}
-	if err := s.DB().QueryRowContext(ctx, `SELECT count(*) FROM items`).Scan(&count); err != nil || count != 1 {
+	if err := s.DB().QueryRowContext(ctx, `SELECT count(*) FROM items`).Scan(&count); err != nil || count != 13 {
 		t.Fatalf("rollback count=%d err=%v", count, err)
 	}
 }

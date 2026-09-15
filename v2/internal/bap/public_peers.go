@@ -77,7 +77,7 @@ func (s *Session) observePublicResources(payload []byte) {
 		s.publicResources = map[publicResourceKey]ResourceParent{}
 	}
 	for _, p := range list.Parents {
-		if p.Type != 0 && p.Type != 2 {
+		if p.Type != ResourceParentWorld && p.Type != ResourceParentCompactActivity {
 			continue
 		}
 		key := publicResourceKey{p.Type, p.Key}

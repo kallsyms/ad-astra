@@ -65,8 +65,8 @@ func (s *Store) ListRewardProgressions(ctx context.Context, characterID string) 
 	return out, rows.Err()
 }
 
-// Initialization is explicit; redemption never invents a zero baseline or
-// imports unrelated captured rewards. Existing counters cannot be overwritten.
+// Explicit import/admin initialization. Redemption uses the stored character
+// baseline for missing counters. Existing counters cannot be overwritten here.
 func (s *Store) InitializeRewardProgression(ctx context.Context, characterID string, p RewardProgression) error {
 	if p.EntryCount <= p.Slot || p.EntryCount > 127 || p.Slot < 0 {
 		return fmt.Errorf("invalid progression slot")
@@ -153,6 +153,9 @@ func (s *Store) ClaimBounty(ctx context.Context, accountID, characterID, key str
 	}
 	for _, r := range def.Rewards {
 		var v [3]int64
+		if err = initializeMissingRewardProgressionTx(ctx, tx, characterID, r.ProgressionSlot); err != nil {
+			return fail(err)
+		}
 		if err = tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, characterID, r.ProgressionSlot).Scan(&v[0], &v[1], &v[2]); err != nil {
 			return fail(fmt.Errorf("reward progression %d requires a baseline: %w", r.ProgressionSlot, err))
 		}
@@ -165,6 +168,12 @@ func (s *Store) ClaimBounty(ctx context.Context, accountID, characterID, key str
 		if _, err = tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, v[0], v[1], v[2], characterID, r.ProgressionSlot); err != nil {
 			return fail(err)
 		}
+	}
+	if err = syncCharacterLevelTx(ctx, tx, characterID); err != nil {
+		return fail(err)
+	}
+	if err = completeNativeHistoryTx(ctx, tx, characterID, []int{def.HistoryIndex}); err != nil {
+		return fail(err)
 	}
 	c.CharacterID, c.RuntimeKeyHex, c.Definition, c.ClaimedAt = characterID, key, def, time.Now().UTC().Format(time.RFC3339Nano)
 	encoded, _ := json.Marshal(c)

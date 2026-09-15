@@ -9,9 +9,8 @@ import (
 )
 
 const restorationFixtureSource = "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl"
-const restorationSecondaryLocator = "Tue_06092026_155206_575372@x64@tiger.service@N15C03VM0332"
+
 const directorFixtureRestoration = "restoration-director"
-const restorationServiceSelectLocator = "Tue_06162026_160911_686868@x64@tiger.service@N15C03VM0332"
 
 var restorationDirectorSelectionRaw = []byte{0x08, 0xc3, 0x95, 0xf3, 0xcf, 0x0b, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
 
@@ -546,7 +545,7 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 	if !ok {
 		return fmt.Errorf("restoration activity prep requires a live join")
 	}
-	clocks := s.server.Registry.venusActivityPrepClocks(time.Now())
+	clocks := s.server.Registry.venusActivityPrepClocks(time.Now(), s.registryAccountID())
 	for _, target := range s.server.Registry.sessionsForRole("main") {
 		if !s.matchesActivityAccount(target) || (!s.strikeGuest && s.missionInstance() != nil && target.missionInstance() != s.missionInstance()) {
 			continue

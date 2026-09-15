@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -10,7 +11,7 @@ import (
 // Retried mission events cannot duplicate the item or re-equip it after the
 // player has subsequently changed equipment. The caller validates the event.
 func (s *Store) GrantMissionWeaponOnce(ctx context.Context, item GrantItemInput) (bool, error) {
-	if item.CharacterID == "" || item.RuntimeKeyHex == "" || item.Bucket != "primary" {
+	if (s.accountID != "" && s.accountID != item.OwnerAccountID) || item.CharacterID == "" || item.RuntimeKeyHex == "" || item.Bucket != "primary" {
 		return false, fmt.Errorf("invalid mission weapon")
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -18,6 +19,42 @@ func (s *Store) GrantMissionWeaponOnce(ctx context.Context, item GrantItemInput)
 		return false, err
 	}
 	defer tx.Rollback()
+	// Lock the character before testing the durable receipt (PostgreSQL too).
+	result, err := tx.ExecContext(ctx, `UPDATE characters SET updated_at=updated_at WHERE id=? AND account_id=?`, item.CharacterID, item.OwnerAccountID)
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	if err != nil || n != 1 {
+		return false, fmt.Errorf("mission character ownership mismatch")
+	}
+	var raw string
+	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, item.CharacterID).Scan(&raw); err != nil {
+		return false, err
+	}
+	var profile map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &profile); err != nil {
+		return false, err
+	}
+	receipts := map[string]bool{}
+	if len(profile["mission_item_grants"]) > 0 {
+		if err := json.Unmarshal(profile["mission_item_grants"], &receipts); err != nil {
+			return false, err
+		}
+	}
+	if receipts[item.RuntimeKeyHex] {
+		return false, nil
+	}
+	record := func() error {
+		receipts[item.RuntimeKeyHex] = true
+		profile["mission_item_grants"], _ = json.Marshal(receipts)
+		data, err := json.Marshal(profile)
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id=?`, string(data), item.CharacterID)
+		return err
+	}
 	var count int
 	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE runtime_key_hex = ?`, item.RuntimeKeyHex).Scan(&count); err != nil {
 		return false, err
@@ -30,7 +67,10 @@ func (s *Store) GrantMissionWeaponOnce(ctx context.Context, item GrantItemInput)
 		if owner != item.OwnerAccountID || character != item.CharacterID {
 			return false, fmt.Errorf("mission item belongs to another character")
 		}
-		return false, nil
+		if err := record(); err != nil {
+			return false, err
+		}
+		return false, tx.Commit()
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	item.Container = "equipped"
@@ -41,6 +81,12 @@ func (s *Store) GrantMissionWeaponOnce(ctx context.Context, item GrantItemInput)
 		return false, err
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(character_id,bucket) DO UPDATE SET item_id=excluded.item_id,updated_at=excluded.updated_at`, item.CharacterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
+		return false, err
+	}
+	if err := rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now); err != nil {
+		return false, err
+	}
+	if err := record(); err != nil {
 		return false, err
 	}
 	return true, tx.Commit()

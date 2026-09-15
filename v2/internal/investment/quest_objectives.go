@@ -8,8 +8,9 @@ import (
 // Objective order is the order in the public item's objectiveHashes array.
 // It addresses 80801732.root.6; hashes are API identifiers, not wire selectors.
 type QuestObjective struct {
-	Hash   uint32 `json:"hash"`
-	Target int32  `json:"target"`
+	Hash     uint32 `json:"hash"`
+	Target   int32  `json:"target"`
+	Selector int16  `json:"selector"`
 }
 type QuestDefinition struct {
 	RawKind    uint16           `json:"raw_kind"`
@@ -38,7 +39,7 @@ var questDefinitions = func() map[uint16]QuestDefinition {
 		}
 		seen := map[uint32]bool{}
 		for _, o := range q.Objectives {
-			if o.Hash == 0 || o.Target <= 0 || seen[o.Hash] {
+			if o.Hash == 0 || o.Target <= 0 || o.Selector < 0 || seen[o.Hash] {
 				panic("invalid quest objective definition")
 			}
 			seen[o.Hash] = true

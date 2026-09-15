@@ -7,6 +7,7 @@ import (
 	nethttp "net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/signon"
 	"github.com/kallsyms/ad-astra/v2/internal/wire"
@@ -171,5 +172,74 @@ func TestDemonwareAuthHandler(t *testing.T) {
 	wantMagic := []byte{0xde, 0xad, 0xbd, 0xef}
 	if string(clientTicket[:4]) != string(wantMagic) {
 		t.Fatalf("client ticket magic = %x", clientTicket[:4])
+	}
+}
+
+func TestDemonwareAuthMintsIndependentSessionKeys(t *testing.T) {
+	srv := New(Config{})
+	var previous []byte
+	for range 2 {
+		r := httptest.NewRequest(nethttp.MethodPost, "https://panther-ps3-auth3.dev.demonware.net/auth/", nil)
+		w := httptest.NewRecorder()
+		srv.ServeHTTP(w, r)
+		var reply struct {
+			Client string `json:"client_ticket"`
+			Server string `json:"server_ticket"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &reply); err != nil {
+			t.Fatal(err)
+		}
+		client, e1 := base64.StdEncoding.DecodeString(reply.Client)
+		server, e2 := base64.StdEncoding.DecodeString(reply.Server)
+		if e1 != nil || e2 != nil || len(client) != 0x91 || len(server) != 0x80 {
+			t.Fatal("invalid tickets")
+		}
+		key := client[0x61:0x79]
+		if string(key) != string(server[0x20:0x38]) || string(key) == string(previous) || string(key) == string(make([]byte, 24)) {
+			t.Fatal("session key reused or tickets disagree")
+		}
+		previous = append([]byte(nil), key...)
+	}
+}
+
+// The retail branch must advertise the current server clock and the same
+// configured credential lifetime as the local branch, not captured timestamps.
+func TestSignOnHandlerLiveExpiry(t *testing.T) {
+	for _, retail := range []bool{false, true} {
+		srv := New(Config{SignOn: signon.Options{RetailRoot: retail, RetailKeys: retail, RefreshSeconds: 123}})
+		before := time.Now().Unix()
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(nethttp.MethodPost, "https://local/SignOn", nil))
+		after := time.Now().Unix()
+		root, err := wire.Parse(rec.Body.Bytes())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var now, expiry, lifetime uint64
+		for _, f := range root {
+			if f.Number == 12 {
+				now = f.Value
+			}
+			if f.Number == 2 {
+				fields, err := wire.Parse(f.Bytes)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, child := range fields {
+					if child.Number == 5 {
+						expiry = child.Value
+					}
+					if child.Number == 11 {
+						lifetime = child.Value
+					}
+				}
+			}
+		}
+		if lifetime != 123 || int64(expiry)-123 < before || int64(expiry)-123 > after {
+			t.Fatalf("retail=%v stale expiry=%d lifetime=%d window=%d..%d", retail, expiry, lifetime, before, after)
+		}
+		if retail && (now+123 != expiry || int64(now) < before || int64(now) > after) {
+			t.Fatalf("retail clock %d disagrees with expiry %d", now, expiry)
+		}
 	}
 }

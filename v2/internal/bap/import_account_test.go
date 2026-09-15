@@ -11,7 +11,7 @@ func TestImportedSharedReferencesMatchRetailLayout(t *testing.T) {
 	// Independent expectations: June 9 hardware weapon deposit is at slot 200;
 	// June 8 account inventory has keyless Glimmer at slot 308, value 50.
 	items := []db.Item{{RuntimeKeyHex: "60000019d4579372", RawBAPKind: 0x8e0e, Bucket: "primary", Container: "vault", StackCount: 1}}
-	body, err := buildImportedAccountReferences(items, []identity.Currency{{Hash: 3159615086, Value: 50}, {Hash: 2534352370, Value: 123}, {Hash: 2749350776, Value: 456}})
+	body, err := buildStoredAccountReferences(items, []identity.Currency{{Hash: 3159615086, Value: 50}, {Hash: 2534352370, Value: 123}, {Hash: 2749350776, Value: 456}})
 	if err != nil {
 		t.Fatal(err)
 	}

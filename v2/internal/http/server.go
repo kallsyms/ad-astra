@@ -3,6 +3,7 @@ package http
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -16,7 +17,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/demonware"
 	"github.com/kallsyms/ad-astra/v2/internal/manifest"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
@@ -42,7 +42,7 @@ type Server struct {
 
 func New(cfg Config) *Server {
 	if cfg.SignOn.RefreshSeconds == 0 {
-		cfg.SignOn.RefreshSeconds = uint64((4 * time.Hour).Seconds())
+		cfg.SignOn.RefreshSeconds = signon.DefaultRefreshSeconds
 	}
 	return &Server{cfg: cfg}
 }
@@ -112,6 +112,11 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	}
 
 	opts := s.cfg.SignOn
+	opts.ServerTime = time.Now()
+	if opts.RefreshSeconds == 0 {
+		opts.RefreshSeconds = signon.DefaultRefreshSeconds
+	}
+	opts.SessionExpires = opts.ServerTime.Add(time.Duration(opts.RefreshSeconds) * time.Second)
 	if s.cfg.RPCN != nil {
 		if r.TLS == nil {
 			nethttp.Error(w, "TLS required", nethttp.StatusForbidden)
@@ -146,7 +151,7 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
 			return
 		}
-		credential, err := s.cfg.IssueLogin(r.Context(), identity.Issuer, identity.UserID, identity.OnlineID, time.Now().Add(time.Duration(opts.RefreshSeconds)*time.Second))
+		credential, err := s.cfg.IssueLogin(r.Context(), identity.Issuer, identity.UserID, identity.OnlineID, opts.SessionExpires)
 		if err != nil {
 			nethttp.Error(w, "authentication unavailable", nethttp.StatusServiceUnavailable)
 			return
@@ -195,9 +200,15 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 			return
 		}
 		req.Username = identity.OnlineID
+		req.UserID, err = strconv.ParseUint(identity.UserID, 10, 64)
+		if err != nil {
+			nethttp.Error(w, "invalid RPCN user ID", nethttp.StatusUnauthorized)
+			return
+		}
 	}
-	if len(req.DecodedToken) >= 56 {
-		demonware.SetTokenSessionKey(req.DecodedToken[32:56])
+	if _, err := rand.Read(req.SessionKey[:]); err != nil {
+		nethttp.Error(w, "session unavailable", nethttp.StatusServiceUnavailable)
+		return
 	}
 	clientTicket := buildClientTicket(req)
 	serverTicket := buildServerTicket(req)
@@ -214,6 +225,7 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 }
 
 type demonwareAuthRequest struct {
+	UserID       uint64
 	Username     string
 	Token        string
 	AuthTask     uint64
@@ -241,7 +253,6 @@ func parseDemonwareAuthRequest(body []byte) demonwareAuthRequest {
 		IVSeed:   1,
 		TitleID:  "5378",
 	}
-	req.SessionKey = demonware.FixedSessionKey
 	if len(body) == 0 {
 		return req
 	}
@@ -319,7 +330,7 @@ func buildClientTicket(req demonwareAuthRequest) []byte {
 	binary.BigEndian.PutUint32(ticket[0x09:0x0d], now)
 	binary.BigEndian.PutUint32(ticket[0x0d:0x11], now+30000)
 	binary.BigEndian.PutUint64(ticket[0x11:0x19], 0)
-	binary.BigEndian.PutUint64(ticket[0x19:0x21], 1)
+	binary.BigEndian.PutUint64(ticket[0x19:0x21], req.UserID)
 
 	username := "d1-local"
 	if len(req.DecodedToken) > 64 {

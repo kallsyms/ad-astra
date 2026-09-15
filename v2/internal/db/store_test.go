@@ -33,8 +33,8 @@ func TestOpenSeedsDomainState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 2 {
-		t.Fatalf("seeded item count = %d, want 2", len(items))
+	if len(items) != 20 {
+		t.Fatalf("seeded item count = %d, want 20", len(items))
 	}
 	for _, item := range items {
 		if item.RuntimeKeyHex == "60000019d4484597" && item.Container != "equipped" {
@@ -55,8 +55,8 @@ func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 21 {
-		t.Fatalf("showcase item count = %d, want 21", len(items))
+	if len(items) != 39 {
+		t.Fatalf("showcase item count = %d, want 39", len(items))
 	}
 	fatebringer, err := store.ItemByRuntimeKey(ctx, "60000019d4579372")
 	if err != nil {
@@ -83,8 +83,8 @@ func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(refs) != 19 {
-		t.Fatalf("showcase selected-reference count = %d, want 19", len(refs))
+	if len(refs) != 39 {
+		t.Fatalf("showcase selected-reference count = %d, want 39", len(refs))
 	}
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
@@ -100,8 +100,8 @@ func TestOpenSeedsD1ShowcaseWithoutChangingDefaultSeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 21 {
-		t.Fatalf("reopened showcase item count = %d, want 21", len(items))
+	if len(items) != 39 {
+		t.Fatalf("reopened showcase item count = %d, want 39", len(items))
 	}
 }
 
@@ -307,8 +307,8 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if nextKey != "60000019d457b198" {
-		t.Fatalf("next item runtime key = %s, want 60000019d457b198", nextKey)
+	if nextKey != "60000019d457b32f" {
+		t.Fatalf("next item runtime key = %s, want 60000019d457b32f", nextKey)
 	}
 
 	item, err := store.GrantItem(ctx, GrantItemInput{
@@ -351,14 +351,14 @@ func TestItemGrantEquipMoveTransactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 59 || ref.SelectedCount != 112 || ref.RawBAPKind != 0x8e0e || ref.Source != "test-grant" {
+	if ref.Slot != 95 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x8e0e || ref.Source != "test-grant" {
 		t.Fatalf("selected item reference = %+v", ref)
 	}
 	refs, err := store.ListSelectedItemReferences(ctx, "titan-light8")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(refs) != 1 || refs[0].RuntimeKeyHex != item.RuntimeKeyHex {
+	if len(refs) != 21 {
 		t.Fatalf("selected item references = %+v", refs)
 	}
 

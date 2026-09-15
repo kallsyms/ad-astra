@@ -412,19 +412,17 @@ Rows with known consumers also include an evidence-qualified `name`,
 rows and `q` searches names, annotations, usage descriptions, and evidence.
 `GET /debug/character_unlock_flags` resolves the character's effective values
 from the actual projected selected-character inventory body and distinguishes
-them from explicit overrides. POST persists source-slot keyed raw three-bit
-integer values `0..7` in `progression_json.unlock_flags`. There is deliberately
-no Boolean shorthand or `3`/`7` coercion: the API preserves the exact caller-
-supplied three-bit value for RE work.
-Clearing an override restores the fixture/projection value.
+them from explicit overrides. POST retains the historical three-bit probe
+representation (`0..7`) for RE compatibility. The September 15 schema audit
+established that these probes contain **two value bits plus the following
+presence bit**. Projection writes `raw >> 1` into the native two-bit value;
+it never overwrites another field's presence bit. Clearing an override restores
+the character's persisted native history baseline, not a transport fixture.
 
-Projection applies explicit values after the named fixture, destination mode,
-and other selected-character mutations. Both known body layouts are supported:
-
-| Body length | Source-slot-zero bit |
-| ---: | ---: |
-| 20,416 | `0x1c0d1` |
-| 20,338 | `0x1be61` |
+Selected 80801714 root.11 is this same 2048-entry history/Director array.
+Completion receipts and explicit overrides share it. Structural schema spans
+replace fixed body-length anchors, so preceding optional fields may vary.
+The former 20,416/20,338-byte bit anchors remain historical RE evidence only.
 
 The API setting is character-scoped because this mapping feeds the selected-
 character resource. It becomes visible to the client on the next full

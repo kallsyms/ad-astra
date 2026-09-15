@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -67,20 +68,29 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		}
 		switch in.Action {
 		case "EquipItem", "EquipItems":
-			var required int
-			e = tx.QueryRowContext(ctx, `SELECT equip_required_level FROM api_imported_items WHERE item_id=?`, item.ID).Scan(&required)
+			var talentJSON string
+			var talent investment.TalentState
+			e = tx.QueryRowContext(ctx, `SELECT state_json FROM item_talent_state WHERE item_id=?`, item.ID).Scan(&talentJSON)
 			if e != nil && !errors.Is(e, sql.ErrNoRows) {
 				return e
 			}
-			if level < required {
+			if e == nil {
+				if e = json.Unmarshal([]byte(talentJSON), &talent); e != nil {
+					return e
+				}
+			}
+			if level < talent.RequiredLevel {
 				return errors.New("character level is too low for this item")
 			}
 
 			if !known || !def.Equippable || item.Container == "vault" || item.CharacterID != in.CharacterID {
 				return errors.New("item cannot be equipped by this character")
 			}
-			classType := map[string]int{"titan": 0, "hunter": 1, "warlock": 2}[class]
-			if def.ClassType != 3 && def.ClassType != classType {
+			classType, validClass := investment.ParseClass(class)
+			if !validClass {
+				return errors.New("invalid character class")
+			}
+			if def.ClassType != int(investment.ClassAny) && def.ClassType != int(classType) {
 				return errors.New("wrong item class")
 			}
 			if item.Container != "backpack" && item.Container != "inventory" && item.Container != "equipped" {
@@ -191,7 +201,7 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 			if hash == 0 {
 				d, ok = investment.APIItemByRawKind(kind)
 			}
-			if ok && d.TierType == 6 && bucket != "class_item" && (d.ItemType == 2 || d.ItemType == 3) {
+			if ok && d.TierType == investment.TierExotic && bucket != "class_item" && (d.ItemType == investment.ItemTypeArmor || d.ItemType == investment.ItemTypeWeapon) {
 				groups[d.ItemType]++
 			}
 		}
@@ -205,7 +215,7 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		}
 	}
 	if in.Action == "TransferItem" || in.Action == "PullFromPostmaster" {
-		if e := rebuildImportedReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
+		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}
 	}

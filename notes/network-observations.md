@@ -1,5 +1,16 @@
 # Network Observations
 
+## Current v2 SignOn clock ownership (2026-09-15)
+
+SignOn success field5 is the absolute session expiry, success11 its lifetime
+in seconds, and root12 the server Unix clock. May29 and September12 hardware
+responses show expiry exactly two days after root12 (172800 seconds); they are
+not stable content/configuration identifiers. V2 now uses the live clock and
+configured lifetime (default four hours), with the same expiry passed to the
+DB credential issuer. Root14 remains an opaque configuration value: unlike
+root12, it was identical across those capture dates.
+
+
 For private-server operation, redirect all Destiny STUN names to the local
 STUN listeners using `rpcs3ctl.py network --d1-server-ip IP --d1-stun-ip IP`.
 See `notes/server-auth-and-storage.md`. Historical instructions below about

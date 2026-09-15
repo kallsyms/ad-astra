@@ -9,11 +9,16 @@ import (
 	"math/bits"
 	"net"
 	"strings"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
+const DefaultRefreshSeconds uint64 = 4 * 60 * 60
+
 type Options struct {
+	ServerTime           time.Time
+	SessionExpires       time.Time
 	SiloID               uint64
 	ContentVersion       string
 	SessionBlob          []byte
@@ -100,7 +105,7 @@ func AccountDetailResponse(opts Options) []byte {
 
 func AccountDetailMatrixResponse(opts Options) []byte {
 	if opts.RefreshSeconds == 0 {
-		opts.RefreshSeconds = 4 * 60 * 60
+		opts.RefreshSeconds = DefaultRefreshSeconds
 	}
 
 	detail := wire.NewEncoder()
@@ -148,14 +153,21 @@ func accountDetailRoot(opts Options, detail []byte) []byte {
 }
 
 func SuccessResponse(opts Options) []byte {
+	if opts.ServerTime.IsZero() {
+		opts.ServerTime = time.Now()
+	}
+	if opts.RefreshSeconds == 0 {
+		opts.RefreshSeconds = DefaultRefreshSeconds
+	}
+	if opts.SessionExpires.IsZero() {
+		opts.SessionExpires = opts.ServerTime.Add(time.Duration(opts.RefreshSeconds) * time.Second)
+	}
+
 	if opts.SiloID == 0 {
 		opts.SiloID = 1
 	}
 	if opts.ContentVersion == "" {
 		opts.ContentVersion = "d1-local"
-	}
-	if opts.RefreshSeconds == 0 {
-		opts.RefreshSeconds = 4 * 60 * 60
 	}
 	opts.FeatureFlags = normalizedFeatureFlags(opts)
 	if len(opts.SessionBlob) == 0 {
@@ -183,10 +195,14 @@ func SuccessResponse(opts Options) []byte {
 		root.Varint(5, 10441370370567307264)
 		root.Bytes(6, []byte(opts.ContentVersion))
 		if !opts.SuppressRootFlags {
-			root.Varint(8, 8)
+			flags := uint64(8)
+			if opts.FeatureFlagsSet {
+				flags = uint64(opts.FeatureFlags)
+			}
+			root.Varint(8, flags)
 		}
 		root.Bytes(10, decodeRetailB64(retailRootField10B64))
-		root.Varint(12, 1779866995)
+		root.Varint(12, uint64(opts.ServerTime.Unix()))
 		root.Bytes(13, []byte("ProdRetail:500"))
 		root.Varint(14, 1803707146)
 		return root.BytesValue()
@@ -210,7 +226,7 @@ func successPayload(opts Options) []byte {
 		} else {
 			success.Bytes(4, opts.SessionBlob)
 		}
-		success.Varint(5, 1780039795)
+		success.Varint(5, uint64(opts.SessionExpires.Unix()))
 		if opts.DisableBAP {
 			success.Varint(6, 0)
 			success.Varint(7, 0)
@@ -219,7 +235,7 @@ func successPayload(opts Options) []byte {
 			success.Varint(7, uint64(opts.BAPPort))
 		}
 		success.Bytes(9, decodeRetailB64(retailSuccessField9B64))
-		success.Varint(11, 172800)
+		success.Varint(11, opts.RefreshSeconds)
 		return success.BytesValue()
 	}
 
@@ -227,7 +243,7 @@ func successPayload(opts Options) []byte {
 	success.Bytes(2, fixedBytes("d1-local-token-b", 0x10))
 	success.Bytes(3, fixedBytes("d1-local-token-c", 0x10))
 	success.Bytes(4, opts.SessionBlob)
-	success.Varint(5, 0)
+	success.Varint(5, uint64(opts.SessionExpires.Unix()))
 	if opts.DisableBAP {
 		success.Varint(6, 0)
 		success.Varint(7, 0)

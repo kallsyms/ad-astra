@@ -188,8 +188,8 @@ func TestProjectCharacterInventoryFromDB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if list.ParentCount() != 1 || list.ChildCount() != 2 {
-		t.Fatalf("resource counts = parents %d children %d, want 1/2", list.ParentCount(), list.ChildCount())
+	if list.ParentCount() != 1 || list.ChildCount() != 20 {
+		t.Fatalf("resource counts = parents %d children %d, want 1/20", list.ParentCount(), list.ChildCount())
 	}
 	parent := list.Parents[0]
 	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x62 || parent.Flags != 1 {
@@ -248,9 +248,14 @@ func TestProjectCharacterInventoryAppliesInvestmentUnlockFlagOverrides(t *testin
 		t.Fatal("projected selected-character body missing")
 	}
 	want := append([]byte(nil), baseline.Body...)
-	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+62*3, 3, 7)
-	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+70*3, 3, 5)
-	writeMSBUintBits(want, reefSelectedBodyUnlockFlagAnchor+879*3, 3, 3)
+	spans, err := selectedFieldSpans(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	anchor := spans[11].Start + 2
+	writeMSBUintBits(want, anchor+62*3, 2, 3)
+	writeMSBUintBits(want, anchor+70*3, 2, 2)
+	writeMSBUintBits(want, anchor+879*3, 2, 1)
 	if !bytes.Equal(projected.Body, want) {
 		t.Fatal("unlock-flag projection changed selected-character bytes outside the requested source slots")
 	}
@@ -449,9 +454,7 @@ func TestProjectCharacterInventoryUsesNamedFixtureAndDBRewrites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(baselinePayload, fixture.Payload) {
-		t.Fatal("default seeded fixture projection differs from the capture-backed character inventory")
-	}
+	assertStoredInventory(t, store, "titan-light8", baselinePayload)
 	if _, err := store.GrantItem(ctx, db.GrantItemInput{
 		OwnerAccountID: "local-account",
 		CharacterID:    "titan-light8",
@@ -551,8 +554,8 @@ func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 	if parent.Sequence != 0x3c {
 		t.Fatalf("projected sequence = %#x, want 0x3c", parent.Sequence)
 	}
-	if childCount := len(parent.Children); childCount != 23 {
-		t.Fatalf("fixture-backed child count with selected quest overlay = %d, want 23", childCount)
+	if childCount := len(parent.Children); childCount != 22 {
+		t.Fatalf("fixture-backed child count with selected quest overlay = %d, want 22", childCount)
 	}
 
 	foundRuntime := false
@@ -584,11 +587,7 @@ func TestProjectCharacterInventoryRewritesPersistedQuestProgress(t *testing.T) {
 	if oldSelectedRefs != 0 {
 		t.Fatalf("old 0x975b selected references remained: %d", oldSelectedRefs)
 	}
-	overlay := parent.Children[len(parent.Children)-1]
-	if overlay.Token != selectedCharacterSummaryChildToken || overlay.Key != selectedCharacterResourceKey {
-		t.Fatalf("last child = token %#x key %#x, want selected-reference overlay", overlay.Token, overlay.Key)
-	}
-	assertSelectedReferenceHeader(t, overlay.Body, 101)
+	assertStoredInventory(t, store, "titan-light8", payload)
 }
 
 func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T) {
@@ -624,9 +623,7 @@ func TestProjectCharacterInventoryUsesMoonFixtureForLastDestination(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(payload, fixture.Payload) {
-		t.Fatal("moon destination projection did not use the Moon-unlocked selected inventory fixture")
-	}
+	assertStoredInventory(t, store, "titan-light8", payload)
 }
 
 func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
@@ -686,10 +683,9 @@ func TestProjectCharacterInventoryAppendsDBOnlyItems(t *testing.T) {
 			if got := readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth); got != 0x8825 {
 				t.Fatalf("appended item kind = %#x, want 0x8825", got)
 			}
-			expected := append([]byte(nil), capturedWeaponTemplate...)
-			rewriteRuntimeItemRow(expected, 0x60000019d4000001, 0x8825)
-			if !bytes.Equal(child.Body, expected) {
-				t.Fatal("appended weapon did not preserve the captured weapon row template")
+			state, e := DecodeRuntimeItemState(child.Body)
+			if e != nil || state.Talents.XP != ([3]int32{}) || state.RawKind != 0x8825 {
+				t.Fatal("new weapon borrowed captured state", e)
 			}
 		}
 	}
@@ -714,20 +710,20 @@ func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if childCount := list.ChildCount(); childCount != 42 {
-		t.Fatalf("showcase projected child count = %d, want 42", childCount)
+	if childCount := list.ChildCount(); childCount != 41 {
+		t.Fatalf("showcase projected child count = %d, want 41", childCount)
 	}
 
 	want := map[uint64]struct {
-		kind uint16
-		tail uint16
+		kind     uint16
+		selector int16
 	}{
 		0x60000019d4579372: {kind: 0x88ad},
 		0x60000019d4484597: {kind: 0x881d},
 		0x60000019d600000d: {kind: 0x8825},
-		0x60000019d6000012: {kind: 0x98e5, tail: 0x1d8b},
-		0x60000019d6000015: {kind: 0x98e6, tail: 0x1d8b},
-		0x60000019d6000016: {kind: 0x980e, tail: 0x0000},
+		0x60000019d6000012: {kind: 0x98e5, selector: 922},
+		0x60000019d6000015: {kind: 0x98e6, selector: 923},
+		0x60000019d6000016: {kind: 0x980e, selector: 682},
 	}
 	for _, child := range list.Parents[0].Children {
 		expected, ok := want[child.Key]
@@ -737,9 +733,13 @@ func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
 		if got := uint16(readMSBUintBits(child.Body, itemKindBitOffset, itemKindBitWidth)); got != expected.kind {
 			t.Fatalf("showcase key %#x kind = %#x, want %#x", child.Key, got, expected.kind)
 		}
-		if expected.kind >= 0x9700 {
-			if got := binary.BigEndian.Uint16(child.Body[questRuntimeTailSelectorOffset : questRuntimeTailSelectorOffset+2]); got != expected.tail {
-				t.Fatalf("showcase key %#x tail = %#x, want %#x", child.Key, got, expected.tail)
+		if expected.kind >= 0x9700 && expected.selector != 0 {
+			state, err := DecodeRuntimeItemState(child.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := state.ObjectiveSelectors[0]; got != expected.selector {
+				t.Fatalf("showcase key %#x selector = %d, want %d", child.Key, got, expected.selector)
 			}
 		}
 		delete(want, child.Key)
@@ -975,8 +975,8 @@ func TestProjectCharacterInventoryUsesMarsFixtureAndNodeRequirements(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if values[70] != 7 || values[555] != 3 || values[556] != 3 {
-		t.Fatalf("Mars visibility/node statuses 70/555/556 = %d/%d/%d, want 7/3/3", values[70], values[555], values[556])
+	if values[70] != 3 || values[555] != 3 || values[556] != 3 {
+		t.Fatalf("Mars visibility/node statuses 70/555/556 = %d/%d/%d, want 3/3/3", values[70], values[555], values[556])
 	}
 }
 

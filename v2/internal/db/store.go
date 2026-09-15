@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	_ "modernc.org/sqlite"
 )
 
@@ -186,7 +187,7 @@ type starterLoadoutTemplate struct {
 
 var starterLoadoutTemplates = []starterLoadoutTemplate{
 	{RawBAPKind: 0x82c9, Name: "Starter Subclass", Bucket: "subclass", Container: "equipped"},
-	{RawBAPKind: 0x82c8, Name: "Starter Class Kit", Bucket: "class_ability", Container: "equipped"},
+	{RawBAPKind: 0x82c8, Name: "Starter Class Kit", Bucket: "class_ability", Container: "inventory"},
 	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped"},
 	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped"},
 	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped"},
@@ -246,6 +247,14 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 				return nil, err
 			}
 		}
+	}
+	if err := store.materializeLegacyDemoInventories(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("materialize demo inventory: %w", err)
+	}
+	if err := store.initializeMissingCharacterHistory(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("initialize character history: %w", err)
 	}
 	return store, nil
 }
@@ -378,39 +387,56 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			return err
 		}
 	}
-	items := []GrantItemInput{
-		{
-			OwnerAccountID: "local-account",
-			CharacterID:    characterID,
-			RuntimeKeyHex:  "60000019d4484597",
-			PublicHash:     0x6873ae9c,
-			RawBAPKind:     0x8e17,
-			Name:           "MARSHAL-A",
-			Bucket:         "primary",
-			Container:      "equipped",
-			PowerLevel:     8,
-			StackCount:     1,
-		},
-		{
-			OwnerAccountID: "local-account",
-			CharacterID:    characterID,
-			RuntimeKeyHex:  "60000019d4579372",
-			PublicHash:     0x1cba8a98,
-			RawBAPKind:     0x8e0e,
-			Name:           "KHVOSTOV 7G-02",
-			Bucket:         "primary",
-			Container:      "backpack",
-			PowerLevel:     8,
-			StackCount:     1,
-		},
-	}
-	if intro {
-		items = nil
-	}
-	for _, item := range items {
+
+	seed := investment.DemoInventory(intro)
+	for _, i := range seed.Items {
+		d, ok := investment.APIItemByRawKind(i.Kind)
+		if !ok {
+			return fmt.Errorf("missing demo item")
+		}
+		container := "backpack"
+		if i.Equipped {
+			container = "equipped"
+		}
+		zero := 0
+		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, SelectedCount: 320, Meta0: &i.Count, Meta1: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return err
 		}
+		state, err := json.Marshal(i.Talents)
+		if err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(state), i.Key); err != nil {
+			return err
+		}
+	}
+	var profile map[string]any
+	if err := json.Unmarshal([]byte(progression), &profile); err != nil {
+		return err
+	}
+	profile["inventory_state_version"] = 1
+	profile["initial_progressions"] = seed.Progressions
+	profile["native_history"] = seed.History
+	profile["grimoire_score"] = seed.GrimoireScore
+	profile[investment.UnlockFlagProgressionKey] = map[int]uint8{}
+	encoded, err := json.Marshal(profile)
+	if err != nil {
+		return err
+	}
+	appearance, err := json.Marshal(map[string]any{"source": "titan-light8", "schema_8080181a_hex": seed.Appearance})
+	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=?,appearance_json=? WHERE id=?`, string(encoded), string(appearance), characterID); err != nil {
+		return err
+	}
+	currency := 50
+	if intro {
+		currency = 0
+	}
+	if _, err = tx.ExecContext(ctx, `INSERT INTO account_currencies(account_id,public_hash,value) VALUES(?,?,?)`, "local-account", 3159615086, currency); err != nil {
+		return err
 	}
 	return tx.Commit()
 }
@@ -459,9 +485,8 @@ var showcaseSeedItems = []showcaseSeedItem{
 }
 
 // SeedShowcase adds a deliberately separate, idempotent demonstration loadout
-// on top of tower-solo-gold. It must not be used to change the baseline seed:
-// packet projection tests rely on tower-solo-gold remaining byte-identical to
-// the captured fixture.
+// on top of tower-solo-gold. A persisted marker prevents reopening the DB
+// from regranting, moving or resetting a player's items.
 func (s *Store) SeedShowcase(ctx context.Context) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -470,6 +495,20 @@ func (s *Store) SeedShowcase(ctx context.Context) error {
 	}
 	defer tx.Rollback()
 
+	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=progression_json WHERE id='titan-light8'`); err != nil {
+		return err
+	}
+	var raw string
+	if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id='titan-light8'`).Scan(&raw); err != nil {
+		return err
+	}
+	var profile map[string]any
+	if err = json.Unmarshal([]byte(raw), &profile); err != nil {
+		return err
+	}
+	if profile["showcase_seed_version"] != nil {
+		return tx.Commit()
+	}
 	meta0 := 1
 	meta2 := 0
 	for _, spec := range showcaseSeedItems {
@@ -501,6 +540,14 @@ func (s *Store) SeedShowcase(ctx context.Context) error {
 		if err := grantItemTx(ctx, tx, item, now); err != nil {
 			return fmt.Errorf("seed showcase item %q: %w", spec.name, err)
 		}
+	}
+	profile["showcase_seed_version"] = 1
+	encoded, err := json.Marshal(profile)
+	if err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id='titan-light8'`, string(encoded)); err != nil {
+		return err
 	}
 	return tx.Commit()
 }
@@ -697,7 +744,7 @@ SELECT id, owner_account_id, coalesce(character_id, ''), runtime_key_hex, public
        raw_bap_kind, name, bucket, container, power_level, stack_count, locked, created_at, updated_at,
        (SELECT state_json FROM item_visual_state WHERE item_id=items.id)
 FROM items
-WHERE (character_id = ? OR container IN ('vault', 'postmaster')) AND owner_account_id=(SELECT account_id FROM characters WHERE id=?) AND (?='' OR owner_account_id=?)
+WHERE (character_id = ? OR container = 'vault') AND owner_account_id=(SELECT account_id FROM characters WHERE id=?) AND (?='' OR owner_account_id=?)
 ORDER BY container, bucket, id`, characterID, characterID, s.accountID, s.accountID)
 	if err != nil {
 		return nil, err
@@ -795,6 +842,11 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	if !json.Valid([]byte(input.AppearanceJSON)) {
 		return "", errors.New("appearance_json must be valid JSON")
 	}
+	var appearanceErr error
+	input.AppearanceJSON, appearanceErr = accountHelmetAppearanceTx(ctx, tx, input.AccountID, input.AppearanceJSON)
+	if appearanceErr != nil {
+		return "", appearanceErr
+	}
 
 	runtimeKey, err := nextCharacterRuntimeKeyTx(ctx, tx)
 	if err != nil {
@@ -802,7 +854,15 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 	}
 	runtimeKeyHex := fmt.Sprintf("%016x", runtimeKey)
 	characterID := fmt.Sprintf("character-%s", runtimeKeyHex)
-	progressionJSON := fmt.Sprintf(`{"created_by":"bap-0x01f5","default_subclass":%q,"guardian_intro":true,"starter_inventory_version":1,"first_run_cinematics_played":false}`, defaultSubclass(input.Class))
+	progression, err := json.Marshal(map[string]any{
+		"created_by": "bap-0x01f5", "default_subclass": defaultSubclass(input.Class),
+		"guardian_intro": true, "starter_inventory_version": 1, "first_run_cinematics_played": false,
+		"native_history": investment.NewCharacterHistory(),
+	})
+	if err != nil {
+		return "", err
+	}
+	progressionJSON := string(progression)
 
 	if _, err := tx.ExecContext(ctx, `
 INSERT INTO characters (
@@ -944,7 +1004,8 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
 	var existingOwner string
-	err := tx.QueryRowContext(ctx, "SELECT owner_account_id FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner)
+	var existingKind int
+	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind)
 	if err == nil && existingOwner != item.OwnerAccountID {
 		return errors.New("runtime item belongs to another account")
 	}
@@ -1013,6 +1074,25 @@ VALUES (?, ?, ?, ?, ?, ?)`,
 		if err := upsertSelectedItemReferenceTx(ctx, tx, ref, now); err != nil {
 			return err
 		}
+	}
+
+	// Normalize all game-created items, not just imports. Existing earned talent
+	// state survives re-grants; the source definition supplies initial defaults.
+	state := investment.InitialTalentState(uint16(item.RawBAPKind))
+	state.ItemLevel = item.PowerLevel
+	encoded, err := json.Marshal(state)
+	if err != nil {
+		return err
+	}
+	talentQuery := `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?) ON CONFLICT(item_id) DO NOTHING`
+	if existingOwner != "" && existingKind != item.RawBAPKind {
+		talentQuery = `INSERT INTO item_talent_state(item_id,state_json) VALUES(?,?) ON CONFLICT(item_id) DO UPDATE SET state_json=excluded.state_json`
+	}
+	if _, err = tx.ExecContext(ctx, talentQuery, id, string(encoded)); err != nil {
+		return err
+	}
+	if item.CharacterID != "" {
+		return rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now)
 	}
 	return nil
 }
@@ -1147,10 +1227,29 @@ ON CONFLICT(character_id, bucket) DO UPDATE SET
 
 func (s *Store) MoveItem(ctx context.Context, runtimeKeyHex string, container string) error {
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	_, err := s.db.ExecContext(ctx, `
-UPDATE items SET container = ?, updated_at = ? WHERE runtime_key_hex = ? AND (?='' OR owner_account_id=?)`,
-		container, now, runtimeKeyHex, s.accountID, s.accountID)
-	return err
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var cid string
+	if err = tx.QueryRowContext(ctx, `SELECT coalesce(character_id,'') FROM items WHERE runtime_key_hex=? AND (?='' OR owner_account_id=?)`, runtimeKeyHex, s.accountID, s.accountID).Scan(&cid); err != nil {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE items SET container=?,updated_at=? WHERE runtime_key_hex=?`, container, now, runtimeKeyHex); err != nil {
+		return err
+	}
+	if container != "equipped" {
+		if _, err = tx.ExecContext(ctx, `DELETE FROM character_equipment WHERE item_id=(SELECT id FROM items WHERE runtime_key_hex=?)`, runtimeKeyHex); err != nil {
+			return err
+		}
+	}
+	if cid != "" {
+		if err = rebuildCharacterReferencesTx(ctx, tx, cid, now); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 func (s *Store) DeleteItemByRuntimeKey(ctx context.Context, runtimeKeyHex string) (bool, error) {
@@ -1266,34 +1365,15 @@ func (s *Store) NextResourceSequence(ctx context.Context, sessionID string, pare
 	if seed == 0 {
 		seed = 1
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `
-INSERT INTO resource_sequences (session_id, parent_type, parent_key_hex, next_sequence)
-VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`, sessionID, parentType, parentKeyHex, seed); err != nil {
-		return 0, err
-	}
-	var current uint32
-	if err := tx.QueryRowContext(ctx, `
-SELECT next_sequence FROM resource_sequences
-WHERE session_id = ? AND parent_type = ? AND parent_key_hex = ?`,
-		sessionID, parentType, parentKeyHex).Scan(&current); err != nil {
-		return 0, err
-	}
-	if current < seed {
-		current = seed
-	}
-	if _, err := tx.ExecContext(ctx, `
-UPDATE resource_sequences
-SET next_sequence = ?
-WHERE session_id = ? AND parent_type = ? AND parent_key_hex = ?`,
-		current+1, sessionID, parentType, parentKeyHex); err != nil {
-		return 0, err
-	}
-	return current, tx.Commit()
+	// A single upsert serializes allocation on PostgreSQL as well as SQLite.
+	// A read followed by an unlocked UPDATE could allocate the same revision
+	// twice when independent publishers use this parent concurrently.
+	var sequence uint32
+	err := s.db.QueryRowContext(ctx, `INSERT INTO resource_sequences(session_id,parent_type,parent_key_hex,next_sequence)
+ VALUES(?,?,?,?) ON CONFLICT(session_id,parent_type,parent_key_hex) DO UPDATE SET
+ next_sequence=CASE WHEN resource_sequences.next_sequence < excluded.next_sequence THEN excluded.next_sequence ELSE resource_sequences.next_sequence+1 END
+ RETURNING next_sequence-1`, sessionID, parentType, parentKeyHex, uint64(seed)+1).Scan(&sequence)
+	return sequence, err
 }
 
 func (s *Store) InsertDebugEvent(ctx context.Context, eventType, sessionID, payload string) (int64, error) {

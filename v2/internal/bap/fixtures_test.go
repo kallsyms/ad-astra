@@ -3518,14 +3518,14 @@ func TestLoadGeneratedResponseFixture(t *testing.T) {
 		t.Fatalf("second summary payload = %s", got)
 	}
 
-	first02BE, ok, err := LoadGeneratedResponseFixtureForOrdinal(0x02be, 1)
+	first02BE, ok, err := LoadGeneratedResponseFixtureForOrdinal(GeneratedTokenActivityParticipation, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !ok {
 		t.Fatal("generated 0x02be ordinal 1 fixture not loaded")
 	}
-	second02BE, ok, err := LoadGeneratedResponseFixtureForOrdinal(0x02be, 2)
+	second02BE, ok, err := LoadGeneratedResponseFixtureForOrdinal(GeneratedTokenActivityParticipation, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3540,7 +3540,7 @@ func TestLoadGeneratedResponseFixture(t *testing.T) {
 		t.Fatal("generated 0x0068 fixture not loaded")
 	}
 	if first02BE.FrameOrder != 191 || second02BE.FrameOrder != 208 ||
-		first02BE.Token != 0x02be || second02BE.Token != 0x02be ||
+		first02BE.Token != GeneratedTokenActivityParticipation || second02BE.Token != GeneratedTokenActivityParticipation ||
 		len(first02BE.Payload) != 9 || len(second02BE.Payload) != 9 {
 		t.Fatalf("0x02be fixtures = %+v %+v", first02BE, second02BE)
 	}

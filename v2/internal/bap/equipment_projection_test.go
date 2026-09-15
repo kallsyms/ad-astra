@@ -37,13 +37,24 @@ func TestNativeEquipmentTableAndWeaponOverride(t *testing.T) {
 	if err := projectEquippedWeapons(&p, []db.Item{item}); err != nil {
 		t.Fatal(err)
 	}
-	keys, has, err := selectedEquipmentPrefix(p.Children[len(p.Children)-1].Body)
+	var keys [20]uint64
+	var has bool
+	for _, ch := range p.Children {
+		if ch.Token == selectedCharacterSummaryChildToken {
+			var present bool
+			var v [20]uint64
+			v, present, err = selectedEquipmentPrefix(ch.Body)
+			if present {
+				keys, has = v, true
+			}
+		}
+	}
 	if err != nil || !has || keys[8] != 0x60000019d600010e {
 		t.Fatal(keys, err)
 	}
-	keys[8] = baseline[8]
-	if keys != baseline {
-		t.Fatal("changed unrelated equipped slots")
+	keys[8] = 0
+	if keys != ([20]uint64{}) {
+		t.Fatal("retained captured equipment outside DB")
 	}
 	if err := projectEquippedWeapons(&p, []db.Item{item, item}); err == nil {
 		t.Fatal("accepted conflicting equipped weapons")
@@ -173,46 +184,65 @@ func TestGameplayEquipmentUsesDistinctCharacterSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Hardware intro frame1201 starts with the same sparse root3.6 slot6
-	// key/kind prefix; its remaining fields include gun stats and perk data.
-	f, ok, err := LoadNamedResourceFixture("guardian-grant-p0")
-	if err != nil || !ok {
-		t.Fatal(err)
+	keys, kinds := decodeGameplayEquipmentForTest(t, body)
+	for slot := range keys {
+		if slot == 6 {
+			if keys[slot] != 0x60000019d4579372 || kinds[slot] != 0x8e0e {
+				t.Fatal("primary mismatch")
+			}
+		} else if keys[slot] != 0 || kinds[slot] != 0x7fff {
+			t.Fatal("captured equipment survived", slot)
+		}
 	}
-	var native []byte
-	for _, p := range f.List.Parents {
-		for _, c := range p.Children {
-			if c.Token == BAP7BTokenCharacterState {
-				native = c.Body
+}
+func decodeGameplayEquipmentForTest(t *testing.T, body []byte) ([20]uint64, [20]uint16) {
+	t.Helper()
+	r := newBubbleReader(body)
+	var keys [20]uint64
+	var kinds [20]uint16
+	if r.u(11) != 0x81 {
+		t.Fatal("wrong gameplay equipment prefix")
+	}
+	for slot := range keys {
+		if !r.bit() {
+			t.Fatal("missing equipment key", slot)
+		}
+		keys[slot] = r.u(64)
+		if !r.bit() {
+			t.Fatal("missing equipment kind", slot)
+		}
+		kinds[slot] = uint16(r.u(16))
+		for range 2 {
+			if !r.bit() {
+				t.Fatal("missing visual selector")
+			}
+			v := r.u(16)
+			if kinds[slot] == 0x7fff && v != 0x7fff {
+				t.Fatal("empty equipment retained visual")
+			}
+		}
+		if !r.bit() {
+			t.Fatal("metadata absent")
+		}
+		if !r.bit() || r.u(32) != EmptyDefinitionHash || !r.bit() || r.u(32) != 0x80000000 {
+			t.Fatal("equipment metadata not reset")
+		}
+		if r.bit() {
+			for range 6 {
+				if r.bit() {
+					r.u(8)
+				}
+				if r.bit() {
+					r.u(16)
+				}
 			}
 		}
 	}
-	if native == nil || !bitRangeEqual(native, 0, body, 0x81) {
-		t.Fatalf("gameplay key/kind prefix does not match native intro: %x", body)
+	if r.u(10) != 0 {
+		t.Fatal("wrong equipment tail")
 	}
-	r := newBubbleReader(body)
-	if r.u(11) != 0x81 {
-		t.Fatal("wrong gameplay root/array presence bits")
+	if err := storyPadding(r, len(body)); err != nil {
+		t.Fatal(err)
 	}
-	for slot := range 20 {
-		present := slot == 6
-		if r.bit() != present {
-			t.Fatal("key presence", slot)
-		}
-		if present && r.u(64) != 0x60000019d4579372 {
-			t.Fatal("key")
-		}
-		if r.bit() != present {
-			t.Fatal("kind presence", slot)
-		}
-		if present && r.u(16) != 0x8e0e {
-			t.Fatal("kind")
-		}
-		if r.u(4) != 0 {
-			t.Fatal("overwrote unrelated gameplay equipment metadata")
-		}
-	}
-	if r.u(10) != 0 || r.err != nil {
-		t.Fatal("invalid gameplay row tail", r.err)
-	}
+	return keys, kinds
 }

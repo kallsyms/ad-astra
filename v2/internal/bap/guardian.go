@@ -2,6 +2,9 @@ package bap
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -61,13 +64,13 @@ func (s *Session) guardianIntro(ctx context.Context) bool {
 	return err == nil && characterProgressionMap(ctx, s.server.Store, c.ID)["guardian_intro"] == true
 }
 
-func (s *Session) handleGuardianGenerated(ctx context.Context, token uint16, ordinal int, responseContext uint32) (bool, error) {
+func (s *Session) handleGuardianGenerated(ctx context.Context, token uint16, responseContext uint32) (bool, error) {
 	if !s.guardianIntro(ctx) {
 		return false, nil
 	}
 	var names []string
 	switch token {
-	case 0x00cd:
+	case GeneratedTokenSummary:
 		frame := 446
 		fixture, ok, err := loadGeneratedResponseFixtureDef(generatedResponseDef{name: "guardian", source: guardianSource, frameOrder: frame, token: token})
 		if err != nil {
@@ -87,7 +90,7 @@ func (s *Session) handleGuardianGenerated(ctx context.Context, token uint16, ord
 			return true, err
 		}
 		for _, item := range items {
-			if item.RuntimeKeyHex == "60000019d4579372" && item.Container == "equipped" {
+			if item.Bucket == "primary" && item.Container == "equipped" {
 				names = []string{"guardian-grant-p0", "guardian-equip-p4"}
 				break
 			}
@@ -96,20 +99,6 @@ func (s *Session) handleGuardianGenerated(ctx context.Context, token uint16, ord
 		names = []string{"guardian-0069"}
 	case 0x0068:
 		names = []string{"guardian-0068"}
-	case 0x02be:
-		switch ordinal {
-		case 1:
-			names = []string{"guardian-sync-1"}
-		case 2:
-			names = []string{"guardian-sync-2"}
-			s.markAckGateResourcesPending()
-		case 3:
-			names = []string{"guardian-post-1", "guardian-post-2"}
-		case 4:
-			names = []string{"guardian-sync-4"}
-		case 5:
-			names = []string{"guardian-sync-5a", "guardian-sync-5b"}
-		}
 	default:
 		return false, nil
 	}
@@ -123,7 +112,7 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 	if err := s.advanceGuardianScene(ctx, req, time.Now()); err != nil {
 		return err
 	}
-	if req.Kind == SelectedAccountKind(6) {
+	if req.Kind == SAKind06 {
 		if err := s.guardianSensedTrafficStatus(ctx, req, time.Now()); err != nil {
 			return err
 		}
@@ -131,7 +120,7 @@ func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plain
 	schema := plain.Payload[21:]
 	name := ""
 	switch req.Kind {
-	case SelectedAccountKind(6):
+	case SAKind06:
 		if guardianGhostStateAcknowledged(schema) {
 			s.mu.Lock()
 			ready := s.restorationSent["guardian-effect/ghost-response"]
@@ -453,9 +442,15 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	if fmt.Sprintf("%016x", characterKey) != character.RuntimeKeyHex {
 		return nil
 	}
+	keyHash := sha256.Sum256([]byte("guardian-first-weapon/" + account.ID + "/" + character.ID))
+	key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(keyHash[:8])&0x0fffffffffffffff|0x6000000000000000)
+	// Upgrade a previous local demo grant without duplicating its item.
+	if old, e := s.server.Store.ItemByRuntimeKey(ctx, "60000019d4579372"); e == nil && old.CharacterID == character.ID && old.OwnerAccountID == account.ID {
+		key = old.RuntimeKeyHex
+	}
 	meta0, meta1 := 1, 14
 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
-		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019d4579372",
+		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
 		SelectedRef: &db.SelectedItemReferenceInput{Slot: 93, SelectedCount: 15, Meta0: &meta0, Meta1: &meta1, Source: guardianSource + ":1201"},
 	})
@@ -465,11 +460,18 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	// Investment lives on the main connection even though the cue arrived from
 	// the activity. Publish grant, selected-item reference, and equip in order.
 	for _, main := range s.server.Registry.sessionsForRole("main") {
-		messages, err := main.liveSequenceResourceFixtureMessages(ctx, "guardian-grant-p0", "guardian-grant-p4", "guardian-equip-p4")
-		if err != nil {
-			return err
+		if main.registryAccountID() != s.registryAccountID() || main.closed.Load() {
+			continue
 		}
-		if err := main.enqueueBatchAndWait(ctx, messages); err != nil {
+		selected, e := main.selectedCharacterID(ctx)
+		if e != nil {
+			return e
+		}
+		if selected != character.ID {
+			continue
+		}
+		data, _ := json.Marshal(map[string]string{"character_id": character.ID})
+		if err := main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: data}); err != nil {
 			return err
 		}
 	}
@@ -514,8 +516,10 @@ func guardianPlayerAdmission(data []byte) (string, bool) {
 	if len(data) != 43 {
 		return "", false
 	}
-	// Loading can report either 0 or 1 for the player readiness enum and
-	// health fraction. Neither changes the ready/started cue.
+	// This auxiliary enum is not the ready/started cue. The capture has 2,
+	// pre-build loading has 1, and the initialized Warlock reports 4. Accept
+	// those observed variants independently of the admission bit. Its full
+	// semantic mapping remains unconfirmed.
 	state := readMSBUintBits(data, 134, 3)
 	health := readMSBUintBits(data, 142, 32)
 	// 80800540.6 is a separate two-bit player metadata enum. The male
@@ -524,7 +528,7 @@ func guardianPlayerAdmission(data []byte) (string, bool) {
 	if metadata != 1 && metadata != 2 {
 		return "", false
 	}
-	if (state != 1 && state != 2) || (health != 0 && health != 0x3f800000) {
+	if (state != 1 && state != 2 && state != 4) || (health != 0 && health != 0x3f800000) {
 		return "", false
 	}
 	template, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b120fe000000000000000000000000060000080000000000000010")

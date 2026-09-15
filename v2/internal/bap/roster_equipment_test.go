@@ -37,11 +37,18 @@ func readRosterEquipment(t *testing.T, r *bubbleReader) [20]previewEquipment {
 		}
 		out[i].arrangement = int(r.u(16)) - 32768
 		statePresent, hashPresent := r.bit(), r.bit()
-		if !statePresent || !hashPresent || r.u(32) != 0x811c9dc5 || !r.bit() || r.u(32) != 0x80000000 {
+		if !statePresent || !hashPresent || r.u(32) != EmptyDefinitionHash || !r.bit() || r.u(32) != 0x80000000 {
 			t.Fatal("missing/invalid initial equipment state")
 		}
 		if r.bit() {
-			t.Fatal("unexpected dye override")
+			for range 6 {
+				if r.bit() {
+					r.u(8)
+				}
+				if r.bit() {
+					r.u(16)
+				}
+			}
 		}
 	}
 	if r.err != nil {

@@ -2,8 +2,6 @@ package bap
 
 import "encoding/binary"
 
-const mothyardsServiceLocator = "Tue_06162026_160946_577228@x64@tiger.service@N15C03VM0332"
-
 var mothyardsPrerequisites = map[string]string{
 	"mothyards-primary-peer":     "mothyards-primary-prepare",
 	"mothyards-primary-ready":    "mothyards-primary-peer",

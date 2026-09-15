@@ -5,17 +5,23 @@ import (
 	"encoding/binary"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 const (
-	GeneratedTokenUseRewardPackage uint16 = 0x0192
-	GeneratedTokenEquipItem        uint16 = 0x0193
-	GeneratedTokenVaultTransfer    uint16 = 0x0195
-	GeneratedTokenCreateCharacter  uint16 = 0x01f5
-	GeneratedTokenSelectCharacter  uint16 = 0x01f8
-	GeneratedTokenChangeCharacter  uint16 = 0x01f9
-	GeneratedTokenRahoolDecryption uint16 = 0x0385
-	GeneratedTokenQuestProgression uint16 = 0x0388
+	GeneratedTokenActivityParticipation uint16 = 0x02be
+	GeneratedTokenSettingsWrite         uint16 = 0x02bd
+	GeneratedTokenSummary               uint16 = 0x00cd
+	GeneratedTokenCharacterRoster       uint16 = 0x00ce
+	GeneratedTokenProfileGate           uint16 = 0x01f7
+	GeneratedTokenUseRewardPackage      uint16 = 0x0192
+	GeneratedTokenEquipItem             uint16 = 0x0193
+	GeneratedTokenVaultTransfer         uint16 = 0x0195
+	GeneratedTokenCreateCharacter       uint16 = 0x01f5
+	GeneratedTokenSelectCharacter       uint16 = 0x01f8
+	GeneratedTokenChangeCharacter       uint16 = 0x01f9
+	GeneratedTokenRahoolDecryption      uint16 = 0x0385
+	GeneratedTokenQuestProgression      uint16 = 0x0388
 )
 
 var rahoolDecryptionEngramTo8149RequestPayload = []byte{0x03, 0x85, 0x91, 0x80, 0x71, 0x80, 0x00, 0x00, 0x00, 0x35, 0x18, 0xf3, 0x3e, 0x80}
@@ -146,7 +152,7 @@ func ParseCreateCharacterRequest(payload []byte) (CreateCharacterRequest, bool) 
 		values[i] = r.u(8) - 128
 	}
 	raceCode, genderCode, classCode := values[0], values[1], values[2]
-	if r.err != nil || raceCode > 2 || genderCode > 1 || classCode > 2 {
+	if r.err != nil || raceCode > uint64(investment.RaceExo) || genderCode > uint64(investment.GenderFeminine) || classCode > uint64(investment.ClassWarlock) {
 		return CreateCharacterRequest{}, false
 	}
 	return CreateCharacterRequest{
@@ -157,29 +163,9 @@ func ParseCreateCharacterRequest(payload []byte) (CreateCharacterRequest, bool) 
 	}, true
 }
 
-func classFromCreateCode(code uint64) string {
-	return []string{"titan", "hunter", "warlock"}[code]
-}
-
-func raceFromCreateCode(code uint64) string {
-	switch code {
-	case 0:
-		return "human"
-	case 1:
-		return "awoken"
-	case 2:
-		return "exo"
-	default:
-		return "human"
-	}
-}
-
-func genderFromCreateCode(code uint64) string {
-	if code == 1 {
-		return "feminine"
-	}
-	return "masculine"
-}
+func classFromCreateCode(code uint64) string  { return investment.Class(code).String() }
+func raceFromCreateCode(code uint64) string   { return investment.Race(code).String() }
+func genderFromCreateCode(code uint64) string { return investment.Gender(code).String() }
 
 func ParseVaultTransferRequest(payload []byte) (VaultTransferRequest, bool) {
 	token, ok := GeneratedRequestToken(payload)

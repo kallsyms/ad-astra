@@ -338,7 +338,7 @@ func (b *towerBubbleState) membership(d bubbleDelta, full bool) []byte {
 		w.WriteUint(1, 3)
 		w.WriteUint(0, 8)
 		w.WriteUint(0, 10)
-		w.WriteUint(0x811c9dc5, 32)
+		w.WriteUint(EmptyDefinitionHash, 32)
 		w.WriteBit(false)
 	}
 	w.WriteUint(0, 3)

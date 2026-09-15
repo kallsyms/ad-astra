@@ -1,9 +1,9 @@
 package bap
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
+	"database/sql"
+	"errors"
 	"fmt"
 	"sort"
 
@@ -15,7 +15,7 @@ import (
 // Account root.6 is the 326-entry shared inventory. Its layout comes from
 // 80a5f239; retail June 9 deposit places a weapon at 200, while June 8 login
 // places Glimmer at 308 with key zero and the balance in metadata field zero.
-func buildImportedAccountReferences(items []db.Item, currencies []identity.Currency) ([]byte, error) {
+func buildStoredAccountReferences(items []db.Item, currencies []identity.Currency) ([]byte, error) {
 	entries := map[int]SelectedReferenceEntry{}
 	used := map[uint32]int{}
 	sort.Slice(items, func(i, j int) bool { return items[i].RuntimeKeyHex < items[j].RuntimeKeyHex })
@@ -77,12 +77,23 @@ func buildImportedAccountReferences(items []db.Item, currencies []identity.Curre
 	return w.Bytes(), nil
 }
 
-func projectImportedAccountState(ctx context.Context, store *db.Store, payload []byte) ([]byte, error) {
-	enabled, err := store.HasAccountImport(ctx)
-	if err != nil || !enabled {
-		return payload, err
-	}
+func projectStoredAccountInventory(ctx context.Context, store *db.Store, payload []byte) ([]byte, error) {
 	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, err
+	}
+	account, _, err := store.SelectedAccount(ctx)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	if account.ID == "" {
+		return payload, nil
+	}
+	store, err = store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, err
+	}
+	preferences, err := store.AccountPreferences(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -94,13 +105,30 @@ func projectImportedAccountState(ctx context.Context, store *db.Store, payload [
 	if err != nil {
 		return nil, err
 	}
+	talents, err := store.ItemTalentsForAccount(ctx)
+	if err != nil {
+		return nil, err
+	}
+	owned := map[uint64]db.Item{}
+	for _, item := range items {
+		key, e := parseHexUint64(item.RuntimeKeyHex)
+		if e != nil {
+			return nil, e
+		}
+		owned[key] = item
+	}
+	states := map[string]investment.TalentState{}
+	for _, v := range talents {
+		states[v.RuntimeKeyHex] = v.State
+	}
 	for pi := range list.Parents {
 		p := &list.Parents[pi]
-		if p.Type != 4 {
+		if p.Type != ResourceParentInvestment || (p.Key != defaultAccountParentKey && fmt.Sprintf("%016x", p.Key) != account.ParentKeyHex) {
 			continue
 		}
-		touched := false
+		touched, selected := false, false
 		for _, ch := range p.Children {
+			selected = selected || ch.Token == selectedCharacterSummaryChildToken
 			if ch.Token == accountSummaryChildToken && len(ch.Body) > 0 {
 				touched = true
 			}
@@ -108,18 +136,34 @@ func projectImportedAccountState(ctx context.Context, store *db.Store, payload [
 		if !touched {
 			continue
 		}
-		body, err := buildImportedAccountReferences(items, currencies)
+		body, err := buildStoredAccountReferences(items, currencies)
 		if err != nil {
 			return nil, err
 		}
 		kept := p.Children[:0]
 		installed := map[uint64]bool{}
 		for _, ch := range p.Children {
-			if ch.Token == accountSummaryChildToken && bytes.Equal(ch.Body, body) {
-				continue
+			if ch.Token == accountSummaryChildToken && len(ch.Body) > 0 {
+				ch.Body, err = projectAccountPreferences(ch.Body, preferences)
+				if err != nil {
+					return nil, err
+				}
+				ch.Body, err = replaceSchemaField(ch.Body, 6, body, SchemaAccountInvestment)
+				if err != nil {
+					return nil, fmt.Errorf("account inventory schema: %w", err)
+				}
 			}
-			if ch.Token == runtimeItemChildToken && len(ch.Body) > 0 {
-				installed[ch.Key] = true
+			if ch.Token == runtimeItemChildToken {
+				item, ok := owned[ch.Key]
+				if !ok || (item.Container != "vault" && !selected) {
+					continue
+				}
+				if item.Container == "vault" {
+					ch.Body = storedVaultItemBody(item, states)
+				}
+				if len(ch.Body) > 0 {
+					installed[ch.Key] = true
+				}
 			}
 			kept = append(kept, ch)
 		}
@@ -135,30 +179,33 @@ func projectImportedAccountState(ctx context.Context, store *db.Store, payload [
 			if installed[key] {
 				continue
 			}
-			row := projectRuntimeItemRow(key, uint16(item.RawBAPKind))
-			rewriteRuntimeItemRowForDBItem(row, key, item)
+			row := storedVaultItemBody(item, states)
 			p.Children = append(p.Children, ResourceChild{Token: runtimeItemChildToken, Key: key, Body: row})
 		}
-		p.Children = append(p.Children, ResourceChild{Token: accountSummaryChildToken, Key: p.Key, Body: body})
 	}
 	return list.MarshalPayload()
 }
 
-// Replace the imported character's entire membership when a captured update
+// Shared item instances are projected even before a character is selected.
+func storedVaultItemBody(item db.Item, states map[string]investment.TalentState) []byte {
+	key, _ := parseHexUint64(item.RuntimeKeyHex) // validated by the caller
+	state := RuntimeItemState{Key: key, RawKind: uint16(item.RawBAPKind), MetadataState: 1, Talents: investment.InitialTalentState(uint16(item.RawBAPKind))}
+	state.Talents.ItemLevel = item.PowerLevel
+	if saved, ok := states[item.RuntimeKeyHex]; ok {
+		state.Talents = saved
+	}
+	for n := range state.ObjectiveSelectors {
+		state.ObjectiveSelectors[n] = -1
+	}
+	return BuildRuntimeItemState(state)
+}
+
+// Replace the stored character's entire membership when a captured update
 // touches it; sparse overlays alone leave captured items in unoccupied slots.
-func projectImportedCharacterReferences(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
-	c, err := store.Character(ctx, cid)
+func projectStoredCharacterReferences(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
+	_, err := store.Character(ctx, cid)
 	if err != nil {
 		return nil, err
-	}
-	var profile struct {
-		CreatedBy string `json:"created_by"`
-	}
-	if err = json.Unmarshal([]byte(c.ProgressionJSON), &profile); err != nil {
-		return nil, err
-	}
-	if profile.CreatedBy != "bungie-import" {
-		return payload, nil
 	}
 	refs, err := store.ListSelectedItemReferences(ctx, cid)
 	if err != nil {
@@ -171,7 +218,7 @@ func projectImportedCharacterReferences(ctx context.Context, store *db.Store, ci
 	}
 	for _, ref := range refs {
 		if ref.Slot < 0 || ref.Slot >= len(entries) {
-			return nil, fmt.Errorf("invalid imported slot")
+			return nil, fmt.Errorf("invalid stored slot")
 		}
 		key, err := parseHexUint64(ref.RuntimeKeyHex)
 		if err != nil {
@@ -198,20 +245,51 @@ func projectImportedCharacterReferences(ctx context.Context, store *db.Store, ci
 	}
 	for pi := range list.Parents {
 		p := &list.Parents[pi]
-		if p.Type != 4 || p.Key != defaultAccountParentKey {
+		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
 			continue
 		}
-		touched := false
-		for _, ch := range p.Children {
-			if ch.Token == selectedCharacterSummaryChildToken && len(ch.Body) > 0 {
-				r := newBubbleReader(ch.Body)
-				skipSelectedAppearancePrefix(r)
-				touched = touched || (r.bit() && r.err == nil)
+		for ci := range p.Children {
+			ch := &p.Children[ci]
+			if ch.Token != selectedCharacterSummaryChildToken || ch.Key != selectedCharacterResourceKey || len(ch.Body) == 0 {
+				continue
 			}
-		}
-		if touched {
-			p.Children = appendUniqueSelected(p.Children, body)
+			ch.Body, err = replaceSelectedField(ch.Body, 3, body)
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	return list.MarshalPayload()
+}
+
+// Optional account timestamps, counters, notifications and ancillary state have
+// no stored implementation yet. Keep identity/membership/selection and the
+// shared inventory, but never initialize them from another player's snapshot.
+// Only fields present in an outgoing delta are replaced. A fresh account has
+// no preferences and the client performs its normal first-login setup.
+func projectAccountPreferences(body, settings []byte) ([]byte, error) {
+	spans, err := schemaFieldSpans(body, SchemaAccountInvestment)
+	if err != nil {
+		return nil, err
+	}
+	desired, err := accountPreferencesDelta(settings)
+	if err != nil {
+		return nil, err
+	}
+	desiredSpans, err := schemaFieldSpans(desired, SchemaAccountInvestment)
+	if err != nil {
+		return nil, err
+	}
+	var w SchemaBitWriter
+	for field, span := range spans {
+		switch {
+		case field == 5 && span.Present:
+			copySchemaBits(&w, desired, desiredSpans[field].Start, desiredSpans[field].End)
+		case field == 4 || field >= 7:
+			w.WriteBit(false)
+		default:
+			copySchemaBits(&w, body, span.Start, span.End)
+		}
+	}
+	return w.Bytes(), nil
 }

@@ -6,8 +6,6 @@ import "strings"
 // admission phases as Restoration, with its own activity and sensor state.
 var darkWithinDirectorSelectionRaw = []byte{0x08, 0xc2, 0x95, 0xf3, 0xcf, 0x0b, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
 
-const darkWithinServiceLocator = "Tue_06162026_110401_687820@x64@tiger.service@N15C03VM0332"
-
 func (s *Session) darkWithinActive() bool {
 	if a := s.missionInstance(); a != nil {
 		return a.kind == "dark-within"

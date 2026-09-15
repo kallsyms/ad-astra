@@ -94,7 +94,7 @@ func (s *Session) strikePhase(req SelectedAccountRequest, name string) string {
 			if len(req.Body) == 13 && d.Requested.Ordinal == 96 && d.Requested.Index == 96 && d.Requested.Hash == 0xf2131e8b {
 				phase = "rocketyard-ready"
 			}
-			if len(req.Body) == 12 && d.Requested.Ordinal == -1 && d.Requested.Index == -1 && d.Requested.Hash == 0x811c9dc5 {
+			if len(req.Body) == 12 && d.Requested.Ordinal == -1 && d.Requested.Index == -1 && d.Requested.Hash == EmptyDefinitionHash {
 				phase = "rocketyard-clear"
 			}
 			if phase != "" {

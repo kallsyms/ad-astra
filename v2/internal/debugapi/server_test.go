@@ -392,6 +392,10 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
+	expectedKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
@@ -417,7 +421,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	if got["status"] != "persisted" {
 		t.Fatalf("status = %#v body = %s", got["status"], rec.Body.String())
 	}
-	item, err := store.ItemByRuntimeKey(ctx, "60000019d457b198")
+	item, err := store.ItemByRuntimeKey(ctx, expectedKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -428,11 +432,11 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 59 || ref.SelectedCount != 112 || ref.RawBAPKind != 0x954b || ref.Source != "sterling_0x0192_954b" {
+	if ref.Slot != 0 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x954b || ref.Source != "sterling_0x0192_954b" {
 		t.Fatalf("selected reference = %+v", ref)
 	}
 	responseRef, ok := got["selected_reference"].(map[string]any)
-	if !ok || responseRef["runtime_key_hex"] != item.RuntimeKeyHex || responseRef["slot"] != float64(59) {
+	if !ok || responseRef["runtime_key_hex"] != item.RuntimeKeyHex || responseRef["slot"] != float64(0) {
 		t.Fatalf("response selected_reference = %#v", got["selected_reference"])
 	}
 	if got["sequence"] != "live_next_resource_sequence" {
@@ -455,7 +459,7 @@ func TestDebugAPIItemReceivedPersistsAndDispatchesItemBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	if payload["parent_key_hex"] != "4000000007bad13f" ||
-		payload["runtime_key_hex"] != "60000019d457b198" ||
+		payload["runtime_key_hex"] != expectedKey ||
 		payload["raw_bap_kind"] != float64(0x954b) ||
 		payload["marker"] != "sterling_0x0192_954b" ||
 		payload["sequence"] != float64(0) ||
@@ -479,6 +483,10 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer store.Close()
+	expectedKey, err := store.NextItemRuntimeKey(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	dispatcher := &fakeDispatcher{}
 	server := &Server{Store: store, Dispatcher: dispatcher}
 
@@ -500,7 +508,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	if got["status"] != "persisted_dispatched" || got["action"] != "add" {
 		t.Fatalf("quest add response = %#v", got)
 	}
-	item, err := store.ItemByRuntimeKey(ctx, "60000019d457b198")
+	item, err := store.ItemByRuntimeKey(ctx, expectedKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -511,7 +519,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 278 || ref.SelectedCount != 101 || ref.RawBAPKind != 0x98ba || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+	if ref.Slot != 278 || ref.SelectedCount != 320 || ref.RawBAPKind != 0x98ba || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
 		t.Fatalf("selected quest ref = %+v", ref)
 	}
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {
@@ -521,7 +529,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	if err := json.Unmarshal(dispatcher.events[0].Payload, &payload); err != nil {
 		t.Fatal(err)
 	}
-	if payload["runtime_key_hex"] != "60000019d457b198" ||
+	if payload["runtime_key_hex"] != expectedKey ||
 		payload["raw_bap_kind"] != float64(0x98ba) ||
 		payload["tail_selector"] != float64(0x1b6b) ||
 		payload["selected_slot"] != float64(278) ||
@@ -591,7 +599,7 @@ func TestDebugAPIQuestsNextStepReplacesWireIDPlusOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref.Slot != 278 || ref.SelectedCount != 101 || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
+	if ref.Slot != 278 || ref.SelectedCount != 320 || ref.Meta1 == nil || *ref.Meta1 != 100 || ref.Meta2 == nil || *ref.Meta2 != 0 {
 		t.Fatalf("next-step selected ref = %+v", ref)
 	}
 	if len(dispatcher.events) != 1 || dispatcher.events[0].Type != "quest_update_bundle" {

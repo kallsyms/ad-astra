@@ -28,16 +28,26 @@ def grid(data, public):
             s = at + u(at + 16) + 32 + step * 64
             for prop in range(u(s)):
                 p = s + u(s + 4) + 20 + prop * 44
-                abilities = []
+                abilities, patterns = [], []
+                passive_count = u(p + 16)
+                passive = []
+                if passive_count:
+                    start = p + 20 + u(p + 20)
+                    assert (u(start - 4), u(start), u(start + 4), u(start + 8), u(start + 12)) == (0x80800184, passive_count, 0x80804628, 0, 0)
+                    passive = [struct.unpack_from(">h", data, start + 16 + i * 2)[0] for i in range(passive_count)]
+                    assert all(x >= 0 for x in passive)
                 for idx in range(u(p)):
                     a = p + u(p + 4) + 20 + idx * 16
+                    patterns.append(signed(a + 11))
                     slot = signed(a + 12)
                     if slot != -1:
                         assert 0 <= slot < 5
                         abilities.append([slot, idx])
-                steps.append({"step": step, "property": prop, "propertyCount": u(s), "abilities": abilities})
+                steps.append({"step": step, "property": prop, "propertyCount": u(s), "abilities": abilities, "abilityPatterns": patterns, "passivePerks": passive})
         assert len(steps) == len(api["steps"])
         assert [s["stepIndex"] for s in api["steps"]] == list(range(len(steps)))
+        for native, exported in zip(steps, api["steps"]):
+            native["initiallyUnlocked"] = bool(api.get("autoUnlocks", False) and exported.get("activationRequirement", {}).get("gridLevel", 0) == 0 and not api.get("prerequisiteNodeIndexes"))
         nodes.append({"hash": api["nodeHash"], "variable": variable, "stepCount": u(at + 12), "steps": steps})
     return {"progression": struct.unpack_from(">h", data, 24)[0], "progressionHash": public["progressionHash"], "limits": limits, "nodes": nodes}
 

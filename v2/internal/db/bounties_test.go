@@ -38,20 +38,8 @@ func TestBountyClaimAtomicOwnedCompleteAndDurable(t *testing.T) {
 	if err = s.InitializeRewardProgression(ctx, c.ID, RewardProgression{37, 3, [3]int32{351, 4351, 12970}}); err != nil {
 		t.Fatal(err)
 	}
-	// Missing the second reward must roll back the first reward as well.
-	if _, _, err = s.ClaimBounty(ctx, a.ID, c.ID, key, 0x96fe); err == nil {
-		t.Fatal("redeemed without all reward baselines")
-	}
-	ps, _ := s.ListRewardProgressions(ctx, c.ID)
-	if ps[0].Values[0] != 351 {
-		t.Fatal("partial reward committed")
-	}
-	if _, err = s.ItemByRuntimeKey(ctx, key); err != nil {
-		t.Fatal("failed claim removed item")
-	}
-	if err = s.InitializeRewardProgression(ctx, c.ID, RewardProgression{37, 17, [3]int32{65, 65, 65}}); err != nil {
-		t.Fatal(err)
-	}
+	// No Vanguard counter has been initialized. Redemption must persist its
+	// zero character baseline and apply the award once, including concurrent retry.
 	if _, _, err = s.ClaimBounty(ctx, "other-account", c.ID, key, 0x96fe); err == nil {
 		t.Fatal("wrong owner accepted")
 	}
@@ -87,8 +75,8 @@ func TestBountyClaimAtomicOwnedCompleteAndDurable(t *testing.T) {
 	if len(progress) != 0 {
 		t.Fatal("objective rows remain")
 	}
-	ps, _ = s.ListRewardProgressions(ctx, c.ID)
-	if ps[0].Values != [3]int32{2851, 6851, 15470} || ps[1].Values != [3]int32{115, 115, 115} {
+	ps, _ := s.ListRewardProgressions(ctx, c.ID)
+	if ps[0].Values != [3]int32{2851, 6851, 15470} || ps[1].Values != [3]int32{50, 50, 50} {
 		t.Fatalf("rewards %+v", ps)
 	}
 	s.Close()

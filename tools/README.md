@@ -1,5 +1,11 @@
 # RPCS3 Automation Tools
 
+`check_container_image.py <d1-server|auth> <image> --platform linux/amd64|linux/arm64`
+checks the image architecture and smoke-tests service startup, SQLite, HTTP and
+metrics in a disposable non-root container. The platform flag is optional for
+native builds; cross-architecture execution needs QEMU binfmt support. See
+[container build and CI instructions](../deploy/README.md).
+
 ## Strike matchmaking reference
 
 `rpcs3_strike_setup.py --container <name> --output-dir <new-directory>` drives

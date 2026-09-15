@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG GO_VERSION=1.26.3
-FROM golang:${GO_VERSION}-bookworm AS build
+# Compile on the builder's native CPU even when targeting another architecture.
+FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-bookworm AS build
 WORKDIR /src
 ENV CGO_ENABLED=0
 COPY go.mod go.sum ./
@@ -12,12 +13,16 @@ COPY internal/ internal/
 COPY v2/ v2/
 
 FROM build AS build-d1
+ARG TARGETOS
+ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    go build -trimpath -ldflags="-s -w" -o /out/d1-server ./v2/cmd/d1-v2-server
+    GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/d1-server ./v2/cmd/d1-v2-server
 
 FROM build AS build-auth
+ARG TARGETOS
+ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    go build -trimpath -ldflags="-s -w" -o /out/auth ./v2/cmd/ad-astra-auth
+    GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/auth ./v2/cmd/ad-astra-auth
 
 FROM scratch AS runtime
 LABEL org.opencontainers.image.source="https://github.com/kallsyms/ad-astra"

@@ -26,7 +26,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("service", choices=("d1-server", "auth"))
     parser.add_argument("image")
+    parser.add_argument("--platform", choices=("linux/amd64", "linux/arm64"),
+                        help="Require this image architecture and run it explicitly")
     args = parser.parse_args()
+    platform_args = []
+    if args.platform:
+        actual = docker("image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", args.image)
+        if actual != args.platform:
+            raise RuntimeError(f"image platform {actual!r} does not match {args.platform!r}")
+        platform_args = ["--platform", args.platform]
     port = 8080 if args.service == "d1-server" else 8090
     name = "ad-astra-smoke-" + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory() as directory:
@@ -45,7 +53,7 @@ def main():
             options += ["-listen", "0.0.0.0:8090", "-consumers", "/config/consumers.json"]
             env = ["-e", "AD_ASTRA_ENCRYPTION_KEY=" + base64.b64encode(os.urandom(32)).decode()]
         try:
-            docker("run", "-d", "--name", name, "--read-only",
+            docker("run", "-d", *platform_args, "--name", name, "--read-only",
                    "--tmpfs", "/data:uid=65532,gid=65532,mode=0700",
                    "--tmpfs", "/tmp:mode=1777", "-v", f"{config}:/config:ro",
                    "-p", f"127.0.0.1::{port}", "-p", "127.0.0.1::9090",
@@ -73,7 +81,7 @@ def main():
                 assert b"Ad Astra" in get(address + "/")
                 result = json.loads(get(address + "/.well-known/oauth-authorization-server"))
                 assert result["authorization_endpoint"].endswith("/oauth/authorize"), result
-            print(f"{args.service}: non-root startup, SQLite, HTTP and metrics passed")
+            print(f"{args.service} ({args.platform or 'default platform'}): non-root startup, SQLite, HTTP and metrics passed")
         except Exception:
             print(docker("logs", name))
             raise

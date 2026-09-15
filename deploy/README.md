@@ -32,7 +32,7 @@ Demonware P-224 ECDH. No check is globally disabled.
 ## Images
 
 After the checks pass on each push to `main`, CI builds and smoke-tests Linux
-amd64 images, then publishes:
+AMD64 and ARM64 images, then publishes one multi-platform tag per service:
 
 - `ghcr.io/kallsyms/ad-astra/d1-server:sha-<full-commit-sha>`
 - `ghcr.io/kallsyms/ad-astra/auth:sha-<full-commit-sha>`
@@ -45,12 +45,23 @@ repository policy must permit that permission. Set package visibility in GHCR
 if anonymous image pulls are desired. Creating these workflows does not push
 the local Git commits or publish images until they reach GitHub.
 
+Both architectures must pass the same non-root, read-only SQLite/HTTP/metrics
+smoke test before a tag is published. Docker selects the architecture matching
+the deployment host when pulling that tag. The Go build stages run on
+`BUILDPLATFORM` and use `TARGETOS`/`TARGETARCH` to cross-compile static binaries;
+QEMU is used only to run the ARM64 smoke test on the AMD64 CI runner. See
+[Docker's cross-compilation documentation](https://docs.docker.com/build/building/multi-platform/#cross-compilation).
+
 `setup-go` caches Go dependencies/build output for checks. Image builds cache
 module downloads in a Docker layer and export intermediate layers with
 `type=gha,mode=max`, separately scoped per service. The Go compiler cache mount
 is also saved/restored with `actions/cache` and `buildkit-cache-dance`: ordinary
 [GHA layer caching does not preserve cache mounts](https://docs.docker.com/build/ci/github-actions/cache/#cache-mounts).
-Smoke testing loads a local tag; the subsequent publish step reuses the build.
+Go's compiler cache distinguishes target architectures. Smoke testing loads
+each architecture under its own local tag; the subsequent multi-platform
+publish step reuses both builds and exports their layers to the same service
+cache. Keeping publication in one job per service avoids competing cache
+exports or publishing a tag with only one tested architecture.
 All workflow actions are pinned to commit SHAs.
 
 Build and test the same images with any local Docker/Buildx daemon:
@@ -61,6 +72,22 @@ docker buildx build --load --target auth -t ad-astra:auth .
 python3 tools/check_container_image.py d1-server ad-astra:d1-server
 python3 tools/check_container_image.py auth ad-astra:auth
 ```
+
+To cross-build and test ARM64 on an AMD64 Docker host, first configure QEMU
+binfmt support (Docker Desktop includes it), then use:
+
+```sh
+docker buildx build --load --platform linux/arm64 --target d1-server -t ad-astra:d1-server-arm64 .
+docker buildx build --load --platform linux/arm64 --target auth -t ad-astra:auth-arm64 .
+python3 tools/check_container_image.py d1-server ad-astra:d1-server-arm64 --platform linux/arm64
+python3 tools/check_container_image.py auth ad-astra:auth-arm64 --platform linux/arm64
+```
+
+`--platform` checks the image's declared architecture before running it. Use
+`linux/amd64` and corresponding tags to test that target explicitly. Publishing
+both architectures requires a Buildx builder with multi-platform support and
+`--platform linux/amd64,linux/arm64 --push`; older Docker image stores cannot
+`--load` a multi-platform manifest, so the smoke tests load one image at a time.
 
 The smoke script creates temporary configuration and containers, tests real
 SQLite/HTTP/metrics startup with UID 65532 and a read-only root filesystem,

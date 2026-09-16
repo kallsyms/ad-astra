@@ -127,6 +127,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	path := r.URL.Path
+	if path == "/AdAstra/Inventory/" || path == "/AdAstra/Inventory/Move/" {
+		if (path == "/AdAstra/Inventory/" && r.Method != "GET") || (path == "/AdAstra/Inventory/Move/" && r.Method != "POST") {
+			fail(w, 405, "Method not allowed")
+			return
+		}
+		s.inventoryManager(w, r)
+		return
+	}
 	if strings.HasPrefix(path, "/Sandbox/") {
 		s.sandbox(w, r)
 		return

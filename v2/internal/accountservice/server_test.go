@@ -215,7 +215,7 @@ func registerBrowser(t *testing.T, ts *httptest.Server, name string) (*http.Clie
 	if resp.StatusCode != 303 {
 		t.Fatal("register", resp.StatusCode)
 	}
-	resp, e = c.Get(ts.URL + "/")
+	resp, e = c.Get(ts.URL + "/account")
 	if e != nil {
 		t.Fatal(e)
 	}

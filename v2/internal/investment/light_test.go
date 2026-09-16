@@ -2,6 +2,22 @@ package investment
 
 import "testing"
 
+func TestEquippedLightWeightsMissingSlotsAndCap(t *testing.T) {
+	// A 300 weapon plus 200 chest: floor((300*6+200*5)/11) = 254.
+	if got := EquippedLight(map[string]int{"primary": 300, "chest": 200, "ship": 999}); got != 254 {
+		t.Fatal(got)
+	}
+	if got := EquippedLight(map[string]int{"primary": 300, "chest": 200, "artifact": 100}); got != 213 {
+		t.Fatal(got)
+	}
+	if got := EquippedLight(map[string]int{"primary": 400, "ghost": 400}); got != MaxLightTakenKing {
+		t.Fatal(got)
+	}
+	if got := EquippedLight(nil); got != 0 {
+		t.Fatal(got)
+	}
+}
+
 func TestLightEquipmentBuckets(t *testing.T) {
 	for _, bucket := range []string{"primary", "special", "heavy", "helmet", "gauntlets", "chest", "legs", "class_item", "ghost", "artifact"} {
 		if !(APIItemDefinition{BucketHash: BucketHash(bucket)}).ContributesToLight() {

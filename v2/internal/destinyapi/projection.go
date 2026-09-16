@@ -82,6 +82,7 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 	_ = json.Unmarshal(encodedEmblem, &previousEmblem)
 	view["emblemHash"] = uint32(0)
 	equipment := []any{}
+	powers := map[string]int{}
 	for _, item := range items {
 		if item.CharacterID != c.ID || item.Container != "equipped" {
 			continue
@@ -91,6 +92,7 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 			hash = d.Hash
 		}
 		equipment = append(equipment, map[string]any{"itemHash": hash, "dyes": publicDyes(item.Dyes)})
+		powers[item.Bucket] = item.PowerLevel
 		if item.Bucket == "emblem" {
 			view["emblemHash"] = hash
 		}
@@ -99,11 +101,13 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 		view["emblemPath"], view["backgroundPath"] = "", ""
 	}
 	base := view["characterBase"].(map[string]any)
+	light := investment.EquippedLight(powers)
+	base["powerLevel"] = light
 	base["peerView"] = map[string]any{"equipment": equipment}
 	// Full attribute aggregation is not implemented; provider-time totals
 	// become stale when equipment or talents change. Emit only owned totals.
 	stats := map[string]any{}
-	stats["STAT_LIGHT"] = map[string]any{"statHash": investment.StatLight, "value": c.Light, "maximumValue": 0}
+	stats["STAT_LIGHT"] = map[string]any{"statHash": investment.StatLight, "value": light, "maximumValue": 0}
 	base["stats"] = stats
 	progresses, err := store.ProgressionView(ctx, c.ID)
 	if err != nil {

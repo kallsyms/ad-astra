@@ -1,6 +1,7 @@
 # Ad Astra accounts and Destiny API
 
 Current import coverage and boundaries: `notes/bungie-import-fidelity.md`.
+Website inventory management and navigation: `notes/account-inventory.md`.
 Account vault/currency and native character XP/reputation import were added
 September 14, including package-derived inventory slots. Older character-only
 imports can add missing account/progression components without rewinding gameplay.

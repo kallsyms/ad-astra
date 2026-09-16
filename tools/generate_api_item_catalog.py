@@ -12,7 +12,7 @@ p.add_argument('--output',type=Path,required=True)
 a=p.parse_args()
 d=sqlite3.connect(f'file:{a.manifest}?mode=ro',uri=True)
 items={x['itemHash']:x for (r,) in d.execute('SELECT json FROM DestinyInventoryItemDefinition') for x in [json.loads(r)]}
-fields=['itemHash','itemName','bucketTypeHash','classType','equippable','nonTransferrable','maxStackSize','tierType','itemType','itemSubType','talentGridHash','objectiveHashes','questlineItemHash']
+fields=['itemHash','itemName','icon','itemTypeName','bucketTypeHash','classType','equippable','nonTransferrable','maxStackSize','tierType','itemType','itemSubType','talentGridHash','objectiveHashes','questlineItemHash']
 out=[]
 for hit in scan_kind_table_row(a.kind_table):
  if hit.public_hash not in items:continue

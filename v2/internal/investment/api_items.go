@@ -11,6 +11,8 @@ var apiItemsJSON []byte
 type APIItemDefinition struct {
 	Hash            uint32                `json:"itemHash"`
 	Name            string                `json:"itemName"`
+	Icon            string                `json:"icon"`
+	TypeName        string                `json:"itemTypeName"`
 	BucketHash      uint32                `json:"bucketTypeHash"`
 	ClassType       int                   `json:"classType"`
 	Equippable      bool                  `json:"equippable"`

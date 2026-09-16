@@ -1,0 +1,82 @@
+# Website inventory manager
+
+The shared account service has two signed-in pages: `/inventory` and `/account`.
+Registration opens account linking; subsequent password logins and the signed-in
+root URL open Inventory. An in-progress OAuth consent flow retains its return
+destination. Both pages share Inventory, Account and Sign out navigation.
+
+## Data and authorization
+
+- The browser uses its HttpOnly session and CSRF token. The auth service obtains
+  a 15-minute environment-scoped OAuth token through the existing code/PKCE flow,
+  keeps it in the encrypted server-side session, and renews it when expired or
+  revoked. Tokens/client secrets are never handed to inventory JavaScript.
+- `/inventory/data` and `/inventory/action` proxy only explicit operations to
+  registered environment URLs. The game server checks the RPCN-linked ownership
+  again; a display-name lookup is never used as proof of ownership. There are
+  no arbitrary URLs, arbitrary packet events or unauthenticated mutations.
+- Authenticated game endpoint `GET /AdAstra/Inventory/` lists owned game
+  memberships and projects the selected account's characters, items, currencies
+  and vault capacities. Reads do not create missing game accounts/characters.
+- `POST /AdAstra/Inventory/Move/` moves a whole item/stack to a character or
+  vault and can equip it at the destination. It shares the existing live API's
+  ownership, eligibility, class, level, capacity and exotic constraints.
+- Moves involving two characters use a vault hop inside **one SQL transaction**.
+  For equipped sources, a carried, usable replacement is selected in descending
+  power order. Candidate equips use savepoints; a failed destination check
+  rolls back both replacement and transfer. No suitable replacement produces
+  a useful error, not an empty equipped slot. PostgreSQL uses the existing
+  transaction advisory lock. Inventory delivery is account-scoped after commit.
+- Lock/unlock uses the existing Destiny `SetLockState` operation. Postmaster
+  items are visible but cannot be pulled with this interface yet; UI stack moves
+  move the whole stack. There is no dismantle operation.
+
+## Presentation and metadata
+
+Character columns precede the vault, with aligned inventory-slot rows and
+separate equipped drop targets. Search dims nonmatches without removing them.
+The item dialog provides keyboard/touch alternatives for moving, equipping and
+locking. The page refreshes after every action and polls every 30 seconds while
+visible and idle. Environment changes abort stale reads. Failed/ambiguous actions
+refresh authoritative state instead of predicting a transfer locally.
+
+The API catalog now retains `icon` and `itemTypeName` from the same D1 SQLite
+manifest used by `tools/generate_api_item_catalog.py`; only items joined to the
+PS3 kind table are included. No new build-era items or equipment mappings were
+introduced. Image paths are `/common/...` assets from `https://www.bungie.net`.
+Images have lazy loading and a text fallback. CSP permits that image host but
+keeps scripts local. Rarity uses the D1 tier enum, including purple Legendary
+and gold Exotic tiles.
+
+Headers show class, race, level, current equipped Light, level XP and Grimoire.
+Light is calculated from stored equipped powers using D1 weights: weapons 6,
+main armor 5, class item/ghost/artifact 4; the denominator includes equipped
+contributing slots only. It is floored and capped at the Taken King maximum.
+API equipment mutations also update stored Light/Power so live session delivery
+uses the new value. General Intellect/Discipline/Strength/subclass aggregation
+remains unimplemented in the server and is not fabricated from stale imported
+totals. The UI will display those current attributes when the API supplies them.
+
+Research references:
+
+- [DIM's D1 store projection](https://github.com/DestinyItemManager/DIM/blob/master/src/app/inventory/store/d1-store-factory.ts)
+  uses character data plus manifest race/class definitions and Bungie image URLs.
+- [DIM's D1 inventory processing](https://github.com/DestinyItemManager/DIM/blob/master/src/app/inventory/d1-stores.ts)
+  gets item names/icons from the item definitions.
+- [DIM's `getLight` D1 branch](https://github.com/DestinyItemManager/DIM/blob/master/src/app/loadout-drawer/loadout-utils.ts)
+  documents the weighted calculation, including characters without artifacts.
+- [Requested visual reference](https://destinyitemmanager.com/images/inventory.jpg).
+
+## Tests
+
+`tools/tests/inventory_browser.py` runs headless Chromium against disposable real
+auth/game HTTP servers and SQLite stores, through an opt-in Go test fixture.
+It checks first/returning login, headers, icons, dimming, drag/drop to vault and
+characters, equip/lock, persistence after reload, equipped-source replacement,
+mobile overflow and navigation. `--offline-icons` substitutes external image
+responses for deterministic CI; normal mode exercises real Bungie icons.
+
+CI runs the browser suite and Node inventory-model tests before publishing
+images. Go tests cover account-scoped proxying, CSRF, ownership, atomic rollback,
+replacement and weighted Light, including PostgreSQL transaction coverage.
+See `tools/README.md` for invocation.

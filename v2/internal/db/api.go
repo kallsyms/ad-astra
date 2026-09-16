@@ -30,6 +30,14 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		return e
 	}
 	defer tx.Rollback()
+	if err := s.apiMutateTx(ctx, tx, in); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *Store) apiMutateTx(ctx context.Context, tx *transaction, in APIMutation) error {
+	var e error
 	var owner, class string
 	var level int
 	if e = tx.QueryRowContext(ctx, `SELECT account_id,class,level FROM characters WHERE id=?`, in.CharacterID).Scan(&owner, &class, &level); e != nil || owner != s.accountID {
@@ -213,6 +221,29 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		if groups[2] > 1 || groups[3] > 1 {
 			return errors.New("only one exotic weapon and one exotic armor item can be equipped")
 		}
+		rows, e = tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, in.CharacterID)
+		if e != nil {
+			return e
+		}
+		powers := map[string]int{}
+		for rows.Next() {
+			var bucket string
+			var power int
+			if e = rows.Scan(&bucket, &power); e != nil {
+				rows.Close()
+				return e
+			}
+			powers[bucket] = power
+		}
+		e = rows.Err()
+		rows.Close()
+		if e != nil {
+			return e
+		}
+		light := investment.EquippedLight(powers)
+		if _, e = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, in.CharacterID); e != nil {
+			return e
+		}
 	}
 	if in.Action == "TransferItem" || in.Action == "PullFromPostmaster" {
 		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
@@ -220,7 +251,7 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		}
 	}
 
-	return tx.Commit()
+	return nil
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
 	var v int

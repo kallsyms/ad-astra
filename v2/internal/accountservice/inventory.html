@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{.CSRF}}">
+  <title>Inventory · Ad Astra</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/inventory.css">
+  <script type="module" src="/assets/inventory.js"></script>
+</head>
+<body>
+{{template "nav" .}}
+<main>
+  <div class="page-heading"><div><p class="eyebrow">YOUR GUARDIANS</p><h1>Inventory</h1></div><p>Drag to move. Drop on an equipped slot to equip.<br>Or select an item for more actions.</p></div>
+  <div class="toolbar">
+    <label>Environment<select id="environment">{{range .Consumers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+    <label id="account-field" hidden>RPCN account<select id="membership"></select></label>
+    <label class="search-label">Search inventory<input id="search" type="search" placeholder="Name, weapon type, rarity…" autocomplete="off"></label>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+  <div class="status-line"><p id="status" role="status" aria-live="polite">Loading inventory…</p><span id="search-count"></span></div>
+  <div id="empty" class="empty" hidden></div>
+  <div class="inventory-scroll" tabindex="0" aria-label="Character and vault inventory"><div id="inventory-grid" class="inventory-grid"></div></div>
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <form method="dialog"><button class="close" aria-label="Close item details">×</button></form>
+    <div id="item-detail"></div>
+    <label>Destination<select id="destination"></select></label>
+    <div class="actions"><button id="move-item">Move</button><button id="equip-item">Equip</button><button id="lock-item" class="secondary">Lock</button></div>
+    <p id="item-error" role="status"></p>
+  </dialog>
+  <noscript><p>Enable JavaScript to load and manage your inventory.</p></noscript>
+</main>
+</body>
+</html>

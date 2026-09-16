@@ -55,7 +55,7 @@ func TestHomeBungieLinkSurvivesExpiredTokenAndProviderFailure(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			resp, err := client.Get(ts.URL + "/")
+			resp, err := client.Get(ts.URL + "/account")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -112,7 +112,7 @@ func TestPublicAPIDocsProjectOnlyPublicEnvironmentFields(t *testing.T) {
 		}
 		for path, methods := range spec.Paths {
 			for method, op := range methods {
-				protected := method == "post" || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
+				protected := method == "post" || strings.HasPrefix(path, "/AdAstra/Inventory/") || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
 				if protected != (len(op.Security) != 0) {
 					t.Errorf("incorrect documented authentication for %s %s", method, path)
 				}

@@ -186,7 +186,12 @@ func New(store *Store, cfg Config) (*Server, error) {
 		return uid, nil
 	})
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", s.home)
+	mux.HandleFunc("GET /{$}", s.landing)
+	mux.HandleFunc("GET /account", s.accountPage)
+	mux.HandleFunc("GET /inventory", s.inventoryPage)
+	mux.HandleFunc("GET /inventory/data", s.inventoryData)
+	mux.HandleFunc("POST /inventory/action", s.inventoryAction)
+	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(webAssets))))
 	mux.HandleFunc("GET /docs/{$}", s.apiDocs)
 	mux.HandleFunc("GET /docs/openapi.json", s.apiDocs)
 	mux.HandleFunc("GET /downloads/rpcn_link_ticket.py", s.downloadRPCNTicketHelper)
@@ -214,7 +219,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 		for _, c := range s.Config.Consumers {
 			formTargets += " " + c.RedirectURI
 		}
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action "+formTargets)
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.bungie.net; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action "+formTargets)
 		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 		if s.Sessions.GetString(r.Context(), "csrf") == "" {
 			s.Sessions.Put(r.Context(), "csrf", random())
@@ -249,7 +254,7 @@ func send(w http.ResponseWriter, status int, v any) {
 }
 func (s *Server) notice(w http.ResponseWriter, r *http.Request, msg string) {
 	s.Sessions.Put(r.Context(), "notice", msg)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/account", http.StatusSeeOther)
 }
 
 var usernamePattern = regexp.MustCompile(`^[a-z0-9_][a-z0-9_.-]{2,31}$`)
@@ -284,7 +289,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "username unavailable", http.StatusConflict)
 		return
 	}
-	s.signIn(w, r, uid)
+	s.signIn(w, r, uid, "/account")
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	result := "rejected"
@@ -304,9 +309,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result = "success"
-	s.signIn(w, r, uid)
+	s.signIn(w, r, uid, "/inventory")
 }
-func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
+func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid, destination string) {
 	if e := s.Sessions.RenewToken(r.Context()); e != nil {
 		http.Error(w, "session unavailable", http.StatusInternalServerError)
 		return
@@ -317,7 +322,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, uid string) {
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
 	}
-	s.notice(w, r, "Signed in.")
+	http.Redirect(w, r, destination, http.StatusSeeOther)
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if e := s.Sessions.Destroy(r.Context()); e != nil {

@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ad Astra</title>
+  <link rel="stylesheet" href="/assets/site.css">
   <style>
     :root { color-scheme: dark; font: 16px/1.6 system-ui; background: #101923; color: #e8edf2; }
     body { max-width: 840px; margin: 64px auto; padding: 0 24px; }
+    body.account-page { max-width: 1920px; margin: 0 auto; padding: 0 28px 36px; }
+    .account-page main { max-width: 840px; margin: 32px auto; }
     h1 { font-weight: 500; font-size: 48px; letter-spacing: -2px; margin: 8px 0; }
     h2 { font-size: 22px; font-weight: 500; }
     p { color: #b8c5d2; }
@@ -27,8 +30,8 @@
     @media (max-width: 480px) { body { margin: 24px auto; padding: 0 16px; } .card { padding: 18px; } button { margin-bottom: 6px; } }
   </style>
 </head>
-<body>
-<header><h1>Ad Astra</h1></header>
+<body{{if .SignedIn}} class="account-page"{{end}}>
+{{if .SignedIn}}{{template "nav" .}}{{else}}<header><h1>Ad Astra</h1></header>{{end}}
 <main>
 {{if .Notice}}<div role="status" class="notice">{{.Notice}}</div>{{end}}
 {{if not .SignedIn}}
@@ -128,10 +131,6 @@
       <p><button class="secondary">Revoke all API tokens</button></p>
     </form>
   </section>
-  <form method="post" action="/logout">
-    <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <button class="secondary">Sign out</button>
-  </form>
 {{end}}
 </main>
 </body>

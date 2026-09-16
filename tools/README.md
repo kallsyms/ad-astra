@@ -4833,3 +4833,28 @@ and shallow repositories; regenerate this ignored directory when HEAD changes.
 Commit IDs/messages/parents are preserved, while file contents, hooks, remotes,
 reflogs and credentials are excluded. This repository supports commit traversal,
 not checkout, diffing or full-object `git fsck`. No runtime network fetch occurs.
+
+### Inventory website browser regression
+
+`tools/tests/inventory_browser.py` starts disposable real auth/game services
+with three fixture Guardians, exercises the inventory page in headless Chromium,
+and shuts down both services. It refuses an existing output directory and writes
+desktop/mobile screenshots, fixture logs and a result summary there. It does not
+use live game accounts or an emulator.
+
+```sh
+node --test tools/tests/inventory_model.test.mjs
+uv run --with playwright==1.63.0 python -m playwright install --only-shell chromium
+uv run --with playwright==1.63.0 python tools/tests/inventory_browser.py \
+  --output-dir .d1/runlogs/inventory-browser-test
+```
+
+Use `--offline-icons` for deterministic CI without requests to Bungie's image
+host; omit it to verify real manifest icons. Linux may require Playwright's
+`install --with-deps` for system libraries. The fixture is an opt-in Go test,
+`TestInventoryBrowserFixture`, controlled by `D1_INVENTORY_BROWSER_DIR`; normal
+`go test ./...` skips its long-running server loop.
+
+The item catalog generator also preserves manifest `icon` and `itemTypeName`
+for this page. The manifest and PS3 kind-table join remain unchanged; screenshots
+and icon binaries are not embedded in the catalog. See `notes/account-inventory.md`.

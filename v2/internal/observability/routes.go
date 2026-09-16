@@ -28,7 +28,7 @@ func match(path string, templates []string) string {
 	return "unmatched"
 }
 
-var authRoutes = []string{"/", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
+var authRoutes = []string{"/", "/account", "/inventory", "/inventory/data", "/inventory/action", "/assets/*", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
 
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 
@@ -49,7 +49,7 @@ func GameRoute(r *http.Request) (string, string) {
 		return "sandbox", match(strings.TrimPrefix(p, "/Sandbox"), sandboxRoutes)
 	}
 	if strings.HasPrefix(p, "/AdAstra/") {
-		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
+		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import", "/AdAstra/Inventory", "/AdAstra/Inventory/Move"})
 	}
 	p = strings.ToLower(p)
 	host := strings.ToLower(r.Host)

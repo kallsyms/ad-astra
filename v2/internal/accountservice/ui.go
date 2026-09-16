@@ -14,7 +14,7 @@ type choice struct{ Label, Value string }
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	uid := s.uid(r)
-	data := map[string]any{"SignedIn": uid != "", "CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Notice": s.Sessions.PopString(r.Context(), "notice"), "Consumers": s.Config.Consumers}
+	data := map[string]any{"SignedIn": uid != "", "Page": "account", "CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Notice": s.Sessions.PopString(r.Context(), "notice"), "Consumers": s.Config.Consumers}
 	if uid != "" {
 		var name string
 		s.Store.row(r.Context(), `SELECT username FROM aa_users WHERE id=?`, uid).Scan(&name)
@@ -81,7 +81,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 //go:embed home.html
 var homeHTML string
 
-var homeTemplate = template.Must(template.New("home").Parse(homeHTML))
+var homeTemplate = template.Must(template.New("home").Parse(navHTML + homeHTML))
 
 //go:embed downloads/rpcn_link_ticket.py
 var rpcnTicketHelper []byte

@@ -4,6 +4,31 @@ package investment
 // PS3/Xbox 360. Rise of Iron's 400 cap applies only to the newer consoles.
 const MaxLightTakenKing = 335
 
+// EquippedLight is D1's weighted mean over equipped Light-bearing slots.
+// Weapons have weight 6, main armor 5, and class items/ghosts/artifacts 4.
+// Missing slots (e.g. an artifact before unlock) do not enter the denominator.
+// Reference: DIM src/app/loadout-drawer/loadout-utils.ts, getLight's D1 branch.
+func EquippedLight(powers map[string]int) int {
+	total, weights := 0, 0
+	for bucket, power := range powers {
+		weight := 0
+		switch bucket {
+		case "primary", "special", "heavy":
+			weight = 6
+		case "helmet", "gauntlets", "chest", "legs":
+			weight = 5
+		case "class_item", "ghost", "artifact":
+			weight = 4
+		}
+		total += max(0, min(power, MaxLightTakenKing)) * weight
+		weights += weight
+	}
+	if weights == 0 {
+		return 0
+	}
+	return total / weights
+}
+
 // ContributesToLight distinguishes Attack/Defense from other primary stats
 // (for example Sparrow speed). Item base/quality levels are separate fields.
 func (d APIItemDefinition) ContributesToLight() bool {

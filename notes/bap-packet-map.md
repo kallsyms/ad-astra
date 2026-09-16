@@ -1321,3 +1321,14 @@ one-shot copy; Run439 moves the first carrier before source construction but
 changes the lifecycle incompatibly. Before another server rewrite, identify
 the actual slice-set/insertion producer consumed by the annotated world-
 controller slice-set manager.
+
+### Researched quest vendor execution (2026-09-15)
+
+Native `0x0388` now dispatches nine package-bound quest reward events to stored
+transactions. Its 12-byte payload contains sign-biased vendor i8, event i16,
+action i16 and sale i32 followed by zero. Dialog requests use sale -1; inventory
+reward selection uses the native sale index. Unsupported tuples still reject.
+See [quest-reward-execution.md](quest-reward-execution.md) for package layouts,
+request examples, authorized bindings and evidence limits. Quest reward claims
+filter stale captured rows and send one live deletion after inventory projection;
+retries do not emit a second deletion of the absent quest item.

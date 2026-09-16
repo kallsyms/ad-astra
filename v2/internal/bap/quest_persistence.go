@@ -17,6 +17,10 @@ func ProjectPersistedQuestProgress(ctx context.Context, store *db.Store, charact
 	if err != nil {
 		return nil, err
 	}
+	payload, err = projectQuestRewardClaims(ctx, store, characterID, payload)
+	if err != nil {
+		return nil, err
+	}
 	payload, err = projectBountyRedemptions(ctx, store, characterID, payload)
 	if err != nil {
 		return nil, err
@@ -160,6 +164,13 @@ func (s *Session) pushPersistedQuestProgress(ctx context.Context, payload json.R
 	if characterID != request.CharacterID {
 		return nil
 	}
+	claims, err := s.server.Store.ListQuestRewardClaims(ctx, characterID)
+	if err != nil {
+		return err
+	}
+	if len(claims) > 0 {
+		return s.pushCharacterInventory(ctx)
+	}
 	progress, err := s.server.Store.ListQuestProgress(ctx, characterID)
 	if err != nil {
 		return err
@@ -184,4 +195,39 @@ func (s *Session) pushPersistedQuestProgress(ctx context.Context, payload json.R
 		return err
 	}
 	return s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), body))
+}
+
+// Retired quest rows can still occur in capture-backed bootstrap packets. Keep
+// stale rows out of later packets. A deletion is sent only at the live claim.
+func projectQuestRewardClaims(ctx context.Context, store *db.Store, cid string, payload []byte) ([]byte, error) {
+	claims, err := store.ListQuestRewardClaims(ctx, cid)
+	if err != nil || len(claims) == 0 {
+		return payload, err
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list.Parents {
+		p := &list.Parents[i]
+		if p.Type != ResourceParentInvestment || p.Key != defaultAccountParentKey {
+			continue
+		}
+		retired := map[uint64]bool{}
+		for _, c := range claims {
+			key, err := parseHexUint64(c.RuntimeKeyHex)
+			if err != nil {
+				return nil, err
+			}
+			retired[key] = true
+		}
+		children := p.Children[:0]
+		for _, child := range p.Children {
+			if child.Token != runtimeItemChildToken || !retired[child.Key] {
+				children = append(children, child)
+			}
+		}
+		p.Children = children
+	}
+	return list.MarshalPayload()
 }

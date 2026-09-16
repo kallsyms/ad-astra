@@ -168,3 +168,43 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 		t.Fatal("delivered item unusable", err)
 	}
 }
+
+func TestAllStoryMissionPoliciesAtCompletionBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		kind string
+		xp   int32
+	}{
+		{"restoration", 1800}, {"dark-within", 3500}, {"warmind", 1800}, {"last-array", 1800},
+		{"dark-beyond", 2000}, {"worlds-grave", 2000}, {"chamber-of-night", 2000},
+		{"a-strangers-call", 3000}, {"ishtar-collective", 3000}, {"archive", 3000}, {"eye-of-a-gate-lord", 3000},
+		{"exclusion-zone", 4000}, {"gardens-spire", 4000}, {"buried-city", 4000}, {"black-garden", 4000},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			ctx := context.Background()
+			s, e := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "guardian-intro")
+			if e != nil {
+				t.Fatal(e)
+			}
+			defer s.Close()
+			a, c, e := s.SelectedAccount(ctx)
+			if e != nil {
+				t.Fatal(e)
+			}
+			state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID, "activity": tc.kind})
+			if e = s.CommitGameState(ctx, "launch", 0, state, []byte(`{}`)); e != nil {
+				t.Fatal(e)
+			}
+			award := ActivityAward{InstanceID: "launch", EventID: "mission-complete", AccountID: a.ID, CharacterID: c.ID, Progressions: []ActivityProgressionAward{{Slot: 3, Amount: 999}, {Slot: 5, Amount: 999}, {Slot: 7, Amount: 5}}}
+			receipt, applied, e := s.ApplyActivityAward(ctx, award)
+			if e != nil || !applied || len(receipt.Progressions) != 3 || receipt.Progressions[0].Amount != tc.xp || receipt.Progressions[1].Amount != tc.xp || receipt.Progressions[2] != (ActivityProgressionAward{Slot: 7, Amount: 5}) || receipt.ActivityHash == 0 {
+				t.Fatalf("award %+v %v %v", receipt, applied, e)
+			}
+			if _, applied, e = s.ApplyActivityAward(ctx, award); e != nil || applied {
+				t.Fatal("duplicate completion", applied, e)
+			}
+			if len(receipt.Items) != 0 {
+				t.Fatal("invented mission loot")
+			}
+		})
+	}
+}

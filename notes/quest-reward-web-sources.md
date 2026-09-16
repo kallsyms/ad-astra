@@ -9,9 +9,10 @@ for original-campaign XP. Destinypedia is useful for identifying version changes
 The companion [evidence catalog](generated/quest-reward-web-evidence.json)
 contains 31 reports: 15 historical mission XP entries, seven quest currency
 entries and nine turn-in entries. Where applicable, it records current manifest
-quest/step hashes, active compact kinds and vendor corroboration. These are
-secondary-source reports, not an expanded runtime grant table. No new package
-rows or game-wire claims were validated in this follow-up.
+quest/step hashes, active compact kinds and vendor corroboration. These are secondary-source reports. Their subsequent runtime integration and
+package-bound native vendor mappings are documented in
+[quest-reward-execution.md](quest-reward-execution.md); historical XP remains an
+explicit fallback wherever there is no stronger hardware evidence.
 
 ## Original campaign: actual XP figures
 
@@ -63,7 +64,8 @@ The wiki explicitly separates these from repeatable daily/weekly awards:
 Source: [Legendary Marks, non-repeatable quests](https://www.destinygamewiki.com/wiki/Legendary_Marks).
 These seven step identities and their Marks display declarations match our
 manifest. Their numerical values remain zero there; the amounts above come
-from the wiki. The exact award packet/claim event remains unvalidated. Do not
+from the wiki. The server awards these once when persisted step objectives complete; retail
+packet timing for these seven steps remains unvalidated. Do not
 interpret these as Marks on every replay of those missions or playlists.
 
 [High-Value Targets](https://www.destinygamewiki.com/wiki/High-Value_Targets)
@@ -106,8 +108,8 @@ that does not make every extra named item independently package-validated.
 special-weapon turn-in. [Fandom](https://destiny.fandom.com/wiki/The_Dark_Below_(Quest))
 and [Destinypedia](https://www.destinypedia.com/Quest) together identify the
 campaign reward as Murmur. Our manifest has a quantity-one Legendary Murmur
-(`2609120348`) offer in Eris category position 35. The actual quest/category
-binding remains an inference. Older [launch-era guidance](https://primagames.com/tips/how-unlock-will-crota-strike-destiny-dark-below)
+(`2609120348`) offer in Eris category position 35. The subsequent package analysis bound this quest to Eris native event 7,
+action 0, sale 16 (public API sale positions differ). Older [launch-era guidance](https://primagames.com/tips/how-unlock-will-crota-strike-destiny-dark-below)
 places Murmur after The Wakening, before the separate strike-unlock quests.
 Those flows must remain versioned.
 

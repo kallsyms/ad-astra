@@ -159,7 +159,7 @@ type outboundMessage struct {
 	invalidateSelectedResources bool // native cache teardown; never rehydrate tombstones
 	diagnosticItemState         bool // explicit sandbox-only observation probe, never capture replay
 	publicPeerResource          bool // already projected for another account; never rewrite as self
-	// Set only after a validated, committed bounty claim; applied after replay projection.
+	// Set only after a validated, committed bounty/quest claim; applied after replay projection.
 	bountyClaimKey uint64
 	frameKind      byte
 	msgID          uint16
@@ -1973,7 +1973,9 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 		return s.sendGeneratedCompletion(ctx, token, ordinal, plain.Context)
 	case GeneratedTokenUseRewardPackage:
 		return s.handleRewardPackageUse(ctx, plain)
-	case GeneratedTokenQuestProgression, GeneratedTokenRahoolDecryption:
+	case GeneratedTokenQuestProgression:
+		return s.handleQuestVendorReward(ctx, plain)
+	case GeneratedTokenRahoolDecryption:
 		// The former exact-capture handlers granted fixed item keys and replayed
 		// another character's progression. Until source actions and reward rules are
 		// decoded, fail without changing inventory or claiming successful advancement.

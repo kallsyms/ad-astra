@@ -226,4 +226,11 @@ var migrations = []string{
 	// It is not a second gameplay equipment slot.
 	`DELETE FROM character_equipment WHERE bucket='class_ability'`,
 	`UPDATE items SET container='inventory' WHERE bucket='class_ability' AND container='equipped'`,
+	`CREATE TABLE IF NOT EXISTS quest_reward_claims (
+ character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+ step_hash INTEGER NOT NULL,
+ runtime_key_hex TEXT NOT NULL,
+ receipt_json TEXT NOT NULL,
+ PRIMARY KEY(character_id,step_hash)
+ )`,
 }

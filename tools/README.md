@@ -4747,3 +4747,20 @@ stat inputs from `80801806.0x20 -> 8080178b -> 8080190c`. It validates item
 identity and array headers; public display values must not replace raw gameplay
 values. The talent catalog generator also exports `80804628` passive perk indices
 from each native property, resolved against stored node/step/random selections.
+
+### Executable quest and mission reward policies
+
+`generate_reward_policies.py` joins the 31 web evidence records, active item and
+quest catalogs, the public D1 manifest and active PS3 vendor package rows:
+
+```sh
+python3 tools/generate_reward_policies.py --manifest /path/to/world.content \
+  --vendor-table /path/to/80a5f24c_ref-8080193b_type-10_subtype-00.bin \
+  --vendor-rows /path/to/extracted-vendor-rows
+```
+
+The table and vendor definitions must come from investment package generation
+`0131_4`. Output is `v2/internal/investment/reward_policies.json`. Native event
+predicates are joined by quest objective selector; native sale indices are not
+public API sale indices. See `notes/quest-reward-execution.md` for layouts,
+coverage, provenance and remaining limitations. Do not commit package binaries.

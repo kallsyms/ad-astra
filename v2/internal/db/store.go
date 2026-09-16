@@ -1013,7 +1013,7 @@ func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now 
 		return err
 	}
 	var retired int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM bounty_claims WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&retired); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT (SELECT COUNT(*) FROM bounty_claims WHERE runtime_key_hex=?) + (SELECT COUNT(*) FROM quest_reward_claims WHERE runtime_key_hex=?)`, item.RuntimeKeyHex, item.RuntimeKeyHex).Scan(&retired); err != nil {
 		return err
 	}
 	if retired != 0 {

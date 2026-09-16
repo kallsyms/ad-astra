@@ -1,0 +1,99 @@
+# Executable researched rewards
+
+The 31 reports in `generated/quest-reward-web-evidence.json` now have executable
+policies in `v2/internal/investment/reward_policies.json`:
+
+- 15 normal story activity XP bonuses. `ApplyActivityAward` resolves the stored
+  instance activity on `mission-complete`, writes both selected XP counters and
+  persists an immutable receipt. Dark Within keeps capture-backed 3500 XP;
+  other amounts are explicitly historical-guide preservation defaults. Heroic
+  variants, level scaling and inferred random equipment pools are excluded.
+- Seven one-time quest-step awards of 20 or 25 Legendary Marks. Completing all
+  persisted objectives in `ApplyQuestProgress` awards currency and replaces the
+  step with its declared successor in the same transaction. The inventory
+  currency is hash `2534352370`, capped at 200; the quest display reward token
+  `3510203897` is not an inventory balance.
+- Nine native vendor turn-ins, listed below. Generated request `0x0388` selects
+  a package-bound event/action/sale. Ownership of the current step is required;
+  talking to the vendor completes its single talk objective inside the reward
+  transaction. Choices, class restrictions and material costs are enforced.
+
+Claims are once per character and step, including after reacquiring a step.
+Duplicate requests return the stored result. Reward grants, cost consumption,
+quest replacement, completion flags and the receipt commit atomically in both
+SQLite and PostgreSQL. Imported completed parent quests cannot mint these
+rewards again. Rewards use the existing package-based initial talent state;
+this does not reproduce an unknown retail random-roll algorithm. Insufficient
+inventory capacity fails atomically; overflow delivery is not added here.
+
+## Native turn-in bindings
+
+All listed actions use action index 0. Sale -1 is a dialog-only acceptance.
+These are PS3 native indices, not positions in the public vendor API.
+
+| Step raw kind | Vendor index | Event | Sale | Award |
+| --- | ---: | ---: | --- | --- |
+| 38929 | 9 (Zavala) | 12 | 143–145 | Choose one of three TTK weapons; Tristesse |
+| 38927 | 30 (Eris) | 12 | 45–47 | Choose one of three Spine shells |
+| 38928 | 10 (Cayde) | 24 | 125–130 | Choose a class-compatible class item |
+| 39124 | 39 (Petra) | 9 | -1 | Judgment's Right Hand |
+| 39125 | 38 (Variks) | 12 | 19 | Royal Amethyst |
+| 39129 | 39 (Petra) | 14 | 16 | Vestian Dynasty, Royal Amethyst, Firm Decree |
+| 39130 | 38 (Variks) | 5 | 18 | Treasure Key |
+| 39090 | 30 (Eris) | 7 | 16 | Murmur |
+| 38705 | 21 (Shaxx) | 3 | 95–97 | Choose Arc/Sol/Void Edge; consume its 25 materials |
+
+Fixed additional shaders/emblems are web-sourced policy; a named package offer
+corroborates the chosen weapon, not necessarily every additional award or its
+retail timing. Royal Amethyst is inventory item `1428782718`, selected from the
+native offer rather than identically named display definitions. Sword costs
+come from the respective public offers and differ by element. The later repeat
+sword category charging additional Marks is not authorized by this policy.
+Native sale item levels are preserved (Murmur 14, Vestian 20, shells/class items
+38, TTK weapons 40, swords 42); these fields are not character level or Light.
+
+## Wire and package derivation
+
+The `0x0388` payload is 12 bytes: token (u16), vendor (i8), event (i16), action
+(i16), sale (i32), final zero byte. Integers use sign-bit-biased big-endian
+encoding. Builder `00473088` accepts those four signed arguments. The dialog
+path at `007fadec` supplies sale -1; inventory action 10 at `007e1760` supplies
+its native sale row. Captured requests corroborate vendor indices:
+
+- `038889802380007fffffff00`: Zavala 9 / event 35 / action 0 / sale -1.
+- `038896800180008000004400`: Shipwright 22 / event 1 / action 0 / sale 68.
+
+Active table `80a5f24c`, schema `8080193b`, comes from PS3 investment generation
+`0131_4`. Count is at +4; rows at +0x20 have stride 12 (public vendor hash,
+reserved word, definition tag). The old `808034ae` table has different ordering.
+Do not substitute latest-only `0131_5` handles for these definitions.
+
+Vendor schema `8080171c` has public hash +4, sales count/pointer +0x1c/+0x20,
+and events count/pointer +0x24/+0x28. Pointers are relative to their own field.
+Array headers are 16 bytes (count, schema, reserved). Events (`80801977`) have
+stride 20: condition count/pointer, action count/pointer, category. Conditions
+(`80801776`) have stride 8; opcode 10 pushes the u32 scalar at +4. Matching the
+quest objective's selector to these operands identifies its event. Single
+selected actions (`808019c1`, stride 12) carry the completion flag at +10.
+Sales (`808016df`, stride 84) carry item level +0x14, compact kind +0x28,
+quantity +0x2c, category byte +0x34. Event category plus reward identities binds
+native sale indices. The generated policies retain vendor tag and SHA256.
+
+## Boundaries
+
+This adds reward execution, not mission scripting for every activity. The 15
+mission policies execute when their server-authorized completion event reaches
+`ApplyActivityAward`; Dark Within currently has the established complete live
+mission path. Likewise, the seven counter-driven policies depend on gameplay
+sending their objective updates through the persisted quest API. This work
+does not implement every mission/strike objective sensor feeding that API.
+
+The general vendor eligibility predicate VM is not implemented. These nine
+handlers require the exact owned quest step and validated choice, rather than
+allowing arbitrary vendor sales. Other vendor events remain rejected.
+
+The broad `story_rewards.json` catalog still contains unresolved display-only
+rewards. Stranger's Rifle, generic armor upgrades, unknown reputation amounts
+and random post-mission loot tables have not been invented. Existing activity
+item delivery after Continue is unchanged. See the dated progress log for
+verification, including live-trial limitations.

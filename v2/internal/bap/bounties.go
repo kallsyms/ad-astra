@@ -344,7 +344,7 @@ func (s *Session) handlePatrolBountyIncident(ctx context.Context, a *activityIns
 	return nil
 }
 
-// Only the authoritative claim path sets outboundMessage.bountyClaimKey.
+// Only authoritative bounty/quest claims set outboundMessage.bountyClaimKey.
 // Capture rows, including old deletions, are filtered before this operation.
 func appendBountyClaimTombstone(payload []byte, key uint64) ([]byte, error) {
 	list, err := ParseResourceListPayload(payload)

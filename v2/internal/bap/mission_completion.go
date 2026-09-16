@@ -73,10 +73,9 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true}
+		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true, ActivityHash: 3120351938}
 		// June 16 completion frame 51408 sets native history entry 43.
 		award.CompletedHistory = []int{43}
-		award.Progressions = []db.ActivityProgressionAward{{Slot: 3, Amount: 3500}, {Slot: 5, Amount: 3500}}
 		for i, reward := range []struct {
 			kind         int
 			hash         uint32

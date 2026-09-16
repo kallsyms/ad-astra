@@ -8,12 +8,15 @@ import (
 	"fmt"
 	"math"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // ActivityAward is a server decision, never a client-supplied grant request.
 // EventID identifies either an incremental award or the final completion grant.
 // Persisting the decision keeps retries from rerolling loot or duplicating XP.
 type ActivityAward struct {
+	ActivityHash          uint32                     `json:"activity_hash,omitempty"`
 	CompletedHistory      []int                      `json:"completed_history,omitempty"`
 	InstanceID            string                     `json:"instance_id"`
 	EventID               string                     `json:"event_id"`
@@ -69,7 +72,8 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 		return fail(err)
 	}
 	var instance struct {
-		Owner string `json:"owner"`
+		Owner    string `json:"owner"`
+		Activity string `json:"activity"`
 	}
 	if err = json.Unmarshal([]byte(state), &instance); err != nil || instance.Owner != award.AccountID+"/"+award.CharacterID {
 		return fail(fmt.Errorf("activity award instance ownership mismatch"))
@@ -85,6 +89,27 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return fail(err)
+	}
+	if award.EventID == "mission-complete" {
+		if policy, ok := investment.MissionRewardByKind(instance.Activity); ok {
+			if award.ActivityHash != 0 && award.ActivityHash != policy.ActivityHash {
+				return fail(fmt.Errorf("mission reward activity mismatch"))
+			}
+			award.ActivityHash = policy.ActivityHash
+		}
+	}
+	if award.ActivityHash != 0 {
+		policy, ok := investment.MissionRewardByActivity(award.ActivityHash)
+		if !ok || award.EventID != "mission-complete" {
+			return fail(fmt.Errorf("unsupported story completion policy"))
+		}
+		progressions := []ActivityProgressionAward{{Slot: 3, Amount: policy.XP}, {Slot: 5, Amount: policy.XP}}
+		for _, p := range award.Progressions {
+			if p.Slot != 3 && p.Slot != 5 {
+				progressions = append(progressions, p)
+			}
+		}
+		award.Progressions = progressions
 	}
 	if len(award.Progressions) == 0 && len(award.Items) == 0 && len(award.CompletedHistory) == 0 {
 		return fail(fmt.Errorf("empty activity award"))

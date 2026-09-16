@@ -1,5 +1,10 @@
 # Local Private Server
 
+The 31 researched reward reports now have executable policies: 15 normal story
+XP bonuses, seven once-only Marks steps, and nine package-bound vendor turn-ins.
+See [quest-reward-execution.md](quest-reward-execution.md) for coverage and limits;
+reward policy coverage does not imply all corresponding mission scripts exist.
+
 ## September 15 state ownership update
 
 The September 15 [server state ownership audit](server-state-audit.md) tracks

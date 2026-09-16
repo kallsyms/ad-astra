@@ -142,6 +142,23 @@ func (s *Store) ApplyQuestProgress(ctx context.Context, input QuestProgressMutat
 		return fail(err)
 	}
 	defer tx.Rollback()
+	// An automatic step award retires its old runtime row. Preserve exact
+	// final-event retry semantics using the durable claim instead of resurrecting it.
+	var claimJSON string
+	err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_reward_claims WHERE character_id=? AND runtime_key_hex=?`, input.CharacterID, input.RuntimeKeyHex).Scan(&claimJSON)
+	if err == nil {
+		var claim QuestRewardClaim
+		if err = json.Unmarshal([]byte(claimJSON), &claim); err != nil {
+			return fail(err)
+		}
+		if claim.CompletionRequest != string(request) {
+			return fail(fmt.Errorf("quest instance already redeemed"))
+		}
+		return claim.CompletedProgress, false, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fail(err)
+	}
 	var kind int
 	var publicHash int64
 	// An active selected reference and matching account/character ownership
@@ -218,6 +235,21 @@ func (s *Store) ApplyQuestProgress(ctx context.Context, input QuestProgressMutat
 	}
 	if _, err = tx.ExecContext(ctx, `INSERT INTO quest_progress_events(runtime_key_hex,event_id,request_json) VALUES(?,?,?)`, state.RuntimeKeyHex, input.EventID, string(request)); err != nil {
 		return fail(err)
+	}
+	if policy, ok := investment.QuestRewardByKind(def.RawKind); ok && !policy.VendorTurnIn && state.ObjectivesComplete {
+		var account string
+		if err = tx.QueryRowContext(ctx, `SELECT account_id FROM characters WHERE id=?`, input.CharacterID).Scan(&account); err != nil {
+			return fail(err)
+		}
+		claim, _, e := claimQuestRewardTx(ctx, tx, account, input.CharacterID, input.RuntimeKeyHex, def.RawKind, 0, false)
+		if e != nil {
+			return fail(e)
+		}
+		claim.CompletionRequest = string(request)
+		encoded, _ := json.Marshal(claim)
+		if _, err = tx.ExecContext(ctx, `UPDATE quest_reward_claims SET receipt_json=? WHERE character_id=? AND step_hash=?`, string(encoded), input.CharacterID, policy.StepHash); err != nil {
+			return fail(err)
+		}
 	}
 	if err = tx.Commit(); err != nil {
 		return fail(err)

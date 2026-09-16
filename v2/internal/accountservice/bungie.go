@@ -264,6 +264,7 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 	if uid == "" {
 		return
 	}
+	s.Sessions.Remove(r.Context(), "import_warnings")
 	c, ok := s.consumer(r.FormValue("environment"))
 	if !ok {
 		http.Error(w, "unknown environment", http.StatusBadRequest)
@@ -300,10 +301,31 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "environment unavailable", http.StatusBadGateway)
 		return
 	}
-	var result json.RawMessage
+	var result struct {
+		ErrorCode int    `json:"ErrorCode"`
+		Message   string `json:"Message"`
+		Response  struct {
+			AlreadyImported bool     `json:"alreadyImported"`
+			Warnings        []string `json:"warnings"`
+		} `json:"Response"`
+	}
 	if e = decodeResponse(resp, &result); e != nil {
 		http.Error(w, "import rejected by environment: "+e.Error(), http.StatusBadGateway)
 		return
 	}
-	s.notice(w, r, "Import result: "+string(result))
+	if result.ErrorCode != 1 {
+		message := "Import could not be completed."
+		if result.Message != "" {
+			message = "Import failed: " + result.Message
+		}
+		s.notice(w, r, message)
+		return
+	}
+	warnings, _ := json.Marshal(result.Response.Warnings)
+	s.Sessions.Put(r.Context(), "import_warnings", string(warnings))
+	message := "Character imported."
+	if result.Response.AlreadyImported {
+		message = "This character has already been imported."
+	}
+	s.notice(w, r, message)
 }

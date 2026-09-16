@@ -20,6 +20,9 @@
     .secondary { background: #334758; color: #fff; }
     label { display: block; }
     .notice { padding: 18px; border-left: 3px solid #d9bd89; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .import-warnings { margin: 16px 0; padding: 18px; background: #352e18; color: #f4d77e; border: 1px solid #8d7534; border-left: 4px solid #e9bf53; border-radius: 6px; overflow-wrap: anywhere; }
+    .import-warnings h2 { margin: 0; font-size: 18px; }
+    .import-warnings ul { margin-bottom: 0; padding-left: 24px; }
     small { color: #9bb0c1; }
     summary { cursor: pointer; color: #d9bd89; }
     pre { background: #111c27; padding: 14px; overflow-x: auto; }
@@ -34,6 +37,12 @@
 {{if .SignedIn}}{{template "nav" .}}{{else}}<header><h1>Ad Astra</h1></header>{{end}}
 <main>
 {{if .Notice}}<div role="status" class="notice">{{.Notice}}</div>{{end}}
+{{if .ImportWarnings}}
+<section class="import-warnings" role="status" aria-labelledby="import-warnings-title">
+  <h2 id="import-warnings-title">Import warnings</h2>
+  <ul>{{range .ImportWarnings}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
 {{if not .SignedIn}}
   <section class="card">
     <h2>Sign in or create an account</h2>

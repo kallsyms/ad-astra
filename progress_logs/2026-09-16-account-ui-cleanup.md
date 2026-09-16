@@ -51,3 +51,15 @@
   were verified. Local test service stopped after verification.
 
 This work was not pushed or deployed during this pass.
+
+## September 16 addendum: import result feedback
+
+Replaced the account page's raw import API envelope with a plain completion
+message and a yellow warning panel. Each returned warning is rendered as an
+escaped HTML list item; zero warnings omit the panel. Already-imported and
+application-error responses have separate messages. Flash state is consumed
+once and cleared when another import starts. No import/game API contract changed.
+
+Account-service tests passed, including the real form/redirect/render path for
+success, warnings, existing imports and rejected results, plus HTML escaping
+and flash consumption.

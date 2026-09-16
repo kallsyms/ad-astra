@@ -16,6 +16,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	uid := s.uid(r)
 	data := map[string]any{"SignedIn": uid != "", "Page": "account", "CSRF": s.Sessions.GetString(r.Context(), "csrf"), "Notice": s.Sessions.PopString(r.Context(), "notice"), "Consumers": s.Config.Consumers}
 	if uid != "" {
+		var warnings []string
+		if json.Unmarshal([]byte(s.Sessions.PopString(r.Context(), "import_warnings")), &warnings) == nil {
+			data["ImportWarnings"] = warnings
+		}
 		var name string
 		s.Store.row(r.Context(), `SELECT username FROM aa_users WHERE id=?`, uid).Scan(&name)
 		data["Username"] = name

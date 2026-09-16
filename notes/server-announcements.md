@@ -245,3 +245,58 @@ revision, and the session continues into orbit. The runtime illustration shows
 an **orange** flame with fist/wrench and a blue top border; the earlier blue-flame
 label described the offline extraction. No client graphics or asset changes were
 made. Screenshots: `captures/rpcs3/analysis/20260916-welcome-notice/`.
+
+## Operator broadcasts: September 16 RE and rejected long-poll trial
+
+**An unsolicited arbitrary-title/body dialog is not established on PS3 1.24.**
+The verified `0x20 → 0x21` path remains request/response. Do not implement
+`wall` by sending an unsolicited `0x21`, wrapping it in `0xab`, or withholding
+login replies. No working operator broadcast command was added in this pass.
+This is a bounded negative finding, not proof that no other notification
+facility exists anywhere in the client.
+
+Headless Ghidra inspection resolved all 13 entries in the application-push table
+at `0x0189ae64`. Constructor `0x005b3b84` installs their vtables. The registered
+IDs are `0x06`, `0x08`, `0x09`, `0x14`, `0x1b`, `0x1c`, `0x2f`, `0x64`,
+`0x7b`, `0x7c`, `0xa0`, `0xa1`, and `0x12d`. **`0x21` is absent.**
+The outer push handler `0x005b376c` (body `+8`) also uses this descriptor
+lookup before decoding and queueing the event; wrapping an unsupported response
+ID does not turn it into a registered push. Normal response callback
+`0x005b3054` belongs to the request descriptor, rather than this table.
+
+Two candidate paths were examined further:
+
+- `0x2f` invokes `0x005b3f98 → 0x004916c0`. Its apparent generic event queue
+  is actually `network_bap_nat_punch_queue`, named by initializer `0x004914d0`.
+  Consumer `0x00491810` performs the queued network action. It is not an
+  announcement trigger.
+- `0x1b` invokes `0x005b3f28 → 0x00336de8 → 0x00347834`. The last function
+  sets world-controller byte `+0xdf60` and copies a **counted buffer** into
+  `+0xdf61`, bounded to `0xff` bytes. The intermediate account state also has
+  a buffer at `+0x288`. This matches the older profile-buffer findings in
+  `notes/packet-structs/server-local-push-surfaces.md`; the copy is not evidence
+  of arbitrary dialog text or a title/template field. No UI consumer was
+  established, and no `0x1b` packet was sent experimentally.
+
+An isolated headless RPCS3 trial tried retaining an empty announcement query
+and answering it later when an operator invoked the CLI. This is **not true
+push**, and it failed during login: client `0x20` context 7 was retained, the
+subsequent `0x15` context 8 received `0x16`, and the client disconnected with
+**Weasel** about 0.2 seconds after the announcement request. Restoring normal
+announcement replies with the same emulator and DB reached character selection.
+Both runs used the same destination IP; the baseline rules out the shared
+initial NAT-probe warnings as a sufficient explanation for that difference.
+This rejects holding the initial login query in this implementation. It does
+not establish what would happen if a later, post-dismissal query were retained.
+Reduced packet-order evidence is
+`progress_logs/evidence/20260916-operator-dialogs/trial-summary.json`.
+
+The prototype transport used a mode-0600 Unix socket inside a mode-0700,
+server-user-owned directory, with a generic versioned command dispatcher and
+`admin wall -title ... -body ...`. Its local transport and queue tests passed,
+but the prototype was removed from production code because immediate delivery
+was not demonstrated. A future operator interface should retain that private
+local IPC design, report delivery honestly, and keep it off the public API.
+Further work should locate a genuine native trigger/notification consumer or
+explicitly offer a deferred notice on the next normal client query; the latter
+cannot promise an immediate downtime warning to an idle in-world player.

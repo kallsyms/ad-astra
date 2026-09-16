@@ -113,7 +113,7 @@ func TestPublicAPIDocsProjectOnlyPublicEnvironmentFields(t *testing.T) {
 		}
 		for path, methods := range spec.Paths {
 			for method, op := range methods {
-				protected := method == "post" || strings.Contains(path, "/GetMembershipsForCurrentUser/") || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
+				protected := method == "post" || path == "/AdAstra/Import/" || strings.Contains(path, "/GetMembershipsForCurrentUser/") || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
 				if protected != (len(op.Security) != 0) {
 					t.Errorf("incorrect documented authentication for %s %s", method, path)
 				}
@@ -142,11 +142,13 @@ func TestImportFeedbackShowsEscapedWarningsWithoutAPIEnvelope(t *testing.T) {
 	s, ts := testService(t)
 	client, csrf := registerBrowser(t, ts, "import-ui")
 	result := ""
+	responseStatus := http.StatusOK
 	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/AdAstra/Import/" || !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
 			t.Error("invalid import request")
 		}
 		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(responseStatus)
 		io.WriteString(w, result)
 	}))
 	defer game.Close()
@@ -154,14 +156,17 @@ func TestImportFeedbackShowsEscapedWarningsWithoutAPIEnvelope(t *testing.T) {
 	for _, tc := range []struct {
 		name, response, message string
 		warnings                bool
+		status                  int
 	}{
-		{"warnings", `{"ErrorCode":1,"ErrorStatus":"Success","Response":{"importedItems":69,"warnings":["Item unavailable in Taken King.","Unsafe <script>alert(1)</script> text."]}}`, "Character imported.", true},
-		{"clean", `{"ErrorCode":1,"Response":{"warnings":[]}}`, "Character imported.", false},
-		{"existing", `{"ErrorCode":1,"Response":{"alreadyImported":true}}`, "This character has already been imported.", false},
-		{"rejected", `{"ErrorCode":400,"Message":"Import unavailable"}`, "Import failed: Import unavailable", false},
+		{"warnings", `{"ErrorCode":1,"ErrorStatus":"Success","Response":{"importedItems":69,"warnings":["Item unavailable in Taken King.","Unsafe <script>alert(1)</script> text."]}}`, "Character imported.", true, http.StatusOK},
+		{"clean", `{"ErrorCode":1,"Response":{"warnings":[]}}`, "Character imported.", false, http.StatusOK},
+		{"existing", `{"ErrorCode":1,"Response":{"alreadyImported":true}}`, "This character has already been imported.", false, http.StatusOK},
+		{"rejected", `{"ErrorCode":400,"Message":"Import unavailable"}`, "Import failed: Import unavailable", false, http.StatusOK},
+		{"full roster", `{"ErrorCode":409,"Message":"account already has three characters"}`, "Import failed: account already has three characters", false, http.StatusConflict},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			result = tc.response
+			responseStatus = tc.status
 			resp, err := client.PostForm(ts.URL+"/imports", url.Values{"csrf": {csrf}, "environment": {s.Config.Consumers[0].ID}, "character": {`{"membershipType":1,"membershipId":"member","characterId":"character"}`}, "rpcn": {`{"issuer":"issuer","userId":"user"}`}})
 			if err != nil {
 				t.Fatal(err)

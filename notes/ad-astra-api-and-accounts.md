@@ -121,6 +121,22 @@ D1 account, private vault, character inventory and progression from Bungie,
 plus optional activity/advisor/complete-character metadata. A caller cannot
 POST their own inventory snapshot to obtain live items.
 
+The import form queries authenticated `GET /AdAstra/Import/` for the selected
+environment, using its existing session-managed OAuth proxy. It hides previously
+imported source characters across the user's linked RPCN accounts in that
+environment, including receipts whose local character has been deleted. RPCN
+selection controls the current roster count; full accounts disable import and
+show the three-character limit. Environment changes refresh both checks, and
+failed availability reads leave import disabled. This read does not provision
+missing game accounts. Imports into different environments remain independent.
+
+In-game creation and import now share a three-character limit inside the common
+creation transaction. Existing PostgreSQL advisory transaction locking and
+SQLite write serialization prevent concurrent create/import requests taking the
+same final slot. A stale form receives a readable rejection if its target fills.
+Character deletion has no implemented game handler yet; the limit change does
+not add that protocol flow. Existing characters are never automatically removed.
+
 Imports create a new character transactionally, retain an existing selected
 character, enforce the three-character limit, allocate fresh runtime IDs, and
 record a unique receipt for the source membership/character in that environment.

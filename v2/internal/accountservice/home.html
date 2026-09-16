@@ -17,6 +17,7 @@
     .card { background: #182532; border: 1px solid #304254; border-radius: 12px; padding: 26px; margin: 24px 0; }
     input, textarea, select { box-sizing: border-box; width: 100%; font: inherit; background: #111c27; color: inherit; border: 1px solid #456076; border-radius: 6px; padding: 10px; margin: 6px 0 14px; }
     button { background: #d9bd89; color: #18212c; border: 0; padding: 12px 20px; border-radius: 6px; font: inherit; cursor: pointer; }
+    button:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
     .secondary { background: #334758; color: #fff; }
     label { display: block; }
     .notice { padding: 18px; border-left: 3px solid #d9bd89; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -113,12 +114,15 @@
         <button>Authorize character import</button>
       </form>
     {{else if and .Characters .RPCN}}
-      <form method="post" action="/imports">
+      <form method="post" action="/imports" id="import-form">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <label>Character<select name="character">{{range .Characters}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
+        <label>Character<select name="character" disabled>{{range .Characters}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
         <label>RPCN account<select name="rpcn">{{range .RPCN}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
         <label>Environment<select name="environment">{{range .Consumers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-        <button>Import character</button>
+        <p id="import-availability" role="status">Checking import availability…</p>
+        <button id="import-submit" disabled>Import character</button>
+        <button type="button" id="import-refresh" class="secondary">Refresh</button>
+        <noscript><p>Enable JavaScript to check available characters and import slots.</p></noscript>
       </form>
     {{else if and .BungieLinked .RPCN}}
       <p><small>No Destiny 1 characters found on your linked Bungie account.</small></p>
@@ -142,5 +146,6 @@
   </section>
 {{end}}
 </main>
+{{if .SignedIn}}<script type="module" src="/assets/import.js"></script>{{end}}
 </body>
 </html>

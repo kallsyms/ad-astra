@@ -144,6 +144,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if path == "/AdAstra/Import/" {
+		if r.Method == http.MethodGet {
+			s.importStatus(w, r)
+			return
+		}
 		s.importCharacter(w, r)
 		return
 	}

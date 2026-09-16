@@ -202,6 +202,7 @@ func New(store *Store, cfg Config) (*Server, error) {
 	mux.HandleFunc("POST /links/bungie", s.startBungie)
 	mux.HandleFunc("GET /oauth/bungie/callback", s.finishBungie)
 	mux.HandleFunc("POST /imports", s.importCharacter)
+	mux.HandleFunc("GET /imports/status", s.importStatus)
 	mux.HandleFunc("POST /tokens", s.apiToken)
 	mux.HandleFunc("POST /tokens/revoke", s.revokeUserTokens)
 	mux.HandleFunc("GET /oauth/authorize", s.authorize)

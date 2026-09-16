@@ -108,7 +108,7 @@ func previewFromRoster(t *testing.T, payload []byte, key uint64) [20]previewEqui
 
 func TestRosterPreviewUsesPersistedEquipment(t *testing.T) {
 	ctx := context.Background()
-	s, err := db.Open(ctx, filepath.Join(t.TempDir(), "roster.sqlite"), "guardian-intro")
+	s, err := db.Open(ctx, filepath.Join(t.TempDir(), "roster.sqlite"), "none")
 	if err != nil {
 		t.Fatal(err)
 	}

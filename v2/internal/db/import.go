@@ -72,13 +72,6 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, e
 	}
 
-	var count int
-	if e = tx.QueryRowContext(ctx, `SELECT count(*) FROM characters WHERE account_id=?`, s.accountID).Scan(&count); e != nil {
-		return result, e
-	}
-	if count >= 3 {
-		return result, errors.New("account already has three characters")
-	}
 	var oldSelected sql.NullString
 	if e = tx.QueryRowContext(ctx, `SELECT selected_character_id FROM accounts WHERE id=?`, s.accountID).Scan(&oldSelected); e != nil {
 		return result, e
@@ -341,4 +334,32 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 		}
 	}
 	return nil
+}
+
+// Import history survives character deletion: a source can be imported only once
+// per environment, even after its local character has been removed.
+type BungieImportSource struct {
+	MembershipType int    `json:"membershipType"`
+	MembershipID   string `json:"membershipId"`
+	CharacterID    string `json:"characterId"`
+}
+
+func (s *Store) BungieImportSources(ctx context.Context) ([]BungieImportSource, error) {
+	if s.accountID == "" {
+		return nil, errors.New("authenticated account required")
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT membership_type,membership_id,source_character_id FROM bungie_imports WHERE account_id=? ORDER BY membership_type,membership_id,source_character_id`, s.accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	sources := []BungieImportSource{}
+	for rows.Next() {
+		var source BungieImportSource
+		if err := rows.Scan(&source.MembershipType, &source.MembershipID, &source.CharacterID); err != nil {
+			return nil, err
+		}
+		sources = append(sources, source)
+	}
+	return sources, rows.Err()
 }

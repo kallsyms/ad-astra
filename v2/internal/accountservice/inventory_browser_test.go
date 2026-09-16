@@ -18,6 +18,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/oauth2"
 )
 
 // Opt-in fixture for tools/tests/inventory_browser.py. Both databases and all
@@ -115,6 +116,34 @@ func TestInventoryBrowserFixture(t *testing.T) {
 				}
 			}
 		}
+	}
+	// The Account page sees three upstream characters, one already imported,
+	// and a full local roster. Use a fake provider; never call Bungie in CI.
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var data any
+		switch r.URL.Path {
+		case "/Platform/User/GetMembershipsForCurrentUser/":
+			data = map[string]any{"destinyMemberships": []map[string]any{{"membershipType": 1, "membershipId": "provider-account", "displayName": "Provider"}}}
+		case "/D1/Platform/Destiny/1/Account/provider-account/":
+			chars := []any{}
+			for i, id := range []string{"already-imported", "fresh-hunter", "fresh-warlock"} {
+				chars = append(chars, map[string]any{"characterBase": map[string]any{"characterId": id, "membershipId": "provider-account", "classType": i}, "characterLevel": 40})
+			}
+			data = map[string]any{"data": map[string]any{"characters": chars}}
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		send(w, 200, map[string]any{"ErrorCode": 1, "Response": data})
+	}))
+	defer provider.Close()
+	s.Config.BungieBaseURL = provider.URL
+	tokenJSON, _ := json.Marshal(oauth2.Token{AccessToken: "fake-provider-token", Expiry: time.Now().Add(time.Hour)})
+	if err := store.link(ctx, "demo", "bungie", "bungie.net", "fake-bungie-user", "Provider", store.encrypt(tokenJSON)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gameStore.DB().ExecContext(ctx, `INSERT INTO bungie_imports(membership_type,membership_id,source_character_id,account_id,character_id,snapshot_json,result_json,created_at) VALUES(?,?,?,?,?,?,?,?)`, 1, "provider-account", "already-imported", a.ID, "fixture-import", "{}", "{}", time.Now().UTC().Format(time.RFC3339Nano)); err != nil {
+		t.Fatal(err)
 	}
 	server := &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second}
 	go server.Serve(listener)

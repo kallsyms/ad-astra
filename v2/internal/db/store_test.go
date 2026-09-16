@@ -240,7 +240,10 @@ INSERT INTO characters (
 
 func TestCreateCharacterPersistsAllClassesWithStarterLoadout(t *testing.T) {
 	ctx := context.Background()
-	store := openTestStore(t, ctx)
+	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "three-classes.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer store.Close()
 
 	expectedSubclass := map[string]string{
@@ -293,8 +296,8 @@ func TestCreateCharacterPersistsAllClassesWithStarterLoadout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(characters) != 4 {
-		t.Fatalf("character count = %d, want seeded titan plus 3 created", len(characters))
+	if len(characters) != MaxCharactersPerAccount {
+		t.Fatalf("character count = %d, want 3 created", len(characters))
 	}
 }
 

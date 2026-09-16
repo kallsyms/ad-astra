@@ -17,6 +17,10 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+const MaxCharactersPerAccount = 3
+
+var ErrCharacterLimit = errors.New("account already has three characters; delete a character before creating or importing another")
+
 type Store struct {
 	db        *database
 	accountID string // connection-local view; shares the underlying DB
@@ -844,6 +848,13 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 			}
 			accountID = "local-account"
 		}
+	}
+	var characterCount int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM characters WHERE account_id=?`, accountID).Scan(&characterCount); err != nil {
+		return "", err
+	}
+	if characterCount >= MaxCharactersPerAccount {
+		return "", ErrCharacterLimit
 	}
 	if input.AppearanceJSON == "" {
 		input.AppearanceJSON = "{}"

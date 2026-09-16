@@ -1345,6 +1345,35 @@
           }
         }
       }
+    },
+    "/AdAstra/Import/": {
+      "get": {
+        "summary": "Import history and character slots",
+        "description": "Lists already-imported Bungie source characters and current character counts/limits for the authenticated user\u2019s linked RPCN accounts in this environment. Does not create accounts. Import receipts remain after deletion.",
+        "tags": [
+          "Inventory manager"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot under Response.data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Membership is not owned by the caller"
+          }
+        }
+      }
     }
   },
   "components": {

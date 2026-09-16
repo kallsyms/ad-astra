@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -309,11 +310,12 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 			Warnings        []string `json:"warnings"`
 		} `json:"Response"`
 	}
-	if e = decodeResponse(resp, &result); e != nil {
-		http.Error(w, "import rejected by environment: "+e.Error(), http.StatusBadGateway)
+	defer resp.Body.Close()
+	if e = json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&result); e != nil {
+		http.Error(w, "Invalid import response from environment", http.StatusBadGateway)
 		return
 	}
-	if result.ErrorCode != 1 {
+	if resp.StatusCode != http.StatusOK || result.ErrorCode != 1 {
 		message := "Import could not be completed."
 		if result.Message != "" {
 			message = "Import failed: " + result.Message
@@ -328,4 +330,11 @@ func (s *Server) importCharacter(w http.ResponseWriter, r *http.Request) {
 		message = "This character has already been imported."
 	}
 	s.notice(w, r, message)
+}
+
+func (s *Server) importStatus(w http.ResponseWriter, r *http.Request) {
+	if s.require(w, r) == "" {
+		return
+	}
+	s.inventoryProxy(w, r, r.URL.Query().Get("environment"), http.MethodGet, "/AdAstra/Import/", nil)
 }

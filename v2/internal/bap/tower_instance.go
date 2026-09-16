@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"log/slog"
+	"math/bits"
 	"net"
+	"slices"
 	"sync"
 
 	"github.com/kallsyms/ad-astra/v2/internal/wire"
@@ -13,23 +15,24 @@ import (
 // towerInstance owns admission and the lifetime of the client's world host.
 // Host departure promotes a loaded survivor, or retires an empty/unready room.
 type towerInstance struct {
-	mu              sync.Mutex
-	events          sync.Mutex // serialize state changes and their wire publication
-	host            *Session
-	members         map[*Session]bool
-	retired         bool
-	world           *Session
-	state           towerMembership
-	streams         map[*Session]int
-	allocated       [entityMaskBytes]byte
-	playerSense     [20]*towerPlayerSense
-	lastProbe       string
-	departed        uint32 // pending membership removals, published by the activity loop
-	managed         bool   // once peers join, never fall back to solo replay after departure
-	authorityQuery  uint32
-	recovery        *towerRecovery
-	promoted        bool
-	migratedSensors *[65]bubbleSensorOwner
+	mu               sync.Mutex
+	events           sync.Mutex // serialize state changes and their wire publication
+	host             *Session
+	members          map[*Session]bool
+	retired          bool
+	world            *Session
+	state            towerMembership
+	streams          map[*Session]int
+	allocated        [entityMaskBytes]byte
+	playerSense      [20]*towerPlayerSense
+	lastProbe        string
+	departed         uint32 // pending membership removals, published by the activity loop
+	heldReservations uint32 // departed slots awaiting the native C0d release
+	managed          bool   // once peers join, never fall back to solo replay after departure
+	authorityQuery   uint32
+	recovery         *towerRecovery
+	promoted         bool
+	migratedSensors  *[65]bubbleSensorOwner
 }
 
 func connectionHost(address string) string {
@@ -81,28 +84,48 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 			s.sharedTowerName = s.localOnlineName
 		}
 	}
-	if req.Subtype != DirectorActivitySubtypePeerReservation {
+	if req.Subtype != DirectorActivitySubtypePeerReservation || s.closed.Load() {
 		return nil
 	}
-	if r.tower == nil {
-		r.tower = &towerInstance{host: s, members: map[*Session]bool{s: true}}
-		s.sharedTower = r.tower
-		s.sharedTowerMain = s
-		s.server.Metrics.WorldEvent("tower", "created")
-		slog.Info("shared Tower created", "host", s.id)
+	// Discovery polls are idempotent even after this player's room fills up.
+	// A stream's generation binding must not change while it is loading/playing.
+	if a := s.sharedTower; a != nil {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if !a.retired && a.members[s] && a.host != s {
+			return BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
+		}
 		return nil
 	}
-	a := r.tower
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if a.retired || a.host == s || len(a.host.sharedTowerPeer) != 60 {
-		return nil
+	limit := worldPlayerLimit("tower")
+	for _, a := range r.towers {
+		a.mu.Lock()
+		reserved := 0
+		if mask := a.state.Counters[1]; mask != nil {
+			reserved = bits.OnesCount32(*mask)
+			a.heldReservations &= *mask
+		}
+		// Director admissions include players still negotiating P2P. Native
+		// reservations may also outlive a disconnect until the host sends C0d;
+		// do not advertise those occupied wire slots as available prematurely.
+		if a.retired || a.host.closed.Load() || len(a.host.sharedTowerPeer) != 60 || a.host.sharedTowerName == "" || len(a.members)+bits.OnesCount32(a.heldReservations) >= limit || reserved >= limit {
+			a.mu.Unlock()
+			continue
+		}
+		a.members[s] = true
+		s.sharedTower, s.sharedTowerMain = a, s
+		slog.Info("shared Tower peer advertised", "host", a.host.id, "joiner", s.id, "players", len(a.members), "capacity", limit)
+		response := BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
+		a.mu.Unlock()
+		return response
 	}
-	a.members[s] = true
+	a := &towerInstance{host: s, members: map[*Session]bool{s: true}}
+	r.towers = append(r.towers, a)
 	s.sharedTower = a
 	s.sharedTowerMain = s
-	slog.Info("shared Tower peer advertised", "host", a.host.id, "joiner", s.id, "peer_name", a.host.sharedTowerName)
-	return BuildPeerDirectorStatus(req, a.host.sharedTowerPeer, a.host.sharedTowerName)
+	s.server.Metrics.WorldEvent("tower", "created")
+	slog.Info("shared Tower created", "host", s.id, "capacity", limit)
+	return nil
 }
 
 // The Director delivers the complete bdSecurityID/address/key record unchanged
@@ -180,9 +203,7 @@ func (s *Session) closeTowerGeneration() {
 	if hostGone && successor == nil {
 		s.server.Metrics.WorldEvent("tower", "retired")
 		a.retired = true
-		if r.tower == a {
-			r.tower = nil
-		}
+		r.towers = slices.DeleteFunc(r.towers, func(room *towerInstance) bool { return room == a })
 	} else {
 		if successor != nil {
 			oldSlot, newSlot := a.streams[a.world], a.streams[successor]
@@ -212,6 +233,7 @@ func (s *Session) closeTowerGeneration() {
 				delete(a.streams, stream)
 				bit := uint32(1) << slot
 				a.departed |= bit
+				a.heldReservations |= bit
 				for i, mask := range a.state.Counters {
 					if mask != nil && i != 1 {
 						value := *mask &^ bit

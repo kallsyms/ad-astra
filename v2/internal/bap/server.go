@@ -676,7 +676,7 @@ type SessionInfo struct {
 type Registry struct {
 	matchmaker                strikeMatchmaker
 	towerMu                   sync.Mutex
-	tower                     *towerInstance
+	towers                    []*towerInstance // creation order; first available room wins
 	mu                        sync.RWMutex
 	sessions                  map[string]*Session
 	startedAt                 time.Time

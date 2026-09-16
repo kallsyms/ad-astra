@@ -283,35 +283,11 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 		a.mu.Unlock()
 		return true, fmt.Errorf("tower reservation from non-host stream")
 	}
-	m := towerMembership{Groups: a.state.Groups}
-	mask := uint32(0)
-	if p := a.state.Counters[1]; p != nil {
-		mask = *p
+	m, err := reserveTowerPeers(a.state, hostSlot, ids)
+	if err != nil {
+		a.mu.Unlock()
+		return true, err
 	}
-	for _, id := range ids {
-		slot := -1
-		for i, g := range a.state.Slots {
-			if len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], id[:32]) {
-				slot = i
-				break
-			}
-		}
-		if slot < 0 {
-			for i := 0; i < 20; i++ {
-				if i != hostSlot && mask&(1<<i) == 0 {
-					slot = i
-					break
-				}
-			}
-		}
-		if slot < 0 {
-			a.mu.Unlock()
-			return true, fmt.Errorf("tower reservation capacity exceeded")
-		}
-		m.Slots[slot].Identity = id
-		mask |= 1 << slot
-	}
-	m.Counters[1] = &mask
 	// Catch up the solo bootstrap's omitted recipient-mask delta. Reservations
 	// do not themselves become replication recipients.
 	a.state.enableRequestedRecipients()
@@ -324,9 +300,55 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	resp := s.towerBubble.response(req.ServiceToken, SAReplicateMembership, m.marshal())
 	s.mu.Unlock()
 	s.bubbleMu.Unlock()
-	slog.Info("shared Tower reserved peers", "session", s.id, "request", seq, "mask", mask)
+	slog.Info("shared Tower reserved peers", "session", s.id, "request", seq, "mask", *m.Counters[1])
 	s.traceSelectedAccountResolution(req, ordinal, requestContext, "shared_tower_reservation", nil, []SelectedAccountResponse{resp})
 	return true, s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{resp})
+}
+
+// Build an all-or-nothing reservation delta. The membership schema has twenty
+// slots, but that is not permission to admit twenty players to a Tower.
+func reserveTowerPeers(state towerMembership, hostSlot int, ids [][]byte) (towerMembership, error) {
+	limit := worldPlayerLimit("tower")
+	if hostSlot < 0 || hostSlot >= limit {
+		return towerMembership{}, fmt.Errorf("tower host slot outside player limit")
+	}
+	mask := uint32(1) << hostSlot
+	if p := state.Counters[1]; p != nil {
+		mask |= *p
+	}
+	if mask>>limit != 0 {
+		return towerMembership{}, fmt.Errorf("tower reservation mask outside player limit")
+	}
+	m := towerMembership{Groups: state.Groups}
+	identities := state.Slots
+	for _, id := range ids {
+		if len(id) != 40 {
+			return towerMembership{}, fmt.Errorf("invalid Tower peer identity")
+		}
+		slot := -1
+		for i := 0; i < limit; i++ {
+			if mask&(1<<i) != 0 && len(identities[i].Identity) == 40 && bytes.Equal(identities[i].Identity[:32], id[:32]) {
+				slot = i
+				break
+			}
+		}
+		if slot < 0 {
+			for i := 0; i < limit; i++ {
+				if mask&(1<<i) == 0 {
+					slot = i
+					break
+				}
+			}
+		}
+		if slot < 0 {
+			return towerMembership{}, fmt.Errorf("tower reservation capacity exceeded")
+		}
+		identities[slot].Identity = append([]byte(nil), id...)
+		m.Slots[slot].Identity = identities[slot].Identity
+		mask |= 1 << slot
+	}
+	m.Counters[1] = &mask
+	return m, nil
 }
 
 // A broadcast failure belongs to its destination, not to the client whose
@@ -619,7 +641,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	}
 	slot := -1
 	for i, g := range a.state.Slots {
-		if i != a.streams[a.world] && len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], local.Identity[:32]) {
+		if i < worldPlayerLimit("tower") && i != a.streams[a.world] && len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], local.Identity[:32]) {
 			slot = i
 			break
 		}
@@ -632,6 +654,7 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 	local.Authority.Identity[3] = 0
 	local.Authority.IdentityArrays[8] = append([]byte(nil), a.state.Owner...)
 	a.state.Slots[slot] = local
+	a.heldReservations &^= 1 << slot
 	a.playerSense[slot] = nil
 	mask := uint32(1 << slot)
 	if p := a.state.Counters[0]; p != nil {

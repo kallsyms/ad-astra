@@ -26,7 +26,7 @@ func TestTowerHostDepartureClosesGeneration(t *testing.T) {
 	h.sharedTowerMain = h
 	j.sharedTower = room
 	j.sharedTowerMain = j
-	r.tower = room
+	r.towers = []*towerInstance{room}
 	hs, _ := makeSession("host-world", "activity", "172.30.13.11")
 	hs.bindTowerStream()
 	js, jstream := makeSession("joiner-world", "activity", "172.30.13.12")
@@ -40,18 +40,18 @@ func TestTowerHostDepartureClosesGeneration(t *testing.T) {
 			t.Fatalf("parallel stream not closed: %v", err)
 		}
 	}
-	if r.tower != nil || !room.retired {
+	if len(r.towers) != 0 || !room.retired {
 		t.Fatal("generation not retired")
 	}
 	next := &towerInstance{host: unrelated, members: map[*Session]bool{unrelated: true}}
 	unrelated.sharedTower = next
 	unrelated.sharedTowerMain = unrelated
-	r.tower = next
+	r.towers = []*towerInstance{next}
 	// Queued disconnect callbacks for any old stream cannot touch its successor.
 	h.closeTowerGeneration()
 	j.closeTowerGeneration()
 	js.closeTowerGeneration()
-	if r.tower != next || next.retired {
+	if (len(r.towers) != 1 || r.towers[0] != next) || next.retired {
 		t.Fatal("late disconnect retired next host")
 	}
 }
@@ -62,7 +62,7 @@ func TestTowerPeerDepartureKeepsHost(t *testing.T) {
 	h := &Session{id: "host", role: "main", server: server}
 	j := &Session{id: "joiner", role: "main", server: server}
 	a := &towerInstance{host: h, members: map[*Session]bool{h: true, j: true}}
-	r.tower = a
+	r.towers = []*towerInstance{a}
 	j.sharedTower = a
 	j.sharedTowerMain = j
 	stream := &Session{server: server, sharedTower: a, sharedTowerMain: j}
@@ -74,7 +74,7 @@ func TestTowerPeerDepartureKeepsHost(t *testing.T) {
 	a.state.Members = []bubbleMember{{Index: 24, Count: 3}}
 	a.playerSense[1] = &towerPlayerSense{Sequence: 2}
 	j.closeTowerGeneration()
-	if r.tower != a || a.retired || a.members[j] || !a.members[h] {
+	if (len(r.towers) != 1 || r.towers[0] != a) || a.retired || a.members[j] || !a.members[h] {
 		t.Fatal("guest departure disrupted host")
 	}
 	if *a.state.Counters[0] != 1 || *a.state.Counters[1] != 3 || *a.state.Counters[2] != 1 || a.departed != 2 || len(a.streams) != 0 || a.playerSense[1] != nil || a.state.Members[0].Count != 1 || a.state.Slots[1].Identity[0] != 1 {
@@ -129,7 +129,7 @@ func TestTowerBroadcastFailureClosesDestinationGenerationOnly(t *testing.T) {
 			host := &Session{id: "host", role: "main", server: server}
 			guest := &Session{id: "guest", role: "main", server: server}
 			a := &towerInstance{host: host, members: map[*Session]bool{host: true, guest: true}}
-			r.tower = a
+			r.towers = []*towerInstance{a}
 			for _, s := range []*Session{host, guest} {
 				s.sharedTower, s.sharedTowerMain = a, s
 			}
@@ -141,7 +141,7 @@ func TestTowerBroadcastFailureClosesDestinationGenerationOnly(t *testing.T) {
 			if err := a.publishToPeer(context.Background(), target, []SelectedAccountResponse{{RowKind: SAReplicateMembership}}); err != nil {
 				t.Fatal(err)
 			}
-			if a.retired != hostFails || (r.tower == nil) != hostFails {
+			if a.retired != hostFails || (len(r.towers) == 0) != hostFails {
 				t.Fatal("broadcast failure retired the wrong generation")
 			}
 			if !hostFails && a.members[guest] {
@@ -158,7 +158,7 @@ func TestTowerHostIdentityUpdateBeforeGuestAdmission(t *testing.T) {
 	server := &Server{SharedTower: true, Registry: r}
 	host := &Session{role: "main", server: server}
 	a := &towerInstance{host: host, members: map[*Session]bool{host: true}}
-	r.tower = a
+	r.towers = []*towerInstance{a}
 	host.sharedTower, host.sharedTowerMain = a, host
 	s := &Session{role: "activity", server: server, sharedTower: a, sharedTowerMain: host, outbound: make(chan outboundBatch, 1)}
 	s.observeSharedTower(SelectedAccountResponse{RowKind: 4})
@@ -256,7 +256,7 @@ func TestTowerLastSurvivorKeepaliveUsesSharedHandler(t *testing.T) {
 	peer := &Session{role: "activity", server: server, sharedTowerMain: main, outbound: make(chan outboundBatch, 1)}
 	a := &towerInstance{host: main, world: peer, managed: true, streams: map[*Session]int{peer: 0}, members: map[*Session]bool{main: true}}
 	main.sharedTower, main.sharedTowerMain, peer.sharedTower = a, main, a
-	registry.tower = a
+	registry.towers = []*towerInstance{a}
 	// The native selector is no longer zero after reconnect. Solo handling
 	// rejects it, which used to stop keepalive responses after the guest left.
 	req := SelectedAccountRequest{Kind: SAActivityClientKeepaliveRequest, Body: []byte{0, 0, 0, 2}}
@@ -296,7 +296,7 @@ func TestTowerHostMigrationPreservesSurvivorSlotAndPublishesNewOwner(t *testing.
 	oldWorld := &Session{server: server, role: "activity", sharedTowerMain: oldMain}
 	newWorld := &Session{server: server, role: "activity", sharedTowerMain: newMain, outbound: make(chan outboundBatch, 1)}
 	a := &towerInstance{host: oldMain, world: oldWorld, managed: true, members: map[*Session]bool{oldMain: true, newMain: true}, streams: map[*Session]int{oldWorld: 0, newWorld: 1}}
-	registry.tower = a
+	registry.towers = []*towerInstance{a}
 	for _, s := range []*Session{oldMain, newMain, oldWorld, newWorld} {
 		s.sharedTower = a
 	}

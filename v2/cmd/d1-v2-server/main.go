@@ -20,6 +20,11 @@ func main() {
 
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfg := app.Config{}
+	historyDir := os.Getenv("D1_CHANGELOG_GIT_DIR")
+	if historyDir == "" {
+		historyDir = "."
+	}
+	fs.StringVar(&cfg.ChangelogGitDir, "changelog-git-dir", historyDir, "Git repository for login changelog; empty disables")
 	fs.StringVar(&cfg.APIOrigin, "api-origin", os.Getenv("AD_ASTRA_API_ORIGIN"), "public API origin for browser OAuth callback")
 	fs.StringVar(&cfg.MetricsAddr, "metrics", "127.0.0.1:9091", "Prometheus operator listen address; empty disables")
 	fs.BoolVar(&cfg.Sandbox, "sandbox", false, "enable authenticated account-scoped /Sandbox/ APIs")

@@ -24,6 +24,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/kallsyms/ad-astra/v2/internal/changelog"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 )
@@ -72,6 +73,7 @@ const (
 )
 
 type Server struct {
+	Changelog               *changelog.History
 	Metrics                 *observability.Metrics
 	RequireAuthentication   bool
 	SharedTower             bool
@@ -547,6 +549,7 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
+	announcement           announcementState
 	metricsAccountID       string // immutable; no identity labels are exported
 	metricsActivity        string // protected by mu; bounded activity name
 	metricsDestination     string // protected by mu; set after successful activity admission
@@ -1684,7 +1687,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		return s.handleStatus12(ctx, plain)
 	case MsgIdentityCapabilityReq:
 		return s.sendEncryptedStatus(ctx, MsgIdentityCapability, plain.Context, StatusOK)
-	case 0x20:
+	case MsgAnnouncementRequest:
 		return s.handleStatus20(ctx, plain)
 	case 0x79:
 		return s.sendEncryptedStatus(ctx, 0x7a, plain.Context, StatusOK)
@@ -2421,12 +2424,12 @@ func (s *Session) handleStatus20(ctx context.Context, plain Plaintext) error {
 	// arriving after the initial resource acknowledgements must not inject
 	// the ordinary orbit/Director snapshot into this cinematic launch.
 	if s.guardianIntro(ctx) {
-		return s.sendEncrypted(ctx, 0x21, plain.Context, []byte{0x00, 0xc8, 0x20, 0x00})
+		return s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, s.announcementPayload(ctx))
 	}
 	if s.deferDirectorStatus20(plain.Context) {
 		return nil
 	}
-	if err := s.sendEncrypted(ctx, 0x21, plain.Context, []byte{0x00, 0xc8, 0x20, 0x00}); err != nil {
+	if err := s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, s.announcementPayload(ctx)); err != nil {
 		return err
 	}
 	if !s.consumeDirectorResourcePush() {
@@ -2441,7 +2444,7 @@ func (s *Session) handleStatus12(ctx context.Context, plain Plaintext) error {
 		if err != nil {
 			return err
 		}
-		batch := []outboundMessage{outboundEncryptedMessage(0x21, context20, []byte{0x00, 0xc8, 0x20, 0x00})}
+		batch := []outboundMessage{outboundEncryptedMessage(MsgAnnouncementResponse, context20, s.announcementPayload(ctx))}
 		batch = append(batch, resourceMessages...)
 		if context0068, ordinal0068, ok := s.consumePendingDirector0068(); ok {
 			msg, err := s.generatedCompletionMessage(0x0068, ordinal0068, context0068)

@@ -233,4 +233,8 @@ var migrations = []string{
  receipt_json TEXT NOT NULL,
  PRIMARY KEY(character_id,step_hash)
  )`,
+	`CREATE TABLE IF NOT EXISTS account_announcements (
+ account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ revision TEXT NOT NULL
+ )`,
 }

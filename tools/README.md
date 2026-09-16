@@ -4816,3 +4816,13 @@ Validate the hash vectors, inverse, collisions, source filtering and searches:
 ```sh
 go test ./tools/fnv-recover
 ```
+
+### Container changelog history
+
+`python3 tools/export_git_history.py .build-history` exports HEAD's complete
+commit ancestry into a bare commit-only Git repository for the d1-server image.
+Use a full checkout (`fetch-depth: 0` in CI). It refuses existing destinations
+and shallow repositories; regenerate this ignored directory when HEAD changes.
+Commit IDs/messages/parents are preserved, while file contents, hooks, remotes,
+reflogs and credentials are excluded. This repository supports commit traversal,
+not checkout, diffing or full-object `git fsck`. No runtime network fetch occurs.

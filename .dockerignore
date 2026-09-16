@@ -1,5 +1,6 @@
-# Explicit allowlist: never send emulator state, keys, DBs, captures or history
-# to a builder (including a remote one).
+# Explicit allowlist: never send emulator state, keys, DBs, captures or raw .git
+# to a builder (including a remote one). The explicit commit-only export below
+# contains no file contents or source repository configuration.
 **
 !Dockerfile
 !go.mod
@@ -12,3 +13,6 @@
 **/*_test.go
 **/testdata/
 v2/README.md
+
+!.build-history/
+!.build-history/**

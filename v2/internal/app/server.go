@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/changelog"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
 	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
@@ -37,6 +38,7 @@ import (
 )
 
 type Config struct {
+	ChangelogGitDir                   string
 	MetricsAddr                       string
 	metrics                           *observability.Metrics
 	APIOrigin                         string
@@ -181,6 +183,14 @@ func Run(ctx context.Context, cfg Config) error {
 		}
 	}
 
+	var history *changelog.History
+	if cfg.ChangelogGitDir != "" {
+		history, err = changelog.Load(cfg.ChangelogGitDir)
+		if err != nil {
+			return fmt.Errorf("load changelog Git history: %w", err)
+		}
+		slog.Info("changelog history loaded", "revision", history.Revision())
+	}
 	store, err := db.Open(ctx, cfg.DBPath, cfg.Seed)
 	if err != nil {
 		return err
@@ -367,6 +377,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				Changelog:                         history,
 				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPMainAddr,
@@ -406,6 +417,7 @@ func Run(ctx context.Context, cfg Config) error {
 		go func() {
 			defer wg.Done()
 			if err := (&bap.Server{
+				Changelog:                         history,
 				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPActivityAddr,

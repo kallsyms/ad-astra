@@ -80,6 +80,11 @@ jobs:
         image: [d1-server, auth]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export commit-only history for the game container
+        run: python3 tools/export_git_history.py .build-history
       # Only runtime smoke tests need emulation; Go builds cross-compile natively.
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
         with:

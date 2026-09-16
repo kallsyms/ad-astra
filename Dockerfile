@@ -32,6 +32,8 @@ USER 65532:65532
 WORKDIR /app
 
 FROM runtime AS d1-server
+COPY --chown=65532:65532 .build-history/ /app/history.git/
+ENV D1_CHANGELOG_GIT_DIR=/app/history.git
 COPY --from=build-d1 /out/d1-server /usr/local/bin/d1-server
 ENV D1_DATABASE_URL=/data/server.sqlite
 EXPOSE 8080 8443 10000 30001 3074/udp 3478/udp

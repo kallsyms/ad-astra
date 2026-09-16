@@ -73,6 +73,7 @@ All workflow actions are pinned to commit SHAs.
 Build and test the same images with any local Docker/Buildx daemon:
 
 ```sh
+python3 tools/export_git_history.py .build-history
 docker buildx build --load --target d1-server -t ad-astra:d1-server .
 docker buildx build --load --target auth -t ad-astra:auth .
 python3 tools/check_container_image.py d1-server ad-astra:d1-server
@@ -110,6 +111,18 @@ SQLite/traces. PostgreSQL can instead be selected with `D1_DATABASE_URL`
 must be readable by UID 65532. Scratch images support overriding arguments;
 `docker run --rm ad-astra:d1-server -h` and `ad-astra:auth -h` list all flags.
 The game entrypoint already includes `serve`.
+
+The game image also includes `/app/history.git`, a sanitized bare Git repository
+containing all commits reachable from the build's HEAD. It keeps original hashes,
+messages and parents, with no file trees/blobs, remotes, hooks or credentials.
+CI fetches full history and runs `tools/export_git_history.py .build-history`
+before building. For local builds, run that command first from a full checkout;
+remove only the generated `.build-history` directory before regenerating it for
+a new commit. Auth images do not include this history. The game reads it through
+Go's Git library without a Git executable or network fetches; image smoke tests
+require successful history loading. Normal Git checkouts also work with
+`-changelog-git-dir /path/to/repo`; `-changelog-git-dir ''` disables notices for
+isolated diagnostics.
 
 The game still depends on operator-provided capture fixtures. Mount the
 repository's required `captures/` tree read-only at `/app/captures`; the current

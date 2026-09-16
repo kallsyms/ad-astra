@@ -1,0 +1,243 @@
+{
+  "scope": "PS3 1.24 static analysis only; no packet sent",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "pristine_elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "pristine_range_checks": [
+    {
+      "start": "0x47bf9c",
+      "end_exclusive": "0x47bff0",
+      "matches_pristine": true,
+      "sha256": "ba10d8925073aac5435fae6327108e1557340fb78ff0145ee2a6c7ede2dd13f0"
+    },
+    {
+      "start": "0x48b860",
+      "end_exclusive": "0x48bc0c",
+      "matches_pristine": true,
+      "sha256": "1442d5b519d47543ad126b6b565bf7b0f453ce082af8416348f3197b86288d56"
+    },
+    {
+      "start": "0x5b3054",
+      "end_exclusive": "0x5b308c",
+      "matches_pristine": true,
+      "sha256": "76b6db3ec338a0c2888fb5ac05623172b501fb87abc5a3504b77ad7a8ff189d1"
+    },
+    {
+      "start": "0x13c4080",
+      "end_exclusive": "0x13c40df",
+      "matches_pristine": true,
+      "sha256": "16293e634ac3d6aa0b9803865a185acd28b365764c5dd3746119d2f579844935"
+    },
+    {
+      "start": "0x13ea340",
+      "end_exclusive": "0x13ea388",
+      "matches_pristine": true,
+      "sha256": "8042c4d671e631715eee0b151e394ec66002a76250e4e500b990625cab0f54be"
+    },
+    {
+      "start": "0x13ed978",
+      "end_exclusive": "0x13ed9a8",
+      "matches_pristine": true,
+      "sha256": "5a26d7187ed12e93581effc214f3582b0feff22a8c5710ce025e5011f7fe2f49"
+    }
+  ],
+  "reply_bap_id": "0x21",
+  "request_bap_id": "0x20",
+  "internal_handler_ordinal": "0x19",
+  "protobuf_descriptor_va": "0x013c4080",
+  "descriptor_stride": 19,
+  "decoded_struct_size": "0x288",
+  "fields": [
+    {
+      "tag": 1,
+      "type_hex": "0x15",
+      "offset": "0x1",
+      "presence_offset": "0x0",
+      "native_size": 512,
+      "default_pointer": "0x0",
+      "required": false
+    },
+    {
+      "tag": 2,
+      "type_hex": "0x15",
+      "offset": "0x202",
+      "presence_offset": "0x201",
+      "native_size": 64,
+      "default_pointer": "0x0",
+      "required": false
+    },
+    {
+      "tag": 3,
+      "type_hex": "0x15",
+      "offset": "0x243",
+      "presence_offset": "0x242",
+      "native_size": 64,
+      "default_pointer": "0x0",
+      "required": false
+    },
+    {
+      "tag": 4,
+      "type_hex": "0x0",
+      "offset": "0x284",
+      "presence_offset": null,
+      "native_size": 4,
+      "default_pointer": "0x0",
+      "required": true
+    }
+  ],
+  "default_dialog_hash": "0x015e6710",
+  "default_ui_layout_hash": "0xabdd5fc3",
+  "receive_handler_va": "0x005b3054",
+  "ui_text_consumer_va": "0x0048b920",
+  "dismissal_tick_va": "0x0048bac0",
+  "synthetic_unsent_probe_payload_hex": "00c80a125465737420616e6e6f756e63656d656e742e120d536572766572206e6f746963652000",
+  "capture_scan": {
+    "records_including_duplicate_exports": 93,
+    "files": 24,
+    "per_file": {
+      "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl": {
+        "records": 4,
+        "payload_counts": {
+          "00c82000": 4
+        }
+      },
+      "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl": {
+        "records": 5,
+        "payload_counts": {
+          "00c82000": 5
+        }
+      },
+      "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap_titan_light8_tower_merge.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl": {
+        "records": 1,
+        "payload_counts": {
+          "00c82000": 1
+        }
+      },
+      "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl": {
+        "records": 5,
+        "payload_counts": {
+          "00c82000": 5
+        }
+      },
+      "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260731-002503/decrypted/decrypted_bap.jsonl": {
+        "records": 2,
+        "payload_counts": {
+          "00c82000": 2
+        }
+      },
+      "captures/ps3/traffic/20260608-231100/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl": {
+        "records": 1,
+        "payload_counts": {
+          "00c82000": 1
+        }
+      },
+      "captures/ps3/traffic/20260527-002932/decrypted-retail-preface-timed/decrypted_bap.jsonl": {
+        "records": 1,
+        "payload_counts": {
+          "00c82000": 1
+        }
+      },
+      "captures/ps3/traffic/20260527-002932/decrypted-retail-preface/decrypted_bap.jsonl": {
+        "records": 1,
+        "payload_counts": {
+          "00c82000": 1
+        }
+      },
+      "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": {
+        "records": 16,
+        "payload_counts": {
+          "00c82000": 16
+        }
+      },
+      "captures/ps3/traffic/20260601-192730/decrypted/decrypted_bap.jsonl": {
+        "records": 4,
+        "payload_counts": {
+          "00c82000": 4
+        }
+      },
+      "captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260608-231354/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl": {
+        "records": 3,
+        "payload_counts": {
+          "00c82000": 3
+        }
+      },
+      "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl": {
+        "records": 5,
+        "payload_counts": {
+          "00c82000": 5
+        }
+      },
+      "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap_solo_tower_branch.jsonl": {
+        "records": 5,
+        "payload_counts": {
+          "00c82000": 5
+        }
+      },
+      "captures/ps3/traffic/20260626-112811/decrypted/decrypted_bap.jsonl": {
+        "records": 2,
+        "payload_counts": {
+          "00c82000": 2
+        }
+      },
+      "captures/ps3/traffic/20260528-235641/decrypted/decrypted_bap.jsonl": {
+        "records": 1,
+        "payload_counts": {
+          "00c82000": 1
+        }
+      },
+      "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl": {
+        "records": 15,
+        "payload_counts": {
+          "00c82000": 15
+        }
+      },
+      "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap.jsonl": {
+        "records": 2,
+        "payload_counts": {
+          "00c82000": 2
+        }
+      },
+      "captures/ps3/traffic/20260529-003132/decrypted/decrypted_bap_with_20260527_login.jsonl": {
+        "records": 2,
+        "payload_counts": {
+          "00c82000": 2
+        }
+      }
+    }
+  }
+}

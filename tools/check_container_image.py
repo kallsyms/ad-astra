@@ -69,6 +69,7 @@ def main():
                         raise
                     time.sleep(0.25)
             if args.service == "d1-server":
+                assert "changelog history loaded" in docker("logs", name), "image is missing readable commit history"
                 result = json.loads(get(address + "/D1/Platform/Destiny/SearchDestinyPlayer/2/nobody/"))
                 assert result["ErrorCode"] == 1 and result["Response"] == [], result
                 request = urllib.request.Request(address + "/D1/Platform/Destiny/EquipItem/", data=b"{}", headers={"Content-Type": "application/json"})

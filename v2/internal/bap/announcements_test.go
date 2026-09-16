@@ -35,15 +35,18 @@ func TestAnnouncementDeliveryAcknowledgementAndReconnect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := &Server{Store: view, Changelog: history}
+	srv := &Server{Store: view, Changelog: history, Sandbox: true}
 	s := &Session{role: "main", server: srv, authenticatedAccountID: account.ID}
 	first := s.announcementPayload(ctx)
 	fields, err := wire.Parse(first[2:])
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Contains(first, []byte("Ad Astra")) || !bytes.Contains(first, []byte("Test login announcement")) || len(fields) != 3 {
+	if !bytes.Contains(first, []byte("Welcome to Ad Astra")) || !bytes.Contains(first, []byte("Welcome Guardian.\n\nEnvironment: Sandbox\nServer commit: ")) || bytes.Contains(first, []byte("Test login announcement")) || len(fields) != 3 {
 		t.Fatal(first)
+	}
+	if fields[2].Number != 4 || fields[2].Type != wire.TypeVarint || fields[2].Value != 0xbdd0284e {
+		t.Fatal("wrong illustrated dialog template", fields[2])
 	}
 	if r, _ := view.AnnouncementRevision(ctx); r != "" {
 		t.Fatal("marked before acknowledgement")

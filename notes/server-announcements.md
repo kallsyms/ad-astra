@@ -119,9 +119,15 @@ the later live trial used the full generated changelog instead.
 
 ## Implemented login changelog
 
-The main stream serves `Ad Astra` and Git commit subjects after the account's
-last acknowledged revision. The current commit and reachable history are loaded
-at startup from `-changelog-git-dir`; containers include a commit-only bare Git
+The main stream serves `Welcome to Ad Astra` using illustrated dialog
+`0xbdd0284e` (flame, fist and wrench; labelled blue in the static extraction,
+but orange in the headless RPCS3 trial). Accounts without an acknowledged
+revision receive `Welcome Guardian.`, a blank line, then `Environment: Sandbox`
+(or `Live`) and `Server commit: <eight hex digits>`. Returning accounts receive
+the environment/commit stamp, a blank line, and new Git commit subjects under
+`Changes:`. The environment follows the server's `-sandbox` flag. An unchanged
+acknowledged revision remains silent. The current commit and reachable history
+are loaded at startup from `-changelog-git-dir`; containers include a commit-only bare Git
 repository at `/app/history.git`. Bodies respect both native string limits above
 and end in `...` when truncated. Unknown prior revisions use recent history.
 
@@ -130,10 +136,112 @@ The first subsequent `0x20` persists the offered revision in
 that request leaves the notice eligible for redelivery. State belongs to the
 account, not a selected character; activity streams do not issue these notices.
 
-The default template displays the supplied text with a red error icon and a
-Circle/Dismiss prompt. Dismissal does **not** itself disconnect the client: the
-live trial continued from character selection to orbit. A fresh reconnect with
+The original default-template trial displayed the supplied text with a red error
+icon and a Circle/Dismiss prompt. Dismissal does **not** itself disconnect the
+client: the live trial continued from character selection to orbit. A fresh reconnect with
 the same revision suppressed the notice before and after character selection. See
 `captures/rpcs3/analysis/20260915-login-changelog/notice.png`,
 `captures/rpcs3/analysis/20260915-login-changelog/orbit-after-dismissal.png`, and
 `progress_logs/2026-09-15-login-changelog.md` for verification and caveats.
+
+## Alternate templates: September 15 follow-up
+
+The rendered changelog confirms that overriding the title/body does not remove
+the default layout's red warning icon. At the time of this survey,
+`announcementPayload` called `enc.Varint(4, 0)`. A nonzero field 4 selects a **dialog record ID**, whose
+`+4` member selects the CUI layout. Do not send the layout hash itself in this
+field unless it also has a corresponding dialog record.
+
+The current UI-global table contains 443 dialog records but only 11 distinct
+layout hashes. Of those, 408 use `0xabdd5fc3`, an exact FNV-1 dictionary match
+for `alert_default`. Choosing a differently titled record within those 408
+does not select a different layout.
+
+Candidate records for a later visual comparison:
+
+| Field-4 dialog ID | Packaged purpose | Layout hash | Assessment |
+| --- | --- | --- | --- |
+| `0xd9b5fd1a` | Silver Acquired | `0x9ab25121` | Best initial non-error candidate: a positive Eververse/currency notice with its own layout. Custom strings still enter the same dialog path; actual artwork, override bindings and dismissal need a live check. |
+| `0xac0742d8` | Pardon Our Dust / maintenance notice | `0xfd940183` | Different layout, but likely still caution-themed; appearance untested. |
+| `0x19a059fa` | Pardon Our Dust / terminal maintenance notice | `0xfd940183` | Same layout as the preceding candidate, so not another visual style. |
+
+The label resolution uses exact hashes in the readable patch-4 English bank;
+the record/layout mapping uses patch-5 UI globals. Reduced table evidence is
+`progress_logs/evidence/20260915-server-dialogs/template-survey.json`.
+The default record is at `0x2ff0`; Silver Acquired is at `0x5df0`.
+
+For an isolated future trial, the existing encoder line can be changed to:
+
+```go
+enc.Varint(4, 0xd9b5fd1a) // dialog record, not layout 0x9ab25121
+```
+
+No such change or alternate-template live trial was made during this survey.
+This identifies a test candidate, not a verified replacement screenshot.
+
+Formatting is constrained separately: the message has no independent font,
+color, icon, width or alignment fields. Those belong to the packaged layout.
+Newlines render in the live changelog. No HTML/Markdown or bold/color escape
+syntax has been established for these supplied strings; the examined English
+bank did not supply examples of such markup. That absence is not proof against
+every possible native text control sequence. Changing templates also does not
+remove the 269-wide-character body conversion limit. Multiple notice pages,
+using the already-proven dismissal/requery flow, could avoid truncating a long
+changelog.
+
+## Illustrated alternatives: package follow-up
+
+The 35 records outside `alert_default` are **not 35 icon-free styles**. They
+comprise 24 connection/error notices sharing `0x8537f196`, three maintenance
+notices sharing `0xfd940183`, Silver Acquired, and seven records without
+packaged title/body strings. Six of those seven resolve to an illustrated
+layout whose base does not contain the default error-icon nodes.
+
+| Field-4 dialog ID | Packaged illustration (visual identification) | Screen tag | Component data | Bitmap wrapper → texture header → pixels |
+| --- | --- | --- | --- | --- |
+| `0x9d5aab2d` | Bronze shield, fist holding lightning, wrench and numeral 7 | `80814011` | `80814038` | `8081405e → 8081407a → 80814082` |
+| `0xbdd0284e` | Blue flame, fist and wrench | `80814013` | `80814039` | `8081405f → 8081407b → 80814083` |
+| `0xbed029b3` | Destiny Operations Center badge | `80814014` | `8081403a` | `80814060 → 8081407c → 80814084` |
+| `0xcd58a6fc` | Blue equipment/interior scene; extraction partially corrupt, full illustration unidentified | `80814018` | `80814044` | `80814061 → 8081407d → 80814085` |
+| `0xf1276fdd` | Postmaster robot illustration | `8081401b` | `80814047` | `80814062 → 8081407e → 80814086` |
+| `0x72463bd9` | Another Destiny Operations Center badge variant | `808140a8` | `808140a9` | `808140aa → 808140ab → 808140ac` |
+
+These labels describe extracted images, not recovered internal template names.
+All six component definitions inherit `80814050`, which inherits base
+`80814053` and button component `80aa2976`. The base's component list has
+`title_text`, `description_text` and image/layout components, without the
+`icon_container` / `icon_bitmap` present in default base `80aa28f8`.
+`80814050` supplies the same `alert_data`, `alert_pipe`, description formatting
+and close-alert bindings used by the default dialog, including `b_dismiss`.
+This supports custom notice use without the red exclamation symbol. The
+September 16 trial below verifies `0xbdd0284e`; actual text overrides, final
+placement, dismissal and login continuation remain untested for the other
+illustrated templates.
+
+The package root `80814000` (type `0x80`, not `0x10`) resolves layout hashes to
+CUI screens. Its 33-entry table begins at `0x50`, with 12-byte records; each
+selected record here points to one selector/screen pair. The six dialog IDs
+above equal their layout hashes and also exist in UI globals. Do not generalize
+that equality to other dialog records.
+
+The seventh unnamed record, `0xa3e14808`, maps to screen `8081408a`; Silver's
+layout maps to `80814089`. Both screen payloads extracted from block 33 are
+unreadable, so their artwork is unresolved. A patch-4-directory retry returned
+the same unreadable bytes and did not resolve this. Silver is therefore no
+longer the strongest supported candidate: `0xbed029b3` or `0x72463bd9` offers a
+statically identified operations-notice illustration. No plain, illustration-free
+replacement has been established.
+
+Reduced traversal evidence is
+`progress_logs/evidence/20260915-server-dialogs/illustrated-templates.json`.
+Only static package inspection was performed; no server setting was changed.
+
+## September 16 illustrated-template verification
+
+Headless RPCS3 verified the selected `0xbdd0284e` dialog with both first-time
+welcome text and a returning-account changelog. Custom title/body and blank-line
+spacing render correctly, Circle dismisses, the next `0x20` acknowledges the
+revision, and the session continues into orbit. The runtime illustration shows
+an **orange** flame with fist/wrench and a blue top border; the earlier blue-flame
+label described the offline extraction. No client graphics or asset changes were
+made. Screenshots: `captures/rpcs3/analysis/20260916-welcome-notice/`.

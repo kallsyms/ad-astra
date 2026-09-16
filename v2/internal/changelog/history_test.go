@@ -47,8 +47,8 @@ func TestCommitRangesAndExport(t *testing.T) {
 	if h.Revision() != head {
 		t.Fatal(h.Revision())
 	}
-	body := h.Body(base)
-	for _, want := range []string{"Server commit " + head[:8], "* Newest change", "* Feature change", "* Main change", "* Merge feature"} {
+	body := h.Body(base, false)
+	for _, want := range []string{"Server commit: " + head[:8], "* Newest change", "* Feature change", "* Main change", "* Merge feature"} {
 		if !strings.Contains(body, want) {
 			t.Fatal(body)
 		}
@@ -56,14 +56,24 @@ func TestCommitRangesAndExport(t *testing.T) {
 	if strings.Contains(body, "Old change") || strings.Contains(body, "Not a subject") {
 		t.Fatal(body)
 	}
-	if h.Body(head) != "" {
+	if h.Body(head, false) != "" {
 		t.Fatal("same revision repeated")
 	}
-	if !strings.Contains(h.Body(strings.Repeat("f", 40)), "recent history") {
+	if !strings.Contains(h.Body(strings.Repeat("f", 40), false), "recent history") {
 		t.Fatal("unknown revision not labelled")
 	}
-	if !strings.Contains(h.Body(""), "Old change") {
-		t.Fatal("first login missing history")
+	for _, sandbox := range []bool{false, true} {
+		environment := "Live"
+		if sandbox {
+			environment = "Sandbox"
+		}
+		want := "Welcome Guardian.\n\nEnvironment: " + environment + "\nServer commit: " + head[:8]
+		if got := h.Body("", sandbox); got != want {
+			t.Fatalf("first login: %q want %q", got, want)
+		}
+		if got := h.Body(base, sandbox); !strings.HasPrefix(got, "Environment: "+environment+"\nServer commit: "+head[:8]+"\n\nChanges:\n") {
+			t.Fatal(got)
+		}
 	}
 }
 
@@ -76,7 +86,7 @@ func TestBoundedUTF8AndDisplayText(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		body := h.Body("")
+		body := h.Body(strings.Repeat("f", 40), true)
 		if !utf8.ValidString(body) || len(body) > 511 || utf8.RuneCountInString(body) > 269 {
 			t.Fatal("body exceeds client buffers", body)
 		}

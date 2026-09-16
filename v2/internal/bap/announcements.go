@@ -11,6 +11,8 @@ import (
 const (
 	MsgAnnouncementRequest  uint16 = 0x20
 	MsgAnnouncementResponse uint16 = 0x21
+	// Packaged blue flame/fist/wrench notice; this is the dialog record ID.
+	announcementTemplateBlueFlame uint64 = 0xbdd0284e
 )
 
 type announcementState struct {
@@ -52,14 +54,14 @@ func (s *Session) announcementPayload(ctx context.Context) []byte {
 		slog.Warn("changelog revision unavailable", "err", err)
 		return empty
 	}
-	body := s.server.Changelog.Body(previous)
+	body := s.server.Changelog.Body(previous, s.server.Sandbox)
 	if body == "" {
 		return empty
 	}
 	enc := wire.NewEncoder()
 	enc.Bytes(1, []byte(body))
-	enc.Bytes(2, []byte("Ad Astra"))
-	enc.Varint(4, 0)
+	enc.Bytes(2, []byte("Welcome to Ad Astra"))
+	enc.Varint(4, announcementTemplateBlueFlame)
 	s.announcement.previous = previous
 	s.announcement.pending = s.server.Changelog.Revision()
 	slog.Info("changelog offered", "session_id", s.id, "revision", s.announcement.pending, "previous", previous)

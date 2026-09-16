@@ -76,11 +76,20 @@ func Load(path string) (*History, error) {
 
 func (h *History) Revision() string { return h.revision }
 
-// Body includes commits reachable from HEAD but not the acknowledged revision.
+// Body welcomes first-time accounts, otherwise includes commits reachable from
+// HEAD but not the acknowledged revision.
 // Missing/pruned/divergent old revisions use explicitly labelled recent history.
-func (h *History) Body(previous string) string {
+func (h *History) Body(previous string, sandbox bool) string {
 	if previous == h.revision {
 		return ""
+	}
+	environment := "Live"
+	if sandbox {
+		environment = "Sandbox"
+	}
+	stamp := "Environment: " + environment + "\nServer commit: " + h.revision[:8]
+	if previous == "" {
+		return "Welcome Guardian.\n\n" + stamp
 	}
 	excluded := map[string]bool{}
 	pending := []string{previous}
@@ -101,7 +110,7 @@ func (h *History) Body(previous string) string {
 	if previous != "" && !excluded[previous] {
 		label = "Changes (recent history):"
 	}
-	body := "Server commit " + h.revision[:8] + "\n" + label
+	body := stamp + "\n\n" + label
 	for _, e := range h.commits {
 		if excluded[e.hash] {
 			continue

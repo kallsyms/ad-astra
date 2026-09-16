@@ -74,6 +74,7 @@ const (
 
 type Server struct {
 	Changelog               *changelog.History
+	Sandbox                 bool // Environment label in login notices, from -sandbox.
 	Metrics                 *observability.Metrics
 	RequireAuthentication   bool
 	SharedTower             bool

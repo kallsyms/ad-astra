@@ -378,6 +378,7 @@ func Run(ctx context.Context, cfg Config) error {
 			defer wg.Done()
 			if err := (&bap.Server{
 				Changelog:                         history,
+				Sandbox:                           cfg.Sandbox,
 				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPMainAddr,
@@ -418,6 +419,7 @@ func Run(ctx context.Context, cfg Config) error {
 			defer wg.Done()
 			if err := (&bap.Server{
 				Changelog:                         history,
+				Sandbox:                           cfg.Sandbox,
 				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
 				Addr:                              cfg.BAPActivityAddr,

@@ -35,8 +35,8 @@ func buildStoredAccountReferences(items []db.Item, currencies []identity.Currenc
 			return nil, err
 		}
 		kind := uint16(item.RawBAPKind)
-		count, order, zero := int32(item.StackCount), int32(slot+1), int32(0)
-		entries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&count, &order, &zero}}
+		count, order, flags := int32(item.StackCount), int32(slot+1), inventoryReferenceFlags(0, item.Locked)
+		entries[slot] = SelectedReferenceEntry{Slot: slot, Kind: &kind, Key: &key, Meta: [3]*int32{&count, &order, &flags}}
 	}
 	for _, currency := range currencies {
 		d, ok := investment.APIItemByHash(currency.Hash)
@@ -211,6 +211,14 @@ func projectStoredCharacterReferences(ctx context.Context, store *db.Store, cid 
 	if err != nil {
 		return nil, err
 	}
+	items, err := store.ItemsForCharacter(ctx, cid)
+	if err != nil {
+		return nil, err
+	}
+	locked := make(map[string]bool, len(items))
+	for _, item := range items {
+		locked[item.RuntimeKeyHex] = item.Locked
+	}
 	entries := make([]SelectedReferenceEntry, 320)
 	for slot := range entries {
 		kind, key, zero := uint16(0x7fff), uint64(0), int32(0)
@@ -233,6 +241,8 @@ func projectStoredCharacterReferences(ctx context.Context, store *db.Store, cid 
 			}
 			entry.Meta[n] = &v
 		}
+		flags := inventoryReferenceFlags(*entry.Meta[2], locked[ref.RuntimeKeyHex])
+		entry.Meta[2] = &flags
 		entries[ref.Slot] = entry
 	}
 	body, err := BuildSelectedReferenceDeltaBody(320, entries)
@@ -260,6 +270,19 @@ func projectStoredCharacterReferences(ctx context.Context, store *db.Store, cid 
 		}
 	}
 	return list.MarshalPayload()
+}
+
+// 80801714.root.3 and 808018c7.root.6 share 32-byte inventory references.
+// Native lock handler 007c1e90 reads bit zero of reference +0x18 (Meta2);
+// 007e12fc operations 8/9 set/clear it. Other flags are independent.
+const inventoryReferenceLocked int32 = 1
+
+func inventoryReferenceFlags(flags int32, locked bool) int32 {
+	flags &^= inventoryReferenceLocked
+	if locked {
+		flags |= inventoryReferenceLocked
+	}
+	return flags
 }
 
 // Optional account timestamps, counters, notifications and ancillary state have

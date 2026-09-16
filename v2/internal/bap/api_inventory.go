@@ -51,6 +51,20 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 				if has {
 					parent.Children = append(parent.Children, ResourceChild{Token: child.Token, Key: child.Key, Body: buildSelectedEquipmentBody(equipment)})
 				}
+				// The client caches Light/level separately from the equipment
+				// table. Carry only the display field, never activity/Director state.
+				spans, e := selectedFieldSpans(child.Body)
+				if e != nil {
+					return nil, e
+				}
+				if spans[17].Present {
+					var display SchemaBitWriter
+					for range 17 {
+						display.WriteBit(false)
+					}
+					copySchemaBits(&display, child.Body, spans[17].Start, spans[17].End)
+					parent.Children = append(parent.Children, ResourceChild{Token: child.Token, Key: child.Key, Body: display.Bytes()})
+				}
 			}
 		}
 	}

@@ -1,7 +1,8 @@
 # Destiny RPCS3 configuration
 
-[`config_NPUB31202.yml`](config_NPUB31202.yml) preserves the local Mac's RPCS3
-settings as of September 15, 2026. It includes CPU, graphics, audio, networking
+[`config_NPUB31202.yml`](config_NPUB31202.yml) provides portable gameplay settings
+based on the local Mac's RPCS3 configuration as of September 15, 2026, with LLVM
+CPU recompilation enabled. It includes CPU, graphics, audio, networking
 and debugger settings. Console identity, system/HDD identifiers and the fixed
 Apple M2 GPU selection are omitted so each host keeps its own values. RPCN
 credentials, controller profiles and PINE settings live in separate local files
@@ -30,10 +31,9 @@ if its global configuration does not already select the correct adapter.
   strict texture flushing are disabled. These settings accompany the custom
   emulator fixes in [patches/rpcs3](../../patches/rpcs3/README.md); they do not
   replace those fixes.
-- The saved CPU modes are **PPU Interpreter (static)** and **SPU Interpreter
-  (dynamic)**, matching the current Mac configuration. This is a settings
-  snapshot, not a performance preset. For the usual Linux gameplay setup,
-  change both to **Recompiler (LLVM)** in the local copy.
+- Both **PPU Decoder** and **SPU Decoder** use **Recompiler (LLVM)** for gameplay
+  performance, with LLVM precompilation enabled. Interpreter modes can still be
+  selected in a local copy for debugging.
 - Networking uses RPCN, DNS `127.0.0.1`, Destiny server redirects to
   `127.0.0.1`, and STUN redirects to `127.0.0.2`. This assumes the local-server
   network setup. For a remote server or container, edit `Net` for the addresses

@@ -1,4 +1,4 @@
-# Destiny NPUB31202: portable snapshot of the local RPCS3 settings (2026-09-15).
+# Destiny NPUB31202: portable RPCS3 gameplay settings (2026-09-15).
 # See README.md for installation, local networking, and CPU mode notes.
 # Console identity and host GPU selection intentionally inherit local settings.
 Audio:
@@ -48,7 +48,7 @@ Core:
   PPU Accurate Vector NaN Values: false
   PPU Calling History: false
   PPU Debug: false
-  PPU Decoder: Interpreter (static)
+  PPU Decoder: Recompiler (LLVM)
   PPU LLVM Greedy Mode: false
   PPU LLVM Java Mode Handling: true
   PPU Profiler: false
@@ -63,7 +63,7 @@ Core:
   SPU Block Size: Safe
   SPU Cache: true
   SPU Debug: false
-  SPU Decoder: Interpreter (dynamic)
+  SPU Decoder: Recompiler (LLVM)
   SPU GETLLAR Busy Waiting Percentage: 100
   SPU LLVM Lower Bound: 0
   SPU LLVM Upper Bound: 18446744073709551615

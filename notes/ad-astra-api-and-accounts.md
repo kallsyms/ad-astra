@@ -176,6 +176,7 @@ account/inventory/progression data uses `Response.data`.
 | GET | `2/Account/{membershipId}/` or `.../Summary/` | Anonymous account/character projection |
 | GET | `2/Account/{membershipId}/Items/` | Anonymous account item projection |
 | GET | `2/Account/{membershipId}/Character/{characterId}/` | Anonymous character projection |
+| GET | `/D1/Platform/User/GetMembershipsForCurrentUser/` | Authenticated linked game memberships; no account provisioning |
 | GET | `.../Character/{characterId}/Inventory/` or `.../Inventory/Summary/` | Categorized buckets; Summary returns a flat items/currencies list |
 | GET | `.../Character/{characterId}/Inventory/{itemInstanceId}/` | Single owned character item |
 | GET | `.../Character/{characterId}/Progression/` | Imported progression with current native XP/reputation counters |
@@ -312,3 +313,9 @@ Example `grant.json` (use your own sandbox character DB ID):
 - [Go OAuth client](https://pkg.go.dev/golang.org/x/oauth2)
 - Package mapping: `notes/private-server.md`, active kind table section.
 - Visual evidence: `captures/web/20260914-ad-astra/account-ui.png`.
+
+The website inventory client consumes the same Destiny reads and inventory
+mutations as other consumers. Its same-origin proxy adds session-managed OAuth
+credentials without changing the request/response contracts. Inventory reads
+accept `definitions=true` for available item/bucket metadata. See
+`notes/account-inventory.md` for client-side transfer sequencing and limits.

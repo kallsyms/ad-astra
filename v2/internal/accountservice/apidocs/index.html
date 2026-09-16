@@ -35,8 +35,9 @@
     <li>Send <code>Authorization: Bearer YOUR_API_TOKEN</code>. Tokens expire in 15 minutes and work only in the environment you selected. You can only change your own accounts and characters.</li>
   </ol>
   <ul>{{range .servers}}<li><strong>{{.description}}</strong>: <code>{{.url}}</code></li>{{else}}<li>No environments configured.</li>{{end}}</ul>
-  <p>Find your membership ID, then read its characters and inventory. Replace the base URL, display name and example IDs with your own.</p>
-  <pre><code>curl 'BASE_URL/D1/Platform/Destiny/SearchDestinyPlayer/2/YOUR_RPCN_NAME/'
+  <p>Find your membership ID, then read its characters and inventory. Replace the base URL and example IDs with your own.</p>
+  <pre><code>curl 'BASE_URL/D1/Platform/User/GetMembershipsForCurrentUser/' \
+  -H 'Authorization: Bearer YOUR_API_TOKEN'
 curl 'BASE_URL/D1/Platform/Destiny/2/Account/MEMBERSHIP_ID/'
 curl 'BASE_URL/D1/Platform/Destiny/2/MyAccount/Vault/' \
   -H 'Authorization: Bearer YOUR_API_TOKEN'

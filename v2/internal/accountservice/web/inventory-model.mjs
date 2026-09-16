@@ -23,9 +23,6 @@ export function canDrop(item, destination, slot, equip = false) {
   const sameCharacter = item.container !== 'vault' && item.characterId === destination;
   return equip && sameCharacter ? true : Boolean(item.canTransfer && !sameCharacter && !(item.container === 'vault' && destination === 'vault'));
 }
-export function movePayload(item, destination, equip = false) {
-  return { itemId: item.itemInstanceId, characterId: destination === 'vault' ? '' : destination, toVault: destination === 'vault', equip };
-}
 export function bungieImage(path) {
   return typeof path === 'string' && path.startsWith('/common/') && !/[\\\r\n]/.test(path) ? `https://www.bungie.net${path}` : '';
 }

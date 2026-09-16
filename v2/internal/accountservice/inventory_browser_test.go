@@ -105,7 +105,7 @@ func TestInventoryBrowserFixture(t *testing.T) {
 					testItem = publicTestID(item.RuntimeKeyHex)
 				}
 				if count == 3 {
-					if err := scoped.MoveInventoryItem(ctx, item.RuntimeKeyHex, "", true, false); err != nil {
+					if err := scoped.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: c.ID, ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err != nil {
 						t.Fatal(err)
 					}
 				}

@@ -293,6 +293,15 @@
               "pattern": "^[0-9]+$",
               "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
             }
+          },
+          {
+            "name": "definitions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include available item and bucket metadata in Response.definitions."
           }
         ]
       }
@@ -349,6 +358,15 @@
               "pattern": "^[0-9]+$",
               "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
             }
+          },
+          {
+            "name": "definitions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include available item and bucket metadata in Response.definitions."
           }
         ]
       }
@@ -416,6 +434,15 @@
               "pattern": "^[0-9]+$",
               "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
             }
+          },
+          {
+            "name": "definitions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include available item and bucket metadata in Response.definitions."
           }
         ]
       }
@@ -577,6 +604,15 @@
               "pattern": "^[0-9]+$",
               "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
             }
+          },
+          {
+            "name": "definitions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include available item and bucket metadata in Response.definitions."
           }
         ]
       }
@@ -626,6 +662,15 @@
               "pattern": "^[0-9]+$",
               "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
             }
+          },
+          {
+            "name": "definitions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include available item and bucket metadata in Response.definitions."
           }
         ]
       }
@@ -1272,26 +1317,16 @@
         }
       }
     },
-    "/AdAstra/Inventory/": {
+    "/D1/Platform/User/GetMembershipsForCurrentUser/": {
       "get": {
-        "summary": "Inventory manager snapshot",
-        "description": "Authenticated projection of linked RPCN game accounts, characters, items, currencies and vault capacities. Item metadata includes PS3-compatible manifest names, icon paths and rarity. Character Light reflects equipped gear. With no membershipId, selects the first available linked game account.",
+        "summary": "Current user memberships",
+        "description": "Resolves existing game memberships from the signed-in user\u2019s linked RPCN identities. Does not create game accounts.",
         "tags": [
           "Inventory manager"
         ],
         "security": [
           {
             "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "membershipId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -1307,47 +1342,6 @@
           },
           "403": {
             "description": "Membership is not owned by the caller"
-          }
-        }
-      }
-    },
-    "/AdAstra/Inventory/Move/": {
-      "post": {
-        "summary": "Move an item atomically",
-        "description": "Move a complete stack to a character or the vault; optionally equip. Moving equipped gear chooses a usable carried replacement. Ownership, class, level, exotic limits and capacity are enforced. All steps roll back if any step fails.",
-        "tags": [
-          "Inventory manager"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MoveInventoryItem"
-              },
-              "example": {
-                "itemId": "987654321012345678",
-                "characterId": "1234567890123456789",
-                "toVault": false,
-                "equip": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Moved; X-Ad-Astra-Delivery: deferred means persisted but awaiting game-session synchronization."
-          },
-          "400": {
-            "description": "Invalid or ineligible move; no changes committed."
-          },
-          "403": {
-            "description": "Item or destination is not owned."
           }
         }
       }
@@ -1623,32 +1617,6 @@
           "payload"
         ],
         "additionalProperties": false
-      },
-      "MoveInventoryItem": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "itemId",
-          "toVault"
-        ],
-        "properties": {
-          "itemId": {
-            "type": "string",
-            "description": "Decimal item instance ID."
-          },
-          "characterId": {
-            "type": "string",
-            "description": "Destination character ID; required unless toVault is true."
-          },
-          "toVault": {
-            "type": "boolean"
-          },
-          "equip": {
-            "type": "boolean",
-            "default": false,
-            "description": "Equip on destination after transfer. Cannot be used with toVault."
-          }
-        }
       }
     }
   }

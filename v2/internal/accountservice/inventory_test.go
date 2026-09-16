@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
@@ -40,18 +41,37 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := s.Config.Consumers[0]
-	game := httptest.NewServer(&destinyapi.Server{Store: store, Auth: identity.Client{URL: ts.URL, ID: c.ID, Secret: c.Secret}})
+	api := &destinyapi.Server{Store: store, Auth: identity.Client{URL: ts.URL, ID: c.ID, Secret: c.Secret}}
+	var tokens []string
+	game := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tokens = append(tokens, r.Header.Get("Authorization"))
+		if !strings.HasPrefix(r.URL.Path, "/D1/Platform/") {
+			t.Error("website used private inventory API", r.URL.Path)
+		}
+		api.ServeHTTP(w, r)
+	}))
 	defer game.Close()
 	s.Config.Consumers[0].APIURL = game.URL
-	resp, err := client.Get(ts.URL + "/inventory/data?environment=" + c.ID)
-	if err != nil {
-		t.Fatal(err)
+	get := func(path string) *http.Response {
+		t.Helper()
+		resp, err := client.Get(ts.URL + "/inventory/api?" + url.Values{"environment": {c.ID}, "path": {path}, "definitions": {"true"}}.Encode())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp
 	}
+	resp := get("/D1/Platform/User/GetMembershipsForCurrentUser/")
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(raw), publicTestID(a.ParentKeyHex)) {
+		t.Fatalf("memberships: %d %s", resp.StatusCode, raw)
+	}
+	resp = get("/D1/Platform/Destiny/2/Account/" + publicTestID(a.ParentKeyHex) + "/Character/" + publicTestID(created.Character.RuntimeKeyHex) + "/Inventory/Summary/")
 	var snapshot struct {
 		Response struct {
-			Data struct {
-				Items      []map[string]any
-				Characters []map[string]any
+			Data        struct{ Items []map[string]any }
+			Definitions struct {
+				Items map[string]struct{ Icon string }
 			}
 		}
 	}
@@ -59,24 +79,13 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	if resp.StatusCode != 200 || len(snapshot.Response.Data.Characters) != 1 {
-		t.Fatalf("snapshot: %d %+v", resp.StatusCode, snapshot)
+	if resp.StatusCode != 200 || !strings.HasPrefix(snapshot.Response.Definitions.Items["481987224"].Icon, "/common/") {
+		t.Fatal("missing public inventory definitions", resp.StatusCode)
 	}
-	var itemID string
-	for _, view := range snapshot.Response.Data.Items {
-		if view["name"] == "Khvostov 7G-02" && view["container"] == "backpack" {
-			itemID = view["itemInstanceId"].(string)
-			if !strings.HasPrefix(view["icon"].(string), "/common/") {
-				t.Fatal("catalog icon missing")
-			}
-		}
-	}
-	if itemID == "" {
-		t.Fatal("missing granted item")
-	}
-	body, _ := json.Marshal(map[string]any{"itemId": itemID, "toVault": true})
-	form := url.Values{"environment": {c.ID}, "operation": {"move"}, "payload": {string(body)}}
-	resp, err = client.PostForm(ts.URL+"/inventory/action", form)
+	itemID := publicTestID(item.RuntimeKeyHex)
+	body, _ := json.Marshal(map[string]any{"membershipType": 2, "itemId": itemID, "characterId": publicTestID(created.Character.RuntimeKeyHex), "itemReferenceHash": item.PublicHash, "stackSize": 1, "transferToVault": true})
+	form := url.Values{"environment": {c.ID}, "path": {"/D1/Platform/Destiny/TransferItem/"}, "payload": {string(body)}}
+	resp, err = client.PostForm(ts.URL+"/inventory/api", form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,18 +94,45 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 		t.Fatal("inventory action bypassed CSRF", resp.StatusCode)
 	}
 	form.Set("csrf", csrf)
-	resp, err = client.PostForm(ts.URL+"/inventory/action", form)
+	resp, err = client.PostForm(ts.URL+"/inventory/api", form)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, _ := io.ReadAll(resp.Body)
+	raw, _ = io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != 200 {
-		t.Fatalf("move: %d %s", resp.StatusCode, raw)
+		t.Fatalf("transfer: %d %s", resp.StatusCode, raw)
 	}
 	moved, _ := scoped.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
 	if moved.Container != "vault" {
 		t.Fatal("UI transfer did not persist")
+	}
+	// Each call uses the same session's OAuth token, without user token vending.
+	if len(tokens) != 3 || tokens[0] == "" || tokens[0] != tokens[1] || tokens[0] != tokens[2] {
+		t.Fatal("website did not reuse OAuth credential")
+	}
+	// Expiry uses the existing refresh grant, with no manual token screen or
+	// another authorization-code grant. The old refresh credential is consumed.
+	oldAccess := strings.TrimPrefix(tokens[0], "Bearer ")
+	old, err := s.Store.GetByAccess(ctx, oldAccess)
+	if err != nil || old == nil {
+		t.Fatal("missing stored OAuth credential", err)
+	}
+	oldRefresh := old.GetRefresh()
+	if err := s.Store.RemoveByAccess(ctx, oldAccess); err != nil {
+		t.Fatal(err)
+	}
+	old.SetAccessCreateAt(time.Now().Add(-time.Hour))
+	if err := s.Store.Create(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	resp = get("/D1/Platform/User/GetMembershipsForCurrentUser/")
+	resp.Body.Close()
+	if resp.StatusCode != 200 || tokens[len(tokens)-1] == tokens[0] {
+		t.Fatal("expired access credential was not refreshed")
+	}
+	if _, err := s.Manager.LoadRefreshToken(ctx, oldRefresh); err == nil {
+		t.Fatal("old refresh token still usable")
 	}
 	resp, err = client.Get(ts.URL + "/inventory")
 	if err != nil {
@@ -107,18 +143,9 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 	if !strings.Contains(string(raw), "aria-current=\"page\"") || !strings.Contains(string(raw), "inventory.js") || strings.Contains(string(raw), c.Secret) {
 		t.Fatal("invalid inventory page")
 	}
-	// A foreign membership cannot be read even though public Destiny reads exist.
-	resp, err = client.Get(ts.URL + "/inventory/data?environment=" + c.ID + "&membershipId=42")
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp.Body.Close()
-	if resp.StatusCode != 403 {
-		t.Fatal("foreign account inventory accepted", resp.StatusCode)
-	}
 	// Browser cannot supply an arbitrary proxy target or select an unregistered environment.
-	form.Set("operation", "https://example.org/")
-	resp, err = client.PostForm(ts.URL+"/inventory/action", form)
+	form.Set("path", "https://example.org/")
+	resp, err = client.PostForm(ts.URL+"/inventory/api", form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +189,7 @@ func TestFirstAndSubsequentLoginDestinations(t *testing.T) {
 	if resp.Header.Get("Location") != "/inventory" {
 		t.Fatal("returning login must open inventory")
 	}
-	resp, err = http.Get(ts.URL + "/inventory/data?environment=live")
+	resp, err = http.Get(ts.URL + "/inventory/api?environment=live")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9,8 +9,11 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
-	"net/url"
+	"regexp"
 	"strings"
+	"time"
+
+	oauth "github.com/go-oauth2/oauth2/v4"
 )
 
 //go:embed web/*
@@ -61,8 +64,38 @@ func (s *Server) inventoryPage(w http.ResponseWriter, r *http.Request) {
 func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (string, error) {
 	cacheKey := "inventory_token:" + c.ID
 	if token := s.Sessions.GetString(ctx, cacheKey); token != "" {
-		if info, err := s.Manager.LoadAccessToken(ctx, token); err == nil && info.GetUserID() == uid && info.GetClientID() == c.ID {
-			return token, nil
+		var current string
+		err := s.Store.atomic(ctx, func(ctx context.Context) error {
+			info, err := s.Store.GetByAccess(ctx, token)
+			if err != nil {
+				return err
+			}
+			if info == nil || info.GetUserID() != uid || info.GetClientID() != c.ID {
+				return nil
+			}
+			if time.Now().Before(info.GetAccessCreateAt().Add(info.GetAccessExpiresIn())) {
+				current = token
+				return nil
+			}
+			if info.GetRefresh() == "" || !time.Now().Before(info.GetRefreshCreateAt().Add(info.GetRefreshExpiresIn())) {
+				return nil
+			}
+			// The manager does not check refresh audience itself; validate above,
+			// and rotate the pair under the same cross-replica lock as /oauth/token.
+			renewed, err := s.Manager.RefreshAccessToken(ctx, &oauth.TokenGenerateRequest{ClientID: c.ID, ClientSecret: c.Secret, Refresh: info.GetRefresh()})
+			if err == nil {
+				current = renewed.GetAccess()
+			}
+			return err
+		})
+		if err != nil {
+			return "", err
+		}
+		if current != "" {
+			if current != token {
+				s.Sessions.Put(ctx, cacheKey, current)
+			}
+			return current, nil
 		}
 	}
 	token, err := s.issueForUI(ctx, uid, c)
@@ -72,41 +105,42 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 	return token, err
 }
 
-func (s *Server) inventoryData(w http.ResponseWriter, r *http.Request) {
-	if uid := s.require(w, r); uid == "" {
-		return
-	} else {
-		links, err := s.links(r.Context(), uid)
-		if err != nil {
-			http.Error(w, "account unavailable", http.StatusInternalServerError)
-			return
-		}
-		if len(links) == 0 {
-			send(w, 200, map[string]any{"Response": map[string]any{"data": map[string]any{"accounts": []any{}, "characters": []any{}, "items": []any{}, "linkRequired": true}}, "ErrorCode": 1})
-			return
-		}
-	}
-	path := "/AdAstra/Inventory/?" + url.Values{"membershipId": {r.URL.Query().Get("membershipId")}}.Encode()
-	s.inventoryProxy(w, r, r.URL.Query().Get("environment"), http.MethodGet, path, nil)
-}
+// This is a credential-holding transport, not an inventory API. Requests and
+// responses retain their public Destiny API shapes, including errors. The
+// browser orchestrates equip/transfer calls exactly as an external consumer does.
+var inventoryReadPath = regexp.MustCompile(`^/D1/Platform/(User/GetMembershipsForCurrentUser/|Destiny/2/(Account/[0-9]+/|Account/[0-9]+/Character/[0-9]+/Inventory/Summary/|MyAccount/Vault/Summary/))$`)
 
-func (s *Server) inventoryAction(w http.ResponseWriter, r *http.Request) {
+func (s *Server) inventoryAPI(w http.ResponseWriter, r *http.Request) {
 	if s.require(w, r) == "" {
 		return
 	}
-	var path string
-	switch r.FormValue("operation") {
-	case "move":
-		path = "/AdAstra/Inventory/Move/"
-	case "lock":
-		path = "/D1/Platform/Destiny/SetLockState/"
+	path := r.FormValue("path")
+	if r.Method == http.MethodGet {
+		if !inventoryReadPath.MatchString(path) {
+			http.Error(w, "unsupported API read", http.StatusBadRequest)
+			return
+		}
+		// Forward only documented query parameters, never an arbitrary URL.
+		query := r.URL.Query()
+		query.Del("environment")
+		query.Del("path")
+		for key := range query {
+			if key != "membershipId" && key != "definitions" {
+				query.Del(key)
+			}
+		}
+		s.inventoryProxy(w, r, r.FormValue("environment"), http.MethodGet, path+"?"+query.Encode(), nil)
+		return
+	}
+	switch path {
+	case "/D1/Platform/Destiny/EquipItem/", "/D1/Platform/Destiny/TransferItem/", "/D1/Platform/Destiny/SetLockState/":
 	default:
-		http.Error(w, "unknown inventory action", http.StatusBadRequest)
+		http.Error(w, "unsupported API action", http.StatusBadRequest)
 		return
 	}
 	raw := []byte(r.FormValue("payload"))
 	if !json.Valid(raw) {
-		http.Error(w, "invalid inventory request", http.StatusBadRequest)
+		http.Error(w, "invalid API request", http.StatusBadRequest)
 		return
 	}
 	s.inventoryProxy(w, r, r.FormValue("environment"), http.MethodPost, path, raw)

@@ -4858,3 +4858,7 @@ host; omit it to verify real manifest icons. Linux may require Playwright's
 The item catalog generator also preserves manifest `icon` and `itemTypeName`
 for this page. The manifest and PS3 kind-table join remain unchanged; screenshots
 and icon binaries are not embedded in the catalog. See `notes/account-inventory.md`.
+
+The browser test also checks that drag/equip/lock use public Destiny API routes.
+The Node suite covers the client-side vault-hop sequence and stops on partial
+or ambiguous failures. No private inventory endpoints are required.

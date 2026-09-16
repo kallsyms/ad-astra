@@ -28,7 +28,7 @@ func match(path string, templates []string) string {
 	return "unmatched"
 }
 
-var authRoutes = []string{"/", "/account", "/inventory", "/inventory/data", "/inventory/action", "/assets/*", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
+var authRoutes = []string{"/", "/account", "/inventory", "/inventory/api", "/assets/*", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
 
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 
@@ -40,6 +40,9 @@ var sandboxRoutes = []string{"/characters", "/items", "/quests", "/quests/progre
 
 func GameRoute(r *http.Request) (string, string) {
 	p := r.URL.Path
+	if strings.TrimPrefix(p, "/D1") == "/Platform/User/GetMembershipsForCurrentUser/" {
+		return "api", "/User/GetMembershipsForCurrentUser"
+	}
 	for _, prefix := range []string{"/D1/Platform/Destiny", "/Platform/Destiny"} {
 		if strings.HasPrefix(p, prefix+"/") {
 			return "api", match(strings.TrimPrefix(p, prefix), apiRoutes)
@@ -49,7 +52,7 @@ func GameRoute(r *http.Request) (string, string) {
 		return "sandbox", match(strings.TrimPrefix(p, "/Sandbox"), sandboxRoutes)
 	}
 	if strings.HasPrefix(p, "/AdAstra/") {
-		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import", "/AdAstra/Inventory", "/AdAstra/Inventory/Move"})
+		return "api", match(p, []string{"/AdAstra/Authorize", "/AdAstra/Callback", "/AdAstra/Import"})
 	}
 	p = strings.ToLower(p)
 	host := strings.ToLower(r.Host)

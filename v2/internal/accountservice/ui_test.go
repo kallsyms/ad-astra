@@ -112,7 +112,7 @@ func TestPublicAPIDocsProjectOnlyPublicEnvironmentFields(t *testing.T) {
 		}
 		for path, methods := range spec.Paths {
 			for method, op := range methods {
-				protected := method == "post" || strings.HasPrefix(path, "/AdAstra/Inventory/") || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
+				protected := method == "post" || strings.Contains(path, "/GetMembershipsForCurrentUser/") || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
 				if protected != (len(op.Security) != 0) {
 					t.Errorf("incorrect documented authentication for %s %s", method, path)
 				}

@@ -257,7 +257,7 @@ func Run(ctx context.Context, cfg Config) error {
 	}
 	api := &destinyapi.Server{Metrics: metrics, APIOrigin: cfg.APIOrigin, Store: store, Registry: registry, Auth: auth, Identity: identityClient, Sandbox: cfg.Sandbox}
 	mux := http.NewServeMux()
-	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/Sandbox/", "/AdAstra/"} {
+	for _, prefix := range []string{"/D1/Platform/Destiny/", "/Platform/Destiny/", "/D1/Platform/User/", "/Platform/User/", "/Sandbox/", "/AdAstra/"} {
 		mux.Handle(prefix, api)
 	}
 	mux.HandleFunc("/debug/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })

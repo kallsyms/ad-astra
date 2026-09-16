@@ -30,14 +30,6 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		return e
 	}
 	defer tx.Rollback()
-	if err := s.apiMutateTx(ctx, tx, in); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-func (s *Store) apiMutateTx(ctx context.Context, tx *transaction, in APIMutation) error {
-	var e error
 	var owner, class string
 	var level int
 	if e = tx.QueryRowContext(ctx, `SELECT account_id,class,level FROM characters WHERE id=?`, in.CharacterID).Scan(&owner, &class, &level); e != nil || owner != s.accountID {
@@ -251,7 +243,7 @@ func (s *Store) apiMutateTx(ctx context.Context, tx *transaction, in APIMutation
 		}
 	}
 
-	return nil
+	return tx.Commit()
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
 	var v int

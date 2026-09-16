@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -38,6 +39,12 @@ def main():
                 page = browser.new_page(viewport={'width': 1540, 'height': 1050})
                 if args.offline_icons:
                     page.route('https://www.bungie.net/common/**', lambda route: route.fulfill(content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#51617a"/></svg>'))
+                api_calls = []
+                def record_api(request):
+                    if urlparse(request.url).path == '/inventory/api':
+                        params = parse_qs(request.post_data or urlparse(request.url).query)
+                        api_calls.append((request.method, params.get('path', [''])[0]))
+                page.on('request', record_api)
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.goto(data['origin'])
@@ -95,6 +102,12 @@ def main():
                 expect(page.get_by_role('heading', name='1. Link RPCN')).to_be_visible()
                 expect(page.get_by_role('navigation').get_by_role('button', name='Sign out')).to_be_visible()
                 assert not errors, errors
+                mutations = [path for method, path in api_calls if method == 'POST']
+                assert mutations == ['/D1/Platform/Destiny/' + action + '/' for action in [
+                    'TransferItem', 'TransferItem', 'EquipItem', 'SetLockState',
+                    'EquipItem', 'TransferItem', 'TransferItem',
+                ]], mutations
+                assert all(path.startswith('/D1/Platform/') for _, path in api_calls), api_calls
                 browser.close()
             (out / 'result.json').write_text(json.dumps({'passed': True, 'tested': ['first-login-account', 'return-login-inventory', 'headers', 'icons', 'search-dimming', 'drag-vault', 'drag-character', 'equip', 'lock', 'reload-persistence', 'equipped-replacement', 'mobile-layout', 'navigation']}, indent=2) + '\n')
             print('Inventory browser integration passed:', out)

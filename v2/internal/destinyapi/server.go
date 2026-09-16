@@ -82,8 +82,8 @@ func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (identity.
 		return identity.Principal{}, false
 	}
 	p, e := s.Auth.Authenticate(r.Context(), token)
-	if e != nil || !p.Active || len(p.RPCN) == 0 {
-		fail(w, 401, "Valid Ad Astra token and linked RPCN account required")
+	if e != nil || !p.Active {
+		fail(w, 401, "Valid Ad Astra token required")
 		return p, false
 	}
 	result = "success"
@@ -127,12 +127,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	path := r.URL.Path
-	if path == "/AdAstra/Inventory/" || path == "/AdAstra/Inventory/Move/" {
-		if (path == "/AdAstra/Inventory/" && r.Method != "GET") || (path == "/AdAstra/Inventory/Move/" && r.Method != "POST") {
-			fail(w, 405, "Method not allowed")
+	if strings.TrimPrefix(path, "/D1") == "/Platform/User/GetMembershipsForCurrentUser/" {
+		if r.Method != http.MethodGet {
+			fail(w, 405, "GET required")
 			return
 		}
-		s.inventoryManager(w, r)
+		s.currentMemberships(w, r)
 		return
 	}
 	if strings.HasPrefix(path, "/Sandbox/") {

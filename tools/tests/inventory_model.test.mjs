@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matches, columnItems, canDrop, movePayload, bungieImage } from '../../v2/internal/accountservice/web/inventory-model.mjs';
+import { matches, columnItems, canDrop, bungieImage } from '../../v2/internal/accountservice/web/inventory-model.mjs';
 
 const gun = { itemInstanceId: '18446744073709550000', name: 'Test Rifle', typeName: 'Auto Rifle', bucket: 'primary', tierType: 5, container: 'backpack', characterId: 'alice', canTransfer: true, canEquip: true, primaryStat: { value: 280 } };
 test('search dims by name, type, rarity and power without removing items', () => {
@@ -20,9 +20,57 @@ test('drag only targets matching slots; self-equip allowed; nontransferables sta
   assert.ok(canDrop(gun, 'alice', 'primary', true));
   assert.ok(!canDrop({ ...gun, canTransfer: false }, 'vault', 'primary'));
   assert.ok(!canDrop({ ...gun, container: 'postmaster' }, 'bob', 'primary'));
-  assert.deepEqual(movePayload(gun, 'vault'), { itemId: gun.itemInstanceId, characterId: '', toVault: true, equip: false });
 });
 test('icons only use Bungie common assets', () => {
   assert.equal(bungieImage('/common/destiny_content/icons/test.jpg'), 'https://www.bungie.net/common/destiny_content/icons/test.jpg');
   assert.equal(bungieImage('//evil.example/icon.jpg'), ''); assert.equal(bungieImage('javascript:alert(1)'), '');
+});
+
+// Exercise the actual client sequencing against a recording public API transport.
+import { moveItem, loadInventory, destiny, membershipsPath } from '../../v2/internal/accountservice/web/inventory-api.mjs';
+const sourceCharacter = { characterBase: { characterId: 'alice', classType: 0 }, characterLevel: 40 };
+const spare = { ...gun, itemInstanceId: 'spare', classType: 3, isEquipped: false };
+const equipped = { ...gun, itemHash: 123, stackSize: 1, classType: 3, container: 'equipped', isEquipped: true };
+test('character-to-character drag uses replacement equip, two transfers, then destination equip', async () => {
+  const calls = [];
+  await moveItem(async (...args) => calls.push(args), { characters: [sourceCharacter], items: [equipped, spare] }, equipped, 'bob', true);
+  assert.deepEqual(calls.map(c => c[1]), ['EquipItem', 'TransferItem', 'TransferItem', 'EquipItem'].map(a => `${destiny}${a}/`));
+  assert.deepEqual(calls[1][2], { membershipType: 2, characterId: 'alice', itemId: gun.itemInstanceId, itemReferenceHash: 123, stackSize: 1, transferToVault: true });
+  assert.equal(calls[2][2].characterId, 'bob'); assert.equal(calls[2][2].transferToVault, false);
+  assert.equal(calls[3][2].itemId, gun.itemInstanceId);
+});
+test('same-character equip calls EquipItem without transferring; vault pull calls TransferItem once', async () => {
+  const calls = [], api = async (...args) => calls.push(args);
+  await moveItem(api, {}, gun, 'alice', true);
+  assert.equal(calls.length, 1); assert.equal(calls[0][1], `${destiny}EquipItem/`);
+  calls.length = 0;
+  await moveItem(api, {}, { ...gun, container: 'vault' }, 'bob');
+  assert.equal(calls.length, 1); assert.equal(calls[0][1], `${destiny}TransferItem/`);
+});
+test('failed vault pull stops before equip and does not guess whether to roll back', async () => {
+  const calls = [];
+  const api = async (...args) => { calls.push(args); if (calls.length === 2) throw new Error('destination full'); };
+  await assert.rejects(moveItem(api, {}, { ...gun, stackSize: 1 }, 'bob', true), /destination full/);
+  assert.equal(calls.length, 2); assert.ok(calls.every(c => c[1] === `${destiny}TransferItem/`));
+});
+test('ambiguous replacement equip never attempts another mutation', async () => {
+  let calls = 0;
+  const api = async () => { calls++; throw new Error('network interrupted'); };
+  await assert.rejects(moveItem(api, { characters: [sourceCharacter], items: [equipped, spare, { ...spare, itemInstanceId: 'spare2' }] }, equipped, 'vault'), /network interrupted/);
+  assert.equal(calls, 1);
+});
+test('reads compose owned memberships, public characters, inventories and authenticated vault', async () => {
+  const calls = [];
+  const api = async (method, path, params) => {
+    calls.push(path);
+    if (path === membershipsPath) return { Response: { destinyMemberships: [{ membershipId: '1', membershipType: 2, displayName: 'Alice' }] } };
+    if (path.endsWith('/Account/1/')) return { Response: { data: { characters: [sourceCharacter], inventory: { currencies: [] } } } };
+    assert.equal(params.definitions, 'true');
+    const vault = path.includes('/Vault/');
+    return { Response: { data: { items: [{ ...gun, itemHash: 123, location: vault ? 2 : 1, bucketHash: 1498876634 }] }, definitions: { items: { 123: { itemName: 'Public Rifle', equippable: true } } } } };
+  };
+  const result = await loadInventory(api);
+  assert.equal(calls.length, 4); assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].characterId, 'alice'); assert.equal(result.items[0].name, 'Public Rifle');
+  assert.equal(result.items[1].container, 'vault'); assert.equal(result.items[1].characterId, '');
 });

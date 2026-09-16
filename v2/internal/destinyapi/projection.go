@@ -267,14 +267,18 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 			"Inventory unavailable")
 		return
 	}
+	selected := []db.Item{}
+	for _, i := range items {
+		if (vault && i.Container == "vault") || (!vault && i.CharacterID == c.ID && i.Container != "vault") {
+			selected = append(selected, i)
+		}
+	}
 	if summary {
 		out := []any{}
-		for _, i := range items {
-			if (vault && i.Container == "vault") || (!vault && i.CharacterID == c.ID && i.Container != "vault") {
-				out = append(out, itemView(r.Context(), store, i))
-			}
+		for _, i := range selected {
+			out = append(out, itemView(r.Context(), store, i))
 		}
-		data(w, map[string]any{"items": out, "currencies": currencies})
+		inventoryData(w, r, map[string]any{"items": out, "currencies": currencies}, selected, currencies)
 		return
 	}
 	type bucket struct {
@@ -282,14 +286,7 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		Hash  uint32 `json:"bucketHash"`
 	}
 	byHash := map[uint32]*bucket{}
-	for _, i := range items {
-		if vault {
-			if i.Container != "vault" {
-				continue
-			}
-		} else if i.CharacterID != c.ID || i.Container == "vault" {
-			continue
-		}
+	for _, i := range selected {
 		hash := investment.BucketHash(i.Bucket)
 		if vault {
 			hash = investment.VaultBucketHash(i.Bucket)
@@ -312,8 +309,8 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		for _, h := range hashes {
 			out = append(out, byHash[h])
 		}
-		data(w, map[string]any{"buckets": out,
-			"currencies": currencies})
+		inventoryData(w, r, map[string]any{"buckets": out,
+			"currencies": currencies}, selected, currencies)
 		return
 	}
 	out := map[string][]any{"Equippable": {},
@@ -333,8 +330,8 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		}
 		out[category] = append(out[category], byHash[h])
 	}
-	data(w, map[string]any{"buckets": out,
-		"currencies": currencies})
+	inventoryData(w, r, map[string]any{"buckets": out,
+		"currencies": currencies}, selected, currencies)
 }
 func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.Store, c db.Character) {
 	var saved map[string]any

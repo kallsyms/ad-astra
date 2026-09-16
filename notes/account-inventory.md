@@ -7,29 +7,38 @@ destination. Both pages share Inventory, Account and Sign out navigation.
 
 ## Data and authorization
 
-- The browser uses its HttpOnly session and CSRF token. The auth service obtains
-  a 15-minute environment-scoped OAuth token through the existing code/PKCE flow,
-  keeps it in the encrypted server-side session, and renews it when expired or
-  revoked. Tokens/client secrets are never handed to inventory JavaScript.
-- `/inventory/data` and `/inventory/action` proxy only explicit operations to
-  registered environment URLs. The game server checks the RPCN-linked ownership
-  again; a display-name lookup is never used as proof of ownership. There are
-  no arbitrary URLs, arbitrary packet events or unauthenticated mutations.
-- Authenticated game endpoint `GET /AdAstra/Inventory/` lists owned game
-  memberships and projects the selected account's characters, items, currencies
-  and vault capacities. Reads do not create missing game accounts/characters.
-- `POST /AdAstra/Inventory/Move/` moves a whole item/stack to a character or
-  vault and can equip it at the destination. It shares the existing live API's
-  ownership, eligibility, class, level, capacity and exotic constraints.
-- Moves involving two characters use a vault hop inside **one SQL transaction**.
-  For equipped sources, a carried, usable replacement is selected in descending
-  power order. Candidate equips use savepoints; a failed destination check
-  rolls back both replacement and transfer. No suitable replacement produces
-  a useful error, not an empty equipped slot. PostgreSQL uses the existing
-  transaction advisory lock. Inventory delivery is account-scoped after commit.
-- Lock/unlock uses the existing Destiny `SetLockState` operation. Postmaster
-  items are visible but cannot be pulled with this interface yet; UI stack moves
-  move the whole stack. There is no dismantle operation.
+- The browser uses its HttpOnly login session and CSRF token. The auth service
+  obtains one environment-scoped OAuth credential automatically through the
+  existing code/PKCE flow and reuses it. Expired access tokens use the existing
+  rotating refresh grant under the OAuth store transaction lock. Credentials
+  stay in encrypted server storage. Users do not generate or paste API tokens
+  to use the inventory page; API-access tokens remain available for external tools.
+- `/inventory/api` is a same-origin credential-holding proxy with an explicit
+  allowlist of public API paths and registered environments. It preserves API
+  request/response shapes and adds the OAuth bearer header. It has no item-move
+  or inventory-projection logic and never forwards arbitrary URLs.
+- JavaScript discovers owned memberships using authenticated
+  `/D1/Platform/User/GetMembershipsForCurrentUser/`, reads characters from
+  `Destiny/2/Account/{membershipId}/`, and reads each character's
+  `Inventory/Summary/` plus `Destiny/2/MyAccount/Vault/Summary/`. Membership
+  lookup uses linked RPCN identity, never display names, and does not provision
+  accounts. Empty/unlinked identities receive an empty membership list.
+- `definitions=true` on inventory reads includes available item and bucket
+  definitions in `Response.definitions.items` and `.buckets`. Other API clients
+  get the same PS3-compatible metadata, icons and package-derived capacities.
+- Moving, equipping and locking use existing `TransferItem`, `EquipItem` and
+  `SetLockState` endpoints. The inventory client selects a carried replacement
+  for equipped sources, transfers through the vault, and optionally equips at
+  the destination. Ownership/eligibility/capacity remain enforced by the game API.
+- Each mutation is atomic individually. The whole multi-call move is **not**
+  atomic: if a vault pull fails, the item can remain in the vault; a replacement
+  equip can have succeeded already. Errors stop the sequence and refresh the
+  authoritative state. Ambiguous network failures are never retried automatically.
+- The earlier `/AdAstra/Inventory/` and `/AdAstra/Inventory/Move/` endpoints and
+  specialized SQL move operation were removed. The website has no privileged
+  inventory behavior unavailable to ordinary public-API consumers.
+- Postmaster items are visible but cannot be pulled with this interface yet;
+  UI stack moves move the whole stack. There is no dismantle operation.
 
 ## Presentation and metadata
 
@@ -77,6 +86,8 @@ mobile overflow and navigation. `--offline-icons` substitutes external image
 responses for deterministic CI; normal mode exercises real Bungie icons.
 
 CI runs the browser suite and Node inventory-model tests before publishing
-images. Go tests cover account-scoped proxying, CSRF, ownership, atomic rollback,
-replacement and weighted Light, including PostgreSQL transaction coverage.
+images. Go tests cover OAuth reuse/refresh, CSRF, membership ownership and
+non-provisioning, API projections and mutations. Node tests verify the exact
+equip/transfer sequence and partial/ambiguous failures. The browser suite asserts
+that mutations only use the existing public Destiny endpoints.
 See `tools/README.md` for invocation.

@@ -4565,12 +4565,19 @@ uv run --with PyYAML tools/rpcn_link_ticket.py \
 ```
 
 Paste the resulting base64 ticket into the account UI while it is fresh.
+The account website also offers a standalone download at
+`/downloads/rpcn_link_ticket.py`, with Windows/macOS/Linux instructions. The
+repository command is a wrapper around that same embedded implementation in
+`v2/internal/accountservice/downloads/rpcn_link_ticket.py`.
 RPCN credentials stay local and go only to RPCN over validated TLS. For a
 self-hosted RPCN deployment use `--ca-file`, or an independently verified
-`--tls-cert-sha256` DER certificate pin. The helper supports RPCN protocol
-versions30–32 and refuses unknown versions before sending credentials. This
-helper's wire contract is covered by `tools/tests/test_rpcn_link_ticket.py`;
-its networking path has not been exercised against a live RPCN server here.
+`--tls-cert-sha256` DER certificate pin. Public `np.rpcs3.net:31313` uses the
+operator-pinned certificate documented in `notes/ad-astra-api-and-accounts.md`;
+unexpected rotation fails before credentials are sent. The helper supports
+RPCN protocol versions 30–32 and refuses unknown versions before sending
+credentials. Its wire contract and pin isolation are covered by
+`tools/tests/test_rpcn_link_ticket.py`. Public RPCN login/ticket issuance and
+account-service signature verification/linking passed on September 16, 2026.
 
 ### Service metrics smoke test
 

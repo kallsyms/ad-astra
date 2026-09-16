@@ -1,9 +1,10 @@
 import importlib.util
 from pathlib import Path
 import struct
+import ssl
 import unittest
 
-spec=importlib.util.spec_from_file_location('rpcn_link_ticket',Path(__file__).resolve().parents[1]/'rpcn_link_ticket.py')
+spec=importlib.util.spec_from_file_location('rpcn_link_ticket',Path(__file__).resolve().parents[2]/'v2/internal/accountservice/downloads/rpcn_link_ticket.py')
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
@@ -11,10 +12,27 @@ class Socket:
     def __init__(self,wire):self.wire=wire;self.sent=[]
     def recv(self,n):out=self.wire[:min(n,3)];self.wire=self.wire[len(out):];return out
     def sendall(self,data):self.sent.append(data)
+    def getpeercert(self, binary_form=False):return b'untrusted certificate'
 
 def packet(kind,cmd,rid,data):return m.HEADER.pack(kind,cmd,15+len(data),rid)+data
 
 class TicketTests(unittest.TestCase):
+    def test_tls_pin_rejected_before_credentials(self):
+        sock=Socket(b'')
+        with self.assertRaisesRegex(ValueError, 'no credentials sent'):
+            m.get_ticket(sock,{'NPID':'Alice','Password':'secret'},'game',m.PUBLIC_RPCN_TLS_SHA256)
+        self.assertEqual(sock.sent,[])
+
+    def test_public_pin_only_applies_to_official_endpoint(self):
+        ctx,pin=m.tls_settings('np.rpcs3.net',31313)
+        self.assertEqual(pin,m.PUBLIC_RPCN_TLS_SHA256)
+        self.assertEqual(ctx.verify_mode,ssl.CERT_NONE)
+        for host,port in [('custom.example',31313),('np.rpcs3.net',1234)]:
+            ctx,pin=m.tls_settings(host,port)
+            self.assertIsNone(pin)
+            self.assertEqual(ctx.verify_mode,ssl.CERT_REQUIRED)
+            self.assertTrue(ctx.check_hostname)
+
     def test_login_and_fragmented_ticket(self):
         ticket=b'fake-NP-ticket'
         sock=Socket(packet(3,0,0,struct.pack('<I',32))+packet(1,0,1,b'\0')+packet(2,7,0,b'notification')+packet(1,28,2,b'\0'+struct.pack('<I',len(ticket))+ticket))

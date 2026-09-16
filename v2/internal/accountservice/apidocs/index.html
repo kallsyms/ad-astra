@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API documentation · Ad Astra</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.6 system-ui; background: #101923; color: #e8edf2; }
+    body { max-width: 1000px; margin: 48px auto; padding: 0 20px; }
+    h1, h2, h3 { font-weight: 500; }
+    a, summary { color: #d9bd89; }
+    p { color: #b8c5d2; }
+    section, details { background: #182532; border: 1px solid #304254; border-radius: 8px; padding: 20px; margin: 16px 0; }
+    summary { cursor: pointer; overflow-wrap: anywhere; }
+    summary span { color: #e8edf2; }
+    pre { padding: 14px; background: #111c27; overflow-x: auto; }
+    code { overflow-wrap: anywhere; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #304254; vertical-align: top; overflow-wrap: anywhere; }
+    .table { overflow-x: auto; }
+    .auth { font-size: 14px; }
+    .intro { white-space: pre-line; }
+  </style>
+</head>
+<body>
+<header><a href="/">Ad Astra account</a><h1>{{.info.title}}</h1></header>
+<main>
+<p class="intro">{{.info.description}}</p>
+<p>This reference is generated from the <a href="/docs/openapi.json">OpenAPI specification</a>, which you can also import into an API client.</p>
+<section>
+  <h2>Getting started</h2>
+  <ol>
+    <li>Use a base URL below. Most Destiny reads work anonymously.</li>
+    <li>For inventory actions, vault reads and sandbox controls, link your RPCN account and create a token in <a href="/">API access</a>. Log in to the game or import a character to create your game account.</li>
+    <li>Send <code>Authorization: Bearer YOUR_API_TOKEN</code>. Tokens expire in 15 minutes and work only in the environment you selected. You can only change your own accounts and characters.</li>
+  </ol>
+  <ul>{{range .servers}}<li><strong>{{.description}}</strong>: <code>{{.url}}</code></li>{{else}}<li>No environments configured.</li>{{end}}</ul>
+  <p>Find your membership ID, then read its characters and inventory. Replace the base URL, display name and example IDs with your own.</p>
+  <pre><code>curl 'BASE_URL/D1/Platform/Destiny/SearchDestinyPlayer/2/YOUR_RPCN_NAME/'
+curl 'BASE_URL/D1/Platform/Destiny/2/Account/MEMBERSHIP_ID/'
+curl 'BASE_URL/D1/Platform/Destiny/2/MyAccount/Vault/' \
+  -H 'Authorization: Bearer YOUR_API_TOKEN'
+curl 'BASE_URL/D1/Platform/Destiny/EquipItem/' \
+  -H 'Authorization: Bearer YOUR_API_TOKEN' \
+  -H 'Content-Type: application/json' \
+  --data '{"membershipType":2,"characterId":"CHARACTER_ID","itemId":"ITEM_ID"}'</code></pre>
+  <p>Destiny routes use a response envelope: <code>ErrorCode: 1</code> means success. Views usually live in <code>Response.data</code>; player search returns <code>Response</code> as an array. Sandbox endpoints return native JSON and are unavailable in live environments.</p>
+</section>
+<h2>Endpoints</h2>
+{{range $path, $methods := .paths}}
+  {{range $method, $op := $methods}}
+  <details>
+    <summary><strong>{{upper $method}}</strong> <code>{{$path}}</code><br><span>{{$op.summary}}</span></summary>
+    <p class="auth">{{if $op.security}}Requires an API token{{else}}Anonymous read{{end}}</p>
+    <p>{{$op.description}}</p>
+    {{if $op.parameters}}
+    <h3>Parameters</h3>
+    <div class="table"><table>
+      <thead><tr><th>Name</th><th>Location</th><th>Required</th><th>Description</th></tr></thead>
+      <tbody>{{range $op.parameters}}<tr><td><code>{{.name}}</code></td><td>{{.in}}</td><td>{{.required}}</td><td>{{.description}}</td></tr>{{end}}</tbody>
+    </table></div>
+    {{end}}
+    {{with $op.requestBody}}
+      <h3>JSON request body</h3>
+      {{range .content}}<pre><code>{{json .schema}}</code></pre>{{with .example}}<h3>Example</h3><pre><code>{{json .}}</code></pre>{{end}}{{end}}
+      <p>Referenced request types are defined in <a href="#schemas">Schemas</a> below.</p>
+    {{end}}
+    <h3>Responses</h3>
+    {{range $status, $response := $op.responses}}<p><strong>{{$status}}</strong>: {{$response.description}}</p>{{end}}
+  </details>
+  {{end}}
+{{end}}
+<h2 id="schemas">Schemas</h2>
+{{range $name, $schema := .components.schemas}}
+<details><summary>{{$name}}</summary><pre><code>{{json $schema}}</code></pre></details>
+{{end}}
+</main>
+</body>
+</html>

@@ -1,0 +1,138 @@
+package accountservice
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"golang.org/x/oauth2"
+)
+
+func TestHomeBungieLinkSurvivesExpiredTokenAndProviderFailure(t *testing.T) {
+	s, ts := testService(t)
+	client, _ := registerBrowser(t, ts, "alice")
+	var uid string
+	if err := s.Store.row(context.Background(), `SELECT id FROM aa_users WHERE username='alice'`).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	providerFailure := false
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if providerFailure {
+			http.Error(w, "provider unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer test-bungie-token" {
+			t.Error("missing Bungie authorization")
+		}
+		io.WriteString(w, `{"ErrorCode":1,"Response":{"destinyMemberships":[]}}`)
+	}))
+	defer provider.Close()
+	s.Config.BungieBaseURL = provider.URL
+	for _, tc := range []struct {
+		name, want               string
+		linked, expired, failure bool
+	}{
+		{name: "unlinked", want: "Connect Bungie.net"},
+		{name: "linked", linked: true, want: "✓ Bungie connected"},
+		{name: "expired", linked: true, expired: true, want: "Authorize character import"},
+		{name: "provider failure", linked: true, failure: true, want: "Could not load Bungie memberships."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			providerFailure = tc.failure
+			if tc.linked {
+				expiry := time.Now().Add(time.Hour)
+				if tc.expired {
+					expiry = time.Now().Add(-time.Hour)
+				}
+				raw, _ := json.Marshal(oauth2.Token{AccessToken: "test-bungie-token", Expiry: expiry})
+				if err := s.Store.link(context.Background(), uid, "bungie", "bungie.net", "123", "Alice", s.Store.encrypt(raw)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			resp, err := client.Get(ts.URL + "/")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			b, _ := io.ReadAll(resp.Body)
+			body := string(b)
+			if resp.StatusCode != 200 || !strings.Contains(body, tc.want) || !strings.Contains(body, "</html>") {
+				t.Fatalf("incomplete or unexpected page: status=%d, want=%q", resp.StatusCode, tc.want)
+			}
+			if tc.linked && strings.Contains(body, "Connect Bungie.net") {
+				t.Fatal("connected user still sees connect button")
+			}
+			if strings.Contains(body, "test-bungie-token") {
+				t.Fatal("provider token exposed in HTML")
+			}
+		})
+	}
+}
+
+func TestPublicAPIDocsProjectOnlyPublicEnvironmentFields(t *testing.T) {
+	s, ts := testService(t)
+	for _, path := range []string{"/docs/", "/docs/openapi.json"} {
+		resp, err := http.Get(ts.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil || resp.StatusCode != 200 {
+			t.Fatalf("%s: status=%d error=%v", path, resp.StatusCode, err)
+		}
+		for _, c := range s.Config.Consumers {
+			if strings.Contains(string(b), c.Secret) || strings.Contains(string(b), c.RedirectURI) {
+				t.Fatal("private OAuth consumer fields exposed in docs")
+			}
+			if !strings.Contains(string(b), c.APIURL) {
+				t.Fatal("environment base URL missing from docs")
+			}
+		}
+		if path == "/docs/" {
+			if !strings.HasSuffix(strings.TrimSpace(string(b)), "</html>") || !strings.Contains(string(b), "EquipItem") {
+				t.Fatal("HTML reference did not render completely")
+			}
+			continue
+		}
+		var spec struct {
+			OpenAPI string `json:"openapi"`
+			Paths   map[string]map[string]struct {
+				Security []map[string][]string `json:"security"`
+			} `json:"paths"`
+		}
+		if err := json.Unmarshal(b, &spec); err != nil || spec.OpenAPI != "3.0.3" {
+			t.Fatalf("invalid OpenAPI document: %v", err)
+		}
+		for path, methods := range spec.Paths {
+			for method, op := range methods {
+				protected := method == "post" || strings.HasPrefix(path, "/Sandbox/") || strings.Contains(path, "/MyAccount/")
+				if protected != (len(op.Security) != 0) {
+					t.Errorf("incorrect documented authentication for %s %s", method, path)
+				}
+			}
+		}
+	}
+}
+
+func TestTicketHelperDownloadNeedsNoAccountOrGitHubAccess(t *testing.T) {
+	_, ts := testService(t)
+	resp, err := http.Get(ts.URL + "/downloads/rpcn_link_ticket.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(resp.Body)
+	if err != nil || resp.StatusCode != 200 || !bytes.Equal(b, rpcnTicketHelper) {
+		t.Fatalf("helper download: status=%d error=%v", resp.StatusCode, err)
+	}
+	if resp.Header.Get("Content-Disposition") != `attachment; filename="rpcn_link_ticket.py"` {
+		t.Fatal("helper is not served as a download")
+	}
+}

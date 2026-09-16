@@ -48,6 +48,19 @@ For Prometheus endpoints, service metrics, and deployment examples, see
   while the emulator is stopped. Credentials remain local and travel only to
   RPCN over verified/pinned TLS; paste only the resulting short-lived base64
   ticket into the link form. See `tools/README.md`.
+- The account page includes ticket instructions and an anonymous download at
+  `/downloads/rpcn_link_ticket.py`. The standalone implementation lives in
+  `v2/internal/accountservice/downloads/` and is embedded in the auth binary;
+  the `tools/` entry point runs that same implementation. GitHub access is not
+  required. Public RPCN uses a self-signed TLS certificate. The helper pins
+  SHA-256 `7028ad2117139eea9e1fe14713d0cb4fcd8815b2f39ab4e10ff6725a38afd155`
+  for `np.rpcs3.net:31313`. This is an operator-observed pin, matching the Mac
+  and deployment VM's independent network paths on September 16, 2026, not an
+  upstream-published trust anchor. Rotation fails closed before sending
+  credentials; review any replacement certificate before updating the pin.
+  Other hosts retain normal CA verification unless an explicit CA/pin is
+  supplied. Live public RPCN ticket issuance and backend signature/link
+  verification passed on September 16.
 - Game SignOn continues to use RPCN tickets directly. The API resolves linked
   issuer/user pairs through the same `rpcn_identities` mapping, preserving old
   game accounts. Linking does not copy/merge another user's data. Ad Astra is
@@ -76,6 +89,24 @@ The callback is `<-origin>/oauth/bungie/callback`. `golang.org/x/oauth2` sends
 flow. The user must reauthorize after its access token expires; public clients
 receive no refresh token. Supply the app's API key through `BUNGIE_API_KEY`.
 No supplied API key or provider credential is committed.
+
+The UI determines Bungie linking from the saved provider identity, independently
+of token expiry or provider availability. Connected accounts do not see the
+Connect button. Expired credentials can be renewed with **Authorize character
+import** in the import card; renewal uses the existing CSRF-protected OAuth flow.
+
+## Public API documentation
+
+The account service serves `/docs/`, linked from the API token card, and
+`/docs/openapi.json` anonymously. HTML is generated directly from the embedded
+OpenAPI 3.0.3 document in `v2/internal/accountservice/apidocs/openapi.json`.
+It documents implemented Destiny reads/inventory actions and common sandbox
+controls, with request schemas, examples, ID conventions and authentication.
+It is a basic reference, not an inventory of every low-level sandbox probe.
+Only consumer names and API base URLs enter the document; client secrets and
+OAuth callbacks do not. The page requires no JavaScript or external CDN.
+
+## Import ownership and persistence
 
 Bungie state is random, expires in ten minutes, binds to both the Ad Astra user
 and browser session, and is consumed atomically. The authenticated

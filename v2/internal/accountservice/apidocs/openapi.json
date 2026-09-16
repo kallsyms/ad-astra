@@ -1,0 +1,1549 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ad Astra private server API",
+    "version": "1",
+    "description": "Core Destiny-compatible reads, inventory actions and common sandbox controls. The /D1 prefix is optional for Destiny routes. Public IDs are decimal strings; RPCN membershipType is 2. This is the implemented Ad Astra API, not the entire Bungie API."
+  },
+  "servers": [],
+  "paths": {
+    "/D1/Platform/Destiny/SearchDestinyPlayer/2/{displayName}/": {
+      "get": {
+        "summary": "Find an RPCN player",
+        "description": "Case-insensitive display name search. Response is an array of membership records.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "displayName",
+            "in": "path",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/": {
+      "get": {
+        "summary": "Account",
+        "description": "Characters and shared account data.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Summary/": {
+      "get": {
+        "summary": "Account summary",
+        "description": "Alias of the account view.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Items/": {
+      "get": {
+        "summary": "All account items",
+        "description": "Items across characters and vault, plus character summaries.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/": {
+      "get": {
+        "summary": "Character",
+        "description": "Character details, appearance and equipment.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory/": {
+      "get": {
+        "summary": "Character inventory",
+        "description": "Equipped and carried items grouped by bucket.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory/Summary/": {
+      "get": {
+        "summary": "Inventory summary",
+        "description": "Flat inventory view.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Inventory/{itemId}/": {
+      "get": {
+        "summary": "Item details",
+        "description": "Only items carried by this character; vault items are excluded.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Progression/": {
+      "get": {
+        "summary": "Character progression",
+        "description": "Stored progression, factions and quest progress.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/Account/{membershipId}/Character/{characterId}/Activities/": {
+      "get": {
+        "summary": "Character activities",
+        "description": "Imported activity access records; this is not a complete activity manifest.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "Find this using SearchDestinyPlayer.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "description": "Public character ID from the account response.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/MyAccount/Vault/": {
+      "get": {
+        "summary": "Vault",
+        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked RPCN game accounts.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/2/MyAccount/Vault/Summary/": {
+      "get": {
+        "summary": "Vault summary",
+        "description": "Authenticated read of your vault. Choose membershipId when you have multiple linked RPCN game accounts.",
+        "tags": [
+          "Destiny"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/D1/Platform/Destiny/EquipItem/": {
+      "post": {
+        "summary": "Equip an item",
+        "description": "Requires ownership of the character and item. Changes persist and are synchronized to connected game sessions. X-Ad-Astra-Delivery: deferred means the database write succeeded but live delivery will retry later.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipItem"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemId": "987654321012345678"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/D1/Platform/Destiny/EquipItems/": {
+      "post": {
+        "summary": "Equip multiple items",
+        "description": "Requires ownership of the character and item. Changes persist and are synchronized to connected game sessions. X-Ad-Astra-Delivery: deferred means the database write succeeded but live delivery will retry later.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipItems"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemIds": [
+                  "987654321012345678"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/D1/Platform/Destiny/TransferItem/": {
+      "post": {
+        "summary": "Transfer between character and vault",
+        "description": "Requires ownership of the character and item. Changes persist and are synchronized to connected game sessions. X-Ad-Astra-Delivery: deferred means the database write succeeded but live delivery will retry later.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferItem"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemId": "987654321012345678",
+                "stackSize": 1,
+                "transferToVault": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/D1/Platform/Destiny/SetLockState/": {
+      "post": {
+        "summary": "Lock or unlock an item",
+        "description": "Requires ownership of the character and item. Changes persist and are synchronized to connected game sessions. X-Ad-Astra-Delivery: deferred means the database write succeeded but live delivery will retry later.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetItemState"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemId": "987654321012345678",
+                "state": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/D1/Platform/Destiny/SetQuestTrackedState/": {
+      "post": {
+        "summary": "Track or untrack a quest",
+        "description": "Requires ownership of the character and item. Changes persist and are synchronized to connected game sessions. X-Ad-Astra-Delivery: deferred means the database write succeeded but live delivery will retry later.",
+        "tags": [
+          "Inventory"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinyEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetItemState"
+              },
+              "example": {
+                "membershipType": 2,
+                "characterId": "1234567890123456789",
+                "itemId": "987654321012345678",
+                "state": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Sandbox/characters": {
+      "get": {
+        "summary": "List sandbox characters",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/Sandbox/items": {
+      "get": {
+        "summary": "List sandbox items",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ]
+      }
+    },
+    "/Sandbox/bounties": {
+      "get": {
+        "summary": "List bounties",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "character_id",
+            "in": "query",
+            "required": false,
+            "description": "Database character ID from /Sandbox/characters.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/Sandbox/quests": {
+      "get": {
+        "summary": "List quests",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "character_id",
+            "in": "query",
+            "required": false,
+            "description": "Database character ID from /Sandbox/characters.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/Sandbox/quests/progress": {
+      "get": {
+        "summary": "Read quest counters",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "character_id",
+            "in": "query",
+            "required": false,
+            "description": "Database character ID from /Sandbox/characters.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Set or increment quest counters",
+        "description": "Sandbox only. Unspecified objectives are preserved. Use hashes and runtime keys returned by GET on this endpoint. Counter completion does not itself force quest advancement or grant rewards.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestProgress"
+              },
+              "example": {
+                "character_id": "database-character-id",
+                "runtime_key_hex": "0123456789abcdef",
+                "event_id": "my-unique-update-1",
+                "mode": "set",
+                "objectives": [
+                  {
+                    "objective_hash": 123456789,
+                    "value": 9
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Sandbox/events": {
+      "post": {
+        "summary": "Grant an item",
+        "description": "Sandbox only. This example documents the grant_item event. Choose an item hash available in the PS3 Taken King build. The owner is inferred from your linked RPCN account; arbitrary packet injection is not allowed.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantItem"
+              },
+              "example": {
+                "type": "grant_item",
+                "payload": {
+                  "character_id": "database-character-id",
+                  "public_hash": 123456789,
+                  "stack_count": 1,
+                  "container": "inventory"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Create an API token on the Ad Astra account page. Tokens expire in 15 minutes, are scoped to the selected environment and authorize only linked RPCN accounts."
+      }
+    },
+    "schemas": {
+      "DestinyEnvelope": {
+        "type": "object",
+        "required": [
+          "ErrorCode",
+          "Message"
+        ],
+        "properties": {
+          "Response": {
+            "description": "Endpoint result; account, character, inventory and progression views are nested under Response.data."
+          },
+          "ErrorCode": {
+            "type": "integer",
+            "description": "1 on success; HTTP status on failure."
+          },
+          "ErrorStatus": {
+            "type": "string"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "ThrottleSeconds": {
+            "type": "integer"
+          },
+          "MessageData": {
+            "type": "object"
+          }
+        }
+      },
+      "EquipItem": {
+        "type": "object",
+        "properties": {
+          "membershipType": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "characterId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          }
+        },
+        "required": [
+          "membershipType",
+          "characterId",
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
+      "EquipItems": {
+        "type": "object",
+        "properties": {
+          "membershipType": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "characterId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "membershipType",
+          "characterId",
+          "itemIds"
+        ],
+        "additionalProperties": false
+      },
+      "TransferItem": {
+        "type": "object",
+        "properties": {
+          "membershipType": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "characterId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemReferenceHash": {
+            "type": "integer",
+            "description": "Public item definition hash."
+          },
+          "stackSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transferToVault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "membershipType",
+          "characterId",
+          "itemId",
+          "stackSize",
+          "transferToVault"
+        ],
+        "additionalProperties": false
+      },
+      "SetItemState": {
+        "type": "object",
+        "properties": {
+          "membershipType": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          },
+          "characterId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "itemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+          },
+          "state": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "membershipType",
+          "characterId",
+          "itemId",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "QuestProgress": {
+        "type": "object",
+        "properties": {
+          "character_id": {
+            "type": "string",
+            "description": "Database character ID from /Sandbox/characters, not the public decimal ID."
+          },
+          "runtime_key_hex": {
+            "type": "string",
+            "description": "Quest item runtime key from /Sandbox/quests."
+          },
+          "event_id": {
+            "type": "string",
+            "description": "Unique identifier for this update. Reusing it does not award progress twice."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "set",
+              "increment"
+            ]
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "objective_hash": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "objective_hash",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expected_revision": {
+            "type": "integer",
+            "description": "Optional optimistic concurrency check."
+          }
+        },
+        "required": [
+          "character_id",
+          "runtime_key_hex",
+          "event_id",
+          "mode",
+          "objectives"
+        ],
+        "additionalProperties": false
+      },
+      "GrantItem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "grant_item"
+            ]
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "character_id": {
+                "type": "string",
+                "description": "Database character ID from /Sandbox/characters."
+              },
+              "public_hash": {
+                "type": "integer",
+                "description": "Taken King item hash."
+              },
+              "power_level": {
+                "type": "integer"
+              },
+              "stack_count": {
+                "type": "integer"
+              },
+              "container": {
+                "type": "string",
+                "enum": [
+                  "inventory",
+                  "vault"
+                ]
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "character_id",
+              "public_hash"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "payload"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

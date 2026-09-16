@@ -28,7 +28,7 @@ func match(path string, templates []string) string {
 	return "unmatched"
 }
 
-var authRoutes = []string{"/", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
+var authRoutes = []string{"/", "/docs/", "/docs/openapi.json", "/downloads/rpcn_link_ticket.py", "/register", "/login", "/logout", "/links/rpcn", "/links/bungie", "/oauth/bungie/callback", "/imports", "/tokens", "/tokens/revoke", "/oauth/authorize", "/oauth/token", "/oauth/revoke", "/internal/introspect", "/internal/import", "/.well-known/oauth-authorization-server"}
 
 func AuthRoute(r *http.Request) (string, string) { return "auth", match(r.URL.Path, authRoutes) }
 

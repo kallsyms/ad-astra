@@ -187,6 +187,9 @@ func New(store *Store, cfg Config) (*Server, error) {
 	})
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.home)
+	mux.HandleFunc("GET /docs/{$}", s.apiDocs)
+	mux.HandleFunc("GET /docs/openapi.json", s.apiDocs)
+	mux.HandleFunc("GET /downloads/rpcn_link_ticket.py", s.downloadRPCNTicketHelper)
 	mux.HandleFunc("POST /register", s.register)
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.logout)
@@ -583,7 +586,7 @@ func (s *Server) apiToken(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not issue token", http.StatusInternalServerError)
 		return
 	}
-	s.notice(w, r, "OAuth access token for "+c.Name+" (expires in 15 minutes):\n"+token)
+	s.notice(w, r, "API token for "+c.Name+" (expires in 15 minutes):\n"+token)
 }
 func (s *Server) revokeUserTokens(w http.ResponseWriter, r *http.Request) {
 	uid := s.require(w, r)

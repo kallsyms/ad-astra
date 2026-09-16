@@ -4773,3 +4773,46 @@ rows retain only runtime decoder fields (including direction); transport keys,
 raw pcaps and unrelated capture files are excluded. The output still contains
 historical game payload state: keep it private and mount it read-only, never
 serve it as web content. See `deploy/vm/README.md` for the deployment layout.
+
+### Recovering FNV names from server constants
+
+`go run ./tools/fnv-recover` inventories integer and standalone hex-string
+literals in non-test Go source under `cmd,internal,v2`. It searches QuickTag's
+dictionary with FNV-1/FNV-1a, then searches lowercase identifier fragments and
+optional component recombinations with FNV-1. It records source locations,
+candidate methods, arguments, dictionary SHA-256, and search-space sizes as JSON.
+Matches are preimages, not proof of original names; see
+[`notes/fnv-constant-recovery.md`](../notes/fnv-constant-recovery.md).
+
+Keep the decompressed dictionary and bulk results in ignored working state:
+
+```sh
+mkdir -p .d1/fnv-recovery
+zstd -dq -c .d1/quicktag-src/crates/strings/wordlist.zst > .d1/fnv-recovery/words.txt
+go run ./tools/fnv-recover -wordlist .d1/fnv-recovery/words.txt \
+  -out .d1/fnv-recovery/direct.json
+```
+
+Reproduce the September 15 expanded search (single process, no GPU required):
+
+```sh
+go run ./tools/fnv-recover -wordlist .d1/fnv-recovery/words.txt \
+  -pairs -1 -triples 1000 -separators '_,,.,-' \
+  -prefixes ',g_,s_,b_,av_,gv_,global_,activity_,character_,account_,unlock_,unlocked_,has_,is_' \
+  -suffixes ',0,1,2,3,4,5,01,02,03,_0,_1,_2,_3,_4,_5,_01,_02,_03,_enabled,_complete,_completed,_unlocked,_visited,_flag,_state' \
+  -out .d1/fnv-recovery/expanded.json
+```
+
+`-pairs N` / `-triples N` use the N most frequent underscore components;
+`-pairs -1` uses all components. Prefix and suffix options act on whole original
+dictionary entries. Empty comma-separated entries mean no prefix/suffix/separator.
+Use `-focus 13bde3ae,13bde3af,13bde3ac` to restrict the expensive expanded search
+to particular source values. Direct lookup still covers the full inventory.
+Use `-roots path1,path2` for a narrower Go-source scan. Pair/triple search uses
+reversible FNV state joins; triple prefix-map memory grows with N squared.
+
+Validate the hash vectors, inverse, collisions, source filtering and searches:
+
+```sh
+go test ./tools/fnv-recover
+```

@@ -37,6 +37,11 @@ AMD64 and ARM64 images, then publishes one multi-platform tag per service:
 - `ghcr.io/kallsyms/ad-astra/d1-server:sha-<full-commit-sha>`
 - `ghcr.io/kallsyms/ad-astra/auth:sha-<full-commit-sha>`
 
+After both image jobs succeed, CI automatically redeploys accounts, live and
+sandbox on the configured VM through the restricted SSH deployment workflow.
+The exact successful commit tag is pulled; failed checks and PRs never deploy.
+Superseded main builds are skipped before SSH. See [VM operations](vm/README.md).
+
 Commit tags let deployments select exactly what was tested. There is no mutable
 `latest` tag and no run cancellation that could skip a main build. Publishing
 uses the repository's `GITHUB_TOKEN` with `packages: write`; no personal access

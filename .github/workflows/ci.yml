@@ -151,3 +151,17 @@ jobs:
         run: |
           docker buildx imagetools inspect --raw "$IMAGE" |
             jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
+
+  deploy:
+    name: Deploy VM
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [images]
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      commit: ${{ github.sha }}
+    secrets:
+      VM_DEPLOY_KEY: ${{ secrets.VM_DEPLOY_KEY }}
+      VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}

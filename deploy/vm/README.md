@@ -84,8 +84,15 @@ Docker retains bounded service logs.
 
 ## Deploying images
 
-The **Deploy VM** Actions workflow is manually dispatched from main with the
-full commit SHA of a successful image publication:
+Every push to `main` deploys automatically after formatting, static analysis,
+SQLite/PostgreSQL tests, both architecture smoke tests, and both image
+publications succeed. The CI `deploy` job calls the reusable **Deploy VM**
+workflow with that exact commit SHA. Pull requests never deploy. Deployments
+are serialized; an automatic run whose commit is no longer the head of main
+is skipped, preventing out-of-order builds from rolling the VM backward.
+
+For an intentional redeploy or rollback, manually dispatch **Deploy VM** from
+main with the full commit SHA of a successful image publication:
 
 ```sh
 gh workflow run deploy.yml --ref main -f commit=FULL_40_CHARACTER_COMMIT_SHA
@@ -103,7 +110,8 @@ before changing the running selection, backs up existing state, then runs
 Compose and HTTP/metrics checks. Startup checks retry until listeners are ready.
 On failure it restores the previous image selection if one exists. It does not
 undo database migrations; a schema-incompatible downgrade needs a deliberate
-backup restore. No automatic deployment on every push is enabled.
+backup restore. Manual dispatch can intentionally select an older published
+commit; the superseded-build check applies only to automatic push deployments.
 
 The workflow changes application images only. Apply reviewed Compose/config/
 helper changes via the administrative SSH connection. Keep scripts root-owned;

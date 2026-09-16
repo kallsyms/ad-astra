@@ -1,5 +1,15 @@
 name: Deploy VM
 on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+    secrets:
+      VM_DEPLOY_KEY:
+        required: true
+      VM_KNOWN_HOSTS:
+        required: true
   workflow_dispatch:
     inputs:
       commit:
@@ -18,7 +28,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Select revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IMAGE_COMMIT: ${{ inputs.commit }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          # Builds can finish out of order. Once serialized into this workflow,
+          # an automatic deployment must still be the current main revision.
+          if [[ "$EVENT_NAME" == push ]]; then
+            main_commit=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+            if [[ "$main_commit" != "$IMAGE_COMMIT" ]]; then
+              echo "Skipping superseded main revision $IMAGE_COMMIT"
+              echo 'deploy=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo 'deploy=true' >> "$GITHUB_OUTPUT"
       - name: Deploy immutable images using an ephemeral registry credential
+        if: steps.revision.outputs.deploy == 'true'
         env:
           DEPLOY_KEY: ${{ secrets.VM_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
@@ -29,11 +62,14 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$IMAGE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          umask 077
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           trap 'rm -f ~/.ssh/deploy' EXIT
           python3 -c 'import os,json; print(json.dumps({"commit":os.environ["IMAGE_COMMIT"],"username":os.environ["REGISTRY_USER"],"token":os.environ["REGISTRY_TOKEN"]}))' |
-            ssh -T -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            ssh -T -i ~/.ssh/deploy -o BatchMode=yes -o ConnectTimeout=15 \
+              -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+              -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
               root@ad-astra.ghost.enterprises

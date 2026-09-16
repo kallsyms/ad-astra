@@ -5,8 +5,6 @@ rule_files: [/etc/prometheus/alerts.yml]
 scrape_configs:
   - job_name: ad-astra-services
     static_configs:
-      - targets: ['127.0.0.1:9091']
-        labels: {environment: live}
       - targets: ['127.0.0.1:9093']
         labels: {environment: sandbox}
       - targets: ['127.0.0.1:9092']

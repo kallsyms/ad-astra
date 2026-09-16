@@ -3,7 +3,8 @@
 The deployment lives at `/opt/ad-astra` on `ad-astra.ghost.enterprises`.
 Docker Engine and Compose come from Docker's official Ubuntu repository.
 Services restart after a host reboot. The Compose stack contains accounts,
-live, sandbox, PostgreSQL 17, Caddy, Prometheus and node_exporter. Application
+sandbox, PostgreSQL 17, Caddy, Prometheus and node_exporter. Live is retained
+as an opt-in Compose profile but is disabled during alpha. Application
 containers are non-root with read-only filesystems and bounded memory/logs.
 Dependencies are pinned by digest; application images use full commit tags.
 
@@ -12,16 +13,15 @@ Dependencies are pinned by digest; application images use full commit tags.
 | Service | Public origin / listener |
 | --- | --- |
 | Accounts | `https://ad-astra.ghost.enterprises` |
-| Live API | `https://live.ad-astra.ghost.enterprises` |
 | Sandbox API | `https://sandbox.ad-astra.ghost.enterprises` |
-| Live game | primary IPv4, TCP 8443 / 10000 / 30001 |
-| Sandbox game | second IPv4, TCP 8443 / 10000 / 30001 |
-| Both environments' STUN | primary IPv4, UDP 3074 / 3478; replies also originate from the second IPv4 |
+| Sandbox game | `149.28.208.10`, TCP 8443 / 10000 / 30001 |
+| STUN | `149.28.208.10`, UDP 3074 / 3478 |
 
-Point all three web names at the primary IP. Both public IPv4 addresses must
-actually be assigned/routed to the VM. Caddy obtains and renews browser TLS
-certificates. Game SignOn separately uses the existing local-CA leaf certificate
-expected by the patched client. The CA private key is **not** installed here.
+Both web names point at the same public IP. Accounts/OAuth use one shared
+hostname across environments; the sandbox API has its own hostname. Caddy
+obtains and renews browser TLS certificates. Game SignOn separately uses the
+existing local-CA leaf certificate expected by the patched client. The CA
+private key is **not** installed here.
 
 Set Bungie application **54896**, type Public, to this exact callback:
 `https://ad-astra.ghost.enterprises/oauth/bungie/callback`.
@@ -34,25 +34,33 @@ keeps advertised game addresses correct and avoids Docker port publishing
 bypassing the host firewall. The HTTP catchall handles redirected game hosts;
 API paths there are rejected so browser API credentials use HTTPS.
 
-`config/deployment.env` contains the primary, sandbox and alternate-source IPs;
-see `deployment.env.example`. Sandbox deliberately has no STUN listener: both
-environments use the live listener, leaving the second IP's UDP ports available
-for alternate-source replies. Do not start another listener on those ports.
+`config/deployment.env` selects the public IP, optional alternate-source IP,
+and enabled Compose profiles; see `deployment.env.example`. Sandbox owns the
+STUN listener. Live has no STUN listener, so enabling it later does not collide
+with the alternate-source reply ports.
 
-During initial provisioning on 2026-09-15, only `149.28.208.10` existed.
-Accounts are publicly reachable, but the two API DNS records and second IPv4
-were still pending. Until assigned, sandbox game sockets bind `127.0.0.2`,
-and the alternate-source probe is unavailable. This is **not a verified playable
-public game deployment yet**. Once the provider assigns the second address:
+As of 2026-09-15, sandbox uses the VM's sole public address, `149.28.208.10`.
+Live is stopped, excluded from default Compose startup/deployment checks and
+Prometheus targets, and removed from the active account-service consumers list.
+Its database and private environment configuration are retained. Deploying a new
+image does not enable live.
 
-1. Persist its network configuration using the provider's instructions.
-2. Set `SANDBOX_IP` and `STUN_ALTERNATE_IP` to it in `config/deployment.env`.
-3. Run Compose `up -d` for `live sandbox caddy` with both environment files.
-4. Verify both STUN probe sources, the API certificates, then an actual RPCS3
-   login/load before declaring game access ready.
+The SignOn alternate-source probe still requires a second **assigned/routed**
+public IPv4 even with only one game environment. Until the provider supplies
+one, `STUN_ALTERNATE_IP` stays empty and that probe is unavailable. Do not
+substitute an unassigned address or the primary IP. Listener/API health is not
+a verified remote RPCS3 login/load.
+
+When adding the second IP, persist the provider's network configuration, set
+`STUN_ALTERNATE_IP`, recreate sandbox, and verify both probe sources plus an
+actual game login/load. To enable live later, also configure `LIVE_IP`, live DNS
+and Caddy routes, restore the live account-service consumer with its original
+secret, add its Prometheus target, and set `COMPOSE_PROFILES=live`. The health
+script already includes live when that profile is enabled. Keep both game
+processes' TCP bind addresses distinct and leave alternate-source UDP ports free.
 
 For the already-patched RPCS3 client, use the standard control tool's network
-preset with `--d1-server-ip PRIMARY_OR_SANDBOX_IP --d1-stun-ip PRIMARY_IP`.
+preset with `--d1-server-ip 149.28.208.10 --d1-stun-ip 149.28.208.10`.
 Restart RPCS3 after changing it. Public RPCN (`np.rpcs3.net`) is trusted using
 upstream's pinned ticket-signing public key; unsigned/local research tickets
 are rejected. No insecure-auth mode or seeded demo accounts are enabled.
@@ -125,7 +133,7 @@ ssh root@ad-astra.ghost.enterprises
 cd /opt/ad-astra
 docker compose --env-file config/deployment.env --env-file images.env ps
 /opt/ad-astra/bin/check
-docker compose --env-file config/deployment.env --env-file images.env logs --tail 100 live
+docker compose --env-file config/deployment.env --env-file images.env logs --tail 100 sandbox
 ```
 
 ## Backups and monitoring
@@ -138,8 +146,8 @@ operations work. Copy them only to trusted private storage. Caddy's persistent
 certificate volumes survive container replacement; it can reissue browser
 certificates if needed.
 
-Prometheus stores up to seven days / 256 MB and scrapes accounts, both game
-services, and host metrics. Rules cover service failure, HTTP errors, BAP queue
+Prometheus stores up to seven days / 256 MB and scrapes accounts, sandbox,
+and host metrics. Rules cover service failure, HTTP errors, BAP queue
 backlog, host memory and disk. Rules are evaluated locally; no notification
 receiver is configured. Metrics are not publicly exposed. Tunnel the UI:
 

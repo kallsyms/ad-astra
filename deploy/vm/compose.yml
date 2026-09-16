@@ -44,6 +44,7 @@ services:
     command: [-listen, '127.0.0.1:8090', -origin, 'https://ad-astra.ghost.enterprises', -consumers, /config/consumers.json, -rpcn-public-key, /config/rpcn-public.pem, -trusted-proxies, '127.0.0.1/32', -metrics, '127.0.0.1:9092']
   live:
     <<: *service
+    profiles: [live]
     image: ghcr.io/kallsyms/ad-astra/d1-server:${IMAGE_TAG:?select an immutable image tag}
     mem_limit: 192m
     environment: {GOMEMLIMIT: 128MiB, GOMAXPROCS: '1'}
@@ -59,15 +60,13 @@ services:
       - -http
       - 127.0.0.1:8080
       - -https
-      - ${PUBLIC_IP}:8443
+      - ${LIVE_IP:-127.0.0.2}:8443
       - -bap-main
-      - ${PUBLIC_IP}:10000
+      - ${LIVE_IP:-127.0.0.2}:10000
       - -bap-activity
-      - ${PUBLIC_IP}:30001
+      - ${LIVE_IP:-127.0.0.2}:30001
       - -stun
-      - ${PUBLIC_IP}:3478,${PUBLIC_IP}:3074
-      - -stun-alternate-ip
-      - ${STUN_ALTERNATE_IP:-}
+      - ','
       - -cert
       - /config/signon.crt
       - -key
@@ -98,13 +97,13 @@ services:
       - ./secrets/signon.key:/config/signon.key:ro
     depends_on:
       postgres: {condition: service_healthy}
-    command: [-http, '127.0.0.1:8081', -https, '${SANDBOX_IP}:8443', -bap-main, '${SANDBOX_IP}:10000', -bap-activity, '${SANDBOX_IP}:30001', -stun, ',', -cert, /config/signon.crt, -key, /config/signon.key, -rpcn-public-key, /config/rpcn-public.pem, -seed, none, -trace-dir, '', -content-manifest-file, /app/captures/ps3/content/cdn-manifest-51273.pb, -content-base-url, 'http://sandbox.ad-astra.ghost.enterprises/retail/v1', -metrics, '127.0.0.1:9093', -sandbox, -shared-tower]
+    command: [-http, '127.0.0.1:8081', -https, '${PUBLIC_IP}:8443', -bap-main, '${PUBLIC_IP}:10000', -bap-activity, '${PUBLIC_IP}:30001', -stun, '${PUBLIC_IP}:3478,${PUBLIC_IP}:3074', -stun-alternate-ip, '${STUN_ALTERNATE_IP:-}', -cert, /config/signon.crt, -key, /config/signon.key, -rpcn-public-key, /config/rpcn-public.pem, -seed, none, -trace-dir, '', -content-manifest-file, /app/captures/ps3/content/cdn-manifest-51273.pb, -content-base-url, 'http://sandbox.ad-astra.ghost.enterprises/retail/v1', -metrics, '127.0.0.1:9093', -sandbox, -shared-tower]
   caddy:
     image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
     restart: unless-stopped
     network_mode: host
     mem_limit: 96m
-    environment: {GOMEMLIMIT: 64MiB, SANDBOX_IP: "${SANDBOX_IP}"}
+    environment: {GOMEMLIMIT: 64MiB}
     volumes:
       - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

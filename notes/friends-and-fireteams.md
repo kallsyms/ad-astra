@@ -4,8 +4,9 @@ September 16, 2026: RPCN friendship, Destiny friend presence, invitation deliver
 and invitation acceptance callbacks are verified with two headless RPCS3 clients.
 **Orbit formation, normal UI departure, and joining a leader already in Tower
 Plaza are verified with mutual visibility and replicated controller movement.** The server
-publishes live resource7 state from participation reports. Nearby
-friend/invite actions have not been verified live.
+publishes live resource7 state from participation reports. **Roster → Game →
+Join Fireteam is also verified between non-friends already in the same Tower.**
+Nearby friend-request/invite actions have not been verified live.
 
 Evidence and provenance: `captures/rpcs3/20260916-friends-fireteams/` and
 `progress_logs/2026-09-16-friends-and-fireteams.md`. Emulator observations are
@@ -101,7 +102,7 @@ The invite sender starts at `00118a64`, passes a `0x70`-byte attachment at
 following60 bytes. The final four attachment bytes remain uncharacterized.
 Do not commit live attachments: they include peer security material.
 
-## Nearby actions: emulator issues, not yet live verified
+## Nearby friend requests and invitations: emulator issues, not yet live verified
 
 Inspection of the tested RPCS3/RPCN source identifies additional obstacles:
 
@@ -136,7 +137,7 @@ Two prerequisites were fixed and verified in game:
   settings without the former Porcupine disconnect.
 
 Remaining work includes resource6 player details, richer live activity presence,
-Nearby actions, and broader activity/group-launch validation. Resource7 publication
+Nearby friend requests/invitations, and broader activity/group-launch validation. Resource7 publication
 and native orbit admission are now implemented as described below.
 Do not manufacture a joined roster from an invitation or a matched reservation.
 Keep session/address/security data ephemeral and account-authorized; never expose
@@ -211,3 +212,44 @@ than three minutes. Both emulators were running and both activity streams had
 fresh traffic, with no leave/disconnect. The displayed In Orbit label can still
 be stale; richer activity presence and other destination/mission variants remain
 separate validation work.
+
+
+## Joining from the Game roster (September 16)
+
+The nearby list is labelled **Game**. Two independent Tower occupants, with empty
+RPCN Friends lists, successfully formed a fireteam through Game → player →
+Join Fireteam → Proceed. The target must permit joining: the default Friends
+Only policy blocks non-friends; Public allows them. Both clients rendered green
+fireteam nameplates and controller movement after the guest reloaded the Tower.
+Evidence: `captures/rpcs3/20260916-friends-fireteams/nearby/`; investigation and
+failed trials: `progress_logs/2026-09-16-nearby-fireteam-join.md`.
+
+Three server lifecycle details matter:
+
+- Remote compact-page subscriptions need live privacy/joinability deltas, with
+  ordered revisions and unsubscription. A snapshot alone leaves the Join button
+  disabled after the target changes Friends Only to Public.
+- Activity C0e is a graceful departure, not main-account transport failure. Keep
+  the main stream alive and prevent late old-stream cleanup from deleting the
+  replacement admission. C16 publishes the departing identity's new nonce while
+  retaining its original account/character binding.
+- Membership slot field2 is a **disconnect reason**, not a role. Native group
+  +0x248 stores the signed reason; the four-bit wire value is reason+1. Retail
+  June9 frame2819 uses reason6 (wire7) to terminate a peer. Sending it on membership
+  departure lets the surviving host release its reservation with C0d even though
+  the fireteam P2P transport is still connected. Clear the reason to0 on release,
+  reservation and admission, or the reused slot immediately leaves again. The
+  specific official name of subtype6 remains unknown.
+
+The host then issues a new C0c reservation and the guest C03 rejoins the existing
+world. Clearing authority/masks alone left the old native reservation cached and
+stranded the guest on black. This path uses normal native negotiation; no roster
+or gameplay patches and no memory writes were used in the successful clean run.
+The final trial retained fresh activity traffic for 225.54 seconds after rejoining,
+then closed the guest roster and responded to further controller movement. An
+earlier roster freeze after 145 seconds did not recur; its cause is unestablished
+and is recorded in the progress log.
+
+An abrupt guest stop after the final trial also produced host C0d reservation
+release while the host remained active. The explicit termination therefore
+applies to transport loss as well as graceful C0e departure.

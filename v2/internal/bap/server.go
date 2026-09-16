@@ -550,35 +550,39 @@ func venusMissionPeerPrepFallbackResponsePlan(
 }
 
 type Session struct {
-	announcement           announcementState
-	metricsAccountID       string // immutable; no identity labels are exported
-	metricsActivity        string // protected by mu; bounded activity name
-	metricsDestination     string // protected by mu; set after successful activity admission
-	authenticatedAccountID string // immutable after credential verification
-	sharedTower            *towerInstance
-	sharedTowerMain        *Session // immutable binding, protected by Registry.towerMu
-	sharedTowerSelected    bool
-	sharedTowerPeer        []byte
-	sharedTowerName        string
-	localOnlineName        string     // protected by mu; authenticated or explicitly bound account name
-	fireteamEvents         sync.Mutex // target changes and subscription snapshots
-	fireteamSendMu         sync.Mutex // resource7 revision and publication order
-	fireteamTarget         fireteamTarget
-	publicJoinState        []byte // live 808018db participation; protected by mu
-	fireteamSubscriptions  map[uint64]bool
-	publicResources        map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
-	id                     string
-	role                   string
-	remote                 string
-	local                  string
-	server                 *Server
-	conn                   net.Conn
-	outbound               chan outboundBatch
-	outboundMu             sync.RWMutex
-	projectionMu           sync.Mutex
-	questSyncMu            sync.Mutex
-	connIndex              int
-	closed                 atomic.Bool
+	announcement            announcementState
+	metricsAccountID        string // immutable; no identity labels are exported
+	metricsActivity         string // protected by mu; bounded activity name
+	metricsDestination      string // protected by mu; set after successful activity admission
+	authenticatedAccountID  string // immutable after credential verification
+	sharedTower             *towerInstance
+	sharedTowerMain         *Session // activity binding is immutable; main may leave/rejoin under Registry.towerMu
+	sharedTowerDeparted     bool     // prevents late activity cleanup from removing a new admission; protected by Registry.towerMu
+	sharedTowerLeaving      bool     // native leave handshake in progress; protected by Registry.towerMu
+	sharedTowerSelected     bool
+	sharedTowerPeer         []byte
+	sharedTowerName         string
+	localOnlineName         string     // protected by mu; authenticated or explicitly bound account name
+	fireteamEvents          sync.Mutex // target changes and subscription snapshots
+	fireteamSendMu          sync.Mutex // resource7 revision and publication order
+	fireteamTarget          fireteamTarget
+	publicJoinState         []byte // live 808018db participation; protected by mu
+	fireteamSubscriptions   map[uint64]bool
+	publicResources         map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
+	publicPeerSendMu        sync.Mutex                           // compact subscription snapshots, live deltas, and unsubscription
+	publicPeerSubscriptions map[publicResourceKey]bool           // protected by mu
+	id                      string
+	role                    string
+	remote                  string
+	local                   string
+	server                  *Server
+	conn                    net.Conn
+	outbound                chan outboundBatch
+	outboundMu              sync.RWMutex
+	projectionMu            sync.Mutex
+	questSyncMu             sync.Mutex
+	connIndex               int
+	closed                  atomic.Bool
 
 	mu                                sync.Mutex
 	bubbleMu                          sync.Mutex
@@ -1691,6 +1695,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 		return s.handleBootstrapResourceGate(ctx, plain)
 	case 0x0e:
 		s.unsubscribeFireteamTarget(plain.Payload)
+		s.unsubscribePublicPeer(plain.Payload)
 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
 	case 0x12:
 		return s.handleStatus12(ctx, plain)

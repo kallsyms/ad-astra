@@ -1,14 +1,24 @@
 package bap
 
+type towerDisconnectReason int8
+
+const (
+	towerDisconnectNone towerDisconnectReason = 0
+	// Native membership termination subtype 6, observed in retail June 9
+	// frame2819. The client does not contain a more specific subtype name.
+	towerDisconnectRemoved towerDisconnectReason = 6
+)
+
+type towerGroup struct {
+	Identity         []byte // 80800c2d: platform ID, session ID, account, character, reserved.
+	Authority        *worldAuthority
+	DisconnectReason *towerDisconnectReason // native +0x248; wire value is reason+1
+}
+
 // Membership is a fixed twenty-slot group array, followed by forty bubble
 // records. The group count is a generation/count field, not an array length.
 // This codec preserves absent fields and the small load/goal structures whose
 // semantics are not required for joining an existing Tower.
-type towerGroup struct {
-	Identity  []byte // 80800c2d: platform ID, session ID, account, character, reserved.
-	Authority *worldAuthority
-	Role      *byte
-}
 type towerMembership struct {
 	Revision, Groups uint32
 	Slots            [20]towerGroup
@@ -79,8 +89,8 @@ func decodeTowerMembership(b []byte) (towerMembership, bool) {
 			g.Authority = &v
 		}
 		if r.bit() {
-			v := byte(r.u(4))
-			g.Role = &v
+			v := towerDisconnectReason(r.u(4)) - 1
+			g.DisconnectReason = &v
 		}
 	}
 	if r.bit() {
@@ -115,9 +125,9 @@ func (m towerMembership) marshal() []byte {
 		if g.Authority != nil {
 			writeWorldDelta(&w, *g.Authority)
 		}
-		w.WriteBit(g.Role != nil)
-		if g.Role != nil {
-			w.WriteUint(uint64(*g.Role), 4)
+		w.WriteBit(g.DisconnectReason != nil)
+		if g.DisconnectReason != nil {
+			w.WriteUint(uint64(*g.DisconnectReason+1), 4)
 		}
 	}
 	w.WriteBit(m.Members != nil)

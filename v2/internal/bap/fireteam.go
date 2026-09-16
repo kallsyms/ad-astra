@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"fmt"
@@ -95,16 +96,19 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 	s.fireteamEvents.Lock()
 	defer s.fireteamEvents.Unlock()
 	s.mu.Lock()
+	previousPublic := s.publicJoinState
 	target, err := decodeFireteamTarget(body, s.fireteamTarget)
 	if err == nil {
 		s.fireteamTarget = target
 		s.publicJoinState, err = decodePublicJoinState(body, s.publicJoinState)
 	}
+	publicChanged := !bytes.Equal(previousPublic, s.publicJoinState)
+	publicState := append([]byte(nil), s.publicJoinState...)
 	s.mu.Unlock()
 	if err != nil {
 		return err
 	}
-	account, _, err := s.server.Store.SelectedAccount(ctx)
+	account, character, err := s.server.Store.SelectedAccount(ctx)
 	if err != nil {
 		return err
 	}
@@ -112,7 +116,23 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 	if err != nil {
 		return err
 	}
+	var publicChild ResourceChild
+	if publicChanged {
+		characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+		if err != nil {
+			return err
+		}
+		publicChild, err = publicJoinStateChild(characterKey, publicState)
+		if err != nil {
+			return err
+		}
+	}
 	for _, subscriber := range s.server.Registry.sessionsForRole("main") {
+		if publicChanged && subscriber != s {
+			if err := subscriber.sendPublicJoinState(ctx, key, publicChild); err != nil {
+				slog.Warn("public joinability update failed", "session_id", subscriber.id, "err", err)
+			}
+		}
 		subscriber.mu.Lock()
 		subscribed := subscriber.fireteamSubscriptions[key]
 		subscriber.mu.Unlock()

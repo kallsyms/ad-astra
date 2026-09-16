@@ -18,8 +18,8 @@ func mergeTowerMembership(dst *towerMembership, d towerMembership) {
 		if g.Identity != nil {
 			p.Identity = g.Identity
 		}
-		if g.Role != nil {
-			p.Role = g.Role
+		if g.DisconnectReason != nil {
+			p.DisconnectReason = g.DisconnectReason
 		}
 		if g.Authority != nil {
 			if p.Authority == nil {
@@ -196,11 +196,15 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 	a.events.Lock()
 	defer a.events.Unlock()
 	if req.Kind == SAPeerLeaveRequest {
-		s.closeTowerGeneration()
-		if s.conn != nil {
-			_ = s.conn.Close()
-		}
+		s.leaveSharedTower()
 		return true, nil
+	}
+	if req.Kind == SAClientIdentityUpdate {
+		_, identity, ok := selectedAccountSchemaBody(req)
+		if !ok {
+			return true, fmt.Errorf("missing Tower client identity")
+		}
+		return true, s.updateTowerIdentity(ctx, a, identity)
 	}
 	if err := a.flushDepartures(ctx); err != nil {
 		return true, err
@@ -345,6 +349,8 @@ func reserveTowerPeers(state towerMembership, hostSlot int, ids [][]byte) (tower
 		}
 		identities[slot].Identity = append([]byte(nil), id...)
 		m.Slots[slot].Identity = identities[slot].Identity
+		none := towerDisconnectNone
+		m.Slots[slot].DisconnectReason = &none
 		mask |= 1 << slot
 	}
 	m.Counters[1] = &mask
@@ -396,6 +402,10 @@ func (a *towerInstance) flushDepartures(ctx context.Context) error {
 	for i := range d.Slots {
 		if mask&(1<<i) != 0 {
 			d.Slots[i].Authority = clearedTowerAuthority()
+			// BAP departure and P2P transport lifetime are independent. The
+			// native host needs this reason to retire its reservation cache.
+			reason := towerDisconnectRemoved
+			d.Slots[i].DisconnectReason = &reason
 		}
 	}
 	if a.promoted {
@@ -489,6 +499,8 @@ func (s *Session) releaseTowerReservation(ctx context.Context, a *towerInstance,
 		reserved &^= bit
 		d.Slots[slot].Identity = make([]byte, 40)
 		d.Slots[slot].Authority = releasedTowerAuthority()
+		none := towerDisconnectNone
+		d.Slots[slot].DisconnectReason = &none
 		found = true
 	}
 	a.mu.Unlock()
@@ -638,6 +650,8 @@ func (s *Session) joinSharedTower(ctx context.Context, a *towerInstance, req Sel
 		return true, fmt.Errorf("incomplete Tower join identity")
 	}
 	local.Identity = append([]byte(nil), joinData[12:52]...)
+	none := towerDisconnectNone
+	local.DisconnectReason = &none
 	a.mu.Lock()
 	if a.retired || !a.members[s.sharedTowerMain] {
 		a.mu.Unlock()

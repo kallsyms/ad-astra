@@ -178,6 +178,56 @@ func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// A nearby client subscribes before the leader changes privacy. The next
+	// participation report must update that existing page without reopening UI.
+	reportPrivacy := func(privacy uint64) []byte {
+		var w SchemaBitWriter
+		w.WriteBit(false)
+		w.WriteBit(true)
+		w.WriteBit(true)
+		w.WriteBit(true)
+		w.WriteUint(133, 8)
+		w.WriteUint(133, 8)
+		w.WriteUint(privacy, 3)
+		w.WriteUint(0, 5)
+		w.WriteUint(0, 6)
+		return w.Bytes()
+	}
+	for i, privacy := range []uint64{1, 2, 1} {
+		if err := peer.observeFireteamTarget(ctx, reportPrivacy(privacy)); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case batch := <-caller.outbound:
+			list, err := ParseResourceListPayload(batch.messages[0].payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := list.Parents[0]
+			if p.Type != ResourceParentCompactActivity || p.Key != key || p.Sequence != uint32(8+i) || p.Flags != 0 || len(p.Children) != 1 || !batch.messages[0].publicPeerResource {
+				t.Fatal("live privacy lost account, sequence, or sparse page semantics", p)
+			}
+			r := newBubbleReader(p.Children[0].Body)
+			if r.u(4) != 0 || !r.bit() || !r.bit() || r.u(8) != 133 || r.u(8) != 133 || r.u(3) != privacy {
+				t.Fatal("wrong live privacy")
+			}
+		case <-ctx.Done():
+			t.Fatal("privacy update did not reach existing subscriber")
+		}
+	}
+	if err := peer.observeFireteamTarget(ctx, reportPrivacy(1)); err != nil {
+		t.Fatal(err)
+	}
+	if len(caller.outbound) != 0 || len(peer.outbound) != 0 {
+		t.Fatal("unchanged report or self public state was pushed")
+	}
+	caller.unsubscribePublicPeer(gate)
+	if err := peer.observeFireteamTarget(ctx, reportPrivacy(2)); err != nil {
+		t.Fatal(err)
+	}
+	if len(caller.outbound) != 0 {
+		t.Fatal("unsubscribed peer received privacy state")
+	}
 	gate[0] = 4
 	if handled, err := caller.sendPublicPeerResources(ctx, Plaintext{Payload: gate}); handled || err != nil {
 		t.Fatal("private inventory entered public peer path")

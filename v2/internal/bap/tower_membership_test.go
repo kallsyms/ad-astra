@@ -155,3 +155,28 @@ func TestTowerEntityPoolDisjointAndAtomic(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTowerMembershipRetailDisconnectReason(t *testing.T) {
+	// captures/ps3/traffic/20260609-154432, frame 2819: slot 2 is
+	// terminated with native reason 6 (biased wire value 7).
+	body, _ := hex.DecodeString("8000031900000003805c00000000000000")
+	m, ok := decodeTowerMembership(body)
+	if !ok || m.Slots[2].DisconnectReason == nil || *m.Slots[2].DisconnectReason != towerDisconnectRemoved {
+		t.Fatal("missing retail peer termination")
+	}
+	if !bytes.Equal(body, m.marshal()) {
+		t.Fatal("termination changed on encoding")
+	}
+	// Reusing a terminated reservation must explicitly clear the old reason.
+	identity := make([]byte, 40)
+	identity[0] = 1
+	m.Slots[1].DisconnectReason = m.Slots[2].DisconnectReason
+	delta, err := reserveTowerPeers(m, 0, [][]byte{identity})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mergeTowerMembership(&m, delta)
+	if m.Slots[1].DisconnectReason == nil || *m.Slots[1].DisconnectReason != towerDisconnectNone {
+		t.Fatal("new reservation retained termination reason")
+	}
+}

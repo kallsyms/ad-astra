@@ -173,13 +173,20 @@ func (s *Session) bindTowerStream() {
 }
 
 func (s *Session) closeTowerGeneration() {
+	s.departTowerGeneration(false)
+}
+
+// A native activity leave (including joining a nearby fireteam) keeps the main
+// account stream alive. Transport failure still closes the parallel streams.
+func (s *Session) departTowerGeneration(keepMain bool) {
 	if s == nil || s.server == nil || !s.server.SharedTower || s.server.Registry == nil {
 		return
 	}
 	r := s.server.Registry
 	r.towerMu.Lock()
+	keepMain = keepMain || s.sharedTowerLeaving
 	a, main := s.sharedTower, s.sharedTowerMain
-	if a == nil || main == nil {
+	if a == nil || main == nil || s.sharedTowerDeparted {
 		r.towerMu.Unlock()
 		return
 	}
@@ -253,11 +260,24 @@ func (s *Session) closeTowerGeneration() {
 	var closing []*Session
 	r.mu.RLock()
 	for _, peer := range r.sessions {
-		if peer != s && peer.sharedTower == a && (a.retired || peer.sharedTowerMain == main) {
+		if peer.sharedTower != a || (!a.retired && peer.sharedTowerMain != main) {
+			continue
+		}
+		if keepMain && peer.sharedTowerMain == main {
+			if peer == main {
+				continue
+			}
+			peer.sharedTowerDeparted = true
+		}
+		if peer != s {
 			closing = append(closing, peer)
 		}
 	}
 	r.mu.RUnlock()
+	if keepMain {
+		s.sharedTowerDeparted = true
+		main.sharedTower, main.sharedTowerMain = nil, nil
+	}
 	a.mu.Unlock()
 	r.towerMu.Unlock()
 	// Snapshot immutable generation bindings before releasing the lock. A late

@@ -118,6 +118,15 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		if peerKey != key {
 			continue
 		}
+		liveCompact := peer != s && typ == ResourceParentCompactActivity
+		if liveCompact {
+			// Serialize the initial snapshot against participation changes so a
+			// privacy change cannot fall between snapshot and subscription.
+			peer.fireteamEvents.Lock()
+			defer peer.fireteamEvents.Unlock()
+			s.publicPeerSendMu.Lock()
+			defer s.publicPeerSendMu.Unlock()
+		}
 		peer.mu.Lock()
 		p, ok := peer.publicResources[publicResourceKey{typ, key}]
 		var payload []byte
@@ -145,6 +154,28 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		if len(payload) == 0 {
 			continue
 		}
+		if liveCompact {
+			s.mu.Lock()
+			if s.publicPeerSubscriptions == nil {
+				s.publicPeerSubscriptions = map[publicResourceKey]bool{}
+			}
+			rk := publicResourceKey{typ, key}
+			if !s.publicPeerSubscriptions[rk] && len(s.publicPeerSubscriptions) >= 256 {
+				s.mu.Unlock()
+				return true, fmt.Errorf("too many public peer subscriptions")
+			}
+			s.publicPeerSubscriptions[rk] = true
+			if s.resourceSequences == nil {
+				s.resourceSequences = map[publicResourceKey]uint32{}
+			}
+			p.Sequence = max(p.Sequence, s.resourceSequences[rk])
+			s.resourceSequences[rk] = p.Sequence + 1
+			s.mu.Unlock()
+			payload, err = (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
+			if err != nil {
+				return true, err
+			}
+		}
 		err = s.enqueueBatchAndWait(ctx, []outboundMessage{{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}})
 		if err == nil && peer == s {
 			// Self subscriptions still participate in initial character loading.
@@ -154,4 +185,35 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		return true, err
 	}
 	return false, nil
+}
+
+func (s *Session) sendPublicJoinState(ctx context.Context, account uint64, child ResourceChild) error {
+	s.publicPeerSendMu.Lock()
+	defer s.publicPeerSendMu.Unlock()
+	rk := publicResourceKey{ResourceParentCompactActivity, account}
+	s.mu.Lock()
+	if !s.publicPeerSubscriptions[rk] {
+		s.mu.Unlock()
+		return nil
+	}
+	sequence := s.resourceSequences[rk]
+	s.resourceSequences[rk] = sequence + 1
+	s.mu.Unlock()
+	p := ResourceParent{Type: rk.Type, Key: rk.Account, Sequence: sequence, Children: []ResourceChild{child}}
+	payload, err := (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
+	if err != nil {
+		return err
+	}
+	return s.enqueue(ctx, outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true})
+}
+
+func (s *Session) unsubscribePublicPeer(p []byte) {
+	if len(p) != 9 || uint32(p[0]) != ResourceParentCompactActivity {
+		return
+	}
+	s.publicPeerSendMu.Lock()
+	defer s.publicPeerSendMu.Unlock()
+	s.mu.Lock()
+	delete(s.publicPeerSubscriptions, publicResourceKey{uint32(p[0]), binary.BigEndian.Uint64(p[1:])})
+	s.mu.Unlock()
 }

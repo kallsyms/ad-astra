@@ -370,6 +370,8 @@ func TestTowerReleaseWaitsForHostRequest(t *testing.T) {
 	identity := make([]byte, 40)
 	copy(identity, []byte{1, 2, 3, 4, 5, 6, 7, 8})
 	a.state.Slots[1].Identity = identity
+	reason := towerDisconnectRemoved
+	a.state.Slots[1].DisconnectReason = &reason
 	req := SelectedAccountRequest{Kind: SAReleasePeerReservation, Body: append(make([]byte, 12), identity[:4]...)}
 	copy(req.Trailer[:], identity[4:8])
 	connected = 3
@@ -399,6 +401,9 @@ func TestTowerReleaseWaitsForHostRequest(t *testing.T) {
 		if !ok || m.Counters[1] == nil || *m.Counters[1] != 1 || !bytes.Equal(m.Slots[1].Identity, make([]byte, 40)) || m.Slots[1].Authority.Identity[6] != 0x80000000 {
 			t.Fatal("release did not restore reusable slot")
 		}
+		if m.Slots[1].DisconnectReason == nil || *m.Slots[1].DisconnectReason != towerDisconnectNone {
+			t.Fatal("release retained peer termination reason")
+		}
 		batch.done <- nil
 	case <-ctx.Done():
 		t.Fatal("no release response")
@@ -411,5 +416,101 @@ func TestTowerReleaseWaitsForHostRequest(t *testing.T) {
 	}
 	if len(host.outbound) != 0 {
 		t.Fatal("duplicate release republished")
+	}
+}
+
+// Joining a nearby player's fireteam first leaves the current activity. That
+// must not close the main stream, and delayed cleanup must not remove a rejoin.
+func TestTowerGracefulLeavePreservesMainAndAllowsRejoin(t *testing.T) {
+	r := NewRegistry()
+	server := &Server{SharedTower: true, Registry: r}
+	makeSession := func(id, role, address string) (*Session, net.Conn) {
+		left, right := net.Pipe()
+		t.Cleanup(func() { left.Close(); right.Close() })
+		s := &Session{id: id, role: role, remote: address + ":1000", server: server, conn: left}
+		r.register(s)
+		return s, right
+	}
+	host, hostWire := makeSession("host", "main", "127.0.0.1")
+	guest, guestWire := makeSession("guest", "main", "127.0.0.2")
+	activity, activityWire := makeSession("old-activity", "activity", "127.0.0.2")
+	room := &towerInstance{host: host, members: map[*Session]bool{host: true, guest: true}, streams: map[*Session]int{activity: 1}}
+	r.towers = []*towerInstance{room}
+	host.sharedTower, host.sharedTowerMain = room, host
+	guest.sharedTower, guest.sharedTowerMain = room, guest
+	activity.bindTowerStream()
+	activity.leaveSharedTower()
+	activity.closeTowerGeneration()
+	activity.conn.Close()
+	activityWire.SetReadDeadline(time.Now().Add(time.Second))
+	if _, err := activityWire.Read(make([]byte, 1)); err != io.EOF {
+		t.Fatalf("old activity remains open: %v", err)
+	}
+	for _, wire := range []net.Conn{hostWire, guestWire} {
+		wire.SetReadDeadline(time.Now().Add(10 * time.Millisecond))
+		_, err := wire.Read(make([]byte, 1))
+		if e, ok := err.(net.Error); !ok || !e.Timeout() {
+			t.Fatalf("main connection closed: %v", err)
+		}
+	}
+	if guest.sharedTower != nil || guest.sharedTowerMain != nil || room.members[guest] || room.retired {
+		t.Fatal("departure retained admission or retired survivor")
+	}
+	if room.departed != 2 {
+		t.Fatal("graceful leave did not queue native peer termination")
+	}
+	// Rejoin the SAME room before the old socket's deferred close callback runs.
+	guest.sharedTower, guest.sharedTowerMain = room, guest
+	room.members[guest] = true
+	next, _ := makeSession("new-activity", "activity", "127.0.0.2")
+	next.bindTowerStream()
+	room.streams[next] = 1
+	activity.closeTowerGeneration()
+	if !room.members[guest] || next.sharedTower != room || guest.sharedTower != room {
+		t.Fatal("late cleanup removed the new admission")
+	}
+}
+
+func TestTowerDeparturePublishesTermination(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	host := &Session{outbound: make(chan outboundBatch, 1)}
+	host.sharedTowerMain = host
+	connected, reserved := uint32(1), uint32(3)
+	a := &towerInstance{world: host, streams: map[*Session]int{host: 0}, members: map[*Session]bool{host: true}, departed: 2}
+	a.state.Counters = [3]*uint32{&connected, &reserved, &connected}
+	a.state.Load = make([]byte, 12)
+	a.state.Members = make([]bubbleMember, 40)
+	for i := range a.state.Members {
+		a.state.Members[i].Index = -1
+	}
+	done := make(chan error, 1)
+	go func() { done <- a.flushDepartures(ctx) }()
+	found := false
+	for {
+		select {
+		case batch := <-host.outbound:
+			for _, message := range batch.messages {
+				row, err := ParseSelectedAccountResponse(message.payload)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if row.RowKind == SAReplicateMembership {
+					m, ok := decodeTowerMembership(row.Body)
+					if !ok || m.Slots[1].DisconnectReason == nil || *m.Slots[1].DisconnectReason != towerDisconnectRemoved || m.Counters[1] == nil || *m.Counters[1] != 3 {
+						t.Fatal("missing termination with retained reservation")
+					}
+					found = true
+				}
+			}
+			batch.done <- nil
+		case err := <-done:
+			if err != nil || !found || a.departed != 0 {
+				t.Fatal("departure publication failed", err)
+			}
+			return
+		case <-ctx.Done():
+			t.Fatal("departure publication timed out")
+		}
 	}
 }

@@ -79,7 +79,7 @@ function dropZone(node, destination, slot, equip = false) {
     event.preventDefault(); event.stopPropagation(); node.classList.remove('drop-active');
     const item = items.get(event.dataTransfer.getData('text/plain'));
     if (busy || !canDrop(item, destination, slot, equip)) return;
-    perform(api => moveItem(api, snapshot, item, destination, equip), `${item.name} ${equip ? 'equipped' : 'moved'}.`);
+    perform(api => moveItem(api, snapshot, item, destination, equip));
   });
 }
 function header(character) {
@@ -182,7 +182,7 @@ async function apiRequest(environment, method, path, payload = {}, signal) {
   result.deliveryDeferred = response.headers.get('X-Ad-Astra-Delivery') === 'deferred';
   return result;
 }
-async function perform(action, message) {
+async function perform(action) {
   if (busy) return;
   toggleBusy(true); controller?.abort(); ++request; loading = false;
   let error, deferred = false;
@@ -196,7 +196,9 @@ async function perform(action, message) {
   // Refresh even on failure: a network interruption does not establish whether
   // an API call committed. Never optimistically duplicate or remove an item.
   const refreshed = await load(false); toggleBusy(false);
-  status(!refreshed ? `${error ? error.message : message} Refresh failed; refresh again to confirm the current inventory.` : error ? `${error.message} Inventory refreshed; earlier steps may have completed.` : message + (deferred ? ' Saved; in-game delivery is pending.' : ''), Boolean(error) || !refreshed);
+  if (!refreshed) status(`${error ? error.message + ' ' : ''}Refresh failed; refresh again to confirm the current inventory.`, true);
+  else if (error) status(`${error.message} Inventory refreshed; earlier steps may have completed.`, true);
+  else status(deferred ? 'Saved; in-game delivery is pending.' : '');
   if (dialog.open) { if (items.has(selected)) { showItem(selected); if (error) $('item-error').textContent = error.message; } else dialog.close(); }
 }
 $('search').addEventListener('input', applySearch);
@@ -205,12 +207,12 @@ $('environment').addEventListener('change', () => { if (busy) return; snapshot =
 $('membership').addEventListener('change', () => { if (busy) return; snapshot = null; items.clear(); grid.replaceChildren(); dialog.close(); load(); });
 $('destination').addEventListener('change', updateActions);
 for (const [id, equip] of [['move-item', false], ['equip-item', true]]) $(id).addEventListener('click', () => {
-  const item = items.get(selected); if (item) perform(api => moveItem(api, snapshot, item, $('destination').value, equip), `${item.name} ${equip ? 'equipped' : 'moved'}.`);
+  const item = items.get(selected); if (item) perform(api => moveItem(api, snapshot, item, $('destination').value, equip));
 });
 $('lock-item').addEventListener('click', () => {
   const item = items.get(selected); if (!item) return;
   const characterId = item.container === 'vault' ? snapshot.characters[0]?.characterBase.characterId : item.characterId;
-  perform(api => api('POST', `${destiny}SetLockState/`, { membershipType: 2, characterId, itemId: item.itemInstanceId, state: !item.locked }), `${item.name} ${item.locked ? 'unlocked' : 'locked'}.`);
+  perform(api => api('POST', `${destiny}SetLockState/`, { membershipType: 2, characterId, itemId: item.itemInstanceId, state: !item.locked }));
 });
 setInterval(() => { if (!document.hidden && !busy && !loading && !dragging && !dialog.open) load(false); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !loading && !dialog.open) load(false); });

@@ -156,3 +156,9 @@ and [RPCN, STUN and database configuration](../notes/server-auth-and-storage.md)
 for consumer registration, trusted proxies, DNS redirection and reachable
 advertised endpoints. A Docker port mapping alone does not configure client
 DNS or STUN alternate-source routing.
+
+## Current VM
+
+See [single-VM deployment](vm/README.md) for the Compose stack, private runtime
+fixtures, restricted Actions deployment, backup timer, monitoring, and current
+network prerequisites for `ad-astra.ghost.enterprises`.

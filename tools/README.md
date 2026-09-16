@@ -4764,3 +4764,12 @@ The table and vendor definitions must come from investment package generation
 predicates are joined by quest objective selector; native sale indices are not
 public API sale indices. See `notes/quest-reward-execution.md` for layouts,
 coverage, provenance and remaining limitations. Do not commit package binaries.
+
+### Private deployment fixtures
+
+`python3 tools/build_runtime_fixtures.py .d1/runtime-deploy` builds the capture
+files referenced by production v2 Go sources plus the content manifest. JSONL
+rows retain only runtime decoder fields (including direction); transport keys,
+raw pcaps and unrelated capture files are excluded. The output still contains
+historical game payload state: keep it private and mount it read-only, never
+serve it as web content. See `deploy/vm/README.md` for the deployment layout.

@@ -1,0 +1,48 @@
+{
+	admin 127.0.0.1:2019
+}
+ad-astra.ghost.enterprises {
+	reverse_proxy 127.0.0.1:8090 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+live.ad-astra.ghost.enterprises {
+	reverse_proxy 127.0.0.1:8080
+}
+sandbox.ad-astra.ghost.enterprises {
+	reverse_proxy 127.0.0.1:8081
+}
+# Retail content is intentionally HTTP. The patched game does not use browser
+# HTTPS origins for these requests. SignOn remains on the game TLS listener.
+http://live.ad-astra.ghost.enterprises {
+	handle /retail/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		redir https://live.ad-astra.ghost.enterprises{uri} permanent
+	}
+}
+http://sandbox.ad-astra.ghost.enterprises {
+	handle /retail/* {
+		reverse_proxy 127.0.0.1:8081
+	}
+	handle {
+		redir https://sandbox.ad-astra.ghost.enterprises{uri} permanent
+	}
+}
+
+# DNS-redirection clients retain the original game Host header. Route these by
+# the destination IP; browser origins above still take precedence.
+:80 {
+	@api path /D1/* /Platform/* /Sandbox/* /AdAstra/*
+	handle @api {
+		respond "Use the environment HTTPS API origin" 403
+	}
+	@sandbox expression `{http.request.local.host} == "{$SANDBOX_IP}"`
+	handle @sandbox {
+		reverse_proxy 127.0.0.1:8081
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

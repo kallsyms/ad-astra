@@ -174,3 +174,17 @@ changing the decoder; this workspace uses cache suffix
 normalized-depth readback corrections. Details and evidence:
 `notes/rpcs3-preview-lighting.md` and
 `captures/rpcs3/analysis/20260913-preview-darkness/`.
+
+## Public RPCN on the preserved Linux build
+
+`d1-public-rpcn32.patch` updates the preserved `8c36f4a68` client's protocol
+version gate from 30 to 32. Public RPCN rejects the old version at handshake,
+causing Destiny's `buffalo` before SignOn. The custom Mac tree already has this
+change. Keep the original Linux binary for protocol-30 local RPCN research.
+
+The upstream version bumps add optional trophy synchronization/deletion commands
+([30→31](https://github.com/RPCS3/rpcs3/commit/cb175278b6),
+[31→32](https://github.com/RPCS3/rpcs3/commit/42e9eda2c5)); they do not change the
+login/ticket framing used here. This narrow compatibility patch does **not**
+backport trophy features or bypass RPCN/Destiny authentication. Validation scope
+and deployment trial: `progress_logs/2026-09-15-public-sandbox-login.md`.

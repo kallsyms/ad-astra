@@ -15,7 +15,7 @@ Dependencies are pinned by digest; application images use full commit tags.
 | Accounts | `https://ad-astra.ghost.enterprises` |
 | Sandbox API | `https://sandbox.ad-astra.ghost.enterprises` |
 | Sandbox game | `149.28.208.10`, TCP 8443 / 10000 / 30001 |
-| STUN | `149.28.208.10`, UDP 3074 / 3478 |
+| STUN | `149.28.208.10`, UDP 3074 / 3478; alternate replies from `140.82.49.139` |
 
 Both web names point at the same public IP. Accounts/OAuth use one shared
 hostname across environments; the sandbox API has its own hostname. Caddy
@@ -39,21 +39,30 @@ and enabled Compose profiles; see `deployment.env.example`. Sandbox owns the
 STUN listener. Live has no STUN listener, so enabling it later does not collide
 with the alternate-source reply ports.
 
-As of 2026-09-15, sandbox uses the VM's sole public address, `149.28.208.10`.
+As of 2026-09-15, sandbox uses the VM's primary public address, `149.28.208.10`.
 Live is stopped, excluded from default Compose startup/deployment checks and
 Prometheus targets, and removed from the active account-service consumers list.
 Its database and private environment configuration are retained. Deploying a new
 image does not enable live.
 
-The SignOn alternate-source probe still requires a second **assigned/routed**
-public IPv4 even with only one game environment. Until the provider supplies
-one, `STUN_ALTERNATE_IP` stays empty and that probe is unavailable. Do not
-substitute an unassigned address or the primary IP. Listener/API health is not
-a verified remote RPCS3 login/load.
+The second public IPv4, `140.82.49.139/32`
+(`stun-alt.ad-astra.ghost.enterprises`), is provider-assigned and persisted
+by Vultr cloud-init in `/etc/netplan/50-cloud-init.yaml` on `enp1s0`. Netplan
+uses systemd-networkd: the secondary address is static, `dhcp4: true` retains
+the primary address/default route, and interface matching is by MAC. No second
+default gateway is needed. Inspect with `netplan get`, validate with
+`netplan generate`, and check `ip -4 addr` / `ip -4 route`. Preserve this address
+in Netplan/provider metadata; an `ip addr add` alone would not survive reboot.
 
-When adding the second IP, persist the provider's network configuration, set
-`STUN_ALTERNATE_IP`, recreate sandbox, and verify both probe sources plus an
-actual game login/load. To enable live later, also configure `LIVE_IP`, live DNS
+Set `STUN_ALTERNATE_IP=140.82.49.139` in `config/deployment.env`. Sandbox binds
+alternate-source reply sockets on demand; keep that IP's UDP 3074/3478 free.
+A controlled reboot verified both addresses, service restart, and alternate
+STUN response sources on both ports. Local endpoint-dependent NAT may filter
+alternate responses, which is precisely what the probe detects; it does not
+mean the VM lacks the address. Public login verification is recorded in
+`progress_logs/2026-09-15-public-sandbox-login.md`.
+
+To enable live later, also configure `LIVE_IP`, live DNS
 and Caddy routes, restore the live account-service consumer with its original
 secret, add its Prometheus target, and set `COMPOSE_PROFILES=live`. The health
 script already includes live when that profile is enabled. Keep both game

@@ -16,6 +16,33 @@ Takeover begins with the first current-reference update after the initial
 a boundary. Waiting until the boundary itself leaves those requests unanswered
 on the legacy fixture path.
 
+## Bootstrap liveness
+
+Tower loading can outlast the six keepalive requests covered by the initial
+fixtures. `handleSelectedAccount` answers subsequent polls with the existing
+empty sensor update and advances its context and clock, even before
+`towerBubble.active` becomes true. This applies to standalone Towers as well
+as shared instances. The response does not mark the client loaded or inject a
+scene; the client must still publish its current reference normally.
+
+Previously this fallback required a shared-Tower room. A slow standalone load
+therefore stopped receiving activity responses after the last fixture and
+failed about 20.7 seconds later, despite continued client polls and main-stream
+heartbeats. The pre-reward build reproduces this failure. Some loads succeeded
+because a later membership reply reset the silent interval.
+
+Sensor/header ordering was investigated as an alternative explanation, but
+renumbering headers and reordering the late captured payloads did not resolve
+the timeout. Those experimental changes were removed. Comparison history:
+`progress_logs/2026-09-15-tower-bootstrap-sensor-clock.md`.
+
+The fixed build completed the formerly failing warm load at +46.801 s on
+headless a3950x RPCS3; a second launch after returning to orbit loaded at
++47.781 s. Plaza → Hangar → Plaza passed authority, snapshot,
+sensor reacquisition and >60 s dwell checks in both destinations, with Amanda
+and Rahool visually confirmed. Sanitized protocol verdict:
+`captures/rpcs3/analysis/20260915-tower-bootstrap-roundtrip.json`.
+
 ## Captured sequence
 
 Frame numbers below are JSONL `frame_order`, not packet IDs.

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "required_dwell_seconds": 60,
+  "checks": {
+    "hangar_dwell": true,
+    "plaza_dwell": true,
+    "authority_replies": true,
+    "fresh_epochs": true,
+    "destination_snapshots": true,
+    "sensor_reacquisition": true,
+    "no_leave": true
+  },
+  "connection": 1,
+  "hangar_dwell": 127.244699716568,
+  "plaza_dwell": 63.168699502944946,
+  "transitions": [
+    {
+      "index": 24,
+      "time": 1789526492.6074367,
+      "frame": 227
+    },
+    {
+      "index": 16,
+      "time": 1789526809.4473739,
+      "frame": 719
+    },
+    {
+      "index": 24,
+      "time": 1789526936.6920736,
+      "frame": 931
+    }
+  ],
+  "npc_visual_review": [
+    "Amanda Holliday, Shipwright visible after Hangar dwell",
+    "Master Rahool, Cryptarch visible after Plaza return"
+  ],
+  "automation_limits": [
+    "Forward hold increased to 6 seconds outbound / 8 seconds return for 8-10 FPS host",
+    "Amanda label extends beyond old OCR crop; manually reviewed",
+    "Return inspection relocation immediate readback rejected transient player entity reference disagreement; no further writes, subsequent screenshot confirms intended pose"
+  ]
+}

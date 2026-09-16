@@ -3182,7 +3182,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 		}
 	}
 	if selectedAccountShouldSuppressResponseForResolvedFixture(req, ordinal, fixtureName) {
-		if req.Kind == SAActivityClientKeepaliveRequest && s.role == "activity" && s.towerRoom() != nil {
+		// Loading can outlast the fixture's first six polls. A standalone
+		// Tower needs the same liveness replies as a shared instance.
+		if req.Kind == SAActivityClientKeepaliveRequest && s.role == "activity" {
 			s.mu.Lock()
 			if s.towerBubble.tower {
 				resp := s.towerBubble.sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)

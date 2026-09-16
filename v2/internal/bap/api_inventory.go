@@ -139,6 +139,18 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 		messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), worldPayload))
 	}
 	messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload))
+	// Orbit and the character selector retain the roster card independently
+	// of selected investment and world state. Refresh the selected card only;
+	// this is not a new character-list response or a membership reset.
+	card, e := buildRosterCard(character, selectedCharacterResourceKey, items...)
+	if e != nil {
+		return e
+	}
+	roster, e := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentRoster, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, ResourceParentRoster, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: rosterCharacterToken, Key: selectedCharacterResourceKey, Body: card}}}}}).MarshalPayload()
+	if e != nil {
+		return e
+	}
+	messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), roster))
 	return s.enqueueBatchAndWait(ctx, messages)
 }
 

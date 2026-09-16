@@ -100,45 +100,49 @@ func TestAuthenticatedTowerStreamsBehindSameNAT(t *testing.T) {
 }
 
 func TestAuthenticatedEmptyAccountCanLoadRoster(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "new.sqlite"), "none")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	token, err := store.IssueLogin(ctx, "issuer", "42", "NewPlayer", time.Now().Add(time.Hour))
-	if err != nil {
-		t.Fatal(err)
-	}
-	account, err := store.AuthenticateLogin(ctx, token)
-	if err != nil {
-		t.Fatal(err)
-	}
-	view, err := store.WithAccount(ctx, account)
-	if err != nil {
-		t.Fatal(err)
-	}
-	s := &Session{role: "main", server: &Server{Store: view, RequireAuthentication: true}, outbound: make(chan outboundBatch, 2)}
-	roster, err := s.characterRosterMessage(ctx, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertRosterKeys(t, roster.payload, nil)
-	if err = s.enqueue(ctx, roster); err != nil {
-		t.Fatal(err)
-	}
-	fixture, ok, err := LoadNamedResourceFixture("guardian-bootstrap")
-	if err != nil || !ok {
-		t.Fatal("missing fixture", err)
-	}
-	if err = s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
-		t.Fatal("new account bootstrap failed", err)
-	}
-	<-s.outbound
-	payload := (<-s.outbound).messages[0].payload
-	assertAccountSnapshotRoster(t, payload, nil)
-	accounts, err := view.ListAccounts(ctx)
-	if err != nil || len(accounts) != 1 || accounts[0].ID != account {
-		t.Fatal("new account fell back to seed", err)
+	for _, seed := range []string{"none", "tower-solo-gold"} {
+		t.Run(seed, func(t *testing.T) {
+			ctx := context.Background()
+			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "new.sqlite"), seed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			token, err := store.IssueLogin(ctx, "issuer", "42", "NewPlayer", time.Now().Add(time.Hour))
+			if err != nil {
+				t.Fatal(err)
+			}
+			account, err := store.AuthenticateLogin(ctx, token)
+			if err != nil {
+				t.Fatal(err)
+			}
+			view, err := store.WithAccount(ctx, account)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s := &Session{role: "main", server: &Server{Store: view, RequireAuthentication: true}, outbound: make(chan outboundBatch, 2)}
+			roster, err := s.characterRosterMessage(ctx, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertRosterKeys(t, roster.payload, nil)
+			if err = s.enqueue(ctx, roster); err != nil {
+				t.Fatal(err)
+			}
+			fixture, ok, err := LoadNamedResourceFixture("guardian-bootstrap")
+			if err != nil || !ok {
+				t.Fatal("missing fixture", err)
+			}
+			if err = s.enqueue(ctx, outboundEncryptedMessage(MsgResourceList, 2, fixture.Payload)); err != nil {
+				t.Fatal("new account bootstrap failed", err)
+			}
+			<-s.outbound
+			payload := (<-s.outbound).messages[0].payload
+			assertAccountSnapshotRoster(t, payload, nil)
+			accounts, err := view.ListAccounts(ctx)
+			if err != nil || len(accounts) != 1 || accounts[0].ID != account {
+				t.Fatal("new account fell back to seed", err)
+			}
+		})
 	}
 }

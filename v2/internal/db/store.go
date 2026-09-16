@@ -204,6 +204,15 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 	if path == "" {
 		return nil, errors.New("db path is required")
 	}
+	// Empty/default configuration must never create demo accounts or characters.
+	// Reject typos instead of silently treating them as a request for demo data.
+	switch seed {
+	case "", "none":
+		seed = "none"
+	case "tower-solo-gold", "d1-showcase", "guardian-intro":
+	default:
+		return nil, fmt.Errorf("unknown database seed %q", seed)
+	}
 	driver := "sqlite"
 	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
 		driver = "pgx"

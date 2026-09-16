@@ -124,7 +124,7 @@ func Run(ctx context.Context, cfg Config) error {
 		cfg.STUNAddrs = "127.0.0.2:3478,127.0.0.2:3074"
 	}
 	if cfg.Seed == "" {
-		cfg.Seed = "tower-solo-gold"
+		cfg.Seed = "none"
 	}
 	if cfg.ContentVersion == "" {
 		cfg.ContentVersion = "d1-v2-local"

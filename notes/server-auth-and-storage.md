@@ -40,7 +40,13 @@ for another edition; never accept an arbitrary client-supplied service.
 
 Identity is `(SHA256(public-key DER), signed numeric RPCN user ID)`, not an
 online name or source IP. New identities receive an empty database account;
-normal character creation fills it. To associate an existing preserved account,
+normal character creation or an explicit Bungie import fills it. CLI, application
+and database defaults use `-seed none`; demo seeds require an explicit name,
+and unknown seed names are rejected. Both live and sandbox VM services explicitly
+select `none`. Even in a research database containing demo characters, new RPCN
+identities never inherit or claim them, including when display names match.
+These defaults do not delete existing created or imported characters.
+To associate an existing preserved account,
 an operator can insert an explicit `rpcn_identities(issuer,user_id,account_id)`
 row while the client is offline. A display-name match never claims an existing
 account. Trust-key rotation similarly needs an explicit identity migration.

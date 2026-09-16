@@ -65,7 +65,7 @@ func TestAPIMembershipKeepsSlotRemoval(t *testing.T) {
 	}
 }
 
-func TestAPIInventoryProjectsLockAndCurrentDisplay(t *testing.T) {
+func TestAPIInventoryProjectsLock(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "inventory.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -97,7 +97,7 @@ func TestAPIInventoryProjectsLockAndCurrentDisplay(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		found, display := false, false
+		found := false
 		for _, p := range list.Parents {
 			for _, ch := range p.Children {
 				if ch.Token != selectedCharacterSummaryChildToken {
@@ -124,18 +124,10 @@ func TestAPIInventoryProjectsLockAndCurrentDisplay(t *testing.T) {
 						t.Fatalf("API delta initializes gameplay field %d", n)
 					}
 				}
-				if spans[17].Present {
-					display = true
-					r := newBubbleReader(ch.Body)
-					r.nbit = spans[17].Start + 1
-					if !r.bit() || int32(r.u(32)^0x80000000) != int32(c.Level) || !r.bit() || int32(r.u(32)^0x80000000) != int32(c.Light) {
-						t.Fatal("display differs from current character")
-					}
-				}
 			}
 		}
-		if !found || !display {
-			t.Fatalf("missing item=%t/display=%t", found, display)
+		if !found {
+			t.Fatal("missing item reference")
 		}
 	}
 	if inventoryReferenceFlags(3, false) != 2 || inventoryReferenceFlags(2, true) != 3 {

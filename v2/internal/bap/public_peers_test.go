@@ -5,10 +5,11 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 func TestPublicPeerCacheKeepsSnapshotAndSparseUpdates(t *testing.T) {
@@ -105,26 +106,77 @@ func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 	peer.observePublicResources(other)
 	gate := make([]byte, 9)
 	binary.BigEndian.PutUint64(gate[1:], key)
-	done := make(chan error, 1)
-	go func() {
-		handled, err := caller.sendPublicPeerResources(ctx, Plaintext{Payload: gate})
-		if !handled && err == nil {
-			err = fmt.Errorf("peer request unhandled")
+	peer.outbound = make(chan outboundBatch, 1)
+	peer.ackGateResourcePending = true
+	// Both a friend's initial subscription and our own re-subscription after
+	// leaving a fireteam require the full public snapshot.
+	for _, recipient := range []*Session{caller, peer} {
+		done := make(chan error, 1)
+		go func() {
+			handled, err := recipient.sendPublicPeerResources(ctx, Plaintext{Payload: gate})
+			if !handled && err == nil {
+				err = fmt.Errorf("peer request unhandled")
+			}
+			done <- err
+		}()
+		select {
+		case batch := <-recipient.outbound:
+			batch.done <- nil
+			message := batch.messages[0]
+			if !message.publicPeerResource || !bytes.Equal(message.payload, payload) {
+				t.Fatal("peer public snapshot was reprojected to caller")
+			}
+		case <-ctx.Done():
+			t.Fatal("missing peer public data")
 		}
-		done <- err
-	}()
-	select {
-	case batch := <-caller.outbound:
-		batch.done <- nil
-		message := batch.messages[0]
-		if !message.publicPeerResource || !bytes.Equal(message.payload, payload) {
-			t.Fatal("peer public snapshot was reprojected to caller")
+		if err := <-done; err != nil {
+			t.Fatal(err)
 		}
-	case <-ctx.Done():
-		t.Fatal("missing peer public data")
 	}
-	if err := <-done; err != nil {
+	if peer.ackGateSeen != 1 {
+		t.Fatal("self cache hit bypassed initial loading acknowledgement")
+	}
+	peer.ackGateResourcePending = false
+	peer.publicJoinState = []byte{0} // valid sparse 808018db
+	public.Type = ResourceParentCompactActivity
+	payload, err = (ResourceList{Parents: []ResourceParent{public}}).MarshalPayload()
+	if err != nil {
 		t.Fatal(err)
+	}
+	peer.observePublicResources(payload)
+	gate[0] = byte(ResourceParentCompactActivity)
+	for _, recipient := range []*Session{caller, peer} {
+		done := make(chan error, 1)
+		go func() {
+			_, err := recipient.sendPublicPeerResources(ctx, Plaintext{Payload: gate})
+			done <- err
+		}()
+		select {
+		case batch := <-recipient.outbound:
+			batch.done <- nil
+			list, err := ParseResourceListPayload(batch.messages[0].payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			children := list.Parents[0].Children
+			if recipient == caller {
+				_, character, err := view.SelectedAccount(ctx)
+				if err != nil {
+					t.Fatal(err)
+				}
+				characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+				if len(children) != 2 || children[1].Token != BAP7BTokenCompactActivity || children[1].Key != characterKey {
+					t.Fatal("remote page omitted or misattributed live joinability")
+				}
+			} else if !bytes.Equal(batch.messages[0].payload, payload) {
+				t.Fatal("public joinability changed self loading state")
+			}
+		case <-ctx.Done():
+			t.Fatal("missing compact page")
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
 	}
 	gate[0] = 4
 	if handled, err := caller.sendPublicPeerResources(ctx, Plaintext{Payload: gate}); handled || err != nil {

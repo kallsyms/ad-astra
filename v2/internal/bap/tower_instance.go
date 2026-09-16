@@ -2,7 +2,9 @@ package bap
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
+	"fmt"
 	"log/slog"
 	"math/bits"
 	"net"
@@ -266,4 +268,76 @@ func (s *Session) closeTowerGeneration() {
 		}
 	}
 	slog.Info("shared Tower client departed", "client", main.id, "host_departed", hostGone, "closed_streams", len(closing))
+}
+
+// A fireteam follower joins the leader's world directly over P2P and does not
+// perform public Director discovery. The host's C0c reservation is the admission
+// evidence; C03 completes its nonce. Bind only an authenticated account's own
+// selected character, and only a free slot reserved by a live world host.
+func (s *Session) bindTowerFireteamGuest(ctx context.Context, req SelectedAccountRequest) error {
+	if s.role != "activity" || s.server == nil || !s.server.SharedTower || s.server.Store == nil || s.server.Registry == nil || req.Kind != SAJoinRequest {
+		return nil
+	}
+	_, data, ok := selectedAccountSchemaBody(req)
+	if !ok || len(data) < 52 {
+		return nil
+	}
+	_, character, err := s.server.Store.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		return err
+	}
+	if binary.BigEndian.Uint64(data[36:44]) != characterKey {
+		return nil
+	}
+	r := s.server.Registry
+	r.towerMu.Lock()
+	defer r.towerMu.Unlock()
+	if s.sharedTower != nil {
+		return nil
+	}
+	main := s.towerMain()
+	if main == nil || main.closed.Load() {
+		return nil
+	}
+	for _, a := range r.towers {
+		a.mu.Lock()
+		if a.retired || a.world == nil || a.world.closed.Load() || a.host.closed.Load() || a.state.Counters[1] == nil {
+			a.mu.Unlock()
+			continue
+		}
+		for slot, g := range a.state.Slots {
+			if slot >= worldPlayerLimit("tower") || *a.state.Counters[1]&(1<<slot) == 0 || len(g.Identity) != 40 || !bytes.Equal(g.Identity[:32], data[12:44]) {
+				continue
+			}
+			occupied := false
+			for peer, n := range a.streams {
+				if n == slot && !peer.closed.Load() {
+					occupied = true
+				}
+			}
+			if occupied {
+				continue
+			}
+			if main.sharedTower != nil && main.sharedTower != a {
+				a.mu.Unlock()
+				return fmt.Errorf("fireteam follower already belongs to another Tower")
+			}
+			if !a.members[main] && len(a.members) >= worldPlayerLimit("tower") {
+				a.mu.Unlock()
+				return fmt.Errorf("tower fireteam admission capacity exceeded")
+			}
+			a.members[main] = true
+			main.sharedTower, main.sharedTowerMain = a, main
+			s.sharedTower, s.sharedTowerMain = a, main
+			a.mu.Unlock()
+			slog.Info("Tower fireteam guest bound to reservation", "session", s.id, "host", a.world.id, "slot", slot)
+			return nil
+		}
+		a.mu.Unlock()
+	}
+	return nil
 }

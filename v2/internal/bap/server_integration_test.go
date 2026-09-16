@@ -309,7 +309,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("generated response = id %#x payload %x", generated.ID, generated.Payload)
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 15, []byte{0x02, 0xbe})
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 15, []byte{0x02, 0xbe, 0x00})
 	first02BEResource := readEncrypted(t, clientConn, &clientCrypto)
 	if first02BEResource.ID != MsgResourceList || first02BEResource.Context != 3 {
 		t.Fatalf("first 0x02be resource = id %#x ctx %d", first02BEResource.ID, first02BEResource.Context)
@@ -319,7 +319,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		t.Fatalf("first 0x02be response = id %#x payload %x", first02BE.ID, first02BE.Payload)
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 19, []byte{0x02, 0xbe})
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 19, []byte{0x02, 0xbe, 0x00})
 	second02BE := readEncrypted(t, clientConn, &clientCrypto)
 	if second02BE.ID != MsgGeneratedResponse || hex.EncodeToString(second02BE.Payload) != "00c802be1800000390" {
 		t.Fatalf("second 0x02be response = id %#x payload %x", second02BE.ID, second02BE.Payload)
@@ -343,7 +343,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		}
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 22, []byte{0x02, 0xbe})
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 22, []byte{0x02, 0xbe, 0x00})
 	preDirectorRepeat := readEncrypted(t, clientConn, &clientCrypto)
 	if preDirectorRepeat.ID != MsgGeneratedResponse || hex.EncodeToString(preDirectorRepeat.Payload) != "00c802be18000003a0" {
 		t.Fatalf("pre-Director repeated 0x02be = id %#x payload %x", preDirectorRepeat.ID, preDirectorRepeat.Payload)
@@ -371,7 +371,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 		}
 	}
 
-	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 35, []byte{0x02, 0xbe})
+	writeEncrypted(t, clientConn, &clientCrypto, MsgGeneratedRequest, 35, []byte{0x02, 0xbe, 0x00})
 	preSelection := readEncrypted(t, clientConn, &clientCrypto)
 	if preSelection.ID != MsgGeneratedResponse || preSelection.Context != 35 || hex.EncodeToString(preSelection.Payload) != "00c802be18000003c0" {
 		t.Fatalf("pre-selection 0x02be = id %#x ctx %d payload %x", preSelection.ID, preSelection.Context, preSelection.Payload)

@@ -560,7 +560,12 @@ type Session struct {
 	sharedTowerSelected    bool
 	sharedTowerPeer        []byte
 	sharedTowerName        string
-	localOnlineName        string                               // protected by mu; authenticated or explicitly bound account name
+	localOnlineName        string     // protected by mu; authenticated or explicitly bound account name
+	fireteamEvents         sync.Mutex // target changes and subscription snapshots
+	fireteamSendMu         sync.Mutex // resource7 revision and publication order
+	fireteamTarget         fireteamTarget
+	publicJoinState        []byte // live 808018db participation; protected by mu
+	fireteamSubscriptions  map[uint64]bool
 	publicResources        map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
 	id                     string
 	role                   string
@@ -1180,6 +1185,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		session.closeFireteamTarget()
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
 		registry.unregister(session.id)
@@ -1684,6 +1690,7 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	case 0x0c:
 		return s.handleBootstrapResourceGate(ctx, plain)
 	case 0x0e:
+		s.unsubscribeFireteamTarget(plain.Payload)
 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
 	case 0x12:
 		return s.handleStatus12(ctx, plain)
@@ -1777,6 +1784,9 @@ var bootstrapResourceGatePayload = []byte{0x04, 0x40, 0x00, 0x00, 0x00, 0x07, 0x
 
 func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plaintext) error {
 	if err := s.sendEncryptedStatus(ctx, 0x0d, plain.Context, StatusOK); err != nil {
+		return err
+	}
+	if handled, err := s.subscribeFireteamTarget(ctx, plain.Payload); handled || err != nil {
 		return err
 	}
 	if handled, err := s.sendPublicPeerResources(ctx, plain); handled || err != nil {
@@ -1901,6 +1911,11 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 				}
 			}
 
+		}
+	}
+	if token == GeneratedTokenActivityParticipation {
+		if err := s.observeFireteamTarget(ctx, plain.Payload[2:]); err != nil {
+			return err
 		}
 	}
 	ordinal := s.noteGeneratedToken(token)
@@ -2968,6 +2983,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	}
 	ordinal := s.noteSelectedAccountKind(req.Kind)
 	if req.Kind == SAJoinRequest {
+		if err := s.bindTowerFireteamGuest(ctx, req); err != nil {
+			return err
+		}
 		if err := s.bindStrikeGuest(req); err != nil {
 			return err
 		}

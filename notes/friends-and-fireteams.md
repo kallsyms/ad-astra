@@ -2,8 +2,9 @@
 
 September 16, 2026: RPCN friendship, Destiny friend presence, invitation delivery
 and invitation acceptance callbacks are verified with two headless RPCS3 clients.
-**Orbit fireteam formation is not implemented/verified.** The server acknowledges
-the required resource7 subscription without publishing its contents. Nearby
+**Orbit formation, normal UI departure, and joining a leader already in Tower
+Plaza are verified with mutual visibility and replicated controller movement.** The server
+publishes live resource7 state from participation reports. Nearby
 friend/invite actions have not been verified live.
 
 Evidence and provenance: `captures/rpcs3/20260916-friends-fireteams/` and
@@ -15,9 +16,9 @@ distinct from retail hardware ground truth.
 | Layer | Role and current result |
 | --- | --- |
 | RPCN / NP | Friends, pending requests, acceptance/removal, game presence and invitation attachment transport. These exist already. |
-| D1 main BAP | Resolve NP names to account keys (C17/S18), provide public character/activity pages, and provide join target information. Resource7 is missing. |
+| D1 main BAP | Resolve NP names to account keys (C17/S18), provide public character/activity pages, and provide join target information. Resource7 is synthesized from the live client participation report. |
 | Native client / Demonware | Consume the join target, enforce joinability, negotiate the peer connection and fireteam. Delivery of an NP invitation does not establish membership. |
-| D1 activity BAP | Reserve/admit players and maintain activity/world membership after negotiation. Existing Tower/strike admission is not yet proof of generic orbit fireteams. |
+| D1 activity BAP | Reserve/admit players and maintain activity/world membership after negotiation. A Tower follower binds to a live host reservation without a separate Director request. |
 
 There is no reason to introduce a separate website friends database as a fallback
 for absent RPCN friendship. RPCN has dedicated `AddFriend` (8), `RemoveFriend`
@@ -37,7 +38,7 @@ Presence on accepting a new friend can lag until activity change/relogin:
 not also publish the current game presence. Do not treat an initially empty
 Destiny roster as proof that friendship failed.
 
-## Direct join and invitations
+## Initial trial: direct join and invitations
 
 The corrected-identity trial produced these distinct main-stream requests:
 
@@ -55,7 +56,8 @@ The corrected-identity trial produced these distinct main-stream requests:
    for the inviter. Again there is only a status reply, then unsubscribe about
    14 seconds later. It does not form a fireteam.
 
-Thus the tested Home invitation implementation reaches Destiny's receive path;
+These observations predate resource7 implementation. The tested Home invitation
+implementation reaches Destiny's receive path;
 its age alone is not an explanation for failed group formation. Upstream's
 [Game Invites Home UI work](https://github.com/RPCS3/rpcs3/pull/19128) changes
 callback timing/routing, but applying it would not supply missing BAP resources.
@@ -73,7 +75,7 @@ Headless Ghidra on the unmodified 1.24 ELF, plus read-only PINE inspection:
   must be nonzero and becomes the key for resource7/class1. `0011ddf0` converts
   class1's payload at `+8` into a 60-byte peer record. That routine checks a
   leading value `0x4e`, then calls `0099e380` with output length `0x3c`; the full
-  wire encoding of this envelope still needs recovery.
+  envelope is now recovered from C02be as described below.
 - The manager also waits for the target's resource2 compact activity data.
   Once both are available, it advances to state3, tests joinability through
   `0074bc84`, then state4 invokes `0074a15c` with the target peer record.
@@ -82,8 +84,8 @@ Headless Ghidra on the unmodified 1.24 ELF, plus read-only PINE inspection:
   offset/count/stride/schema. The manager pointer is at `01ad5fa4`; the older
   default globals in `resolve_bap7b_descriptors.py` do not apply to this build.
 
-The live descriptors establish the following decoded layouts, **not yet wire
-encoders**:
+The live descriptors establish the following decoded layouts (resource7 now
+has wire encoders; resource6 remains unimplemented):
 
 | Resource/class | Schema | Decoded stride | Observed role |
 | --- | --- | --- | --- |
@@ -133,9 +135,9 @@ Two prerequisites were fixed and verified in game:
   invalidations; preferences still persist. Both clients completed first-run
   settings without the former Porcupine disconnect.
 
-Next work is resource6/7 codecs, live session publication (including the
-02be participation updates), authorization/privacy checks, subscription updates
-and invalidation, then native orbit P2P admission and activity launch as a group.
+Remaining work includes resource6 player details, richer live activity presence,
+Nearby actions, and broader activity/group-launch validation. Resource7 publication
+and native orbit admission are now implemented as described below.
 Do not manufacture a joined roster from an invitation or a matched reservation.
 Keep session/address/security data ephemeral and account-authorized; never expose
 private inventory pages through the public peer cache.
@@ -145,3 +147,67 @@ The 26 available decrypted hardware BAP files scanned here contain C0c types
 friend details → join in orbit → leave, plus Nearby add/invite, would directly
 cover the missing exchanges. Existing public-world captures remain useful for
 the later activity reservation layer, but cannot replace this discovery state.
+
+
+## Live join-target implementation (September 16 continuation)
+
+The retail registry at `01896d50` resolves resource7 class0 (`8080192c`) to
+wire token `3ae14227`, and class1 (`80801899`) to `a7952170`. Resolve schema
+banks using the signed-shift `schema_bucket_index` helper; masking ten bits
+loses bank1024 for these handles. External field-reference hashes are not row
+tokens.
+
+C02be is wrapper `808016cf` around participation `8080193c`. Its path `1.2`
+is `808018fe`, the same connection envelope as class1 field1: a presence-marked
+counted byte array (capacity128; native peer envelope length78), then an opaque
+64-bit stamp. The decoder walks schema fields, supports sparse reports, and
+retains the entire live envelope. It does not assume a fixed byte offset or
+persist/replay peer credentials.
+
+Class0 links the requested account to class1. The implementation uses the
+account as both row keys, publishes full resource7 snapshots with contiguous
+per-subscriber revisions, handles C0e unsubscription, and revokes targets when
+the authenticated main stream closes. Destination streams cannot revoke a
+still-live main target. Foreign resource pages bypass self-account projection.
+
+The first live implementation trial formed a two-player fireteam immediately
+through the guest's **Join Fireteam** menu action. Both clients displayed two
+ships in orbit; the host had the leader marker and the guest displayed
+**Waiting for Fireteam Leader**. The guest then left via Circle / Proceed.
+No game executable changes were needed.
+
+Joining the leader after its solo Tower load additionally produces a native
+host C0c peer reservation and guest activity C03, without guest Director
+matchmaking. Such followers must bind to the live host's reserved slot before
+normal shared-world admission. Replaying a separate solo bootstrap strands the
+follower in the approach animation. The new binding verifies the request's
+character against the authenticated account's selected character, matches the
+first32 identity bytes against the live reservation (the final nonce changes),
+and rejects occupied slots, retired worlds, and capacity overflow.
+
+Leaving a fireteam invalidates the caller's own public pages0/2. Subsequent C0c
+self-subscriptions must receive their full snapshot and ordered deltas too;
+excluding self from the public cache handler left a blank level0/Light0 card.
+The cache remains account-scoped and excludes private inventory.
+
+After an in-progress join, a follower may send C0d to retire an old peer-cache
+entry targeting the connected leader. It cannot revoke the world host's
+reservations: treat that cleanup as a no-op, not a fatal disconnect. Connected
+members remain reserved; actual releases still require the world host.
+Self public-cache hits also retain the existing initial-load acknowledgement
+side effect; remote-account subscriptions do not advance the caller's bootstrap.
+
+Remote compact activity replies also project the latest C02be network field0
+(`808018db`) into compact field4. Sparse reports merge by presence. The launch
+fixture's stale blocking flag otherwise leaves an already loaded friend marked
+**Fireteam is Matchmaking**. Native `0074bc84` checks privacy at public state
+`+0x22` and blocking flags at `+0x23`; the live Tower report clears the latter.
+This public projection does not feed client reports back into self loading.
+
+Final live proof: `captures/rpcs3/20260916-friends-fireteams/formation/`.
+On a3950x, a guest joined after the leader had already reported Plaza, both
+rendered one another, and controller movement remained replicated after more
+than three minutes. Both emulators were running and both activity streams had
+fresh traffic, with no leave/disconnect. The displayed In Orbit label can still
+be stale; richer activity presence and other destination/mission variants remain
+separate validation work.

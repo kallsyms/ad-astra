@@ -380,6 +380,13 @@ func TestTowerReleaseWaitsForHostRequest(t *testing.T) {
 		t.Fatal("released a connected member")
 	}
 	connected = 1
+	follower := &Session{}
+	if err := follower.releaseTowerReservation(ctx, a, req); err != nil {
+		t.Fatal("follower cache cleanup disconnected it", err)
+	}
+	if *a.state.Counters[1] != 3 || len(host.outbound) != 0 {
+		t.Fatal("follower revoked host reservation")
+	}
 	done := make(chan error, 1)
 	go func() { done <- host.releaseTowerReservation(ctx, a, req) }()
 	select {

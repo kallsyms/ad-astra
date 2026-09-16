@@ -465,8 +465,12 @@ func (s *Session) releaseTowerReservation(ctx context.Context, a *towerInstance,
 	}
 	a.mu.Lock()
 	if a.world != s {
+		// A fireteam follower can retire its old peer-reservation cache after
+		// joining (live C0d targets the still-connected leader). It has no
+		// authority to revoke another world's reservations. Ignore this stale
+		// cleanup instead of tearing down its healthy activity and main streams.
 		a.mu.Unlock()
-		return fmt.Errorf("tower release from non-host stream")
+		return nil
 	}
 	reserved, connected := uint32(0), uint32(0)
 	if a.state.Counters[1] != nil {

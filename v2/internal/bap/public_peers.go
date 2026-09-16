@@ -99,16 +99,15 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		return false, nil
 	}
 	for _, peer := range s.server.Registry.sessionsForRole("main") {
-		if peer == s {
-			continue
-		}
+		// Include self: leaving a fireteam invalidates the caller's public pages,
+		// then C0c resubscribes them. A status-only reply leaves its card at 0/0.
 		// Bootstrap fixtures can also contain public pages for captured peers.
 		// Serve only this authenticated session's own account, and key the cache
 		// by account as well as page type so those rows cannot evict its data.
 		if peer.server.Store == nil {
 			continue
 		}
-		account, _, err := peer.server.Store.SelectedAccount(ctx)
+		account, character, err := peer.server.Store.SelectedAccount(ctx)
 		if err != nil {
 			return true, err
 		}
@@ -123,6 +122,20 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		p, ok := peer.publicResources[publicResourceKey{typ, key}]
 		var payload []byte
 		if ok && p.Key == key {
+			if peer != s && typ == ResourceParentCompactActivity && len(peer.publicJoinState) != 0 {
+				characterKey, keyErr := parseHexUint64(character.RuntimeKeyHex)
+				if keyErr != nil {
+					peer.mu.Unlock()
+					return true, keyErr
+				}
+				var child ResourceChild
+				child, err = publicJoinStateChild(characterKey, peer.publicJoinState)
+				if err != nil {
+					peer.mu.Unlock()
+					return true, err
+				}
+				p.Children = append(append([]ResourceChild(nil), p.Children...), child)
+			}
 			payload, err = (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
 		}
 		peer.mu.Unlock()
@@ -132,7 +145,13 @@ func (s *Session) sendPublicPeerResources(ctx context.Context, plain Plaintext) 
 		if len(payload) == 0 {
 			continue
 		}
-		return true, s.enqueueBatchAndWait(ctx, []outboundMessage{{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}})
+		err = s.enqueueBatchAndWait(ctx, []outboundMessage{{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}})
+		if err == nil && peer == s {
+			// Self subscriptions still participate in initial character loading.
+			// Serving a cache hit must not bypass that existing acknowledgement.
+			err = s.noteGeneratedAckGate(ctx)
+		}
+		return true, err
 	}
 	return false, nil
 }

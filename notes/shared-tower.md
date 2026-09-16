@@ -7,6 +7,8 @@ For offline research, `-insecure-local-auth` enables the legacy harness:
 `-local-account-bindings` maps distinct client source IPs to DB accounts; this
 is test routing, not an authentication mechanism. `tools/clone_local_account.py`
 creates a second local profile with distinct parent, character and item keys.
+Set each explicitly bound account's display name to its RPCN username. Identity
+lookups can ask for friends before self; they never establish the caller's name.
 See `tools/README.md` for flags, bindings and the two-client launch harness.
 Cloned configurations must have distinct emulator network identities: use
 `rpcs3ctl.py network --derive-mac-from-psid false` when both copies share a

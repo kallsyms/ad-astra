@@ -81,6 +81,17 @@ func TestStrikePublicPeerLookupAndResources(t *testing.T) {
 	if response.msgID != MsgIdentityLookupStatus || binary.BigEndian.Uint64(response.payload[len(response.payload)-8:]) != key {
 		t.Fatal("remote identity resolved to another account")
 	}
+	// A friend lookup must not claim the caller's identity, even if a harness
+	// omitted its configured name. Destiny sends this lookup before self at login.
+	caller.localOnlineName = ""
+	handled, err = caller.handleLocalIdentityLookup(ctx, Plaintext{Payload: request})
+	if err != nil || !handled {
+		t.Fatalf("initial friend lookup handled=%v err=%v", handled, err)
+	}
+	response = (<-caller.outbound).messages[0]
+	if caller.localOnlineName != "" || binary.BigEndian.Uint64(response.payload[len(response.payload)-8:]) != key {
+		t.Fatal("friend lookup claimed caller identity")
+	}
 	public := ResourceParent{Type: 0, Key: key, Flags: 1, Sequence: 7, Children: []ResourceChild{{Token: 1, Key: 33, Body: []byte{1, 2}}}}
 	payload, err := (ResourceList{Parents: []ResourceParent{public}}).MarshalPayload()
 	if err != nil {

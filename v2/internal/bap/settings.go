@@ -80,6 +80,43 @@ func accountPreferencesDelta(settings []byte) ([]byte, error) {
 	return w.Bytes(), nil
 }
 
+// Called under s.mu after outbound resource projection. Track only character
+// rows; inventory items and other players' public pages need no settings deltas.
+func (s *Session) observeCharacterResourcesLocked(parent ResourceParent) {
+	var token uint32
+	switch parent.Type {
+	case ResourceParentWorld:
+		token = BAP7BTokenCharacterState
+	case ResourceParentInvestment:
+		token = selectedCharacterSummaryChildToken
+	default:
+		return
+	}
+	if s.characterResourceKeys == nil {
+		s.characterResourceKeys = make(map[publicResourceKey]map[uint64]bool)
+	}
+	key := publicResourceKey{parent.Type, parent.Key}
+	if parent.Flags&1 != 0 || s.characterResourceKeys[key] == nil {
+		s.characterResourceKeys[key] = make(map[uint64]bool)
+	}
+	for _, child := range parent.Children {
+		if child.Token != token {
+			continue
+		}
+		if len(child.Body) == 0 {
+			delete(s.characterResourceKeys[key], child.Key)
+		} else {
+			s.characterResourceKeys[key][child.Key] = true
+		}
+	}
+}
+
+func (s *Session) hasCharacterResource(parent uint32, account, character uint64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.characterResourceKeys[publicResourceKey{parent, account}][character]
+}
+
 func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) error {
 	if s.role != "main" || s.server == nil || s.server.Store == nil || len(plain.Payload) < 3 || len(plain.Payload) > 1092 {
 		return fmt.Errorf("invalid settings write")
@@ -144,12 +181,19 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 				}
 				return w.Bytes()
 			}
-			children = append(children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: ck, Body: appearanceBody(18)})
-			world, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: key, Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, key, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: ck, Body: appearanceBody(5)}}}}}).MarshalPayload()
-			if err != nil {
-				return err
+			// First-login settings arrive before character selection. Persist
+			// helmet mode, but only patch rows already installed on this stream:
+			// a sparse appearance cannot initialize a keyed character record.
+			if s.hasCharacterResource(ResourceParentInvestment, key, ck) {
+				children = append(children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: ck, Body: appearanceBody(18)})
 			}
-			messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), world))
+			if s.hasCharacterResource(ResourceParentWorld, key, ck) {
+				world, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: key, Sequence: s.nextResourceSeqForParent(ctx, ResourceParentWorld, key, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: ck, Body: appearanceBody(5)}}}}}).MarshalPayload()
+				if err != nil {
+					return err
+				}
+				messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), world))
+			}
 		}
 	}
 	seq := s.nextResourceSeqForParent(ctx, ResourceParentInvestment, key, 1)

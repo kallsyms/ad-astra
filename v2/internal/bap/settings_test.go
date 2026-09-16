@@ -103,3 +103,84 @@ func TestRetailHelmetDeltasDecodeAndPersistAppearance(t *testing.T) {
 		}
 	}
 }
+
+func TestSettingsAppearanceRequiresInstalledCharacter(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "settings.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	a, c, err := store.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := store.WithAccount(ctx, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("testdata/account_preferences.hex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings, err := hex.DecodeString(strings.TrimSpace(string(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ak, _ := parseHexUint64(a.ParentKeyHex)
+	ck, _ := parseHexUint64(c.RuntimeKeyHex)
+	s := &Session{role: "main", server: &Server{Store: view}, outbound: make(chan outboundBatch, 1)}
+	observe := func(parent uint32, token uint32, body []byte) {
+		payload, err := (ResourceList{Parents: []ResourceParent{{Type: parent, Key: ak, Children: []ResourceChild{{Token: token, Key: ck, Body: body}}}}}).MarshalPayload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.observeOutboundResourcePayload(ctx, payload)
+	}
+	check := func(wantWorld, wantSelected bool) {
+		t.Helper()
+		if err := s.handleSettingsWrite(ctx, Plaintext{Context: 9, Payload: append([]byte{2, 0xbd}, settings...)}); err != nil {
+			t.Fatal(err)
+		}
+		batch := <-s.outbound
+		world, selected := false, false
+		for _, msg := range batch.messages {
+			if msg.msgID != MsgResourceList {
+				continue
+			}
+			list, err := ParseResourceListPayload(msg.payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range list.Parents {
+				for _, child := range p.Children {
+					if child.Key != ck {
+						continue
+					}
+					world = world || child.Token == BAP7BTokenCharacterState
+					selected = selected || child.Token == selectedCharacterSummaryChildToken
+				}
+			}
+		}
+		if world != wantWorld || selected != wantSelected {
+			t.Fatalf("appearance updates world=%v selected=%v; want %v/%v", world, selected, wantWorld, wantSelected)
+		}
+	}
+	// Stored selection from a prior login is not an installed client record.
+	check(false, false)
+	observe(ResourceParentWorld, BAP7BTokenCharacterState, []byte{0x80})
+	check(true, false)
+	observe(ResourceParentInvestment, selectedCharacterSummaryChildToken, []byte{0x80})
+	check(true, true)
+	// Character-change invalidation must also prevent later sparse updates.
+	observe(ResourceParentWorld, BAP7BTokenCharacterState, nil)
+	observe(ResourceParentInvestment, selectedCharacterSummaryChildToken, nil)
+	check(false, false)
+	observe(ResourceParentWorld, BAP7BTokenCharacterState, []byte{0x80})
+	reset, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: ak, Flags: 1}}}).MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.observeOutboundResourcePayload(ctx, reset)
+	check(false, false)
+}

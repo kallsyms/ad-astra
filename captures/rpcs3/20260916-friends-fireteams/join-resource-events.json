@@ -1,0 +1,134 @@
+{
+  "source": "isolated RPCS3 trial, September 16 2026; not hardware ground truth",
+  "baseline": "f580deb plus settings/identity fixes",
+  "connection_names": {
+    "0": "RPCS3_7KCJ0UIUcU",
+    "1": "D1TowerGuest"
+  },
+  "phases": [
+    {
+      "start": 1789543811,
+      "end": 1789543847,
+      "action": "guest opens friend details, then presses Join Fireteam; no joined fireteam"
+    },
+    {
+      "start": 1789543979,
+      "end": 1789543995,
+      "action": "host accepts guest RPCN invitation; no joined fireteam"
+    }
+  ],
+  "events": [
+    {
+      "frame_ts": 1789543811.5835316,
+      "conn_index": 1,
+      "direction": "client_to_server",
+      "id": 12,
+      "context": 62,
+      "payload_hex": "064000000007bad13f"
+    },
+    {
+      "frame_ts": 1789543811.5837226,
+      "conn_index": 1,
+      "direction": "server_to_client",
+      "id": 13,
+      "context": 62,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543828.9836743,
+      "conn_index": 1,
+      "direction": "client_to_server",
+      "id": 12,
+      "context": 66,
+      "payload_hex": "064000000007bad13f"
+    },
+    {
+      "frame_ts": 1789543828.9838552,
+      "conn_index": 1,
+      "direction": "server_to_client",
+      "id": 13,
+      "context": 66,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543834.0856688,
+      "conn_index": 1,
+      "direction": "client_to_server",
+      "id": 12,
+      "context": 68,
+      "payload_hex": "074000000007bad13f"
+    },
+    {
+      "frame_ts": 1789543834.08584,
+      "conn_index": 1,
+      "direction": "server_to_client",
+      "id": 13,
+      "context": 68,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543834.3020768,
+      "conn_index": 1,
+      "direction": "client_to_server",
+      "id": 14,
+      "context": 69,
+      "payload_hex": "064000000007bad13f"
+    },
+    {
+      "frame_ts": 1789543834.302184,
+      "conn_index": 1,
+      "direction": "server_to_client",
+      "id": 15,
+      "context": 69,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543845.650497,
+      "conn_index": 1,
+      "direction": "client_to_server",
+      "id": 14,
+      "context": 73,
+      "payload_hex": "074000000007bad13f"
+    },
+    {
+      "frame_ts": 1789543845.6505966,
+      "conn_index": 1,
+      "direction": "server_to_client",
+      "id": 15,
+      "context": 73,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543979.2248569,
+      "conn_index": 0,
+      "direction": "client_to_server",
+      "id": 12,
+      "context": 98,
+      "payload_hex": "074000000009bad13f"
+    },
+    {
+      "frame_ts": 1789543979.2250795,
+      "conn_index": 0,
+      "direction": "server_to_client",
+      "id": 13,
+      "context": 98,
+      "payload_hex": "00c8"
+    },
+    {
+      "frame_ts": 1789543993.4475284,
+      "conn_index": 0,
+      "direction": "client_to_server",
+      "id": 14,
+      "context": 101,
+      "payload_hex": "074000000009bad13f"
+    },
+    {
+      "frame_ts": 1789543993.447674,
+      "conn_index": 0,
+      "direction": "server_to_client",
+      "id": 15,
+      "context": 101,
+      "payload_hex": "00c8"
+    }
+  ]
+}

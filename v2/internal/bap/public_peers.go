@@ -7,9 +7,9 @@ import (
 	"fmt"
 )
 
-// The local harness binds transport addresses to accounts. Its first single
-// name lookup is the client's own online identity; subsequent lookups can be
-// batches of peers (retail Sept11 frame589 has two 36-byte entries).
+// Identity belongs to the authenticated or explicitly bound account, never to
+// the lookup request: the client may query a friend before querying itself.
+// Requests may also batch peers (retail Sept11 frame589 has two 36-byte entries).
 func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext) (bool, error) {
 	if s.server == nil || (!s.server.SharedTower && !s.server.ExperimentalStrikePeers) || (len(s.server.LocalAccountBindings) == 0 && !s.server.RequireAuthentication) {
 		return false, nil
@@ -26,11 +26,6 @@ func (s *Session) handleLocalIdentityLookup(ctx context.Context, plain Plaintext
 	for i := range names {
 		names[i] = string(bytes.TrimRight(p[4+36*i:20+36*i], "\x00"))
 	}
-	s.mu.Lock()
-	if s.localOnlineName == "" && n == 1 {
-		s.localOnlineName = names[0]
-	}
-	s.mu.Unlock()
 	keys := make([]uint64, n)
 	for i, name := range names {
 		for _, peer := range s.server.Registry.sessionsForRole("main") {

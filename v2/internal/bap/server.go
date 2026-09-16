@@ -560,7 +560,7 @@ type Session struct {
 	sharedTowerSelected    bool
 	sharedTowerPeer        []byte
 	sharedTowerName        string
-	localOnlineName        string                               // protected by mu; first self lookup in local-account harness
+	localOnlineName        string                               // protected by mu; authenticated or explicitly bound account name
 	publicResources        map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
 	id                     string
 	role                   string
@@ -582,7 +582,8 @@ type Session struct {
 	serviceToken                      [8]byte
 	nextGeneratedSeq                  uint32
 	nextResourceSequence              uint32
-	resourceSequences                 map[publicResourceKey]uint32 // next revision after actual outbound pages; protected by mu
+	resourceSequences                 map[publicResourceKey]uint32          // next revision after actual outbound pages; protected by mu
+	characterResourceKeys             map[publicResourceKey]map[uint64]bool // installed character rows on this connection; protected by mu
 	nextAppSequence                   uint32
 	generatedTokenCounts              map[uint16]int
 	selectedKindCounts                map[SelectedAccountKind]int
@@ -1150,7 +1151,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 		}
 		if err == nil {
 			session.metricsAccountID = account.ID
-			if s.RequireAuthentication {
+			if s.RequireAuthentication || len(s.LocalAccountBindings) != 0 {
 				session.localOnlineName = account.DisplayName
 			}
 			token, err := hex.DecodeString(account.ServiceTokenHex)
@@ -6090,6 +6091,7 @@ func (s *Session) observeOutboundResourcePayload(ctx context.Context, payload []
 	}
 	for _, parent := range list.Parents {
 		s.mu.Lock()
+		s.observeCharacterResourcesLocked(parent)
 		if s.resourceSequences == nil {
 			s.resourceSequences = map[publicResourceKey]uint32{}
 		}

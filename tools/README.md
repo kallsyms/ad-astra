@@ -4945,3 +4945,38 @@ active `80a60d9f / 80801915` activity table and `80a5f249 / 8080189f` source fla
 It generates `v2/internal/investment/activity_completion_flags.json`. Both tools
 validate input hashes; pass the active `_4` rows, not similarly addressed `_5`
 rows. Neither generator includes game assets or private account snapshots.
+
+### Static bubble resource and sensor inventory
+
+`package_sensor_catalog.py` reads flat PS3 TTK `tag_meta` extracts and emits
+authored slot names, FNV-1 phase-name matches, placement references, sensor
+schema handles and source hashes. It does not connect to RPCS3 or modify the
+server. See `notes/package-sensor-state.md` for findings and limits.
+
+Extract class `8080076e` objects, their placement roots (`808003f6`) and direct
+configuration tags (`80800861`) from a coherent active package view. With the
+existing tiger-pkg examples and Oodle runtime:
+
+```sh
+target/debug/examples/tag_meta <packages> 80cb8165 80cb8167 80cb83df 80cb8685 \
+  -v d1_ttk -p ps3 --extract-dir <ignored-extract-dir>
+python3 tools/package_sensor_catalog.py --tags <ignored-extract-dir> \
+  --object 80cb8165 --object 80cb8167 --object 80cb83df --object 80cb8685 \
+  --output .d1/sensor-catalog.json
+```
+
+The object-only first pass exposes `placements[].placed_tags` and reports
+missing tags. Extract those roots; each supported 48-byte `808003f6` raw tag
+has its configuration handle at big-endian offset 12. Extract those referenced
+configurations and rerun. Keep the extractor's `<tag>_ref-<class>_*.bin` names.
+Parent composition is reported as unexpanded even if the parent file exists.
+
+Optionally repeat `--live <saved-sensor-catalog.json>` to compare key, family,
+index and both schema handles with existing read-only live registry snapshots.
+Out-of-scope, unresolved and ambiguous records remain explicit. The generated
+catalog is an inventory of candidates, not a ready-to-send scene roster; active
+scenario/state selection and common resources require further graph traversal.
+
+```sh
+python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py
+```

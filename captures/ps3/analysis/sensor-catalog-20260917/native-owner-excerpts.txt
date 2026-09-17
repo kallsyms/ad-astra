@@ -1,0 +1,98 @@
+D1 PS3 1.24 sensor owner slots, 2026-09-17
+ELF SHA256 c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8
+Manifest: progress_logs/patch_manifests/ps3-capture-update-ca/EBOOT.ps3capture.elf.patches.json
+Same existing TLS-patched ELF; no new executable patch.
+001d9440 reads 65 ownership slots. 001d9100-area handler compares the slot
+with current map slice set; slot64 takes the authority-over-domain path.
+001df7a0 compares sensor+3c with the same current slice-set accessor.
+The exact debug strings remove the ambiguity of whether these are arbitrary
+resource IDs:
+012dc930 authority-over-current-slice-set
+012dc998 false - map slice set index %d
+012dc9b8 unknown - current slice set index was invalid
+012dc978 authority-over-domain
+
+
+001d95cc..001d962c
+001d95cc addic r28, r1, 0x150
+001d95d0 cmpwi r23, 0x41
+001d95d4 bge 0x1d962c
+001d95d8 srawi r3, r23, 5
+001d95dc clrlwi r4, r23, 0x1b
+001d95e0 stb r23, 0x45c(r1)
+001d95e4 slwi r3, r3, 2
+001d95e8 slw r7, r25, r4
+001d95ec addc r3, r1, r3
+001d95f0 addic r4, r1, 0x45c
+001d95f4 clrldi r5, r3, 0x20
+001d95f8 ori r3, r30, 0
+001d95fc ori r6, r28, 0
+001d9600 lwz r5, 0x140(r5)
+001d9604 and r5, r5, r7
+001d9608 ori r7, r24, 0
+001d960c cntlzw r5, r5
+001d9610 rlwinm r5, r5, 0x1b, 0x1f, 0x1f
+001d9614 xori r5, r5, 1
+001d9618 bl 0x1d90e0
+001d961c addic r23, r23, 1
+001d9620 addic r28, r28, 0xc
+001d9624 cmpwi r23, 0
+001d9628 bge 0x1d95d0
+
+001d92b4..001d9300
+001d92b4 addic r28, r1, 0x70
+001d92b8 bl 0x14b560
+001d92bc ori r4, r3, 0
+001d92c0 ori r3, r28, 0
+001d92c4 bl 0x14dcf4
+001d92c8 lis r3, 0x12e
+001d92cc lwz r5, 0x70(r1)
+001d92d0 addic r3, r3, -0x36d0
+001d92d4 cmpwi r5, 0
+001d92d8 blt 0x1d9344
+001d92dc cmpwi r5, 0x80
+001d92e0 bge 0x1d9344
+001d92e4 xor r4, r29, r5
+001d92e8 clrlwi r4, r4, 0x18
+001d92ec cmpwi r4, 0
+001d92f0 bne 0x1d9388
+001d92f4 lis r4, 0x1a2
+001d92f8 lis r6, 0x1a2
+001d92fc lbz r4, 0xee8(r4)
+
+001d9388..001d93dc
+001d9388 cmpwi r29, 0x40
+001d938c bne 0x1d93dc
+001d9390 lis r3, 0x1a2
+001d9394 lbz r3, 0xf08(r3)
+001d9398 cmpwi r3, 0
+001d939c bne 0x1d93c0
+001d93a0 lis r3, 0x12e
+001d93a4 addic r3, r3, -0x3688
+001d93a8 bl 0x116dbc
+001d93ac lis r4, 0x1a2
+001d93b0 lis r5, 0x1a2
+001d93b4 li r6, 1
+001d93b8 stw r3, 0xf10(r4)
+001d93bc stb r6, 0xf08(r5)
+001d93c0 lis r3, 0x1a2
+001d93c4 lis r4, 0x12d
+001d93c8 li r5, 1
+001d93cc addic r4, r4, 0x60b8
+001d93d0 lwz r3, 0xf10(r3)
+001d93d4 extsw r3, r3
+001d93d8 bl 0x116e04
+
+001df790..001df7c0
+001df790 bl 0x14b560
+001df794 ori r4, r3, 0
+001df798 addic r3, r1, 0x88
+001df79c bl 0x14dcf4
+001df7a0 lwz r5, 0x3c(r30)
+001df7a4 lwz r3, 0x88(r1)
+001df7a8 cmpw r5, r3
+001df7ac beq 0x1df7c0
+001df7b0 cmpwi r5, 0
+001df7b4 blt 0x1df7c0
+001df7b8 cmpwi r5, 0x80
+001df7bc blt 0x1df990

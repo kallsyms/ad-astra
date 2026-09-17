@@ -65,7 +65,7 @@ def floats(client, address, count):
     ]
 
 
-def referenced_player_transform(client, player):
+def referenced_player_transform(client, player, *, social=False):
     """Resolve agreeing player-owner caches through the live generation table.
 
     Observed at player+DC/+440 in 1.24. Unlike head position, these handles
@@ -75,6 +75,11 @@ def referenced_player_transform(client, player):
     table, stride, first, second = client.read_many([
         ("read32", 0x01A1D9E8), ("read32", 0x01A1D9EC),
         ("read32", player + 0xDC), ("read32", player + 0x440)])
+    # Tower travel clears +DC while +440 remains the following-camera's
+    # live owner. Accept that specific empty primary cache only for a social
+    # camera; the generation table and nearby camera are checked separately.
+    if social and first == 0:
+        first = second
     if (stride != 0xC0 or not 0x60000000 <= table < 0x68000000
             or first != second or first == 0xFFFFFFFF):
         raise RuntimeError("player entity references do not agree")
@@ -106,7 +111,11 @@ def actor_snapshot(client, address):
     if abs(sum(v * v for v in quaternion) - 1) > 0.01 or abs(transform[7] - 1) > 0.001:
         raise RuntimeError("actor transform signature mismatch")
     expected_root = [head[0], head[1], head[2] - 1.65]
-    if max(abs(a - b) for a, b in zip(position, expected_root)) > 0.05:
+    if camera['camera_mode'] == 0:
+        if (math.dist(position, camera['position']) > 4
+                or referenced_player_transform(client, player, social=True) != address):
+            raise RuntimeError('transform does not match the following camera owner')
+    elif max(abs(a - b) for a, b in zip(position, expected_root)) > 0.05:
         if (max(abs(a - b) for a, b in zip(position, expected_root)) > 3
                 or referenced_player_transform(client, player) != address):
             raise RuntimeError("transform does not match the local player's root")
@@ -121,6 +130,7 @@ def actor_snapshot(client, address):
     return {
         "address": address,
         "position": position,
+        "head_position": head,
         "quaternion": quaternion,
         "camera": camera,
         "angles_address": inputs + 0x38,
@@ -141,6 +151,10 @@ def discover_actor_address(client):
     table, stride, players = client.read_many([
         ("read32", 0x01A1D9E8), ("read32", 0x01A1D9EC),
         ("read32", 0x01B28210)])
+    if camera['camera_mode'] == 0:
+        address = referenced_player_transform(client, players, social=True)
+        actor_snapshot(client, address)
+        return address
     if stride != 0xC0 or not 0x60000000 <= table < 0x68000000:
         raise RuntimeError("unexpected entity transform table")
     head = floats(client, players + camera["player_index"] * 0xA4C + 0xC, 3)
@@ -285,10 +299,20 @@ def physics_snapshot(client, observed, component):
         raise RuntimeError("physics position does not match the local player")
     # Crouching replaces the body and lowers its center. The intro fan doorway
     # measured a1m eye height /0.75m center, versus1.65m /1.11m standing.
-    # Require a settled, independently observed camera posture before accepting
-    # either capsule; arbitrary center offsets are not stationary player state.
-    eye_height = observed["camera"]["position"][2] - observed["position"][2]
-    if abs(eye_height - 1.65) <= 0.05:
+    # First-person posture must agree with the independent eye-height reading.
+    # Social cameras follow behind the actor and need the validated owner path.
+    eye_height = observed['camera']['position'][2] - observed['position'][2]
+    if observed['camera'].get('camera_mode') == 0:
+        # Its head cache can also stop updating after travel. The owner has
+        # already been validated against the live generation table and the
+        # nearby following camera. Both body history vectors must agree on
+        # one of the two measured capsule heights below.
+        centers = [row[2] - vectors[0][2] for row in vectors[1:]]
+        heights = [h for h in (1.11, .75) if all(abs(c-h) <= .05 for c in centers)]
+        if len(heights) != 1:
+            raise RuntimeError('unknown social player capsule height')
+        center_height = heights[0]
+    elif abs(eye_height - 1.65) <= 0.05:
         center_height = 1.11
     elif abs(eye_height - 1.0) <= 0.05:
         center_height = 0.75

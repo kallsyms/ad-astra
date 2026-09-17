@@ -37,7 +37,7 @@ family in the high byte of word 0, then relative UTF-8 NUL-terminated name.
 The actual zero-based ordinal is the resource index.
 
 Placement array class `808005e9` has stride 24: signed map-bubble at +0,
-phase hash +4, parent tag +12, count/pointer +16/+20 to `80804222` tag handles
+phase hash +4, entity-placement tag +12, count/pointer +16/+20 to `80804222` tag handles
 (stride 4). Common placements can use map-bubble -1. Observed map indices
 3/12/13 correspond to wire slices 24/96/104; this is not a universal index
 conversion until the activity/scenario graph is resolved.
@@ -57,3 +57,25 @@ scanner, not yet a complete component-tree parser.
 `native-reset-excerpts.txt` contains targeted disassembly documenting native
 schema reset and optional-body decoding. Its header records the exact binary
 hash and existing patch manifest; no new executable patch was made.
+
+## Complete scenario follow-up
+
+`complete-scene-comparison.json` compares the scenario-selected runtime catalogs
+in `v2/internal/bap/content/` with nine saved live registries. Every identity and
+schema pair matches. `complete-scene-sources.json` records hashes for all object,
+root/configuration and scenario/entry/resource-list dependencies used by these
+exports. It contains no raw assets or memory. The original `guardian-catalog.json`
+is retained as the historical four-object pilot, not the current complete roster.
+
+Additional validated layouts: scenario name pointer +0x28, bubble array +0x34
+(`8080060c`, stride12), each group's state array +4 (`808006a8`, stride60),
+state hash +4 and entry tag +52. Scene entry `808008f0` has name pointer +4,
+scenario hash +8, map index +12 and resource-list tag +16. Resource-list arrays
+at +4/+12/+20 have element class `808040d3`, stride4. All use the same array
+header convention above. Type0x80 scenario/resource-list files have no stable
+8080 class ID; validate structure instead of guessing from the reference word.
+
+`native-owner-excerpts.txt` establishes source map slice-set ownership and the
+separate global domain. Dynamic generated-state trials and screenshots are in
+`captures/rpcs3/analysis/20260917-generated-bubbles/`, explicitly separated from
+hardware capture evidence.

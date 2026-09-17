@@ -3525,7 +3525,8 @@ it gives Luna screenshots and controller history only.
 
 `tools/rpcs3_memory_drive.py` runs a measured two-leg boundary route after
 deterministic Tower setup. Its JSON route has a `legs` array for `from: 24,
-to: 16` and then `from: 16, to: 24`; each leg supplies `position` (XYZ),
+to: 16` and then `from: 16, to: 24`, or the corresponding North round trip
+`24 → 0 → 24`; each leg supplies `position` (XYZ),
 `angles` (yaw/pitch radians), and `forward_seconds`. Use poses measured just
 outside each boundary, facing through it. The runner rejects a waypoint if
 relocation itself crosses, sends exactly one forward-stick hold per leg, waits
@@ -3541,15 +3542,21 @@ and refuses ambiguous or mismatched ownership. Optional `inspection` poses
 within each destination provide named-NPC views without adding controller
 inputs. These poses have `position`, `angles` and an explanatory `npc` label.
 An optional normalized `npc_region: [left, top, right, bottom]` crops a single
-name line for OCR. Pillow isolates neutral-white label pixels before enlarging
+label region for OCR. Pillow isolates neutral-white label pixels before enlarging
 the crop, and preserves the processed evidence image. If the first mask does
 not read the exact name, a stricter brightness mask and then the original
 grayscale crop are tried; all three still
 require the exact normalized name, with no fuzzy spelling substitutions. Include vertical margin
-for idle camera movement and horizontal NPC animation while excluding the
-second text line. `tools/input_examples/routes/tower_hangar_amanda_boundary.json`
+for idle camera movement and horizontal NPC animation. The crop uses multiline
+OCR so the vendor subtitle can be included. `tools/input_examples/routes/tower_hangar_amanda_boundary.json`
 uses the same boundary crossings with Amanda Holliday and Rahool inspections;
 the original `tower_hangar_boundary.json` checks Roni and Rahool.
+`tower_north_eva_boundary.json` covers Eva Levante in North and Rahool on return.
+The runner tolerates only the known read-only camera-owner race after arrival,
+with a 15-second bound; write guards remain unchanged. `--review-npc-images`
+records OCR misses for manual review, and must not be reported as an OCR pass.
+Offline protocol checks can select North using `verify_bubble_roundtrip.py --via 0`;
+the default `--via 16` checks Hangar.
 
 ```sh
 uv run tools/rpcs3_memory_drive.py tools/input_examples/routes/tower_hangar_amanda_boundary.json \
@@ -4969,13 +4976,31 @@ The object-only first pass exposes `placements[].placed_tags` and reports
 missing tags. Extract those roots; each supported 48-byte `808003f6` raw tag
 has its configuration handle at big-endian offset 12. Extract those referenced
 configurations and rerun. Keep the extractor's `<tag>_ref-<class>_*.bin` names.
-Parent composition is reported as unexpanded even if the parent file exists.
+The optional `entity_placement_tag` points to a separate entity/transform table,
+not a sensor parent. Empty patched-out placements are recorded explicitly.
 
 Optionally repeat `--live <saved-sensor-catalog.json>` to compare key, family,
 index and both schema handles with existing read-only live registry snapshots.
 Out-of-scope, unresolved and ambiguous records remain explicit. The generated
-catalog is an inventory of candidates, not a ready-to-send scene roster; active
-scenario/state selection and common resources require further graph traversal.
+object-only catalog is an inventory of candidates. To produce a scene roster,
+extract the scenario, selected scene entries, all three resource-list groups,
+and their object/configuration dependencies. Then use the scenario-aware mode:
+
+```sh
+python3 tools/package_sensor_catalog.py --tags <ignored-extract-dir> \
+  --scenario 80c7a005 --output .d1/tower-catalog.json \
+  --runtime-output .d1/tower_sensor_catalog.json
+python3 tools/package_sensor_catalog.py --tags <ignored-extract-dir> \
+  --scenario 80cb800d --state a38f9d03 --state 1eee6a63 --state 194d9275 \
+  --state 439d9d22 --state da43c5ad --state 00bc0bb1 \
+  --output .d1/guardian-catalog.json --runtime-output .d1/guardian_sensor_catalog.json
+```
+
+The compact outputs match the format embedded under `v2/internal/bap/content/`.
+They describe identities and schemas, not activation values. Missing resources,
+unsupported placements and conflicting bindings stop scene generation. Keep
+raw extracts ignored; normalized metadata and provenance hashes can be tracked.
+Runtime defaults are separately annotated in `tower_sensor_defaults.json`.
 
 ```sh
 python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py

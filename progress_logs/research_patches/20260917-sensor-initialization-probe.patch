@@ -1,0 +1,151 @@
+--- /dev/null
++++ b/v2/internal/bap/guardian_sensor_experiment.go
+@@ -0,0 +1,115 @@
++package bap
++
++// Research-only seam. Not installed in the ordinary server build.
++import (
++	"encoding/hex"
++	"encoding/json"
++	"log/slog"
++	"os"
++	"strings"
++	"sync"
++)
++
++func experimentalGuardianInitialSensors(response SelectedAccountResponse) SelectedAccountResponse {
++	mode := os.Getenv("D1_GUARDIAN_INITIAL_MODE")
++	if path := os.Getenv("D1_GUARDIAN_INITIAL_MODE_FILE"); path != "" {
++		if data, err := os.ReadFile(path); err == nil {
++			mode = strings.TrimSpace(string(data))
++		}
++	}
++	if mode == "" || response.RowKind != SASensorAuthUpdate {
++		return response
++	}
++	records, err := readInitialSensorRecords(response.Body)
++	if err != nil || len(records) < 30 {
++		return response
++	}
++	scenes, err := loadPackageScenes()
++	if err != nil {
++		panic(err)
++	}
++	defs := map[StorySensorKey]SensorInitialDefinition{}
++	for _, scene := range scenes["guardian"] {
++		for _, def := range scene.Sensors {
++			key, _ := def.sensorKey()
++			// Preserve current mission, music and player admission. The experiment
++			// changes only placed area resources, never a mission command delta.
++			if key.Key == 0x992bb471 || key.Key == 0x3c2f5ed5 || key.Key == 0x4786c0e0 {
++				continue
++			}
++			defs[key] = def
++		}
++	}
++	r := newBubbleReader(response.Body)
++	var w SchemaBitWriter
++	writeOpaqueBits(&w, readOpaqueBits(r, 42), 42)
++	changed := 0
++	for r.bit() && r.err == nil {
++		key := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
++		n := int(r.u(32))
++		data := readOpaqueBits(r, n)
++		if def, ok := defs[key]; ok && def.AuthSchema != nil && bitAt(data, 0) != 0 {
++			state := SensorInitialState{}
++			if mode == "triggers" && *def.AuthSchema == "80800463" {
++				state.Trigger = &TriggerInitialState{Enabled: true}
++			}
++			data, n, err = encodeSensorInitial(def, state)
++			if err != nil {
++				panic(err)
++			}
++			changed++
++		}
++		w.WriteBit(true)
++		w.WriteUint(uint64(key.Key), 32)
++		w.WriteUint(uint64(key.Variant+1), 7)
++		w.WriteUint(uint64(key.Index+32768), 16)
++		w.WriteUint(uint64(n), 32)
++		writeOpaqueBits(&w, data, n)
++	}
++	w.WriteBit(false)
++	if changed > 0 {
++		response.Body = w.Bytes()
++		slog.Info("Guardian initial experiment", "mode", mode, "changed", changed)
++	}
++	return response
++}
++
++var initialProbeMu sync.Mutex
++var initialProbeID string
++
++func experimentalInitialProbe(response SelectedAccountResponse) SelectedAccountResponse {
++	path := os.Getenv("D1_SENSOR_PROBE_FILE")
++	if path == "" || response.RowKind != SASensorAuthUpdate || len(response.Body) != 6 {
++		return response
++	}
++	blob, err := os.ReadFile(path)
++	if err != nil {
++		return response
++	}
++	var probe struct {
++		ID      string
++		BodyHex string
++	}
++	if json.Unmarshal(blob, &probe) != nil || probe.ID == "" {
++		return response
++	}
++	body, err := hex.DecodeString(probe.BodyHex)
++	if err != nil {
++		return response
++	}
++	if _, err := readInitialSensorRecords(body); err != nil {
++		return response
++	}
++	initialProbeMu.Lock()
++	defer initialProbeMu.Unlock()
++	if probe.ID == initialProbeID {
++		return response
++	}
++	initialProbeID = probe.ID
++	for i := 0; i < 41; i++ {
++		setBit(body, i, bitAt(response.Body, i))
++	}
++	response.Body = body
++	slog.Info("initial sensor probe", "id", probe.ID)
++	return response
++}
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -3372,15 +3372,17 @@
+ func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountResponse) []outboundMessage {
+-	responses = s.projectSelectedAccountActivityKey(responses)
+-	responses = s.projectSelectedAccountActivityAuthority(responses)
+-	batch := make([]outboundMessage, 0, len(responses))
+-	for _, response := range responses {
+-		response = s.projectSoloTowerIdentity(response)
+-		response = projectTowerInitialSensors(response)
+-		s.mu.Lock()
+-		s.restorationWire().observe(response)
+-		s.mu.Unlock()
+-		s.observeSharedTower(response)
+-		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
+-	}
+-	return batch
++	responses = s.projectSelectedAccountActivityKey(responses)
++	responses = s.projectSelectedAccountActivityAuthority(responses)
++	batch := make([]outboundMessage, 0, len(responses))
++	for _, response := range responses {
++		response = s.projectSoloTowerIdentity(response)
++		response = projectTowerInitialSensors(response)
++		response = experimentalGuardianInitialSensors(response)
++		response = experimentalInitialProbe(response)
++		s.mu.Lock()
++		s.restorationWire().observe(response)
++		s.mu.Unlock()
++		s.observeSharedTower(response)
++		batch = append(batch, outboundEncryptedMessage(MsgSelectedAccountResp, response.Context, response.Marshal()))
++	}
++	return batch
+ }

@@ -116,7 +116,11 @@ def sensor_map(data):
     return entries
 
 
-def analyze(path, dwell=60, since=0):
+def analyze(path, dwell=60, since=0, via=16):
+    # Imported here because the shared framing decoder uses Bits/authority.
+    from analyze_story_sensors import sensor_records
+    if via not in (0, 16):
+        raise ValueError("supported Tower destinations: North 0, Hangar 16")
     sessions = {}
     connection_index = -1
     for line in Path(path).read_text().splitlines():
@@ -181,11 +185,17 @@ def analyze(path, dwell=60, since=0):
                     event["sensor_owners"] = entries
             except ValueError:
                 pass
+            try:
+                state = sensor_records(p[17:])
+                event["scene_initialization"] = state["stream_start"] and len(state["records"]) >= 30
+                event["sensor_record_count"] = len(state["records"])
+            except ValueError:
+                pass
         if ts < since:
             c["transitions"] = c["transitions"][-1:]
             continue
         if k in (0x15, 0x17, 0x18, 0x19, 0x1A, 0x20, 0x0E) or (
-            not client and k == 5 and (n > 1000 or "sensor_owners" in event)
+            not client and k == 5 and (event.get("scene_initialization") or "sensor_owners" in event)
         ):
             c["events"].append(event)
     result = {"passed": False, "required_dwell_seconds": dwell, "sessions": sessions}
@@ -193,7 +203,7 @@ def analyze(path, dwell=60, since=0):
         t = c["transitions"]
         for i in range(len(t) - 2):
             a, b, end = t[i : i + 3]
-            if [a["index"], b["index"], end["index"]] != [24, 16, 24]:
+            if [a["index"], b["index"], end["index"]] != [24, via, 24]:
                 continue
             finish = end["time"] + dwell
             events = [
@@ -206,12 +216,12 @@ def analyze(path, dwell=60, since=0):
                 for e in c["events"]
                 if not e["client"]
                 and e["kind"] == 5
-                and e["bytes"] > 1000
+                and e.get("scene_initialization")
                 and b["time"] <= e["time"] <= max(finish, end["time"] + 1)
             ]
             epochs = [e["epoch"] for e in events if "epoch" in e]
             checks = {
-                "hangar_dwell": end["time"] - b["time"] >= dwell,
+                ("hangar_dwell" if via == 16 else "north_dwell"): end["time"] - b["time"] >= dwell,
                 "plaza_dwell": c["last_client"] - end["time"] >= dwell
                 and (i + 3 >= len(t) or t[i + 3]["time"] >= finish),
                 "authority_replies": len(claims) >= 2 and len(purges) >= 2,
@@ -229,16 +239,18 @@ def analyze(path, dwell=60, since=0):
                         for e in events
                         for owner in e.get("sensor_owners", [])
                     )
-                    for crossing, slot in ((b, 3), (end, 2))
+                    for crossing, slot in ((b, 3), (end, via >> 3))
                 ),
                 "no_leave": not any(e["client"] and e["kind"] == 0x0E for e in events),
             }
             result.update(
                 checks=checks,
                 connection=conn,
-                hangar_dwell=end["time"] - b["time"],
+                destination_dwell=end["time"] - b["time"],
+                destination=via,
                 plaza_dwell=c["last_client"] - end["time"],
             )
+            result["hangar_dwell" if via == 16 else "north_dwell"] = end["time"] - b["time"]
             result["passed"] = all(checks.values())
             if result["passed"]:
                 return result
@@ -249,6 +261,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trace", type=Path)
     p.add_argument("--dwell", type=float, default=60)
+    p.add_argument("--via", type=int, choices=[0,16], default=16)
     p.add_argument(
         "--since",
         type=float,
@@ -257,7 +270,7 @@ def main():
     )
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    result = analyze(args.trace, args.dwell, args.since)
+    result = analyze(args.trace, args.dwell, args.since, args.via)
     text = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.write_text(text)

@@ -1,0 +1,132 @@
+{
+  "provenance": "Private-server RPCS3 trials, not hardware captures",
+  "trials": [
+    {
+      "run": "generated3-roundtrip",
+      "elapsed_seconds": 150.0789351463318,
+      "driver_status": "protocol_passed",
+      "protocol_passed": true,
+      "checks": {
+        "hangar_dwell": true,
+        "plaza_dwell": true,
+        "authority_replies": true,
+        "fresh_epochs": true,
+        "destination_snapshots": true,
+        "sensor_reacquisition": true,
+        "no_leave": true
+      },
+      "npc_labels": [
+        {
+          "expected": "Amanda Holliday",
+          "text": "re Amanda Holliday\na Shipwright\n",
+          "matched": true,
+          "region": [
+            0.453125,
+            0.34444444444444444,
+            0.65,
+            0.45
+          ],
+          "brightness": 175
+        },
+        {
+          "expected": "Rahool",
+          "text": "Master Rahool \u201c>\nCryptarch\n",
+          "matched": true,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.84,
+            0.52
+          ],
+          "brightness": 175
+        }
+      ],
+      "trace_sha256": "956e1226dcd4bcc9e4a7473b0a7ca821ecee2b3e55c2ab902a281c56aab2f8f7"
+    },
+    {
+      "run": "generated5-hangar",
+      "elapsed_seconds": 150.14174389839172,
+      "driver_status": "protocol_passed",
+      "protocol_passed": true,
+      "checks": {
+        "hangar_dwell": true,
+        "plaza_dwell": true,
+        "authority_replies": true,
+        "fresh_epochs": true,
+        "destination_snapshots": true,
+        "sensor_reacquisition": true,
+        "no_leave": true
+      },
+      "npc_labels": [
+        {
+          "expected": "Amanda Holliday",
+          "text": "A\n\u2014 Amanda Holliday\n\u201cf  Shipwright\n",
+          "matched": true,
+          "region": [
+            0.453125,
+            0.34444444444444444,
+            0.65,
+            0.45
+          ],
+          "brightness": 175
+        },
+        {
+          "expected": "Rahool",
+          "text": "MAaster Rahool *\nCryplarch\n",
+          "matched": true,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.84,
+            0.52
+          ],
+          "brightness": 175
+        }
+      ],
+      "trace_sha256": "52af55efe5a34d0ff9220c733a16d4fb04b92316fedc77f4007c6b9704e60a2e"
+    },
+    {
+      "run": "generated5-north2",
+      "elapsed_seconds": 158.6131248474121,
+      "driver_status": "unverified",
+      "protocol_passed": true,
+      "checks": {
+        "north_dwell": true,
+        "plaza_dwell": true,
+        "authority_replies": true,
+        "fresh_epochs": true,
+        "destination_snapshots": true,
+        "sensor_reacquisition": true,
+        "no_leave": true
+      },
+      "npc_labels": [
+        {
+          "expected": "Eva Levante",
+          "text": "Eva Levante\nGuurdian Outfiltet\n",
+          "matched": true,
+          "region": [
+            0.45,
+            0.38,
+            0.7,
+            0.49
+          ],
+          "brightness": 175
+        },
+        {
+          "expected": "Rahool",
+          "text": "Master Rahool a\nJry\u00a5ptarch\n",
+          "matched": true,
+          "region": [
+            0.6640625,
+            0.4027777777777778,
+            0.84,
+            0.52
+          ],
+          "brightness": 175
+        }
+      ],
+      "trace_sha256": "52af55efe5a34d0ff9220c733a16d4fb04b92316fedc77f4007c6b9704e60a2e"
+    }
+  ],
+  "review": "North2 driver completed both legs/NPC checks but its old byte-size heuristic rejected the 991-byte scene. Reanalysis with decoded record framing passes; original driver_status retained."
+}

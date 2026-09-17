@@ -8,8 +8,10 @@ a complete mission script or make arbitrary all-zero state correct.
 
 The prototype is `tools/package_sensor_catalog.py`. Durable normalized evidence:
 [`guardian-catalog.json`](../captures/ps3/analysis/sensor-catalog-20260917/guardian-catalog.json).
-No production scene selection/encoding changed in this investigation. The
-reset-only initialization proposal has been traced statically, not live-tested.
+The follow-up implementation embeds compact scenario catalogs in
+`v2/internal/bap/content/` and provides typed initial-state encoders. Native
+reset-only initialization has now been tested live; it clears the initialization
+barrier but does not activate Tower NPCs. See the experiment results below.
 
 ## What currently needs generalizing
 
@@ -19,10 +21,13 @@ There are three separate problems:
    entity authority, sensor ownership, epochs, purge ordering and the global
    activity's active slice. `bubble.go` already synthesizes much of this from
    requests, but Tower and Guardian adapters still have activity-specific
-   admission/scene selection. Sensor owner slots are not bubble wire indices.
+   admission/scene selection. Ownership uses the source map slice set (`current wire index >> 3`),
+   not a destination lookup; slot64 is global. This was misinterpreted before
+   the three-area Tower experiment.
 2. **Scene initialization:** enumerate every applicable sensor and provide its
-   initial authoritative state. `bubble_sensors.go` and `guardian_bubble.go`
-   still select captured scene bodies. Missing initial records can block the
+   initial authoritative state. `bubble_sensors.go` now generates Tower destination scenes.
+   `guardian_bubble.go` still uses captured mission values; its complete package
+   roster is available for initialization experiments. Missing initial records can block the
    entire pending update queue, including records unrelated to the missing one.
 3. **Gameplay state:** choose active phases, enable squads/objects, advance
    objectives, acknowledge sequences and remember cleared encounters. Valid
@@ -41,44 +46,47 @@ enemies, collected objects and mission progress must survive unloading/reloading
 
 ## Static D1 proof
 
-The pilot reads the active PS3 Taken King Cosmodrome activity package
-`ps3_cosmo_activities_activity_025c_5.pkg` through tiger-pkg `tag_meta`, using its
-base/patch resolution. Raw extracts remain ignored. Four class `8080076e`
-object tables produce:
+The complete selection path is now decoded for these PS3 TTK scenes:
 
-| Object tag | Registry key | Context | Declared slots |
-| --- | --- | --- | ---: |
-| `80cb8165` | `992bb471` | Intro mission | 93 |
-| `80cb8167` | `fc0e45a3` | Breach | 244 |
-| `80cb83df` | `9243dffb` | Divide | 97 |
-| `80cb8685` | `062dd95d` | Dock 13 | 47 |
+`scenario_client` (file type `0x80`) → bubble/state arrays (`8080060c`,
+`808006a8`) → scene entry (`808008f0`) → three resource-list arrays →
+object tables (`8080076e`) → applicable placements and component descriptors.
+The scenario tag is `80c7a005` for Tower and `80cb800d` for the intro.
+Map-local placements and global placements are selected separately. A scenario
+state, not just an activity or registry key, determines the roster.
 
-That is **481 declared slots and 236 resolved component descriptors**, not 481
-sensors. Navigation/firing areas, phases and other resource references share
-the slot table. Some resolved descriptors have neither auth nor sensed schema.
+| Scene | State hash | Package sensor count | Registry comparison |
+| --- | --- | ---: | --- |
+| Tower Plaza | `174dce22` | 109 | Fresh live registry: exact |
+| Tower Hangar | `a07af05d` | 115 | Live registry: exact |
+| Tower North | `dd34dc86` | 100 | Fresh live registry: exact |
+| Intro Breach | `a38f9d03` | 249 | Saved successful live registry: exact |
+| Intro Divide | `1eee6a63` | 136 | Saved successful live registry: exact |
+| Intro Dock 13 | `194d9275` | 121 | Saved successful live registry: exact |
+| Intro departure movie | `439d9d22` | 22 | Saved successful live registry: exact |
+| Intro highway | `da43c5ad` | 139 | Fresh live registry: exact |
+| Intro opening movie | `00bc0bb1` | 24 | Fresh live registry: exact |
 
-Compared with saved read-only RPCS3 sensor registry snapshots from the successful
-Guardian run:
+Exact means equal key/family/index sets and matching authoritative/sensed schema
+handles, with no missing or extra sensors. Retail Plaza snapshots contain 120
+records because they also include eleven preloaded global Hangar sensors. This
+is residency, not evidence for eleven more Plaza-local placements.
 
-| Snapshot | Exact key/family/index and auth/sensed-schema matches | Declared but descriptor unresolved | Outside selected objects |
-| --- | ---: | ---: | ---: |
-| Breach | 171 | 0 | 78 |
-| Divide | 60 | 2 | 74 |
-| Dock 13 | 45 | 2 | 74 |
-| Final movie | 0 | 1 | 21 |
-
-There are **zero schema mismatches** among resolved entries. All in-scope live
-identities have authored slot names. The five unresolved comparisons are mission
-trigger indices 38–41 and cinematic index 29. Parent composition/additional
-phase resources are not expanded by this pilot; this is not evidence that their
-descriptors are absent from the game. Common activity/player objects are outside
-these four selected tables.
+The earlier pilot's five missing descriptors and out-of-scope common sensors
+were resolved by following the selected state's resource lists. Implicit squad
+references in combatant descriptors also contribute family-1 bindings. Their
+schema pair is an explicit, verified family annotation; it is not stored as an
+ordinary explicit descriptor beside every squad slot. The field previously
+called a parent object is actually an `808009a2` entity-placement table. It
+contains transforms/entities and must not be recursively treated as a sensor
+object. All-zero indirect placements are patched-out resources.
 
 An important trap: `80cb8165`, `80cb8ce4`, `80cb8d51` and `80cb90b3` all carry
 registry key `992bb471` with different placements. A global map from registry
 key to one object would silently select the wrong scene. Preserve activity,
-scenario/state, object tag, phase and placement identity. The pilot inventories
-descriptor candidates; it does **not** claim its union is a valid active roster.
+scenario/state, object tag, phase and placement identity. The scenario-aware exporter selects the applicable alias and rejects missing
+resources or conflicting schema bindings. The unrestricted object inventory
+is still only an inventory, not a valid active roster.
 
 No universal ready-to-send initial sensor-state blob was identified in these
 packages. What is established is the roster/placement/schema metadata. Schema
@@ -171,8 +179,80 @@ and, when applicable, **sensed-state-present=false**, avoiding per-instance
 captured initial values. Required record/header identity and schema applicability
 still matter. Native constructor defaults are not necessarily useful gameplay
 defaults: player admission, timers, active encounters and objectives require
-explicit state. No claim is made that reset-only works for every family or that
-it completes arbitrary D1 travel; a live representative-family trial is next.
+explicit state. Live Tower trials verify this reset path for the placed social-scene sensors.
+They do not establish that arbitrary gameplay state can be reset safely. In
+particular, activity-wide player and cinematic state have a different lifetime
+from destination-local resources.
+
+## Live Tower initialization
+
+The package roster plus typed, annotated defaults initializes Plaza, Hangar and
+North. A reset-only trial cleared all pending sensors but left Amanda absent.
+Actor activation requires a generation and enabled bit; enabling every named
+actor also spawns authored inactive alternatives, so the policy is explicit.
+Family40 performance task/state/serial restores Amanda's normal idle animation.
+Plaza/Hangar defaults are decoded from hardware; North active/inactive choices
+are inferred annotations, with Eva Levante verified visually. North performance
+state has not been reconstructed from hardware.
+
+Two distinct mistakes looked like initialization problems:
+
+- Resetting common player/cinematic admission on each crossing caused `bird`.
+  Bootstrap initializes these once; destination snapshots preserve their
+  activity lifetime.
+- Releasing an owner slot chosen from the destination worked accidentally on
+  the two-area Plaza/Hangar path, but left Plaza empty after North. Native RE
+  identifies the source map slot, `current wire index >> 3`. Releasing North's
+  slot0 restores a populated Plaza; slot64 is the separate global domain.
+
+No per-North destination sensor packet was available or needed. The roster was
+exported from its scenario state, then given named actor defaults. This does
+not establish that every authored optional vendor or seasonal device should
+be enabled. See the dated experiment log for the exact trial outcomes.
+
+## Guardian empirical result
+
+Resetting local area auth, while preserving mission/music/player admission,
+completed both cinematics and initialized all 139 outdoor sensors. The game
+nevertheless stayed on a black loading screen with zero pending flags.
+Enabling the four package-listed local player triggers (schema `80800463`,
+enabled=true and the observed signed time-like value 0) caused the encounter-
+loaded event and released the existing gameplay-spawn continuation within one
+second. This was a server-state intervention before any movement/memory write.
+
+With that trigger policy on subsequent local initialization, the Breach reached
+249 sensors, 0 pending. The measured 24-hop route acquired the rifle normally and
+fired it (ammo25→24), then four corridor hops emitted the expected trigger
+signals. A level 1 Dreg was visibly present, approached and attacked the player.
+A bounded vitality assist was used only for the post-rifle encounter trial.
+
+This does **not** recover a mission from names alone. Existing mission commands
+still handled objectives, actor activation, lights and weapon publication.
+The experiment replaced local values within the existing admission rosters;
+complete package-only roster equality is a separate static/live comparison.
+Later encounters, ambient-animation equivalence and revisit/death state were
+not validated with reset defaults. Guardian production snapshots therefore
+remain intact; the opt-in research patch and reproduction procedure are in
+[the experiment log](../progress_logs/2026-09-17-generated-bubble-initialization.md).
+[Compact verdicts and screenshots](../captures/rpcs3/analysis/20260917-generated-bubbles/README.md)
+separate this experiment from retail capture evidence.
+
+## Per-player initialization versus P2P
+
+Each client builds its own sensor registry and has its own `initial_pending`
+barrier. Server initialization must reach every participant loading that scene,
+including guests; a host's initialized registry does not initialize a guest's
+registry. Existing shared-Tower admission publishes S05 state to both roles
+(`tower_shared_state.go`), with live player identity projected separately.
+
+Entity simulation and sensed observations can be replicated by the elected
+world host over P2P. This does not replace authoritative sensor ownership,
+initial records, membership or gameplay commands from the service. A mission
+should retain one shared instance state and publish the applicable values to
+each resident client, rather than advancing a separate script for each guest.
+The new builder accepts retained instance records ahead of defaults; that API
+is not itself a completed generic mission-state store. This spike's new live
+trials are single-player; no new two-client replication claim is made.
 
 ## Charm and Sunrise
 
@@ -217,24 +297,23 @@ versus D1 12; player trigger 31 versus 29; scene 43 versus 40), schema IDs and
 encodings. Reuse the architectural approach, not D2 packets or numeric enums.
 No external implementation was copied into the D1 tool.
 
-## Implementation path
+## Remaining implementation work
 
-1. Complete the static activity/scenario → bubble/state → parent/object graph,
-   including common player/activity resources. Export a versioned catalog with
-   exact expected roster, phases, source hashes and readable labels. Reject
-   incomplete/ambiguous selection instead of silently choosing a captured scene.
-2. Consolidate travel adapters into a common state machine. Keep bubble indices,
-   owner slots and active slice distinct; preserve release/purge and native
-   readiness ordering. Continue answering keepalives during long scene loads.
-3. Implement schema-aware initial record generation. Trial native reset-only
-   initialization by family, plus typed explicit player/timer/lifetime values.
-   Validate the pending-initialization barrier reaches zero, not merely that
-   loading text disappears. Restore retained instance state on revisits.
-4. Bind the existing instance scripting to catalog names and typed operations:
-   enable a squad, set an objective, await trigger/sequence, start a cinematic.
-   Packages can eliminate hand-entered keys and provide geometry/relationships;
-   encounter policy still needs decoded logic or a reconstructed mission script.
+The scenario/resource walker, exact roster export, source-map ownership rule,
+native reset codec and annotated Tower defaults are implemented. Travel still
+has activity-specific admission adapters, and common player/cinematic admission
+is projected from existing control templates. The Tower destination-local
+sensor records are generated from content metadata and typed defaults.
 
-Expected payoff: ordinary travel and complete baseline rosters become content-
-driven. Work per mission moves toward explicit gameplay semantics, rather than
-finding another scene packet every time a previously unseen boundary is crossed.
+Next, bind instance scripts to catalog names and typed operations: enable a
+squad, set an objective, await a trigger/sequence, and start a cinematic. Squad
+AI-objective references, arguments, activation serials and encounter lifetimes
+must be modeled explicitly before replacing the remaining Guardian commands.
+The existing native captures show those values, but their policy is not implied
+by slot names. Initial state and retained instance state must remain separate:
+newly resident clients need current encounter state, not first-visit defaults.
+
+Extend the verified scenario layouts to other activities with complete-source
+and registry comparisons. Do not initialize every named slot: many names refer
+to non-network geometry, command paths or phase labels, and active scenario
+aliases select different sensor sets under the same registry key.

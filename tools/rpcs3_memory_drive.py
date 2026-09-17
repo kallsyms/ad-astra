@@ -64,9 +64,9 @@ def inspect_npc_label(image, name, host, region=None, *, brightness=175):
         suffix = ".ocr.png" if brightness == 175 else f".ocr-{brightness if brightness is not None else 'gray'}.png"
         image.with_suffix(suffix).write_bytes(data)
         if command[0] == "ssh":
-            command[-1] = "tesseract stdin stdout --psm 7"
+            command[-1] = "tesseract stdin stdout --psm 6"
         else:
-            command[-1] = "7"
+            command[-1] = "6"
     result = subprocess.run(
         command, input=data, capture_output=True, timeout=25, check=True
     )
@@ -95,8 +95,9 @@ def inspect_npc_label(image, name, host, region=None, *, brightness=175):
 
 def route_legs(route):
     legs = route["legs"]
-    if [(leg["from"], leg["to"]) for leg in legs] != [(24, 16), (16, 24)]:
-        raise ValueError("route must be Plaza 24 -> Hangar 16 -> Plaza 24")
+    pairs = [(leg["from"], leg["to"]) for leg in legs]
+    if len(pairs) != 2 or pairs[0][0] != 24 or pairs[0][1] not in (0, 16) or pairs[1] != pairs[0][::-1]:
+        raise ValueError("route must be Plaza 24 -> North 0 or Hangar 16 -> Plaza 24")
     for leg in legs:
         if "inspection" in leg and (
             not isinstance(leg["inspection"].get("npc"), str)
@@ -123,6 +124,19 @@ def route_legs(route):
     return legs
 
 
+def wait_actor_after_arrival(remote, timeout=15):
+    """Read only: a bubble report can precede replacement of the camera owner."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return json.loads(remote.ctl("memory", "actor").stdout)
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode(errors="replace").strip()
+            if detail != "error: transform does not match the following camera owner" or time.monotonic() >= deadline:
+                raise
+            time.sleep(.5)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("route", type=Path, help="JSON containing measured boundary poses")
@@ -133,6 +147,8 @@ def main():
     ap.add_argument("--trace", type=Path, required=True)
     ap.add_argument("--output-dir", type=Path, required=True)
     ap.add_argument("--physics-component", default="auto")
+    ap.add_argument("--review-npc-images", action="store_true",
+                    help="record OCR misses for manual image review instead of aborting the protocol trial")
     args = ap.parse_args()
     legs = route_legs(json.loads(args.route.read_text()))
     out = args.output_dir
@@ -237,7 +253,7 @@ def main():
             record["arrival"] = time.time()
             remote.shot(out / f"{index}-arrival.png")
             if "inspection" in leg:
-                before = json.loads(remote.ctl("memory", "actor").stdout)
+                before = wait_actor_after_arrival(remote)
                 relocate(index, "inspection", leg["inspection"], before, record)
                 if current() != leg["to"]:
                     raise RuntimeError("NPC inspection waypoint left the destination")
@@ -278,7 +294,7 @@ def main():
                     args.host,
                     leg["inspection"].get("npc_region"),
                 )
-                if not record["npc_label"]["matched"]:
+                if not record["npc_label"]["matched"] and not args.review_npc_images:
                     raise RuntimeError("OCR did not recognize the expected destination NPC name; review screenshot")
         if current() != legs[-1]["to"]:
             raise RuntimeError("left final destination during NPC verification")
@@ -303,7 +319,7 @@ def main():
             result["cleanup_error"] = str(exc)
             if result["status"] == "protocol_passed":
                 result["status"] = "cleanup_failed"
-        proof = analyze(args.trace, since=start)
+        proof = analyze(args.trace, since=start, via=legs[0]["to"])
         (out / "protocol.json").write_text(json.dumps(proof, indent=2) + "\n")
         result["protocol_verified"] = proof["passed"]
         if not proof["passed"] and result["status"] == "protocol_passed":

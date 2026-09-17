@@ -10,9 +10,8 @@ import (
 
 const towerBubbleCaptureSource = "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl"
 
-// Entity serializers are not yet modeled. Keep the initial full scene for each
-// destination; never replay the recording's membership,
-// authority masks, service token, or envelope contexts as a transition script.
+// The remaining common admission schemas are projected to live players after
+// loading. Destination sensor rosters and world defaults come from content/.
 var towerBubbleSensors struct {
 	sync.Once
 	rows map[int]SelectedAccountResponse
@@ -20,17 +19,35 @@ var towerBubbleSensors struct {
 }
 
 func towerBubbleSensorSnapshot(index int32, token [8]byte) ([]byte, error) {
-	frame := 0
-	switch index {
-	case 24:
-		// Reacquisition starts from the initial scene. The later return frame
-		// 1410 includes retained recording state and can fail clean live returns.
-		frame = 917
-	case 16:
-		frame = 1110
-	default:
-		return nil, fmt.Errorf("no captured Tower sensor snapshot for bubble %d", index)
+	scene, err := towerPackageScene(index)
+	if err != nil {
+		return nil, err
 	}
+	defaults, err := loadTowerSensorDefaults()
+	if err != nil {
+		return nil, err
+	}
+	// Account/player admission is still projected by worldPlayerScene and
+	// projectSoloTowerIdentity. Keep those separate from package-derived NPC,
+	// device and encounter state; no destination scene is copied from retail.
+	admission, err := capturedTowerAdmission(token)
+	if err != nil {
+		return nil, err
+	}
+	retained, err := readInitialSensorRecords(admission)
+	if err != nil {
+		return nil, err
+	}
+	for key := range retained {
+		if key.Key != 0x40aebf90 && key.Key != 0xf2d88bd0 {
+			delete(retained, key)
+		}
+	}
+	return buildPackageSceneInitial(scene, defaults, retained)
+}
+
+func capturedTowerAdmission(token [8]byte) ([]byte, error) {
+	const frame = 917
 	towerBubbleSensors.Do(func() {
 		towerBubbleSensors.rows = make(map[int]SelectedAccountResponse)
 		path, err := resolveRepoRelativePath(towerBubbleCaptureSource)
@@ -52,7 +69,7 @@ func towerBubbleSensorSnapshot(index int32, token [8]byte) ([]byte, error) {
 				towerBubbleSensors.err = err
 				return
 			}
-			if row.ID != int(MsgSelectedAccountResp) || (row.FrameOrder != 917 && row.FrameOrder != 1110) {
+			if row.ID != int(MsgSelectedAccountResp) || row.FrameOrder != frame {
 				continue
 			}
 			resp, err := ParseSelectedAccountResponse(row.Payload)

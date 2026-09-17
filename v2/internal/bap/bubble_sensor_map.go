@@ -1,9 +1,10 @@
 package bap
 
-// Sensor ownership uses 65 slots, independently of the entity authority masks.
-// The Tower capture maps Plaza index 24 to slot 2 and Hangar index 16 to slot 3.
-// Schema 0x80800cf7 contains an optional count and 65 x 0x80800b83 records:
-// optional owner bytes[8], optional generation u16, and a readiness bit.
+// Sensor ownership has 64 map-bubble slots plus the global slot 64.
+// Withdraw/reacquire the SOURCE bubble: retail Plaza (wire24/map3) -> Hangar
+// releases slot3; Hangar (wire16/map2) -> Plaza releases slot2. The old
+// destination lookup accidentally encoded the inverse of this two-area route.
+// Schema 80800cf7 has optional count and 65 x 80800b83 ownership records.
 type bubbleSensorOwner struct {
 	enabled    bool
 	owner      uint64
@@ -11,14 +12,11 @@ type bubbleSensorOwner struct {
 	ready      bool
 }
 
-func towerSensorSlot(index int32) (int, bool) {
-	switch index {
-	case 24:
-		return 2, true
-	case 16:
-		return 3, true
+func sensorSlotForBubble(index int32) (int, bool) {
+	if index < 0 || index >= 64*8 {
+		return 0, false
 	}
-	return 0, false
+	return int(index >> 3), true
 }
 
 func (b *towerBubbleState) observeSensorMap(body []byte) {

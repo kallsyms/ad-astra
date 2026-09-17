@@ -3375,6 +3375,7 @@ func (s *Session) selectedAccountResponseMessages(responses []SelectedAccountRes
 	batch := make([]outboundMessage, 0, len(responses))
 	for _, response := range responses {
 		response = s.projectSoloTowerIdentity(response)
+		response = projectTowerInitialSensors(response)
 		s.mu.Lock()
 		s.restorationWire().observe(response)
 		s.mu.Unlock()

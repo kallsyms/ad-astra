@@ -120,6 +120,13 @@ class ActorControlTests(unittest.TestCase):
         ):
             state = physics_snapshot(client, observed, 0x60522470)
             self.assertEqual(state["body"], 0x3265A000)
+        # Tower's following camera is not at the player's eye position.
+        social = {**observed, "head_position": [1, 2, 4.65],
+                  "camera": {"camera_mode": 0, "position": [1, -1, 5]}}
+        with patch("rpcs3_memory.floats", side_effect=[
+            [1, 2, 3, 0], [1, 2, 4.11, 25], [1, 2, 4.11, 0], [0, 0, 0, 1],
+        ]):
+            self.assertEqual(physics_snapshot(client, social, 0x60522470)["body"], 0x3265A000)
         with patch(
             "rpcs3_memory.floats",
             side_effect=[
@@ -185,16 +192,32 @@ class ActorControlTests(unittest.TestCase):
         with (
             patch(
                 "rpcs3_memory.pose_snapshot",
-                return_value={"camera_mode": 0, "player_index": 0},
+                return_value={"camera_mode": 0, "player_index": 0, "position": [1, 2, 4.65]},
             ),
             patch(
                 "rpcs3_memory.floats",
                 side_effect=[[1, 2, 4.65], [0, 0, 0, 1, 20, 2, 3, 1]],
             ),
         ):
-            with self.assertRaisesRegex(RuntimeError, "local player's root"):
+            with self.assertRaisesRegex(RuntimeError, "following camera owner"):
                 actor_snapshot(client, 0x602AE390)
         client.write_many.assert_not_called()
+
+    def test_social_empty_primary_owner_still_requires_live_generation(self):
+        from unittest.mock import Mock
+        from rpcs3_memory import referenced_player_transform
+        client = Mock()
+        client.read_many.return_value = [0x602AE300, 0xC0, 0, 0x15FB8000]
+        client.read.return_value = 0x15FB8000
+        self.assertEqual(referenced_player_transform(client, 0x306E8FB0, social=True), 0x602AE390)
+        with self.assertRaisesRegex(RuntimeError, 'do not agree'):
+            referenced_player_transform(client, 0x306E8FB0)
+        client.read.return_value = 0x25FB8000
+        with self.assertRaisesRegex(RuntimeError, 'generation'):
+            referenced_player_transform(client, 0x306E8FB0, social=True)
+        client.read_many.return_value[2] = 0x25FB8000
+        with self.assertRaisesRegex(RuntimeError, 'do not agree'):
+            referenced_player_transform(client, 0x306E8FB0, social=True)
 
     def test_position_probe_requires_opt_in_and_never_claims_relocation(self):
         before = {"position": [1, 2, 3], "uuid": "game"}

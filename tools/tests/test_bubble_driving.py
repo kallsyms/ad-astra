@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,30 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class DrivingTests(unittest.TestCase):
+    def test_arrival_retries_only_known_read_only_camera_race(self):
+        from types import SimpleNamespace
+        from rpcs3_memory_drive import wait_actor_after_arrival
+        remote = Remote("unused", "unused", "unused", ":99")
+        transient = subprocess.CalledProcessError(
+            1, ["memory", "actor"], stderr=b"error: transform does not match the following camera owner\n"
+        )
+        with patch.object(remote, "ctl", side_effect=[transient, SimpleNamespace(stdout='{"position":[1,2,3]}')]) as ctl, patch("rpcs3_memory_drive.time.sleep"):
+            self.assertEqual(wait_actor_after_arrival(remote)["position"], [1, 2, 3])
+            self.assertTrue(all(call.args == ("memory", "actor") for call in ctl.call_args_list))
+        unknown = subprocess.CalledProcessError(1, ["memory", "actor"], stderr=b"unknown failure")
+        with patch.object(remote, "ctl", side_effect=unknown), self.assertRaises(subprocess.CalledProcessError):
+            wait_actor_after_arrival(remote)
+        with patch.object(remote, "ctl", side_effect=transient), self.assertRaises(subprocess.CalledProcessError):
+            wait_actor_after_arrival(remote, timeout=0)
+
+    def test_north_route_requires_closed_roundtrip(self):
+        from rpcs3_memory_drive import route_legs
+        route = json.loads((ROOT / "tools/input_examples/routes/tower_north_eva_boundary.json").read_text())
+        self.assertEqual([(x["from"], x["to"]) for x in route_legs(route)], [(24, 0), (0, 24)])
+        route["legs"][1]["from"] = 16
+        with self.assertRaises(ValueError):
+            route_legs(route)
+
     def test_heading_levels_vertical_view_with_bounded_pad_input(self):
         from types import SimpleNamespace
         remote = Remote("unused", "unused", "unused", ":99")

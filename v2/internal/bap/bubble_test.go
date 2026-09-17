@@ -241,7 +241,7 @@ func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
 		got, ok := selectedAccountResponseOfKind(out, kind)
 		if kind == SASensorAuthUpdate {
 			for _, candidate := range out {
-				if candidate.RowKind == kind && len(candidate.Body) > 9000 {
+				if candidate.RowKind == kind && len(candidate.Body) > 1000 && candidate.Body[1]&0x80 == 0 {
 					got, ok = candidate, true
 				}
 			}
@@ -250,6 +250,36 @@ func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
 			t.Fatalf("missing response %x", kind)
 		}
 		want := crossingResponse(t, order, kind).Body
+		if kind == SASensorAuthUpdate && len(want) > 1000 {
+			// Scene values are now generated, not byte-for-byte replayed.
+			// Retail still supplies an independent expected identity roster.
+			actual, err := readInitialSensorRecords(got.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			expected, err := readInitialSensorRecords(want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s.towerBubble.crossed {
+				// Crossing must preserve live admission rather than reset the
+				// common player/cinematic state back to its bootstrap values.
+				for key := range expected {
+					if key.Key == 0x40aebf90 || key.Key == 0xf2d88bd0 {
+						delete(expected, key)
+					}
+				}
+			}
+			if len(actual) != len(expected) {
+				t.Fatalf("scene roster count %d/%d", len(actual), len(expected))
+			}
+			for key := range expected {
+				if _, ok := actual[key]; !ok {
+					t.Fatalf("missing native scene sensor %v", key)
+				}
+			}
+			return
+		}
 		if !exactRevision {
 			want = append([]byte(nil), want...)
 			if kind == SAReplicateMembership {
@@ -319,7 +349,7 @@ func TestTowerBubbleRoundTripAndRepeat(t *testing.T) {
 					scene = append(scene, response)
 				}
 			}
-			if len(scene) != 2 || scene[0].Body[1]&0x80 == 0 || len(scene[1].Body) < 9000 {
+			if len(scene) != 2 || scene[0].Body[1]&0x80 == 0 || len(scene[1].Body) < 1000 {
 				t.Fatal("sensor owner must be reacquired before the destination scene")
 			}
 			snapshot := 1110

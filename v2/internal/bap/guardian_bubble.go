@@ -22,15 +22,15 @@ func guardianGlobalBubble(body []byte, ref bubbleReference) []byte {
 }
 
 // May28 intro: Breach -> Divide -> Dock13. The native scene's sensor owner
-// slots are independent of its bubble index and entity authority masks.
-func guardianBubbleScene(index int32) (guardianRow, int, uint32, bool) {
+// slots select the SOURCE map bubble, independently of entity authority masks.
+func guardianBubbleScene(index int32) (guardianRow, uint32, bool) {
 	switch index {
 	case 96:
-		return guardianRow{2225, 384}, 3, 0x9243dffb, true
+		return guardianRow{2225, 384}, 0x9243dffb, true
 	case 104:
-		return guardianRow{2909, 520}, 12, 0x062dd95d, true
+		return guardianRow{2909, 520}, 0x062dd95d, true
 	}
-	return guardianRow{}, 0, 0, false
+	return guardianRow{}, 0, false
 }
 
 func init() {
@@ -121,7 +121,7 @@ func (s *Session) handleGuardianBubble(ctx context.Context, req SelectedAccountR
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		if d, ok := parseBubbleDelta(schema); ok && d.Current != nil {
 			current = d.Current
-			if row, _, resource, ok := guardianBubbleScene(current.Index); ok {
+			if row, resource, ok := guardianBubbleScene(current.Index); ok {
 				rows, err := loadGuardianRows()
 				if err != nil {
 					return true, err
@@ -244,8 +244,8 @@ func (s *Session) flushGuardianBubbleRelease(ctx context.Context, token [8]byte,
 	ref.Ordinal = -1
 	b.current = &ref
 	var responses []SelectedAccountResponse
-	if b.requested != nil && b.sensorOwner != 0 {
-		if _, slot, _, ok := guardianBubbleScene(b.requested.Index); ok {
+	if b.sensorOwner != 0 {
+		if slot, ok := sensorSlotForBubble(ref.Index); ok {
 			responses = append(responses, b.sensorMapResponse(token, slot, false))
 			b.sensorReleased = slot + 1
 		}

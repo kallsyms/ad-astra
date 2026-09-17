@@ -62,7 +62,7 @@ func TestGuardianLateSceneKeepsOnlyLiveEncounter(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, index := range []int32{96, 104} {
-		key, _, resource, _ := guardianBubbleScene(index)
+		key, resource, _ := guardianBubbleScene(index)
 		body, err := guardianBubbleSnapshot(rows[key].Body, resource)
 		if err != nil {
 			t.Fatalf("bubble %d: %v", index, err)

@@ -92,28 +92,20 @@ also work with abdication alone.
 Membership and authority replies alone do not populate a destination. Full
 `sensor_auth_update` (`0x05`) streams are sent at 917 (initial Plaza, 10800
 bytes), 1110 (Hangar, 9127 bytes), and 1410 (return to Plaza, 10924 bytes).
-`bubble_sensors.go` loads the initial full scenes 917 (Plaza) and 1110 (Hangar),
-rewrites the selected-account token, and sends the destination scene when the
-client publishes its new current reference. Plaza reacquisition also uses 917.
-Replaying later frame 1410 caused clean Amanda return failures after the scene;
-replacing it with 917 passed the complete automated round trip. Both Plaza
-frames contain the same 120 record keys, but 83 payloads differ and 20 change
-length. The exact offending record is not yet isolated; the ship claim before
-1410 is chronology, not an established cause. Record framing and differences
-are preserved in `captures/rpcs3/analysis/20260910-sensor-scene-records.json`.
-Initial Tower sensor replies are retained from the existing fixtures, with their bundled membership omitted.
-After handoff, Plaza sensor-delta fixtures are not applied in another bubble.
-Activity keepalive requests receive the existing empty sensor-update shape
-with a fresh sequence, allowing an idle destination to remain connected.
+`bubble_sensors.go` now builds destination rosters from the embedded Tower
+scenario catalog. Explicit named defaults enable ordinary NPCs and supply their
+animation tasks; other resources can use native schema resets. Captured common
+player/cinematic records remain a bootstrap template and are projected to live
+identity. **Crossings do not reset those activity-wide records.** Reusing the
+Plaza bootstrap's player/cinematic state on Hangar arrival caused bird on return;
+omitting those records on travel passed the complete generated-roster round trip.
 
-The individual scene-record payloads remain opaque captured data. The implementation
-generates the envelope and updates the sensor header from live session state.
-Static consumer `0x1d9440` reads an 8-bit replication epoch, an optional-map
-presence bit, and (when the map is absent) a 32-bit sequence beginning at bit 9.
-It passes that sequence to `0x1da358` and the remaining stream to `0x1df644`.
-Snapshot sequence numbers therefore advance across repeated crossings instead
-of reusing the first trip's values. This sensor epoch is distinct from the
-claim/purge authority epoch.
+Scene delivery still waits for native purge/current-reference ordering. Sensor
+epochs and sequences are live. The consumer `001d9440` reads epoch8, optional
+ownership map, then sequence32; `001df644` handles the record stream. Schema
+constructor resets use auth-reset=true/body-present=false, not serialized zeroes.
+See [package-sensor-state.md](package-sensor-state.md) for roster coverage,
+activation annotations, tests and remaining replay-backed admission work.
 
 ## Sensor ownership lifecycle
 
@@ -124,12 +116,26 @@ claim/purge, snapshot and dwell checks. The sensor stream has a separate
 records of optional owner64, optional generation16 and readiness1).
 The sequence follows this variable-length map.
 
-Hardware frames 1099/1402 withdraw the destination owner (Hangar slot3,
-Plaza slot2); frames 1106/1408 reinstall that owner with generation2 before
-the scene stream. `bubble_sensor_map.go` now generates this lifecycle from
-the bootstrap owner and retained map state, advancing each slot generation
-on reacquisition. The scene payload remains opaque. Scene delivery waits for
-both the current-reference and client purge requests, accepting either order.
+**Correction, September17:** hardware frames1099/1402 withdraw the SOURCE
+owner: Plaza map3 on the way to Hangar, Hangar map2 on the way to Plaza.
+Frames1106/1408 reinstall that source owner with generation2. The old code
+mistook this for an arbitrary destination mapping; it only worked for the
+Plaza/Hangar pair. Guardian's previous target96→owner3 and target104→owner12
+were the same mistake: source Breach map3 and source Divide map12.
+
+The native handler at001d92b4 compares the ownership slot with the current map
+slice-set index; its diagnostic strings explicitly say
+`authority-over-current-slice-set` and `false - map slice set index %d`.
+Slot64 is `authority-over-domain`. Per-sensor +3c is checked against the same
+current map accessor in001df7a0. Evidence:
+`captures/ps3/analysis/sensor-catalog-20260917/native-owner-excerpts.txt`.
+
+`sensorSlotForBubble` derives the source map slot from the current wire reference
+(`index >> 3`, low three bits select a slice). Valid map slots are0..63;
+slot64 remains global. Both Tower and late Guardian release handlers use this
+rule. No destination-specific ownership table is needed. Reacquisition advances
+the selected slot's generation before the new scene. Scene delivery waits for
+both current-reference and client-purge requests, accepting either order.
 
 Readiness can arrive as state 3 in the crossing reference pair rather than
 in a separate preload update. If the referenced members are not already

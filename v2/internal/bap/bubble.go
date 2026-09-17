@@ -482,6 +482,16 @@ func (s *Session) handleTowerBubble(ctx context.Context, req SelectedAccountRequ
 				return true, err
 			}
 			if b.handoff {
+				// Initialize destination-local resources on a crossing, while
+				// preserving activity-wide player/cinematic registries. Replaying
+				// initial admission here rolls their live generations backwards.
+				body, _, err = filterSensorRecords(body, func(k StorySensorKey) bool {
+					return k.Key != 0x40aebf90 && k.Key != 0xf2d88bd0
+				})
+				if err != nil {
+					s.mu.Unlock()
+					return true, err
+				}
 				b.pendingScene = body
 			} else {
 				responses = append(responses, b.sceneResponses(req.ServiceToken, body)...)
@@ -615,9 +625,9 @@ func (s *Session) flushTowerBubbleRelease(ctx context.Context, p *bubbleRelease)
 	ref.Ordinal = -1
 	b.current = &ref
 	var responses []SelectedAccountResponse
-	if b.requested != nil && b.sensorOwner != 0 {
-		if slot, ok := towerSensorSlot(b.requested.Index); ok {
-			// Withdraw the destination sensor owner before the entity claim.
+	if b.sensorOwner != 0 {
+		if slot, ok := sensorSlotForBubble(ref.Index); ok {
+			// Withdraw the source bubble owner before the entity claim.
 			responses = append(responses, b.sensorMapResponse(s.serviceToken, slot, false))
 			b.sensorReleased = slot + 1
 		}

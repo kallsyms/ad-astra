@@ -16,6 +16,81 @@ ABSENT = 0xffffffff
 OBJECT_CLASS = 0x8080076e
 CONFIG_CLASS = 0x80800861
 INDIRECT_CLASS = 0x808003f6
+SCENE_ENTRY_CLASS = 0x808008f0
+
+
+def parse_scenario(blob):
+    """PS3 scenario_client: named bubble states, each with a resource entry.
+
+    File type 0x80 has no stable 8080 class. Validate its nested array classes
+    instead of selecting arbitrary tags by their filename/reference alone.
+    """
+    if word(blob, 0) != len(blob):
+        raise ValueError('scenario size mismatch')
+    states = []
+    for group in array(blob, 0x34, 0x8080060c, 12):
+        for offset in array(blob, group + 4, 0x808006a8, 60):
+            states.append(dict(bubble_hash=f'{word(blob, group):08x}',
+                               state_hash=f'{word(blob, offset + 4):08x}',
+                               entry_tag=f'{word(blob, offset + 52):08x}'))
+    return dict(name=name_at(blob, 0x28), states=states)
+
+
+def parse_scene_entry(blob):
+    if word(blob, 0) != len(blob):
+        raise ValueError('scene entry size mismatch')
+    return dict(name=name_at(blob, 4), scenario_hash=f'{word(blob, 8):08x}',
+                map_bubble=word(blob, 12), resource_list=f'{word(blob, 16):08x}')
+
+
+def parse_resource_list(blob):
+    if word(blob, 0) != len(blob):
+        raise ValueError('resource list size mismatch')
+    return [[f'{word(blob, p):08x}' for p in array(blob, field, 0x808040d3, 4)]
+            for field in (4, 12, 20)]
+
+
+def scene_objects(tags, entry_tag):
+    """Resolve a single authored state, never union unrelated activity aliases."""
+    cls, blob, _ = tags[entry_tag]
+    if cls != SCENE_ENTRY_CLASS:
+        raise ValueError('not a scene resource entry')
+    entry = parse_scene_entry(blob)
+    groups = parse_resource_list(tags[int(entry['resource_list'], 16)][1])
+    objects = []
+    for group in groups:
+        for tag in group:
+            if tags[int(tag, 16)][0] != OBJECT_CLASS:
+                raise ValueError(f'resource {tag} is not an object table')
+            if tag not in objects:
+                objects.append(tag)
+    return dict(**entry, entry_tag=f'{entry_tag:08x}', object_groups=groups, objects=objects)
+
+
+def scene_roster(catalog, object_tags, map_bubble=None):
+    """Deduplicate placed sensors; schemas must agree across all bindings."""
+    objects = {o['tag']: o for o in catalog['objects']}
+    rows = {}
+    for tag in object_tags:
+        obj = objects[tag]
+        names = {(s['key'], s['variant'], s['index']): s['name'] for s in obj['slots']}
+        for placement in obj['placements']:
+            if map_bubble is not None and placement['map_bubble'] not in (-1, map_bubble):
+                continue
+            if placement.get('unsupported_tags'):
+                raise ValueError(f'unresolved placement in {tag}')
+            for binding in placement['bindings']:
+                if not binding['auth_schema'] and not binding['sense_schema']:
+                    continue
+                ident = binding['key'], binding['variant'], binding['index']
+                pair = binding['sense_schema'], binding['auth_schema']
+                row = dict(key=ident[0], variant=ident[1], index=ident[2],
+                           name=names[ident], sense_schema=pair[0], auth_schema=pair[1],
+                           global_placement=placement['map_bubble'] == -1)
+                if ident in rows and rows[ident] != row:
+                    raise ValueError(f'conflicting sensor bindings: {ident}')
+                rows[ident] = row
+    return list(rows.values())
 
 
 def fnv1(text):
@@ -88,7 +163,7 @@ def parse_object(blob):
             map_bubble=struct.unpack('>i', struct.pack('>I', word(blob, offset)))[0],
             phase_hash=f'{word(blob, offset + 4):08x}',
             phase_names=sorted(set(phase_names.get(f'{word(blob, offset + 4):08x}', []))),
-            parent_tag=f'{word(blob, offset + 12):08x}',
+            entity_placement_tag=f'{word(blob, offset + 12):08x}',
             placed_tags=[f'{word(blob, p):08x}' for p in array(blob, offset + 16, 0x80804222, 4)]))
     return dict(key=key, slots=slots, placements=placements)
 
@@ -117,6 +192,21 @@ def descriptors(blob, tag, slots):
                            map_bubble=struct.unpack('>i', blob[offset+44:offset+48])[0],
                            sense_schema=None if sense == ABSENT else f'{sense:08x}',
                            auth_schema=None if auth == ABSENT else f'{auth:08x}'))
+        # Combatants bind a squad immediately after their sensor descriptor.
+        # Some social squads have no separate placed squad component: the
+        # client registers that sensor from this reference. Schema IDs are
+        # D1 family annotations validated against live squad registries.
+        if ident[1] == 2 and offset + 76 <= len(blob):
+            squad_key = f'{word(blob, offset + 68):08x}'
+            squad_packed = word(blob, offset + 72)
+            squad = squad_key, squad_packed >> 24, squad_packed & 0xffff
+            if squad[1] == 1 and not squad_packed & 0x00ff0000 and squad in slots:
+                result.append(dict(key=squad[0], variant=1, index=squad[2],
+                                   config_tag=f'{tag:08x}', descriptor_offset=offset + 68,
+                                   source='combatant_squad_reference',
+                                   component_class=None,
+                                   map_bubble=result[-1]['map_bubble'],
+                                   sense_schema='80800357', auth_schema='8080071e'))
     return result
 
 
@@ -180,6 +270,11 @@ def build_catalog(tags, selected):
                 cls, blob, _ = entry
                 record_source(tag)
                 if cls == INDIRECT_CLASS:
+                    # Active patch archives retain removed placement handles
+                    # as an all-zero 48-byte record (Tower event decorations).
+                    if blob == bytes(48):
+                        placement.setdefault('empty_tags', []).append(value)
+                        continue
                     # Only the direct 48-byte root form was verified. Other
                     # component chains need an explicit reader, not a guess.
                     if len(blob) != 48 or word(blob, 0) != 48:
@@ -199,14 +294,15 @@ def build_catalog(tags, selected):
                 for row in desc_by_tag.get(f'{target:08x}', []):
                     if (row['key'], row['variant'], row['index']) in declared:
                         placement['bindings'].append(dict(placed_tag=value, **row))
-            parent = placement['parent_tag']
-            if parent != 'ffffffff':
-                # Parent object-list composition is not decoded by this probe.
-                placement['parent_expanded'] = False
-                if int(parent, 16) not in tags:
-                    missing.add(parent)
-    return dict(format_version=1, game='Destiny PS3 1.24',
-                scope='Declared slots and directly resolved placements; parent composition and activity/state selection remain unresolved.',
+            entities = placement['entity_placement_tag']
+            if entities != 'ffffffff':
+                # 808009a2 is a map entity/transform table, not a parent
+                # sensor object. It does not expand the sensor roster.
+                placement['entity_placements_decoded'] = False
+                if int(entities, 16) in tags:
+                    record_source(int(entities, 16))
+    return dict(format_version=2, game='Destiny PS3 1.24',
+                scope='Declared slots and placed sensor bindings; runtime activation is separate.',
                 objects=objects, descriptors=desc, sources=sources, missing_tags=sorted(missing),
                 summary=dict(objects=len(objects), declared_slots=sum(len(o['slots']) for o in objects),
                              descriptors=len(desc),
@@ -239,13 +335,46 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tags', type=Path, required=True, help='Flat directory of raw tiger-pkg tag_meta extracts')
     parser.add_argument('--object', action='append', default=[], help='Restrict object tag (hex); repeatable')
+    parser.add_argument('--scenario', type=lambda v: int(v, 16), help='Resolve scenario_client bubble states and resource lists (hex tag)')
+    parser.add_argument('--state', action='append', default=[], help='Restrict scenario to an authored state hash (hex); repeatable')
     parser.add_argument('--live', type=Path, action='append', default=[], help='Saved read-only sensor catalog to compare')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--runtime-output', type=Path, help='Also write the compact scenario roster consumed by the server')
     args = parser.parse_args()
-    result = build_catalog(load_tags(args.tags), {int(v, 16) for v in args.object})
+    tags = load_tags(args.tags)
+    scenes = []
+    selected = {int(v, 16) for v in args.object}
+    if args.scenario is not None:
+        if selected:
+            parser.error('--scenario and --object are mutually exclusive')
+        scenario = parse_scenario(tags[args.scenario][1])
+        states = {f'{int(v, 16):08x}' for v in args.state}
+        if states - {s['state_hash'] for s in scenario['states']}:
+            parser.error('requested state not in scenario')
+        for state in scenario['states']:
+            if states and state['state_hash'] not in states:
+                continue
+            scene = scene_objects(tags, int(state['entry_tag'], 16))
+            scenes.append({**state, **scene})
+            selected.update(int(v, 16) for v in scene['objects'])
+    elif args.state:
+        parser.error('--state requires --scenario')
+    result = build_catalog(tags, selected)
+    if scenes:
+        if result['missing_tags']:
+            raise ValueError('cannot generate scene rosters with missing tags: ' + ', '.join(result['missing_tags']))
+        for scene in scenes:
+            scene['sensors'] = scene_roster(result, scene['objects'], scene['map_bubble'])
+        result['scenario'] = dict(tag=f'{args.scenario:08x}', name=scenario['name'], scenes=scenes)
     result['comparisons'] = {p.name: compare_live(result, json.loads(p.read_text())) for p in args.live}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n')
+    if args.runtime_output:
+        if not scenes:
+            parser.error('--runtime-output requires --scenario')
+        compact = dict(format_version=1, game=result['game'], scenario=result['scenario'])
+        args.runtime_output.parent.mkdir(parents=True, exist_ok=True)
+        args.runtime_output.write_text(json.dumps(compact, indent=2) + '\n')
     print(json.dumps(dict(summary=result['summary'], missing_tags=result['missing_tags'],
                          comparisons={k: v['counts'] for k, v in result['comparisons'].items()})))
 

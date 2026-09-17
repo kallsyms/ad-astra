@@ -412,6 +412,8 @@ def main():
         "--reasoning-effort", choices=["low", "medium", "high"], default="low"
     )
     ap.add_argument("--max-steps", type=int, default=120)
+    ap.add_argument("--steering-file", type=Path,
+                    help="Optional supervisor navigation note reread before each visual decision; does not grant tools")
     ap.add_argument("--max-seconds", type=float, default=1800)
     ap.add_argument("--decision-timeout", type=float, default=90)
     ap.add_argument("--pause-while-thinking", action="store_true",
@@ -575,6 +577,10 @@ def main():
                             "left_stick_forward_y_minus_1_world_xy": forward[:2],
                             "left_stick_right_x_plus_1_world_xy": [forward[1], -forward[0]],
                         }
+                    position = waypoint.get("position")
+                    camera_position = waypoint.get("camera", {}).get("position")
+                    if position and camera_position:
+                        movement_basis["camera_height_above_feet"] = camera_position[2] - position[2]
                     prompt += "\nMeasured navigation (read-only, not a completion signal): " + json.dumps({
                         "position": waypoint.get("position"),
                         "angles_radians": waypoint.get("angles"),
@@ -583,8 +589,14 @@ def main():
                     })
                     prompt += "\nMap axes: yaw 0 faces +X, pi/2 +Y, pi -X, 3pi/2 -Y. Compare positions across turns to detect blocked movement and retracing. Terrain and safe paths still require the screenshot; coordinates are not permission to walk through walls or over cliffs."
                     prompt += "\nMovement vectors above are for the LEFT stick. Facing west, right strafe (+1 X) moves north (+Y); left strafe moves south. Prefer turning to face a clear path and walking forward over navigating backward. The RIGHT stick only turns/tilts the camera."
+                    prompt += "\nFor this first-person controller, camera height near1.0m indicates crouching; near1.65m indicates standing. Circle toggles crouch. Jumping can stand you up. Check measured stance before retrying a low passage."
                     prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'
                 prompt += "\n" + bubble_feedback()
+                if args.steering_file:
+                    note = args.steering_file.read_text()
+                    if len(note) > 4096:
+                        raise ValueError("supervisor steering note exceeds4096 characters")
+                    prompt += "\nCURRENT SUPERVISOR NOTE (same game session): " + note
                 if args.objective_survey:
                     prompt += "\nOBJECTIVE SURVEY: follow this route's stopping condition. No Tower round-trip requirement. Set checkpoint to the newly visible objective/marker description whenever it changes; otherwise empty. Do not infer completion from reaching coordinates."
                 if step == 0 and args.session_note:

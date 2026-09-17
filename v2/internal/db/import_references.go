@@ -59,8 +59,29 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 	if err != nil {
 		return err
 	}
+	pending := map[string]bool{}
+	pendingRows, err := tx.QueryContext(ctx, `SELECT runtime_key_hex FROM activity_pending_rewards WHERE character_id=?`, cid)
+	if err != nil {
+		return err
+	}
+	for pendingRows.Next() {
+		var key string
+		if err := pendingRows.Scan(&key); err != nil {
+			pendingRows.Close()
+			return err
+		}
+		pending[key] = true
+	}
+	err = pendingRows.Err()
+	pendingRows.Close()
+	if err != nil {
+		return err
+	}
 	reserved := map[int]string{}
 	for _, i := range items {
+		if pending[i.key] {
+			continue
+		}
 		hash := investment.BucketHash(i.bucket)
 		if i.bucket == "class_ability" {
 			hash = investment.BucketHashes["subclass"]
@@ -76,11 +97,14 @@ func rebuildCharacterReferencesTx(ctx context.Context, tx *transaction, cid, now
 			reserved[slot] = i.key
 		}
 	}
-	if _, err = tx.ExecContext(ctx, `DELETE FROM selected_item_references WHERE character_id=?`, cid); err != nil {
+	if _, err = tx.ExecContext(ctx, `DELETE FROM selected_item_references WHERE character_id=? AND runtime_key_hex NOT IN (SELECT runtime_key_hex FROM activity_pending_rewards)`, cid); err != nil {
 		return err
 	}
 	used := map[uint32]int{}
 	for _, i := range items {
+		if pending[i.key] {
+			continue
+		}
 		hash := investment.BucketHash(i.bucket)
 		if i.bucket == "class_ability" {
 			hash = investment.BucketHashes["subclass"]

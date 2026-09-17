@@ -642,6 +642,13 @@ type Session struct {
 	guardianLoadGoal                  *guardianLoadGoal
 	guardianSceneStarted              time.Time
 	guardianLightsStarted             time.Time
+	guardianDockStarted               time.Time
+	guardianShipLoadPhase             int8
+	guardianShipContentOrdinal        *int32
+	guardianDropships                 map[int]*guardianDropshipState
+	guardianShipGoalReady             bool
+	guardianPlayerCore                []byte
+	guardianPlayerSequence            uint32
 	guardianLastStatus                time.Time
 	guardianParticipationStage        int
 	worldMissionSelected              bool
@@ -5538,7 +5545,11 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		if cosmodromePatrol {
 			activityKind = "cosmodrome-patrol"
 		}
-		if err := s.selectStoryInstance(ctx, restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
+		guardian := bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx)
+		if guardian {
+			activityKind = "guardian-intro"
+		}
+		if err := s.selectStoryInstance(ctx, guardian || restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
 			return err
 		}
 		if marsCarrierOverride {

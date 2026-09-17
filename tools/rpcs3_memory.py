@@ -283,8 +283,19 @@ def physics_snapshot(client, observed, component):
         raise RuntimeError("non-finite physics state")
     if math.dist(vectors[0][:3], observed["position"]) > 0.05:
         raise RuntimeError("physics position does not match the local player")
+    # Crouching replaces the body and lowers its center. The intro fan doorway
+    # measured a1m eye height /0.75m center, versus1.65m /1.11m standing.
+    # Require a settled, independently observed camera posture before accepting
+    # either capsule; arbitrary center offsets are not stationary player state.
+    eye_height = observed["camera"]["position"][2] - observed["position"][2]
+    if abs(eye_height - 1.65) <= 0.05:
+        center_height = 1.11
+    elif abs(eye_height - 1.0) <= 0.05:
+        center_height = 0.75
+    else:
+        raise RuntimeError("player posture must settle before relocating")
     for row in vectors[1:]:
-        expected = [vectors[0][0], vectors[0][1], vectors[0][2] + 1.11]
+        expected = [vectors[0][0], vectors[0][1], vectors[0][2] + center_height]
         if math.dist(row[:3], expected) > 0.05:
             raise RuntimeError("player must be stationary before relocating")
     if abs(sum(v * v for v in quat) - 1) > 0.01:

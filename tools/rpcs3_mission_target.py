@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Read-only lookup of the Gotra unit validated in The Dark Within.
+"""Read-only lookup of live units using the validated Destiny entity layout.
 
 Run beside rpcs3ctl.py in the custom Linux container. Definition80cd0476 was
-correlated with the visible Gotra, Eir Spawn nameplate. No enemy state is written.
+correlated with the visible Gotra, Eir Spawn nameplate and remains the default
+lookup. --list returns matching units without assigning inferred names or
+claiming that each unit is alive. No enemy state is written.
 """
+import argparse
 import json
 import math
 import os
@@ -14,9 +17,12 @@ import struct
 UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
 STRIDE = 0xC0
 DEFINITION = 0x80CD0476
+# Additional owned-object flags observed in Dock13. 9c030 can return to
+# 9c020 during combat; none of these flags establishes a living NPC or death.
+UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020))
 
 
-def find_target(data, table, resolve, words):
+def find_targets(data, table, resolve, words, definition=None):
     if len(data) != STRIDE*8192:
         raise RuntimeError('short entity table')
     found = []
@@ -24,21 +30,26 @@ def find_target(data, table, resolve, words):
         row = data[index*STRIDE:(index+1)*STRIDE]
         flags = struct.unpack_from('>I', row, 4)[0]
         owner = struct.unpack_from('>I', row, 12)[0]
-        if flags != 0x0009C020 or owner == 0xFFFFFFFF:
+        if flags not in UNIT_FLAGS or owner == 0xFFFFFFFF or owner & 0x1FFF != index:
             continue
         obj = resolve(struct.unpack_from('>I', row, 0x3C)[0])
         if obj is None:
             continue
         header = words(obj, 16)
         address = table+index*STRIDE
-        if (header[1] != DEFINITION or header[15] != owner
+        if ((definition is not None and header[1] != definition) or header[15] != owner
                 or words(address+12, 1)[0] != owner):
             continue
         position = list(struct.unpack_from('>3f', row, 0x90))
         if not all(math.isfinite(v) and abs(v) < 10000 for v in position):
             raise RuntimeError('invalid target position')
-        found.append(dict(owner=owner, address=address+0x90,
-                          position=position, definition=f'{DEFINITION:08x}'))
+        found.append(dict(owner=owner, flags=flags, address=address+0x90,
+                          position=position, definition=f'{header[1]:08x}'))
+    return found
+
+
+def find_target(data, table, resolve, words):
+    found = find_targets(data, table, resolve, words, DEFINITION)
     if len(found) != 1:
         raise RuntimeError(f'expected one current Gotra unit, found{len(found)}')
     return found[0]
@@ -46,6 +57,9 @@ def find_target(data, table, resolve, words):
 
 def main():
     from rpcs3ctl import PineClient, read_pid
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--list', action='store_true', help='Read all live units matching the validated entity layout, without inferring names')
+    args = parser.parse_args()
     client = PineClient()
     if client.query_string('uuid') != UUID:
         raise RuntimeError('unsupported executable')
@@ -82,7 +96,8 @@ def main():
             raise RuntimeError('invalid resource stride')
         slot = entries+(handle & 8191)*size
         return (slot-(u(slot+8) & mask)) & 0xFFFFFFFF
-    print(json.dumps(find_target(data, table, resolve, words)))
+    result = find_targets(data, table, resolve, words) if args.list else find_target(data, table, resolve, words)
+    print(json.dumps(result))
 
 
 if __name__ == '__main__':

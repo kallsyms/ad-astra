@@ -58,9 +58,10 @@ func guardianDueCues(now, start time.Time, cues []guardianSceneCue) []string {
 // the scene or resend effects. A late tick preserves capture ordering.
 func (s *Session) advanceGuardianScene(ctx context.Context, req SelectedAccountRequest, now time.Time) error {
 	s.mu.Lock()
-	ghost, lights := s.guardianSceneStarted, s.guardianLightsStarted
+	ghost, lights, dock := s.guardianSceneStarted, s.guardianLightsStarted, s.guardianDockStarted
 	s.mu.Unlock()
-	effects := guardianDueCues(now, ghost, guardianGhostCues)
+	effects := guardianDueCues(now, dock, []guardianSceneCue{{4300 * time.Millisecond, "dock-reinforcements"}})
+	effects = append(effects, guardianDueCues(now, ghost, guardianGhostCues)...)
 	effects = append(effects, guardianDueCues(now, lights, guardianLightCues)...)
 	for _, effect := range effects {
 		if err := s.sendGuardianEffect(ctx, req, effect); err != nil {
@@ -75,15 +76,19 @@ func guardianGhostStateAcknowledged(data []byte) bool {
 	if err != nil {
 		x, err = decodeGuardianCombinedGhostState(data)
 	}
-	if err != nil || len(x.Records) != 1 {
+	if err != nil {
 		return false
 	}
-	r := x.Records[0]
-	if r.Sensor != (StorySensorKey{0xfc0e45a3, 4, 0}) || r.State != 1 || !r.Enabled || len(r.Values) != 1 {
-		return false
+	for _, r := range x.Records {
+		if r.Sensor != (StorySensorKey{0xfc0e45a3, 4, 0}) || r.State != 1 || !r.Enabled || len(r.Values) != 1 {
+			continue
+		}
+		v := r.Values[0]
+		if v.Schema == 0x80802a74 && len(v.Reals) == 3 && v.Reals[0] == 1 && v.Reals[1] == 0 && v.Reals[2] == 1 {
+			return true
+		}
 	}
-	v := r.Values[0]
-	return v.Schema == 0x80802a74 && len(v.Reals) == 3 && v.Reals[0] == 1 && v.Reals[1] == 0 && v.Reals[2] == 1
+	return false
 }
 
 // Live AB921 batches a bounded family2:87 status and the family4:0 state.

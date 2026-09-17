@@ -34,6 +34,26 @@ class SensorSchemaArrays(unittest.TestCase):
                     checked += 1
         self.assertEqual(checked, 12)
 
+    def test_cinematic_retirement_character_array_alignment(self):
+        from analyze_story_sensors import frames, sensor_records
+        handle = 0x8080254d  # Native family6 authority schema.
+        for conn, frame in frames(ROOT / 'captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl'):
+            if conn != 1 or frame['frame_order'] != 2892 or frame['id'] != 9:
+                continue
+            packet = bytes.fromhex(frame['payload_hex'])
+            for record in sensor_records(packet[17:], True)['records']:
+                if (record['key'], record['variant'], record['index']) != ('9243dffb', 6, 22):
+                    continue
+                reader = BitReader(bytes.fromhex(record['payload_hex']))
+                reader.read_bit()
+                self.assertEqual(reader.read_bit(), 1)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.decode(ElfImageClient(ELF, 0x10000), reader, handle)
+                self.assertEqual(reader.nbit, 233)
+                self.assertEqual(reader.nbit, record['bits'])
+                return
+        self.fail('missing native retirement record')
+
     def decode(self, client, reader, handle):
         decode_schema(client, reader, handle, depth=0, max_depth=-1, path='root',
                       seen=set(), decode_arrays=True, array_show_empty=False,

@@ -5,8 +5,8 @@ import (
 	"math"
 )
 
-// The first supported C06 payload schema is family 4 (80800387). Other
-// families are explicitly unsupported, including mixed batches containing one.
+// C06 supports encounter families1..4 and player family12. Their native
+// structural metadata permits mixed batches without searching payload bytes.
 // Type 34 at native e45604 reads 80800046's optional schema handle, then
 // decodes that schema at object+0x10. Do not treat it as fixed opaque bytes.
 type StorySensorKey struct {
@@ -21,13 +21,18 @@ type StoryValue struct {
 	Reals    []float32 `json:"reals,omitempty"`
 }
 type StorySenseRecord struct {
-	Sensor   StorySensorKey `json:"sensor"`
-	State    int32          `json:"state"`
-	Enabled  bool           `json:"enabled"`
-	Counter  int32          `json:"counter"`
-	Words    [2]uint32      `json:"words"`
-	Values   []StoryValue   `json:"values"`
-	Sequence uint32         `json:"sequence"`
+	// PlayerCore is schema80800540's72-bit live content/readiness metadata.
+	PlayerCore []byte `json:"player_core,omitempty"`
+	// NativeFields retains present scalar fields for encounter schemas; keys
+	// are schema field indices, and values are raw encoded values.
+	NativeFields map[int]uint64 `json:"native_fields,omitempty"`
+	Sensor       StorySensorKey `json:"sensor"`
+	State        int32          `json:"state"`
+	Enabled      bool           `json:"enabled"`
+	Counter      int32          `json:"counter"`
+	Words        [2]uint32      `json:"words"`
+	Values       []StoryValue   `json:"values"`
+	Sequence     uint32         `json:"sequence"`
 }
 type StorySenseUpdate struct {
 	Prefix  uint16             `json:"prefix"`
@@ -49,11 +54,38 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			return out, fmt.Errorf("too many sensed records")
 		}
 		x := StorySenseRecord{Sensor: StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}}
-		if x.Sensor.Variant != 4 {
-			return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
-		}
 		if !r.bit() {
 			return out, fmt.Errorf("unsupported absent sensed state")
+		}
+		if x.Sensor.Variant != 4 {
+			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30}[x.Sensor.Variant]
+			if handle == 0 {
+				return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
+			}
+			spans, err := scanSelectedSchema(r, handle, -1, 0)
+			if err != nil {
+				return StorySenseUpdate{}, err
+			}
+			if x.Sensor.Variant == 12 {
+				core := newBubbleReader(r.data)
+				core.nbit = spans[0].Start
+				x.PlayerCore = readOpaqueBits(core, 72)
+			}
+			x.NativeFields = make(map[int]uint64)
+			for i, span := range spans {
+				field := selectedSchemas[handle].Fields[i]
+				if !span.Present || field.Nested != 0 {
+					continue
+				}
+				start := span.Start
+				if field.Presence {
+					start++
+				}
+				x.NativeFields[i] = readMSBUintBits(r.data, start, field.Width)
+			}
+			x.Sequence = uint32(r.u(32))
+			out.Records = append(out.Records, x)
+			continue
 		}
 		x.State = int32(r.u(32) - 0x80000000)
 		x.Enabled = r.bit()

@@ -22,6 +22,14 @@ class VitalityAssistTests(unittest.TestCase):
             with self.assertRaises(ValueError): planned_values(state, scale)
         with self.assertRaises(RuntimeError): planned_values(dict(limits=[8250]*4), 2)
 
+    def test_level_one_intro_baseline_and_restore(self):
+        baseline = [65,65,85,85]
+        boosted = planned_values(dict(limits=baseline),100)
+        self.assertEqual(boosted,[6500,6500,8500,8500])
+        receipt = dict(status='applied',uuid=UUID,pid=1,owner=123,limits=baseline,requested=boosted)
+        self.assertEqual(planned_values(dict(pid=1,owner=123,limits=boosted),receipt=receipt),baseline)
+        with self.assertRaises(RuntimeError): planned_values(dict(limits=[66,65,85,85]),100)
+
     def test_restore_requires_same_lifetime_owner_and_current_limits(self):
         receipt = dict(status='applied', uuid=UUID, pid=1, owner=123, limits=list(BASELINE), requested=[8250,8250,8500,8500])
         state = dict(pid=1, owner=123, limits=receipt['requested'])

@@ -227,6 +227,9 @@ type towerBubbleState struct {
 type bubbleRelease struct {
 	masks [entityMaskBytes]byte
 	timer *time.Timer
+	// A cinematic can retire multiple source groups in one batch.
+	// Guardian preserves each group's mask in its own S17 response.
+	sourceMasks map[byte]*[entityMaskBytes]byte
 }
 
 // observe is called only with Session.mu held, on the final outbound rows.

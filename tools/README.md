@@ -3367,6 +3367,12 @@ scripts first. The visual agent is only for in-world movement; the route tells
 it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
 resumes one exact Codex thread across every screenshot/action turn.
 
+`--steering-file PATH` rereads a short supervisor note before each decision.
+Use it to correct a landmark, explain a measured obstruction, or report a
+verified protocol observation while retaining that same conversation. The file
+is limited to 4096 characters and does not add tools to the controller agent.
+Keep per-run steering files under `.d1/runlogs/`.
+
 ```sh
 python3 tools/rpcs3_visual_drive.py \
   tools/input_examples/routes/tower_hangar_roundtrip.md \
@@ -3664,6 +3670,10 @@ actor/physics component; writes are guarded against the observed current pose.
 Each hop has source/destination bubbles, XYZ, yaw/pitch, bounded controller
 `actions`, a dwell and expected text. A normalized `text_region` enables cropped
 OCR; use `verify_bubble_only: true` explicitly for transit points without text.
+Combat hops may set `preserve_view: true` and use a bounded `face` action to
+turn with controller feedback after relocation; replay requires the heading
+check to succeed before moving. This avoids mixing a camera write with damage
+flinch while retaining the position and activity guards.
 The script prints each target pose before writing and saves the write evidence,
 post-hop screenshot and summary. It stops on mismatches and clears controller
 state. Passing a route does not establish quest progression or mission completion.
@@ -3730,6 +3740,10 @@ python3 tools/analyze_story_sensors.py \
 `06`; it does not pretend the remaining body uses the `05` grammar.
 `rpcs3_sensor_catalog.py` reads the current native sensor registry through PINE,
 resolving key/variant/index to sensed/auth schema handles and activity association.
+It also reports `initial_pending` and `update_pending`. An applicable missing
+initial record can block every queued sensor update, even when a cinematic's
+authority payload was successfully decoded. These flags describe replication
+state, not whether an enemy is alive or a collectible is visible.
 Run it beside `rpcs3ctl.py` on the emulator host; it performs no writes:
 
 ```sh
@@ -3898,6 +3912,46 @@ python3 tools/verify_guardian_weapon.py --trace RUN/traces/decrypted_bap.jsonl \
 Review the final two route screenshots alongside the grant check. Route success
 is scoped to its checks; `mission_completion_verified` remains false because
 this demo stops at the first usable gun.
+
+The full-mission extension is `input_examples/routes/guardian_complete.json`,
+with its first-exploration instructions in `guardian_complete.md` beside it.
+It includes the original pickup route, encounter trigger checks and measured
+Divide approaches; its `validation` field records the current verification
+scope. Use `--start-hop south_corridor` to continue after a separate first-gun
+replay, or another named checkpoint when resuming a stopped run. Resume only
+within the same live mission and matching bubble; the runner does not create
+missing encounter state. O and P verified the original 85 hops in uninterrupted
+replays and cleared all five ship-room groups. R verified all87 checkpoints
+with one guarded resume, the departure movie, accurate results and ship delivery
+after Continue. The separate City arrival activity still times out; see
+`notes/guardian-intro.md`. Final combat used supervised camera assistance in
+addition to Luna, so this is not proof of unattended combat reliability.
+Standing and crouched relocations validate the corresponding physics capsule
+against the measured eye height; transitional postures are rejected.
+The runner allows eight seconds for read-only discovery and known pre-write
+guard rejections to settle under enemy fire. A retry additionally requires that
+the remote helper's exclusive write journal does not exist. Planned, partial,
+or unverified writes are never retried automatically.
+
+`rpcs3_guardian_complete.py` orchestrates deterministic setup, the original
+first-gun route, the remaining measured travel, and one continuous Luna
+fast/low conversation for combat. Start an isolated server and RPCS3 first:
+
+```sh
+uv run tools/rpcs3_guardian_complete.py --container CONTAINER \
+  --trace RUN/traces/decrypted_bap.jsonl --output-dir RUN/complete --god-mode
+```
+
+`--god-mode` explicitly enables the guarded 100x player limits plus bounded
+refreshes. It journals writes and attempts to restore limits on exit; cinematic
+removal of the player causes restoration to be skipped rather than writing a
+stale component. `--route-only` stops at the fight; `--from-world --start-hop ID`
+resumes measured travel in the same mission. `--resume THREAD` preserves an
+existing Luna conversation. Append guidance to the output directory’s
+`steering.md` (or pass `--steering-file`) to steer that same conversation.
+The final movie must independently report started
+and retired on the wire; reward delivery still needs its own verification.
+Do not run another controller driver concurrently.
 
 To record that route continuously, finish the deterministic setup above, then
 run the recording wrapper instead of the ordinary route replay:
@@ -4295,6 +4349,8 @@ requires the supported 1.24 executable and refuses stacked/nonbaseline changes.
 This is a maximum-vitality probe, not a verified invincibility flag. Videos using
 it should disclose assistance. `rpcs3ctl.py memory vitals` remains read-only HUD
 telemetry and is not itself an authoritative write target.
+The level-one intro's65 shield /85 health baseline is also recognized, scaling
+to6500/8500. The same ownership and baseline checks apply.
 
 
 For the Dark Within approach, `tools/rpcs3_dark_within.py --vitality-scale 100`
@@ -4311,15 +4367,28 @@ For read/write health experiments, `rpcs3_vitality_assist.py --refresh-seconds 6
 --output /run/shots/damage-refresh.jsonl` is a bounded, opt-in player damage-pool
 probe. It clears the two measured shield/health damage fractions after validating
 executable, current owner and schema80802c31; it records every write and refuses a
-new respawn owner. A grenade produced shield damage50/82.5. Sustained survival is
-not yet verified; this is not a discovered invincibility flag and is not enabled
-by the mission runner. Do not present it as working god mode.
+new respawn owner. A grenade produced shield damage50/82.5. The L intro run survived the complete final fight with zero deaths using
+100x limits and repeated bounded refreshes. This remains diagnostic player
+assistance, not a discovered invincibility flag.
 
 `rpcs3_mission_target.py` is a read-only current-unit lookup for the Gotra
 instance (definition80cd0476), validated against its visible nameplate. It
 checks the current table generation and component owner, and refuses missing or
 ambiguous targets. This prevents treating an old boss spawn coordinate as the
 boss's current position.
+
+`rpcs3_mission_aim.py --container NAME --trace TRACE --selector HEX --bubble INDEX
+--owner OWNER --definition HASH --output-dir RUN/aim` aims the player camera at
+an explicitly observed unit using its current read-only position. Default mode
+only records the before/after aim screenshots. Add `--fire-seconds 1` for a bounded real
+L1+R1 burst (maximum4seconds); `--height` selects0..2m above the unit origin.
+Run only after stopping other controller drivers. The selector, bubble, camera,
+owner and definition are checked; no enemy, ammunition, player position or
+mission state is written. Output includes target observation, camera-write
+journal and before/after screenshots. During a burst the camera follows the same
+owned target with bounded repeated angle writes, compensating for recoil/flinch.
+Target generation and player ownership are checked on each tick. A successful
+burst or disappearance from the unit list is not proof of a kill.
 
 `rpcs3_dark_within.py --boss-super` adds `rpcs3_dark_within_boss.py` after the
 checked travel route. The helper records the live target, moves only the player

@@ -20,6 +20,7 @@ UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
 DEFINITION, SCHEMA = 0x80A6A11F, 0x80AABD40
 OFFSETS = (0x20, 0x24, 0x98, 0x9C)
 BASELINE = (82.5, 82.5, 85.0, 85.0)
+BASELINES = (BASELINE, (65.0, 65.0, 85.0, 85.0))  # Level-one Guardian intro.
 
 
 def component_candidates(data, address, owner):
@@ -84,12 +85,12 @@ def planned_values(state, scale=None, receipt=None):
     if receipt is None:
         if not isinstance(scale, (int, float)) or not math.isfinite(scale) or not 1 < scale <= 100:
             raise ValueError('scale must be greater than1 and at most100')
-        if tuple(values) != BASELINE:
+        if tuple(values) not in BASELINES:
             raise RuntimeError('refusing nonbaseline or already modified vitality limits')
         return [v*scale for v in values]
     if (receipt.get('status') != 'applied' or receipt.get('uuid') != UUID
             or receipt.get('pid') != state['pid'] or receipt.get('owner') != state['owner']
-            or values != receipt.get('requested') or tuple(receipt.get('limits', [])) != BASELINE):
+            or values != receipt.get('requested') or tuple(receipt.get('limits', [])) not in BASELINES):
         raise RuntimeError('restore receipt does not match current player and limits')
     return receipt['limits']
 

@@ -121,6 +121,14 @@ func (s *Session) sendGuardianEffect(ctx context.Context, req SelectedAccountReq
 	for _, key := range guardianEffects[name] {
 		r := rows[key]
 		r.Body = append([]byte(nil), r.Body...)
+		if key.frame >= 1208 && r.RowKind == SASensorAuthUpdate {
+			r.Body, _, err = filterSensorRecords(r.Body, func(k StorySensorKey) bool {
+				return k.Key != 0x4786c0e0 || (k.Variant != 12 && k.Variant != 15 && k.Variant != 17)
+			})
+			if err != nil {
+				return fmt.Errorf("guardian effect %s: %w", name, err)
+			}
+		}
 		r = s.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{r})[0]
 		r = s.rewriteSelectedAccountResponsesWithClientPeerRecord([]SelectedAccountResponse{r})[0]
 		r = s.rewriteGuardianGoals([]SelectedAccountResponse{r})[0]
@@ -141,6 +149,12 @@ func (s *Session) sendGuardianEffect(ctx context.Context, req SelectedAccountReq
 			r = s.restorationWire().response(req.ServiceToken, r.RowKind, r.Body)
 		}
 		s.mu.Unlock()
+		if name == "ship-cinematic" && key.frame == 3373 {
+			r.Body, err = guardianCinematicStartClock(r.Body)
+			if err != nil {
+				return err
+			}
+		}
 		responses = append(responses, r)
 	}
 	responses, err = s.rewriteGuardianCharacter(ctx, responses)
@@ -154,5 +168,8 @@ func (s *Session) sendGuardianEffect(ctx context.Context, req SelectedAccountReq
 	s.restorationSent["guardian-effect/"+name] = true
 	s.mu.Unlock()
 	slog.Info("guardian objective effect", "effect", name, "responses", len(responses))
+	if name == "ship-ready" {
+		return s.startGuardianShipLoad(ctx, req)
+	}
 	return nil
 }

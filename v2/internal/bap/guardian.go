@@ -16,7 +16,7 @@ import (
 // The intro capture starts with an unarmed level-one Titan and includes the
 // first Khvostov grant. Fixtures are selected by live admission/mission cues;
 // catwalk scene uses a bounded relative schedule after its live entry cue.
-const guardianSource = "captures/ps3/analysis/guardian-intro/reassembled-through-first-weapon.jsonl"
+const guardianSource = "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl"
 
 var guardianDirectorSelectionRaw = []byte{0x08, 0x89, 0xdd, 0xb6, 0xf0, 0x06, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
 
@@ -57,6 +57,13 @@ func init() {
 }
 
 func (s *Session) guardianIntro(ctx context.Context) bool {
+	// An admitted intro stream must finish its cinematic/results handshake
+	// even after durable completion stops future logins auto-launching it.
+	if s.role == "activity" {
+		if a := s.missionInstance(); a != nil && a.kind == "guardian-intro" {
+			return true
+		}
+	}
 	if s.server == nil || s.server.Store == nil {
 		return false
 	}
@@ -109,15 +116,27 @@ func (s *Session) handleGuardianGenerated(ctx context.Context, token uint16, res
 }
 
 func (s *Session) handleGuardianSelectedAccount(ctx context.Context, plain Plaintext, req SelectedAccountRequest, ordinal int) error {
+	if err := s.guardianActivityInput(ctx, req); err != nil {
+		return err
+	}
 	if err := s.advanceGuardianScene(ctx, req, time.Now()); err != nil {
 		return err
 	}
 	if req.Kind == SAKind06 {
+		if err := s.guardianDropshipInput(ctx, req); err != nil {
+			return err
+		}
 		if err := s.guardianSensedTrafficStatus(ctx, req, time.Now()); err != nil {
 			return err
 		}
 	}
 	schema := plain.Payload[21:]
+	if handled, err := s.handleGuardianFinalLoad(ctx, req, schema); handled || err != nil {
+		return err
+	}
+	if handled, err := s.handleGuardianBubble(ctx, req, schema); handled || err != nil {
+		return err
+	}
 	name := ""
 	switch req.Kind {
 	case SAKind06:
@@ -412,6 +431,9 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 		{0x992bb471, 29, 37}:  "weapon-approach",
 		{0x992bb471, 29, 34}:  "weapon-objective",
 	}
+	if effect, ok := guardianCombatEffects[sensor]; ok {
+		return s.sendGuardianEffect(ctx, req, effect)
+	}
 	if effect, ok := effects[sensor]; ok {
 		if err := s.sendGuardianEffect(ctx, req, effect); err != nil {
 			return err
@@ -479,7 +501,7 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	s.restorationSent["guardian-weapon-granted"] = true
 	s.mu.Unlock()
 	slog.Info("guardian first weapon granted", "character", character.ID, "new_item", granted)
-	return nil
+	return s.sendGuardianEffect(ctx, req, "weapon-acquired")
 }
 
 // C15 may append goal-member changes after its authority delta. Decode only
@@ -558,7 +580,7 @@ func guardianCinematicIncident(schema []byte, characterKey uint64) string {
 		return ""
 	}
 	index := int(readMSBUintBits(p, 342, 16)) - 32768
-	if index != 1 && index != 2 {
+	if index != 1 && index != 2 && index != 29 {
 		return ""
 	}
 	phase := ""

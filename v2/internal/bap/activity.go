@@ -66,11 +66,14 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if kind == "restoration" || kind == "dark-within" {
+		if kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" {
 			var err error
 			script := game.RestorationScript
 			if kind == "dark-within" {
 				script = game.DarkWithinScript
+			}
+			if kind == "guardian-intro" {
+				script = game.GuardianScript
 			}
 			runtime, err = game.Open(ctx, id, owner, kind, script, store)
 			if err != nil {
@@ -193,6 +196,21 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
 	return a.game.Drain(ctx, func(c game.Command) error {
+		if c.Type == "guardian.effect" {
+			s := a.sockets[0]
+			if s == nil {
+				return fmt.Errorf("guardian activity stream unavailable")
+			}
+			s.mu.Lock()
+			token := s.serviceToken
+			s.mu.Unlock()
+			if c.Objective == "ship-results" {
+				if err := a.sendMissionCountdown(ctx, 0); err != nil {
+					return err
+				}
+			}
+			return s.sendGuardianEffect(ctx, SelectedAccountRequest{ServiceToken: token}, c.Objective)
+		}
 		if c.Type == "activity.complete" {
 			return a.completeMission(ctx)
 		}

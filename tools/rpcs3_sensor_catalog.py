@@ -63,10 +63,15 @@ def catalog(client):
                 result['unresolved'].append(dict(key=f'{key:08x}', index=slot, reason='resource has no matching live sensor'))
                 continue
             result['sensors'].append(dict(key=f'{key:08x}', variant=variant,
-                index=slot, sensor_address=sensor,
+                index=slot, sensor_address=sensor, resource_address=obj+offset,
+                resource_handle=handle,
                 sense_schema=None if sense == 0xffffffff else f'{sense:08x}',
                 auth_schema=None if auth == 0xffffffff else f'{auth:08x}',
-                activity=u(sensor+0x3c)))
+                activity=u(sensor+0x3c),
+                # 1df358 gates application while any applicable initial
+                # record is missing; 1e0a94 clears dirty after dispatch.
+                initial_pending=bool(client.read('read8', sensor+0x15)),
+                update_pending=bool(client.read('read8', sensor+0x42))))
     return result
 
 

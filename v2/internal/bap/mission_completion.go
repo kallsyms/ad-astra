@@ -11,6 +11,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // This preservation demo uses the two observed starter rewards. It does not
@@ -18,7 +19,7 @@ import (
 // receipt transaction persists the decision before either transport sees it.
 func (a *activityInstance) completeMission(ctx context.Context) error {
 	primary := a.sockets[0]
-	if a.kind != "dark-within" || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
+	if (a.kind != "dark-within" && a.kind != "guardian-intro") || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
 		return fmt.Errorf("mission reward services unavailable")
 	}
 	var main *Session
@@ -69,26 +70,46 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		slots, count, err := missionRewardReferenceSlotsInRange(baseList, refs, 2, 163, 165)
+		type rewardItem struct {
+			kind         int
+			hash         uint32
+			name, bucket string
+		}
+		rewardItems := []rewardItem{{0x87ee, 0x592fb552, "Duke Mk. 21", "primary"}, {0x80e5, 0xddeb93f1, "Gatewatch Type 2", "chest"}}
+		if a.kind == "guardian-intro" {
+			// May28 main3369 reserves Arcadia Class Jumpship in results
+			// slot163; main3482 moves it to ordinary ship slot123.
+			d, ok := investment.APIItemByRawKind(0x8dbd)
+			if !ok {
+				return fmt.Errorf("guardian reward definition unavailable")
+			}
+			rewardItems = []rewardItem{{int(d.RawKind), d.Hash, d.Name, investment.BucketName(d.BucketHash)}}
+		}
+		slots, count, err := missionRewardReferenceSlotsInRange(baseList, refs, len(rewardItems), 163, 165)
 		if err != nil {
 			return err
 		}
 		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true, ActivityHash: 3120351938}
 		// June 16 completion frame 51408 sets native history entry 43.
 		award.CompletedHistory = []int{43}
-		for i, reward := range []struct {
-			kind         int
-			hash         uint32
-			name, bucket string
-		}{
-			{0x87ee, 0x592fb552, "Duke Mk. 21", "primary"},
-			{0x80e5, 0xddeb93f1, "Gatewatch Type 2", "chest"},
-		} {
+		if a.kind == "guardian-intro" {
+			award.ActivityHash = 0
+			// May28 main3369 completes the playable activity at slot40.
+			// Slot41 belongs to the separate follow-on cinematic (main3686).
+			award.CompletedHistory = []int{40}
+			award.CompleteGuardianIntro = true
+			// Native main3482 equips the first ship at the same boundary that
+			// releases it from results; preserve any pre-existing equipped ship.
+			award.EquipEmptyBucketsOnDelivery = true
+			// May28 main3264 ->3363: both progressions gain500.
+			award.Progressions = []db.ActivityProgressionAward{{Slot: 3, Amount: 500}, {Slot: 5, Amount: 500}}
+		}
+		for i, reward := range rewardItems {
 			hash := sha256.Sum256([]byte(fmt.Sprintf("%s/reward/%d", a.id, i)))
 			key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
 			meta0, meta1 := 1, count+i
 			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: reward.kind, PublicHash: int64(reward.hash), Name: reward.name, Bucket: reward.bucket, Container: "inventory", StackCount: 1,
-				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: reward.kind, Slot: slots[i], SelectedCount: count + 2, Meta0: &meta0, Meta1: &meta1, Source: "dark-within-demo-reward"}})
+				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: reward.kind, Slot: slots[i], SelectedCount: count + len(rewardItems), Meta0: &meta0, Meta1: &meta1, Source: a.kind + "-mission-reward"}})
 		}
 		receipt, applied, err = store.ApplyActivityAward(ctx, award)
 		if err != nil {
@@ -165,6 +186,34 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		return err
 	}
 	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)})
+	// Publish the committed history immediately, including the intro's cleared
+	// first-run flag. Waiting for a later login leaves Director eligibility stale.
+	for _, parent := range list.Parents {
+		if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
+			continue
+		}
+		for _, child := range parent.Children {
+			if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
+				continue
+			}
+			spans, e := selectedFieldSpans(child.Body)
+			if e != nil {
+				return e
+			}
+			if !spans[11].Present {
+				continue
+			}
+			var history SchemaBitWriter
+			for field := range 18 {
+				if field == 11 {
+					copySchemaBits(&history, child.Body, spans[field].Start, spans[field].End)
+				} else {
+					history.WriteBit(false)
+				}
+			}
+			admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history.Bytes()})
+		}
+	}
 	inventory, err = (ResourceList{Parents: []ResourceParent{admission}}).MarshalPayload()
 	if err != nil {
 		return err
@@ -176,7 +225,11 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	primary.mu.Lock()
 	token := primary.serviceToken
 	primary.mu.Unlock()
-	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildMissionCompletedStatus(token)}}}}}
+	statusBody := buildMissionCompletedStatus(token)
+	if a.kind == "guardian-intro" {
+		statusBody = buildMissionCompletedStatusFor(token, 161, 1)
+	}
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: statusBody}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
 		return err
@@ -184,12 +237,17 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	if err = main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), inventory), outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), statusPayload)}); err != nil {
 		return err
 	}
-	if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: "dark_within"}); err != nil {
-		return err
+	if a.kind == "dark-within" {
+		if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: "dark_within"}); err != nil {
+			return err
+		}
 	}
 	if err = a.sendMissionRecord(ctx, StorySensorKey{0x4786c0e0, 15, 0}, rewardRecord, rewardBits); err != nil {
 		return err
 	}
+	if a.kind == "guardian-intro" {
+		return nil
+	} // Results follow the ship cinematic's live retirement.
 	deadline := time.UnixMilli(receipt.CompletedAtUnixMilli).Add(30 * time.Second)
 	remaining := max(int32(0), int32((time.Until(deadline)+100*time.Millisecond-1)/(100*time.Millisecond)))
 	if err = a.sendMissionCountdown(ctx, remaining); err != nil {
@@ -217,16 +275,20 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 }
 
 func buildMissionCompletedStatus(token [8]byte) []byte {
+	return buildMissionCompletedStatusFor(token, 165, 3)
+}
+
+func buildMissionCompletedStatusFor(token [8]byte, activity uint16, state uint32) []byte {
 	var w SchemaBitWriter
 	for field := 0; field < 18; field++ {
 		w.WriteBit(field == 6)
 		if field != 6 {
 			continue
 		}
-		w.WriteUint(0x80a5, 16) // The Dark Within activity node165.
+		w.WriteUint(uint64(activity+0x8000), 16)
 		w.WriteUint(0x7fff, 16)
 		w.WriteUint(0x7fffffff, 32)
-		w.WriteUint(0x80000003, 32)
+		w.WriteUint(uint64(state+0x80000000), 32)
 		w.WriteUint(binary.BigEndian.Uint64(token[:]), 64)
 		w.WriteBit(true)
 	}

@@ -1,0 +1,42 @@
+--- a/rpcs3/Emu/RSX/Common/surface_store.h
++++ b/rpcs3/Emu/RSX/Common/surface_store.h
+@@ -94,6 +94,14 @@
+ 				deferred_clipped_region<surface_type>& region,
+ 				surface_ranged_map& data)
+ 			{
++				// Materialize the parent before reusing a cached child. The
++				// parent may still inherit that child's previous contents;
++				// replacing the child first would create a parent/child cycle.
++				if (!region.source->old_contents.empty())
++				{
++					region.source->read_barrier(cmd);
++				}
++
+ 				surface_storage_type sink;
+ 				surface_type invalidated = 0;
+ 				if (const auto found = data.find(new_address);
+@@ -367,6 +375,13 @@
+ 					ensure(this_address);
+ 				}
+ 
++				// A cached source can still depend on this target's previous
++				// contents. Resolve that version before adding the reverse edge.
++				if (!surface->old_contents.empty())
++				{
++					surface->read_barrier(cmd);
++				}
++
+ 				if (new_surface->inherit_surface_contents(surface) == surface_inheritance_result::full &&
+ 					surface->memory_usage_flags == surface_usage_flags::storage &&
+ 					surface != prev_surface &&
+@@ -575,6 +590,10 @@
+ 					if (new_area.x2 <= old_area.x2 && new_area.y2 <= old_area.y2)
+ 					{
+ 						do_intersection_test = false;
++						if (!old_surface->old_contents.empty())
++						{
++							old_surface->read_barrier(command_list);
++						}
+ 						new_surface->set_old_contents(old_surface);
+ 					}
+ 				}

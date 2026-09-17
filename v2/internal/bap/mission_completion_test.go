@@ -2,6 +2,7 @@ package bap
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"sync"
@@ -13,9 +14,20 @@ import (
 )
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
+	for _, kind := range []string{"dark-within", "guardian-intro"} {
+		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind) })
+	}
+}
+
+func testMissionCompletion(t *testing.T, kind string) {
+	seed, script, rewardCount, xp := "tower-solo-gold", game.DarkWithinScript, 2, int32(3500)
+	if kind == "guardian-intro" {
+		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), "tower-solo-gold")
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission.sqlite"), seed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +47,7 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g, err := game.Open(ctx, "completion-test", account.ID+"/"+character.ID, "dark-within", game.DarkWithinScript, store)
+	g, err := game.Open(ctx, "completion-test", account.ID+"/"+character.ID, kind, script, store)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +55,7 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := &Server{Store: store, Registry: NewRegistry()}
-	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: "dark-within", game: g, startedAt: time.Now().Add(-time.Minute)}
+	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: kind, game: g, startedAt: time.Now().Add(-time.Minute)}
 	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
 	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
 	a.sockets[0] = primary
@@ -74,8 +86,16 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 		t.Fatal(err)
 	}
 	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
-	if err != nil || !found || len(receipt.Items) != 2 || receipt.CompletedAtUnixMilli <= 0 {
+	if err != nil || !found || len(receipt.Items) != rewardCount || receipt.CompletedAtUnixMilli <= 0 {
 		t.Fatalf("receipt %+v %v", receipt, err)
+	}
+	if kind == "guardian-intro" && (receipt.Items[0].Bucket != "ship" || receipt.Items[0].PublicHash != 2390487994 || receipt.Items[0].Name != "Arcadia Class Jumpship") {
+		t.Fatalf("intro must award the native jumpship: %+v", receipt.Items[0])
+	}
+	for _, reward := range receipt.Items {
+		if reward.SelectedRef.SelectedCount != *receipt.Items[0].SelectedRef.Meta1+rewardCount {
+			t.Fatalf("reward count includes ungranted items: %+v", reward.SelectedRef)
+		}
 	}
 	if err = a.completeMission(ctx); err != nil {
 		t.Fatal(err)
@@ -111,7 +131,7 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, p := range progress {
-		if p.Values != [3]int32{3500, 9650, 9650} {
+		if p.Values != [3]int32{xp, 6150 + xp, 6150 + xp} {
 			t.Fatalf("completion XP duplicated or missing: %+v", p)
 		}
 	}
@@ -127,12 +147,16 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 			}
 		}
 	}
-	if matches != 2 {
+	if matches != rewardCount {
 		t.Fatalf("retry item count %d", matches)
 	}
 
 	for _, reward := range receipt.Items {
 		item, err := store.ItemByRuntimeKey(ctx, reward.RuntimeKeyHex)
+		ref, refErr := store.SelectedItemReference(ctx, character.ID, reward.RuntimeKeyHex)
+		if refErr != nil || ref.Slot != reward.SelectedRef.Slot {
+			t.Fatalf("pending reference moved before Continue: %+v %v", ref, refErr)
+		}
 		if err != nil || item.Container != "inventory" || reward.SelectedRef.Slot < 163 || reward.SelectedRef.Slot > 164 {
 			t.Fatalf("reward delivered before Continue: %+v %v", item, err)
 		}
@@ -147,7 +171,7 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 	}
 	// Reach postgame through the real mission script while its socket stays
 	// connected. Merely opening a summary must still leave rewards pending.
-	for i, event := range []game.Event{
+	events := []game.Event{
 		{Type: "activity.ready"},
 		{Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:13"}},
 		{Type: "interaction.evidence", Data: map[string]any{"incident": 2934}},
@@ -155,7 +179,17 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 		{Type: "sensor.signal", Data: map[string]any{"sensor": "ff4a0c1a:29:14"}},
 		{Type: "combat.report", Data: map[string]any{"kind": "kill", "encounter": "dark_wizard"}},
 		{Type: "mission.countdown.elapsed"},
-	} {
+	}
+	if kind == "guardian-intro" {
+		events = []game.Event{{Type: "guardian.boss.started"}}
+		for _, state := range []int{4, 2} {
+			for index := 8; index <= 12; index++ {
+				events = append(events, game.Event{Type: "guardian.encounter.state", Data: map[string]any{"index": index, "state": state}})
+			}
+		}
+		events = append(events, game.Event{Type: "guardian.cinematic.retired"})
+	}
+	for i, event := range events {
 		event.ID = fmt.Sprintf("return-test-%d", i)
 		if err = g.Dispatch(ctx, event); err != nil {
 			t.Fatal(err)
@@ -183,12 +217,35 @@ func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 	}
 	for _, reward := range receipt.Items {
 		item, err := store.ItemByRuntimeKey(ctx, reward.RuntimeKeyHex)
-		if err != nil || item.Container != "backpack" {
+		wantContainer := "backpack"
+		if kind == "guardian-intro" {
+			wantContainer = "equipped"
+		}
+		if err != nil || item.Container != wantContainer {
 			t.Fatalf("reward still pending: %+v %v", item, err)
 		}
 		ref, err := store.SelectedItemReference(ctx, character.ID, reward.RuntimeKeyHex)
 		if err != nil || ref.Slot == reward.SelectedRef.Slot {
 			t.Fatalf("reference not transferred: %+v %v", ref, err)
+		}
+	}
+	if kind == "guardian-intro" {
+		ref, err := store.SelectedItemReference(ctx, character.ID, receipt.Items[0].RuntimeKeyHex)
+		if err != nil || ref.Slot != 123 {
+			t.Fatalf("ship delivery slot: %+v %v", ref, err)
+		}
+		c, err := store.Character(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var p struct {
+			History []uint8 `json:"native_history"`
+		}
+		if err := json.Unmarshal([]byte(c.ProgressionJSON), &p); err != nil {
+			t.Fatal(err)
+		}
+		if len(p.History) <= 610 || p.History[610] != 3 {
+			t.Fatal("ship inventory was not unlocked")
 		}
 	}
 	if err = a.completeMission(ctx); err != nil {

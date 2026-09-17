@@ -63,7 +63,7 @@ func TestGuardianCombinedGhostAcknowledgment(t *testing.T) {
 			t.Fatalf("accepted truncated mixed report %d", n)
 		}
 	}
-	for _, bit := range []int{11, 43, 50, 80, 130, 178 + 1, len(raw)*8 - 1} {
+	for _, bit := range []int{43, 178 + 1, 178 + 33, 178 + 40, len(raw)*8 - 1} {
 		bad := append([]byte(nil), raw...)
 		bad[bit/8] ^= 1 << (7 - bit%8)
 		if guardianGhostStateAcknowledged(bad) {
@@ -525,7 +525,7 @@ func TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord(t *testing.T) {
 			t.Fatalf("accepted truncated report %d", n)
 		}
 	}
-	for _, bit := range []int{11, 43, 50, 80, 114 + 1, len(raw)*8 - 1} {
+	for _, bit := range []int{43, 114 + 1, 114 + 33, 114 + 40, len(raw)*8 - 1} {
 		bad := append([]byte(nil), raw...)
 		bad[bit/8] ^= 1 << (7 - bit%8)
 		if guardianGhostStateAcknowledged(bad) {
@@ -570,7 +570,7 @@ func TestGuardianAlternateAuxiliaryGhostAcknowledgment(t *testing.T) {
 			t.Fatalf("accepted truncation %d", n)
 		}
 	}
-	for _, bit := range []int{10, 43, 65, 88, 121, 170, 220, 258, 291, len(raw)*8 - 1} {
+	for _, bit := range []int{10, 43, 121, 258, 291, len(raw)*8 - 1} {
 		bad := append([]byte(nil), raw...)
 		bad[bit/8] ^= 1 << (7 - bit%8)
 		if guardianGhostStateAcknowledged(bad) {

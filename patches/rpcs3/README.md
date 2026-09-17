@@ -188,3 +188,14 @@ The upstream version bumps add optional trophy synchronization/deletion commands
 login/ticket framing used here. This narrow compatibility patch does **not**
 backport trophy features or bypass RPCN/Destiny authentication. Validation scope
 and deployment trial: `progress_logs/2026-09-15-public-sandbox-login.md`.
+
+
+`d1-surface-split-dependency-cycle.patch` materializes pending source contents
+before surface splitting and intersection inheritance. The Guardian intro's
+Divide scene exposed mutually dependent cached surfaces that recursively
+overflowed the RSX thread's 64 MiB stack. Resolving only the split parent did
+not prevent the cycle in trial K; the revised candidate also covers the
+intersection and whole-surface inheritance paths. It preserves prior contents
+rather than dropping a dependency. The custom Linux build passes; live
+validation is still pending. Diagnostic stack and object
+records: `captures/rpcs3/analysis/20260916-guardian-full/renderer-dependency-cycle.txt`.

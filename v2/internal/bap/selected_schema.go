@@ -140,6 +140,16 @@ func replaceSchemaField(body []byte, field int, replacement []byte, handle uint3
 // Replace a present nested field using schema metadata. Arrays use their own
 // complete builders; paths here identify fields, never guessed byte offsets.
 func replaceSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]byte, error) {
+	return rewriteSchemaPath(body, replacement, handle, false, path...)
+}
+
+// Explicit state publication can also install an absent leaf. Its containing
+// schemas must already exist; ordinary replay projection stays sparse.
+func setSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]byte, error) {
+	return rewriteSchemaPath(body, replacement, handle, true, path...)
+}
+
+func rewriteSchemaPath(body, replacement []byte, handle uint32, insert bool, path ...int) ([]byte, error) {
 	locate := func(data []byte) (selectedFieldSpan, bool, error) {
 		r := newBubbleReader(data)
 		h := handle
@@ -153,7 +163,7 @@ func replaceSchemaPath(body, replacement []byte, handle uint32, path ...int) ([]
 			}
 			span := spans[index]
 			if !span.Present || depth == len(path)-1 {
-				return span, span.Present, nil
+				return span, span.Present || insert && depth == len(path)-1, nil
 			}
 			f := selectedSchemas[h].Fields[index]
 			if f.Nested == 0 {

@@ -20,6 +20,9 @@ var RestorationScript string
 //go:embed scripts/dark_within.js
 var DarkWithinScript string
 
+//go:embed scripts/guardian.js
+var GuardianScript string
+
 type Event struct {
 	ID   string         `json:"event_id"`
 	Type string         `json:"type"`
@@ -115,8 +118,11 @@ func (i *Instance) bind() error {
 			supported = supported || kind == "objective.complete" && o == "dark_hive"
 			supported = supported || (kind == "activity.complete" || kind == "activity.results") && o == "dark_within"
 		}
+		if i.snapshot.Activity == "guardian-intro" && kind == "guardian.effect" {
+			supported = o == "ship-ready" || o == "ship-results"
+		}
 		amount := int64(0)
-		if i.snapshot.Activity == "dark-within" && kind == "activity.xp" && o == "combat" {
+		if (i.snapshot.Activity == "dark-within" || i.snapshot.Activity == "guardian-intro") && kind == "activity.xp" && o == "combat" {
 			amount = call.Argument(1).ToObject(i.vm).Get("amount").ToInteger()
 			supported = amount > 0 && amount <= 200
 		}

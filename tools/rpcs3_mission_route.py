@@ -64,14 +64,27 @@ def observed_trigger_signals(trace, connection, since):
     return found
 
 
+def wait_for_trigger_signal(trace, connection, since, signal, check_context, timeout=15):
+    """Allow delayed scene activation/reporting without sending more inputs."""
+    deadline = time.monotonic() + timeout
+    while True:
+        check_context()
+        signals = observed_trigger_signals(trace, connection, since)
+        if signal in signals:
+            return signals
+        if time.monotonic() >= deadline:
+            raise RuntimeError('expected trigger signal not observed in this launch')
+        time.sleep(.5)
+
+
 def validate_route(route):
     if route.get('version') != 1 or not route.get('mission') or not route.get('game_uuid'):
         raise ValueError('version, mission and executable UUID required')
     if not re.fullmatch(r'[0-9a-f]{2,128}', route.get('selector_hex', '')) or len(route['selector_hex']) % 2:
         raise ValueError('invalid activity selector')
     hops = route['hops']
-    if not 1 <= len(hops) <= 64:
-        raise ValueError('route requires 1..64 measured hops')
+    if not 1 <= len(hops) <= 128:
+        raise ValueError('route requires 1..128 measured hops')
     ids = set()
     for hop in hops:
         if not re.fullmatch(r'[a-z0-9_-]{1,64}', hop['id']) or hop['id'] in ids:
@@ -89,7 +102,7 @@ def validate_route(route):
             raise ValueError('hop requires objective text or explicit bubble-only verification')
         # Authored interaction holds can exceed the visual driver's four-second
         # observation window (the ship's Ghost deployment needs five seconds).
-        validate(dict(status='continue', actions=hop.get('actions', [])), press_limit=8)
+        validate(dict(status='continue', actions=hop.get('actions', [])), press_limit=8, allow_face=True)
         if not 0 <= hop.get('dwell_seconds', 2) <= 120:
             raise ValueError('invalid dwell')
         if hop.get('expect_signal') is not None and not re.fullmatch(r'[0-9a-f]{8}:\d{1,3}:\d{1,5}', hop['expect_signal']):
@@ -129,6 +142,26 @@ def ocr(remote, path):
                              'tesseract stdin stdout --psm 11'],
                             input=path.read_bytes(), capture_output=True, check=True, timeout=25)
     return result.stdout.decode(errors='replace')
+
+
+def relocation_rejected_before_write(remote, evidence, error):
+    # These checks precede creation of the helper's exclusive write journal.
+    # A missing journal plus one of these exact errors proves no write began;
+    # any planned/unverified journal, unknown error, or failed probe is fatal.
+    guards = {
+        'error: player posture must settle before relocating',
+        'error: player must be stationary before relocating',
+        'error: actor moved since the expected position was recorded',
+        'error: camera turned since expected angles were recorded',
+        'error: physics component belongs to another entity',
+    }
+    if error not in guards:
+        return False
+    try:
+        remote.command(['test', '!', '-e', evidence], capture_output=True)
+        return True
+    except subprocess.SubprocessError:
+        return False
 
 
 def main():
@@ -204,37 +237,68 @@ def main():
                     raise RuntimeError(f"wrong source bubble at {hop['id']}")
                 step = dict(id=hop['id'], before=actor, started_at=time.time())
                 result['steps'].append(step)
-                evidence = f"/run/shots/mission-{int(start*1000)}-{hop['id']}.json"
-                print(json.dumps(dict(hop=hop['id'], position=hop['position'], angles=hop['angles'])), flush=True)
-                write_failed = False
-                try:
-                    view_args = [] if hop.get('preserve_view') else [
-                        '--expect-angles', *actor['angles'], '--angles', *hop['angles']]
-                    remote.ctl('memory', 'actor', '--physics-component', 'auto',
-                               '--expect', *actor['position'], '--position', *hop['position'],
-                               *view_args, '--output', evidence)
-                except Exception as exc:
-                    write_failed = True
-                    detail = getattr(exc, 'stderr', None)
-                    if isinstance(detail, bytes):
-                        detail = detail.decode(errors='replace').strip()
-                    step['write_error'] = detail or str(exc)
-                    raise RuntimeError(step['write_error']) from exc
-                finally:
+                # Retry read-only discovery and only proven pre-write guard
+                # rejections. Never retry a write that may have started.
+                settle_deadline = time.monotonic()+8
+                while True:
+                    while True:
+                        try:
+                            actor = json.loads(remote.ctl('memory', 'actor', '--physics-component', 'auto').stdout)
+                            break
+                        except subprocess.CalledProcessError:
+                            if time.monotonic() >= settle_deadline:
+                                raise
+                            step['physics_settle_retries'] = step.get('physics_settle_retries', 0)+1
+                            time.sleep(.25)
+                    _, bubble, _ = live_context(remote, args.trace, selector, conn, start, require_actor=False)
+                    if bubble != hop['from_bubble']:
+                        raise RuntimeError(f"source bubble changed while settling at {hop['id']}")
+                    step['before'] = actor
+                    evidence = f"/run/shots/mission-{int(start*1000)}-{hop['id']}.json"
+                    print(json.dumps(dict(hop=hop['id'], position=hop['position'], angles=hop['angles'])), flush=True)
+                    write_failed = False
+                    prewrite_rejected = False
                     try:
-                        with (out/f"{hop['id']}-write.json").open('wb') as f:
-                            remote.command(['cat', evidence], stdout=f)
+                        view_args = [] if hop.get('preserve_view') else [
+                            '--expect-angles', *actor['angles'], '--angles', *hop['angles']]
+                        remote.ctl('memory', 'actor', '--physics-component', actor['physics']['component'],
+                                   '--expect', *actor['position'], '--position', *hop['position'],
+                                   *view_args, '--output', evidence)
                     except Exception as exc:
-                        # Pre-write guards may reject the request before any
-                        # evidence file exists. Preserve the original error.
-                        step['write_evidence_error'] = str(exc)
-                        if not write_failed:
-                            raise
+                        write_failed = True
+                        detail = getattr(exc, 'stderr', None)
+                        if isinstance(detail, bytes):
+                            detail = detail.decode(errors='replace').strip()
+                        step['write_error'] = detail or str(exc)
+                        prewrite_rejected = relocation_rejected_before_write(remote, evidence, step['write_error'])
+                        if time.monotonic() < settle_deadline and prewrite_rejected:
+                            step.setdefault('prewrite_rejections', []).append(step.pop('write_error'))
+                            time.sleep(.25)
+                            continue
+                        raise RuntimeError(step['write_error']) from exc
+                    finally:
+                        try:
+                            if prewrite_rejected:
+                                pass
+                            else:
+                                with (out/f"{hop['id']}-write.json").open('wb') as f:
+                                    remote.command(['cat', evidence], stdout=f)
+                        except Exception as exc:
+                            # Pre-write guards may reject the request before any
+                            # evidence file exists. Preserve the original error.
+                            step['write_evidence_error'] = str(exc)
+                            if not write_failed:
+                                raise
+                    break
                 for action in hop.get('actions', []):
                     # Super/jump animations can temporarily detach the camera
                     # from the root; only writes require a matched transform.
                     live_context(remote, args.trace, selector, conn, start, require_actor=False)
-                    remote.action(action)
+                    details = remote.action(action)
+                    if action['kind'] == 'face':
+                        step.setdefault('heading_checks', []).append(details)
+                        if not details or not details.get('reached'):
+                            raise RuntimeError('controller did not reach the requested heading')
                     # Let released input reach the next rendered pose before
                     # comparing the camera with the actor transform. Sprint
                     # can otherwise leave these reads on adjacent frames.
@@ -277,10 +341,11 @@ def main():
                 if hop['expect_text'] and normalize(hop['expect_text']) not in normalize(text):
                     raise RuntimeError('expected objective text not recognized; inspect saved screenshot')
                 if hop.get('expect_signal'):
-                    signals = observed_trigger_signals(args.trace, conn, latest_selection(args.trace)[1])
+                    signals = wait_for_trigger_signal(
+                        args.trace, conn, latest_selection(args.trace)[1], hop['expect_signal'],
+                        lambda: live_context(remote, args.trace, selector, conn, start, require_actor=False))
                     step['observed_signals'] = sorted(signals)
-                    if hop['expect_signal'] not in signals:
-                        raise RuntimeError('expected trigger signal not observed in this launch')
+                    step['signal_verified_at'] = time.time()
                 live_context(remote, args.trace, selector, conn, start)
             result['status'] = 'route_passed'
     except (Exception, KeyboardInterrupt) as exc:

@@ -68,6 +68,9 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "xp": darkWithinCombatXP(in)}}
+	if a.kind == "guardian-intro" {
+		event.Data["xp"] = guardianCombatXP(in)
+	}
 	// June 16 frame 51219: the final Wizard's owned kill report. Generic
 	// damage, cleanup and public-stream kills must not finish this encounter.
 	if a.kind == "dark-within" && s.restorationSocket == 1 && darkWithinWizardKill(in) {

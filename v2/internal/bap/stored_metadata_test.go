@@ -131,6 +131,25 @@ func TestOwnedWeaponStatsMatchHardwareGrant(t *testing.T) {
 			t.Fatalf("stat %d: got%d want%d", id, got[id], v)
 		}
 	}
+	// An API grant starts with an equipment-only delta, so its stat leaves
+	// must be inserted rather than merely replacing fields already present.
+	equipment, err := buildGameplayEquipmentBody(items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant, err := projectStoredWorldMetadata(equipment, c, nil, items, talents, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grantStats := decode(grant, 13)
+	if len(grantStats) != len(want) {
+		t.Fatalf("grant omitted stats: %v", grantStats)
+	}
+	for id, value := range want {
+		if grantStats[id] != value {
+			t.Fatalf("grant stat %d: got %d want %d", id, grantStats[id], value)
+		}
+	}
 
 	items[0].PowerLevel = 37
 	out, err = projectStoredWorldMetadata(out, c, nil, items, talents)

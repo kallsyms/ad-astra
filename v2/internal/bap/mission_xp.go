@@ -10,7 +10,7 @@ import (
 )
 
 func (a *activityInstance) awardMissionXP(ctx context.Context, c game.Command) error {
-	if a.kind != "dark-within" || c.Type != "activity.xp" || c.Amount <= 0 || c.Amount > 200 || a.sockets[0] == nil {
+	if (a.kind != "dark-within" && a.kind != "guardian-intro") || c.Type != "activity.xp" || c.Amount <= 0 || c.Amount > 200 || a.sockets[0] == nil {
 		return fmt.Errorf("invalid mission XP command")
 	}
 	server := a.sockets[0].server

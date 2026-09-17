@@ -1,4 +1,4 @@
-# A Guardian Rises: first weapon
+# A Guardian Rises
 
 The isolated v2 `guardian-intro` seed uses the original level-one Titan
 (`200000000ef35ec8`) with no weapon granted in the DB. The explicit demo seed materializes the starter inventory and talent state
@@ -10,8 +10,9 @@ playable intro entry was verified on September14 (see
 
 ## Reference integrity
 
-Use `captures/ps3/analysis/guardian-intro/reassembled-through-first-weapon.jsonl`,
-a bounded derivative of the May 28 23:59:22 hardware capture. Its README records
+Use `captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl` for the
+complete mission, or `reassembled-through-first-weapon.jsonl` in that directory
+for the bounded pickup excerpt of the May 28 23:59:22 hardware capture. Its README records
 provenance. The old decrypted output silently stopped after 32 activity S09
 messages because TCP partial-overlap reassembly duplicated bytes. Correct
 reassembly recovers 655 S09 messages before bounding. Frame timestamps must also
@@ -133,9 +134,10 @@ setup, then the Luna fast continuous-conversation harness with
 resolved actor are required before movement or waypoint recording. Cinematic
 camera coordinates must not become replay waypoints.
 
-Run history is in
-`progress_logs/2026-09-10-guardian-first-weapon.md`. The required stopping point
-is the first gun acquired and fired, not full mission completion.
+The first-weapon run history is in
+`progress_logs/2026-09-10-guardian-first-weapon.md`. Full-mission work is tracked
+in `progress_logs/2026-09-16-guardian-full-mission.md`; its live completion
+verification is still in progress.
 
 ## Reproduced endpoint
 
@@ -154,9 +156,9 @@ in bubble 24. Walking forward 1.5 seconds reaches the rifle. The route includes
 these measured poses and separate ammunition checks; full mission completion
 is deliberately outside this endpoint. Family 40 scene commands and several
 objective payloads still use bounded capture fixtures. General encounter AI,
-mission scripting and reward recovery remain separate work. Intro admission,
-cinematic events and mission incidents now bind the selected DB character, but
-the first-gun grant still has a capture-specific weapon key/account assumption.
+mission scripting and reward recovery were outside that first-weapon endpoint.
+Intro admission, cinematic events, mission incidents and the first-gun grant
+now bind the selected DB character and owned inventory.
 
 
 A second fresh run, AD, passed all 24 saved hops in 337.09 seconds without
@@ -179,3 +181,93 @@ The selected native talent contributes passive perk417 to build field9.
 owned equipment and talents select them. Candidate39 cold-reconnected with the
 owned gun, displayed25 rounds and fired to24. Additional talent-stat arithmetic
 is not yet implemented. See the September15 state audit for evidence.
+
+## Full mission extension (verified September 17)
+
+The playable mission now runs through the first gun, Breach encounters, both
+Divide dropships, Dock 13, Rahn, ship departure and results. Trial R completed
+all 87 measured checkpoints in the same mission with one guarded route resume,
+8 actual controller kills, 2 precision kills and 0 deaths. Movie 29 reported
+started and retired, and the results screen displayed those exact statistics.
+Continue delivered and equipped Arcadia Class Jumpship. Durable screenshots
+and compact receipts are in `captures/rpcs3/analysis/20260916-guardian-full/`;
+its README distinguishes successful R evidence from earlier failed trials.
+
+Post-gun family29 volumes activate client-simulated NPC groups through S05
+updates. Entering the world alone does not start every encounter. The route
+winds south from the gun, then east and north. A normal Khvostov kill in the
+garage produced a C12 report and persisted 20 XP in progression slots3/5.
+The hardware capture's52 kills reconcile to1155 combat XP before the500
+completion award. R bypasses optional kills; it does not reproduce that total.
+Encounter and scene serializers remain bounded capture-derived payloads gated
+by live inputs, not a general decoded mission scripting language.
+
+The late sequence is Breach24 → Divide96 → Dock13/104 → ship movie105.
+C20/C19 entity-release masks must be accumulated by source; final departure
+has two source groups and receives two S17 responses. Membership, epochs,
+player identity, counters and inventory are projected from live state. Global
+activity schema80800b8f fields6/7 must track the current bubble independently
+of membership. A hardware-golden test matches native3340→3355 for these fields.
+
+The Divide dropships need independent path/passenger acknowledgments. Family2
+field2 advances the path; field7 advances passengers. Ships5/11 report path2
+before boarding/deployment updates for NPC groups14 and15/16. Passenger2
+releases them; path3 starts departure. These acknowledgments can arrive in
+either order. R verified deployment, unloading and departure for both ships.
+The fan tunnel exits through the north/right doorway near
+[360.28,-676.28,7.99], crouching; the grille itself is blocked. A low pipe route
+caused an Architects death in N and is explicitly excluded from replay.
+
+Dock13's five groups8..12 must each report active4 and then cleared2. The
+instance script tracks guards before the boss-volume cue, requires all five
+groups, and waits for ship movie29 retirement before results. Reinforcement
+timing (4.3 seconds) remains a bounded reconstruction of the hardware scene.
+
+Final cinematic admission needs the live C11 content ordinal and C06 player
+readiness. Movie activation is rebased to the outgoing S05 clock. In addition,
+client001df358 blocks all queued sensor updates while any applicable sensor
+has its initial-state byte+0x15 set. The scene filter had removed 17 required
+records: common15:0, timer17:2 and unused players12:6..20. Generated records now
+supply live identity/counters, an inactive timer and unassigned player slots.
+R observed zero pending initial records and the actual85-second departure
+movie. Retirement enables a generated zero-remaining results timer.
+
+The completion reward is Arcadia Class Jumpship (raw8dbd, public2390487994).
+It stays hidden from normal inventory until Continue, then moves from results
+slot163 to the package's ship range123..132. It equips only if no ship is
+equipped. Delivery persists ship discovery/history610 and publishes equipment
+and history. Playable completion is history40; history41 belongs to the next
+cinematic activity and must not be inferred from completing combat.
+
+### Separate City arrival remains unsupported
+
+After R's successful reward delivery, the client automatically selected public
+activity1856964953 (`cine_reveal`, runtime index162), selector
+`08d992bcf50610ae90e2eb04`. The current server has no adapter for it and its
+fallback timed out. Thus the playable mission and reward flow are verified,
+but a fresh Guardian cannot yet continue seamlessly into the Tower.
+
+`captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl` preserves
+the matching hardware main/third-connection exchange. It loads cinematic
+bubbles25 then26 (hash811c9dc5); resource2fe7dbe6 family6 movies0 then2 report
+2120/1393/734. Native main frame3686 publishes history41 before movie2 starts,
+and normal Tower selection follows at3755. This requires its own live load,
+player/sensor initialization and movie lifecycle handling. No speculative
+City handler or fabricated Tower completion flag is enabled.
+
+### Replay and assistance limits
+
+`tools/rpcs3_guardian_complete.py` composes deterministic setup, measured travel
+and one continuous Luna conversation in low reasoning mode. The reusable route
+is `tools/input_examples/routes/guardian_complete.json`. Earlier O/P traversed
+85 checkpoints uninterrupted; R's87-checkpoint proof includes a resume after a
+strict camera-settle guard. The Breach entrance checkpoint now preserves the
+preceding corridor view. The runner refuses unsafe or partial writes.
+
+Health assistance uses bounded100x player vitality limits plus damage refresh;
+it is not a discovered invincibility flag and cannot prevent every physics
+death. R used supervised camera aiming with ordinary L1/R1 in addition to
+Luna's controls. No NPC health, ammunition, encounter state or completion flag
+was written. This establishes an assisted playable run, not fully autonomous
+Luna combat reliability. Rahn's observed definition is80cd05c0; flags9cc20 can
+mean teleporting, so unit-table flags alone are not kill evidence.

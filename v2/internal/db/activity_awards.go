@@ -16,16 +16,18 @@ import (
 // EventID identifies either an incremental award or the final completion grant.
 // Persisting the decision keeps retries from rerolling loot or duplicating XP.
 type ActivityAward struct {
-	ActivityHash          uint32                     `json:"activity_hash,omitempty"`
-	CompletedHistory      []int                      `json:"completed_history,omitempty"`
-	InstanceID            string                     `json:"instance_id"`
-	EventID               string                     `json:"event_id"`
-	AccountID             string                     `json:"account_id"`
-	CharacterID           string                     `json:"character_id"`
-	DeferItemsUntilReturn bool                       `json:"defer_items_until_return,omitempty"`
-	CompletedAtUnixMilli  int64                      `json:"completed_at_unix_milli,omitempty"`
-	Progressions          []ActivityProgressionAward `json:"progressions,omitempty"`
-	Items                 []GrantItemInput           `json:"items,omitempty"`
+	CompleteGuardianIntro       bool                       `json:"complete_guardian_intro,omitempty"`
+	ActivityHash                uint32                     `json:"activity_hash,omitempty"`
+	CompletedHistory            []int                      `json:"completed_history,omitempty"`
+	InstanceID                  string                     `json:"instance_id"`
+	EventID                     string                     `json:"event_id"`
+	AccountID                   string                     `json:"account_id"`
+	CharacterID                 string                     `json:"character_id"`
+	DeferItemsUntilReturn       bool                       `json:"defer_items_until_return,omitempty"`
+	EquipEmptyBucketsOnDelivery bool                       `json:"equip_empty_buckets_on_delivery,omitempty"`
+	CompletedAtUnixMilli        int64                      `json:"completed_at_unix_milli,omitempty"`
+	Progressions                []ActivityProgressionAward `json:"progressions,omitempty"`
+	Items                       []GrantItemInput           `json:"items,omitempty"`
 }
 
 type ActivityProgressionAward struct {
@@ -157,7 +159,7 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 		if occupied != 0 {
 			return fail(fmt.Errorf("activity reward reference slot occupied"))
 		}
-		if err = grantItemTx(ctx, tx, item, now); err != nil {
+		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn); err != nil {
 			return fail(err)
 		}
 	}
@@ -166,6 +168,45 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 	}
 	if err = completeNativeHistoryTx(ctx, tx, award.CharacterID, award.CompletedHistory); err != nil {
 		return fail(err)
+	}
+	if award.CompleteGuardianIntro {
+		if instance.Activity != "guardian-intro" || award.EventID != "mission-complete" {
+			return fail(fmt.Errorf("intro completion requires its owned mission"))
+		}
+		var raw string
+		if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, award.CharacterID).Scan(&raw); err != nil {
+			return fail(err)
+		}
+		var profile map[string]json.RawMessage
+		if err = json.Unmarshal([]byte(raw), &profile); err != nil {
+			return fail(err)
+		}
+		var history []uint8
+		if err = json.Unmarshal(profile["native_history"], &history); err != nil {
+			return fail(err)
+		}
+		if len(history) != investment.HistoryEntryCount {
+			return fail(fmt.Errorf("intro history unavailable"))
+		}
+		history[investment.HistoryInitialRestoration] = investment.HistoryFalse
+		profile["native_history"], _ = json.Marshal(history)
+		flags, e := investment.CharacterUnlockFlags(raw)
+		if e != nil {
+			return fail(e)
+		}
+		if flags != nil {
+			flags[investment.HistoryInitialRestoration] = 3 // Legacy validity/value/presence encoding for false.
+			profile[investment.UnlockFlagProgressionKey], _ = json.Marshal(flags)
+		}
+		profile["guardian_intro"] = json.RawMessage(`false`)
+		profile["first_run_cinematics_played"] = json.RawMessage(`true`)
+		data, e := json.Marshal(profile)
+		if e != nil {
+			return fail(e)
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id=?`, string(data), award.CharacterID); err != nil {
+			return fail(err)
+		}
 	}
 	encoded, err := json.Marshal(award)
 	if err != nil {
@@ -221,6 +262,13 @@ func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, c
 		return false, err
 	}
 	defer tx.Rollback()
+	// Serialize delivery with other character inventory mutations on PostgreSQL.
+	if tx.postgres {
+		var locked string
+		if err := tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=? FOR UPDATE`, characterID).Scan(&locked); err != nil {
+			return false, err
+		}
+	}
 	var pending int
 	if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM activity_pending_rewards WHERE instance_id=? AND event_id=? AND character_id=?`, instanceID, eventID, characterID).Scan(&pending); err != nil {
 		return false, err
@@ -271,6 +319,25 @@ func (s *Store) DeliverActivityAward(ctx context.Context, instanceID, eventID, c
 		}
 		if err = upsertSelectedItemReferenceTx(ctx, tx, ref, now); err != nil {
 			return false, err
+		}
+		if award.EquipEmptyBucketsOnDelivery {
+			var equipped int
+			if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM character_equipment WHERE character_id=? AND bucket=?`, characterID, item.Bucket).Scan(&equipped); err != nil {
+				return false, err
+			}
+			if equipped == 0 {
+				if _, err = tx.ExecContext(ctx, `UPDATE items SET container='equipped',updated_at=? WHERE runtime_key_hex=? AND character_id=?`, now, item.RuntimeKeyHex, characterID); err != nil {
+					return false, err
+				}
+				if _, err = tx.ExecContext(ctx, `INSERT INTO character_equipment(character_id,bucket,item_id,created_at,updated_at) VALUES(?,?,(SELECT id FROM items WHERE runtime_key_hex=?),?,?)`, characterID, item.Bucket, item.RuntimeKeyHex, now, now); err != nil {
+					return false, err
+				}
+			}
+		}
+		if flag, ok := investment.InventoryDiscoveryFlag(investment.BucketHash(item.Bucket)); ok {
+			if err = completeNativeHistoryTx(ctx, tx, characterID, []int{flag.SourceSlot}); err != nil {
+				return false, err
+			}
 		}
 	}
 	if err = tx.Commit(); err != nil {

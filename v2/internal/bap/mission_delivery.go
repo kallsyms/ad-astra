@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // June 16 main 54776/54781: Director initialization after results moves
@@ -51,17 +52,13 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		var entries []SelectedReferenceEntry
 		nextOrder := 0
 		for _, item := range award.Items {
-			// Observed starter reward buckets; do not spill into arbitrary
-			// selected slots when a bucket is full. Leave the award pending.
-			start, end := 0, 0
-			switch item.Bucket {
-			case "primary":
-				start, end = 93, 103
-			case "chest":
-				start, end = 63, 73
-			default:
+			// The package layout owns inventory ranges (ships123, special
+			// weapons103). Never infer a bucket from a captured slot number.
+			layout, ok := investment.InventoryLayout(investment.BucketHash(item.Bucket))
+			if !ok || layout.Shared || layout.Capacity <= 0 {
 				return fmt.Errorf("unsupported activity reward bucket %q", item.Bucket)
 			}
+			start, end := layout.Start, layout.Start+layout.Capacity
 			slots, count, err := missionRewardReferenceSlotsInRange(list, refs, 1, start, end)
 			if err != nil {
 				slog.Warn("mission reward remains pending", "instance_id", award.InstanceID, "error", err)
@@ -91,6 +88,37 @@ func (s *Session) deliverMissionRewardsOnReturn(ctx context.Context) error {
 		}
 		if !delivered {
 			continue
+		}
+		// Publish DB-owned equipment and inventory-discovery history alongside
+		// the transfer. This includes the intro's first equipped jumpship.
+		current, err := ProjectCharacterInventory(ctx, s.server.Store, cid, 0)
+		if err != nil {
+			return err
+		}
+		projected, err := ParseResourceListPayload(current)
+		if err != nil {
+			return err
+		}
+		var metadata []byte
+		for _, parent := range projected.Parents {
+			if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
+				continue
+			}
+			for _, child := range parent.Children {
+				if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
+					continue
+				}
+				metadata = child.Body
+			}
+		}
+		if metadata == nil {
+			return fmt.Errorf("delivered character metadata unavailable")
+		}
+		for _, field := range []int{5, 11} {
+			body, err = setSchemaPath(body, metadata, SchemaSelectedCharacter, field)
+			if err != nil {
+				return err
+			}
 		}
 		payload, err = (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: s.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: body}}}}}).MarshalPayload()
 		if err != nil {

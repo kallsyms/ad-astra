@@ -345,6 +345,8 @@ def read_scalar_array_element(reader: BitReader, field: Field) -> tuple[bool, in
     if field.type_id == 23:
         _selector_present, selected_handle = read_optional_schema_handle(reader)
         return True, selected_handle
+    if field.type_id == 35 and field.bit_width == 0:
+        return True, reader.read_uint(64)
     if field.bit_width > 0:
         return True, reader.read_uint(field.bit_width)
     raise ValueError(f"unsupported scalar-array type {field.type_id} with width {field.bit_width}")

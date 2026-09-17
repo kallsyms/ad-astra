@@ -58,7 +58,11 @@ func writeStoredDisplay(w *SchemaBitWriter, c db.Character, progress [][3]int32,
 	w.WriteUint(uint64(emblem), 16)
 }
 
-func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32, items []db.Item, talents []db.ItemTalentState) ([]byte, error) {
+func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32, items []db.Item, talents []db.ItemTalentState, complete ...bool) ([]byte, error) {
+	replace := replaceSchemaPath
+	if len(complete) > 0 && complete[0] {
+		replace = setSchemaPath
+	}
 	var w SchemaBitWriter
 	for range 3 {
 		w.WriteBit(false)
@@ -78,12 +82,12 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	replacement := w.Bytes()
 	var err error
 	for field := range 4 {
-		body, err = replaceSchemaPath(body, replacement, SchemaWorldCharacter, 3, field)
+		body, err = replace(body, replacement, SchemaWorldCharacter, 3, field)
 		if err != nil {
 			return nil, err
 		}
 	}
-	body, err = replaceSchemaPath(body, replacement, SchemaWorldCharacter, 4)
+	body, err = replace(body, replacement, SchemaWorldCharacter, 4)
 	if err != nil {
 		return nil, err
 	}
@@ -190,7 +194,7 @@ func projectStoredWorldMetadata(body []byte, c db.Character, progress [][3]int32
 	}
 	stats.WriteBit(false)
 	for _, field := range []int{4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15} {
-		body, err = replaceSchemaPath(body, stats.Bytes(), SchemaWorldCharacter, 3, field)
+		body, err = replace(body, stats.Bytes(), SchemaWorldCharacter, 3, field)
 		if err != nil {
 			return nil, err
 		}

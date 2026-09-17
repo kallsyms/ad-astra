@@ -115,6 +115,35 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 	if e != nil {
 		return e
 	}
+	// Equipment identity alone leaves the previous gun's stats and intrinsic
+	// perks active (the first Khvostov then used a 12-round default magazine).
+	// Publish the new owned build in the same world delta as its equipment.
+	talents, e := s.server.Store.ItemTalentsForCharacter(ctx, cid)
+	if e != nil {
+		return e
+	}
+	progressions, e := s.server.Store.ListRewardProgressions(ctx, cid)
+	if e != nil {
+		return e
+	}
+	var profile struct {
+		Initial [][3]int32 `json:"initial_progressions"`
+	}
+	if e = json.Unmarshal([]byte(character.ProgressionJSON), &profile); e != nil {
+		return e
+	}
+	values := make([][3]int32, 127)
+	copy(values, profile.Initial)
+	for _, p := range progressions {
+		if p.Slot < 0 || p.Slot >= len(values) {
+			return fmt.Errorf("invalid progression slot")
+		}
+		values[p.Slot] = p.Values
+	}
+	body, e = projectStoredWorldMetadata(body, character, values, items, talents, true)
+	if e != nil {
+		return e
+	}
 	messages := []outboundMessage{}
 	if len(body) > 0 {
 		world := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: defaultAccountParentKey, Sequence: s.nextResourceSeqForParent(ctx, 0, defaultAccountParentKey, 1), Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: selectedCharacterResourceKey, Body: body}}}}}

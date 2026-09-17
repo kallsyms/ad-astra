@@ -1027,6 +1027,11 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 }
 
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
+	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true)
+}
+
+// Pending activity awards carry a results-page reference until Continue.
+func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool) error {
 	var existingOwner string
 	var existingKind int
 	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind)
@@ -1115,7 +1120,7 @@ VALUES (?, ?, ?, ?, ?, ?)`,
 	if _, err = tx.ExecContext(ctx, talentQuery, id, string(encoded)); err != nil {
 		return err
 	}
-	if item.CharacterID != "" {
+	if rebuild && item.CharacterID != "" {
 		return rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now)
 	}
 	return nil

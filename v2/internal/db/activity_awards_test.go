@@ -3,10 +3,73 @@ package db
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
+
+func TestGuardianCompletionPersistsAndRejectsOtherMissions(t *testing.T) {
+	ctx := context.Background()
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "intro.sqlite"), "guardian-intro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, activity := range []string{"restoration", "guardian-intro"} {
+		state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID, "activity": activity})
+		if err := s.CommitGameState(ctx, activity, 0, state, []byte(`{}`)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	award := ActivityAward{InstanceID: "restoration", EventID: "mission-complete", AccountID: a.ID, CharacterID: c.ID, CompleteGuardianIntro: true, CompletedHistory: []int{40}}
+	if _, _, err := s.ApplyActivityAward(ctx, award); err == nil {
+		t.Fatal("other mission completed intro")
+	}
+	read := func() string {
+		t.Helper()
+		var raw string
+		if err := s.db.QueryRowContext(ctx, "SELECT progression_json FROM characters WHERE id=?", c.ID).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	if read() != c.ProgressionJSON {
+		t.Fatal("rejected completion changed character")
+	}
+	award.InstanceID = "guardian-intro"
+	if _, applied, err := s.ApplyActivityAward(ctx, award); err != nil || !applied {
+		t.Fatalf("complete: %v %v", applied, err)
+	}
+	raw := read()
+	var profile struct {
+		GuardianIntro bool    `json:"guardian_intro"`
+		Cinematics    bool    `json:"first_run_cinematics_played"`
+		History       []uint8 `json:"native_history"`
+	}
+	if err := json.Unmarshal([]byte(raw), &profile); err != nil {
+		t.Fatal(err)
+	}
+	if profile.GuardianIntro || !profile.Cinematics || profile.History[673] != investment.HistoryFalse || profile.History[40] != investment.HistoryTrue || profile.History[41] == investment.HistoryTrue {
+		t.Fatalf("completion profile: %+v", profile)
+	}
+	flags, err := investment.CharacterUnlockFlags(raw)
+	if err != nil || flags != nil && flags[673] != 3 {
+		t.Fatal("legacy flags override completed intro", err)
+	}
+	if _, applied, err := s.ApplyActivityAward(ctx, award); err != nil || applied {
+		t.Fatalf("retry: %v %v", applied, err)
+	}
+	if read() != raw {
+		t.Fatal("retry mutated completed character")
+	}
+}
 
 func TestActivityAwardReceiptAndRollback(t *testing.T) {
 	ctx := context.Background()
@@ -99,6 +162,18 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 	}
 	if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
 		t.Fatal(err)
+	}
+	// An unrelated grant rebuilds membership; it must not pull pending loot
+	// out of the results bucket before Continue.
+	_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "60000019f0000999", RawBAPKind: 0x87ee, Bucket: "primary", Container: "backpack", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range award.Items {
+		ref, e := s.SelectedItemReference(ctx, c.ID, item.RuntimeKeyHex)
+		if e != nil || ref.Slot != item.SelectedRef.Slot {
+			t.Fatalf("pending reward moved by rebuild: %+v %v", ref, e)
+		}
 	}
 	for _, item := range award.Items {
 		if err = s.EquipItem(ctx, c.ID, item.RuntimeKeyHex, item.Bucket); err == nil {
@@ -204,6 +279,65 @@ func TestAllStoryMissionPoliciesAtCompletionBoundary(t *testing.T) {
 			}
 			if len(receipt.Items) != 0 {
 				t.Fatal("invented mission loot")
+			}
+		})
+	}
+}
+
+func TestActivityDeliveryEquipsOnlyEmptyBuckets(t *testing.T) {
+	for _, occupied := range []bool{false, true} {
+		t.Run(fmt.Sprint(occupied), func(t *testing.T) {
+			ctx := context.Background()
+			s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "ship.sqlite"), "guardian-intro")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			a, c, err := s.SelectedAccount(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const existing = "60000019f0000123"
+			if occupied {
+				_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: existing, RawBAPKind: 0x8dbd, Bucket: "ship", Container: "backpack", StackCount: 1})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err = s.EquipItem(ctx, c.ID, existing, "ship"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			state, _ := json.Marshal(map[string]string{"owner": a.ID + "/" + c.ID})
+			if err = s.CommitGameState(ctx, "ship", 0, state, []byte(`{}`)); err != nil {
+				t.Fatal(err)
+			}
+			const key = "60000019f0000163"
+			item := GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x8dbd, Bucket: "ship", Container: "inventory", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{CharacterID: c.ID, RuntimeKeyHex: key, RawBAPKind: 0x8dbd, Slot: 163}}
+			award := ActivityAward{InstanceID: "ship", EventID: "complete", AccountID: a.ID, CharacterID: c.ID, DeferItemsUntilReturn: true, EquipEmptyBucketsOnDelivery: true, Items: []GrantItemInput{item}}
+			if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
+				t.Fatal(err)
+			}
+			slot := 123
+			if occupied {
+				slot++
+			}
+			ref := *item.SelectedRef
+			ref.Slot = slot
+			if _, err = s.DeliverActivityAward(ctx, "ship", "complete", c.ID, []SelectedItemReferenceInput{ref}); err != nil {
+				t.Fatal(err)
+			}
+			got, err := s.ItemByRuntimeKey(ctx, key)
+			want := "equipped"
+			wantKey := key
+			if occupied {
+				want, wantKey = "backpack", existing
+			}
+			if err != nil || got.Container != want {
+				t.Fatalf("delivered ship: %+v %v", got, err)
+			}
+			var equipment string
+			if err = s.db.QueryRowContext(ctx, `SELECT item_id FROM character_equipment WHERE character_id=? AND bucket='ship'`, c.ID).Scan(&equipment); err != nil || equipment != wantKey {
+				t.Fatalf("equipment %q %v", equipment, err)
 			}
 		})
 	}

@@ -1,0 +1,40 @@
+J: renderer SIGSEGV after67,106,384 stack bytes below TLS.
+Executable buildid: ddb0ad1 (custom Linux RPCS3).
+#0  0x000070c9d69e3c26 in ?? () from /proc/180274/root/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.173.02
+#1  0x000070c9d6bccff2 in ?? () from /proc/180274/root/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.173.02
+#2  0x000070c9d6c993ba in ?? () from /proc/180274/root/lib/x86_64-linux-gnu/libnvidia-glcore.so.580.173.02
+#3  0x00005c46b1b9b0b1 in vk::insert_buffer_memory_barrier(vk::command_buffer const&, VkBuffer_T*, unsigned long, unsigned long, unsigned int, unsigned int, unsigned int, unsigned int, bool) ()
+#4  0x00005c46b1bc8270 in vk::get_scratch_buffer(vk::command_buffer const&, unsigned long, unsigned int, unsigned int, bool) ()
+#5  0x00005c46b1c3b7d0 in vk::copy_image_typeless(vk::command_buffer const&, vk::image*, vk::image*, area_base<int> const&, area_base<int> const&, unsigned int, unsigned int, unsigned int) ()
+#6  0x00005c46b1c425c2 in vk::blitter::scale_image(vk::command_buffer&, vk::image*, vk::image*, area_base<int>, area_base<int>, bool, rsx::typeless_xfer const&) ()
+#7  0x00005c46b1c28f0a in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#8  0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#9  0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#10 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#11 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#12 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#13 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#14 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#15 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#16 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+#17 0x00005c46b1c28f6f in vk::render_target::memory_barrier(vk::command_buffer&, rsx::surface_access) ()
+
+Live objects (little-endian host records, each deferred region40 bytes):
+FRAME 7 0x70c55cdf2b80 source 0x70c1253c4ef0
+TAG 84648761 BASE 0xcf8cb300 CONTENTS 0x70c367cabea0 0x70c367cabf18
+REGION 000000000000110010000c000000803e0000803f00000000802bdf5cc5700000f04e3c25c1700000
+REGION 00003d0000000000800011000000003f0000803f00000000802bdf5cc570000040d4cc2cc1700000
+REGION 0000160000000000000140000000803d0000803f3d307863802bdf5cc5700000d0b586bcc3700000
+FRAME 8 0x70c12cccd440 source 0x70c55cdf2b80
+TAG 84648744 BASE 0xcf8bbf00 CONTENTS 0x70c12e6951a0 0x70c12e6951c8
+REGION 0000000000003d0040001100000000400000803f465c000040d4cc2cc1700000802bdf5cc5700000
+FRAME 9 0x70c55cdf2b80 source 0x70c12cccd440
+FRAME 10 0x70c12cccd440 source 0x70c55cdf2b80
+FRAME 11 0x70c55cdf2b80 source 0x70c12cccd440
+FRAME 12 0x70c12cccd440 source 0x70c55cdf2b80
+FRAME 13 0x70c55cdf2b80 source 0x70c12cccd440
+FRAME 14 0x70c12cccd440 source 0x70c55cdf2b80
+FRAME 15 0x70c55cdf2b80 source 0x70c12cccd440
+FRAME 16 0x70c12cccd440 source 0x70c55cdf2b80
+FRAME 17 0x70c55cdf2b80 source 0x70c12cccd440
+FRAME 18 0x70c12cccd440 source 0x70c55cdf2b80

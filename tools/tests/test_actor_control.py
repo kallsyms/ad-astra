@@ -106,7 +106,8 @@ class ActorControlTests(unittest.TestCase):
         from unittest.mock import Mock
 
         client = Mock()
-        observed = {"address": 0x602AE390, "position": [1, 2, 3]}
+        observed = {"address": 0x602AE390, "position": [1, 2, 3],
+                    "camera": {"position": [1, 2, 4.65]}}
         client.read_many.return_value = [0x602AE300, 0xC0, 1, 0x32653D40, 0]
         with self.assertRaisesRegex(RuntimeError, "another entity"):
             physics_snapshot(client, observed, 0x60522470)
@@ -130,6 +131,19 @@ class ActorControlTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, "stationary"):
                 physics_snapshot(client, observed, 0x60522470)
+
+        # The crouched body is valid only with the matching settled eye height.
+        for eye_height, center, accepted in [(1.0, .75, True), (1.0, 1.11, False),
+                                              (1.65, .75, False), (1.3, .9, False)]:
+            observed["camera"]["position"][2] = 3 + eye_height
+            with patch("rpcs3_memory.floats", side_effect=[
+                [1, 2, 3, 0], [1, 2, 3+center, 25], [1, 2, 3+center, 0], [0, 0, 0, 1],
+            ]):
+                if accepted:
+                    self.assertEqual(physics_snapshot(client, observed, 0x60522470)["owner"], 0x24FB8000)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        physics_snapshot(client, observed, 0x60522470)
 
     def test_route_rejects_reversed_bubbles_and_unbounded_input(self):
         route = {

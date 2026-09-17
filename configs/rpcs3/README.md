@@ -34,14 +34,24 @@ if its global configuration does not already select the correct adapter.
 - Both **PPU Decoder** and **SPU Decoder** use **Recompiler (LLVM)** for gameplay
   performance, with LLVM precompilation enabled. Interpreter modes can still be
   selected in a local copy for debugging.
-- Networking uses RPCN, DNS `127.0.0.1`, Destiny server redirects to
-  `127.0.0.1`, and STUN redirects to `127.0.0.2`. This assumes the local-server
-  network setup. For a remote server or container, edit `Net` for the addresses
-  reachable from that emulator. STUN-specific patterns must precede the broader
-  Demonware/SignOn patterns.
+- Networking targets the public **sandbox** at `149.28.208.10`, with RPCN
+  enabled and DNS `1.1.1.1`. Destiny and initial STUN requests both use that
+  primary address. The server sends alternate-source STUN responses from
+  `140.82.49.139` (`stun-alt.ad-astra.ghost.enterprises`); do not replace the
+  primary STUN redirects with that address. STUN-specific patterns precede the
+  broader Demonware/SignOn patterns.
+- Use the already-patched Destiny client that trusts the server's SignOn
+  certificate and connects on port 8443, plus an RPCS3 build compatible with
+  public RPCN. See the [verified sandbox setup](../../progress_logs/2026-09-15-public-sandbox-login.md)
+  and [RPCS3 patches](../../patches/rpcs3/README.md). This YAML alone does not
+  patch the game or configure your RPCN credentials.
+- The shared account website is `https://ad-astra.ghost.enterprises`; the
+  sandbox API is `https://sandbox.ad-astra.ghost.enterprises`. For local server
+  development, change the per-game DNS and game redirects to `127.0.0.1`, and
+  STUN redirects to `127.0.0.2` (or addresses reachable from your container).
 - `tools/rpcs3ctl.py network` edits the **global** `config.yml`. Once this
   per-game file is installed, edit its `Net` section too, or remove that section
-  to inherit the global network settings.
+  to inherit the global network settings. Restart RPCS3 after changes.
 - GDB uses `127.0.0.1:2345`; change or disable it for additional instances.
   Enable PINE separately with `python3 tools/rpcs3ctl.py enable-ipc`.
 - Headless macOS operation additionally needs the custom build and setup in

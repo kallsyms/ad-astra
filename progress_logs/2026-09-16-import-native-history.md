@@ -79,3 +79,24 @@ The final slot-41-only trial reached the Tower normally. Durable evidence:
 The experimental slot 40 and blanket-false history changes were removed. The
 account retains only verified discovery, exported completion, and Tower-access
 repairs. The original private snapshot remains in ignored run state.
+
+## Resumed website → in-world inventory test
+
+With the slot-41-only repaired character standing in the Tower, Playwright on
+a3950x used the normal inventory website and its authenticated Bungie-compatible
+API. Moving Cydonia-AR2 from the vault immediately produced the right-hand
+**Cydonia-AR2 item-received popup**. Equipping it and then locking it on the
+website updated the already connected game's inventory: equipped primary
+Cydonia-AR2, 52 Attack, padlock and `R3 Unlock` action visible. No reconnect or
+client memory patch was used. Evidence:
+
+- `captures/rpcs3/import-native-history-20260916/vault-pickup.png`
+- `captures/rpcs3/import-native-history-20260916/website-equip-and-lock.png`
+
+This closes the previous in-world transfer/equip/lock verification gap. The
+known live Light-display cache discrepancy remains separate.
+
+After the browser trial, Psi Tempus III was re-equipped and Cydonia-AR2 returned
+unlocked to the vault. A DB check confirmed both original item states. The
+headless browser was closed, our emulator stopped, and its original network /
+RPCN configuration restored. The disposable PostgreSQL test instance was removed.

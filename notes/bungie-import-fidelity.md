@@ -228,11 +228,30 @@ supply the missing account's values. Do not turn `canLead=true` or an advisor
 completion into blanket raw `7` overrides.
 
 The 2,048-entry selected root.11 array is the same native history/Director
-array (September 15 schema correction). It has a few capture-proven bounty
-indices, not a complete public-quest-hash mapping. The importer preserves
-exported completion evidence without inventing those indices. Complete quest
-history and exact Director restoration remain unavailable from the observed
-export; active steps, reported completion and activity access remain distinct.
+array (September 15 schema correction). The importer now restores positive
+facts into this array:
+
+- Supported equipment possession clears the bucket's discovery gate, using
+  `80a5f21e / 80803480`. Weapon records alone do not unlock weapon slots.
+- Explicit `isCompleted=true` activities map through public `completionFlagHash`
+  and the active PS3 activity/source tables (293 activity mappings). Availability
+  alone does not mark arbitrary missions complete.
+- A narrow compatibility rule handles an omitted intro record: an explicit
+  Tower (`2330516073`) `canLead=true` restores the A Guardian Rises access flag
+  used by this client: activity `1856964953`, flag `2606717522`, source slot
+  `41`, runtime `0x0083`. Slot 40 is insufficient and is left untouched.
+  This is an access reconstruction, not a newly executed
+  mission, reward receipt, or advisor quest-history entry. The provider facts
+  remain unchanged. See the isolated trials in
+  `progress_logs/2026-09-16-import-native-history.md`.
+
+New imports and old imports on server startup receive the repair. A version
+marker and per-flag receipts prevent restarts/retries from overwriting later
+progress; retries can still restore newly supplied optional activity facts.
+Unrelated native history and counters remain intact. Shared vault equipment
+does not unlock every character's equipment categories. No rewards are issued.
+Complete quest history and exact Director restoration beyond supported facts
+remain unavailable from the observed export.
 See `notes/director-unlock-tables.md` and `notes/quest-completion.md`.
 
 ## Other remaining boundaries

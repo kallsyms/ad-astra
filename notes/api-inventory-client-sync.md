@@ -41,8 +41,10 @@ it as 66. Adding selected-character root field 17 and then the independent
 roster card did not fix the live display; those experiments were removed.
 The remaining cache/notification path is not established.
 
-All three weapon slots were locked even on a fresh login, although read-only
-memory inspection found the correct stored weapon references and equipment
-keys in the client. The Tower also showed Requirements Not Met. These limit
-the trial to orbit and armor inventory interaction; weapon use and transfers
-inside a destination are not verified. See the September 16 progress log.
+The initial trial's locked weapon slots and blocked Tower were traced to
+missing imported native history. Equipment discovery flags restore the weapon
+slots; the intro access flag restores Tower admission. Both were verified on
+September 16 with the imported character, including Tower arrival. See
+`notes/bungie-import-fidelity.md` and
+`progress_logs/2026-09-16-import-native-history.md`. This does not resolve the
+separate live Light-display cache issue described above.

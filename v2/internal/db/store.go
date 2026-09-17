@@ -249,6 +249,10 @@ func Open(ctx context.Context, path string, seed string) (*Store, error) {
 		_ = database.Close()
 		return nil, fmt.Errorf("repair legacy starter buckets: %w", err)
 	}
+	if err := store.repairImportedHistory(ctx); err != nil {
+		_ = database.Close()
+		return nil, fmt.Errorf("repair imported history: %w", err)
+	}
 	if seed != "none" {
 		if err := store.seedDefault(ctx, seed == "guardian-intro"); err != nil {
 			_ = database.Close()

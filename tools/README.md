@@ -4862,3 +4862,17 @@ and icon binaries are not embedded in the catalog. See `notes/account-inventory.
 The browser test also checks that drag/equip/lock use public Destiny API routes.
 The Node suite covers the client-side vault-hop sequence and stops on partial
 or ambiguous failures. No private inventory endpoints are required.
+
+### Imported equipment discovery and activity completion flags
+
+`generate_inventory_bucket_unlocks.py ROW --output OUTPUT` extracts equipment
+bucket discovery gates from active PS3 `80a5f21e / 80803480` (inventory UI table).
+The generated `v2/internal/investment/inventory_unlocks.json` joins runtime flags
+to the selected-character source registry at runtime.
+
+`generate_activity_completion_flags.py MANIFEST ACTIVITY_ROW SOURCE_FLAGS_ROW
+--output OUTPUT` joins explicit public `completionFlagHash` values to both the
+active `80a60d9f / 80801915` activity table and `80a5f249 / 8080189f` source flags.
+It generates `v2/internal/investment/activity_completion_flags.json`. Both tools
+validate input hashes; pass the active `_4` rows, not similarly addressed `_5`
+rows. Neither generator includes game assets or private account snapshots.

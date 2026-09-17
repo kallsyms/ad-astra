@@ -120,7 +120,7 @@ func importProgressionsTx(ctx context.Context, tx *transaction, snapshot identit
 			result.ImportedQuestHistory += int(n)
 		}
 	}
-	result.Warnings = append(result.Warnings, "Activity availability and advisor quest completions are preserved; Bungie does not expose the raw PS3 Director unlock flags or complete quest-history array. These are not inferred from availability or reward claims.")
+	result.Warnings = append(result.Warnings, "Mapped activity completion flags, equipment discovery, and the Tower intro access prerequisite are restored. Other activity availability and advisor quest completions are preserved; Bungie does not export the complete PS3 unlock/history state. Missing completion facts are not inferred from availability or reward claims.")
 	return nil
 }
 

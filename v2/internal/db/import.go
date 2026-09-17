@@ -62,6 +62,9 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 			if e = importProgressionsTx(ctx, tx, snapshot, result.CharacterID, &result); e != nil {
 				return result, e
 			}
+			if e = repairImportedHistoryTx(ctx, tx, result.CharacterID, true); e != nil {
+				return result, e
+			}
 		}
 		if e = s.importAccountTx(ctx, tx, snapshot, time.Now().UTC().Format(time.RFC3339Nano), &result); e != nil {
 			return result, e
@@ -131,6 +134,9 @@ func (s *Store) ImportBungieCharacter(ctx context.Context, snapshot identity.Sna
 		return result, e
 	}
 	if e = s.importAccountTx(ctx, tx, snapshot, now, &result); e != nil {
+		return result, e
+	}
+	if e = repairImportedHistoryTx(ctx, tx, cid, true); e != nil {
 		return result, e
 	}
 

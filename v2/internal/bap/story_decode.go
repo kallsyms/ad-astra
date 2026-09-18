@@ -99,6 +99,10 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			if r.bit() {
 				v.Schema = uint32(r.u(32))
 				switch v.Schema {
+				case 0x808014b3:
+					// One mandatory six-bit scalar with bias3, from the
+					// native descriptor at01179240. Numeric meaning unknown.
+					v.Integers = []int32{int32(r.u(6)) - 3}
 				case 0x80802021:
 					v.Bool = r.bit()
 					v.Integers = []int32{int32(r.u(32) - 0x80000000)}

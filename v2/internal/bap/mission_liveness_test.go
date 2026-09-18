@@ -1,19 +1,31 @@
 package bap
 
 import (
+	"fmt"
 	"testing"
 	"time"
 )
 
 func TestMissionContinuousSenseKeepsStreamAlive(t *testing.T) {
-	a := &activityInstance{kind: "dark-within"}
-	s := &Session{activity: a, restorationSocket: 1, selectedAccountLiveSetup: []byte{1}}
-	a.sockets[0] = s
+	for _, kind := range []string{"dark-within", "restoration", "warmind"} {
+		s := &Session{activity: &activityInstance{kind: kind}}
+		for _, role := range []int{1, s.privateTransitionSpec().SourceRole} {
+			t.Run(fmt.Sprintf("%s/role%d", kind, role), func(t *testing.T) {
+				testMissionContinuousSenseKeepsStreamAlive(t, kind, role)
+			})
+		}
+	}
+}
+
+func testMissionContinuousSenseKeepsStreamAlive(t *testing.T, kind string, role int) {
+	a := &activityInstance{kind: kind}
+	s := &Session{activity: a, restorationSocket: role, selectedAccountLiveSetup: []byte{1}}
+	a.sockets[role-1] = s
 	if _, ok := a.senseStatus(s, SelectedAccountRequest{Kind: SAKind06}, time.Now()); ok {
 		t.Fatal("status injected before private scene admission")
 	}
 	s.lunarTransition.crossed = true
-	a.streams[0].sensorEpoch = 7
+	a.streams[role-1].sensorEpoch = 7
 	req := SelectedAccountRequest{Kind: SAKind06, ServiceToken: [8]byte{1, 2, 3}}
 	now := time.Now()
 	count := 0
@@ -33,6 +45,33 @@ func TestMissionContinuousSenseKeepsStreamAlive(t *testing.T) {
 	a.retired = true
 	if _, ok := a.senseStatus(s, req, now.Add(time.Hour)); ok {
 		t.Fatal("retired stream answered")
+	}
+}
+
+func TestMissionSenseStatusRequiresLiveOwnedPrivateAdmission(t *testing.T) {
+	for _, guard := range []string{"unknown-activity", "wrong-request", "closed", "replaced", "missing-setup"} {
+		t.Run(guard, func(t *testing.T) {
+			a := &activityInstance{kind: "restoration"}
+			s := &Session{activity: a, restorationSocket: 1, selectedAccountLiveSetup: []byte{1}}
+			a.sockets[0] = s
+			s.lunarTransition.crossed = true
+			req := SelectedAccountRequest{Kind: SAKind06}
+			switch guard {
+			case "unknown-activity":
+				a.kind = "unsupported"
+			case "wrong-request":
+				req.Kind = SAIncident
+			case "closed":
+				s.closed.Store(true)
+			case "replaced":
+				a.sockets[0] = &Session{}
+			case "missing-setup":
+				s.selectedAccountLiveSetup = nil
+			}
+			if _, ok := a.senseStatus(s, req, time.Now()); ok {
+				t.Fatal("status sent without a live admitted owning stream")
+			}
+		})
 	}
 }
 

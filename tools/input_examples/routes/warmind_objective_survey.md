@@ -45,9 +45,18 @@ result before walking toward a target still far off-screen.
    Sparrow objective completes. Move through loading boundaries normally after
    preparation. The Shore destination marker is near `(-330.01, -105.99, -2.25)`.
 3. Scan both amplifiers: one in the ship and one at the coastal ruined structure.
-   The second is on the ground floor inside a ruined coastal building, beside a tall wall and wooden pallet; enter through the building opening, not through its exterior wall. Both external package coordinates are only candidates, not measured terminal positions. Follow the actual floating marker and use the visible Ghost prompt. Record both
+   The second is on the ground floor inside a ruined coastal building, beside a tall wall and wooden pallet; enter through the building opening, not through its exterior wall. Live read-only entity ownership confirms object44 at (-353.453,-112.965,-0.757) and object43 at (-249.091,5.799,6.669). These are prop positions, not player landing poses. Follow the actual floating marker and use the visible Ghost prompt. Record both
    interactions separately; a scan animation alone does not prove advancement.
-4. Enter the Terrestrial Complex and fight through the guards. The terminal
+4. Enter the Terrestrial Complex and fight through the guards. The actual L
+   road rises west from (-517,-85,+10), bends southwest near (-542,-91,+15),
+   then reaches a covered road at (-632,-109,+41). Turn south on the paved
+   upper road, then east around the bend near (-653,-198,+55). Follow the
+   covered vehicle passage south/east to (-619,-232,+61). Straight west past
+   the lower-road bend caused two falls; follow pavement and actual pose
+   displacement. The measured `warmind_private_approach.json` is an operator
+   diagnostic whose fresh assisted replay is still pending. The L loading
+   boundary near (-609,-242,+61) remains a protocol investigation; do not
+   keep pressing forward through a persistent LOADING screen. The terminal
    marker is near `(-613.66, -335.00, 74.59)`, map slot9. Use the Ghost terminal.
 5. Defend Ghost through three Fallen waves, including Servitors. Use normal
    weapons, grenade and super controls. Keep observing enemies and the objective;

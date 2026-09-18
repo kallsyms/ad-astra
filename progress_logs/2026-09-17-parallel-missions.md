@@ -215,3 +215,44 @@ also projected in native relative order, but occur after the current blocker.
 
 Full `go test -p 1 ./...` and staticcheck passed at0a05572 before these final
 Restoration rows. Focused native/player/Restoration tests cover the new rows.
+
+## September 18 integration checkpoint
+
+The owner worktrees and server endpoints stayed isolated: Restoration on
+`a7950x`, Warmind on `a3950x`; each uses its own database, trace directory,
+container and persistent Luna driver conversation. Both PPU and SPU LLVM are
+verified in the live run records. The integration agent does not drive either
+emulator. Runtime/codec work lands through independent commits and is picked
+into a fresh owner binary only between trials.
+
+Restoration Q completed the capture-backed mission, including actual combat,
+owned quest advancement, mission/quest XP, rewards display and inventory delivery
+on the established four-second Triangle hold. Its evidence and exact scope are
+in `restoration-20260917-evidence/live-q-completion.json` and the Restoration
+mission log. A short Continue press had appeared unresponsive; it was not a
+server-side missing request. The real server defect was primary-stream liveness
+after private entry; Q verified the generalized private-scene response path.
+
+Q exposed two additional presentation defects. The gameplay character cache
+needed an owned sparse level update alongside persisted XP; commit f6c0ced
+supplies it. The private scene also overwrote cleared player statistics with
+reference values. Commit e6b6bd3 persists primary-weapon kills from validated
+incident2396 and republishes the whole23-value owned vector after subsequent
+scene resets. The separate level/statistics logs preserve native evidence and
+limits; fresh live display checks remain required.
+
+Warmind M crossed the former Loading boundary with corrected private/public
+member generations, produced actual first-room kills and emitted the pipe-room
+door effect. The admission and combat receipts are under
+`warmind-20260917-evidence/`. Completion remains a separate live milestone.
+
+Typed local object authority now covers schemas80802140,8080279a and808014e4;
+exact native-prefix tests exclude client-sensed suffixes. Warmind's opt-in
+`objects` mode layers terminal/filter, door and destructible-array annotations
+onto generated member initialization. Default admission stays capture-backed.
+This is an empirical candidate, not a claim that package names recover mission
+policy or that every subsequent encounter already works.
+
+At e613380 the combined full `go test -p 1 ./...` and staticcheck suites passed.
+Subsequent object-codec/mode integration has focused BAP/app checks; fresh live
+outcomes are recorded by each owner as they occur.

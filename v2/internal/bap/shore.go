@@ -66,6 +66,8 @@ func shoreSourceSetup(role int) string {
 }
 
 func shoreReference(r *worldReference) bool {
+	// First entry via delta_n_to_dry_sea. The connection hash can also
+	// accompany a different destination index on a reverse crossing.
 	return r != nil && r.Ordinal == 88 && r.Index == 88 && r.Hash == 0x86308fe4 && r.Kind == 1
 }
 

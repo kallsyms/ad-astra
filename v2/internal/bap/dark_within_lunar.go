@@ -20,8 +20,8 @@ type lunarTransition struct {
 type privateTransitionSpec struct {
 	Kind, Prefix                  string
 	SourceRole, Index, SourceSlot int
-	Hash                          uint32
-	SkipLoaded                    bool // Native admission goes directly from preload to state3.
+	Hash                          uint32 // Entrance connection hash, not an intrinsic identity of Index.
+	SkipLoaded                    bool   // Native admission goes directly from preload to state3.
 }
 
 func (s *Session) privateTransitionSpec() privateTransitionSpec {

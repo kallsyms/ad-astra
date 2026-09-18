@@ -236,6 +236,11 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		if c.Type == "activity.stats" {
 			return a.projectMissionStatsState(ctx, snapshot.State["stats"])
 		}
+		if a.kind == "warmind" && c.Type == "objective.activate" && c.Objective == "warmind_reach_shore" {
+			if err := a.awardWarmindSparrow(ctx); err != nil {
+				return err
+			}
+		}
 		return a.project(ctx, c)
 	})
 }

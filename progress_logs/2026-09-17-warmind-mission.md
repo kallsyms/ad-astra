@@ -84,3 +84,17 @@ capability bounds each combat grant to1..55. Tests verify duplicate event
 idempotence and rollback above55, alongside the full bap/game suites (pass).
 The launch blocker remains under investigation; these are protocol/runtime
 checks, not live mission rewards evidence.
+
+## Sparrow objective reward
+
+Decoded main frames 55863–55865 after the role-3 interaction at 55811. Frame
+55865 creates kind `8dc9`, selected slot 143, equipped slot 10; its selected body
+consumes 5313 bits with seven padding bits. Reduced evidence is
+`progress_logs/warmind-20260917-evidence/sparrow-award.json`.
+The new bounded DB helper commits the grant, history and receipt atomically.
+A character-level receipt prevents duplication across mission instances and
+prevents restoring a dismantled Sparrow. Existing vehicle ownership/equipment
+is preserved. Focused tests cover wrong mission, first grant, retries, existing
+vehicle and a later replay after deletion. The adapter's existing named
+`warmind_reach_shore` command publishes current inventory before objective
+projection; no arbitrary script item-grant capability was added.

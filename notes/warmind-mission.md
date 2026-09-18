@@ -66,3 +66,10 @@ awards3700XP separately; a500XP quest award requires an owned98b7 item with both
 its DarkWithin and Warmind objectives complete. No missing quest baseline is
 inferred. Pending rewards are GatewatchType3 gauntlets and Marshal-A1 primary;
 Continue delivers those same items to their equipment buckets once.
+
+The witnessed Sparrow link also grants raw kind `8dc9` once per character,
+independently of mission completion. Hardware frame 55865 adds selected slot 143
+and equips vehicle slot 10; the adjacent history changes are 530, 613, 617 and
+708. The adapter commits an owned-instance receipt, inventory and history in one
+transaction, preserves existing vehicles, and publishes generated inventory.
+Retries and later mission replays do not resurrect a dismantled reward.

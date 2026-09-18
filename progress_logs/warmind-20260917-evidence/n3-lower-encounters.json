@@ -1,0 +1,1580 @@
+{
+  "run": "N3",
+  "checkpoint": "Initial room, room02 and reinforcement16 clear",
+  "state": {
+    "amplifierScans": {
+      "amplifier_coast": {
+        "deadline": null,
+        "stage": null,
+        "startedAt": 1789730611831
+      },
+      "amplifier_ship": {
+        "deadline": null,
+        "stage": null,
+        "startedAt": 1789730702768
+      }
+    },
+    "amplifiers": {
+      "amplifier_coast": true,
+      "amplifier_ship": true
+    },
+    "interaction": {
+      "sensor": "amplifier_ship"
+    },
+    "phase": "infiltrate_skywatch",
+    "pipeEncounters": {
+      "activated": true,
+      "monitorSequence": 2,
+      "reinforced": true,
+      "squads": {
+        "pipe_room02a": {
+          "cleared": true,
+          "present": true,
+          "sequence": 35
+        },
+        "pipe_room02b": {
+          "cleared": true,
+          "present": true,
+          "sequence": 28
+        }
+      }
+    },
+    "pipeRoom": {
+      "active": true,
+      "opened": true,
+      "sequence": 28
+    },
+    "stats": {
+      "deaths": 0,
+      "kills": 11,
+      "precision": 3,
+      "primary": 9
+    }
+  },
+  "player": {
+    "address": 1613423504,
+    "position": [
+      -591.4547729492188,
+      -286.37017822265625,
+      61.303070068359375
+    ],
+    "head_position": [
+      -591.4547729492188,
+      -286.37017822265625,
+      62.95307159423828
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      -0.12211865186691284,
+      0.992515504360199
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -591.4547729492188,
+        -286.37017822265625,
+        62.95307159423828
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.8270617127418518,
+        -0.5608255863189697,
+        -0.03799253702163696
+      ],
+      "up": [
+        0.03144488111138344,
+        -0.0213225819170475,
+        0.9992780089378357
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      5.687314033508301,
+      0.03800153732299805
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "assistance": "Existing player100x vitality; camera-only aim plus actual controllerfire, grenade and analog flank movement. No NPC writes.",
+  "native16": {
+    "source": ".d1/worktrees/warmind/.d1/live-n3.jsonl",
+    "ordering": "frame_order, frame_ts, source line, record index; missing values first; no sequence or lifetime inference",
+    "lines": 8450,
+    "selected_client_frames": 1193,
+    "sense_batches": 230,
+    "decoded_batches": 230,
+    "matching_records": 70,
+    "latest": [
+      {
+        "line": 8363,
+        "connection": 1,
+        "frame_order": 5851,
+        "frame_ts": 1789732077.8960598,
+        "record_index": 2,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 0,
+            "4": 127,
+            "6": 1,
+            "7": 2,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 70
+        }
+      }
+    ],
+    "changes": [
+      {
+        "line": 4240,
+        "connection": 1,
+        "frame_order": 2931,
+        "frame_ts": 1789730923.6415465,
+        "record_index": 22,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 127,
+            "6": 1,
+            "7": 1,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 1
+        }
+      },
+      {
+        "line": 4250,
+        "connection": 1,
+        "frame_order": 2938,
+        "frame_ts": 1789730924.7714615,
+        "record_index": 5,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "1": 1,
+            "6": 1,
+            "7": 1,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 2
+        }
+      },
+      {
+        "line": 7474,
+        "connection": 1,
+        "frame_order": 5218,
+        "frame_ts": 1789731850.284166,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "0": 1,
+            "1": 0,
+            "4": 2,
+            "6": 1,
+            "7": 1,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 3
+        }
+      },
+      {
+        "line": 7476,
+        "connection": 1,
+        "frame_order": 5220,
+        "frame_ts": 1789731850.8479173,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 4
+        }
+      },
+      {
+        "line": 7485,
+        "connection": 1,
+        "frame_order": 5226,
+        "frame_ts": 1789731852.6507902,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 1,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 5
+        }
+      },
+      {
+        "line": 7487,
+        "connection": 1,
+        "frame_order": 5228,
+        "frame_ts": 1789731853.2342346,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 6
+        }
+      },
+      {
+        "line": 7498,
+        "connection": 1,
+        "frame_order": 5235,
+        "frame_ts": 1789731854.0658116,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "1": 1,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 10
+        }
+      },
+      {
+        "line": 7500,
+        "connection": 1,
+        "frame_order": 5236,
+        "frame_ts": 1789731854.8324912,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 2,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 11
+        }
+      },
+      {
+        "line": 7505,
+        "connection": 1,
+        "frame_order": 5240,
+        "frame_ts": 1789731856.3801436,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 12
+        }
+      },
+      {
+        "line": 7507,
+        "connection": 1,
+        "frame_order": 5242,
+        "frame_ts": 1789731856.9464233,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 4,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 13
+        }
+      },
+      {
+        "line": 7517,
+        "connection": 1,
+        "frame_order": 5249,
+        "frame_ts": 1789731858.9522395,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 14
+        }
+      },
+      {
+        "line": 7624,
+        "connection": 1,
+        "frame_order": 5324,
+        "frame_ts": 1789731886.2823558,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 1,
+            "6": 1,
+            "7": 3,
+            "8": 0,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 23
+        }
+      },
+      {
+        "line": 7640,
+        "connection": 1,
+        "frame_order": 5336,
+        "frame_ts": 1789731890.848841,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 24
+        }
+      },
+      {
+        "line": 7657,
+        "connection": 1,
+        "frame_order": 5348,
+        "frame_ts": 1789731895.2861485,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 28
+        }
+      },
+      {
+        "line": 7664,
+        "connection": 1,
+        "frame_order": 5353,
+        "frame_ts": 1789731896.521712,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 4,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 29
+        }
+      },
+      {
+        "line": 7666,
+        "connection": 1,
+        "frame_order": 5355,
+        "frame_ts": 1789731896.5246723,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 30
+        }
+      },
+      {
+        "line": 7674,
+        "connection": 1,
+        "frame_order": 5360,
+        "frame_ts": 1789731899.683019,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 4,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 31
+        }
+      },
+      {
+        "line": 7700,
+        "connection": 1,
+        "frame_order": 5379,
+        "frame_ts": 1789731906.6500595,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 32
+        }
+      },
+      {
+        "line": 7710,
+        "connection": 1,
+        "frame_order": 5385,
+        "frame_ts": 1789731908.1819112,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 2,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 37
+        }
+      },
+      {
+        "line": 7753,
+        "connection": 1,
+        "frame_order": 5416,
+        "frame_ts": 1789731918.8806937,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 38
+        }
+      },
+      {
+        "line": 7755,
+        "connection": 1,
+        "frame_order": 5418,
+        "frame_ts": 1789731919.2971728,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 1,
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 39
+        }
+      },
+      {
+        "line": 7771,
+        "connection": 1,
+        "frame_order": 5429,
+        "frame_ts": 1789731924.152339,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 3,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 40
+        }
+      },
+      {
+        "line": 7780,
+        "connection": 1,
+        "frame_order": 5435,
+        "frame_ts": 1789731926.4823015,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 43
+        }
+      },
+      {
+        "line": 7788,
+        "connection": 1,
+        "frame_order": 5441,
+        "frame_ts": 1789731928.533188,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 44
+        }
+      },
+      {
+        "line": 7795,
+        "connection": 1,
+        "frame_order": 5447,
+        "frame_ts": 1789731930.1340883,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 45
+        }
+      },
+      {
+        "line": 7843,
+        "connection": 1,
+        "frame_order": 5480,
+        "frame_ts": 1789731943.3684287,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 2,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 48
+        }
+      },
+      {
+        "line": 7853,
+        "connection": 1,
+        "frame_order": 5488,
+        "frame_ts": 1789731945.9007692,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 49
+        }
+      },
+      {
+        "line": 7860,
+        "connection": 1,
+        "frame_order": 5494,
+        "frame_ts": 1789731948.699773,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 50
+        }
+      },
+      {
+        "line": 7879,
+        "connection": 1,
+        "frame_order": 5508,
+        "frame_ts": 1789731953.7849107,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 4,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 51
+        }
+      },
+      {
+        "line": 7896,
+        "connection": 1,
+        "frame_order": 5520,
+        "frame_ts": 1789731955.033789,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 52
+        }
+      },
+      {
+        "line": 7898,
+        "connection": 1,
+        "frame_order": 5522,
+        "frame_ts": 1789731955.0355773,
+        "record_index": 2,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 3,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 53
+        }
+      },
+      {
+        "line": 7900,
+        "connection": 1,
+        "frame_order": 5523,
+        "frame_ts": 1789731955.0838628,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 54
+        }
+      },
+      {
+        "line": 7916,
+        "connection": 1,
+        "frame_order": 5534,
+        "frame_ts": 1789731959.5017502,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 2,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 55
+        }
+      },
+      {
+        "line": 7918,
+        "connection": 1,
+        "frame_order": 5536,
+        "frame_ts": 1789731960.446914,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 56
+        }
+      },
+      {
+        "line": 8057,
+        "connection": 1,
+        "frame_order": 5633,
+        "frame_ts": 1789731999.380067,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 1,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 60
+        }
+      },
+      {
+        "line": 8078,
+        "connection": 1,
+        "frame_order": 5648,
+        "frame_ts": 1789732004.9333713,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 61
+        }
+      },
+      {
+        "line": 8104,
+        "connection": 1,
+        "frame_order": 5667,
+        "frame_ts": 1789732009.1192577,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 2,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 62
+        }
+      },
+      {
+        "line": 8111,
+        "connection": 1,
+        "frame_order": 5671,
+        "frame_ts": 1789732010.6498115,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 63
+        }
+      },
+      {
+        "line": 8117,
+        "connection": 1,
+        "frame_order": 5676,
+        "frame_ts": 1789732010.7023046,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 1,
+            "4": 2,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 64
+        }
+      },
+      {
+        "line": 8121,
+        "connection": 1,
+        "frame_order": 5678,
+        "frame_ts": 1789732011.3145614,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 65
+        }
+      },
+      {
+        "line": 8140,
+        "connection": 1,
+        "frame_order": 5691,
+        "frame_ts": 1789732016.0472772,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 1,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 66
+        }
+      },
+      {
+        "line": 8142,
+        "connection": 1,
+        "frame_order": 5693,
+        "frame_ts": 1789732016.4513016,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 67
+        }
+      },
+      {
+        "line": 8173,
+        "connection": 1,
+        "frame_order": 5715,
+        "frame_ts": 1789732024.5132415,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 2,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 68
+        }
+      },
+      {
+        "line": 8189,
+        "connection": 1,
+        "frame_order": 5727,
+        "frame_ts": 1789732029.8322206,
+        "record_index": 0,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "4": 1,
+            "6": 1,
+            "7": 4,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 69
+        }
+      },
+      {
+        "line": 8363,
+        "connection": 1,
+        "frame_order": 5851,
+        "frame_ts": 1789732077.8960598,
+        "record_index": 2,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "native_fields": {
+            "3": 0,
+            "4": 127,
+            "6": 1,
+            "7": 2,
+            "8": 1,
+            "9": 1
+          },
+          "sensor": {
+            "key": 2237895761,
+            "variant": 1,
+            "index": 16
+          },
+          "state": 0,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            0,
+            0
+          ],
+          "values": null,
+          "sequence": 70
+        }
+      }
+    ],
+    "failures": []
+  }
+}

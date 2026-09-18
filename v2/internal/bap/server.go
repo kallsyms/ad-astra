@@ -595,6 +595,7 @@ type Session struct {
 	nextResourceSequence              uint32
 	resourceSequences                 map[publicResourceKey]uint32          // next revision after actual outbound pages; protected by mu
 	characterResourceKeys             map[publicResourceKey]map[uint64]bool // installed character rows on this connection; protected by mu
+	publishedMissionLevels            map[missionWorldLevelKey]int          // successfully written p0 integer levels; protected by mu
 	nextAppSequence                   uint32
 	generatedTokenCounts              map[uint16]int
 	selectedKindCounts                map[SelectedAccountKind]int
@@ -1359,6 +1360,9 @@ func (s *Session) writeMessages(messages []outboundMessage) error {
 		return err
 	}
 	for _, msg := range messages {
+		if msg.msgID == MsgResourceList {
+			s.observePublishedMissionLevels(msg.payload)
+		}
 		s.recordServerMessage(msg.msgID)
 		if s.server != nil && s.server.Tracer != nil && s.connIndex >= 0 {
 			s.server.Tracer.RecordFrame(s.connIndex, "server_to_client", int(msg.frameKind), msg.msgID, msg.context, msg.payload)

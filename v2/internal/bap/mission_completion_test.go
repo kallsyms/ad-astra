@@ -86,6 +86,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	server := &Server{Store: store, Registry: NewRegistry()}
 	a := &activityInstance{id: "completion-test", owner: account.ID + "/" + character.ID, kind: kind, game: g, startedAt: time.Now().Add(-time.Minute)}
 	main := &Session{id: "main-1", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
+	publishInitialMissionLevelForTest(t, main, account, character)
 	primary := &Session{id: "activity-1", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
 	a.sockets[0] = primary
 	server.Registry.register(main)

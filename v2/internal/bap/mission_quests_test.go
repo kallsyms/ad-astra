@@ -38,6 +38,7 @@ func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T)
 		t.Fatal(err)
 	}
 	main := &Session{id: "owned-main", role: "main", server: &Server{Store: store}, activity: a, outbound: make(chan outboundBatch, 1)}
+	publishInitialMissionLevelForTest(t, main, account, character)
 	for _, deliveryError := range []error{errors.New("transport failed"), nil} {
 		result := make(chan error, 1)
 		go func() { result <- a.advanceMissionQuests(ctx, main) }()

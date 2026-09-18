@@ -13,7 +13,7 @@ import (
 // cache. Native June16 main3165/5331/5340 publish root3 fractional levels and
 // root4's fraction beside those awards. Do not refresh unrelated equipment,
 // identity, Light, or appearance merely because XP changed.
-func buildMissionProgressionWorldBody(c db.Character, values [][3]int32) ([]byte, error) {
+func buildMissionProgressionWorldBody(c db.Character, values [][3]int32, publishInteger bool) ([]byte, error) {
 	if c.Level < 1 || c.Level > 40 {
 		return nil, fmt.Errorf("invalid mission progression level %d", c.Level)
 	}
@@ -22,9 +22,11 @@ func buildMissionProgressionWorldBody(c db.Character, values [][3]int32) ([]byte
 	for range 3 {
 		w.WriteBit(false)
 	}
-	w.WriteBit(true) // root3: character build.
-	w.WriteBit(true)
-	w.WriteUint(uint64(uint32(c.Level)^0x80000000), 32)
+	w.WriteBit(true)           // root3: character build.
+	w.WriteBit(publishInteger) // Native updates this field only when rank changes.
+	if publishInteger {
+		w.WriteUint(uint64(uint32(c.Level)^0x80000000), 32)
+	}
 	for range 2 {
 		w.WriteBit(true)
 		w.WriteUint(uint64(math.Float32bits(float32(c.Level)+fraction)), 32)
@@ -75,7 +77,23 @@ func (s *Session) appendMissionProgressionWorld(ctx context.Context, cid string,
 		}
 		values[p.Slot] = p.Values
 	}
-	body, err := buildMissionProgressionWorldBody(c, values)
+	account, _, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return err
+	}
+	parentKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		return err
+	}
+	characterKey, err := parseHexUint64(c.RuntimeKeyHex)
+	if err != nil {
+		return err
+	}
+	previous, known := s.publishedMissionLevel(missionWorldLevelKey{parentKey, characterKey})
+	if !known {
+		return fmt.Errorf("mission progression world level baseline unavailable")
+	}
+	body, err := buildMissionProgressionWorldBody(c, values, previous != c.Level)
 	if err != nil {
 		return err
 	}

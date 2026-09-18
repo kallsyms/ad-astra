@@ -1,0 +1,19 @@
+package game
+
+import _ "embed"
+
+//go:embed scripts/devils_lair.js
+var DevilsLairScript string
+
+// DevilsLairDefinition grants named operations only. BAP owns scope/identity
+// admission, native projection and rewards; the script cannot inject wire data.
+func DevilsLairDefinition() Definition {
+	return Definition{Activity: "devils-lair", Source: DevilsLairScript, Commands: []CommandCapability{
+		{Type: "objective.activate", Names: []string{"devils_lair_reach_refinery", "devils_lair_barrier", "devils_lair_defend_barrier", "devils_lair_reach_blast", "devils_lair_walker", "devils_lair_reach_lair", "devils_lair_sepiks"}},
+		{Type: "objective.complete", Names: []string{"devils_lair_refinery_wave_1", "devils_lair_refinery_wave_2", "devils_lair_refinery_wave_3", "devils_lair_walker", "devils_lair_sepiks"}},
+		{Type: "encounter.activate", Names: []string{"devils_lair_refinery_1a", "devils_lair_refinery_1b", "devils_lair_refinery_1c", "devils_lair_refinery_2a", "devils_lair_refinery_2b", "devils_lair_refinery_3a", "devils_lair_refinery_3b", "devils_lair_refinery_3c", "devils_lair_refinery_3d", "devils_lair_refinery_3e", "devils_lair_walker", "devils_lair_sepiks"}},
+		{Type: "activity.stats", Names: []string{"current"}},
+		{Type: "activity.complete", Names: []string{"devils-lair"}},
+		{Type: "activity.results", Names: []string{"devils-lair"}},
+	}}
+}

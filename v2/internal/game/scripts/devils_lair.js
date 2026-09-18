@@ -1,0 +1,166 @@
+(function(ctx) {
+    // Capture-supported composition/order, conservative server policy for
+    // subwave boundaries. Retail overlap/timers are not recovered. No elapsed
+    // time, cumulative kill count or initial clear state completes an encounter.
+    var stages = {
+        "1a": {wave:1, groups:["sq_objective_fallen01a", "sq_objective_fallen01b"], next:"1b"},
+        "1b": {wave:1, groups:["sq_objective_fallen01c"], next:"1c"},
+        "1c": {wave:1, groups:["sq_objective_fallen01d", "sq_objective_fallen01e"], next:"2a"},
+        "2a": {wave:2, groups:["sq_objective_fallen02b", "sq_objective_fallen02c"], next:"2b"},
+        "2b": {wave:2, groups:["sq_objective_fallen02d", "sq_objective_fallen02e"], next:"3a"},
+        "3a": {wave:3, groups:["sq_objective_hive01", "sq_objective_hive02", "sq_objective_fallen03a", "sq_objective_fallen03b"], next:"3b"},
+        "3b": {wave:3, groups:["sq_objective_hive03", "sq_objective_hive04"], next:"3c"},
+        "3c": {wave:3, groups:["sq_objective_fallen01d", "sq_objective_fallen01e"], next:"3d"},
+        "3d": {wave:3, groups:["sq_objective_fallen02d", "sq_objective_fallen02e"], next:"3e"},
+        "3e": {wave:3, groups:["sq_objective_fallen03a", "sq_objective_fallen03b", "sq_objective_fallen03c"], gate:["sq_objective_fallen03c"]}
+    };
+    function integer(n) { return Number.isSafeInteger(n) && n > 0; }
+    function finished() { return ctx.state.phase === "mission_complete" || ctx.state.phase === "postgame"; }
+    function activeGroups() {
+        if (ctx.state.scene === "refinery" && /^refinery_wave_/.test(ctx.state.phase)) {
+            var s = stages[ctx.state.stage]; return s ? s.groups : [];
+        }
+        if (ctx.state.phase === "walker") return ["sq_tank"];
+        if (ctx.state.phase === "sepiks") return ["sq_bossbattle_boss01"];
+        return [];
+    }
+    function knownGroup(scene, name) {
+        if (scene === "blast") return name === "sq_tank";
+        if (scene === "lair") return name === "sq_bossbattle_boss01";
+        return scene === "refinery" && Object.keys(stages).some(function(key) {
+            return stages[key].groups.indexOf(name) >= 0;
+        });
+    }
+    function objective(phase, name) {
+        ctx.state.phase = phase;
+        ctx.emit("objective.activate", {id:name});
+    }
+    function resetWitnesses(names) {
+        names.forEach(function(name) {
+            var old = ctx.state.squads[name];
+            ctx.state.squads[name] = {sequence:old ? old.sequence : 0, active:false, cleared:false};
+        });
+    }
+    function stage(id) {
+        ctx.state.stage = id;
+        ctx.state.phase = "refinery_wave_" + stages[id].wave;
+        resetWitnesses(stages[id].groups);
+        ctx.emit("encounter.activate", {id:"devils_lair_refinery_" + id});
+    }
+    function startScene(scene, epoch) {
+        ctx.state.scene = scene;
+        ctx.state.sceneEpoch = epoch;
+        ctx.state.squads = {};
+        ctx.state.interrupted = false;
+        ctx.state.stage = null;
+        if (scene === "refinery") objective("barrier", "devils_lair_barrier");
+        if (scene === "blast") {
+            objective("walker", "devils_lair_walker");
+            ctx.emit("encounter.activate", {id:"devils_lair_walker"});
+        }
+        if (scene === "lair") {
+            objective("sepiks", "devils_lair_sepiks");
+            ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
+        }
+    }
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase !== "loading") return;
+        ctx.state.sceneEpoch = 0;
+        ctx.state.ready = true;
+        objective("reach_refinery", "devils_lair_reach_refinery");
+    });
+    ctx.on("strike.route.arrived", function(event) {
+        if (!ctx.state.ready || !integer(event.epoch) || event.epoch <= ctx.state.sceneEpoch) return;
+        var expected = {reach_refinery:"refinery", reach_blast:"blast", reach_lair:"lair"}[ctx.state.phase];
+        if (!expected || event.id !== expected) return;
+        startScene(expected, event.epoch);
+    });
+    ctx.on("strike.interaction.completed", function(event) {
+        if (ctx.state.phase !== "barrier" || ctx.state.interrupted ||
+            event.id !== "barrier" || event.epoch !== ctx.state.sceneEpoch) return;
+        objective("refinery_wave_1", "devils_lair_defend_barrier");
+        stage("1a");
+    });
+    ctx.on("strike.squad.state", function(event) {
+        if (finished() || !ctx.state.ready || event.scene !== ctx.state.scene ||
+            event.epoch !== ctx.state.sceneEpoch || !knownGroup(event.scene, event.name) ||
+            !integer(event.sequence) || event.sequence > 4294967295 || !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
+        var squad = ctx.state.squads[event.name] || {sequence:0, active:false, cleared:false};
+        if (event.sequence <= squad.sequence) return;
+        squad.sequence = event.sequence;
+        squad.state = event.state;
+        ctx.state.squads[event.name] = squad;
+        // Track every admitted named group's watermark, even outside its stage.
+        // Reuse resets witnesses, not sequence history within this lifetime.
+        var groups = activeGroups();
+        if (groups.indexOf(event.name) < 0) return;
+        if (ctx.state.interrupted) { squad.active = false; squad.cleared = false; return; }
+        if (event.state === 4) { squad.active = true; squad.savedClear = false; }
+        squad.cleared = event.state === 2 && squad.active;
+        var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
+        var gate = definition && definition.gate ? definition.gate : groups;
+        if (!gate.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; })) return;
+        if (definition) {
+            if (!definition.next || stages[definition.next].wave !== definition.wave)
+                ctx.emit("objective.complete", {id:"devils_lair_refinery_wave_" + definition.wave});
+            if (definition.next) stage(definition.next);
+            else { ctx.state.stage = null; objective("reach_blast", "devils_lair_reach_blast"); }
+        } else if (ctx.state.phase === "walker") {
+            ctx.emit("objective.complete", {id:"devils_lair_walker"});
+            objective("reach_lair", "devils_lair_reach_lair");
+        } else if (ctx.state.phase === "sepiks") {
+            ctx.state.phase = "mission_complete";
+            ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
+            ctx.emit("activity.complete", {id:"devils-lair"});
+        }
+    });
+    ctx.on("combat.report", function(event) {
+        if (!ctx.state.ready || finished() || ["kill", "death"].indexOf(event.kind) < 0) return;
+        if (!ctx.state.stats) ctx.state.stats = {kills:0, primary:0, precision:0, deaths:0};
+        if (event.kind === "kill") {
+            ctx.state.stats.kills++;
+            if (event.primary === true) ctx.state.stats.primary++;
+            if (event.precision === true) ctx.state.stats.precision++;
+        } else {
+            ctx.state.stats.deaths++;
+            if (activeGroups().length || ctx.state.phase === "barrier") {
+                ctx.state.interrupted = true;
+                activeGroups().forEach(function(name) {
+                    var squad = ctx.state.squads[name];
+                    if (!squad) return;
+                    squad.savedClear = !!squad.savedClear || (squad.active && squad.cleared);
+                    if (squad.cleared) squad.state = 2;
+                    squad.active = false;
+                    squad.cleared = false;
+                });
+            }
+        }
+        ctx.emit("activity.stats", {id:"current"});
+    });
+    // Owned respawn resumes observation only. It does not respawn NPCs or infer
+    // a retail checkpoint rollback. A fresh active report reopens saved clears.
+    ctx.on("player.respawned", function(event) {
+        if (!ctx.state.interrupted || event.scene !== ctx.state.scene || event.epoch !== ctx.state.sceneEpoch) return;
+        ctx.state.interrupted = false;
+        activeGroups().forEach(function(name) {
+            var squad = ctx.state.squads[name];
+            if (!squad) return;
+            squad.active = !!squad.savedClear;
+            squad.cleared = squad.active && squad.state === 2;
+        });
+    });
+    // BAP supplies this only after a real checkpoint/new-scene lifetime, never
+    // from a raw sensed clear. Restart refinery at its console, bosses at entry.
+    ctx.on("strike.checkpoint.retry", function(event) {
+        if (!ctx.state.ready || finished() || !integer(event.epoch) ||
+            event.epoch <= ctx.state.sceneEpoch || event.scene !== ctx.state.scene ||
+            ["refinery", "blast", "lair"].indexOf(event.scene) < 0) return;
+        if (!ctx.state.interrupted && !activeGroups().length && ctx.state.phase !== "barrier") return;
+        startScene(event.scene, event.epoch);
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (ctx.state.phase !== "mission_complete") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"devils-lair"});
+    });
+})

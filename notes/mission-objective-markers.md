@@ -68,3 +68,23 @@ is no entry count or per-entry presence bit. Native 56706 also includes the
 3-bit field 0 state and carries field 6 instead of field 5, moving field 8's
 presence/data starts to 45/46 and total length to 2513 bits. Fixed raw offsets
 must therefore be validated against the exact root presence shape.
+
+
+Package navigation follow-up: Shore entry `80cb9573` uses object table
+`80ccb30e`. Global slot-reference aliases `79d97fdd:61:45/46` resolve via
+object identity tokens `c9a2ca78`/`9742d95d` to world objects
+`96268dc5:4:43/44`, respectively. Configurations `80ccaf24/25` both contain
+the same validated two-entry `80800406` array at field `0x378`, stride 128.
+Their transform-shaped values include positions
+`(-353.453094, -112.964790, -0.757266)` and
+`(-249.091415, 5.798523, 6.668775)`, with unit-length quaternion-shaped values
+and scale 1. These are authored object-location candidates, never player
+landing coordinates. Because both configs contain both entries, array order
+alone does not identify the endpoint.
+
+The Warmind owner reported a real first interaction at player position
+`(-359.07,-115.69,-2.35)` yielding object44, near the first package position.
+Do not infer “antenna1/2” → “ship/coast” correspondence from naming alone.
+Exact source hashes, structural offsets, alias tokens and the separately
+attributed live observation are in
+[`amplifier-placements.json`](../progress_logs/mission-markers-20260917-evidence/amplifier-placements.json).

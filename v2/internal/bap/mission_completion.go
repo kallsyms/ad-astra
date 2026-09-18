@@ -252,8 +252,11 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	if err = main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), inventory), outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), statusPayload)}); err != nil {
 		return err
 	}
-	if a.kind == "dark-within" {
-		if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: "dark_within"}); err != nil {
+	// Each adapter can supply its native results preparation. Guardian uses
+	// the ship cinematic's retirement instead of an immediate controller change.
+	resultsName := strings.ReplaceAll(a.kind, "-", "_")
+	if _, ok := storyObjectiveRows["results.prepare/"+resultsName]; ok {
+		if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}
 	}

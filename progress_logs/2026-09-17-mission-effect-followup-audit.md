@@ -69,3 +69,35 @@ generation1/enabled=true and filter reference`d7f68da0:33:71`. Their dynamic
 established, so the initial recommendation does not copy them as a guessed
 controller release. No player-pose interpretation of Ghost incident2805's
 58-byte payload was established; owner bits alone do not justify a waypoint.
+
+
+## 2026-09-17 addendum: cage identity and bounded argument evidence
+
+The earlier heading “Ghost controller” overstates the object identity. The
+scoped package catalog identifies `d7f68da0:4:0` as
+`o_m1_crash_ship_cage_1`, a non-global placement with sense schema `80800387`
+and authoritative schema `808007d9`. Endpoint `:4:52` is
+`obj_placement_m0_5_o1._object`; endpoint `:4:53` is
+`obj_placement_m0_5_o2._object`. These names come from
+`v2/internal/bap/content/restoration_sensor_catalog.json`.
+
+The omitted frame 2843 generation/enabled transition remains established,
+but releasing Ghost or restoring the second interaction is a causal hypothesis
+pending the live trial. Do not describe this object as a global Ghost controller.
+
+Static descriptor `8080279a` is at `0x011787cc`, token `97403a95`, and has
+nine mandatory fields in a 36-byte object: three repeated groups of two
+32-bit integer fields followed by one float32. Field 6 occupies object offset
+`0x18`, field 7 `0x1c`, and field 8 `0x20`. Thus endpoint 52 frames 2823→2873
+change the third group from `(1, 0, 1.0)` to `(2, 0, 0.0)`. The descriptor
+provides no property names, and this bounded inspection did not establish a
+consumer meaning such as Ghost release, interaction enable, animation, or
+progress. No additional row is recommended solely from these values.
+
+Analysis ELF: local `.d1/ps3-capture/EBOOT.1.24.elf`, SHA256
+`c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8`.
+This exactly matches `output_sha256` in
+`progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`:
+the documented patch replaces the TLS CA bundle. It is not the later
+SignOn-8443/signed-manifest output. The same ELF supplied static descriptors
+for the marker extraction in `notes/mission-objective-markers.md`.

@@ -45,3 +45,10 @@ was unsupported. The JSON contains changed nonzero vectors only, preserving
 separate array slots. For example Restoration3317 changes objective state but
 has no field8 coordinates;3325 supplies the vector with an additional field1
 reference. No arbitrary payload float scanning was used.
+
+
+Descriptor provenance: analysis used local `.d1/ps3-capture/EBOOT.1.24.elf`,
+SHA256 `c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8`,
+matching the output of
+`progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`
+(TLS CA bundle only).

@@ -82,50 +82,43 @@ reports a separate normalized four-bit field8, falling through10 before4518
 and6 before4898. Its runtime vitality meaning and the retail threshold rule
 remain unrecovered; see
 `progress_logs/2026-09-18-restoration-actor-threshold-candidate.md` and
-`progress_logs/2026-09-18-restoration-actor-producer.md`.
+`progress_logs/2026-09-18-restoration-actor-interface-boundary.md`.
 The adapter currently activates the first supporting wave only. Q proves
 completion of that scope; native22kills comprise9ambient,9support,1boss and
-3incidental public kills, so22 is not a required total. Q also exposes two
-display gaps: the secondary summary reports1primary weapon kill instead of13,
-and Orbit/character level remains14 after the actual level15toast and persisted
-level15. These do not invalidate reward delivery, but full display accuracy
-remains pending. Evidence:
-`progress_logs/restoration-20260917-evidence/live-q-completion.json`
-and associated Q screenshots.
+3incidental public kills, so22 is not a required total.
 
-A fresh T run verified the corrected primary-kill event and outgoing counter at
-1/1, then exposed a death-path limitation: client cleanup can report both
-ambient squads clear after the player dies. The existing gate advanced after
-only one kill. Normal Square respawn produced owned incident469/2952/174 and
-a new playable actor, but this did not repair the already advanced encounter.
-The adapter now suspends encounter advancement after an owned death in Dock or
-Archon combat. It retains sequence observations but discards unfinished groups'
-active witnesses. A validated primary owned respawn (76-byte incident469/2952/174)
-resumes observation. Unfinished groups need a new active4 then clear2; proven
-pre-death clears retain their witness and still require the latest state2.
-A fresh live active4 reopens a previously completed group, while late active
-reports during death cannot create or erase earned completion. Initial spawn uses
-different tags469/2841/1623. Tests cover native Warmind respawns56885/57627,
-foreign owners, non-primary streams, duplicate delivery, late post-death active
-reports, and SQLite reopen. This guard prevents false victory; it does not
-implement checkpoint authority or prove enemies repopulate after a wipe.
-Q/R prove the no-death path; U also proved ordinary ambient respawn recovery.
-Checkpoint rollback remains unimplemented. Integer level
-publication now follows actual rank changes, but T's assistance loss has not
-been causally attributed to the former redundant same-level integer update.
-Evidence: `progress_logs/restoration-20260917-evidence/live-t-first-kill-death.json`
-and `live-t-respawn.json`.
+Fresh V verifies the corrected display path: actual Mission Summary primary13
+matches total13, Activity Rewards shows13kills/4precision/1death, and both Orbit
+and Character show earned level15 after Continue. The same Scoutmail and
+Calcutta-LR1 identities moved pending163/164→ordinary55/103 with no pending
+awards; XP101941→104806 remains565combat+1800mission+500ownedquest. See
+`progress_logs/restoration-20260917-evidence/live-v-members-recovery-completion.json`
+and its screenshots.
 
 
-U proves real ambient recovery with the death gate: surviving enemies remain,
-fresh active4→clear2 reports after normal respawn permit legitimate advancement
-after nine kills. It also exposes a second recovery gap: a later death erased
-legitimately completed support-group witnesses, leaving a softlock after11 real
-kills and5 deaths. The script now preserves those proven pre-death clears while
-invalidating unfinished groups, including through SQLite reopen and repeated
-deaths. Tests also verify that a genuine live reactivation reopens a completed
-group. A fresh live run must verify that correction. U's same valid player component
-returned from100x assist limits to native limits immediately after earned XP,
-even with conditional integer-level publication. Repeated bounded player-only
-assistance is explicitly diagnostic and does not prove unassisted survival.
-See `progress_logs/restoration-20260917-evidence/live-u-recovery-negative.json`.
+The death/respawn gate now preserves groups whose owned active4→clear2 was
+proven before death. Unfinished groups lose their active witness and cannot
+advance while interrupted; normal owned primary respawn resumes observation,
+and survivors need a fresh active4→clear2. A reopened live group invalidates
+its old completed status. Native respawn uses76-byte incident469/2952/174,
+distinct from initial spawn469/2841/1623. Tests cover ownership, stream,
+duplicates, late cleanup, reopening, repeated death and SQLite reopen.
+
+Fresh V verifies the actual recovery path: after nine ambient kills and one
+support kill, assistance was stopped and its matching receipt restored native
+limits. A Vandal Shock Rifle caused one real death. The completed support8
+witness remained credited; normal Square respawn preserved surviving enemies,
+and boss/support4/6 supplied fresh active reports before actual kills. The run
+finished with13kills/13primary/4precision/1death and normal reward delivery.
+This proves recovery for this partial-clear solo encounter, not general
+checkpoint reconstruction or repopulation after a full wipe.
+
+U's same valid player component returned from100x assist limits to native
+limits immediately after earned XP, even with conditional integer-level
+publication. Bounded fixed-limit maintenance re-applies only recognized native
+baselines, never compounds values, and stops on owner/camera/process or write
+verification failures. An exact pre-write compaction scan race permits bounded
+read-only reinspection. V used this diagnostic player assistance plus measured
+travel/camera helpers and ordinary controller fire; it does not prove normal
+unassisted survival. U's erased-clear softlock is retained as historical
+evidence in `progress_logs/restoration-20260917-evidence/live-u-recovery-negative.json`.

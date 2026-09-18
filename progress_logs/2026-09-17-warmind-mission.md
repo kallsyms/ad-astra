@@ -294,3 +294,25 @@ only the test profile's owned Retrieve Your Ship quest60000019d45798ec with
 60000019ee0098b7 at slot278. The helper source is preserved in
 warmind-20260917-evidence/explicit-quest-prerequisite.go.txt. This is isolated
 trial setup, not inference performed by the mission server.
+
+### I repeat opening and first amplifier
+
+The corrected token/rebase build passed the focused Warmind and full BAP/game/DB
+checks. I launched normally through Director at04:52:40.847Z, openingready at
+04:53:19.578Z, and Sparrow native completion at04:54:46.769Z. The same unique
+S-10 remains equipped; quest counters remain the explicit[1,0] baseline. Both
+emulator decoders are LLVM. Player vitality100x was applied with the existing
+bounded helper; the evidence records exact player-only writes.
+
+Shore admission and measured coastal checkpoints passed. Relocating to the H
+post-arrival pose did not itself trigger arrival; the same Luna conversation
+then walked forward2seconds, yielding native shore_arrival at04:58:31.949Z.
+The measured first-amplifier route reached a real Deploy Ghost prompt; its
+Square interaction completed natively at05:00:37.813Z and the HUD showed1/2.
+Evidence: warmind-20260917-evidence/i-opening-sparrow.json.
+
+The H east-side second-building pose also replayed with stable terrain, but its
+label as an interior point was premature: the west-facing wall blocks access.
+Parent read-only entity resolution tied object43 to the second package vector;
+Luna is following the wall south to find an actual opening. No second scan is
+claimed yet.

@@ -236,3 +236,13 @@ full-frame OCR. Existing regional OCR recognized both exactly; the approach now
 uses those measured text regions (run through uv for Pillow). Ghost deployment
 again succeeded. The full three-pose combat route then passed67s and produced
 eight actual kills/zero deaths, despite the known incorrect G stage gate.
+
+
+G subsequently cleared the actual first23enemies with0deaths. Luna navigated
+via ordinary controls east to[52.71157,-128.82581,4.29158], then north toward
+the Shanks at[49.25,-120.93,5.66]; exact measured poses are in the combat route.
+The final nearby Fist of Havoc killed the remaining Shanks, activated wave2,
+and visibly changed Mesh Layers Deactivated to1of3. Screenshot:
+`progress_logs/devils-lair-20260918-evidence/refinery-first-mesh-g.png`.
+This validates spawn/combat/counter effects, but not G's premature first-subwave
+gate; the corrected population policy requires fresh-run validation.

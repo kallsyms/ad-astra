@@ -3,7 +3,7 @@
   "mission": "Devils Lair: measured Refinery combat sweep",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Measured player landings inside the Refinery. All three hops passed guarded relocation in trial F. Requires bounded super refill. Native kills and squad clears, not this route, determine mission progress.",
+  "note": "Measured player landings inside Refinery. First three hops passed guarded relocation in F/G; east and north floor reached by ordinary Luna input in G await replay. Requires bounded super refill. Native population/clear reports determine mission progress.",
   "hops": [
     {
       "id": "console",
@@ -151,6 +151,104 @@
       "expect_text": "",
       "dwell_seconds": 3,
       "note": "Measured settled first-person player pose reached by ordinary jump/forward input in trial F. Guarded replay passed in23seconds. Two real supers here completed ten initial-squad kills with zero deaths. Requires bounded super refill."
+    },
+    {
+      "id": "east-floor",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        52.711570739746094,
+        -128.8258056640625,
+        4.291581630706787
+      ],
+      "angles": [
+        6.186208724975586,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Measured settled first-person player pose reached by Luna ordinary jump/forward input in trial G, before approaching the remaining Fallen and Shanks. Relocation replay not yet verified. No membership/mission state is changed by this route."
+    },
+    {
+      "id": "north-shank-floor",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        49.25172424316406,
+        -120.9322738647461,
+        5.6640543937683105
+      ],
+      "angles": [
+        2.345954656600952,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Luna reached this settled first-person player pose through ordinary input in trial G. Nearby real super killed the remaining Shanks;23ownedkills/0deaths completed wave1. Relocation replay awaits validation."
     }
   ]
 }

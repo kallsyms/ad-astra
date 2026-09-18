@@ -21,22 +21,28 @@ func buildDevilsLairWipeIdle(ready bool) initialSensorRecord {
 }
 
 // Native reset9799/9839 -> resume9866 changes only controller root0 raw1 ->4
-// (decoded0 ->3). Keep the callback's own strike variables, root3=4 and opaque
+// (decoded0 ->3). Keep the callback's own strike variables, scene root3 and opaque
 // tail; do not import another activity's controller or captured player records.
-func checkpointSceneLifecycle(body []byte, resume bool) ([]byte, error) {
+func checkpointSceneLifecycle(body []byte, scene string, resume bool) ([]byte, error) {
+	policy, supported := devilsCheckpointPolicy(scene)
+	if !supported {
+		return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
+	}
 	parsed, err := parseSensorInitializationRecords(body)
 	if err != nil {
 		return nil, err
 	}
 	changes := map[StorySensorKey]initialSensorRecord{}
+	local := false
 	controller := StorySensorKey{0x4786c0e0, 16, 3}
 	wipe := StorySensorKey{0x4786c0e0, 34, 1}
 	for _, r := range parsed.Records {
+		local = local || r.Key.Key == policy.Registry
 		switch r.Key {
 		case controller:
 			b := r.Data
-			if r.Bits != 341 || len(b) != 43 || b[42]&7 != 0 || bitAt(b, 1) == 0 || readMSBUintBits(b, 10, 32) != 0x80000004 || readMSBUintBits(b, 106, 6) != 0 || readMSBUintBits(b, 338, 3) != 0 {
-				return nil, fmt.Errorf("unsupported Blast checkpoint controller")
+			if r.Bits != 341 || len(b) != 43 || b[42]&7 != 0 || bitAt(b, 1) == 0 || readMSBUintBits(b, 10, 32) != uint64(uint32(policy.ControllerField3)^0x80000000) || readMSBUintBits(b, 106, 6) != 0 || readMSBUintBits(b, 338, 3) != 0 {
+				return nil, fmt.Errorf("unsupported %s checkpoint controller", scene)
 			}
 			b = append([]byte(nil), b...)
 			raw := uint64(1)
@@ -52,7 +58,7 @@ func checkpointSceneLifecycle(body []byte, resume bool) ([]byte, error) {
 			changes[r.Key] = buildDevilsLairWipeIdle(resume)
 		}
 	}
-	if len(changes) != 2 {
+	if len(changes) != 2 || !resume && !local {
 		return nil, fmt.Errorf("checkpoint lifecycle globals missing")
 	}
 	out, err := replaceInitialSensorRecords(body, parsed, changes)

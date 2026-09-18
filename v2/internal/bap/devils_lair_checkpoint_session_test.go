@@ -14,9 +14,26 @@ import (
 )
 
 func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
+	for _, scene := range []string{"blast", "refinery"} {
+		t.Run(scene, func(t *testing.T) { testDevilsCheckpointSessionFlow(t, scene) })
+	}
+}
+
+func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
+	policy, _ := devilsCheckpointPolicy(scene)
+	slot := int(policy.Index >> 3)
+	phase := "walker"
+	if scene == "refinery" {
+		phase = "refinery_wave_2"
+	}
+	generate := checkpointTestScene
+	if scene == "refinery" {
+		generate = func(string, byte) ([]byte, error) { return devilsRefineryCheckpointScene() }
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("seed",function(){ctx.state.scene="blast";ctx.state.sceneEpoch=3;ctx.state.phase="walker";ctx.state.interrupted=true;ctx.state.retries=0;});ctx.on("strike.checkpoint.retry",function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.retries++;});})`}, nil)
+	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: "devils-lair", Source: fmt.Sprintf(`(function(ctx){ctx.on("seed",function(){ctx.state.scene=%q;ctx.state.sceneEpoch=3;ctx.state.phase=%q;ctx.state.interrupted=true;ctx.state.retries=0;});ctx.on("strike.checkpoint.retry",function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.retries++;});})`, scene, phase)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,10 +46,12 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
 	wire.members = live.Membership.Members
+	wire.members[2].Index = policy.Index
 	wire.revision = 50
-	wire.current = &bubbleReference{Ordinal: 16, Index: 16, Hash: 0xf70c9918}
+	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}
 	wire.sensorOwner = 12345
-	wire.sensorOwners[2] = bubbleSensorOwner{owner: 12345, enabled: true, generation: 1}
+	wire.sensorOwners[slot] = bubbleSensorOwner{owner: 12345, enabled: true, generation: 1}
+	wire.sensorOwners[30] = bubbleSensorOwner{owner: 999, enabled: true, generation: 7}
 	wire.sensorSequence = 14842
 	wire.epoch = 2
 	var fail atomic.Bool
@@ -62,14 +81,23 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	defer c.cancel()
-	if err = c.arm(ctx, a, s, "death/one", func() bool { return false }, checkpointTestScene); err == nil {
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return false }, generate); err == nil {
 		t.Fatal("party death admitted")
 	}
-	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, checkpointTestScene); err != nil {
+
+	owned := wire.sensorOwners[slot]
+	for _, invalid := range []bubbleSensorOwner{{owner: 12345, enabled: false}, {enabled: true}} {
+		wire.sensorOwners[slot] = invalid
+		if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, generate); err == nil {
+			t.Fatal("unowned current slot admitted from generic owner")
+		}
+	}
+	wire.sensorOwners[slot] = owned
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, generate); err != nil {
 		t.Fatal(err)
 	}
 	firstTimer := c.timer
-	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, checkpointTestScene); err != nil || c.timer != firstTimer {
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, generate); err != nil || c.timer != firstTimer {
 		t.Fatal("duplicate death rescheduled")
 	}
 	c.timer.Stop()
@@ -106,6 +134,9 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 	x := checkpointFixture(t)
 	for _, r := range x.Authority {
 		raw, _ := hex.DecodeString(r.Hex)
+		if scene == "refinery" {
+			raw = checkpointAuthorityForScene(t, raw, policy)
+		}
 		request(SAClientAuthoritativeDataUpdate, raw)
 		d, _ := decodeWorldAuthority(raw)
 		if r.Frame == 9818 && len(d.GoalState) > 0 {
@@ -114,7 +145,7 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 					continue
 				}
 				body := make([]byte, entityMaskBytes+1)
-				body[0] = v.Source
+				body[0] = byte(slot)
 				for i, b := range v.Nonzero {
 					body[i+1] = b
 				}
@@ -133,11 +164,52 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 		t.Fatal(state)
 	}
 	s.mu.Lock()
-	generation, owner, epoch := wire.sensorOwners[2].generation, wire.sensorOwners[2].owner, wire.sensorEpoch
+	generation, owner, epoch := wire.sensorOwners[slot].generation, wire.sensorOwners[slot].owner, wire.sensorEpoch
 	s.mu.Unlock()
 	if generation != 2 || owner != 12345 || epoch != 1 {
 		t.Fatalf("generation%d owner%d epoch%d", generation, owner, epoch)
 	}
+	if got := wire.sensorOwners[30]; got.owner != 999 || !got.enabled || got.generation != 7 {
+		t.Fatal("unrelated ownership slot changed")
+	}
+	if !reflect.DeepEqual(wire.members[5], live.Membership.Members[5]) {
+		t.Fatal("unrelated member changed")
+	}
+	mu.Lock()
+	purges := 0
+	for _, batch := range batches {
+		for _, msg := range batch {
+			row, e := ParseSelectedAccountResponse(msg.payload)
+			if e != nil {
+				mu.Unlock()
+				t.Fatal(e)
+			}
+			if row.RowKind != 0x18 {
+				continue
+			}
+			purges++
+			r := newBubbleReader(row.Body)
+			if r.u(3) != 2 || r.u(8) != 3 {
+				mu.Unlock()
+				t.Fatal("ownership slot leaked into purge kind")
+			}
+			for i := 0; i < entityMaskBytes; i++ {
+				if r.u(8) != uint64(c.release.Mask[i]) {
+					mu.Unlock()
+					t.Fatal("release mask changed")
+				}
+			}
+			if !r.padding() {
+				mu.Unlock()
+				t.Fatal("purge padding")
+			}
+		}
+	}
+	mu.Unlock()
+	if purges != 1 {
+		t.Fatalf("purges=%d", purges)
+	}
+
 	solo = false
 	if handled, err := c.handle(ctx, a, s, SelectedAccountRequest{}); err != nil || handled || c.state != nil {
 		t.Fatal("lost solo proof continued checkpoint", err)
@@ -148,7 +220,7 @@ func TestDevilsCheckpointSessionCancellationAndScope(t *testing.T) {
 	c, live := checkpointTestContext(t)
 	for _, scene := range []string{"refinery", "lair", ""} {
 		if _, err := armDevilsLairCheckpoint(scene, 3, 0, c.current, "death"); err == nil {
-			t.Fatal("uncaptured scene admitted")
+			t.Fatal("mismatched scene/reference admitted")
 		}
 	}
 	for _, v := range []struct {

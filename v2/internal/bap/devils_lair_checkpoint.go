@@ -7,8 +7,8 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-// Blast is the only captured checkpoint reload. Other scenes deliberately fail
-// closed until their current-scene restoration policy has been established.
+// Blast is the captured reload. Refinery is an explicit entry-reset policy;
+// unsupported scenes fail closed rather than borrowing another controller.
 // The caller admits only its primary connection and verified SOLO owned death;
 // a death in a party is not evidence that every participant has died.
 type devilsLairCheckpoint struct {
@@ -55,7 +55,8 @@ type devilsCheckpointPlan struct {
 type devilsCheckpointSceneBuilder func(scene string, sensorEpoch byte) ([]byte, error)
 
 func armDevilsLairCheckpoint(scene string, sceneEpoch uint64, sensorEpoch byte, current worldReference, ownedDeathID string) (devilsLairCheckpoint, error) {
-	if scene != "blast" || sceneEpoch == 0 || sceneEpoch >= 1<<53 || sensorEpoch == 255 || ownedDeathID == "" || current.Ordinal != 16 || current.Index != 16 || current.Hash != 0xf70c9918 {
+	policy, supported := devilsCheckpointPolicy(scene)
+	if !supported || sceneEpoch == 0 || sceneEpoch >= 1<<53 || sensorEpoch == 255 || ownedDeathID == "" || current.Ordinal != policy.Index || current.Index != policy.Index || current.Hash != policy.Hash {
 		return devilsLairCheckpoint{}, fmt.Errorf("unsupported Devils Lair checkpoint context")
 	}
 	return devilsLairCheckpoint{scene: scene, sceneEpoch: sceneEpoch, oldEpoch: sensorEpoch, epoch: sensorEpoch + 1, current: current, deathID: ownedDeathID}, nil

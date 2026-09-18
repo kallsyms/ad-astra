@@ -267,7 +267,7 @@ func TestDevilsCheckpointRejectsStaleOrIncomplete(t *testing.T) {
 
 func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
 	body, _ := checkpointTestScene("blast", 1)
-	reset, err := checkpointSceneLifecycle(body, false)
+	reset, err := checkpointSceneLifecycle(body, "blast", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +279,7 @@ func TestDevilsCheckpointControllerLifecycle(t *testing.T) {
 	if !bytes.Equal(records[StorySensorKey{0x4786c0e0, 16, 3}].Data, want) {
 		t.Fatal("native reset controller mismatch")
 	}
-	resume, err := checkpointSceneLifecycle(reset, true)
+	resume, err := checkpointSceneLifecycle(reset, "blast", true)
 	if err != nil {
 		t.Fatal(err)
 	}

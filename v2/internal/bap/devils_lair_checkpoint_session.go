@@ -13,13 +13,14 @@ import (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type devilsCheckpointSession struct {
-	state      *devilsLairCheckpoint
-	timer      *time.Timer
-	serial     uint64
-	release    devilsCheckpointRelease
-	generate   devilsCheckpointSceneBuilder
-	verifySolo func() bool // Called under a.mu, including countdown expiry.
-	pending    *devilsCheckpointDelivery
+	state       *devilsLairCheckpoint
+	sourceOwner uint64 // Validated current slot owner, retained across withdrawal.
+	timer       *time.Timer
+	serial      uint64
+	release     devilsCheckpointRelease
+	generate    devilsCheckpointSceneBuilder
+	verifySolo  func() bool // Called under a.mu, including countdown expiry.
+	pending     *devilsCheckpointDelivery
 }
 type devilsCheckpointDelivery struct {
 	plan     devilsCheckpointPlan
@@ -35,6 +36,7 @@ func (c *devilsCheckpointSession) cancel() {
 	}
 	c.timer = nil
 	c.state = nil
+	c.sourceOwner = 0
 	c.pending = nil
 	c.release = devilsCheckpointRelease{}
 	c.serial++
@@ -57,7 +59,7 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 	epoch, _ := state["sceneEpoch"].(float64)
 	interrupted, _ := state["interrupted"].(bool)
 	phase, _ := state["phase"].(string)
-	if scene != "blast" || phase != "walker" || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
+	if !devilsCheckpointPhase(scene, phase) || !interrupted || epoch <= 0 || epoch >= 1<<53 || generate == nil {
 		return fmt.Errorf("unsupported checkpoint encounter")
 	}
 	if c.state != nil && c.state.deathID == deathID {
@@ -70,10 +72,13 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 		ref.bubbleReference = *b.current
 	}
 	sensorEpoch := b.sensorEpoch
-	owner := b.sensorOwner
+	owner := uint64(0)
+	if slot, valid := sensorSlotForBubble(ref.Index); valid && b.sensorOwners[slot].enabled {
+		owner = b.sensorOwners[slot].owner
+	}
 	s.mu.Unlock()
 	if owner == 0 {
-		return fmt.Errorf("checkpoint sensor owner unavailable")
+		return fmt.Errorf("checkpoint current sensor owner unavailable")
 	}
 	next, err := armDevilsLairCheckpoint(scene, uint64(epoch), sensorEpoch, ref, deathID)
 	if err != nil {
@@ -87,11 +92,12 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 	if body, err = checkpointOwnedScene(body); err != nil {
 		return err
 	}
-	if _, err = checkpointSceneLifecycle(body, false); err != nil {
+	if _, err = checkpointSceneLifecycle(body, scene, false); err != nil {
 		return err
 	}
 	c.cancel()
 	c.state = &next
+	c.sourceOwner = owner
 	c.generate = generate
 	c.verifySolo = verifySolo
 	s.mu.Lock()
@@ -212,7 +218,7 @@ func (c *devilsCheckpointSession) ownedGenerator(scene string, epoch byte) ([]by
 	if e != nil {
 		return nil, e
 	}
-	return checkpointSceneLifecycle(b, false)
+	return checkpointSceneLifecycle(b, scene, false)
 }
 
 func (c *devilsCheckpointSession) alive(ctx context.Context, a *activityInstance, s *Session) bool {
@@ -332,7 +338,7 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 			if err != nil {
 				return err
 			}
-			resume, err = checkpointSceneLifecycle(body, true)
+			resume, err = checkpointSceneLifecycle(body, c.state.scene, true)
 			if err != nil {
 				return err
 			}
@@ -382,7 +388,7 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 		case "scene":
 			rows = append(rows, copyWire.sensorResponse(s.serviceToken, action.Scene))
 		case "withdraw":
-			if copyWire.sensorOwner == 0 {
+			if c.sourceOwner == 0 {
 				s.mu.Unlock()
 				return fmt.Errorf("checkpoint owner unavailable")
 			}
@@ -402,6 +408,9 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 					rows = append(rows, copyWire.response(s.serviceToken, v.k, append([]byte(nil), v.b...)))
 				}
 			}
+			// Withdrawal can make observeSensorMap select an unrelated enabled
+			// slot's owner. Reacquire with the owner validated at Arm.
+			copyWire.sensorOwner = c.sourceOwner
 			rows = append(rows, copyWire.sensorMapResponse(s.serviceToken, action.SensorSlot, true))
 			copyWire.sensorReleased = 0
 		}

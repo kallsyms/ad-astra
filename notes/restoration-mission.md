@@ -77,6 +77,9 @@ separate from1800 mission XP and any owned quest-step award.
 
 Unresolved: later Archon support replenishment conditions. Sparse boss auth
 updates at 4518/4898 change fields 12/13 while client group state stays active;
-those changes are not proof of a squad-clear signal. The adapter currently
+those changes are not proof of a squad-clear signal. The named boss actor
+reports a separate normalized four-bit field8, falling through10 before4518
+and6 before4898. Its producer and the retail threshold rule remain unrecovered;
+see `progress_logs/2026-09-18-restoration-actor-threshold-candidate.md`. The adapter currently
 activates the first supporting wave only. End-to-end live completion has not
 yet been verified.

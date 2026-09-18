@@ -142,7 +142,7 @@ func projectWarmindAmplifierBody(row storyProjectionRow, body []byte, progress i
 		replacements[player] = updated
 	}
 	if _, ok := replacements[player]; !ok {
-		return nil, fmt.Errorf("Warmind amplifier effect lacks owned player record")
+		return nil, fmt.Errorf("amplifier effect lacks owned player record")
 	}
 	return replaceInitialSensorRecords(body, parsed, replacements)
 }

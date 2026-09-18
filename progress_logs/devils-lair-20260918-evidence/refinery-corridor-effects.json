@@ -1,0 +1,205 @@
+{
+  "native_source": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+  "connection": 1,
+  "range": [
+    8400,
+    8735
+  ],
+  "middle_range_exclusive": [
+    8420,
+    8735
+  ],
+  "middle_S05_count": 44,
+  "middle_record_counts": {
+    "4786c0e0:15:0": 44,
+    "4786c0e0:12:5": 28
+  },
+  "sense_batches": 138,
+  "decoded_batches": 138,
+  "decode_failures": [],
+  "existing_activation": {
+    "frame": 8412,
+    "source_body_bytes": 163,
+    "records": [
+      {
+        "key": "4c63792c",
+        "variant": 1,
+        "index": 54,
+        "bits": 119,
+        "sha256": "a1b4bcc62049c175e7047f44eba47f198eb4700560af5b4caac47c3b713f04ee",
+        "payload_hex": "44e000600060004801af617021c258"
+      },
+      {
+        "key": "4c63792c",
+        "variant": 1,
+        "index": 55,
+        "bits": 119,
+        "sha256": "e6dd3ae82180b0ce51e1656e3cc35b2791daa2b9d0a3641f1bde7f921dfe6039",
+        "payload_hex": "44e000600060004801b75758224458"
+      },
+      {
+        "key": "4c63792c",
+        "variant": 1,
+        "index": 56,
+        "bits": 87,
+        "sha256": "9718b181c3806e7f34568a4c9ed14cca42e985c6736f65c84e1000b08fbe14e9",
+        "payload_hex": "4460004801bf4d4022c658"
+      }
+    ],
+    "desired_vectors": {
+      "54": [
+        1,
+        1,
+        1
+      ],
+      "55": [
+        1,
+        1,
+        1
+      ],
+      "56": [
+        1
+      ]
+    },
+    "routing_fields12_13": {
+      "54": [
+        2,
+        0
+      ],
+      "55": [
+        3,
+        1
+      ],
+      "56": [
+        4,
+        2
+      ]
+    }
+  },
+  "patrol_last_reports": [
+    {
+      "line": 149,
+      "connection": 1,
+      "frame_order": 8656,
+      "frame_ts": 1785176560.385598,
+      "record_index": 2,
+      "prefix": 0,
+      "key": "4c63792c",
+      "record": {
+        "native_fields": {
+          "3": 0,
+          "4": 127,
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        },
+        "sensor": {
+          "key": 1281587500,
+          "variant": 1,
+          "index": 54
+        },
+        "state": 0,
+        "enabled": false,
+        "counter": 0,
+        "words": [
+          0,
+          0
+        ],
+        "values": null,
+        "sequence": 30
+      }
+    },
+    {
+      "line": 96,
+      "connection": 1,
+      "frame_order": 8552,
+      "frame_ts": 1785176545.236938,
+      "record_index": 4,
+      "prefix": 0,
+      "key": "4c63792c",
+      "record": {
+        "native_fields": {
+          "4": 127,
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        },
+        "sensor": {
+          "key": 1281587500,
+          "variant": 1,
+          "index": 55
+        },
+        "state": 0,
+        "enabled": false,
+        "counter": 0,
+        "words": [
+          0,
+          0
+        ],
+        "values": null,
+        "sequence": 26
+      }
+    },
+    {
+      "line": 120,
+      "connection": 1,
+      "frame_order": 8604,
+      "frame_ts": 1785176553.445536,
+      "record_index": 2,
+      "prefix": 0,
+      "key": "4c63792c",
+      "record": {
+        "native_fields": {
+          "3": 0,
+          "4": 127,
+          "6": 1,
+          "7": 2,
+          "8": 1,
+          "9": 1
+        },
+        "sensor": {
+          "key": 1281587500,
+          "variant": 1,
+          "index": 56
+        },
+        "state": 0,
+        "enabled": false,
+        "counter": 0,
+        "words": [
+          0,
+          0
+        ],
+        "values": null,
+        "sequence": 16
+      }
+    }
+  ],
+  "route_trigger": {
+    "frame": 8731,
+    "time": 1785176583.843081,
+    "incident": 2665,
+    "payload_bytes": 49,
+    "key": "3c3ec728:29:47",
+    "name": "phase03.obj_s1_phase03_m1._player_trigger"
+  },
+  "walker_objective": {
+    "frame": 8735,
+    "time": 1785176584.477773
+  },
+  "wipe": {
+    "native_frame": 8735,
+    "source_body_bytes": 58,
+    "record": {
+      "key": "4786c0e0",
+      "variant": 34,
+      "index": 1,
+      "bits": 199,
+      "sha256": "258242b9dd51f22675cc19c777bb136594ce2082b97fb1f35ba145119c617e2e",
+      "payload_hex": "e400000001ffffffff0000000100000001000000007f000000"
+    },
+    "equivalent_current_initializer_frame": 8770
+  },
+  "conclusion": "No missing corridor NPC/door/objective authority; current gameplay-ready Walker objective gate differs from captured trigger47 timing."
+}

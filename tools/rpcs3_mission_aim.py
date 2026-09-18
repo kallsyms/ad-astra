@@ -27,7 +27,7 @@ def aim_angles(camera_position, target_position, height):
     return [yaw, pitch]
 
 
-def camera_assist(target, height, seconds, evidence):
+def camera_assist(target, height, seconds, evidence, control="/run/tools/rpcs3ctl.py"):
     """Run beside PINE, tracking only the explicitly selected live unit."""
     import struct
     import subprocess
@@ -72,7 +72,7 @@ def camera_assist(target, height, seconds, evidence):
                 client.write_many(writes)
                 record(dict(status='applied'))
                 if seconds and process is None:
-                    action = ['python3', '/run/tools/rpcs3ctl.py', 'pad', 'press', 'l1', 'r1', '--duration', str(seconds)]
+                    action = ['python3', control, 'pad', 'press', 'l1', 'r1', '--duration', str(seconds)]
                     record(dict(status='controller', command=action))
                     process = subprocess.Popen(action, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 if not seconds or process.poll() is not None:
@@ -87,7 +87,7 @@ def camera_assist(target, height, seconds, evidence):
             record(dict(status='failed', error=str(exc)))
             raise
         finally:
-            subprocess.run(['python3', '/run/tools/rpcs3ctl.py', 'pad', 'clear', '--all'], check=True, capture_output=True)
+            subprocess.run(['python3', control, 'pad', 'clear', '--all'], check=True, capture_output=True)
             if process is not None and process.poll() is None:
                 process.terminate()
                 process.wait(timeout=3)
@@ -99,6 +99,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--host', default='a7950x')
     p.add_argument('--container', required=True)
+    p.add_argument('--control', default='/run/tools/rpcs3ctl.py',
+                   help='owned remote rpcs3ctl.py path; sibling modules are used for PINE helpers')
     p.add_argument('--trace', type=Path, required=True)
     p.add_argument('--selector', required=True)
     p.add_argument('--bubble', type=int, required=True)
@@ -111,11 +113,12 @@ def main():
     if not 0 <= a.fire_seconds <= 4 or not 0 <= a.height <= 2:
         p.error('fire duration must be0..4 seconds and target height0..2m')
     a.output_dir.mkdir(parents=True, exist_ok=False)
-    r = Remote(a.host, a.container, '/run/tools/rpcs3ctl.py', ':99')
+    r = Remote(a.host, a.container, a.control, ':99')
+    module_dir = str(Path(a.control).parent)
     _, bubble, actor = live_context(r, a.trace, a.selector)
     if bubble != a.bubble or actor['camera']['camera_mode'] != 4:
         raise RuntimeError('wrong bubble or non-gameplay camera')
-    source = "import sys; sys.path.insert(0, '/run/tools')\n" + Path(__file__).with_name('rpcs3_mission_target.py').read_text()
+    source = "import sys; sys.path.insert(0, " + repr(module_dir) + ")\n" + Path(__file__).with_name('rpcs3_mission_target.py').read_text()
     units = json.loads(r.command(['python3', '-c', source, '--list'], capture_output=True).stdout)
     targets = [u for u in units if u['owner'] == a.owner and u['definition'] == a.definition.lower()]
     if len(targets) != 1:
@@ -123,12 +126,14 @@ def main():
     target = targets[0]
     angles = aim_angles(actor['camera']['position'], target['position'], a.height)
     (a.output_dir/'observation.json').write_text(json.dumps(dict(time=time.time(), actor=actor, target=target, angles=angles), indent=2)+'\n')
-    evidence = f'/run/shots/mission-aim-{time.time_ns()}.jsonl'
+    evidence_dir = str(Path(a.control).parent.parent/'shots')
+    r.command(['mkdir', '-p', evidence_dir], capture_output=True)
+    evidence = f'{evidence_dir}/mission-aim-{time.time_ns()}.jsonl'
     r.shot(a.output_dir/'before.png')
     source = Path(__file__).read_text()
-    code = "import sys,json;sys.path.insert(0,'/run/tools');ns={'__name__':'camera_assist_module'};exec("+repr(source)+",ns);ns['camera_assist'](json.loads(sys.argv[1]),float(sys.argv[2]),float(sys.argv[3]),sys.argv[4])"
+    code = "import sys,json;sys.path.insert(0,"+repr(module_dir)+");ns={'__name__':'camera_assist_module'};exec("+repr(source)+",ns);ns['camera_assist'](json.loads(sys.argv[1]),float(sys.argv[2]),float(sys.argv[3]),sys.argv[4],sys.argv[5])"
     try:
-        r.command(['python3', '-c', code, json.dumps(target), str(a.height), str(a.fire_seconds), evidence], capture_output=True)
+        r.command(['python3', '-c', code, json.dumps(target), str(a.height), str(a.fire_seconds), evidence, a.control], capture_output=True)
     except subprocess.CalledProcessError as exc:
         (a.output_dir/'remote-error.txt').write_bytes(exc.stderr or b'')
         raise RuntimeError('camera assist stopped; inspect remote-error.txt and camera-writes.jsonl') from None

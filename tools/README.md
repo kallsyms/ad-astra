@@ -4453,7 +4453,7 @@ checks the current table generation and component owner, and refuses missing or
 ambiguous targets. This prevents treating an old boss spawn coordinate as the
 boss's current position.
 
-`rpcs3_mission_aim.py --container NAME --trace TRACE --selector HEX --bubble INDEX
+`rpcs3_mission_aim.py --container NAME --control /run/OWNED/tools/rpcs3ctl.py --trace TRACE --selector HEX --bubble INDEX
 --owner OWNER --definition HASH --output-dir RUN/aim` aims the player camera at
 an explicitly observed unit using its current read-only position. Default mode
 only records the before/after aim screenshots. Add `--fire-seconds 1` for a bounded real

@@ -626,3 +626,22 @@ limit. The route now retains the four measured movements, runner context checks
 and0.5s settling between them, plus final25s dwell. M used3s inter-action waits;
 the shorter combined timing remains an explicitly fresh N2 trial until its
 result is observed. The existing action bound was not weakened.
+
+N2 combined private approach passed147.53s: sourceCurrent72 frame2556 at
+09:32:06.432Z and primaryCurrent72 frame2568 at09:32:06.644Z, then25s dwell.
+Settled interior pose(-605.886,-241.484,61.184). The first-room vantage also
+replayed successfully. Actual Dreg kills1/2 produced primary counters1/2;
+kill1 also precision1. Native squad11 clear opened the door09:35:06.084Z.
+The third Dreg required ordinary flanking around cover, then actual fire.
+
+The measured room02 entry replay passed and actual monitor49 seq1 activated
+squads13/15 at09:43:19.556Z. Two Vandals plus two Dregs were visible. Real
+controller grenade/melee/fire cleared allfour, with both groups' persisted
+clear witnesses. Reinforcement16 emitted09:48:48.167Z. Naturalammo pickups
+supplied threeheavyrounds; the held Gjallarhorn and2+1HUD were verified.
+Actual rockets killedtwo reinforcement units, primaryfire one more. At
+10kills/6primary/1precision/0deaths the room was quiet; native squad16 state
+was requested for independent audit before the upper hop. Playerlimits remain
+6500/6500/8500/8500 afterfirstkill and after10kills, with no reapplication.
+Current questbaseline still explicitly[1,0] for98b7, revision1; no profile
+mutation occurred. Compact evidence: `n2-lower-encounters.json`.

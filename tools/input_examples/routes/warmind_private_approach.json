@@ -3,7 +3,7 @@
   "mission": "The Warmind \u2014 measured private loading approach",
   "selector_hex": "08c195f3cf0b10f4b3a6a406",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Four guarded measured public poses followed by M controller inputs across the actual private boundary. All four pose checkpoints passed fresh M; the final inputs separately produced Current72 and both scenes at08:21:37Z. Combined route with final inputs awaits a fresh replay. Require both amplifier scans and all releases complete, owned phase infiltrate_skywatch, stable Shore88. Each relocation stays below250 units from the second prompt. Stop on unstable camera, terrain or loading. Never hop past the private basement door.",
+  "note": "Four guarded measured public poses followed by four ordinary controller movements across the private boundary. Fresh N2 combined replay passed: primaryCurrent72 frame2568 and sourceCurrent72 frame2556 at09:32:06Z, followed25s dwell. Require both amplifier scans and releases complete, owned phase infiltrate_skywatch and stableShore88. No hop skips the basement door.",
   "hops": [
     {
       "id": "postscan-first-deck",
@@ -114,7 +114,7 @@
       ],
       "recorded_at": 1789716995.710641,
       "source": "progress_logs/warmind-20260917-evidence/l-private-loading.json",
-      "note": "Final ordinary strafe/forward/strafe path observed in M. Four movement actions respect the route limit; the runner checks context and settles0.5s between actions, then dwells25s. M originally used3s inter-action waits, so this shorter combined timing is a fresh N2 trial. Both streams must become Current72; M final pose(-606.402,-242.188,61.125)."
+      "note": "Four movements within route limit, with runner context checks and0.5s settling between actions, then25s dwell. Fresh N2 combined replay passed with settled(-605.886,-241.484,61.184); both streamsCurrent72. Original M used3s waits; N2 proves this shorter timing once."
     }
   ]
 }

@@ -256,3 +256,41 @@ policy or that every subsequent encounter already works.
 At e613380 the combined full `go test -p 1 ./...` and staticcheck suites passed.
 Subsequent object-codec/mode integration has focused BAP/app checks; fresh live
 outcomes are recorded by each owner as they occur.
+
+### September18: death handling, publication and expanded live encounters
+
+Restoration T exposed false advancement when player death produced late active
+reports followed by squad cleanup clears. The adapter now persists an
+interruption and requires an owned primary respawn plus fresh active/clear
+witnesses. U verified that deaths retain the encounter, normal respawn resumes
+observation, and the surviving enemies can be fought again. Its nine ambient
+kills then correctly activated Archon. This is ordinary respawn recovery, not
+a reconstructed darkness-zone checkpoint rollback. Final U results are still
+pending at this checkpoint.
+
+U also directly measured the same player's boosted vitality limits reverting
+to baseline after XP even with the same-level integer omitted. Conditional
+integer publication matches native rank crossings; it is not a health-assist
+fix. The opt-in test helper now maintains a fixed100x limit from exact known
+baselines without compounding, stops on identity changes, and journals writes.
+The owner is hardening its pre-write compaction handling separately. No NPC
+health, mission events or progression were injected.
+
+Warmind N2 verified private admission, the first room, monitor49, both room02
+squads13/15, and reinforcement16 through real combat. A quiet room was not
+accepted as clear: the last Dreg was found and killed, then native squad16
+sequence51 reportedraw2 after sequence50/raw4. The measured upper landing and
+ordinary strafe produced both guard triggers. Defense and mission completion
+remain pending. Evidence is in `warmind-20260917-evidence/n2-lower-encounters.json`.
+
+A rejected N2 initialization batch exposed sensed schema808014b3 on array48.
+Its descriptor defines one mandatory six-bit scalar with bias3. Exact decoding
+now retains all38 records, including unrelated earlier inputs, and supports
+native pre-destruction updates. No meaning or completion predicate was guessed;
+the already-supported final destruction report has no dynamic values.
+See `2026-09-18-warmind-array-sensed-schema.md`.
+
+At fdba973, full `go test -p 1 ./...` and `.d1/bin/staticcheck ./...` passed.
+All12 vitality helper tests also passed before the subsequent compaction change.
+Logs remain local under the mission-parallel run directory; tracked receipts
+and current notes preserve the relevant wire and live evidence.

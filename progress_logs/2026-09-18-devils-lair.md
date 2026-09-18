@@ -418,3 +418,31 @@ now includes the catwalk end, debris jump and enemy-room landing. Full-route
 replay remains unqualified. Luna resumed the same conversation for actual
 corridor combat with fresh bounded health/super helpers. The existing trial
 remained at79kills/0deaths before that combat.
+
+### Trial I: Blast geometry and pre-arrival phase ordering
+
+Luna corridor combat reached81kills, then became repeatedly wedged under the
+raised platform. Root used a guarded exploratory vertical relocation from
+28.56,-195.33,3.91 to z9.5. The tool reported post-write failure because the
+player was falling; it was not retried. Fresh observation confirmed the player
+settled safely at28.58,-195.46,6.75. Normal northeast movement/super then reached
+35.30,-188.37,6.89 and the exit. This is explicitly a geometry recovery probe,
+not proof of a clean controller stair climb. Subsequent ordinary casts and
+movement reached84kills/0deaths, the pipe corridor, exit stairs and visible
+Blast courtyard. The corridor-enemy-room hop separately passed guarded replay.
+
+Live owned incident2665 at frame13188/time1789768824.0943687 decodes to
+owner200000000ef35ec8 and3c3ec728:29:47, matching native8731 exactly. The runtime
+ignored this phase03 arrival trigger and remained reach_blast/refinery epoch1
+even outside. Native8735 publishes phase4/map2 before8770 initialization;
+current code waits for committed Blast plus local squad reports before emitting
+phase4. That reverses the observed dependency and is the current leading
+admission defect. A bounded implementation is in progress to publish the
+objective/controller on the owned trigger while retaining genuine scene
+admission as the gate for Walker activation. No incident, kill count, or
+mission-state memory writes were used to force advancement.
+
+Poses and compact trigger evidence:
+`devils-lair-20260918-evidence/refinery-i-blast-approach.json`.
+Raw screenshots, assistance receipts and trace remain ignored locally. The
+regenerable downloaded reference video was deleted after route inspection.

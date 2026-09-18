@@ -44,6 +44,10 @@ non-gating Fallen group stayed active as the script advanced to reach_blast.
 I subsequently crossed the removed mesh into the interior corridor under the
 red Russian sign at measured player pose32.40,-144.88,6.65. The laserweb prop
 origin35.64,-145.41,6.49 is a navigation landmark, not a landing pose.
+The measured exit route continues up the stairs, along the catwalk and down
+to16.20,-197.28,5.83. A normal forward jump south clears low debris into the
+connecting Fallen room at15.12,-207.14,3.76; walking alone is blocked there.
+The corridor squads visibly spawn and fight without further authority changes.
 
 **Still awaiting live completion:** Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized

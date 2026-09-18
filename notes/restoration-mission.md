@@ -31,7 +31,13 @@ live comparison with the package-generated candidate.
 96 sensors with a typed enabled entry-trigger annotation. Current instance
 records override constructor defaults. It is not yet enabled on the live
 admission path. The native body has 100 records, including four additional
-resident timer/response sensors and an inline authority map.
+resident timer/response sensors and an inline authority map. The candidate
+retains those four resources when supplied as current state, verifying each
+against a global definition in the same scenario (100 records total).
+
+Combat XP is mission-specific: tag2547=20, tag2633=35, tag658=20 and
+Riksis tags1411/198/2954=250. All22 retail kills sum to850 combat XP,
+separate from1800 mission XP and any owned quest-step award.
 
 Unresolved: later Archon support replenishment conditions. Sparse boss auth
 updates at 4518/4898 change fields 12/13 while client group state stays active;

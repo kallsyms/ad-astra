@@ -199,3 +199,28 @@ func TestRestorationGeneratedDockRosterRetainsMissionState(t *testing.T) {
 	}
 	t.Logf("candidate package scene: %d sensors, %d bytes; retail admission body %d bytes (includes ownership/current state)", len(records), len(body), nativeSize)
 }
+
+func TestRestorationGeneratedDockRetainsOnlyDeclaredResidentGlobals(t *testing.T) {
+	keys := []StorySensorKey{{0x51f665ba, 33, 30}, {0x6071a5f0, 17, 17}, {0xbdf3e29c, 17, 26}, {0xbdf3e29c, 17, 30}}
+	retained := map[StorySensorKey]initialSensorRecord{}
+	for _, key := range keys {
+		retained[key] = initialSensorRecord{Data: []byte{0x80}, Bits: 1}
+	}
+	body, err := buildRestorationDockInitial(retained)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := readInitialSensorRecords(body)
+	if err != nil || len(records) != 100 {
+		t.Fatalf("resident roster=%d, %v", len(records), err)
+	}
+	for _, key := range keys {
+		if records[key].Bits != 1 {
+			t.Fatalf("lost resident %v", key)
+		}
+	}
+	retained[StorySensorKey{1, 1, 1}] = initialSensorRecord{Data: []byte{0x80}, Bits: 1}
+	if _, err = buildRestorationDockInitial(retained); err == nil {
+		t.Fatal("unknown resident accepted")
+	}
+}

@@ -46,3 +46,31 @@ constructor defaults, one typed trigger annotation and retained instance
 values. Native admission contains 100 sensors and an authority map; the four
 extra sensors are resident timer/response state. Baseline still uses captured
 initial values, and the generated candidate is not yet activated live.
+
+Follow-up: complete `go test ./v2/internal/game ./v2/internal/bap
+./v2/internal/db` passes after adding a real owned Store to the old story
+socket test and updating the shared Warmind reward expectation. Explicit
+Restoration combat permission now permits the measured Riksis award of 250;
+the shared classifier verifies all 22 retail kills total 850 combat XP.
+
+The old `/debug/events` route returned HTTP404 and applied no bundle. An
+isolated, backed-up prerequisite comparison instead changes only native
+character history entries154/691 from1 to3, matching Amanda/Zavala evidence.
+These are test prerequisites, not normal quest-completion proof. Run C uses
+the same DB, updated mission binary, and confirmed PPU/SPU LLVM. The exact
+edit is recorded in `progress_logs/restoration-20260917-evidence/prerequisite-history-test.json`.
+
+Character-history-only comparison did not restore Director nodes. Restored
+154/691 to1. Run D temporarily preserves account investment field10 in the
+local login sanitizer, leaving all character history unchanged. This is an
+uncommitted diagnostic; it will be reverted after the comparison.
+
+The generated Dock candidate now retains only currently provided globals
+that are declared by the same scenario. The four extra native keys resolve
+to `obj_placement_ch4_m03._object_filter`,
+`amb_hive_small_cave01._respawn_timer`,
+`amb_fallen_snowyhall01._respawn_timer`, and
+`wave_encounter_fallen_blast_transition._respawn_timer`. The complete candidate
+is96 records without retained residents, or100 with those four; no neighboring
+local placements are initialized. Constructor-only candidate is1096 bytes,
+versus9588 for native admission with current state and authority header.

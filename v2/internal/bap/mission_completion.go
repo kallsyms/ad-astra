@@ -224,7 +224,11 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		return err
 	}
 	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history})
-	inventory, err = (ResourceList{Parents: []ResourceParent{admission}}).MarshalPayload()
+	completion := ResourceList{Parents: []ResourceParent{admission}}
+	if err = main.appendMissionProgressionWorld(ctx, owner[1], &completion); err != nil {
+		return err
+	}
+	inventory, err = completion.MarshalPayload()
 	if err != nil {
 		return err
 	}

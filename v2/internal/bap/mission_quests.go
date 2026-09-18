@@ -50,6 +50,9 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 		Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey,
 		Body: buildBountyProgressionDelta(progressions, nil),
 	})
+	if err = main.appendMissionProgressionWorld(ctx, cid, &list); err != nil {
+		return err
+	}
 	payload, err = list.MarshalPayload()
 	if err != nil {
 		return err

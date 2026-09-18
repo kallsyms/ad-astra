@@ -1,0 +1,85 @@
+{
+  "schema": "8080071e",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "metadata": "011d5adc",
+  "default_program": "0125c2a8",
+  "default_program_hex": "00000084808000730000001400000000811c9dc5ff00ffff811c9dc5ff00ffff000000008080007400000014000000040000000600000000000000008080007200000014808000730000000400000000811c9dc580800073000000140000004c811c9dc5811c9dc5ff00ffff811c9dc5ff00ffff808000730000000400000078811c9dc5",
+  "constructor_anchors": [
+    "2786d4 resolves class size",
+    "2786e4 zero-fill",
+    "278774 calls 10ed4c",
+    "10ef58..10ef84 applies metadata+2c relative initializer",
+    "10ef88..10ef94 exits for class flags0"
+  ],
+  "operation_anchors": {
+    "literal": "10ebf0..10ec04 copies payload[0] bytes to destination+payload[4]",
+    "repeat": "10ec24..10ec54 recurses count=payload[8], stride=payload[4], destination+=payload[0]",
+    "literal_class": "018f0ba0 -> 01bc97c8; registry1365400/hashc6463e83 -> metadata1181fac/schema80800073",
+    "repeat_class": "018f0b9c -> 01bc97b8; registry1364ee8/hash47a1c7de -> metadata1166f40/schema80800074"
+  },
+  "writes": [
+    {
+      "offset": 0,
+      "size": 20
+    },
+    {
+      "offset": 20,
+      "stride": 4,
+      "count": 6,
+      "size": 4
+    },
+    {
+      "offset": 76,
+      "size": 20
+    },
+    {
+      "offset": 120,
+      "size": 4
+    }
+  ],
+  "defaults": {
+    "5": {
+      "authority_offset": "0x44",
+      "value": 0
+    },
+    "6": {
+      "authority_offset": "0x48",
+      "value": 0
+    },
+    "12": {
+      "authority_offset": "0x68",
+      "value": 0
+    },
+    "13": {
+      "authority_offset": "0x6c",
+      "value": 0
+    }
+  },
+  "authored_definitions": [
+    {
+      "squad": "north2",
+      "definition": "80cd006f",
+      "reference": "808012d9",
+      "size": 1888,
+      "sha256": "388389064c0e12f910e8ec41aa19ad3da9b3a38b05024418f4d4236b07814b44",
+      "selector_offset": "0x11",
+      "selector": 1
+    },
+    {
+      "squad": "south1",
+      "definition": "80cd0070",
+      "reference": "808012d9",
+      "size": 1888,
+      "sha256": "933ab260cdecb20fe47273633759801c9a9bdcda91f3737298fff8abded7a80a",
+      "selector_offset": "0x11",
+      "selector": 1
+    }
+  ],
+  "limits": [
+    "Constructor defaults only; later authority updates can change these values.",
+    "Zero seed is legal PRNG input, not evidence of identical retail spawn placement.",
+    "Fields12/13 zero constructor differs from captured inactive -1/-1 and captured active routing; routing semantics remain unresolved.",
+    "Authored array count2 does not establish desired population counts."
+  ]
+}

@@ -128,7 +128,8 @@ field5 changes reset local squad state. The native wire comparison validates
 both annotations, while the scoped replacement test verifies that only these
 two records differ from `bindings`. This is still an experiment: field6's
 candidate-scoring seed and the remaining lifecycle state retain constructor
-defaults; those defaults have not all been verified.
+defaults. The four relevant defaults are now verified below; their later
+routing and lifetime policy is not.
 
 The static audit also corrected the schema tools' inline descriptor location
 labels, which had pointed at the next field. Field10 is at authoritative
@@ -146,9 +147,20 @@ chooses2489e8, which advances the LCG `1664525*seed+1013904223` and derives
 a float score from the upper16bits; the caller chooses the lowest score.
 Selector0's spatial scorer ignores this seed. The seed is not used as an
 activation ID or boolean spawn gate in this path, and zero is accepted by
-the LCG without special handling. Constructor defaults and each named squad's
-selector remain unverified, so this finding does not add a generated seed
-requirement to the current initializer experiment. Exact anchors and ELF
-provenance are in
+the LCG without special handling. Both Dock north2 and south1 authored
+definitions select this PRNG scorer. The constructor gives fields5,6,12,13
+logical value0: it zeroes the124-byte authority buffer, then its explicit
+default program writes null references and hash sentinels in other ranges.
+This does not add a nonzero seed requirement to the initializer experiment.
+The zero seed changes candidate scores from the captured seeds; it is not
+proof of retail-identical placements or sufficient spawn policy. Fields12/13
+constructor0 also differs from captured inactive -1/-1 and active routing.
+
+North2 config80cd0077 and south1 config80cd0078 reference definitions80cd006f
+and80cd0070 at squad component+44; both definitions have byte+11=1. Their
+authored array count2 is not evidence for desired population counts3/2 or2/2.
+Exact constructor operations, source hashes, and field offsets are in
+[`squad-constructor-defaults.json`](../progress_logs/mission-initialization-20260917-evidence/squad-constructor-defaults.json).
+Consumer anchors and ELF provenance are in
 [`squad-field6-consumer.json`](../progress_logs/mission-initialization-20260917-evidence/squad-field6-consumer.json)
 and the squad initialization static progress log.

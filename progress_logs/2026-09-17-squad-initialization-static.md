@@ -105,3 +105,49 @@ Compact anchors and algorithm evidence:
 `progress_logs/mission-initialization-20260917-evidence/squad-field6-consumer.json`.
 Commands used `tools/elf_ppc_refs.py` for direct callers and
 `tools/disasm_ppc_elf.py`/Capstone with skip-data for bounded static ranges.
+
+
+## Constructor and named selector follow-up
+
+Read-only ELF analysis uses the same SHA256 and CA-only patch manifest listed
+above. No client access, runtime change, or new initializer policy was made.
+Root extracted the two previously missing authored definitions from its
+existing package corpus; their content hashes and relevant scalar values are
+preserved in `progress_logs/mission-initialization-20260917-evidence/squad-constructor-defaults.json`.
+Full proprietary tags remain ignored.
+
+The authority constructor path2785e4 resolves class size and zeroes the
+124-byte destination at2786e4, then calls10ed4c at278774. Schema metadata
+011d5adc has a relative initializer pointer at+2c resolving to0125c2a8.
+10ef58..10ef84 applies that132-byte default program; this class has no
+subsequent recursive constructor work (10ef88..10ef94). Its operations write:
+
+- 20 literal bytes at authority0, including two null references.
+- Six four-byte hash sentinels at14,18,1c,20,24,28.
+- 20 literal bytes at4c, including the field7 hash and two more null references.
+- One four-byte hash sentinel at78.
+
+The literal operation80800073 is selected through global018f0ba0 and schema
+metadata1181fac;10ebf0..10ec04 copies payload[0] bytes to destination+payload[4].
+Repeated operation80800074 uses018f0b9c/schema1166f40;10ec24..10ec54 recurses
+with count=payload[8], stride=payload[4], destination+=payload[0]. Reproducing
+these bounded operations from the saved132-byte program confirms no write
+to field5+44, field6+48, field12+68 or field13+6c: each defaults to logical0.
+This is the reset constructor, not a statement about later server authority.
+
+Named north2/south1 configs80cd0077/78 have authored-definition references
+80cd006f/70 at component+44 (blob428), offset0 at+48. Both extracted
+808012d9 definitions are1888 bytes and have selector byte+11=1, confirming
+they use the PRNG candidate scorer described above. Zero is valid input to
+that scorer and produces first LCG state3c6ef35f; copying a captured nonzero
+seed is not required merely to obtain a valid score. The resulting candidate
+ranking need not match retail. Their authored array count2 does not recover
+mission desired population counts.
+
+For the first-entry members trial, native north2[3,2]/south1[2,2] andField5=1
+remain deliberate capture-backed annotations atop bindings. Constructor
+seed0 is a supported deterministic scorer input. Fields12/13 constructor0
+are different from captured inactive -1/-1; the separate entry effect sets
+both to8/8. Observe the entry effect and actual actor spawning independently:
+a missing spawn would not by itself establish a seed requirement. This audit
+does not alter those routing fields or claim complete encounter generation.

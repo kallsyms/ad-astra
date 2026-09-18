@@ -29,14 +29,14 @@ ship interaction frame 2637, network interaction 3262, Dock trigger 3664,
 initial encounter clear 4087, Riksis death 5133, final supporting group clear
 5315. The native capture test finishes only at 5315. Commands use bounded
 capture-backed state rows, keyed to actual owned events rather than capture
-elapsed time. Complete scene initialization remains capture-backed pending
-live comparison with the package-generated candidate.
+elapsed time. The complete scene remains partly capture-backed; the scoped generated-local
+comparison below has completed live combat and delivery.
 
 The opt-in `-restoration-local-initialization` comparison replaces only the
 33 local Dock sensors, preserving the complete native ownership header,
 record order and 67 remaining records. Modes are `constructor`, `triggers`,
 `bindings` and `members`; the latter adds named north/south member-demand
-annotations to the typed AI-objective bindings. Fresh R verified `members` through actual13-kill completion, results and four-second Continue delivery into ordinary inventory. Constructor/triggers/bindings alone remain untested. The older complete-roster builder is a separate codec
+annotations to the typed AI-objective bindings. Fresh R verified `members` through actual 13-kill completion, results and four-second Continue delivery into ordinary inventory. Constructor/triggers/bindings alone remain untested. The older complete-roster builder is a separate codec
 experiment, not the admission implementation. See
 `notes/mission-initialization-review.md` for field provenance and limits.
 
@@ -67,7 +67,7 @@ The capture-backed initial encounter baseline is proven. P then cleared both
 ambient groups through actual kills, activated Riksis and three supporting
 squads, and observed all four groups progress from3 to4. Riksis took normal
 weapon damage, but the activity streams closed before his death; ten kills and
-zero deaths were persisted. The initial disconnect followed20.659seconds without a primary reply during dense C06 traffic; the shared private-scene liveness handler now includes Restoration. Fresh Q completed all13 actual encounter kills, displayed13kills/5precision/0deaths, and returned to Orbit after the established4second Triangle hold. The same Scoutmail and Calcutta-LR1 reward identities moved from pending slots163/164 to ordinary slots55/103, with no pending awards. XP increased by2865:565combat+1800mission+500owned quest. Fresh R `members` also cleared the same encounter scope with13kills/4precision/0deaths and identical565combat XP. All96 scene sensors had initial_pending=false, the owned entry trigger fired, and all9 ambient actors spawned. Both ambient and all4Archon groups supplied active4 then clear2; no admission or encounter gate was relaxed.
+zero deaths were persisted. The initial disconnect followed20.659seconds without a primary reply during dense C06 traffic; the shared private-scene liveness handler now includes Restoration. Fresh Q completed all13 actual encounter kills, displayed13kills/5precision/0deaths, and returned to Orbit after the established4second Triangle hold. The same Scoutmail and Calcutta-LR1 reward identities moved from pending slots163/164 to ordinary slots55/103, with no pending awards. XP increased by2865:565combat+1800mission+500owned quest. Fresh R `members` also cleared the same encounter scope with13kills/4precision/0deaths and identical565combat XP. All 96 scene sensors had initial_pending=false, the owned entry trigger fired, and all 9 ambient actors spawned. Both ambient and all 4 Archon groups supplied active4 then clear2; no admission or encounter gate was relaxed.
 Guardian interior poses are unsafe before Restoration admission: two scoped
 probes canceled the pending reference and ended in Misadventure.
 
@@ -92,3 +92,14 @@ level15. These do not invalidate reward delivery, but full display accuracy
 remains pending. Evidence:
 `progress_logs/restoration-20260917-evidence/live-q-completion.json`
 and associated Q screenshots.
+
+A fresh T run verified the corrected primary-kill event and outgoing counter at
+1/1, then exposed a death-path limitation: client cleanup can report both
+ambient squads clear after the player dies. The existing gate advanced after
+only one kill. Normal Square respawn produced owned incident469/2952/174 and
+a new playable actor, but this did not repair the already advanced encounter.
+A scoped death/respawn guard and the level publication behavior are under
+review. Q/R prove the no-death path; they do not establish wipe recovery.
+Evidence: `progress_logs/restoration-20260917-evidence/live-t-first-kill-death.json`
+and `live-t-respawn.json`.
+

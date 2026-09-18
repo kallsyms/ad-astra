@@ -102,3 +102,11 @@ reference85639451:33:54, integer0 and false. The target is the package-global
 Its second argument8080279a is0,0,1.0,0,0,0.0,0,0,0.0. A typed object annotation
 must preserve this named binding/argument structure rather than only its enable
 bit. The existing minimal ObjectInitialState encoder cannot express it yet.
+
+`SensorInitialState` now supports typed squad AI-objective references and
+schema808004fa's fixed24 signed-byte vector plus its31-bit second field. The
+squad encoder preserves the mandatory biased enums at fields15/16 while
+leaving optional activation/member state at constructor values. Tests compare
+native Warmind squad references and both AI-objective authoritative prefixes;
+no recorded sensed state is copied. These are building blocks for named
+annotations, not a complete enemy initialization policy.

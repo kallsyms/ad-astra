@@ -37,6 +37,19 @@ type TriggerInitialState struct {
 	ActivationTick int32 `json:"activation_tick"`
 }
 
+// SquadInitialState restores an authored AI-objective binding. It does not
+// activate the squad or reconstruct its members, arguments or activation ID.
+type SquadInitialState struct {
+	AIObjective StorySensorKey `json:"ai_objective"`
+}
+
+// AIObjectiveInitialState describes schema808004fa's fixed signed-byte vector
+// and second field. Their mission-specific interpretation is not yet proven.
+type AIObjectiveInitialState struct {
+	Values [24]int8 `json:"values"`
+	Field1 uint32   `json:"field1"`
+}
+
 // These are explicit activity defaults. Mission scripts must instead supply
 // their current instance values when activating or restoring encounters.
 type SensorInitialState struct {
@@ -44,6 +57,8 @@ type SensorInitialState struct {
 	Performance *PerformanceInitialState `json:"performance,omitempty"`
 	Object      *ObjectInitialState      `json:"object,omitempty"`
 	Trigger     *TriggerInitialState     `json:"trigger,omitempty"`
+	Squad       *SquadInitialState       `json:"squad,omitempty"`
+	AIObjective *AIObjectiveInitialState `json:"ai_objective,omitempty"`
 }
 
 // encodeSensorInitial requests the client's schema constructor, followed by
@@ -63,6 +78,12 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 		annotations++
 	}
 	if state.Trigger != nil {
+		annotations++
+	}
+	if state.Squad != nil {
+		annotations++
+	}
+	if state.AIObjective != nil {
 		annotations++
 	}
 	if annotations > 1 || annotations != 0 && def.AuthSchema == nil {
@@ -111,6 +132,29 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			}
 			w.WriteBit(state.Trigger.Enabled)
 			w.WriteUint(uint64(uint32(state.Trigger.ActivationTick)^0x80000000), 32)
+		case state.Squad != nil:
+			ref := state.Squad.AIObjective
+			if *def.AuthSchema != "8080071e" || ref.Variant != 3 || ref.Index < 0 || ref.Index > 32767 {
+				return nil, 0, fmt.Errorf("invalid squad AI-objective initialization for %s", def.Name)
+			}
+			w.WriteBit(true) // field0: authored AI-objective reference
+			w.WriteUint(uint64(ref.Key), 32)
+			w.WriteUint(uint64(ref.Variant+1), 7)
+			w.WriteUint(uint64(ref.Index+32768), 16)
+			w.WriteUint(0, 14) // optional fields1..14 retain constructor values
+			w.WriteUint(1, 2)  // mandatory field15: native decoded0, biased+1
+			w.WriteUint(1, 3)  // mandatory field16: native decoded0, biased+1
+			w.WriteBit(false)  // optional field17
+		case state.AIObjective != nil:
+			if *def.AuthSchema != "808004fa" || state.AIObjective.Field1 > 0x7fffffff {
+				return nil, 0, fmt.Errorf("invalid AI-objective initialization for %s", def.Name)
+			}
+			w.WriteBit(true) // field0: fixed24 values, no per-entry presence
+			for _, value := range state.AIObjective.Values {
+				w.WriteUint(uint64(int(value)+128), 8)
+			}
+			w.WriteBit(true)
+			w.WriteUint(uint64(state.AIObjective.Field1), 31)
 		}
 	}
 	if def.SenseSchema != nil {

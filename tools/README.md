@@ -5237,9 +5237,11 @@ optional “Join and Conquer” / “Not Now” signup screen by both OCR string
 declines it with one recorded Circle input. Other screens do not trigger this
 action. The Warmind `warmind_room02_entry.json` route records the actual monitor49
 crossing; require its native event and spawned13/15, then reinforcement16, before
-using the upper-floor checkpoint. `warmind_terminal.json` is a prompt-only
-measured candidate; confirm the real prompt before Square. Fresh replay of these
-new candidates remains pending.
+using the upper-floor checkpoint. N2 verified these lower encounters and the
+upper guards through actual combat. `warmind_terminal.json` reaches the measured
+prompt pose; N2 verified real Square deployment there. Confirm the prompt before
+Square on subsequent runs; reaching its coordinates alone is not interaction
+evidence.
 
 Warmind N2 target lookup also accepts the specifically observed entity flag
 `0x9e020`. The same Stealth Vandal owner/resource changed from `0x9c020` to this
@@ -5247,3 +5249,8 @@ value during its approach. Its meaning is unresolved; it is not an alive/dead
 predicate. `rpcs3_mission_aim.py` shares the lookup's exact accepted values,
 while retaining owner, executable, player-camera and distance checks. A visible
 nameplate and actual controller damage remain required for combat evidence.
+Defeated actor entries can remain in the target table. Neither the inspected
+vitality component fields nor raw combat-packet identities currently provide a
+verified alive filter; inspect the scene and actual hit/kill responses. See
+`progress_logs/2026-09-18-warmind-kill-victim-identity.md` for the bounded negative
+identity comparison.

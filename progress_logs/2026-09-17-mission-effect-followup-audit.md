@@ -119,3 +119,27 @@ identifier, but its exact semantics are not established. This comparison does
 not justify a deduplication change. The same capture's Sparrow pair at 55811
 uses `2ed4d676`/`2ed4d677`; the terminal pair at 59162 uses
 `2ed4d6c4`/`2ed4d6c5`.
+
+
+## 2026-09-17 addendum: ship interaction closure test offsets
+
+Full traversal of connection 3 frames 2823/84 and 2873/84 confirms their
+537-bit endpoint-52 records. Bit offsets below start at the record reset bit:
+reset/auth present are true at 0/1; generation is biased32 at 2 (decoded 1),
+enabled=true at 34, and source reference at 35 is `811c9dc5:-1:-1`.
+Argument count at 90 (2 bits) is 2. First selector at 92 selects `80802140`
+at 93; its enum at 125 is raw2/decoded1, filter reference at 127 is
+`d7f68da0:33:71`, integer at 182 is biased32 zero, and boolean at 214 is false.
+Second selector at 215 selects `8080279a` at 216. Its nine 32-bit values start
+at 248. Common first six values are `[0,0,1.0,0,0,0.0]`; field 6 at 440
+changes raw `80000001`→`80000002`, field 7 at 472 remains raw `80000000`,
+and float field 8 at 504 changes `3f800000`→`00000000`. Authority ends at 536;
+sensed-present at 536 is false. These offsets are for this exact two-argument
+record shape, not a generic family-4 field parser.
+
+The subsequent native network object update at 3268/84 uses endpoint 53,
+filter 72, and final triplet `[1,0,0.1]`. It confirms that these argument
+updates target the respective objective-placement objects. It does not name
+their client-side property semantics. The Restoration owner received these
+invariants for a scoped capture-row closure-chain trial; no live result is
+asserted here.

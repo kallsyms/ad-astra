@@ -52,3 +52,19 @@ SHA256 `c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8`,
 matching the output of
 `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`
 (TLS CA bundle only).
+
+
+For order-independent amplifier projection, the native `79d97fdd:32:6`
+records at 57291 and 57910 both contain 2510 bits. Starting at the record's
+reset bit: reset=0, authoritative-present=1; fields 0–4 are absent at bits
+2–6; field 5 is present at bit 7, followed by its biased 32-bit value (1 or 2)
+at bit 8. Fields 6/7 are absent at bits 40/41. Field 8 is present at bit 42;
+its data occupies bits `[43,2503)`: ten fixed 246-bit entries. Fields 9–15
+are absent at bits 2503–2509. There is no sensed-state tail.
+
+Each marker entry has widths `[5,3,55,32,96,55]`: kind, mode, source typed
+reference, integer value, XYZ float32 vector, target typed reference. There
+is no entry count or per-entry presence bit. Native 56706 also includes the
+3-bit field 0 state and carries field 6 instead of field 5, moving field 8's
+presence/data starts to 45/46 and total length to 2513 bits. Fixed raw offsets
+must therefore be validated against the exact root presence shape.

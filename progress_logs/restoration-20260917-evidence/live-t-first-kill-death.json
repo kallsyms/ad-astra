@@ -1,0 +1,242 @@
+{
+  "instance": "restoration-59b13324a6a98bdc0cb0a79f18fc98ce",
+  "state": {
+    "crashSiteInteracted": true,
+    "ghost": {},
+    "groups": {
+      "archon_2": {
+        "active": false,
+        "sequence": 9,
+        "state": 1
+      },
+      "archon_4": {
+        "active": false,
+        "sequence": 19,
+        "state": 1
+      },
+      "archon_6": {
+        "active": false,
+        "sequence": 10,
+        "state": 1
+      },
+      "archon_8": {
+        "active": false,
+        "sequence": 14,
+        "state": 1
+      },
+      "dock_5": {
+        "active": true,
+        "sequence": 60,
+        "state": 2
+      },
+      "dock_6": {
+        "active": true,
+        "sequence": 61,
+        "state": 2
+      }
+    },
+    "phase": "archon_combat",
+    "shipScanDeadline": null,
+    "shipScanStage": null,
+    "shipScanStartedAt": 1789722885404,
+    "stats": {
+      "deaths": 1,
+      "kills": 1,
+      "precision": 0,
+      "primary": 1
+    }
+  },
+  "combat": [
+    {
+      "event_id": "combat/1/kill/7616ce75",
+      "type": "combat.report",
+      "data": {
+        "kind": "kill",
+        "precision": false,
+        "primary": true,
+        "xp": 20
+      }
+    },
+    {
+      "event_id": "combat/1/death/7616ce76",
+      "type": "combat.report",
+      "data": {
+        "kind": "death",
+        "precision": false,
+        "primary": false,
+        "xp": 0
+      }
+    }
+  ],
+  "vitality_receipt": {
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "pid": 480600,
+    "owner": 1006338057,
+    "component": 1614251056,
+    "limits": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "actor": {
+      "address": 1613425232,
+      "position": [
+        110.79163360595703,
+        -591.1945190429688,
+        10.081242561340332
+      ],
+      "head_position": [
+        110.79163360595703,
+        -591.1945190429688,
+        11.731242179870605
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.8881477117538452,
+        0.4595580995082855
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          110.79163360595703,
+          -591.1945190429688,
+          11.731242179870605
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.017637653276324272,
+          0.9998444318771362,
+          -1.8725444306255667e-07
+        ],
+        "up": [
+          -3.302728757148543e-09,
+          1.872253108103905e-07,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        1.5884349346160889,
+        2.118255366667654e-07
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "status": "applied",
+    "requested": [
+      6500.0,
+      6500.0,
+      8500.0,
+      8500.0
+    ],
+    "writes": [
+      [
+        "write32",
+        1614251088,
+        1170939904
+      ],
+      [
+        "write32",
+        1614251092,
+        1170939904
+      ],
+      [
+        "write32",
+        1614251208,
+        1174720512
+      ],
+      [
+        "write32",
+        1614251212,
+        1174720512
+      ]
+    ],
+    "time": 1789723041.6858566
+  },
+  "aim_observation": {
+    "time": 1789723115.717142,
+    "actor": {
+      "address": 1613425232,
+      "position": [
+        87.85853576660156,
+        -576.42138671875,
+        7.012209415435791
+      ],
+      "head_position": [
+        87.85853576660156,
+        -576.42138671875,
+        8.662209510803223
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.9271141886711121,
+        0.37477895617485046
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          87.93014526367188,
+          -576.50244140625,
+          8.671204566955566
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.7999964952468872,
+          0.5854901671409607,
+          -0.1311752051115036
+        ],
+        "up": [
+          -0.10538201779127121,
+          0.0781165212392807,
+          0.9913588762283325
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        2.5097994804382324,
+        0.13155435025691986
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "target": {
+      "owner": 1643873227,
+      "flags": 639008,
+      "address": 1613609936,
+      "position": [
+        77.17587280273438,
+        -569.0037841796875,
+        6.742552757263184
+      ],
+      "definition": "80cd0482"
+    },
+    "angles": [
+      2.5326996488798863,
+      0.13109662155748789
+    ]
+  },
+  "preflight": {
+    "source": "q-before.sqlite",
+    "character": "titan-light8",
+    "identical": true,
+    "level": 14,
+    "light": 8
+  },
+  "decoders": "  PPU Decoder: Recompiler (LLVM)\n  SPU Decoder: Recompiler (LLVM)\n",
+  "outcome": "Actual first rifle kill counted primary1; player died, both ambient squads cleared, adapter incorrectly activated Archon after only1kill. Run retained pending read-only cause audit."
+}

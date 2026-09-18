@@ -68,19 +68,6 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if found && receipt.DeferItemsUntilReturn {
-		pending, err := store.PendingActivityAwards(ctx, owner[1])
-		if err != nil {
-			return err
-		}
-		stillPending := false
-		for _, award := range pending {
-			stillPending = stillPending || award.InstanceID == a.id && award.EventID == receipt.EventID
-		}
-		if !stillPending {
-			return nil
-		} // A late completion retry cannot restage delivered items.
-	}
 	applied := false
 	if !found {
 		refs, err := store.ListSelectedItemReferences(ctx, owner[1])
@@ -133,6 +120,25 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+	}
+	// Quest credit requires the durable mission receipt. Run it even after item
+	// delivery so an interrupted completion can recover without restaging loot.
+	if err = a.advanceMissionQuests(ctx, main); err != nil {
+		return fmt.Errorf("mission quest progression: %w", err)
+	}
+
+	if found && receipt.DeferItemsUntilReturn {
+		pending, err := store.PendingActivityAwards(ctx, owner[1])
+		if err != nil {
+			return err
+		}
+		stillPending := false
+		for _, award := range pending {
+			stillPending = stillPending || award.InstanceID == a.id && award.EventID == receipt.EventID
+		}
+		if !stillPending {
+			return nil
+		} // A late completion retry cannot restage delivered items.
 	}
 	if applied {
 		primary.server.Metrics.WorldEvent(a.kind, "completed")

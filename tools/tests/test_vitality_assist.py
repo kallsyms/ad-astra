@@ -67,3 +67,47 @@ class DamageRefreshTests(unittest.TestCase):
     def test_owner_changed_between_read_and_write_is_rejected(self):
         with self.assertRaises(RuntimeError):self.run_probe([DEFINITION,SCHEMA,123,4,0x80802C31],[.5,.5,0,0],owner=456)
         self.client.write_many.assert_not_called()
+
+
+class LimitMaintenanceTests(unittest.TestCase):
+    def test_fixed_policy_never_compounds_or_adopts_respawn(self):
+        from rpcs3_vitality_assist import maintained_values
+        for baseline in ([65,65,85,85],list(BASELINE)):
+            boosted=[v*100 for v in baseline]
+            self.assertEqual(maintained_values(dict(owner=123,limits=baseline),123),boosted)
+            self.assertIsNone(maintained_values(dict(owner=123,limits=boosted),123))
+            with self.assertRaises(RuntimeError):maintained_values(dict(owner=456,limits=baseline),123)
+            with self.assertRaises(RuntimeError):maintained_values(dict(owner=123,limits=[v*100 for v in boosted]),123)
+
+    def probe(self, next_state=None, verification=None):
+        import tempfile,json
+        from unittest.mock import Mock,patch
+        from rpcs3_vitality_assist import maintain_limits,OFFSETS
+        state=dict(pid=7,owner=123,component=0x60001000,limits=[65,65,85,85])
+        desired=[struct.unpack('>I',struct.pack('>f',v))[0] for v in [6500,6500,8500,8500]]
+        c=Mock();c.read_many.side_effect=[[DEFINITION,SCHEMA,123],desired if verification is None else verification]
+        with tempfile.TemporaryDirectory() as d, patch('rpcs3_vitality_assist.inspect',side_effect=[state,next_state or state]), patch('rpcs3_vitality_assist.time.monotonic',side_effect=[0,0,2]), patch('rpcs3_vitality_assist.time.sleep'):
+            path=Path(d)/'receipt.jsonl'
+            try:maintain_limits(c,1,path)
+            finally:
+                self.client=c
+                self.receipts=[json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+        return c
+
+    def test_verified_player_only_write_is_recorded(self):
+        c=self.probe()
+        self.assertEqual([x['status'] for x in self.receipts],['started','planned','applied'])
+        self.assertEqual([x[1] for x in c.write_many.call_args.args[0]],[0x60001020,0x60001024,0x60001098,0x6000109c])
+
+    def test_owner_or_camera_change_exits_without_write(self):
+        for state in (dict(pid=7,owner=456,component=0x60001000,limits=[65,65,85,85]),dict(pid=8,owner=123,component=0x60001000,limits=[65,65,85,85]),RuntimeError('playable camera required')):
+            with self.assertRaises(RuntimeError):self.probe(next_state=state)
+            self.client.write_many.assert_not_called()
+
+    def test_failed_verification_never_claims_applied(self):
+        with self.assertRaisesRegex(RuntimeError,'post-write'):self.probe(verification=[0]*4)
+        self.assertEqual([x['status'] for x in self.receipts],['started','planned'])
+
+    def test_already_boosted_does_not_write(self):
+        self.probe(next_state=dict(pid=7,owner=123,component=0x60001000,limits=[6500,6500,8500,8500]))
+        self.client.write_many.assert_not_called()

@@ -142,6 +142,48 @@ def refresh_damage(client, seconds, output):
             time.sleep(.2)
 
 
+def maintained_values(state, owner):
+    """Fixed100x policy: never compound an existing boost or adopt a respawn."""
+    if state['owner'] != owner:
+        raise RuntimeError('player changed; limit maintenance stopped')
+    current = tuple(state['limits'])
+    if current in tuple(tuple(v*100 for v in baseline) for baseline in BASELINES):
+        return None
+    return planned_values(state, 100)
+
+
+def maintain_limits(client, seconds, output):
+    if not 0 < seconds <= 600:
+        raise ValueError('maintenance duration must be in(0,600] seconds')
+    first = inspect(client)  # Requires the current playable player before starting.
+    owner, pid = first['owner'], first['pid']
+    deadline = time.monotonic()+seconds
+    with output.open('x') as log:
+        log.write(json.dumps(dict(status='started', time=time.time(), pid=pid,
+                                  owner=owner, seconds=seconds))+'\n')
+        log.flush()
+        while time.monotonic() < deadline:
+            state = inspect(client)  # Invalid camera, UUID or component stops immediately.
+            if state['pid'] != pid:
+                raise RuntimeError('emulator changed; limit maintenance stopped')
+            values = maintained_values(state, owner)
+            if values is not None:
+                base = state['component']
+                if client.read_many([('read32',base+i) for i in (0,8,0x1c)]) != [DEFINITION,SCHEMA,owner]:
+                    raise RuntimeError('player component changed before limit write')
+                writes = [('write32',base+off,struct.unpack('>I',struct.pack('>f',v))[0])
+                          for off,v in zip(OFFSETS,values)]
+                event = dict(status='planned',time=time.time(),pid=pid,owner=owner,
+                             component=base,previous=state['limits'],requested=values,writes=writes)
+                log.write(json.dumps(event)+'\n');log.flush()
+                client.write_many(writes)
+                if client.read_many([('read32',address) for _,address,_ in writes]) != [v for _,_,v in writes]:
+                    raise RuntimeError('post-write limit verification failed')
+                log.write(json.dumps(dict(status='applied',time=time.time(),owner=owner,component=base))+'\n')
+                log.flush()
+            time.sleep(.2)
+
+
 def main():
     from rpcs3ctl import PineClient
     ap = argparse.ArgumentParser(description=__doc__)
@@ -149,10 +191,15 @@ def main():
     modes.add_argument('--scale', type=float)
     modes.add_argument('--restore', type=Path)
     modes.add_argument('--refresh-seconds', type=float, help='Bounded diagnostic player damage-pool refresh')
+    modes.add_argument('--maintain-seconds', type=float, help='Bounded fixed100x player-limit maintenance; stops on respawn')
     ap.add_argument('--output', type=Path, help='required new evidence file for writes')
     ap.add_argument('--ipc-port', type=int, default=28012)
     args = ap.parse_args()
     c = PineClient(args.ipc_port)
+    if args.maintain_seconds is not None:
+        if args.output is None: ap.error("maintenance requires --output")
+        maintain_limits(c,args.maintain_seconds,args.output)
+        return
     if args.refresh_seconds is not None:
         if args.output is None: ap.error("refresh requires --output")
         refresh_damage(c,args.refresh_seconds,args.output)

@@ -4463,6 +4463,18 @@ new respawn owner. A grenade produced shield damage50/82.5. The L intro run surv
 100x limits and repeated bounded refreshes. This remains diagnostic player
 assistance, not a discovered invincibility flag.
 
+For an assisted mission whose normal progression updates reset those limits,
+`rpcs3_vitality_assist.py --maintain-seconds 600 --output /run/shots/limits.jsonl`
+reapplies a fixed100x value only from either recognized player baseline. Already
+boosted values are left unchanged; values are never compounded. This mode checks
+every0.2seconds for at most600seconds, records planned/applied writes and verifies
+them. It stops on an invalid playable camera, changed player or emulator, unknown
+limits, or failed write verification. Start a new explicit invocation after a
+real respawn. It changes only the current player's four limit fields and can be
+paired with the separately bounded damage-fraction probe above; neither mode is
+evidence of normal unassisted survival. Stop owned helper processes when the run
+ends.
+
 `rpcs3_mission_target.py` is a read-only current-unit lookup for the Gotra
 instance (definition80cd0476), validated against its visible nameplate. It
 checks the current table generation and component owner, and refuses missing or

@@ -480,3 +480,19 @@ than the existing176-byte minimum. Compact exact wire proof is
 short-death class requires the observed death tags and cannot credit kills.
 Focused decoder/hardware/respawn tests pass. Checkpoint recovery itself remains
 unverified until this decoder fix is running.
+
+### Trial K preparation
+
+579e750 andf73ef69 are installed in the isolated a3950x server. Full
+`go test -p1 ./...` passed. RPCS3 global PPU/SPU decoders both remain LLVM;
+normal character selection/orbit passed and the client visibly searched1/3
+for the strike. The new instance isdevils-lair-813cd690ac81a61703f4965ca1f30f1e.
+
+K approach passed in127.2s; Ghost interaction entered1a. A deliberate fatal
+fall at console XY/z-100 produced an owned death recognized by f73ef69:
+0kills/1death and interrupted=true. Checkpoint arming then rejected the live
+world reference with `unsupported Devils Lair checkpoint context`. The frame
+error closed the primary stream, followed by visible Anteater/reconnect attempts.
+RPCS3 was stopped after preserving the receipt in
+`devils-lair-20260918-evidence/refinery-k-checkpoint.json`. No checkpoint success
+is claimed. The guard is being compared with actual live admission fields.

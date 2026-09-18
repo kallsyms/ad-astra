@@ -3402,10 +3402,13 @@ resumes one exact Codex thread across every screenshot/action turn.
 
 The prompt also reminds the driver to use purposeful button actions during
 long exploration, such as checking NavMode, sprinting, or jumping an obstacle.
-Destiny's gameplay watchdog tracks digital changes separately from stick
-movement: stick-only navigation can still time out. The harness does not inject
-automatic keepalive input. See `notes/client-errors-controller.md` and the
-Restoration inactivity audit for the measured 15-minute case.
+Destiny's gameplay watchdog requires both digital changes and stick-category
+changes: stick-only navigation can time out, as can firing from one position
+while aiming exclusively through memory. Use ordinary purposeful controller
+movement between combat bursts. The harness does not inject automatic keepalive
+input. See `notes/client-errors-controller.md`; Restoration M demonstrated the
+digital-side limit, and Warmind N2 returned to Orbit with error0x012 despite
+continued firing after prolonged absence of ordinary stick movement.
 
 `--steering-file PATH` rereads a short supervisor note before each decision.
 Use it to correct a landmark, explain a measured obstruction, or report a

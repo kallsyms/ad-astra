@@ -29,6 +29,12 @@ reloads or interacts; it does not open Nav Mode. The feedback-controlled face he
 turn pulses; the0.4second limit applies to raw right-stick holds. Inspect the
 result before walking toward a target still far off-screen.
 
+During extended combat, use ordinary stick movement to change firing lanes or
+look around between targets, including when the operator assists aim through
+memory. Button presses alone do not refresh both sides of the gameplay
+inactivity watchdog. Warmind N2 returned to Orbit despite continuous firing;
+memory-based camera changes do not count as controller-stick activity.
+
 1. Link the Sparrow/vehicle grid at the small Mothyards shed. The native marker
    is near `(-259.15, -828.91, 8.09)`, in map slot6. Approach on foot and hold
    Square for the visible Ghost interaction prompt. The dialogue “Here’s the
@@ -54,8 +60,8 @@ result before walking toward a target still far off-screen.
    covered vehicle passage south/east to (-619,-232,+61). Straight west past
    the lower-road bend caused two falls; follow pavement and actual pose
    displacement. The measured `warmind_private_approach.json` is an operator
-   diagnostic whose fresh assisted replay is still pending. The L loading
-   boundary near (-609,-242,+61) remains a protocol investigation; do not
+   diagnostic verified in N2. The earlier L loading boundary near
+   (-609,-242,+61) passed after fixing the membership generation; do not
    keep pressing forward through a persistent LOADING screen. The terminal
    marker is near `(-613.66, -335.00, 74.59)`, map slot9. Use the Ghost terminal.
 5. Defend Ghost through three Fallen waves, including Servitors. Use normal

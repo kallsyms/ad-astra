@@ -52,6 +52,10 @@ validation remain open.
 `-warmind-local-initialization constructor` replaces all53 package-local
 Terrestrial sensors on the first private-area admission with native constructor
 initialization. `triggers` additionally enables the two authored guard triggers.
+`bindings` also supplies all 27 named squad-to-AI references and both native
+zero AI vectors. `members` adds only pipe-room squads 11/12 desired counts
+[2]/[1] and Field5=1; seed and routing retain constructor values. These are
+capture-derived named annotations, not relationships inferred from names.
 The default remains the captured initialization. This is an opt-in diagnostic,
 not a claim of reconstructed encounter or revisit state; use a fresh launch.
 All global/common/resident records and the original header remain unchanged.
@@ -61,7 +65,10 @@ remaining belong to the public world stream. Applying the complete scene roster
 there would cross ownership boundaries. Private Terrestrial frame58400 contains
 all53 local sensors, with71 other global/resident records. The helper rejects
 partial local coverage and tests preserve those other records byte-for-byte.
-Live results are still pending.
+Live results are still pending. Measure initial pipe-room actors and their
+native active reports separately from door traversal or terminal use. The
+experiment does not restore later guard vector arities, initial wave routing,
+or persistent interaction object state; it is not a full-defense test.
 
 The defense currently waits for all normal-tier squads of each wave to become
 active and then clear. Retail wave2 overlaps the last wave1 squad; the exact

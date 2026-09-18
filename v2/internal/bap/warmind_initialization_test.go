@@ -6,80 +6,182 @@ import (
 )
 
 func TestWarmindLocalInitializationPreservesOtherLifetimes(t *testing.T) {
-	f, found, err := LoadSelectedAccountBurstFixture("warmind-terrestrial-primary-scene")
-	if err != nil || !found {
-		t.Fatalf("fixture: %v %v", found, err)
+	f, ok, err := LoadSelectedAccountBurstFixture("warmind-terrestrial-primary-scene")
+	if err != nil || !ok {
+		t.Fatal("native Terrestrial scene", err)
 	}
 	var source []byte
-	for _, r := range f.Responses {
-		if r.RowKind == SASensorAuthUpdate && len(r.Body) > 1000 {
-			source = r.Body
+	for _, row := range f.Responses {
+		if row.RowKind == SASensorAuthUpdate && len(row.Body) > len(source) {
+			source = row.Body
 		}
 	}
-	if source == nil {
-		t.Fatal("no private scene")
-	}
-	original, err := readInitialSensorRecords(source)
-	if err != nil {
-		t.Fatal(err)
+	original, err := parseSensorInitializationRecords(source)
+	if err != nil || original.HeaderBits != 42 || len(original.Records) != 124 {
+		t.Fatal("unexpected native ownership header or roster", err)
 	}
 	scene, err := packageScene("warmind", "bec55037")
 	if err != nil {
 		t.Fatal(err)
 	}
 	locals := map[StorySensorKey]bool{}
-	for _, d := range scene.Sensors {
-		if !d.Global {
-			k, _ := d.sensorKey()
-			locals[k] = true
-		}
-	}
-	for _, mode := range []string{"constructor", "triggers"} {
-		generated, n, err := generatedWarmindTerrestrialInitial(source, mode)
-		if err != nil || n != 53 {
-			t.Fatalf("%s: locals%d %v", mode, n, err)
-		}
-		for bit := range 42 {
-			if readMSBUintBits(generated, bit, 1) != readMSBUintBits(source, bit, 1) {
-				t.Fatal("header changed")
-			}
-		}
-		records, err := readInitialSensorRecords(generated)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(records) != len(original) {
-			t.Fatal("changed residency roster")
-		}
-		for k, r := range original {
-			if !locals[k] {
-				got := records[k]
-				if r.Bits != got.Bits || !bytes.Equal(r.Data, got.Data) {
-					t.Fatalf("nonlocal record changed %+v", k)
-				}
-			}
-		}
-		for _, d := range scene.Sensors {
-			k, _ := d.sensorKey()
-			if !locals[k] {
-				continue
-			}
-			state := SensorInitialState{}
-			if mode == "triggers" && d.Variant == 29 {
-				state.Trigger = &TriggerInitialState{Enabled: true}
-			}
-			want, bits, err := encodeSensorInitial(d, state)
+	defaults := map[StorySensorKey]initialSensorRecord{}
+	for _, def := range scene.Sensors {
+		if !def.Global {
+			key, _ := def.sensorKey()
+			locals[key] = true
+			data, bits, err := encodeSensorInitial(def, SensorInitialState{})
 			if err != nil {
 				t.Fatal(err)
 			}
-			got := records[k]
-			if got.Bits != bits || !bytes.Equal(got.Data, want) {
-				t.Fatalf("local %s not generated", d.Name)
-			}
+			defaults[key] = initialSensorRecord{Data: data, Bits: bits}
 		}
 	}
-	if _, _, err := generatedWarmindTerrestrialInitial(source, "typo"); err == nil {
-		t.Fatal("invalid mode accepted")
+	triggersByKey := map[StorySensorKey]bool{}
+	for _, name := range []string{"pt_fallen_guards_spawn01", "pt_fallen_guards_spawn02"} {
+		def, err := scene.sensorNamed("85639451", name, 29)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key, err := def.sensorKey()
+		if err != nil {
+			t.Fatal(err)
+		}
+		triggersByKey[key] = true
+	}
+	bindings, _, err := generatedWarmindTerrestrialInitial(source, "bindings")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindingRecords, err := parseSensorInitializationRecords(bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"constructor", "triggers", "bindings", "members"} {
+		t.Run(mode, func(t *testing.T) {
+			body, count, err := generatedWarmindTerrestrialInitial(source, mode)
+			if err != nil || count != 53 {
+				t.Fatal("generated locals", count, err)
+			}
+			got, err := parseSensorInitializationRecords(body)
+			if err != nil || got.HeaderBits != original.HeaderBits || len(got.Records) != len(original.Records) {
+				t.Fatal("ownership or residency changed", err)
+			}
+			for bit := range original.HeaderBits {
+				if bitAt(source, bit) != bitAt(body, bit) {
+					t.Fatalf("ownership header changed at bit%d", bit)
+				}
+			}
+			var squads, objectives, triggers, memberOverrides, others int
+			bound := mode == "bindings" || mode == "members"
+			for i, want := range original.Records {
+				record := got.Records[i]
+				if record.Key != want.Key {
+					t.Fatal("record order changed")
+				}
+				if !locals[want.Key] {
+					others++
+					if record.Bits != want.Bits || !bytes.Equal(record.Data, want.Data) {
+						t.Fatal("global/resident state changed", want.Key)
+					}
+					continue
+				}
+				memberOverride := mode == "members" && want.Key.Key == 0x85639451 && want.Key.Variant == 1 && (want.Key.Index == 11 || want.Key.Index == 12)
+				if mode == "members" {
+					base := bindingRecords.Records[i]
+					equal := record.Bits == base.Bits && bytes.Equal(record.Data, base.Data)
+					if memberOverride {
+						memberOverrides++
+						assertWarmindPipeMemberFields(t, record)
+						if equal || record.Bits <= base.Bits {
+							t.Fatal("missing desired population annotation", want.Key)
+						}
+					} else if !equal {
+						t.Fatal("members mode changed an unrelated sensor", want.Key)
+					}
+				}
+				if bound && want.Key.Variant == 1 {
+					squads++
+					if !memberOverride && record.Bits != 79 {
+						t.Fatal("missing squad reference", want.Key)
+					}
+					for bit := range 58 {
+						if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
+							t.Fatal("squad reference differs from native", want.Key)
+						}
+					}
+				} else if bound && want.Key.Variant == 3 {
+					objectives++
+					if record.Bits != 228 {
+						t.Fatal("missing AI objective", want.Key)
+					}
+					for bit := range 227 {
+						if bitAt(record.Data, bit) != bitAt(want.Data, bit) {
+							t.Fatal("AI objective differs from native", want.Key, bit)
+						}
+					}
+				} else if mode != "constructor" && triggersByKey[want.Key] {
+					triggers++
+					if record.Bits != 35 || readMSBUintBits(record.Data, 0, 3) != 7 || readMSBUintBits(record.Data, 3, 32) != 0x80000000 {
+						t.Fatal("entry trigger not annotated")
+					}
+				} else {
+					reset := defaults[want.Key]
+					if record.Bits != reset.Bits || !bytes.Equal(record.Data, reset.Data) {
+						t.Fatal("unannotated local state was not reset", want.Key)
+					}
+				}
+			}
+			if others != 71 {
+				t.Fatalf("preserved %d nonlocals, want 71", others)
+			}
+			if bound && (squads != 27 || objectives != 2) {
+				t.Fatal("incomplete named bindings", squads, objectives)
+			}
+			if mode == "members" && memberOverrides != 2 {
+				t.Fatal("incomplete pipe-room population annotation", memberOverrides)
+			}
+			if mode != "constructor" && triggers != 2 {
+				t.Fatal("missing entry trigger")
+			}
+		})
+	}
+	if _, _, err := generatedWarmindTerrestrialInitial(source, "unknown"); err == nil {
+		t.Fatal("unknown diagnostic mode accepted")
+	}
+}
+
+// Decode independently of the encoder to keep the experiment bounded: demand
+// and field5 may be present, while seed, routing and other options stay absent.
+func assertWarmindPipeMemberFields(t *testing.T, record orderedInitialSensorRecord) {
+	t.Helper()
+	r := newBubbleReader(record.Data)
+	r.u(58) // reset, authority, native-checked field0 reference
+	if r.u(2) != 0 || !r.bit() || r.u(4) != 1 {
+		t.Fatal("unexpected member vector layout")
+	}
+	want := uint64(32770)
+	if record.Key.Index == 12 {
+		want = 32769
+	}
+	if got := r.u(16); got != want {
+		t.Fatalf("pipe %d member count: raw %d, want %d", record.Key.Index, got, want)
+	}
+	if r.bit() {
+		t.Fatal("unexpected field4")
+	}
+	if !r.bit() || r.u(31) != 1 {
+		t.Fatal("missing native field5=1")
+	}
+	if r.u(9) != 0 {
+		t.Fatal("seed, routing or other options were annotated")
+	}
+	if r.u(2) != 1 || r.u(3) != 1 {
+		t.Fatal("mandatory defaults changed")
+	}
+	field17, sensed := r.bit(), r.bit()
+	if field17 || sensed || r.BitOffset() != record.Bits || !r.padding() {
+		t.Fatal("unexpected trailing state", r.err)
 	}
 }
 

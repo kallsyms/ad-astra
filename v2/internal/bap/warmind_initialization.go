@@ -52,12 +52,68 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 	var annotations []namedSensorInitialState
 	switch mode {
 	case "constructor":
-	case "triggers":
+	case "triggers", "bindings", "members":
 		for _, name := range []string{"pt_fallen_guards_spawn01", "pt_fallen_guards_spawn02"} {
 			annotations = append(annotations, namedSensorInitialState{Registry: "85639451", Name: name, Family: 29, State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}}})
 		}
 	default:
 		return nil, 0, fmt.Errorf("unknown Warmind local initialization mode %q", mode)
+	}
+	if mode == "bindings" || mode == "members" {
+		// These named bindings are explicit annotations from native58400.
+		// Package names alone do not establish squad/objective relationships.
+		for _, binding := range []struct {
+			objective string
+			squads    []string
+		}{
+			{"obj_fallen_dome_c_m2_piperoom", []string{
+				"sq_fallen_piperoom01a", "sq_fallen_piperoom01b", "sq_fallen_piperoom02a",
+				"sq_t2_fallen_piperoom02a", "sq_fallen_piperoom02b", "sq_fallen_piperoom_reinf01",
+				"sq_t2_fallen_piperoom_reinf01", "sq_t2_fallen_stairs_ambush01",
+			}},
+			{"obj_fallen_dome_c_m2_guards", []string{
+				"sq_fallen_guards01", "sq_t2_fallen_guards01", "sq_fallen_guards02a",
+				"sq_fallen_guards02b", "sq_fallen_guards02c", "sq_fallen_guards02d",
+				"sq_fallen_wave01a", "sq_fallen_wave01b", "sq_fallen_wave01c",
+				"sq_fallen_wave02a", "sq_t2_fallen_wave02a", "sq_fallen_wave02b", "sq_t2_fallen_wave02b",
+				"sq_fallen_wave02c", "sq_fallen_wave02d", "sq_fallen_wave02e",
+				"sq_fallen_wave03a", "sq_fallen_wave03b", "sq_fallen_wave03c",
+			}},
+		} {
+			objective, err := scene.sensorNamed("85639451", binding.objective, 3)
+			if err != nil {
+				return nil, 0, err
+			}
+			ref, err := objective.sensorKey()
+			if err != nil {
+				return nil, 0, err
+			}
+			annotations = append(annotations, namedSensorInitialState{
+				Registry: "85639451", Name: binding.objective, Family: 3,
+				State: SensorInitialState{AIObjective: &AIObjectiveInitialState{}},
+			})
+			for _, name := range binding.squads {
+				state := &SquadInitialState{AIObjective: ref}
+				if mode == "members" {
+					// First-room probe only. Seed and routing retain constructor
+					// values; later encounters and interaction objects are separate.
+					switch name {
+					case "sq_fallen_piperoom01a":
+						state.DesiredMemberCounts = &[]int16{2}
+					case "sq_fallen_piperoom01b":
+						state.DesiredMemberCounts = &[]int16{1}
+					}
+					if state.DesiredMemberCounts != nil {
+						field5 := uint32(1)
+						state.Field5 = &field5
+					}
+				}
+				annotations = append(annotations, namedSensorInitialState{
+					Registry: "85639451", Name: name, Family: 1,
+					State: SensorInitialState{Squad: state},
+				})
+			}
+		}
 	}
 	return generateLocalSceneInitial(scene, source, annotations)
 }

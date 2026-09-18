@@ -65,7 +65,7 @@ func main() {
 	fs.StringVar(&cfg.CharacterInventoryFixtureOverride, "character-inventory-fixture", "", "experimental: select a capture-backed character inventory/progression snapshot independently of destination; aliases: tower, moon, venus, mars, reef, reef-preunlock")
 	fs.DurationVar(&cfg.ActivityPrepDelay, "activity-prep-delay", 0, "override the launch-anchor-to-main-activity-prep delay; Cosmodrome patrol uses activity handoff, other destinations use Director selection; 0 keeps capture timing")
 	fs.StringVar(&cfg.ActivityPrepGateFile, "activity-prep-gate-file", "", "experimental: wait for this activity-replay marker before publishing the prebuilt main activity-prep rows")
-	fs.StringVar(&cfg.WarmindLocalInitialization, "warmind-local-initialization", "", "diagnostic: replace first-entry private Warmind locals with constructor or triggers defaults")
+	fs.StringVar(&cfg.WarmindLocalInitialization, "warmind-local-initialization", "", "diagnostic: replace first-entry private Warmind locals with constructor, triggers, bindings or members defaults")
 	fs.StringVar(&cfg.RestorationLocalInitialization, "restoration-local-initialization", "", "diagnostic: replace first-entry Dock locals with constructor, triggers, bindings or members defaults")
 	fs.StringVar(&cfg.TowerSensorProbeFile, "tower-sensor-probe-file", "", "diagnostic: apply bounded S05 records from a local file in shared Tower")
 	fs.StringVar(&cfg.PatrolSensorProbeFile, "patrol-sensor-probe-file", "", "diagnostic: apply a bounded local S05 probe once per id in Mothyards Patrol")

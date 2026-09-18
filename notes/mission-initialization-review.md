@@ -188,13 +188,15 @@ empty vector. The four guard deltas deliberately preserve this distinction;
 its exact effect on spawning is not established. Do not interpret omitted
 field3 as permission to invent a nonzero count.
 
-A bounded `bindings` experiment can layer on the existing two enabled triggers,
-all27 named squad references, and both AI-objective vectors (24 zeros, Field1=0).
-A `members` experiment can add pipe11[2]/12[1] and Field5=1. For a comparison
-that proceeds beyond that first room, also retain initial zero-vector arities
-for squads whose later effects do not supply field3, especially guards22/24/26/28.
+The opt-in `-warmind-local-initialization bindings` experiment layers on the
+existing two enabled triggers, all 27 named squad references, and both
+AI-objective vectors (24 zeros, Field1=0). `members` adds only pipe11[2]/12[1]
+and Field5=1. Neither mode supplies later guard vector arities or wave routing.
+Any future comparison beyond that first room must account for initial
+zero-vector arities where later effects omit field3, especially guards22/24/26/28.
 The native vectors are capture-derived annotations until an authored source is
-recovered; package roster names alone do not supply them.
+recovered; package roster names alone do not supply them. The captured baseline
+remains the default; these modes require a fresh launch.
 
 The first measurable endpoint is whether11/12 report active and create visible
 actors before door0. Bindings-only lacks their demand, and no later selected

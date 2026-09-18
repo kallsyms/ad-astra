@@ -90,7 +90,7 @@ type Config struct {
 }
 
 func Run(ctx context.Context, cfg Config) error {
-	if mode := cfg.WarmindLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" {
+	if mode := cfg.WarmindLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" && mode != "bindings" && mode != "members" {
 		return fmt.Errorf("invalid Warmind local initialization mode %q", mode)
 	}
 	if mode := cfg.RestorationLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" && mode != "bindings" && mode != "members" {

@@ -27,3 +27,26 @@ A further policy gap is visible but was not implemented: native pipe13/15
 activation58536 and reinforcement16 activation58597 are not currently selected
 script effects. Their trigger/clear causality has not been recovered here.
 No automatic timed replay or invented kill predicate was added.
+
+
+## 2026-09-17 implementation addendum
+
+Added explicit opt-in `bindings` and `members` modes alongside constructor and
+triggers. Bindings enables the two existing named triggers, all 27 squad-to-AI
+references and both native zero AI vectors. Members adds only pipe11[2] and
+pipe12[1], both with Field5=1. Seed and routing remain absent annotations, so
+the constructor supplies their values. No later guard arities, wave routing,
+interaction object defaults or activation policy were added. Default admission
+still uses the captured initial state.
+
+Tests compare the native58400 packet's full ordered roster of124 records,
+42-bit header, 71 unchanged nonlocals, all27 reference prefixes and both AI
+vectors. Members differs from bindings in exactly two records; an independent
+wire decode verifies those counts/Field5 and absent seed/routing fields.
+App tests exercise accepted modes and reject typos before any database or
+listener opens. Partial public ownership rejection remains covered. These
+checks do not establish live spawn behavior; first-room visible actors and
+native active reports remain the bounded A/B endpoint.
+
+Validation passed: `go test ./v2/internal/bap ./v2/internal/app
+./v2/cmd/d1-v2-server`. No emulator access or live trial was performed here.

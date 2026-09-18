@@ -5,6 +5,10 @@ roster for their selected private scene, but reset/default initialization is
 not a reconstructed encounter state. Evidence uses hardware June16 frames3640
 and58400 and the current embedded scenario catalogs.
 
+September18 live baseline: Restoration now passes native Dock admission, its
+owned entry trigger, both ambient squads' active reports and visible Fallen.
+That run uses captured initialization; generated-mode outcomes remain pending.
+
 | Scene | Package | Native initial | Candidate scope |
 | --- | ---: | ---: | --- |
 | Restoration Dock, state d3ee6535 |96 =33 local+63 global|100|96 defaults plus explicitly retained resident globals|
@@ -63,6 +67,24 @@ The package catalogs establish keys, names, global placement and schema pairs.
 Scene/object-list metadata is retained in JSON, but the runtime sensor struct
 has no placement identity or lifetime token. The current candidates therefore
 remain first-entry probes; they do not prove correct revisit restoration.
+
+## Authored trigger geometry
+
+Names can also be joined to geometric volumes without inventing coordinates.
+Restoration's `pt_final_fallback` references family58 index36, whose
+`tv_final_fallback` geometry is in config80cd0066. Warmind guard triggers52/53
+reference volumes134/135 in config80cb89b6. These80800937 components contain
+named8080082a records with bounds, polygon vertices and authored transforms.
+`tools/package_trigger_volumes.py` exports this verified layout from selected
+configurations. It does not choose a safe player landing or evaluate trigger
+conditions. Preserve scenario placement scope when resolving the keys.
+
+Seven native volumes are retained in
+`progress_logs/mission-markers-20260917-evidence/restoration-dock-trigger.json`
+and `progress_logs/mission-markers-20260917-evidence/warmind-trigger-volumes.json`.
+This helps distinguish a missed trigger from missing authority: live
+Restoration P's stairwell pose was inside the volume, and its actual entry
+incident had already advanced the mission before the driver saw enemies.
 
 ## Capture-derived annotation candidates
 

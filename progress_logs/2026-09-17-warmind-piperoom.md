@@ -39,3 +39,16 @@ terminal's single-entry transform arrays, and sent those object landmark
 coordinates to Warmind. Did not label them safe player poses or an exterior
 entrance. Trigger52/53 geometry references remain unresolved. Durable evidence:
 `progress_logs/mission-markers-20260917-evidence/warmind-private-landmarks.json`.
+
+## September 18: authored trigger geometry resolved
+
+The previously unresolved guard volumes are in config80cb89b6, already present
+in the coherent package extracts. Its80800937 component contains an array of
+six8080082a records, each240 bytes; validated relative array headers expose
+named references, bounds and floor polygons. The compact result is
+`progress_logs/mission-markers-20260917-evidence/warmind-trigger-volumes.json`.
+Guard triggers52/53 reference geometric volumes134/135. Their elevation is
+approximately70–76, above the basement door and pipe-room at61–66. This is a
+navigation and trigger-diagnosis aid, not proof of a safe landing or admission.
+No runtime state was changed. The optional entity-placement extraction is not
+needed to recover these particular volumes.

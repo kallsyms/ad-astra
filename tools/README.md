@@ -3873,7 +3873,10 @@ route files with an atomic rename so the driver cannot read an empty file
 while it is being rewritten. Optional `--navigation-telemetry` supplies the
 already measured actor position, camera heading, and forward/right movement
 vectors to Luna, helping it detect
-retracing or blocked movement. It does not expose memory writes to the agent;
+retracing or blocked movement. It also computes displacement since the previous
+observation and highlights repeated movement attempts with less than 0.25 world
+units of net movement. This is advisory feedback, not a collision or completion
+detector; it does not generate recovery inputs. It does not expose memory writes to the agent;
 the default remains visual-only driving. The run summary records this mode. With
 telemetry enabled, Luna also gets a bounded `face` action: for example
 `{"kind":"face","control":"right","x":-1,"y":0,"seconds":4}` requests

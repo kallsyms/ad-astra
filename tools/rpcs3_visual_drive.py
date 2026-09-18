@@ -17,6 +17,31 @@ import time
 from rpcs3_decision_pause import thinking_pause
 
 
+def navigation_delta(previous, current, actions, stalled):
+    """Describe observed displacement; never infer a collision or mission result."""
+    if not previous or not previous.get("uuid") or previous.get("uuid") != current.get("uuid"):
+        return None, 0
+    positions = [p.get("position") for p in (previous, current)]
+    if any(not isinstance(p, list) or len(p) != 3 or
+           not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p)
+           for p in positions):
+        return None, 0
+    delta = [b - a for a, b in zip(*positions)]
+    distance = math.sqrt(sum(v * v for v in delta))
+    movement_seconds = sum(
+        a["seconds"] for a in actions
+        if ((a["kind"] == "stick" and a["control"] == "left") or a["kind"] == "press")
+        and math.hypot(a.get("x", 0), a.get("y", 0)) >= 0.25
+    )
+    attempted = movement_seconds >= 0.5
+    low_displacement = attempted and distance < 0.25
+    stalled = stalled + 1 if low_displacement else 0 if attempted or distance >= 0.25 else stalled
+    return dict(delta_xyz=delta, distance_world_units=distance,
+                requested_movement_seconds=movement_seconds,
+                low_displacement_after_movement=low_displacement,
+                low_displacement_attempts=stalled), stalled
+
+
 def route_reference_images(route):
     """Explicit local Markdown images are landmark references, not current frames."""
     refs = []
@@ -537,6 +562,7 @@ def main():
             )
         remote.ctl("pad", "caps")
         remote.ctl("pad", "clear", "--all")
+        previous_waypoint, stalled_attempts = None, 0
         for step in range(args.max_steps):
             if time.monotonic() - start > args.max_seconds:
                 break
@@ -572,6 +598,10 @@ def main():
                         prompt += f"\nRoute update: {current_route}"
                 route = current_route
                 if args.navigation_telemetry:
+                    displacement, stalled_attempts = navigation_delta(
+                        previous_waypoint, waypoint,
+                        history[-1].get("actions", []) if history else [], stalled_attempts)
+                    previous_waypoint = waypoint
                     forward = waypoint.get("camera", {}).get("forward")
                     movement_basis = {}
                     if forward and len(forward) == 3:
@@ -587,9 +617,12 @@ def main():
                         "position": waypoint.get("position"),
                         "angles_radians": waypoint.get("angles"),
                         "camera_forward": waypoint.get("camera", {}).get("forward"),
+                        "since_previous_observation": displacement,
                         **movement_basis,
                     })
                     prompt += "\nMap axes: yaw 0 faces +X, pi/2 +Y, pi -X, 3pi/2 -Y. Compare positions across turns to detect blocked movement and retracing. Terrain and safe paths still require the screenshot; coordinates are not permission to walk through walls or over cliffs."
+                    if displacement and displacement["low_displacement_after_movement"]:
+                        prompt += "\nYour last movement produced less than0.25 world units of net displacement. This is an observation, not proof of a wall: inspect the screenshot for loading, obstacles, or a return to the same position. Do not describe this as forward progress. If it repeats, inspect a different visible opening or report blocked instead of repeating the same movement."
                     prompt += "\nMovement vectors above are for the LEFT stick. Facing west, right strafe (+1 X) moves north (+Y); left strafe moves south. Prefer turning to face a clear path and walking forward over navigating backward. The RIGHT stick only turns/tilts the camera."
                     prompt += "\nFor this first-person controller, camera height near1.0m indicates crouching; near1.65m indicates standing. Circle toggles crouch. Jumping can stand you up. Check measured stance before retrying a low passage."
                     prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'

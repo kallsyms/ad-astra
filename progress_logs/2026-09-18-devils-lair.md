@@ -246,3 +246,9 @@ and visibly changed Mesh Layers Deactivated to1of3. Screenshot:
 `progress_logs/devils-lair-20260918-evidence/refinery-first-mesh-g.png`.
 This validates spawn/combat/counter effects, but not G's premature first-subwave
 gate; the corrected population policy requires fresh-run validation.
+
+
+H includes the population witness and typed Sepiks filter, with sparse field3
+admitted by the primary BAP adapter. Focused tests and full serial
+`go test -p1 ./...` passed before launch. Current Sepiks filter construction
+is native-encoding-backed but its boss application remains reconstructed.

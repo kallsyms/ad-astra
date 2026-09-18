@@ -5356,7 +5356,7 @@ Provenance: `progress_logs/2026-09-18-strike-squad-member-positions.md`.
 
 The Devils' Lair approach route now includes measured Refinery admission and
 Ghost deployment. `input_examples/routes/devils_lair_refinery_combat.json` is
-an experimental three-position sweep with real Fist of Havoc inputs, intended
+an experimental sweep of measured player positions with real Fist of Havoc inputs, intended
 only after deployment with the separately enabled bounded super helper. It
 never declares a wave finished; inspect live squad reports/objective counters.
 Entity-position hints from `rpcs3_squad_targets.py` must not be substituted

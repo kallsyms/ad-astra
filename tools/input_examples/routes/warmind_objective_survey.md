@@ -51,7 +51,7 @@ memory-based camera changes do not count as controller-stick activity.
    Sparrow objective completes. Move through loading boundaries normally after
    preparation. The Shore destination marker is near `(-330.01, -105.99, -2.25)`.
 3. Scan both amplifiers: one in the ship and one at the coastal ruined structure.
-   The second is on the ground floor inside a ruined coastal building, beside a tall wall and wooden pallet; enter through the building opening, not through its exterior wall. Live read-only entity ownership confirms object44 at (-353.453,-112.965,-0.757) and object43 at (-249.091,5.799,6.669). These are prop positions, not player landing poses. Follow the actual floating marker and use the visible Ghost prompt. Record both
+   The second is on the ground floor inside a ruined coastal building, beside a tall wall and wooden pallet; enter through the building opening, not through its exterior wall. Earlier read-only entity inspection found props near (-353.453,-112.965,-0.757) and (-249.091,5.799,6.669). These are prop positions, not player landing poses. Sensor43/44 spatial association differed in N3; do not infer the location from the historical ship/coast operation names. Follow the actual floating marker and use the visible Ghost prompt. Record both
    interactions separately; a scan animation alone does not prove advancement.
 4. Enter the Terrestrial Complex and fight through the guards. The actual L
    road rises west from (-517,-85,+10), bends southwest near (-542,-91,+15),

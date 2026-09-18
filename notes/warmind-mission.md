@@ -58,6 +58,15 @@ public transport roles and object identities remain explicit. Private-area
 admission uses the shared transition implementation: destination72/b60fcbec,
 source ForgottenShore88/86308fe4, source role4 and owner map slot11.
 
+The `amplifier_ship`/`amplifier_coast` operation names are historical aliases
+for sensor44/43, not reliable geographic identities. Fresh N3 used the same
+measured first and second prompt poses but reported43 then44; earlier trials
+reported44 then43. Both initial sensed values were false, and each actual
+interaction supplied its own fresh true report and release stages. The adapter
+accepted either order. The cause of the changed spatial association remains
+unresolved; do not infer a fixed placement from the alias or array index. See
+`progress_logs/warmind-20260917-evidence/n3-amplifier-wire-and-poses.json`.
+
 Current prototype preserves the existing capture-backed admission/encounter
 serializers while binding mission events separately. This is not a timed replay
 and not yet evidence of a fully generated scene or completed playable mission.

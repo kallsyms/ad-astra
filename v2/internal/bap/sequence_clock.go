@@ -37,10 +37,24 @@ func rebaseNewSequenceStart(record initialSensorRecord, capturedOuter, outgoingO
 		// Stops and older retained starts keep their original age and marker.
 		return record, nil
 	}
-	// Only the capture-proven reset authority with no arguments and the empty
-	// typed reference is supported. Do not guess offsets in richer layouts.
-	if record.Bits != 99 || r.u(2) != 0 || r.u(32) != 0x811c9dc5 || r.u(7) != 0 || r.u(16) != 0x7fff || r.err != nil || r.nbit != record.Bits {
-		return initialSensorRecord{}, fmt.Errorf("unsupported fresh sequence start layout")
+	// Retail descriptor 808029a1 (root011ed98c) has four mandatory fields:
+	// int32 clock, byte marker, 80805cf5 arguments, and 808004b1 reference.
+	// Arguments are a 2-bit count and capacity-three array80805c64 of uint32.
+	// The final reference is key32/family7/index16; it need not be empty.
+	// None of these schemas are in selected_schema.json, so walk these exact
+	// bounded descriptors here rather than extending the account-schema table.
+	count := r.u(2)
+	if record.Bits != 99+32*int(count) {
+		return initialSensorRecord{}, fmt.Errorf("invalid fresh sequence start layout")
+	}
+	for range count {
+		r.u(32)
+	}
+	r.u(32)
+	r.u(7)
+	r.u(16)
+	if r.err != nil || r.nbit != record.Bits {
+		return initialSensorRecord{}, fmt.Errorf("invalid fresh sequence start schema extent")
 	}
 	var w SchemaBitWriter
 	copySchemaBits(&w, record.Data, 0, 2)

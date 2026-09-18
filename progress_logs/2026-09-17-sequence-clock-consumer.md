@@ -130,3 +130,32 @@ clock minus1 can preserve that relationship to the final outgoing outer
 clock. Retained older active snapshots must preserve age; stop markers must
 remain unchanged. The observed duplicate-byte guard also means clock rebasing
 must not be presented as a restart mechanism for already applied starts.
+
+## Full authoritative layout coverage
+
+Integration coverage exposed native Restoration3317/body207 sequence
+`0de80b0d:5:1`, which carries an argument and needs131 bits. The complete
+`808029a1` descriptor at`011ed98c` has four mandatory fields: int32 clock,
+byte marker, nested`80805cf5`, and reference`808004b1`.
+`80805cf5` at`01188224` holds a2-bit count followed by `80805c64` at`0116ebbc`,
+a capacity-three uint32 array. Reference`808004b1` at`0115a90c` contains
+key32/family7/index16. There are no optional-presence bits or sensed tail in
+these complete authoritative records. Exact extent is99+32*argumentCount bits.
+
+A read-only scan of all native S05 frames2500..5479 and55000 onward found37
+fresh reset-authority starts whose nonnegative clock equals source outer−1
+and whose marker is not255. All consumed exactly that full schema:
+
+| Shape | Count | First example |
+| --- | --- | --- |
+| No arguments, empty reference,99 bits |32|2652/body59|
+| One argument, empty reference,131 bits |3|3317/body207, argument3|
+| No arguments, nonempty reference,99 bits |1|59212/body68, reference85639451:44:137|
+| No arguments, nonempty reference,99 bits |1|60822/body29, reference82945a01:44:26|
+
+The helper now validates this complete bounded layout rather than requiring
+empty arguments/references. Tests cover native rich examples and capacities0..3,
+including truncated arrays, while proving only field0 changes. Arguments and
+references retain their exact bits; their contents are not interpreted as
+mission commands or resource permissions. Catalog and new-effect scoping
+remain the caller's responsibility.

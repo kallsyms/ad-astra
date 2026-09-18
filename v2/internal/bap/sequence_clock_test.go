@@ -97,9 +97,6 @@ func TestSequenceClockRejectsMalformedAndUnsupportedStart(t *testing.T) {
 		"bad padding":         padding,
 		"extra byte":          {Data: append(append([]byte(nil), record.Data...), 0), Bits: record.Bits},
 		"argument list":       sequenceClockReplaceBits(record, 42, 2, 1),
-		"reference key":       sequenceClockReplaceBits(record, 44, 32, 1),
-		"reference family":    sequenceClockReplaceBits(record, 76, 7, 5),
-		"reference index":     sequenceClockReplaceBits(record, 83, 16, 0x8000),
 	}
 	for name, input := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -114,6 +111,86 @@ func TestSequenceClockRejectsMalformedAndUnsupportedStart(t *testing.T) {
 		}
 		if _, err := rebaseNewSequenceStart(record, 1293, clock); err == nil {
 			t.Fatalf("accepted invalid outgoing clock %x", clock)
+		}
+	}
+}
+
+func TestSequenceClockPreservesNativeArgumentsAndReferences(t *testing.T) {
+	for _, tc := range []struct {
+		frame, size, index int
+		key                uint32
+		arguments          []uint64
+		reference          [3]uint64
+	}{
+		{3317, 207, 1, 0x0de80b0d, []uint64{3}, [3]uint64{0x811c9dc5, 0, 0x7fff}},
+		{59212, 68, 46, 0x85639451, nil, [3]uint64{0x85639451, 45, 32905}},
+		{60822, 29, 24, 0x82945a01, nil, [3]uint64{0x82945a01, 45, 32794}},
+	} {
+		body := nativeInitialFrameForReplacement(t, tc.frame, tc.size)
+		rows, err := parseSensorInitializationRecords(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		clock := uint32(readMSBUintBits(body, 9, 32))
+		found := false
+		for _, row := range rows.Records {
+			if row.Key != (StorySensorKey{tc.key, 5, tc.index}) {
+				continue
+			}
+			found = true
+			r := newBubbleReader(row.Data)
+			r.u(42)
+			if r.u(2) != uint64(len(tc.arguments)) {
+				t.Fatal("native argument count changed")
+			}
+			for _, arg := range tc.arguments {
+				if r.u(32) != arg {
+					t.Fatal("native argument changed")
+				}
+			}
+			if r.u(32) != tc.reference[0] || r.u(7) != tc.reference[1] || r.u(16) != tc.reference[2] {
+				t.Fatal("native reference changed")
+			}
+			got, err := rebaseNewSequenceStart(row.initialSensorRecord, clock, clock+50000)
+			if err != nil || readMSBUintBits(got.Data, 2, 32) != uint64((clock+49999)^0x80000000) {
+				t.Fatal("rich native start not rebased", tc.frame, err)
+			}
+			restored := sequenceClockReplaceBits(got, 2, 32, readMSBUintBits(row.Data, 2, 32))
+			if !reflect.DeepEqual(restored, row.initialSensorRecord) {
+				t.Fatal("changed native argument/reference or unrelated bits")
+			}
+		}
+		if !found {
+			t.Fatal("rich native sequence absent", tc.frame)
+		}
+	}
+}
+
+func TestSequenceClockArgumentCapacity(t *testing.T) {
+	base := sequenceClockFixture(t)
+	for count := 0; count <= 3; count++ {
+		var w SchemaBitWriter
+		copySchemaBits(&w, base.Data, 0, 42)
+		w.WriteUint(uint64(count), 2)
+		for i := 0; i < count; i++ {
+			w.WriteUint(uint64(0x10203040+i), 32)
+		}
+		copySchemaBits(&w, base.Data, 44, base.Bits)
+		record := initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}
+		got, err := rebaseNewSequenceStart(record, 1293, 50000)
+		if err != nil {
+			t.Fatal("valid argument capacity rejected", count, err)
+		}
+		restored := sequenceClockReplaceBits(got, 2, 32, readMSBUintBits(base.Data, 2, 32))
+		if !reflect.DeepEqual(restored, record) {
+			t.Fatal("argument array changed")
+		}
+		// An extra advertised argument requires another complete32-bit word.
+		if count < 3 {
+			broken := sequenceClockReplaceBits(record, 42, 2, uint64(count+1))
+			if _, err := rebaseNewSequenceStart(broken, 1293, 50000); err == nil {
+				t.Fatal("accepted truncated argument array")
+			}
 		}
 	}
 }

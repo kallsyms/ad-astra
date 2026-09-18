@@ -108,3 +108,29 @@ Compact audit:
 `TestRestorationNativeNetworkWorldPlayerClear` and
 `TestRestorationNativeNetworkFinalObjectState` validate the exact native records
 independently of mission effect wiring.
+
+
+## Ship-to-network sequence-start gap after negative trial K
+
+K still failed the second interaction despite the mirrored token update;
+the token omission is not established as the cause. A complete native scan
+through frame3265 found no later ship-object52 update after2873, nor a later
+cage0 update after2843. There is no missing ship triplet3 in this interval.
+
+Primary2832/82 was omitted: it changes network objective `1200a031:32:4`
+field0 to raw3/decoded2 and starts sequences `0de80b0d:5:7` (`seq_d_o2_s02`)
+and `:5:9` (`seq_d_o2_s04`). Both sequence records carry first field1292,
+second byte0, empty arguments and empty source reference. Native outer S05
+clock is1293; similarly2652's sequence value1017 accompanies outer1018. The
+first sequence field is consistent with an activation clock, not a state enum.
+Sequence9 later receives `[-1,255]` in already-projected3265. Its omitted
+start is a scoped state gap, with live causality pending. The fourth2832
+record is a captured scoreboard and remains excluded by the mission filter.
+
+Timing is a separate unresolved issue: native2642→2840 spans about30.5s,
+and2823/2873 occur about27.57s/35.58s after2642. Immediate command projection
+collapses this spacing. The existing outer-clock lower-bound repair does not
+rebase embedded sequence activation clocks or prove equivalent scheduling.
+Do not infer required delays or add timed replay from those observations alone.
+Exact normalized fields and interval limits are in
+[`restoration-sequence-gap.json`](../progress_logs/mission-player-state-20260917-evidence/restoration-sequence-gap.json).

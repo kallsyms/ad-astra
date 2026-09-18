@@ -76,3 +76,57 @@ func TestRestorationNativeNetworkFinalObjectState(t *testing.T) {
 		}
 	}
 }
+
+func TestRestorationNativeNetworkSequenceStart(t *testing.T) {
+	body := nativeInitialFrameForReplacement(t, 2832, 82)
+	rows, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows.HeaderBits != 42 || len(rows.Records) != 4 {
+		t.Fatal("unexpected sequence-start framing")
+	}
+	clock := readMSBUintBits(body, 9, 32)
+	if clock != 1293 {
+		t.Fatal("native outer clock changed")
+	}
+	seen := map[StorySensorKey]bool{}
+	for _, row := range rows.Records {
+		if row.Key == (StorySensorKey{0x4786c0e0, 15, 0}) {
+			// Normal mission projection removes this captured scoreboard.
+			if row.Bits != 41 {
+				t.Fatal("unexpected scoreboard extent")
+			}
+			continue
+		}
+		seen[row.Key] = true
+		r := newBubbleReader(row.Data)
+		reset, authoritative := r.bit(), r.bit()
+		if !authoritative {
+			t.Fatal("missing authority")
+		}
+		switch row.Key {
+		case (StorySensorKey{0x1200a031, 32, 4}):
+			if reset || !r.bit() || r.u(3) != 3 || r.u(15) != 0 {
+				t.Fatal("network objective preactivation fields")
+			}
+		case (StorySensorKey{0x0de80b0d, 5, 7}), (StorySensorKey{0x0de80b0d, 5, 9}):
+			// First field is consistent with an activation clock: both are
+			// exactly one below this native S05's outer clock, not an enum.
+			if !reset || r.u(32) != (clock-1)^0x80000000 || r.u(8) != 0 || r.u(2) != 0 {
+				t.Fatal("network sequence activation fields")
+			}
+			if r.u(32) != 0x811c9dc5 || r.u(7) != 0 || r.u(16) != 0x7fff {
+				t.Fatal("network sequence reference")
+			}
+		default:
+			t.Fatalf("unexpected network-start sensor %+v", row.Key)
+		}
+		if r.err != nil || r.nbit != row.Bits {
+			t.Fatal("unexpected network-start schema tail")
+		}
+	}
+	if len(seen) != 3 {
+		t.Fatal("duplicate network-start records")
+	}
+}

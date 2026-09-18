@@ -1,0 +1,38 @@
+{
+  "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "scope": "native connections2/3 frames2637..3265",
+  "no_later_ship_close": "After2873 no endpoint52 update occurs before network3262. Cage0 last changes2843. No missing ship triplet3 identified.",
+  "missing_primary_row": {
+    "frame": 2832,
+    "body_bytes": 82,
+    "outer_clock": 1293,
+    "objective": {
+      "sensor": "1200a031:32:4",
+      "field0_raw": 3,
+      "field0_decoded": 2
+    },
+    "sequences": [
+      {
+        "sensor": "0de80b0d:5:7",
+        "name": "seq_d_o2_s02"
+      },
+      {
+        "sensor": "0de80b0d:5:9",
+        "name": "seq_d_o2_s04"
+      }
+    ],
+    "sequence_fields": {
+      "field0_decoded": 1292,
+      "field1": 0,
+      "arguments": [],
+      "reference": "811c9dc5:-1:-1"
+    },
+    "filtered_record": "4786c0e0:15:0 scoreboard must remain excluded by live mission projection"
+  },
+  "clock_crosscheck": {
+    "frame": 2652,
+    "outer_clock": 1018,
+    "sequence_field0_decoded": 1017
+  },
+  "limits": "Sequence field0 is consistent with activation clock, not a state enum. Missing row causality unproved. Native inter-row spacing differs from immediate effects; preserving outer clock does not rebase embedded activation clocks."
+}

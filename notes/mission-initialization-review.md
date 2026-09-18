@@ -140,8 +140,9 @@ remain numeric where their meaning is unresolved. These encoders are now
 enabled by Warmind's opt-in `objects` mode, layered on `members`. That candidate
 restores the terminal/filter, door and array authority without sensed suffixes.
 Fresh a7950x testing verified private admission, actual combat through every
-lower encounter and upper guard, and real terminal deployment starting wave1.
-Later defense and the array remain unverified at that checkpoint; see
+lower encounter and upper guard, real terminal deployment, all three defense
+waves and actual array destruction. Results, owned quest advancement and reward
+delivery after Continue also passed; see
 `progress_logs/2026-09-18-warmind-objects-comparison.md`. Later wave activations
 already supply positive member vectors. Remaining initial-only AI list routing
 differences are bounded in
@@ -266,9 +267,8 @@ is another measured difference, not a proven prerequisite; observe each later
 encounter rather than treating every difference as mandatory.
 
 Object0's door state, terminal47's dynamic bindings, and array48's arguments
-now have separate typed annotations in `objects`. Live door traversal and
-terminal interaction passed; array destruction and completion need their own
-proof. Native
+now have separate typed annotations in `objects`. Live door traversal,
+terminal interaction, array destruction and completion each passed. Native
 58536 activates pipe13/15 and58597 activates16. These are now selected by the
 scoped [pipe-room encounter policy](warmind-pipe-encounters.md), using named
 monitor49 and observed squad clears; they remain separate from initializer

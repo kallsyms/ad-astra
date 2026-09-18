@@ -1,37 +1,42 @@
 # The Warmind
 
-Implementation and live verification are in progress (September 18, 2026).
+The generated-local solo trial completed live on September 18, 2026, including
+the actual array destruction, results, quest advancement and Continue to Orbit.
 Hardware reference is `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`,
 connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
 Live proof covers normal Director launch, Steppes → Mothyards → Forgotten Shore
-handoffs, the real Sparrow interaction and once-only equipped S-10 award, both
-amplifier scans, and their six persisted release stages. Canonical N2 repeated
-these checkpoints and the private Terrestrial admission. Its combined measured
-route reached both private streams at 09:32:06Z on September 18, followed by
-stable dwell. Correct membership generation is essential: M/N2 use the live
-request generation; L retained captured generation 10 and stalled.
+handoffs, the actual Sparrow interaction, both amplifier scans and release
+stages, private Terrestrial admission, all lower encounters, upper guards,
+actual terminal deployment and all three defense waves. The a7950x `objects`
+trial then destroyed the exposed array with normal rifle fire and completed
+the results/Continue flow. Its 51 kills, 31 primary kills, 4 precision kills and
+one earlier public Shore death were persisted; the displayed results showed
+51/4/1. XP 346095→351595 is 1300 combat + 3700 mission + 500 owned quest XP.
+The owned 98b7 step advanced to 98b8. Gatewatch `67c27e00aa774ff7` and
+Marshal `677c28f159a36f2f` moved from pending 163/164 to ordinary 55/99, with zero
+pending rewards after normal Continue to Orbit.
 
-N2 then genuinely killed all three initial Dregs, opened the basement door,
-entered native monitor 49, cleared squads 13/15, and cleared reinforcement 16.
-The last clear is primary frame 6025, sequence 51, state 2, following active
-state 4. All eleven lower-room kills used real controller damage, with zero
-deaths. The measured upper landing plus ordinary strafe fired both guard
-triggers. N2 then cleared every initial upper guard and deployed Ghost through
-the actual prompt, reaching defense wave1 with18 kills,10 primary,1 precision
-and0 deaths. Wave1 then cleared all ten actors and advanced to wave2 at28 kills. N2 later reached43 kills with one wave2 Dreg remaining, then exited to Orbit
-with the native Still there? inactivity message. Digital firing plus camera memory
-aiming did not refresh the separate analog timer. Later defense and completion
-remain unverified; use ordinary movement between combat targets. M previously demonstrated a real terminal
-Ghost interaction and `defend_wave_1` after diagnostic player placement.
-Complete guard/defense progression, final results, rewards and Continue remain
-unverified. These trials use captured initialization, measured player-position
-assistance and owned test weapons capped at 335. No fully generated scene or
-completed mission is claimed.
-Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological
-account is `progress_logs/2026-09-17-warmind-mission.md`.
+The completed trial generated 53 local records and retained 71 global/resident
+records; later encounter effects remain capture-backed. It used measured
+player-position/camera assistance, guarded player vitality scaling, owned test
+weapons capped at 335, and real controller interactions and combat. This is
+solo first-visit proof, not a fully generated scene or retail checkpoint,
+reinforcement-timing or fireteam parity claim.
+
+Captured-initialization N2 reached 43 kills before the native Still there?
+inactivity return: camera memory aiming and digital firing did not refresh the
+separate analog timer. Ordinary stick movement between combat targets avoids
+that specific failure. Its fresh N3 comparison continues separately. Correct
+membership generation is also essential: M/N2/N3 and the generated trial use
+the live request generation; L retained captured generation 10 and stalled.
+Captured-initialization evidence is under `progress_logs/warmind-20260917-evidence/`;
+its chronology is `progress_logs/2026-09-17-warmind-mission.md`. The independent
+generated comparison is documented in
+`progress_logs/2026-09-18-warmind-objects-comparison.md` with linked receipts and
+screenshots under `progress_logs/restoration-20260917-evidence/`.
 
 The isolated trial uses PPU and SPU LLVM. Its cloned Titan needed coherent
 level40 XP (native progression slot5 total346000), matching account display name,
@@ -67,12 +72,11 @@ accepted either order. The cause of the changed spatial association remains
 unresolved; do not infer a fixed placement from the alias or array index. See
 `progress_logs/warmind-20260917-evidence/n3-amplifier-wire-and-poses.json`.
 
-Current prototype preserves the existing capture-backed admission/encounter
-serializers while binding mission events separately. This is not a timed replay
-and not yet evidence of a fully generated scene or completed playable mission.
-Authored-name binding is implemented against the full22-scene package catalog.
-Generated scene initialization and the remaining objective/defense/results
-validation remain open.
+The adapter preserves capture-backed admission/encounter serializers while
+binding mission events separately; progression is driven by owned events.
+Authored-name binding uses the full 22-scene package catalog. The completed
+local-generation experiment below does not yet replace retained globals or
+later capture-backed effects.
 
 ## Local initialization experiment
 
@@ -101,13 +105,17 @@ activated room02; its two Vandals and two Dregs were killed normally, and their
 clear reports activated reinforcement16. The same run then cleared that
 reinforcement and every upper guard, reaching18 actual kills and one earlier
 public Shore death. The generated terminal showed the real Deploy Ghost prompt;
-Square started defense wave1, with squad30 active and31/32 present. Later
-defense, array destruction and completion remain under live test.
+Square started defense wave1, with squad30 active and31/32 present. All three
+waves subsequently cleared, then actual rifle damage destroyed the array and
+the mission completed through normal results and reward delivery. Wave1
+credited nine owned kills versus ten in captured N2/N3, although all required
+squads became active and cleared. The cause of that count difference remains
+unresolved; it is not hidden by a fixed kill-count completion gate.
 The initial payload still contains124 records (53 generated,71 retained);
 that count is distinct from the120 tracked sensor acknowledgments. See
 `progress_logs/2026-09-18-warmind-objects-comparison.md` and its linked evidence.
 Measure native active reports separately from door traversal or terminal use. The
-`objects` mode is a plausible full-mission experiment: later effects already
+`objects` mode now has a completed solo trial: later effects already
 provide the positive wave populations, and guard-room effects also activate
 individual actor authorities. Some initial-only AI routing values still differ
 from constructor defaults, but no mandatory missing spawn field is established.
@@ -122,7 +130,7 @@ destruction report after the three waves, not a kill count or elapsed timer.
 
 Native combat XP is mission-scoped: all63 captured kills total1685XP. Its
 Fallen mapping differs from the earlier Guardian encounter. Mission completion
-awards3700XP separately; a500XP quest award requires an owned98b7 item with both
+awards3700XP separately; a500XP quest award requires an owned 98b7 item with both
 its DarkWithin and Warmind objectives complete. No missing quest baseline is
 inferred. Pending rewards are GatewatchType3 gauntlets and Marshal-A1 primary;
 Continue delivers those same items to their equipment buckets once.

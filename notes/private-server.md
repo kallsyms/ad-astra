@@ -5,6 +5,32 @@ XP bonuses, seven once-only Marks steps, and nine package-bound vendor turn-ins.
 See [quest-reward-execution.md](quest-reward-execution.md) for coverage and limits;
 reward policy coverage does not imply all corresponding mission scripts exist.
 
+## September 18 mission adapters and local initialization
+
+[Restoration](restoration-mission.md) and [The Warmind](warmind-mission.md) now
+have event-driven adapters with authored package-name bindings, observed
+interaction/encounter gates, persisted mission state, owned statistics and XP,
+quest-step advancement, and deferred reward delivery. Independent headless
+RPCS3 trials on a7950x/a3950x used both PPU and SPU LLVM and separate servers,
+databases and emulator ownership.
+
+Restoration completed captured and generated-local trials, including an
+ordinary death/respawn with partial squad clears retained. Its current combat
+scope is Riksis plus the first supporting wave; later retail replenishment is
+unresolved. Warmind completed both captured and generated-local trials through
+all three defense waves, real array destruction, results and Continue to Orbit.
+Player travel/aim/vitality assistance was used; damage and interactions came
+from actual controller input.
+
+The opt-in initializers replace 33 Restoration or 53 Warmind local sensors.
+Package catalogs supply roster/schema/name bindings; explicit annotations
+supply member demands and object arguments. Global/resident state and later
+encounter effects remain capture-backed. These are solo first-entry results,
+not general checkpoint, revisit or fireteam replication proof. See
+[mission-initialization-review.md](mission-initialization-review.md) and
+[mission-scripting.md](mission-scripting.md) for the reusable implementation
+and evidence requirements when adding another mission.
+
 ## September 15 state ownership update
 
 The September 15 [server state ownership audit](server-state-audit.md) tracks

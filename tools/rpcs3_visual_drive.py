@@ -594,6 +594,7 @@ def main():
                     prompt += "\nFor this first-person controller, camera height near1.0m indicates crouching; near1.65m indicates standing. Circle toggles crouch. Jumping can stand you up. Check measured stance before retrying a low passage."
                     prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'
                 prompt += "\n" + bubble_feedback()
+                prompt += "\nDuring sustained exploration, use normal button actions when useful: Select to check the objective in NavMode, L3 to sprint on a clear path, or Cross to jump an obstacle. Gameplay inactivity tracks button changes separately from stick movement, so walking and turning alone can still return the player to Orbit. Record these actions normally; do not fire blindly or invent interactions."
                 if args.steering_file:
                     note = args.steering_file.read_text()
                     if len(note) > 4096:

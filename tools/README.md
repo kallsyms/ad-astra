@@ -3400,6 +3400,13 @@ scripts first. The visual agent is only for in-world movement; the route tells
 it to stop if it sees menus. It defaults to `gpt-5.6-luna`, **fast mode**, low reasoning effort, and
 resumes one exact Codex thread across every screenshot/action turn.
 
+The prompt also reminds the driver to use purposeful button actions during
+long exploration, such as checking NavMode, sprinting, or jumping an obstacle.
+Destiny's gameplay watchdog tracks digital changes separately from stick
+movement: stick-only navigation can still time out. The harness does not inject
+automatic keepalive input. See `notes/client-errors-controller.md` and the
+Restoration inactivity audit for the measured 15-minute case.
+
 `--steering-file PATH` rereads a short supervisor note before each decision.
 Use it to correct a landmark, explain a measured obstruction, or report a
 verified protocol observation while retaining that same conversation. The file

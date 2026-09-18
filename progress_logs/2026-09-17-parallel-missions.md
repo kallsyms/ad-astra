@@ -294,3 +294,35 @@ At fdba973, full `go test -p 1 ./...` and `.d1/bin/staticcheck ./...` passed.
 All12 vitality helper tests also passed before the subsequent compaction change.
 Logs remain local under the mission-parallel run directory; tracked receipts
 and current notes preserve the relevant wire and live evidence.
+
+### September18: generated Restoration recovery and Warmind inactivity exit
+
+Fresh Restoration V completed with33 generated local records and67 retained
+records. Actual combat produced13 kills,13 primary kills,4 precision kills and
+one deliberate ordinary enemy death. The completed support witness survived
+that death; the remaining groups supplied fresh active/clear evidence after
+normal respawn. Actual results, Orbit and Character confirmed corrected counts
+and level15. The two same reward identities moved from pending slots163/164 to
+ordinary55/103 after Continue, with no pending rewards. XP increased by2865
+(565 combat,1800 mission,500 owned quest). The dedicated V receipt and six
+screenshots are under `restoration-20260917-evidence/`. This remains the first
+supporting-wave implementation, not full retail reinforcement or checkpoint
+parity.
+
+Warmind N2 verified the first defense wave and four of the five second-wave
+groups, reaching43 actual kills and zero deaths. The client then returned to
+Orbit with the real STILL THERE dialog, controller stage36/error0x012. The
+established gameplay watchdog uses the older digital/analog input timestamp;
+continued firing and memory-based aim do not refresh ordinary stick activity.
+This is an incomplete trial, not mission completion or a server liveness
+regression. The survey instructions now require purposeful ordinary controller
+movement between combat bursts. A fresh matched baseline replay and the
+independent generated `objects` comparison continue on separate machines.
+
+Full `go test -p 1 ./...` and `.d1/bin/staticcheck ./...` passed at9e9831a after
+the partial-clear guards. Subsequent integrated changes throughb4a907b are
+receipts/documentation only. The Linux next-trial binary built at9e9831a has
+SHA256 `5952d76aadf96f1c9f66245d342e86bec8fb62681de9f029f6543ad5cb52513f`.
+The native Mac listener equivalent built at3ec7d71 has SHA256
+`e2543795e2f1d605256feb2f561819973d103e1a7b9142f2c9b934348b7dca56`.
+These share runtime code; no running baseline binary was replaced in place.

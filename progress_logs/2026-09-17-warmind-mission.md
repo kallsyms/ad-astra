@@ -316,3 +316,24 @@ label as an interior point was premature: the west-facing wall blocks access.
 Parent read-only entity resolution tied object43 to the second package vector;
 Luna is following the wall south to find an actual opening. No second scan is
 claimed yet.
+
+### I second amplifier prompt and unresolved scan
+
+Parent's read-only entity probe confirmed object43's actual position and
+orientation. Bounded walks around the east and south walls did not reach the
+prop. A single explicitly authorized placement directly above that entity
+(-249.091415,5.798523,8.168775) wrote successfully but its immediate check was
+unverified while falling. No retry was made. A later read found the player
+stationary inside the ruined room; turning south revealed the orange amplifier
+and actual Deploy Ghost prompt. The prompt screenshot, exact pose and journal
+are retained as i-second-amplifier-prompt.png and i-second-above-entity-probe.json.
+This derived placement is not a navigated/safe route claim.
+
+Two controller holds of4seconds followed by6second waits, plus one continuous
+operator hold of8seconds, did not advance the visible1/2 counter. Full C06 and
+incident analysis is pending; first-record-only parsing is insufficient to
+conclude that no object43 report exists. The nearest unit from the targeting
+helper points at the terminal area and was not identified hostile; no firing
+was authorized against it. Only camera angles changed during the zero-fire
+review. The helper's hardcoded /run/tools path was parameterized with --control
+because the isolated owned emulator registry is under this run's tools path.

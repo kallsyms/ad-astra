@@ -370,3 +370,20 @@ The non-gating fallen03a group remained populated, matching the native final
 wave gate. The mesh-counter HUD disappeared and objective marker changed.
 This establishes encounter progression, not yet physical barrier passage or
 Walker/Sepiks completion. Compact DB receipt: `refinery-i-cleared.json`.
+
+### Trial I: physical barrier passage
+
+The first Luna exit survey looped through lower arena cover and west Hive
+ledges. Auditing live closure/exit rows against retail found no missing effect
+or stale objective; see `2026-09-18-devils-lair-i-refinery-exit-audit.md`. Package
+laserweb placement35.64,-145.41,6.49 identified the correct entrance. From the
+measured console, face south: the doorway beneath the red Russian sign is
+visibly open (`refinery-exit-open-i.png`). Luna walked through to32.40,-144.88,
+6.65, then east/south into the interior corridor. Neither prop origins nor
+objective-marker vectors were used as teleport destinations.
+
+An original D1 route/combat comparator also remains useful:
+https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-01-earth-26/strike-01-the-devil-s-lair/
+It distinguishes the connecting Fallen patrol, Walker legs/core, and Sepiks
+guards/shield from later remakes. Its route prose is not sufficient to replace
+measured player poses.

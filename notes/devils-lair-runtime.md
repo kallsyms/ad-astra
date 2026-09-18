@@ -41,7 +41,9 @@ Neither the hints nor assistance write mission state or kill statistics.
 I completed all three corrected Refinery layers at76kills/0deaths, including
 fresh reused-squad populations and the final major gate. The remaining
 non-gating Fallen group stayed active as the script advanced to reach_blast.
-Actual passage through the opened barrier still needs navigation proof.
+I subsequently crossed the removed mesh into the interior corridor under the
+red Russian sign at measured player pose32.40,-144.88,6.65. The laserweb prop
+origin35.64,-145.41,6.49 is a navigation landmark, not a landing pose.
 
 **Still awaiting live completion:** Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized

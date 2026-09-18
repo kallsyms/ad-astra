@@ -45,7 +45,7 @@ result before walking toward a target still far off-screen.
    Sparrow objective completes. Move through loading boundaries normally after
    preparation. The Shore destination marker is near `(-330.01, -105.99, -2.25)`.
 3. Scan both amplifiers: one in the ship and one at the coastal ruined structure.
-   Follow the current marker and use the visible Ghost prompt. Record both
+   The second is on the ground floor inside a ruined coastal building, beside a tall wall and wooden pallet; enter through the building opening, not through its exterior wall. Both external package coordinates are only candidates, not measured terminal positions. Follow the actual floating marker and use the visible Ghost prompt. Record both
    interactions separately; a scan animation alone does not prove advancement.
 4. Enter the Terrestrial Complex and fight through the guards. The terminal
    marker is near `(-613.66, -335.00, 74.59)`, map slot9. Use the Ghost terminal.
@@ -58,3 +58,7 @@ result before walking toward a target still far off-screen.
 
 The operator may apply the existing bounded player-vitality assistance and
 measured travel helpers. Neither edits NPC health, objective state or completion.
+
+Navigation reference: [Gamepressure's Warmind walkthrough](https://www.gamepressure.com/destiny/the-warmind/z068b0),
+second-amplifier screenshot and ground-floor description. This establishes the
+building/prop appearance; it does not validate a runtime coordinate.

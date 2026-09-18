@@ -387,3 +387,14 @@ https://www.cheatcc.com/guides/destiny-guide-walkthrough/area-01-earth-26/strike
 It distinguishes the connecting Fallen patrol, Walker legs/core, and Sepiks
 guards/shield from later remakes. Its route prose is not sufficient to replace
 measured player poses.
+
+### Trial I: measured stair route
+
+Luna crossed the doorway but repeatedly turned beneath the diagonal stair
+structure. Root used ordinary controller movement from a measured interior
+pose to its east end50.87,-157.45,6.52, then faced southwest and walked up the
+stairs through45.22,-162.43,8.47 to40.71,-166.84,11.20. These observations are
+preserved in `refinery-i-stairs.json`. Luna resumed from the upper catwalk.
+The new `tools/input_examples/routes/devils_lair_refinery_exit.json` stores
+these measured points; doorway/interior hops passed individually, full-route
+qualification is still pending. Schema validation and16route tests passed.

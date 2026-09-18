@@ -5362,6 +5362,12 @@ never declares a wave finished; inspect live squad reports/objective counters.
 Entity-position hints from `rpcs3_squad_targets.py` must not be substituted
 for measured player landing coordinates.
 
+`input_examples/routes/devils_lair_refinery_exit.json` records the post-clear
+red-sign doorway, interior turn, southwest stair approach, and upper catwalk.
+It requires an already cleared Refinery and currently awaits a full guarded
+replay; the doorway/interior hops passed individually. It checks bubble
+continuity only and does not grant encounter completion or skip a load zone.
+
 
 Combat routes may opt into `prealign_view: true` per hop. This journals an
 angle-only update to the requested view before physics discovery; repeated

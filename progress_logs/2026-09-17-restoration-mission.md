@@ -74,3 +74,29 @@ to `obj_placement_ch4_m03._object_filter`,
 is96 records without retained residents, or100 with those four; no neighboring
 local placements are initialized. Constructor-only candidate is1096 bytes,
 versus9588 for native admission with current state and authority header.
+
+Run D process ownership: server started by this agent's isolated execution
+session12356, emulator433887. Its only source diagnostic is preserving account
+field10; account offer field14 is still stripped. This keeps the account-history
+and account-offer hypotheses separate. No production code changes are inferred
+from a screenshot alone.
+
+Run D account-field10-only comparison reached Director with the cursor directly
+on the Restoration star and a normal Cross input. No tooltip or selection;
+small orange offer badges appeared but missions remained disabled. Screenshot:
+`progress_logs/restoration-20260917-evidence/director-account-history-only.png`.
+
+Run E changes only the temporary sanitizer exception from field10 to field14;
+character history is back to baseline. Account field14 is the256-entry two-bit
+offer array, including PlayStation14, Online Enabled15 and Full Purchase16.
+Server execution session64871 and RPCS3 PID434330 are exclusively owned here.
+
+### Combined prerequisites F and coherent quest setup G
+
+Integrated production account history/offer storage (b789997, d77a03d) and sparse mission publication fix81c6d2c; removed temporary sanitizer bypass before rebuilding. Full game/BAP/DB tests pass. F explicitly initialized demo account history10/offers14 and character native history154/691=3 after SQLite backup; this is test setup, not earned live progression. Runtime PINE account pointer0x01ab6258 read0x600e3b58; decoded offer bytes14/15/16/221 all2. The cursor over Restoration plus Cross still produced no panel/selector. Evidence: `progress_logs/restoration-20260917-evidence/combined-prerequisite-setup.json`, `combined-runtime-offers.json`, `director-combined-prerequisites.png`.
+
+F orbit screenshot at12seconds showed level0/light0 despite character selection40/8. Root is inspecting the wire projection. Before G, backed up DB and replaced owned975b with98b5 via existing GrantItem plus zero-valued objective726714903 through ApplyQuestProgress, retaining selected slot278 and metadata. This explicit coherent prerequisite setup is recorded in `progress_logs/restoration-20260917-evidence/explicit-quest-prerequisite.go.txt`; no completion/reward receipt was inserted. G will first check stable orbit and character screens.
+
+Before G title Cross/SignOn, root identified the actual profile mismatch: database local-account display_name was User_1 but exclusive RPCN identity is RPCS3_7KCJ0UIUcU. Current strict self-lookup binds account identity, unlike old implicit behavior. Updated only local-account display_name to the authorized RPCN name before first authentication. This is a harness identity correction, not an eligibility override. Prior individual prerequisite failures do not isolate prerequisite necessity while this identity mismatch existed.
+
+G matched identity now shows stable orbit40/light8 and ship, and Restoration is normally selectable (Level2StoryEasy). The node is in The Divide, not the gray Gateway node used for earlier failed hover attempts. Preserved `orbit-matched-identity.png` and `restoration-director-selectable.png` in the evidence directory. Launch selected through controller. Prior prerequisite trials were confounded by the identity mismatch, so no necessity claim is made for account history/offers or character flags from those failures.

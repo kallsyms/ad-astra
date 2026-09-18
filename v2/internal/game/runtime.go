@@ -170,7 +170,7 @@ func (i *Instance) bind() error {
 				panic(i.vm.NewTypeError("command amount must be an integer"))
 			}
 			value := amount.ToFloat()
-			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value < 1 || value > 200 {
+			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value < 1 || value > 250 {
 				panic(i.vm.NewTypeError("command amount must be a bounded integer"))
 			}
 			command.Amount = int32(value)

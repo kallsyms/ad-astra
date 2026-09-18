@@ -52,7 +52,7 @@ the existing `guardian.effect` adapter. There are no wildcard names. Names
 contain at most 192 ASCII letters, digits or `_./:-`. Definitions allow at most
 256 capability entries and 1024 distinct operation/name pairs; duplicate pairs
 are rejected. Only `activity.xp` accepts an `amount`, which must be an actual
-integer within the declared inclusive bounds and the existing 1..200 combat
+integer within the declared inclusive bounds and the global 1..250 combat
 policy ceiling. Other fields and unknown operation types are rejected.
 
 ## Persistence and boundaries

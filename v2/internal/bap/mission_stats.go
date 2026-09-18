@@ -71,6 +71,9 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if a.kind == "guardian-intro" {
 		event.Data["xp"] = guardianCombatXP(in)
 	}
+	if a.kind == "restoration" || a.kind == "warmind" {
+		event.Data["xp"] = cosmodromeStoryCombatXP(a.kind, in)
+	}
 	// June 16 frame 51219: the final Wizard's owned kill report. Generic
 	// damage, cleanup and public-stream kills must not finish this encounter.
 	if a.kind == "dark-within" && s.restorationSocket == 1 && darkWithinWizardKill(in) {

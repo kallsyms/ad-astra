@@ -19,7 +19,7 @@ type Definition struct {
 }
 
 // CommandCapability grants one operation on an exact set of names. Only
-// activity.xp accepts an amount; its inclusive bounds must be within 1..200.
+// activity.xp accepts an amount; its inclusive bounds must be within 1..250.
 // There are no wildcard capabilities or arbitrary script-defined command types.
 type CommandCapability struct {
 	Type      string   `json:"type"`
@@ -56,7 +56,7 @@ func compileDefinition(d Definition) (commandAuthority, string, error) {
 				return nil, "", fmt.Errorf("command %q does not accept an amount", capability.Type)
 			}
 		case "activity.xp":
-			if capability.MinAmount < 1 || capability.MaxAmount < capability.MinAmount || capability.MaxAmount > 200 {
+			if capability.MinAmount < 1 || capability.MaxAmount < capability.MinAmount || capability.MaxAmount > 250 {
 				return nil, "", fmt.Errorf("invalid combat XP bounds")
 			}
 		default:

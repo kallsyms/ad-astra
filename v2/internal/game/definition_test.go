@@ -138,7 +138,7 @@ func TestDefinitionValidation(t *testing.T) {
 		"duplicate":         {Type: "objective.activate", Names: []string{"network", "network"}},
 		"non XP amount":     {Type: "objective.activate", Names: []string{"network"}, MaxAmount: 5},
 		"unbounded XP":      {Type: "activity.xp", Names: []string{"combat"}},
-		"large XP":          {Type: "activity.xp", Names: []string{"combat"}, MinAmount: 1, MaxAmount: 201},
+		"large XP":          {Type: "activity.xp", Names: []string{"combat"}, MinAmount: 1, MaxAmount: 251},
 		"inverted XP":       {Type: "activity.xp", Names: []string{"combat"}, MinAmount: 10, MaxAmount: 5},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -148,6 +148,30 @@ func TestDefinitionValidation(t *testing.T) {
 				t.Fatal("invalid definition accepted")
 			}
 		})
+	}
+}
+
+func TestDefinitionBossXPRequiresExplicitBound(t *testing.T) {
+	for _, limit := range []int32{55, 200, 250} {
+		for _, amount := range []int32{250, 251} {
+			t.Run(fmt.Sprintf("limit%d/amount%d", limit, amount), func(t *testing.T) {
+				d := sampleDefinition(fmt.Sprintf(`ctx.emit("activity.xp",{id:"combat",amount:%d});`, amount))
+				d.Commands[1].MaxAmount = limit
+				i, err := game.OpenDefinition(context.Background(), "one", "owner", d, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				before := i.Snapshot()
+				err = i.Dispatch(context.Background(), game.Event{ID: "boss", Type: "advance"})
+				if amount <= limit {
+					if err != nil || len(i.Snapshot().Pending) != 1 || i.Snapshot().Pending[0].Amount != amount {
+						t.Fatal("explicit boss bound rejected", err)
+					}
+				} else if err == nil || !reflect.DeepEqual(before, i.Snapshot()) {
+					t.Fatal("XP escaped declared bound or committed partial state", err)
+				}
+			})
+		}
 	}
 }
 

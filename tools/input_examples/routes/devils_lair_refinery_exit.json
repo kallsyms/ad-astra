@@ -236,6 +236,64 @@
       "dwell_seconds": 3,
       "prealign_view": true,
       "note": "Observed live I normal controller traversal; source i50-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Full route remains unqualified."
+    },
+    {
+      "id": "corridor-upper-floor",
+      "objective": "Traverse cleared Refinery toward Blast arrival trigger",
+      "position": [
+        35.29988098144531,
+        -188.37149047851562,
+        6.886825084686279
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "cross",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.2
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "prealign_view": true,
+      "note": "Measured settled player pose i60-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Full-route replay remains unqualified. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement."
+    },
+    {
+      "id": "corridor-exit-door",
+      "objective": "Traverse cleared Refinery toward Blast arrival trigger",
+      "position": [
+        48.903228759765625,
+        -184.1676025390625,
+        6.966079235076904
+      ],
+      "angles": [
+        0,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "cross",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.2
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "prealign_view": true,
+      "note": "Measured settled player pose i62-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Full-route replay remains unqualified. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement."
     }
   ]
 }

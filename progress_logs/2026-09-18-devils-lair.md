@@ -446,3 +446,14 @@ Poses and compact trigger evidence:
 `devils-lair-20260918-evidence/refinery-i-blast-approach.json`.
 Raw screenshots, assistance receipts and trace remain ignored locally. The
 regenerable downloaded reference video was deleted after route inspection.
+
+### Trial J preparation
+
+Integrated9bf2c7e (owned Blast approach trigger ordering). Focused Devils BAP/
+game tests passed on main and Linux/amd64 server build succeeded. TrialI DB
+was backed up locally before stopping only its owned RPCS3 process. Both
+600-second assistance sessions had ended successfully. TrialJ starts the new
+server with the same isolated database/profile and normal menu launch; fresh
+instance progression is required. The measured exit route now also contains
+the settled upper-room and pre-trigger doorway poses, with exploratory stair
+recovery provenance explicit. Its10-hop schema validates; full replay pending.

@@ -1,0 +1,392 @@
+package bap
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Blast is the only captured checkpoint reload. Other scenes deliberately fail
+// closed until their current-scene restoration policy has been established.
+// The caller admits only its primary connection and verified SOLO owned death;
+// a death in a party is not evidence that every participant has died.
+type devilsLairCheckpoint struct {
+	scene                                              string
+	sceneEpoch                                         uint64
+	oldEpoch, epoch                                    byte
+	current                                            worldReference
+	deathID                                            string
+	step                                               int
+	stamp                                              int32
+	extraCounter, goalCounter                          uint32
+	haveExtra, haveGoal, released, purged, goalPending bool
+	generation                                         byte
+}
+
+type devilsCheckpointLive struct {
+	Membership  towerMembership // Current live members, group identities and masks.
+	Group       int
+	SceneEpoch  uint64
+	SensorEpoch byte
+	Clock       int32 // Final outgoing S05 clock domain, not Unix time.
+}
+
+type devilsCheckpointReport struct {
+	Authority *worldAuthority
+	Released  bool // A validated C20 for the owned current scene.
+	Purged    bool // Its matching C19; never infer either flag from C15 alone.
+}
+
+type devilsCheckpointAction struct {
+	Kind        string // membership, scene, withdraw, acquire, retry
+	Membership  *towerMembership
+	Scene       []byte
+	SensorEpoch byte
+	SensorSlot  int
+	Retry       *game.Event
+}
+
+type devilsCheckpointPlan struct {
+	Next    devilsLairCheckpoint
+	Actions []devilsCheckpointAction
+}
+
+type devilsCheckpointSceneBuilder func(scene string, sensorEpoch byte) ([]byte, error)
+
+func armDevilsLairCheckpoint(scene string, sceneEpoch uint64, sensorEpoch byte, current worldReference, ownedDeathID string) (devilsLairCheckpoint, error) {
+	if scene != "blast" || sceneEpoch == 0 || sceneEpoch >= 1<<53 || sensorEpoch == 255 || ownedDeathID == "" || current.Ordinal != 16 || current.Index != 16 || current.Hash != 0xf70c9918 {
+		return devilsLairCheckpoint{}, fmt.Errorf("unsupported Devils Lair checkpoint context")
+	}
+	return devilsLairCheckpoint{scene: scene, sceneEpoch: sceneEpoch, oldEpoch: sensorEpoch, epoch: sensorEpoch + 1, current: current, deathID: ownedDeathID}, nil
+}
+
+// begin is called only after the caller's cancellable solo-wipe countdown.
+// There is no timer here. Recheck owned death, session, scene and lifetime before
+// calling it; cancel on respawn/close/replacement. The native server initiates
+// this operation BEFORE the client's Extra/Goal reports (July27 9794..9818).
+func (c devilsLairCheckpoint) begin(live devilsCheckpointLive, generate devilsCheckpointSceneBuilder) (devilsCheckpointPlan, error) {
+	p := devilsCheckpointPlan{Next: c}
+	if c.step != 0 {
+		return p, nil
+	}
+	if err := c.validate(live, true); err != nil {
+		return p, err
+	}
+	p.Next.stamp = live.Clock
+	p.Next.step = 1
+	if err := p.membership(live, nil, 1, 0, false, nil); err != nil {
+		return devilsCheckpointPlan{}, err
+	}
+	if err := p.scene(generate); err != nil {
+		return devilsCheckpointPlan{}, err
+	}
+	if err := p.membership(live, nil, 2, 2, true, nil); err != nil {
+		return devilsCheckpointPlan{}, err
+	}
+	return p, nil
+}
+
+func (c devilsLairCheckpoint) expectedSceneEpoch() uint64 {
+	if c.step >= 5 {
+		return c.sceneEpoch + 1
+	}
+	return c.sceneEpoch
+}
+
+func (c devilsLairCheckpoint) validate(live devilsCheckpointLive, starting bool) error {
+	expected := c.epoch
+	if starting {
+		expected = c.oldEpoch
+	}
+	if c.deathID == "" || live.SceneEpoch != c.expectedSceneEpoch() || live.SensorEpoch != expected || live.Clock < 0 || live.Group < 0 || live.Group >= 20 || len(live.Membership.Members) != 40 || len(live.Membership.Load) != 12 {
+		return fmt.Errorf("stale or incomplete Devils Lair checkpoint context")
+	}
+	matches := 0
+	for _, m := range live.Membership.Members {
+		if m.Index == c.current.Index {
+			matches++
+		}
+	}
+	if matches != 1 {
+		return fmt.Errorf("checkpoint requires one live current member")
+	}
+	return nil
+}
+
+// advance is a pure planner: retain Next only after all actions are delivered.
+// On a partial write failure retry the SAME plan, not a newly numbered plan.
+// Call with Released/Purged on their actual C20/C19 too, so coalesced C15-before-
+// C20 ordering does not lose the pending goal. Unknown/truncated tails fail.
+func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCheckpointReport, generate devilsCheckpointSceneBuilder) (devilsCheckpointPlan, error) {
+	p := devilsCheckpointPlan{Next: c}
+	if c.step == 0 {
+		return p, fmt.Errorf("checkpoint has not begun")
+	}
+	if c.step == 7 {
+		return p, nil
+	}
+	if err := c.validate(live, false); err != nil {
+		return p, err
+	}
+	p.Next.released = c.released || report.Released
+	p.Next.purged = c.purged || report.Purged
+	d := report.Authority
+	extra, goal := int8(-1), int8(-1)
+	if d != nil {
+		for _, ref := range []*worldReference{d.Current, d.Requested} {
+			if ref != nil && ref.Index >= 0 && !checkpointReference(ref, c.current) {
+				return devilsCheckpointPlan{}, fmt.Errorf("foreign checkpoint world reference")
+			}
+		}
+		if len(d.ExtraState) > 0 {
+			phase, counter, err := decodeDevilsCheckpointExtra(d.ExtraState)
+			if err != nil {
+				return devilsCheckpointPlan{}, err
+			}
+			extra = phase
+			if p.Next.haveExtra && counter != p.Next.extraCounter {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed")
+			}
+			if !p.Next.haveExtra && phase != 1 {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra did not start at phase1")
+			}
+			p.Next.haveExtra, p.Next.extraCounter = true, counter
+		}
+		if len(d.GoalState) > 0 {
+			phase, counter, err := decodeDevilsCheckpointGoal(d.GoalState, c.current)
+			if err != nil {
+				return devilsCheckpointPlan{}, err
+			}
+			goal = phase
+			if p.Next.haveGoal && counter != p.Next.goalCounter {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal operation changed")
+			}
+			if !p.Next.haveGoal && phase != 1 {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal did not start at phase1")
+			}
+			p.Next.haveGoal, p.Next.goalCounter = true, counter
+		}
+	}
+	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && c.step < 2 || goal == 2 {
+		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase")
+	}
+	if c.step == 1 && goal == 1 && extra == 2 && p.Next.haveExtra {
+		p.Next.goalPending = true
+	}
+	if p.Next.step == 1 && p.Next.goalPending && p.Next.released {
+		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "withdraw", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
+		current := c.current
+		current.Ordinal = -1
+		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtra(2, p.Next.extraCounter), GoalState: devilsCheckpointGoal(1, c.current, p.Next.goalCounter)}
+		if err := p.membership(live, &ack, 2, 2, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		p.Next.step = 2
+	}
+	if d != nil && goal == 3 && p.Next.step == 2 {
+		if !p.Next.purged || d.State == nil || *d.State != 2 || d.Flags == nil || !checkpointReference(d.Requested, c.current) || d.Current == nil || d.Current.Index != -1 || d.Current.Ordinal != -1 {
+			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint rejoin lacks purge or matching request")
+		}
+		p.Next.generation = *d.Flags
+		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "acquire", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
+		ready := false
+		if err := p.membership(live, d, 2, 3, true, &ready); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		p.Next.step = 3
+	} else if d != nil && goal == 0 && p.Next.step == 3 {
+		if d.State == nil || *d.State != 5 || !checkpointReference(d.Current, c.current) || d.Requested == nil || d.Requested.Index != -1 || d.Requested.Ordinal != -1 {
+			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint ready lacks matching current reference")
+		}
+		if err := p.scene(generate); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		ready := true
+		if err := p.membership(live, d, 2, 3, true, &ready); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		p.Next.step = 4
+	} else if extra == 3 && p.Next.step == 4 {
+		if err := p.membership(live, d, 2, 0, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		if err := p.membership(live, nil, 3, 0, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		event := game.Event{ID: fmt.Sprintf("checkpoint/%s/%d", c.deathID, c.sceneEpoch+1), Type: "strike.checkpoint.retry", Data: map[string]any{"scene": c.scene, "epoch": c.sceneEpoch + 1}}
+		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "retry", SensorEpoch: c.epoch, Retry: &event})
+		p.Next.step = 5
+	} else if extra == 4 && p.Next.step == 5 {
+		if err := p.membership(live, d, 4, 0, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		p.Next.step = 6
+	} else if extra == 0 && p.Next.step == 6 {
+		if err := p.membership(live, d, 0, 0, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+		p.Next.step = 7
+	} else if d != nil && len(p.Actions) == 0 && extra == -1 && goal == -1 {
+		// Ordinary sparse State4/OtherFlags reports and duplicate phase reports
+		// need no reset. Echo only during an established operation.
+		state, phase := int8(2), int8(2)
+		if p.Next.step >= 3 {
+			phase = 3
+		}
+		if p.Next.step >= 5 {
+			state, phase = 3, 0
+		}
+		if p.Next.step >= 6 {
+			state = 4
+		}
+		if err := p.membership(live, d, state, phase, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+	}
+	return p, nil
+}
+
+func checkpointReference(ref *worldReference, want worldReference) bool {
+	return ref != nil && ref.Ordinal == want.Ordinal && ref.Index == want.Index && ref.Hash == want.Hash && ref.Kind == want.Kind && ref.Mode == want.Mode
+}
+
+func (p *devilsCheckpointPlan) scene(generate devilsCheckpointSceneBuilder) error {
+	if generate == nil {
+		return fmt.Errorf("checkpoint scene generator unavailable")
+	}
+	body, err := generate(p.Next.scene, p.Next.epoch)
+	if err != nil {
+		return err
+	}
+	if len(body) < 6 || body[1]&0x80 != 0 {
+		return fmt.Errorf("checkpoint scene must omit ownership map")
+	}
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		return err
+	}
+	if len(parsed.Records) == 0 {
+		return fmt.Errorf("empty checkpoint scene")
+	}
+	body = append([]byte(nil), body...)
+	body[0] = p.Next.epoch
+	writeMSBUintBits(body, 41, 1, 1)
+	p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "scene", Scene: body, SensorEpoch: p.Next.epoch})
+	return nil
+}
+
+func (p *devilsCheckpointPlan) membership(live devilsCheckpointLive, d *worldAuthority, state, phase int8, target bool, ready *bool) error {
+	// Clone through the typed codec so even opaque identity/name arrays cannot
+	// alias live state. Keep every unrelated member and recipient mask unchanged.
+	m, ok := decodeTowerMembership(live.Membership.marshal())
+	if !ok {
+		return fmt.Errorf("invalid live checkpoint membership")
+	}
+	n := uint32(1)
+	for _, a := range p.Actions {
+		if a.Membership != nil {
+			n++
+		}
+	}
+	if m.Revision > math.MaxUint32-n {
+		return fmt.Errorf("checkpoint membership revision overflow")
+	}
+	m.Revision += n
+	if d != nil {
+		ack := *d
+		ack.Identity = nil
+		ack.IdentityArrays = nil
+		m.Slots[live.Group].Authority = &ack
+	} else {
+		m.Slots[live.Group].Authority = nil
+	}
+	if ready != nil {
+		for i := range m.Members {
+			if m.Members[i].Index == p.Next.current.Index {
+				m.Members[i].Ready = *ready
+				m.Members[i].GroupStates[live.Group] = p.Next.generation
+			}
+		}
+	}
+	m.Load = devilsCheckpointLoad(p.Next.epoch, state, p.Next.stamp, phase, p.Next.current, target || p.Next.step >= 2)
+	p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "membership", Membership: &m, SensorEpoch: p.Next.epoch})
+	return nil
+}
+
+func devilsCheckpointLoad(epoch byte, state int8, stamp int32, phase int8, current worldReference, target bool) []byte {
+	var w SchemaBitWriter
+	w.WriteUint(uint64(epoch), 8)
+	w.WriteUint(uint64(state+1), 3)
+	w.WriteUint(uint64(uint32(stamp)^0x80000000), 32)
+	w.WriteUint(uint64(phase+1), 3)
+	if target {
+		w.WriteUint(1, 8)
+		w.WriteUint(uint64(current.Index+1), 10)
+		w.WriteUint(uint64(current.Hash), 32)
+	} else {
+		w.WriteUint(0, 8)
+		w.WriteUint(0, 10)
+		w.WriteUint(EmptyDefinitionHash, 32)
+	}
+	return w.Bytes()
+}
+func decodeDevilsCheckpointExtra(b []byte) (int8, uint32, error) {
+	r := newBubbleReader(b)
+	p := int8(r.u(3)) - 1
+	k := r.u(8)
+	c := uint32(r.u(32))
+	if len(b) != 6 || !r.padding() || p < 0 || p > 4 || k != 1 {
+		return 0, 0, fmt.Errorf("unsupported checkpoint extra state")
+	}
+	return p, c, nil
+}
+func decodeDevilsCheckpointGoal(b []byte, current worldReference) (int8, uint32, error) {
+	r := newBubbleReader(b)
+	p := int8(r.u(3)) - 1
+	k := r.u(8)
+	i := int32(r.u(10)) - 1
+	h := uint32(r.u(32))
+	c := uint32(r.u(32))
+	if len(b) != 11 || !r.padding() || p < 0 || p > 3 || k != 1 || i != current.Index || h != current.Hash {
+		return 0, 0, fmt.Errorf("unsupported checkpoint goal")
+	}
+	return p, c, nil
+}
+func devilsCheckpointExtra(phase int8, counter uint32) []byte {
+	var w SchemaBitWriter
+	w.WriteUint(uint64(phase+1), 3)
+	w.WriteUint(1, 8)
+	w.WriteUint(uint64(counter), 32)
+	return w.Bytes()
+}
+func devilsCheckpointGoal(phase int8, current worldReference, counter uint32) []byte {
+	var w SchemaBitWriter
+	w.WriteUint(uint64(phase+1), 3)
+	w.WriteUint(1, 8)
+	w.WriteUint(uint64(current.Index+1), 10)
+	w.WriteUint(uint64(current.Hash), 32)
+	w.WriteUint(uint64(counter), 32)
+	return w.Bytes()
+}
+
+// buildDevilsLairWipeCountdown matches 9774's 808004a4/80800ab3 authority.
+// Forty 100ms sensor ticks imply a four-second solo preservation policy, not
+// recovery of the retail all-dead predicate. The timer sample is outer-1.
+func buildDevilsLairWipeCountdown(outgoingClock int32) (initialSensorRecord, error) {
+	if outgoingClock <= 0 {
+		return initialSensorRecord{}, fmt.Errorf("invalid checkpoint countdown clock")
+	}
+	var w SchemaBitWriter
+	w.WriteBit(true)
+	w.WriteBit(true)
+	w.WriteBit(true)
+	w.WriteBit(true)
+	w.WriteUint(1, 2)
+	w.WriteBit(true)
+	for _, v := range []int32{-630719960, 630720040, 0, 40, outgoingClock - 1} {
+		w.WriteUint(uint64(uint32(v)^0x80000000), 32)
+	}
+	w.WriteUint(uint64(math.Float32bits(1)), 32)
+	return initialSensorRecord{Data: w.Bytes(), Bits: 199}, nil
+}

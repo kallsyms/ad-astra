@@ -134,7 +134,12 @@
         var groups = activeGroups();
         if (groups.indexOf(event.name) < 0) return;
         if (ctx.state.interrupted) { squad.active = false; squad.cleared = false; return; }
-        if (event.state === 4) { squad.active = true; squad.savedClear = false; }
+        // Solo Refinery F reported raw3 throughout a real populated group,
+        // then raw2 after its kills, without ever reporting raw4. Treat either
+        // as fresh presence here; these are policy witnesses, not enum names.
+        if (event.state === 4 || (event.scene === "refinery" && event.state === 3)) {
+            squad.active = true; squad.savedClear = false;
+        }
         squad.cleared = event.state === 2 && squad.active;
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
         var gate = definition && definition.gate ? definition.gate : groups;

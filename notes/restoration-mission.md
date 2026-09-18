@@ -98,8 +98,17 @@ A fresh T run verified the corrected primary-kill event and outgoing counter at
 ambient squads clear after the player dies. The existing gate advanced after
 only one kill. Normal Square respawn produced owned incident469/2952/174 and
 a new playable actor, but this did not repair the already advanced encounter.
-A scoped death/respawn guard and the level publication behavior are under
-review. Q/R prove the no-death path; they do not establish wipe recovery.
+The adapter now suspends encounter advancement after an owned death in Dock or
+Archon combat. It retains sequence observations but discards active witnesses;
+only a validated primary owned respawn (76-byte incident469/2952/174) resumes
+observation, and each group needs a new active4 then clear2. Initial spawn uses
+different tags469/2841/1623. Tests cover native Warmind respawns56885/57627,
+foreign owners, non-primary streams, duplicate delivery, late post-death active
+reports, and SQLite reopen. This guard prevents false victory; it does not
+implement checkpoint authority or prove enemies repopulate after a wipe.
+Q/R prove the no-death path; live recovery remains unverified. Integer level
+publication now follows actual rank changes, but T's assistance loss has not
+been causally attributed to the former redundant same-level integer update.
 Evidence: `progress_logs/restoration-20260917-evidence/live-t-first-kill-death.json`
 and `live-t-respawn.json`.
 

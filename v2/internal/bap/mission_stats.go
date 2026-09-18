@@ -61,6 +61,22 @@ func missionPrimaryWeaponKill(in StoryIncident) bool {
 	return false
 }
 
+// Native Warmind56885/57627 and Restoration T's actual Square respawn
+// report this exact incident class. Initial spawn469/2841/1623 is different.
+func classifyMissionRespawn(in StoryIncident) (string, bool) {
+	if len(in.Arguments) != 0 || len(in.Payload) != 76 || readMSBUintBits(in.Payload, 32, 3) != 2 || len(in.Events) != 3 {
+		return "", false
+	}
+	want := map[uint16]bool{469: true, 2952: true, 174: true}
+	for _, tag := range in.Events {
+		if !want[tag] {
+			return "", false
+		}
+		delete(want, tag)
+	}
+	return hex.EncodeToString(in.Payload[:4]), len(want) == 0
+}
+
 func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if req.Kind != SAIncident || s.server == nil || s.server.Store == nil {
 		return nil
@@ -71,7 +87,15 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	kind, serial, precision := classifyMissionCombat(in)
 	if kind == "" {
-		return nil
+		if s.restorationSocket != 1 {
+			return nil
+		}
+		var ok bool
+		serial, ok = classifyMissionRespawn(in)
+		if !ok {
+			return nil
+		}
+		kind = "respawn"
 	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
@@ -85,6 +109,13 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 		return nil
 	}
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
+	if kind == "respawn" {
+		event.Type, event.Data = "player.respawned", nil
+		if err := a.game.Dispatch(ctx, event); err != nil {
+			return err
+		}
+		return a.drain(ctx)
+	}
 	if a.kind == "guardian-intro" {
 		event.Data["xp"] = guardianCombatXP(in)
 	}

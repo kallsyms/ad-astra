@@ -59,7 +59,10 @@
         var old = ctx.state.groups[event.group];
         if (old && old.sequence >= event.sequence) return;
         ctx.state.groups[event.group] = {state: event.state, sequence: event.sequence,
-            active: event.state === 4 || !!(old && old.active)};
+            active: !ctx.state.encounterInterrupted && (event.state === 4 || !!(old && old.active))};
+        // A dead solo player's cleanup also reports active squads as clear.
+        // Keep sequence observations, but do not treat teardown as victory.
+        if (ctx.state.encounterInterrupted) return;
         var cleared = function (name) {
             var g = ctx.state.groups[name];
             return g && g.active && g.state === 2;
@@ -83,10 +86,26 @@
             ctx.state.stats.kills++;
             if (event.primary === true) ctx.state.stats.primary = (ctx.state.stats.primary || 0) + 1;
             if (event.precision) ctx.state.stats.precision++;
-        } else if (event.kind === "death") ctx.state.stats.deaths++;
-        else return;
+        } else if (event.kind === "death") {
+            ctx.state.stats.deaths++;
+            if (ctx.state.phase === "dock_combat" || ctx.state.phase === "archon_combat") {
+                ctx.state.encounterInterrupted = true;
+                Object.keys(ctx.state.groups || {}).forEach(function (name) {
+                    ctx.state.groups[name].active = false;
+                });
+            }
+        } else return;
         ctx.emit("activity.stats", {id: "current"});
         if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id: "combat", amount: event.xp});
+    });
+    ctx.on("player.respawned", function () {
+        if (!ctx.state.encounterInterrupted) return;
+        ctx.state.encounterInterrupted = false;
+        // Only a new active observation after the owned respawn can witness
+        // a later clear. A respawn alone neither completes nor restarts squads.
+        Object.keys(ctx.state.groups || {}).forEach(function (name) {
+            ctx.state.groups[name].active = false;
+        });
     });
     ctx.on("mission.countdown.elapsed", function () {
         if (ctx.state.phase !== "fallen_cleared") return;

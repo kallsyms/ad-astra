@@ -262,3 +262,15 @@ showed both actual floating amplifier waypoints. The screen-fixed diamond beside
 the objective header is not a waypoint; controller guidance now distinguishes
 those and clarifies Select versus Square and the bounded face helper. No
 unverified broken-boat-overlook hop was repeated.
+
+### 2026-09-18 04:21 UTC — first amplifier live completion
+
+Normal on-foot navigation reached the ship-side stairs and actual Deploy Ghost
+prompt at approximately(-359.07,-115.69,-2.35). Two bounded Square4second holds
+followed by ordinary settling produced native object`96268dc5:4:44` sequence2.
+The server emitted `warmind_amplifier_ship` at04:21:02.477Z and the UI changed
+to1of2. This establishes the endpoint identity independently of authored
+antenna1/2 naming, which is not a reliable ship/coast mapping by itself.
+Evidence: `warmind-20260917-evidence/h-first-amplifier.json` and
+`warmind-20260917-evidence/h-first-amplifier-1of2.png`. No NPC health, scan state
+or completion value was edited. Fallen remained active around the device.

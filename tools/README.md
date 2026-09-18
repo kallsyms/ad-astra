@@ -5155,10 +5155,13 @@ ownership header and all global/resident state. `triggers` enables the named
 entry trigger; `bindings` also supplies named squad AI-objective references
 and explicit AI vectors derived from the native initial state. `members` adds
 the native desired member counts and field5 reset value for the two initially
-active ambient groups. None reconstructs every activation argument or proves
-that enemies spawn; the opaque captured activation IDs are omitted. Use a fresh launch
-and record loading, trigger, enemy and interaction outcomes separately; omit
-the flag for the normal baseline. See `notes/mission-initialization-review.md`.
+active ambient groups. Fresh trial R verified `members` through all nine ambient
+kills, Riksis and his first three supports, results, rewards and Continue. The
+other modes were not isolated. Opaque captured activation IDs are omitted;
+global/resident state and later encounter effects remain capture-backed. Use a
+fresh launch and record loading, trigger, enemy and interaction outcomes
+separately; omit the flag for the normal baseline. See
+`notes/mission-initialization-review.md`.
 
 Warmind live navigation preparation uses
 `input_examples/routes/warmind_mothyards_entry.json` and

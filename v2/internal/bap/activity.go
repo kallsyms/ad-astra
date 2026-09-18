@@ -258,52 +258,12 @@ func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAc
 		}
 		return a.darkWithinObjectiveInput(ctx, s, req)
 	}
-	if a.kind != "restoration" || s.restorationSocket != 2 {
-		return nil
+	if a.kind == "restoration" {
+		return a.restorationMissionInput(ctx, s, req)
 	}
-	if a.game.Snapshot().State["phase"] != "crash_site" {
-		return nil
-	}
-	schema := req.Marshal()[21:]
-	var event game.Event
-	switch req.Kind {
-	case SAIncident:
-		x, err := DecodeStoryIncident(schema)
-		if err != nil {
-			return nil
-		}
-		if len(x.Events) != 1 || len(x.Arguments) != 0 {
-			return nil
-		}
-		id := x.Events[0]
-		if (id != 2934 || len(x.Payload) != 13) && (id != 2805 || len(x.Payload) != 58) {
-			return nil
-		}
-		event = game.Event{ID: fmt.Sprintf("ghost/incident/%d", id), Type: "interaction.evidence", Data: map[string]any{"incident": id}}
-	case SAKind06:
-		x, err := DecodeStorySense(schema)
-		if err != nil || x.Prefix != 0 {
-			return nil
-		}
-		for _, r := range x.Records {
-			if !restorationGhostSense(r) {
-				continue
-			}
-			event = game.Event{ID: fmt.Sprintf("ghost/sense/%d", r.Sequence), Type: "interaction.evidence", Data: map[string]any{"sensor": true, "sequence": r.Sequence, "record": r}}
-			if err := a.game.Dispatch(ctx, event); err != nil {
-				return err
-			}
-			slog.Info("mission sensed interaction", "instance_id", a.id, "sensor", r.Sensor, "sequence", r.Sequence)
-		}
-		return a.drain(ctx)
-	default:
-		return nil
-	}
-	if err := a.game.Dispatch(ctx, event); err != nil {
-		return err
-	}
-	return a.drain(ctx)
+	return nil
 }
+
 func restorationGhostSense(r StorySenseRecord) bool {
 	if r.Sensor != (StorySensorKey{0xd7f68da0, 4, 52}) || r.State != 1 || !r.Enabled || r.Counter != 0 || r.Words != [2]uint32{1, 0} || len(r.Values) != 2 || r.Sequence == 0 {
 		return false

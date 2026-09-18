@@ -7,12 +7,7 @@ func BuiltinDefinition(activity string) (Definition, bool) {
 	d := Definition{Activity: activity}
 	switch activity {
 	case "restoration":
-		d.Source = RestorationScript
-		d.Commands = []CommandCapability{
-			{Type: "objective.complete", Names: []string{"crash_site"}},
-			{Type: "objective.activate", Names: []string{"access_cosmodrome_network"}},
-			{Type: "activity.stats", Names: []string{"current"}},
-		}
+		d = RestorationDefinition()
 	case "dark-within":
 		d.Source = DarkWithinScript
 		d.Commands = []CommandCapability{

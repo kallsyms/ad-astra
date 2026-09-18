@@ -5,14 +5,65 @@
         if (ctx.state.phase === "loading") ctx.state.phase = "crash_site";
     });
     ctx.on("interaction.evidence", function (event) {
-        if (ctx.state.phase !== "crash_site") return;
+        if (ctx.state.phase !== "crash_site" && ctx.state.phase !== "access_cosmodrome_network") return;
         if (!ctx.state.ghost) ctx.state.ghost = {};
         if (event.incident) ctx.state.ghost[event.incident] = true;
         if (event.sensor) ctx.state.ghost.sensed = true;
         if (!ctx.state.ghost[2934] || !ctx.state.ghost[2805] || !ctx.state.ghost.sensed) return;
-        ctx.state.phase = "access_cosmodrome_network";
-        ctx.state.crashSiteInteracted = true;
-        ctx.emit("objective.complete", {id: "crash_site"});
-        ctx.emit("objective.activate", {id: "access_cosmodrome_network"});
+        if (ctx.state.phase === "crash_site") {
+            ctx.state.phase = "access_cosmodrome_network";
+            ctx.state.crashSiteInteracted = true;
+            ctx.emit("objective.complete", {id: "crash_site"});
+            ctx.emit("objective.activate", {id: "access_cosmodrome_network"});
+        } else {
+            ctx.state.phase = "find_warp_drive";
+            ctx.emit("objective.complete", {id: "restoration_network"});
+            ctx.emit("objective.activate", {id: "restoration_warp_drive"});
+        }
+        ctx.state.ghost = {};
+    });
+    ctx.on("sensor.signal", function (event) {
+        if (ctx.state.phase !== "find_warp_drive" || event.sensor !== "dock_entry") return;
+        ctx.state.phase = "dock_combat";
+        ctx.emit("encounter.activate", {id: "restoration_dock_entry"});
+    });
+    ctx.on("encounter.state", function (event) {
+        if (ctx.state.phase !== "dock_combat" && ctx.state.phase !== "archon_combat") return;
+        if (!ctx.state.groups) ctx.state.groups = {};
+        var old = ctx.state.groups[event.group];
+        if (old && old.sequence >= event.sequence) return;
+        ctx.state.groups[event.group] = {state: event.state, sequence: event.sequence,
+            active: event.state === 4 || !!(old && old.active)};
+        var cleared = function (name) {
+            var g = ctx.state.groups[name];
+            return g && g.active && g.state === 2;
+        };
+        if (ctx.state.phase === "dock_combat" && cleared("dock_5") && cleared("dock_6")) {
+            ctx.state.phase = "archon_combat";
+            ctx.emit("encounter.activate", {id: "restoration_archon"});
+            ctx.emit("encounter.activate", {id: "restoration_archon_wave"});
+            ctx.emit("objective.activate", {id: "restoration_archon"});
+        }
+        if (ctx.state.phase === "archon_combat" && cleared("archon_2") && cleared("archon_4") && cleared("archon_6") && cleared("archon_8")) {
+            ctx.state.phase = "fallen_cleared";
+            ctx.emit("objective.complete", {id: "restoration_fallen"});
+            ctx.emit("activity.complete", {id: "restoration"});
+        }
+    });
+    ctx.on("combat.report", function (event) {
+        if (ctx.state.phase === "postgame") return;
+        if (!ctx.state.stats) ctx.state.stats = {kills: 0, precision: 0, deaths: 0};
+        if (event.kind === "kill") {
+            ctx.state.stats.kills++;
+            if (event.precision) ctx.state.stats.precision++;
+        } else if (event.kind === "death") ctx.state.stats.deaths++;
+        else return;
+        ctx.emit("activity.stats", {id: "current"});
+        if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id: "combat", amount: event.xp});
+    });
+    ctx.on("mission.countdown.elapsed", function () {
+        if (ctx.state.phase !== "fallen_cleared") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id: "restoration"});
     });
 })

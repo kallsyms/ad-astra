@@ -45,8 +45,10 @@ both contain3 at indices14/15/16/221 and2 elsewhere. Package/public joins:
 The package source table is row80a5f249, second table at49d0; the display
 labels come from `DestinyUnlockFlagDefinition`. Index221/runtime0a6e is also
 consumed by Director child-group80a5f256 child80a5e24b. This is evidence of a
-wire cache related to platform offers, not proof that server values alone
-establish platform entitlement. Earlier notes describe a local-platform source.
+server account cache feeding the merged unlock source. The earlier local-only
+source claim is corrected by the resource-manager trace in
+`progress_logs/account-offers-20260917-evidence/README.md`. It does not prove
+that these values alone establish every platform eligibility condition.
 
 `AccountOffers` and `UpdateAccountOffers` require an account-scoped store.
 Updates are trusted server operations; no generated request, client setting,

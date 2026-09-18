@@ -2626,11 +2626,13 @@ Its three permission predicates, selected-character slot-85 probe, and level
 hypothesis belong to that mismatched Moon-strike experiment and are not
 evidence about Dreadnaught admission.
 
-The account-offer state comes from client-local/platform entitlement
-enumeration (`0x002a8080` -> `0x002af608`), not selected-character or
-selected-account BAP. Experiments that rewrote the content manifest's Taken
-King content ID or removed its nested license requirement did not change the
-live account-offer value. The RPCS3 profile has only the base NPUB31202 RAP.
+The 2026-09-17 static trace corrects the earlier local-only account-offer
+claim: `0x002a8080` -> `0x002af608` obtains the account BAP resource through
+parent4/type0 lookup, and mapping case3 reads root14.1 bytes at `+0x4f80`.
+This is distinct from selected-character history. Manifest rewrites did not
+change the live value, but that result does not establish a local-only source.
+Timestamp/refresh behavior is still unproved; see
+`progress_logs/account-offers-20260917-evidence/README.md`.
 
 On 2026-08-16, an explicitly authorized owned-content compatibility patch
 first changed the DLC rejection branch at `0x0036ea24` from

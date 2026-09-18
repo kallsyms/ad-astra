@@ -211,9 +211,15 @@ the three serialized bits matters.
 The account-offer source is materially different. In a live 1.24 run the
 singleton at `0x01ab6250` pointed to the account-offer object at `0x600e3b58`;
 its 253 decoded status bytes begin at object offset `+0x4f80`. The population
-path through `0x002a8080` / `0x002af608` is the client's local/platform
-entitlement enumeration, not a selected-character BAP row. Boolean runtime
-flag checks likewise require account-offer value `2`.
+path through `0x002a8080` / `0x002af608` reads the account resource: the latter
+calls `0x002aeec8`, which looks up parent4/type0 in the resource manager via
+`0x0047e3cc`. The result is installed at unlock context `+8`, and mapping
+case3 copies account bytes `+0x4f80` (BAP root14.1). The former local-only
+entitlement-enumeration claim was incorrect. Boolean runtime checks require
+decoded value2; the two-bit schema subtracts bias1, so packed3 is true.
+This merge/check path does not read root14.0's timestamp at `+0x4f78`; other
+refresh/expiry handling remains unproved. See
+`progress_logs/account-offers-20260917-evidence/static.json`.
 
 The shipped Dreadnaught patrol root (active Activity-node short ID `91`) gave a
 useful end-to-end check. Its dependency graphs require:
@@ -232,7 +238,7 @@ The live account-offer joins were slot `1` -> runtime `0x0131` value `1`, slot
 only failing mapped requirement is slot `248`, public offer hash `0x78e1f4b5`
 (`The Taken King`). This explains why selected-character unlock overrides and
 content-manifest entitlement-record rewrites did not make the patrol load: the
-failing value belongs to local account ownership state.
+failing value belongs to the separate account-offer source.
 
 Here `91` is specifically a validated short ID in the active Activity-node
 table. A separate contiguous `83..92` sequence recovered from the hiveship

@@ -5330,3 +5330,26 @@ flags to inspect; use `--fill --output <new.jsonl>` for one refill or
 writes owned energy just below1, allowing the game's next charging tick to
 publish full readiness; it does not cast the super or change mission state.
 See `progress_logs/2026-09-18-devils-lair.md` for the live repeat-cast evidence.
+
+### Read-only authored squad member positions
+
+Run `rpcs3_squad_targets.py` beside `rpcs3ctl.py`,
+`rpcs3_sensor_catalog.py`, and `rpcs3_transition_state.py` inside the owned
+Linux custom RPCS3 container:
+
+```sh
+python3 tools/rpcs3_squad_targets.py --pid <owned-rpcs3-pid> --key 4c63792c --index 24
+```
+
+The helper verifies the PINE peer PID/1.24 executable, loaded squad sensor,
+component layout, actor generation, owning squad, and entity generation. It
+reads at most 32 squad entries and rechecks identity/lifetime after reading.
+A race fails the sample rather than returning a stale target. Absent actor or
+entity handles appear in `unresolved`. Entity flags are raw; membership does
+**not** prove the target is alive. Entity positions are **not safe player
+landing points** and are not qualified against parent transforms or collision.
+A live strike placement near an enemy position fell through the floor. The
+helper never writes, pauses, calls guest code, or sends inputs.
+
+Offline guards: `python3 -m unittest discover -s tools/tests -p test_squad_targets.py`.
+Provenance: `progress_logs/2026-09-18-strike-squad-member-positions.md`.

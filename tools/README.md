@@ -843,6 +843,13 @@ quest runtime IDs.
 Use it to keep readable package-name/package-row evidence separate from the
 selected-character runtime compact kind and tail-selector problem.
 
+For v1.24 inline descriptors, `decode_bap_schema_bits.py` and
+`resolve_bap7b_descriptors.py` report each field's own location/tag, which precede
+its control word by 12/8/4 bytes. Older output accidentally labeled a field with
+the following field's location/tag; wire presence, widths, and traversal were
+unaffected. The bounded native squad fixture test is
+`python3 -m unittest discover -s tools/tests -p 'test_inline_schema_locations.py'`.
+
 `tools/decode_bap_schema_bits.py` decodes v1.24 inline array-wrapper schemas
 by default. It handles booleans, biased integers, real32, optional and dynamic
 schema handles, fixed scalar arrays, and count-limited arrays. Use it to

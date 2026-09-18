@@ -202,9 +202,11 @@ def read_fields(client: ElfImageClient, root: int) -> list[Field]:
                     bit_width=client.read("read32", entry + 0x10),
                     aux1=client.read("read32", entry + 0x14),
                     aux2=client.read("read32", entry + 0x18),
-                    object_offset=client.read("read32", entry + 0x1C),
-                    bit_or_hash=client.read("read32", entry + 0x20),
-                    tag=client.read("read32", entry + 0x24),
+                    # Inline entry points at its control word. Location/tag
+                    # precede it; +0x1c begins the NEXT field's metadata.
+                    object_offset=client.read("read32", entry - 0x0C),
+                    bit_or_hash=client.read("read32", entry - 0x08),
+                    tag=client.read("read32", entry - 0x04),
                 )
             )
             continue

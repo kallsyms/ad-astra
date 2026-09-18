@@ -305,8 +305,8 @@ def validate_inline124_schema_root(client: PineClient, root: int, expected_handl
             type_word = client.read("read32", entry + 0x04)
             payload = client.read("read32", entry + 0x08)
             bits = client.read("read32", entry + 0x10)
-            object_offset = client.read("read32", entry + 0x1C)
-            bit_or_hash = client.read("read32", entry + 0x20)
+            object_offset = client.read("read32", entry - 0x0C)
+            bit_or_hash = client.read("read32", entry - 0x08)
         except Exception as exc:  # noqa: BLE001 - diagnostic script
             return False, f"field {index} unreadable: {exc}"
 
@@ -481,9 +481,9 @@ def decode_schema_root(
             bits = client.read("read32", entry + 0x10)
             aux1 = client.read("read32", entry + 0x14)
             aux2 = client.read("read32", entry + 0x18)
-            object_offset = client.read("read32", entry + 0x1C)
-            bit_or_hash = client.read("read32", entry + 0x20)
-            tag = client.read("read32", entry + 0x24)
+            object_offset = client.read("read32", entry - 0x0C)
+            bit_or_hash = client.read("read32", entry - 0x08)
+            tag = client.read("read32", entry - 0x04)
             location = f"off=0x{object_offset:04x}"
             if bit_or_hash != object_offset:
                 location += f" ref=0x{bit_or_hash:08x}"
@@ -588,7 +588,7 @@ def dump_schema_root(client: PineClient, root: int, raw_size: int, field_size: i
             field_count, _, _, _, _ = read_schema_header(client, root, layout)
             total_size = field_count * INLINE_SCHEMA_FIELD_ENTRY_SIZE
             size = min(field_size, total_size) if total_size else field_size
-            address = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET
+            address = root + INLINE_SCHEMA_FIELD_ENTRY_OFFSET - 0x0C
             print(f"inline_field_entries: count={field_count} address=0x{address:08x}")
             hexdump(read_bytes(client, address, size), address)
             return

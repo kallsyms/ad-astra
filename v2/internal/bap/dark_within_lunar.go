@@ -30,6 +30,8 @@ func (s *Session) privateTransitionSpec() privateTransitionSpec {
 		kind = s.activity.kind
 	}
 	switch kind {
+	case "devils-lair":
+		return privateTransitionSpec{Kind: kind, Prefix: "devils-refinery-", SourceRole: 2, Index: 152, SourceSlot: 20, Hash: 0x3b7ef6f6}
 	case "dark-within":
 		return privateTransitionSpec{Kind: kind, Prefix: "lunar-", SourceRole: 3, Index: 64, SourceSlot: 6, Hash: 0xf6b24ff4}
 	case "warmind":

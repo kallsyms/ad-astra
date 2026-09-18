@@ -103,3 +103,56 @@ func TestWarmindAdmissionPeerWithCoalescedIdentity(t *testing.T) {
 		t.Fatal("unrelated phase accepted")
 	}
 }
+
+func TestStrikeStartupHandoffPacketization(t *testing.T) {
+	f := loadSelectedAccountBurstFixtureForTest(t, "strike-handoff")
+	req, err := ParseSelectedAccountRequest(f.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, ok := decodeWorldAuthority(req.Marshal()[21:])
+	if !ok {
+		t.Fatal("native strike handoff decode")
+	}
+	world := d
+	world.Identity = nil
+	identity := worldAuthority{Identity: map[int]uint64{4: d.Identity[4]}}
+	worldReq := warmindStartupTestRequest(t, req, world)
+	identityReq := warmindStartupTestRequest(t, req, identity)
+	for _, order := range [][]SelectedAccountRequest{{req}, {worldReq, identityReq}, {identityReq, worldReq}} {
+		s := &Session{restorationSocket: 1, restorationSent: map[string]bool{"restoration-authority-5": true}}
+		for i, r := range order {
+			if got := s.storyStartupHandoffRequest(r, 160, 0x70808b57); got != (i == len(order)-1) {
+				t.Fatalf("packet %d/%d ready=%v; current=%+v identity=%+v", i, len(order), got, d.Current, d.Identity)
+			}
+		}
+		s.restorationSent["restoration-handoff"] = true
+		if s.storyStartupHandoffRequest(req, 160, 0x70808b57) {
+			t.Fatal("duplicate committed handoff")
+		}
+	}
+	for _, mutation := range []string{"world", "owner", "role", "unadmitted"} {
+		t.Run(mutation, func(t *testing.T) {
+			changed := d
+			current := *d.Current
+			peer := *current.Peer
+			current.Peer = &peer
+			changed.Current = &current
+			changed.Identity = map[int]uint64{4: d.Identity[4]}
+			s := &Session{restorationSocket: 1, restorationSent: map[string]bool{"restoration-authority-5": true}}
+			switch mutation {
+			case "world":
+				current.Hash++
+			case "owner":
+				changed.Identity[4]++
+			case "role":
+				peer.Role = 1
+			case "unadmitted":
+				s.restorationSent = nil
+			}
+			if s.storyStartupHandoffRequest(warmindStartupTestRequest(t, req, changed), 160, 0x70808b57) {
+				t.Fatal("invalid handoff accepted")
+			}
+		})
+	}
+}

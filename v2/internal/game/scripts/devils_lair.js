@@ -14,6 +14,7 @@
         "3d": {wave:3, groups:["sq_objective_fallen02d", "sq_objective_fallen02e"], next:"3e"},
         "3e": {wave:3, groups:["sq_objective_fallen03a", "sq_objective_fallen03b", "sq_objective_fallen03c"], gate:["sq_objective_fallen03c"]}
     };
+    var sepiksGuards = ["sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04"];
     function integer(n) { return Number.isSafeInteger(n) && n > 0; }
     function finished() { return ctx.state.phase === "mission_complete" || ctx.state.phase === "postgame"; }
     function activeGroups() {
@@ -21,12 +22,13 @@
             var s = stages[ctx.state.stage]; return s ? s.groups : [];
         }
         if (ctx.state.phase === "walker") return ["sq_tank"];
+        if (ctx.state.phase === "sepiks_guards") return sepiksGuards;
         if (ctx.state.phase === "sepiks") return ["sq_bossbattle_boss01"];
         return [];
     }
     function knownGroup(scene, name) {
         if (scene === "blast") return name === "sq_tank";
-        if (scene === "lair") return name === "sq_bossbattle_boss01";
+        if (scene === "lair") return name === "sq_bossbattle_boss01" || sepiksGuards.indexOf(name) >= 0;
         return scene === "refinery" && Object.keys(stages).some(function(key) {
             return stages[key].groups.indexOf(name) >= 0;
         });
@@ -61,8 +63,8 @@
             ctx.emit("encounter.activate", {id:"devils_lair_walker"});
         }
         if (scene === "lair") {
-            objective("sepiks", "devils_lair_sepiks");
-            ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
+            objective("sepiks_guards", "devils_lair_sepiks");
+            ctx.emit("encounter.activate", {id:"devils_lair_sepiks_guards"});
         }
     }
     ctx.on("activity.ready", function() {
@@ -145,7 +147,14 @@
         } else if (ctx.state.phase === "walker") {
             ctx.emit("objective.complete", {id:"devils_lair_walker"});
             objective("reach_lair", "devils_lair_reach_lair");
+        } else if (ctx.state.phase === "sepiks_guards") {
+            ctx.state.phase = "sepiks";
+            resetWitnesses(["sq_bossbattle_boss01"]);
+            ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
         } else if (ctx.state.phase === "sepiks") {
+            // Explicit reconstruction: last captured Walker controller serial4,
+            // next postgame serial5. No retail Sepiks-ending capture exists.
+            ctx.state.postgameControllerSerial = 5;
             ctx.state.phase = "mission_complete";
             ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
             ctx.emit("activity.complete", {id:"devils-lair"});

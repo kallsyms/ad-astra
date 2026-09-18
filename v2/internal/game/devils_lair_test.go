@@ -137,6 +137,7 @@ func TestDevilsLairNamedFlowAndFreshGroupReuse(t *testing.T) {
 	h.clear("sq_tank")
 	h.phase("reach_lair")
 	h.arrival("lair", 3)
+	h.sepiksGuards()
 	h.state("sq_bossbattle_boss01", 2)
 	h.phase("sepiks")
 	h.clear("sq_bossbattle_boss01")
@@ -209,6 +210,7 @@ func TestDevilsLairCheckpointCleanupCannotCompleteBoss(t *testing.T) {
 			if scene == "lair" {
 				h.clear(name)
 				h.arrival("lair", 3)
+				h.sepiksGuards()
 				name = "sq_bossbattle_boss01"
 				phase = "sepiks"
 			}
@@ -221,6 +223,9 @@ func TestDevilsLairCheckpointCleanupCannotCompleteBoss(t *testing.T) {
 			h.epoch++
 			h.send("strike.checkpoint.retry", map[string]any{"scene": scene, "epoch": h.epoch})
 			h.seq = map[string]int{}
+			if scene == "lair" {
+				h.sepiksGuards()
+			}
 			h.send("strike.squad.state", map[string]any{"scene": scene, "epoch": oldEpoch, "name": name, "state": 2, "sequence": 999})
 			h.phase(phase)
 			h.state(name, 2)
@@ -320,4 +325,41 @@ func TestDevilsLairDurableDeathWitnessesAndOutbox(t *testing.T) {
 	if _, e := game.OpenDefinition(ctx, "strike-test", "foreign", game.DevilsLairDefinition(), store); e == nil {
 		t.Fatal("foreign owner recovered mission")
 	}
+}
+
+func (h *strikeHarness) sepiksGuards() {
+	h.phase("sepiks_guards")
+	h.clear("sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04")
+	h.phase("sepiks")
+}
+
+func TestDevilsLairSepiksGuardsRequireFreshClearAndIgnoreBoss(t *testing.T) {
+	h := newStrike(t, nil)
+	h.startRefinery()
+	h.refinery()
+	h.arrival("blast", 2)
+	h.clear("sq_tank")
+	h.arrival("lair", 3)
+	guards := []string{"sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04"}
+	for _, name := range guards {
+		h.state(name, 2)
+	}
+	h.clear("sq_bossbattle_boss01")
+	h.phase("sepiks_guards")
+	h.clear(guards[:3]...)
+	h.phase("sepiks_guards")
+	h.send("combat.report", map[string]any{"kind": "death"})
+	h.clear(guards[3])
+	h.phase("sepiks_guards")
+	h.send("player.respawned", map[string]any{"scene": "lair", "epoch": h.epoch})
+	h.clear(guards[3])
+	h.phase("sepiks")
+	if countStrike(h.i, "encounter.activate", "devils_lair_sepiks") != 1 {
+		h.t.Fatal("boss activation missing or duplicate")
+	}
+	// A boss witness from before shield removal cannot complete the strike.
+	h.state("sq_bossbattle_boss01", 2)
+	h.phase("sepiks")
+	h.clear("sq_bossbattle_boss01")
+	h.phase("mission_complete")
 }

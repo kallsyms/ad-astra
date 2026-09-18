@@ -111,6 +111,30 @@ func (s *Session) handleGuardianBubble(ctx context.Context, req SelectedAccountR
 	if !active {
 		return false, nil
 	}
+	return s.handlePrivateBubble(ctx, req, schema, func(ref bubbleReference) ([]byte, error) {
+		row, resource, ok := guardianBubbleScene(ref.Index)
+		if !ok {
+			return nil, nil
+		}
+		rows, err := loadGuardianRows()
+		if err != nil {
+			return nil, err
+		}
+		scene, err := guardianBubbleSnapshot(rows[row].Body, resource)
+		if err != nil {
+			return nil, err
+		}
+		rs, err := s.rewriteGuardianCharacter(ctx, s.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{{Body: scene}}))
+		if err != nil {
+			return nil, err
+		}
+		return rs[0].Body, nil
+	})
+}
+
+// Same-authority private travel uses live memberships and entity masks. The
+// activity supplies only its new scene; public-peer admission remains separate.
+func (s *Session) handlePrivateBubble(ctx context.Context, req SelectedAccountRequest, schema []byte, sceneFor func(bubbleReference) ([]byte, error)) (bool, error) {
 	if req.Kind != SAClientAuthoritativeDataUpdate && req.Kind != 0x20 && req.Kind != 0x19 && req.Kind != 0x1a && req.Kind != SAMembershipAcknowledgement {
 		return false, nil
 	}
@@ -121,20 +145,10 @@ func (s *Session) handleGuardianBubble(ctx context.Context, req SelectedAccountR
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		if d, ok := parseBubbleDelta(schema); ok && d.Current != nil {
 			current = d.Current
-			if row, resource, ok := guardianBubbleScene(current.Index); ok {
-				rows, err := loadGuardianRows()
-				if err != nil {
-					return true, err
-				}
-				scene, err = guardianBubbleSnapshot(rows[row].Body, resource)
-				if err != nil {
-					return true, err
-				}
-				rs, err := s.rewriteGuardianCharacter(ctx, s.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{{Body: scene}}))
-				if err != nil {
-					return true, err
-				}
-				scene = rs[0].Body
+			var err error
+			scene, err = sceneFor(*current)
+			if err != nil {
+				return true, err
 			}
 		}
 	}

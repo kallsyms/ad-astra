@@ -108,3 +108,33 @@ maintenance started after these experiments. The health-limit maintainer stopped
 on the super's camera transition (rather than writing through an ambiguous actor
 resolution); its already applied limits remained. No invincibility flag was
 identified, and 100x limits should not be described as strict god mode.
+
+### Late-strike reconstruction and route correction
+
+The Rocketyard doorway at the first saved pose was a public storage approach,
+not the Refinery entrance. The live driver traversed west via the container yard
+and Hive stairs. Added measured poses to the route, explicitly unreplayed until
+a fresh trial. Strict native waypoint extraction gives initial target
+`[169.591232,-281.903625,14.789700]`, far northwest of that first pose. Normalized
+metadata is in `progress_logs/mission-player-state-20260917-evidence/devils-lair-native-waypoints.json`.
+These are marker vectors, not safe teleport landing coordinates.
+
+Sepiks scene constructors and guard/boss effects were independently extracted
+and implemented; see `2026-09-18-devils-lair-sepiks-experiment.md`. The live
+adapter now has a generated late-scene path and four-guard active4-to-clear2
+stage gate, with death/interruption protection. Late objective activation uses
+the authored global family32 bindings and native schema80802a1b state0/2 deltas.
+The encounter populations, activation policy and late objectives remain
+experimental, not live verified. Walker/drop-ship stages retain native separate
+commands rather than replaying all effects at once.
+
+Completion identity/history and XP-only policy are documented separately in
+`2026-09-18-devils-lair-completion-policy.md`. The reconstructed controller uses
+persisted postgame serial5 after the last captured Walker serial4. No complete
+strike ending exists in the inspected captures; this is a testable explicit
+policy, not a claim about retail serial semantics or exact rewards.
+
+The full repository test run initially exhausted local disk while linking tests
+in parallel. A serial `go test -p 1 ./...` passed. Later builds required removing
+77 recreatable superseded Go cache outputs (>20MiB, not touched for15minutes),
+freeing about2.1GiB. No captures, game files, emulator caches or source were removed.

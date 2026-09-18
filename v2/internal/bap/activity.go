@@ -30,6 +30,7 @@ type activityInstance struct {
 	strikeAdmission     [2]strikeAdmissionState // activity mutex; separate private/public generations
 	warmindScanTimer    *time.Timer
 	warmindScanTimerID  string
+	devilsInteraction   devilsInteractionEvidence
 	retired             bool
 
 	restorationScanTimer      *time.Timer
@@ -70,7 +71,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if kind == "warmind" || kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
+		if kind == "devils-lair" || kind == "warmind" || kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
 			var err error
 			script := game.RestorationScript
 			if kind == "warmind" {
@@ -85,7 +86,9 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			if kind == "city-arrival" {
 				script = `(function(ctx) {})`
 			}
-			if kind == "warmind" {
+			if kind == "devils-lair" {
+				runtime, err = game.OpenDefinition(ctx, id, owner, game.DevilsLairDefinition(), store)
+			} else if kind == "warmind" {
 				runtime, err = game.OpenDefinition(ctx, id, owner, game.WarmindDefinition(), store)
 			} else {
 				runtime, err = game.Open(ctx, id, owner, kind, script, store)
@@ -262,6 +265,15 @@ func (a *activityInstance) drain(ctx context.Context) error {
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if a.retired {
 		return nil
+	}
+	if a.kind == "devils-lair" {
+		if a.game == nil {
+			return nil
+		}
+		if err := a.missionCombatInput(ctx, s, req); err != nil {
+			return err
+		}
+		return a.devilsObjectiveInput(ctx, s, req)
 	}
 	if a.kind == "warmind" {
 		if err := a.missionCombatInput(ctx, s, req); err != nil {

@@ -87,6 +87,14 @@ func (s *Session) strikePhase(req SelectedAccountRequest, name string) string {
 	if !s.strikeActive() {
 		return name
 	}
+	if s.restorationSocket == 1 {
+		if name == "restoration-handoff" {
+			name = ""
+		}
+		if s.storyStartupHandoffRequest(req, 160, 0x70808b57) {
+			return "restoration-handoff"
+		}
+	}
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		d, ok := decodeWorldAuthority(req.Marshal()[21:])
 		if ok && d.Requested != nil && d.Requested.Peer == nil {

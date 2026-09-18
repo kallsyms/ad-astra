@@ -133,6 +133,9 @@ func loadStoryProjection() (map[storyProjectionRow]SelectedAccountResponse, erro
 // Caller serializes activity events with activityInstance.mu. Context/epoch/
 // sequence come from the live role stream, and all peer identities are rebased.
 func (a *activityInstance) project(ctx context.Context, c game.Command) error {
+	if a.kind == "devils-lair" {
+		return a.projectDevilsLair(ctx, c)
+	}
 	defs, ok := storyObjectiveRows[c.Type+"/"+c.Objective]
 	if !ok {
 		return fmt.Errorf("unsupported mission command %s/%s", c.Type, c.Objective)
@@ -145,6 +148,11 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 	if err != nil {
 		return err
 	}
+	return a.projectPreparedStoryRows(ctx, c, defs, transform, rows, storyProjectionCache.extra)
+}
+
+func (a *activityInstance) projectPreparedStoryRows(ctx context.Context, c game.Command, defs []storyProjectionRow, transform func(storyProjectionRow, []byte) ([]byte, error), rows map[storyProjectionRow]SelectedAccountResponse, extra map[storyProjectionRow][]SelectedAccountResponse) error {
+	var err error
 	for _, key := range defs {
 		target := a.sockets[key.role-1]
 		if target == nil || target.closed.Load() {
@@ -169,11 +177,11 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 	var prepared []preparedEffect
 	for _, key := range defs {
 		target := a.sockets[key.role-1]
-		capturedRows := append([]SelectedAccountResponse{rows[key]}, storyProjectionCache.extra[key]...)
+		capturedRows := append([]SelectedAccountResponse{rows[key]}, extra[key]...)
 		for _, captured := range capturedRows {
 			response := captured
 			response.Body = append([]byte(nil), captured.Body...)
-			if a.kind == "dark-within" || a.kind == "warmind" || a.kind == "restoration" {
+			if a.kind == "dark-within" || a.kind == "warmind" || a.kind == "restoration" || a.kind == "devils-lair" {
 				// Player statistics, elapsed time and rewards belong to this live
 				// instance. Capture-backed encounter effects must not restore the
 				// reference player's counters over generated updates.
@@ -189,7 +197,7 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 				}
 			}
 			var capturedClock uint32
-			if a.kind == "restoration" || a.kind == "warmind" {
+			if a.kind == "restoration" || a.kind == "warmind" || a.kind == "devils-lair" {
 				if len(response.Body) < 6 || response.Body[1]&0x80 != 0 {
 					return fmt.Errorf("mission effect has unsupported sensor clock header")
 				}
@@ -208,7 +216,11 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 		target.mu.Lock()
 		response.ServiceToken = target.serviceToken
 		target.mu.Unlock()
-		response.Body = rewriteSelectedAccountTokenBytes(response.Body, effect.captured.ServiceToken[:], response.ServiceToken[:])
+		// Generated rows have no captured token. Replacing eight zero bytes
+		// would corrupt legitimate empty arrays and constructor fields.
+		if selectedAccountTokensCanRewrite(effect.captured.ServiceToken[:], response.ServiceToken[:]) {
+			response.Body = rewriteSelectedAccountTokenBytes(response.Body, effect.captured.ServiceToken[:], response.ServiceToken[:])
+		}
 		responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
 		target.mu.Lock()
 		preserveStoryActivationClock(target.restorationWire(), responses[0].Body)

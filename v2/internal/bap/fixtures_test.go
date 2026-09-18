@@ -46,6 +46,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasPrefix(name, "devils-refinery-") {
+			if def.source != devilsRefineryFixtureSource {
+				t.Fatalf("%s wrong Refinery source: %s", name, def.source)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "warmind-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
 			if def.source != restorationFixtureSource {
 				t.Fatalf("%s wrong Restoration source: %s", name, def.source)
@@ -268,6 +274,9 @@ func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 		}
 		if strings.HasPrefix(name, "tower-20260529-") {
 			wantSource = towerMissionHostFixtureSource
+		}
+		if strings.HasPrefix(name, "devils-refinery-") {
+			wantSource = devilsRefineryFixtureSource
 		}
 		if def.source != wantSource {
 			t.Fatalf("%s source = %q, want %q", name, def.source, wantSource)

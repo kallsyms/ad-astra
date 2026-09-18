@@ -14,7 +14,7 @@ var missionSequenceSchemas = sync.OnceValues(func() (map[string]map[StorySensorK
 		return nil, err
 	}
 	result := make(map[string]map[StorySensorKey]string)
-	for _, activity := range []string{"restoration", "warmind"} {
+	for _, activity := range []string{"restoration", "warmind", "devils-lair"} {
 		schemas := make(map[StorySensorKey]string)
 		for _, scene := range catalogs[activity] {
 			for _, def := range scene.Sensors {
@@ -43,7 +43,7 @@ var missionSequenceSchemas = sync.OnceValues(func() (map[string]map[StorySensorK
 // Called only for newly emitted mission effects after the outgoing S05 clock
 // is assigned. Admission snapshots intentionally retain their sequence age.
 func rebaseMissionSequenceEffects(activity string, body []byte, capturedClock uint32) ([]byte, error) {
-	if activity != "restoration" && activity != "warmind" {
+	if activity != "restoration" && activity != "warmind" && activity != "devils-lair" {
 		return body, nil
 	}
 	parsed, err := parseSensorInitializationRecords(body)

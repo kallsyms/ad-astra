@@ -111,6 +111,10 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
 	if kind == "respawn" {
 		event.Type, event.Data = "player.respawned", nil
+		if a.kind == "devils-lair" {
+			state := a.game.Snapshot().State
+			event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
+		}
 		if err := a.game.Dispatch(ctx, event); err != nil {
 			return err
 		}

@@ -210,6 +210,42 @@ func validateDevilsLairProjection(body []byte, audit devilsLairProjectionAudit) 
 }
 
 func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command) error {
+	if (c.Type == "results.prepare" || c.Type == "results.present") && (c.Objective == "devils_lair" || c.Objective == "devils-lair") {
+		serial, ok := a.game.Snapshot().State["postgameControllerSerial"].(float64)
+		if !ok || serial != 5 {
+			return fmt.Errorf("strike postgame controller policy missing")
+		}
+		stage := "prepare"
+		if c.Type == "results.present" {
+			stage = "present"
+		}
+		body, err := buildDevilsLairPostgameBody(stage, int32(serial))
+		if err != nil {
+			return err
+		}
+		key := storyProjectionRow{role: 1}
+		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil, map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
+	}
+	if body, ok, err := devilsLairLateObjective(c.Type + "/" + c.Objective); ok {
+		if err != nil {
+			return err
+		}
+		key := storyProjectionRow{role: 1}
+		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil, map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
+	}
+	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_guards" || c.Objective == "devils_lair_sepiks") {
+		stage := "boss"
+		if c.Objective == "devils_lair_sepiks_guards" {
+			stage = "guards"
+		}
+		body, err := devilsLairSepiksEncounterEffect(stage)
+		if err != nil {
+			return err
+		}
+		key := storyProjectionRow{role: 1}
+		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil,
+			map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
+	}
 	defs, ok := devilsLairProjectionRows[c.Type+"/"+c.Objective]
 	if !ok {
 		return fmt.Errorf("unsupported devils' lair projection %s/%s", c.Type, c.Objective)

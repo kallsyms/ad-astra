@@ -272,6 +272,9 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	if handled, err := s.handleStrikeAdmission(ctx, req, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
+	if handled, err := s.handleDevilsPrivateBubble(ctx, req); handled || err != nil {
+		return err
+	}
 	if handled, err := s.handleLunarTransition(ctx, req); handled || err != nil {
 		return err
 	}
@@ -382,7 +385,7 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 		return fmt.Errorf("restoration fixture %q unavailable", name)
 	}
 	flexible := mothyardsFlexibleRequest(name, req) || storyAdmissionPeerRequest(name, req)
-	if name == "restoration-handoff" && s.warmindActive() {
+	if name == "restoration-handoff" && (s.warmindActive() || s.strikeActive()) {
 		s.mu.Lock()
 		flexible = s.warmindStartup.ready()
 		s.mu.Unlock()
@@ -535,7 +538,7 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 		if err := s.publishStrikeRows(ctx, responses, false); err != nil {
 			return err
 		}
-		if name == "restoration-opening-objective" && a != nil {
+		if a != nil && (name == "restoration-opening-objective" || a.kind == "devils-lair" && name == "restoration-player-ready") {
 			return a.ready(ctx)
 		}
 		return nil

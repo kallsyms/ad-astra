@@ -95,7 +95,7 @@ func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g, err := game.OpenDefinition(ctx, "strike-completion", account.ID+"/"+character.ID, game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("mission.countdown.elapsed",function(){ctx.state.phase="postgame";});})`}, store)
+	g, err := game.OpenDefinition(ctx, "strike-completion", account.ID+"/"+character.ID, game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("activity.created",function(){ctx.state.postgameControllerSerial=5;});ctx.on("mission.countdown.elapsed",function(){ctx.state.phase="postgame";});})`}, store)
 	if err != nil {
 		t.Fatal(err)
 	}

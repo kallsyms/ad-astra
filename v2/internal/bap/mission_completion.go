@@ -266,7 +266,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	// Each adapter can supply its native results preparation. Guardian uses
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
-	if _, ok := storyObjectiveRows["results.prepare/"+resultsName]; ok {
+	if _, ok := storyObjectiveRows["results.prepare/"+resultsName]; ok || a.kind == "devils-lair" {
 		if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}

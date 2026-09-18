@@ -12,6 +12,12 @@ func (h warmindStartupHandoff) ready() bool {
 }
 
 func (s *Session) warmindStartupHandoffRequest(req SelectedAccountRequest) bool {
+	return s.storyStartupHandoffRequest(req, 56, 0xae62b01b)
+}
+
+// The current world and its owner may arrive in separate authority deltas.
+// Bind both to this activity's insertion instead of matching packet length.
+func (s *Session) storyStartupHandoffRequest(req SelectedAccountRequest, index int, hash uint32) bool {
 	if req.Kind != SAClientAuthoritativeDataUpdate || s.restorationSocket != 1 {
 		return false
 	}
@@ -27,7 +33,7 @@ func (s *Session) warmindStartupHandoffRequest(req SelectedAccountRequest) bool 
 	owner, identity := d.Identity[4]
 	identityOnly := identity && owner != 0 && len(d.Identity) == 1 && len(d.IdentityArrays) == 0 && !d.WorldPresent
 	c, r := d.Current, d.Requested
-	world := c != nil && c.Ordinal == 56 && c.Index == 56 && c.Hash == 0xae62b01b && c.Kind == 1 && c.Mode == 0 &&
+	world := c != nil && int(c.Ordinal) == index && int(c.Index) == index && c.Hash == hash && c.Kind == 1 && c.Mode == 0 &&
 		c.Peer != nil && c.Peer.Role == 2 && len(c.Peer.Record) == 78 && c.Peer.Owner != 0 &&
 		r != nil && r.Ordinal == -1 && r.Index == -1 && r.Hash == 0x811c9dc5 && r.Kind == 0 &&
 		r.Peer != nil && r.Peer.Role == 0 && len(r.Peer.Record) == 0 && r.Peer.Owner == 0 && d.State != nil && *d.State == 0
@@ -46,6 +52,8 @@ func (s *Session) warmindStartupHandoffRequest(req SelectedAccountRequest) bool 
 
 func storyAdmissionPeerRequest(name string, req SelectedAccountRequest) bool {
 	switch name {
+	case "strike-admission-peer", "strike-secondary-admission-peer":
+		return strikeAdmissionPeer(req)
 	case "warmind-admission-peer", "warmind-secondary-admission-peer", "dark-within-admission-peer", "dark-within-secondary-admission-peer":
 		// decodeWorldAuthority consumes the full schema, including optional
 		// identity arrays. Packet length is not an ownership discriminator.

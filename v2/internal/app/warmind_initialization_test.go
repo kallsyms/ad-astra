@@ -7,7 +7,7 @@ import (
 )
 
 func TestWarmindLocalInitializationModeValidation(t *testing.T) {
-	for _, mode := range []string{"", "constructor", "triggers", "bindings", "members"} {
+	for _, mode := range []string{"", "constructor", "triggers", "bindings", "members", "objects"} {
 		t.Run("accepted_"+mode, func(t *testing.T) {
 			// The next configuration check stops Run before opening a database or listeners.
 			err := Run(context.Background(), Config{WarmindLocalInitialization: mode})

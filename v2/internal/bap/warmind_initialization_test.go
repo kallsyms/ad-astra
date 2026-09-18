@@ -199,3 +199,95 @@ func TestWarmindLocalInitializationRejectsPartialPublicOwnership(t *testing.T) {
 		t.Fatal("primary incorrectly initialized public-world-owned local actors")
 	}
 }
+
+func TestWarmindObjectsInitializationAddsOnlyNativeObjectAuthority(t *testing.T) {
+	source := nativeInitialFrameForReplacement(t, 58400, 0)
+	original, err := parseSensorInitializationRecords(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	members, count, err := generatedWarmindTerrestrialInitial(source, "members")
+	if err != nil || count != 53 {
+		t.Fatal("members baseline", count, err)
+	}
+	base, err := parseSensorInitializationRecords(members)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, count, err := generatedWarmindTerrestrialInitial(source, "objects")
+	if err != nil || count != 53 {
+		t.Fatal("objects mode", count, err)
+	}
+	got, err := parseSensorInitializationRecords(body)
+	if err != nil || got.HeaderBits != original.HeaderBits || len(got.Records) != 124 {
+		t.Fatal("changed framing or roster", err)
+	}
+	for bit := range original.HeaderBits {
+		if bitAt(source, bit) != bitAt(body, bit) {
+			t.Fatal("ownership header changed", bit)
+		}
+	}
+	scene, err := packageScene("warmind", "bec55037")
+	if err != nil {
+		t.Fatal(err)
+	}
+	locals := map[StorySensorKey]bool{}
+	for _, def := range scene.Sensors {
+		if !def.Global {
+			key, _ := def.sensorKey()
+			locals[key] = true
+		}
+	}
+	wantBits := map[StorySensorKey]int{}
+	for name, bits := range map[string]int{
+		"o_basement_door01":            414,
+		"obj_placement_m2_o3a._object": 537,
+		"obj_placement_m2_o4b._object": 485,
+	} {
+		def, err := scene.sensorNamed("85639451", name, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key, _ := def.sensorKey()
+		wantBits[key] = bits
+	}
+	var preserved, changed int
+	for i, record := range got.Records {
+		native, prior := original.Records[i], base.Records[i]
+		if record.Key != native.Key || record.Key != prior.Key {
+			t.Fatal("reordered record", i)
+		}
+		if !locals[record.Key] {
+			preserved++
+			if record.Bits != native.Bits || !bytes.Equal(record.Data, native.Data) {
+				t.Fatal("changed nonlocal state", record.Key)
+			}
+		}
+		bits, object := wantBits[record.Key]
+		if !object {
+			if record.Bits != prior.Bits || !bytes.Equal(record.Data, prior.Data) {
+				t.Fatal("objects mode changed members/seed/routing or another sensor", record.Key)
+			}
+			continue
+		}
+		changed++
+		if record.Bits != bits || native.Bits <= bits || bitAt(native.Data, bits-1) != 1 {
+			t.Fatal("authority/sense boundary not exercised", record.Key, record.Bits, native.Bits)
+		}
+		for bit := range bits - 1 {
+			if bitAt(record.Data, bit) != bitAt(native.Data, bit) {
+				t.Fatal("native authoritative field differs", record.Key, bit)
+			}
+		}
+		if bitAt(record.Data, bits-1) != 0 {
+			t.Fatal("captured sensed state leaked", record.Key)
+		}
+	}
+	if preserved != 71 || changed != 3 {
+		t.Fatal("incorrect replacement scope", preserved, changed)
+	}
+	again, count, err := generatedWarmindTerrestrialInitial(body, "objects")
+	if err != nil || count != 53 || !bytes.Equal(again, body) {
+		t.Fatal("same mode re-encoding changed state", err)
+	}
+}

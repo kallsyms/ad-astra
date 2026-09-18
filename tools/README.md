@@ -5118,15 +5118,19 @@ runtime data, not web content. Validate the exporter with
 `python3 -m unittest discover -s tools/tests -p test_runtime_fixtures.py`.
 
 For a fresh Warmind launch, the server's optional
-`-warmind-local-initialization constructor|triggers|bindings|members` flag
+`-warmind-local-initialization constructor|triggers|bindings|members|objects` flag
 substitutes the 53 package-local records only at private Terrestrial entry.
 `triggers` enables its two named guard triggers. `bindings` also supplies all
 27 named squad-to-AI references and both zero AI vectors. `members` adds only
 pipe-room squads 11/12 desired counts [2]/[1] and Field5=1, leaving seed and
-routing at constructor values. The header and 71 other records stay intact.
-Use a fresh launch and measure first-room actors separately from door or
-terminal behavior; later guard arities, wave routing and object state are not
-reconstructed. Omit the flag for the captured baseline. This is a first-entry
+routing at constructor values. `objects` layers on `members` and initializes
+only the named terminal47, basement door0, and array48 with their audited typed
+authority, including the terminal's retained global filter reference. It copies
+no sensed state or captured seed. The header and 71 other records stay intact.
+Use a fresh launch and measure first-room actors, door traversal, and terminal
+interaction separately. Later guard arities and wave routing are still absent;
+`objects` is not a full generated mission or checkpoint restore. Omit the flag
+for the captured baseline. This is a first-entry
 diagnostic, not a mission checkpoint restore; see `notes/warmind-mission.md`.
 
 Restoration has the analogous first-entry flag

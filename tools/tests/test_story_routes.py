@@ -16,6 +16,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class StoryRouteTests(unittest.TestCase):
+    def test_devils_routes_and_view_policy(self):
+        for name in ('devils_lair_approach', 'devils_lair_refinery_combat'):
+            route = json.loads((ROOT/'tools/input_examples/routes'/f'{name}.json').read_text())
+            validate_route(route)
+            route['hops'][0]['prealign_view'] = 'yes'
+            with self.assertRaisesRegex(ValueError, 'prealign_view'):
+                validate_route(route)
+            route['hops'][0].update(prealign_view=True, preserve_view=True)
+            with self.assertRaisesRegex(ValueError, 'conflicts'):
+                validate_route(route)
+
     def test_trigger_guard_is_scoped_to_current_launch_and_connection(self):
         fixture = json.loads((ROOT/'captures/ps3/analysis/20260912-mission-reconciliation/trigger47.json').read_text())
         conn, row = fixture['connection'], fixture['frame']

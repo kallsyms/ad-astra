@@ -109,6 +109,10 @@ def validate_route(route):
             raise ValueError('invalid expected trigger signal')
         if 'preserve_view' in hop and not isinstance(hop['preserve_view'], bool):
             raise ValueError('preserve_view must be a boolean')
+        if 'prealign_view' in hop and not isinstance(hop['prealign_view'], bool):
+            raise ValueError('prealign_view must be a boolean')
+        if hop.get('prealign_view') and hop.get('preserve_view'):
+            raise ValueError('prealign_view conflicts with preserve_view')
         region = hop.get('text_region')
         if region is not None and (len(region) != 4 or not all(math.isfinite(v) and 0 <= v <= 1 for v in region) or region[0] >= region[2] or region[1] >= region[3]):
             raise ValueError('invalid text region')
@@ -237,6 +241,33 @@ def main():
                     raise RuntimeError(f"wrong source bubble at {hop['id']}")
                 step = dict(id=hop['id'], before=actor, started_at=time.time())
                 result['steps'].append(step)
+                if hop.get('prealign_view'):
+                    # Fist of Havoc/flinch can leave the view pitched down far
+                    # enough to reject the standing eye-height check. Set only
+                    # the already requested view, then reacquire physics with
+                    # all existing position/ownership guards still enabled.
+                    if actor['uuid'] != route['game_uuid']:
+                        raise RuntimeError('route executable UUID changed')
+                    view_evidence = f"/run/shots/mission-{int(start*1000)}-{hop['id']}-view.json"
+                    view_failed = False
+                    try:
+                        remote.ctl('memory', 'actor', '--expect-angles', *actor['angles'],
+                                   '--angles', *hop['angles'], '--output', view_evidence)
+                    except Exception:
+                        view_failed = True
+                        raise
+                    finally:
+                        try:
+                            with (out/f"{hop['id']}-view.json").open('wb') as f:
+                                remote.command(['cat', view_evidence], stdout=f)
+                        except Exception as exc:
+                            step['view_evidence_error'] = str(exc)
+                            if not view_failed:
+                                raise
+                    _, bubble, actor = live_context(remote, args.trace, selector, conn, start)
+                    if bubble != hop['from_bubble']:
+                        raise RuntimeError('source bubble changed during view alignment')
+                    step['view_aligned'] = True
                 # Retry read-only discovery and only proven pre-write guard
                 # rejections. Never retry a write that may have started.
                 settle_deadline = time.monotonic()+8

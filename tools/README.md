@@ -5361,3 +5361,13 @@ only after deployment with the separately enabled bounded super helper. It
 never declares a wave finished; inspect live squad reports/objective counters.
 Entity-position hints from `rpcs3_squad_targets.py` must not be substituted
 for measured player landing coordinates.
+
+
+Combat routes may opt into `prealign_view: true` per hop. This journals an
+angle-only update to the requested view before physics discovery; repeated
+supers or flinch can pitch the camera far enough down to fail the standing
+height check. It retains activity, executable, source-bubble and expected-angle
+guards, never retries a possibly started write, and still requires the complete
+physics/ownership/stationary checks before moving. It conflicts with
+`preserve_view`. Devils' Lair H passed this path live. The approach route's
+regional prompt checks require `uv run` (Pillow).

@@ -252,3 +252,20 @@ H includes the population witness and typed Sepiks filter, with sparse field3
 admitted by the primary BAP adapter. Focused tests and full serial
 `go test -p1 ./...` passed before launch. Current Sepiks filter construction
 is native-encoding-backed but its boss application remains reconstructed.
+
+
+### H: corrected population gate and replay tooling
+
+All seven approach hops passed together in125.4s, including ordinary Refinery
+crossing, regional Deploy Ghost check,8sSquare and Secure the Refinery. Before
+combat the runtime stayed1a while squads populated. Ten owned kills then
+advanced1b with both accepted member counts0 and clear2. Fifteen owned kills
+advanced1c, validating the corrected gate's positive and negative live paths.
+
+A later combat replay could not validate physics because downward camera pitch
+reduced eye height to1.58m while the standing capsule stayed1.11m. An angle-only
+pitch0 update restored the existing physics checks. Added opt-in prealign_view
+with its own journal; no ownership/position/posture guard was weakened. The
+complete six-pose combat sweep with alignment passed148.4s. It reached22kills,
+leaving one moving Shank outside the fixed sweep; Luna resumes for that target.
+The H server does not yet include the subsequent Refinery checkpoint extension.

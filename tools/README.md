@@ -1,5 +1,39 @@
 # RPCS3 Automation Tools
 
+## Read-only mission sensor inspection
+
+Inspect decoded C06 observations in a saved or growing decrypted BAP JSONL trace:
+
+```sh
+go run ./v2/cmd/d1-sensor-inspect \
+  -input .d1/runlogs/my-trial/traces/decrypted_bap.jsonl \
+  -conn 1 -key 85639451 -variant 1 -index 16 -native-field 7 -history
+```
+
+The command reads once to the current EOF and prints JSON to stdout. It has no
+client controls, network access, or file writes. `-input -` reads stdin. Omit
+filters to inspect all decoded records; keys are hexadecimal. `-native-field 7`
+requires that numeric native field to be present, so the returned frame,
+timestamp, sequence, and record index identify its last observed value.
+
+`latest` contains one raw observation per connection and full sensor key
+(registry key, variant, index). Ordering is `frame_order`, then `frame_ts`, then
+source line and record index; missing ordering values sort first. Sequence is
+reported, not maximized: it can reset across lifetimes. The command does not
+infer scene lifetime or merge sparse fields. Without a field filter, the latest
+record can omit an earlier field. `-history` adds decoded-record changes while
+ignoring sequence-only differences; it is not a reconstructed mission timeline.
+
+`failures` identifies malformed JSON, envelope/hex errors, and strict sensor
+batch decode failures with available frame/time provenance. A failed batch
+contributes no partial records. Record filters do not hide failures in the
+selected connection. A partially written final JSON line is diagnosed as
+`partial_json` and `partial_trailing_line`; complete preceding rows still appear.
+Rerun after the writer completes it. Complete JSON without a final newline is
+accepted. Row diagnostics keep exit status zero; invocation/read failures return
+nonzero. A single input line is limited to 4 MiB. Native fixture and malformed
+input tests: `go test ./v2/cmd/d1-sensor-inspect`.
+
 ## Mission trial profile preflight
 
 Before a live mission trial, inspect its SQLite DB or a consistent SQLite backup:

@@ -1,0 +1,487 @@
+{
+  "scope": "Bounded bit-pattern audit, not structural decoding of a victim field. No live controls or memory access in this task.",
+  "source": "Warmind N2 owner-supplied local trace and n2-wave2-targets-late.json; relevant decoded identities retained here.",
+  "target_snapshot_sha256": "60daacac901551a57d48164c953da366ce680a75d9ed890162193d6e375836eb",
+  "target_owner_ids": [
+    1425768923,
+    1224442333,
+    888898016,
+    66814437,
+    1828422119,
+    1123779052,
+    1996194299,
+    1811644925,
+    1039893003,
+    553353792,
+    1023115841,
+    1778090562,
+    570131011,
+    435913286,
+    1291551303,
+    1559986760,
+    771457610,
+    704348747,
+    1744536145,
+    486244952,
+    821789276,
+    234586717,
+    654017120,
+    1157333602,
+    1945862760,
+    838566506,
+    1123779181,
+    1861976689,
+    217809526,
+    1962639992,
+    301695610,
+    452690555,
+    1392214677
+  ],
+  "kill_report_count": 43,
+  "kill_payload_lengths": [
+    192,
+    196,
+    200,
+    204
+  ],
+  "positive_control": {
+    "owner": "200000000ef35ec8",
+    "start_bit": 35,
+    "width": 64,
+    "matches": 43
+  },
+  "search": {
+    "alignment": "Every bit position in decoded StoryIncident.Payload",
+    "width": 32,
+    "byte_orders": [
+      "big endian",
+      "little endian"
+    ],
+    "candidate_encodings": [
+      "raw owner uint32",
+      "owner XOR0x80000000 (signed32 bias candidate)",
+      "owner+1 modulo2^32"
+    ],
+    "matches": []
+  },
+  "known_victim_pairs": [
+    {
+      "kill_ordinal": 11,
+      "reported_victim_owner": 2046526039,
+      "frame": 6021,
+      "time": 1789725401.8174996,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2547,
+        3044,
+        667
+      ],
+      "payload_hex": "27b15c3f4400000001de6bd9186bfe2085d55e1c9aa7ba13d658c600428100000183b05ddd000000126000000001009000000001a10090080800000031000000302393b8a90cc08e4ee2e04727716400000001de6bd910000f1376a2dc728887938b5c150c641caa67d5ce145702393b8b811c9dc580000000000000004000000000000000200000000000000000817e8f2adbdcb31fdb3c1c3c372edc4fc6b263d5b798ac325b58cf1667b3c1c3c372edc4fc6b263d5a4ebf50786b525605200000000000000000",
+      "match": false
+    },
+    {
+      "kill_ordinal": 18,
+      "reported_victim_owner": 486244952,
+      "frame": 10176,
+      "time": 1789727087.3951905,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2547,
+        3044,
+        667
+      ],
+      "payload_hex": "27b15c494400000001de6bd9186bfe20b064861d14255a14c3175600428100000183b05ddd000000126000000001009000000001a10090080800000031000000302393b8a90cc08e4ee2e04727716400000001de6bd910000f1376a2dc728887938b5c150c641caa67d5ce1456ea79b77f753cdbbf80000000000000004000000000000000200000000000000000840c1566dbdcb31fdb3c1c3c372edc4fc6b263d5b798ac325b58cf1667b3c1c3c372edc4fc6b263d5a4ebf50786b525605200000000000000000",
+      "match": false
+    },
+    {
+      "kill_ordinal": 42,
+      "reported_victim_owner": 1023115841,
+      "frame": 14882,
+      "time": 1789728861.1682994,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        2547,
+        3044,
+        3053,
+        1105
+      ],
+      "payload_hex": "27b15c6f4400000001de6bd9186bfe210722461c96bf7214ac14f600428100000183b05ddd000000126000000001009000004001a10090080800000031000000302393b8a90cc08e4ee2e04727716400000001de6bd910000f1376a2dc728887938b5c150c641caa67d5ce145702393b8b811c9dc58000000000000000400000000000000020000000000000000085548f68f2c5d4337bdcb31fdb3c1c3c372edc4fc6b263d5b798ac325b58cf1667b3c1c3c372edc4fc6b263d5a4ebf50786b525605200000000000000000",
+      "match": false
+    }
+  ],
+  "kill42_additional_absent_be32_values": {
+    "entity_address": "602c9450",
+    "entity_table_index": "00000241",
+    "resource_definition": "80cd0142",
+    "private_scene": "85639451"
+  },
+  "report_receipts": [
+    {
+      "ordinal": 1,
+      "frame": 2886,
+      "time": 1789724035.1758535,
+      "connection": 1,
+      "serial": "27b15c33",
+      "payload_sha256": "e5e29cc7b64af107a32fe6b62f67167755a87b992c6ffe912429107ac943e632"
+    },
+    {
+      "ordinal": 2,
+      "frame": 3067,
+      "time": 1789724105.7026484,
+      "connection": 1,
+      "serial": "27b15c34",
+      "payload_sha256": "e14bc144bf8713ba8eebcaadb80027a97b4f9b67041b9be9fb85913d4d4261aa"
+    },
+    {
+      "ordinal": 3,
+      "frame": 4045,
+      "time": 1789724568.1360111,
+      "connection": 1,
+      "serial": "27b15c35",
+      "payload_sha256": "8f8e33f9be22bf72d9dc54c0fabb78774f9c6bf40d9a8b653a64d7cb319e7ad6"
+    },
+    {
+      "ordinal": 4,
+      "frame": 4385,
+      "time": 1789724697.7907608,
+      "connection": 1,
+      "serial": "27b15c36",
+      "payload_sha256": "2271134f8a8acbbc5ce9d90129d8cdc6feb786986037c578733ef98353ec69af"
+    },
+    {
+      "ordinal": 5,
+      "frame": 4388,
+      "time": 1789724697.8059142,
+      "connection": 1,
+      "serial": "27b15c37",
+      "payload_sha256": "d38969354f232d23f62cb980a7eaf268e6b82f3ee257ff201aa4d15c226d2e89"
+    },
+    {
+      "ordinal": 6,
+      "frame": 4695,
+      "time": 1789724871.5002613,
+      "connection": 1,
+      "serial": "27b15c3a",
+      "payload_sha256": "25c283599f87c7070570e506e3f87c3f20bbc5d0fbb2acda80f029132ca46bc5"
+    },
+    {
+      "ordinal": 7,
+      "frame": 4833,
+      "time": 1789724927.681944,
+      "connection": 1,
+      "serial": "27b15c3b",
+      "payload_sha256": "47c1d564ab107b97048f94c6b773578255dff2e0b67b3ea2cba69c0083a848a3"
+    },
+    {
+      "ordinal": 8,
+      "frame": 5193,
+      "time": 1789725070.122678,
+      "connection": 1,
+      "serial": "27b15c3c",
+      "payload_sha256": "e5b43a1443b0c0f806ca15ab861a537090ead3fb9eebba29a4d1ac8178f16996"
+    },
+    {
+      "ordinal": 9,
+      "frame": 5200,
+      "time": 1789725070.1445339,
+      "connection": 1,
+      "serial": "27b15c3d",
+      "payload_sha256": "058f6b79af2bd791b2725616d1e71c9bfa500b48fb623fc386a05117cd90efc9"
+    },
+    {
+      "ordinal": 10,
+      "frame": 5447,
+      "time": 1789725162.2470558,
+      "connection": 1,
+      "serial": "27b15c3e",
+      "payload_sha256": "3e8d93e0b9d719e100d84efb6cb7a12d3a5195f929a1099f742e807d6d3fadf5"
+    },
+    {
+      "ordinal": 11,
+      "frame": 6021,
+      "time": 1789725401.8174996,
+      "connection": 1,
+      "serial": "27b15c3f",
+      "payload_sha256": "0e351f167beff67aae483f765469be5fc9583c6ba35dbae3130f4a6e745a328b"
+    },
+    {
+      "ordinal": 12,
+      "frame": 6722,
+      "time": 1789725620.8002813,
+      "connection": 1,
+      "serial": "27b15c42",
+      "payload_sha256": "3ce76c2b29b72d635ddd901c11bf19de335c2629fd5d9bd60a50c248d3987f77"
+    },
+    {
+      "ordinal": 13,
+      "frame": 6878,
+      "time": 1789725682.5719438,
+      "connection": 1,
+      "serial": "27b15c43",
+      "payload_sha256": "b512a02107afb365ac66709dd09ff4752dacae45a03f39683737c2a3dbb2b549"
+    },
+    {
+      "ordinal": 14,
+      "frame": 6944,
+      "time": 1789725713.607615,
+      "connection": 1,
+      "serial": "27b15c44",
+      "payload_sha256": "419d29eb93483ea583a9a5ea1a3b24ace6167af0bdd96f16263fd2c7a7735e90"
+    },
+    {
+      "ordinal": 15,
+      "frame": 8301,
+      "time": 1789726230.5398245,
+      "connection": 1,
+      "serial": "27b15c45",
+      "payload_sha256": "14252133004035276d3e37bec3c4a435a066cd326bc47d5dfc64891c589dcae6"
+    },
+    {
+      "ordinal": 16,
+      "frame": 9035,
+      "time": 1789726619.9846065,
+      "connection": 1,
+      "serial": "27b15c46",
+      "payload_sha256": "bd618812ac6ce7bec5baa35dab4987803a22e5b3bfdf27423501392cdbc8a499"
+    },
+    {
+      "ordinal": 17,
+      "frame": 9055,
+      "time": 1789726623.129292,
+      "connection": 1,
+      "serial": "27b15c47",
+      "payload_sha256": "3a4d4955f992fb011b1eb21df20a501fb9bf8d0ce178d0f7e1f7788c0f314802"
+    },
+    {
+      "ordinal": 18,
+      "frame": 10176,
+      "time": 1789727087.3951905,
+      "connection": 1,
+      "serial": "27b15c49",
+      "payload_sha256": "69e98b1067cc526c4d0fbb03fee3272f52db0f62f583784483eb3a3242417992"
+    },
+    {
+      "ordinal": 19,
+      "frame": 11105,
+      "time": 1789727452.7372308,
+      "connection": 1,
+      "serial": "27b15c4c",
+      "payload_sha256": "19438268dddb44484bace591c3cb89bc4c865f671d7d93d77b8c561e13353fee"
+    },
+    {
+      "ordinal": 20,
+      "frame": 11190,
+      "time": 1789727476.190102,
+      "connection": 1,
+      "serial": "27b15c4d",
+      "payload_sha256": "6666b8e453ff49c8bb57dd16633a45e6ffa1b416000f01959164ab2de54c673e"
+    },
+    {
+      "ordinal": 21,
+      "frame": 11291,
+      "time": 1789727511.9298089,
+      "connection": 1,
+      "serial": "27b15c4e",
+      "payload_sha256": "ace90dc1ae54af0fa97221caba3660589a8e4312b30bf33da8d342441b3e37c6"
+    },
+    {
+      "ordinal": 22,
+      "frame": 11392,
+      "time": 1789727543.559731,
+      "connection": 1,
+      "serial": "27b15c4f",
+      "payload_sha256": "56c951445914971aca6530703c2d02aebb449b0b78941ab817d714f1721c134f"
+    },
+    {
+      "ordinal": 23,
+      "frame": 11725,
+      "time": 1789727665.8714817,
+      "connection": 1,
+      "serial": "27b15c50",
+      "payload_sha256": "a7df15a98e197b2e012e24845f8bcdc081d55c8eab353a73ed0faa753169ca52"
+    },
+    {
+      "ordinal": 24,
+      "frame": 11856,
+      "time": 1789727718.738269,
+      "connection": 1,
+      "serial": "27b15c51",
+      "payload_sha256": "ba4151a28d1bbc5702f8fa758c376cc5312a1162b575eab258fc3ed9f50b42db"
+    },
+    {
+      "ordinal": 25,
+      "frame": 11941,
+      "time": 1789727746.0404592,
+      "connection": 1,
+      "serial": "27b15c52",
+      "payload_sha256": "c9b4ad10085d335972ed543bfb0ba6e331928a0e8eb3786a0e4b64ae9b53b135"
+    },
+    {
+      "ordinal": 26,
+      "frame": 12688,
+      "time": 1789728127.920078,
+      "connection": 1,
+      "serial": "27b15c53",
+      "payload_sha256": "9bed1d8597284520db2ea3481206668eae254a8fef0451e0258cd178b8690507"
+    },
+    {
+      "ordinal": 27,
+      "frame": 12748,
+      "time": 1789728147.234116,
+      "connection": 1,
+      "serial": "27b15c55",
+      "payload_sha256": "cd6c3a58c580f4a4ddcaf52b6c91f3f4bdbd28d455d07a890de3553a1ecc4212"
+    },
+    {
+      "ordinal": 28,
+      "frame": 12881,
+      "time": 1789728199.3317952,
+      "connection": 1,
+      "serial": "27b15c56",
+      "payload_sha256": "239a94164ae05466573bc33aed44791c8aab46f71392db0ec42100216c190cdc"
+    },
+    {
+      "ordinal": 29,
+      "frame": 13368,
+      "time": 1789728323.8329568,
+      "connection": 1,
+      "serial": "27b15c57",
+      "payload_sha256": "756d1af4eaef775dd98f77e2259aea14fbdf41e7a8fdcb24dc004a0a70e1c2d5"
+    },
+    {
+      "ordinal": 30,
+      "frame": 13372,
+      "time": 1789728323.858599,
+      "connection": 1,
+      "serial": "27b15c58",
+      "payload_sha256": "3ff7af6512aeb4bce084d67372aa8afc52d590ebd6b1057ecd5a284eb5d21f2d"
+    },
+    {
+      "ordinal": 31,
+      "frame": 13376,
+      "time": 1789728323.8834128,
+      "connection": 1,
+      "serial": "27b15c5a",
+      "payload_sha256": "49f0103c9d0e4cb4801cf28a9fb097ad1015edafa88821d09606bd7903bd5e2f"
+    },
+    {
+      "ordinal": 32,
+      "frame": 13402,
+      "time": 1789728329.482344,
+      "connection": 1,
+      "serial": "27b15c5d",
+      "payload_sha256": "8c5568efe7093f3aafafdb4631050d554978ee30d53e28b6f92cfc0f2a74534b"
+    },
+    {
+      "ordinal": 33,
+      "frame": 13454,
+      "time": 1789728345.483535,
+      "connection": 1,
+      "serial": "27b15c5f",
+      "payload_sha256": "daa0750cf2d96bceb03c4f4218562afb2ed7c339ca7d8f30766e1c5412f4c1ff"
+    },
+    {
+      "ordinal": 34,
+      "frame": 13457,
+      "time": 1789728345.506345,
+      "connection": 1,
+      "serial": "27b15c60",
+      "payload_sha256": "3dcd7ae0f84660b9c01901c689d3eb2426e9825a5ab787729007ebdc1f953f1b"
+    },
+    {
+      "ordinal": 35,
+      "frame": 13464,
+      "time": 1789728345.602301,
+      "connection": 1,
+      "serial": "27b15c63",
+      "payload_sha256": "a354035a095106d46e7a519fe22dd7d89a15352bb1d7a1ccc4c0058ef4b1b982"
+    },
+    {
+      "ordinal": 36,
+      "frame": 13898,
+      "time": 1789728501.6322222,
+      "connection": 1,
+      "serial": "27b15c67",
+      "payload_sha256": "b2cf5dd4f7731951e758cb49c032589ed9b26e5e11d30fe3e17407be870fec8c"
+    },
+    {
+      "ordinal": 37,
+      "frame": 13901,
+      "time": 1789728501.6545076,
+      "connection": 1,
+      "serial": "27b15c68",
+      "payload_sha256": "1d9797fd8c3d83733f8ede0f5cf181c7a29aff7e24f04a196660be3e1011067e"
+    },
+    {
+      "ordinal": 38,
+      "frame": 14177,
+      "time": 1789728600.490259,
+      "connection": 1,
+      "serial": "27b15c6b",
+      "payload_sha256": "d033648a3f1b477a098a6f6894a3a6c5d1f688be47fc5897ee6a998809927416"
+    },
+    {
+      "ordinal": 39,
+      "frame": 14250,
+      "time": 1789728625.6899416,
+      "connection": 1,
+      "serial": "27b15c6c",
+      "payload_sha256": "63d448edb0427dd60d29ac761db12abaa97e3fed2cded83d4560bc48b186637f"
+    },
+    {
+      "ordinal": 40,
+      "frame": 14325,
+      "time": 1789728650.8635597,
+      "connection": 1,
+      "serial": "27b15c6d",
+      "payload_sha256": "03b49acf7c7f2afdbef3c1d1d9cd2c7c95ca8a53831322fa90830289ab7ca1ba"
+    },
+    {
+      "ordinal": 41,
+      "frame": 14404,
+      "time": 1789728680.6296089,
+      "connection": 1,
+      "serial": "27b15c6e",
+      "payload_sha256": "8c28016bd6dc648cd3b8592d05eddbe857069d7f62ccf08ea876f654f874780c"
+    },
+    {
+      "ordinal": 42,
+      "frame": 14882,
+      "time": 1789728861.1682994,
+      "connection": 1,
+      "serial": "27b15c6f",
+      "payload_sha256": "85cfb9e0cf756f0a20521ac0a860ef88536802becf1d8405b0dccdf7d94a49a2"
+    },
+    {
+      "ordinal": 43,
+      "frame": 15112,
+      "time": 1789728946.015871,
+      "connection": 1,
+      "serial": "27b15c70",
+      "payload_sha256": "3cdde898cbba0688ca374b0ef324032143cabe42062afaf2eb37f78f9d05f087"
+    }
+  ],
+  "limits": [
+    "Attacker64 is decoded, but no victim identity field is structurally identified.",
+    "The tested simple encodings are hypotheses, not claims about the payload schema.",
+    "A different identity, transform or translation may exist; this audit cannot reject that.",
+    "Native capture lacks a contemporaneous NPC owner-ID mapping for these live targets.",
+    "No reliable killed-target exclusion helper is justified."
+  ]
+}

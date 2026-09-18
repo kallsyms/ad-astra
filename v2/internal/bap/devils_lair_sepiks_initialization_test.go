@@ -151,7 +151,7 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			wantCount := 6
+			wantCount := 7
 			if stage == "boss" {
 				wantCount = 2
 			}
@@ -161,13 +161,22 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 			for key, record := range records {
 				r := newBubbleReader(record.Data)
 				reset, auth := r.bit(), r.bit()
-				if reset || !auth || bitAt(record.Data, record.Bits-1) != 0 {
+				if reset || !auth || (key.Variant != 33 && bitAt(record.Data, record.Bits-1) != 0) {
 					t.Fatal("effect resets or carries senses", key)
 				}
 				if key.Key != 0xfe8501fa {
 					t.Fatal("foreign registry", key)
 				}
 				switch key.Variant {
+				case 33:
+					if stage != "guards" || key.Index != 38 || record.Bits != 96 || r.u(4) != 1 || !r.bit() || r.u(32) != 0x8080091d || r.u(2) != 1 {
+						t.Fatal("actor filter layout", key)
+					}
+					ref := StorySensorKey{Key: uint32(r.u(32)), Variant: int(r.u(7)) - 1, Index: int(r.u(16)) - 32768}
+					if ref != (StorySensorKey{Key: 0xfe8501fa, Variant: 2, Index: 4}) {
+						t.Fatal("wrong boss actor filter", ref)
+					}
+
 				case 24:
 					if key.Index != 33 || r.bit() || r.u(32) != 0x80000000 {
 						t.Fatal("holder numeric fields", key)

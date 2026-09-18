@@ -151,6 +151,22 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 			return nil, err
 		}
 		target = &ref
+		// Constructor-only filter38 has no actor selection. Native Guardian1069
+		// populates the same filter schema alongside its holder attachment.
+		filter, err := scene.sensorNamed(devilsLairSepiksRegistry, "of_ultra_servitor", 33)
+		if err != nil {
+			return nil, err
+		}
+		actor, err := devilsLairSepiksNamedKey(scene, "sq_bossbattle_boss01__servitor", 2)
+		if err != nil {
+			return nil, err
+		}
+		data, bits, err := encodeDevilsLairSepiksActorFilter(filter, false, actor)
+		if err != nil {
+			return nil, err
+		}
+		records[ref] = initialSensorRecord{data, bits}
+		selected.Sensors = append(selected.Sensors, filter)
 	case "boss":
 	default:
 		return nil, fmt.Errorf("unsupported Sepiks encounter stage %q", stage)

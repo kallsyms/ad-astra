@@ -645,3 +645,14 @@ was requested for independent audit before the upper hop. Playerlimits remain
 6500/6500/8500/8500 afterfirstkill and after10kills, with no reapplication.
 Current questbaseline still explicitly[1,0] for98b7, revision1; no profile
 mutation occurred. Compact evidence: `n2-lower-encounters.json`.
+
+The quiet-room interpretation at10kills was rejected by full native C06 audit:
+squad16 stillstate4/seq50 atframe5461. A remainingDreg was visually found
+behind the fallenCaptain and killed with primaryfire, yielding11kills.
+The independent decoder then confirmed frame6025/seq51/state2. Only after this
+positive witness did the upperguard landing run. Its fresh N2 replay passed;
+an ordinary rightstrafe1 afterward moved to(-609.162,-285.648,71.403) and
+fired entrance09:59:08.985Z and room09:59:10.115Z. Three closeStealthVandals
+were killed with realmelee/fire, total14/0deaths. Root nativeaudit confirms
+24/26/28clear2 while20/22remain3; terminal stilluntouched. The route now
+records the measured finalstrafe, with combinedreplay explicitlypending.

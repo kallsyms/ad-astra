@@ -320,6 +320,81 @@
       "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
     }
   },
-  "scope": "initial3 kills + room02 actual4 kills + reinforcement3 kills; squad16 final native state pending audit, no upperhop yet",
-  "assistance": "measured player poses, camera-only aim and100xplayerlimits; realcontrollerfire/melee/grenade/rocket; naturalammo pickups, noNPC/ammo/missionwrites"
+  "scope": "Initial3 + room02four + reinforcementfour realkills; total11/primary7/precision1/deaths0. Native16clear independently confirmed before upperhop.",
+  "assistance": "measured player poses, camera-only aim and100xplayerlimits; realcontrollerfire/melee/grenade/rocket; naturalammo pickups, noNPC/ammo/missionwrites",
+  "reinforcement_last_survivor": {
+    "owner": 2046526039,
+    "definition": "80cd0142",
+    "position": [
+      -578.7218,
+      -295.08395,
+      61.3513
+    ],
+    "proof": "visibly firing after quiet-room assumption rejected by native state4; actualprimaryfire thenkill11"
+  },
+  "last_combat_pose": {
+    "address": 1613425232,
+    "position": [
+      -601.1371459960938,
+      -274.2286682128906,
+      61.455223083496094
+    ],
+    "head_position": [
+      -601.1371459960938,
+      -274.2286682128906,
+      63.105224609375
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      -0.2936091423034668,
+      0.9559255242347717
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -601.1371459960938,
+        -274.2286682128906,
+        63.105224609375
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.7247280478477478,
+        -0.6822386980056763,
+        -0.09653796255588531
+      ],
+      "up": [
+        0.07029208540916443,
+        -0.06617100536823273,
+        0.9953293204307556
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      5.527977466583252,
+      0.09668850153684616
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "reinforcement_clear": {
+    "previous": {
+      "frame": 5461,
+      "sequence": 50,
+      "state": 4
+    },
+    "clear": {
+      "frame": 6025,
+      "sequence": 51,
+      "state": 2
+    },
+    "key": "85639451:1:16",
+    "reviewer": "mission_runtime fullC06 decoder"
+  }
 }

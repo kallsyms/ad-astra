@@ -50,3 +50,28 @@ matching `output_sha256` in
 `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`
 (TLS CA bundle only). Wire source:
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
+
+
+## Saved L metadata follow-up
+
+Restoration's read-only post-trial L resource dump confirms that resource+0 is
+the configuration tag (`80cc3a3e` for sequence7, `80cc3a40` for sequence9),
+not a C++ vtable. Both resources contain this callback descriptor at+0x64:
+class handle `808026b9`, method index3, live resource handle, target offset0.
+Therefore the concrete handler must be resolved through the registered type
+method table, not inferred from the first resource word.
+
+`0x19a690` calls `0x12acc8` to resolve that class/method pair.
+`0x12ad2c` reads the class object's registration index at+0x16;
+`0x12ad38..0x12adac` uses registry `0x01a1d3b0` to obtain the corresponding
+method-table resource; `0x12adf0..0x12ae10` indexes its function entries at
+16-byte stride using method index3. This narrows the missing live evidence to
+the resolved class header and registry metadata. The L resource-only dump does
+not contain them, so no concrete consumer or unit conversion is claimed yet.
+
+Source metadata was supplied by the Restoration owner after matched trial L,
+which remained blocked. The owner preserved the full non-secret dump as
+`progress_logs/restoration-20260917-evidence/live-l-sequence-metadata.json`.
+No additional live read was performed by this audit. A follow-up read of the
+resolved `808026b9` class object's first0x40 bytes and registry `01a1d3b0`'s
+first0x50 bytes was requested only after the next matched M trial.

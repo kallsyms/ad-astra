@@ -158,3 +158,22 @@ and settled menu both contain the equipment. See the mission-specific evidence.
 At c6e6989, `go test -p 1 ./...` and `.d1/bin/staticcheck ./...` passed, as did
 all26 `test_mission*.py` tests. These checks cover the combined implementation;
 they do not replace the remaining live encounter and results-screen trials.
+
+### Amplifier progress follows owned scan state
+
+Review found a reverse-order UI issue before the live amplifier trial. The
+script permits either terminal order, but the original per-terminal primary
+rows implicitly encoded retail's ship-first order:57291 carries count1 and
+remaining target45;57910 carries count2 and no remaining marker. Projection now
+chooses primary objective/controller state by owned completed count, while world
+object updates remain tied to the scanned terminal (44/cage1 or43/cage0).
+A typed2510-bit objective delta synthesizes count and remaining family61 target;
+coast-first retains target46. Native first-scan and completion records match
+byte-for-byte, and tests cover either order and monotonic retries. A read-only
+independent review confirmed every empty marker default and the separation of
+stage-specific primary state from terminal-specific world state.
+
+Outbox recovery uses the latest owned snapshot, as other progress projections
+do. If both scans accumulated before successful delivery, both commands show
+count2; an intermediate dialogue can be skipped. This intentionally avoids
+restoring stale partial progress. Live reverse-order verification is pending.

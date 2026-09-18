@@ -134,6 +134,10 @@ func (a *activityInstance) project(ctx context.Context, c game.Command) error {
 	if !ok {
 		return fmt.Errorf("unsupported mission command %s/%s", c.Type, c.Objective)
 	}
+	return a.projectStoryRows(ctx, c, defs, nil)
+}
+
+func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command, defs []storyProjectionRow, transform func(storyProjectionRow, []byte) ([]byte, error)) error {
 	rows, err := loadStoryProjection()
 	if err != nil {
 		return err
@@ -163,6 +167,12 @@ func (a *activityInstance) project(ctx context.Context, c game.Command) error {
 				response.Body, _, err = filterSensorRecords(response.Body, keepLiveMissionEffect)
 				if err != nil {
 					return fmt.Errorf("filter mission effect frame %d: %w", key.frame, err)
+				}
+			}
+			if transform != nil {
+				response.Body, err = transform(key, response.Body)
+				if err != nil {
+					return err
 				}
 			}
 			target.mu.Lock()

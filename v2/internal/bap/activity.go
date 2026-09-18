@@ -241,6 +241,9 @@ func (a *activityInstance) drain(ctx context.Context) error {
 				return err
 			}
 		}
+		if a.kind == "warmind" && isWarmindAmplifierCommand(c) {
+			return a.projectWarmindAmplifier(ctx, c, snapshot.State)
+		}
 		return a.project(ctx, c)
 	})
 }

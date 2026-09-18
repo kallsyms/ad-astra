@@ -200,7 +200,19 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 			// intermediate state-1 packet. Still commit each admission stage.
 			previousStage := h.stage
 			for h.stage < target {
-				if h.stage == 1 && spec.SkipLoaded && target == 3 {
+				if h.stage == 1 && spec.SkipLoaded {
+					// Retail coalesces Dock loading into readiness, but RPCS3
+					// can report state2 separately. Acknowledge that live state
+					// without inventing a missing capture-backed loaded phase.
+					if target == 2 {
+						s.mu.Lock()
+						b := s.restorationWire()
+						row := b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(worldAuthority{State: d.State}))
+						s.mu.Unlock()
+						if err := s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}); err != nil {
+							return true, err
+						}
+					}
 					h.stage++
 					continue
 				}

@@ -1,0 +1,141 @@
+{
+  "instance": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+  "checkpoint": "actual terminal Ghost deployment and wave1",
+  "state": {
+    "amplifierScans": {
+      "amplifier_coast": {
+        "deadline": null,
+        "stage": null,
+        "startedAt": 1789729637992
+      },
+      "amplifier_ship": {
+        "deadline": null,
+        "stage": null,
+        "startedAt": 1789729469061
+      }
+    },
+    "amplifiers": {
+      "amplifier_coast": true,
+      "amplifier_ship": true
+    },
+    "interaction": {},
+    "phase": "defend_wave_1",
+    "pipeEncounters": {
+      "activated": true,
+      "monitorSequence": 4,
+      "reinforced": true,
+      "squads": {
+        "pipe_room02a": {
+          "cleared": true,
+          "present": true,
+          "sequence": 53
+        },
+        "pipe_room02b": {
+          "cleared": true,
+          "present": true,
+          "sequence": 25
+        }
+      }
+    },
+    "pipeRoom": {
+      "active": true,
+      "opened": true,
+      "sequence": 37
+    },
+    "squads": {
+      "30": {
+        "active": true,
+        "cleared": false,
+        "completedBeforeInterruption": false,
+        "sequence": 75,
+        "state": 4
+      },
+      "31": {
+        "active": true,
+        "cleared": false,
+        "completedBeforeInterruption": false,
+        "sequence": 73,
+        "state": 4
+      },
+      "32": {
+        "active": true,
+        "cleared": false,
+        "completedBeforeInterruption": false,
+        "sequence": 65,
+        "state": 4
+      }
+    },
+    "stats": {
+      "deaths": 1,
+      "kills": 18,
+      "precision": 4,
+      "primary": 13
+    }
+  },
+  "group16_clear": {
+    "frame": 5325,
+    "sequence": 135,
+    "state": 2,
+    "time": 1789730561.242505
+  },
+  "guard20_clear": {
+    "frame": 8433,
+    "sequence": 77,
+    "state": 2,
+    "utc": "2026-09-18T11:36:57.844595Z"
+  },
+  "guard20_previous_state": 4,
+  "other_guards_latest_state": {
+    "22": 2,
+    "24": 2,
+    "26": 2,
+    "28": 2
+  },
+  "input": {
+    "started_at": 1789731507.906106,
+    "actions": [
+      {
+        "kind": "press",
+        "control": "square",
+        "seconds": 4,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "wait_seconds": 18.0,
+    "ended_at": 1789731531.450484
+  },
+  "guard_combat_route": {
+    "version": 1,
+    "mission": "Warmind diagnostic guard combat approach",
+    "selector_hex": "08c195f3cf0b10f4b3a6a406",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "note": "Qualified reuse authorized after native72, lower group16 clear, and both guard activations. No Ghost interaction until guard clear. Not a pass of defense route.",
+    "hops": [
+      {
+        "id": "guard-combat-terminal-side",
+        "position": [
+          -615.412353515625,
+          -332.9220275878906,
+          73.53707885742188
+        ],
+        "angles": [
+          3.017871856689453,
+          0.10957624018192291
+        ],
+        "from_bubble": 72,
+        "to_bubble": 72,
+        "verify_bubble_only": true,
+        "expect_text": "",
+        "dwell_seconds": 5,
+        "actions": [],
+        "source": "progress_logs/warmind-20260917-evidence/n2-defense-poses.json"
+      }
+    ]
+  },
+  "notes": [
+    "Premature upper hop verification failure was not retried; lowercombat finished before actual guardactivation.",
+    "Guard maintenance helper refused ambiguous vitality components and made no writes. Prior single100x player scale separate.",
+    "18actualapproachkills includes4stealthguards, Captain+2Dregs, initial3 androom02/reinforcement8."
+  ]
+}

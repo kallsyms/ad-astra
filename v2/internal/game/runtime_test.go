@@ -72,21 +72,21 @@ func TestDurableMissionCorrelationAndOutbox(t *testing.T) {
 	dispatch(game.Event{ID: "incident/a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}})
 	revision := i.Snapshot().Revision
 	dispatch(game.Event{ID: "incident/a", Type: "interaction.evidence", Data: map[string]any{"incident": 2934}})
-	if i.Snapshot().Revision != revision || len(i.Snapshot().Pending) != 2 {
+	if i.Snapshot().Revision != revision || len(i.Snapshot().Pending) != 1 {
 		t.Fatal("duplicate advanced state")
 	}
 	if err := i.Drain(ctx, func(game.Command) error { return errors.New("transport down") }); err == nil {
 		t.Fatal("lost transport failure")
 	}
 	i = open("one")
-	if len(i.Snapshot().Pending) != 2 {
+	if len(i.Snapshot().Pending) != 1 {
 		t.Fatal("lost durable outbox")
 	}
 	var commands []game.Command
 	if err := i.Drain(ctx, func(c game.Command) error { commands = append(commands, c); return nil }); err != nil {
 		t.Fatal(err)
 	}
-	if len(commands) != 2 || commands[0].Objective != "crash_site" || commands[1].Objective != "access_cosmodrome_network" || len(open("one").Snapshot().Pending) != 0 {
+	if len(commands) != 1 || commands[0].Objective != "crash_site" || len(open("one").Snapshot().Pending) != 0 {
 		t.Fatalf("commands %+v", commands)
 	}
 	if open("two").Snapshot().State["phase"] != "loading" {

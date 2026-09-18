@@ -206,7 +206,7 @@ func TestStorySharedSocketsTransitionAndIsolation(t *testing.T) {
 		b, _ := hex.DecodeString(h)
 		feedSchema(a.sockets[1], SAIncident, b)
 	}
-	if got := a.game.Snapshot(); got.State["phase"] != "access_cosmodrome_network" || len(got.Pending) != 0 {
+	if got := a.game.Snapshot(); got.State["phase"] != "ship_scan" || len(got.Pending) != 0 {
 		t.Fatalf("%+v", got)
 	}
 	seq := a.streams[0].sensorSequence

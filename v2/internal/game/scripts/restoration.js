@@ -11,16 +11,41 @@
         if (event.sensor) ctx.state.ghost.sensed = true;
         if (!ctx.state.ghost[2934] || !ctx.state.ghost[2805] || !ctx.state.ghost.sensed) return;
         if (ctx.state.phase === "crash_site") {
-            ctx.state.phase = "access_cosmodrome_network";
+            ctx.state.phase = "ship_scan";
+            ctx.state.shipScanStartedAt = event.atUnixMilli || 0;
+            ctx.state.shipScanStage = "return";
+            ctx.state.shipScanDeadline = ctx.state.shipScanStartedAt + 28000;
             ctx.state.crashSiteInteracted = true;
             ctx.emit("objective.complete", {id: "crash_site"});
-            ctx.emit("objective.activate", {id: "access_cosmodrome_network"});
         } else {
             ctx.state.phase = "find_warp_drive";
+            ctx.state.shipScanStage = null;
+            ctx.state.shipScanDeadline = null;
             ctx.emit("objective.complete", {id: "restoration_network"});
             ctx.emit("objective.activate", {id: "restoration_warp_drive"});
         }
         ctx.state.ghost = {};
+    });
+    // Deadlines are owned by this accepted scan and survive VM reopening. The
+    // adapter supplies elapsed events; no capture row or elapsed timer can
+    // fabricate the subsequent network interaction.
+    ctx.on("restoration.scan.elapsed", function (event) {
+        if (event.stage !== ctx.state.shipScanStage || event.atUnixMilli < ctx.state.shipScanDeadline) return;
+        if (ctx.state.phase !== "ship_scan" && ctx.state.phase !== "access_cosmodrome_network") return;
+        if (event.stage === "return") {
+            ctx.emit("objective.activate", {id: "restoration_ship_scan_return"});
+            ctx.state.shipScanStage = "network";
+            ctx.state.shipScanDeadline = ctx.state.shipScanStartedAt + 30000;
+        } else if (event.stage === "network") {
+            ctx.state.phase = "access_cosmodrome_network";
+            ctx.emit("objective.activate", {id: "access_cosmodrome_network"});
+            ctx.state.shipScanStage = "finish";
+            ctx.state.shipScanDeadline = ctx.state.shipScanStartedAt + 36000;
+        } else if (event.stage === "finish") {
+            ctx.emit("objective.complete", {id: "restoration_ship_scan"});
+            ctx.state.shipScanStage = null;
+            ctx.state.shipScanDeadline = null;
+        }
     });
     ctx.on("sensor.signal", function (event) {
         if (ctx.state.phase !== "find_warp_drive" || event.sensor !== "dock_entry") return;

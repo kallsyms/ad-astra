@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -113,6 +114,9 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		}
 	}
 	for _, event := range events {
+		if event.Type == "interaction.evidence" {
+			event.Data["atUnixMilli"] = time.Now().UnixMilli()
+		}
 		if event.Type == "encounter.state" {
 			current, _ := a.game.Snapshot().State["phase"].(string)
 			group, _ := event.Data["group"].(string)

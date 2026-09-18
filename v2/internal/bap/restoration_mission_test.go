@@ -100,6 +100,13 @@ func TestRestorationHardwareProgression(t *testing.T) {
 	if err = sc.Err(); err != nil {
 		t.Fatal(err)
 	}
+	for _, stage := range []struct {
+		frame int
+		name  string
+		at    int64
+	}{{2823, "return", 28000}, {2840, "network", 30000}, {2873, "finish", 36000}} {
+		inputs = append(inputs, input{stage.frame, len(inputs), game.Event{ID: "scan/" + stage.name, Type: "restoration.scan.elapsed", Data: map[string]any{"stage": stage.name, "atUnixMilli": stage.at}}})
+	}
 	sort.SliceStable(inputs, func(i, j int) bool { return inputs[i].frame < inputs[j].frame })
 	completedAt := 0
 	for _, in := range inputs {
@@ -332,8 +339,9 @@ func TestRestorationShipEndpointLifecycleMatchesNativeArguments(t *testing.T) {
 			t.Fatalf("unexpected lifecycle difference bit%d", bit)
 		}
 	}
-	sequence := storyObjectiveRows["objective.activate/access_cosmodrome_network"]
-	if sequence[0] != (storyProjectionRow{2, 2823, 84}) || sequence[len(sequence)-1] != (storyProjectionRow{2, 2873, 84}) {
+	start := storyObjectiveRows["objective.activate/restoration_ship_scan_return"]
+	finish := storyObjectiveRows["objective.complete/restoration_ship_scan"]
+	if start[0] != (storyProjectionRow{2, 2823, 84}) || finish[0] != (storyProjectionRow{2, 2873, 84}) {
 		t.Fatal("ship endpoint lifecycle order changed")
 	}
 }

@@ -30,6 +30,9 @@ type activityInstance struct {
 	streams                 [4]towerBubbleState     // accessed with the corresponding Session.mu held
 	strikeAdmission         [2]strikeAdmissionState // activity mutex; separate private/public generations
 	retired                 bool
+
+	restorationScanTimer      *time.Timer
+	restorationScanTimerStage string
 }
 
 func (s *Session) missionInstance() *activityInstance {
@@ -205,7 +208,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
-	return a.game.Drain(ctx, func(c game.Command) error {
+	err := a.game.Drain(ctx, func(c game.Command) error {
 		if c.Type == "guardian.effect" {
 			s := a.sockets[0]
 			if s == nil {
@@ -246,6 +249,10 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		}
 		return a.project(ctx, c)
 	})
+	if err == nil {
+		a.scheduleRestorationScan(ctx)
+	}
+	return err
 }
 
 // Full decoding must succeed before any record is applied. Unknown families and

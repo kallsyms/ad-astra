@@ -5041,3 +5041,19 @@ Runtime defaults are separately annotated in `tower_sensor_defaults.json`.
 ```sh
 python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py
 ```
+
+### Private runtime fixtures for isolated mission servers
+
+`python3 tools/build_runtime_fixtures.py .d1/runlogs/<run>/fixtures` exports
+only capture files referenced by non-test v2 Go code and writes a size/hash
+manifest. Regenerate it after adding a mission's capture source. Run an isolated
+server with this directory as its working directory (or mount its `captures/`
+there), using its own database, trace directory and network namespace/ports.
+
+The export keeps minimal `bap_connection` boundaries and explicit frame
+`conn_index` values. These are necessary to distinguish the mission's primary,
+world and public-zone streams, including older grouped captures without a
+per-frame connection index. Endpoint and transport-key metadata are omitted;
+the remaining payloads still contain historical game state and are private
+runtime data, not web content. Validate the exporter with
+`python3 -m unittest discover -s tools/tests -p test_runtime_fixtures.py`.

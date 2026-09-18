@@ -101,3 +101,11 @@ for the established catalog meanings and remaining protocol work.
 Validation: `go test ./v2/internal/game ./v2/internal/bap` exercises existing
 missions and declarative commands, persistence/retry, capability versioning,
 cross-mission isolation, strict amounts, malformed commands and atomic rollback.
+
+Embedded catalogs are discovered by `content/*_sensor_catalog.json`.
+`packageScene.sensorNamed` resolves an exact registry/name/family within the
+selected scenario state; missing or ambiguous matches fail. Initial-state
+annotations use `buildNamedPackageSceneInitial`, which validates schema types
+and gives retained instance records precedence over first-visit defaults.
+This helper initializes a scene; it must not be used as a live delta writer
+that resets an already-running encounter.

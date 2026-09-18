@@ -10,7 +10,10 @@ registry, family and selected scenario state. It correlates both owned Ghost
 incidents (2934/2805) with the complete sensed interaction, first at
 `obj_placement_m0_5_o1._object`, then at `obj_placement_m0_5_o2._object`.
 The second interaction activates the Warp Drive objective. The private Dock
-transition skips the absent loaded-state stage in the June 16 recording.
+transition preserves the coalesced preload→ready path in the June 16 recording.
+RPCS3 can explicitly report state2; the adapter acknowledges it with sparse
+current-stream membership, without a nonexistent loaded fixture. Live O
+verified both original streams continuing after this acknowledgment.
 
 Dock entry is the owned `pt_final_fallback` trigger. Groups
 `sq_amb_fallen_north_2` and `sq_amb_fallen_south_1` must have been active and

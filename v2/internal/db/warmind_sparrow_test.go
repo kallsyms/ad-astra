@@ -3,9 +3,10 @@ package db
 import (
 	"context"
 	"encoding/json"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"path/filepath"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func TestWarmindSparrowAtomicOnceAndExistingVehicle(t *testing.T) {

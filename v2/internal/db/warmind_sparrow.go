@@ -6,8 +6,9 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // GrantWarmindSparrow records the witnessed vehicle-grid objective atomically.

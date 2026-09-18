@@ -33,5 +33,21 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	}
 	// Project current DB state even on retry; never restore captured gear/keys.
 	payload, _ := json.Marshal(map[string]string{"character_id": owner[1]})
-	return main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload})
+	if err := main.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
+		return err
+	}
+	sequence := main.nextResourceSeq(ctx)
+	inventory, err := ProjectCharacterInventory(ctx, primary.server.Store, owner[1], sequence)
+	if err != nil {
+		return err
+	}
+	history, err := selectedHistoryDeltaFromInventory(inventory, []int{530, 613, 617, 708})
+	if err != nil {
+		return err
+	}
+	update, err := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: sequence, Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history}}}}}).MarshalPayload()
+	if err != nil {
+		return err
+	}
+	return main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), update)})
 }

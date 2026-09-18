@@ -5140,3 +5140,25 @@ resolve an authored endpoint before ordinary navigation, then record the actual
 player prompt pose with `rpcs3_mission_route.py`. Warmind I verified both
 amplifiers against their live entities; see `notes/mission-objective-markers.md`.
 Offline guards: `python3 -m unittest discover -s tools/tests -p test_interaction_target.py`.
+
+
+### Read-only transition errors under LLVM
+
+Run `rpcs3_transition_state.py` beside `rpcs3ctl.py` in the owned Linux emulator
+container. It uses only PINE reads, validates the Unix-socket peer PID and known
+Destiny1.24 UUID, and works with running or paused LLVM without changing state:
+
+```sh
+python3 tools/rpcs3_transition_state.py --pid <owned-rpcs3-pid> --interval 1 --samples 1800 > <owned-run>/transition-state.jsonl
+```
+
+Default is one snapshot; maximum3600 samples, intervals0.1..60s. Stop the
+owner's polling process when the trial finishes. JSON contains current/pending
+controller stage/error, the bounded recovery latch, and the copied numeric
+error/dialog/opaque diagnostic. `stable:false` means the double read or
+controller pointer changed; retain it as a partial observation, not a coherent
+state. Unchanged initial values are not new errors, and polling may miss brief
+changes. No debugger attach, pause/resume, input, memory writes, config reads,
+or client patches occur. CLI PID validation currently requires Linux;
+`read_snapshot(client)` can be used with an already-owned read transport.
+Field provenance and limitations are in `notes/client-error-codes.md`.

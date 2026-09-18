@@ -80,7 +80,7 @@ chooses error `0x43`.
 ```text
 r3 = requested world-controller stage (often 25 / 0x19, orbit loading)
 r4 = numeric error, or -1 for no error
-r5 = optional diagnostic argument supplied by callers
+r5 = not established as a consumed argument by this entry point
 ```
 
 It conditionally accepts the transition and writes manager `+0x128` = requested
@@ -88,6 +88,11 @@ stage and `+0x12c` = error. **`+0x128` is not a timestamp.** The store at
 `0x00356120` uses `r26`, saved from input `r3` at `0x00355d68`; the tick
 compares it with current stage `+0x118`. The old Ghidra annotation
 `dwTransitionTimestamp` is stale.
+
+The function preserves entry r3/r4 but not r5 before its first call. Its
+24-byte diagnostic is built later by the current-stage callback at3561d4,
+then passed to344af4 at356460. Do not interpret an entry r5 snapshot as that
+constructed diagnostic.
 
 Before this hook, `0x0035ead4` (body `0x0035eadc`) evaluates enabled predicates
 0..37. Return 0 means no failure, 1 defers/holds progress, and 2 reports failure.
@@ -171,3 +176,37 @@ Saved Cockatoo and Olive traces from the strike trial validate the lookup.
 Small decoded results live in `progress_logs/evidence/20260914-client-errors/`;
 raw traces and game assets stay local. Regeneration commands are in
 `tools/README.md`.
+
+
+## Read-only LLVM-compatible transition snapshots
+
+`tools/rpcs3_transition_state.py` reads the following bounded v1.24 fields via
+PINE. It requires the expected Linux emulator PID (checked against the Unix
+socket peer) and the known executable UUID, and never pauses or attaches a
+debugger. Owner-run polling can retain a reason that the BAP trace lacks.
+
+| Source | Address/offset | Meaning established by the writer |
+| --- | --- | --- |
+| Controller | pointer at01abc89c |340194 singleton accessor|
+| Controller |+118 signed32|current stage, getter355d1c|
+| Controller |+128/+12c signed32|accepted pending stage/error, stores356120/128|
+| Error latch |base01abffc8,+2 signed16|most recent535ee4 error input|
+| Error latch |+8 u64,+44 u32|raw timestamp and update count|
+| Error latch |+40 signed16|error copied while processing latch,536108|
+| Copied diagnostic |01aa9400 u64|raw diagnostic timestamp|
+| Copied diagnostic |01aa9408/940c signed32|stage before transition / numeric error|
+| Copied diagnostic |01aa9410 u32|dialog hash for error|
+| Copied diagnostic |01aa9418..942f|three opaque64-bit diagnostic words|
+
+The copied diagnostic writer is344af4 (stores344c0c..344c24), called from
+355d54 only on the error-reporting path. It is not a history of every normal
+transition. Zero-initialized or unchanged globals must not be treated as a
+new failure; compare samples/timestamps/counters. Pending fields can reset
+quickly. The latch is written through the state-bit32 recovery path, not every
+world error. The timestamp clocks/units and diagnostic word meanings are
+left raw. Double-read stability reduces torn observations but cannot make a
+non-pausing sample atomic or ensure short events are caught.
+
+The existing RPCS3_D1_TRACE path is interpreter-only and is not an alternative
+for an LLVM-required trial. Static provenance and exact writer anchors:
+`progress_logs/2026-09-17-transition-memory-sampler.md`.

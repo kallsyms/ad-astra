@@ -59,10 +59,13 @@ Source frames refer to July27 primaryconn1 S05 packets.
 |3e|fallen03a(42),03b(43),03c(44)|7445:42/43[4,2];7485:44[0,2,2]|major44 fresh3/4→2 only|
 
 
-Refinery presence3 or4 is a bounded policy: live trial F observed real squad24
-spawn/kill/clear as1→3→2, without any4 report. See
-`progress_logs/2026-09-18-devils-lair-refinery-presence.md`. These numbers are
-not recovered health-state enum names; boss gates remain4→2.
+Refinery presence requires an explicitly positive sensed field3 member count
+in the same state3/4 report, followed by clear2 with the latest explicitly
+reported count equal to0. Sparse count omissions retain the observation;
+reuse/death invalidates it. F observed populated1→3→2 without4, but G
+disproved3 alone with a transient pre-spawn3→2. See
+`progress_logs/2026-09-18-devils-lair-refinery-population.md`. The table
+shorthand assumes this population witness; boss gates remain4→2.
 
 Initial3145 groups27/32 both have[0,0,0,0]. The 1c/3c updates do not
 supply positive desired counts. Eight fixed Shank actor slots are explicitly

@@ -16,9 +16,11 @@ the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
 raises player limits100x; it is not invulnerability and does not prevent falls.
 
 The authored stage script requires fresh increasing-sequence presence→clear2
-reports from named squads. Refinery accepts presence3 or4: live trial F
-proved a populated squad can clear without ever reporting4. Walker/Sepiks
-currently require4. Captured Walker route/drop-ship effects remain separate
+reports from named squads. Refinery requires an explicitly positive sensed
+member count in the same state3/4 report, then a later zero count and clear2.
+Counts are sparse, and reuse/death resets the witness. F proved populated
+squads can omit4; G proved3 alone permits premature startup clears.
+Walker/Sepiks currently require4. Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.
@@ -28,6 +30,10 @@ recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
 Shared-party wipes, process-restart recovery and other checkpoint scenes remain
 unsupported. It does not reset an instance merely because one party member dies.
+
+G reached the visible first mesh counter after23actual kills/0deaths, but
+its early first-subwave gate was premature. The corrected population gate
+still awaits a clean live run.
 
 **Still awaiting live completion:** all three Refinery waves, Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized

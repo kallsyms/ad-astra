@@ -133,7 +133,7 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 			}
 			if name, ok := b.squads[r.Sensor]; ok && r.Sequence > 0 {
 				if state, present := r.NativeFields[7]; present && state <= 7 {
-					if err := a.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("strike/%g/%s/%d", epoch, name, r.Sequence), Type: "strike.squad.state", Data: map[string]any{"scene": sceneID, "epoch": epoch, "name": name, "sequence": r.Sequence, "state": state}}); err != nil {
+					if err := a.game.Dispatch(ctx, game.Event{ID: fmt.Sprintf("strike/%g/%s/%d", epoch, name, r.Sequence), Type: "strike.squad.state", Data: devilsSquadStateData(sceneID, epoch, name, r)}); err != nil {
 						return err
 					}
 				}

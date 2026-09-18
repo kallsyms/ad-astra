@@ -27,13 +27,25 @@ capture-backed state rows, keyed to actual owned events rather than capture
 elapsed time. Complete scene initialization remains capture-backed pending
 live comparison with the package-generated candidate.
 
-`buildRestorationDockInitial` is an experimental complete package roster of
-96 sensors with a typed enabled entry-trigger annotation. Current instance
-records override constructor defaults. It is not yet enabled on the live
-admission path. The native body has 100 records, including four additional
-resident timer/response sensors and an inline authority map. The candidate
-retains those four resources when supplied as current state, verifying each
-against a global definition in the same scenario (100 records total).
+The opt-in `-restoration-local-initialization` comparison replaces only the
+33 local Dock sensors, preserving the complete native ownership header,
+record order and 67 remaining records. Modes are `constructor`, `triggers`,
+`bindings` and `members`; the latter adds named north/south member-demand
+annotations to the typed AI-objective bindings. These modes remain pending
+live comparison. The older complete-roster builder is a separate codec
+experiment, not the admission implementation. See
+`notes/mission-initialization-review.md` for field provenance and limits.
+
+The network terminal's measured player position is
+`[-15.710691, -703.830139, -0.522546]`, yaw4.725824. Its recorded route is
+`tools/input_examples/routes/restoration_network_terminal.json`, verified by
+replay in fresh runs I and J. It was established through a bounded diagnostic
+marker placement followed by real controller movement; this is not continuous
+entrance-navigation proof. The real Deploy Ghost prompt alone did not prove
+interaction success. Cage closure and ship-endpoint lifecycle rows were both
+insufficient in runs I/J, which still omitted the world player token update.
+Native world player rows2654/2851 mirror the primary token list transition;
+`de0933db` identifies network object53 and `6607d3fa` identifies ship object52.
 
 Combat XP is mission-specific: tag2547=20, tag2633=35, tag658=20 and
 Riksis tags1411/198/2954=250. All22 retail kills sum to850 combat XP,

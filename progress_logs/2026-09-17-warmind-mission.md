@@ -63,3 +63,24 @@ Earth map. A LevelUp tutorial dims that map; the image alone does not establish
 locked missions. No progression edits were made. The server/client were stopped
 and restarted to include the completed adapter, still using the isolated copy.
 No in-world Warmind objective is yet verified.
+
+## Live launch blocker after tutorial
+
+After opening the subclass menu with Start/Triangle and purchasing the available
+Flashbang Grenade via Cross, the tutorial overlay cleared. Earth remained gray
+with no mission card or selector change when an exact node was hovered and
+Cross held0.5seconds. Evidence:
+`progress_logs/warmind-20260917-evidence/earth-node-unavailable.png`.
+The parallel Restoration client reproduces this using a fresh demo seed. No
+eligibility/progression/entitlement mutation or launch override was applied.
+The parent agent is investigating the shared launch state. This evidence is a
+menu failure, not Warmind in-world verification.
+
+## Capture-backed combat XP
+
+Integrated the shared Warmind-specific combat XP mapping from all63 native kill
+reports (1685XP), separately from mission3700 and owned-quest500. The script's
+capability bounds each combat grant to1..55. Tests verify duplicate event
+idempotence and rollback above55, alongside the full bap/game suites (pass).
+The launch blocker remains under investigation; these are protocol/runtime
+checks, not live mission rewards evidence.

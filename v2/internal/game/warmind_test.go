@@ -74,3 +74,33 @@ func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
 	send("mission.countdown.elapsed", nil)
 	phase("postgame")
 }
+
+func TestWarmindCombatXPIsBoundedAndIdempotent(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.OpenDefinition(ctx, "warmind-xp", "titan", game.WarmindDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	event := game.Event{ID: "owned-kill", Type: "combat.report", Data: map[string]any{"kind": "kill", "precision": true, "xp": 55}}
+	if err = i.Dispatch(ctx, event); err != nil {
+		t.Fatal(err)
+	}
+	count := len(i.Snapshot().Pending)
+	if count != 2 {
+		t.Fatalf("expected stats and XP, got%d", count)
+	}
+	if err = i.Dispatch(ctx, event); err != nil {
+		t.Fatal(err)
+	}
+	if len(i.Snapshot().Pending) != count {
+		t.Fatal("duplicate combat award")
+	}
+	event.ID = "oversized"
+	event.Data["xp"] = 56
+	if err = i.Dispatch(ctx, event); err == nil {
+		t.Fatal("accepted XP above native Warmind maximum")
+	}
+	if len(i.Snapshot().Pending) != count {
+		t.Fatal("failed command changed outbox")
+	}
+}

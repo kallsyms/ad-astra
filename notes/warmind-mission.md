@@ -45,3 +45,24 @@ there would cross ownership boundaries. Private Terrestrial frame58400 contains
 all53 local sensors, with71 other global/resident records. The helper rejects
 partial local coverage and tests preserve those other records byte-for-byte.
 Live results are still pending.
+
+The optional `-warmind-local-initialization constructor|triggers` experiment
+rebuilds only the53 package-local records owned by the primary Terrestrial
+entry. It retains all71 other records byte-for-byte. `triggers` additionally
+enables the two authored guard-spawn triggers; `constructor` leaves local
+constructor defaults. The public Shore primary snapshot owns only2 local
+records, so full-local replacement is rejected there. This is a first-entry
+probe; neither revisit preservation nor playable generated initialization has
+been established. The default server path retains the baseline serializers.
+
+The defense currently waits for all normal-tier squads of each wave to become
+active and then clear. Retail wave2 overlaps the last wave1 squad; the exact
+activation condition remains unresolved. Completion requires the native array
+destruction report after the three waves, not a kill count or elapsed timer.
+
+Native combat XP is mission-scoped: all63 captured kills total1685XP. Its
+Fallen mapping differs from the earlier Guardian encounter. Mission completion
+awards3700XP separately; a500XP quest award requires an owned98b7 item with both
+its DarkWithin and Warmind objectives complete. No missing quest baseline is
+inferred. Pending rewards are GatewatchType3 gauntlets and Marshal-A1 primary;
+Continue delivers those same items to their equipment buckets once.

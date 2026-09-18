@@ -16,6 +16,7 @@
         } else if (event.kind === "death") ctx.state.stats.deaths++;
         else return;
         ctx.emit("activity.stats", {id:"current"});
+        if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id:"combat", amount:event.xp});
     });
     ctx.on("sensor.signal", function(event) {
         if (ctx.state.phase === "reach_shore" && event.sensor === "shore_arrival") {

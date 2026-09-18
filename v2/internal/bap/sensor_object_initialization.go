@@ -9,8 +9,17 @@ import (
 // Exactly one branch is required. These are server-owned arguments; sensed
 // interaction state and captured player identities are never included.
 type ObjectInitialArgument struct {
-	Filter *ObjectFilterArgument `json:"filter,omitempty"`
-	Fields *ObjectArgumentFields `json:"fields,omitempty"`
+	Filter     *ObjectFilterArgument `json:"filter,omitempty"`
+	Fields     *ObjectArgumentFields `json:"fields,omitempty"`
+	Fields14E4 *ObjectArgument14E4   `json:"fields_14e4,omitempty"`
+}
+
+// ObjectArgument14E4 is schema808014e4. Its six-bit field0 uses a +3
+// wire bias; field1 is a signed32 scalar. Native Warmind array48 uses 0/1.
+// Their gameplay meanings are unresolved, so keep numeric field names.
+type ObjectArgument14E4 struct {
+	Field0 int8  `json:"field0"`
+	Field1 int32 `json:"field1"`
 }
 
 // ObjectFilterArgument is schema80802140. Reference can identify a named
@@ -63,7 +72,17 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 	}
 	w.WriteUint(uint64(len(state.Arguments)), 2)
 	for _, argument := range state.Arguments {
-		if (argument.Filter == nil) == (argument.Fields == nil) {
+		branches := 0
+		if argument.Filter != nil {
+			branches++
+		}
+		if argument.Fields != nil {
+			branches++
+		}
+		if argument.Fields14E4 != nil {
+			branches++
+		}
+		if branches != 1 {
 			return fmt.Errorf("exactly one dynamic argument schema required")
 		}
 		w.WriteBit(true)
@@ -78,6 +97,15 @@ func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) 
 			}
 			w.WriteUint(uint64(uint32(f.Field2)^0x80000000), 32)
 			w.WriteBit(f.Field3)
+			continue
+		}
+		if f := argument.Fields14E4; f != nil {
+			if f.Field0 < -3 || f.Field0 > 60 {
+				return fmt.Errorf("object argument 808014e4 field0 out of range")
+			}
+			w.WriteUint(0x808014e4, 32)
+			w.WriteUint(uint64(f.Field0+3), 6)
+			w.WriteUint(uint64(uint32(f.Field1)^0x80000000), 32)
 			continue
 		}
 		f := argument.Fields

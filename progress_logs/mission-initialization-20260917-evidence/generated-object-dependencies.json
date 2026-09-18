@@ -1,0 +1,193 @@
+{
+  "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "scope": "Authoritative fields only; initial sensed suffixes are excluded. Numeric dynamic fields have no recovered gameplay names.",
+  "objects": [
+    {
+      "scene": "warmind/bec55037",
+      "key": "85639451:4:0",
+      "name": "o_basement_door01",
+      "initial_frame": 58400,
+      "initial_generation": 1,
+      "initial_enabled": true,
+      "initial_arguments": [
+        {
+          "schema": "8080279a",
+          "fields": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "selected_restore_frame": 58520,
+      "restore_arguments": [
+        {
+          "schema": "8080279a",
+          "fields": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "dependency": "Door update fully restores authority after pipe11 gate; initial omission is not proved to prevent traversal after that update."
+    },
+    {
+      "scene": "warmind/bec55037",
+      "key": "85639451:4:47",
+      "name": "obj_placement_m2_o3a._object",
+      "initial_frame": 58400,
+      "initial_generation": 1,
+      "initial_enabled": true,
+      "initial_arguments": [
+        {
+          "schema": "80802140",
+          "fields": [
+            1,
+            "85639451:33:54",
+            0,
+            false
+          ]
+        },
+        {
+          "schema": "8080279a",
+          "fields": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "reference_name": "obj_placement_m2_o3a._object_filter",
+      "reference_global": true,
+      "selected_restore_frame": 60661,
+      "dependency": "No selected authority repair before required terminal interaction; explicit initial annotation needed for a meaningful terminal experiment.60661 is after defense."
+    },
+    {
+      "scene": "warmind/bec55037",
+      "key": "85639451:4:48",
+      "name": "obj_placement_m2_o4b._object",
+      "initial_frame": 58400,
+      "initial_generation": 1,
+      "initial_enabled": true,
+      "initial_arguments": [
+        {
+          "schema": "8080279a",
+          "fields": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "schema": "808014e4",
+          "fields": [
+            0,
+            1
+          ]
+        }
+      ],
+      "unselected_prepare_frame": 58434,
+      "prepare_fields_279a": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "selected_restore_frame": 60654,
+      "restore_fields_279a": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        3,
+        1,
+        1
+      ],
+      "dependency": "60654 fully restores generation, enabled, source and both arguments before destroy-array; whether missing earlier preparation has a transient effect remains unresolved."
+    },
+    {
+      "scene": "restoration/d3ee6535",
+      "key": "b41e2f1d:4:0",
+      "name": "o_ultra_audio",
+      "initial_frame": 3640,
+      "initial_generation": 0,
+      "initial_enabled": false,
+      "initial_arguments": [],
+      "selected_restore_frames": [
+        4098,
+        4103
+      ],
+      "restore_generation_enabled": [
+        [
+          1,
+          true
+        ],
+        [
+          2,
+          false
+        ]
+      ],
+      "dependency": "Only local family4 object in Dock; selected Archon command fully restores authority. No initial-only interaction object gap identified."
+    }
+  ],
+  "additional_local_authority": {
+    "restoration_trigger24": {
+      "key": "1200a031:29:24",
+      "name": "cosmo_m0_5_phase01_hangar.obj_m0_5_goto_hangar._player_trigger",
+      "enabled": true,
+      "field1": 2064,
+      "current_annotation": false,
+      "limit": "Current entry adapter gates named pt_final_fallback9, not24. Do not copy retained native clock or claim another proven gate."
+    },
+    "monitors": "All six inspected local family28 records have null source and logical field1=0; no nonzero authority annotation identified. Constructor equivalence was not re-proved in this pass.",
+    "warmind_timers": "All eight local family36 initial fields are logical0; no additional nonzero initialization inferred."
+  },
+  "new_codec": {
+    "schema": "808014e4",
+    "root": "011a5508",
+    "field0": {
+      "bits": 6,
+      "bias": 3,
+      "minimum": -3,
+      "maximum": 60
+    },
+    "field1": {
+      "bits": 32,
+      "bias": 2147483648
+    },
+    "native_authority_bits_including_reset_and_presence": 484,
+    "generated_bits_with_absent_sense": 485
+  }
+}

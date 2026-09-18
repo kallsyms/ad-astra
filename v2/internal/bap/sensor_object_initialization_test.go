@@ -32,6 +32,24 @@ func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
 				{Fields: &ObjectArgumentFields{Field2: 1}},
 			},
 		}, 537, true},
+		{"Warmind array initial", terminalBody, StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1}},
+				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
+			},
+		}, 485, true},
+		{"Warmind array prepared", nativeInitialFrameForReplacement(t, 58434, 0), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Fields: &ObjectArgumentFields{Field0: 1, Field1: 1, Field2: 1, Field3: 1, Field4: 1, Field6: 2, Field7: 1}},
+				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
+			},
+		}, 485, false},
+		{"Warmind array activation", nativeInitialFrameForReplacement(t, 60654, 114), StorySensorKey{0x85639451, 4, 48}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Fields: &ObjectArgumentFields{Field0: 1, Field1: 1, Field2: 1, Field3: 1, Field4: 1, Field6: 3, Field7: 1, Field8: 1}},
+				{Fields14E4: &ObjectArgument14E4{Field0: 0, Field1: 1}},
+			},
+		}, 485, false},
 		{"Warmind pipe door opens", nativeInitialFrameForReplacement(t, 58520, 85), StorySensorKey{0x85639451, 4, 0}, ObjectInitialState{
 			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
 				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1, Field8: 1}},
@@ -83,6 +101,10 @@ func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
 		{Arguments: make([]ObjectInitialArgument, 4)},
 		{Arguments: []ObjectInitialArgument{{}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{}, Fields: &ObjectArgumentFields{}}}},
+		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: -4}}}},
+		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{Field0: 61}}}},
+		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{}, Fields: &ObjectArgumentFields{}}}},
+		{Arguments: []ObjectInitialArgument{{Fields14E4: &ObjectArgument14E4{}, Filter: &ObjectFilterArgument{}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: -2}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 3}}}},
 		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Reference: &StorySensorKey{1, 127, 0}}}}},

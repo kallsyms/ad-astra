@@ -250,3 +250,15 @@ human prompt fallback; it is not claimed as fully unattended objective proof.
 Before/after S-10 ownership remains exactlyone equipped item with the original
 runtimekey`6a5ad92bfb41dad1`, with no repeated grant. Durable DB summary:
 `warmind-20260917-evidence/h-sparrow-repeat.json`.
+
+### 2026-09-18 04:08 UTC — Shore arrival through ordinary walking
+
+H repeated the Shore boundary route in93.6seconds and coastal road endpoint
+in12.4seconds, both playable. The same Luna-low conversation resumed on foot;
+its first short movement triggered native shore_arrival at04:08:05.151Z and
+advanced to Amplifiers Scanned0of2. Observed checkpoint pose is retained in
+`warmind-20260917-evidence/h-shore-arrival-pose.json`. NavMode subsequently
+showed both actual floating amplifier waypoints. The screen-fixed diamond beside
+the objective header is not a waypoint; controller guidance now distinguishes
+those and clarifies Select versus Square and the bounded face helper. No
+unverified broken-boat-overlook hop was repeated.

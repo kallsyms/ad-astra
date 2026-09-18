@@ -22,6 +22,13 @@ is a direction cue: its screen proximity does not establish physical range. Use
 the supplied measured player pose and marker coordinate to estimate distance;
 only attempt Square when the actual Deploy Ghost prompt appears.
 
+The diamond beside the fixed objective header is a HUD icon, not a world
+waypoint. If target direction is unclear, open Nav Mode with Select to inspect
+the actual floating markers, then close it with Select before moving. Square
+reloads or interacts; it does not open Nav Mode. The feedback-controlled face helper may run for4seconds using bounded internal
+turn pulses; the0.4second limit applies to raw right-stick holds. Inspect the
+result before walking toward a target still far off-screen.
+
 1. Link the Sparrow/vehicle grid at the small Mothyards shed. The native marker
    is near `(-259.15, -828.91, 8.09)`, in map slot6. Approach on foot and hold
    Square for the visible Ghost interaction prompt. The dialogue “Here’s the

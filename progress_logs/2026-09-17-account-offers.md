@@ -26,3 +26,12 @@ Validation: full `go test ./v2/internal/db ./v2/internal/bap
 preservation, clears surviving reopen, account isolation, invalid ranges and
 values, database copy, no automatic legacy repair, sparse captured updates
 being replaced by stored state, timestamp omission, and idempotent projection.
+
+## Unset-state correction
+
+Static schema review confirms packed0 decodes to signed enum-1, not an
+established unknown status. Absent account_offers rows now return nil and
+omit field14 in full/sparse projections. First trusted initialization requires
+a complete256-entry baseline; failed partial initialization creates no row.
+Existing rows retain partial updates. Tests cover absence versus explicit
+values, failed initialization rollback, and full/sparse omission idempotence.

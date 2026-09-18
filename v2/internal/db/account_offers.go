@@ -12,8 +12,8 @@ import (
 
 func decodeAccountOffers(raw string) ([]uint8, error) {
 	if raw == "" {
-		// Unknown stored state is not an inferred base-game/DLC grant.
-		return make([]uint8, investment.AccountOfferEntryCount), nil
+		// No trusted baseline: distinguish absence from every packed enum value.
+		return nil, nil
 	}
 	offers, err := hex.DecodeString(raw)
 	if err != nil || len(offers) != investment.AccountOfferEntryCount {
@@ -71,6 +71,12 @@ func (s *Store) UpdateAccountOffers(ctx context.Context, changes map[int]uint8) 
 	offers, err := decodeAccountOffers(raw)
 	if err != nil {
 		return nil, err
+	}
+	if offers == nil {
+		if len(changes) != investment.AccountOfferEntryCount {
+			return nil, fmt.Errorf("initial account offers require a complete trusted baseline")
+		}
+		offers = make([]uint8, investment.AccountOfferEntryCount)
 	}
 	for slot, value := range changes {
 		offers[slot] = value

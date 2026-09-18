@@ -44,7 +44,7 @@ func TestAccountOffersAreDurableScopedAndExplicitlySeeded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := view.AccountOffers(ctx); err != nil || !bytes.Equal(got, make([]uint8, 256)) {
+	if got, err := view.AccountOffers(ctx); err != nil || got != nil {
 		t.Fatal("other account inherited offers", err)
 	}
 	s.Close()
@@ -89,7 +89,42 @@ func TestAccountOffersAreDurableScopedAndExplicitlySeeded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := view.AccountOffers(ctx); err != nil || !bytes.Equal(got, make([]uint8, 256)) {
+	if got, err := view.AccountOffers(ctx); err != nil || got != nil {
 		t.Fatal("old account guessed offers", err)
+	}
+}
+
+func TestAccountOffersFirstUpdateRequiresCompleteTrustedBaseline(t *testing.T) {
+	ctx := context.Background()
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "offers.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	account, err := s.ResolveRPCNAccount(ctx, "offer-baseline-test", "other", "other")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := s.WithAccount(ctx, account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, partial := range []map[int]uint8{nil, {16: 3}} {
+		if _, err := view.UpdateAccountOffers(ctx, partial); err == nil {
+			t.Fatal("incomplete baseline accepted")
+		}
+	}
+	if got, err := view.AccountOffers(ctx); err != nil || got != nil {
+		t.Fatal("failed update created state", err)
+	}
+	baseline := make(map[int]uint8, investment.AccountOfferEntryCount)
+	for i, value := range investment.DemoAccountOffers(false) {
+		baseline[i] = value
+	}
+	if _, err := view.UpdateAccountOffers(ctx, baseline); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := view.UpdateAccountOffers(ctx, map[int]uint8{16: 2}); err != nil || got[16] != 2 || got[14] != 3 {
+		t.Fatal("partial established update", err)
 	}
 }

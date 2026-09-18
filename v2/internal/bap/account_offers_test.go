@@ -123,3 +123,49 @@ func TestAccountOfferSeedMatchesNativeAndProjectionUsesStoredValues(t *testing.T
 		t.Fatal("sparse offer replacement", err)
 	}
 }
+
+func TestAbsentStoredOffersAreOmittedFromFullAndSparseAccountProjection(t *testing.T) {
+	fixture, ok, err := LoadNamedResourceFixture(BootstrapResourceFixtureName)
+	if err != nil || !ok {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(fixture.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var full []byte
+	for _, p := range list.Parents {
+		for _, c := range p.Children {
+			if c.Token == accountSummaryChildToken {
+				full = c.Body
+			}
+		}
+	}
+	if full == nil {
+		t.Fatal("missing native account")
+	}
+	var w SchemaBitWriter
+	for range 14 {
+		w.WriteBit(false)
+	}
+	if err := writeStoredAccountOffers(&w, investment.DemoAccountOffers(false)); err != nil {
+		t.Fatal(err)
+	}
+	for range 11 {
+		w.WriteBit(false)
+	}
+	for _, body := range [][]byte{full, w.Bytes()} {
+		got, err := projectAccountPreferences(body, nil, make([]uint8, investment.AccountHistoryEntryCount), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		spans, err := schemaFieldSpans(got, SchemaAccountInvestment)
+		if err != nil || spans[14].Present {
+			t.Fatal("absent trusted offers became a wire baseline", err)
+		}
+		again, err := projectAccountPreferences(got, nil, make([]uint8, investment.AccountHistoryEntryCount), nil)
+		if err != nil || !bytes.Equal(again, got) {
+			t.Fatal("absent offer projection not idempotent", err)
+		}
+	}
+}

@@ -53,8 +53,10 @@ Updates are trusted server operations; no generated request, client setting,
 HTTP endpoint or level rule grants them. Fresh explicit demo databases get
 the complete native arrays from `demo_account_offers.json`. Real/imported/
 existing accounts receive no inferred entitlement initialization or repair.
-Absent stored knowledge currently projects0, without claiming fresh-account
-Director eligibility is solved.
+Absent stored knowledge omits field14. Packed0 decodes to signed enum-1;
+its validity as unknown state is not established. The first trusted update
+requires all256 entries; later updates may be partial. Fresh-account Director
+eligibility remains unverified.
 
 Full account snapshots and existing field14 deltas project the stored array.
 Its optional field14.0 timestamp is omitted: neither captured time nor an

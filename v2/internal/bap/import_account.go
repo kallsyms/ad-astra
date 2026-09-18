@@ -320,7 +320,7 @@ func projectAccountPreferences(body, settings []byte, history, offers []uint8) (
 			if err := writeStoredAccountHistory(&w, history); err != nil {
 				return nil, err
 			}
-		case field == 14 && (span.Present || spans[0].Present):
+		case field == 14 && offers != nil && (span.Present || spans[0].Present):
 			if err := writeStoredAccountOffers(&w, offers); err != nil {
 				return nil, err
 			}

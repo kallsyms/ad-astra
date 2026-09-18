@@ -54,6 +54,38 @@ class SuperAssistTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     inspect_energy(Mock())
 
+    def test_float32_refill_value_does_not_repeat_write(self):
+        client = Mock()
+        client.read_many.return_value = [DEFINITION, SCHEMA, 123]
+        rounded = struct.unpack('>f', struct.pack('>f', .9999))[0]
+        self.assertFalse(refill(client, self.state(rounded), io.StringIO()))
+        client.write_many.assert_not_called()
+
+    def test_long_following_camera_wait_is_bounded_and_does_not_write(self):
+        import tempfile
+        from rpcs3_assist_probe import AssistSuspended
+        from rpcs3_super_assist import run_refills
+        now = [0]
+        def sleep(seconds):now[0] += seconds
+        probe = Mock()
+        probe.read.side_effect = AssistSuspended('camera0')
+        client = Mock()
+        with tempfile.TemporaryDirectory() as d, patch('rpcs3_assist_probe.OwnedComponentProbe', return_value=probe), patch('rpcs3_super_assist.time.monotonic', side_effect=lambda:now[0]), patch('rpcs3_super_assist.time.sleep', side_effect=sleep):
+            run_refills(client, self.state(), 15, Path(d)/'super.jsonl')
+        self.assertEqual(now[0], 15)
+        client.write_many.assert_not_called()
+
+    def test_invalid_cached_guard_is_not_retried_as_animation(self):
+        import tempfile
+        from rpcs3_super_assist import run_refills
+        probe = Mock(); probe.read.side_effect = RuntimeError('player lifetime changed')
+        client = Mock()
+        with tempfile.TemporaryDirectory() as d, patch('rpcs3_assist_probe.OwnedComponentProbe', return_value=probe):
+            with self.assertRaisesRegex(RuntimeError, 'lifetime changed'):
+                run_refills(client, self.state(), 15, Path(d)/'super.jsonl')
+        self.assertEqual(probe.read.call_count, 1)
+        client.write_many.assert_not_called()
+
 class ResourceHandleTests(unittest.TestCase):
     def test_compacted_resource_uses_unsigned_slot_offset_and_rejects_copy(self):
         from rpcs3_vitality_assist import component_is_current

@@ -5324,7 +5324,7 @@ replays. It does not skip combat or assert mission completion.
 `rpcs3_super_assist.py` is an opt-in Striker super refill helper for the custom
 Linux RPCS3 container and the exact supported Destiny1.24 ELF. It resolves the
 living player's component on every observation, rejects other owners/schemas,
-and stops across respawn or an extended unsupported camera state. Run without
+and stops across respawn or an invalid camera/identity. Run without
 flags to inspect; use `--fill --output <new.jsonl>` for one refill or
 `--maintain-seconds 600 --output <new.jsonl>` for bounded repeated refills. It
 writes owned energy just below1, allowing the game's next charging tick to
@@ -5381,3 +5381,32 @@ verified against the PINE peer. Missing observations are reported as unavailable
 never as cleared encounters. Hints do not authorize memory writes or establish
 that a member is alive; visual terrain and combat feedback remain necessary.
 This mode cannot be combined with `--pause-while-thinking`.
+
+
+### Combined bounded player assistance
+
+`rpcs3_vitality_assist.py --combined-seconds 600 --output <new.jsonl>` explicitly
+combines fixed100x limit maintenance with the existing measured player damage
+pool refresh in one loop. It never compounds limits: only the two documented
+baselines or already100x values are accepted. Existing `--refresh-seconds`
+continues to refresh damage only. Neither mode guarantees survival between polls
+or during animation; neither changes enemies or mission state.
+
+Combined mode and repeated `rpcs3_super_assist.py` refills use
+`rpcs3_assist_probe.py`: one initial discovery scan, then native resource-handle
+resolution on every read. Copy this dependency alongside the two helpers.
+The full resource generation, definition/schema, owner, both player entity
+references, executable, PID and process start time must remain valid. Compaction
+may change the address; respawn or process replacement ends the invocation.
+Paused status or validated camera0 suspends writes until the original bounded
+deadline (at most600seconds). Only camera4 permits writes; other cameras and
+invalid guards fail immediately. No debugger pause or guest code call is used.
+
+Combined receipts record every observation, including limits, damage fractions
+and read duration, plus planned/written batches or suspension/failure. The process
+is running, so pre/post guards cannot make a PINE batch CPU atomic. Start a fresh
+explicit invocation after respawn and stop old helper processes before replacing
+their files. Tests: `test_assist_probe.py`, `test_vitality_assist.py`, and
+`test_super_assist.py` under `tools/tests`. See
+`progress_logs/2026-09-18-assisted-combat-cadence.md` for the H death evidence and
+remaining causality limits.

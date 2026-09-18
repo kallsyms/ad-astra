@@ -18,11 +18,12 @@ DEFINITION, SCHEMA = 0x80A73E7B, 0x80802AFE
 ENERGY, PUBLISHED = 0x19C, 0x8B0
 # Exactly1 bypasses the game's final charging tick and leaves the published
 # value stale. One native tick from here clamps to1 and signals super readiness.
-REFILL = .9999
+REFILL = struct.unpack('>f', struct.pack('>f', .9999))[0]
 
 
-def inspect_energy(client):
-    state = inspect(client, DEFINITION, SCHEMA, (ENERGY, PUBLISHED))
+def inspect_energy(client, probe=None):
+    state = (probe.read() if probe is not None else
+             inspect(client, DEFINITION, SCHEMA, (ENERGY, PUBLISHED)))
     if any(not math.isfinite(v) or not 0 <= v <= 1.01 for v in state['limits']):
         raise RuntimeError('unexpected super energy state')
     state['energy'], state['published'] = state.pop('limits')
@@ -68,29 +69,30 @@ def main():
         return
     if args.output is None:
         ap.error('writes require a new --output receipt')
-    deadline = time.monotonic()+(args.maintain_seconds or 0)
-    last_valid = time.monotonic()
-    with args.output.open('x') as log:
-        state = initial
-        while True:
-            if (state['pid'], state['owner']) != (initial['pid'], initial['owner']):
-                raise RuntimeError('emulator/player changed; refill stopped')
-            refill(client, state, log)
-            if args.fill or time.monotonic() >= deadline:
-                break
-            while True:
-                time.sleep(.25)
-                if time.monotonic() >= deadline:
-                    return
-                try:
-                    state = inspect_energy(client)
-                    last_valid = time.monotonic()
-                    break
-                except RuntimeError:
-                    # Super animation temporarily uses a different camera. No
-                    # writes until the same living first-person owner returns.
-                    if time.monotonic()-last_valid > 12:
-                        raise
+    run_refills(client, initial, args.maintain_seconds, args.output)
+
+
+def run_refills(client, initial, seconds, output):
+    from rpcs3_assist_probe import AssistSuspended, OwnedComponentProbe
+    if seconds is not None and not 0 < seconds <= 600:
+        raise ValueError('maintenance must be in (0,600] seconds')
+    deadline = time.monotonic()+(seconds or 0)
+    probe = OwnedComponentProbe(client, initial, DEFINITION, SCHEMA, (ENERGY, PUBLISHED))
+    with output.open('x') as log:
+        first = True
+        while first or time.monotonic() < deadline:
+            first = False
+            try:
+                state = inspect_energy(client, probe)
+                probe.guard(state)
+                refill(client, state, log)
+            except AssistSuspended as exc:
+                # Retain the original deadline; never write in camera0/paused.
+                log.write(json.dumps(dict(time=time.time(), status='suspended', reason=str(exc)))+'\n')
+                log.flush()
+            if seconds is None or time.monotonic() >= deadline:
+                return
+            time.sleep(.25)
 
 
 if __name__ == '__main__':

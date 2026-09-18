@@ -218,18 +218,85 @@ def maintain_limits(client, seconds, output):
             time.sleep(.2)
 
 
+def combined_assistance(client, seconds, output):
+    """Explicit bounded100x maintenance plus measured damage-pool refresh.
+
+    This cannot prevent a lethal burst between polls or while writes are
+    suspended. No new player lifetime is adopted. Every observation is logged,
+    including unchanged limits, so write-log gaps are not mistaken for downtime.
+    """
+    from rpcs3_assist_probe import AssistSuspended, OwnedComponentProbe
+    if not 0 < seconds <= 600:
+        raise ValueError('combined duration must be in(0,600] seconds')
+    first = inspect(client)
+    probe = OwnedComponentProbe(client, first, DEFINITION, SCHEMA, OFFSETS)
+    deadline = time.monotonic()+seconds
+    offsets = (0x4E0, 0x4EC, 0x508, 0x514)
+    with output.open('x') as log:
+        def record(**fields):
+            log.write(json.dumps(dict(time=time.time(), **fields))+'\n')
+            log.flush()
+        record(status='started', pid=first['pid'], owner=first['owner'], seconds=seconds)
+        while time.monotonic() < deadline:
+            started = time.monotonic()
+            try:
+                state = probe.read()
+                values = maintained_values(state, first['owner'])
+                base = state['component']
+                if client.read_many([('read32', base+i) for i in (0x4D0, 0x4D4)]) != [4, 0x80802C31]:
+                    raise RuntimeError('damage pool layout changed')
+                words = client.read_many([('read32', base+i) for i in offsets])
+                damage = [struct.unpack('>f', struct.pack('>I', w))[0] for w in words]
+                if any(not math.isfinite(v) or not 0 <= v <= 1 for v in damage):
+                    raise RuntimeError('unexpected damage fraction')
+                record(status='observed', pid=state['pid'], owner=state['owner'],
+                       component=base, limits=state['limits'], damage=damage,
+                       inspection_seconds=time.monotonic()-started)
+                limit_writes = [] if values is None else [
+                    ('write32', base+off, struct.unpack('>I', struct.pack('>f', v))[0])
+                    for off, v in zip(OFFSETS, values)]
+                writes = limit_writes + ([('write32', base+i, 0) for i in offsets] if any(words) else [])
+                if writes:
+                    current = probe.guard(state)
+                    if current['limits'] != state['limits']:
+                        raise RuntimeError('limits changed before write; inspect again')
+                    if client.read_many([('read32', base+i) for i in (0x4D0, 0x4D4)]) != [4, 0x80802C31]:
+                        raise RuntimeError('damage pool changed before write')
+                    # The process remains running: this PINE batch is not CPU atomic.
+                    record(status='planned', owner=state['owner'], component=base, writes=writes)
+                    client.write_many(writes)
+                    try:
+                        probe.guard(state)
+                    except AssistSuspended as exc:
+                        raise RuntimeError('camera suspended during write; inspect receipt') from exc
+                    if limit_writes and client.read_many([('read32', a) for _, a, _ in limit_writes]) != [v for _, _, v in limit_writes]:
+                        raise RuntimeError('post-write limit verification failed')
+                    record(status='written', owner=state['owner'], component=base)
+            except AssistSuspended as exc:
+                record(status='suspended', reason=str(exc))
+            except Exception as exc:
+                record(status='failed', reason=str(exc))
+                raise
+            time.sleep(.2)
+
+
 def main():
     from rpcs3ctl import PineClient
     ap = argparse.ArgumentParser(description=__doc__)
     modes = ap.add_mutually_exclusive_group()
     modes.add_argument('--scale', type=float)
     modes.add_argument('--restore', type=Path)
+    modes.add_argument('--combined-seconds', type=float, help='Bounded fixed100x maintenance plus damage refresh; stops on respawn')
     modes.add_argument('--refresh-seconds', type=float, help='Bounded diagnostic player damage-pool refresh')
     modes.add_argument('--maintain-seconds', type=float, help='Bounded fixed100x player-limit maintenance; stops on respawn')
     ap.add_argument('--output', type=Path, help='required new evidence file for writes')
     ap.add_argument('--ipc-port', type=int, default=28012)
     args = ap.parse_args()
     c = PineClient(args.ipc_port)
+    if args.combined_seconds is not None:
+        if args.output is None: ap.error('combined assistance requires --output')
+        combined_assistance(c,args.combined_seconds,args.output)
+        return
     if args.maintain_seconds is not None:
         if args.output is None: ap.error("maintenance requires --output")
         maintain_limits(c,args.maintain_seconds,args.output)

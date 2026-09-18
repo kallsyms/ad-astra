@@ -1,0 +1,78 @@
+{
+  "mission": "Restoration",
+  "source": "Active PS3 1.24 package extracts; no live writes",
+  "trigger": {
+    "key": "7556a7bb:29:9",
+    "name": "pt_final_fallback",
+    "config_tag": "80cd0069",
+    "sha256": "ce9a945a697629ebbe15ef3e4521b286e7af08a930f7b0b9170b69e30ae42b6a",
+    "condition_reference_offset": 448,
+    "condition_reference": "7556a7bb:58:36"
+  },
+  "volume": {
+    "key": "7556a7bb:58:36",
+    "name": "tv_final_fallback",
+    "config_tag": "80cd0066",
+    "sha256": "9ac0b3feaaa70d45f327a8b5649fa6124ed1e82dfeeb52f56c2a7544b53454e9",
+    "minimum_offset": 1888,
+    "minimum": [
+      31.74304962158203,
+      -614.89501953125,
+      -0.5785121917724609
+    ],
+    "maximum": [
+      119.1415786743164,
+      -515.5291748046875,
+      14.421487808227539
+    ],
+    "height_candidate": 15.0,
+    "vertex_array_field": 1920,
+    "vertex_class": "80800094",
+    "vertices": [
+      [
+        89.37145233154297,
+        -614.89501953125,
+        -0.5785121917724609
+      ],
+      [
+        112.77902221679688,
+        -590.7107543945312,
+        -0.5785121917724609
+      ],
+      [
+        101.67124938964844,
+        -573.8035278320312,
+        -0.5785121917724609
+      ],
+      [
+        119.1415786743164,
+        -558.751708984375,
+        -0.5785121917724609
+      ],
+      [
+        76.42285919189453,
+        -515.5291748046875,
+        -0.5785121917724609
+      ],
+      [
+        31.74304962158203,
+        -555.0776977539062,
+        -0.5785121917724609
+      ]
+    ]
+  },
+  "navigation_observation": {
+    "position": [
+      104.19,
+      -591.37,
+      7.34
+    ],
+    "reported_by": "Restoration owner, live P",
+    "inside_xy_polygon": true
+  },
+  "limits": [
+    "Authored geometry is not a safe player landing or verified trigger activation.",
+    "Polygon containment is a geometric comparison, not a reconstruction of runtime trigger prerequisites.",
+    "No complete generic trigger-volume decoder was implemented."
+  ]
+}

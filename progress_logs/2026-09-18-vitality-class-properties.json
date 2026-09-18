@@ -1,0 +1,180 @@
+{
+  "format": "bounded package evidence, not a memory-write recipe",
+  "source": {
+    "class": {
+      "tag": "80aabd40",
+      "reference": "80800000",
+      "package": "ps3_globals_0155_5.pkg",
+      "entry": "1d40",
+      "size": 3403,
+      "sha256": "1594dfb2368ad791cfc2e686d7e7f1b9a988b871009cc4c10f39766f7b84647d",
+      "block": 251,
+      "offset_in_block": "2aee0"
+    },
+    "entity": {
+      "tag": "80a6a11f",
+      "reference": "80800861",
+      "package": "ps3_investment_assets_0135_5.pkg",
+      "entry": "011f",
+      "size": 7201,
+      "sha256": "633d700d6c54762a1a7cfebab0e0f4bb43e134a1028f588b43788f0b6252eda1",
+      "block": 52,
+      "offset_in_block": "8a40"
+    }
+  },
+  "class_name": "object_bs.damage.damage_component",
+  "authored_path": "bs\\object_bs\\damage\\damage_component.bs",
+  "native_definition_name": "object_bs.damage.damage_component.c_damage_component_definition",
+  "class_header_words": {
+    "0x0": "0xd4b",
+    "0xc": "0x80802872",
+    "0x10": "0x308",
+    "0x54": "0x80aabd3f",
+    "0x64": "0x308",
+    "0x68": "0x558",
+    "0x6c": "0x308",
+    "0x70": "0x4e8"
+  },
+  "properties": [
+    {
+      "name": "prevent_predictive_death",
+      "string_offset": "0x97e",
+      "name_relative_word_at": "0x2e8",
+      "relative_name_word": "0x696",
+      "following_words": [
+        "0x80800004",
+        "0x305",
+        "0xb"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "flags",
+      "string_offset": "0xad9",
+      "name_relative_word_at": "0x208",
+      "relative_name_word": "0x8d1",
+      "following_words": [
+        "0x80804428",
+        "0xc",
+        "0x22"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "debug_globals_reference",
+      "string_offset": "0xb5b",
+      "name_relative_word_at": "0x1a8",
+      "relative_name_word": "0x9b3",
+      "following_words": [
+        "0x8080004a",
+        "0x10",
+        "0x4"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "base_vitality",
+      "string_offset": "0xcbb",
+      "name_relative_word_at": "0xb8",
+      "relative_name_word": "0xc03",
+      "following_words": [
+        "0x8080000f",
+        "0x10c",
+        "0x9"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "_native_damage_component_instance_interface",
+      "string_offset": "0xcdf",
+      "name_relative_word_at": "0x98",
+      "relative_name_word": "0xc47",
+      "following_words": [
+        "0x808020dd",
+        "0x12c",
+        "0x1d"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "damageable_interface",
+      "string_offset": "0xb73",
+      "name_relative_word_at": "0x198",
+      "relative_name_word": "0x9db",
+      "following_words": [
+        "0x80802873",
+        "0x138",
+        "0x1d"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "damage_intercepts",
+      "string_offset": "0xc12",
+      "name_relative_word_at": "0x128",
+      "relative_name_word": "0xaea",
+      "following_words": [
+        "0x80804ad0",
+        "0x1bc",
+        "0x17"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "only_show_authoritative_vitality",
+      "string_offset": "0xa05",
+      "name_relative_word_at": "0x288",
+      "relative_name_word": "0x77d",
+      "following_words": [
+        "0x80800004",
+        "0x306",
+        "0xb"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "damage_sections",
+      "string_offset": "0xba0",
+      "name_relative_word_at": "0x178",
+      "relative_name_word": "0xa28",
+      "following_words": [
+        "0x80804ace",
+        "0x110",
+        "0x17"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "damage_meter_definitions",
+      "string_offset": "0xbda",
+      "name_relative_word_at": "0x148",
+      "relative_name_word": "0xa92",
+      "following_words": [
+        "0x80804aa6",
+        "0x1cc",
+        "0x17"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    },
+    {
+      "name": "damage_meter_channel_providers",
+      "string_offset": "0xbf3",
+      "name_relative_word_at": "0x138",
+      "relative_name_word": "0xabb",
+      "following_words": [
+        "0x80804a1f",
+        "0x1e4",
+        "0x17"
+      ],
+      "warning": "Following words are package metadata; no live component address is derived."
+    }
+  ],
+  "static_ELF_handle_queries_without_hit": [
+    "80802872",
+    "808020dd",
+    "80802873",
+    "80802c31",
+    "80804428"
+  ],
+  "conclusion": "Damage component identity and authored named properties established; no native implementation, effective-health semantics, invulnerability flag, or runtime write offset established."
+}

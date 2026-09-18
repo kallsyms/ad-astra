@@ -108,3 +108,20 @@ Rotating the first successful player-to-object offset into object44's local
 frame puts it mostly on local−Y. Applying that relation to object43 suggests
 approaching from the south; that is a navigation inference, not a verified
 landing point or proof of which model axis is the interaction face.
+
+
+A bounded private-Terrestrial package lookup found single-entry `80800406`
+transform arrays (field0x378, stride128) in the following configs:
+
+| Authored object | Sensor | Config | Object XYZ |
+| --- | --- | --- | --- |
+| o_basement_door01 |85639451:4:0|80cb8a1d|(-590.265,-283.783,61.494)|
+| obj_placement_m2_o3a._object |85639451:4:47|80cb8a87|(-613.822,-334.911,74.768)|
+
+These are object landmarks, not player poses or a verified exterior entrance
+route. Unlike the shared amplifier arrays, each config has exactly one entity
+entry. The guards_spawn01/02 triggers52/53 point to geometry references
+`85639451:58:134/135`; their configs have no direct XYZ. Referenced entity
+placement80cb94ec was unavailable in the inspected extracts, so no trigger
+volume bounds are claimed. Source hashes and structural offsets:
+[`warmind-private-landmarks.json`](../progress_logs/mission-markers-20260917-evidence/warmind-private-landmarks.json).

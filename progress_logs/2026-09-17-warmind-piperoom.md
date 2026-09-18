@@ -31,3 +31,11 @@ now advances the persisted observation sequence. Only4 and2 have action
 semantics. This prevents a delayed clear older than an intervening state3 from
 opening the door. A reopen-between-observations test covers the case; focused
 pipe-room tests pass.
+
+
+Navigation follow-up: read existing package extracts only, with no new archive
+extraction, ELF use, or live emulator access. Resolved the basement door and
+terminal's single-entry transform arrays, and sent those object landmark
+coordinates to Warmind. Did not label them safe player poses or an exterior
+entrance. Trigger52/53 geometry references remain unresolved. Durable evidence:
+`progress_logs/mission-markers-20260917-evidence/warmind-private-landmarks.json`.

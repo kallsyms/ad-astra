@@ -85,8 +85,16 @@ remaining belong to the public world stream. Applying the complete scene roster
 there would cross ownership boundaries. Private Terrestrial frame58400 contains
 all53 local sensors, with71 other global/resident records. The helper rejects
 partial local coverage and tests preserve those other records byte-for-byte.
-Live results are still pending. Measure initial pipe-room actors and their
-native active reports separately from door traversal or terminal use. The
+The fresh a7950x `objects` comparison verified generation6 admission, all120
+expected package sensors acknowledged, three visible first-room Dregs killed
+through actual rifle fire, and the resulting door opening. Monitor49 then
+activated room02; its two Vandals and two Dregs were killed normally, and their
+clear reports activated reinforcement16. At this checkpoint it has7 kills and
+one earlier public Shore death. No terminal or defense result is claimed yet.
+The initial payload still contains124 records (53 generated,71 retained);
+that count is distinct from the120 tracked sensor acknowledgments. See
+`progress_logs/2026-09-18-warmind-objects-comparison.md` and its linked evidence.
+Measure native active reports separately from door traversal or terminal use. The
 `objects` mode is a plausible full-mission experiment: later effects already
 provide the positive wave populations, and guard-room effects also activate
 individual actor authorities. Some initial-only AI routing values still differ

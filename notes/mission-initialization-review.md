@@ -138,7 +138,10 @@ The terminal test explicitly discards the captured sensed suffix. Field names
 remain numeric where their meaning is unresolved. These encoders are now
 enabled by Warmind's opt-in `objects` mode, layered on `members`. That candidate
 restores the terminal/filter, door and array authority without sensed suffixes;
-its existence does not prove a working interaction. Later wave activations
+Fresh a7950x testing verified private admission, three first-room actors,
+actual kills opening that door, and room02 clears activating reinforcement16.
+Terminal use and the array remain unverified at that checkpoint; see
+`progress_logs/2026-09-18-warmind-objects-comparison.md`. Later wave activations
 already supply positive member vectors. Remaining initial-only AI list routing
 differences are bounded in
 `progress_logs/2026-09-18-warmind-initial-squad-dependencies.md`; no additional

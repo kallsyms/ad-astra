@@ -62,7 +62,7 @@
         var squad = ctx.state.squads[event.index] || {sequence:0, active:false, cleared:false};
         if (event.sequence <= squad.sequence) return;
         squad.sequence = event.sequence;
-        if (event.state === 4) squad.active = true;
+        if (event.state === 4) { squad.active = true; squad.cleared = false; }
         if (event.state === 2 && squad.active) squad.cleared = true;
         ctx.state.squads[event.index] = squad;
         if (!active.every(function(index) { return ctx.state.squads[index] && ctx.state.squads[index].cleared; })) return;

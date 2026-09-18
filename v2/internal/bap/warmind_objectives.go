@@ -66,7 +66,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 		}
 		for _, r := range in.Records {
 			if s.restorationSocket == 1 {
-				if event, ok := warmindDefenseEvent(r); ok {
+				if event, ok := warmindDefenseEvent(r); ok && warmindDefensePhaseAllows(a.game.Snapshot().State["phase"], r) {
 					if err := a.game.Dispatch(ctx, event); err != nil {
 						return err
 					}
@@ -103,4 +103,19 @@ func init() {
 	} {
 		storyObjectiveRows[name] = rows
 	}
+}
+
+func warmindDefensePhaseAllows(phase any, r StorySenseRecord) bool {
+	if r.Sensor.Variant == 4 {
+		return phase == "destroy_array"
+	}
+	switch r.Sensor.Index {
+	case 30, 31, 32:
+		return phase == "defend_wave_1"
+	case 33, 35, 37, 38, 39:
+		return phase == "defend_wave_2"
+	case 40, 42:
+		return phase == "defend_wave_3"
+	}
+	return false
 }

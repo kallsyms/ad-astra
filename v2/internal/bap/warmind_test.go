@@ -122,3 +122,21 @@ func TestWarmindAuthoredBindingsMatchHardware(t *testing.T) {
 		}
 	}
 }
+
+func TestWarmindDefensePhaseAdmission(t *testing.T) {
+	for _, tc := range []struct {
+		phase          string
+		index, variant int
+		want           bool
+	}{
+		{"defend_wave_1", 30, 1, true}, {"defend_wave_1", 33, 1, false},
+		{"defend_wave_2", 33, 1, true}, {"infiltrate_skywatch", 30, 1, false},
+		{"defend_wave_3", 40, 1, true}, {"defend_wave_3", 48, 4, false},
+		{"destroy_array", 48, 4, true},
+	} {
+		r := StorySenseRecord{Sensor: StorySensorKey{0x85639451, tc.variant, tc.index}}
+		if got := warmindDefensePhaseAllows(tc.phase, r); got != tc.want {
+			t.Errorf("%+v: %v", tc, got)
+		}
+	}
+}

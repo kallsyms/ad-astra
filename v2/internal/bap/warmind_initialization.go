@@ -124,7 +124,7 @@ func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int
 			return nil, 0, err
 		}
 		if !filter.Global {
-			return nil, 0, fmt.Errorf("Warmind terminal filter is not a retained global")
+			return nil, 0, fmt.Errorf("warmind terminal filter is not a retained global")
 		}
 		filterKey, err := filter.sensorKey()
 		if err != nil {

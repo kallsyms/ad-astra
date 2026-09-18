@@ -101,6 +101,10 @@ func projectStoredAccountInventory(ctx context.Context, store *db.Store, payload
 	if err != nil {
 		return nil, err
 	}
+	offers, err := store.AccountOffers(ctx)
+	if err != nil {
+		return nil, err
+	}
 	currencies, err := store.AccountCurrencies(ctx)
 	if err != nil {
 		return nil, err
@@ -148,7 +152,7 @@ func projectStoredAccountInventory(ctx context.Context, store *db.Store, payload
 		installed := map[uint64]bool{}
 		for _, ch := range p.Children {
 			if ch.Token == accountSummaryChildToken && len(ch.Body) > 0 {
-				ch.Body, err = projectAccountPreferences(ch.Body, preferences, history)
+				ch.Body, err = projectAccountPreferences(ch.Body, preferences, history, offers)
 				if err != nil {
 					return nil, err
 				}
@@ -291,10 +295,10 @@ func inventoryReferenceFlags(flags int32, locked bool) int32 {
 
 // Optional account timestamps, counters, notifications and ancillary state have
 // no stored implementation yet. Keep identity/membership/selection, shared
-// inventory and stored account history; never copy another player's history.
+// inventory and stored account history/offers; never copy another player's state.
 // Only fields present in an outgoing delta are replaced. A fresh account has
 // no preferences and the client performs its normal first-login setup.
-func projectAccountPreferences(body, settings []byte, history []uint8) ([]byte, error) {
+func projectAccountPreferences(body, settings []byte, history, offers []uint8) ([]byte, error) {
 	spans, err := schemaFieldSpans(body, SchemaAccountInvestment)
 	if err != nil {
 		return nil, err
@@ -314,6 +318,10 @@ func projectAccountPreferences(body, settings []byte, history []uint8) ([]byte, 
 			copySchemaBits(&w, desired, desiredSpans[field].Start, desiredSpans[field].End)
 		case field == 10 && (span.Present || spans[0].Present):
 			if err := writeStoredAccountHistory(&w, history); err != nil {
+				return nil, err
+			}
+		case field == 14 && (span.Present || spans[0].Present):
+			if err := writeStoredAccountOffers(&w, offers); err != nil {
 				return nil, err
 			}
 		case field == 4 || field >= 7:

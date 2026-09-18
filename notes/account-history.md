@@ -26,5 +26,39 @@ The previous account sanitizer omitted all fields>=7, including field10. This
 was a missing-state bug; restoring account history is not yet proof that the
 grey Earth Director nodes are fixed. Another concrete candidate is account
 field14's256-entry two-bit array, which matches the account-offer source scope.
-Its June08 values are3 at14/15/16/221 and2 elsewhere; consumers and ownership
-must be established before adding that separate state.
+See the separate stored offer state below; live eligibility and timestamp
+handling still require validation.
+
+## Account offer state
+
+`account_offers` separately persists256 raw two-bit values. The active package
+source table has253 entries. The exact tower and guardian bootstrap arrays
+both contain3 at indices14/15/16/221 and2 elsewhere. Package/public joins:
+
+| Index | Public hash | Runtime | Manifest label |
+| --- | --- | --- | --- |
+|14|428899ae|0344|PlayStation®|
+|15|af32cee7|0345|Online Enabled Account|
+|16|276016ec|0346|Full Purchase|
+|221|78e1f4b0|0a6e|No display name|
+
+The package source table is row80a5f249, second table at49d0; the display
+labels come from `DestinyUnlockFlagDefinition`. Index221/runtime0a6e is also
+consumed by Director child-group80a5f256 child80a5e24b. This is evidence of a
+wire cache related to platform offers, not proof that server values alone
+establish platform entitlement. Earlier notes describe a local-platform source.
+
+`AccountOffers` and `UpdateAccountOffers` require an account-scoped store.
+Updates are trusted server operations; no generated request, client setting,
+HTTP endpoint or level rule grants them. Fresh explicit demo databases get
+the complete native arrays from `demo_account_offers.json`. Real/imported/
+existing accounts receive no inferred entitlement initialization or repair.
+Absent stored knowledge currently projects0, without claiming fresh-account
+Director eligibility is solved.
+
+Full account snapshots and existing field14 deltas project the stored array.
+Its optional field14.0 timestamp is omitted: neither captured time nor an
+unproven current-time replacement is supplied. Each field14.1 array element
+has a presence bit; the array itself does not. All other unsupported ancillary
+account fields remain omitted. Live trials must distinguish the stored-array
+behavior from a diagnostic that preserves the complete captured field14.

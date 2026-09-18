@@ -409,6 +409,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	if _, err := tx.ExecContext(ctx, `INSERT INTO account_history(account_id,state_hex) VALUES(?,?)`, "local-account", hex.EncodeToString(investment.DemoAccountHistory(intro))); err != nil {
 		return err
 	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO account_offers(account_id,state_hex) VALUES(?,?)`, "local-account", hex.EncodeToString(investment.DemoAccountOffers(intro))); err != nil {
+		return err
+	}
 	for _, i := range seed.Items {
 		d, ok := investment.APIItemByRawKind(i.Kind)
 		if !ok {

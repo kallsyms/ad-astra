@@ -290,6 +290,12 @@ func TestAccountSnapshotCannotRestoreCapturedRoster(t *testing.T) {
 		t.Fatal(e)
 	}
 	for field := range before {
+		if field == 14 {
+			if !bytes.Equal(decodedAccountOffers(t, body, false), investment.DemoAccountOffers(true)) {
+				t.Fatal("stored account offers were not projected")
+			}
+			continue
+		}
 		if field == 10 {
 			if !bytes.Equal(decodedAccountHistory(t, body), investment.DemoAccountHistory(true)) {
 				t.Fatal("stored account history was not projected")

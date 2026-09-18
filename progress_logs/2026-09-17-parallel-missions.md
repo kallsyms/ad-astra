@@ -352,3 +352,34 @@ kills and reached the actual array objective. The captured N3 comparison has
 cleared wave1 with28 total kills and continues wave2. Final array/results and
 cleanup receipts will be appended after observation, not inferred from script
 state or the earlier successful Restoration result.
+
+### September18: generated Warmind complete through Continue
+
+The independent a7950x `objects` trial completed all lower encounters, upper
+guards, actual terminal deployment and three defense waves. Ordinary rifle
+fire destroyed the exposed array; owned `warmind/array/3` was delivered at
+12:14:09.550Z. Actual Mission End, Activity Rewards, Mission Summary and Orbit
+screenshots were preserved and reviewed after integration.
+
+Final state is51 kills/31 primary/4 precision/1 earlier public Shore death.
+XP346095→351595 reconciles exactly:1300 combat+3700 mission+500 owned quest.
+Secrets of the Fallen98b7 advanced to98b8. The same Gatewatch67c27e00aa774ff7
+and Marshal677c28f159a36f2f identities moved pending163/164→ordinary55/99
+after real Triangle4s Continue, leaving zero pending rewards. Root independently
+read the live completion and quest receipts before Continue, then reviewed the
+owner's final delivery receipt and screenshots.
+
+This is53 generated local records plus71 retained records and later
+capture-backed effects. Wave1 credited9 kills versus10 in the captured N2/N3
+comparison; all required squads were active then clear. No cause is assigned
+to that discrepancy. The final receipt also distinguishes initial player
+vitality scaling from later refused ambiguous-component maintenance attempts.
+No NPC writes or synthetic objective/combat completion were used.
+
+Durable proof is
+`restoration-20260917-evidence/warmind-objects-a7950x-completion.json` with
+matching screenshots and wave-owner observations. The new measured array route
+passes offline validation but has not yet been replayed; its notes require
+the actual destroy-array phase and retain ordinary controller shooting.
+The owner stopped its RPCS3/server/helpers and restored config.yml/rpcn.yml
+exactly to its private backups. The a3950x captured comparison continues.

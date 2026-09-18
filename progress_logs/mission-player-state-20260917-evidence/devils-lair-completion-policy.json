@@ -1,0 +1,60 @@
+{
+  "source": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+  "derived_source": "existing ignored .d1/runlogs/decrypt-20260727-105633/decrypted_bap.jsonl",
+  "native_launch": {
+    "frame": 1064,
+    "connection": 0,
+    "resource": "selected-character root6",
+    "field_bits": 161,
+    "field_hex": "812b7fff7fffffff800000080000f1370709074100",
+    "decoded": [
+      299,
+      -1,
+      -1,
+      8
+    ],
+    "completed": false
+  },
+  "completion_mapping": {
+    "activity_hash": 4227723344,
+    "flag_hash": 2337840961,
+    "source_slot": 71,
+    "runtime_id": "00ba",
+    "source": "v2/internal/investment/activity_completion_flags.json",
+    "source_table_tag": "80a5f249",
+    "source_table_schema": "8080189f",
+    "source_table_offset": "0x51d0",
+    "activity_table_sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+    "source_flags_sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95"
+  },
+  "policy": {
+    "xp": 2200,
+    "basis": "historical-guide-fallback",
+    "source": "https://www.gamerguides.com/destiny/guide/walkthrough/earth/the-devils-lair",
+    "items": [],
+    "quest_credit": "not-applicable; no guessed quest baseline"
+  },
+  "results": {
+    "source_fixture": "strike-player-ready",
+    "source_capture": "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl",
+    "sensor": "4786c0e0:16:3",
+    "auth_schema": "808008a3",
+    "source_bits": 341,
+    "source_hex": "d060000000116f04eba00000050080005e330020472771400000000ffffffff02393b8a01fffe047277140",
+    "rewritten_prefix_bits": [
+      0,
+      106
+    ],
+    "preserved_bits": [
+      106,
+      341
+    ],
+    "states": {
+      "prepare": 6,
+      "present": 7
+    },
+    "field3": "explicit caller-owned value >=5;4 is last native Walker value, semantics unresolved",
+    "foreign_map_copied": false,
+    "native_strike_completion_available": false
+  }
+}

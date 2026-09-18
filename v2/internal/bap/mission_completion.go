@@ -34,6 +34,15 @@ func completionPolicy(kind string) (missionCompletionPolicy, bool) {
 		return missionCompletionPolicy{[]uint16{0x80cf, 0x87e7}, 42, 163, 2}, true
 	case "dark-within":
 		return missionCompletionPolicy{[]uint16{0x87ee, 0x80e5}, 43, 165, 3}, true
+	case "devils-lair":
+		// July27 main1064 selects native activity299/value8. The static
+		// activity completion mapping owns the history slot; no final strike
+		// reward capture is available, so this policy grants no invented gear.
+		flag, ok := investment.ActivityCompletionFlag(devilsLairHash)
+		if !ok {
+			return missionCompletionPolicy{}, false
+		}
+		return missionCompletionPolicy{nil, flag.SourceSlot, 299, 8}, true
 	case "warmind":
 		// June16 main60772: Gatewatch Type3 and Marshal-A1; history44.
 		return missionCompletionPolicy{[]uint16{0x80e2, 0x87ea}, 44, 167, 4}, true
@@ -91,11 +100,15 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 			}
 			rewardItems = append(rewardItems, d)
 		}
-		slots, count, err := missionRewardReferenceSlotsInRange(baseList, refs, len(rewardItems), 163, 165)
-		if err != nil {
-			return err
+		var slots []int
+		count := 0
+		if len(rewardItems) != 0 {
+			slots, count, err = missionRewardReferenceSlotsInRange(baseList, refs, len(rewardItems), 163, 165)
+			if err != nil {
+				return err
+			}
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true}
+		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: len(rewardItems) != 0}
 		// Persist only this mission's completion, never unrelated captured flags.
 		award.CompletedHistory = []int{policy.history}
 		if a.kind == "guardian-intro" {
@@ -207,11 +220,13 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		nextOrder = max(nextOrder, ref.SelectedCount)
 
 	}
-	admissionBody, err := BuildSelectedReferenceDeltaBody(uint32(nextOrder), memberships)
-	if err != nil {
-		return err
-	}
-	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: admissionBody})
+	if len(memberships) != 0 {
+		admissionBody, err := BuildSelectedReferenceDeltaBody(uint32(nextOrder), memberships)
+		if err != nil {
+			return err
+		}
+		admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: admissionBody})
+	} // XP-only completion must not reset selected membership count to zero.
 	progress, err := store.ListRewardProgressions(ctx, owner[1])
 	if err != nil {
 		return err
@@ -270,7 +285,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	a.scheduleMissionResults(ctx, primary, time.Until(deadline), func(delay time.Duration, callback func()) {
 		time.AfterFunc(delay, callback)
 	}, a.drain)
-	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", "observed-"+a.kind)
+	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", a.kind)
 	return nil
 }
 

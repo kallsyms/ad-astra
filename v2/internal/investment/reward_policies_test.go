@@ -3,7 +3,7 @@ package investment
 import "testing"
 
 func TestRewardPoliciesCoverResearchAndNativeBindings(t *testing.T) {
-	if len(rewardPolicies.Activities) != 15 || len(rewardPolicies.Steps) != 16 {
+	if len(rewardPolicies.Activities) != 16 || len(rewardPolicies.Steps) != 16 {
 		t.Fatal("research coverage changed")
 	}
 	seen := map[[4]int]bool{}

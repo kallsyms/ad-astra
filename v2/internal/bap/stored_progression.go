@@ -17,6 +17,10 @@ func ProjectStoredProgression(ctx context.Context, store *db.Store, cid string, 
 	if err != nil {
 		return nil, err
 	}
+	nativeValues, err := investment.CharacterNativeValues(c.ProgressionJSON)
+	if err != nil {
+		return nil, err
+	}
 	var profile struct {
 		Initial [][3]int32 `json:"initial_progressions"`
 		History []uint8    `json:"native_history"`
@@ -142,6 +146,13 @@ func ProjectStoredProgression(ctx context.Context, store *db.Store, cid string, 
 					continue
 				}
 				switch {
+				case field == 12:
+					w.WriteBit(nativeValues != nil && (span.Present || spans[3].Present))
+					if nativeValues != nil && (span.Present || spans[3].Present) {
+						for _, value := range nativeValues {
+							w.WriteUint(uint64(uint32(value)^0x80000000), 32)
+						}
+					}
 				case field == 7 && spans[0].Present && spans[3].Present:
 					// Full investment snapshots must not install a previous
 					// activity's session. Sparse admission/retirement deltas

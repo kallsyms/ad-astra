@@ -14,7 +14,7 @@ import (
 // Activity preparation (6) is owned by the live activity adapter.
 func writeStoredSelectedMetadata(w *SchemaBitWriter, field int, c db.Character, progress [][3]int32, items []db.Item) bool {
 	switch field {
-	case 4, 9, 10, 12, 13, 14, 15, 16:
+	case 4, 9, 10, 13, 14, 15, 16:
 		w.WriteBit(false)
 		return true
 	case 17:

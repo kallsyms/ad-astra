@@ -441,6 +441,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 	profile["inventory_state_version"] = 1
 	profile["initial_progressions"] = seed.Progressions
 	profile["native_history"] = seed.History
+	profile[investment.NativeValuesProgressionKey] = investment.DemoNativeValues(intro)
 	profile["grimoire_score"] = seed.GrimoireScore
 	profile[investment.UnlockFlagProgressionKey] = map[int]uint8{}
 	encoded, err := json.Marshal(profile)
@@ -747,6 +748,9 @@ func (s *Store) UpdateCharacterProgression(ctx context.Context, characterID stri
 	}
 	encoded, err := json.Marshal(current)
 	if err != nil {
+		return Character{}, err
+	}
+	if _, err := investment.CharacterNativeValues(string(encoded)); err != nil {
 		return Character{}, err
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)

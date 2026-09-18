@@ -51,9 +51,6 @@ func (s *Session) privateSourceSlot() int {
 
 // The request generation changes when the player walks away and approaches
 // again. Keep the native peer table, but acknowledge this live generation.
-func rewriteLunarFlags(body []byte, flags *byte) []byte {
-	return rewritePrivateTransitionFlags(body, flags, privateTransitionSpec{Kind: "dark-within", Prefix: "lunar-", SourceRole: 3, Index: 64, SourceSlot: 6, Hash: 0xf6b24ff4})
-}
 func rewritePrivateTransitionFlags(body []byte, flags *byte, spec privateTransitionSpec) []byte {
 	if flags == nil {
 		return body

@@ -298,10 +298,6 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	return nil
 }
 
-func buildMissionCompletedStatus(token [8]byte) []byte {
-	return buildMissionCompletedStatusFor(token, 165, 3)
-}
-
 func buildMissionCompletedStatusFor(token [8]byte, activity uint16, state uint32) []byte {
 	var w SchemaBitWriter
 	for field := 0; field < 18; field++ {

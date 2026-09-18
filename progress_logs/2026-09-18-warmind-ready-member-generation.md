@@ -46,3 +46,32 @@ Validation used a temporary read-only package test invoking the existing full
 membership decoder and native fixture loader; it passed and was removed.
 Normalized C15/S0b prefixes were also decoded with the existing Python bit
 reader. JSON syntax validation passed. No runtime changes or live controls.
+
+## 2026-09-18 scoped correction
+
+Private transition fixture projection now separately rewrites typed membership
+entries after the existing authority-flags rewrite. It requires a retained
+requested reference matching the active mission spec, live generation, an
+uncrossed transition, a valid single-group table, and its group0 private
+destination entry. It updates only GroupStates[0] for that destination and the
+public source matching the transition's retained Current index/kind. Missing
+Current does not authorize guessing a public source. Other group bytes,
+members, readiness, counters, identity, peer tails and load fields are retained.
+
+The same correction applies to qualified tables at any private admission stage;
+Restoration's primary preload also contains a table. Sparse source-ready rows
+are unchanged. This is not a global membership rewrite, and does not synthesize
+abdication or change the handoff state machine.
+
+Tests decode the native primary-ready tables for Restoration, Dark Within and
+Warmind, verify exactly one source/destination pair, and exercise live generations
+0,3,5,37,255 with state-only authority (no Flags). Whole-body comparison verifies
+that only the intended member bytes change. Other cases cover unrelated groups
+and members, missing/mismatched context, crossed transitions, malformed bodies,
+absent tables/destinations, sparse source-ready fixtures, input immutability and
+idempotence. The previously integrated bounded preload bit-read fix is a local
+prerequisite; only the new member correction is needed for integration.
+
+Validation passed: focused private-generation tests and full
+`go test ./v2/internal/bap -count=1` (16.4 seconds). No live trial was performed
+by this agent; the Warmind owner controls the next matched boundary attempt.

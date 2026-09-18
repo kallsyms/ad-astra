@@ -119,6 +119,7 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 	for _, row := range rows {
 		if row.RowKind == SAReplicateMembership {
 			row.Body = rewritePrivateTransitionFlags(row.Body, s.lunarTransition.flags, s.privateTransitionSpec())
+			row.Body = rewritePrivateTransitionMembers(row.Body, s.privateTransitionSpec(), s.lunarTransition)
 		}
 		if scene {
 			if row.RowKind != SASensorAuthUpdate || len(row.Body) < 1000 {

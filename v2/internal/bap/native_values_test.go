@@ -3,11 +3,12 @@ package bap
 import (
 	"bytes"
 	"context"
-	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/investment"
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func selectedNativeValues(t *testing.T, payload []byte) []int32 {
@@ -95,6 +96,19 @@ func TestNativeValuesMatchCaptureAndProjectOwnedFullAndSparseState(t *testing.T)
 		if err != nil || !bytes.Equal(got, again) {
 			t.Fatal("scalar projection not idempotent", err)
 		}
+	}
+	// Membership deltas are sparse even though they also contain field3.
+	// Publishing inventory changes must not add the complete scalar array.
+	inventory, err := BuildAPIInventoryUpdate(ctx, view, "titan-light8", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	projected, err := ProjectStoredProgression(ctx, view, "titan-light8", inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if selectedNativeValues(t, projected) != nil {
+		t.Fatal("membership-only update gained scalar values")
 	}
 	if _, err := view.UpdateCharacterProgression(ctx, "titan-light8", map[string]any{"native_values": nil}); err != nil {
 		t.Fatal(err)

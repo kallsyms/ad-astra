@@ -69,6 +69,9 @@ func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T)
 				if spans[6].Present || spans[7].Present {
 					t.Fatal("quest advancement reinitialized the running activity")
 				}
+				if spans[12].Present {
+					t.Fatal("quest advancement unnecessarily republished all scalar unlocks")
+				}
 				progressionUpdate = progressionUpdate || spans[8].Present
 			}
 		}

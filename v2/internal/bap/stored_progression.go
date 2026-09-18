@@ -147,8 +147,9 @@ func ProjectStoredProgression(ctx context.Context, store *db.Store, cid string, 
 				}
 				switch {
 				case field == 12:
-					w.WriteBit(nativeValues != nil && (span.Present || spans[3].Present))
-					if nativeValues != nil && (span.Present || spans[3].Present) {
+					present := nativeValues != nil && (span.Present || (spans[0].Present && spans[3].Present))
+					w.WriteBit(present)
+					if present {
 						for _, value := range nativeValues {
 							w.WriteUint(uint64(uint32(value)^0x80000000), 32)
 						}

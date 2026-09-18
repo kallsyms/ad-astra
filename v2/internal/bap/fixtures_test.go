@@ -46,7 +46,7 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
-		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
+		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "warmind-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
 			if def.source != restorationFixtureSource {
 				t.Fatalf("%s wrong Restoration source: %s", name, def.source)
 			}
@@ -103,7 +103,7 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
-		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
+		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "warmind-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
 			if def.source != restorationFixtureSource {
 				t.Fatalf("%s wrong Restoration source: %s", name, def.source)
 			}
@@ -150,7 +150,7 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
-		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
+		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "warmind-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
 			if def.sourcePath != restorationFixtureSource {
 				t.Fatalf("%s wrong Restoration source: %s", name, def.sourcePath)
 			}
@@ -263,7 +263,7 @@ func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 			}
 			continue
 		}
-		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
+		if strings.HasPrefix(name, "restoration-") || strings.HasPrefix(name, "mothyards-") || strings.HasPrefix(name, "shore-") || strings.HasPrefix(name, "warmind-") || strings.HasPrefix(name, "dark-within-") || strings.HasPrefix(name, "lunar-") {
 			wantSource = restorationFixtureSource
 		}
 		if strings.HasPrefix(name, "tower-20260529-") {

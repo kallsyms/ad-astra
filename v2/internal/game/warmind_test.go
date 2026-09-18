@@ -1,0 +1,76 @@
+package game_test
+
+import (
+	"context"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"testing"
+)
+
+func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
+	ctx := context.Background()
+	i, err := game.OpenDefinition(ctx, "warmind-test", "titan", game.WarmindDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	serial := 0
+	send := func(kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if err := i.Dispatch(ctx, game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	phase := func(want string) {
+		t.Helper()
+		if got := i.Snapshot().State["phase"]; got != want {
+			t.Fatalf("phase=%v want%s", got, want)
+		}
+	}
+	interact := func(sensor string) {
+		send("interaction.evidence", map[string]any{"sensor": sensor})
+		send("interaction.evidence", map[string]any{"incident": 2934})
+		send("interaction.evidence", map[string]any{"incident": 2805})
+	}
+	send("activity.ready", nil)
+	phase("link_sparrow")
+	send("warmind.array.destroyed", nil)
+	phase("link_sparrow")
+	send("interaction.evidence", map[string]any{"sensor": "sparrow_link"})
+	send("interaction.evidence", map[string]any{"incident": 2934})
+	phase("link_sparrow")
+	send("interaction.evidence", map[string]any{"incident": 2805})
+	phase("reach_shore")
+	send("sensor.signal", map[string]any{"sensor": "shore_arrival"})
+	phase("scan_amplifiers")
+	interact("amplifier_ship")
+	phase("scan_amplifiers")
+	interact("amplifier_ship")
+	phase("scan_amplifiers")
+	interact("amplifier_coast")
+	phase("infiltrate_skywatch")
+	interact("skywatch_terminal")
+	phase("defend_wave_1")
+	for wave, indices := range [][]int{{30, 31, 32}, {33, 35, 37, 38, 39}, {40, 42}} {
+		for _, index := range indices {
+			send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 1})
+			phase(fmt.Sprintf("defend_wave_%d", wave+1))
+			send("warmind.squad.state", map[string]any{"index": index, "state": 4, "sequence": 2})
+			send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 2})
+			phase(fmt.Sprintf("defend_wave_%d", wave+1))
+			send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 3})
+		}
+	}
+	phase("destroy_array")
+	send("mission.countdown.elapsed", nil)
+	phase("destroy_array")
+	send("warmind.array.destroyed", nil)
+	phase("mission_complete")
+	count := len(i.Snapshot().Pending)
+	send("warmind.array.destroyed", nil)
+	if len(i.Snapshot().Pending) != count {
+		t.Fatal("duplicate completion")
+	}
+	send("mission.countdown.elapsed", nil)
+	phase("postgame")
+}

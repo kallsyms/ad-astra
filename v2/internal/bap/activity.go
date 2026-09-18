@@ -66,9 +66,12 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
+		if kind == "warmind" || kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
 			var err error
 			script := game.RestorationScript
+			if kind == "warmind" {
+				script = game.WarmindScript
+			}
 			if kind == "dark-within" {
 				script = game.DarkWithinScript
 			}
@@ -78,7 +81,11 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			if kind == "city-arrival" {
 				script = `(function(ctx) {})`
 			}
-			runtime, err = game.Open(ctx, id, owner, kind, script, store)
+			if kind == "warmind" {
+				runtime, err = game.OpenDefinition(ctx, id, owner, game.WarmindDefinition(), store)
+			} else {
+				runtime, err = game.Open(ctx, id, owner, kind, script, store)
+			}
 			if err != nil {
 				return err
 			}
@@ -238,6 +245,12 @@ func (a *activityInstance) drain(ctx context.Context) error {
 func (a *activityInstance) input(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if a.retired {
 		return nil
+	}
+	if a.kind == "warmind" {
+		if err := a.missionCombatInput(ctx, s, req); err != nil {
+			return err
+		}
+		return a.warmindObjectiveInput(ctx, s, req)
 	}
 	if a.kind == "dark-within" {
 		if err := a.missionCombatInput(ctx, s, req); err != nil {

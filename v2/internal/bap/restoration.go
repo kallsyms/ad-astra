@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -332,13 +333,16 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	} else if continuation := s.mothyardsContinuation(req, ordinal); continuation != "" {
 		name = continuation
 	}
-	if s.darkWithinActive() && darkWithinAdmissionPeer(req) {
+	if (s.darkWithinActive() || s.warmindActive()) && darkWithinAdmissionPeer(req) {
 		if s.restorationSocket == 1 {
 			name = "dark-within-admission-peer"
 		}
 		if s.restorationSocket == 2 {
 			name = "dark-within-secondary-admission-peer"
 		}
+	}
+	if s.warmindActive() {
+		name = strings.Replace(name, "dark-within-", "warmind-", 1)
 	}
 	name = s.strikePhase(phaseReq, name)
 	if name == "" {
@@ -379,9 +383,9 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	s.mu.Lock()
 	prerequisite := "restoration-setup"
 	switch name {
-	case "dark-within-admission-peer", "strike-admission-peer":
+	case "dark-within-admission-peer", "warmind-admission-peer", "strike-admission-peer":
 		prerequisite = "restoration-authority-4"
-	case "dark-within-secondary-admission-peer", "strike-secondary-admission-peer":
+	case "dark-within-secondary-admission-peer", "warmind-secondary-admission-peer", "strike-secondary-admission-peer":
 		prerequisite = "restoration-secondary-setup"
 	case "strike-peer-confirm":
 		prerequisite = "restoration-member-7"
@@ -440,6 +444,9 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	// Dark Within's revision 7 acknowledges the peer publication, and may
 	// arrive before the separate state-4 authority report on a live client.
 	if a != nil && name == "restoration-member-7" {
+		if a.kind == "warmind" {
+			prerequisite = "warmind-admission-peer"
+		}
 		if a.kind == "dark-within" {
 			prerequisite = "dark-within-admission-peer"
 		}
@@ -464,7 +471,12 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	if req.Kind == SAJoinRequest {
 		s.noteSelectedAccountSetup(fixture.CapturedRequestPayload, plain.Payload)
 	}
-	responses := s.rewriteSelectedAccountResponsesWithSetup(fixture.ResponsesForLiveRequest(plain.Payload))
+	rawResponses := fixture.ResponsesForLiveRequest(plain.Payload)
+	if s.warmindActive() && name == "restoration-heartbeat-2" && len(rawResponses) == 9 {
+		// Warmind repeats the unchanged global/clock pair before admission.
+		rawResponses = append(rawResponses[:3], rawResponses[5:]...)
+	}
+	responses := s.rewriteSelectedAccountResponsesWithSetup(rawResponses)
 	responses, err = s.rewriteMothyardsPreparation(name, responses)
 	if err != nil {
 		return err

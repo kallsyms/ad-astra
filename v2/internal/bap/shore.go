@@ -312,6 +312,9 @@ func (s *Session) handleShorePhase(ctx context.Context, plain Plaintext, req Sel
 }
 
 func (s *Session) shoreScene() ([]byte, error) {
+	if s.warmindActive() && s.restorationSocket == 1 {
+		return s.warmindScene("warmind_shore")
+	}
 	// The reference primary only withdraws/restores its map at this crossing;
 	// it has no new large scene to inject from the unrelated private mission.
 	if s.restorationSocket == 1 {

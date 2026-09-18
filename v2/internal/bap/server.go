@@ -5542,8 +5542,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
 		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
 		darkWithin := bytes.Equal(req.SelectionRaw, darkWithinDirectorSelectionRaw)
+		warmind := bytes.Equal(req.SelectionRaw, warmindDirectorSelectionRaw)
 		strike := bytes.Equal(req.SelectionRaw, devilsLairSelection)
-		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin || strike
+		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin || warmind || strike
 		// Ordinary launches must never implicitly opt into the Venus research
 		// carrier. Explicit carrier overrides above remain available.
 		worldMission := launchSelection && bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
@@ -5551,6 +5552,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		s.restorationSelected = restoration
 		s.mu.Unlock()
 		activityKind := "restoration"
+		if warmind {
+			activityKind = "warmind"
+		}
 		if strike {
 			activityKind = "devils-lair"
 		}
@@ -5604,6 +5608,9 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			fixtureName = "city-arrival-director"
 		} else if restoration {
 			fixtureName = directorFixtureRestoration
+			if warmind {
+				fixtureName = "warmind-director"
+			}
 			if darkWithin {
 				fixtureName = "dark-within-director"
 			}

@@ -1,0 +1,88 @@
+(function(ctx) {
+    function objective(phase, name) {
+        ctx.state.phase = phase;
+        ctx.state.interaction = {};
+        ctx.emit("objective.activate", {id:name});
+    }
+    ctx.on("activity.ready", function() {
+        if (ctx.state.phase === "loading") objective("link_sparrow", "warmind_link_sparrow");
+    });
+    ctx.on("combat.report", function(event) {
+        if (ctx.state.phase === "postgame") return;
+        if (!ctx.state.stats) ctx.state.stats = {kills:0, precision:0, deaths:0};
+        if (event.kind === "kill") {
+            ctx.state.stats.kills++;
+            if (event.precision) ctx.state.stats.precision++;
+        } else if (event.kind === "death") ctx.state.stats.deaths++;
+        else return;
+        ctx.emit("activity.stats", {id:"current"});
+    });
+    ctx.on("sensor.signal", function(event) {
+        if (ctx.state.phase === "reach_shore" && event.sensor === "shore_arrival") {
+            objective("scan_amplifiers", "warmind_scan_amplifiers");
+        }
+        if (ctx.state.phase === "infiltrate_skywatch" && event.sensor === "guards_entrance") {
+            ctx.emit("encounter.activate", {id:"warmind_guards_entrance"});
+        }
+        if (ctx.state.phase === "infiltrate_skywatch" && event.sensor === "guards_room") {
+            ctx.emit("encounter.activate", {id:"warmind_guards_room"});
+        }
+    });
+    ctx.on("interaction.evidence", function(event) {
+        var phase = ctx.state.phase;
+        if (["link_sparrow", "scan_amplifiers", "infiltrate_skywatch"].indexOf(phase) < 0) return;
+        if (!ctx.state.interaction) ctx.state.interaction = {};
+        var evidence = ctx.state.interaction;
+        if (event.incident) evidence[event.incident] = true;
+        if (event.sensor) evidence.sensor = event.sensor;
+        if (!evidence[2934] || !evidence[2805] || !evidence.sensor) return;
+        if (phase === "link_sparrow" && evidence.sensor === "sparrow_link") {
+            objective("reach_shore", "warmind_reach_shore");
+        } else if (phase === "scan_amplifiers" && (evidence.sensor === "amplifier_ship" || evidence.sensor === "amplifier_coast")) {
+            if (!ctx.state.amplifiers) ctx.state.amplifiers = {};
+            if (!ctx.state.amplifiers[evidence.sensor]) {
+                ctx.state.amplifiers[evidence.sensor] = true;
+                ctx.emit("objective.activate", {id:"warmind_" + evidence.sensor});
+            }
+            ctx.state.interaction = {};
+            if (ctx.state.amplifiers.amplifier_ship && ctx.state.amplifiers.amplifier_coast) {
+                objective("infiltrate_skywatch", "warmind_infiltrate_skywatch");
+            }
+        } else if (phase === "infiltrate_skywatch" && evidence.sensor === "skywatch_terminal") {
+            objective("defend_wave_1", "warmind_defend_ghost");
+            ctx.state.squads = {};
+            ctx.emit("encounter.activate", {id:"warmind_wave_1"});
+        }
+    });
+    ctx.on("warmind.squad.state", function(event) {
+        var waves = {defend_wave_1:[30,31,32], defend_wave_2:[33,35,37,38,39], defend_wave_3:[40,42]};
+        var active = waves[ctx.state.phase];
+        if (!active || active.indexOf(event.index) < 0 || event.sequence <= 0) return;
+        if (!ctx.state.squads) ctx.state.squads = {};
+        var squad = ctx.state.squads[event.index] || {sequence:0, active:false, cleared:false};
+        if (event.sequence <= squad.sequence) return;
+        squad.sequence = event.sequence;
+        if (event.state === 4) squad.active = true;
+        if (event.state === 2 && squad.active) squad.cleared = true;
+        ctx.state.squads[event.index] = squad;
+        if (!active.every(function(index) { return ctx.state.squads[index] && ctx.state.squads[index].cleared; })) return;
+        if (ctx.state.phase === "defend_wave_1") {
+            ctx.state.phase = "defend_wave_2";
+            ctx.emit("encounter.activate", {id:"warmind_wave_2"});
+        } else if (ctx.state.phase === "defend_wave_2") {
+            ctx.state.phase = "defend_wave_3";
+            ctx.emit("encounter.activate", {id:"warmind_wave_3"});
+        } else objective("destroy_array", "warmind_destroy_array");
+    });
+    ctx.on("warmind.array.destroyed", function() {
+        if (ctx.state.phase !== "destroy_array") return;
+        ctx.state.phase = "mission_complete";
+        ctx.emit("objective.complete", {id:"warmind_array"});
+        ctx.emit("activity.complete", {id:"warmind"});
+    });
+    ctx.on("mission.countdown.elapsed", function() {
+        if (ctx.state.phase !== "mission_complete") return;
+        ctx.state.phase = "postgame";
+        ctx.emit("activity.results", {id:"warmind"});
+    });
+})

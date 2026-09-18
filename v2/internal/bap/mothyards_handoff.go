@@ -28,6 +28,9 @@ func init() {
 }
 
 func (s *Session) mothyardsScene() ([]byte, error) {
+	if s.warmindActive() && s.restorationSocket == 1 {
+		return s.warmindScene("warmind_mothyards")
+	}
 	names := []string{"", "mothyards-primary-scene", "mothyards-secondary-scene", "mothyards-host-scene"}
 	f, ok, err := LoadSelectedAccountBurstFixture(names[s.restorationSocket])
 	if err != nil {

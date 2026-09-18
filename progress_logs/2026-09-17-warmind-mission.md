@@ -553,3 +553,26 @@ separately; `m-upper-stealth-vandal.png` shows the actor. This is assisted
 placement, not continuous staircase traversal or a passed route replay. The
 measured settled candidate is recorded for a fresh guarded N replay only after
 owned private admission, door-open state and any active lower encounters clear.
+
+M then genuinely killed one upper Stealth Vandal (total4kills/0deaths), with
+normal ammo pickup. A terminal diagnostic approach used the live object47
+position(-613.822,-334.911,74.768) to choose nearby(-610,-331,76). Exact helper
+accounting is two pre-write camera-angle rejections with absent exclusive
+journal, then one actual write. Its post-write stationary check failed during
+falling; the existing journal prevented another retry. The initial interpretation
+of three printed attempts as three writes was incorrect and was corrected after
+reading the summary and guard code. Independent later actor/camera readings
+settled at(-610,-331,73.537), with a visible Deploy Ghost prompt.
+
+Actual Square4 plus continuous18-second wait emitted the owned terminal
+interaction and activated `warmind_defend_ghost` at08:54:52.190Z and
+`warmind_wave_1` at.191Z. Persisted phase is `defend_wave_1`; the screenshot shows
+Ghost deployed. Evidence is `m-terminal-interaction.json`, `m-terminal-prompt.png`
+and `m-terminal-ghost.png`. No terminal authority or completion was poked. This
+is an assisted interaction checkpoint; M omitted room02 and did not clear all
+guards, so no full encounter or mission completion is claimed.
+
+The remote memory helper is now updated to root5afd34b, SHA256
+`c2bd197dedd7511958a027695ac9ac81da79f668578a1361d14edd80d61150ab`.
+Nine actor tests and seven journal-guard route tests pass. The local route helper
+already matched main’s exclusive-journal guard; no guard code change was needed.

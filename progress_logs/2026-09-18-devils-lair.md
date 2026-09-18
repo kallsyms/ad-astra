@@ -269,3 +269,19 @@ with its own journal; no ownership/position/posture guard was weakened. The
 complete six-pose combat sweep with alignment passed148.4s. It reached22kills,
 leaving one moving Shank outside the fixed sweep; Luna resumes for that target.
 The H server does not yet include the subsequent Refinery checkpoint extension.
+
+### H: first layer and live combat hints
+
+Persistent Luna finished the remaining Shank with ordinary controls at23kills,
+0deaths, and visible Mesh Layers Deactivated1of3. Screenshot:
+`progress_logs/devils-lair-20260918-evidence/refinery-first-mesh-h.png`.
+The next six-pose sweep reached30kills. The measured north-end floor relocation
+passed26.6s, but its casts happened after the bounded refill expired and did not
+clear the remaining Fallen. Renewing assistance and resuming the same Luna
+thread with freshly read squad positions killed it and advanced2a to2b at31kills.
+
+The visual harness can now batch read-only squad hints before each decision;
+first live turn correctly identified a target that had moved from its prior
+location. Each hint retains unknown alive/landing status; failure is unavailable,
+not a completed encounter. Four squad-reader guard tests and Python compilation
+passed. This does not yet establish all three mesh layers or later encounters.

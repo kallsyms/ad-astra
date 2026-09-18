@@ -90,27 +90,31 @@ def read_squad(client, entry):
 
 
 def main():
-    from rpcs3ctl import PineClient
+    from rpcs3ctl import PineClient, read_pid
     from rpcs3_sensor_catalog import catalog
     from rpcs3_transition_state import verify_peer
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pid', required=True, type=int)
+    parser.add_argument('--pid', type=int, help='defaults to the owned RPCS3 PID; PINE peer is still verified')
     parser.add_argument('--port', type=int, default=28012)
     parser.add_argument('--key', required=True, type=lambda value: int(value, 16))
-    parser.add_argument('--index', required=True, type=int)
+    parser.add_argument('--index', required=True, type=int, action='append')
     args = parser.parse_args()
-    if args.pid <= 0 or not 0 <= args.index <= 65535 or not 0 <= args.key <= 0xffffffff:
+    args.pid = args.pid or read_pid()
+    if not args.pid or args.pid <= 0 or not 1 <= len(args.index) <= 32 or len(set(args.index)) != len(args.index) or any(not 0 <= i <= 65535 for i in args.index) or not 0 <= args.key <= 0xffffffff:
         parser.error('require positive PID and valid key/index')
     verify_peer(args.port, args.pid)
     client = PineClient(args.port)
     if client.query_string('uuid') != UUID:
         raise RuntimeError('unsupported executable UUID')
     snapshot = catalog(client)
-    matches = [entry for entry in snapshot['sensors'] if int(entry['key'], 16) == args.key
-               and entry['variant'] == 1 and entry['index'] == args.index]
-    if len(matches) != 1:
-        raise RuntimeError(f'expected one loaded squad, found {len(matches)}')
-    result = read_squad(client, matches[0])
+    samples = []
+    for index in args.index:
+        matches = [entry for entry in snapshot['sensors'] if int(entry['key'], 16) == args.key
+                   and entry['variant'] == 1 and entry['index'] == index]
+        if len(matches) != 1:
+            raise RuntimeError(f'expected one loaded squad{index}, found {len(matches)}')
+        samples.append(read_squad(client, matches[0]))
+    result = samples[0] if len(samples) == 1 else {'squads': samples}
     if (client.query_string('uuid') != UUID or client.status()['status'] != 'running'
             or client.read('read16', 0x01a1dec0) != snapshot['activity_registry']):
         raise RuntimeError('game activity changed during sample')

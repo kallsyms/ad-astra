@@ -3,7 +3,7 @@
   "mission": "Devils Lair: measured Refinery combat sweep",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "All six measured landings, camera pre-alignment and real combat inputs passed as a complete guarded sweep in trial H (148.4seconds). Requires bounded super refill. Mobile enemies can evade the fixed sweep; it never asserts encounter completion. Native population/clear reports determine progress.",
+  "note": "First six measured landings passed complete guarded replay H. North-end floor measured by Luna in G awaits replay. Uses explicit journaled camera alignment and real controller combat. Requires bounded super refill; mobile enemies can evade the fixed sweep. Never asserts encounter completion.",
   "hops": [
     {
       "id": "console",
@@ -296,6 +296,56 @@
       "expect_text": "",
       "dwell_seconds": 3,
       "note": "Luna reached this settled first-person player pose through ordinary input in trial G. Nearby real super killed the remaining Shanks;23ownedkills/0deaths completed wave1. Guarded relocation passed in H. Camera pre-alignment only sets the requested view; physics/owner/position guards remain unchanged.",
+      "prealign_view": true
+    },
+    {
+      "id": "north-end-floor",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        43.28984451293945,
+        -114.8967056274414,
+        4.316628456115723
+      ],
+      "angles": [
+        2.359642744064331,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Measured settled player pose at first mesh completion during ordinary Luna traversal in G. Guarded relocation passed in H in26.6seconds. Two casts without an active refill did not clear the remaining enemy; this is landing validation, not a completion assertion.",
       "prealign_view": true
     }
   ]

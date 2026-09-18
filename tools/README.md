@@ -5371,3 +5371,13 @@ guards, never retries a possibly started write, and still requires the complete
 physics/ownership/stationary checks before moving. It conflicts with
 `preserve_view`. Devils' Lair H passed this path live. The approach route's
 regional prompt checks require `uv run` (Pillow).
+
+Optional fresh combat hints for the persistent visual driver: add
+`--navigation-telemetry --squad-key 4c63792c --squad-index 38 --squad-index 39`.
+The helper batches up to32 distinct loaded squads, saves each observation in
+`NNN-squads.json`, and passes the nearest16 candidate positions to Luna.
+Omitting `--pid` in the standalone reader uses the tracked RPCS3 PID, still
+verified against the PINE peer. Missing observations are reported as unavailable,
+never as cleared encounters. Hints do not authorize memory writes or establish
+that a member is alive; visual terrain and combat feedback remain necessary.
+This mode cannot be combined with `--pause-while-thinking`.

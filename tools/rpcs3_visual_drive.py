@@ -450,6 +450,9 @@ def main():
     ap.add_argument("--objective-survey", action="store_true", help="record objective observations without asserting round-trip or mission completion")
     ap.add_argument("--navigation-telemetry", action="store_true",
                     help="Supply measured position and heading to the controller agent; default remains visual only")
+    ap.add_argument("--squad-key", help="Optional loaded squad registry hex key for read-only combat hints")
+    ap.add_argument("--squad-index", type=int, action="append", default=[],
+                    help="Squad index to observe each turn, repeat up to32; requires navigation telemetry")
     ap.add_argument("--selector-hex", help="require this exact Director activity selection throughout the survey")
     ap.add_argument("--bubble", type=int, action="append", help="accepted initial bubble index; defaults to Tower 24/16")
     ap.add_argument("--camera-mode", type=int, default=0, choices=[0, 4],
@@ -457,6 +460,14 @@ def main():
     args = ap.parse_args()
     if args.objective_survey and not args.selector_hex:
         ap.error("--objective-survey requires --selector-hex")
+    if args.squad_key or args.squad_index:
+        if (not args.navigation_telemetry or not args.squad_key
+                or not re.fullmatch(r'[0-9a-fA-F]{8}', args.squad_key)
+                or not 1 <= len(args.squad_index) <= 32
+                or len(set(args.squad_index)) != len(args.squad_index)
+                or any(not 0 <= i <= 65535 for i in args.squad_index)
+                or args.pause_while_thinking):
+            ap.error('squad hints require navigation telemetry, an8-digit key,1..32unique indices, and running observation')
     accepted_bubbles = args.bubble or [24, 16]
     args.reference_images = route_reference_images(args.route)
     out = args.output_dir.resolve()
@@ -581,6 +592,26 @@ def main():
                 (out / f"{step:03d}-pose.json").write_text(
                     json.dumps({"time": time.time(), **waypoint}, indent=2) + "\n"
                 )
+                squad_hint = None
+                if args.squad_index:
+                    try:
+                        command = ['python3', str(Path(args.control).with_name('rpcs3_squad_targets.py')),
+                                   '--key', args.squad_key]
+                        for index in args.squad_index:
+                            command.extend(['--index', str(index)])
+                        sample = json.loads(remote.command(command, capture_output=True).stdout)
+                        samples = sample.get('squads', [sample])
+                        targets = [dict(squad=group['index'], position=t['position'], owner=t['owner'])
+                                   for group in samples for t in group['targets']]
+                        if waypoint.get('position'):
+                            targets.sort(key=lambda t: math.dist(t['position'], waypoint['position']))
+                        squad_hint = dict(timestamp=sample['timestamp'], targets=targets[:16],
+                                          total_candidates=len(targets), alive_status_known=False,
+                                          safe_player_landing=False)
+                        (out/f"{step:03d}-squads.json").write_text(json.dumps(sample, indent=2)+'\n')
+                    except Exception as exc:
+                        squad_hint = dict(unavailable=str(exc), targets=[])
+                        (out/f"{step:03d}-squads.json").write_text(json.dumps(squad_hint)+'\n')
                 current_route = args.route.read_text()
                 if step == 0 or current_route != route:
                     (out / f"{step:03d}-route.md").write_text(current_route)
@@ -626,6 +657,9 @@ def main():
                     prompt += "\nMovement vectors above are for the LEFT stick. Facing west, right strafe (+1 X) moves north (+Y); left strafe moves south. Prefer turning to face a clear path and walking forward over navigating backward. The RIGHT stick only turns/tilts the camera."
                     prompt += "\nFor this first-person controller, camera height near1.0m indicates crouching; near1.65m indicates standing. Circle toggles crouch. Jumping can stand you up. Check measured stance before retrying a low passage."
                     prompt += '\nHeading helper: {"kind":"face","control":"right","x":-1,"y":0,"seconds":4} faces WEST using bounded controller pulses and heading feedback. Here x/y are the desired WORLD direction, not stick axes: north=(0,1), east=(1,0), south=(0,-1), west=(-1,0). It does not move the actor. Use face for large turns instead of repeatedly undoing half-turns. Check its execution receipt and the next screenshot before walking.'
+                if squad_hint is not None:
+                    prompt += "\nFresh read-only squad positions: " + json.dumps(squad_hint)
+                    prompt += "\nThese supersede old target coordinates. Members are targeting hints, not proven alive or safe player landings. Empty/missing samples do not mean mission complete. Use the current screenshot for terrain and actual combat feedback. Never walk through cover or cliffs to reach a coordinate."
                 prompt += "\n" + bubble_feedback()
                 prompt += "\nDuring sustained exploration, use normal button actions when useful: Select to check the objective in NavMode, L3 to sprint on a clear path, or Cross to jump an obstacle. Gameplay inactivity tracks button changes separately from stick movement, so walking and turning alone can still return the player to Orbit. Record these actions normally; do not fire blindly or invent interactions."
                 prompt += "\nSmall right-stick inputs can fall inside the game's deadzone. If a turn does not change the reticle or measured heading, use a stronger but shorter pulse, then observe before firing. Do not repeat fire at the old location while claiming that an ineffective turn aimed at a new target."

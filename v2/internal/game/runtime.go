@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"sync"
 	"time"
 
@@ -35,14 +36,15 @@ type Command struct {
 	Amount    int32  `json:"amount,omitempty"`
 }
 type Snapshot struct {
-	ID         string          `json:"instance_id"`
-	Activity   string          `json:"activity"`
-	Owner      string          `json:"owner"`
-	ScriptHash string          `json:"script_hash"`
-	Revision   uint64          `json:"revision"`
-	State      map[string]any  `json:"state"`
-	Seen       map[string]bool `json:"seen"`
-	Pending    []Command       `json:"pending"`
+	ID             string          `json:"instance_id"`
+	Activity       string          `json:"activity"`
+	Owner          string          `json:"owner"`
+	ScriptHash     string          `json:"script_hash"`
+	DefinitionHash string          `json:"definition_hash,omitempty"`
+	Revision       uint64          `json:"revision"`
+	State          map[string]any  `json:"state"`
+	Seen           map[string]bool `json:"seen"`
+	Pending        []Command       `json:"pending"`
 }
 
 // Commit must atomically compare the revision, save state and append the event.
@@ -52,32 +54,66 @@ type Store interface {
 	CommitGameState(context.Context, string, uint64, []byte, []byte) error
 }
 type Instance struct {
-	mu       sync.Mutex
-	snapshot Snapshot
-	store    Store
-	source   string
-	vm       *goja.Runtime
-	host     *goja.Object
-	handlers map[string][]goja.Callable
-	emitted  []Command
+	mu        sync.Mutex
+	snapshot  Snapshot
+	store     Store
+	source    string
+	vm        *goja.Runtime
+	host      *goja.Object
+	handlers  map[string][]goja.Callable
+	emitted   []Command
+	authority commandAuthority
 }
 
+// Open preserves the existing activity API using trusted built-in capabilities.
+// New adapters should use OpenDefinition to declare their own named operations.
 func Open(ctx context.Context, id, owner, activity, source string, store Store) (*Instance, error) {
-	sum := sha256.Sum256([]byte(source))
+	d, ok := BuiltinDefinition(activity)
+	if !ok {
+		return nil, fmt.Errorf("unknown mission definition %q", activity)
+	}
+	d.Source = source
+	return openDefinition(ctx, id, owner, d, store, true)
+}
+
+// OpenDefinition binds a script to an immutable, per-activity command authority.
+// Changing that authority requires an explicit migration or a fresh instance.
+func OpenDefinition(ctx context.Context, id, owner string, definition Definition, store Store) (*Instance, error) {
+	return openDefinition(ctx, id, owner, definition, store, false)
+}
+
+func openDefinition(ctx context.Context, id, owner string, definition Definition, store Store, legacy bool) (*Instance, error) {
+	authority, definitionHash, err := compileDefinition(definition)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256([]byte(definition.Source))
 	hash := hex.EncodeToString(sum[:])
-	i := &Instance{store: store, source: source, snapshot: Snapshot{ID: id, Owner: owner, Activity: activity, ScriptHash: hash, State: map[string]any{"phase": "loading"}, Seen: map[string]bool{}}}
+	i := &Instance{store: store, source: definition.Source, authority: authority, snapshot: Snapshot{ID: id, Owner: owner, Activity: definition.Activity, ScriptHash: hash, DefinitionHash: definitionHash, State: map[string]any{"phase": "loading"}, Seen: map[string]bool{}}}
 	if store != nil {
 		b, err := store.LoadGameState(ctx, id)
 		if err != nil {
 			return nil, err
 		}
 		if len(b) > 0 {
-			if err = json.Unmarshal(b, &i.snapshot); err != nil {
+			var restored Snapshot
+			if err = json.Unmarshal(b, &restored); err != nil {
 				return nil, err
 			}
-			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.ScriptHash != hash || i.snapshot.Owner != owner || i.snapshot.Activity != activity {
+			i.snapshot = restored
+			if i.snapshot.ID != id || i.snapshot.State == nil || i.snapshot.Seen == nil || i.snapshot.ScriptHash != hash || i.snapshot.Owner != owner || i.snapshot.Activity != definition.Activity {
 				return nil, fmt.Errorf("instance identity or script version mismatch")
 			}
+			if i.snapshot.DefinitionHash != definitionHash && !(legacy && i.snapshot.DefinitionHash == "") {
+				return nil, fmt.Errorf("instance command capability version mismatch")
+			}
+			for _, command := range i.snapshot.Pending {
+				if err := authority.validate(command); err != nil {
+					return nil, fmt.Errorf("invalid persisted command: %w", err)
+				}
+			}
+			// Old built-in snapshots are upgraded on their next atomic save.
+			i.snapshot.DefinitionHash = definitionHash
 		}
 	}
 	if err := i.bind(); err != nil {
@@ -104,32 +140,45 @@ func (i *Instance) bind() error {
 		return err
 	}
 	if err := i.host.Set("emit", func(call goja.FunctionCall) goja.Value {
-		kind := call.Argument(0).String()
-		o := call.Argument(1).ToObject(i.vm).Get("id").String()
-		supported := kind == "objective.complete" && o == "crash_site" || kind == "objective.activate" && o == "access_cosmodrome_network" || kind == "activity.stats" && o == "current"
-		if i.snapshot.Activity == "dark-within" && kind == "encounter.activate" {
-			switch o {
-			case "dark_lunar_47", "dark_lunar_48", "dark_lunar_49", "dark_lunar_50", "dark_lunar_51", "dark_lunar_52", "dark_lunar_53", "dark_lunar_54", "dark_lunar_55":
-				supported = true
-			}
-		}
-		if i.snapshot.Activity == "dark-within" {
-			supported = supported || kind == "objective.activate" && (o == "dark_reach_skywatch" || o == "dark_deploy_ghost" || o == "dark_enter_hive" || o == "dark_clear_hive")
-			supported = supported || kind == "objective.complete" && o == "dark_hive"
-			supported = supported || (kind == "activity.complete" || kind == "activity.results") && o == "dark_within"
-		}
-		if i.snapshot.Activity == "guardian-intro" && kind == "guardian.effect" {
-			supported = o == "ship-ready" || o == "ship-results"
-		}
-		amount := int64(0)
-		if (i.snapshot.Activity == "dark-within" || i.snapshot.Activity == "guardian-intro") && kind == "activity.xp" && o == "combat" {
-			amount = call.Argument(1).ToObject(i.vm).Get("amount").ToInteger()
-			supported = amount > 0 && amount <= 200
-		}
-		if !supported || len(i.emitted) >= 16 {
+		kind, ok := call.Argument(0).Export().(string)
+		payload, object := call.Argument(1).(*goja.Object)
+		if !ok || !object || len(call.Arguments) != 2 || len(i.emitted) >= 16 {
 			panic(i.vm.NewTypeError("unsupported command"))
 		}
-		i.emitted = append(i.emitted, Command{Type: kind, Objective: o, Amount: int32(amount)})
+		for _, key := range payload.GetOwnPropertyNames() {
+			if key != "id" && !(kind == "activity.xp" && key == "amount") {
+				panic(i.vm.NewTypeError("unsupported command field"))
+			}
+		}
+		id := payload.Get("id")
+		if id == nil {
+			panic(i.vm.NewTypeError("command id required"))
+		}
+		name, ok := id.Export().(string)
+		if !ok {
+			panic(i.vm.NewTypeError("command id must be a string"))
+		}
+		command := Command{Type: kind, Objective: name}
+		if kind == "activity.xp" {
+			amount := payload.Get("amount")
+			if amount == nil {
+				panic(i.vm.NewTypeError("command amount required"))
+			}
+			switch amount.Export().(type) {
+			case int64, float64:
+			default:
+				panic(i.vm.NewTypeError("command amount must be an integer"))
+			}
+			value := amount.ToFloat()
+			if math.IsNaN(value) || math.IsInf(value, 0) || value != math.Trunc(value) || value < 1 || value > 200 {
+				panic(i.vm.NewTypeError("command amount must be a bounded integer"))
+			}
+			command.Amount = int32(value)
+		}
+		if err := i.authority.validate(command); err != nil {
+			panic(i.vm.NewTypeError(err.Error()))
+		}
+		i.emitted = append(i.emitted, command)
 		return goja.Undefined()
 	}); err != nil {
 		return err

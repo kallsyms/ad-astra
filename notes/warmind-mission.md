@@ -1,6 +1,6 @@
 # The Warmind
 
-Implementation and live verification are in progress (September 17, 2026).
+Implementation and live verification are in progress (September 18, 2026).
 Hardware reference is `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`,
 connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
@@ -8,10 +8,13 @@ mission, not The Dark Within.
 
 Live proof now covers normal Director launch, Steppes→Mothyards→Forgotten Shore
 handoffs, the real Sparrow Ghost interaction and its once-only equipped S-10
-award. J and K verified both native amplifier interactions and all six persisted
-release stages, advancing to `infiltrate_skywatch`. Private encounters, final
-defense, rewards and Continue still need live verification. K is the current
-trial with the captured pipe-room door policy and assisted weapons capped335.
+award. J, K and L verified both native amplifier interactions and all six
+persisted release stages, advancing to `infiltrate_skywatch`. L acknowledges
+private72 preload, loaded and ready states using the live requested generation5.
+Final scene admission, private encounters, defense, rewards and Continue still
+need live verification. L uses the captured pipe-room door policy and assisted
+weapons capped335. Two actual road falls respawned normally without losing the
+mission phase; they are navigation failures, not demonstrated protocol errors.
 Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological
 account is `progress_logs/2026-09-17-warmind-mission.md`.
 

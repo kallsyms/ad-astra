@@ -448,3 +448,38 @@ poses and bounded wire prefixes are in `k-private-preload.json`.
 Own K client342547 and server342522 stopped. L starts with the generation fix,
 defense monotonicity follow-up and unchanged capped-gear/quest profile. PPU/SPU
 remain LLVM; no private admission or mission completion is claimed yet.
+
+### September 18 addendum: L generation acknowledgement and real road route
+
+L instance `warmind-6115fc4c14aaa94525e2f2a895877b79` normally launched at
+06:52:13.720Z with both LLVM decoders, the same capped test gear and explicit
+98b7 counters (Dark Within complete, Warmind zero). Sparrow completed at
+06:54:24.156Z, Shore arrival at 06:57:09.493Z. Actual ship44 and coast43 scans
+completed at 06:58:48.077Z and 07:00:17.750Z; all six persisted release stages
+ran at +9/+10/+11 seconds. The phase remains `infiltrate_skywatch`.
+
+The private72 request at 07:03:43.924Z carried generation5, and both source and
+primary responses now preserved that live generation. First State2 arrived at
+07:10:44.836Z, before the first road fall. Ordinary movement and respawning
+subsequently repeated State1/2, then both streams reported State3 at
+07:26:12.790Z. Matching generation acknowledgement is established; Current72
+and final scene ownership are not yet established at this checkpoint.
+
+The actual route rises west from the coastal road, then bends southwest. Two
+straight-west attempts missed the bend and fell below the guardrail. Screens
+show Guardian Down / Killed by The Architects and then Misadventure; normal
+Square respawn returned to (-517.159,-84.917,10.168) with phase preserved. The
+read-only transition sampler retained stage36/error0 and unchanged empty error
+latch. These are actual gameplay deaths, not a proven AFK or admission error.
+Screens are `l-road-guardian-down.png` and `l-road-misadventure.png` in the
+evidence directory. Player-only vitality was refreshed after the first death;
+it was not reapplied after the second. No NPC or ammunition state was changed.
+
+The third attempt followed the real bend through (-542.226,-91.244,15.506),
+(-568.600,-94.150,22.410), (-605.670,-102.800,34.650), then the covered road
+at (-632.260,-109.400,41.280). Turning south around the upper concrete wall
+reached (-665.550,-170.790,53.460) and the next bend near
+(-653.322,-198.055,55.545). Full measured poses, headings and bounded authority
+evidence are in `warmind-20260917-evidence/l-private-loaded-checkpoint.json`.
+These are observed controller checkpoints; a fresh deterministic replay of the
+whole route has not yet been performed. Continuing toward final scene admission.

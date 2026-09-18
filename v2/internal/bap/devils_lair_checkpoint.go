@@ -150,9 +150,6 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			if p.Next.haveExtra && counter != p.Next.extraCounter {
 				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed")
 			}
-			if !p.Next.haveExtra && phase != 1 {
-				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra did not start at phase1")
-			}
 			p.Next.haveExtra, p.Next.extraCounter = true, counter
 		}
 		if len(d.GoalState) > 0 {
@@ -164,16 +161,29 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			if p.Next.haveGoal && counter != p.Next.goalCounter {
 				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal operation changed")
 			}
-			if !p.Next.haveGoal && phase != 1 {
-				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal did not start at phase1")
-			}
 			p.Next.haveGoal, p.Next.goalCounter = true, counter
 		}
+	}
+	// M's first report was Extra2+Goal2 after both actual release masks.
+	// Phase1 is transient and need not be emitted. Admit only this observed
+	// complete, scene-bound snapshot; do not accept arbitrary future phases.
+	intermediate := extra == 2 && goal == 2 && c.step <= 3 &&
+		p.Next.released && p.Next.purged && d != nil &&
+		d.State != nil && *d.State == 2 && d.Flags != nil &&
+		checkpointReference(d.Requested, c.current) &&
+		(d.Current == nil || d.Current.Index == -1 && d.Current.Ordinal == -1) &&
+		p.Next.extraCounter == p.Next.goalCounter
+	observedStart := c.step == 1 && intermediate
+	if !c.haveExtra && extra >= 0 && extra != 1 && !observedStart {
+		return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra did not start at phase1: step=%d extra=%d goal=%d released=%t purged=%t", c.step, extra, goal, p.Next.released, p.Next.purged)
+	}
+	if !c.haveGoal && goal >= 0 && goal != 1 && !observedStart {
+		return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal did not start at phase1: step=%d extra=%d goal=%d released=%t purged=%t", c.step, extra, goal, p.Next.released, p.Next.purged)
 	}
 	// Goal1 and Extra2 are independent sparse fields: retail coalesced them,
 	// but live Refinery L sent Goal1 with Extra1, then Extra2 with Goal3.
 	// Retain each witnessed phase within the already counter-validated operation.
-	if c.step == 1 && goal == 1 {
+	if c.step == 1 && (goal == 1 || observedStart) {
 		p.Next.goalPending = true
 	}
 	if c.step == 1 && extra == 2 {
@@ -183,7 +193,11 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "withdraw", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
 		current := c.current
 		current.Ordinal = -1
-		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtra(2, p.Next.extraCounter), GoalState: devilsCheckpointGoal(1, c.current, p.Next.goalCounter)}
+		goalPhase := int8(1)
+		if intermediate {
+			goalPhase = 2
+		} // Echo M's observed phase, not an invented phase1.
+		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtra(2, p.Next.extraCounter), GoalState: devilsCheckpointGoal(goalPhase, c.current, p.Next.goalCounter)}
 		if err := p.membership(live, &ack, 2, 2, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
@@ -191,7 +205,7 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	}
 	// A coalesced rejoin may now follow the withdrawal in this same plan.
 	// No actions are delivered if any remaining rejoin/phase guard fails.
-	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || goal == 2 {
+	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || goal == 2 && !intermediate {
 		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
 	}
 

@@ -383,3 +383,38 @@ passes offline validation but has not yet been replayed; its notes require
 the actual destroy-array phase and retain ordinary controller shooting.
 The owner stopped its RPCS3/server/helpers and restored config.yml/rpcn.yml
 exactly to its private backups. The a3950x captured comparison continues.
+
+### September18: captured comparison complete and both hosts cleaned up
+
+Fresh captured-initialization N3 also completed all three defense waves and
+destroyed the array with ordinary rifle fire. Its replay of the array firing
+route measured in the generated run passed in15.77 seconds. Actual results
+showed52 kills/9 precision/0 deaths; the owned primary counter is46. A continuous
+four-second Triangle hold left results and returned to Orbit; shorter inputs
+were insufficient. Root reviewed the results and Orbit screenshots.
+
+Root independently decoded the full primary trace through destruction: all1879
+C06 batches passed, with array sequence3 disabled/no values at frame13416,
+12:29:46.143885Z, then acknowledged sequence4/state2 at13432. Consistent database
+backups establish XP347230→352765 =1335 combat+3700 mission+500 owned quest.
+The owned98b7 step advanced to98b8. Continue delivered the same Gatewatch
+6fafec38835fe1bb and Marshal6ca274c6bcaa3d3b from pending163/164 to backpack55/99,
+pending2→0, without repeating XP. The audit is
+`warmind-20260917-evidence/n3-independent-completion-audit.json`; the owner
+receipt and screenshots are alongside it.
+
+The combat award histograms differ between N3 and generated objects only by
+one35XP credit: both have37×20XP,4×55XP and2×30XP; N3 has9×35XP versus8.
+This bounds the earlier wave1 difference but does not identify the actor or
+explain its missing player credit. N3 retained earned character XP from N2,
+so this was not an identical-profile comparison. Each delta is checked against
+its own explicit baseline; both owned the same Dark1/Warmind0 quest step.
+
+The a3950x owner stopped its emulator, server, sampler and trace mirrors, then
+restored config.yml/rpcn.yml/ipc.yml byte-identically to private backups. Both
+owners report zero remaining owned live processes. Main integrates their exact
+commits; README conflicts were resolved by retaining both route sets and the
+new successful replay status. Offline array-route validation and `git diff
+--check` pass. The full Go suite and staticcheck passed after the final Go code
+change; later integration contains only routes, documentation and evidence.
+No push or deployment was performed.

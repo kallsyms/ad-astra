@@ -74,3 +74,45 @@ func TestTowerBootstrapLivenessScope(t *testing.T) {
 		})
 	}
 }
+
+func TestTowerBootstrapHeartbeatUsesLaunchNotCapturedPlayerState(t *testing.T) {
+	server := &Server{Registry: NewRegistry()}
+	main := &Session{id: "main", role: "main", server: server, towerSelected: true}
+	server.Registry.register(main)
+	s := &Session{role: "activity", server: server}
+	fixture := loadSelectedAccountBurstFixtureForTest(t, SAFixtureTowerSoloHeartbeatOne)
+	req, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.towerBootstrapHeartbeat(req, 1) != "" {
+		t.Fatal("accepted report before join")
+	}
+	setup := loadSelectedAccountBurstFixtureForTest(t, SAFixtureTowerSoloSetup)
+	s.noteSelectedAccountSetup(setup.CapturedRequestPayload, setup.CapturedRequestPayload)
+	req.Body[525] ^= 1 // Previously treated as stable; opaque player state must not gate admission.
+	for ordinal, want := range map[int]string{1: SAFixtureTowerSoloHeartbeatOne, 2: SAFixtureTowerSoloHeartbeatTwo, 3: ""} {
+		if got := s.towerBootstrapHeartbeat(req, ordinal); got != want {
+			t.Fatalf("heartbeat%d=%q, want %q", ordinal, got, want)
+		}
+	}
+	server.RequireAuthentication = true
+	main.authenticatedAccountID = "owner-a"
+	s.authenticatedAccountID = "owner-b"
+	if s.towerBootstrapHeartbeat(req, 1) != "" {
+		t.Fatal("matched another account's launch")
+	}
+	s.authenticatedAccountID = "owner-a"
+	if s.towerBootstrapHeartbeat(req, 1) == "" {
+		t.Fatal("lost matching account's launch")
+	}
+	main.towerSelected = false
+	if s.towerBootstrapHeartbeat(req, 1) != "" {
+		t.Fatal("matched another activity")
+	}
+	main.towerSelected = true
+	req.Body = req.Body[:len(req.Body)-1]
+	if s.towerBootstrapHeartbeat(req, 1) != "" {
+		t.Fatal("matched truncated report")
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "trial": "O",
+  "result": "weasel after City, before Tower selection",
+  "client_frame": 9315,
+  "client_context": 852,
+  "client_request_hex": "00cd00",
+  "incorrect_response_frame": 9316,
+  "incorrect_response_hex": "00c800cd1800000410",
+  "reference": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+  "reference_response_frame": 3729,
+  "reference_response_hex": "00c800cd1bfffffffffffffffc00000001a864f04e08107004b800000028800000074000",
+  "cause": "Generated summary fixture lookup covered only ordinals1/2; ordinal3 fell back to a bare completion. Repeated summaries must retain the typed36byte response and receive a live clock.",
+  "fixed_trial": {
+    "trial": "P",
+    "client_frame": 4585,
+    "client_context": 459,
+    "response_frame": 4586,
+    "response_hex": "00c800cd1bfffffffffffffffc00000001aab21d8e08107004b800000028800000074000",
+    "response_bytes": 36
+  }
+}

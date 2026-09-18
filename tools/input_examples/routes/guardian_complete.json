@@ -3,7 +3,7 @@
   "mission": "A Guardian Rises \u2014 complete mission",
   "selector_hex": "0889ddb6f00610f4b3a6a406",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "validation": "R verified all87 measured checkpoints in one mission with a guarded resume, all five final groups, movie29 start/retirement, results (8 kills,2 precision,0 deaths) and ship delivery after Continue. Luna plus supervised camera assistance/ordinary firing completed combat. The separate City arrival activity remains unsupported. See captures/rpcs3/analysis/20260916-guardian-full/r-completion-proof.json. Requires the custom renderer dependency-cycle fix.",
+  "validation": "R verified all87 measured checkpoints in one mission with a guarded resume, all five final groups, movie29 start/retirement, results (8 kills,2 precision,0 deaths) and ship delivery after Continue. Luna plus supervised camera assistance/ordinary firing completed combat. September17 trial P also verified both automatic City movies and playable Tower arrival, using an abbreviated route with guarded resumes; see captures/rpcs3/analysis/20260917-guardian-city-arrival/p-completion-proof.json. See captures/rpcs3/analysis/20260916-guardian-full/r-completion-proof.json. Requires the custom renderer dependency-cycle fix.",
   "hops": [
     {
       "id": "past_cars",
@@ -1535,14 +1535,14 @@
           "control": "left",
           "x": 0,
           "y": -1,
-          "seconds": 2
+          "seconds": 4
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
       "expect_signal": "fc0e45a3:29:107",
       "dwell_seconds": 3,
-      "source": "2026-09-16 continuous Luna G observation063; measured safe position"
+      "source": "2026-09-16 continuous Luna G observation063; measured safe position; 2026-09-17 slow-interpreter trial: longer westward walk to reach trigger107"
     },
     {
       "id": "garage_north_exit",
@@ -2696,9 +2696,9 @@
       "id": "dock_lower_ship_landing",
       "objective": "Clear Out the Fallen",
       "position": [
-        96.45809936523438,
-        -538.14111328125,
-        5.18194055557251
+        90.20001220703125,
+        -544.8460083007812,
+        5.068436145782471
       ],
       "angles": [
         3.615790605545044,
@@ -2726,7 +2726,8 @@
       "expect_text": "",
       "verify_bubble_only": true,
       "dwell_seconds": 5,
-      "source": "2026-09-17 L Luna continuation3 observation001; memory replay pending"
+      "source": "2026-09-17 O measured standing position; bounded southwest walk verified boss-entry trigger16",
+      "expect_signal": "062dd95d:29:16"
     },
     {
       "id": "dock_final_fight_floor",

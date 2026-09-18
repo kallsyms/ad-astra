@@ -711,13 +711,6 @@ func rewriteActivityPrepForPlains(payload []byte, sourceIndex int16, sourceRootO
 	return out, rewritten, nil
 }
 
-const (
-	venusActivityPrepGlobalTicksBit   = 376
-	venusActivityPrepSelectedTicksBit = 396
-	venusActivityPrepDoubleUnixBit    = 460
-	venusActivityPrepUnixBit          = 532
-)
-
 func rewriteVenusActivityPrepTimes(payload []byte, clocks venusActivityPrepClocks) ([]byte, bool) {
 	list, err := ParseResourceListPayload(payload)
 	if err != nil {
@@ -728,28 +721,40 @@ func rewriteVenusActivityPrepTimes(payload []byte, clocks venusActivityPrepClock
 		parent := &list.Parents[parentIndex]
 		for childIndex := range parent.Children {
 			child := &parent.Children[childIndex]
-			if child.Token != BAP7BTokenSelectedActivity || len(child.Body)*8 < venusActivityPrepUnixBit+32 {
+			if child.Token != BAP7BTokenSelectedActivity {
 				continue
 			}
-			capturedUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepUnixBit, 32))
-			capturedDoubleUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32))
-			// This narrow signature distinguishes the Venus activity-prep codec
-			// tail from other selected-character deltas. Across hardware captures
-			// the two fields equal the packet Unix time and twice that time.
-			if capturedUnix == 0 || capturedDoubleUnix != capturedUnix*2 {
+			// Root field8 is variable length. Locate the clock schemas rather
+			// than writing through fixed offsets that can hit presence bits.
+			spans, err := selectedFieldSpans(child.Body)
+			if err != nil || !spans[9].Present || !spans[14].Present {
 				continue
 			}
-			writeMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32, uint64(clocks.Unix*2))
-			writeMSBUintBits(child.Body, venusActivityPrepUnixBit, 32, uint64(clocks.Unix))
-			rewritten = capturedUnix != clocks.Unix
+			r := newBubbleReader(child.Body)
+			r.nbit = spans[9].Start + 1
+			ticks, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[9].Nested, -1, 0)
+			if err != nil || !ticks[4].Present {
+				continue
+			}
+			r.nbit = spans[14].Start + 1
+			wall, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[14].Nested, -1, 0)
+			if err != nil || !wall[0].Present {
+				continue
+			}
+			unix := readMSBUintBits(child.Body, ticks[4].Start+1, 64)
+			if unix == 0 || unix != readMSBUintBits(child.Body, wall[0].Start+1, 64) {
+				continue
+			}
+			writeMSBUintBits(child.Body, ticks[4].Start+1, 64, uint64(clocks.Unix))
+			writeMSBUintBits(child.Body, wall[0].Start+1, 64, uint64(clocks.Unix))
 			if clocks.RewriteTicks {
-				capturedGlobalTicks := uint32(readMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20))
-				capturedSelectedTicks := uint32(readMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32))
-				globalTicks := clocks.GlobalTicks & ((1 << 20) - 1)
-				writeMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20, uint64(globalTicks))
-				writeMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32, uint64(clocks.SelectedTicks))
-				rewritten = rewritten || capturedGlobalTicks != globalTicks || capturedSelectedTicks != clocks.SelectedTicks
+				for i, v := range map[int]uint32{2: clocks.GlobalTicks, 3: clocks.SelectedTicks} {
+					if ticks[i].Present {
+						writeMSBUintBits(child.Body, ticks[i].Start+1, 32, uint64(v^0x80000000))
+					}
+				}
 			}
+			rewritten = true
 		}
 	}
 	if !rewritten {

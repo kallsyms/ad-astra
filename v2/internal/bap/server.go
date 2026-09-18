@@ -625,6 +625,7 @@ type Session struct {
 	venusMissionLateKind12At          time.Time
 	activity                          *activityInstance
 	activityLaunchContext             uint32
+	towerSelected                     bool
 	restorationSelected               bool
 	restorationProfileBound           bool
 	restorationSocket                 int
@@ -2327,6 +2328,13 @@ func (s *Session) generatedCompletionMessage(token uint16, ordinal int, response
 	if token == GeneratedTokenCharacterRoster {
 		return s.characterRosterMessage(context.Background(), responseContext)
 	}
+	// Summary is a typed response on every request, including after several
+	// activities in one connection. The capture only contains two examples;
+	// falling back to a bare completion on the third request breaks the main
+	// service during City -> Tower. The send path projects its absolute clock.
+	if token == GeneratedTokenSummary && ordinal > 2 {
+		ordinal = 2
+	}
 	fixture, ok, err := LoadGeneratedResponseFixtureForOrdinal(token, ordinal)
 	if err != nil {
 		slog.Warn("v2 generated fixture load failed",
@@ -3005,6 +3013,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 	if handled, err := s.handleSharedTower(ctx, req, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
+	if s.cityArrival() {
+		return s.handleCityArrival(ctx, plain, req, ordinal)
+	}
 	if s.guardianIntro(ctx) {
 		return s.handleGuardianSelectedAccount(ctx, plain, req, ordinal)
 	}
@@ -3064,6 +3075,9 @@ func (s *Session) handleSelectedAccount(ctx context.Context, plain Plaintext) (h
 		}
 	}
 	fixtureNames := selectedAccountFixtureNamesForRequest(req, ordinal, plain.Payload)
+	if name := s.towerBootstrapHeartbeat(req, ordinal); name != "" {
+		fixtureNames = []string{name}
+	}
 	venusExplicitSilence := false
 	if s.worldMissionSelectionActive() {
 		var names []string
@@ -5546,11 +5560,15 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		if cosmodromePatrol {
 			activityKind = "cosmodrome-patrol"
 		}
+		city := bytes.Equal(req.SelectionRaw, cityArrivalSelection)
+		if city {
+			activityKind = "city-arrival"
+		}
 		guardian := bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx)
 		if guardian {
 			activityKind = "guardian-intro"
 		}
-		if err := s.selectStoryInstance(ctx, guardian || restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
+		if err := s.selectStoryInstance(ctx, city || guardian || restoration || (cosmodromePatrol && !cosmodromePatrolCarrierOverride), plain.Context, activityKind); err != nil {
 			return err
 		}
 		if marsCarrierOverride {
@@ -5573,12 +5591,17 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 				"selection", hex.EncodeToString(req.SelectionRaw),
 			)
 		}
+		s.mu.Lock()
+		s.towerSelected = bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw) && !marsCarrierOverride && !cosmodromePatrolCarrierOverride
+		s.mu.Unlock()
 		s.markDirectorSelection(worldMission, launchSelection)
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
 		s.markCosmodromePatrolSelection(cosmodromePatrol)
 		if bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx) {
 			fixtureName = "guardian-director"
+		} else if city {
+			fixtureName = "city-arrival-director"
 		} else if restoration {
 			fixtureName = directorFixtureRestoration
 			if darkWithin {

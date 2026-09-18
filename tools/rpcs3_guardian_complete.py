@@ -11,6 +11,7 @@ completion: inspect the saved result screen and the server's completion receipt.
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -53,6 +54,27 @@ def ship_movie_events(trace, since):
     return events
 
 
+def scale_route_movement(route, factor):
+    """Scale measured walking for slow emulation without relaxing input limits."""
+    if not math.isfinite(factor) or not 1 <= factor <= 2:
+        raise ValueError('movement time scale must be between 1 and 2')
+    route = json.loads(json.dumps(route))
+    for hop in route['hops']:
+        actions = []
+        for action in hop.get('actions', []):
+            if action['kind'] == 'stick' and action['control'] == 'left':
+                duration = action['seconds'] * factor
+                count = math.ceil(duration / 4)
+                actions.extend(dict(action, seconds=duration/count) for _ in range(count))
+            else:
+                actions.append(action)
+        if len(actions) > 4:
+            raise ValueError(f"scaled movement exceeds four actions at {hop['id']}")
+        hop['actions'] = actions
+    route['movement_time_scale'] = factor
+    return route
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--host', default='a7950x')
@@ -61,14 +83,24 @@ def main():
     p.add_argument('--output-dir', type=Path, required=True)
     p.add_argument('--from-world', action='store_true', help='Skip menu/cinematic setup')
     p.add_argument('--start-hop', help='Resume at a measured hop in the current bubble')
+    p.add_argument('--route', type=Path, default=TOOLS/'input_examples/routes/guardian_complete.json', help='Measured checkpoint route; normal route validation still applies')
     p.add_argument('--route-only', action='store_true', help='Stop at the final fight, without visual driving')
+    p.add_argument('--tower-arrival', action='store_true', help='Continue rewards and verify automatic Tower arrival')
+    p.add_argument('--skip-arrival-cinematics', action='store_true', help='Use normal skip controls during City arrival')
     p.add_argument('--god-mode', action='store_true', help='Opt-in bounded player vitality assistance')
+    p.add_argument('--movement-time-scale', type=float, default=1, help='Scale walking duration 1..2 for slow emulation; camera/buttons unchanged')
     p.add_argument('--resume', help='Resume the existing Luna controller conversation')
     p.add_argument('--steering-file', type=Path, help='Live supervisor guidance for the same visual conversation')
     p.add_argument('--max-seconds', type=int, default=1800, help='Visual combat time limit')
     args = p.parse_args()
+    if args.tower_arrival and args.route_only:
+        p.error('--tower-arrival requires combat completion')
+    if args.skip_arrival_cinematics and not args.tower_arrival:
+        p.error('--skip-arrival-cinematics requires --tower-arrival')
     if args.start_hop and not args.from_world:
         p.error('--start-hop requires --from-world')
+    if not math.isfinite(args.movement_time_scale) or not 1 <= args.movement_time_scale <= 2:
+        p.error('--movement-time-scale must be between 1 and 2')
     if not 1 <= args.max_seconds <= 3600:
         p.error('--max-seconds must be 1..3600')
     out = args.output_dir.resolve()
@@ -92,7 +124,7 @@ def main():
                                      start_new_session=True)
             try:
                 while child.poll() is None:
-                    if health_errors:
+                    if health_errors and not stop.is_set():
                         raise RuntimeError('vitality refresh failed; inspect health-error.txt')
                     time.sleep(.2)
                 if child.returncode:
@@ -135,8 +167,8 @@ def main():
     try:
         if not args.from_world:
             run('setup', 'rpcs3_guardian_intro.py', *common,
-                '--output-dir', str(out/'setup'))
-        route = json.loads((TOOLS/'input_examples/routes/guardian_complete.json').read_text())
+                '--output-dir', str(out/'setup'), '--timeout', '900')
+        route = scale_route_movement(json.loads(args.route.read_text()), args.movement_time_scale)
         if args.start_hop:
             indices = [i for i, h in enumerate(route['hops']) if h['id'] == args.start_hop]
             if len(indices) != 1:
@@ -199,12 +231,21 @@ def main():
                 movie_events=events, driver_stop=driver_error,
                 reward_delivery_verified=False), indent=2)+'\n')
             time.sleep(5)
+        if args.tower_arrival:
+            options = ['--skip-cinematics'] if args.skip_arrival_cinematics else []
+            run('arrival', 'rpcs3_guardian_arrival.py', *common,
+                '--output-dir', str(out/'arrival'), *options)
         remote.shot(out/'final.png')
     finally:
         stop.set()
         if health:
             health.join(timeout=50)
-        remote.ctl('pad', 'clear', '--all')
+        try:
+            remote.ctl('pad', 'clear', '--all')
+        except subprocess.CalledProcessError as exc:
+            # A dead emulator must not hide the original failure or prevent
+            # the guarded vitality-restoration attempt below.
+            (out/'pad-cleanup-error.txt').write_text(str(exc)+'\n')
         if receipt:
             try:
                 result = remote.command(['python3', '/run/tools/rpcs3_vitality_assist.py',

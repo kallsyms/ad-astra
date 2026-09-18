@@ -239,21 +239,73 @@ equipped. Delivery persists ship discovery/history610 and publishes equipment
 and history. Playable completion is history40; history41 belongs to the next
 cinematic activity and must not be inferred from completing combat.
 
-### Separate City arrival remains unsupported
+### City arrival and automatic Tower handoff
 
-After R's successful reward delivery, the client automatically selected public
-activity1856964953 (`cine_reveal`, runtime index162), selector
-`08d992bcf50610ae90e2eb04`. The current server has no adapter for it and its
-fallback timed out. Thus the playable mission and reward flow are verified,
-but a fresh Guardian cannot yet continue seamlessly into the Tower.
+After Continue delivers the ship, the client selects the separate public
+activity1856964953 (`cine_reveal`, runtime162), selector
+`08d992bcf50610ae90e2eb04`. This now has a dedicated activity instance and
+capture-backed adapter rather than falling through to Tower bootstrap.
 
-`captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl` preserves
-the matching hardware main/third-connection exchange. It loads cinematic
-bubbles25 then26 (hash811c9dc5); resource2fe7dbe6 family6 movies0 then2 report
-2120/1393/734. Native main frame3686 publishes history41 before movie2 starts,
-and normal Tower selection follows at3755. This requires its own live load,
-player/sensor initialization and movie lifecycle handling. No speculative
-City handler or fabricated Tower completion flag is enabled.
+`captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl` is the
+hardware reference. It loads cinematic bubbles25 then26, both using
+EmptyDefinitionHash811c9dc5. Resource2fe7dbe6 family6 movies0 and1 report
+started2120 and retired734. The reference also has1393 before retirement
+when the movie is skipped/stopped; natural live playback omits1393. Retirement
+requires a preceding owned movie start, not the optional1393 event. Native frame3686 publishes history41
+at the second scene's load-goal-ready cue, before movie1 starts. The server
+persists that change idempotently, separately from combat history40 and the
+ship reward. Movie1 starts in a separate S05 after the scene's C24 acknowledgement;
+it is not part of the preceding ready-response burst. Both retirements precede
+unload and the client's ordinary Tower selection, native frame3755.
+
+C15 scene/current and load-goal fields may be split or combined differently
+from hardware. Process independent changes in order; do not require a captured
+packet boundary. Tests cover split unassignment and coalesced Current26/goal3.
+The two live variants are preserved in
+`captures/rpcs3/analysis/20260917-guardian-city-arrival/authority-ordering.json`.
+Player identity/level/content state and active cinematic clocks are projected.
+City common-family15 also contains admission controls; replacing the entire
+record with a generic scoreboard stalls loading. Its template statistics and
+reward vectors are empty.
+
+Activity-preparation clocks are located through the selected-character schema:
+field9 children2/3 are biased32-bit ticks, child4 and field14 child0 are64-bit
+Unix seconds. Fixed offsets could corrupt presence bits when field8 changes
+length. The general prep helper now traverses the schema and preserves other
+fields. The separate late-Venus compact clock codec is unchanged.
+
+The main connection requests another generated `0x00cd` summary after City.
+This is a typed36-byte response on later requests too, not a bare completion.
+The previous lookup covered only two captured occurrences; the third request
+fell through to a9-byte acknowledgement, followed by Weasel in live trial O.
+Later occurrences now reuse the typed layout with a projected current clock.
+The differing packets are recorded in
+`captures/rpcs3/analysis/20260917-guardian-city-arrival/summary-third-request.json`.
+
+Tower's first two C25 acknowledgements now follow an accepted join and the
+account's explicit Tower selection, not byte equality with the captured
+character's opaque report. That equality stalled admission after City arrival.
+The scope excludes other accounts, activities and malformed report extents.
+Existing shared and solo Tower initialization follows those acknowledgements.
+
+Live trial P verified the entire handoff from actual mission completion:9kills,
+3precision,0deaths, one ordinary Continue hold, both movies naturally started
+and retired, automatic Tower selection/current24, over90seconds of live Tower
+traffic and7.1metres of ordinary controller movement. The ship is equipped,
+history40/41/610 is persisted, and no reward remains pending. Travel used an
+abbreviated measured route with guarded resumes; combat used Luna and
+supervised camera/vitality assistance. No activity-selection or completion
+state was forced. See
+`captures/rpcs3/analysis/20260917-guardian-city-arrival/p-completion-proof.json`
+and `progress_logs/2026-09-17-guardian-city-arrival.md`. Use a custom RPCS3 build
+including `patches/rpcs3/d1-surface-split-dependency-cycle.patch`: the older
+remote inventory binary lacks its complete fix and can overflow the RSX stack
+at the Divide exterior or City reveal. The previously verified remote build
+is `/run/guardian-full-20260916/cycle-l/rpcs3`; its binary hash is in that log.
+
+When deploying, regenerate the private runtime fixture bundle with
+`tools/build_runtime_fixtures.py` so the mounted captures include the City
+reference. An image update alone cannot refresh an existing fixture mount.
 
 ### Replay and assistance limits
 

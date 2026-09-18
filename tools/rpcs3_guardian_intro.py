@@ -125,14 +125,14 @@ def main():
                 except subprocess.CalledProcessError:
                     pass
             if selected and sync and not skipped:
-                r.ctl('pad', 'press', 'circle', '--duration', '.12')
+                r.ctl('pad', 'press', 'circle', '--duration', '4')
                 last_skip = time.time()
                 skipped = True
-                print('Sent cinematic skip (Circle)', flush=True)
+                print('Held cinematic skip (Circle,4s)', flush=True)
             if skipped and time.time()-last_skip > 15:
-                # In this client Circle skips the movie. This is limited to
+                # In this client holding Circle skips the movie. This is limited to
                 # setup; the playable-camera check above always runs first.
-                r.ctl('pad', 'press', 'circle', '--duration', '.12')
+                r.ctl('pad', 'press', 'circle', '--duration', '4')
                 last_skip = time.time()
                 r.shot(args.output_dir / 'loading.png')
             time.sleep(2)

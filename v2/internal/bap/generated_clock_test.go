@@ -35,3 +35,20 @@ func TestGeneratedSummaryClockMatchesCaptureTimeAndIsReplaced(t *testing.T) {
 		t.Fatal("modified completion instead of clock")
 	}
 }
+
+func TestSummaryResponseRemainsTypedAfterMultipleActivities(t *testing.T) {
+	s := &Session{}
+	for _, ordinal := range []int{1, 2, 3, 20} {
+		msg, err := s.generatedCompletionMessage(GeneratedTokenSummary, ordinal, 852)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if msg.context != 852 || msg.msgID != MsgGeneratedResponse || len(msg.payload) != 36 {
+			t.Fatalf("summary %d lost typed response: %+v", ordinal, msg)
+		}
+		out := projectGeneratedClock(msg.payload, time.Unix(1900000000, 0))
+		if got := readMSBUintBits(out, 102, 64); got != 1900000000 {
+			t.Fatalf("summary %d retained a replay clock: %d", ordinal, got)
+		}
+	}
+}

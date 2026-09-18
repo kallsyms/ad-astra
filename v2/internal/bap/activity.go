@@ -66,7 +66,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		}
 		id := kind + "-" + hex.EncodeToString(nonce[:])
 		var runtime *game.Instance
-		if kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" {
+		if kind == "restoration" || kind == "dark-within" || kind == "guardian-intro" || kind == "city-arrival" {
 			var err error
 			script := game.RestorationScript
 			if kind == "dark-within" {
@@ -74,6 +74,9 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 			}
 			if kind == "guardian-intro" {
 				script = game.GuardianScript
+			}
+			if kind == "city-arrival" {
+				script = `(function(ctx) {})`
 			}
 			runtime, err = game.Open(ctx, id, owner, kind, script, store)
 			if err != nil {

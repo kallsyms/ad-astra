@@ -3916,6 +3916,10 @@ python3 tools/verify_guardian_weapon.py --trace RUN/traces/decrypted_bap.jsonl \
   --db RUN/server.sqlite --output RUN/grant-check.json
 ```
 
+With `--db`, the grant checker resolves the equipped rifle and character keys
+from the isolated run database instead of assuming the captured item instance.
+It rejects ambiguous databases with multiple equipped Khvostovs.
+
 Review the final two route screenshots alongside the grant check. Route success
 is scoped to its checks; `mission_completion_verified` remains false because
 this demo stops at the first usable gun.
@@ -3930,9 +3934,12 @@ within the same live mission and matching bubble; the runner does not create
 missing encounter state. O and P verified the original 85 hops in uninterrupted
 replays and cleared all five ship-room groups. R verified all87 checkpoints
 with one guarded resume, the departure movie, accurate results and ship delivery
-after Continue. The separate City arrival activity still times out; see
-`notes/guardian-intro.md`. Final combat used supervised camera assistance in
-addition to Luna, so this is not proof of unattended combat reliability.
+after Continue. September17 trial P additionally verified the automatic City
+cinematics and playable Tower arrival, using an abbreviated measured route with
+guarded resumes. See `notes/guardian-intro.md` and the durable evidence under
+`captures/rpcs3/analysis/20260917-guardian-city-arrival/`. Final combat used
+supervised camera assistance in addition to Luna; this does not establish
+unattended combat reliability.
 Standing and crouched relocations validate the corresponding physics capsule
 against the measured eye height; transitional postures are rejected.
 The runner allows eight seconds for read-only discovery and known pre-write
@@ -3959,6 +3966,35 @@ existing Luna conversation. Append guidance to the output directory’s
 The final movie must independently report started
 and retired on the wire; reward delivery still needs its own verification.
 Do not run another controller driver concurrently.
+
+For slow emulation, `--movement-time-scale 1.5` lengthens the route's walking
+inputs without changing camera turns, button holds, coordinates or expected
+signals. Each walking pulse remains at most four seconds, with at most four
+actions per hop. Larger scales that would exceed those limits are rejected.
+This does not bypass heading, relocation or transition checks; inspect and
+resume a failed checkpoint rather than assuming the extra time guarantees it.
+`--route PATH` selects another measured checkpoint file for a focused retest;
+the normal selector, bubble, memory and trigger checks still apply. The default
+remains the full87-checkpoint route. Its ship-room entry now asserts
+`062dd95d:29:16`; visible enemies alone do not prove that trigger has fired.
+
+Add `--tower-arrival` to continue past rewards and verify the automatic City
+cinematic activity and Tower admission. Add `--skip-arrival-cinematics` only
+when testing the skip path. The checker holds Triangle for four seconds at
+Continue (eight on a slow-emulator retry), requires both City movies to start and
+retire, checks Tower current24, then waits for a playable actor and at least
+60 seconds of sustained Tower traffic without a leave. It saves screenshots,
+wire event positions and the final actor pose in `arrival/`. To run just that
+checker while stopped at the completed mission's results screen:
+
+```sh
+uv run tools/rpcs3_guardian_arrival.py --container CONTAINER \
+  --trace RUN/traces/decrypted_bap.jsonl --output-dir RUN/arrival
+```
+
+Use a fresh run trace. The checker does not select a destination or write any
+mission, inventory or actor memory. Omitting `--skip-cinematics` lets the movies
+play normally; an emulator crash is a failed trial, not an arrival success.
 
 To record that route continuously, finish the deterministic setup above, then
 run the recording wrapper instead of the ordinary route replay:

@@ -34,6 +34,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasPrefix(name, "city-") {
+			if def.source != cityArrivalSource {
+				t.Fatalf("%s wrong City source", name)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.source != guardianSource {
 				t.Fatalf("%s wrong Guardian source", name)
@@ -85,6 +91,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 			}
 			continue
 		}
+		if strings.HasPrefix(name, "city-") {
+			if def.source != cityArrivalSource {
+				t.Fatalf("%s wrong City source", name)
+			}
+			continue
+		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.source != guardianSource {
 				t.Fatalf("%s wrong Guardian source", name)
@@ -123,6 +135,12 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		if strings.HasPrefix(name, "strike-") {
 			if def.sourcePath != strikeFixtureSource {
 				t.Fatalf("%s wrong strike source", name)
+			}
+			continue
+		}
+		if strings.HasPrefix(name, "city-") {
+			if def.sourcePath != cityArrivalSource {
+				t.Fatalf("%s wrong City source", name)
 			}
 			continue
 		}
@@ -232,6 +250,12 @@ func TestSelectedAccountLargeOpaqueRowsStayFixtureBacked(t *testing.T) {
 		}
 		if strings.HasPrefix(name, "patrol-") {
 			wantSource = marsExclusionFixtureSource
+		}
+		if strings.HasPrefix(name, "city-") {
+			if def.source != cityArrivalSource {
+				t.Fatalf("%s wrong City source", name)
+			}
+			continue
 		}
 		if strings.HasPrefix(name, "guardian-") {
 			if def.source != guardianSource {
@@ -1456,11 +1480,20 @@ func TestVenusActivityPrepSelectedCharacterRewritesUnixTime(t *testing.T) {
 	if !ok {
 		t.Fatal("rewritten selected-character resource is missing")
 	}
-	if gotUnix := uint32(readMSBUintBits(child.Body, venusActivityPrepUnixBit, 32)); gotUnix != nowUnix {
-		t.Fatalf("projected Unix time = %#x, want %#x", gotUnix, nowUnix)
+	spans, err := selectedFieldSpans(child.Body)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if gotDouble := uint32(readMSBUintBits(child.Body, venusActivityPrepDoubleUnixBit, 32)); gotDouble != nowUnix*2 {
-		t.Fatalf("projected doubled Unix time = %#x, want %#x", gotDouble, nowUnix*2)
+	for root, field := range map[int]int{9: 4, 14: 0} {
+		r := newBubbleReader(child.Body)
+		r.nbit = spans[root].Start + 1
+		fields, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[root].Nested, -1, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := readMSBUintBits(child.Body, fields[field].Start+1, 64); got != uint64(nowUnix) {
+			t.Fatalf("Unix field%d.%d = %x, want %x", root, field, got, nowUnix)
+		}
 	}
 }
 
@@ -1496,11 +1529,21 @@ func TestVenusActivityPrepSelectedCharacterRewritesSessionClocks(t *testing.T) {
 	if !ok {
 		t.Fatal("selected-character child missing")
 	}
-	if gotGlobal := uint32(readMSBUintBits(child.Body, venusActivityPrepGlobalTicksBit, 20)); gotGlobal != clocks.GlobalTicks {
-		t.Fatalf("global ticks = 0x%x, want 0x%x", gotGlobal, clocks.GlobalTicks)
+	spans, err := selectedFieldSpans(child.Body)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if gotSelected := uint32(readMSBUintBits(child.Body, venusActivityPrepSelectedTicksBit, 32)); gotSelected != clocks.SelectedTicks {
-		t.Fatalf("selected ticks = 0x%x, want 0x%x", gotSelected, clocks.SelectedTicks)
+	r := newBubbleReader(child.Body)
+	r.nbit = spans[9].Start + 1
+	fields, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[9].Nested, -1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for field, want := range map[int]uint32{2: clocks.GlobalTicks, 3: clocks.SelectedTicks} {
+		got := uint32(readMSBUintBits(child.Body, fields[field].Start+1, 32)) ^ 0x80000000
+		if got != want {
+			t.Fatalf("clock field%d = %x, want%x", field, got, want)
+		}
 	}
 }
 

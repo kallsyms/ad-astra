@@ -1,6 +1,7 @@
 # Restoration and Warmind initialization review
 
-Read-only review on September17,2026. Both candidates have a complete package
+Static review began September17,2026; live findings are updated September18.
+Both candidates have a complete package
 roster for their selected private scene, but reset/default initialization is
 not a reconstructed encounter state. Evidence uses hardware June16 frames3640
 and58400 and the current embedded scenario catalogs.
@@ -230,6 +231,16 @@ unless supplied by a named binding annotation.
 | Wave2 37/38/39 |58883 sets routing4/-1;59648/59677/59700 restore counts[2], seed, routing5/3 | References |
 | Wave3 40/42 |60277/60294 restore counts[0,3], seed, routing18/15 and19/16 | References |
 
+Authored member definitions can supply part of the population semantics:
+`sq_fallen_wave01c` (group32) resolves through placed configuration80cb8a4d
+to squad definition80cb8a02. Its three member rows reference80cd0142,
+80cd02c5 and80cd059b respectively. The observed demand[3,0,1] therefore requests
+three known Dregs and one actor whose type remains unlabelled. The package
+member rows identify candidates, not desired counts; those counts still come
+from the capture. See
+`progress_logs/2026-09-18-warmind-wave01c-authored-members.md` for extraction
+provenance and the distinction between candidate arrays and population demand.
+
 Zero desired counts with a nonempty vector are distinct from the constructor's
 empty vector. The four guard deltas deliberately preserve this distinction;
 its exact effect on spawning is not established. Do not interpret omitted
@@ -239,23 +250,25 @@ The opt-in `-warmind-local-initialization bindings` experiment layers on the
 existing two enabled triggers, all 27 named squad references, and both
 AI-objective vectors (24 zeros, Field1=0). `members` adds only pipe11[2]/12[1]
 and Field5=1. Neither mode supplies later guard vector arities or wave routing.
-Any future comparison beyond that first room must account for initial
-zero-vector arities where later effects omit field3, especially guards22/24/26/28.
-The native vectors are capture-derived annotations until an authored source is
-recovered; package roster names alone do not supply them. The captured baseline
-remains the default; these modes require a fresh launch.
+Native zero-vector arities differ where later effects omit field3, especially
+guards22/24/26/28. The generated `objects` trial nevertheless spawned and cleared
+all upper guards without restoring those vectors, so the differences are not
+established missing requirements. The native values remain capture-derived
+annotations until an authored source is recovered; package names alone do not
+supply them. The captured baseline remains the default; these modes require a
+fresh launch.
 
-The first measurable endpoint is whether11/12 report active and create visible
-actors before door0. Bindings-only lacks their demand, and no later selected
-effect creates it. Members mode still retains constructor routing0/0 rather
-than native4/0 and5/1, so a negative result does not establish that seed0 is
-invalid. Routing annotations need a separate typed decision. A full defense
-trial additionally needs the initial-only wave routing above; it is not a
-valid completion test of the small first-room experiment.
+The generated `objects` trial passed the first endpoint:11/12 became active,
+three visible Dregs were killed, and door0 opened. Bindings-only lacks their
+demand, and no later selected effect creates it. The working trial retains
+constructor routing0/0 rather than native4/0 and5/1. Initial-only wave routing
+is another measured difference, not a proven prerequisite; observe each later
+encounter rather than treating every difference as mandatory.
 
 Object0's door state, terminal47's dynamic bindings, and array48's arguments
-remain independent missing defaults. Keep the first-room spawn observation
-separate from door traversal, terminal use and mission completion. Native
+now have separate typed annotations in `objects`. Live door traversal and
+terminal interaction passed; array destruction and completion need their own
+proof. Native
 58536 activates pipe13/15 and58597 activates16. These are now selected by the
 scoped [pipe-room encounter policy](warmind-pipe-encounters.md), using named
 monitor49 and observed squad clears; they remain separate from initializer

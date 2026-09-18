@@ -16,6 +16,10 @@ flows from work still requiring verification.
 Client disconnect/error diagnoses and numeric-to-animal lookup:
 `notes/client-error-codes.md` and `tools/client_error_catalog.py`.
 
+Static RE identifies server-supplied title/body dialogs in main BAP `0x20/0x21`;
+the current empty response suppresses them. Wire definition, presentation limits
+and the proposed future dynamic trial: `notes/server-announcements.md`.
+
 Strike matchmaking protocol, queue scope and Devils' Lair admission:
 `notes/strike-matchmaking.md`.
 

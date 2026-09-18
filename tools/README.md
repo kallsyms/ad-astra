@@ -1,5 +1,31 @@
 # RPCS3 Automation Tools
 
+## Mission trial profile preflight
+
+Before a live mission trial, inspect its SQLite DB or a consistent SQLite backup:
+
+```sh
+python3 tools/mission_trial_preflight.py .d1/runlogs/my-trial/server.sqlite \
+  --account local-account --character titan-light8 \
+  --expected-display-name RPCS3_public_trial_name --require-primary
+```
+
+This read-only check reports account selection and ownership, the exact expected
+public RPCN display name, stored level versus progression-derived level, and all
+owned/equipped primary, special, and heavy weapons. `items.container='equipped'`
+is the server projection authority; backpack ownership alone does not equip a
+weapon. Omit `--require-primary` for a weaponless intro; special and heavy weapons
+are never required. The tool does not read credentials or emulator configuration,
+modify the DB, infer unlock flags, or prove Director/activity eligibility.
+
+Progression rank uses `v2/internal/investment/import_progressions.json` by default
+(`--catalog` selects another copy), with persisted reward counters overriding the
+initial profile as in server projection. Absent counters project as zero, which
+is identified explicitly in the report. Output is JSON; exit codes are 0 for no
+discrepancies, 1 for reported discrepancies, and 2 for input/read errors. SQLite
+is opened with `mode=ro` and a consistent read transaction, including committed
+WAL state. Tests: `python3 -m unittest discover -s tools/tests -p 'test_mission_trial_preflight.py'`.
+
 `check_container_image.py <d1-server|auth> <image> --platform linux/amd64|linux/arm64`
 checks the image architecture and smoke-tests service startup, SQLite, HTTP and
 metrics in a disposable non-root container. The platform flag is optional for

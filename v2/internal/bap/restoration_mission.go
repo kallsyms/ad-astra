@@ -113,6 +113,13 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		}
 	}
 	for _, event := range events {
+		if event.Type == "encounter.state" {
+			current, _ := a.game.Snapshot().State["phase"].(string)
+			group, _ := event.Data["group"].(string)
+			if !(current == "dock_combat" && strings.HasPrefix(group, "dock_") || current == "archon_combat" && strings.HasPrefix(group, "archon_")) {
+				continue
+			}
+		}
 		if err := a.game.Dispatch(ctx, event); err != nil {
 			return err
 		}

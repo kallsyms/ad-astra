@@ -29,6 +29,7 @@
     });
     ctx.on("encounter.state", function (event) {
         if (ctx.state.phase !== "dock_combat" && ctx.state.phase !== "archon_combat") return;
+        if (ctx.state.phase === "dock_combat" && event.group.indexOf("dock_") !== 0 || ctx.state.phase === "archon_combat" && event.group.indexOf("archon_") !== 0) return;
         if (!ctx.state.groups) ctx.state.groups = {};
         var old = ctx.state.groups[event.group];
         if (old && old.sequence >= event.sequence) return;

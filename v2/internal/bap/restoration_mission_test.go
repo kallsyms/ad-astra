@@ -154,3 +154,48 @@ func TestRestorationNamedBindingsAndDockFixtures(t *testing.T) {
 		}
 	}
 }
+
+func TestRestorationGeneratedDockRosterRetainsMissionState(t *testing.T) {
+	scene, err := packageScene("restoration", "d3ee6535")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, ok, err := LoadSelectedAccountBurstFixture("restoration-dock-primary-scene")
+	if err != nil || !ok {
+		t.Fatalf("native scene: %v", err)
+	}
+	var nativeSize int
+	for _, row := range f.Responses {
+		if row.RowKind == SASensorAuthUpdate && len(row.Body) > nativeSize {
+			nativeSize = len(row.Body)
+		}
+	}
+	body, err := buildRestorationDockInitial(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := readInitialSensorRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != len(scene.Sensors) || len(records) != 96 {
+		t.Fatalf("generated=%d package=%d", len(records), len(scene.Sensors))
+	}
+	trigger := StorySensorKey{0x7556a7bb, 29, 9}
+	if records[trigger].Bits != 35 {
+		t.Fatal("entry trigger annotation absent")
+	}
+	// Keep an already owned objective payload byte-for-byte instead of resetting
+	// it merely because the player enters another bubble.
+	objective := StorySensorKey{0x1200a031, 32, 10}
+	current := initialSensorRecord{Data: []byte{0x80}, Bits: 1}
+	body, err = buildRestorationDockInitial(map[StorySensorKey]initialSensorRecord{objective: current})
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err = readInitialSensorRecords(body)
+	if err != nil || records[objective].Bits != 1 || records[objective].Data[0] != 0x80 {
+		t.Fatalf("retained objective changed: %v", err)
+	}
+	t.Logf("candidate package scene: %d sensors, %d bytes; retail admission body %d bytes (includes ownership/current state)", len(records), len(body), nativeSize)
+}

@@ -5182,10 +5182,14 @@ only the named terminal47, basement door0, and array48 with their audited typed
 authority, including the terminal's retained global filter reference. It copies
 no sensed state or captured seed. The header and 71 other records stay intact.
 Use a fresh launch and measure first-room actors, door traversal, and terminal
-interaction separately. Later guard arities and wave routing are still absent;
-`objects` is not a full generated mission or checkpoint restore. Omit the flag
-for the captured baseline. This is a first-entry
-diagnostic, not a mission checkpoint restore; see `notes/warmind-mission.md`.
+interaction separately. The a7950x `objects` trial completed all encounters,
+array destruction, results, owned quest advancement and reward delivery after
+Continue. Some initial guard arities and routing still differ from the capture;
+the successful run did not require copying them. The retained globals and later
+encounter effects remain capture-backed, so this is not a fully generated
+mission or a checkpoint restore. Omit the flag for the captured baseline; see
+`notes/warmind-mission.md` and the receipts in
+`progress_logs/2026-09-18-warmind-objects-comparison.md`.
 
 Restoration has the analogous first-entry flag
 `-restoration-local-initialization constructor|triggers|bindings|members` for Dock13.

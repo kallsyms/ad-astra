@@ -1,0 +1,128 @@
+{
+  "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "player_token_changes": [
+    {
+      "frame": 2840,
+      "connection": 2,
+      "body_bytes": 750,
+      "sensor": "4786c0e0:12:5",
+      "record_bits": 276,
+      "object_tokens": [
+        "de0933db"
+      ],
+      "owner_key": "200000000ef35ec8",
+      "root4": 0
+    },
+    {
+      "frame": 3265,
+      "connection": 2,
+      "body_bytes": 1070,
+      "sensor": "4786c0e0:12:5",
+      "record_bits": 372,
+      "object_tokens": [],
+      "owner_key": "200000000ef35ec8",
+      "root4": 0
+    },
+    {
+      "frame": 4158,
+      "connection": 2,
+      "body_bytes": 1116,
+      "sensor": "4786c0e0:12:5",
+      "record_bits": 404,
+      "object_tokens": [
+        "243999a0"
+      ],
+      "owner_key": "200000000ef35ec8",
+      "root4": 0
+    },
+    {
+      "frame": 5138,
+      "connection": 2,
+      "body_bytes": 1108,
+      "sensor": "4786c0e0:12:5",
+      "record_bits": 372,
+      "object_tokens": [],
+      "owner_key": "200000000ef35ec8",
+      "root4": 0
+    },
+    {
+      "frame": 2851,
+      "connection": 3,
+      "body_bytes": 51,
+      "sensor": "eaaf16e2:12:0",
+      "record_bits": 276,
+      "object_tokens": [
+        "de0933db"
+      ],
+      "owner_key": "200000000ef35ec8",
+      "root4": -1
+    },
+    {
+      "frame": 3273,
+      "connection": 3,
+      "body_bytes": 63,
+      "sensor": "eaaf16e2:12:0",
+      "record_bits": 372,
+      "object_tokens": [],
+      "owner_key": "200000000ef35ec8",
+      "root4": -1
+    }
+  ],
+  "missing_scoped_rows": [
+    {
+      "role": 2,
+      "frame": 3273,
+      "body_bytes": 63,
+      "sensor": "eaaf16e2:12:0",
+      "change": "root2.3 object token list clears after primary3265 clears it"
+    },
+    {
+      "role": 2,
+      "frame": 3403,
+      "body_bytes": 107,
+      "records": [
+        {
+          "sensor": "d7f68da0:4:53",
+          "name": "obj_placement_m0_5_o2._object",
+          "generation": 1,
+          "enabled": true,
+          "dynamic_schema": "8080279a",
+          "fields6_7_8": [
+            3,
+            0,
+            0.0
+          ]
+        },
+        {
+          "sensor": "d7f68da0:4:2",
+          "name": "o_m0_5_map_marker",
+          "generation": 6,
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "already_projected": [
+    {
+      "frame": 4158,
+      "body_bytes": 1116,
+      "change": "primary player token243999a0 appears for named loot squad alias1200a031:61:46"
+    },
+    {
+      "frame": 5138,
+      "body_bytes": 1108,
+      "change": "primary player token list clears"
+    },
+    {
+      "frame": 4098,
+      "body_bytes": 45,
+      "change": "Dock o_ultra_audio generation1/enabled"
+    },
+    {
+      "frame": 4103,
+      "body_bytes": 95,
+      "change": "Dock o_ultra_audio generation2/disabled; Archon actor activation included"
+    }
+  ],
+  "limits": "Native state differences only. Field6=3 is not assigned completion semantics. No live result asserted. Earlier map-marker pulses and thorium resource activation are not required wholesale replay recommendations."
+}

@@ -80,3 +80,31 @@ native primary/world bodies and reverse-order replacements. Sparrow world
 mirrors remain omitted; live Sparrow completion worked without them. Its
 role3 target update belongs to later Mothyards admission, not initial mission
 startup before that stream exists. Live causality remains separate evidence.
+
+## Restoration after the network interaction
+
+Native role2 `3273/63` clears the world player's network-object token,
+mirroring primary `3265/1070`. Native role2 `3403/107` contains exactly two
+named records: network object `d7f68da0:4:53` keeps generation1/enabled=true,
+with `8080279a` fields6/7/8=`[3,0,0.0]`; map marker `d7f68da0:4:2` changes
+to generation6/disabled. The preceding selected network-object records were
+3268 (`[1,0,0.1]`) and3311 (`[2,0,1.0]`). Field6=3 is an observed value,
+not a proven “complete” enum. Preserve native command order: player clear
+with network completion, final object/map-marker row after primary3325's
+warp-drive objective publication. No live effect is asserted here.
+
+Dock primary4158/1116 adds token `243999a0`, and5138/1108 clears it; both
+were already projected. This token matches the family61 mission alias
+`1200a031:61:46` named `obj_m0_5_loot._squad` in config `80cc3a28` at0x17c.
+Therefore the token list is not restricted to family4 interaction terminals;
+squad-target aliases also occur, and the client consumer semantics remain
+unresolved. Dock `o_ultra_audio` activation4098 and deactivation4103 were
+already projected; no additional named family4 lifecycle was found there
+through mission results. Earlier map-marker pulses and an unrelated thorium
+resource activation are not grounds for wholesale replay.
+
+Compact audit:
+[`restoration-post-network.json`](../progress_logs/mission-player-state-20260917-evidence/restoration-post-network.json).
+`TestRestorationNativeNetworkWorldPlayerClear` and
+`TestRestorationNativeNetworkFinalObjectState` validate the exact native records
+independently of mission effect wiring.

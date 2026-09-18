@@ -109,3 +109,38 @@ annotations use `buildNamedPackageSceneInitial`, which validates schema types
 and gives retained instance records precedence over first-visit defaults.
 This helper initializes a scene; it must not be used as a live delta writer
 that resets an already-running encounter.
+
+## Adding the next mission
+
+Use a walkthrough to establish the expected route and objective order, then
+bind each step to package names and owned client observations. The guide is
+not evidence for wire values, desired squad populations, timers or checkpoint
+policy. Record those separately as capture-supported annotations or explicitly
+unverified choices. Restoration and Warmind show that names locate the right
+objects, but object arguments, player interaction tokens, scan releases and
+squad member counts need additional evidence.
+
+Implement the adapter in an isolated worktree with one owner for its emulator,
+server, database and network endpoints. Use coherent character level/XP and
+identity baselines; a selectable Director card is a separate setup check from
+mission behavior. Keep a persistent visual driver session, deterministic menu
+inputs, and measured player-only relocation routes. Check both PPU and SPU LLVM
+in the running emulator configuration. Do not change another owner's process
+or live binary when integrating shared code; start a fresh trial between builds.
+
+Validate each boundary independently: current bubble/generation, completed
+initialization acknowledgments, actual entry incident, emitted encounter
+command, visible actors, owned kill reports, and current squad clear state.
+An empty room or a clear report alone does not prove a won encounter. Death can
+cause late active reports followed by cleanup clears. Persisted sequence and
+phase gates must distinguish that from normal combat; checkpoint recovery is
+an additional behavior to implement and test, not implied by a respawn.
+
+For completion, reconcile combat XP, mission XP and quest XP separately against
+database receipts and outgoing sparse state. Check the results screen's owned
+statistics, the actual Continue request, delivery of the same pending reward
+identities, and return to Orbit. A generated-initialization comparison needs a
+fresh clone of the same starting profile and the same encounter route. Report
+which local records were generated, which globals and later effects remain
+capture-backed, and which outcomes were actually observed. A successful solo
+first visit does not establish revisits, wipe recovery or fireteam replication.

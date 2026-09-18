@@ -47,16 +47,22 @@ Source frames refer to July27 primaryconn1 S05 packets.
 
 |Stage|Named groups (index)|Native effects|Policy gate|
 |---|---|---|---|
-|1a|fallen01a(24),01b(25)|4168:both[5,0]|both fresh4→2|
-|1b|fallen01c(26)|4474:[2,3,0]|fresh4→2|
-|1c|fallen01d(27),01e(32)|4674/4681 routing; actor generation1 rows below|both fresh4→2|
-|2a|fallen02b(38),02c(39)|5196:both[1,3,0]|both fresh4→2|
-|2b|fallen02d(40),02e(41)|5496:both[1,3]|both fresh4→2|
-|3a|hive01(46),02(47),fallen03a(42),03b(43)|6192:[4]/[1,2];6206:both[2,1]|all four fresh4→2|
-|3b|hive03(48),04(49)|6483:[2]/[2,2]|both fresh4→2|
-|3c|fallen01d(27),01e(32) reused|7019/7025/7029/7040 actor generation2|both NEW4→2|
-|3d|fallen02d(40),02e(41) reused|7205:both[2,6]|both NEW4→2|
-|3e|fallen03a(42),03b(43),03c(44)|7445:42/43[4,2];7485:44[0,2,2]|major44 fresh4→2 only|
+|1a|fallen01a(24),01b(25)|4168:both[5,0]|both fresh3/4→2|
+|1b|fallen01c(26)|4474:[2,3,0]|fresh3/4→2|
+|1c|fallen01d(27),01e(32)|4674/4681 routing; actor generation1 rows below|both fresh3/4→2|
+|2a|fallen02b(38),02c(39)|5196:both[1,3,0]|both fresh3/4→2|
+|2b|fallen02d(40),02e(41)|5496:both[1,3]|both fresh3/4→2|
+|3a|hive01(46),02(47),fallen03a(42),03b(43)|6192:[4]/[1,2];6206:both[2,1]|all four fresh3/4→2|
+|3b|hive03(48),04(49)|6483:[2]/[2,2]|both fresh3/4→2|
+|3c|fallen01d(27),01e(32) reused|7019/7025/7029/7040 actor generation2|both NEW3/4→2|
+|3d|fallen02d(40),02e(41) reused|7205:both[2,6]|both NEW3/4→2|
+|3e|fallen03a(42),03b(43),03c(44)|7445:42/43[4,2];7485:44[0,2,2]|major44 fresh3/4→2 only|
+
+
+Refinery presence3 or4 is a bounded policy: live trial F observed real squad24
+spawn/kill/clear as1→3→2, without any4 report. See
+`progress_logs/2026-09-18-devils-lair-refinery-presence.md`. These numbers are
+not recovered health-state enum names; boss gates remain4→2.
 
 Initial3145 groups27/32 both have[0,0,0,0]. The 1c/3c updates do not
 supply positive desired counts. Eight fixed Shank actor slots are explicitly
@@ -93,8 +99,8 @@ was present in the partial captures. There is no claim of live completion proof.
 ## Interruption, durability and limits
 
 Owned death suspends advancement immediately. Already proven clears can survive
-an ordinary respawn; unfinished groups need new live4→2. New4 reopens a saved
-clear. While interrupted, every admitted sequence still advances its watermark,
+an ordinary respawn; unfinished groups need a new presence→clear witness (3/4→2 in Refinery,
+4→2 for bosses). New presence reopens a saved clear. While interrupted, every admitted sequence still advances its watermark,
 but active/clear observations cannot create witnesses. Repeated event IDs are
 runtime-idempotent. Explicit checkpoint retry invalidates all old-lifetime
 observations and resets refinery to the console or a boss to its encounter.

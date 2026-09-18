@@ -15,8 +15,10 @@ poses; crossing still uses a real stick input. Repeated Striker casts work with
 the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
 raises player limits100x; it is not invulnerability and does not prevent falls.
 
-The authored stage script requires increasing-sequence active4→clear2 reports
-from named squads. Captured Walker route/drop-ship effects remain separate
+The authored stage script requires fresh increasing-sequence presence→clear2
+reports from named squads. Refinery accepts presence3 or4: live trial F
+proved a populated squad can clear without ever reporting4. Walker/Sepiks
+currently require4. Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.

@@ -98,8 +98,11 @@ The fresh a7950x `objects` comparison verified generation6 admission, all120
 expected package sensors acknowledged, three visible first-room Dregs killed
 through actual rifle fire, and the resulting door opening. Monitor49 then
 activated room02; its two Vandals and two Dregs were killed normally, and their
-clear reports activated reinforcement16. At this checkpoint it has7 kills and
-one earlier public Shore death. No terminal or defense result is claimed yet.
+clear reports activated reinforcement16. The same run then cleared that
+reinforcement and every upper guard, reaching18 actual kills and one earlier
+public Shore death. The generated terminal showed the real Deploy Ghost prompt;
+Square started defense wave1, with squad30 active and31/32 present. Later
+defense, array destruction and completion remain under live test.
 The initial payload still contains124 records (53 generated,71 retained);
 that count is distinct from the120 tracked sensor acknowledgments. See
 `progress_logs/2026-09-18-warmind-objects-comparison.md` and its linked evidence.

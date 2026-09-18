@@ -137,10 +137,10 @@ Warmind terminal, its pipe-room door update, and Restoration network closure.
 The terminal test explicitly discards the captured sensed suffix. Field names
 remain numeric where their meaning is unresolved. These encoders are now
 enabled by Warmind's opt-in `objects` mode, layered on `members`. That candidate
-restores the terminal/filter, door and array authority without sensed suffixes;
-Fresh a7950x testing verified private admission, three first-room actors,
-actual kills opening that door, and room02 clears activating reinforcement16.
-Terminal use and the array remain unverified at that checkpoint; see
+restores the terminal/filter, door and array authority without sensed suffixes.
+Fresh a7950x testing verified private admission, actual combat through every
+lower encounter and upper guard, and real terminal deployment starting wave1.
+Later defense and the array remain unverified at that checkpoint; see
 `progress_logs/2026-09-18-warmind-objects-comparison.md`. Later wave activations
 already supply positive member vectors. Remaining initial-only AI list routing
 differences are bounded in

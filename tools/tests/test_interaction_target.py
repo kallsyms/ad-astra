@@ -32,7 +32,7 @@ class InteractionTargetTest(unittest.TestCase):
         memory.words.update({resource: 0x80ccaf24, resource+8: 0x808007dd,
             resource+0x104: 0x11f3e042, resource+0x2e4: owner,
             0x01a1d9e8: table, 0x01a1d9ec: 192, entity+12: owner,
-            entity+4: 0x94020, sensor: 0x96268dc5, sensor+4: 0x0400002b,
+            entity+4: 0x94020, entity+0x8c: 0xbf800000, sensor: 0x96268dc5, sensor+4: 0x0400002b,
             sensor+8: 0x80800387, sensor+12: 0x808007d9})
         position = [-249.09141540527344, 5.79852294921875, 6.668774604797363]
         for i, value in enumerate(position):
@@ -46,6 +46,7 @@ class InteractionTargetTest(unittest.TestCase):
         result = read_target(memory, entry)
         self.assertEqual(result['position'], position)
         self.assertEqual(result['definition'], '80ccaf24')
+        self.assertEqual(result['rotation_quaternion'], [0, 0, 0, -1])
         self.assertFalse(result['safe_player_landing'])
 
     def test_rejects_stale_or_recycled_references(self):
@@ -59,11 +60,12 @@ class InteractionTargetTest(unittest.TestCase):
                 read_target(memory, entry)
 
     def test_rejects_unknown_layout_and_invalid_position(self):
-        for mode in ('schema', 'component', 'stride', 'nan'):
+        for mode in ('schema', 'component', 'stride', 'rotation', 'nan'):
             memory, entry, entity, _ = self.fixture()
             if mode == 'schema': entry['auth_schema'] = 'ffffffff'
             elif mode == 'component': memory.words[entry['resource_address']+8] = 0
             elif mode == 'stride': memory.words[0x01a1d9ec] = 0
+            elif mode == 'rotation': memory.words[entity+0x8c] = 0
             else: memory.words[entity+0x90] = 0x7fc00000
             with self.subTest(mode=mode), self.assertRaises(RuntimeError):
                 read_target(memory, entry)

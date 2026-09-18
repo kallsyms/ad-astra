@@ -39,6 +39,9 @@ def read_target(client, entry):
     if row[3] != owner:
         raise RuntimeError('interaction entity owner changed or stale')
     position = list(struct.unpack('>3f', struct.pack('>3I', *row[36:39])))
+    rotation = list(struct.unpack('>4f', struct.pack('>4I', *row[32:36])))
+    if not all(math.isfinite(v) for v in rotation) or abs(sum(v*v for v in rotation)-1) > 0.001:
+        raise RuntimeError('invalid interaction rotation')
     if not all(math.isfinite(v) and abs(v) < 10000 for v in position):
         raise RuntimeError('invalid interaction position')
     key, identity, sense, auth = words(sensor, 4)
@@ -53,7 +56,7 @@ def read_target(client, entry):
                 definition=f'{definition:08x}', resource_address=resource,
                 sensor_address=sensor, entity_handle=f'{owner:08x}',
                 entity_address=address, entity_flags=f'{row[1]:08x}',
-                position=position, safe_player_landing=False)
+                position=position, rotation_quaternion=rotation, safe_player_landing=False)
 
 
 def main():

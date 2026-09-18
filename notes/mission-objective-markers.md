@@ -100,3 +100,11 @@ Both actual positions exactly match the package candidates. This establishes
 the endpoint association, not the correct side of a wall or a safe player pose.
 See [`amplifier-live-positions.json`](../progress_logs/mission-markers-20260917-evidence/amplifier-live-positions.json)
 for normalized observations and executable provenance.
+
+The same live entity rows hold unit quaternions at+0x80 (duplicated at+0xa0),
+matching the packages exactly: object43 `[0,0,0,-1]`, object44
+`[0,0,-0.583792329,0.811903]`. The read-only helper returns and validates these.
+Rotating the first successful player-to-object offset into object44's local
+frame puts it mostly on local−Y. Applying that relation to object43 suggests
+approaching from the south; that is a navigation inference, not a verified
+landing point or proof of which model axis is the interaction face.

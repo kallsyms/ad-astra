@@ -75,3 +75,21 @@ prerequisite; only the new member correction is needed for integration.
 Validation passed: focused private-generation tests and full
 `go test ./v2/internal/bap -count=1` (16.4 seconds). No live trial was performed
 by this agent; the Warmind owner controls the next matched boundary attempt.
+
+## 2026-09-18 remaining session-context review
+
+No further stale session value was established in live5481. The private72
+member has no peer blob and a zero tail. The public88 member's tail exactly
+matches the live role4 C03 service token. Its78-byte peer blob matches the live
+Current88 reference in C15 frame1672 in77 bytes; only byte38 differs, response3
+versus client1. Native58321 also has3 there. This falls within the existing
+response-owned32:44 span, deliberately preserved by the peer projector; the
+other transport and security bytes match the live reference.
+
+The96-bit Load field is `0030000000040000811c9dc5` in native and live. Its first
+43-bit tuple decodes flags0/state0/value0; the following typed53-bit load event
+has state0/flags0/ordinal-1/hash811c9dc5. The optional owner token is absent.
+There is no nonzero captured load destination/token to rebase in this row.
+Ready=true, Count1, Owner1 and Group0 match native in both populated members.
+Revision30 was acknowledged. No additional rewrite was recommended. This review
+used saved packet data and existing codec definitions, with no live controls.

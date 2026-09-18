@@ -47,3 +47,18 @@ ambient squads, layered on existing objective bindings/vectors. This is an
 empirical minimum candidate, not proof that it suffices to spawn every actor.
 Keep field6's opaque captured values out of policy; no activation IDs are
 invented. Fields12/13 also remain separate unresolved routing inputs.
+
+## Typed annotation implementation
+
+`SquadInitialState` now accepts optional `DesiredMemberCounts *[]int16` and
+`Field5 *uint32`. Nil omits a field; an explicit empty vector or zero remains
+present. Native wrapper `80805b79` has a four-bit count and `80805ba9` has eight
+signed-short slots. The encoder limits demand to eight nonnegative values and
+field5 to 31 bits. It preserves all other optional fields at constructor state,
+including field6 and field10, and does not replay sensed members.
+
+Focused Go tests decode both actual Dock3640 prefixes and generated north2/
+south1 demand, verify absent versus explicit empty/zero through JSON, enforce
+bounds, and retain the existing 79-bit binding-only encoding. The focused
+member/initialization/replacement tests pass. Root owns the separate opt-in
+`members` mode wiring and any live evaluation; this commit does not enable it.

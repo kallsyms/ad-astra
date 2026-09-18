@@ -37,10 +37,16 @@ type TriggerInitialState struct {
 	ActivationTick int32 `json:"activation_tick"`
 }
 
-// SquadInitialState restores an authored AI-objective binding. It does not
-// activate the squad or reconstruct its members, arguments or activation ID.
+// SquadInitialState restores an authored AI-objective binding and optional
+// member demand. It does not reconstruct sensed actors or an activation ID.
 type SquadInitialState struct {
 	AIObjective StorySensorKey `json:"ai_objective"`
+	// Native field3: up to eight signed-short desired member counts. A nil
+	// pointer omits the field; a pointer to an empty slice clears its vector.
+	DesiredMemberCounts *[]int16 `json:"desired_member_counts,omitempty"`
+	// Native field5: changing this value resets local squad state. The broader
+	// lifecycle is unresolved, so retain the field number rather than a name.
+	Field5 *uint32 `json:"field5,omitempty"`
 }
 
 // AIObjectiveInitialState describes schema808004fa's fixed signed-byte vector
@@ -133,18 +139,46 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			w.WriteBit(state.Trigger.Enabled)
 			w.WriteUint(uint64(uint32(state.Trigger.ActivationTick)^0x80000000), 32)
 		case state.Squad != nil:
-			ref := state.Squad.AIObjective
+			squad := state.Squad
+			ref := squad.AIObjective
 			if *def.AuthSchema != "8080071e" || ref.Variant != 3 || ref.Index < 0 || ref.Index > 32767 {
 				return nil, 0, fmt.Errorf("invalid squad AI-objective initialization for %s", def.Name)
+			}
+			if squad.DesiredMemberCounts != nil {
+				if len(*squad.DesiredMemberCounts) > 8 {
+					return nil, 0, fmt.Errorf("too many squad member counts for %s", def.Name)
+				}
+				for _, count := range *squad.DesiredMemberCounts {
+					if count < 0 {
+						return nil, 0, fmt.Errorf("negative squad member count for %s", def.Name)
+					}
+				}
+			}
+			if squad.Field5 != nil && *squad.Field5 > 0x7fffffff {
+				return nil, 0, fmt.Errorf("invalid squad field5 for %s", def.Name)
 			}
 			w.WriteBit(true) // field0: authored AI-objective reference
 			w.WriteUint(uint64(ref.Key), 32)
 			w.WriteUint(uint64(ref.Variant+1), 7)
 			w.WriteUint(uint64(ref.Index+32768), 16)
-			w.WriteUint(0, 14) // optional fields1..14 retain constructor values
-			w.WriteUint(1, 2)  // mandatory field15: native decoded0, biased+1
-			w.WriteUint(1, 3)  // mandatory field16: native decoded0, biased+1
-			w.WriteBit(false)  // optional field17
+			w.WriteUint(0, 2) // optional fields1..2
+			w.WriteBit(squad.DesiredMemberCounts != nil)
+			if squad.DesiredMemberCounts != nil {
+				counts := *squad.DesiredMemberCounts
+				w.WriteUint(uint64(len(counts)), 4)
+				for _, count := range counts {
+					w.WriteUint(uint64(uint16(count)^0x8000), 16)
+				}
+			}
+			w.WriteBit(false) // optional field4
+			w.WriteBit(squad.Field5 != nil)
+			if squad.Field5 != nil {
+				w.WriteUint(uint64(*squad.Field5), 31)
+			}
+			w.WriteUint(0, 9) // optional fields6..14 retain constructor values
+			w.WriteUint(1, 2) // mandatory field15: native decoded0, biased+1
+			w.WriteUint(1, 3) // mandatory field16: native decoded0, biased+1
+			w.WriteBit(false) // optional field17
 		case state.AIObjective != nil:
 			if *def.AuthSchema != "808004fa" || state.AIObjective.Field1 > 0x7fffffff {
 				return nil, 0, fmt.Errorf("invalid AI-objective initialization for %s", def.Name)

@@ -58,3 +58,13 @@ The old passive trace hooks reject PPU LLVM. Instead, the next owner trial uses
 `tools/rpcs3_transition_state.py` to poll controller and preserved error-latch
 memory through PINE without pausing, with PID and exact executable guards. See
 `2026-09-17-transition-memory-sampler.md`; no interpreter change is needed.
+
+Outgoing membership follow-up decoded41 nonempty world deltas from S0b's
+validated single-member prefix; one matching root was unsupported, and other
+root shapes were excluded. The final commitments1697,1708,1717 all give
+Current88/86308fe4 and Requested48/a9276ae3 after source withdrawal. The last is
+1789710563.780, about512 seconds before Orbit. No decoded outgoing row contains
+48/86308fe4. This further excludes an obvious late mismatched membership
+projection; it does not exclude a missing transition response or earlier
+lifecycle error. Nonsecret normalized deltas and parser scope are in
+`mission-input-20260917-evidence/warmind-j-outgoing-world.json`.

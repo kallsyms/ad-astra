@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mission": "The Warmind \u2014 measured Sparrow terminal interaction",
+  "selector_hex": "08c195f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Measured live terminal pose and Square interaction verified in H. The prompt requires human screenshot review if OCR misses white text against the bright doorway. Require phase link_sparrow before running; verify reach_shore and the durable receipt afterward.",
+  "hops": [
+    {
+      "id": "sparrow-terminal-prompt",
+      "position": [
+        -255.22987365722656,
+        -823.8464965820312,
+        7.201423168182373
+      ],
+      "angles": [
+        4.646852016448975,
+        -0.004573198966681957
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "actions": [],
+      "expect_text": "Deploy Ghost",
+      "dwell_seconds": 3,
+      "recorded_at": 1789701353.964656,
+      "source": "progress_logs/warmind-20260917-evidence/objective-poses.json",
+      "note": "Pre-interaction prompt check; require live mission phase link_sparrow before running."
+    },
+    {
+      "id": "sparrow-terminal-interact",
+      "position": [
+        -255.22987365722656,
+        -823.8464965820312,
+        7.201423168182373
+      ],
+      "angles": [
+        4.646852016448975,
+        -0.004573198966681957
+      ],
+      "from_bubble": 48,
+      "to_bubble": 48,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 6
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 12
+        }
+      ],
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "recorded_at": 1789701353.964656,
+      "source": "progress_logs/warmind-20260917-evidence/objective-poses.json",
+      "note": "Real controller interaction verified in H. Verify reach_shore phase and unique award separately; bubble continuity alone is not completion.",
+      "verify_bubble_only": true
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "source": "private live-e trace",
+  "successful_F": {
+    "primary_frame": 786,
+    "context": 33,
+    "body_bytes": 130,
+    "components": [
+      "identity owner field4",
+      "current insertion56 ae62b01b kind1 role2 peer78",
+      "requested null sentinel",
+      "state0"
+    ]
+  },
+  "stalled_G": {
+    "primary_frames": [
+      6075,
+      6077
+    ],
+    "contexts": [
+      32,
+      33
+    ],
+    "body_bytes": [
+      121,
+      10
+    ],
+    "components": [
+      "current/requested/state",
+      "identity owner field4"
+    ]
+  },
+  "secondary_identity_coalescing": {
+    "F_frame": 774,
+    "G_frame": 6067,
+    "body_bytes": 271,
+    "both_rejected_before_fix": true,
+    "distinguishing_cause": false
+  },
+  "fix": "b9d29b3"
+}

@@ -229,3 +229,24 @@ than compared by byte count; that mismatch occurred in both F and G, so it is
 not claimed as the distinguishing cause. The original strict scene reference
 and peer predicates remain required. Full BAP/game/DB Go tests pass. H is the
 next live verification run, with the same owned profile and LLVM emulator.
+
+### 2026-09-18 04:05 UTC — H startup and repeated Sparrow verified
+
+H reproduced the problematic121+10 primary report split. The second owner-only
+report now emitted the expected handoff scene; opening-ready followed at
+04:01:25.510Z, camera4 first-person, with the owned Khvostov visible. Instance
+`warmind-7f8932ff0e3d681a6e23f817c8a54906`. Sanitized resolution evidence:
+`warmind-20260917-evidence/h-startup-diagnosis.json`; the F/G comparison is
+`warmind-20260917-evidence/g-startup-diagnosis.json`.
+
+The measured Mothyards crossing passed in13.5seconds. The Sparrow terminal pose
+reproduced a visible Deploy Ghost prompt, but full-screen OCR missed it against
+the bright doorway. Human screenshot verification preceded real Square6seconds;
+native completed interactionsequence2 advanced reach_shore at04:04:30.877Z.
+The initial draft incorrectly requested a2665 trigger check for this object
+interaction; that check failed after actual progression and was removed. The
+route therefore still requires explicit before/after mission-phase review and
+human prompt fallback; it is not claimed as fully unattended objective proof.
+Before/after S-10 ownership remains exactlyone equipped item with the original
+runtimekey`6a5ad92bfb41dad1`, with no repeated grant. Durable DB summary:
+`warmind-20260917-evidence/h-sparrow-repeat.json`.

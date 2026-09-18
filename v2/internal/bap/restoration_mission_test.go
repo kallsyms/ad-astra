@@ -283,3 +283,56 @@ func TestRestorationNetworkActivationClosesShipInteraction(t *testing.T) {
 		t.Fatal("network transition omits ship interaction release")
 	}
 }
+
+func TestRestorationShipEndpointLifecycleMatchesNativeArguments(t *testing.T) {
+	scene, err := packageScene("restoration", "ae426d94")
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := scene.sensorNamed("d7f68da0", "obj_placement_m0_5_o1._object", 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := def.sensorKey()
+	if err != nil || key != (StorySensorKey{0xd7f68da0, 4, 52}) {
+		t.Fatal(key, err)
+	}
+	rows, err := loadStoryProjection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var native []initialSensorRecord
+	for n, row := range []storyProjectionRow{{2, 2823, 84}, {2, 2873, 84}} {
+		records, err := readInitialSensorRecords(rows[row].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, ok := records[key]
+		if !ok || r.Bits != 537 {
+			t.Fatalf("ship endpoint missing from %v", row)
+		}
+		u := func(bit, width int) uint64 { return readMSBUintBits(r.Data, bit, width) }
+		if u(0, 2) != 3 || u(2, 32) != 0x80000001 || u(34, 1) != 1 || u(35, 32) != 0x811c9dc5 || u(67, 7) != 0 || u(74, 16) != 0x7fff {
+			t.Fatal("endpoint lifecycle/source changed")
+		}
+		if u(90, 2) != 2 || u(92, 1) != 1 || u(93, 32) != 0x80802140 || u(125, 2) != 2 || u(127, 32) != 0xd7f68da0 || u(159, 7) != 34 || u(166, 16) != 0x8047 || u(182, 32) != 0x80000000 || u(214, 1) != 0 {
+			t.Fatal("authored ship filter argument changed")
+		}
+		if u(215, 1) != 1 || u(216, 32) != 0x8080279a || u(440, 32) != uint64(0x80000001+n) || u(472, 32) != 0x80000000 || u(504, 32) != []uint64{0x3f800000, 0}[n] || u(536, 1) != 0 {
+			t.Fatal("native dynamic lifecycle argument changed")
+		}
+		native = append(native, r)
+	}
+	for bit := 0; bit < 537; bit++ {
+		if bit >= 440 && bit < 472 || bit >= 504 && bit < 536 {
+			continue
+		}
+		if bitAt(native[0].Data, bit) != bitAt(native[1].Data, bit) {
+			t.Fatalf("unexpected lifecycle difference bit%d", bit)
+		}
+	}
+	sequence := storyObjectiveRows["objective.activate/access_cosmodrome_network"]
+	if sequence[0] != (storyProjectionRow{2, 2823, 84}) || sequence[len(sequence)-1] != (storyProjectionRow{2, 2873, 84}) {
+		t.Fatal("ship endpoint lifecycle order changed")
+	}
+}

@@ -37,8 +37,9 @@ var storyObjectiveRows = map[string][]storyProjectionRow{
 	"objective.activate/dark_enter_hive":     {{1, 46345, 1023}, {1, 46349, 100}, {1, 46365, 69}, {1, 46371, 100}, {1, 46378, 233}, {1, 46398, 85}, {1, 46409, 36}, {1, 46415, 78}, {1, 46419, 78}, {1, 46419, 414}, {1, 46423, 78}},
 	"objective.activate/dark_reach_skywatch": {{1, 45091, 363}},
 	"objective.complete/crash_site":          {{1, 2642, 365}, {2, 2644, 69}, {1, 2646, 686}, {1, 2652, 59}},
-	// Release the ship interaction object before the next Ghost terminal.
-	"objective.activate/access_cosmodrome_network": {{1, 2840, 343}, {1, 2840, 750}, {2, 2843, 69}},
+	// Finish the named ship interaction object, then release its cage.
+	// These native lifecycle rows follow the owned ship interaction evidence.
+	"objective.activate/access_cosmodrome_network": {{2, 2823, 84}, {1, 2840, 343}, {1, 2840, 750}, {2, 2843, 69}, {2, 2873, 84}},
 }
 var storyProjectionCache struct {
 	sync.Once

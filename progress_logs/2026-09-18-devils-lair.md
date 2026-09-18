@@ -216,3 +216,23 @@ at1a: fallen01a retained state2/sequence155 but active=false, while fallen01b
 retained active=true/cleared=true/state2/sequence118. Investigating the actual
 state lifecycle before changing the gate; kill count is not a substitute for
 native squad completion.
+
+
+### Trial G: reject a tempting but incorrect presence shortcut
+
+The first attempted correction accepted raw3 or4 before clear2. G disproved
+raw3 alone: both initial groups emitted transient3→2 during startup, advancing
+1a→1b with no combat stats, then each actually populated with five members.
+The read-only native membership reader independently saw five members in24/25.
+A sparse field3 population count distinguishes this lifecycle; follow-up must
+require positive population on an active report and a later zero/clear pair.
+Do not treat G's early stage transition as gameplay success.
+
+Approach crossing relocation stopped on a post-write physics-owner guard during
+compaction. The saved receipt and fresh first-person read agreed on the target
+position; root crossed with ordinary forward input and continued to the console.
+The prompt and Secure the Refinery screenshots were visually correct but failed
+full-frame OCR. Existing regional OCR recognized both exactly; the approach now
+uses those measured text regions (run through uv for Pillow). Ghost deployment
+again succeeded. The full three-pose combat route then passed67s and produced
+eight actual kills/zero deaths, despite the known incorrect G stage gate.

@@ -194,3 +194,24 @@ Tests use a different live C03 character key and compare native entire bodies
 for ordinary scan order. Reverse-order checks preserve unassigned players and
 unrelated records. This is offline validation; neither current live trial had
 yet established the causal effect of these mirrored token updates.
+
+### Restoration K and the next controlled comparison
+
+K delivered the owned world player token correctly, but the actual network
+prompt still produced no second Ghost incident after Square. Thus the token
+omission alone does not explain the blocker. The next matched trial adds native
+primary2832/82 before2840: it starts two authored network sequences that were
+previously omitted, while3265 already carried a later stop for one of them.
+The sequence activation clock is native outer clock minus one. Current fast
+navigation reaches this command below that clock, allowing the existing outer
+clock lower bound to preserve the relationship. Slower runs still need explicit
+embedded-clock rebasing; no arbitrary enum meaning is assigned to the value.
+
+Native ship-completion to next-objective publication spans30.5seconds; the
+adapter currently emits those commands together. This remains a separate
+animation/timing hypothesis if the missing sequence starts do not resolve L.
+The post-network3273 player clear and3403 named object/map-marker state are
+also projected in native relative order, but occur after the current blocker.
+
+Full `go test -p 1 ./...` and staticcheck passed at0a05572 before these final
+Restoration rows. Focused native/player/Restoration tests cover the new rows.

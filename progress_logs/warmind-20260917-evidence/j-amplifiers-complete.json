@@ -1,0 +1,250 @@
+{
+  "instance": "warmind-9536083d07581f7f7769ab01777633e9",
+  "build": "b8d19d0 plus shared sequence clock correction",
+  "assistance": "measured player pose travel; player-only vitality100x; explicit power400 primary/heavy; real Square inputs; no NPC vitality or mission writes",
+  "state": {
+    "instance_id": "warmind-9536083d07581f7f7769ab01777633e9",
+    "activity": "warmind",
+    "owner": "local-account/titan-light8",
+    "script_hash": "cd0d56638e45db5112ebb4c158785eb44b2bc2cb953f12da3f0ffbda16038459",
+    "definition_hash": "999aef41f990532cf5f56dd0d9b77b13f3c881be138551c24008ad193644acfc",
+    "revision": 37,
+    "state": {
+      "amplifierScans": {
+        "amplifier_coast": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789710969881
+        },
+        "amplifier_ship": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789710848813
+        }
+      },
+      "amplifiers": {
+        "amplifier_coast": true,
+        "amplifier_ship": true
+      },
+      "interaction": {
+        "sensor": "amplifier_coast"
+      },
+      "phase": "infiltrate_skywatch"
+    },
+    "seen": {
+      "created": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/3": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/4": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/5": true,
+      "link_sparrow/incident/2805/455fac66": true,
+      "link_sparrow/incident/2934/455fac65": true,
+      "link_sparrow/interaction/sparrow_link/2": true,
+      "opening-ready": true,
+      "reach_shore/interaction/sparrow_link/3": true,
+      "reach_shore/shore_arrival": true,
+      "scan_amplifiers/incident/2805/455fac69": true,
+      "scan_amplifiers/incident/2805/455fac6b": true,
+      "scan_amplifiers/incident/2934/455fac68": true,
+      "scan_amplifiers/incident/2934/455fac6a": true,
+      "scan_amplifiers/interaction/amplifier_coast/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/3": true,
+      "scan_amplifiers/interaction/amplifier_ship/4": true,
+      "scan_amplifiers/interaction/amplifier_ship/5": true,
+      "warmind-scan/amplifier_coast/10/1789710979881": true,
+      "warmind-scan/amplifier_coast/11/1789710980881": true,
+      "warmind-scan/amplifier_coast/9/1789710978881": true,
+      "warmind-scan/amplifier_ship/10/1789710858813": true,
+      "warmind-scan/amplifier_ship/11/1789710859813": true,
+      "warmind-scan/amplifier_ship/9/1789710857813": true
+    },
+    "pending": []
+  },
+  "delivery_log": [
+    "time=2026-09-18T05:46:33.796Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=opening-ready/0 type=objective.activate objective=warmind_link_sparrow",
+    "time=2026-09-18T05:48:07.587Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=link_sparrow/interaction/sparrow_link/2/0 type=objective.activate objective=warmind_reach_shore",
+    "time=2026-09-18T05:51:17.549Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=reach_shore/shore_arrival/0 type=objective.activate objective=warmind_scan_amplifiers",
+    "time=2026-09-18T05:54:08.815Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=scan_amplifiers/interaction/amplifier_ship/2/0 type=objective.activate objective=warmind_amplifier_ship",
+    "time=2026-09-18T05:54:17.815Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_ship/9/1789710857813/0 type=objective.activate objective=warmind_amplifier_ship_release_9",
+    "time=2026-09-18T05:54:18.815Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_ship/10/1789710858813/0 type=objective.activate objective=warmind_amplifier_ship_release_10",
+    "time=2026-09-18T05:54:19.815Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_ship/11/1789710859813/0 type=objective.activate objective=warmind_amplifier_ship_release_11",
+    "time=2026-09-18T05:56:09.883Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=scan_amplifiers/interaction/amplifier_coast/2/0 type=objective.activate objective=warmind_amplifier_coast",
+    "time=2026-09-18T05:56:09.885Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=scan_amplifiers/interaction/amplifier_coast/2/1 type=objective.activate objective=warmind_infiltrate_skywatch",
+    "time=2026-09-18T05:56:18.883Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_coast/9/1789710978881/0 type=objective.activate objective=warmind_amplifier_coast_release_9",
+    "time=2026-09-18T05:56:19.883Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_coast/10/1789710979881/0 type=objective.activate objective=warmind_amplifier_coast_release_10",
+    "time=2026-09-18T05:56:20.883Z level=INFO msg=\"mission command delivered\" instance_id=warmind-9536083d07581f7f7769ab01777633e9 command_id=warmind-scan/amplifier_coast/11/1789710980881/0 type=objective.activate objective=warmind_amplifier_coast_release_11"
+  ],
+  "first_inputs": [
+    {
+      "step": 0,
+      "action": {
+        "kind": "press",
+        "control": "square",
+        "x": 0,
+        "y": 0,
+        "seconds": 4
+      },
+      "started_at": 1789710836.8745449,
+      "status": "completed",
+      "ended_at": 1789710841.2140229
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "wait",
+        "control": "none",
+        "x": 0,
+        "y": 0,
+        "seconds": 18
+      },
+      "started_at": 1789710841.2152588,
+      "status": "completed",
+      "ended_at": 1789710859.223354
+    },
+    {
+      "step": 1,
+      "action": {
+        "kind": "press",
+        "control": "select",
+        "x": 0,
+        "y": 0,
+        "seconds": 0.2
+      },
+      "started_at": 1789710871.707676,
+      "status": "completed",
+      "ended_at": 1789710872.225707
+    }
+  ],
+  "first_pose": {
+    "time": 1789710827.733292,
+    "address": 1613670032,
+    "position": [
+      -359.0699157714844,
+      -115.68562316894531,
+      -2.3497581481933594
+    ],
+    "head_position": [
+      -359.0699157714844,
+      -115.68562316894531,
+      -0.6997581720352173
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.6431207656860352,
+      0.7657647728919983
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -359.5552978515625,
+        -115.6119155883789,
+        -0.7137373089790344
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.17341256141662598,
+        0.984795093536377,
+        0.010331728495657444
+      ],
+      "up": [
+        0.006806963123381138,
+        -0.011688925325870514,
+        0.9999085068702698
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      1.3880202770233154,
+      -0.009269999340176582
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "second_inputs": [
+    {
+      "step": 0,
+      "action": {
+        "kind": "press",
+        "control": "square",
+        "x": 0,
+        "y": 0,
+        "seconds": 4
+      },
+      "started_at": 1789710959.3813272,
+      "status": "completed",
+      "ended_at": 1789710964.071705
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "wait",
+        "control": "none",
+        "x": 0,
+        "y": 0,
+        "seconds": 18
+      },
+      "started_at": 1789710964.072843,
+      "status": "completed",
+      "ended_at": 1789710982.0792599
+    }
+  ],
+  "second_pose": {
+    "time": 1789710950.8798442,
+    "address": 1613670032,
+    "position": [
+      -248.5644073486328,
+      8.0243558883667,
+      5.474185943603516
+    ],
+    "head_position": [
+      -248.5644073486328,
+      8.0243558883667,
+      7.124186038970947
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      -0.8290205597877502,
+      0.559218168258667
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -248.5644073486328,
+        8.0243558883667,
+        7.124186038970947
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        -0.19259235262870789,
+        -0.9812670946121216,
+        -0.004796858876943588
+      ],
+      "up": [
+        -0.0009238490602001548,
+        -0.0047070542350411415,
+        0.9999884366989136
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      4.518583297729492,
+      0.004796938970685005
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  }
+}

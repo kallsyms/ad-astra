@@ -365,3 +365,27 @@ completion state was changed. The source helper and grant receipt are preserved
 in `warmind-20260917-evidence/explicit-combat-gear.go.txt` and
 `explicit-combat-gear-j.json`; the latter records grant-time backpack state,
 followed by successful EquipItem calls. The existing owned 98b7 quest remains.
+
+J's configured power400 exceeds the PS3/TTK335 cap and is explicitly an assisted
+combat test value, not a retail equipment baseline. Keep this limitation attached
+to J results; subsequent profile preparation should use at most335. The client
+was already booted when this correction was identified, so J retains its exact
+recorded setup for this release-sequence comparison.
+
+### J both amplifier scans live verified
+
+Normal Director launch created `warmind-9536083d07581f7f7769ab01777633e9`.
+Both decoders were LLVM. Sparrow completed05:48:07.587Z and Shore arrival
+05:51:17.549Z. At the measured first prompt, real Square4+wait18 completed ship44
+05:54:08.815Z. Its persisted release stages delivered05:54:17.815,
+18.815,19.815Z while the emulator ran continuously. Replaying the previously
+measured actual second prompt passed OCR. The same Luna conversation held
+Square4+wait18; object43 completed05:56:09.883Z and Skywatch activated
+05:56:09.885Z. Coast release stages delivered05:56:18.883,19.883,20.883Z.
+
+Unlike I, J successfully advanced from the same actual second prompt pose.
+The comparison combines missing endpoint closure, sequence-clock rebasing,
+and stale completed-endpoint evidence rejection; it does not isolate any single
+change as the cause. Durable state, input batches, poses and command timestamps:
+`warmind-20260917-evidence/j-amplifiers-complete.json`. The mission is not yet
+complete. Continuing to the private Terrestrial admission and real encounters.

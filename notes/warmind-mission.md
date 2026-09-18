@@ -101,3 +101,9 @@ The adapter retains the timer after the second scan activates Skywatch; it never
 manufactures the next interaction. Native timing supports this bounded policy,
 but does not establish that the retail implementation itself uses a timer.
 Live causal verification is pending the next run.
+
+J live verification now covers both native amplifier interactions and all six
+release stages, advancing to `infiltrate_skywatch`. The measured second prompt
+that failed in I succeeds with closure, sequence-clock and stale-evidence fixes
+combined. This proves the combined behavior, not individual causality. Private
+encounters, final defense, rewards and Continue still require live verification.

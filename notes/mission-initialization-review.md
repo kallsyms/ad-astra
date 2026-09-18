@@ -52,12 +52,11 @@ enemies, inspect the missing squad references/arguments before blaming roster
 coverage. This is not an all-zero-wire experiment: reset invokes the client's
 schema constructor, whose defaults include biased enums and null references.
 
-Restoration's helper is not wired into admission. A future trial must preserve
-all current63 scene globals plus the four resident globals, not merely supply
-the four extras. Otherwise ongoing objectives/sequences/timers get reset.
-Frame3640 also carries an inline ownership map; the helper emits an ownership-
-free stream. Keep live ownership/epoch/sequence handling separate when wiring
-it, and do not treat dropping that map as part of the generation comparison.
+The earlier standalone Restoration helper is not wired into admission: it
+emits an ownership-free stream and retains only the four extra globals. It is
+not suitable for this comparison, because resetting the other63 scene globals
+would also reset ongoing objectives/sequences/timers. The newer scoped Dock
+experiment below preserves those records and frame3640's inline ownership map.
 A retained record must come from the same owned mission instance and lifetime.
 
 The package catalogs establish keys, names, global placement and schema pairs.

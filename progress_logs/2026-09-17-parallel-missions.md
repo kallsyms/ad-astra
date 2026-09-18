@@ -143,3 +143,18 @@ strings in the Sparrow helpers. Read-only initialization review267d0a1 confirms
 complete scoped package rosters but identifies missing squad AI-objective
 references and object arguments in constructor-reset candidates; it does not
 claim that roster completeness produces playable encounters.
+
+### Combined checks after the first live interactions
+
+Both isolated missions now have a real first Ghost interaction and visible next
+objective. Warmind additionally persisted exactly one Sparrow grant/equip
+receipt. Neither mission has reached end-to-end completion yet. A later Warmind
+Patrol-derived teleport produced a black view; the Shore audit found complete
+native host/source rosters and a subsequent empty bubble reference, without a
+death incident. That endpoint is excluded from the next route. Apparent empty
+armor slots were transient menu loading; the actual selected-character update
+and settled menu both contain the equipment. See the mission-specific evidence.
+
+At c6e6989, `go test -p 1 ./...` and `.d1/bin/staticcheck ./...` passed, as did
+all26 `test_mission*.py` tests. These checks cover the combined implementation;
+they do not replace the remaining live encounter and results-screen trials.

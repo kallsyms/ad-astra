@@ -105,3 +105,54 @@ Sepiks completion emits `objective.complete/devils_lair_sepiks` and
 commands with stable IDs; adapters must remain idempotent. Rewards, quest policy,
 strike combat XP and party-wide versus per-player completion remain BAP/investment
 responsibilities. The definition grants stats publication but no unverified XP.
+
+## Walker arrival report stages
+
+`strike.walker.report` carries `{scene:"blast", epoch, name, sequence, value}`.
+BAP admits only the owned ready Blast role and the exact following bindings in
+registry `634863c2`: `skiff_passenger` = family37/index21/schema8080228d
+field0; `walker_dropship` = family2/index6/schema808005d9 field2;
+`walker_tank` = family2/index4/schema808005d9 field2. These event names are
+adapter aliases for authored `skiff_passenger`, `sq_dropship_tank__dropship`
+and `sq_tank__tank`. `value` is the present raw scalar, not an inferred state.
+Absent fields do not authorize an event. All seven gates are **inferred from
+observed native ordering**, not recovered retail script predicates.
+
+Blast arrival emits the native initial command list at8813. Subsequent ordered
+reports emit `encounter.activate/devils_lair_walker_<suffix>`:
+
+|Suffix|Report name/value|July27 C06 frame/sequence|S05 frame/body bytes|
+|---|---|---|---|
+|route_0|skiff_passenger/1|8817/1|8818/51|
+|route_1|walker_dropship/2|8844/41|8845/51|
+|release|walker_dropship/3|8869/57|8870/74|
+|depart|skiff_passenger/2|8890/2|8895/88|
+|depart_0|walker_dropship/5|8905/65|8906/51|
+|depart_1|walker_dropship/6|8914/69|8929/51|
+|support|walker_tank/9|9051/71|9054/146|
+
+`walker.stage` and per-endpoint sequence watermarks persist with the existing
+transactional outbox. A report advances at most one current stage. Future-stage
+reports are not buffered; every admitted endpoint report updates its watermark,
+including nonmatching values and reports while interrupted. Death suspends
+advancement; an owned respawn requires a newer matching report to resume.
+A proven new scene/checkpoint epoch resets the arrival state. These rules do
+not claim automatic NPC checkpoint recovery or replay missed reports after death.
+
+The native route74/75 references are family56 package paths. Initial8813
+actor6's type38 list has key selectors0/9/3/3, values0/0/0/0; departure8895
+has3/8/3/9, values0/0/0/0. The minimized fixtures retain these complete native
+authorities, with no sensed payloads. `devils_lair_projection_actor.go` validates
+bounded array sizes, selector codecs and exact extents. The manifest records
+static ELF/patch provenance, the read-only live codec registry and seven full
+C06 receipts used by decoder tests. The native gap8914→8929 is approximately
+3.56seconds; this policy waits on its observed report, not a replay timer, so
+arrival pacing still requires live validation. Native cleanup9042 is deliberately
+unprojected: no reliable report predicate was established. Support9054 retains
+its explicit tank→squad18/19 references and desired counts[2]/[2].
+
+Scene initial8770 contains all23 authored `634863c2` local sensors. Two other
+scene-specific records belong to other registries/family33 and are not missing
+Walker locals. No defaults are synthesized to reach a supposed25-local count.
+Walker defeat/route-to-Sepiks and full Sepiks authority remain separate work;
+unknown projection commands fail explicitly rather than fabricate completion.

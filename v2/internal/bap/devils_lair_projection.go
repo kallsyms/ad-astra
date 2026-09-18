@@ -21,6 +21,15 @@ const devilsLairProjectionSource = "captures/ps3/analysis/20260918-devils-lair/e
 // The barrier rows grant the console immediately on ready Refinery arrival;
 // later authored interior-route prerequisites may be needed after live testing.
 var devilsLairProjectionRows = map[string][]storyProjectionRow{
+	"objective.activate/devils_lair_walker":             {{1, 8735, 343}, {1, 8735, 89}, {1, 8744, 343}},
+	"encounter.activate/devils_lair_walker":             {{1, 8813, 190}, {1, 8813, 343}},
+	"encounter.activate/devils_lair_walker_route_0":     {{1, 8818, 51}},
+	"encounter.activate/devils_lair_walker_route_1":     {{1, 8845, 51}},
+	"encounter.activate/devils_lair_walker_release":     {{1, 8870, 74}},
+	"encounter.activate/devils_lair_walker_depart":      {{1, 8895, 88}},
+	"encounter.activate/devils_lair_walker_depart_0":    {{1, 8906, 51}},
+	"encounter.activate/devils_lair_walker_depart_1":    {{1, 8929, 51}},
+	"encounter.activate/devils_lair_walker_support":     {{1, 9054, 146}},
 	"objective.activate/devils_lair_reach_refinery":     {{1, 1361, 723}, {1, 1361, 63}, {1, 1389, 358}},
 	"objective.activate/devils_lair_barrier":            {{1, 4099, 434}, {1, 4099, 157}, {1, 4103, 343}, {1, 4103, 766}},
 	"objective.activate/devils_lair_defend_barrier":     {{1, 4142, 1372}, {1, 4144, 100}, {1, 4147, 147}, {1, 4154, 63}},
@@ -155,6 +164,11 @@ func validateDevilsLairProjection(body []byte, audit devilsLairProjectionAudit) 
 	}
 	for i, record := range parsed.Records {
 		expected := audit.Records[i]
+		if record.Key.Key == 0x634863c2 && record.Key.Variant == 2 {
+			if _, err := readDevilsLairActorAuthority(record.initialSensorRecord); err != nil {
+				return err
+			}
+		}
 		def, err := scene.sensorNamed(expected.Key, expected.Name, expected.Variant)
 		if err != nil {
 			return err

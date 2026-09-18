@@ -56,6 +56,7 @@
         ctx.state.stage = null;
         if (scene === "refinery") objective("barrier", "devils_lair_barrier");
         if (scene === "blast") {
+            ctx.state.walker = {stage:0, sequences:{}};
             objective("walker", "devils_lair_walker");
             ctx.emit("encounter.activate", {id:"devils_lair_walker"});
         }
@@ -90,6 +91,32 @@
             event.id !== "barrier" || event.epoch !== ctx.state.sceneEpoch) return;
         objective("refinery_wave_1", "devils_lair_defend_barrier");
         stage("1a");
+    });
+    // Observed July27 ordering, not recovered retail script predicates. Each
+    // command retains its own authoritative route/script delta; no timer replay.
+    ctx.on("strike.walker.report", function(event) {
+        if (ctx.state.phase !== "walker" || ctx.state.scene !== "blast" ||
+            event.scene !== "blast" || event.epoch !== ctx.state.sceneEpoch ||
+            !integer(event.sequence) || event.sequence > 4294967295 ||
+            !Number.isInteger(event.value) || event.value < 0 || event.value > 4294967295 ||
+            ["skiff_passenger", "walker_dropship", "walker_tank"].indexOf(event.name) < 0) return;
+        var w = ctx.state.walker;
+        if (!w || event.sequence <= (w.sequences[event.name] || 0)) return;
+        w.sequences[event.name] = event.sequence;
+        if (ctx.state.interrupted) return;
+        var steps = [
+            ["skiff_passenger", 1, "route_0"],
+            ["walker_dropship", 2, "route_1"],
+            ["walker_dropship", 3, "release"],
+            ["skiff_passenger", 2, "depart"],
+            ["walker_dropship", 5, "depart_0"],
+            ["walker_dropship", 6, "depart_1"],
+            ["walker_tank", 9, "support"]
+        ];
+        var step = steps[w.stage];
+        if (!step || event.name !== step[0] || event.value !== step[1]) return;
+        w.stage++;
+        ctx.emit("encounter.activate", {id:"devils_lair_walker_" + step[2]});
     });
     ctx.on("strike.squad.state", function(event) {
         if (finished() || !ctx.state.ready || event.scene !== ctx.state.scene ||

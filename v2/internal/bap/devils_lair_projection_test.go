@@ -31,7 +31,7 @@ func TestDevilsLairProjectionNativeAuthority(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(data.rows) != 42 || len(devilsLairProjectionRows) != 19 {
+	if len(data.rows) != 54 || len(devilsLairProjectionRows) != 28 {
 		t.Fatalf("rows=%d commands=%d", len(data.rows), len(devilsLairProjectionRows))
 	}
 	records, ownedPlayers := 0, 0
@@ -60,7 +60,7 @@ func TestDevilsLairProjectionNativeAuthority(t *testing.T) {
 			}
 		}
 	}
-	if records != 138 || ownedPlayers == 0 {
+	if records != 158 || ownedPlayers == 0 {
 		t.Fatalf("records=%d players=%d", records, ownedPlayers)
 	}
 	// Fixed Shank actors use generation 1 for 1c and generation 2 for 3c.

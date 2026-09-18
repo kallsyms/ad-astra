@@ -16,9 +16,44 @@ type lunarTransition struct {
 	flags          *byte
 }
 
+// Private scenes share travel framing; only content reference and role bindings differ.
+type privateTransitionSpec struct {
+	Kind, Prefix                  string
+	SourceRole, Index, SourceSlot int
+	Hash                          uint32
+}
+
+func (s *Session) privateTransitionSpec() privateTransitionSpec {
+	kind := ""
+	if s.activity != nil {
+		kind = s.activity.kind
+	}
+	switch kind {
+	case "dark-within":
+		return privateTransitionSpec{kind, "lunar-", 3, 64, 6, 0xf6b24ff4}
+	case "warmind":
+		return privateTransitionSpec{kind, "warmind-terrestrial-", 4, 72, 11, 0xb610cbec}
+	case "restoration":
+		return privateTransitionSpec{kind, "restoration-dock-", 2, 104, 6, 0xd2fc7db9}
+	}
+	return privateTransitionSpec{}
+}
+func (p privateTransitionSpec) reference(r *worldReference) bool {
+	return p.Kind != "" && r != nil && r.Ordinal == int32(p.Index) && r.Index == int32(p.Index) && r.Hash == p.Hash && r.Kind == 0
+}
+func (s *Session) privateSourceSlot() int {
+	if r := s.lunarTransition.current; r != nil && r.Index >= 0 {
+		return int(r.Index >> 3)
+	}
+	return s.privateTransitionSpec().SourceSlot
+}
+
 // The request generation changes when the player walks away and approaches
 // again. Keep the native peer table, but acknowledge this live generation.
 func rewriteLunarFlags(body []byte, flags *byte) []byte {
+	return rewritePrivateTransitionFlags(body, flags, privateTransitionSpec{"dark-within", "lunar-", 3, 64, 6, 0xf6b24ff4})
+}
+func rewritePrivateTransitionFlags(body []byte, flags *byte, spec privateTransitionSpec) []byte {
 	if flags == nil {
 		return body
 	}
@@ -30,7 +65,7 @@ func rewriteLunarFlags(body []byte, flags *byte) []byte {
 	}
 	readWorldReference(r)
 	requested := readWorldReference(r)
-	if !lunarReference(requested) || !r.bit() || r.err != nil {
+	if !spec.reference(requested) || !r.bit() || r.err != nil {
 		return body
 	}
 	out := append([]byte(nil), body...)
@@ -68,7 +103,12 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 	}
 	// Both streams are already admitted. Rebase captured peer/setup fields
 	// using their own original startup, not the boundary request's shape.
-	rows, err := s.rewriteMothyardsPreparation("mothyards-lunar", f.Responses)
+	var rows []SelectedAccountResponse
+	if s.privateTransitionSpec().SourceRole == 4 {
+		rows, err = s.rewriteShoreResponses(f.Responses)
+	} else {
+		rows, err = s.rewriteMothyardsPreparation("mothyards-lunar", f.Responses)
+	}
 	if err != nil {
 		return err
 	}
@@ -76,7 +116,7 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 	var out []SelectedAccountResponse
 	for _, row := range rows {
 		if row.RowKind == SAReplicateMembership {
-			row.Body = rewriteLunarFlags(row.Body, s.lunarTransition.flags)
+			row.Body = rewritePrivateTransitionFlags(row.Body, s.lunarTransition.flags, s.privateTransitionSpec())
 		}
 		if scene {
 			if row.RowKind != SASensorAuthUpdate || len(row.Body) < 1000 {
@@ -106,7 +146,8 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 // Called with the activity lock held. Ownership masks always come from the
 // current client. Only the native membership/scene serializers are fixtures.
 func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccountRequest) (bool, error) {
-	if !s.darkWithinActive() || (s.restorationSocket != 1 && s.restorationSocket != 3) {
+	spec := s.privateTransitionSpec()
+	if spec.Kind == "" || (s.restorationSocket != 1 && s.restorationSocket != spec.SourceRole) {
 		return false, nil
 	}
 	selector, data, ok := selectedAccountSchemaBody(req)
@@ -114,20 +155,20 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 		return false, nil
 	}
 	h := &s.lunarTransition
-	prefix := "lunar-primary-"
-	if s.restorationSocket == 3 {
-		prefix = "lunar-source-"
+	prefix := spec.Prefix + "primary-"
+	if s.restorationSocket == s.privateTransitionSpec().SourceRole {
+		prefix = spec.Prefix + "source-"
 	}
 	if req.Kind == SAClientAuthoritativeDataUpdate {
 		d, valid := decodeWorldAuthority(data)
 		if !valid {
 			return false, nil
 		}
-		if d.Current != nil && !lunarReference(d.Current) {
+		if d.Current != nil && !spec.reference(d.Current) {
 			h.current = d.Current
 		}
 		if d.Requested != nil {
-			if !h.crossed && !lunarReference(d.Current) && (h.requested == nil || h.requested.Index != d.Requested.Index || d.Flags != nil && h.flags != nil && *d.Flags != *h.flags) {
+			if !h.crossed && !spec.reference(d.Current) && (h.requested == nil || h.requested.Index != d.Requested.Index || d.Flags != nil && h.flags != nil && *d.Flags != *h.flags) {
 				h.stage = 0
 			}
 			h.requested = d.Requested
@@ -135,7 +176,7 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 		if d.Flags != nil {
 			h.flags = d.Flags
 		}
-		if lunarReference(h.requested) && !lunarReference(d.Current) && !h.crossed {
+		if spec.reference(h.requested) && !spec.reference(d.Current) && !h.crossed {
 			target := 1
 			if d.State != nil && *d.State > 0 {
 				target = min(int(*d.State), 3)
@@ -163,7 +204,7 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 			}
 			return true, nil
 		}
-		if lunarReference(d.Current) && h.stage > 0 && h.abdicated && !h.crossed {
+		if spec.reference(d.Current) && h.stage > 0 && h.abdicated && !h.crossed {
 			h.crossed = true
 			h.destination = d
 			h.destination.State = nil
@@ -180,14 +221,14 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 		if req.Kind == 0x19 {
 			expected++
 		}
-		if len(data) != expected || h.crossed || !lunarReference(h.requested) {
+		if len(data) != expected || h.crossed || !spec.reference(h.requested) {
 			return false, nil
 		}
 		for i := range h.release {
 			h.release[i] |= data[i+1]
 		}
 		h.abdicated = true
-		if s.restorationSocket == 3 && !h.claimScheduled {
+		if s.restorationSocket == s.privateTransitionSpec().SourceRole && !h.claimScheduled {
 			h.claimScheduled = true
 			time.AfterFunc(100*time.Millisecond, func() {
 				s.activity.mu.Lock()
@@ -202,7 +243,7 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 		}
 		return true, nil
 	case 0x1a:
-		if s.restorationSocket != 3 || !h.claimed || h.purged || len(data) != entityMaskBytes+1 {
+		if s.restorationSocket != s.privateTransitionSpec().SourceRole || !h.claimed || h.purged || len(data) != entityMaskBytes+1 {
 			return false, nil
 		}
 		r := newBubbleReader(data)
@@ -243,7 +284,7 @@ func (s *Session) lunarClaim(ctx context.Context) error {
 	}
 	s.mu.Lock()
 	b := s.restorationWire()
-	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, 6, false)}
+	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, s.privateSourceSlot(), false)}
 	if h.current != nil {
 		ref := *h.current
 		ref.Ordinal = -1
@@ -261,19 +302,19 @@ func (s *Session) lunarClaim(ctx context.Context) error {
 
 func (s *Session) lunarDestination(ctx context.Context) error {
 	h := &s.lunarTransition
-	if s.restorationSocket == 3 && !h.purged {
+	if s.restorationSocket == s.privateTransitionSpec().SourceRole && !h.purged {
 		return nil
 	}
 	s.mu.Lock()
 	b := s.restorationWire()
-	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, 6, true), b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(h.destination))}
+	out := []SelectedAccountResponse{b.sensorMapResponse(s.serviceToken, s.privateSourceSlot(), true), b.response(s.serviceToken, SAReplicateMembership, b.worldMembership(h.destination))}
 	s.mu.Unlock()
 	if err := s.sendSelectedAccountResponsesAndWait(ctx, out); err != nil {
 		return err
 	}
-	name := "lunar-primary-scene"
-	if s.restorationSocket == 3 {
-		name = "lunar-source-scene"
+	name := s.privateTransitionSpec().Prefix + "primary-scene"
+	if s.restorationSocket == s.privateTransitionSpec().SourceRole {
+		name = s.privateTransitionSpec().Prefix + "source-scene"
 	}
 	if err := s.lunarFixture(ctx, name, true); err != nil {
 		return err

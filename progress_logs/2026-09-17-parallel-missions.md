@@ -59,3 +59,38 @@ missions are tested for receipt idempotence, pending results membership,
 correct inventory buckets after Continue, and refusal to deliver on a summary
 request or during active gameplay. These tests exercise the shared delivery
 lifecycle, not proof of live mission completion.
+
+### Shared admission investigation and quest persistence
+
+The mission completion receipt now advances an owned campaign quest through
+its package-backed successor and applies the separately observed500XP award.
+The Dark Within/Warmind step retains its two distinct objectives and refuses
+to infer an absent baseline. See2026-09-17-mission-quests.md. Scoped combat XP
+policies account for850XP across22 Restoration kills and1685XP across63
+Warmind kills; the scripts cannot choose arbitrary grant amounts.
+
+Both remote clients passed login with PPU/SPU LLVM, but initially encountered
+an undismissed Level Up tutorial and then an Earth map without selectable
+mission nodes. Dismissing the tutorial through the native Flashbang purchase
+did not resolve selection. No mission has reached in-world verification at
+this point. The old Dark Within trial DB and a new tower-solo-gold DB both
+reproduce the symptom.
+
+The Sept10 story survey previously solved a similar selection symptom through
+explicit diagnostic Amanda/Zavala bundles. Structural decoding of their sparse
+selected-character history shows only slot154 becoming3 (Amanda) and slot691
+becoming3 (Zavala), relative to the demo baseline. The current retired debug
+HTTP route returns404; no bundle was sent in the current run. Restoration is
+performing a backed-up isolated DB trial of those two historical prerequisites.
+These are test setup changes, not proof of normal vendor quest completion.
+
+A separate likely regression is the account projection dropping all fields7+
+including account history at root10. Native account history is a distinct
+2560-entry two-bit array, not character history. The Amanda bundle sets account
+slots378 and1981. The active80a5f249 table has2352 records in its first array
+(start0x30), a253-record account-offer array, and the previously mapped1628
+character-source records at0x51d0. The first array maps account378 to public
+70a306d7/runtime02fa and1981 to e1c59f0d/runtime1412. These mappings are an
+inference from the table scopes; restoring account history still needs a live
+A/B before attributing the Director failure to it. Durable storage/projection
+is being implemented separately from the mission adapters.

@@ -777,3 +777,32 @@ annotations do not change the ELF or server implementation.
 Named native value and runtime-object types, including the corrected
 world-controller schema-registry interpretation, are cataloged in
 `notes/ghidra-world-structs.md`.
+
+
+## C15 destination index and connection hash are independent
+
+The native normal-z-leg path does not derive a reference hash from its target
+world index. Reference schema80800d82 is160 native bytes: ordinal+0, hash+4,
+index+8, kind+0c, mode+0d, optional byte+0e and peer+10. Builder352138 takes
+target index inr5 and a separate hash pointer inr6, stores the same target
+index at+0/+8, and copies `*r6` to+4. C15 producer33bde0 copies current and
+requested references from transition-manager+90/+130;273e50 queues the schema
+difference and272170..27217c sends kind15. None of these assigns a server slot.
+
+Normal-z-leg updater352968 selects target and hash through different members
+of the same connection data. Helper13aba4→19e02c resolves the destination
+record;13ac30→19e08c resolves the record supplying hash+8. The latter two
+helpers read adjacent signed16 indices, then resolve24-byte map records.
+The updater separately maps the selected destination into the activity index
+and calls352138 at352f88 with transition status3 and the independent hash.
+
+The existing dictionary preimages86308fe4=`delta_n_to_dry_sea` and
+a9276ae3=`delta_n_to_delta_s` fit connection names, not unique destination
+identities. A48/86308fe4 reverse request cannot be rejected as corrupt merely
+because the captured forward crossing uses88/86308fe4. This is a supported
+interpretation of J, not proof of its exact package connection row or a
+generic server acknowledgement protocol. The available extracted-tag subset
+did not contain either hash.
+
+Exact instruction anchors, raw address formulas and ELF provenance:
+[`world-reference-construction.json`](../progress_logs/mission-input-20260917-evidence/world-reference-construction.json).

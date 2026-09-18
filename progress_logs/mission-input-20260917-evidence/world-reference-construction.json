@@ -1,0 +1,65 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "schema": {
+    "reference": "80800d82",
+    "native_size": 160,
+    "fields": {
+      "0": "ordinal i32 @0 (biased10 wire)",
+      "1": "hash u32 @4",
+      "2": "index i32 @8",
+      "3": "kind byte @c",
+      "4": "mode byte @d",
+      "5": "extra byte @e",
+      "6": "peer @10"
+    }
+  },
+  "source_chain": {
+    "manager_getter": "340230 returns BE32[01abc8ac]",
+    "world_state_getter": "3509d8 returns manager+90",
+    "c15_snapshot": "33c054..33c170 copies current manager+90 and requested manager+130 into authority544 stack value",
+    "queue_diff": "273e50 compares schema80800c56 via1db578, updates selected+6900 on change",
+    "serialize_send": "272090..27209c serializes selected+66e0/+6900 via1db1cc;272170 selects C15;27217c transport send"
+  },
+  "request_builder": {
+    "function": "352138",
+    "arguments": {
+      "r3": "transition manager",
+      "r4": "transition status",
+      "r5": "destination index",
+      "r6": "hash pointer"
+    },
+    "stores": [
+      "352294: requested+0 = r5",
+      "35229c..3522a8: identity helper dfa38 copies same index to requested+8",
+      "3522dc..3522e0: requested+4 = *r6"
+    ],
+    "bounds": "No lookup deriving hash from destination and no server allocation in this builder."
+  },
+  "normal_z_leg": {
+    "function": "352968",
+    "hash": "352b1c calls13ac30;352b20 loads returned record+8;352bbc retains candidate;352f7c forwards hash",
+    "target": "352b0c..352b18 uses13aba4 returned record signed16+e;352cb4..352cec resolves activity map24-byte table entry+10 and158d9c into destination index",
+    "call": "352f88 calls352138 with status3, selected index and separately selected hash",
+    "helper_target": "13aba4 ->19e02c",
+    "helper_hash": "13ac30 ->19e08c",
+    "exact_formulas": {
+      "connection_selector": "s = signed8[connection+11]",
+      "target_map_record": "i = signed16[B+BE32[B+14]+6*s+26]; return A+BE32[A+10]+24*i+20",
+      "hash_map_record": "i = signed16[B+BE32[B+14]+6*s+24]; return A+BE32[A+10]+24*i+20"
+    },
+    "formula_notation": "Offsets are hexadecimal; A=iterator[0], B=iterator[1]. s=-1 returns null. Array headers/names not schema-validated."
+  },
+  "hash_preimages": {
+    "86308fe4": "FNV1(delta_n_to_dry_sea)",
+    "a9276ae3": "FNV1(delta_n_to_delta_s)"
+  },
+  "preimage_source": "notes/fnv-constant-preimages.csv (dictionary preimages, not independently recovered package strings)",
+  "conclusion": "Hash and destination are independent connection selections. J requested48/hash86308fe4 is plausibly a reverse corridor crossing; it is not invalid solely because forward Shore uses88 with that hash.",
+  "limits": [
+    "Exact J reverse package connection row not recovered.",
+    "Existing local Restoration full-tag subset contains neither hash, so no exact named map pairing claimed.",
+    "No server-side reference allocation or generic ACK contract established.",
+    "No live client access, inputs, patches, or runtime implementation changes."
+  ]
+}

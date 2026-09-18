@@ -524,3 +524,13 @@ and a continuous18-second dwell, completing the second scan. This action-only
 step is not yet claimed as a full deterministic second-route replay. The public
 private-approach route now uses the known first-amplifier deck as an intermediate
 checkpoint to preserve the250-unit per-hop guard; all four hops passed fresh M.
+
+M first-room combat then produced two genuine Dreg kills using camera-only
+aiming plus real L1/R1 bursts and Square reload, with the owned335 Shadow Price.
+The visible target label was level4 Dreg. Persisted stats became2kills/0deaths;
+squad11’s witnessed clear sequence33 delivered `warmind_pipe_room_door` at
+08:31:36.914Z. No NPC vitality, ammo or mission state was written. The remaining
+actor was behind a wall, so no firing followed that aim-only inspection. Physical
+door traversal is still pending at this checkpoint. Exact assistance receipts,
+state and screenshot are `warmind-20260917-evidence/m-first-room-combat.json`
+and `m-first-room-dreg.png`.

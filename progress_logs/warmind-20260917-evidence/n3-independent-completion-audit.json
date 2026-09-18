@@ -1,0 +1,448 @@
+{
+  "instance": "warmind-2cc826ec763ae04e566efcdceeffafff",
+  "method": "Root independent read-only audit of owner-created consistent SQLite backups and primary trace; no live controls or writes.",
+  "baseline": "n3-setup.json records retained N2 character XP; not an identical starting profile to generated objects trial.",
+  "stats": {
+    "deaths": 0,
+    "kills": 52,
+    "precision": 9,
+    "primary": 46
+  },
+  "phase_after_continue": "postgame",
+  "progressions_before": [
+    {
+      "slot": 3,
+      "value0": 13160,
+      "value1": 34610,
+      "value2": 43229
+    },
+    {
+      "slot": 5,
+      "value0": 347230,
+      "value1": 34610,
+      "value2": 43229
+    }
+  ],
+  "progressions_at_results": [
+    {
+      "slot": 3,
+      "value0": 18695,
+      "value1": 40145,
+      "value2": 48764
+    },
+    {
+      "slot": 5,
+      "value0": 352765,
+      "value1": 40145,
+      "value2": 48764
+    }
+  ],
+  "progressions_after_continue": [
+    {
+      "slot": 3,
+      "value0": 18695,
+      "value1": 40145,
+      "value2": 48764
+    },
+    {
+      "slot": 5,
+      "value0": 352765,
+      "value1": 40145,
+      "value2": 48764
+    }
+  ],
+  "combat_xp_histogram": {
+    "20": 37,
+    "35": 9,
+    "55": 4,
+    "30": 2
+  },
+  "combat_xp": 1335,
+  "mission_receipt": {
+    "activity_hash": 3120351937,
+    "completed_history": [
+      44
+    ],
+    "instance_id": "warmind-2cc826ec763ae04e566efcdceeffafff",
+    "event_id": "mission-complete",
+    "account_id": "local-account",
+    "character_id": "titan-light8",
+    "defer_items_until_return": true,
+    "completed_at_unix_milli": 1789734586168,
+    "progressions": [
+      {
+        "slot": 3,
+        "amount": 3700
+      },
+      {
+        "slot": 5,
+        "amount": 3700
+      }
+    ],
+    "items": [
+      {
+        "owner_account_id": "local-account",
+        "character_id": "titan-light8",
+        "runtime_key_hex": "6fafec38835fe1bb",
+        "public_hash": 2888350170,
+        "raw_bap_kind": 32994,
+        "name": "Gatewatch Type 3",
+        "bucket": "gauntlets",
+        "container": "inventory",
+        "power_level": 0,
+        "stack_count": 1,
+        "locked": false,
+        "plugs": null,
+        "selected_reference": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "6fafec38835fe1bb",
+          "raw_bap_kind": 32994,
+          "slot": 163,
+          "selected_count": 322,
+          "meta0": 1,
+          "meta1": 320,
+          "source": "warmind-mission-reward"
+        }
+      },
+      {
+        "owner_account_id": "local-account",
+        "character_id": "titan-light8",
+        "runtime_key_hex": "6ca274c6bcaa3d3b",
+        "public_hash": 1417767009,
+        "raw_bap_kind": 34794,
+        "name": "Marshal-A1",
+        "bucket": "primary",
+        "container": "inventory",
+        "power_level": 0,
+        "stack_count": 1,
+        "locked": false,
+        "plugs": null,
+        "selected_reference": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "6ca274c6bcaa3d3b",
+          "raw_bap_kind": 34794,
+          "slot": 164,
+          "selected_count": 322,
+          "meta0": 1,
+          "meta1": 321,
+          "source": "warmind-mission-reward"
+        }
+      }
+    ]
+  },
+  "quest_receipt": {
+    "instance_id": "warmind-2cc826ec763ae04e566efcdceeffafff",
+    "event_id": "mission-quest-progress",
+    "account_id": "local-account",
+    "character_id": "titan-light8",
+    "activity": "warmind",
+    "outcome": "step-advanced",
+    "quest_progress": {
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019ee0098b7",
+      "definition": {
+        "raw_kind": 39095,
+        "public_hash": 583722351,
+        "name": "Secrets of the Fallen",
+        "objectives": [
+          {
+            "hash": 2024917207,
+            "target": 1,
+            "selector": 873
+          },
+          {
+            "hash": 2024917204,
+            "target": 1,
+            "selector": 874
+          }
+        ]
+      },
+      "values": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "revision": 2,
+      "updated_at": "2026-09-18T12:29:46.172052036Z",
+      "objectives_complete": true
+    },
+    "quest_claim": {
+      "completed_progress": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019ee0098b7",
+        "definition": {
+          "raw_kind": 39095,
+          "public_hash": 583722351,
+          "name": "Secrets of the Fallen",
+          "objectives": [
+            {
+              "hash": 2024917207,
+              "target": 1,
+              "selector": 873
+            },
+            {
+              "hash": 2024917204,
+              "target": 1,
+              "selector": 874
+            }
+          ]
+        },
+        "values": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-18T12:29:46.172052036Z",
+        "objectives_complete": true
+      },
+      "completion_request": "{\"character_id\":\"titan-light8\",\"runtime_key_hex\":\"60000019ee0098b7\",\"event_id\":\"mission/warmind-2cc826ec763ae04e566efcdceeffafff\",\"mode\":\"set\",\"objectives\":[{\"objective_hash\":2024917204,\"value\":1}]}",
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019ee0098b7",
+      "step_hash": 583722351,
+      "successor_key": "64fefe5bcd8935b6",
+      "claimed_at": "2026-09-18T12:29:46.172052036Z"
+    },
+    "quest_xp": 500
+  },
+  "successor": {
+    "runtime_key_hex": "64fefe5bcd8935b6",
+    "raw_bap_kind": 39096,
+    "bucket": "quest",
+    "container": "inventory"
+  },
+  "pending_before": 2,
+  "pending_after": 0,
+  "items_before": [
+    {
+      "runtime_key_hex": "6ca274c6bcaa3d3b",
+      "name": "Marshal-A1",
+      "raw_bap_kind": 34794,
+      "bucket": "primary",
+      "container": "inventory",
+      "slot": 164
+    },
+    {
+      "runtime_key_hex": "6fafec38835fe1bb",
+      "name": "Gatewatch Type 3",
+      "raw_bap_kind": 32994,
+      "bucket": "gauntlets",
+      "container": "inventory",
+      "slot": 163
+    }
+  ],
+  "items_after": [
+    {
+      "runtime_key_hex": "6ca274c6bcaa3d3b",
+      "name": "Marshal-A1",
+      "raw_bap_kind": 34794,
+      "bucket": "primary",
+      "container": "backpack",
+      "slot": 99
+    },
+    {
+      "runtime_key_hex": "6fafec38835fe1bb",
+      "name": "Gatewatch Type 3",
+      "raw_bap_kind": 32994,
+      "bucket": "gauntlets",
+      "container": "backpack",
+      "slot": 55
+    }
+  ],
+  "array_sense": {
+    "source": "N3 captured-initialization primary connection1 through array completion; instance warmind-2cc826ec763ae04e566efcdceeffafff",
+    "ordering": "frame_order, frame_ts, source line, record index; missing values first; no sequence or lifetime inference",
+    "lines": 19476,
+    "selected_client_frames": 3849,
+    "sense_batches": 1879,
+    "decoded_batches": 1879,
+    "matching_records": 4,
+    "latest": [
+      {
+        "line": 19256,
+        "connection": 1,
+        "frame_order": 13432,
+        "frame_ts": 1789734586.6564007,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "sensor": {
+            "key": 2237895761,
+            "variant": 4,
+            "index": 48
+          },
+          "state": 2,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": null,
+          "sequence": 4
+        }
+      }
+    ],
+    "changes": [
+      {
+        "line": 4240,
+        "connection": 1,
+        "frame_order": 2931,
+        "frame_ts": 1789730923.6415465,
+        "record_index": 37,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "sensor": {
+            "key": 2237895761,
+            "variant": 4,
+            "index": 48
+          },
+          "state": 1,
+          "enabled": true,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": [
+            {
+              "schema": 2155883124,
+              "integers": [
+                1,
+                1,
+                1,
+                1,
+                2,
+                1
+              ],
+              "reals": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "schema": 2155877555,
+              "integers": [
+                0
+              ]
+            }
+          ],
+          "sequence": 1
+        }
+      },
+      {
+        "line": 18857,
+        "connection": 1,
+        "frame_order": 13151,
+        "frame_ts": 1789734482.9506252,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "sensor": {
+            "key": 2237895761,
+            "variant": 4,
+            "index": 48
+          },
+          "state": 1,
+          "enabled": true,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": [
+            {
+              "schema": 2155883124,
+              "integers": [
+                1,
+                1,
+                1,
+                1,
+                3,
+                1
+              ],
+              "reals": [
+                1,
+                0,
+                1
+              ]
+            },
+            {
+              "schema": 2155877555,
+              "integers": [
+                1
+              ]
+            }
+          ],
+          "sequence": 2
+        }
+      },
+      {
+        "line": 19239,
+        "connection": 1,
+        "frame_order": 13416,
+        "frame_ts": 1789734586.1438854,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "sensor": {
+            "key": 2237895761,
+            "variant": 4,
+            "index": 48
+          },
+          "state": 1,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": null,
+          "sequence": 3
+        }
+      },
+      {
+        "line": 19256,
+        "connection": 1,
+        "frame_order": 13432,
+        "frame_ts": 1789734586.6564007,
+        "record_index": 1,
+        "prefix": 0,
+        "key": "85639451",
+        "record": {
+          "sensor": {
+            "key": 2237895761,
+            "variant": 4,
+            "index": 48
+          },
+          "state": 2,
+          "enabled": false,
+          "counter": 0,
+          "words": [
+            1,
+            0
+          ],
+          "values": null,
+          "sequence": 4
+        }
+      }
+    ],
+    "failures": []
+  },
+  "comparison": "Generated objects combat histogram differs only by one fewer35XP credit; actor identity and cause are unproven."
+}

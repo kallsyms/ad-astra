@@ -2328,18 +2328,19 @@ func (f SelectedAccountBurstFixture) ResponsesForLiveToken(token [8]byte) []Sele
 }
 
 type fixtureFrameRow struct {
-	Kind       string
-	ConnIndex  int
-	ID         int
-	Context    uint32
-	FrameOrder int
-	Payload    []byte
+	HasConnIndex bool
+	Kind         string
+	ConnIndex    int
+	ID           int
+	Context      uint32
+	FrameOrder   int
+	Payload      []byte
 }
 
 func parseFixtureFrame(line []byte) (fixtureFrameRow, error) {
 	var raw struct {
 		Kind       string `json:"kind"`
-		ConnIndex  int    `json:"conn_index"`
+		ConnIndex  *int   `json:"conn_index"`
 		ID         int    `json:"id"`
 		Context    uint32 `json:"context"`
 		FrameOrder int    `json:"frame_order"`
@@ -2356,12 +2357,17 @@ func parseFixtureFrame(line []byte) (fixtureFrameRow, error) {
 		}
 		payload = decoded
 	}
+	conn := 0
+	if raw.ConnIndex != nil {
+		conn = *raw.ConnIndex
+	}
 	return fixtureFrameRow{
-		Kind:       raw.Kind,
-		ConnIndex:  raw.ConnIndex,
-		ID:         raw.ID,
-		Context:    raw.Context,
-		FrameOrder: raw.FrameOrder,
-		Payload:    payload,
+		HasConnIndex: raw.ConnIndex != nil,
+		Kind:         raw.Kind,
+		ConnIndex:    conn,
+		ID:           raw.ID,
+		Context:      raw.Context,
+		FrameOrder:   raw.FrameOrder,
+		Payload:      payload,
 	}, nil
 }

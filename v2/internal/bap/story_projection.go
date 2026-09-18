@@ -41,14 +41,16 @@ var storyObjectiveRows = map[string][]storyProjectionRow{
 }
 var storyProjectionCache struct {
 	sync.Once
-	rows map[storyProjectionRow]SelectedAccountResponse
-	err  error
+	rows  map[storyProjectionRow]SelectedAccountResponse
+	extra map[storyProjectionRow][]SelectedAccountResponse
+	err   error
 }
 
 func loadStoryProjection() (map[storyProjectionRow]SelectedAccountResponse, error) {
 	storyProjectionCache.Do(func() {
 		rows := make(map[storyProjectionRow]SelectedAccountResponse)
 		storyProjectionCache.rows = rows
+		storyProjectionCache.extra = make(map[storyProjectionRow][]SelectedAccountResponse)
 		wanted := make(map[storyProjectionRow]bool)
 		for _, list := range storyObjectiveRows {
 			for _, key := range list {
@@ -90,13 +92,24 @@ func loadStoryProjection() (map[storyProjectionRow]SelectedAccountResponse, erro
 			if response.RowKind != SASensorAuthUpdate {
 				continue
 			}
-			role := connection - 1 // Restoration's primary is connection 2.
-			if connection >= 9 && connection <= 11 {
-				role = connection - 8 // Dark Within primary/world/public host.
+			frameConnection := connection
+			if frame.HasConnIndex {
+				frameConnection = frame.ConnIndex
+			}
+			role := frameConnection - 1 // Restoration's primary is connection 2.
+			if frameConnection >= 9 && frameConnection <= 11 {
+				role = frameConnection - 8 // Dark Within primary/world/public host.
+			}
+			if frameConnection >= 13 && frameConnection <= 16 {
+				role = frameConnection - 12
 			}
 			key := storyProjectionRow{role, frame.FrameOrder, len(response.Body)}
 			if wanted[key] {
-				rows[key] = response
+				if _, exists := rows[key]; exists {
+					storyProjectionCache.extra[key] = append(storyProjectionCache.extra[key], response)
+				} else {
+					rows[key] = response
+				}
 			}
 		}
 		if err := scanner.Err(); err != nil {
@@ -138,29 +151,31 @@ func (a *activityInstance) project(ctx context.Context, c game.Command) error {
 	}
 	for _, key := range defs {
 		target := a.sockets[key.role-1]
-		captured := rows[key]
-		response := captured
-		response.Body = append([]byte(nil), captured.Body...)
-		if a.kind == "dark-within" {
-			// Player statistics, elapsed time and rewards belong to this live
-			// instance. Capture-backed encounter effects must not restore the
-			// reference player's counters over generated updates.
-			response.Body, _, err = filterSensorRecords(response.Body, keepLiveMissionEffect)
-			if err != nil {
-				return fmt.Errorf("filter mission effect frame %d: %w", key.frame, err)
+		capturedRows := append([]SelectedAccountResponse{rows[key]}, storyProjectionCache.extra[key]...)
+		for _, captured := range capturedRows {
+			response := captured
+			response.Body = append([]byte(nil), captured.Body...)
+			if a.kind == "dark-within" || a.kind == "warmind" || a.kind == "restoration" {
+				// Player statistics, elapsed time and rewards belong to this live
+				// instance. Capture-backed encounter effects must not restore the
+				// reference player's counters over generated updates.
+				response.Body, _, err = filterSensorRecords(response.Body, keepLiveMissionEffect)
+				if err != nil {
+					return fmt.Errorf("filter mission effect frame %d: %w", key.frame, err)
+				}
 			}
-		}
-		target.mu.Lock()
-		response.ServiceToken = target.serviceToken
-		target.mu.Unlock()
-		response.Body = rewriteSelectedAccountTokenBytes(response.Body, captured.ServiceToken[:], response.ServiceToken[:])
-		responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
-		target.mu.Lock()
-		preserveStoryActivationClock(target.restorationWire(), responses[0].Body)
-		responses[0] = target.restorationWire().sensorResponse(response.ServiceToken, responses[0].Body)
-		target.mu.Unlock()
-		if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
-			return err
+			target.mu.Lock()
+			response.ServiceToken = target.serviceToken
+			target.mu.Unlock()
+			response.Body = rewriteSelectedAccountTokenBytes(response.Body, captured.ServiceToken[:], response.ServiceToken[:])
+			responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
+			target.mu.Lock()
+			preserveStoryActivationClock(target.restorationWire(), responses[0].Body)
+			responses[0] = target.restorationWire().sensorResponse(response.ServiceToken, responses[0].Body)
+			target.mu.Unlock()
+			if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
+				return err
+			}
 		}
 	}
 	slog.Info("mission command delivered", "instance_id", a.id, "command_id", c.ID, "type", c.Type, "objective", c.Objective)

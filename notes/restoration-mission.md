@@ -62,8 +62,12 @@ native row or exact delay is minimal. Evidence lives in
 [111.1403,-591.6521,10.0805]; the measured corridor route is
 `tools/input_examples/routes/restoration_dock_entry.json`. P then verified native ownership/scene admission into104, the actual owned
 entry trigger, both ambient squad active witnesses and visible enemy actors.
-The capture-backed initial encounter baseline is proven; generated initializer
-comparisons and full combat/results/Continue remain pending.
+The capture-backed initial encounter baseline is proven. P then cleared both
+ambient groups through actual kills, activated Riksis and three supporting
+squads, and observed all four groups progress from3 to4. Riksis took normal
+weapon damage, but the activity streams closed before his death; ten kills and
+zero deaths were persisted. The initial disconnect remains under investigation.
+Generated initializer comparisons and full combat/results/Continue remain pending.
 Guardian interior poses are unsafe before Restoration admission: two scoped
 probes canceled the pending reference and ended in Misadventure.
 

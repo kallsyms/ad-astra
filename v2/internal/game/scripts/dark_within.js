@@ -16,6 +16,7 @@
         var stats = ctx.state.stats;
         if (event.kind === "kill") {
             stats.kills++;
+            if (event.primary === true) stats.primary = (stats.primary || 0) + 1;
             if (event.precision) stats.precision++;
         } else if (event.kind === "death") {
             stats.deaths++;

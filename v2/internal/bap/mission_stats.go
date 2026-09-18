@@ -15,6 +15,7 @@ type missionStats struct {
 	Kills     int `json:"kills"`
 	Precision int `json:"precision"`
 	Deaths    int `json:"deaths"`
+	Primary   int `json:"primary"`
 }
 
 // June 16 solo missions: these reports reconcile with the authoritative
@@ -44,6 +45,22 @@ func classifyMissionCombat(in StoryIncident) (kind, serial string, precision boo
 	return kind, hex.EncodeToString(in.Payload[:4]), precision
 }
 
+// Tag2396 matches the native player-stat10 primary-weapon count in all three
+// June16 story missions (20/28/27), and every visually confirmed primary kill
+// in Restoration Q. Require a valid kill incident before interpreting the tag.
+func missionPrimaryWeaponKill(in StoryIncident) bool {
+	kind, _, _ := classifyMissionCombat(in)
+	if kind != "kill" {
+		return false
+	}
+	for _, tag := range in.Events {
+		if tag == 2396 {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, req SelectedAccountRequest) error {
 	if req.Kind != SAIncident || s.server == nil || s.server.Store == nil {
 		return nil
@@ -67,7 +84,7 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64)) {
 		return nil
 	}
-	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "xp": darkWithinCombatXP(in)}}
+	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
 	if a.kind == "guardian-intro" {
 		event.Data["xp"] = guardianCombatXP(in)
 	}
@@ -99,7 +116,7 @@ func darkWithinWizardKill(in StoryIncident) bool {
 }
 
 // 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
-// changes validated counters: kill count, precision fraction/count and the
+// changes validated counters: kills, primary/precision fractions and counts, and the
 // two native solo death counters. The record's enclosing stream supplies its
 // epoch and sequence; no capture clock or another player's stats are copied.
 func buildMissionStatsSensor(stats missionStats) ([]byte, error) {
@@ -107,10 +124,10 @@ func buildMissionStatsSensor(stats missionStats) ([]byte, error) {
 }
 
 func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, error) {
-	if stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {
+	if stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Primary < 0 || stats.Primary > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {
 		return nil, fmt.Errorf("invalid mission statistics")
 	}
-	values := map[int]float32{0: float32(stats.Kills), 4: 0, 18: float32(stats.Precision), 20: float32(stats.Deaths), 22: float32(stats.Deaths)}
+	values := map[int]float32{0: float32(stats.Kills), 4: 0, 10: float32(stats.Primary), 11: 0, 18: float32(stats.Precision), 20: float32(stats.Deaths), 22: float32(stats.Deaths)}
 	if initialize {
 		for i := 0; i < 23; i++ {
 			if _, exists := values[i]; !exists {
@@ -120,6 +137,7 @@ func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, 
 	}
 	if stats.Kills != 0 {
 		values[4] = float32(stats.Precision) / float32(stats.Kills)
+		values[11] = float32(stats.Primary) / float32(stats.Kills)
 	}
 	var record SchemaBitWriter
 	record.WriteBit(false) // no reset
@@ -171,7 +189,10 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	if err = json.Unmarshal(b, &stats); err != nil {
 		return err
 	}
-	body, err := buildMissionStatsSensorState(stats, !a.missionStatsInitialized)
+	// A new bubble snapshot can reset this sensor with captured statistics.
+	// Reassert the complete owned vector on every projection; unsupported
+	// categories stay zero rather than inheriting another playthrough's values.
+	body, err := buildMissionStatsSensorState(stats, true)
 	if err != nil {
 		return err
 	}
@@ -185,7 +206,6 @@ func (a *activityInstance) projectMissionStatsState(ctx context.Context, state a
 	if err := primary.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response}); err != nil {
 		return err
 	}
-	a.missionStatsInitialized = true
 	return nil
 }
 

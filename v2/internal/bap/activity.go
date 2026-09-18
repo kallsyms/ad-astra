@@ -16,22 +16,21 @@ import (
 // transport state; retiring a launch never rebinds its outgoing connections.
 // Each launch is bound to its selected account; parallel streams share state.
 type activityInstance struct {
-	mu                      sync.Mutex
-	id, owner               string
-	kind                    string
-	game                    *game.Instance
-	startedAt               time.Time
-	gameplayStartedAt       time.Time
-	gameplayCompletedAt     time.Time
-	resultsScheduled        bool
-	missionStatsInitialized bool
-	lastSenseStatus         [4]time.Time // activity lock; bounded liveness during active simulation
-	sockets                 [4]*Session
-	streams                 [4]towerBubbleState     // accessed with the corresponding Session.mu held
-	strikeAdmission         [2]strikeAdmissionState // activity mutex; separate private/public generations
-	warmindScanTimer        *time.Timer
-	warmindScanTimerID      string
-	retired                 bool
+	mu                  sync.Mutex
+	id, owner           string
+	kind                string
+	game                *game.Instance
+	startedAt           time.Time
+	gameplayStartedAt   time.Time
+	gameplayCompletedAt time.Time
+	resultsScheduled    bool
+	lastSenseStatus     [4]time.Time // activity lock; bounded liveness during active simulation
+	sockets             [4]*Session
+	streams             [4]towerBubbleState     // accessed with the corresponding Session.mu held
+	strikeAdmission     [2]strikeAdmissionState // activity mutex; separate private/public generations
+	warmindScanTimer    *time.Timer
+	warmindScanTimerID  string
+	retired             bool
 
 	restorationScanTimer      *time.Timer
 	restorationScanTimerStage string

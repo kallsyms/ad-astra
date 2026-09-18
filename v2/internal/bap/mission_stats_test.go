@@ -56,7 +56,7 @@ func TestMissionStatsOutboxDoesNotReenterRuntimeLock(t *testing.T) {
 }
 
 func TestMissionCombatHardwareCounts(t *testing.T) {
-	for name, want := range map[string]missionStats{"dark-within": {39, 11, 0}, "warmind": {63, 6, 2}} {
+	for name, want := range map[string]missionStats{"dark-within": {Kills: 39, Precision: 11, Primary: 28}, "warmind": {Kills: 63, Precision: 6, Deaths: 2, Primary: 27}} {
 		raw, err := os.ReadFile("../../../captures/ps3/analysis/20260912-mission-reconciliation/" + name + ".json")
 		if err != nil {
 			t.Fatal(err)
@@ -91,6 +91,9 @@ func TestMissionCombatHardwareCounts(t *testing.T) {
 			}
 			if kind == "kill" {
 				got.Kills++
+				if missionPrimaryWeaponKill(incident) {
+					got.Primary++
+				}
 				if precision {
 					got.Precision++
 				}
@@ -108,7 +111,7 @@ func TestMissionCombatHardwareCounts(t *testing.T) {
 }
 
 func TestMissionStatsWireCounters(t *testing.T) {
-	raw, err := buildMissionStatsSensor(missionStats{63, 6, 2})
+	raw, err := buildMissionStatsSensor(missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +141,7 @@ func TestMissionStatsWireCounters(t *testing.T) {
 			got[i] = math.Float32frombits(uint32(r.u(32)))
 		}
 	}
-	if len(got) != 5 || got[0] != 63 || got[18] != 6 || got[20] != 2 || got[22] != 2 || math.Abs(float64(got[4])-6.0/63) > 1e-7 {
+	if len(got) != 7 || got[10] != 27 || math.Abs(float64(got[11])-27.0/63) > 1e-7 || got[0] != 63 || got[18] != 6 || got[20] != 2 || got[22] != 2 || math.Abs(float64(got[4])-6.0/63) > 1e-7 {
 		t.Fatalf("decoded counters %+v", got)
 	}
 	for i := 0; i < 6; i++ {
@@ -151,7 +154,7 @@ func TestMissionStatsWireCounters(t *testing.T) {
 	if !r.padding() {
 		t.Fatal("invalid record tail")
 	}
-	if _, e := buildMissionStatsSensor(missionStats{1, 2, 0}); e == nil {
+	if _, e := buildMissionStatsSensor(missionStats{Kills: 1, Precision: 2}); e == nil {
 		t.Fatal("accepted impossible precision total")
 	}
 }
@@ -229,6 +232,49 @@ func TestMissionInitializationClearsAllInheritedPlayerCounters(t *testing.T) {
 	for i := 0; i < 23; i++ {
 		if !r.bit() || r.u(32) != 0 {
 			t.Fatalf("startup counter%d was inherited", i)
+		}
+	}
+}
+
+func TestMissionStatsReassertsOwnedCountersAfterSceneReset(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	primary := &Session{outbound: make(chan outboundBatch, 1)}
+	a := &activityInstance{}
+	a.sockets[0] = primary
+	// The native Dock entry reset this sensor after the first public-area
+	// projection. Both the first and every subsequent projection must replace
+	// all captured counters, not merely the known nonzero ones.
+	for _, kills := range []int{3, 13} {
+		result := make(chan error, 1)
+		go func() { result <- a.projectMissionStatsState(ctx, missionStats{Kills: kills, Primary: kills}) }()
+		var batch outboundBatch
+		select {
+		case batch = <-primary.outbound:
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+		batch.done <- nil
+		if err := <-result; err != nil {
+			t.Fatal(err)
+		}
+		if len(batch.messages) != 1 {
+			t.Fatalf("messages=%d", len(batch.messages))
+		}
+		response, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := buildMissionStatsSensorState(missionStats{Kills: kills, Primary: kills}, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Only the live transport epoch and sequence may differ.
+		got := append([]byte(nil), response.Body...)
+		got[0] = 0
+		writeMSBUintBits(got, 9, 32, 0)
+		if hex.EncodeToString(got) != hex.EncodeToString(want) {
+			t.Fatal("projection retained inherited scene statistics")
 		}
 	}
 }

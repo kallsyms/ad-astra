@@ -23,7 +23,7 @@ func TestGuardianCinematicInitialRecordsCoverFilteredHardwareSensors(t *testing.
 	if err != nil || len(want) != 17 {
 		t.Fatalf("native initial records: %v %v", want, err)
 	}
-	bodies, err := guardianShipInitialRecordBodies(0x2000000012345678, missionStats{9, 3, 1})
+	bodies, err := guardianShipInitialRecordBodies(0x2000000012345678, missionStats{Kills: 9, Precision: 3, Deaths: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestGuardianCinematicEmptySlotsMatchHardware(t *testing.T) {
 
 func TestGuardianCinematicCommonStateUsesLiveIdentityAndCounters(t *testing.T) {
 	const key = 0x2000000012345678
-	body, n, err := guardianCommonPlayerRecord(key, missionStats{9, 3, 1})
+	body, n, err := guardianCommonPlayerRecord(key, missionStats{Kills: 9, Precision: 3, Deaths: 1})
 	if err != nil {
 		t.Fatal(err)
 	}

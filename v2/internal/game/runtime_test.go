@@ -152,38 +152,59 @@ func TestConcurrentStoreRevisionConflict(t *testing.T) {
 }
 
 func TestMissionCombatPersistsWithoutDuplicateCredit(t *testing.T) {
-	ctx := context.Background()
-	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer store.Close()
-	open := func(id string) *game.Instance {
-		i, e := game.Open(ctx, id, "titan", "dark-within", game.DarkWithinScript, store)
-		if e != nil {
-			t.Fatal(e)
-		}
-		return i
-	}
-	i := open("mission")
-	e := game.Event{ID: "kill/1", Type: "combat.report", Data: map[string]any{"kind": "kill", "precision": true}}
-	if err = i.Dispatch(ctx, e); err != nil {
-		t.Fatal(err)
-	}
-	rev := i.Snapshot().Revision
-	i = open("mission")
-	if err = i.Dispatch(ctx, e); err != nil {
-		t.Fatal(err)
-	}
-	if i.Snapshot().Revision != rev || len(i.Snapshot().Pending) != 1 {
-		t.Fatal("duplicate credited")
-	}
-	stats := i.Snapshot().State["stats"].(map[string]any)
-	if stats["kills"] != float64(1) || stats["precision"] != float64(1) || stats["deaths"] != float64(0) {
-		t.Fatalf("stats=%+v", stats)
-	}
-	if open("another").Snapshot().State["stats"] != nil {
-		t.Fatal("stats crossed activity instances")
+	for _, name := range []string{"dark-within", "guardian-intro", "restoration", "warmind"} {
+		t.Run(name, func(t *testing.T) {
+			ctx := context.Background()
+			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "combat.sqlite"), "tower-solo-gold")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			open := func(id string) *game.Instance {
+				definition, _ := game.BuiltinDefinition(name)
+				if name == "warmind" {
+					definition = game.WarmindDefinition()
+				}
+				i, e := game.OpenDefinition(ctx, id, "titan", definition, store)
+				if e != nil {
+					t.Fatal(e)
+				}
+				return i
+			}
+			i := open("mission")
+			e := game.Event{ID: "kill/1", Type: "combat.report", Data: map[string]any{"kind": "kill", "precision": true, "primary": true}}
+			if err = i.Dispatch(ctx, e); err != nil {
+				t.Fatal(err)
+			}
+			rev := i.Snapshot().Revision
+			i = open("mission")
+			if err = i.Dispatch(ctx, e); err != nil {
+				t.Fatal(err)
+			}
+			if i.Snapshot().Revision != rev || len(i.Snapshot().Pending) != 1 {
+				t.Fatal("duplicate credited")
+			}
+			stats := i.Snapshot().State["stats"].(map[string]any)
+			if stats["kills"] != float64(1) || stats["precision"] != float64(1) || stats["deaths"] != float64(0) || stats["primary"] != float64(1) {
+				t.Fatalf("stats=%+v", stats)
+			}
+			if open("another").Snapshot().State["stats"] != nil {
+				t.Fatal("stats crossed activity instances")
+			}
+			// Non-primary kills and deaths must not inflate the persisted weapon total.
+			for _, event := range []game.Event{
+				{ID: "kill/2", Type: "combat.report", Data: map[string]any{"kind": "kill"}},
+				{ID: "death/1", Type: "combat.report", Data: map[string]any{"kind": "death", "primary": true}},
+			} {
+				if err := i.Dispatch(ctx, event); err != nil {
+					t.Fatal(err)
+				}
+			}
+			stats = open("mission").Snapshot().State["stats"].(map[string]any)
+			if stats["primary"] != float64(1) || stats["kills"] != float64(2) || stats["deaths"] != float64(1) {
+				t.Fatalf("stats after reopening=%+v", stats)
+			}
+		})
 	}
 }
 

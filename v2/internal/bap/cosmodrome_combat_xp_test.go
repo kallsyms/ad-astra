@@ -39,6 +39,7 @@ func TestCosmodromeCombatXPEveryRetailKill(t *testing.T) {
 			scan := bufio.NewScanner(f)
 			scan.Buffer(make([]byte, 4096), 4<<20)
 			count, total := 0, int32(0)
+			primary := 0
 			for scan.Scan() {
 				row, err := parseFixtureFrame(scan.Bytes())
 				if err != nil {
@@ -65,6 +66,9 @@ func TestCosmodromeCombatXPEveryRetailKill(t *testing.T) {
 				want[row.FrameOrder] = want[row.FrameOrder][1:]
 				count++
 				total += xp
+				if missionPrimaryWeaponKill(in) {
+					primary++
+				}
 				// Valid native payloads must still not credit another mission,
 				// ambiguous tags, malformed reports, or death reports.
 				if cosmodromeStoryCombatXP("unknown", in) != 0 {
@@ -74,7 +78,10 @@ func TestCosmodromeCombatXPEveryRetailKill(t *testing.T) {
 				if cosmodromeStoryCombatXP(activity, in) != 0 {
 					t.Fatal("ambiguous kill acquired XP")
 				}
-				in.Events = []uint16{606, 1662, 2184, 2547}
+				in.Events = []uint16{606, 1662, 2184, 2547, 2396}
+				if missionPrimaryWeaponKill(in) {
+					t.Fatal("death acquired primary kill")
+				}
 				if cosmodromeStoryCombatXP(activity, in) != 0 {
 					t.Fatal("death acquired XP")
 				}
@@ -83,6 +90,9 @@ func TestCosmodromeCombatXPEveryRetailKill(t *testing.T) {
 				if cosmodromeStoryCombatXP(activity, in) != 0 {
 					t.Fatal("malformed kill acquired XP")
 				}
+			}
+			if primary != map[string]int{"restoration": 20, "warmind": 27}[activity] {
+				t.Fatalf("primary kills%d", primary)
 			}
 			if err := scan.Err(); err != nil {
 				t.Fatal(err)

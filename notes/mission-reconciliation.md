@@ -32,6 +32,15 @@ fraction. Stats20 and22 both increment on the two solo death incidents; their
 separate meanings beyond that correlation remain unresolved. Another real32
 array8080440c (capacity24; observed count20) carries activity totals.
 
+Stat10 is primary-weapon kills and stat11 is their fraction of total kills.
+Owned valid kill incidents carrying tag2396 reconcile exactly with the native
+Restoration/Dark Within/Warmind totals20/28/27. Restoration Q's visible detailed
+summary independently labels this counter. All four story scripts persist this
+counter with their existing idempotent combat reports. Other weapon categories
+remain unimplemented; an old instance without this counter is not backfilled
+from its total kills. See
+`progress_logs/2026-09-18-mission-primary-statistics.md`.
+
 Examples: frame47521 (16:50:03) has 29 kills. Dark Within's final stats delta
 51370 has accumulated39 kills and11 precision kills. Warmind's final accumulated
 counters are63 and6; death incidents56828 and57576 are followed by both death
@@ -100,9 +109,10 @@ supported combat counters. Client trigger14 at the west stairs activates the
 final encounter. An owned primary-role Wizard kill with tags2620/402 completes
 the objective. Companion kills arriving during the30-second countdown still
 count; combat reports after the postgame transition cannot change final totals.
-The first live statistics update clears all23 inherited player counters, then
-supported counters are updated sparsely. Additional statistic categories such as
-weapon-type kills remain undecoded and are initialized to zero.
+Every live statistics projection replaces all23 owned player counters. This
+also clears inherited counters when a later capture-backed bubble scene resets
+the sensor. Supported values include primary-weapon kills and their fraction;
+additional weapon categories remain zero until their mappings are established.
 
 The generic database award transaction persists an immutable receipt together
 with inventory and progression changes; retries reuse the stored decision.

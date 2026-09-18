@@ -285,3 +285,12 @@ first live turn correctly identified a target that had moved from its prior
 location. Each hint retains unknown alive/landing status; failure is unavailable,
 not a completed encounter. Four squad-reader guard tests and Python compilation
 passed. This does not yet establish all three mesh layers or later encounters.
+
+H persistent Luna then completed layer2 and entered mixed Fallen/Hive wave3a
+with41kills/0deaths after its first extra slam. Visible layer2 screenshot:
+`progress_logs/devils-lair-20260918-evidence/refinery-second-mesh-h.png`.
+Selected ordinary player poses are retained in the adjacent
+`refinery-wave2-player-poses.json`; these are not yet replay-qualified landings.
+The driver handed off at2of3 and resumed the same conversation with final-wave
+squad indices. Current static checkpoint support also includes Refinery entry
+reset, but H predates that extension and no live checkpoint result is claimed.

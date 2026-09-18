@@ -9,7 +9,7 @@ Those recordings do not establish a complete Sepiks fight or strike ending.
 
 Live September18 trials establish solo matchmaking/insertion, public enemies,
 Refinery152 admission on both streams, real Ghost deployment, the0of3 mesh HUD,
-private first-wave enemies, and owned kill persistence. The recorded route
+private Fallen/Hive enemies, two completed mesh layers, and owned kill persistence. The recorded route
 `tools/input_examples/routes/devils_lair_approach.json` uses measured player
 poses; crossing still uses a real stick input. Repeated Striker casts work with
 the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
@@ -25,15 +25,18 @@ report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.
 
-The checkpoint adapter currently is restricted to isolated solo Blast
+The checkpoint adapter currently is restricted to isolated solo Blast and Refinery
 recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
+Refinery resets to its console entry; mid-wave recovery is not established.
 Shared-party wipes, process-restart recovery and other checkpoint scenes remain
 unsupported. It does not reset an instance merely because one party member dies.
 
 G reached the visible first mesh counter after23actual kills/0deaths, but
-its early first-subwave gate was premature. The corrected population gate
-still awaits a clean live run.
+its early first-subwave gate was premature. H validated the corrected gate: it stayed in1a during startup, advanced at
+10/15kills, and visibly completed the first layer at23kills. The second layer
+also completed; fresh squad-position hints assisted ordinary controller combat.
+Neither the hints nor assistance write mission state or kill statistics.
 
 **Still awaiting live completion:** all three Refinery waves, Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized

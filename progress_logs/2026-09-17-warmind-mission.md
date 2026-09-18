@@ -389,3 +389,17 @@ and stale completed-endpoint evidence rejection; it does not isolate any single
 change as the cause. Durable state, input batches, poses and command timestamps:
 `warmind-20260917-evidence/j-amplifiers-complete.json`. The mission is not yet
 complete. Continuing to the private Terrestrial admission and real encounters.
+
+J did not reach the private encounter. A post-scan return via two measured Shore
+poses finished05:57:50Z with both after-checks camera4 and zero velocity. Later,
+before the next driver sent input, camera5/black appeared at the coastal road.
+Primary requested empty, then ordinal48 with Shore hash, then88 with empty hash,
+and eventually cleared Current. This is not a proven AFK event or an immediately
+invalid pose. Backtracking near the Mothyards canyon boundary is under review.
+Both scan success and the later failure are preserved separately in
+`warmind-20260917-evidence/j-postscan-road-clear.json`. Own client/server stopped.
+K includes the captured pipe-room door policy and complete-command validation,
+and corrects only the two explicit test weapons from400 to335 in both item power
+and talent itemLevel; receipt `gear-k-cap-correction.json`. Existing quest and
+mission progression remain untouched. Next travel will avoid returning toward
+the Mothyards boundary after the scans and will record normal controller travel.

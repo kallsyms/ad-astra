@@ -51,6 +51,7 @@
         ctx.state.scene = scene;
         ctx.state.sceneEpoch = epoch;
         ctx.state.squads = {};
+        ctx.state.routeEncounters = {};
         ctx.state.interrupted = false;
         ctx.state.stage = null;
         if (scene === "refinery") objective("barrier", "devils_lair_barrier");
@@ -74,6 +75,15 @@
         var expected = {reach_refinery:"refinery", reach_blast:"blast", reach_lair:"lair"}[ctx.state.phase];
         if (!expected || event.id !== expected) return;
         startScene(expected, event.epoch);
+    });
+    ctx.on("strike.sensor.signal", function(event) {
+        if (ctx.state.scene !== "refinery" || event.epoch !== ctx.state.sceneEpoch ||
+            ctx.state.interrupted || finished() ||
+            ["refinery_trash", "refinery_playfight"].indexOf(event.name) < 0) return;
+        if (!ctx.state.routeEncounters) ctx.state.routeEncounters = {};
+        if (ctx.state.routeEncounters[event.name]) return;
+        ctx.state.routeEncounters[event.name] = true;
+        ctx.emit("encounter.activate", {id:"devils_lair_" + event.name});
     });
     ctx.on("strike.interaction.completed", function(event) {
         if (ctx.state.phase !== "barrier" || ctx.state.interrupted ||

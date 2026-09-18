@@ -4,8 +4,8 @@ This is an explicit server mission policy, inferred from the July27/29 original
 Destiny hardware captures and original D1 walkthroughs. It is not the recovered
 retail script. The [original Destiny Gamer Guides walkthrough](https://www.gamerguides.com/destiny/guide/walkthrough/earth/the-devils-lair)
 and the [D1 Ludo walkthrough](https://www.ludo.guide/guide/destiny/walkthrough/earth/the-devils-lair)
-corroborate the console, three barrier layers, Walker and Sepiks order; neither does
-not establish sensor predicates. Package scenario80cb80a8 identifies names.
+corroborate the console, three barrier layers, Walker and Sepiks order; neither
+establishes sensor predicates. Package scenario80cb80a8 identifies names.
 The strike runtime has no packet bytes, reward grants, timers or NPC manipulation.
 BAP must resolve names in its current activity/scene/registry/family/lifetime.
 

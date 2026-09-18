@@ -31,11 +31,11 @@ func (s *Session) privateTransitionSpec() privateTransitionSpec {
 	}
 	switch kind {
 	case "dark-within":
-		return privateTransitionSpec{kind, "lunar-", 3, 64, 6, 0xf6b24ff4, false}
+		return privateTransitionSpec{Kind: kind, Prefix: "lunar-", SourceRole: 3, Index: 64, SourceSlot: 6, Hash: 0xf6b24ff4}
 	case "warmind":
-		return privateTransitionSpec{kind, "warmind-terrestrial-", 4, 72, 11, 0xb60fcbec, false}
+		return privateTransitionSpec{Kind: kind, Prefix: "warmind-terrestrial-", SourceRole: 4, Index: 72, SourceSlot: 11, Hash: 0xb60fcbec}
 	case "restoration":
-		return privateTransitionSpec{kind, "restoration-dock-", 2, 104, 6, 0xd2fc7db9, true}
+		return privateTransitionSpec{Kind: kind, Prefix: "restoration-dock-", SourceRole: 2, Index: 104, SourceSlot: 6, Hash: 0xd2fc7db9, SkipLoaded: true}
 	}
 	return privateTransitionSpec{}
 }
@@ -52,7 +52,7 @@ func (s *Session) privateSourceSlot() int {
 // The request generation changes when the player walks away and approaches
 // again. Keep the native peer table, but acknowledge this live generation.
 func rewriteLunarFlags(body []byte, flags *byte) []byte {
-	return rewritePrivateTransitionFlags(body, flags, privateTransitionSpec{"dark-within", "lunar-", 3, 64, 6, 0xf6b24ff4})
+	return rewritePrivateTransitionFlags(body, flags, privateTransitionSpec{Kind: "dark-within", Prefix: "lunar-", SourceRole: 3, Index: 64, SourceSlot: 6, Hash: 0xf6b24ff4})
 }
 func rewritePrivateTransitionFlags(body []byte, flags *byte, spec privateTransitionSpec) []byte {
 	if flags == nil {

@@ -5254,3 +5254,12 @@ vitality component fields nor raw combat-packet identities currently provide a
 verified alive filter; inspect the scene and actual hit/kill responses. See
 `progress_logs/2026-09-18-warmind-kill-victim-identity.md` for the bounded negative
 identity comparison.
+
+Warmind defense combat checkpoints: `input_examples/routes/warmind_defense_terminal_side.json`
+and `warmind_defense_far_stairs.json` contain exact controller-measured N2
+poses. Require owned private72 and actual terminal deployment before use; they
+do not activate waves or clear enemies. Initial validation passes, with guarded
+replay pending. Use ordinary purposeful stick movement between combat targets,
+plus real controller damage; camera memory writes do not refresh the native
+analog inactivity timer. Exact pose evidence is
+`progress_logs/warmind-20260917-evidence/n2-defense-poses.json`.

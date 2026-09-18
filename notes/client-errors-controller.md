@@ -12,6 +12,17 @@ only if the predicate did not choose a more specific code.
 
 ## Predicate map
 
+For predicate1, gameplay stage36 uses the older of the selected local user's
+last digital-input change and last analog-stick category change. The updater
+at`0x008b3b04..0x008b3b50` stores that combined timestamp; `0x008b373c` returns
+its age. Other controller stages use the newer timestamp. Consequently,
+stick-only movement can still reach the gameplay inactivity limit. Restoration
+M's last recorded button release preceded its Orbit return by approximately900
+seconds despite movement17 seconds before exit. See
+[`the bounded audit`](../progress_logs/2026-09-17-restoration-inactivity.md)
+for exact addresses, clock/source bounds, and provenance. This does not call
+for forged server activity state or disabling the retail watchdog.
+
 | Predicate | Default | Native condition and useful observation |
 | ---: | --- | --- |
 | 0 | `0x010` | The current controller stage exceeded its configured timeout. Observe stage from `0x00355d1c`, elapsed time from `0x003565c0`, selected threshold in `0x00126e64`, player-state presence, and special-mode grace. Stage 28 selects Mongoose `0x011`; stage 32 has a fixed 600-second limit. |

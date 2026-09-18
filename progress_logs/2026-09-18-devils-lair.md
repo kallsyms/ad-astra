@@ -294,3 +294,30 @@ Selected ordinary player poses are retained in the adjacent
 The driver handed off at2of3 and resumed the same conversation with final-wave
 squad indices. Current static checkpoint support also includes Refinery entry
 reset, but H predates that extension and no live checkpoint result is claimed.
+
+### H: later Hive groups, respawn and assistance limits
+
+After Luna exposed the last3aAcolyte, bounded camera aim plus a real rifle
+burst killed it and advanced3b at50kills/1primary. Three subsequent combat
+deaths were observed (Thrall and Wizard Darkness Blast), with Square respawns
+to the Refinery entrance. Previously cleared groups were retained; returning
+to the arena produced fresh populations/reports. No native checkpoint-reload
+handshake is claimed from these ordinary respawns.
+
+One-time100x vitality limits and periodic damage refresh did not guarantee
+survival. The helpers reject non-first-person cameras and stop on owner change;
+one death followed the last recorded refresh by0.582s. The limits remained
+6500/6500/8500/8500 immediately after a later credited Wizard kill, so a reset
+on every kill is disproved. Ranged combat with refresh remained stable.
+Evidence: adjacent `health-h-kill55.json` and `refinery-wizard-h.png`.
+
+H ended at55kills/2primary/1precision/3deaths, stage3b, when the client showed
+Still There and returned to Orbit during stationary assisted rifle tests.
+Rifle/reload input and camera memory writes did not prevent that watchdog.
+Future assisted firing must include ordinary movement/jump between bursts.
+This is not a full Refinery, checkpoint or strike completion result.
+
+I starts with current controller/checkpoint changes, still PPU/SPU LLVM. The
+isolated research DB additionally raises six equipped armor/ghost item powers
+to335 and the character light/power stamp, with an offline backup and receipt.
+This is test assistance, not a production grant or mission-state shortcut.

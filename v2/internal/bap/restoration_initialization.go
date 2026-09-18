@@ -56,7 +56,8 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 						// Native Dock3640 has positive desired population only
 						// for these two ambient groups. The client compares this
 						// vector with its existing members before allocating actors.
-						// Do not copy field6's opaque captured activation ID.
+						// Keep field6's candidate-scoring seed at its legal zero
+						// constructor value instead of copying the captured seed.
 						switch def.Name {
 						case "sq_amb_fallen_north_2":
 							squad.DesiredMemberCounts = &[]int16{3, 2}

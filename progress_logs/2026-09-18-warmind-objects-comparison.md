@@ -70,3 +70,15 @@ After evidence capture, owned RPCS3 PID495038 and server20837 were stopped;
 PINE reported no running emulator, and both remote config and RPCN files were
 restored byte-for-byte from their private pre-run backups. Ignored traces and DB
 remain preserved.
+
+## Independent final sensor audit
+
+Root decoded the completed primary connection with `d1-sensor-inspect`: all
+2641 C06 batches decoded, with zero rejected batches. Array85639451:4:48
+reported enabled sequence1 on admission, enabled sequence2 during the final
+objective, then disabled sequence3 with no dynamic values at frame15174
+(12:14:09.530649Z). Sequence4/state2 followed at frame15192. The owned array
+event and mission award therefore follow a real decoded destruction report,
+not an assumed timer or kill total. The minimized decoded history is
+`restoration-20260917-evidence/warmind-objects-a7950x-array-sense-history.json`;
+its companion completion receipt identifies the run and immutable binaries.

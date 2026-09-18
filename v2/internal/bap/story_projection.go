@@ -157,6 +157,16 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 			return fmt.Errorf("mission role %d has not joined", key.role)
 		}
 	}
+	// Validate the entire command before consuming stream clocks or sending a
+	// prefix. A deterministic error in a later row must not cause that prefix
+	// to be replayed on every outbox retry. Keep final-clock rebasing below.
+	type preparedEffect struct {
+		target        *Session
+		captured      SelectedAccountResponse
+		response      SelectedAccountResponse
+		capturedClock uint32
+	}
+	var prepared []preparedEffect
 	for _, key := range defs {
 		target := a.sockets[key.role-1]
 		capturedRows := append([]SelectedAccountResponse{rows[key]}, storyProjectionCache.extra[key]...)
@@ -178,29 +188,38 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 					return err
 				}
 			}
-			target.mu.Lock()
-			response.ServiceToken = target.serviceToken
-			target.mu.Unlock()
-			response.Body = rewriteSelectedAccountTokenBytes(response.Body, captured.ServiceToken[:], response.ServiceToken[:])
-			responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
 			var capturedClock uint32
 			if a.kind == "restoration" || a.kind == "warmind" {
-				if len(responses[0].Body) < 6 || responses[0].Body[1]&0x80 != 0 {
+				if len(response.Body) < 6 || response.Body[1]&0x80 != 0 {
 					return fmt.Errorf("mission effect has unsupported sensor clock header")
 				}
-				capturedClock = uint32(readMSBUintBits(responses[0].Body, 9, 32))
+				capturedClock = uint32(readMSBUintBits(response.Body, 9, 32))
+				// Source clock equals the temporary outgoing clock here, so
+				// validation preserves every valid source bit.
+				if _, err := rebaseMissionSequenceEffects(a.kind, response.Body, capturedClock); err != nil {
+					return fmt.Errorf("preflight mission effect frame %d: %w", key.frame, err)
+				}
 			}
-			target.mu.Lock()
-			preserveStoryActivationClock(target.restorationWire(), responses[0].Body)
-			responses[0] = target.restorationWire().sensorResponse(response.ServiceToken, responses[0].Body)
-			target.mu.Unlock()
-			responses[0].Body, err = rebaseMissionSequenceEffects(a.kind, responses[0].Body, capturedClock)
-			if err != nil {
-				return err
-			}
-			if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
-				return err
-			}
+			prepared = append(prepared, preparedEffect{target, captured, response, capturedClock})
+		}
+	}
+	for _, effect := range prepared {
+		target, response := effect.target, effect.response
+		target.mu.Lock()
+		response.ServiceToken = target.serviceToken
+		target.mu.Unlock()
+		response.Body = rewriteSelectedAccountTokenBytes(response.Body, effect.captured.ServiceToken[:], response.ServiceToken[:])
+		responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
+		target.mu.Lock()
+		preserveStoryActivationClock(target.restorationWire(), responses[0].Body)
+		responses[0] = target.restorationWire().sensorResponse(response.ServiceToken, responses[0].Body)
+		target.mu.Unlock()
+		responses[0].Body, err = rebaseMissionSequenceEffects(a.kind, responses[0].Body, effect.capturedClock)
+		if err != nil {
+			return err
+		}
+		if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
+			return err
 		}
 	}
 	slog.Info("mission command delivered", "instance_id", a.id, "command_id", c.ID, "type", c.Type, "objective", c.Objective)

@@ -257,5 +257,22 @@ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command
 	// Shared preparation strips live stats again, validates every row before
 	// sending, rewrites live identities and rebases sequence starts only after
 	// the final outgoing S05 clock. No admission snapshot enters this path.
-	return a.projectPreparedStoryRows(ctx, c, defs, nil, data.rows, nil)
+	rows := data.rows
+	if c.Type == "objective.activate" && c.Objective == "devils_lair_barrier" {
+		// Our ready-entry adapter skips the retail's intermediate approach
+		// objectives. Retire all three explicitly so the old entry diamond
+		// cannot keep directing the player back toward the Rocketyard.
+		body, _, err := devilsLairLateObjective("objective.retire/devils_lair_approach")
+		if err != nil {
+			return err
+		}
+		rows = make(map[storyProjectionRow]SelectedAccountResponse, len(data.rows)+1)
+		for k, v := range data.rows {
+			rows[k] = v
+		}
+		key := storyProjectionRow{role: 1, frame: -1}
+		rows[key] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: body}
+		defs = append([]storyProjectionRow{key}, defs...)
+	}
+	return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
 }

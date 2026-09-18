@@ -10,6 +10,19 @@ from rpcs3_super_assist import DEFINITION, SCHEMA, ENERGY, REFILL, inspect_energ
 
 
 class SuperAssistTests(unittest.TestCase):
+    def setUp(self):
+        self.current = patch('rpcs3_super_assist.component_is_current', return_value=True)
+        self.current.start()
+        self.addCleanup(self.current.stop)
+
+    def test_stale_compacted_copy_cannot_receive_refill(self):
+        client = Mock()
+        client.read_many.return_value = [DEFINITION, SCHEMA, 123]
+        with patch('rpcs3_super_assist.component_is_current', return_value=False):
+            with self.assertRaises(RuntimeError):
+                refill(client, self.state(), io.StringIO())
+        client.write_many.assert_not_called()
+
     def state(self, energy=.2):
         return dict(component=0x60001000, owner=123, pid=7, energy=energy, published=energy)
 
@@ -40,6 +53,22 @@ class SuperAssistTests(unittest.TestCase):
             with patch('rpcs3_super_assist.inspect', return_value=dict(limits=limits)):
                 with self.assertRaises(RuntimeError):
                     inspect_energy(Mock())
+
+class ResourceHandleTests(unittest.TestCase):
+    def test_compacted_resource_uses_unsigned_slot_offset_and_rejects_copy(self):
+        from rpcs3_vitality_assist import component_is_current
+        current, stale, handle = 0x60388db0, 0x60490890, 0x25facd24
+        tables, data, size = 0x60100000, 0x60200000, 24
+        table = tables+((handle >> 13)&1023)*64
+        slot = data+(handle&8191)*size
+        memory = {0x01896d50:0x60000100,0x60000100:tables,
+                  current+0x14:handle,stale+0x14:handle,
+                  table+0x10:data,table+0x30:size,table+0x34:0xffffffff,
+                  slot+8:(slot-current)&0xffffffff}
+        client = Mock()
+        client.read.side_effect = lambda op,a: memory[a]
+        self.assertTrue(component_is_current(client,current))
+        self.assertFalse(component_is_current(client,stale))
 
 
 if __name__ == '__main__':

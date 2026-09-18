@@ -138,3 +138,28 @@ The full repository test run initially exhausted local disk while linking tests
 in parallel. A serial `go test -p 1 ./...` passed. Later builds required removing
 77 recreatable superseded Go cache outputs (>20MiB, not touched for15minutes),
 freeing about2.1GiB. No captures, game files, emulator caches or source were removed.
+
+### Refinery admission and component compaction (trial D)
+
+Ordinary controller movement from the measured hall crossed into Refinery: HUD
+showed Refinery and Respawning Restricted; both streams completed loaded/ready
+and scene delivery, and the instance activated the barrier objective. The route
+now includes the settled hall pose and pre-crossing pose, still marked as not
+fresh-run replayed. No console deployment or private wave kill was verified in D.
+
+The old opening objective remained active after arrival, leaving the HUD diamond
+behind the player. Barrier activation now explicitly retires authored family32
+objectives0/3/6 before installing the captured console objective. Focused tests
+pass; the visual marker correction awaits E.
+
+Resource compaction left two identical owner/schema headers for the super
+component. The helper now resolves the native resource handle through its table
+and checks that the candidate is the current allocation (with unsigned32 offset
+arithmetic). Stale copies are rejected; guarded native refill resumed after the
+crossing. Twenty assistance tests pass, including stale-copy rejection.
+
+D eventually returned to Orbit with the visible 'Still there?' inactivity notice,
+not a network error. The long exploration used only sticks; the documented
+retail watchdog requires digital activity too. Added ordinary periodic jumps to
+the driving instructions, rather than disabling the watchdog. Subsequent combat
+and checkpoint validation remain outstanding.

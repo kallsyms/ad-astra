@@ -66,6 +66,56 @@
       "dwell_seconds": 3,
       "recorded_at": 1789751903.3719292,
       "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed."
+    },
+    {
+      "id": "recorded-marker-hall",
+      "objective": "Observed stable ground near the native opening waypoint",
+      "position": [
+        169.59690856933594,
+        -281.8983154296875,
+        14.00128173828125
+      ],
+      "angles": [
+        1.57,
+        0
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 10,
+      "recorded_at": 1789752872.194098,
+      "note": "Exploratory memory move to native marker settled0.788m lower onto ground. This is the measured settled pose, not raw marker. Fresh-run replay and private admission not yet verified."
+    },
+    {
+      "id": "refinery-crossing",
+      "objective": "Cross into the private Refinery",
+      "position": [
+        175.68191528320312,
+        -265.7248840332031,
+        14.36318302154541
+      ],
+      "angles": [
+        3.14159,
+        0
+      ],
+      "from_bubble": 160,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 5,
+      "recorded_at": 1789753124.688548,
+      "note": "Before-position measured during trialD; westward2-second ordinary walk produced Refinerystream ready+scene and objectivebarrier, with clienttitle. Memoryreplayofthishopstilluntested."
     }
   ],
   "note": "Only the first hop has been replayed. Subsequent measured endpoints await guarded fresh-run replay. No private arrival is implied."

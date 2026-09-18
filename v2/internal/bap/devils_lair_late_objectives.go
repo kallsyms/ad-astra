@@ -13,6 +13,8 @@ func devilsLairLateObjective(command string) ([]byte, bool, error) {
 	}
 	var changes []change
 	switch command {
+	case "objective.retire/devils_lair_approach":
+		changes = []change{{"phase00.obj_s1_phase00_m1._player_objective", 0}, {"phase01.obj_s1_phase01_m1._player_objective", 0}, {"phase01.obj_s1_phase01_m2._player_objective", 0}}
 	case "objective.complete/devils_lair_walker":
 		changes = []change{{"phase04.obj_s1_phase04_m1._player_objective", 0}}
 	case "objective.activate/devils_lair_reach_lair":

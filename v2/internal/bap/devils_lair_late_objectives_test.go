@@ -8,6 +8,7 @@ func TestDevilsLateObjectivesUseAuthoredNativeSchema(t *testing.T) {
 		indices []int
 		states  []uint64
 	}{
+		{"objective.retire/devils_lair_approach", []int{0, 3, 6}, []uint64{0, 0, 0}},
 		{"objective.complete/devils_lair_walker", []int{23}, []uint64{0}},
 		{"objective.activate/devils_lair_reach_lair", []int{27}, []uint64{2}},
 		{"objective.activate/devils_lair_sepiks", []int{27, 30}, []uint64{0, 2}},

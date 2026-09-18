@@ -106,13 +106,13 @@ func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
 	a := &activityInstance{id: "strike-completion", owner: account.ID + "/" + character.ID, kind: "devils-lair", game: g, startedAt: time.Now().Add(-time.Minute)}
 	main := &Session{id: "main", role: "main", server: server, activity: a, outbound: make(chan outboundBatch, 4)}
 	publishInitialMissionLevelForTest(t, main, account, character)
-	primary := &Session{id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
+	primary := &Session{serviceToken: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, id: "strike", role: "activity", server: server, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4), selectedAccountLiveSetup: []byte{1}}
 	a.sockets[0] = primary
 	server.Registry.register(main)
 	server.Registry.register(primary)
 	failure := errors.New("injected committed publication failure")
 	var mu sync.Mutex
-	var messages []outboundMessage
+	var messages, primaryMessages []outboundMessage
 	for _, s := range []*Session{main, primary} {
 		go func(s *Session) {
 			failed := false
@@ -129,6 +129,11 @@ func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
 							messages = append(messages, batch.messages...)
 							mu.Unlock()
 						}
+					}
+					if s == primary {
+						mu.Lock()
+						primaryMessages = append(primaryMessages, batch.messages...)
+						mu.Unlock()
 					}
 					if batch.done != nil {
 						batch.done <- e
@@ -202,7 +207,34 @@ func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
 	}
 	mu.Lock()
 	published := append([]outboundMessage(nil), messages...)
+	primaryPublished := append([]outboundMessage(nil), primaryMessages...)
 	mu.Unlock()
+	controllers := 0
+	for _, m := range primaryPublished {
+		if m.msgID != MsgSelectedAccountResp {
+			continue
+		}
+		row, err := ParseSelectedAccountResponse(m.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		records, err := readInitialSensorRecords(row.Body)
+		if err != nil {
+			t.Fatal("generated response framing damaged", err)
+		}
+		if r, ok := records[StorySensorKey{0x4786c0e0, 16, 3}]; ok {
+			controllers++
+			if r.Bits != 341 || readMSBUintBits(r.Data, 106, 6) != 0 {
+				t.Fatal("generated zero-valued controller fields corrupted by token rewriting")
+			}
+		}
+	}
+	if controllers != 2 {
+		t.Fatal("results preparation publication count", controllers)
+	}
 	if len(published) != 4 {
 		t.Fatal("successful retry publication count", len(published))
 	}

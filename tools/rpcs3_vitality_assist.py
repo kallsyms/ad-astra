@@ -35,6 +35,27 @@ def component_candidates(data, address, owner, definition=DEFINITION, schema=SCH
         p = data.find(pattern, p + 4)
 
 
+def component_is_current(client, component):
+    """Resolve the component's resource handle, rejecting stale compacted copies."""
+    u = lambda a: client.read('read32', a)
+    handle = u(component+0x14)
+    if handle == 0xffffffff:
+        return False
+    tables = u(u(0x01896d50))
+    if not 0x10000 <= tables < 0x70000000:
+        raise RuntimeError('invalid resource table')
+    table = tables+((handle >> 13) & 0x3ff)*64
+    data, size, mask = u(table+0x10), u(table+0x30), u(table+0x34)
+    if not 0x60000000 <= data < 0x68000000 or not 0 < size <= 1 << 20:
+        raise RuntimeError('invalid component resource pool')
+    slot = data+(handle & 0x1fff)*size
+    if not 0x60000000 <= slot < 0x68000000:
+        raise RuntimeError('component resource slot outside arena')
+    # Native arithmetic is unsigned32. Compacted indirection can wrap here.
+    resolved = (slot-(u(slot+8) & mask)) & 0xffffffff
+    return resolved == component and u(component+0x14) == handle
+
+
 def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
     from rpcs3ctl import read_pid
     from rpcs3_memory import actor_snapshot, discover_actor_address
@@ -70,6 +91,7 @@ def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
                 found.update(component_candidates(data, start-base, owner, definition, schema))
     finally:
         os.close(fd)
+    found = {p for p in found if component_is_current(client, p)}
     if len(found) != 1:
         raise RuntimeError(f'expected unique live vitality component, found {sorted(found)}')
     component = found.pop()

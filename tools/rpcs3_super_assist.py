@@ -12,7 +12,7 @@ from pathlib import Path
 import struct
 import time
 
-from rpcs3_vitality_assist import inspect
+from rpcs3_vitality_assist import inspect, component_is_current
 
 DEFINITION, SCHEMA = 0x80A73E7B, 0x80802AFE
 ENERGY, PUBLISHED = 0x19C, 0x8B0
@@ -32,7 +32,7 @@ def inspect_energy(client):
 def refill(client, state, log):
     base = state['component']
     guard = client.read_many([('read32', base+i) for i in (0, 8, 0x1C)])
-    if guard != [DEFINITION, SCHEMA, state['owner']]:
+    if guard != [DEFINITION, SCHEMA, state['owner']] or not component_is_current(client, base):
         raise RuntimeError('owned super component changed before refill')
     if state['energy'] >= REFILL:
         return False
@@ -43,7 +43,7 @@ def refill(client, state, log):
     client.write_many([('write32', base+ENERGY, bits)])
     # The simulation may already have consumed this value. Validate identity,
     # not exact equality with a charging float that legitimately changes.
-    if client.read_many([('read32', base+i) for i in (0, 8, 0x1C)]) != guard:
+    if client.read_many([('read32', base+i) for i in (0, 8, 0x1C)]) != guard or not component_is_current(client, base):
         raise RuntimeError('component moved during refill; inspect receipt')
     log.write(json.dumps(dict(time=time.time(), status='written', owner=state['owner']))+'\n')
     log.flush()

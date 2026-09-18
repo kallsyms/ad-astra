@@ -36,10 +36,12 @@ use jump only when an actual ledge or obstacle requires it. Ordinary combat is
 allowed if attacked, but do not spend the whole survey fighting respawning
 public patrol enemies. There is no verified invincibility assistance yet.
 
-Later stages (only when supervisor confirms enabled): clear the Refinery guards,
+Later stages (supervisor has now confirmed Refinery arrival and enabled this): clear the Refinery guards,
 use the deploy Ghost prompt at the laser barrier, and defend through three waves.
 After the barrier opens, proceed to the Blast; destroy the Fallen Walker (legs,
 then exposed neck). Continue to the Devils' Lair and fight Sepiks Prime, the
 large floating Servitor. This is original D1, not D2 or Sepiks Perfected: no
 champion mechanics, brigs, or elemental cannons. Report results rather than
 claiming mission completion from a black screen or a dead-looking boss.
+
+During exploration, use an ordinary short jump (Cross) at least once per minute when safe. Stick-only input does not keep the retail gameplay inactivity watchdog alive. Do not disable the watchdog.

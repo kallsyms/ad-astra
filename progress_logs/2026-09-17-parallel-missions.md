@@ -1,0 +1,38 @@
+# Parallel early mission implementation
+
+The user authorized parallel Astra mission agents with isolated worktrees,
+servers and emulator ownership. This supersedes the older one-agent-at-a-time
+repository guidance for this task. All live runs must use PPU LLVM and SPU
+LLVM; configuration and runtime logs must agree.
+
+Assignments:
+
+- Restoration: work/restoration-20260917; a7950x container2; private server
+  on Mac192.168.1.196 TCP8080/8443/10000/30001, UDP3074/3478.
+- The Warmind: work/warmind-20260917; a3950x container2; isolated remote server.
+- Shared scripting runtime: work/mission-runtime-20260917; no emulator access.
+- Parent: integration, scoped package bindings and private provisioning.
+
+Each agent has a sparse worktree. Existing captures are shared read-only;
+new evidence has a mission-specific directory. Databases are cloned, original
+profiles backed up, and only owned processes can be stopped. Distinct public
+RPCN users prevent account-session interference. Credentials remain private.
+The custom cycle-l RPCS3 build was copied to a3950x and verified SHA256
+be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a.
+The existing structural EBOOT provenance is
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+
+Shared runtime now supports per-mission command definitions without expanding
+an activity-specific allowlist in the JavaScript host. Names and commands are
+explicitly bounded, capability changes are detected on persisted-state reopen,
+and replay/outbox validation remains transactional. See notes/mission-scripting.md.
+
+Package catalog loading now discovers embedded activity catalogs automatically.
+Named initialization binds registry/name/family within one scenario state and
+rejects missing/ambiguous names, duplicate annotations and wrong schema types.
+Current instance records take precedence over first-visit annotations. This is
+initialization support, not a generic live sensor-delta writer. Tests exercise
+real Guardian trigger names and state boundaries, constructor defaults, retained
+values, schema mismatch and new activity catalog discovery.
+
+Live mission outcomes will be appended after the agents complete their trials.

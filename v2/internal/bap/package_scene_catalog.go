@@ -4,7 +4,9 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -55,9 +57,21 @@ type packageSceneDefinition struct {
 }
 
 var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinition, error) {
+	return readPackageScenes(sensorCatalogFiles)
+})
+
+func readPackageScenes(files fs.FS) (map[string][]packageSceneDefinition, error) {
 	all := make(map[string][]packageSceneDefinition)
-	for _, name := range []string{"tower", "guardian"} {
-		blob, err := sensorCatalogFiles.ReadFile("content/" + name + "_sensor_catalog.json")
+	paths, err := fs.Glob(files, "content/*_sensor_catalog.json")
+	if err != nil {
+		return nil, err
+	}
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("no package scene catalogs")
+	}
+	for _, path := range paths {
+		name := strings.TrimSuffix(strings.TrimPrefix(path, "content/"), "_sensor_catalog.json")
+		blob, err := fs.ReadFile(files, path)
 		if err != nil {
 			return nil, err
 		}
@@ -97,7 +111,63 @@ var loadPackageScenes = sync.OnceValues(func() (map[string][]packageSceneDefinit
 		all[name] = catalog.Scenario.Scenes
 	}
 	return all, nil
-})
+}
+
+// Resolve within the selected activity's scenario state. Registry keys and
+// authored names can recur in other states; neither is a global identifier.
+func (scene packageSceneDefinition) sensorNamed(registry, name string, family int) (SensorInitialDefinition, error) {
+	var found SensorInitialDefinition
+	count := 0
+	for _, def := range scene.Sensors {
+		if def.Key == registry && def.Name == name && def.Variant == family {
+			found = def
+			count++
+		}
+	}
+	if name == "" || count != 1 {
+		return SensorInitialDefinition{}, fmt.Errorf("scene %s sensor %s:%d:%s has %d matches", scene.StateHash, registry, family, name, count)
+	}
+	if _, err := found.sensorKey(); err != nil {
+		return SensorInitialDefinition{}, err
+	}
+	return found, nil
+}
+
+type namedSensorInitialState struct {
+	Registry string
+	Name     string
+	Family   int
+	State    SensorInitialState
+}
+
+// Typed annotations must bind exactly once in this scene. Retained instance
+// records win over first-visit defaults. This produces initialization only;
+// runtime commands must use their own delta codecs, not reset a live sensor.
+func buildNamedPackageSceneInitial(scene packageSceneDefinition, annotations []namedSensorInitialState, retained map[StorySensorKey]initialSensorRecord) ([]byte, error) {
+	records := make(map[StorySensorKey]initialSensorRecord)
+	for _, annotation := range annotations {
+		def, err := scene.sensorNamed(annotation.Registry, annotation.Name, annotation.Family)
+		if err != nil {
+			return nil, err
+		}
+		key, err := def.sensorKey()
+		if err != nil {
+			return nil, err
+		}
+		if _, exists := records[key]; exists {
+			return nil, fmt.Errorf("duplicate scene annotation for %v", key)
+		}
+		data, bits, err := encodeSensorInitial(def, annotation.State)
+		if err != nil {
+			return nil, err
+		}
+		records[key] = initialSensorRecord{Data: data, Bits: bits}
+	}
+	for key, record := range retained {
+		records[key] = record
+	}
+	return buildPackageSceneInitial(scene, nil, records)
+}
 
 func (d SensorInitialDefinition) sensorKey() (StorySensorKey, error) {
 	key, err := strconv.ParseUint(d.Key, 16, 32)

@@ -197,3 +197,14 @@ Opening Character UI also showed that after the first explicit primary equip,
 legacy armor/subclass slots disappeared and Light fell8→2, although persisted
 armor items remained `container=equipped`. The parent agent is investigating
 that shared equipment projection issue; this run is retained for live resync.
+
+### Equipment investigation correction
+
+The parent compared actual outgoing main frame3494, the DB and a later stable
+screenshot. All subclass/armor slots0..5 were nonzero, as were Khvostov6,
+ship9, Sparrow10, Ghost11 and cosmetics12..15. Only special7/heavy8 and unused
+slots16..19 were zero. The icons had been temporarily loading; no equipment
+loss or projection defect was found. Light2 correctly recalculates the seed's
+actual item powers after equip; the prior cached8 was stale. No shared equipment
+code change was made. The client was restarted normally for another mission
+attempt, preserving the earned Sparrow and equipped owned Khvostov.

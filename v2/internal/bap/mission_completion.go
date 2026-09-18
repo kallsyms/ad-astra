@@ -263,25 +263,50 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	if err = a.sendMissionCountdown(ctx, remaining); err != nil {
 		return err
 	}
-	if !a.resultsScheduled {
-		a.resultsScheduled = true
-		time.AfterFunc(max(time.Duration(0), time.Until(deadline)), func() {
-			a.mu.Lock()
-			defer a.mu.Unlock()
-			if a.retired || primary.closed.Load() || ctx.Err() != nil {
-				return
-			}
-			err := a.game.Dispatch(ctx, game.Event{ID: "results-countdown", Type: "mission.countdown.elapsed"})
-			if err == nil {
-				err = a.drain(ctx)
-			}
-			if err != nil {
-				slog.Warn("mission results countdown delivery", "instance_id", a.id, "error", err)
-			}
-		})
-	}
+	a.scheduleMissionResults(ctx, primary, time.Until(deadline), func(delay time.Duration, callback func()) {
+		time.AfterFunc(delay, callback)
+	}, a.drain)
 	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", "observed-"+a.kind)
 	return nil
+}
+
+// Caller holds the activity lock. after must queue callbacks, never run them
+// inline. Injection keeps failure/retry tests independent of the 30-second wait.
+// This is same-session recovery only: no retired instance or replacement stream
+// inherits this timer. Successful dispatch is durable under the stable event ID.
+func (a *activityInstance) scheduleMissionResults(ctx context.Context, primary *Session, delay time.Duration, after func(time.Duration, func()), drain func(context.Context) error) {
+	stopped := func() bool {
+		return ctx.Err() != nil || a.retired || primary == nil || primary.closed.Load() || a.sockets[0] != primary
+	}
+	if a.resultsScheduled || stopped() {
+		return
+	}
+	a.resultsScheduled = true
+	retryDelay := time.Second
+	var attempt func()
+	attempt = func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if stopped() {
+			a.resultsScheduled = false
+			return
+		}
+		err := a.game.Dispatch(ctx, game.Event{ID: "results-countdown", Type: "mission.countdown.elapsed"})
+		if err == nil {
+			err = drain(ctx)
+		}
+		if err == nil {
+			return // Completed latch prevents subsequent completion retries.
+		}
+		if stopped() {
+			a.resultsScheduled = false
+			return
+		}
+		slog.Warn("mission results countdown delivery; retry scheduled", "instance_id", a.id, "error", err, "retry_after", retryDelay)
+		after(retryDelay, attempt)
+		retryDelay = min(2*retryDelay, 30*time.Second)
+	}
+	after(max(time.Duration(0), delay), attempt)
 }
 
 func buildMissionCompletedStatusFor(token [8]byte, activity uint16, state uint32) []byte {

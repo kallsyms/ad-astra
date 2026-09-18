@@ -65,3 +65,33 @@ baseline patch deliberately does not alter the timer policy.
 
 Validation: focused completion tests and full
 `go test ./v2/internal/bap ./v2/internal/db` passed.
+
+## 2026-09-18 same-session countdown retry addendum
+
+The one-shot countdown failure described above is now fixed for the current
+owned session. A factored scheduler retains one queued callback, reuses the
+persisted `results-countdown` event ID and drains its existing outbox. Errors
+retry after1,2,4,8,16,30 seconds, capped at30 seconds thereafter. There is no
+immediate retry loop or arbitrary attempt limit. A successfully saved event
+cannot create another results command on retry; partially delivered transport
+state still follows the existing at-least-once outbox contract.
+
+Every callback holds the activity lock and checks context cancellation,
+retirement, closed primary and primary identity before attempting delivery.
+Guard exits clear the scheduling latch; successful completion retains it to
+prevent another timer from an explicit completion retry. An error that is still
+eligible for retry keeps the latch with exactly one real scheduled callback.
+The original30-second receipt-based deadline is unchanged; an elapsed deadline
+queues the initial attempt immediately. No reconnect or old-instance quest
+reconciliation was added.
+
+Tests use a controlled timer queue and a real SQLite-backed game store with
+seven injected countdown commit failures, followed by one delivery failure.
+They verify the backoff cap, absence of a consumed event before commit, one
+persisted event/transition and one delivered results command, and no extra timer
+from completion retries. Separate queued-retry cases verify canceled, retired,
+closed and replaced-primary guards. No test waits30 seconds and no emulator or
+live server was controlled.
+
+Validation passed: focused completion/countdown tests and full
+`go test ./v2/internal/bap`.

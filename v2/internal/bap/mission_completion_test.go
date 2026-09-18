@@ -372,3 +372,168 @@ func TestMissionRewardBucketCapacity(t *testing.T) {
 		t.Fatal("pending reward collision")
 	}
 }
+
+type countdownFailureStore struct {
+	game.Store
+	failures, attempts, saved int
+}
+
+func (s *countdownFailureStore) CommitGameState(ctx context.Context, id string, revision uint64, state, event []byte) error {
+	var e game.Event
+	if err := json.Unmarshal(event, &e); err != nil {
+		return err
+	}
+	countdown := e.Type == "mission.countdown.elapsed"
+	if countdown {
+		if e.ID != "results-countdown" {
+			return fmt.Errorf("unstable countdown event ID %q", e.ID)
+		}
+		s.attempts++
+		if s.failures > 0 {
+			s.failures--
+			return fmt.Errorf("injected countdown commit failure")
+		}
+	}
+	if err := s.Store.CommitGameState(ctx, id, revision, state, event); err != nil {
+		return err
+	}
+	if countdown {
+		s.saved++
+	}
+	return nil
+}
+
+type countdownTestTimer struct {
+	callback func()
+	delay    time.Duration
+}
+
+func (q *countdownTestTimer) after(delay time.Duration, callback func()) {
+	if q.callback != nil {
+		panic("multiple results timers queued")
+	}
+	q.delay, q.callback = delay, callback
+}
+
+func (q *countdownTestTimer) fire(t *testing.T, delay time.Duration) {
+	t.Helper()
+	if q.callback == nil || q.delay != delay {
+		t.Fatalf("queued timer: present=%v delay=%v, want %v", q.callback != nil, q.delay, delay)
+	}
+	callback := q.callback
+	q.callback = nil
+	callback()
+}
+
+func countdownTestGame(t *testing.T, store game.Store) *game.Instance {
+	t.Helper()
+	g, err := game.OpenDefinition(context.Background(), "countdown-retry", "owner", game.Definition{
+		Activity: "warmind",
+		Source: `(function(ctx) { ctx.on("mission.countdown.elapsed", function() {
+			ctx.state.transitions = (ctx.state.transitions || 0) + 1;
+			ctx.state.phase = "postgame";
+			ctx.emit("activity.results", {id:"warmind"});
+		}); })`,
+		Commands: []game.CommandCapability{{Type: "activity.results", Names: []string{"warmind"}}},
+	}, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func TestMissionResultsCountdownRetriesDurableEvent(t *testing.T) {
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "countdown.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	faults := &countdownFailureStore{Store: store, failures: 7}
+	g := countdownTestGame(t, faults)
+	primary := &Session{}
+	a := &activityInstance{game: g}
+	a.sockets[0] = primary
+	queue := &countdownTestTimer{}
+	delivered, deliveryFailed := 0, false
+	drain := func(ctx context.Context) error {
+		return g.Drain(ctx, func(c game.Command) error {
+			if c.ID != "results-countdown/0" || c.Type != "activity.results" || c.Objective != "warmind" {
+				t.Fatalf("unexpected results command: %+v", c)
+			}
+			if !deliveryFailed {
+				deliveryFailed = true
+				return fmt.Errorf("injected delivery failure")
+			}
+			delivered++
+			return nil
+		})
+	}
+	schedule := func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		// An already elapsed completion deadline must not wrap or wait30s.
+		a.scheduleMissionResults(ctx, primary, -time.Second, queue.after, drain)
+	}
+	schedule()
+	for _, delay := range []time.Duration{0, time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second, 16 * time.Second, 30 * time.Second} {
+		schedule() // Completion retries cannot queue another callback.
+		queue.fire(t, delay)
+		if !a.resultsScheduled || g.Snapshot().Seen["results-countdown"] || delivered != 0 {
+			t.Fatal("failed dispatch was consumed or retry latch lost")
+		}
+	}
+	queue.fire(t, 30*time.Second) // Event commits, but its first delivery fails.
+	if !g.Snapshot().Seen["results-countdown"] || len(g.Snapshot().Pending) != 1 || delivered != 0 {
+		t.Fatal("failed delivery lost its durable outbox command")
+	}
+	queue.fire(t, 30*time.Second)
+	schedule() // Success is terminal within this session.
+	if queue.callback != nil || !a.resultsScheduled || faults.attempts != 8 || faults.saved != 1 || delivered != 1 {
+		t.Fatalf("retry duplicated results or left a timer: attempts=%d saved=%d delivered=%d queued=%v", faults.attempts, faults.saved, delivered, queue.callback != nil)
+	}
+	data, err := store.LoadGameState(ctx, "countdown-retry")
+	var saved game.Snapshot
+	if err != nil || json.Unmarshal(data, &saved) != nil || saved.State["phase"] != "postgame" || saved.State["transitions"] != float64(1) || len(saved.Pending) != 0 {
+		t.Fatal("persisted results transition was not exactly once", saved, err)
+	}
+}
+
+func TestMissionResultsCountdownStopsWithOwnedSession(t *testing.T) {
+	for _, reason := range []string{"canceled", "retired", "closed", "replaced"} {
+		t.Run(reason, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			g := countdownTestGame(t, nil)
+			primary := &Session{}
+			a := &activityInstance{game: g}
+			a.sockets[0] = primary
+			queue := &countdownTestTimer{}
+			attempts := 0
+			drain := func(context.Context) error {
+				attempts++
+				return fmt.Errorf("injected temporary delivery failure")
+			}
+			a.scheduleMissionResults(ctx, primary, 30*time.Second, queue.after, drain)
+			queue.fire(t, 30*time.Second)
+			if queue.callback == nil || attempts != 1 {
+				t.Fatal("missing first retry")
+			}
+			switch reason {
+			case "canceled":
+				cancel()
+			case "retired":
+				a.retired = true
+			case "closed":
+				primary.closed.Store(true)
+			case "replaced":
+				a.sockets[0] = &Session{}
+			}
+			queue.fire(t, time.Second)
+			a.scheduleMissionResults(ctx, primary, 0, queue.after, drain)
+			if queue.callback != nil || a.resultsScheduled || attempts != 1 {
+				t.Fatal("stopped session retried results or retained scheduling latch")
+			}
+		})
+	}
+}

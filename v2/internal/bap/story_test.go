@@ -5,6 +5,8 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -124,7 +126,12 @@ func TestStorySharedSocketsTransitionAndIsolation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	registry := NewRegistry()
-	server := &Server{Registry: registry}
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "story.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	server := &Server{Registry: registry, Store: store}
 	main := &Session{id: "main-test", role: "main", server: server}
 	registry.register(main)
 	if err := main.selectStoryInstance(ctx, true, 10); err != nil {

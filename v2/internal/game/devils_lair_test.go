@@ -55,7 +55,16 @@ func (h *strikeHarness) arrival(scene string, epoch int) {
 func (h *strikeHarness) state(name string, state int) {
 	h.t.Helper()
 	h.seq[name]++
-	h.send("strike.squad.state", map[string]any{"scene": h.scene, "epoch": h.epoch, "name": name, "state": state, "sequence": h.seq[name]})
+	data := map[string]any{"scene": h.scene, "epoch": h.epoch, "name": name, "state": state, "sequence": h.seq[name]}
+	if h.scene == "refinery" {
+		if state == 3 || state == 4 {
+			data["memberCount"] = 1
+		}
+		if state == 2 {
+			data["memberCount"] = 0
+		}
+	}
+	h.send("strike.squad.state", data)
 }
 func (h *strikeHarness) clear(names ...string) {
 	for _, n := range names {

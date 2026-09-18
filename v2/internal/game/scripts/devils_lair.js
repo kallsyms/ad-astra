@@ -123,7 +123,8 @@
     ctx.on("strike.squad.state", function(event) {
         if (finished() || !ctx.state.ready || event.scene !== ctx.state.scene ||
             event.epoch !== ctx.state.sceneEpoch || !knownGroup(event.scene, event.name) ||
-            !integer(event.sequence) || event.sequence > 4294967295 || !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
+            !integer(event.sequence) || event.sequence > 4294967295 || !Number.isInteger(event.state) || event.state < 0 || event.state > 7 ||
+            (event.memberCount !== undefined && (!Number.isInteger(event.memberCount) || event.memberCount < 0 || event.memberCount > 63))) return;
         var squad = ctx.state.squads[event.name] || {sequence:0, active:false, cleared:false};
         if (event.sequence <= squad.sequence) return;
         squad.sequence = event.sequence;
@@ -133,14 +134,27 @@
         // Reuse resets witnesses, not sequence history within this lifetime.
         var groups = activeGroups();
         if (groups.indexOf(event.name) < 0) return;
-        if (ctx.state.interrupted) { squad.active = false; squad.cleared = false; return; }
-        // Solo Refinery F reported raw3 throughout a real populated group,
-        // then raw2 after its kills, without ever reporting raw4. Treat either
-        // as fresh presence here; these are policy witnesses, not enum names.
-        if (event.state === 4 || (event.scene === "refinery" && event.state === 3)) {
-            squad.active = true; squad.savedClear = false;
+        if (ctx.state.interrupted) {
+            squad.active = false; squad.cleared = false; delete squad.memberCount; return;
         }
-        squad.cleared = event.state === 2 && squad.active;
+        if (event.scene === "refinery") {
+            var presenceState = event.state === 3 || event.state === 4;
+            // A new presence report reopens a previously completed group. A
+            // cached count from before death cannot certify its new population.
+            if (presenceState && (squad.savedClear || squad.cleared)) {
+                squad.active = false; squad.savedClear = false; delete squad.memberCount;
+            }
+            if (event.memberCount !== undefined) squad.memberCount = event.memberCount;
+            // G proved raw3->2 can happen before spawn. Require a positive
+            // count in the SAME raw3/4 report; old state1 counts do not qualify.
+            if (presenceState && event.memberCount > 0) {
+                squad.active = true; squad.savedClear = false;
+            }
+            squad.cleared = event.state === 2 && squad.active && squad.memberCount === 0;
+        } else {
+            if (event.state === 4) { squad.active = true; squad.savedClear = false; }
+            squad.cleared = event.state === 2 && squad.active;
+        }
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
         var gate = definition && definition.gate ? definition.gate : groups;
         if (!gate.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; })) return;
@@ -183,6 +197,7 @@
                     if (squad.cleared) squad.state = 2;
                     squad.active = false;
                     squad.cleared = false;
+                    delete squad.memberCount;
                 });
             }
         }
@@ -198,6 +213,7 @@
             if (!squad) return;
             squad.active = !!squad.savedClear;
             squad.cleared = squad.active && squad.state === 2;
+            if (squad.cleared) squad.memberCount = 0; else delete squad.memberCount;
         });
     });
     // BAP supplies this only after a real checkpoint/new-scene lifetime, never

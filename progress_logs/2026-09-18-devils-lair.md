@@ -548,3 +548,19 @@ report was rejected with`checkpoint extra did not start at phase1`, causing
 Anteater. This is another live sparse-phase boundary, not a successful checkpoint.
 Stopped only owned RPCS3 PID887497 after preserving the receipt/trace. M uses the
 same signed-manifest EBOOT provenance cited at the start of this log.
+
+### Trial N rejoin boundary
+
+Installedd91ba25 after full BAP tests passed17.9seconds; Linux build passed.
+Both PPU and SPU LLVM confirmed. The title-to-orbit timed cursor stopped short
+of the single Titan card; stopped its waiting script, sent a short right/up
+controller input and Cross, then verified orbit before normal strike selection.
+Full seven-hop approach passed in124.3seconds; Ghost deployment spawned both
+first-wave squads with positive members and valid population witnesses.
+
+Console fall counted one death and interrupted advancement. Initial checkpoint
+handling progressed, but23:56:18.173 rejected the rejoin with`checkpoint rejoin
+lacks purge or matching request`. Anteater followed. Saved complete N trace
+and compact`devils-lair-20260918-evidence/refinery-n-checkpoint.json`; stopped
+owned emulator896939 and its exact trace follower. Broader sparse-authority
+review is underway. No checkpoint or mission-completion claim.

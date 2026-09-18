@@ -69,8 +69,9 @@ remain first-entry probes; they do not prove correct revisit restoration.
 The complete decoded squad fields from Dock3640 and Terrestrial58400 are in
 `progress_logs/mission-initialization-20260917-evidence/annotation-candidates.json`.
 Repeated common fields are factored out. These are candidate annotations, not
-proved minimal constructor overrides. In particular squad field6 remains an
-opaque per-activation value; copying its captured integer is not a policy.
+proved minimal constructor overrides. Squad field6 at authority+0x48 feeds
+a candidate-scoring PRNG seed (see the static finding below); copying its
+captured integer is not a mission policy.
 
 Dock bindings:
 
@@ -126,7 +127,8 @@ compare those counts against existing population before allocating actors;
 field5 changes reset local squad state. The native wire comparison validates
 both annotations, while the scoped replacement test verifies that only these
 two records differ from `bindings`. This is still an experiment: field6's
-opaque activation IDs and the remaining lifecycle state are omitted.
+candidate-scoring seed and the remaining lifecycle state retain constructor
+defaults; those defaults have not all been verified.
 
 The static audit also corrected the schema tools' inline descriptor location
 labels, which had pointed at the next field. Field10 is at authoritative
@@ -134,3 +136,19 @@ offset0x60 and participates in objective-reference refresh/acknowledgement;
 it is not established as a spawn-enable flag. Wire field traversal was already
 correct. See `../progress_logs/2026-09-17-squad-initialization-static.md` for
 the instruction anchors and the separate field11 consumer.
+
+
+## Squad field6 is a candidate-scoring seed
+
+The authority getter20e684 loads field6 at20e710. Caller246540 passes a
+stack-local copy into candidate scoring. Authored configuration selector1
+chooses2489e8, which advances the LCG `1664525*seed+1013904223` and derives
+a float score from the upper16bits; the caller chooses the lowest score.
+Selector0's spatial scorer ignores this seed. The seed is not used as an
+activation ID or boolean spawn gate in this path, and zero is accepted by
+the LCG without special handling. Constructor defaults and each named squad's
+selector remain unverified, so this finding does not add a generated seed
+requirement to the current initializer experiment. Exact anchors and ELF
+provenance are in
+[`squad-field6-consumer.json`](../progress_logs/mission-initialization-20260917-evidence/squad-field6-consumer.json)
+and the squad initialization static progress log.

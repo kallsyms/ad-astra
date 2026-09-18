@@ -1,0 +1,54 @@
+{
+  "schema": "8080071e",
+  "field": 6,
+  "authority_offset": "0x48",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "anchors": {
+    "getter": "0020e684..0020e718",
+    "sensor_reference": "0020f368",
+    "authority_buffer_accessor": "001de520",
+    "field_load": "0020e710: lwz r3,0x48(r31)",
+    "sole_direct_getter_caller": "0024682c",
+    "stack_copy": "00246834: stw r3,0x90(r1)",
+    "score_selector": "00246810: authored config byte+0x11",
+    "score_callback_opd_table": "012e1d58",
+    "seed_pointer_argument": "00246870: addic r5,r1,0x90",
+    "callback_call": "00246878",
+    "minimum_score_selection": "002468d4..00246920",
+    "consumer_function_callers": [
+      "00246b14",
+      "00247dc4",
+      "00248738"
+    ]
+  },
+  "score_modes": [
+    {
+      "selector": 0,
+      "opd": "0184fcf8",
+      "code": "002487c8",
+      "seed_use": "Ignored: incoming r5 overwritten at2487e8; spatial scoring path."
+    },
+    {
+      "selector": 1,
+      "opd": "0184fd00",
+      "code": "002489e8",
+      "seed_use": "LCG consumes and mutates local seed pointer; candidate score is scaled high16bits.",
+      "multiplier": 1664525,
+      "increment": 1013904223,
+      "modulus": 4294967296,
+      "scale_constants": [
+        1.5259021893143654e-05,
+        500.0
+      ],
+      "zero_seed_first_state": "3c6ef35f"
+    }
+  ],
+  "bounds": [
+    "Supports deterministic candidate-scoring seed, not activation ID or boolean spawn gate.",
+    "LCG writes the stack-local copy, not replicated authority field6.",
+    "All uint32 seeds including zero are accepted by this callback without sentinel branch.",
+    "Exact schema constructor seed value and affected named squads authored score selector not resolved in this bounded audit.",
+    "No runtime change or default-seed assertion made."
+  ]
+}

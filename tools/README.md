@@ -5158,12 +5158,18 @@ poses. Use `--control` for the isolated run's `rpcs3ctl.py`, and a continuously
 updated private trace file for the live selector and bubble guards.
 
 `warmind_private_approach.json` uses the measured first-deck return and three
-controller-reached L road poses after both amplifier scans, keeping each
-relocation below 250 units. It stops before the actual private loading boundary
-and waits 25 seconds per hop for admission and terrain to settle. Fresh M
-replayed all four checkpoints; it does not bypass the private-room door or establish
-scene ownership. Require `infiltrate_skywatch`, completed amplifier release
-stages and stable Shore88 before use. See the route note and durable L evidence.
+controller-reached road poses after both amplifier scans, keeping each relocation
+below 250 units. It waits 25 seconds per hop, then uses the ordinary strafe/forward
+inputs that crossed the private boundary in M. The four hops and final inputs
+passed separately; the combined route awaits fresh replay. Require
+`infiltrate_skywatch`, completed amplifier releases and stable Shore88. Final
+verification requires Current72; the route never bypasses the basement door.
+
+`warmind_first_room.json` records M’s combat vantage before the basement door.
+Use only after full private72 admission, then inspect actual enemies and fire
+normally. The position was observed during genuine combat; relocation replay
+is still pending. Neither route writes enemies or mission state.
+
 
 
 `rpcs3_interaction_target.py --key 96268dc5 --index 43` reads a loaded

@@ -3,7 +3,7 @@
   "mission": "The Warmind \u2014 measured private loading approach",
   "selector_hex": "08c195f3cf0b10f4b3a6a406",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "First measured deck return followed by observed L controller road checkpoints before the private loading boundary. Fresh M assisted replay passed all four checkpoints and dwells with camera4. Private final admission still requires ordinary movement from the last checkpoint. Require both amplifier scans and all release stages complete, owned phase infiltrate_skywatch, stable Shore88. Each relocation stays below250 units from the second prompt. Stop after each hop if camera, terrain or loading is unstable. Final scene admission remains unverified. Continue on foot around vehicles from final checkpoint; never hop past the private basement door.",
+  "note": "Four guarded measured public poses followed by M controller inputs across the actual private boundary. All four pose checkpoints passed fresh M; the final inputs separately produced Current72 and both scenes at08:21:37Z. Combined route with final inputs awaits a fresh replay. Require both amplifier scans and all releases complete, owned phase infiltrate_skywatch, stable Shore88. Each relocation stays below250 units from the second prompt. Stop on unstable camera, terrain or loading. Never hop past the private basement door.",
   "hops": [
     {
       "id": "postscan-first-deck",
@@ -78,13 +78,71 @@
         2.1459710808358068e-07
       ],
       "from_bubble": 88,
-      "to_bubble": 88,
+      "to_bubble": 72,
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 25,
-      "actions": [],
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": -1,
+          "y": 0,
+          "seconds": 1
+        },
+        {
+          "kind": "wait",
+          "control": "",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": -1,
+          "y": 0,
+          "seconds": 1.5
+        },
+        {
+          "kind": "wait",
+          "control": "",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        },
+        {
+          "kind": "wait",
+          "control": "",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": -1,
+          "y": 0,
+          "seconds": 1.5
+        },
+        {
+          "kind": "wait",
+          "control": "",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
       "recorded_at": 1789716995.710641,
-      "source": "progress_logs/warmind-20260917-evidence/l-private-loading.json"
+      "source": "progress_logs/warmind-20260917-evidence/l-private-loading.json",
+      "note": "Final ordinary strafe/forward/strafe path observed in M. Both streams must become Current72; final pose(-606.402,-242.188,61.125). Combined replay pending N."
     }
   ]
 }

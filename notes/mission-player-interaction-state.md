@@ -143,3 +143,36 @@ references, and admission snapshots remain unchanged. This repair does not
 restart sequences whose marker was already applied.
 Exact normalized fields and interval limits are in
 [`restoration-sequence-gap.json`](../progress_logs/mission-player-state-20260917-evidence/restoration-sequence-gap.json).
+
+## Warmind amplifier closure stages
+
+An audit after trial I's first amplifier succeeded but second prompt did not
+produce another interaction found missing scoped world updates. Current effects
+selected role4 ship57293/147 and coast57911/147, but omitted the following
+object/cage closure rows. Times are relative to that endpoint's first world row.
+
+| Endpoint | Initial row | Object/cage dynamic update | Cage disabled | Final object/cage update |
+| --- | --- | --- | --- | --- |
+| ship object44, cage1 |57293/147|57344/147 at+8.989s|57349/69 at+9.989s|57357/147 at+10.990s|
+| coast object43, cage0 |57911/147|57973/147 at+9.007s|57981/69 at+9.811s|57991/147 at+10.803s|
+
+All keys are `96268dc5`, family4. Object43/44 remains generation1/enabled
+throughout; its dynamic schema `8080279a` fields6/7/8 change
+`[1,0,0.1] → [2,0,1.0] → [3,0,0.0]`. Cage0/1 starts generation1/enabled
+with triplet `[0,0,0]`; the first closure row changes its triplet to `[1,0,1]`,
+then it becomes generation2/disabled and finally generation3/disabled.
+The cage's triplet remains `[1,0,1]` in both disabled records. Every other bit
+is unchanged in consecutive records of the same sensor, including object
+filter references `96268dc5:33:61` (coast) and`:33:62` (ship).
+
+No additional relevant object43/44 or cage0/1 rows occur in frames57000..58000.
+All primary family5 sequence rows in this interval were already selected;
+there is no analogous missing primary sequence row in this window. Resource
+chest and thorium records are unrelated and are not candidates for replay.
+
+Persisted endpoint-specific stages near9/10/11 seconds are a bounded trial
+candidate consistent with both native runs. The packet timings do not prove
+a universal duration or exclude a client-dependent prerequisite. No live
+causality is claimed before that trial, and no state enum names are inferred
+from the opaque triplet values. Evidence and exact timestamps:
+[`warmind-amplifier-closure.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-amplifier-closure.json).

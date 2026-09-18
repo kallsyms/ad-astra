@@ -5221,20 +5221,18 @@ updated private trace file for the live selector and bubble guards.
 `warmind_private_approach.json` uses the measured first-deck return and three
 controller-reached road poses after both amplifier scans, keeping each relocation
 below 250 units. It waits 25 seconds per hop, then uses the ordinary strafe/forward
-inputs that crossed the private boundary in M. The four hops and final inputs
-passed separately; the combined route awaits fresh replay. Require
+inputs that crossed the private boundary in M. The combined route passed fresh captured-baseline N3 replay. Require
 `infiltrate_skywatch`, completed amplifier releases and stable Shore88. Final
 verification requires Current72; the route never bypasses the basement door.
 
 `warmind_first_room.json` records M’s combat vantage before the basement door.
 Use only after full private72 admission, then inspect actual enemies and fire
-normally. The position was observed during genuine combat; relocation replay
-is still pending. Neither route writes enemies or mission state.
+normally. The position was observed during genuine combat; fresh N3 guarded relocation replay passed. Neither route writes enemies or mission state.
 
 `warmind_upper_guard.json` is a candidate settled upper-floor checkpoint from
 M’s geometry-derived diagnostic placement. The initial post-write posture check
 failed during falling; independent later readings found stable camera4/floor.
-Fresh replay is pending. Before use, verify owned private72, persisted door-open
+Fresh N3 replay passed. Before use, verify owned private72, persisted door-open
 state and no active lower-room encounter left to clear; never bypass a gate.
 
 
@@ -5277,11 +5275,9 @@ optional “Join and Conquer” / “Not Now” signup screen by both OCR string
 declines it with one recorded Circle input. Other screens do not trigger this
 action. The Warmind `warmind_room02_entry.json` route records the actual monitor49
 crossing; require its native event and spawned13/15, then reinforcement16, before
-using the upper-floor checkpoint. N2 verified these lower encounters and the
-upper guards through actual combat. `warmind_terminal.json` reaches the measured
-prompt pose; N2 verified real Square deployment there. Confirm the prompt before
-Square on subsequent runs; reaching its coordinates alone is not interaction
-evidence.
+using the upper-floor checkpoint. `warmind_terminal.json` is a prompt-only
+measured candidate; confirm the real prompt before Square. Both routes passed fresh N3 replay, including the actual monitor event and
+terminal prompt; interaction still requires ordinary Square input.
 
 Warmind N2 target lookup also accepts the specifically observed entity flag
 `0x9e020`. The same Stealth Vandal owner/resource changed from `0x9c020` to this
@@ -5303,10 +5299,11 @@ plus real controller damage; camera memory writes do not refresh the native
 analog inactivity timer. Exact pose evidence is
 `progress_logs/warmind-20260917-evidence/n2-defense-poses.json`.
 
-`input_examples/routes/warmind_array_firing.json` records the generated-objects
-run's measured terminal-side position and camera near the exposed Fallen Tap.
-Before replay, independently confirm the actual `destroy_array` phase after all
-three defense waves clear. The usual selector, executable, owned bubble72 and
-player/camera guards still apply. This route's replay is untested; inspect the
-core and use ordinary controller fire. It injects no shooting or completion.
-See `progress_logs/2026-09-18-warmind-objects-comparison.md` for the live result.
+Warmind `input_examples/routes/warmind_array_firing.json` preserves the measured
+array firing position from the generated-objects trial. It passed fresh guarded N3
+replay in 15.77 seconds. Require persisted `destroy_array`, all defense squads
+cleared and owned private72 before use. Inspect the exposed core and use real
+controller fire; the route does not shoot or complete the objective. N3 then
+cleared the array with two four-second rifle bursts and verified results52/9/0.
+Use Triangle held four seconds for Continue, then verify Orbit and durable reward
+delivery. See `progress_logs/warmind-20260917-evidence/n3-completion-receipt.json`.

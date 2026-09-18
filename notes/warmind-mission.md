@@ -1,17 +1,22 @@
 # The Warmind
 
-The generated-local solo trial completed live on September 18, 2026, including
-the actual array destruction, results, quest advancement and Continue to Orbit.
+Both captured and generated-local solo trials completed on September 18, 2026,
+including actual array destruction, results, quest advancement and Continue to Orbit.
 Hardware reference is `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`,
 connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
-Current captured-baseline N3 has repeated the approach and cleared all wave1
-squads with28kills/25primary/7precision/0deaths. Both measured defense routes
-passed fresh guarded replay. Wave2 combat is ongoing; final completion is not
-yet claimed for this baseline. The separate generated objects comparison is
-owned by the Restoration trial agent.
+Captured-initialization N3 finished with 52 kills, 46 primary kills, 9 precision
+kills and no deaths. XP 347230→352765 reconciles to 1335 combat + 3700 mission +
+500 owned quest XP; the owned 98b7 step advanced to 98b8. Gatewatch
+`6fafec38835fe1bb` and Marshal `6ca274c6bcaa3d3b` moved from pending 163/164 to
+ordinary 55/99 after Continue, with zero pending rewards and no repeated XP.
+Both defense routes and the final array firing route passed fresh guarded replay.
+Actual rifle fire destroyed the array. Continue required a four-second Triangle
+hold; tested shorter inputs did not leave results. See
+`progress_logs/warmind-20260917-evidence/n3-completion-receipt.json` and the
+independent sensor/database audit `n3-independent-completion-audit.json` beside it.
 
 Live proof covers normal Director launch, Steppes → Mothyards → Forgotten Shore
 handoffs, the actual Sparrow interaction, both amplifier scans and release
@@ -35,7 +40,7 @@ reinforcement-timing or fireteam parity claim.
 Captured-initialization N2 reached 43 kills before the native Still there?
 inactivity return: camera memory aiming and digital firing did not refresh the
 separate analog timer. Ordinary stick movement between combat targets avoids
-that specific failure. Its fresh N3 comparison continues separately. Correct
+that specific failure. Fresh N3 completed with ordinary movement. Correct
 membership generation is also essential: M/N2/N3 and the generated trial use
 the live request generation; L retained captured generation 10 and stalled.
 Captured-initialization evidence is under `progress_logs/warmind-20260917-evidence/`;
@@ -116,7 +121,11 @@ waves subsequently cleared, then actual rifle damage destroyed the array and
 the mission completed through normal results and reward delivery. Wave1
 credited nine owned kills versus ten in captured N2/N3, although all required
 squads became active and cleared. The cause of that count difference remains
-unresolved; it is not hidden by a fixed kill-count completion gate.
+unresolved; it is not hidden by a fixed kill-count completion gate. The combat
+XP histograms differ only by one additional 35-XP credit in N3; this does not
+identify the actor or why it lacked a player credit in the generated run.
+N3 retained XP from its earlier interrupted attempt, so the two starting profiles
+were not identical. Each completion delta was audited against its own baseline.
 The initial payload still contains124 records (53 generated,71 retained);
 that count is distinct from the120 tracked sensor acknowledgments. See
 `progress_logs/2026-09-18-warmind-objects-comparison.md` and its linked evidence.

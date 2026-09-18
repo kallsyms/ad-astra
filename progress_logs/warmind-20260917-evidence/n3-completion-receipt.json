@@ -1,0 +1,114 @@
+{
+  "trial": "N3",
+  "date": "2026-09-18",
+  "initialization": "captured default",
+  "instance": "warmind-2cc826ec763ae04e566efcdceeffafff",
+  "server": {
+    "revision": "9e9831a",
+    "sha256": "5952d76aadf96f1c9f66245d342e86bec8fb62681de9f029f6543ad5cb52513f"
+  },
+  "emulator": {
+    "sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "stats": {
+    "kills": 52,
+    "primary_weapon_kills": 46,
+    "precision_kills": 9,
+    "deaths": 0,
+    "displayed_elapsed": "1:12:09",
+    "displayed_precision_ratio": "17%"
+  },
+  "array": {
+    "route_status": "route_passed",
+    "route_seconds": 15.7697,
+    "player_position": [
+      -615.6804809570312,
+      -332.3076477050781,
+      73.53707885742188
+    ],
+    "actual_fire": "two ordinary L1/R1 bursts, four seconds each",
+    "native_destroy_frame": 13416,
+    "native_sequence": 3,
+    "native_time_utc": "2026-09-18T12:29:46.143885Z",
+    "ack_frame": 13432,
+    "ack_sequence": 4
+  },
+  "xp": {
+    "starting": 347230,
+    "combat": 1335,
+    "mission": 3700,
+    "owned_quest": 500,
+    "final": 352765,
+    "unchanged_by_continue": true
+  },
+  "quest": {
+    "prior_raw_kind": "98b7",
+    "prior_owned_baseline": "Dark Within complete; Warmind zero",
+    "successor_raw_kind": "98b8",
+    "successor_runtime_id": "64fefe5bcd8935b6"
+  },
+  "rewards": [
+    {
+      "name": "Gatewatch Type 3",
+      "runtime_id": "6fafec38835fe1bb",
+      "pending_slot": 163,
+      "final_container": "backpack",
+      "final_slot": 55
+    },
+    {
+      "name": "Marshal-A1",
+      "runtime_id": "6ca274c6bcaa3d3b",
+      "pending_slot": 164,
+      "final_container": "backpack",
+      "final_slot": 99
+    }
+  ],
+  "continue": {
+    "input": "Triangle held four seconds",
+    "shorter_inputs": "0.2, 2 and 0.5 seconds did not leave results",
+    "outcome": "Orbit, level40/light2, ship visible",
+    "pending_before": 2,
+    "pending_after": 0
+  },
+  "independent_audit": {
+    "owner": "root",
+    "all_primary_c06_batches_decoded": 1879,
+    "decode_errors": 0,
+    "consistent_before_and_after_db_backups": true
+  },
+  "assistance": [
+    "guarded measured player relocation",
+    "camera-only target aim",
+    "bounded player vitality boost",
+    "owned test weapons capped at335",
+    "purposeful ordinary analog movement between targets"
+  ],
+  "no_writes": [
+    "NPC vitality",
+    "NPC damage",
+    "ammo",
+    "mission state",
+    "kill events",
+    "completion state"
+  ],
+  "cleanup": {
+    "container": "d1-tower-pair-2-20260913",
+    "host": "a3950x",
+    "rpcs3_pid_stopped": 520113,
+    "server_pid_stopped": 520087,
+    "sampler_pid_stopped": 557200,
+    "trace_mirror_pids_stopped": [
+      520254,
+      450905
+    ],
+    "original_config_files_restored_byte_identical": [
+      "config.yml",
+      "rpcn.yml",
+      "ipc.yml"
+    ],
+    "owned_live_processes_remaining": 0
+  }
+}

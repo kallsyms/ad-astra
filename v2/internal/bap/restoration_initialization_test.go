@@ -31,7 +31,15 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 			locals[key] = true
 		}
 	}
-	for _, mode := range []string{"constructor", "triggers", "bindings"} {
+	bindings, _, err := generatedRestorationDockInitial(source, "bindings")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindingRecords, err := parseSensorInitializationRecords(bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"constructor", "triggers", "bindings", "members"} {
 		t.Run(mode, func(t *testing.T) {
 			body, count, err := generatedRestorationDockInitial(source, mode)
 			if err != nil || count != 33 {
@@ -46,7 +54,8 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 					t.Fatalf("ownership header changed at bit%d", bit)
 				}
 			}
-			var squads, objectives, triggers int
+			var squads, objectives, triggers, memberOverrides int
+			bound := mode == "bindings" || mode == "members"
 			for i, want := range original.Records {
 				record := got.Records[i]
 				if record.Key != want.Key {
@@ -58,9 +67,22 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 					}
 					continue
 				}
-				if mode == "bindings" && want.Key.Variant == 1 {
+				memberOverride := mode == "members" && want.Key.Key == 0x7556a7bb && want.Key.Variant == 1 && (want.Key.Index == 5 || want.Key.Index == 6)
+				if mode == "members" {
+					base := bindingRecords.Records[i]
+					equal := record.Bits == base.Bits && bytes.Equal(record.Data, base.Data)
+					if memberOverride {
+						memberOverrides++
+						if equal || record.Bits <= base.Bits {
+							t.Fatal("missing desired population annotation", want.Key)
+						}
+					} else if !equal {
+						t.Fatal("members mode changed an unrelated sensor", want.Key)
+					}
+				}
+				if bound && want.Key.Variant == 1 {
 					squads++
-					if record.Bits != 79 {
+					if !memberOverride && record.Bits != 79 {
 						t.Fatal("missing squad reference", want.Key)
 					}
 					for bit := range 58 {
@@ -68,7 +90,7 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 							t.Fatal("squad reference differs from native", want.Key)
 						}
 					}
-				} else if mode == "bindings" && want.Key.Variant == 3 {
+				} else if bound && want.Key.Variant == 3 {
 					objectives++
 					if record.Bits != 228 {
 						t.Fatal("missing AI objective", want.Key)
@@ -87,8 +109,11 @@ func TestRestorationLocalInitializationPreservesOwnershipAndGlobals(t *testing.T
 					t.Fatal("unannotated local state was not reset", want.Key)
 				}
 			}
-			if mode == "bindings" && (squads != 17 || objectives != 2) {
+			if bound && (squads != 17 || objectives != 2) {
 				t.Fatal("incomplete named bindings", squads, objectives)
+			}
+			if mode == "members" && memberOverrides != 2 {
+				t.Fatal("incomplete ambient population annotation", memberOverrides)
 			}
 			if mode != "constructor" && triggers != 1 {
 				t.Fatal("missing entry trigger")

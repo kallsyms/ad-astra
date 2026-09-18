@@ -11,7 +11,8 @@ import (
 func squadMemberPrefix(t *testing.T, data []byte) (*[]int16, *uint32, int) {
 	t.Helper()
 	r := newBubbleReader(data)
-	if !r.bit() || !r.bit() {
+	reset, authority := r.bit(), r.bit()
+	if !reset || !authority {
 		t.Fatal("missing reset or authority")
 	}
 	for range 2 { // fields0/1 references

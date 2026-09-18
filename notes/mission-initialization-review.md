@@ -119,3 +119,18 @@ both AI-objective vectors, and the entry trigger. Native tests compare every
 reference and both complete authoritative AI prefixes, including the ambient
 nonzero vector. It still omits the squad-member and activation arguments noted
 above. Default mission admission is unchanged; live outcomes remain pending.
+
+The additional `members` mode supplies north2's desired counts `[3,2]` and
+south1's `[2,2]`, each with field5=1, on top of `bindings`. Static consumers
+compare those counts against existing population before allocating actors;
+field5 changes reset local squad state. The native wire comparison validates
+both annotations, while the scoped replacement test verifies that only these
+two records differ from `bindings`. This is still an experiment: field6's
+opaque activation IDs and the remaining lifecycle state are omitted.
+
+The static audit also corrected the schema tools' inline descriptor location
+labels, which had pointed at the next field. Field10 is at authoritative
+offset0x60 and participates in objective-reference refresh/acknowledgement;
+it is not established as a spawn-enable flag. Wire field traversal was already
+correct. See `../progress_logs/2026-09-17-squad-initialization-static.md` for
+the instruction anchors and the separate field11 consumer.

@@ -12,7 +12,7 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 	var annotations []namedSensorInitialState
 	switch mode {
 	case "constructor":
-	case "triggers", "bindings":
+	case "triggers", "bindings", "members":
 		annotations = append(annotations, namedSensorInitialState{
 			Registry: "7556a7bb", Name: "pt_final_fallback", Family: 29,
 			State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}},
@@ -20,7 +20,7 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 	default:
 		return nil, 0, fmt.Errorf("unknown Restoration local initialization mode %q", mode)
 	}
-	if mode == "bindings" {
+	if mode == "bindings" || mode == "members" {
 		for _, binding := range []struct {
 			registry, objective string
 			ambient             bool
@@ -51,9 +51,26 @@ func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, e
 			})
 			for _, def := range scene.Sensors {
 				if !def.Global && def.Key == binding.registry && def.Variant == 1 {
+					squad := &SquadInitialState{AIObjective: ref}
+					if mode == "members" && binding.ambient {
+						// Native Dock3640 has positive desired population only
+						// for these two ambient groups. The client compares this
+						// vector with its existing members before allocating actors.
+						// Do not copy field6's opaque captured activation ID.
+						switch def.Name {
+						case "sq_amb_fallen_north_2":
+							squad.DesiredMemberCounts = &[]int16{3, 2}
+						case "sq_amb_fallen_south_1":
+							squad.DesiredMemberCounts = &[]int16{2, 2}
+						}
+						if squad.DesiredMemberCounts != nil {
+							resetValue := uint32(1)
+							squad.Field5 = &resetValue
+						}
+					}
 					annotations = append(annotations, namedSensorInitialState{
 						Registry: def.Key, Name: def.Name, Family: def.Variant,
-						State: SensorInitialState{Squad: &SquadInitialState{AIObjective: ref}},
+						State: SensorInitialState{Squad: squad},
 					})
 				}
 			}

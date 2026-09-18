@@ -5099,12 +5099,14 @@ the flag for the baseline. This is a first-entry diagnostic, not a mission
 checkpoint restore; see `notes/warmind-mission.md` for scope and live findings.
 
 Restoration has the analogous first-entry flag
-`-restoration-local-initialization constructor|triggers|bindings` for Dock13.
+`-restoration-local-initialization constructor|triggers|bindings|members` for Dock13.
 It substitutes only the33 package-local records, retaining the original
 ownership header and all global/resident state. `triggers` enables the named
 entry trigger; `bindings` also supplies named squad AI-objective references
-and explicit AI vectors derived from the native initial state. Neither mode
-reconstructs squad members or all activation arguments. Use a fresh launch
+and explicit AI vectors derived from the native initial state. `members` adds
+the native desired member counts and field5 reset value for the two initially
+active ambient groups. None reconstructs every activation argument or proves
+that enemies spawn; the opaque captured activation IDs are omitted. Use a fresh launch
 and record loading, trigger, enemy and interaction outcomes separately; omit
 the flag for the normal baseline. See `notes/mission-initialization-review.md`.
 

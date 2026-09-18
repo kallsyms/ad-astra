@@ -667,3 +667,7 @@ it. Five target and two aim tests pass, including stale-owner and unobserved
 flag rejection. No NPC state was written. Actual melee/fire killed the Vandal,
 bringing the total to15. Parent authorized the already measured terminal-side
 pose solely as a combat vantage for the remaining Captain/Dregs, without Square.
+
+N2 completed the initial upper fight with18 kills,10 primary,1 precision and0 deaths. The remaining Dreg owner486244952 was visually alive with a red bar, then killed by real primary fire; the previous aim at retained dead owner1744536145 had wasted ammunition. Native audit confirms squad20 frame10181/seq61/state2 at10:24:47.416Z and squad22 frame8305/seq223/state2 at10:10:30.937Z. Entity-table presence alone is not an alive predicate.
+
+The measured terminal prompt replay passed again at(-610,-331,73.537). The same Luna conversation used actual Square4 followed by uninterrupted wait18. Terminal interaction sequence2 delivered defend_ghost at10:26:27.837Z and wave1 at27.838Z. Ghost was visibly deployed; stored phase became defend_wave_1. A fresh PID450764 read-only transition sampler began around10:24Z; stage36/error0 remained stable. Full defense and completion are still pending.

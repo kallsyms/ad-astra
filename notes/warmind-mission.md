@@ -19,7 +19,9 @@ entered native monitor 49, cleared squads 13/15, and cleared reinforcement 16.
 The last clear is primary frame 6025, sequence 51, state 2, following active
 state 4. All eleven lower-room kills used real controller damage, with zero
 deaths. The measured upper landing plus ordinary strafe fired both guard
-triggers; the upper fight is ongoing. M separately demonstrated a real terminal
+triggers. N2 then cleared every initial upper guard and deployed Ghost through
+the actual prompt, reaching defense wave1 with18 kills,10 primary,1 precision
+and0 deaths. Full defense and completion remain pending. M previously demonstrated a real terminal
 Ghost interaction and `defend_wave_1` after diagnostic player placement.
 Complete guard/defense progression, final results, rewards and Continue remain
 unverified. These trials use captured initialization, measured player-position

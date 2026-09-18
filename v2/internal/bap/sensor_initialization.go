@@ -26,8 +26,10 @@ type PerformanceInitialState struct {
 }
 
 type ObjectInitialState struct {
-	Generation int32 `json:"generation"`
-	Enabled    bool  `json:"enabled"`
+	Generation int32                   `json:"generation"`
+	Enabled    bool                    `json:"enabled"`
+	Source     *StorySensorKey         `json:"source,omitempty"`
+	Arguments  []ObjectInitialArgument `json:"arguments,omitempty"`
 }
 
 type TriggerInitialState struct {
@@ -128,10 +130,9 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			}
 			w.WriteUint(uint64(uint32(state.Object.Generation)^0x80000000), 32)
 			w.WriteBit(state.Object.Enabled)
-			w.WriteUint(EmptyDefinitionHash, 32) // no source resource
-			w.WriteUint(0, 7)
-			w.WriteUint(0x7fff, 16)
-			w.WriteUint(0, 2) // no transform overrides
+			if err := writeObjectInitialArguments(&w, state.Object); err != nil {
+				return nil, 0, fmt.Errorf("invalid object initialization for %s: %w", def.Name, err)
+			}
 		case state.Trigger != nil:
 			if *def.AuthSchema != "80800463" {
 				return nil, 0, fmt.Errorf("invalid trigger schema for %s", def.Name)

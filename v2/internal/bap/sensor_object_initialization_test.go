@@ -1,0 +1,101 @@
+package bap
+
+import (
+	"math"
+	"testing"
+)
+
+func TestTypedObjectArgumentsMatchNativeAuthority(t *testing.T) {
+	schema, sense := "808007d9", "80800387"
+	def := SensorInitialDefinition{Name: "native object", AuthSchema: &schema, SenseSchema: &sense}
+	fixture, ok, err := LoadSelectedAccountBurstFixture("warmind-terrestrial-primary-scene")
+	if err != nil || !ok {
+		t.Fatal("native private initialization missing", err)
+	}
+	var terminalBody []byte
+	for _, row := range fixture.Responses {
+		if row.RowKind == SASensorAuthUpdate && len(row.Body) > len(terminalBody) {
+			terminalBody = row.Body
+		}
+	}
+	for _, tc := range []struct {
+		name          string
+		body          []byte
+		key           StorySensorKey
+		state         ObjectInitialState
+		bits          int
+		includesSense bool
+	}{
+		{"Warmind terminal initial", terminalBody, StorySensorKey{0x85639451, 4, 47}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0x85639451, 33, 54}}},
+				{Fields: &ObjectArgumentFields{Field2: 1}},
+			},
+		}, 537, true},
+		{"Warmind pipe door opens", nativeInitialFrameForReplacement(t, 58520, 85), StorySensorKey{0x85639451, 4, 0}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 1, Field8: 1}},
+			},
+		}, 414, false},
+		{"Restoration network closure", nativeInitialFrameForReplacement(t, 3403, 107), StorySensorKey{0xd7f68da0, 4, 53}, ObjectInitialState{
+			Generation: 1, Enabled: true, Arguments: []ObjectInitialArgument{
+				{Filter: &ObjectFilterArgument{Field0: 1, Reference: &StorySensorKey{0xd7f68da0, 33, 72}}},
+				{Fields: &ObjectArgumentFields{Field2: 1, Field6: 3}},
+			},
+		}, 537, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			records, err := readInitialSensorRecords(tc.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			native, ok := records[tc.key]
+			if !ok {
+				t.Fatal("native object absent", tc.key)
+			}
+			data, bits, err := encodeSensorInitial(def, SensorInitialState{Object: &tc.state})
+			if err != nil || bits != tc.bits {
+				t.Fatal("typed argument encoding", bits, err)
+			}
+			for bit := 0; bit < bits-1; bit++ {
+				if bitAt(data, bit) != bitAt(native.Data, bit) {
+					t.Fatalf("authority differs at bit %d", bit)
+				}
+			}
+			if bitAt(data, bits-1) != 0 {
+				t.Fatal("generated state must not replay client observations")
+			}
+			if tc.includesSense {
+				if native.Bits <= bits || bitAt(native.Data, bits-1) != 1 {
+					t.Fatal("native sensed-state separation not exercised")
+				}
+			} else if native.Bits != bits || bitAt(native.Data, bits-1) != 0 {
+				t.Fatal("unexpected native update tail", native.Bits)
+			}
+		})
+	}
+}
+
+func TestObjectInitialArgumentsRejectInvalidAnnotations(t *testing.T) {
+	schema := "808007d9"
+	def := SensorInitialDefinition{Name: "invalid object", AuthSchema: &schema}
+	for _, state := range []ObjectInitialState{
+		{Arguments: make([]ObjectInitialArgument, 4)},
+		{Arguments: []ObjectInitialArgument{{}}},
+		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{}, Fields: &ObjectArgumentFields{}}}},
+		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: -2}}}},
+		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 3}}}},
+		{Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Reference: &StorySensorKey{1, 127, 0}}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field2: float32(math.NaN())}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field5: float32(math.Inf(1))}}}},
+		{Arguments: []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Field8: float32(math.Inf(-1))}}}},
+		{Source: &StorySensorKey{EmptyDefinitionHash, 0, 0}},
+		{Source: &StorySensorKey{1, -1, 0}},
+		{Source: &StorySensorKey{1, 0, -1}},
+		{Source: &StorySensorKey{1, 0, 32768}},
+	} {
+		if _, _, err := encodeSensorInitial(def, SensorInitialState{Object: &state}); err == nil {
+			t.Fatal("invalid annotation accepted", state)
+		}
+	}
+}

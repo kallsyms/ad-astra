@@ -123,7 +123,14 @@ reference85639451:33:54, integer0 and false. The target is the package-global
 `obj_placement_m2_o3a._object_filter`, which the local-only experiment preserves.
 Its second argument8080279a is0,0,1.0,0,0,0.0,0,0,0.0. A typed object annotation
 must preserve this named binding/argument structure rather than only its enable
-bit. The existing minimal ObjectInitialState encoder cannot express it yet.
+bit. `ObjectInitialState` now supports a source reference and up to three typed
+dynamic arguments: the filter-reference schema80802140 and the nine-field
+schema8080279a. Tests match the complete native authoritative prefixes for the
+Warmind terminal, its pipe-room door update, and Restoration network closure.
+The terminal test explicitly discards the captured sensed suffix. Field names
+remain numeric where their meaning is unresolved. These encoders are not yet
+enabled by the local-initialization modes; their existence does not establish
+which object state a fresh encounter needs or prove a working interaction.
 
 `SensorInitialState` now supports typed squad AI-objective references and
 schema808004fa's fixed24 signed-byte vector plus its31-bit second field. The

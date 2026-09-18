@@ -131,6 +131,14 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 			}
 			slog.Info("Warmind local initialization experiment", "mode", s.server.WarmindLocalInitialization, "local_sensors", count)
 		}
+		if scene && name == "restoration-dock-primary-scene" && s.server != nil && s.server.RestorationLocalInitialization != "" {
+			var count int
+			row.Body, count, err = generatedRestorationDockInitial(row.Body, s.server.RestorationLocalInitialization)
+			if err != nil {
+				return err
+			}
+			slog.Info("Restoration local initialization experiment", "mode", s.server.RestorationLocalInitialization, "local_sensors", count)
+		}
 
 		s.mu.Lock()
 		b := s.restorationWire()

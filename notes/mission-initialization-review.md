@@ -110,3 +110,13 @@ leaving optional activation/member state at constructor values. Tests compare
 native Warmind squad references and both AI-objective authoritative prefixes;
 no recorded sensed state is copied. These are building blocks for named
 annotations, not a complete enemy initialization policy.
+
+Restoration now has an opt-in `-restoration-local-initialization` experiment
+(`constructor`, `triggers`, `bindings`) on the actual Dock admission path.
+Unlike the earlier standalone96-record helper, this replaces only33 local
+records and preserves the exact live-rebased ownership header, record order
+and67 other records. The bindings mode initializes all17 squad references,
+both AI-objective vectors, and the entry trigger. Native tests compare every
+reference and both complete authoritative AI prefixes, including the ambient
+nonzero vector. It still omits the squad-member and activation arguments noted
+above. Default mission admission is unchanged; live outcomes remain pending.

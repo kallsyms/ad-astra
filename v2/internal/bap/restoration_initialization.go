@@ -1,0 +1,63 @@
+package bap
+
+import "fmt"
+
+// First-entry diagnostic only. Keep the owned admission header and all global
+// records intact; names and references are resolved within the Dock scenario.
+func generatedRestorationDockInitial(source []byte, mode string) ([]byte, int, error) {
+	scene, err := packageScene("restoration", "d3ee6535")
+	if err != nil {
+		return nil, 0, err
+	}
+	var annotations []namedSensorInitialState
+	switch mode {
+	case "constructor":
+	case "triggers", "bindings":
+		annotations = append(annotations, namedSensorInitialState{
+			Registry: "7556a7bb", Name: "pt_final_fallback", Family: 29,
+			State: SensorInitialState{Trigger: &TriggerInitialState{Enabled: true}},
+		})
+	default:
+		return nil, 0, fmt.Errorf("unknown Restoration local initialization mode %q", mode)
+	}
+	if mode == "bindings" {
+		for _, binding := range []struct {
+			registry, objective string
+			ambient             bool
+		}{
+			{"7556a7bb", "obj_hangar_amb_fallen", true},
+			{"b41e2f1d", "obj_hangar_m0_5_fallen", false},
+		} {
+			objective, err := scene.sensorNamed(binding.registry, binding.objective, 3)
+			if err != nil {
+				return nil, 0, err
+			}
+			ref, err := objective.sensorKey()
+			if err != nil {
+				return nil, 0, err
+			}
+			state := &AIObjectiveInitialState{}
+			if binding.ambient {
+				// Explicit annotation from native Dock entry3640. These are
+				// not inferred from the objective's human-readable name.
+				for i := range 10 {
+					state.Values[i] = 1
+				}
+				state.Field1 = 1
+			}
+			annotations = append(annotations, namedSensorInitialState{
+				Registry: binding.registry, Name: binding.objective, Family: 3,
+				State: SensorInitialState{AIObjective: state},
+			})
+			for _, def := range scene.Sensors {
+				if !def.Global && def.Key == binding.registry && def.Variant == 1 {
+					annotations = append(annotations, namedSensorInitialState{
+						Registry: def.Key, Name: def.Name, Family: def.Variant,
+						State: SensorInitialState{Squad: &SquadInitialState{AIObjective: ref}},
+					})
+				}
+			}
+		}
+	}
+	return generateLocalSceneInitial(scene, source, annotations)
+}

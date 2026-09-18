@@ -5065,6 +5065,16 @@ enables its two named guard triggers. Global/common state stays intact. Omit
 the flag for the baseline. This is a first-entry diagnostic, not a mission
 checkpoint restore; see `notes/warmind-mission.md` for scope and live findings.
 
+Restoration has the analogous first-entry flag
+`-restoration-local-initialization constructor|triggers|bindings` for Dock13.
+It substitutes only the33 package-local records, retaining the original
+ownership header and all global/resident state. `triggers` enables the named
+entry trigger; `bindings` also supplies named squad AI-objective references
+and explicit AI vectors derived from the native initial state. Neither mode
+reconstructs squad members or all activation arguments. Use a fresh launch
+and record loading, trigger, enemy and interaction outcomes separately; omit
+the flag for the normal baseline. See `notes/mission-initialization-review.md`.
+
 Warmind live navigation preparation uses
 `input_examples/routes/warmind_mothyards_entry.json` and
 `input_examples/routes/warmind_shore_entry.json`. Their coordinates come from

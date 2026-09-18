@@ -82,6 +82,7 @@ type Config struct {
 	ActivityPrepGateFile              string
 	PatrolSensorProbeFile             string
 	WarmindLocalInitialization        string
+	RestorationLocalInitialization    string
 	TowerSensorProbeFile              string
 	ActivityPrepGateDelay             time.Duration
 	ActivityPrepGateRowDelay          time.Duration
@@ -91,6 +92,9 @@ type Config struct {
 func Run(ctx context.Context, cfg Config) error {
 	if mode := cfg.WarmindLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" {
 		return fmt.Errorf("invalid Warmind local initialization mode %q", mode)
+	}
+	if mode := cfg.RestorationLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" && mode != "bindings" {
+		return fmt.Errorf("invalid Restoration local initialization mode %q", mode)
 	}
 
 	ctx, cancelRun := context.WithCancel(ctx)
@@ -404,6 +408,7 @@ func Run(ctx context.Context, cfg Config) error {
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
 				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
+				RestorationLocalInitialization:    cfg.RestorationLocalInitialization,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
@@ -446,6 +451,7 @@ func Run(ctx context.Context, cfg Config) error {
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
 				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
+				RestorationLocalInitialization:    cfg.RestorationLocalInitialization,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,

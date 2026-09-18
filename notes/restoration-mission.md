@@ -58,8 +58,12 @@ incidents2934/2805 plus endpoint53 sense and advanced the durable phase to
 This proves the staged lifecycle fixes that comparison, not that every retained
 native row or exact delay is minimal. Evidence lives in
 `progress_logs/restoration-20260917-evidence/live-m-network-input.json` and
-`live-m-network-state.json`. Network-to-Dock navigation and final completion
-remain to be verified.
+`live-m-network-state.json`. Ordinary traversal has reached the Dock loading boundary at
+[111.1403,-591.6521,10.0805]; the measured corridor route is
+`tools/input_examples/routes/restoration_dock_entry.json`. Native ownership
+and scene admission, combat and final completion remain unverified.
+Guardian interior poses are unsafe before Restoration admission: two scoped
+probes canceled the pending reference and ended in Misadventure.
 
 Combat XP is mission-specific: tag2547=20, tag2633=35, tag658=20 and
 Riksis tags1411/198/2954=250. All22 retail kills sum to850 combat XP,

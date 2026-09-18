@@ -149,3 +149,12 @@ Dock preload succeeded at the measured exterior landing. On subsequent ordinary 
 ### O loaded-state acknowledgment and ordinary stair/door traversal
 
 O repeated normal launch and both Ghost scans. Actual state2 requests1356/1357 received sparse typed acknowledgments1358/1359 and both streams continued without error (`progress_logs/restoration-20260917-evidence/live-o-loaded-ack.json`). Ordinary supervisor controls then reached a visible grated stair landing [86.205,-603.121,6.047], climbed toZ10 and passed the doorway to [97.150,-616.887,10.040]. Both measured poses and before/after input receipts are included in `tools/input_examples/routes/restoration_dock_entry.json`. This is exterior/entrance navigation proof, not yet private Dock scene admission. Same continuous Luna thread resumed inside the corridor.
+
+
+### O ordinary corridor boundary and rejected cross-mission landing assumption
+
+After the corridor driver stalled, supervisor ordinary controls navigated the rubble and shelving rooms to actual [111.1403,-591.6521,10.0805], where the HUD displayed persistent LOADING. Measured breadcrumbs, input receipts and screenshots are in `tools/input_examples/routes/restoration_dock_entry.json` and `progress_logs/restoration-20260917-evidence/live-nav-*.json/png`. No Current104 or ownership release was sent by this checkpoint.
+
+Before that traversal, two explicitly authorized probes used Guardian's exact measured Dock landing. Both wrote successfully but failed post-write settling: physics displaced the player and each ended in Misadventure. They are NOT safe Restoration route points before admission. The first error was initially misreported as a pre-write rejection; the full write receipt corrects that interpretation. Both probes canceled Requested104 to empty/state0, and ordinary respawn renewed Requested104/state3. Evidence: `live-o-known-pose-negative.json` and `live-o-known-pose-authority.json`. No further cross-mission position probes were used.
+
+The shared transition audit then found `rewritePrivateTransitionFlags` attempted a67-bit read through a reader limited to64bits, leaving captured readiness flags4 instead of live flags3/5. This is a concrete coherence defect; causal live verification awaits a fresh trial with the shared fix. The current LOADING boundary was reached entirely by ordinary input after respawn, and remains distinct from the failed pose probes.

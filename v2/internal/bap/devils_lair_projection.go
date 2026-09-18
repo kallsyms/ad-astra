@@ -211,15 +211,15 @@ func validateDevilsLairProjection(body []byte, audit devilsLairProjectionAudit) 
 
 func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command) error {
 	if (c.Type == "results.prepare" || c.Type == "results.present") && (c.Objective == "devils_lair" || c.Objective == "devils-lair") {
-		serial, ok := a.game.Snapshot().State["postgameControllerSerial"].(float64)
-		if !ok || serial != 5 {
+		phase, ok := a.game.Snapshot().State["postgameControllerPhase"].(string)
+		if !ok || phase != "complete" {
 			return fmt.Errorf("strike postgame controller policy missing")
 		}
 		stage := "prepare"
 		if c.Type == "results.present" {
 			stage = "present"
 		}
-		body, err := buildDevilsLairPostgameBody(stage, int32(serial))
+		body, err := buildDevilsLairPostgameBody(stage)
 		if err != nil {
 			return err
 		}
@@ -231,7 +231,16 @@ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command
 			return err
 		}
 		key := storyProjectionRow{role: 1}
-		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil, map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
+		defs := []storyProjectionRow{key}
+		rows := map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}
+		if phaseBody, applies, err := devilsLairLatePhaseController(c.Type + "/" + c.Objective); err != nil {
+			return err
+		} else if applies {
+			phaseKey := storyProjectionRow{role: 1, size: len(phaseBody)}
+			defs = append(defs, phaseKey)
+			rows[phaseKey] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: phaseBody}
+		}
+		return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
 	}
 	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_guards" || c.Objective == "devils_lair_sepiks") {
 		stage := "boss"

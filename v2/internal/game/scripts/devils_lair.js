@@ -171,9 +171,9 @@
             resetWitnesses(["sq_bossbattle_boss01"]);
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
         } else if (ctx.state.phase === "sepiks") {
-            // Explicit reconstruction: last captured Walker controller serial4,
-            // next postgame serial5. No retail Sepiks-ending capture exists.
-            ctx.state.postgameControllerSerial = 5;
+            // The projector derives the reconstructed end phase index from the
+            // authored phase list. This marker is persisted with completion.
+            ctx.state.postgameControllerPhase = "complete";
             ctx.state.phase = "mission_complete";
             ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
             ctx.emit("activity.complete", {id:"devils-lair"});

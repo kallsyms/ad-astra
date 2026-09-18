@@ -151,6 +151,9 @@ func TestDevilsLairNamedFlowAndFreshGroupReuse(t *testing.T) {
 	h.phase("sepiks")
 	h.clear("sq_bossbattle_boss01")
 	h.phase("mission_complete")
+	if h.i.Snapshot().State["postgameControllerPhase"] != "complete" {
+		t.Fatal("missing persisted postgame phase marker")
+	}
 	h.send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": 4})
 	h.phase("mission_complete")
 	h.send("mission.countdown.elapsed", nil)

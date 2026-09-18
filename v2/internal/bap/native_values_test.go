@@ -75,6 +75,38 @@ func TestNativeValuesMatchCaptureAndProjectOwnedFullAndSparseState(t *testing.T)
 		}
 		payloads = append(payloads, f.Payload)
 	}
+	// A synthesized full snapshot may have no incoming scalar field. The
+	// owned baseline must still initialize it, unlike a membership-only delta.
+	full, err := ParseResourceListPayload(payloads[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for pi := range full.Parents {
+		for ci := range full.Parents[pi].Children {
+			child := &full.Parents[pi].Children[ci]
+			if child.Token != selectedCharacterSummaryChildToken {
+				continue
+			}
+			spans, err := selectedFieldSpans(child.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var w SchemaBitWriter
+			for field, span := range spans {
+				if field == 12 {
+					w.WriteBit(false)
+				} else {
+					copySchemaBits(&w, child.Body, span.Start, span.End)
+				}
+			}
+			child.Body = w.Bytes()
+		}
+	}
+	withoutValues, err := full.MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	payloads = append(payloads, withoutValues)
 	_, list, err := BuildQuestProgressionBundle(QuestProgressionZavalaRestoration, 1)
 	if err != nil {
 		t.Fatal(err)

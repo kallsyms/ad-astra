@@ -1,0 +1,41 @@
+# Warmind pipe-room route encounters
+
+The captured default private initial58400 activates pipe-room squads11/12.
+Door58520 remains gated by the previously implemented named squad11 witnessed
+raw4-to2 policy. Completing that first room alone does not populate the next
+part of the route.
+
+The additional route encounters now use these scoped, persisted mission rules:
+
+| Input on owned primary during `infiltrate_skywatch` | Authored binding | Effect |
+|---|---|---|
+| Player-monitor fields[true,true,1,0], increasing sequence | `pm_fallen_piperoom_spawn02`,85639451:28:49 | Activate13/15 using native58536/80, once |
+| Both room02 squads observed raw3 or4, then newer raw2, after the owned activation above | `sq_fallen_piperoom02a` (:1:13) and `sq_fallen_piperoom02b` (:1:15) | Activate `sq_fallen_piperoom_reinf01` (:1:16) using native58597/50, once |
+
+These are capture-supported mission annotations, not recovered retail script
+predicates. Monitor49's native positive report58532 precedes activation58536;
+its exit58612 carries[false,false,0,0]. Both squads clear at58581 before
+reinforcement58597. Squad15 reports3 then2 without a4 observation, so the
+first-room door's stricter4-to2 witness is not copied to this encounter.
+Monitor50 first enters at58611, after reinforcement is already activated; it
+is deliberately not the initial reinforcement gate. No timer, number of kills,
+or guessed player position participates.
+
+Schema808005c3 contains two mandatory booleans and two mandatory biased32
+scalars (66 bits); the sensed envelope adds its presence bit and sequence.
+Missing fields, absent sensed state, malformed/truncated framing, foreign
+monitor/registry, wrong role/phase and zero sequence cannot activate these
+encounters. Nonaction observations advance their sequence watermark. Activity
+state stores activation, observations, clears and the reinforcement latch;
+reopening or duplicated reports cannot repeat the commands. Later presence
+clears an earlier cleared latch before the pair has completed.
+
+Native58536 gives squad13 counts[1,1], Field5=1, and squad15 counts[2],
+Field5=1. Native58597 gives squad16 counts[3,1], Field5=1. Their already-installed
+AI binding is85639451:3:1. The exact native authority rows also retain their
+captured selector/seed/routing fields; this change does not claim a generated
+spawn policy or change initializer modes. Tier2 alternatives14/17/18 remain
+outside the normal-difficulty policy.
+
+Compact source evidence and static schema provenance:
+[`warmind-pipe-encounters.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-pipe-encounters.json).

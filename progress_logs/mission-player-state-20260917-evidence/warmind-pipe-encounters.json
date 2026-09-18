@@ -1,0 +1,242 @@
+{
+  "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "primary_connection": 13,
+  "scene": "bec55037",
+  "registry": "85639451",
+  "schema_provenance": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "sense_schema": "808005c3",
+    "descriptor_root": "011f99bc",
+    "mandatory_widths": [
+      1,
+      1,
+      32,
+      32
+    ],
+    "scalar_bias": [
+      0,
+      0,
+      2147483648,
+      2147483648
+    ]
+  },
+  "monitors": [
+    {
+      "name": "pm_fallen_piperoom_spawn02",
+      "index": 49,
+      "events": [
+        {
+          "frame": 58532,
+          "unix_seconds": 1781654398.848281,
+          "values": [
+            true,
+            true,
+            1,
+            0
+          ],
+          "sequence": 1
+        },
+        {
+          "frame": 58612,
+          "unix_seconds": 1781654409.86034,
+          "values": [
+            false,
+            false,
+            0,
+            0
+          ],
+          "sequence": 2
+        }
+      ]
+    },
+    {
+      "name": "pm_fallen_piperoom_reinf01_spawn",
+      "index": 50,
+      "events": [
+        {
+          "frame": 58611,
+          "unix_seconds": 1781654409.561927,
+          "values": [
+            true,
+            true,
+            1,
+            0
+          ],
+          "sequence": 1
+        },
+        {
+          "frame": 58623,
+          "unix_seconds": 1781654411.46217,
+          "values": [
+            false,
+            false,
+            0,
+            0
+          ],
+          "sequence": 2
+        }
+      ]
+    }
+  ],
+  "squads": [
+    {
+      "index": 13,
+      "name": "sq_fallen_piperoom02a",
+      "reference": [
+        "85639451",
+        3,
+        1
+      ],
+      "counts": [
+        0,
+        0
+      ],
+      "field5": 0,
+      "routing": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "index": 15,
+      "name": "sq_fallen_piperoom02b",
+      "reference": [
+        "85639451",
+        3,
+        1
+      ],
+      "counts": [
+        0
+      ],
+      "field5": 0,
+      "routing": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "index": 16,
+      "name": "sq_fallen_piperoom_reinf01",
+      "reference": [
+        "85639451",
+        3,
+        1
+      ],
+      "counts": [
+        0,
+        0
+      ],
+      "field5": 0,
+      "routing": [
+        -1,
+        -1
+      ]
+    }
+  ],
+  "activation_updates": [
+    {
+      "frame": 58536,
+      "index": 13,
+      "record_bits": 169,
+      "changed_optional_fields": {
+        "2": [
+          "151f0189"
+        ],
+        "3": [
+          1,
+          1
+        ],
+        "5": 1,
+        "6": 852125,
+        "12": 7,
+        "13": 4
+      }
+    },
+    {
+      "frame": 58536,
+      "index": 15,
+      "record_bits": 118,
+      "changed_optional_fields": {
+        "3": [
+          2
+        ],
+        "5": 1,
+        "6": 982551,
+        "12": 2,
+        "13": 2
+      }
+    },
+    {
+      "frame": 58597,
+      "index": 16,
+      "record_bits": 134,
+      "changed_optional_fields": {
+        "3": [
+          3,
+          1
+        ],
+        "5": 1,
+        "6": 1047839,
+        "12": 6,
+        "13": 3
+      }
+    }
+  ],
+  "observations": [
+    {
+      "frame": 58523,
+      "sensor": "85639451:4:0",
+      "description": "door opening feedback follows selected58520 door command"
+    },
+    {
+      "frame": 58536,
+      "unix_seconds": 1781654400.532587,
+      "description": "squad13/15 activation,1.684306 seconds after named monitor49 positive report"
+    },
+    {
+      "frame": 58541,
+      "sensor": "85639451:1:13",
+      "raw_state": 3,
+      "sequence": 4
+    },
+    {
+      "frame": 58541,
+      "sensor": "85639451:1:15",
+      "raw_state": 3,
+      "sequence": 4
+    },
+    {
+      "frame": 58565,
+      "sensor": "85639451:1:13",
+      "raw_state": 4,
+      "sequence": 15
+    },
+    {
+      "frame": 58581,
+      "unix_seconds": 1781654407.196021,
+      "sensor": "85639451:1:13",
+      "raw_state": 2,
+      "sequence": 17
+    },
+    {
+      "frame": 58581,
+      "unix_seconds": 1781654407.196021,
+      "sensor": "85639451:1:15",
+      "raw_state": 2,
+      "sequence": 16
+    },
+    {
+      "frame": 58597,
+      "unix_seconds": 1781654407.727002,
+      "description": "squad16 activation,0.530981 seconds after both room02 groups report clear"
+    }
+  ],
+  "limits": [
+    "No raw4 report for squad15 between activation58536 and clear58581;3-to2 is observed.",
+    "Monitor50 first positive report follows reinforcement activation by1.834925 seconds and is not its initial trigger.",
+    "Native temporal association supports the explicit mission policy; original retail script predicate is not recovered.",
+    "No timer or kill count is used.",
+    "No emulator controls or profile mutations."
+  ]
+}

@@ -68,6 +68,11 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 			return nil
 		}
 		for _, r := range in.Records {
+			if event, ok := warmindPipeEncounterEvent(s.restorationSocket, a.game.Snapshot().State["phase"], bindings, r); ok {
+				if err := a.game.Dispatch(ctx, event); err != nil {
+					return err
+				}
+			}
 			if event, ok := warmindPipeRoomEvent(s.restorationSocket, a.game.Snapshot().State["phase"], bindings["pipe_room"], r); ok {
 				if err := a.game.Dispatch(ctx, event); err != nil {
 					return err
@@ -104,6 +109,8 @@ func init() {
 		storyObjectiveRows[name] = rows
 	}
 	for name, rows := range map[string][]storyProjectionRow{
+		"encounter.activate/warmind_pipe_room02":         {{1, 58536, 80}},
+		"encounter.activate/warmind_pipe_reinforcement":  {{1, 58597, 50}},
 		"encounter.activate/warmind_pipe_room_door":      {{1, 58520, 85}},
 		"objective.activate/warmind_link_sparrow":        {{1, 55224, 56}, {1, 55224, 750}},
 		"objective.activate/warmind_reach_shore":         {{1, 55813, 1030}, {3, 55818, 147}, {1, 55827, 45}, {1, 55869, 135}, {1, 55910, 36}, {1, 55924, 343}},

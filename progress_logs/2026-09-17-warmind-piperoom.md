@@ -52,3 +52,34 @@ approximately70–76, above the basement door and pipe-room at61–66. This is a
 navigation and trigger-diagnosis aid, not proof of a safe landing or admission.
 No runtime state was changed. The optional entity-placement extraction is not
 needed to recover these particular volumes.
+
+## 2026-09-18 second-room and reinforcement implementation
+
+The previously recorded missing13/15/16 content now has bounded input evidence.
+Full native decoding identifies monitor49 `pm_fallen_piperoom_spawn02` at58532,
+then squad13/15 activation58536/80. Both squads report clear at58581, followed
+by reinforcement16 activation58597/50. Monitor50 enters only afterward58611
+and therefore cannot be the initial reinforcement trigger. Squad15 reports3
+then2 without4 in this encounter; the new policy requires observed3 or4 before
+newer2 after its owned activation, instead of copying the strict first-room gate.
+
+Added strict family28 schema metadata/decoding, package-named phase/role-scoped
+input, two explicit command capabilities, selected native effect rows and
+persisted sequence/activation/clear latches. No timer or kill-count rule was
+added. Current rules and limits are in `notes/warmind-pipe-encounters.md`; exact
+native/static evidence is in
+`progress_logs/mission-player-state-20260917-evidence/warmind-pipe-encounters.json`.
+
+Static descriptor inspection used local `.d1/ps3-capture/EBOOT.1.24.elf`, SHA256
+c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8, with tracked
+provenance `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`.
+No emulator controls or live mission interruption occurred.
+
+Validation passed: real native58532-through58623 inputs produce exactly one
+room02 and reinforcement command; selected effect tests retain only named
+squads13/15 and16. Decoder tests verify native entry/exit, truncation, absent
+state and coalesced monitor records. SQLite-backed script tests reopen between
+activation/presence/clear stages and verify stale, duplicate, wrong-phase,
+missing-presence and reappearance behavior. Full
+`go test ./v2/internal/bap ./v2/internal/game -count=1` passed (BAP16.9s).
+The next live trial remains owned by the Warmind agent; this is not spawn proof.

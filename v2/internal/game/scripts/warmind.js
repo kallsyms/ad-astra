@@ -88,6 +88,40 @@
         }
         ctx.state.pipeRoom = room;
     });
+    // Capture-supported route policy: monitor49's positive report precedes
+    // native58536. Reinforcement58597 follows both room02 clear reports58581.
+    // This is not a recovered retail script predicate; monitor50 enters later.
+    ctx.on("warmind.pipe.monitor", function(event) {
+        if (ctx.state.phase !== "infiltrate_skywatch" || event.sensor !== "pipe_spawn02" ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0) return;
+        var room = ctx.state.pipeEncounters || {monitorSequence:0, activated:false, reinforced:false, squads:{}};
+        if (event.sequence <= room.monitorSequence) return;
+        room.monitorSequence = event.sequence;
+        if (event.present === true && !room.activated) {
+            room.activated = true;
+            ctx.emit("encounter.activate", {id:"warmind_pipe_room02"});
+        }
+        ctx.state.pipeEncounters = room;
+    });
+    ctx.on("warmind.pipe.squad", function(event) {
+        if (ctx.state.phase !== "infiltrate_skywatch" ||
+            ["pipe_room02a", "pipe_room02b"].indexOf(event.sensor) < 0 ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
+        var room = ctx.state.pipeEncounters;
+        if (!room || !room.activated || room.reinforced) return;
+        var squad = room.squads[event.sensor] || {sequence:0, present:false, cleared:false};
+        if (event.sequence <= squad.sequence) return;
+        squad.sequence = event.sequence;
+        // Native room02b reaches3 then2 without a4 report in this encounter.
+        if (event.state === 3 || event.state === 4) { squad.present = true; squad.cleared = false; }
+        if (event.state === 2 && squad.present) squad.cleared = true;
+        room.squads[event.sensor] = squad;
+        if (["pipe_room02a", "pipe_room02b"].every(function(name) { return room.squads[name] && room.squads[name].cleared; })) {
+            room.reinforced = true;
+            ctx.emit("encounter.activate", {id:"warmind_pipe_reinforcement"});
+        }
+    });
     ctx.on("warmind.squad.state", function(event) {
         var waves = {defend_wave_1:[30,31,32], defend_wave_2:[33,35,37,38,39], defend_wave_3:[40,42]};
         var active = waves[ctx.state.phase];

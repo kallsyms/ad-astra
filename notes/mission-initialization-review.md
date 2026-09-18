@@ -238,9 +238,10 @@ valid completion test of the small first-room experiment.
 Object0's door state, terminal47's dynamic bindings, and array48's arguments
 remain independent missing defaults. Keep the first-room spawn observation
 separate from door traversal, terminal use and mission completion. Native
-unselected58536 activates pipe13/15 and58597 activates16; the current script
-has no corresponding activation policy, so those are not silently restored by
-adding initial member annotations.
+58536 activates pipe13/15 and58597 activates16. These are now selected by the
+scoped [pipe-room encounter policy](warmind-pipe-encounters.md), using named
+monitor49 and observed squad clears; they remain separate from initializer
+member annotations.
 
 Decoded changes and initial mapping:
 [`warmind-initial-versus-effects.json`](../progress_logs/mission-initialization-20260917-evidence/warmind-initial-versus-effects.json).

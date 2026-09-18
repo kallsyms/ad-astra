@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-// C06 supports encounter families1..4 and player family12. Their native
+// C06 supports encounter families1..4, player12 and player-monitor28. Native
 // structural metadata permits mixed batches without searching payload bytes.
 // Type 34 at native e45604 reads 80800046's optional schema handle, then
 // decodes that schema at object+0x10. Do not treat it as fixed opaque bytes.
@@ -58,7 +58,7 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			return out, fmt.Errorf("unsupported absent sensed state")
 		}
 		if x.Sensor.Variant != 4 {
-			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30}[x.Sensor.Variant]
+			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30, 28: 0x808005c3}[x.Sensor.Variant]
 			if handle == 0 {
 				return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
 			}

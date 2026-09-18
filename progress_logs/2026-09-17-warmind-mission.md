@@ -172,3 +172,28 @@ The cloned test DB had no equipped weapon. Its owned Khvostov7G-02
 Cross equipped it during the mission, immediately restoring the held weapon
 and25/293 ammo HUD. This required no grant, server behavior change or restart.
 The server had correctly projected the previously empty equipment slots.
+
+## Shore handoff passed; subsequent travel failed
+
+The measured Mothyards48→Shore88 route passed in93.5seconds, including dwell.
+The primary and destination world-role4 received their respective scenes.
+A later reuse of the previously measured `broken-boat-overlook` endpoint from
+`cosmodrome_shore_survey.json` failed in this Warmind run. The preceding coastal
+road endpoint remained playable. At (-319.8364,-74.9815,-6.7196), the view first
+showed terrain, then became black with camera mode5. Player actor inspection
+correctly rejected further travel. Networking and Character UI remained live.
+One normal Cross press did not recover gameplay. No additional player-memory
+writes or alive/completion changes were attempted.
+
+The failed route is retained only as negative evidence under
+`progress_logs/warmind-20260917-evidence/shore-negative-route.json`, with the
+small BAP interval in `shore-failed-hop-frames.jsonl` and summary in
+`shore-failed-hop.json`. Primary authority cleared Current to the null reference
+(index-1/hash811c9dc5); the original Shore admission had completed before this.
+Neither a death nor an initialization defect has yet been established as cause.
+Do not reuse this endpoint as Warmind-verified travel.
+
+Opening Character UI also showed that after the first explicit primary equip,
+legacy armor/subclass slots disappeared and Light fell8→2, although persisted
+armor items remained `container=equipped`. The parent agent is investigating
+that shared equipment projection issue; this run is retained for live resync.

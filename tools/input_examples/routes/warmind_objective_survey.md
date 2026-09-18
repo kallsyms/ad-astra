@@ -30,8 +30,9 @@ only attempt Square when the actual Deploy Ghost prompt appears.
    appears, then hold Square. Verify the objective text changes to Forgotten
    Shore. If normal first-person view has no weapon/ammo HUD, a single Triangle
    weapon switch followed by a brief stationary aim/fire check is authorized;
-   report the result. Missing weapons are being investigated separately; continue
-   to the actual Ghost prompt if navigation and interactions still work.
+   report the result. Ask the operator to check equipped slots and equip an
+   existing owned weapon through Character UI. Empty equipment slots correctly
+   produce no held weapon; do not assume a rendering or initialization fault.
 2. Follow the canyon/waterfall route to Forgotten Shore. The measured travel
    route `warmind_shore_entry.json` is available to the operator only after the
    Sparrow objective completes. Move through loading boundaries normally after

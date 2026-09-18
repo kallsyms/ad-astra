@@ -5058,6 +5058,16 @@ configurations and rerun. Keep the extractor's `<tag>_ref-<class>_*.bin` names.
 The optional `entity_placement_tag` points to a separate entity/transform table,
 not a sensor parent. Empty patched-out placements are recorded explicitly.
 
+`package_trigger_volumes.py CONFIG... --output OUTPUT.json` exports named
+geometric volumes from selected `80800861` configurations whose component is
+`80800937`. It validates the relative array headers and reports family58 keys,
+map bubbles, bounds, floor polygons, authored transforms and source hashes.
+Restoration `80cd0066` and Warmind `80cb89b6` are verified examples. Select the
+configuration reached through the scenario's placement graph; matching a name
+in an unrelated scenario is insufficient. These coordinates are geometry,
+not safe teleport poses or evidence that a trigger is enabled. The exporter
+does not transform coordinates or infer mission prerequisites.
+
 Optionally repeat `--live <saved-sensor-catalog.json>` to compare key, family,
 index and both schema handles with existing read-only live registry snapshots.
 Out-of-scope, unresolved and ambiguous records remain explicit. The generated

@@ -21,3 +21,10 @@ The containment calculation does not recover all runtime trigger conditions.
 No game state, emulator input, server policy or trigger enable value changed
 in this inspection. An additional bounded extraction of entity placement
 80ccbac0 was unnecessary to resolve this volume and is kept ignored.
+
+The reusable exporter `tools/package_trigger_volumes.py` now reads these
+80800937 configurations, preserving authored transforms and validating sized
+headers, class/stride, family58 references and finite ordered bounds. Its seven
+native results exactly match the retained Dock and Warmind geometry artifacts.
+Malformed descriptor/array pointers and nonfinite bounds were rejected in the
+local validation. It does not evaluate triggers or choose teleport destinations.

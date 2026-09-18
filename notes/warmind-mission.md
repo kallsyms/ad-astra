@@ -21,7 +21,10 @@ state 4. All eleven lower-room kills used real controller damage, with zero
 deaths. The measured upper landing plus ordinary strafe fired both guard
 triggers. N2 then cleared every initial upper guard and deployed Ghost through
 the actual prompt, reaching defense wave1 with18 kills,10 primary,1 precision
-and0 deaths. Wave1 then cleared all ten actors and advanced to wave2 at28 kills. Later defense and completion remain pending. M previously demonstrated a real terminal
+and0 deaths. Wave1 then cleared all ten actors and advanced to wave2 at28 kills. N2 later reached43 kills with one wave2 Dreg remaining, then exited to Orbit
+with the native Still there? inactivity message. Digital firing plus camera memory
+aiming did not refresh the separate analog timer. Later defense and completion
+remain unverified; use ordinary movement between combat targets. M previously demonstrated a real terminal
 Ghost interaction and `defend_wave_1` after diagnostic player placement.
 Complete guard/defense progression, final results, rewards and Continue remain
 unverified. These trials use captured initialization, measured player-position

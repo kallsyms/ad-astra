@@ -160,9 +160,11 @@
                 squad.active = false; squad.savedClear = false; delete squad.memberCount;
             }
             if (event.memberCount !== undefined) squad.memberCount = event.memberCount;
-            // G proved raw3->2 can happen before spawn. Require a positive
-            // count in the SAME raw3/4 report; old state1 counts do not qualify.
-            if (presenceState && event.memberCount > 0) {
+            // G proved cached state1 counts cannot certify sparse3->2.
+            // J proved state4 may follow positive state1 counts without
+            // repeating field3. Only4 may use the latest in-stage count.
+            if (event.state === 3 && event.memberCount > 0 ||
+                event.state === 4 && squad.memberCount > 0) {
                 squad.active = true; squad.savedClear = false;
             }
             squad.cleared = event.state === 2 && squad.active && squad.memberCount === 0;

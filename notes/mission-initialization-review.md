@@ -64,3 +64,41 @@ The package catalogs establish keys, names, global placement and schema pairs.
 Scene/object-list metadata is retained in JSON, but the runtime sensor struct
 has no placement identity or lifetime token. The current candidates therefore
 remain first-entry probes; they do not prove correct revisit restoration.
+
+## Capture-derived annotation candidates
+
+The complete decoded squad fields from Dock3640 and Terrestrial58400 are in
+`progress_logs/mission-initialization-20260917-evidence/annotation-candidates.json`.
+Repeated common fields are factored out. These are candidate annotations, not
+proved minimal constructor overrides. In particular squad field6 remains an
+opaque per-activation value; copying its captured integer is not a policy.
+
+Dock bindings:
+
+| Squad registry/indices | Named AI objective | Initial exceptions |
+| --- | --- | --- |
+| b41e2f1d /2,4,6,8,10,12,14,16,18,19 |obj_hangar_m0_5_fallen (:3:1)|field3=[0],field5/6=0,field12/13=-1/-1|
+|7556a7bb /1,2,3|obj_hangar_amb_fallen (:3:0)|same inactive values|
+|7556a7bb /4,7|obj_hangar_amb_fallen|field3=[0,0], otherwise inactive|
+|7556a7bb /5 north2|obj_hangar_amb_fallen|field3=[3,2],field5=1,field6=0x4f9b1,field12/13=5/3|
+|7556a7bb /6 south1|obj_hangar_amb_fallen|field3=[2,2],field5=1,field6=0x5f86e,field12/13=7/5|
+
+All squads have field10=1. Native schema808004fa for the ambient AI objective
+has field0's24 signed-byte values set to1 in slots0..9 and0 in10..23, plus
+field1=1. The Archon AI objective has all24 zero and field1=0. These values
+must be distinguished from merely preserving the objective reference.
+
+Warmind pipe-room squads11..18 target obj_fallen_dome_c_m2_piperoom (:3:1);
+guards/waves20..44 target obj_fallen_dome_c_m2_guards (:3:2). Pipe-room11/12
+are already active in the initial snapshot: field3=[2]/[1],field5=1,field6=
+0xaf355/0xbf212,field12/13=4/0 and5/1. Thus the53-local reset also removes an
+initial encounter before either guard trigger. Both Warmind AI objectives have
+all24 signed-byte values0 and field1=0. Wave routing fields12/13 vary by group
+and are recorded individually in the artifact.
+
+Warmind terminal47's first dynamic argument80802140 is decoded enum1,
+reference85639451:33:54, integer0 and false. The target is the package-global
+`obj_placement_m2_o3a._object_filter`, which the local-only experiment preserves.
+Its second argument8080279a is0,0,1.0,0,0,0.0,0,0,0.0. A typed object annotation
+must preserve this named binding/argument structure rather than only its enable
+bit. The existing minimal ObjectInitialState encoder cannot express it yet.

@@ -14,3 +14,13 @@ findings. Current source-of-truth guidance is notes/mission-initialization-revie
 compact non-secret evidence is mission-initialization-20260917-evidence/
 roster-and-state.json. No claim of generated playable mission or lifecycle
 retention follows from roster completeness. No implementation edits made.
+
+Follow-up requested by both mission owners: decoded all17 Dock and27 Warmind
+local squad authoritative initial states, factoring common values into a
+compact annotation-candidates.json artifact. References and signed vectors
+use schema fields, not guessed encounter meanings. Found pre-active Dock
+north2/south1 and Warmind pipe-room11/12, a nonzero Dock ambient AI-objective
+vector, and the Warmind terminal's named global object-filter argument.
+Sent exact candidate values directly to both owners. Constructor differences
+and minimal gameplay requirements remain subject to scoped A/B, especially
+opaque squad field6; no captured value was installed in runtime code.

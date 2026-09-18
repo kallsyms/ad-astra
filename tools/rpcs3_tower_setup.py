@@ -34,6 +34,7 @@ def main():
 
     def checkpoint(name, words):
         deadline = time.monotonic() + 180
+        signup_declined = False
         while time.monotonic() < deadline:
             image = out / f"{name}.png"
             remote.shot(image)
@@ -66,6 +67,14 @@ def main():
                 .lower()
             )
             normalized = re.sub(r"[^a-z0-9]", "", text)
+            if (name == "character" and not signup_declined
+                    and "joinandconquer" in normalized and "notnow" in normalized):
+                events.append({"optional_prompt": "signup", "time": time.time(), "text": text})
+                print(json.dumps(events[-1]), flush=True)
+                press("circle", 0.2)
+                signup_declined = True
+                time.sleep(2)
+                continue
             if all(re.sub(r"[^a-z0-9]", "", word.lower()) in normalized for word in words):
                 events.append({"checkpoint": name, "time": time.time(), "text": text})
                 print(json.dumps(events[-1]), flush=True)

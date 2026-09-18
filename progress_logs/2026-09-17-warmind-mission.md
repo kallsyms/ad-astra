@@ -576,3 +576,30 @@ The remote memory helper is now updated to root5afd34b, SHA256
 `c2bd197dedd7511958a027695ac9ac81da79f668578a1361d14edd80d61150ab`.
 Nine actor tests and seven journal-guard route tests pass. The local route helper
 already matched main’s exclusive-journal guard; no guard code change was needed.
+
+### September18: canonical N startup readiness
+
+N used canonical combined main68d5d3b, SHA256
+`f86652d2fc7f898479e2c05d92e72549bb86ebdef09b73ad2964547d764439af`,
+with unchanged isolated profile and captured initialization. Both decoders were
+confirmed LLVM. After a delayed manual signup decline, the deterministic
+character checkpoint timed out on a black spinner. Read-only sampler showed
+stage23/error0 and empty error latch. Runtime audit found the initial account
+resource byte-identical to M, and no unanswered BAP request. A bounded Cross
+was followed by normal Titan40/2 character selection; Cross versus delayed
+loading was not isolated. This is not a demonstrated canonical-server regression.
+
+The operator mistakenly batched viewing that final screenshot with the planned
+stop and therefore stopped the already-recovered owned client445272/server445247
+before interpreting it. The recovered screenshot and correction are preserved
+in `n-character-readiness.json` and `n-character-recovered.png`. N2 restarts the
+same canonical binary/profile; no eligibility, inventory or progression edits.
+The menu helper now declines only the exact Join and Conquer + Not Now optional
+prompt, with one recorded Circle per character checkpoint. Syntax check passed;
+N2 will provide the live verification.
+
+N2 verified the new optional-popup guard live: exact signup recognition at
+09:11:27Z, one Circle, normal character selection09:12:45Z and orbit09:13:07Z.
+The same canonical build/profile works. The complete deterministic menu receipt
+is embedded in `n-setup.json`. Normal destination-revealed overlays are then
+dismissed through reviewed controller inputs before the Warmind Director launch.

@@ -5210,3 +5210,12 @@ changes. No debugger attach, pause/resume, input, memory writes, config reads,
 or client patches occur. CLI PID validation currently requires Linux;
 `read_snapshot(client)` can be used with an already-owned read transport.
 Field provenance and limitations are in `notes/client-error-codes.md`.
+
+The deterministic `rpcs3_tower_setup.py` character checkpoint recognizes the
+optional “Join and Conquer” / “Not Now” signup screen by both OCR strings and
+declines it with one recorded Circle input. Other screens do not trigger this
+action. The Warmind `warmind_room02_entry.json` route records the actual monitor49
+crossing; require its native event and spawned13/15, then reinforcement16, before
+using the upper-floor checkpoint. `warmind_terminal.json` is a prompt-only
+measured candidate; confirm the real prompt before Square. Fresh replay of these
+new candidates remains pending.

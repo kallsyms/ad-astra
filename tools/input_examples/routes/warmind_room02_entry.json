@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "mission": "The Warmind \u2014 measured room02 monitor entry",
+  "selector_hex": "08c195f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "After actual initial3kills and owned pipeRoom.opened, use measured pre-trigger pose and real forward step. Require native monitor49 and visible13/15 activation before any upper hop; then bothclear and reinforcement16 must be observed and cleared. Fresh replay pending.",
+  "hops": [
+    {
+      "id": "room02-monitor-entry",
+      "position": [
+        -603.032958984375,
+        -275.443603515625,
+        61.335052490234375
+      ],
+      "angles": [
+        4.196639537811279,
+        0.05476430058479309
+      ],
+      "from_bubble": 72,
+      "to_bubble": 72,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 5,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        }
+      ],
+      "source": "progress_logs/warmind-20260917-evidence/m-room02-entry-pose.json"
+    }
+  ]
+}

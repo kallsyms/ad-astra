@@ -101,3 +101,21 @@ This exactly matches `output_sha256` in
 the documented patch replaces the TLS CA bundle. It is not the later
 SignOn-8443/signed-manifest output. The same ELF supplied static descriptors
 for the marker extraction in `notes/mission-objective-markers.md`.
+
+
+## 2026-09-17 addendum: Warmind amplifier incident deduplication
+
+The two native amplifier interactions on connection 16 do not collide under
+`phase + incident ID + payload[:4]`:
+
+| Frame | Incident 2934 prefix | Incident 2805 prefix |
+| --- | --- | --- |
+| 57287 | `2ed4d68c` | `2ed4d68d` |
+| 57907 | `2ed4d69a` | `2ed4d69b` |
+
+All four have zero incident arguments and the expected 13/58-byte payloads.
+The first four bytes vary; consecutive pairs are consistent with a sequence
+identifier, but its exact semantics are not established. This comparison does
+not justify a deduplication change. The same capture's Sparrow pair at 55811
+uses `2ed4d676`/`2ed4d677`; the terminal pair at 59162 uses
+`2ed4d6c4`/`2ed4d6c5`.

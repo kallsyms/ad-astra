@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-// C06 supports encounter families1..4, player12 and player-monitor28. Native
+// C06 supports encounter families1..4, player12, player-monitor28 and family37. Native
 // structural metadata permits mixed batches without searching payload bytes.
 // Type 34 at native e45604 reads 80800046's optional schema handle, then
 // decodes that schema at object+0x10. Do not treat it as fixed opaque bytes.
@@ -42,7 +42,10 @@ type StorySenseUpdate struct {
 func DecodeStorySense(data []byte) (StorySenseUpdate, error) {
 	r := newBubbleReader(data)
 	out := StorySenseUpdate{Prefix: uint16(r.u(10))}
-	if out.Prefix != 0 && out.Prefix != 512 {
+	// Native builder001decb0 writes a Boolean, an eight-bit manager value
+	// (+0x608), then a literal zero before the record chain. The middle byte
+	// is not restricted to zero; retain all header bits without guessing meaning.
+	if out.Prefix&1 != 0 {
 		return out, fmt.Errorf("unsupported sense prefix %d", out.Prefix)
 	}
 	return decodeStorySenseTail(r, len(data), out)
@@ -58,7 +61,7 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			return out, fmt.Errorf("unsupported absent sensed state")
 		}
 		if x.Sensor.Variant != 4 {
-			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30, 28: 0x808005c3}[x.Sensor.Variant]
+			handle := map[int]uint32{1: 0x80800357, 2: 0x808005d9, 3: 0x80800830, 12: 0x80802c30, 28: 0x808005c3, 37: 0x8080228d}[x.Sensor.Variant]
 			if handle == 0 {
 				return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
 			}

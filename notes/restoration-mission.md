@@ -47,6 +47,17 @@ insufficient in runs I/J, which still omitted the world player token update.
 Native world player rows2654/2851 mirror the primary token list transition;
 `de0933db` identifies network object53 and `6607d3fa` identifies ship object52.
 
+Live M verified the second scan after preserving the ship lifecycle over
+28/30/36-second owned deadlines. Both decoders were LLVM. Ghost stopped
+scanning the wreck; actual Square at the measured terminal produced owned
+incidents2934/2805 plus endpoint53 sense and advanced the durable phase to
+`find_warp_drive`. Immediate delivery with the same rows in L was insufficient.
+This proves the staged lifecycle fixes that comparison, not that every retained
+native row or exact delay is minimal. Evidence lives in
+`progress_logs/restoration-20260917-evidence/live-m-network-input.json` and
+`live-m-network-state.json`. Network-to-Dock navigation and final completion
+remain to be verified.
+
 Combat XP is mission-specific: tag2547=20, tag2633=35, tag658=20 and
 Riksis tags1411/198/2954=250. All22 retail kills sum to850 combat XP,
 separate from1800 mission XP and any owned quest-step award.

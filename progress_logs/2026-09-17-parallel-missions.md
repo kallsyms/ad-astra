@@ -326,3 +326,29 @@ SHA256 `5952d76aadf96f1c9f66245d342e86bec8fb62681de9f029f6543ad5cb52513f`.
 The native Mac listener equivalent built at3ec7d71 has SHA256
 `e2543795e2f1d605256feb2f561819973d103e1a7b9142f2c9b934348b7dca56`.
 These share runtime code; no running baseline binary was replaced in place.
+
+### September18: sensor inspection tooling and bounded completion review
+
+The read-only `d1-sensor-inspect` command now decodes live/native C06 traces,
+retains connection and sensor identity, reports complete-batch failures and
+partial trailing JSON, and optionally emits changed-record history. It does
+not use the largest sensor sequence as a substitute for chronology. Explicit
+server directions are excluded; legacy rows without a direction remain
+accepted. Full `go test -p 1 ./...` and staticcheck passed after the direction
+follow-up atd421087. Subsequent changes through190bd79 are documentation and
+small evidence artifacts only.
+
+A separate bounded read-only review through46905f4 found no new actionable
+regression in owned encounter admission, phase and sequence guards, durable
+command delivery, mission/quest receipts, deferred inventory delivery or
+countdown retry. This is code review, not new failure-injection or live proof.
+Known limits remain: reconnect recovery is not implemented, missing trusted
+multi-objective quest baselines defer quest credit, and Warmind's new death
+guard covers defense waves rather than the earlier pipe-room policy.
+
+Both live owners continue on their exclusive hosts with PPU/SPU LLVM. The
+generated Warmind trial has now cleared all three defense waves with51 owned
+kills and reached the actual array objective. The captured N3 comparison has
+cleared wave1 with28 total kills and continues wave2. Final array/results and
+cleanup receipts will be appended after observation, not inferred from script
+state or the earlier successful Restoration result.

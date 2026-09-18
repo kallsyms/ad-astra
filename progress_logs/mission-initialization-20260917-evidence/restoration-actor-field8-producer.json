@@ -1,0 +1,111 @@
+{
+  "scope": "Read-only static producer audit; no semantic health name or retail reinforcement predicate established.",
+  "elf": {
+    "local_path": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "schema": {
+    "handle": "808005d9",
+    "root": "011bc9b4",
+    "field": 8,
+    "object_offset": "0x3c",
+    "wire_bits": 4,
+    "maximum": 1.0
+  },
+  "anchors": [
+    {
+      "address": "0x002581f8",
+      "instruction": "bl 0x257e88",
+      "meaning": "Sensed getter updates resource before publishing its data reference."
+    },
+    {
+      "address": "0x00258274",
+      "instruction": "addic r3,r4,0x108",
+      "meaning": "Getter exposes sensed block at resource+0x108 relative to its allocation."
+    },
+    {
+      "address": "0x00258250",
+      "instruction": "lwz r7,-0x6d28(r7)",
+      "meaning": "Schema provider slot 0x018e92d8 points to runtime-initialized 0x01bbd480; its value was not read live."
+    },
+    {
+      "address": "0x00257f24",
+      "instruction": "lwz r4,0x174(r30)",
+      "meaning": "Actor handle used by producer; -1 selects fallback."
+    },
+    {
+      "address": "0x00258028",
+      "instruction": "bl 0x21ad40",
+      "meaning": "Copies actor+0x68..0x7c interface reference to temporary storage."
+    },
+    {
+      "address": "0x00258164",
+      "instruction": "bl 0x95ec50",
+      "meaning": "Calls interface float accessor."
+    },
+    {
+      "address": "0x00258168",
+      "instruction": "stfs f1,0x144(r30)",
+      "meaning": "Writes sensed block+0x3c, matching field8."
+    },
+    {
+      "address": "0x0095ec50",
+      "meaning": "Dispatches member-function pair at interface table+0x3a8/+0x3ac, after table relative offset at+0x10; handles indirect virtual member pointers. Concrete method target unresolved statically."
+    },
+    {
+      "address": "0x0021b710",
+      "instruction": "bl 0x21f6cc",
+      "meaning": "Actor initialization obtains source interface reference at component+0x840."
+    },
+    {
+      "address": "0x0021b718",
+      "instruction": "stw r4,0x68(r30)",
+      "meaning": "Begins copying six-word interface reference into actor+0x68..0x7c."
+    },
+    {
+      "address": "0x00258184",
+      "instruction": "bdnzctrl",
+      "meaning": "Separate service virtual call (vtable+0x10) produces field9; not the field8 accessor."
+    },
+    {
+      "address": "0x00258188",
+      "instruction": "stfs f1,0x148(r30)",
+      "meaning": "Writes sensed block+0x40, matching field9."
+    },
+    {
+      "address": "0x00258190..0x002581cc",
+      "meaning": "No-actor fallback, when authoritative byte+6 is nonzero: both normalized scalars become 1.0 if resource+0x14c is zero, otherwise 0.0. Resource+0x14c is sensed block+0x44."
+    },
+    {
+      "address": "0x00258110..0x0025812c",
+      "meaning": "Different interface accessor 0x95d704 produces field1 at resource+0x10c, upper-clamped to 2048."
+    }
+  ],
+  "constants": {
+    "0x00257e78": 2048.0,
+    "0x00257e7c": 1.0,
+    "0x00257e80": 0.0
+  },
+  "unresolved": [
+    "Concrete runtime interface target for method pair+0x3a8/+0x3ac and its semantic name.",
+    "Whether retail support refresh requires health threshold, living boss, support clears, elapsed time, or a combination."
+  ],
+  "capture_relationship": {
+    "capture": "captures/ps3/traffic/20260616-161919",
+    "actor": "b41e2f1d:2:3",
+    "threshold_leads": [
+      {
+        "sense_frame": 4514,
+        "raw_field8": 10,
+        "later_boss_command": 4518
+      },
+      {
+        "sense_frame": 4884,
+        "raw_field8": 6,
+        "later_boss_command": 4898
+      }
+    ],
+    "warning": "Temporal correlation only. Native supports clear before refreshes; boss-first Q ordering differs."
+  }
+}

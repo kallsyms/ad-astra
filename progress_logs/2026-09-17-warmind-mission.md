@@ -427,3 +427,24 @@ seawall road. Each measured return was followed by real movement and at least
 uses the coastal road south around the cliff, following the walkthrough rather
 than attempting the direct west-facing retaining wall. These are assisted
 navigation checkpoints, not a verified continuous route to the private complex.
+
+K trace review corrected the navigation interpretation: the first southwest climb
+from the seawall DID enter private72 preload. Primary and Shore role4 requested
+72/b60fcbec generation8 at 06:35:13.648Z, between measured player poses
+(-475.995,-128.534,8.233) and (-483.888,-137.963,11.403). Retreating east canceled
+it. A second westward approach requested generation9 at 06:35:58.937Z, ending
+near (-480.599,-144.898,9.192); another east retreat canceled it. These are
+measured preload-boundary brackets, not verified private landing poses.
+
+The shared private generation rewriter skipped 67 bits with a reader limited to
+64, silently retaining capture generation10 instead of either requested value.
+Root fix897ba3d replaces the skip with bounded reads; focused native-fixture and
+Warmind tests pass. The visible rock shelf therefore cannot establish that this
+was the wrong route. K's later southward fence gap also requested public48 and
+was stopped; no private72 Current or encounter was reached. The error sampler
+remained stage36 with no latched error before shutdown. Exact authority events,
+poses and bounded wire prefixes are in `k-private-preload.json`.
+
+Own K client342547 and server342522 stopped. L starts with the generation fix,
+defense monotonicity follow-up and unchanged capped-gear/quest profile. PPU/SPU
+remain LLVM; no private admission or mission completion is claimed yet.

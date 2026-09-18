@@ -483,3 +483,18 @@ reached (-665.550,-170.790,53.460) and the next bend near
 evidence are in `warmind-20260917-evidence/l-private-loaded-checkpoint.json`.
 These are observed controller checkpoints; a fresh deterministic replay of the
 whole route has not yet been performed. Continuing toward final scene admission.
+
+L reached the actual covered-vehicle loading boundary with ordinary inputs at
+(-609.24,-242.27,61.12). Primary/source sent State4 at 07:38:01.518Z
+(frames6555/6557); generated membership acknowledgements6558/6559 were followed
+by client revision acknowledgements6563/6564. No abdication or Current72
+followed during the next continuous wait. The fresh sampler at07:39:34.517Z
+still reports stage36/error0, latch-1/count0. Screenshot, pose and approach are
+in `warmind-20260917-evidence/l-private-loading.json` and the adjacent PNG.
+Native reference after State3 instead abdicates before Current72; the divergent
+ready/membership exchange is being audited. This is a reproducible loading
+boundary, and no private actor or combat proof is claimed.
+
+The next M binary includes shared private-stream liveness and mission results
+retry/baseline handling (root0ab9a23,59ca8eb,2e3b447). Focused BAP/game checks
+passed. L remains unchanged and active while the loading exchange is inspected.

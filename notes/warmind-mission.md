@@ -11,8 +11,10 @@ handoffs, the real Sparrow Ghost interaction and its once-only equipped S-10
 award. J, K and L verified both native amplifier interactions and all six
 persisted release stages, advancing to `infiltrate_skywatch`. L acknowledges
 private72 preload, loaded and ready states using the live requested generation5.
-Final scene admission, private encounters, defense, rewards and Continue still
-need live verification. L uses the captured pipe-room door policy and assisted
+The actual covered-vehicle boundary at (-609.24,-242.27,61.12) then sent
+State4 and remained on LOADING without abdication or Current72; the ready
+exchange is under audit. Final scene admission, private encounters, defense,
+rewards and Continue still need live verification. L uses the captured pipe-room door policy and assisted
 weapons capped335. Two actual road falls respawned normally without losing the
 mission phase; they are navigation failures, not demonstrated protocol errors.
 Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological

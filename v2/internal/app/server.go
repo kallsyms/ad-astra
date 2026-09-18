@@ -81,6 +81,7 @@ type Config struct {
 	ActivityPrepDelay                 time.Duration
 	ActivityPrepGateFile              string
 	PatrolSensorProbeFile             string
+	WarmindLocalInitialization        string
 	TowerSensorProbeFile              string
 	ActivityPrepGateDelay             time.Duration
 	ActivityPrepGateRowDelay          time.Duration
@@ -88,6 +89,10 @@ type Config struct {
 }
 
 func Run(ctx context.Context, cfg Config) error {
+	if mode := cfg.WarmindLocalInitialization; mode != "" && mode != "constructor" && mode != "triggers" {
+		return fmt.Errorf("invalid Warmind local initialization mode %q", mode)
+	}
+
 	ctx, cancelRun := context.WithCancel(ctx)
 	defer cancelRun()
 	if cfg.STUNAlternateIP != "" && net.ParseIP(cfg.STUNAlternateIP).To4() == nil {
@@ -398,6 +403,7 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
+				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
@@ -439,6 +445,7 @@ func Run(ctx context.Context, cfg Config) error {
 				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
 				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
 				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
+				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
 				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
 				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
 				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,

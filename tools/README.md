@@ -5057,3 +5057,10 @@ per-frame connection index. Endpoint and transport-key metadata are omitted;
 the remaining payloads still contain historical game state and are private
 runtime data, not web content. Validate the exporter with
 `python3 -m unittest discover -s tools/tests -p test_runtime_fixtures.py`.
+
+For a fresh Warmind launch, the server's optional
+`-warmind-local-initialization constructor` or `triggers` flag substitutes
+package-local initialization only at the private Terrestrial entry. The latter
+enables its two named guard triggers. Global/common state stays intact. Omit
+the flag for the baseline. This is a first-entry diagnostic, not a mission
+checkpoint restore; see `notes/warmind-mission.md` for scope and live findings.

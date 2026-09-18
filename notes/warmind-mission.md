@@ -29,3 +29,19 @@ serializers while binding mission events separately. This is not a timed replay
 and not yet evidence of a fully generated scene or completed playable mission.
 Authored-name binding is implemented against the full22-scene package catalog.
 Generated scene initialization and live objective/defense/reward validation remain open.
+
+## Local initialization experiment
+
+`-warmind-local-initialization constructor` replaces all53 package-local
+Terrestrial sensors on the first private-area admission with native constructor
+initialization. `triggers` additionally enables the two authored guard triggers.
+The default remains the captured initialization. This is an opt-in diagnostic,
+not a claim of reconstructed encounter or revisit state; use a fresh launch.
+All global/common/resident records and the original header remain unchanged.
+
+The primary's Shore frame56603 has only2 of199 package-local sensors; those
+remaining belong to the public world stream. Applying the complete scene roster
+there would cross ownership boundaries. Private Terrestrial frame58400 contains
+all53 local sensors, with71 other global/resident records. The helper rejects
+partial local coverage and tests preserve those other records byte-for-byte.
+Live results are still pending.

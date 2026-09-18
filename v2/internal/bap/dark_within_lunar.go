@@ -126,6 +126,15 @@ func (s *Session) lunarFixture(ctx context.Context, name string, scene bool) err
 		} else if row.RowKind == SASensorAuthUpdate || row.RowKind == SAIncident {
 			continue
 		}
+		if scene && name == "warmind-terrestrial-primary-scene" && s.server != nil && s.server.WarmindLocalInitialization != "" {
+			var count int
+			row.Body, count, err = generatedWarmindTerrestrialInitial(row.Body, s.server.WarmindLocalInitialization)
+			if err != nil {
+				return err
+			}
+			slog.Info("Warmind local initialization experiment", "mode", s.server.WarmindLocalInitialization, "local_sensors", count)
+		}
+
 		s.mu.Lock()
 		b := s.restorationWire()
 		if row.RowKind == SASensorAuthUpdate {

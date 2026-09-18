@@ -73,18 +73,19 @@ const (
 )
 
 type Server struct {
-	Changelog               *changelog.History
-	Sandbox                 bool // Environment label in login notices, from -sandbox.
-	Metrics                 *observability.Metrics
-	RequireAuthentication   bool
-	SharedTower             bool
-	ExperimentalStrikePeers bool // initial two-player Devils Lair admission; see notes/strike-admission.md for limits
-	TowerSensorProbeFile    string
-	Addr                    string
-	Role                    string
-	ActivityEndpoint        string
-	WorldEndpoint           string
-	ServiceLocator          string
+	Changelog                  *changelog.History
+	Sandbox                    bool // Environment label in login notices, from -sandbox.
+	Metrics                    *observability.Metrics
+	RequireAuthentication      bool
+	SharedTower                bool
+	ExperimentalStrikePeers    bool   // initial two-player Devils Lair admission; see notes/strike-admission.md for limits
+	WarmindLocalInitialization string // opt-in first-entry package-default experiment
+	TowerSensorProbeFile       string
+	Addr                       string
+	Role                       string
+	ActivityEndpoint           string
+	WorldEndpoint              string
+	ServiceLocator             string
 	// VenusActivityPrepResourcesReady is enabled only with the reconstructed
 	// Venus peer-reservation sequence. The resource bodies are rewritten with
 	// the live activity identity and must follow the accepted c63-c71 spine.

@@ -110,3 +110,36 @@ Focused mission, API inventory and participation tests pass.
 The full Go suite passed at392451d. Staticcheck subsequently found two obsolete
 single-mission wrappers; they were removed, and staticcheck passed atf51d7d9.
 Further account-state and Sparrow changes require the final combined rerun.
+
+### Coherent trial profiles and first live objective
+
+The Director investigation was confounded by the test harness. Restoration's
+local-account still used display name User_1 with RPCN identity
+RPCS3_7KCJ0UIUcU. Correcting that name restored orbit level40/light8, ship and
+subclass display. The same launch also used an explicitly owned Restoration
+quest, so the earlier individual flag trials do not prove which prerequisites
+were necessary. See the mission-specific setup receipts. Restoration then
+launched through its normal Director card, and a real Ghost interaction at the
+ship advanced both the visible objective and persisted script phase to
+access_cosmodrome_network. This is the first live objective, not mission-end
+verification.
+
+Warmind's separate test profile used level40 with level-XP below that threshold.
+Its backed-up identity/XP correction made Earth nodes selectable without
+changing character history or adding scalar values. The actual Warmind card
+is at the Forgotten Shore; an earlier Mothyards hover was not sufficient to
+establish mission eligibility. It now selects normally through the controller.
+
+Stored scalar unlock arrays were integrated from exact native demo baselines.
+They are account-owned character state, not values inferred from quest counts.
+Integration review caught membership-only updates receiving the entire array;
+addition now requires the full identity/inventory snapshot, while existing
+scalar deltas still project owned values. The actual outbound quest retry test
+checks that sparse publication neither resets participation nor adds scalars.
+
+The complete Go suite passed at623c8b9. Focused scalar/publication tests passed
+after8d7e274. Staticcheck passed after03df5a3 corrected six capitalized error
+strings in the Sparrow helpers. Read-only initialization review267d0a1 confirms
+complete scoped package rosters but identifies missing squad AI-objective
+references and object arguments in constructor-reset candidates; it does not
+claim that roster completeness produces playable encounters.

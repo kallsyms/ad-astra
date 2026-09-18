@@ -321,3 +321,23 @@ I starts with current controller/checkpoint changes, still PPU/SPU LLVM. The
 isolated research DB additionally raises six equipped armor/ghost item powers
 to335 and the character light/power stamp, with an offline backup and receipt.
 This is test assistance, not a production grant or mission-state shortcut.
+
+### Trial I: assistance stability and second-layer repeat
+
+I repeated the corrected first and second Refinery layers at23 and39owned
+kills respectively, with zero deaths. The new guarded assistance probes survive
+native super-camera changes and component compaction; a complete600second
+combined vitality/super run finished normally. This remains bounded test
+assistance, not a verified invulnerability flag.
+
+The eighth combat landing, north-inner-floor, was measured during H and passed
+I5's guarded relocation. I4 failed its post-write view check during visible
+melee flinch; fresh inspection confirmed the same player/position and changed
+angles. I6 failed before writing. Neither failure was treated as a successful
+hop. Clearing nearby attackers before reacquiring the camera allowed I5 to
+pass. Route tests:7mission-route and9story-route tests passed.
+
+An independent full native capture audit found no sequence resets across the
+late reused squads; fresh positive population witnesses and generation changes
+match the implementation. See `2026-09-18-refinery-reuse-sequences.md` for the
+compact evidence table. This does not establish live completion of those waves.

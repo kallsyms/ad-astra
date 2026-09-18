@@ -3,7 +3,7 @@
   "mission": "Devils Lair: measured Refinery combat sweep",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "First six measured landings passed complete guarded replay H. North-end floor measured by Luna in G awaits replay. Uses explicit journaled camera alignment and real controller combat. Requires bounded super refill; mobile enemies can evade the fixed sweep. Never asserts encounter completion.",
+  "note": "Measured player landings for bounded assisted combat. First seven passed complete guarded replays H/I; north-inner-floor passed isolated replay I5. Uses explicit journaled camera alignment and real controller combat. Requires bounded super refill; mobile enemies can evade the fixed sweep. Never asserts encounter completion.",
   "hops": [
     {
       "id": "console",
@@ -346,6 +346,56 @@
       "expect_text": "",
       "dwell_seconds": 3,
       "note": "Measured settled player pose at first mesh completion during ordinary Luna traversal in G. Guarded relocation passed in H in26.6seconds. Two casts without an active refill did not clear the remaining enemy; this is landing validation, not a completion assertion.",
+      "prealign_view": true
+    },
+    {
+      "id": "north-inner-floor",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        44.2646484375,
+        -110.28365325927734,
+        4.2088727951049805
+      ],
+      "angles": [
+        2.3111042976379395,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Measured ordinary Luna traversal in H. Guarded relocation passed I in26.6seconds after clearing nearby melee enemies; two casts killed one nearby target, and a later in-place cast completed layer2 at39kills/0deaths. This pose does not assert wave completion.",
       "prealign_view": true
     }
   ]

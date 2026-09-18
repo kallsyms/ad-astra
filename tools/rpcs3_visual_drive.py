@@ -117,7 +117,9 @@ def validate(decision, *, press_limit=4, allow_face=False):
             raise ValueError("invalid stick")
         if a["kind"] == "stick" and a["control"] == "right" and a["seconds"] > 0.4:
             raise ValueError(
-                "camera turns must be <=0.4 seconds; inspect before turning further"
+                "camera turns must be <=0.4 seconds; the RIGHT stick turns the "
+                "camera. To strafe, use control=left with x=+1 or -1. For a "
+                "large heading change, use face if navigation telemetry is enabled."
             )
         if a["kind"] == "press" and a["control"] not in BUTTONS:
             raise ValueError("invalid button")

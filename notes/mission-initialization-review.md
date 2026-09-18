@@ -164,3 +164,52 @@ Exact constructor operations, source hashes, and field offsets are in
 Consumer anchors and ELF provenance are in
 [`squad-field6-consumer.json`](../progress_logs/mission-initialization-20260917-evidence/squad-field6-consumer.json)
 and the squad initialization static progress log.
+
+## Warmind initial state versus later encounter effects
+
+The later native authority deltas do not repair a reset squad's complete state.
+A bounded scan of primary connection13 after58400 and before60300 finds37
+squad updates and no update to either local AI objective. None of those37
+contains squad field0. All27 squad references therefore come from initial58400
+unless supplied by a named binding annotation.
+
+| Squads | Later selected effects | Initial-only state relevant to comparison |
+| --- | --- | --- |
+| Pipe11/12 | None; native58490 only changes routing to2/2 and is currently unselected | Counts[2]/[1], Field5=1, reference:3:1; routing4/0 and5/1 |
+| Guard20 |58883 restores counts[1,2], Field5=1, seed, routing2/0 | Reference:3:2 |
+| Guards22/24/26/28 |58887/58890/58901 restore Field5=1, seed, routing3/2 | Reference:3:2 and field3 one-slot[0]; effects omit field3 |
+| Wave1 30/31/32 |59206/59212/59228 restore counts[4,0]/[2,0]/[3,0,1] and seed | Reference:3:2 and routing8/6,9/4,10/5 |
+| Wave2 33/35 |59594 restores33 counts, seed, routing13/9;59621 restores35 counts and seed | References;35 retains initial routing11/11 |
+| Wave2 37/38/39 |58883 sets routing4/-1;59648/59677/59700 restore counts[2], seed, routing5/3 | References |
+| Wave3 40/42 |60277/60294 restore counts[0,3], seed, routing18/15 and19/16 | References |
+
+Zero desired counts with a nonempty vector are distinct from the constructor's
+empty vector. The four guard deltas deliberately preserve this distinction;
+its exact effect on spawning is not established. Do not interpret omitted
+field3 as permission to invent a nonzero count.
+
+A bounded `bindings` experiment can layer on the existing two enabled triggers,
+all27 named squad references, and both AI-objective vectors (24 zeros, Field1=0).
+A `members` experiment can add pipe11[2]/12[1] and Field5=1. For a comparison
+that proceeds beyond that first room, also retain initial zero-vector arities
+for squads whose later effects do not supply field3, especially guards22/24/26/28.
+The native vectors are capture-derived annotations until an authored source is
+recovered; package roster names alone do not supply them.
+
+The first measurable endpoint is whether11/12 report active and create visible
+actors before door0. Bindings-only lacks their demand, and no later selected
+effect creates it. Members mode still retains constructor routing0/0 rather
+than native4/0 and5/1, so a negative result does not establish that seed0 is
+invalid. Routing annotations need a separate typed decision. A full defense
+trial additionally needs the initial-only wave routing above; it is not a
+valid completion test of the small first-room experiment.
+
+Object0's door state, terminal47's dynamic bindings, and array48's arguments
+remain independent missing defaults. Keep the first-room spawn observation
+separate from door traversal, terminal use and mission completion. Native
+unselected58536 activates pipe13/15 and58597 activates16; the current script
+has no corresponding activation policy, so those are not silently restored by
+adding initial member annotations.
+
+Decoded changes and initial mapping:
+[`warmind-initial-versus-effects.json`](../progress_logs/mission-initialization-20260917-evidence/warmind-initial-versus-effects.json).

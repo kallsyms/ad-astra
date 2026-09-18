@@ -51,14 +51,15 @@ Descriptor anchors:808004a4→011aabc8,80800ab3→011622c8,
    `a.mu`:
 
    ```go
-   err := a.devilsCheckpoint.arm(ctx, a, primary, deathEvent.ID, true,
+   err := a.devilsCheckpoint.arm(ctx, a, primary, deathEvent.ID, verifySolo,
        func(scene string, epoch byte) ([]byte, error) {
            return devilsBlastScene()
        })
    ```
 
-   The bool must come from actual solo admission/participant ownership, not
-   merely `restorationSocket==1`. Arm verifies interrupted game state, matching
+   The callback must verify actual solo admission/participant ownership, not
+   merely `restorationSocket==1`. It runs under `a.mu` and must not reacquire it;
+   it is checked again before Begin and every active report. Arm verifies interrupted game state, matching
    live current16/f70c9918, sensor owner, and a nonempty scene generator. Duplicate
    death IDs do not reschedule. No party/all-dead predicate is inferred.
 3. Before the ordinary private-bubble handler, call
@@ -108,3 +109,13 @@ than first-entry8770 for this field. Full native checkpoint snapshot9799 also
 contains other scene/global and per-player records; this adapter intentionally
 restores only its supplied current-scene roster and generated lifecycle globals.
 That reduced restoration still needs a live wipe trial.
+
+## Same-day solo-proof follow-up
+
+The validator is a callback, rechecked before countdown expiry and every active
+checkpoint report. Disappearing solo proof prevents Begin and cancels handling;
+there is no assumption that absent experimental membership means solo. A server
+without ExperimentalStrikePeers needs its own positive authenticated-main,
+matchmaker and fireteam proof. Experimental party admission can simply reject
+checkpoint recovery until an all-dead policy exists. Tests flip the proof after
+Arm and verify no batch/epoch advance, then also reject later handling.

@@ -13,12 +13,13 @@ import (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type devilsCheckpointSession struct {
-	state    *devilsLairCheckpoint
-	timer    *time.Timer
-	serial   uint64
-	release  devilsCheckpointRelease
-	generate devilsCheckpointSceneBuilder
-	pending  *devilsCheckpointDelivery
+	state      *devilsLairCheckpoint
+	timer      *time.Timer
+	serial     uint64
+	release    devilsCheckpointRelease
+	generate   devilsCheckpointSceneBuilder
+	verifySolo func() bool // Called under a.mu, including countdown expiry.
+	pending    *devilsCheckpointDelivery
 }
 type devilsCheckpointDelivery struct {
 	plan     devilsCheckpointPlan
@@ -44,8 +45,8 @@ func (c *devilsCheckpointSession) cancel() {
 // A party's one dead player never authorizes this policy. generate must rebuild
 // this current scene without captured player state and without resetting other
 // scenes. For Blast the existing devilsBlastScene is the bounded source.
-func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, s *Session, deathID string, verifiedSolo bool, generate devilsCheckpointSceneBuilder) error {
-	if !verifiedSolo {
+func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, s *Session, deathID string, verifySolo func() bool, generate devilsCheckpointSceneBuilder) error {
+	if verifySolo == nil || !verifySolo() {
 		return fmt.Errorf("checkpoint requires verified solo ownership")
 	}
 	if a == nil || a.kind != "devils-lair" || a.game == nil || a.retired || s == nil || s.closed.Load() || a.sockets[0] != s || s.restorationSocket != 1 || ctx.Err() != nil {
@@ -92,6 +93,7 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 	c.cancel()
 	c.state = &next
 	c.generate = generate
+	c.verifySolo = verifySolo
 	s.mu.Lock()
 	b = s.restorationWire()
 	b.advanceSensorClock(time.Now())
@@ -166,6 +168,9 @@ func (c *devilsCheckpointSession) schedule(ctx context.Context, a *activityInsta
 	})
 }
 func (c *devilsCheckpointSession) beginNow(ctx context.Context, a *activityInstance, s *Session) error {
+	if !c.alive(ctx, a, s) {
+		return fmt.Errorf("checkpoint ownership or solo proof changed")
+	}
 	if c.pending != nil {
 		return c.flush(ctx, a, s)
 	}
@@ -211,7 +216,7 @@ func (c *devilsCheckpointSession) ownedGenerator(scene string, epoch byte) ([]by
 }
 
 func (c *devilsCheckpointSession) alive(ctx context.Context, a *activityInstance, s *Session) bool {
-	if ctx.Err() != nil || a.retired || s.closed.Load() || a.sockets[0] != s || a.game == nil || c.state == nil {
+	if ctx.Err() != nil || a.retired || s.closed.Load() || a.sockets[0] != s || a.game == nil || c.state == nil || c.verifySolo == nil || !c.verifySolo() {
 		return false
 	}
 	state := a.game.Snapshot().State

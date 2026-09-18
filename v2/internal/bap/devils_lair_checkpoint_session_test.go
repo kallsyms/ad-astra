@@ -57,22 +57,28 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 			}
 		}
 	}()
+	solo := true
 	var c devilsCheckpointSession
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	defer c.cancel()
-	if err = c.arm(ctx, a, s, "death/one", false, checkpointTestScene); err == nil {
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return false }, checkpointTestScene); err == nil {
 		t.Fatal("party death admitted")
 	}
-	if err = c.arm(ctx, a, s, "death/one", true, checkpointTestScene); err != nil {
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, checkpointTestScene); err != nil {
 		t.Fatal(err)
 	}
 	firstTimer := c.timer
-	if err = c.arm(ctx, a, s, "death/one", true, checkpointTestScene); err != nil || c.timer != firstTimer {
+	if err = c.arm(ctx, a, s, "death/one", func() bool { return solo }, checkpointTestScene); err != nil || c.timer != firstTimer {
 		t.Fatal("duplicate death rescheduled")
 	}
 	c.timer.Stop()
 	c.timer = nil // Run the countdown callback explicitly without a real four-second wait.
+	solo = false
+	if err = c.beginNow(ctx, a, s); err == nil || c.pending != nil || c.state.step != 0 {
+		t.Fatal("lost solo proof began reload")
+	}
+	solo = true
 	fail.Store(true)
 	if err = c.beginNow(ctx, a, s); err == nil || c.pending == nil || c.state.step != 0 {
 		t.Fatal("failed delivery advanced state")
@@ -131,6 +137,10 @@ func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
 	s.mu.Unlock()
 	if generation != 2 || owner != 12345 || epoch != 1 {
 		t.Fatalf("generation%d owner%d epoch%d", generation, owner, epoch)
+	}
+	solo = false
+	if handled, err := c.handle(ctx, a, s, SelectedAccountRequest{}); err != nil || handled || c.state != nil {
+		t.Fatal("lost solo proof continued checkpoint", err)
 	}
 }
 

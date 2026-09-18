@@ -1,0 +1,144 @@
+{
+  "source": {
+    "package": "ps3_cosmo_activities_activity_025c_5.pkg",
+    "tag": "80cb8a02",
+    "schema": "808012d9",
+    "size": 2928,
+    "sha256": "85061630c8e2afbe99fdacbdff4ec4f7cb2080c3752ac9b3ec8f9257f9289ff3",
+    "block": 515,
+    "block_offset": "0xef60"
+  },
+  "binding": {
+    "object": "80cb8952",
+    "sensor": "85639451:1:32",
+    "name": "sq_fallen_wave01c",
+    "config_tag": "80cb8a4d",
+    "descriptor_offset": "0x3e4",
+    "component_class": "808007bc",
+    "definition_field_offset": "0x428",
+    "definition_component_offset": "0x44",
+    "definition_offset_value": 0
+  },
+  "member_array": {
+    "field": "0x1c",
+    "header": "0x40",
+    "schema": "808014d6",
+    "count": 3,
+    "stride": "0x1c"
+  },
+  "members": [
+    {
+      "member_index": 0,
+      "member_offset": "0x50",
+      "member_hash": "75fa83c3",
+      "candidates": [
+        {
+          "array_field": "0x54",
+          "entry_offset": "0xc0",
+          "payload_offset": "0xd0",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd0142"
+        },
+        {
+          "array_field": "0x5c",
+          "entry_offset": "0x1d0",
+          "payload_offset": "0x1e0",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd0142"
+        },
+        {
+          "array_field": "0x64",
+          "entry_offset": "0x2e0",
+          "payload_offset": "0x2f0",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd0142"
+        }
+      ],
+      "captured_desired_count": 3
+    },
+    {
+      "member_index": 1,
+      "member_offset": "0x6c",
+      "member_hash": "74bdfeeb",
+      "candidates": [
+        {
+          "array_field": "0x70",
+          "entry_offset": "0x3f0",
+          "payload_offset": "0x400",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd02c5"
+        },
+        {
+          "array_field": "0x78",
+          "entry_offset": "0x500",
+          "payload_offset": "0x510",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd02c5"
+        },
+        {
+          "array_field": "0x80",
+          "entry_offset": "0x610",
+          "payload_offset": "0x620",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd02c5"
+        }
+      ],
+      "captured_desired_count": 0
+    },
+    {
+      "member_index": 2,
+      "member_offset": "0x88",
+      "member_hash": "fd2174cd",
+      "candidates": [
+        {
+          "array_field": "0x8c",
+          "entry_offset": "0x720",
+          "payload_offset": "0x730",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd059b"
+        },
+        {
+          "array_field": "0x94",
+          "entry_offset": "0x830",
+          "payload_offset": "0x840",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd059b"
+        },
+        {
+          "array_field": "0x9c",
+          "entry_offset": "0x940",
+          "payload_offset": "0x950",
+          "payload_schema": "80800406",
+          "entity_definition": "80cd059b"
+        }
+      ],
+      "captured_desired_count": 1
+    }
+  ],
+  "direct_entity_sources": [
+    {
+      "tag": "80cd0142",
+      "schema": "80800734",
+      "size": 29284,
+      "sha256": "aca6dc70f15a0e0bda3af98e9392350b1e490e4134c50b84512e219243717310"
+    },
+    {
+      "tag": "80cd02c5",
+      "schema": "80800734",
+      "size": 28676,
+      "sha256": "e428dbfdf003d47ef0a6e444bfc441063271762f6666e66d7dc4d67368fb845d"
+    },
+    {
+      "tag": "80cd059b",
+      "schema": "80800734",
+      "size": 28676,
+      "sha256": "e3d8c53ba2efe38653faf3b334d1f937fe02486f24610e777ea7f551827ff5fc"
+    }
+  ],
+  "limits": [
+    "Candidate array selection semantics are not decoded; all three arrays within each member have the same entity definition.",
+    "Desired counts are native authority annotations, not population values authored by this leaf.",
+    "80cd0142 was visually confirmed as Dreg in previous live audits. No display/type label is assigned here to80cd059b.",
+    "No live process access or control, no runtime or mission policy changes."
+  ]
+}

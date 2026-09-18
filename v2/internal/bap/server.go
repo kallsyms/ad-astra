@@ -1201,6 +1201,7 @@ func (s *Server) handleConn(ctx context.Context, conn net.Conn) {
 	registry.register(session)
 	defer func() {
 		session.closed.Store(true)
+		session.cancelDevilsCheckpoint()
 		session.closeFireteamTarget()
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()

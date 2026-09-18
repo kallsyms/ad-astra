@@ -31,6 +31,7 @@ type activityInstance struct {
 	warmindScanTimer    *time.Timer
 	warmindScanTimerID  string
 	devilsInteraction   devilsInteractionEvidence
+	devilsCheckpoint    devilsCheckpointSession
 	retired             bool
 
 	restorationScanTimer      *time.Timer
@@ -113,6 +114,7 @@ func (s *Session) selectStoryInstance(ctx context.Context, selected bool, launch
 		if !old.retired && s.server != nil {
 			s.server.Metrics.WorldEvent(old.kind, "retired")
 		}
+		old.devilsCheckpoint.cancel()
 		old.retired = true
 		old.mu.Unlock()
 	}

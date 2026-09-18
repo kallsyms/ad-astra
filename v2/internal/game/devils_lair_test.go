@@ -354,6 +354,9 @@ func TestDevilsLairSepiksGuardsRequireFreshClearAndIgnoreBoss(t *testing.T) {
 	h.send("player.respawned", map[string]any{"scene": "lair", "epoch": h.epoch})
 	h.clear(guards[3])
 	h.phase("sepiks")
+	if countStrike(h.i, "objective.activate", "devils_lair_sepiks_guards") != 1 || countStrike(h.i, "objective.activate", "devils_lair_sepiks") != 1 {
+		h.t.Fatal("guard and boss objectives must activate once each")
+	}
 	if countStrike(h.i, "encounter.activate", "devils_lair_sepiks") != 1 {
 		h.t.Fatal("boss activation missing or duplicate")
 	}

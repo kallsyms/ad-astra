@@ -19,10 +19,12 @@ func devilsLairLateObjective(command string) ([]byte, bool, error) {
 		changes = []change{{"phase04.obj_s1_phase04_m1._player_objective", 0}}
 	case "objective.activate/devils_lair_reach_lair":
 		changes = []change{{"phase05.obj_s1_phase05_m1._player_objective", 2}}
-	case "objective.activate/devils_lair_sepiks":
+	case "objective.activate/devils_lair_sepiks_guards":
 		changes = []change{{"phase05.obj_s1_phase05_m1._player_objective", 0}, {"phase05.obj_s1_phase05_m2._player_objective", 2}}
+	case "objective.activate/devils_lair_sepiks":
+		changes = []change{{"phase05.obj_s1_phase05_m2._player_objective", 0}, {"phase06.obj_s1_phase06_m1._player_objective", 2}}
 	case "objective.complete/devils_lair_sepiks":
-		changes = []change{{"phase05.obj_s1_phase05_m2._player_objective", 0}}
+		changes = []change{{"phase06.obj_s1_phase06_m1._player_objective", 0}}
 	default:
 		return nil, false, nil
 	}

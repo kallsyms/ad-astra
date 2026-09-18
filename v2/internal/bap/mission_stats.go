@@ -110,6 +110,9 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	}
 	event := game.Event{ID: fmt.Sprintf("combat/%d/%s/%s", s.restorationSocket, kind, serial), Type: "combat.report", Data: map[string]any{"kind": kind, "precision": precision, "primary": missionPrimaryWeaponKill(in), "xp": darkWithinCombatXP(in)}}
 	if kind == "respawn" {
+		if consume, err := a.devilsCheckpoint.respawn(ctx, a, s); consume || err != nil {
+			return err
+		}
 		event.Type, event.Data = "player.respawned", nil
 		if a.kind == "devils-lair" {
 			state := a.game.Snapshot().State
@@ -134,7 +137,13 @@ func (a *activityInstance) missionCombatInput(ctx context.Context, s *Session, r
 	if err := a.game.Dispatch(ctx, event); err != nil {
 		return err
 	}
-	return a.drain(ctx)
+	if err := a.drain(ctx); err != nil {
+		return err
+	}
+	if kind == "death" {
+		return a.armDevilsCheckpoint(ctx, s, event.ID)
+	}
+	return nil
 }
 
 func darkWithinWizardKill(in StoryIncident) bool {

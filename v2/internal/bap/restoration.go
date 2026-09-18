@@ -272,6 +272,11 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 	if handled, err := s.handleStrikeAdmission(ctx, req, ordinal, plain.Context); handled || err != nil {
 		return err
 	}
+	if a != nil && a.kind == "devils-lair" {
+		if handled, err := a.devilsCheckpoint.handle(ctx, a, s, req); handled || err != nil {
+			return err
+		}
+	}
 	if handled, err := s.handleDevilsPrivateBubble(ctx, req); handled || err != nil {
 		return err
 	}

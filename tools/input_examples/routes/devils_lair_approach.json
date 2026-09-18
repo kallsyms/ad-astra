@@ -23,7 +23,7 @@
       "verify_bubble_only": true,
       "dwell_seconds": 3,
       "recorded_at": 1789748366.688475,
-      "note": "Measured during ordinary Luna controller traversal on a3950x. Guarded memory replay passed in Rocketyard on 2026-09-18; this is an exterior approach, not private Refinery admission."
+      "note": "Measured during ordinary Luna controller traversal on a3950x. Guarded memory replay passed in Rocketyard on 2026-09-18; this is an exterior approach, not private Refinery admission. Fresh-run trial E replay passed including Refinery crossing on 2026-09-18."
     },
     {
       "id": "rocketyard-west-yard",
@@ -44,7 +44,7 @@
       "verify_bubble_only": true,
       "dwell_seconds": 3,
       "recorded_at": 1789751772.966468,
-      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed."
+      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed. Fresh-run trial E replay passed including Refinery crossing on 2026-09-18."
     },
     {
       "id": "rocketyard-hive-stairs",
@@ -65,7 +65,7 @@
       "verify_bubble_only": true,
       "dwell_seconds": 3,
       "recorded_at": 1789751903.3719292,
-      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed."
+      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed. Fresh-run trial E replay passed including Refinery crossing on 2026-09-18."
     },
     {
       "id": "recorded-marker-hall",
@@ -86,7 +86,7 @@
       "verify_bubble_only": true,
       "dwell_seconds": 10,
       "recorded_at": 1789752872.194098,
-      "note": "Exploratory memory move to native marker settled0.788m lower onto ground. This is the measured settled pose, not raw marker. Fresh-run replay and private admission not yet verified."
+      "note": "Exploratory memory move to native marker settled0.788m lower onto ground. This is the measured settled pose, not raw marker. Fresh-run replay and private admission not yet verified. Fresh-run trial E replay passed including Refinery crossing on 2026-09-18."
     },
     {
       "id": "refinery-crossing",
@@ -115,7 +115,27 @@
       "verify_bubble_only": true,
       "dwell_seconds": 5,
       "recorded_at": 1789753124.688548,
-      "note": "Before-position measured during trialD; westward2-second ordinary walk produced Refinerystream ready+scene and objectivebarrier, with clienttitle. Memoryreplayofthishopstilluntested."
+      "note": "Before-position measured during trialD; westward2-second ordinary walk produced Refinerystream ready+scene and objectivebarrier, with clienttitle. Memoryreplayofthishopstilluntested. Fresh-run trial E replay passed including Refinery crossing on 2026-09-18."
+    },
+    {
+      "id": "refinery-console",
+      "objective": "Deploy Ghost at the Refinery barrier",
+      "position": [
+        32.00394058227539,
+        -136.00286865234375,
+        6.834521293640137
+      ],
+      "angles": [
+        2.5,
+        0.0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [],
+      "expect_text": "Deploy Ghost",
+      "dwell_seconds": 3,
+      "recorded_at": 1789754443.999927,
+      "note": "Measured settled ground from live console-target probe. Requested Z7.2 settled to Z6.8345; this settled pose is used. Prompt visible; fresh replay of this additional hop pending. Does not deploy or complete objective itself."
     }
   ],
   "note": "Only the first hop has been replayed. Subsequent measured endpoints await guarded fresh-run replay. No private arrival is implied."

@@ -63,7 +63,7 @@
             ctx.emit("encounter.activate", {id:"devils_lair_walker"});
         }
         if (scene === "lair") {
-            objective("sepiks_guards", "devils_lair_sepiks");
+            objective("sepiks_guards", "devils_lair_sepiks_guards");
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks_guards"});
         }
     }
@@ -148,7 +148,7 @@
             ctx.emit("objective.complete", {id:"devils_lair_walker"});
             objective("reach_lair", "devils_lair_reach_lair");
         } else if (ctx.state.phase === "sepiks_guards") {
-            ctx.state.phase = "sepiks";
+            objective("sepiks", "devils_lair_sepiks");
             resetWitnesses(["sq_bossbattle_boss01"]);
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
         } else if (ctx.state.phase === "sepiks") {

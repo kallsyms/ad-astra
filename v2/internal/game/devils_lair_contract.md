@@ -81,7 +81,10 @@ Finishing1c/2b/3e emits `objective.complete/devils_lair_refinery_wave_1/2/3`.
 After3e, phase/objective become `reach_blast`/`devils_lair_reach_blast`.
 Blast arrival emits objective+encounter `devils_lair_walker`, phase `walker`;
 only `634863c2:1:3` named `sq_tank` fresh4→2 completes it. Lair arrival emits
-objective+encounter `devils_lair_sepiks`, phase `sepiks`; only
+guard objective `devils_lair_sepiks_guards` and its encounter, phase
+`sepiks_guards`. Each of four authored Fallen guard squads must report a fresh
+4→2 transition before the script publishes the distinct boss objective
+`devils_lair_sepiks` (global family32 index34) and activates the boss. Only
 `fe8501fa:1:3` named `sq_bossbattle_boss01` fresh4→2 completes it. Initial clear2
 cannot complete either boss. Sepiks lowering its shield, guard activation and
 support routing require adapter policy; no full native Sepiks fight/completion

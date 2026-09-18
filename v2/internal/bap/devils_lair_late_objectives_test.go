@@ -11,8 +11,9 @@ func TestDevilsLateObjectivesUseAuthoredNativeSchema(t *testing.T) {
 		{"objective.retire/devils_lair_approach", []int{0, 3, 6}, []uint64{0, 0, 0}},
 		{"objective.complete/devils_lair_walker", []int{23}, []uint64{0}},
 		{"objective.activate/devils_lair_reach_lair", []int{27}, []uint64{2}},
-		{"objective.activate/devils_lair_sepiks", []int{27, 30}, []uint64{0, 2}},
-		{"objective.complete/devils_lair_sepiks", []int{30}, []uint64{0}},
+		{"objective.activate/devils_lair_sepiks_guards", []int{27, 30}, []uint64{0, 2}},
+		{"objective.activate/devils_lair_sepiks", []int{30, 34}, []uint64{0, 2}},
+		{"objective.complete/devils_lair_sepiks", []int{34}, []uint64{0}},
 	} {
 		t.Run(tc.command, func(t *testing.T) {
 			body, ok, err := devilsLairLateObjective(tc.command)

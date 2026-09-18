@@ -119,3 +119,12 @@ without ExperimentalStrikePeers needs its own positive authenticated-main,
 matchmaker and fireteam proof. Experimental party admission can simply reject
 checkpoint recovery until an all-dead policy exists. Tests flip the proof after
 Arm and verify no batch/epoch advance, then also reject later handling.
+
+### Root integration
+
+Hooks now connect owned combat death/respawn, primary reload traffic, launch
+retirement and owned-stream close. Solo proof requires exactly the owning main
+session in the current matchmaking cohort, no reservations/guests, and both
+shared Tower and experimental strike-peer modes disabled. This intentionally
+restricts the first live experiment to isolated admission; it is not a party
+wipe implementation. The callback rechecks that proof through recovery.

@@ -163,3 +163,24 @@ not a network error. The long exploration used only sticks; the documented
 retail watchdog requires digital activity too. Added ordinary periodic jumps to
 the driving instructions, rather than disabling the watchdog. Subsequent combat
 and checkpoint validation remain outstanding.
+
+### Trial E: repeatable entry and first private fight
+
+The five-hop route replay passed in67seconds, including actual controller
+crossing into Refinery152 and the on-screen Refinery title. The live authored
+console66 resolves to[28.1233,-133.1872,8.5071]; an exploratory nearby move
+settled at[32.00394,-136.00287,6.83452] and showed Deploy Ghost. Added that
+settled pose as the sixth hop, explicitly not yet fresh-run replayed.
+
+Short Square holds failed to produce interaction events. Returning to the
+first prompt pose and holding Square8wallseconds succeeded at approximately
+19fps: Ghost appeared, said “Pretty complex. I'll need time.”, the HUD showed
+Secure the Refinery / Mesh Layers Deactivated0of3, and owned interaction
+advanced the server to refinery_wave_1/stage1a. Position versus hold-duration
+causality is not fully isolated. Both first-wave squads report active4 and
+two owned kills are persisted; no wave completion is claimed yet.
+
+The newly resolved package English text distinguishes guard objective30 from
+boss objective34. The script now emits separate guard/boss objective changes;
+see the late-objective/door evidence log. This correction is not in trial E's
+running binary. Checkpoint hooks are also pending the next binary/live trial.

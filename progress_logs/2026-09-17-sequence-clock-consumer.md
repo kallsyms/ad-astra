@@ -159,3 +159,17 @@ including truncated arrays, while proving only field0 changes. Arguments and
 references retain their exact bits; their contents are not interpreted as
 mission commands or resource permissions. Catalog and new-effect scoping
 remain the caller's responsibility.
+
+## Server integration
+
+The effect projector now records the source S05 clock before choosing the
+outgoing transport clock, then rebases only fresh sequence starts after that
+choice. Complete package catalogs resolve the sequence key and authoritative
+schema for Restoration and Warmind. Conflicting or unknown bindings fail
+explicitly; unrelated missions keep their existing projection.
+
+Integration tests cover selected native effect rows from both missions with
+an outgoing clock advanced by50000 ticks, checking every unchanged bit outside
+the activation clock. The richer3317 arguments and nonempty references retain
+their exact encoding. Live M/I predate this integration, so their outcomes
+must not be attributed to this change.

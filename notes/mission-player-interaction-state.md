@@ -127,10 +127,19 @@ Sequence9 later receives `[-1,255]` in already-projected3265. Its omitted
 start is a scoped state gap, with live causality pending. The fourth2832
 record is a captured scoreboard and remains excluded by the mission filter.
 
-Timing is a separate unresolved issue: native2642→2840 spans about30.5s,
-and2823/2873 occur about27.57s/35.58s after2642. Immediate command projection
-collapses this spacing. The existing outer-clock lower-bound repair does not
-rebase embedded sequence activation clocks or prove equivalent scheduling.
-Do not infer required delays or add timed replay from those observations alone.
+Native2642→2840 spans about30.5s, and2823/2873 occur about27.57s/35.58s
+after2642. Immediate command projection collapsed this spacing. Trial L still
+failed after adding the omitted state; trial M succeeded with the owned ship
+scan split into persisted lifecycle stages at28/30/36s. This establishes a
+timing dependency for that trial, not that every native inter-packet delay is
+required. See the Restoration progress log and durable M interaction evidence.
+
+Concrete sequence-consumer RE independently establishes that field0 controls
+elapsed playback and can reject expired starts. Newly emitted Restoration and
+Warmind sequence effects now preserve their native one-tick activation age
+against the final outgoing S05 clock. Catalog schema checks limit this to
+family5/808029a1; older retained starts, stopped sequences, markers, arguments,
+references, and admission snapshots remain unchanged. This repair does not
+restart sequences whose marker was already applied.
 Exact normalized fields and interval limits are in
 [`restoration-sequence-gap.json`](../progress_logs/mission-player-state-20260917-evidence/restoration-sequence-gap.json).

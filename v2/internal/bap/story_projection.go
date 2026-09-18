@@ -183,10 +183,21 @@ func (a *activityInstance) projectStoryRows(ctx context.Context, c game.Command,
 			target.mu.Unlock()
 			response.Body = rewriteSelectedAccountTokenBytes(response.Body, captured.ServiceToken[:], response.ServiceToken[:])
 			responses := target.rewriteRestorationSharedState(target.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{response}))
+			var capturedClock uint32
+			if a.kind == "restoration" || a.kind == "warmind" {
+				if len(responses[0].Body) < 6 || responses[0].Body[1]&0x80 != 0 {
+					return fmt.Errorf("mission effect has unsupported sensor clock header")
+				}
+				capturedClock = uint32(readMSBUintBits(responses[0].Body, 9, 32))
+			}
 			target.mu.Lock()
 			preserveStoryActivationClock(target.restorationWire(), responses[0].Body)
 			responses[0] = target.restorationWire().sensorResponse(response.ServiceToken, responses[0].Body)
 			target.mu.Unlock()
+			responses[0].Body, err = rebaseMissionSequenceEffects(a.kind, responses[0].Body, capturedClock)
+			if err != nil {
+				return err
+			}
 			if err := target.sendSelectedAccountResponsesAndWait(ctx, responses); err != nil {
 				return err
 			}

@@ -1,0 +1,355 @@
+{
+  "purpose": "Authorized derived-position diagnostic near authored second antenna; not an already verified landing pose",
+  "proposal": {
+    "version": 1,
+    "mission": "The Warmind \u2014 derived second amplifier proximity probe",
+    "selector_hex": "08c195f3cf0b10f4b3a6a406",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "note": "Parent-authorized isolated diagnostic first visit derived from authored antenna transform(-249.091,5.799,6.669), offset(-3,-3,+1.5). Not a previously measured safe landing. Stop on nonplayable camera; real prompt and native interaction required.",
+    "hops": [
+      {
+        "id": "second-amplifier-derived-proximity",
+        "position": [
+          -252.091,
+          2.799,
+          8.169
+        ],
+        "angles": [
+          0.7853981633974483,
+          0
+        ],
+        "from_bubble": 88,
+        "to_bubble": 88,
+        "verify_bubble_only": true,
+        "expect_text": "",
+        "dwell_seconds": 8,
+        "actions": [],
+        "recorded_at": 1789705508.1604965,
+        "source": "Authored entity transform array80800406 in configs80ccaf24/25, runtime agent read-only extraction; assignment to actual second endpoint pending live confirmation.",
+        "derived_at": 1789705508.1604965
+      }
+    ]
+  },
+  "relocation_journal": {
+    "before": {
+      "address": 1613423696,
+      "position": [
+        -359.23162841796875,
+        -115.04039764404297,
+        -1.8451063632965088
+      ],
+      "head_position": [
+        -359.23162841796875,
+        -115.04039764404297,
+        -0.1951063871383667
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.3696773946285248,
+        0.9291601777076721
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -359.23162841796875,
+          -115.04039764404297,
+          -0.1951063871383667
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.7237862944602966,
+          0.6892161965370178,
+          -0.033382490277290344
+        ],
+        "up": [
+          0.024175262078642845,
+          0.023020585998892784,
+          0.9994426369667053
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        0.7609372735023499,
+        0.03338863328099251
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "physics": {
+        "component": 1614218048,
+        "body": 845641472,
+        "owner": 1744535553,
+        "positions": [
+          [
+            -359.23162841796875,
+            -115.04039764404297,
+            -1.8451063632965088,
+            0.0
+          ],
+          [
+            -359.23162841796875,
+            -115.04039764404297,
+            -0.735106348991394,
+            38.03325653076172
+          ],
+          [
+            -359.23162841796875,
+            -115.04039764404297,
+            -0.735106348991394,
+            0.0
+          ]
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          -0.9998060464859009,
+          0.019692890346050262
+        ]
+      }
+    },
+    "requested": [
+      -252.091,
+      2.799,
+      8.169
+    ],
+    "requested_angles": [
+      0.7853981633974483,
+      0.0
+    ],
+    "writes": [
+      [
+        "write32",
+        1613423696,
+        3279689548
+      ],
+      [
+        "write32",
+        1613423700,
+        1077093073
+      ],
+      [
+        "write32",
+        1613423704,
+        1090696249
+      ],
+      [
+        "write32",
+        845641760,
+        3279689548
+      ],
+      [
+        "write32",
+        845641764,
+        1077093073
+      ],
+      [
+        "write32",
+        845641768,
+        1090696249
+      ],
+      [
+        "write32",
+        845641776,
+        3279689548
+      ],
+      [
+        "write32",
+        845641780,
+        1077093073
+      ],
+      [
+        "write32",
+        845641784,
+        1091860169
+      ],
+      [
+        "write32",
+        845641792,
+        3279689548
+      ],
+      [
+        "write32",
+        845641796,
+        1077093073
+      ],
+      [
+        "write32",
+        845641800,
+        1091860169
+      ],
+      [
+        "write32",
+        812184968,
+        1061752795
+      ],
+      [
+        "write32",
+        812184972,
+        0
+      ]
+    ],
+    "status": "unverified",
+    "time": 1789705544.4224355,
+    "after": {
+      "address": 1613423696,
+      "position": [
+        -252.09194946289062,
+        2.7549917697906494,
+        7.067996501922607
+      ],
+      "head_position": [
+        -252.09194946289062,
+        2.7549917697906494,
+        8.717996597290039
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.38257503509521484,
+        0.923924446105957
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -252.09194946289062,
+          2.7549917697906494,
+          8.717996597290039
+        ],
+        "velocity": [
+          -0.0009155272855423391,
+          -0.10208844393491745,
+          -5.08337926864624
+        ],
+        "forward": [
+          0.7071068286895752,
+          0.7071068286895752,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        0.7853981852531433,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "error": "player must be stationary before relocating"
+  },
+  "settled_read_only": {
+    "address": 1613423696,
+    "position": [
+      -252.0903778076172,
+      2.6928939819335938,
+      5.798146724700928
+    ],
+    "head_position": [
+      -252.0903778076172,
+      2.6928939819335938,
+      7.448146820068359
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.38257497549057007,
+      0.923924446105957
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -252.0903778076172,
+        2.6928939819335938,
+        7.448146820068359
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.7071068286895752,
+        0.7071068286895752,
+        0.0
+      ],
+      "up": [
+        -0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      0.7853981852531433,
+      0.0
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  },
+  "interpretation": "Writes occurred. Immediate verification failed while falling; no retry. Later camera4/velocityzero atsettledground withwallinview, awaitingordinarynavigation and actual interaction.",
+  "last_safe_first_deck_pose": {
+    "address": 1613423696,
+    "position": [
+      -359.23162841796875,
+      -115.04039764404297,
+      -1.8451063632965088
+    ],
+    "head_position": [
+      -359.23162841796875,
+      -115.04039764404297,
+      -0.1951063871383667
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.3696773946285248,
+      0.9291601777076721
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        -358.9642333984375,
+        -115.4521484375,
+        -0.20055149495601654
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        0.7190660238265991,
+        0.6934771537780762,
+        -0.04509294778108597
+      ],
+      "up": [
+        0.038318388164043427,
+        0.025223640725016594,
+        0.9989472031593323
+      ]
+    },
+    "angles_address": 812184968,
+    "angles": [
+      0.7743319272994995,
+      0.04499581828713417
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+  }
+}

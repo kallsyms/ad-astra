@@ -1,0 +1,55 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"log"
+	"os"
+)
+
+func main() {
+	ctx := context.Background()
+	s, err := db.Open(ctx, os.Args[1], "")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer s.Close()
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Explicit isolated-test prerequisite, never mission completion.
+	for _, key := range []string{"60000019d45798ec"} {
+		if _, err = s.DeleteItemByRuntimeKey(ctx, key); err != nil {
+			log.Fatal(err)
+		}
+	}
+	d, ok := investment.APIItemByRawKind(0x98b7)
+	if !ok {
+		log.Fatal("missing quest definition")
+	}
+	key := "60000019ee0098b7"
+	one, order, zero := 1, 31, 0
+	_, err = s.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(d.RawKind), Name: d.Name, Bucket: "quest", Container: "backpack", StackCount: 1, SelectedRef: &db.SelectedItemReferenceInput{Slot: 278, SelectedCount: 320, Meta0: &one, Meta1: &order, Meta2: &zero, Source: "explicit-warmind-prerequisite-test"}})
+	if err != nil {
+		log.Fatal(err)
+	}
+	q, ok := investment.QuestByRawKind(0x98b7)
+	if !ok {
+		log.Fatal("missing quest objectives")
+	}
+	input := db.QuestProgressMutation{CharacterID: c.ID, RuntimeKeyHex: key, EventID: "explicit-warmind-prerequisite-test", Mode: "set"}
+	for _, o := range q.Objectives {
+		value := int32(0)
+		if o.Hash == 2024917207 {
+			value = 1
+		}
+		input.Objectives = append(input.Objectives, db.QuestObjectiveChange{Hash: o.Hash, Value: value})
+	}
+	if _, _, err = s.ApplyQuestProgress(ctx, input); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("explicit prerequisite quest=%04x key=%s objectives=%v\n", d.RawKind, key, input.Objectives)
+}

@@ -85,3 +85,11 @@ admission produced a black view and a null Current reference; the prior coastal
 road point remained playable. Initial host, source and primary sensor rosters
 matched their native captures. The cause of the later recovery failure remains
 unresolved; retain this as negative evidence rather than a safe route endpoint.
+
+H subsequently verified the measured coastal-road approach, Shore arrival and
+first amplifier object44 with the live HUD advancing to1/2. The second amplifier
+prompt was not located during bounded navigation; package-derived diagnostic
+placements near its candidate transform are not safe route evidence. Missing
+captured player interaction-token mirrors were identified independently and
+added for the next fresh trial. Their causal effect on the second interaction
+has not yet been established.

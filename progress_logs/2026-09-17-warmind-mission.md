@@ -274,3 +274,23 @@ antenna1/2 naming, which is not a reliable ship/coast mapping by itself.
 Evidence: `warmind-20260917-evidence/h-first-amplifier.json` and
 `warmind-20260917-evidence/h-first-amplifier-1of2.png`. No NPC health, scan state
 or completion value was edited. Fallen remained active around the device.
+
+### H second-location bound and fresh I setup
+
+H verified Shore arrival and first amplifier object44 (1/2). Two explicit
+package-position-derived placements near the second authored antenna were
+performed with parent authorization. Both wrote the requested pose but immediate
+verification failed while falling; later reads showed camera4, stationary and
+rendered terrain. Neither position yielded a verified Deploy Ghost prompt.
+A final bounded camera-only inspection also found no prompt. No second
+interaction was attempted, so this is a navigation limit, not proof of a failed
+interaction handler. Journals are h-second-derived-placement.json and
+h-second-derived-north-placement.json under the evidence directory. These points
+are not promoted to safe routes.
+
+For fresh I, the private profile is backed up and explicitly prepared with owned
+quest98b7, DarkWithin objective2024917207=1 and Warmind2024917204=0. This replaces
+only the test profile's owned Retrieve Your Ship quest60000019d45798ec with
+60000019ee0098b7 at slot278. The helper source is preserved in
+warmind-20260917-evidence/explicit-quest-prerequisite.go.txt. This is isolated
+trial setup, not inference performed by the mission server.

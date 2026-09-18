@@ -600,13 +600,13 @@ func (s *Session) sendRestorationPrep(ctx context.Context, names ...string) erro
 // response envelope's token and therefore need an additional rewrite.
 func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountResponse) []SelectedAccountResponse {
 	responses = s.rewriteSelectedAccountResponsesWithClientPeerRecord(responses)
-	if activity := s.missionInstance(); s.strikeActive() || activity != nil && activity.kind == "restoration" {
+	if activity := s.missionInstance(); s.strikeActive() || activity != nil && (activity.kind == "restoration" || activity.kind == "warmind") {
 		if _, live, ok := s.selectedAccountSetupPayloads(); ok {
 			if req, err := ParseSelectedAccountRequest(live); err == nil {
 				_, data, valid := selectedAccountSchemaBody(req)
 				if valid {
 					for i := range responses {
-						// Restoration needs the same packed character-key binding,
+						// Story missions need the same packed character-key binding,
 						// while its existing membership slot mapping remains separate.
 						if responses[i].RowKind == SASensorAuthUpdate || s.strikeActive() {
 							responses[i] = projectStrikeIdentity(responses[i], data)

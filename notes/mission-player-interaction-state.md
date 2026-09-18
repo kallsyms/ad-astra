@@ -37,3 +37,26 @@ matching `output_sha256` in
 `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`
 (TLS CA bundle only). Native wire provenance:
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
+
+## Warmind mirrors and scan order
+
+The same player keys occur in Warmind: primary `4786c0e0:12:5` and public
+world `eaaf16e2:12:0`. Native amplifier initialization56706/56718 sets
+`[c9a2ca78,9742d95d]`; first scan57291/57303 leaves `[c9a2ca78]`; second
+scan57910/57915 clears the list. These correspond to authored coast object43
+and ship object44. The adapter now includes the previously omitted world rows.
+Its amplifier projection generates remaining tokens from owned scan state on
+both streams, alongside the count/marker, so coast-first leaves `9742d95d`.
+Object lifecycle updates remain tied to the actual scanned endpoint.
+
+Terminal activation57976/57983 sets `[9df3a02e]`. The missing primary702-byte
+row at59164 clears its primary token after interaction. There is no matching
+world clear in the inspected59140–59400 interval on connections13–16; the
+public source had already handed off to private Terrestrial state. No synthetic
+world clear is added. Token semantics still require live validation.
+
+`replacePlayerObjectTokens` locates the counted field using schema metadata;
+it preserves owner identity, preceding variable arrays, stream-specific root4,
+and every other authoritative bit. It rejects sensed-present records rather
+than guessing their additional envelope. Native primary/world byte comparisons
+and reversed-order projection tests pass. Live trials remain separate evidence.

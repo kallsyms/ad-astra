@@ -9,8 +9,10 @@ import (
 )
 
 const (
-	warmindAmplifierCoastTarget = 45
-	warmindAmplifierShipTarget  = 46
+	warmindAmplifierCoastTarget        = 45
+	warmindAmplifierShipTarget         = 46
+	warmindAmplifierCoastToken  uint32 = 0xc9a2ca78
+	warmindAmplifierShipToken   uint32 = 0x9742d95d
 )
 
 func isWarmindAmplifierCommand(c game.Command) bool {
@@ -35,18 +37,20 @@ func warmindAmplifierProjection(c game.Command, state map[string]any) ([]storyPr
 	}
 	count, remaining := int32(1), warmindAmplifierCoastTarget
 	primary := storyProjectionRow{1, 57291, 1184}
+	player := storyProjectionRow{4, 57303, 67}
 	if !ship {
 		remaining = warmindAmplifierShipTarget
 	}
 	if ship && coast {
 		count, remaining = 2, -1
 		primary = storyProjectionRow{1, 57910, 1097}
+		player = storyProjectionRow{4, 57915, 63}
 	}
 	world := storyProjectionRow{4, 57293, 147}
 	if c.Objective == "warmind_amplifier_coast" {
 		world = storyProjectionRow{4, 57911, 147}
 	}
-	return []storyProjectionRow{primary, world}, buildWarmindAmplifierProgress(count, remaining), nil
+	return []storyProjectionRow{primary, world, player}, buildWarmindAmplifierProgress(count, remaining), nil
 }
 
 // Schema80802a1b fields5/8: native57291 and57910 encode the completed count
@@ -98,16 +102,47 @@ func (a *activityInstance) projectWarmindAmplifier(ctx context.Context, c game.C
 	if err != nil {
 		return err
 	}
+	amplifiers := state["amplifiers"].(map[string]any) // validated above
+	tokens := make([]uint32, 0, 2)
+	if ship, _ := amplifiers["amplifier_ship"].(bool); !ship {
+		tokens = append(tokens, warmindAmplifierShipToken)
+	}
+	if coast, _ := amplifiers["amplifier_coast"].(bool); !coast {
+		tokens = append(tokens, warmindAmplifierCoastToken)
+	}
 	return a.projectStoryRows(ctx, c, rows, func(row storyProjectionRow, body []byte) ([]byte, error) {
-		if row.role != 1 {
-			return body, nil
+		return projectWarmindAmplifierBody(row, body, progress, tokens)
+	})
+}
+
+func projectWarmindAmplifierBody(row storyProjectionRow, body []byte, progress initialSensorRecord, tokens []uint32) ([]byte, error) {
+	if row.role != 1 && row.frame != 57303 && row.frame != 57915 {
+		return body, nil
+	}
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil {
+		return nil, err
+	}
+	player := StorySensorKey{0x4786c0e0, 12, 5}
+	if row.role == 4 {
+		player = StorySensorKey{0xeaaf16e2, 12, 0}
+	}
+	replacements := make(map[StorySensorKey]initialSensorRecord)
+	if row.role == 1 {
+		replacements[StorySensorKey{0x79d97fdd, 32, 6}] = progress
+	}
+	for _, record := range parsed.Records {
+		if record.Key != player {
+			continue
 		}
-		parsed, err := parseSensorInitializationRecords(body)
+		updated, err := replacePlayerObjectTokens(record.initialSensorRecord, tokens)
 		if err != nil {
 			return nil, err
 		}
-		return replaceInitialSensorRecords(body, parsed, map[StorySensorKey]initialSensorRecord{
-			{0x79d97fdd, 32, 6}: progress,
-		})
-	})
+		replacements[player] = updated
+	}
+	if _, ok := replacements[player]; !ok {
+		return nil, fmt.Errorf("Warmind amplifier effect lacks owned player record")
+	}
+	return replaceInitialSensorRecords(body, parsed, replacements)
 }

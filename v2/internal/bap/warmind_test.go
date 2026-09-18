@@ -1,7 +1,9 @@
 package bap
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
 	"strings"
 	"testing"
 )
@@ -150,6 +152,37 @@ func TestWarmindOpeningRequestsAreContentKeyed(t *testing.T) {
 		}
 		if got := restorationFixtureForRequest(req, 99); got != "restoration-"+suffix {
 			t.Errorf("Warmind%s classified%s (schema%x)", suffix, got, req.Marshal()[21:])
+		}
+	}
+}
+
+func TestWarmindPlayerUsesLiveCharacterIdentity(t *testing.T) {
+	rows, err := loadStoryProjection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := loadSelectedAccountBurstFixtureForTest(t, "warmind-setup")
+	live := append([]byte(nil), fixture.CapturedRequestPayload...)
+	var oldKey, newKey [8]byte
+	binary.BigEndian.PutUint64(oldKey[:], selectedCharacterResourceKey)
+	binary.BigEndian.PutUint64(newKey[:], 0x200000001234abcd)
+	if !replaceAllEqualLengthBits(live, oldKey[:], newKey[:]) {
+		t.Fatal("no setup character key")
+	}
+	session := &Session{activity: &activityInstance{kind: "warmind"}}
+	session.noteSelectedAccountSetup(fixture.CapturedRequestPayload, live)
+	for _, key := range []storyProjectionRow{{1, 56706, 1139}, {4, 56718, 55}, {1, 57976, 766}, {4, 57983, 67}} {
+		original := rows[key]
+		expected := append([]byte(nil), original.Body...)
+		if !replaceAllEqualLengthBits(expected, oldKey[:], newKey[:]) {
+			t.Fatalf("no player key in %+v", key)
+		}
+		projected := session.rewriteRestorationSharedState([]SelectedAccountResponse{original})[0]
+		if !bytes.Equal(projected.Body, expected) {
+			t.Fatalf("stale player owner in %+v", key)
+		}
+		if bytes.Equal(original.Body, expected) {
+			t.Fatal("mutated shared fixture")
 		}
 	}
 }

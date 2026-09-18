@@ -177,3 +177,20 @@ Outbox recovery uses the latest owned snapshot, as other progress projections
 do. If both scans accumulated before successful delivery, both commands show
 count2; an intermediate dialogue can be skipped. This intentionally avoids
 restoring stale partial progress. Live reverse-order verification is pending.
+
+### Per-player object state across mission streams
+
+The Restoration investigation exposed omitted world player token updates. The
+same bounded audit found Warmind omissions at amplifier initialization, each
+scan, and terminal activation. Added the native mirrors and terminal primary
+activation/clear rows; no world terminal-clear fixture exists in the audited
+interval. The new typed token replacement preserves all unrelated authoritative
+fields. Both the HUD marker and remaining player tokens now derive from owned
+amplifier progress, including reverse order and retry after both scans.
+
+The packed character binding previously used only by strikes now also applies
+to Restoration and Warmind S05 state. Their membership mapping is unchanged.
+Tests use a different live C03 character key and compare native entire bodies
+for ordinary scan order. Reverse-order checks preserve unassigned players and
+unrelated records. This is offline validation; neither current live trial had
+yet established the causal effect of these mirrored token updates.

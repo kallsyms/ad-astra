@@ -5231,3 +5231,10 @@ crossing; require its native event and spawned13/15, then reinforcement16, befor
 using the upper-floor checkpoint. `warmind_terminal.json` is a prompt-only
 measured candidate; confirm the real prompt before Square. Fresh replay of these
 new candidates remains pending.
+
+Warmind N2 target lookup also accepts the specifically observed entity flag
+`0x9e020`. The same Stealth Vandal owner/resource changed from `0x9c020` to this
+value during its approach. Its meaning is unresolved; it is not an alive/dead
+predicate. `rpcs3_mission_aim.py` shares the lookup's exact accepted values,
+while retaining owner, executable, player-camera and distance checks. A visible
+nameplate and actual controller damage remain required for combat evidence.

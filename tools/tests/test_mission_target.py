@@ -42,3 +42,13 @@ class MissionTargetTests(unittest.TestCase):
                          ['80cd0142','80cd02c5'])
         data,words=self.fixture([0x80cd0142],stale=True)
         self.assertEqual(find_targets(data,0x60000000,lambda h:h,words),[])
+
+    def test_observed_warmind_flag_keeps_identity_checks(self):
+        for stale in (False, True):
+            data, words = self.fixture([0x80ccb8eb], stale=stale)
+            struct.pack_into('>I', data, 4, 0x9e020)
+            found = find_targets(data, 0x60000000, lambda h: h, words)
+            self.assertEqual(len(found), 0 if stale else 1)
+        data, words = self.fixture([0x80ccb8eb])
+        struct.pack_into('>I', data, 4, 0x9e030)
+        self.assertEqual(find_targets(data, 0x60000000, lambda h: h, words), [])

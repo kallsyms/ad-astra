@@ -656,3 +656,14 @@ fired entrance09:59:08.985Z and room09:59:10.115Z. Three closeStealthVandals
 were killed with realmelee/fire, total14/0deaths. Root nativeaudit confirms
 24/26/28clear2 while20/22remain3; terminal stilluntouched. The route now
 records the measured finalstrafe, with combinedreplay explicitlypending.
+
+During the final upper Stealth Vandal approach, target lookup correctly rejected
+owner1559986760 because its flags changed from0x9c020 to0x9e020. Read-only
+entity row1613535488 retained owner0x5cfb8248 and resource0x26fac40d;
+explicit lookup of only that additional value validated definition80ccb8eb and
+its current position near the player. The exact observed value was added to
+lookup, and bounded camera assistance now shares that set instead of duplicating
+it. Five target and two aim tests pass, including stale-owner and unobserved
+flag rejection. No NPC state was written. Actual melee/fire killed the Vandal,
+bringing the total to15. Parent authorized the already measured terminal-side
+pose solely as a combat vantage for the remaining Captain/Dregs, without Square.

@@ -6,19 +6,25 @@ connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
-Live proof now covers normal Director launch, Steppes→Mothyards→Forgotten Shore
+Live proof covers normal Director launch, Steppes → Mothyards → Forgotten Shore
 handoffs, the real Sparrow interaction and once-only equipped S-10 award, both
-amplifier scans and their six persisted release stages. Fresh M also crossed the
-normal Terrestrial Complex boundary and received both private scene streams at
-08:21:37Z on September18. Its private72 and retained public88 ready membership
-records both carry live generation5; L had incorrectly retained captured10 and
-stalled at the same boundary. The first admitted player pose is
-(-606.402,-242.188,61.125). M then recorded three genuine initial Dreg kills and the once-only pipe-room
-door effect. A later diagnostic upper placement, after that earned door event,
-produced both native guard triggers and a visible Stealth Vandal. A second diagnostic approach then produced the real terminal Ghost interaction
-and persisted `defend_wave_1`. Continuous stair traversal, a complete encounter
-sequence, defense completion, rewards and Continue remain unverified. The trial uses captured initialization and assisted owned weapons
-capped335. No fully generated scene or completed mission is claimed.
+amplifier scans, and their six persisted release stages. Canonical N2 repeated
+these checkpoints and the private Terrestrial admission. Its combined measured
+route reached both private streams at 09:32:06Z on September 18, followed by
+stable dwell. Correct membership generation is essential: M/N2 use the live
+request generation; L retained captured generation 10 and stalled.
+
+N2 then genuinely killed all three initial Dregs, opened the basement door,
+entered native monitor 49, cleared squads 13/15, and cleared reinforcement 16.
+The last clear is primary frame 6025, sequence 51, state 2, following active
+state 4. All eleven lower-room kills used real controller damage, with zero
+deaths. The measured upper landing plus ordinary strafe fired both guard
+triggers; the upper fight is ongoing. M separately demonstrated a real terminal
+Ghost interaction and `defend_wave_1` after diagnostic player placement.
+Complete guard/defense progression, final results, rewards and Continue remain
+unverified. These trials use captured initialization, measured player-position
+assistance and owned test weapons capped at 335. No fully generated scene or
+completed mission is claimed.
 Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological
 account is `progress_logs/2026-09-17-warmind-mission.md`.
 

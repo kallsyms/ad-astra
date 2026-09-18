@@ -19,7 +19,9 @@ STRIDE = 0xC0
 DEFINITION = 0x80CD0476
 # Additional owned-object flags observed in Dock13. 9c030 can return to
 # 9c020 during combat; none of these flags establishes a living NPC or death.
-UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020))
+# Warmind N2 Stealth Vandal kept its validated owner/resource while changing
+# 9c020 to9e020 during approach. This does not establish the meaning of bit0x2000.
+UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020))
 
 
 def find_targets(data, table, resolve, words, definition=None):

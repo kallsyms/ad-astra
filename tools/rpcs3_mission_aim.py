@@ -33,7 +33,7 @@ def camera_assist(target, height, seconds, evidence, control="/run/tools/rpcs3ct
     import subprocess
     from rpcs3ctl import PineClient
     from rpcs3_memory import actor_snapshot, discover_actor_address
-    from rpcs3_mission_target import UUID
+    from rpcs3_mission_target import UUID, UNIT_FLAGS
     client = PineClient()
     if not 0 <= seconds <= 4 or not 0 <= height <= 2:
         raise ValueError('invalid bounded aim request')
@@ -59,7 +59,7 @@ def camera_assist(target, height, seconds, evidence, control="/run/tools/rpcs3ct
                 flags, owner, *values = client.read_many([
                     ('read32', address-0x90+4), ('read32', address-0x90+12),
                     *[('read32', address+i*4) for i in range(3)]])
-                if flags not in (0x9c020, 0x9c030, 0x9cc20, 0x5c020) or owner != target['owner']:
+                if flags not in UNIT_FLAGS or owner != target['owner']:
                     record(dict(status='target_changed', flags=flags, owner=owner))
                     raise RuntimeError('target ownership or lifecycle changed')
                 position = [struct.unpack('>f', struct.pack('>I', v))[0] for v in values]

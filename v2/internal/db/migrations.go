@@ -237,4 +237,8 @@ var migrations = []string{
  account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
  revision TEXT NOT NULL
  )`,
+	`CREATE TABLE IF NOT EXISTS account_history (
+ account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ state_hex TEXT NOT NULL CHECK(length(state_hex)=5120)
+ )`,
 }

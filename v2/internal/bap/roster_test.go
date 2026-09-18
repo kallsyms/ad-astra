@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"bytes"
 	"context"
 	"path/filepath"
 	"reflect"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func mustHexKey(t *testing.T, value string) uint64 {
@@ -288,6 +290,12 @@ func TestAccountSnapshotCannotRestoreCapturedRoster(t *testing.T) {
 		t.Fatal(e)
 	}
 	for field := range before {
+		if field == 10 {
+			if !bytes.Equal(decodedAccountHistory(t, body), investment.DemoAccountHistory(true)) {
+				t.Fatal("stored account history was not projected")
+			}
+			continue
+		}
 		if field == 4 || field == 5 || field >= 7 {
 			if after[field].Present {
 				t.Fatal("captured account metadata survived", field)

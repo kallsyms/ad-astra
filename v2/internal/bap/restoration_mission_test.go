@@ -224,3 +224,62 @@ func TestRestorationGeneratedDockRetainsOnlyDeclaredResidentGlobals(t *testing.T
 		t.Fatal("unknown resident accepted")
 	}
 }
+
+// Native ship deployment enables this authored object at generation1. The
+// subsequent network objective must also deliver its generation2 disable;
+// the live negative run received only the objective update and could not deploy.
+func TestRestorationNetworkActivationClosesShipInteraction(t *testing.T) {
+	scene, err := packageScene("restoration", "ae426d94")
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := scene.sensorNamed("d7f68da0", "o_m1_crash_ship_cage_1", 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := def.sensorKey()
+	if err != nil || key != (StorySensorKey{0xd7f68da0, 4, 0}) {
+		t.Fatalf("ship object %v: %v", key, err)
+	}
+	rows, err := loadStoryProjection()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []initialSensorRecord
+	for _, row := range []storyProjectionRow{{2, 2644, 69}, {2, 2843, 69}} {
+		decoded, err := readInitialSensorRecords(rows[row].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record, ok := decoded[key]
+		if !ok || record.Bits != 414 {
+			t.Fatalf("missing native ship object in %v", row)
+		}
+		records = append(records, record)
+	}
+	for n, record := range records {
+		if bitAt(record.Data, 0) != 1 || bitAt(record.Data, 1) != 1 {
+			t.Fatal("missing reset/auth block")
+		}
+		generation := uint32(readMSBUintBits(record.Data, 2, 32)) ^ 0x80000000
+		if generation != uint32(n+1) || bitAt(record.Data, 34) != byte(1-n) {
+			t.Fatalf("generation/enabled mismatch at step%d: %d/%d", n, generation, bitAt(record.Data, 34))
+		}
+	}
+	// Source resource, transform flags, dynamic argument count/type and all
+	// argument contents are unchanged; only the lifecycle fields differ.
+	for bit := 35; bit < 414; bit++ {
+		if bitAt(records[0].Data, bit) != bitAt(records[1].Data, bit) {
+			t.Fatalf("native argument changed at bit%d", bit)
+		}
+	}
+	found := false
+	for _, row := range storyObjectiveRows["objective.activate/access_cosmodrome_network"] {
+		if row == (storyProjectionRow{2, 2843, 69}) {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("network transition omits ship interaction release")
+	}
+}

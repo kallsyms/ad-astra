@@ -34,10 +34,11 @@ var storyObjectiveRows = map[string][]storyProjectionRow{
 	"objective.activate/dark_deploy_ghost": {{1, 46292, 366}, {1, 46312, 413}, {1, 46312, 766}},
 	// The reference pairs Ghost completion with interaction/controller
 	// changes and four initial Hive actor activations, before combat motion.
-	"objective.activate/dark_enter_hive":           {{1, 46345, 1023}, {1, 46349, 100}, {1, 46365, 69}, {1, 46371, 100}, {1, 46378, 233}, {1, 46398, 85}, {1, 46409, 36}, {1, 46415, 78}, {1, 46419, 78}, {1, 46419, 414}, {1, 46423, 78}},
-	"objective.activate/dark_reach_skywatch":       {{1, 45091, 363}},
-	"objective.complete/crash_site":                {{1, 2642, 365}, {2, 2644, 69}, {1, 2646, 686}, {1, 2652, 59}},
-	"objective.activate/access_cosmodrome_network": {{1, 2840, 343}, {1, 2840, 750}},
+	"objective.activate/dark_enter_hive":     {{1, 46345, 1023}, {1, 46349, 100}, {1, 46365, 69}, {1, 46371, 100}, {1, 46378, 233}, {1, 46398, 85}, {1, 46409, 36}, {1, 46415, 78}, {1, 46419, 78}, {1, 46419, 414}, {1, 46423, 78}},
+	"objective.activate/dark_reach_skywatch": {{1, 45091, 363}},
+	"objective.complete/crash_site":          {{1, 2642, 365}, {2, 2644, 69}, {1, 2646, 686}, {1, 2652, 59}},
+	// Release the ship interaction object before the next Ghost terminal.
+	"objective.activate/access_cosmodrome_network": {{1, 2840, 343}, {1, 2840, 750}, {2, 2843, 69}},
 }
 var storyProjectionCache struct {
 	sync.Once

@@ -212,32 +212,11 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: buildBountyProgressionDelta(progress, nil)})
 	// Publish the committed history immediately, including the intro's cleared
 	// first-run flag. Waiting for a later login leaves Director eligibility stale.
-	for _, parent := range list.Parents {
-		if parent.Type != ResourceParentInvestment || parent.Key != defaultAccountParentKey {
-			continue
-		}
-		for _, child := range parent.Children {
-			if child.Token != selectedCharacterSummaryChildToken || child.Key != selectedCharacterResourceKey {
-				continue
-			}
-			spans, e := selectedFieldSpans(child.Body)
-			if e != nil {
-				return e
-			}
-			if !spans[11].Present {
-				continue
-			}
-			var history SchemaBitWriter
-			for field := range 18 {
-				if field == 11 {
-					copySchemaBits(&history, child.Body, spans[field].Start, spans[field].End)
-				} else {
-					history.WriteBit(false)
-				}
-			}
-			admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history.Bytes()})
-		}
+	history, err := selectedHistoryDeltaFromInventory(inventory, nil)
+	if err != nil {
+		return err
 	}
+	admission.Children = append(admission.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: history})
 	inventory, err = (ResourceList{Parents: []ResourceParent{admission}}).MarshalPayload()
 	if err != nil {
 		return err

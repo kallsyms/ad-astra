@@ -1,0 +1,141 @@
+{
+  "source_scenario": "80cb80a8",
+  "scope": "All seven cached selected object tables; five replicate global phase07 placements. Not a search of every game script.",
+  "elf": {
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "phase07_sequences": [
+    {
+      "config_tag": "80cc3b77",
+      "config_sha256": "62b4f5fa92530c12734cfc8dc8922a7a434f4f2ef0f254578fc57cbbd1976e5d",
+      "placed_tag": "80cc3b28",
+      "placed_sha256": "4b991337a5bfe52ed14a76ba08363eac06e36f3bfda8daf7e69b7fdfbad94dd1",
+      "placed_config_offsets": [
+        "0x8",
+        "0xc"
+      ],
+      "key": "3c3ec728:5:38",
+      "component_offset": "0x194",
+      "sequence_ref_offset": "0x1d8",
+      "sequence_ref": "ffffffff",
+      "duration": 0.0,
+      "mode": 0
+    },
+    {
+      "config_tag": "80cc3b78",
+      "config_sha256": "539aa8db60f2669c310ffb9e46ab8b0db7f52b0c5b426cf948969b83c2d32b2f",
+      "placed_tag": "80cc3b29",
+      "placed_sha256": "506106b464065daeb1c28044864c9a8e14d322fa54e0d31cb5c39699e03e2bd3",
+      "placed_config_offsets": [
+        "0x8",
+        "0xc"
+      ],
+      "key": "3c3ec728:5:39",
+      "component_offset": "0x194",
+      "sequence_ref_offset": "0x1d8",
+      "sequence_ref": "ffffffff",
+      "duration": 0.0,
+      "mode": 0
+    }
+  ],
+  "phase07_placements": [
+    {
+      "object_tag": "80cb9d23",
+      "registry": "3c3ec728",
+      "map_bubble": -1,
+      "phase_hash": "45bc13a9",
+      "phase_names": [
+        "phase07"
+      ],
+      "entity_placement_tag": "80aad87f",
+      "placed_tags": [
+        "80cc3b27",
+        "80cc3b28",
+        "80cc3b29"
+      ]
+    },
+    {
+      "object_tag": "80cb8f44",
+      "registry": "3c3ec728",
+      "map_bubble": -1,
+      "phase_hash": "45bc13a9",
+      "phase_names": [
+        "phase07"
+      ],
+      "entity_placement_tag": "80aad87f",
+      "placed_tags": [
+        "80cc3b27",
+        "80cc3b28",
+        "80cc3b29"
+      ]
+    },
+    {
+      "object_tag": "80cb9307",
+      "registry": "3c3ec728",
+      "map_bubble": -1,
+      "phase_hash": "45bc13a9",
+      "phase_names": [
+        "phase07"
+      ],
+      "entity_placement_tag": "80aad87f",
+      "placed_tags": [
+        "80cc3b27",
+        "80cc3b28",
+        "80cc3b29"
+      ]
+    },
+    {
+      "object_tag": "80cb930d",
+      "registry": "3c3ec728",
+      "map_bubble": -1,
+      "phase_hash": "45bc13a9",
+      "phase_names": [
+        "phase07"
+      ],
+      "entity_placement_tag": "80aad87f",
+      "placed_tags": [
+        "80cc3b27",
+        "80cc3b28",
+        "80cc3b29"
+      ]
+    },
+    {
+      "object_tag": "80cc3b0b",
+      "registry": "3c3ec728",
+      "map_bubble": -1,
+      "phase_hash": "45bc13a9",
+      "phase_names": [
+        "phase07"
+      ],
+      "entity_placement_tag": "80aad87f",
+      "placed_tags": [
+        "80cc3b27",
+        "80cc3b28",
+        "80cc3b29"
+      ]
+    }
+  ],
+  "consumer": {
+    "function": "00c8dff0",
+    "load": "00c8e074: lwz r3,0x44(r28)",
+    "test": "00c8e078: cmpwi r3,-1",
+    "branch": "00c8e07c: beq 00c8e14c",
+    "result": "00c8e14c: li r29,0; 00c8e150: ori r3,r29,0"
+  },
+  "door": {
+    "config_tag": "80cb93c4",
+    "sha256": "1b186814cf708823262bfa41f3073ef0f2153ec076119e19b5ff0d0b658be4fe",
+    "key": "3c3ec728:4:26",
+    "authored_entity_name": "dg_cosmo_strike01_shipdoors01",
+    "authored_entity_name_offset": "0x4e7",
+    "object_entity": "80aad73d",
+    "attached_entity": "80ccb1dc",
+    "map_bubble": 21
+  },
+  "limits": [
+    "No native phase07 activation or final strike capture.",
+    "No proof a controller phase07 transition is required or safely omitted.",
+    "No recovered door open predicate; prior analogous typed authority candidate remains experimental."
+  ]
+}

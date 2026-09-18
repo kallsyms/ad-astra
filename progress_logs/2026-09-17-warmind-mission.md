@@ -355,3 +355,13 @@ Only native interaction evidence creates the timer. Tests cover both endpoint
 orders, reopening, early/out-of-order ticks, duplicate stages, and unavailable
 or retired streams. This is a capture-grounded candidate for releasing Ghost;
 causality remains unverified until J. Both LLVM engines remain required.
+
+J explicitly equips two additional isolated trial weapons through the normal
+store grant/equip helpers: power-400 Shadow Price (raw 8914, legendary primary)
+and Gjallarhorn (raw 8825, exotic heavy). The previous Khvostov remains owned in
+the backpack. This is documented harness provisioning for real client combat,
+not an earned mission reward. No ammunition, NPC health, kill counters, or mission
+completion state was changed. The source helper and grant receipt are preserved
+in `warmind-20260917-evidence/explicit-combat-gear.go.txt` and
+`explicit-combat-gear-j.json`; the latter records grant-time backpack state,
+followed by successful EquipItem calls. The existing owned 98b7 quest remains.

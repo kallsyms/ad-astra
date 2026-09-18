@@ -1,0 +1,46 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"os"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	ctx := context.Background()
+	s, err := db.Open(ctx, os.Args[1], "")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer s.Close()
+	a, c, err := s.SelectedAccount(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if a.ID != "local-account" || c.ID != "titan-light8" {
+		log.Fatal("wrong isolated profile")
+	}
+	var receipt []db.Item
+	for _, spec := range []struct {
+		kind        uint16
+		key, bucket string
+	}{{0x8914, "60000019ee008914", "primary"}, {0x8825, "60000019ee008825", "heavy"}} {
+		d, ok := investment.APIItemByRawKind(spec.kind)
+		if !ok {
+			log.Fatal("missing weapon definition")
+		}
+		item, e := s.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: spec.key, PublicHash: int64(d.Hash), RawBAPKind: int(d.RawKind), Name: d.Name, Bucket: spec.bucket, Container: "backpack", PowerLevel: 400, StackCount: 1})
+		if e != nil {
+			log.Fatal(e)
+		}
+		if e = s.EquipItem(ctx, c.ID, spec.key, spec.bucket); e != nil {
+			log.Fatal(e)
+		}
+		receipt = append(receipt, item)
+	}
+	json.NewEncoder(os.Stdout).Encode(receipt)
+}

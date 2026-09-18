@@ -383,7 +383,9 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	}
 	flexible := mothyardsFlexibleRequest(name, req) || storyAdmissionPeerRequest(name, req)
 	if name == "restoration-handoff" && s.warmindActive() {
+		s.mu.Lock()
 		flexible = s.warmindStartup.ready()
+		s.mu.Unlock()
 	}
 	if !flexible && name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
 		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "restoration_request_shape_mismatch", []string{name}, nil)

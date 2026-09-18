@@ -12,6 +12,16 @@ objective marker while NAV MODE is active. Objective text normally hides when
 leaving NAV MODE; that alone is not a blocker. Do not claim completion from
 reaching a coordinate.
 
+The harness pauses the emulator during each model decision. A faint “Press and
+hold START to resume” overlay is harness-controlled: do not press Start for it.
+It resumes automatically before your actions.
+
+If NAV MODE is visible with Ghost in your hand, press Select once to return to
+normal weapon view before navigating or interacting. The white objective marker
+is a direction cue: its screen proximity does not establish physical range. Use
+the supplied measured player pose and marker coordinate to estimate distance;
+only attempt Square when the actual Deploy Ghost prompt appears.
+
 1. Link the Sparrow/vehicle grid at the small Mothyards shed. The native marker
    is near `(-259.15, -828.91, 8.09)`, in map slot6. Approach on foot and hold
    Square for the visible Ghost interaction prompt. The dialogue “Here’s the

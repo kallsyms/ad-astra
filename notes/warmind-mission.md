@@ -7,16 +7,15 @@ hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
 Live proof now covers normal Director launch, Steppes→Mothyards→Forgotten Shore
-handoffs, the real Sparrow Ghost interaction and its once-only equipped S-10
-award. J, K and L verified both native amplifier interactions and all six
-persisted release stages, advancing to `infiltrate_skywatch`. L acknowledges
-private72 preload, loaded and ready states using the live requested generation5.
-The actual covered-vehicle boundary at (-609.24,-242.27,61.12) then sent
-State4 and remained on LOADING without abdication or Current72; the ready
-exchange is under audit. Final scene admission, private encounters, defense,
-rewards and Continue still need live verification. L uses the captured pipe-room door policy and assisted
-weapons capped335. Two actual road falls respawned normally without losing the
-mission phase; they are navigation failures, not demonstrated protocol errors.
+handoffs, the real Sparrow interaction and once-only equipped S-10 award, both
+amplifier scans and their six persisted release stages. Fresh M also crossed the
+normal Terrestrial Complex boundary and received both private scene streams at
+08:21:37Z on September18. Its private72 and retained public88 ready membership
+records both carry live generation5; L had incorrectly retained captured10 and
+stalled at the same boundary. The first admitted player pose is
+(-606.402,-242.188,61.125). Private combat, defense, rewards and Continue remain
+unverified. The trial uses captured initialization and assisted owned weapons
+capped335. No fully generated scene or completed mission is claimed.
 Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological
 account is `progress_logs/2026-09-17-warmind-mission.md`.
 

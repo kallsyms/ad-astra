@@ -1,0 +1,402 @@
+{
+  "instance": "warmind-6222d898bb060bde8ee4d65d19f46963",
+  "state": {
+    "instance_id": "warmind-6222d898bb060bde8ee4d65d19f46963",
+    "activity": "warmind",
+    "owner": "local-account/titan-light8",
+    "script_hash": "c7857c3122df1320688afc647090fc1db8294802d48eb4a764195eba316c7874",
+    "definition_hash": "b2539523960ee5997dd2302cfec387b3c3b919a27769ce71a42304dc81fd4867",
+    "revision": 37,
+    "state": {
+      "amplifierScans": {
+        "amplifier_coast": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789719353769
+        },
+        "amplifier_ship": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789719202488
+        }
+      },
+      "amplifiers": {
+        "amplifier_coast": true,
+        "amplifier_ship": true
+      },
+      "interaction": {
+        "sensor": "amplifier_coast"
+      },
+      "phase": "infiltrate_skywatch"
+    },
+    "seen": {
+      "created": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/3": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/4": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/5": true,
+      "link_sparrow/incident/2805/5770ca54": true,
+      "link_sparrow/incident/2934/5770ca53": true,
+      "link_sparrow/interaction/sparrow_link/2": true,
+      "opening-ready": true,
+      "reach_shore/interaction/sparrow_link/3": true,
+      "reach_shore/shore_arrival": true,
+      "scan_amplifiers/incident/2805/5770ca57": true,
+      "scan_amplifiers/incident/2805/5770ca59": true,
+      "scan_amplifiers/incident/2934/5770ca56": true,
+      "scan_amplifiers/incident/2934/5770ca58": true,
+      "scan_amplifiers/interaction/amplifier_coast/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/3": true,
+      "scan_amplifiers/interaction/amplifier_ship/4": true,
+      "scan_amplifiers/interaction/amplifier_ship/5": true,
+      "warmind-scan/amplifier_coast/10/1789719363769": true,
+      "warmind-scan/amplifier_coast/11/1789719364769": true,
+      "warmind-scan/amplifier_coast/9/1789719362769": true,
+      "warmind-scan/amplifier_ship/10/1789719212488": true,
+      "warmind-scan/amplifier_ship/11/1789719213488": true,
+      "warmind-scan/amplifier_ship/9/1789719211488": true
+    },
+    "pending": []
+  },
+  "commands": [
+    "time=2026-09-18T08:05:51.805Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=opening-ready/0 type=objective.activate objective=warmind_link_sparrow",
+    "time=2026-09-18T08:08:01.721Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=link_sparrow/interaction/sparrow_link/2/0 type=objective.activate objective=warmind_reach_shore",
+    "time=2026-09-18T08:11:42.865Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=reach_shore/shore_arrival/0 type=objective.activate objective=warmind_scan_amplifiers",
+    "time=2026-09-18T08:13:22.490Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=scan_amplifiers/interaction/amplifier_ship/2/0 type=objective.activate objective=warmind_amplifier_ship",
+    "time=2026-09-18T08:13:31.490Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_ship/9/1789719211488/0 type=objective.activate objective=warmind_amplifier_ship_release_9",
+    "time=2026-09-18T08:13:32.489Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_ship/10/1789719212488/0 type=objective.activate objective=warmind_amplifier_ship_release_10",
+    "time=2026-09-18T08:13:33.490Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_ship/11/1789719213488/0 type=objective.activate objective=warmind_amplifier_ship_release_11",
+    "time=2026-09-18T08:15:53.771Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=scan_amplifiers/interaction/amplifier_coast/2/0 type=objective.activate objective=warmind_amplifier_coast",
+    "time=2026-09-18T08:15:53.773Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=scan_amplifiers/interaction/amplifier_coast/2/1 type=objective.activate objective=warmind_infiltrate_skywatch",
+    "time=2026-09-18T08:16:02.771Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_coast/9/1789719362769/0 type=objective.activate objective=warmind_amplifier_coast_release_9",
+    "time=2026-09-18T08:16:03.771Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_coast/10/1789719363769/0 type=objective.activate objective=warmind_amplifier_coast_release_10",
+    "time=2026-09-18T08:16:04.772Z level=INFO msg=\"mission command delivered\" instance_id=warmind-6222d898bb060bde8ee4d65d19f46963 command_id=warmind-scan/amplifier_coast/11/1789719364769/0 type=objective.activate objective=warmind_amplifier_coast_release_11"
+  ],
+  "first_route": {
+    "status": "route_passed",
+    "started_at": 1789719172.4596322,
+    "steps": [
+      {
+        "id": "amplifier-ship-prompt",
+        "before": {
+          "address": 1613670416,
+          "position": [
+            -403.6778259277344,
+            -256.5399169921875,
+            -10.29885196685791
+          ],
+          "head_position": [
+            -403.6778259277344,
+            -256.5399169921875,
+            -8.648852348327637
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.12290524691343307,
+            0.9924184083938599
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              -403.6778259277344,
+              -256.5399169921875,
+              -8.648852348327637
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.979880690574646,
+              0.19958418607711792,
+              -9.362688615510706e-07
+            ],
+            "up": [
+              9.174317483484629e-07,
+              1.868644687874621e-07,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            0.20093387365341187,
+            9.464325785302208e-07
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+          "physics": {
+            "component": 1614218048,
+            "body": 845700096,
+            "owner": 2012972294,
+            "positions": [
+              [
+                -403.6778259277344,
+                -256.5399169921875,
+                -10.29885196685791,
+                0.0
+              ],
+              [
+                -403.6778259277344,
+                -256.5399169921875,
+                -9.188852310180664,
+                44.46649169921875
+              ],
+              [
+                -403.6778259277344,
+                -256.5399169921875,
+                -9.188852310180664,
+                0.0
+              ]
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              -0.9998060464859009,
+              0.01969289220869541
+            ]
+          }
+        },
+        "started_at": 1789719176.1041632,
+        "text_check": {
+          "expected": "Deploy Ghost",
+          "text": "Deploy Ghost\n",
+          "matched": true,
+          "region": [
+            0.46,
+            0.73,
+            0.6,
+            0.79
+          ],
+          "brightness": 175
+        },
+        "text": "Deploy Ghost\n",
+        "after": {
+          "address": 1613670416,
+          "position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -2.3497581481933594
+          ],
+          "head_position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -0.6997581720352173
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6922670602798462,
+            0.7216414213180542
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              -359.0699157714844,
+              -115.68562316894531,
+              -0.6997581720352173
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.0006089504458941519,
+              0.9999998807907104,
+              -1.1235282499910682e-06
+            ],
+            "up": [
+              6.841729405238084e-10,
+              1.1235280226173927e-06,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            1.5701874494552612,
+            1.1399151844670996e-06
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "ended_at": 1789719185.2026129
+      },
+      {
+        "id": "amplifier-ship-interact",
+        "before": {
+          "address": 1613670416,
+          "position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -2.3497581481933594
+          ],
+          "head_position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -0.6997581720352173
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6922670602798462,
+            0.7216414213180542
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              -359.0699157714844,
+              -115.68562316894531,
+              -0.6997581720352173
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.0006089504458941519,
+              0.9999998807907104,
+              -1.1235282499910682e-06
+            ],
+            "up": [
+              6.841729405238084e-10,
+              1.1235280226173927e-06,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            1.5701874494552612,
+            1.1399151844670996e-06
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+          "physics": {
+            "component": 1614218048,
+            "body": 845700096,
+            "owner": 2012972294,
+            "positions": [
+              [
+                -359.0699157714844,
+                -115.68562316894531,
+                -2.3497581481933594,
+                0.0
+              ],
+              [
+                -359.0699157714844,
+                -115.68562316894531,
+                -1.2397584915161133,
+                44.46649169921875
+              ],
+              [
+                -359.0699157714844,
+                -115.68562316894531,
+                -1.2397584915161133,
+                0.0
+              ]
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              -0.9998060464859009,
+              0.01969289220869541
+            ]
+          }
+        },
+        "started_at": 1789719187.135805,
+        "text": "\u2014\n\nP\n\n4.\n\n\\\n\n\u2014 nl\n\nAMPLIFIERS SCANNED\n\nRY\n\n1of2\n\nat\n\ni\n\n%\n\ni J\n\n=)\n\n4\n\n25 188\n\n4s\n\n{\n\na=\n\n~\n\naS\n",
+        "after": {
+          "address": 1613670416,
+          "position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -2.3497581481933594
+          ],
+          "head_position": [
+            -359.0699157714844,
+            -115.68562316894531,
+            -0.6997581720352173
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.6922670602798462,
+            0.7216414213180542
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              -359.2628173828125,
+              -115.83689880371094,
+              -0.7319321632385254
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              0.1349761039018631,
+              0.9897067546844482,
+              0.04755932092666626
+            ],
+            "up": [
+              -0.006426644511520863,
+              -0.04712310805916786,
+              0.9988684058189392
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            1.4352524280548096,
+            -0.047577373683452606
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "ended_at": 1789719220.8179579
+      }
+    ],
+    "mission_completion_verified": false,
+    "elapsed": 49.66427969932556
+  },
+  "second_input": [
+    {
+      "step": 0,
+      "action": {
+        "kind": "press",
+        "control": "square",
+        "x": 0,
+        "y": 0,
+        "seconds": 4
+      },
+      "started_at": 1789719342.899785,
+      "status": "completed",
+      "ended_at": 1789719347.259815
+    },
+    {
+      "step": 0,
+      "action": {
+        "kind": "wait",
+        "control": "none",
+        "x": 0,
+        "y": 0,
+        "seconds": 18
+      },
+      "started_at": 1789719347.26094,
+      "status": "completed",
+      "ended_at": 1789719365.263386
+    }
+  ],
+  "second_route_limitation": "Prompt pose/check passed; proposed redundant identical pose write failed camera settle before actions. No retry. Same Luna conversation confirmed current prompt and performed Square4+wait18. Added second interaction hop was removed from route."
+}

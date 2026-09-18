@@ -498,3 +498,29 @@ boundary, and no private actor or combat proof is claimed.
 The next M binary includes shared private-stream liveness and mission results
 retry/baseline handling (root0ab9a23,59ca8eb,2e3b447). Focused BAP/game checks
 passed. L remains unchanged and active while the loading exchange is inspected.
+
+### September18: M private scene admission
+
+Fresh M includes the typed nested member-generation correction. Root decoded
+actual primary-ready frame3652: private72 and retained public88 each use
+generation5, matching the live request. After the four guarded measured public
+route checkpoints, ordinary left/forward/left inputs crossed the covered
+vehicle boundary. Source Current72 frame3971 arrived08:21:37.357Z; primary3974
+at08:21:37.492Z, followed by both scene streams at.564/.641. The settled
+(-606.402,-242.188,61.125) screenshot shows the private interior and Darkness
+Zone admission. L’s captured10/live5 mismatch is removed and this boundary now
+advances. Evidence: `warmind-20260917-evidence/m-private-admission.json` and PNG.
+
+Post-admission vitality inspection found the same player owner2012972294 and
+existing6500/6500/8500/8500 limits in a relocated component. No duplicate assist
+was applied. No private enemies had been engaged at this checkpoint. Both PPU
+and SPU remain LLVM; ELF provenance is unchanged from the recorded manifest.
+
+The first-amplifier route now includes its real Square action and18-second
+release dwell and passed fresh M. The second-amplifier prompt route passed, but
+a redundant second pose write failed its post-write orientation guard before
+Square; it was not retried. The same Luna conversation then used actual Square
+and a continuous18-second dwell, completing the second scan. This action-only
+step is not yet claimed as a full deterministic second-route replay. The public
+private-approach route now uses the known first-amplifier deck as an intermediate
+checkpoint to preserve the250-unit per-hop guard; all four hops passed fresh M.

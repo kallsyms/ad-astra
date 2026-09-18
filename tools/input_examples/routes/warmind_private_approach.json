@@ -3,8 +3,29 @@
   "mission": "The Warmind \u2014 measured private loading approach",
   "selector_hex": "08c195f3cf0b10f4b3a6a406",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Observed L controller checkpoints before the private loading boundary. Fresh assisted replay has not yet passed. Require both amplifier scans and their full release stages complete, owned phase infiltrate_skywatch, stable Shore88 admission. Stop after each hop if camera, terrain or loading is unstable. Final scene admission remains unverified. Continue on foot around the vehicles from the final checkpoint; never hop into the private room or past the closed basement door.",
+  "note": "First measured deck return followed by observed L controller road checkpoints before the private loading boundary. Fresh M assisted replay passed all four checkpoints and dwells with camera4. Private final admission still requires ordinary movement from the last checkpoint. Require both amplifier scans and all release stages complete, owned phase infiltrate_skywatch, stable Shore88. Each relocation stays below250 units from the second prompt. Stop after each hop if camera, terrain or loading is unstable. Final scene admission remains unverified. Continue on foot around vehicles from final checkpoint; never hop past the private basement door.",
   "hops": [
+    {
+      "id": "postscan-first-deck",
+      "position": [
+        -359.0699157714844,
+        -115.68562316894531,
+        -2.3497581481933594
+      ],
+      "angles": [
+        1.5701874494552612,
+        1.1399151844670996e-06
+      ],
+      "from_bubble": 88,
+      "to_bubble": 88,
+      "actions": [],
+      "expect_text": "",
+      "dwell_seconds": 25,
+      "recorded_at": 1789705197.271669,
+      "source": "progress_logs/warmind-20260917-evidence/h-first-amplifier.json",
+      "note": "Measured first-amplifier player pose reused only as a postscan return checkpoint after both release sequences. This keeps every relocation below the existing250-unit limit; no interaction here.",
+      "verify_bubble_only": true
+    },
     {
       "id": "road-inside-bend",
       "position": [

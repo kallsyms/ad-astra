@@ -3,7 +3,7 @@
   "mission": "The Warmind \u2014 measured first amplifier prompt",
   "selector_hex": "08c195f3cf0b10f4b3a6a406",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Use only after admitted Shore and owned phase scan_amplifiers with no scanned amplifiers. Measured H on-foot prompt endpoint; I replay reached the same actual Deploy Ghost prompt (NavMode closed by explicit known-state Select action). Verify current NavMode state before replay.",
+  "note": "Use only after admitted Shore and owned phase scan_amplifiers with no scanned amplifiers. Measured H on-foot prompt endpoint; I replay reached the same actual Deploy Ghost prompt (NavMode closed by explicit known-state Select action). Verify current NavMode state before replay. The second hop performs the verified real Square4 interaction and uninterrupted wait18; inspect live endpoint/phase and release-stage evidence afterward.",
   "hops": [
     {
       "id": "amplifier-ship-prompt",
@@ -30,6 +30,42 @@
         0.6,
         0.79
       ]
+    },
+    {
+      "id": "amplifier-ship-interact",
+      "position": [
+        -359.0699157714844,
+        -115.68562316894531,
+        -2.3497581481933594
+      ],
+      "angles": [
+        1.5701874494552612,
+        1.1399151844670996e-06
+      ],
+      "from_bubble": 88,
+      "to_bubble": 88,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 4
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 18
+        }
+      ],
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "recorded_at": 1789705197.271669,
+      "source": "progress_logs/warmind-20260917-evidence/h-first-amplifier.json",
+      "note": "Run only after the preceding real Deploy Ghost prompt check and owned unscanned endpoint check. Real Square4 plus uninterrupted wait18 allows the persisted9/10/11-second release stages. Independently verify the endpoint and phase in the trace/owned state; route_passed alone is not objective completion.",
+      "verify_bubble_only": true
     }
   ]
 }

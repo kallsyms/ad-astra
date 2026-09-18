@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mission": "The Warmind \u2014 verified Shore coastal road",
+  "selector_hex": "08c195f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Fresh replay of exact H measured arrival checkpoint; require fully admitted Shore before use, and verify owned native shore_arrival event afterward.",
+  "hops": [
+    {
+      "id": "shore-arrival-checkpoint",
+      "position": [
+        -410.2451477050781,
+        -257.9897766113281,
+        -10.885007858276367
+      ],
+      "angles": [
+        0.20093387365341187,
+        9.464325785302208e-07
+      ],
+      "from_bubble": 88,
+      "to_bubble": 88,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 5,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "l3",
+          "x": 0,
+          "y": -1,
+          "seconds": 1
+        }
+      ],
+      "recorded_at": 1789704492.10698,
+      "source": "progress_logs/warmind-20260917-evidence/h-shore-arrival-pose.json",
+      "note": "Fresh M pose replay alone did not trigger arrival. Real L3+forward1 moved to(-403.68,-256.54,-10.30), then native shore_arrival and SCAN FALLEN AMPLIFIERS were observed. Independently verify phase scan_amplifiers after use."
+    }
+  ]
+}

@@ -496,3 +496,26 @@ error closed the primary stream, followed by visible Anteater/reconnect attempts
 RPCS3 was stopped after preserving the receipt in
 `devils-lair-20260918-evidence/refinery-k-checkpoint.json`. No checkpoint success
 is claimed. The guard is being compared with actual live admission fields.
+
+### Trial L preparation
+
+Installedcc1e37b, replacing the legacy outbound solo membership subset reader
+with the existing complete typed decoder. K's exact ready/commit fixture now
+arms/begins checkpoint recovery; full BAP tests pass. Normal title, Titan
+selection and Orbit passed live; visible matchmaking1/3 started. Instance:
+`devils-lair-69bcc0b08fa2292a5273aeef8599ae27`.
+
+Housekeeping: stopped stale trace-following processes belonging only to this
+run directory. Local ignoredD–I trace copies were losslessly gzip archived;
+remote rotated trace directories and tracked compact receipts remain. Removed
+only obsolete/regenerable local Devils server binaries to free disk.
+
+L approach/console passed in124.6s. Repeated deliberate fatal fall at console
+XY/z-100 was recognized exactly once; interrupted remainedtrue and initial
+squad cleanup clear2 reports did not complete the wave. Checkpoint arming and
+initial reload proceeded past K's reference failure, but primary C15 handling
+failed at23:19:28.707 with`out-of-order checkpoint phase`, again closing the
+activity stream. The five-second screenshot showed the black transition screen.
+Stopped only this run's RPCS3 and trace follower after preserving the complete
+trace and fall receipt. This advances the diagnosed boundary, not a successful
+checkpoint reload.

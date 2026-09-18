@@ -60,8 +60,8 @@ Source frames refer to July27 primaryconn1 S05 packets.
 
 
 Refinery presence requires an explicitly positive sensed field3 member count
-in the same state3/4 report, followed by clear2 with the latest explicitly
-reported count equal to0. Sparse count omissions retain the observation;
+in the same state3 report, or state4 with the latest positive in-stage count,
+followed by clear2 with the latest explicitly reported count equal to0. Sparse count omissions retain the observation;
 reuse/death invalidates it. F observed populated1→3→2 without4, but G
 disproved3 alone with a transient pre-spawn3→2. See
 `progress_logs/2026-09-18-devils-lair-refinery-population.md`. The table
@@ -88,6 +88,11 @@ remaining42/43 need not clear before the native objective changes8412.
 
 Finishing1c/2b/3e emits `objective.complete/devils_lair_refinery_wave_1/2/3`.
 After3e, phase/objective become `reach_blast`/`devils_lair_reach_blast`.
+The owned phase03 approach trigger (`3c3ec728:29:47`, incident2665) publishes
+the Walker objective/controller phase4/map2 before Blast admission, matching
+native8731→8735→8770. This is latched once per scene epoch; it does not change
+the logical scene/phase or activate the Walker early. Waiting for arrival to
+publish that controller caused a live admission dependency cycle in trialI.
 Blast arrival emits objective+encounter `devils_lair_walker`, phase `walker`;
 only `634863c2:1:3` named `sq_tank` fresh4→2 completes it. Lair arrival emits
 guard objective `devils_lair_sepiks_guards` and its encounter, phase

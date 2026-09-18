@@ -16,8 +16,10 @@ the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
 raises player limits100x; it is not invulnerability and does not prevent falls.
 
 The authored stage script requires fresh increasing-sequence presence→clear2
-reports from named squads. Refinery requires an explicitly positive sensed
-member count in the same state3/4 report, then a later zero count and clear2.
+reports from named squads. Refinery state3 requires an explicitly positive sensed member count in the
+same report. State4 also accepts the latest positive count from the current
+stage; J proved the client can publish it during spawning and omit it throughout
+combat. Completion requires a later zero count and clear2.
 Counts are sparse, and reuse/death resets the witness. F proved populated
 squads can omit4; G proved3 alone permits premature startup clears.
 Walker/Sepiks currently require4. Captured Walker route/drop-ship effects remain separate

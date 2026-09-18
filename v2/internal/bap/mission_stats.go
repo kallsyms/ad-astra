@@ -21,7 +21,7 @@ type missionStats struct {
 // June 16 solo missions: these reports reconcile with the authoritative
 // family-15 counters. Companion medal/damage tags do not count as extra kills.
 func classifyMissionCombat(in StoryIncident) (kind, serial string, precision bool) {
-	if len(in.Arguments) != 0 || len(in.Payload) < 176 || len(in.Payload) > 220 || len(in.Payload)%4 != 0 || readMSBUintBits(in.Payload, 32, 3) != 2 {
+	if len(in.Arguments) != 0 || len(in.Payload) < 168 || len(in.Payload) > 220 || len(in.Payload)%4 != 0 || readMSBUintBits(in.Payload, 32, 3) != 2 {
 		return "", "", false
 	}
 	has := func(v uint16) bool {
@@ -33,6 +33,12 @@ func classifyMissionCombat(in StoryIncident) (kind, serial string, precision boo
 		return false
 	}
 	if !has(606) {
+		return "", "", false
+	}
+	// Live Devils' Lair J: a fatal fall reports Misadventure with168 bytes,
+	// rather than the176+ byte enemy damage class. Keep this short form
+	// restricted to its observed death tags; it must never credit a kill.
+	if len(in.Payload) < 176 && !(len(in.Payload) == 168 && has(1165) && has(1662) && has(2658) && has(2184) && !has(1484)) {
 		return "", "", false
 	}
 	if has(1484) && has(1893) && !has(1662) {

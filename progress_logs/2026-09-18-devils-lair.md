@@ -457,3 +457,26 @@ server with the same isolated database/profile and normal menu launch; fresh
 instance progression is required. The measured exit route now also contains
 the settled upper-room and pre-trigger doorway poses, with exploratory stair
 recovery provenance explicit. Its10-hop schema validates; full replay pending.
+
+### Trial J: sparse population and environmental death
+
+Normal launch/approach passed. Full eight-hop combat sweep J8 passed in195.5s.
+Root then walked west from the measured north floor and used ordinary supers;
+all six Hive3b enemies died, reaching55kills/0deaths. Hive03 had published
+count2 in state1, then sparse3/4, then count0/clear2; the conservative same-
+packet witness never armed.579e750 preserves the in-stage count for state4
+while keeping state3 strict. Exact DB regression and prior G negative proof
+pass; see2026-09-18-devils-lair-j-sparse-four.md.
+
+A deliberate fatal-fall checkpoint probe relocated the stationary player from
+30.89122,-109.44056,4.20997 to the same XY/z-100. The first invocation omitted
+the required evidence argument and was rejected before writing. The corrected
+invocation recorded all writes and failed its post-check because the camera
+was already in Guardian Down; it was not retried. The screenshot showed
+Misadventure with a30-second ordinary respawn countdown. Server death count
+remained0: its combat decoder rejected the observed168-byte incident, shorter
+than the existing176-byte minimum. Compact exact wire proof is
+`devils-lair-20260918-evidence/refinery-j-misadventure.json`. The new narrow
+short-death class requires the observed death tags and cannot credit kills.
+Focused decoder/hardware/respawn tests pass. Checkpoint recovery itself remains
+unverified until this decoder fix is running.

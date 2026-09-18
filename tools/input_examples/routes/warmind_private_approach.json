@@ -91,25 +91,11 @@
           "seconds": 1
         },
         {
-          "kind": "wait",
-          "control": "",
-          "x": 0,
-          "y": 0,
-          "seconds": 3
-        },
-        {
           "kind": "press",
           "control": "l3",
           "x": -1,
           "y": 0,
           "seconds": 1.5
-        },
-        {
-          "kind": "wait",
-          "control": "",
-          "x": 0,
-          "y": 0,
-          "seconds": 3
         },
         {
           "kind": "press",
@@ -119,30 +105,16 @@
           "seconds": 2
         },
         {
-          "kind": "wait",
-          "control": "",
-          "x": 0,
-          "y": 0,
-          "seconds": 3
-        },
-        {
           "kind": "press",
           "control": "l3",
           "x": -1,
           "y": 0,
           "seconds": 1.5
-        },
-        {
-          "kind": "wait",
-          "control": "",
-          "x": 0,
-          "y": 0,
-          "seconds": 3
         }
       ],
       "recorded_at": 1789716995.710641,
       "source": "progress_logs/warmind-20260917-evidence/l-private-loading.json",
-      "note": "Final ordinary strafe/forward/strafe path observed in M. Both streams must become Current72; final pose(-606.402,-242.188,61.125). Combined replay pending N."
+      "note": "Final ordinary strafe/forward/strafe path observed in M. Four movement actions respect the route limit; the runner checks context and settles0.5s between actions, then dwells25s. M originally used3s inter-action waits, so this shorter combined timing is a fresh N2 trial. Both streams must become Current72; M final pose(-606.402,-242.188,61.125)."
     }
   ]
 }

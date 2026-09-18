@@ -603,3 +603,26 @@ N2 verified the new optional-popup guard live: exact signup recognition at
 The same canonical build/profile works. The complete deterministic menu receipt
 is embedded in `n-setup.json`. Normal destination-revealed overlays are then
 dismissed through reviewed controller inputs before the Warmind Director launch.
+
+### September18: N2 canonical opening and both scans
+
+Normal Director Restart created `warmind-d1e5f0ee809f6e90be488477f07d7394`
+at09:21:48.099Z; opening-ready followed09:22:26.597Z. The measured Mothyards
+route passed. Sparrow prompt OCR missed bright white text, but screenshot
+review confirmed Deploy Ghost, followed by real Square6 and native
+reach_shore09:24:27.166Z. Shore route passed and the real arrival trigger
+activated scan_amplifiers09:26:46.203Z.
+
+First amplifier scanned09:27:45.051Z with release stages54.052/55.051/56.052.
+Second prompt replay had one proven pre-write angle rejection, then one
+successful measured placement. The same continuous Luna-low conversation
+confirmed the prompt and used Square4 plus uninterrupted wait18. Native
+object43 scan and Skywatch transition arrived09:29:07.524/.525Z, with timed
+releases afterward. No mission state or enemy state was written.
+
+The combined private-approach candidate initially failed validation before any
+input because its four movements plus four waits exceeded the four-action
+limit. The route now retains the four measured movements, runner context checks
+and0.5s settling between them, plus final25s dwell. M used3s inter-action waits;
+the shorter combined timing remains an explicitly fresh N2 trial until its
+result is observed. The existing action bound was not weakened.

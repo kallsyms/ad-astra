@@ -99,14 +99,18 @@ ambient squads clear after the player dies. The existing gate advanced after
 only one kill. Normal Square respawn produced owned incident469/2952/174 and
 a new playable actor, but this did not repair the already advanced encounter.
 The adapter now suspends encounter advancement after an owned death in Dock or
-Archon combat. It retains sequence observations but discards active witnesses;
-only a validated primary owned respawn (76-byte incident469/2952/174) resumes
-observation, and each group needs a new active4 then clear2. Initial spawn uses
+Archon combat. It retains sequence observations but discards unfinished groups'
+active witnesses. A validated primary owned respawn (76-byte incident469/2952/174)
+resumes observation. Unfinished groups need a new active4 then clear2; proven
+pre-death clears retain their witness and still require the latest state2.
+A fresh live active4 reopens a previously completed group, while late active
+reports during death cannot create or erase earned completion. Initial spawn uses
 different tags469/2841/1623. Tests cover native Warmind respawns56885/57627,
 foreign owners, non-primary streams, duplicate delivery, late post-death active
 reports, and SQLite reopen. This guard prevents false victory; it does not
 implement checkpoint authority or prove enemies repopulate after a wipe.
-Q/R prove the no-death path; live recovery remains unverified. Integer level
+Q/R prove the no-death path; U also proved ordinary ambient respawn recovery.
+Checkpoint rollback remains unimplemented. Integer level
 publication now follows actual rank changes, but T's assistance loss has not
 been causally attributed to the former redundant same-level integer update.
 Evidence: `progress_logs/restoration-20260917-evidence/live-t-first-kill-death.json`
@@ -117,8 +121,10 @@ U proves real ambient recovery with the death gate: surviving enemies remain,
 fresh active4→clear2 reports after normal respawn permit legitimate advancement
 after nine kills. It also exposes a second recovery gap: a later death erased
 legitimately completed support-group witnesses, leaving a softlock after11 real
-kills and5 deaths. Preserve proven pre-death clears while invalidating unfinished
-groups; a fresh run must verify that correction. U's same valid player component
+kills and5 deaths. The script now preserves those proven pre-death clears while
+invalidating unfinished groups, including through SQLite reopen and repeated
+deaths. Tests also verify that a genuine live reactivation reopens a completed
+group. A fresh live run must verify that correction. U's same valid player component
 returned from100x assist limits to native limits immediately after earned XP,
 even with conditional integer-level publication. Repeated bounded player-only
 assistance is explicitly diagnostic and does not prove unassisted survival.

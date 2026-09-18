@@ -29,3 +29,26 @@ while omitting the unsupported same-level integer refresh. T's death does not
 prove that refresh reset vitality; Warmind N2 retained assistance after its
 first kill even with the old publication behavior. Fresh Restoration U will
 sample the current vitality component immediately before/after its first kill.
+
+## Partial encounter recovery correction
+
+U exposed a gap in the first guard: supports archon8 andarchon6 genuinely
+cleared at event revisions778/782 after owned kills. Death783 then erased their
+active witnesses. Later respawn retained their actual deaths (both groups
+remainedstate2), so they could never provide anotheractive4. See the durable
+`restoration-20260917-evidence/live-u-recovery-negative.json`. U was stopped at
+11kills/5deaths without a completion award; it is not a successful full run.
+
+The script now saves only already-proven clear witnesses before interruption.
+Unfinished groups still lose their witness. Late active reports while dead do
+not count as new activity or erase earned clears. Respawn restores the saved
+witnesses; a latestclear2 is still required by the normal gate. A genuine live
+active4 reopens a completed group, so another death cannot credit that new
+population from the earlier clear. This is ordinary respawn persistence, not
+checkpoint rollback or automatic NPC revival.
+
+Tests cover partial Dock and Archon completion, late active/cleanup while dead,
+repeated deaths and SQLite reopen, and a genuinely reopened completed group.
+Both the original death-cleanup tests and the new partial-clear tests pass.
+Fresh V will exercise an actual death after a verified support clear, then
+completion and the final owned statistics/level display.

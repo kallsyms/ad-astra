@@ -59,7 +59,11 @@
         var old = ctx.state.groups[event.group];
         if (old && old.sequence >= event.sequence) return;
         ctx.state.groups[event.group] = {state: event.state, sequence: event.sequence,
-            active: !ctx.state.encounterInterrupted && (event.state === 4 || !!(old && old.active))};
+            active: !ctx.state.encounterInterrupted && (event.state === 4 || !!(old && old.active)),
+            // A genuinely cleared support remains earned across ordinary
+            // respawn. A new live active report reopens that group instead.
+            completedBeforeInterruption: !!(old && old.completedBeforeInterruption) &&
+                (ctx.state.encounterInterrupted || event.state !== 4)};
         // A dead solo player's cleanup also reports active squads as clear.
         // Keep sequence observations, but do not treat teardown as victory.
         if (ctx.state.encounterInterrupted) return;
@@ -91,7 +95,10 @@
             if (ctx.state.phase === "dock_combat" || ctx.state.phase === "archon_combat") {
                 ctx.state.encounterInterrupted = true;
                 Object.keys(ctx.state.groups || {}).forEach(function (name) {
-                    ctx.state.groups[name].active = false;
+                    var group = ctx.state.groups[name];
+                    group.completedBeforeInterruption = !!group.completedBeforeInterruption ||
+                        (group.active && group.state === 2);
+                    group.active = false;
                 });
             }
         } else return;
@@ -101,10 +108,13 @@
     ctx.on("player.respawned", function () {
         if (!ctx.state.encounterInterrupted) return;
         ctx.state.encounterInterrupted = false;
-        // Only a new active observation after the owned respawn can witness
-        // a later clear. A respawn alone neither completes nor restarts squads.
+        // Unfinished groups need a new active observation. Groups proven
+        // clear before death retain that witness; their enemies can stay dead.
+        // The latest state must still be clear, and a fresh active report
+        // reopens them. Respawn alone neither completes nor restarts squads.
         Object.keys(ctx.state.groups || {}).forEach(function (name) {
-            ctx.state.groups[name].active = false;
+            var group = ctx.state.groups[name];
+            group.active = !!group.completedBeforeInterruption;
         });
     });
     ctx.on("mission.countdown.elapsed", function () {

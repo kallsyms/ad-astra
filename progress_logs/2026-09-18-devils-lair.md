@@ -359,3 +359,14 @@ Health I4 stopped safely on a later reference-cache mismatch during a camera
 transition. A fresh helper was started after validation; I5 subsequently ran
 its full600seconds. Bounded assistance remains explicitly distinct from true
 invulnerability. The focused Go strike/checkpoint tests passed again.
+
+### Trial I: all three Refinery layers clear
+
+3c cleared after60kills,3d after68. Luna visually approached the northeast
+Vandals and used a close super; measured poses are preserved in adjacent
+`refinery-i-combat-poses.json`. The east-floor replay then killed the final
+major group and advanced to `reach_blast` at76kills/0deaths/2primary/1precision.
+The non-gating fallen03a group remained populated, matching the native final
+wave gate. The mesh-counter HUD disappeared and objective marker changed.
+This establishes encounter progression, not yet physical barrier passage or
+Walker/Sepiks completion. Compact DB receipt: `refinery-i-cleared.json`.

@@ -9,7 +9,7 @@ Those recordings do not establish a complete Sepiks fight or strike ending.
 
 Live September18 trials establish solo matchmaking/insertion, public enemies,
 Refinery152 admission on both streams, real Ghost deployment, the0of3 mesh HUD,
-private Fallen/Hive enemies, two completed mesh layers, and owned kill persistence. The recorded route
+private Fallen/Hive enemies, all three completed mesh layers, and owned kill persistence. The recorded route
 `tools/input_examples/routes/devils_lair_approach.json` uses measured player
 poses; crossing still uses a real stick input. Repeated Striker casts work with
 the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
@@ -38,7 +38,12 @@ its early first-subwave gate was premature. H validated the corrected gate: it s
 also completed; fresh squad-position hints assisted ordinary controller combat.
 Neither the hints nor assistance write mission state or kill statistics.
 
-**Still awaiting live completion:** all three Refinery waves, Walker/Sepiks
+I completed all three corrected Refinery layers at76kills/0deaths, including
+fresh reused-squad populations and the final major gate. The remaining
+non-gating Fallen group stayed active as the script advanced to reach_blast.
+Actual passage through the opened barrier still needs navigation proof.
+
+**Still awaiting live completion:** Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective

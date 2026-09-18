@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "mission": "Devils Lair: measured Refinery combat sweep",
+  "selector_hex": "08d0e0f7df0f1087ba8ba80f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Measured player landings inside the Refinery. All three hops passed guarded relocation in trial F. Requires bounded super refill. Native kills and squad clears, not this route, determine mission progress.",
+  "hops": [
+    {
+      "id": "console",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        32.00394058227539,
+        -136.00286865234375,
+        6.834521293640137
+      ],
+      "angles": [
+        2.5,
+        0.0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Guarded replay passed twice in trial F. Two sweeps produced eight owned kills and zero deaths. Requires separately enabled bounded super refill; inputs do not grant kills or modify mission state."
+    },
+    {
+      "id": "lower-cover",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        43.07665252685547,
+        -133.25006103515625,
+        4.387659549713135
+      ],
+      "angles": [
+        6.2332634925842285,
+        0.17444053292274475
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Guarded replay passed twice in trial F. Two sweeps produced eight owned kills and zero deaths. Requires separately enabled bounded super refill; inputs do not grant kills or modify mission state."
+    },
+    {
+      "id": "central-floor",
+      "objective": "Fight nearby enemies with real Fist of Havoc inputs",
+      "position": [
+        38.08268356323242,
+        -127.2896728515625,
+        4.686999320983887
+      ],
+      "angles": [
+        2.041883945465088,
+        0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        },
+        {
+          "kind": "press",
+          "control": "super",
+          "x": 0,
+          "y": 0,
+          "seconds": 0.3
+        },
+        {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 3
+        }
+      ],
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "note": "Measured settled first-person player pose reached by ordinary jump/forward input in trial F. Guarded replay passed in23seconds. Two real supers here completed ten initial-squad kills with zero deaths. Requires bounded super refill."
+    }
+  ]
+}

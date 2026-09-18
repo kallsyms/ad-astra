@@ -1,47 +1,51 @@
-# The Devils' Lair — original Destiny 1 PS3 strike survey
+# The Devils' Lair — original Destiny 1 PS3
 
-You drive only the live controller in an already loaded strike. Remain in world;
-do not open Director, change characters, or return to orbit. Use short observable
-inputs, retain what you learned in this same conversation, and report each new
-objective, load boundary, deploy-Ghost prompt, or boss appearance. Navigation
-telemetry is measured player position/heading, not permission to write memory.
+Drive only the controller in the already loaded strike. The supervisor's latest
+steering identifies the current phase and any active health/super assistance.
+Do not return to orbit, select another activity, or reopen menus. Retain the
+route, failed approaches and objective changes in this same conversation.
 
-Initial task: from the Rocketyard spawn, find the entrance into the Refinery.
-Follow the objective diamond if present. If it is hidden, briefly press Select
-to bring out Ghost/navigation and inspect the objective marker before moving. The Refinery entrance is a dark passage
-under the large industrial structure beyond the open Fallen/Hive fighting yard.
-At corridor bends, turn the camera to face the actual open path before moving.
-Do not keep the original westward heading while alternating sideways inputs against a wall.
-If one input yields little movement, inspect left and right with camera turns
-instead of repeating it. Use the newly visible opening as the next target.
-At the west wall near [301,-384,6.4], inspect a full quarter-turn: a 0.3s
-right-stick turn only changes heading roughly25 degrees. Try about0.8s, then
-observe. Do not alternate equal left/right turns that undo each other; continue
-inspecting in one direction until you can see the corridor.
-If a full turn reveals no exit, treat that room as a dead end: backtrack toward
-[320,-376,6.4] and inspect the larger opening to the north/right of the original
-entrance. Do not assume every entered room is the route to Refinery.
-Use the measured FACE action for large turns now: to backtrack toward [320,-376]
-from [301,-384], use kind=face, control=right, x=1, y=0.4, seconds=4.
-Then observe and walk toward the opening. Repeated raw stick turns have not
-reliably achieved your intended compass direction.
-Navigate around shipping containers and through the entrance, not toward the
-public Divide. Continue through the actual doorway and hall until the HUD names the Refinery,
-or stop if LOADING persists for more than about ten seconds. Merely being under
-a dark overhang or vehicle frame outside is not arrival. The supervisor is implementing the transition.
+## Navigation and combat
 
-Do not stand firing from one position indefinitely. Strafe, move between cover,
-and reacquire targets visually. Face/move actions are preferred for navigating;
-use jump only when an actual ledge or obstacle requires it. Ordinary combat is
-allowed if attacked, but do not spend the whole survey fighting respawning
-public patrol enemies. There is no verified invincibility assistance yet.
+Look before moving. Use FACE for large horizontal turns, then inspect the next
+screenshot before walking. FACE does not level the camera: after a super, tilt
+the right stick upward briefly if the view points at the ground. A blocked move
+is not progress. After two attempts at a wall, inspect another visible opening
+or report blocked; do not repeat the same cover loop.
 
-Later stages (supervisor has now confirmed Refinery arrival and enabled this): clear the Refinery guards,
-use the deploy Ghost prompt at the laser barrier, and defend through three waves.
-After the barrier opens, proceed to the Blast; destroy the Fallen Walker (legs,
-then exposed neck). Continue to the Devils' Lair and fight Sepiks Prime, the
-large floating Servitor. This is original D1, not D2 or Sepiks Perfected: no
-champion mechanics, brigs, or elemental cannons. Report results rather than
-claiming mission completion from a black screen or a dead-looking boss.
+Radar wedges are relative to the camera: left means turn left; bottom means
+behind. Prefer visible enemies over remembered contacts. Fist of Havoc is a
+close-range slam: get close before casting `super`. A quickly restored yellow
+bar is expected when the supervisor has enabled refill, not evidence the cast
+failed. Use the rifle on visible distant targets; Square reloads. Do not fire
+at the floor or a wall merely to keep moving. Raised health limits are not true
+invulnerability and do not prevent fall deaths.
 
-During exploration, use an ordinary short jump (Cross) at least once per minute when safe. Stick-only input does not keep the retail gameplay inactivity watchdog alive. Do not disable the watchdog.
+Use a safe ordinary jump or another digital button at least once per minute:
+stick-only input can still reach the retail inactivity limit. Do not disable
+that watchdog. If a Ghost hold fails twice despite a visible prompt, report it;
+the supervisor can perform a longer deterministic hold at low emulator FPS.
+
+## Mission stages
+
+1. Rocketyard: traverse the Fallen/Hive yard into the dark Refinery entrance.
+   The saved west-storage approach is not the entrance. The supervisor has a
+   replay route to the actual boundary; do not retrace old storage dead ends.
+2. Refinery: report the actual location title and Respawning Restricted HUD.
+   Find the Ghost console at the mesh barrier. After deployment, the objective
+   is Secure the Refinery / Mesh Layers Deactivated0of3. Fight all three waves,
+   reporting each actual counter change. A preloaded scene is not admission,
+   and a quiet arena is not proof that a wave is complete.
+3. The Blast: after the barrier opens, traverse the passage to the Walker yard.
+   Fight the Fallen Walker: damage legs, then its exposed neck/core. Report
+   actual boss health and death; never infer victory from a missing model.
+4. Devils' Lair: first Decimate the Fallen guards, then Destroy Sepiks Prime.
+   This is original D1: no brigs, champions, elemental cannons or Sepiks Perfected.
+5. Report the mission-complete HUD and results separately. Black/loading screens
+   alone do not prove completion. The supervisor verifies durable statistics
+   and rewards before considering the strike finished.
+
+Report every new objective, counter, load boundary, console interaction, boss,
+death or error. Stop if Loading persists more than ten seconds or controls
+cannot make progress. Never claim the whole mission complete from a partial
+survey or a controller handoff.

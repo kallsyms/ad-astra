@@ -1,0 +1,39 @@
+# The Devils' Lair runtime
+
+This is the original PS3 Taken King strike, activity4227723344, selected wire
+activity299. The event script lives in `v2/internal/game/scripts/devils_lair.js`;
+its input contract and conservative gates are in
+`v2/internal/game/devils_lair_contract.md`. Native authority is minimized into
+`captures/ps3/analysis/20260918-devils-lair/`, from July27/29 hardware captures.
+Those recordings do not establish a complete Sepiks fight or strike ending.
+
+Live September18 trials establish solo matchmaking/insertion, public enemies,
+Refinery152 admission on both streams, real Ghost deployment, the0of3 mesh HUD,
+private first-wave enemies, and owned kill persistence. The recorded route
+`tools/input_examples/routes/devils_lair_approach.json` uses measured player
+poses; crossing still uses a real stick input. Repeated Striker casts work with
+the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
+raises player limits100x; it is not invulnerability and does not prevent falls.
+
+The authored stage script requires increasing-sequence active4→clear2 reports
+from named squads. Captured Walker route/drop-ship effects remain separate
+report-driven transitions. Package English text distinguishes guard objective30
+from boss objective34. Sepiks populations/activation and end-of-strike controller
+state are explicit reconstructions, not captured retail proof.
+
+The checkpoint adapter currently is restricted to isolated solo Blast
+recovery in the same session. Native countdown, membership load stages,
+C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
+Shared-party wipes, process-restart recovery and other checkpoint scenes remain
+unsupported. It does not reset an instance merely because one party member dies.
+
+**Still awaiting live completion:** all three Refinery waves, Walker/Sepiks
+victory, checkpoint reload, results/Continue. A passing route or initialized
+scene is not a mission-clear claim. Current runs and limits are recorded in
+`progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective
+provenance is in the adjacent dated logs.
+
+Squad→actor→entity positions can be read with `rpcs3_squad_targets.py`, but
+membership does not prove life and entity positions are not safe player landing
+poses. One nearby probe fell below the floor. Use observed player poses for
+replays and retain post-write checks.

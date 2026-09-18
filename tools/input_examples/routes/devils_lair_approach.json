@@ -133,9 +133,37 @@
       "to_bubble": 152,
       "actions": [],
       "expect_text": "Deploy Ghost",
-      "dwell_seconds": 3,
+      "dwell_seconds": 30,
       "recorded_at": 1789754443.999927,
-      "note": "Measured settled ground from live console-target probe. Requested Z7.2 settled to Z6.8345; this settled pose is used. Prompt visible; fresh replay of this additional hop pending. Does not deploy or complete objective itself."
+      "note": "Measured settled ground from live console-target probe. Requested Z7.2 settled to Z6.8345; this settled pose is used. Prompt visible; fresh replay of this additional hop pending. Does not deploy or complete objective itself. Trial F landed safely but the prompt appeared only after the entry presentation finished; allow30s before the prompt check."
+    },
+    {
+      "id": "refinery-deploy-ghost",
+      "objective": "Secure the Refinery: three mesh layers",
+      "position": [
+        32.00394058227539,
+        -136.00286865234375,
+        6.834521293640137
+      ],
+      "angles": [
+        2.5,
+        0.0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 8
+        }
+      ],
+      "expect_text": "SECURE THE REFINERY",
+      "dwell_seconds": 5,
+      "recorded_at": 1789754443.999927,
+      "note": "Observed native Ghost deployment at this pose with8-second Square hold, followed by owned interaction, Secure Refinery HUD and first-wave spawn. Full combined route replay pending. Trial F repeated native deployment successfully; initial HUD is Secure the Refinery before the counter presentation."
     }
   ],
   "note": "Only the first hop has been replayed. Subsequent measured endpoints await guarded fresh-run replay. No private arrival is implied."

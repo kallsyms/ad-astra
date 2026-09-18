@@ -184,3 +184,35 @@ The newly resolved package English text distinguishes guard objective30 from
 boss objective34. The script now emits separate guard/boss objective changes;
 see the late-objective/door evidence log. This correction is not in trial E's
 running binary. Checkpoint hooks are also pending the next binary/live trial.
+
+### Combat navigation probe and checkpoint build
+
+E's visual combat loop recorded3kills/0deaths while circling cover, both1a
+squads active4. A read-only squad→actor→entity join identified enemy transforms.
+Root's nearby test[46,-120,5.3] was **not a safe player landing**: the relocation
+failed its post-write check, the player fell below the floor and died. Do not
+add that target to a safe-hop route. The death screenshot showed Misadventure
+and RespawnIn5; ordinary respawn was not attempted before stopping E. No claim
+that this tested or failed the new checkpoint adapter (not loaded in E).
+
+F installs the checkpoint hooks and distinct guard/boss objectives. Serial full
+repository tests and focused staticcheck passed before launch. Enemy positions
+remain targeting hints only; a valid player landing requires separate evidence.
+
+
+### Trial F: real kills and an exposed stage gate
+
+The console landing repeated successfully. The location/title presentation can
+outlast the old three-second prompt assertion, so the approach now waits30s;
+Square8s did deploy Ghost and start stage1a. The success assertion now matches
+Secure the Refinery, before the subsequent mesh-counter presentation. The full
+updated seven-hop approach still needs a fresh replay.
+
+Two two-pose combat sweeps passed and produced eight owned kills. An ordinary
+jump/forward traversal into the central floor, followed by two Fist of Havoc
+casts, reached ten kills/zero deaths. Squad24's read-only member list became
+empty, matching the visible absence of enemies. The script nevertheless stayed
+at1a: fallen01a retained state2/sequence155 but active=false, while fallen01b
+retained active=true/cleared=true/state2/sequence118. Investigating the actual
+state lifecycle before changing the gate; kill count is not a substitute for
+native squad completion.

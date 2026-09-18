@@ -49,7 +49,10 @@ func TestWarmindScanReleasePersistsBothOrders(t *testing.T) {
 			if first == second {
 				second = "amplifier_coast"
 			}
-			interact(second, 2000)
+			send("interaction.evidence", map[string]any{"sensor": first, "atUnixMilli": 1500})
+			send("interaction.evidence", map[string]any{"incident": 2934, "atUnixMilli": 2000})
+			send("interaction.evidence", map[string]any{"incident": 2805, "atUnixMilli": 2000})
+			send("interaction.evidence", map[string]any{"sensor": second, "atUnixMilli": 2000})
 			if i.Snapshot().State["phase"] != "infiltrate_skywatch" {
 				t.Fatal(i.Snapshot().State)
 			}

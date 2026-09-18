@@ -32,6 +32,9 @@
     ctx.on("interaction.evidence", function(event) {
         var phase = ctx.state.phase;
         if (["link_sparrow", "scan_amplifiers", "infiltrate_skywatch"].indexOf(phase) < 0) return;
+        // Later true reports from a completed endpoint cannot consume the next
+        // endpoint's incident evidence (native ship sequences 2 then 3).
+        if (phase === "scan_amplifiers" && event.sensor && ctx.state.amplifiers && ctx.state.amplifiers[event.sensor]) return;
         if (!ctx.state.interaction) ctx.state.interaction = {};
         var evidence = ctx.state.interaction;
         if (event.incident) evidence[event.incident] = true;

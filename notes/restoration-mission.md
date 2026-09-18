@@ -112,3 +112,14 @@ been causally attributed to the former redundant same-level integer update.
 Evidence: `progress_logs/restoration-20260917-evidence/live-t-first-kill-death.json`
 and `live-t-respawn.json`.
 
+
+U proves real ambient recovery with the death gate: surviving enemies remain,
+fresh active4→clear2 reports after normal respawn permit legitimate advancement
+after nine kills. It also exposes a second recovery gap: a later death erased
+legitimately completed support-group witnesses, leaving a softlock after11 real
+kills and5 deaths. Preserve proven pre-death clears while invalidating unfinished
+groups; a fresh run must verify that correction. U's same valid player component
+returned from100x assist limits to native limits immediately after earned XP,
+even with conditional integer-level publication. Repeated bounded player-only
+assistance is explicitly diagnostic and does not prove unassisted survival.
+See `progress_logs/restoration-20260917-evidence/live-u-recovery-negative.json`.

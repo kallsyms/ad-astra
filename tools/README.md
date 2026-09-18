@@ -12,7 +12,9 @@ go run ./v2/cmd/d1-sensor-inspect \
 
 The command reads once to the current EOF and prints JSON to stdout. It has no
 client controls, network access, or file writes. `-input -` reads stdin. Omit
-filters to inspect all decoded records; keys are hexadecimal. `-native-field 7`
+filters to inspect all decoded records; keys are hexadecimal. Explicit directions
+other than `client_to_server` are ignored. An absent direction is accepted for
+legacy traces. `-native-field 7`
 requires that numeric native field to be present, so the returned frame,
 timestamp, sequence, and record index identify its last observed value.
 

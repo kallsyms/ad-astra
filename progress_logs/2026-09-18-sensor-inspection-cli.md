@@ -43,3 +43,13 @@ Validation:
 
 Usage and diagnostic exit behavior are documented in `tools/README.md`. No raw
 live trace or identity material is included in this commit.
+
+
+## Direction-filter follow-up — 2026-09-18
+
+Explicit frame directions other than `client_to_server` are now ignored before
+counting or decoding ID8 frames. Missing direction remains accepted for legacy
+fixtures. A focused test covers server ID8 with an invalid payload, unknown and
+empty explicit directions, a genuine client frame, and a legacy frame without
+direction; only the latter two count or decode. No other inspection semantics
+changed.

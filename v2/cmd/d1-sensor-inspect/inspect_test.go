@@ -277,3 +277,31 @@ func TestNativeFieldPresencePreservesProvenance(t *testing.T) {
 		t.Fatalf("%+v %v", actual, err)
 	}
 }
+
+func TestExplicitDirectionFilterAndLegacyAbsence(t *testing.T) {
+	legacy := row(1, 1, 1, requestHex(nativeArray(t)))
+	withDirection := func(direction string, order int) string {
+		var m map[string]any
+		if err := json.Unmarshal([]byte(legacy), &m); err != nil {
+			t.Fatal(err)
+		}
+		m["direction"] = direction
+		m["frame_order"] = order
+		if direction != "client_to_server" {
+			m["payload_hex"] = "invalid"
+		}
+		b, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b) + "\n"
+	}
+	input := legacy + withDirection("server_to_client", 2) + withDirection("client_to_server", 3) + withDirection("", 4) + withDirection("unknown", 5)
+	result, err := inspect(strings.NewReader(input), allFilters())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Failures) != 0 || result.SelectedFrames != 2 || result.DecodedBatches != 2 || result.MatchingRecords != 2 || len(result.Latest) != 1 || *result.Latest[0].FrameOrder != 3 {
+		t.Fatalf("explicit directions/legacy absence: %+v", result)
+	}
+}

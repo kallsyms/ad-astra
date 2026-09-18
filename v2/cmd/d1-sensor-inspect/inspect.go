@@ -53,6 +53,7 @@ type report struct {
 }
 type frame struct {
 	Kind       string   `json:"kind"`
+	Direction  *string  `json:"direction"`
 	Connection *int     `json:"conn_index"`
 	ID         int      `json:"id"`
 	FrameOrder *int     `json:"frame_order"`
@@ -131,7 +132,7 @@ func inspect(in io.Reader, f filters) (report, error) {
 			}
 			continue
 		}
-		if x.Kind != "bap_frame" || x.ID != 8 {
+		if x.Kind != "bap_frame" || x.ID != 8 || x.Direction != nil && *x.Direction != "client_to_server" {
 			continue
 		}
 		conn := connection

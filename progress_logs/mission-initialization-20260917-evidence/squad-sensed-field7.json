@@ -1,0 +1,186 @@
+{
+  "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "source_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+  "decoder": "v2/internal/bap/story_decode.go DecodeStorySense; full C06 batch required",
+  "scope": "Selected native Archon field7 observations; no state-name or completion-policy change",
+  "observations": [
+    {
+      "frame": 4112,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 9,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 4132,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 12,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 4144,
+      "sensor": "b41e2f1d:1:4",
+      "sequence": 4,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 4150,
+      "sensor": "b41e2f1d:1:6",
+      "sequence": 5,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 4153,
+      "sensor": "b41e2f1d:1:4",
+      "sequence": 5,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 4160,
+      "sensor": "b41e2f1d:1:6",
+      "sequence": 10,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 4162,
+      "sensor": "b41e2f1d:1:8",
+      "sequence": 5,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 4174,
+      "sensor": "b41e2f1d:1:8",
+      "sequence": 7,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 4808,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 34,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 4837,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 35,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 5021,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 40,
+      "raw_field7": 3,
+      "logical_field7": 2
+    },
+    {
+      "frame": 5034,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 41,
+      "raw_field7": 4,
+      "logical_field7": 3
+    },
+    {
+      "frame": 5133,
+      "sensor": "b41e2f1d:1:2",
+      "sequence": 42,
+      "raw_field7": 2,
+      "logical_field7": 1
+    },
+    {
+      "frame": 5224,
+      "sensor": "b41e2f1d:1:8",
+      "sequence": 50,
+      "raw_field7": 2,
+      "logical_field7": 1
+    },
+    {
+      "frame": 5269,
+      "sensor": "b41e2f1d:1:6",
+      "sequence": 44,
+      "raw_field7": 2,
+      "logical_field7": 1
+    },
+    {
+      "frame": 5315,
+      "sensor": "b41e2f1d:1:4",
+      "sequence": 43,
+      "raw_field7": 2,
+      "logical_field7": 1
+    }
+  ],
+  "static": {
+    "elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "schema": "80800357",
+    "schema_root": "0119225c",
+    "field": 7,
+    "object_offset": "0x19",
+    "type": 3,
+    "presence": false,
+    "width": 3,
+    "bias": 1,
+    "producer": "0020d668",
+    "flags_load": "0020d700: lbz r28,0x1bc(r29)",
+    "output_offset": "runtime+0x121",
+    "sense_buffer_return": "0020d7d8: addic r3,r4,0x108",
+    "priority_branches": [
+      {
+        "mask": "0x04",
+        "logical": 3,
+        "raw": 4,
+        "anchors": [
+          "0020d70c",
+          "0020d720",
+          "0020d724"
+        ]
+      },
+      {
+        "mask": "0x08",
+        "logical": 2,
+        "raw": 3,
+        "anchors": [
+          "0020d72c",
+          "0020d738",
+          "0020d73c"
+        ]
+      },
+      {
+        "mask": "0x02",
+        "logical": 1,
+        "raw": 2,
+        "anchors": [
+          "0020d744",
+          "0020d750",
+          "0020d754"
+        ]
+      },
+      {
+        "mask": "otherwise",
+        "logical": 0,
+        "raw": 1,
+        "anchors": [
+          "0020d75c"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Producer chooses among flag bits; upstream meaning of those bits was not recovered.",
+    "Raw3 appears before initial raw4 and again during later combat; it is not established as spawning or partial population.",
+    "Visibility alone does not redefine the raw4 active witness used by mission policy."
+  ],
+  "examined_frame_window": [
+    3600,
+    5340
+  ]
+}

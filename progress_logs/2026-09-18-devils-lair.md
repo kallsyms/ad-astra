@@ -341,3 +341,21 @@ An independent full native capture audit found no sequence resets across the
 late reused squads; fresh positive population witnesses and generation changes
 match the implementation. See `2026-09-18-refinery-reuse-sequences.md` for the
 compact evidence table. This does not establish live completion of those waves.
+
+### Trial I: late Hive clear and first reused populations
+
+The full eight-hop combat route passed I7 in197.6seconds. Luna's resumed visual
+session then crossed the west floor; the remaining Acolyte required a clear
+rifle angle around the console pipes. Camera-only aim inspection rejected two
+occluded angles without firing. A normal right strafe/jump exposed the enemy;
+a real rifle burst advanced3a→3b at46kills. The measured firing pose is in
+`devils-lair-20260918-evidence/refinery-west-rifle-pose.json` (not yet replayed).
+Thrall died to a super, one Wizard to a precision rifle kill, and a forward
+jump/super cleared the remaining Hive:3b→3c at52kills/2primary/1precision/
+0deaths. Both reused Shank groups populated; five more actual kills cleared
+one group while the other correctly continued blocking the stage.
+
+Health I4 stopped safely on a later reference-cache mismatch during a camera
+transition. A fresh helper was started after validation; I5 subsequently ran
+its full600seconds. Bounded assistance remains explicitly distinct from true
+invulnerability. The focused Go strike/checkpoint tests passed again.

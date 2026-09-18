@@ -223,7 +223,11 @@ Known scalar behavior:
   quantized reader `0x00bef314`; otherwise it consumes 32 IEEE-754 bits.
   The descriptor width word is an upper-bound float in the quantized case,
   not a bit count. Actor sensed state uses 4- and 7-bit quantized values.
-  The decoder reports their raw codes until normalization is established.
+  The native quantizer preserves endpoints: for N=2^bits, code0 is the lower
+  bound, codeN-1 is the upper bound, and interior codes decode as
+  `lower + (upper-lower)*(code-0.5)/(N-2)`. This follows e44a28..e44a48's
+  flags0/1 and bf22c0's endpoint-preserving branch. The tools still retain
+  raw codes; normalization alone does not identify an actor field's meaning.
   Global activity variable-map captures use IEEE values such as `0.0` and `1.75`.
 - The optional/dynamic handle selector at `DecodeSchemaHandleSelectorBody`
   (`0x00e451a0`) consumes a one-bit presence marker followed by a 32-bit

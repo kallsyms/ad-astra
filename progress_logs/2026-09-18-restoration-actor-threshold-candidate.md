@@ -29,3 +29,17 @@ the producer. Static ELF was `.d1/ps3-capture/EBOOT.1.24.elf`, SHA256
 with provenance
 `progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`.
 No live memory, controller input, client binary or server state was changed.
+
+## Quantization follow-up
+
+The scalar normalization itself is recoverable independently of the producer.
+DecodeSchemaReal32Body e44a28..e44a48 passes descriptor lower/upper floats,
+bit width, flag0 and flag1 to bef314. That reader calls bf22c0 with N=2^width.
+With these flags, bf22f0..bf2348 returns the exact lower endpoint for code0,
+the exact upper endpoint for codeN-1, and otherwise
+`lower + (upper-lower) * (code-0.5)/(N-2)`. The midpoint constant at4a970 is0.5.
+For this four-bit0..1 field, raw10 decodes to about0.67857 and raw6 to0.39286.
+Those normalized values still do not establish a health producer or the server's
+threshold comparison. Both headless address-materialization scans (schema
+root, then handles808005d9/80800868) returned no matches. No guessed threshold
+was added to the mission script.

@@ -77,7 +77,7 @@
     ctx.on("warmind.piperoom.state", function(event) {
         if (ctx.state.phase !== "infiltrate_skywatch" || event.squad !== "pipe_room" ||
             !Number.isInteger(event.sequence) || event.sequence <= 0 ||
-            (event.state !== 4 && event.state !== 2)) return;
+            !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
         var room = ctx.state.pipeRoom || {sequence:0, active:false, opened:false};
         if (room.opened || event.sequence <= room.sequence) return;
         room.sequence = event.sequence;

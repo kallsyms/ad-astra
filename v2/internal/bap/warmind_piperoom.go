@@ -14,7 +14,7 @@ func warmindPipeRoomEvent(role int, phase any, binding warmindInteraction, r Sto
 		return game.Event{}, false
 	}
 	state, present := r.NativeFields[7]
-	if !present || (state != 4 && state != 2) {
+	if !present || state > 7 {
 		return game.Event{}, false
 	}
 	return game.Event{ID: fmt.Sprintf("warmind/piperoom/%d", r.Sequence), Type: "warmind.piperoom.state", Data: map[string]any{"squad": binding.name, "state": state, "sequence": r.Sequence}}, true

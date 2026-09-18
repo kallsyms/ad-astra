@@ -25,3 +25,9 @@ interpretation was added. Live validation remains with the Warmind owner.
 
 Validation: focused `TestWarmindPipeRoom` tests and full
 `go test ./v2/internal/bap ./v2/internal/game` passed; `git diff --check` passed.
+
+Follow-up review: every present three-bit state from the admitted named squad
+now advances the persisted observation sequence. Only4 and2 have action
+semantics. This prevents a delayed clear older than an intervening state3 from
+opening the door. A reopen-between-observations test covers the case; focused
+pipe-room tests pass.

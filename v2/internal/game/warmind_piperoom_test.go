@@ -79,6 +79,12 @@ func TestWarmindPipeRoomGatePersistsAndEmitsOnce(t *testing.T) {
 	if count() != 0 {
 		t.Fatal("stale or equal sequence opened door")
 	}
+	report("pipe_room", 17, 3) // No action, but still advances the observation sequence.
+	i = open()
+	report("pipe_room", 15, 2)
+	if count() != 0 {
+		t.Fatal("clear older than nonaction state opened door")
+	}
 	report("pipe_room", 18, 2)
 	if count() != 1 {
 		t.Fatal("observed active-to-clear did not open door")

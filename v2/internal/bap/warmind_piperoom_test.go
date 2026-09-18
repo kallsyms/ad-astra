@@ -49,13 +49,20 @@ func TestWarmindPipeRoomNativeAdmission(t *testing.T) {
 			}
 			for _, mutate := range []func(*StorySenseRecord){
 				func(r *StorySenseRecord) { r.Sensor.Key++ }, func(r *StorySenseRecord) { r.Sensor.Index = 12 }, func(r *StorySenseRecord) { r.Sensor.Variant = 4 },
-				func(r *StorySenseRecord) { r.Sequence = 0 }, func(r *StorySenseRecord) { r.NativeFields = nil }, func(r *StorySenseRecord) { r.NativeFields = map[int]uint64{7: 3} },
+				func(r *StorySenseRecord) { r.Sequence = 0 }, func(r *StorySenseRecord) { r.NativeFields = nil }, func(r *StorySenseRecord) { r.NativeFields = map[int]uint64{7: 8} },
 			} {
 				copy := record
 				mutate(&copy)
 				if _, ok := warmindPipeRoomEvent(1, "infiltrate_skywatch", binding, copy); ok {
 					t.Fatal("accepted unrelated record", copy)
 				}
+			}
+		}
+		if tc.state == 4 {
+			record := decoded.Records[0]
+			record.NativeFields = map[int]uint64{7: 3}
+			if event, ok := warmindPipeRoomEvent(1, "infiltrate_skywatch", binding, record); !ok || event.Data["state"] != uint64(3) {
+				t.Fatal("nonaction state must retain sequence", event)
 			}
 		}
 		if matched != 1 {

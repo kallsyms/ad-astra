@@ -69,22 +69,31 @@ func TestWarmindNativePreloadGenerationAndDestination(t *testing.T) {
 	if !ok || !s.privateTransitionSpec().reference(d.Requested) {
 		t.Fatal("wrong native Warmind reference")
 	}
+	checked := 0
 	for _, row := range f.Responses {
 		if row.RowKind == SAReplicateMembership {
 			flags := byte(37)
 			out := rewritePrivateTransitionFlags(row.Body, &flags, s.privateTransitionSpec())
 			r := newBubbleReader(out)
-			r.u(67)
+			r.u(32)
+			r.u(32)
+			r.u(3)
 			r.absent()
 			if !r.bit() {
 				continue
 			}
 			readWorldReference(r)
 			ref := readWorldReference(r)
-			if s.privateTransitionSpec().reference(ref) && r.bit() && r.u(8) != 37 {
-				t.Fatal("stale preload generation")
+			if s.privateTransitionSpec().reference(ref) && r.bit() {
+				checked++
+				if got := r.u(8); r.err != nil || got != 37 {
+					t.Fatalf("stale preload generation: got%d err%v", got, r.err)
+				}
 			}
 		}
+	}
+	if checked != 1 {
+		t.Fatalf("checked%d preload generations, want1", checked)
 	}
 	f = loadSelectedAccountBurstFixtureForTest(t, "warmind-terrestrial-source-scene")
 	req, err = ParseSelectedAccountRequest(f.CapturedRequestPayload)

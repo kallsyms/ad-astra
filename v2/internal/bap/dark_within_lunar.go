@@ -56,7 +56,11 @@ func rewritePrivateTransitionFlags(body []byte, flags *byte, spec privateTransit
 		return body
 	}
 	r := newBubbleReader(body)
-	r.u(67)    // membership revision and single member prefix
+	// ReadUint accepts at most 64 bits. A single 67-bit skip poisoned the
+	// reader and silently left the captured request generation unchanged.
+	r.u(32)
+	r.u(32)
+	r.u(3)     // membership revision and single member prefix
 	r.absent() // no identity in native preload
 	if !r.bit() {
 		return body

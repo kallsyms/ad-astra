@@ -8,11 +8,20 @@ Follow the visible white objective marker and HUD. Record a checkpoint whenever
 objective text or its marker changes. The harness records the live player pose;
 marker coordinates below are navigation references, not measured landing poses.
 Stop on death, disconnection, a non-gameplay menu or an unexplained missing
-objective. Do not claim completion from reaching a coordinate.
+objective marker while NAV MODE is active. Objective text normally hides when
+leaving NAV MODE; that alone is not a blocker. Do not claim completion from
+reaching a coordinate.
 
 1. Link the Sparrow/vehicle grid at the small Mothyards shed. The native marker
    is near `(-259.15, -828.91, 8.09)`, in map slot6. Approach on foot and hold
-   Square for the visible Ghost interaction prompt. Verify the objective changes.
+   Square for the visible Ghost interaction prompt. The dialogue “Here’s the
+   Sparrow link!” is only an arrival cue; it does not mean the interaction or
+   objective completed. Enter the shed and face its terminal until Deploy Ghost
+   appears, then hold Square. Verify the objective text changes to Forgotten
+   Shore. If normal first-person view has no weapon/ammo HUD, a single Triangle
+   weapon switch followed by a brief stationary aim/fire check is authorized;
+   report the result. Missing weapons are being investigated separately; continue
+   to the actual Ghost prompt if navigation and interactions still work.
 2. Follow the canyon/waterfall route to Forgotten Shore. The measured travel
    route `warmind_shore_entry.json` is available to the operator only after the
    Sparrow objective completes. Move through loading boundaries normally after

@@ -151,3 +151,24 @@ no NPC or mission state was changed. The measured western boundary route then
 passed the primary56→48 transition into Mothyards. A single Luna-low controller
 conversation began in-world and observed **FIND THE VEHICLE GRID**, with the
 visible objective marker. Mission completion and rewards remain unverified.
+
+## Sparrow objective verified live
+
+The actual Deploy Ghost prompt was reached inside the shed at approximately
+(-255.23,-823.85,7.20). A four-second physical Square hold at the observed
+13–20FPS triggered native incidents2934/2805 and matching object sensor sequence2.
+The script advanced to `reach_shore` and delivered the corresponding objective.
+The client displayed the Sparrow S-10 reward and Sparrow Training overlay.
+The DB contained exactly one `sparrow-link` receipt after dwell, one equipped
+Sparrow S-10 and history530/613/617/708=true. Evidence:
+`progress_logs/warmind-20260917-evidence/sparrow-live-frames.jsonl`,
+`sparrow-live-result.json`, `sparrow-training.png` and `objective-poses.json`
+in the same directory. The earlier “Here’s the Sparrow link!” proximity line
+was not an interaction or advancement; the controller’s provisional claims
+were corrected against native events and persisted phase.
+
+The cloned test DB had no equipped weapon. Its owned Khvostov7G-02
+(`60000019d4579372`) was still in the backpack. Normal Character UI hover and
+Cross equipped it during the mission, immediately restoring the held weapon
+and25/293 ammo HUD. This required no grant, server behavior change or restart.
+The server had correctly projected the previously empty equipment slots.

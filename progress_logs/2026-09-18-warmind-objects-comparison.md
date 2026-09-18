@@ -19,3 +19,54 @@ After guard activation, a separately qualified player-only reuse of the measured
 The guard vitality-maintenance invocation refused startup because two matching player components were found; it made no maintenance writes. The uniqueness guard was preserved. The earlier single100x player scale and actual full shield HUD remain separate observations; no claim of continuous maintenance is made.
 
 Final guard20 clear was independently decoded at primary frame8433, sequence77, rawstate2,11:36:57.844595Z (previously4). Other guards22/24/26/28 were already2. The measured terminal presented actual Deploy Ghost; real Square4s+18s wait entered `defend_wave_1` with squad30 active4 and31/32 present3. This completes the bounded generated-object comparison through terminal/wave1; full defense remains in progress. See `warmind-objects-a7950x-terminal-wave1.json` and matching screenshots.
+
+## Full generated-object completion
+
+The same uninterrupted `objects` run completed all three defense waves. Credited
+kills advanced18→27→43→51: nine in wave1,16 in wave2 and eight in wave3.
+Every required group separately reported witnessed active4 then clear2. Final
+wave actors were two visible Servitors and six Dregs. The captured N2/N3
+comparators credited ten kills in wave1; this run credited nine. The cause is
+unresolved. Read-only owner snapshots are preserved, but neither an entity's
+presence nor the package's desired population identifies a credited kill victim.
+No gate was forced to match a kill count.
+
+Measured player-only terminal-side and far-stairs placements supplied firing
+lanes. Camera assistance selected observed targets, followed by ordinary rifle,
+melee, grenade and rocket inputs. Purposeful real stick movement between bursts
+kept both native input categories active. No NPC health, ammo, objective or
+completion state was written. No private death occurred; the earlier public
+Shore death remains in the final total. Later vitality helpers refused the
+ambiguous component lookup; no continuous maintenance claim is made.
+
+At `destroy_array`, ordinary stick turns from the measured terminal-side floor
+exposed the Fallen Tap. Two actual aimed rifle bursts destroyed it; the second
+followed a normal reload and small stick adjustment. The owned `warmind/array/3`
+event delivered at05:14:09.550PDT, followed by the visible collapsed smoking tap
+and MISSION END countdown. The final stats were51kills,31primary,4precision,
+1death. Rewards and Mission Summary screens displayed51/4/1 consistently.
+
+Slot5 XP advanced346095→351595:1300combat across51 durable kill receipts,
+3700mission and500 for the explicitly owned98b7 quest. The pre-run Dark1/Warmind0
+baseline became[1,1], and the owned quest advanced to98b8/Talk to Zavala
+(`64fefe5bcd8935b6`). This is not proof of earning the pre-seeded Dark objective.
+Mission history44 was recorded. Gatewatch Type3 `67c27e00aa774ff7` and Marshal-A1
+`677c28f159a36f2f` were initially pending in163/164. Real Triangle4s Continue
+returned to normal Orbit, level40/light2, and delivered those same IDs to55/99;
+pending rewards became zero.
+
+Durable complete receipt:
+`progress_logs/restoration-20260917-evidence/warmind-objects-a7950x-completion.json`.
+The same prefix has array pose, wave owner snapshots, mission-end, rewards,
+summary and Orbit screenshots. `tools/input_examples/routes/warmind_array_firing.json`
+records the measured array approach pose; its new replay remains untested and
+requires independent confirmation of `destroy_array` after all waves clear.
+
+This proves a full mission with53 generated local initialization records and71
+retained initial records, followed by the existing capture-backed effects. It
+does not establish a fully generated mission, prove every retained value is
+necessary, or change the default initializer. Both PPU/SPU decoders were LLVM.
+After evidence capture, owned RPCS3 PID495038 and server20837 were stopped;
+PINE reported no running emulator, and both remote config and RPCN files were
+restored byte-for-byte from their private pre-run backups. Ignored traces and DB
+remain preserved.

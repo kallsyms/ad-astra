@@ -1,0 +1,499 @@
+{
+  "instance": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+  "mode": "objects",
+  "server_revision": "3ec7d71",
+  "server_sha256": "e2543795e2f1d605256feb2f561819973d103e1a7b9142f2c9b934348b7dca56",
+  "rpcs3_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "decoders": [
+    "PPU Decoder: Recompiler (LLVM)",
+    "  SPU Decoder: Recompiler (LLVM)"
+  ],
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "scope": {
+    "generated_local_sensors": 53,
+    "retained_records": 71,
+    "initial_records": 124,
+    "package_sensors_found": 120,
+    "initial_pending": 0,
+    "update_pending": 0,
+    "request_generation": 6,
+    "current_bubble": 72,
+    "later_effects": "capture-backed"
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "kills_before": 18,
+      "kills_after": 27,
+      "credited_kills": 9,
+      "groups": [
+        30,
+        31,
+        32
+      ],
+      "note": "All groups witnessed active4 then clear2. Captured N2/N3 comparator credited10; cause of difference unresolved."
+    },
+    {
+      "wave": 2,
+      "kills_before": 27,
+      "kills_after": 43,
+      "credited_kills": 16,
+      "groups": [
+        33,
+        35,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "wave": 3,
+      "kills_before": 43,
+      "kills_after": 51,
+      "credited_kills": 8,
+      "groups": [
+        40,
+        42
+      ],
+      "observed": "Two Servitors and six Dregs"
+    }
+  ],
+  "final_state": {
+    "instance_id": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+    "activity": "warmind",
+    "owner": "local-account/titan-light8",
+    "script_hash": "aefe854ffba91a8eb49709306a4c98a3bcaa15926c8e77deec15d3a57e25470c",
+    "definition_hash": "41cf760bdb8fd181639716cf0ec163cd0eab6e1b59dc7689474ba79a7a231f4d",
+    "revision": 1696,
+    "state": {
+      "amplifierScans": {
+        "amplifier_coast": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789729637992
+        },
+        "amplifier_ship": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789729469061
+        }
+      },
+      "amplifiers": {
+        "amplifier_coast": true,
+        "amplifier_ship": true
+      },
+      "interaction": {},
+      "phase": "postgame",
+      "pipeEncounters": {
+        "activated": true,
+        "monitorSequence": 4,
+        "reinforced": true,
+        "squads": {
+          "pipe_room02a": {
+            "cleared": true,
+            "present": true,
+            "sequence": 53
+          },
+          "pipe_room02b": {
+            "cleared": true,
+            "present": true,
+            "sequence": 25
+          }
+        }
+      },
+      "pipeRoom": {
+        "active": true,
+        "opened": true,
+        "sequence": 37
+      },
+      "squads": {
+        "30": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 118,
+          "state": 2
+        },
+        "31": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 99,
+          "state": 2
+        },
+        "32": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 89,
+          "state": 2
+        },
+        "33": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 159,
+          "state": 2
+        },
+        "35": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 97,
+          "state": 2
+        },
+        "37": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 125,
+          "state": 2
+        },
+        "38": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 163,
+          "state": 2
+        },
+        "39": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 87,
+          "state": 2
+        },
+        "40": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 277,
+          "state": 2
+        },
+        "42": {
+          "active": true,
+          "cleared": true,
+          "completedBeforeInterruption": false,
+          "sequence": 161,
+          "state": 2
+        }
+      },
+      "stats": {
+        "deaths": 1,
+        "kills": 51,
+        "precision": 4,
+        "primary": 31
+      }
+    }
+  },
+  "command_log": [
+    "time=2026-09-18T04:38:34.721-07:00 level=INFO msg=\"mission command delivered\" instance_id=warmind-f5417109947589fb9aba3e237a2cdbf2 command_id=infiltrate_skywatch/interaction/skywatch_terminal/2/1 type=encounter.activate objective=warmind_wave_1",
+    "time=2026-09-18T04:50:53.689-07:00 level=INFO msg=\"mission command delivered\" instance_id=warmind-f5417109947589fb9aba3e237a2cdbf2 command_id=warmind/squad/32/89/0 type=encounter.activate objective=warmind_wave_2",
+    "time=2026-09-18T05:02:58.898-07:00 level=INFO msg=\"mission command delivered\" instance_id=warmind-f5417109947589fb9aba3e237a2cdbf2 command_id=warmind/squad/35/97/0 type=encounter.activate objective=warmind_wave_3",
+    "time=2026-09-18T05:11:37.007-07:00 level=INFO msg=\"mission command delivered\" instance_id=warmind-f5417109947589fb9aba3e237a2cdbf2 command_id=warmind/squad/42/161/0 type=objective.activate objective=warmind_destroy_array",
+    "time=2026-09-18T05:14:09.550-07:00 level=INFO msg=\"mission command delivered\" instance_id=warmind-f5417109947589fb9aba3e237a2cdbf2 command_id=warmind/array/3/0 type=objective.complete objective=warmind_array"
+  ],
+  "combat_awards": {
+    "count": 51,
+    "xp": 1300,
+    "amount_histogram": {
+      "20": 37,
+      "35": 8,
+      "55": 4,
+      "30": 2
+    }
+  },
+  "completion_awards": [
+    {
+      "activity_hash": 3120351937,
+      "completed_history": [
+        44
+      ],
+      "instance_id": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+      "event_id": "mission-complete",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "defer_items_until_return": true,
+      "completed_at_unix_milli": 1789733649563,
+      "progressions": [
+        {
+          "slot": 3,
+          "amount": 3700
+        },
+        {
+          "slot": 5,
+          "amount": 3700
+        }
+      ],
+      "items": [
+        {
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "67c27e00aa774ff7",
+          "public_hash": 2888350170,
+          "raw_bap_kind": 32994,
+          "name": "Gatewatch Type 3",
+          "bucket": "gauntlets",
+          "container": "inventory",
+          "power_level": 0,
+          "stack_count": 1,
+          "locked": false,
+          "plugs": null,
+          "selected_reference": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "67c27e00aa774ff7",
+            "raw_bap_kind": 32994,
+            "slot": 163,
+            "selected_count": 322,
+            "meta0": 1,
+            "meta1": 320,
+            "source": "warmind-mission-reward"
+          }
+        },
+        {
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "677c28f159a36f2f",
+          "public_hash": 1417767009,
+          "raw_bap_kind": 34794,
+          "name": "Marshal-A1",
+          "bucket": "primary",
+          "container": "inventory",
+          "power_level": 0,
+          "stack_count": 1,
+          "locked": false,
+          "plugs": null,
+          "selected_reference": {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "677c28f159a36f2f",
+            "raw_bap_kind": 34794,
+            "slot": 164,
+            "selected_count": 322,
+            "meta0": 1,
+            "meta1": 321,
+            "source": "warmind-mission-reward"
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+      "event_id": "mission-quest-progress",
+      "account_id": "local-account",
+      "character_id": "titan-light8",
+      "activity": "warmind",
+      "outcome": "step-advanced",
+      "quest_progress": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019ee0098b7",
+        "definition": {
+          "raw_kind": 39095,
+          "public_hash": 583722351,
+          "name": "Secrets of the Fallen",
+          "objectives": [
+            {
+              "hash": 2024917207,
+              "target": 1,
+              "selector": 873
+            },
+            {
+              "hash": 2024917204,
+              "target": 1,
+              "selector": 874
+            }
+          ]
+        },
+        "values": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-09-18T12:14:09.566778Z",
+        "objectives_complete": true
+      },
+      "quest_claim": {
+        "completed_progress": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019ee0098b7",
+          "definition": {
+            "raw_kind": 39095,
+            "public_hash": 583722351,
+            "name": "Secrets of the Fallen",
+            "objectives": [
+              {
+                "hash": 2024917207,
+                "target": 1,
+                "selector": 873
+              },
+              {
+                "hash": 2024917204,
+                "target": 1,
+                "selector": 874
+              }
+            ]
+          },
+          "values": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "revision": 2,
+          "updated_at": "2026-09-18T12:14:09.566778Z",
+          "objectives_complete": true
+        },
+        "completion_request": "{\"character_id\":\"titan-light8\",\"runtime_key_hex\":\"60000019ee0098b7\",\"event_id\":\"mission/warmind-f5417109947589fb9aba3e237a2cdbf2\",\"mode\":\"set\",\"objectives\":[{\"objective_hash\":2024917204,\"value\":1}]}",
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019ee0098b7",
+        "step_hash": 583722351,
+        "successor_key": "64fefe5bcd8935b6",
+        "claimed_at": "2026-09-18T12:14:09.566778Z"
+      },
+      "quest_xp": 500
+    }
+  ],
+  "xp": {
+    "before": 346095,
+    "after": 351595,
+    "combat": 1300,
+    "mission": 3700,
+    "owned_quest": 500
+  },
+  "pending_before_continue": [
+    {
+      "runtime_key_hex": "67c27e00aa774ff7",
+      "instance_id": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+      "event_id": "mission-complete",
+      "character_id": "titan-light8",
+      "name": "Gatewatch Type 3",
+      "raw_bap_kind": 32994,
+      "slot": 163
+    },
+    {
+      "runtime_key_hex": "677c28f159a36f2f",
+      "instance_id": "warmind-f5417109947589fb9aba3e237a2cdbf2",
+      "event_id": "mission-complete",
+      "character_id": "titan-light8",
+      "name": "Marshal-A1",
+      "raw_bap_kind": 34794,
+      "slot": 164
+    }
+  ],
+  "delivery_after_continue": {
+    "items": [
+      {
+        "runtime_key_hex": "677c28f159a36f2f",
+        "name": "Marshal-A1",
+        "raw_bap_kind": 34794,
+        "bucket": "primary",
+        "container": "backpack",
+        "slot": 99
+      },
+      {
+        "runtime_key_hex": "67c27e00aa774ff7",
+        "name": "Gatewatch Type 3",
+        "raw_bap_kind": 32994,
+        "bucket": "gauntlets",
+        "container": "backpack",
+        "slot": 55
+      }
+    ],
+    "pending_count": 0
+  },
+  "continue_input": {
+    "started_at": 1789733724.757524,
+    "actions": [
+      {
+        "kind": "press",
+        "control": "triangle",
+        "seconds": 4,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "wait_seconds": 15.0,
+    "ended_at": 1789733745.175016
+  },
+  "array": {
+    "measured_firing_pose": {
+      "position": [
+        -615.6804809570312,
+        -332.3076477050781,
+        73.53707885742188
+      ],
+      "angles": [
+        5.478261470794678,
+        -0.1423400342464447
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "pose_navigation": "Reused measured terminal-side player floor, then ordinary stick adjustment; no new memory relocation during array objective.",
+    "first_burst": {
+      "started_at": 1789733627.451778,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "aim_fire",
+          "seconds": 2.5,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "wait_seconds": 4.0,
+      "ended_at": 1789733635.465791
+    },
+    "finishing_burst": {
+      "started_at": 1789733645.317075,
+      "actions": [
+        {
+          "kind": "press",
+          "control": "square",
+          "seconds": 0.2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "kind": "wait",
+          "seconds": 2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "kind": "stick",
+          "control": "right",
+          "x": -0.5,
+          "y": -0.65,
+          "seconds": 0.45
+        },
+        {
+          "kind": "press",
+          "control": "aim_fire",
+          "seconds": 4,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "wait_seconds": 5.0,
+      "ended_at": 1789733659.0650969
+    },
+    "result": "Owned array/3 event then visible MISSION END countdown; no synthetic destruction input"
+  },
+  "assistance": "Measured player travel and bounded camera aiming with ordinary controller melee/rifle/grenade/rocket fire. One earlier100x player scale. Later maintenance refused ambiguous components; no NPC state writes. One public death, no private deaths.",
+  "cleanup": {
+    "at": 1789733813.099278,
+    "emulator_pid_stopped": 495038,
+    "server_pid_stopped": 20837,
+    "config_and_rpcn_restored_exactly": true,
+    "status": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n"
+  }
+}

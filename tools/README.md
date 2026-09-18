@@ -5298,3 +5298,11 @@ do not activate waves or clear enemies. Fresh N3 guarded replay passed for both 
 plus real controller damage; camera memory writes do not refresh the native
 analog inactivity timer. Exact pose evidence is
 `progress_logs/warmind-20260917-evidence/n2-defense-poses.json`.
+
+`input_examples/routes/warmind_array_firing.json` records the generated-objects
+run's measured terminal-side position and camera near the exposed Fallen Tap.
+Before replay, independently confirm the actual `destroy_array` phase after all
+three defense waves clear. The usual selector, executable, owned bubble72 and
+player/camera guards still apply. This route's replay is untested; inspect the
+core and use ordinary controller fire. It injects no shooting or completion.
+See `progress_logs/2026-09-18-warmind-objects-comparison.md` for the live result.

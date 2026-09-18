@@ -403,3 +403,27 @@ and corrects only the two explicit test weapons from400 to335 in both item power
 and talent itemLevel; receipt `gear-k-cap-correction.json`. Existing quest and
 mission progression remain untouched. Next travel will avoid returning toward
 the Mothyards boundary after the scans and will record normal controller travel.
+
+### K repeated amplifier proof and private approach
+
+K normally launched instance `warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b` with
+both LLVM decoders. Sparrow completed 06:13:13.768Z and Shore arrival
+06:16:42.481Z. Real Square inputs completed ship44 at 06:18:27.532Z and coast43
+at 06:20:00.019Z. Their persisted release stages arrived at +9/+10/+11 seconds;
+Skywatch activated at 06:20:00.021Z. Evidence, actual input batches and durable
+state are in `warmind-20260917-evidence/k-amplifiers-complete.json`.
+
+K uses the explicit owned test weapons corrected to 335, player-only vitality
+assistance and measured player-pose travel. No NPC vitality, ammunition, kills,
+or mission state was written. The owned 98b7 quest baseline remains available
+for eventual completion verification. The private encounter is not yet reached.
+
+A read-only PINE sampler records transition controller, accepted stage, error
+latch and copied diagnostic state once per second without pausing or writing.
+It confirms stable stage36, pending36, error0 and unchanged empty error latch
+through the second building exit and measured return to the first amplifier and
+seawall road. Each measured return was followed by real movement and at least
+22 seconds of continuous emulation before further travel. Subsequent navigation
+uses the coastal road south around the cliff, following the walkthrough rather
+than attempting the direct west-facing retaining wall. These are assisted
+navigation checkpoints, not a verified continuous route to the private complex.

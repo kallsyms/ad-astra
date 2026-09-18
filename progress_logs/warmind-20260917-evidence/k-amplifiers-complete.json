@@ -1,0 +1,183 @@
+{
+  "instance": "warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b",
+  "build": "K: sequence-clock rebasing, amplifier closure, stale endpoint rejection, pipe-room door policy and command preflight",
+  "assistance": "PPU/SPU LLVM; measured player pose travel; player vitality100x; owned test weapons335; real Square inputs; no NPC vitality, ammo or mission-state writes",
+  "state": {
+    "instance_id": "warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b",
+    "activity": "warmind",
+    "owner": "local-account/titan-light8",
+    "script_hash": "c7857c3122df1320688afc647090fc1db8294802d48eb4a764195eba316c7874",
+    "definition_hash": "b2539523960ee5997dd2302cfec387b3c3b919a27769ce71a42304dc81fd4867",
+    "revision": 37,
+    "state": {
+      "amplifierScans": {
+        "amplifier_coast": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789712400017
+        },
+        "amplifier_ship": {
+          "deadline": null,
+          "stage": null,
+          "startedAt": 1789712307530
+        }
+      },
+      "amplifiers": {
+        "amplifier_coast": true,
+        "amplifier_ship": true
+      },
+      "interaction": {
+        "sensor": "amplifier_coast"
+      },
+      "phase": "infiltrate_skywatch"
+    },
+    "seen": {
+      "created": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/3": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/4": true,
+      "infiltrate_skywatch/interaction/amplifier_coast/5": true,
+      "link_sparrow/incident/2805/3661addf": true,
+      "link_sparrow/incident/2934/3661adde": true,
+      "link_sparrow/interaction/sparrow_link/2": true,
+      "opening-ready": true,
+      "reach_shore/interaction/sparrow_link/3": true,
+      "reach_shore/shore_arrival": true,
+      "scan_amplifiers/incident/2805/3661ade2": true,
+      "scan_amplifiers/incident/2805/3661ade4": true,
+      "scan_amplifiers/incident/2934/3661ade1": true,
+      "scan_amplifiers/incident/2934/3661ade3": true,
+      "scan_amplifiers/interaction/amplifier_coast/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/2": true,
+      "scan_amplifiers/interaction/amplifier_ship/3": true,
+      "scan_amplifiers/interaction/amplifier_ship/4": true,
+      "scan_amplifiers/interaction/amplifier_ship/5": true,
+      "warmind-scan/amplifier_coast/10/1789712410017": true,
+      "warmind-scan/amplifier_coast/11/1789712411017": true,
+      "warmind-scan/amplifier_coast/9/1789712409017": true,
+      "warmind-scan/amplifier_ship/10/1789712317530": true,
+      "warmind-scan/amplifier_ship/11/1789712318530": true,
+      "warmind-scan/amplifier_ship/9/1789712316530": true
+    },
+    "pending": []
+  },
+  "delivery_log": [
+    "time=2026-09-18T06:11:30.130Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=opening-ready/0 type=objective.activate objective=warmind_link_sparrow",
+    "time=2026-09-18T06:13:13.768Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=link_sparrow/interaction/sparrow_link/2/0 type=objective.activate objective=warmind_reach_shore",
+    "time=2026-09-18T06:16:42.481Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=reach_shore/shore_arrival/0 type=objective.activate objective=warmind_scan_amplifiers",
+    "time=2026-09-18T06:18:27.532Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=scan_amplifiers/interaction/amplifier_ship/2/0 type=objective.activate objective=warmind_amplifier_ship",
+    "time=2026-09-18T06:18:36.532Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_ship/9/1789712316530/0 type=objective.activate objective=warmind_amplifier_ship_release_9",
+    "time=2026-09-18T06:18:37.532Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_ship/10/1789712317530/0 type=objective.activate objective=warmind_amplifier_ship_release_10",
+    "time=2026-09-18T06:18:38.532Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_ship/11/1789712318530/0 type=objective.activate objective=warmind_amplifier_ship_release_11",
+    "time=2026-09-18T06:20:00.019Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=scan_amplifiers/interaction/amplifier_coast/2/0 type=objective.activate objective=warmind_amplifier_coast",
+    "time=2026-09-18T06:20:00.021Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=scan_amplifiers/interaction/amplifier_coast/2/1 type=objective.activate objective=warmind_infiltrate_skywatch",
+    "time=2026-09-18T06:20:09.018Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_coast/9/1789712409017/0 type=objective.activate objective=warmind_amplifier_coast_release_9",
+    "time=2026-09-18T06:20:10.019Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_coast/10/1789712410017/0 type=objective.activate objective=warmind_amplifier_coast_release_10",
+    "time=2026-09-18T06:20:11.019Z level=INFO msg=\"mission command delivered\" instance_id=warmind-7742ce2146bc1a7ff3d39cad1ed6fb8b command_id=warmind-scan/amplifier_coast/11/1789712411017/0 type=objective.activate objective=warmind_amplifier_coast_release_11"
+  ],
+  "input_batches": {
+    "first": [
+      {
+        "step": 0,
+        "action": {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        },
+        "started_at": 1789712295.4781399,
+        "status": "completed",
+        "ended_at": 1789712295.970266
+      },
+      {
+        "step": 0,
+        "action": {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 4
+        },
+        "started_at": 1789712295.9713438,
+        "status": "completed",
+        "ended_at": 1789712300.3136692
+      },
+      {
+        "step": 0,
+        "action": {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 18
+        },
+        "started_at": 1789712300.314677,
+        "status": "completed",
+        "ended_at": 1789712318.3216152
+      }
+    ],
+    "second": [
+      {
+        "step": 0,
+        "action": {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.15
+        },
+        "started_at": 1789712389.458014,
+        "status": "completed",
+        "ended_at": 1789712389.949329
+      },
+      {
+        "step": 0,
+        "action": {
+          "kind": "press",
+          "control": "square",
+          "x": 0,
+          "y": 0,
+          "seconds": 4
+        },
+        "started_at": 1789712389.95051,
+        "status": "completed",
+        "ended_at": 1789712394.3051488
+      },
+      {
+        "step": 0,
+        "action": {
+          "kind": "wait",
+          "control": "none",
+          "x": 0,
+          "y": 0,
+          "seconds": 18
+        },
+        "started_at": 1789712394.305977,
+        "status": "completed",
+        "ended_at": 1789712412.306592
+      }
+    ]
+  },
+  "transition_sample_after_scans": {
+    "pid": 342547,
+    "timestamp": 1789713640.716994,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "emulator_status": "paused",
+    "controller_address": 812901760,
+    "stable": true,
+    "latch_error": -1,
+    "latch_timestamp_raw": 18446744073709551615,
+    "latch_previous_error": 0,
+    "latch_count": 0,
+    "diagnostic_timestamp_raw": 0,
+    "diagnostic_stage": 0,
+    "diagnostic_error": -1,
+    "diagnostic_dialog_hash": "00000000",
+    "diagnostic_word0": "0000000000000000",
+    "diagnostic_word1": "0000000000000000",
+    "diagnostic_word2": "0000000000000000",
+    "current_stage": 36,
+    "pending_stage": 36,
+    "pending_error": 0
+  }
+}

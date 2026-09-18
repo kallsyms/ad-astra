@@ -8,7 +8,7 @@ mission, not The Dark Within.
 
 Live proof now covers normal Director launch, Steppes→Mothyards→Forgotten Shore
 handoffs, the real Sparrow Ghost interaction and its once-only equipped S-10
-award. J also verified both native amplifier interactions and all six persisted
+award. J and K verified both native amplifier interactions and all six persisted
 release stages, advancing to `infiltrate_skywatch`. Private encounters, final
 defense, rewards and Continue still need live verification. K is the current
 trial with the captured pipe-room door policy and assisted weapons capped335.

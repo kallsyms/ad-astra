@@ -61,7 +61,10 @@ func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
 				send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 2})
 			}
 			phase("defend_wave_1") // Reactivated squad30 must clear again.
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 3, "sequence": 5})
 			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 4})
+			phase("defend_wave_1") // Clear predates the latest nonaction state.
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 6})
 			phase("defend_wave_2")
 			continue
 		}

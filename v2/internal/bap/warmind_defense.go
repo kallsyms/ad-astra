@@ -20,9 +20,11 @@ func warmindDefenseEvent(r StorySenseRecord) (game.Event, bool) {
 			return game.Event{}, false
 		}
 		state, present := r.NativeFields[7]
-		if !present || (state != 4 && state != 2) {
+		if !present || state > 7 {
 			return game.Event{}, false
 		}
+		// Nonaction states still advance the script's observation sequence;
+		// otherwise an older clear can pass after a newer state was discarded.
 		return game.Event{ID: fmt.Sprintf("warmind/squad/%d/%d", r.Sensor.Index, r.Sequence), Type: "warmind.squad.state", Data: map[string]any{"index": r.Sensor.Index, "state": state, "sequence": r.Sequence}}, true
 	}
 	// Native60744 reports the destroyed array before the server acknowledges it.

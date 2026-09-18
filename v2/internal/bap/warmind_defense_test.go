@@ -46,7 +46,7 @@ func TestWarmindArrayNativeDestruction(t *testing.T) {
 
 func TestWarmindDefenseSquadScope(t *testing.T) {
 	for _, index := range []int{30, 31, 32, 33, 35, 37, 38, 39, 40, 42} {
-		for _, state := range []uint64{4, 2} {
+		for state := uint64(0); state < 8; state++ {
 			r := StorySenseRecord{Sensor: StorySensorKey{0x85639451, 1, index}, Sequence: 3, NativeFields: map[int]uint64{7: state}}
 			e, ok := warmindDefenseEvent(r)
 			if !ok || e.Type != "warmind.squad.state" || e.Data["index"] != index || e.Data["state"] != state {
@@ -63,5 +63,9 @@ func TestWarmindDefenseSquadScope(t *testing.T) {
 	r := StorySenseRecord{Sensor: StorySensorKey{0x85639451, 1, 30}, Sequence: 3}
 	if _, ok := warmindDefenseEvent(r); ok {
 		t.Fatal("absent scalar treated as clear")
+	}
+	r.NativeFields = map[int]uint64{7: 8}
+	if _, ok := warmindDefenseEvent(r); ok {
+		t.Fatal("out-of-range squad state accepted")
 	}
 }

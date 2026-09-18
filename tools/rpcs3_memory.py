@@ -410,6 +410,7 @@ def actor(args):
         "requested_angles": args.angles,
         "writes": writes,
         "status": "planned",
+        "write_call_returned": False,
         "time": time.time(),
     }
     output = Path(args.output)
@@ -418,6 +419,7 @@ def actor(args):
     print(json.dumps(evidence), flush=True)
     try:
         client.write_many(writes)
+        evidence["write_call_returned"] = True
         time.sleep(1)
         # Area loading can compact/reallocate entity components during the
         # released frame. Re-resolve auto-selected objects, then apply the same
@@ -456,7 +458,10 @@ def actor(args):
             else "applied"
         )
     except Exception as exc:
-        evidence.update(status="unverified", error=str(exc))
+        evidence.update(status="unverified", error=str(exc),
+                        failure_phase="verification" if evidence["write_call_returned"] else "write")
+        if evidence["write_call_returned"]:
+            raise RuntimeError(f"post-write verification failed: {exc}") from exc
         raise
     finally:
         output.write_text(json.dumps(evidence, indent=2) + "\n")

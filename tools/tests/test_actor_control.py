@@ -262,3 +262,26 @@ class ActorControlTests(unittest.TestCase):
                 ],
             )
             self.assertEqual(proof["after"], after)
+
+    def test_failed_readback_distinguishes_completed_write_from_write_failure(self):
+        before = {"position": [1, 2, 3], "uuid": "game"}
+        for write_fails in (False, True):
+            with self.subTest(write_fails=write_fails), tempfile.TemporaryDirectory() as tmp, \
+                    patch("rpcs3ctl.PineClient") as client, \
+                    patch("rpcs3_memory.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
+                client.return_value.status.return_value = {"status": "running"}
+                args = SimpleNamespace(ipc_port=28012, angles=None, expect_angles=None,
+                                       address=0x602AE390, position=[2, 3, 4], expect=[1, 2, 3],
+                                       allow_unverified_position=True, output=str(Path(tmp)/"proof.json"))
+                if write_fails:
+                    client.return_value.write_many.side_effect = RuntimeError("PINE write failed")
+                with patch("rpcs3_memory.actor_snapshot", side_effect=[
+                        before, RuntimeError("player must be stationary before relocating")]):
+                    message = "PINE write failed" if write_fails else "post-write verification failed"
+                    with self.assertRaisesRegex(RuntimeError, message):
+                        actor(args)
+                client.return_value.write_many.assert_called_once()
+                proof = json.loads(Path(args.output).read_text())
+                self.assertEqual(proof["status"], "unverified")
+                self.assertEqual(proof["write_call_returned"], not write_fails)
+                self.assertEqual(proof["failure_phase"], "write" if write_fails else "verification")

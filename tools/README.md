@@ -3548,6 +3548,12 @@ distinct matching bodies are rejected as ambiguous.
 An explicit address can also be supplied. Mismatched owners or moving histories
 are rejected. The helper requires expected values and a new evidence file.
 PINE batches the writes but does not pause the guest CPU.
+The journal records `write_call_returned` and, on failure, `failure_phase`.
+A `post-write verification failed` error means the write call returned before
+the subsequent pose/physics check failed; it is not a rejected pre-write guard.
+A failed write call can still have partial effects. Neither case is safe to
+retry automatically. Route replays retry only known guard rejections with no
+write journal.
 
 Without `--physics-component`, position writes remain disabled unless
 `--allow-unverified-position` is explicitly used for an isolated RE probe.

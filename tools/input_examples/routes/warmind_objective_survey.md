@@ -1,0 +1,33 @@
+# The Warmind live objective survey
+
+Use only after normal Director launch has produced a first-person player. The
+selector must be `08c195f3cf0b10f4b3a6a406`. Keep this controller conversation
+through all stages; a resumed harness must use the same thread ID.
+
+Follow the visible white objective marker and HUD. Record a checkpoint whenever
+objective text or its marker changes. The harness records the live player pose;
+marker coordinates below are navigation references, not measured landing poses.
+Stop on death, disconnection, a non-gameplay menu or an unexplained missing
+objective. Do not claim completion from reaching a coordinate.
+
+1. Link the Sparrow/vehicle grid at the small Mothyards shed. The native marker
+   is near `(-259.15, -828.91, 8.09)`, in map slot6. Approach on foot and hold
+   Square for the visible Ghost interaction prompt. Verify the objective changes.
+2. Follow the canyon/waterfall route to Forgotten Shore. The measured travel
+   route `warmind_shore_entry.json` is available to the operator only after the
+   Sparrow objective completes. Move through loading boundaries normally after
+   preparation. The Shore destination marker is near `(-330.01, -105.99, -2.25)`.
+3. Scan both amplifiers: one in the ship and one at the coastal ruined structure.
+   Follow the current marker and use the visible Ghost prompt. Record both
+   interactions separately; a scan animation alone does not prove advancement.
+4. Enter the Terrestrial Complex and fight through the guards. The terminal
+   marker is near `(-613.66, -335.00, 74.59)`, map slot9. Use the Ghost terminal.
+5. Defend Ghost through three Fallen waves, including Servitors. Use normal
+   weapons, grenade and super controls. Keep observing enemies and the objective;
+   no timers or assumed kill totals establish that a wave is over.
+6. When the objective changes to the Fallen array/tap, shoot the exposed core.
+   Observe mission complete and the subsequent results screen. At that point
+   stop controller driving so the operator can verify rewards and Continue.
+
+The operator may apply the existing bounded player-vitality assistance and
+measured travel helpers. Neither edits NPC health, objective state or completion.

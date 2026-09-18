@@ -140,3 +140,16 @@ func TestWarmindDefensePhaseAdmission(t *testing.T) {
 		}
 	}
 }
+
+func TestWarmindOpeningRequestsAreContentKeyed(t *testing.T) {
+	for _, suffix := range []string{"sense-start", "player-ready", "steppes-authority-1", "steppes-authority-2", "opening-objective"} {
+		f := loadSelectedAccountBurstFixtureForTest(t, "warmind-"+suffix)
+		req, err := ParseSelectedAccountRequest(f.CapturedRequestPayload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := restorationFixtureForRequest(req, 99); got != "restoration-"+suffix {
+			t.Errorf("Warmind%s classified%s (schema%x)", suffix, got, req.Marshal()[21:])
+		}
+	}
+}

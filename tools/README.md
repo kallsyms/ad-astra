@@ -5064,3 +5064,14 @@ package-local initialization only at the private Terrestrial entry. The latter
 enables its two named guard triggers. Global/common state stays intact. Omit
 the flag for the baseline. This is a first-entry diagnostic, not a mission
 checkpoint restore; see `notes/warmind-mission.md` for scope and live findings.
+
+Warmind live navigation preparation uses
+`input_examples/routes/warmind_mothyards_entry.json` and
+`input_examples/routes/warmind_shore_entry.json`. Their coordinates come from
+measured Cosmodrome travel; the Warmind variants are not yet live-verified.
+Run `rpcs3_mission_route.py validate <route>` before replay. Stop after Mothyards
+entry for the actual Sparrow interaction; use Shore travel only after that
+objective advances. `warmind_objective_survey.md` describes the single persistent
+in-world controller conversation and distinguishes native markers from player
+poses. Use `--control` for the isolated run's `rpcs3ctl.py`, and a continuously
+updated private trace file for the live selector and bubble guards.

@@ -1,0 +1,47 @@
+# Native Restoration and Warmind objective markers
+
+These are **stored marker vectors**, not observed player poses or validated
+landing positions. A typed target reference accompanies every entry and may
+resolve independently; neither a waypoint nor its vector proves safe terrain,
+an interaction volume, or an enemy location.
+
+Source: June16 hardware capture
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
+Exact float values, marker kind/mode/value, source/target references, objective
+names and record extents are in
+`progress_logs/mission-markers-20260917-evidence/markers.json`.
+
+| Mission / native frame | Objective sensor | Authored purpose | Stored XYZ | Typed target |
+| --- | --- | --- | --- | --- |
+|Restoration3325|`1200a031:32:10`|goto_hangar|`81.0043, -558.5115, 6.3806`|`1200a031:44:47`|
+|Restoration4158|`1200a031:32:13`|loot|`81.0086, -558.4729, 6.4070`|`1200a031:61:46`|
+|Warmind55641|`79d97fdd:32:0`|delta_n /o1 (Sparrow link)|`-259.1518, -828.9092, 8.0886`|`79d97fdd:44:29`|
+|Warmind55924|`79d97fdd:32:3`|dry_sea /o2a (reach Shore)|`-330.0112, -105.9932, -2.2459`|`79d97fdd:44:30`|
+|Warmind56706|`79d97fdd:32:6`|dry_sea /o2b (amplifiers), two slots|`-353.7460, -114.5578, 0.7858`|`79d97fdd:61:45` and`:61:46`|
+|Warmind57291|`79d97fdd:32:6`|remaining amplifier marker|`-353.7460, -114.5578, 0.7858`|`79d97fdd:61:45`|
+|Warmind57962|`79d97fdd:32:9`|dome_c /o3 (Skywatch terminal)|`-613.6581, -335.0032, 74.5898`|`79d97fdd:44:52`|
+|Warmind59228|`79d97fdd:32:12`|dome_c /o4a (defend)|`-612.1503, -335.5802, 75.5894`|`79d97fdd:44:27`|
+|Warmind60664|`79d97fdd:32:15`|dome_c /o4b (array)|`-612.0385, -335.6969, 76.8964`|`79d97fdd:44:35`|
+
+The identical amplifier vectors do **not** establish two co-located amplifiers:
+their family61 target identities differ. Likewise Restoration's loot vector is
+near its earlier hangar vector but carries a different target family/identity.
+Names in the table are package-authored objective names with brief mission
+context, not an inferred coordinate-to-trigger mapping.
+
+## Structural decoding
+
+`tools/analyze_story_waypoints.py` accepts only the field8-only delta and rejects
+records with additional present root fields. These rows instead used the full
+static schema walker in `tools/decode_bap_schema_bits.py` with array decoding:
+
+`80802a1b.field8 → 80804fa3 fixed10 → 8080293c.field4 vector3`.
+
+For each family32 record, read reset and auth-present, traverse the complete
+authoritative schema, and require the reader to finish at the record's exact
+bit extent. All selected records in primary Restoration connection2 frames
+3317..5352 and Warmind connection13 frames55224..60748 consumed exactly; none
+was unsupported. The JSON contains changed nonzero vectors only, preserving
+separate array slots. For example Restoration3317 changes objective state but
+has no field8 coordinates;3325 supplies the vector with an additional field1
+reference. No arbitrary payload float scanning was used.

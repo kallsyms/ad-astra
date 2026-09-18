@@ -193,24 +193,28 @@ verified). No selected-account kinds `07/26/27/28` appear there. Their absence
 does not imply all mission logic is local: authoritative sensor deltas continue
 throughout play, and secondary/hosting connections also matter.
 
-## Next implementation, in dependency order
+## Current implementation and remaining verification
 
-1. Extend the implemented activity owner and codecs beyond the first two-role
-   Restoration transition. Decode the third hosting connection's role and
-   admission trigger; reconnect/resume also needs an explicit decoded handshake.
-   Runtime state/outbox is durable, but automatic socket/process recovery is not.
-2. Decode further sensed families and event-specific incident payloads, retaining
-   their authority and sequence semantics. The current adapter only translates
-   the fully decoded ship interaction; unsupported batches never partially run.
-3. Model scan completion/dialogue scheduling and the subsequent network-hub
-   interaction. Replace capture-backed entity serializers as codecs become
-   available; do not turn the entire mission recording into a timed replay.
-4. Correlate encounter/squad activation and entity ownership with the reference
-   darkness boundary. Determine what client content already simulates, then
-   supply missing authoritative activation/state and completion conditions.
-   No decoded packet yet proves a central-server enemy AI implementation is
-   required. Enemy spawning beyond the stalled opening is still unverified.
-5. Persist earned quest/item/reference changes and project them on login.
+The September17 adapters extend this opening survey through the network scan,
+private Dock admission, squad state reports and mission completion. The Warmind
+has a separate event-driven adapter using the same instance/outbox runtime.
+Owned quest advancement, XP and deferred reward delivery are implemented and
+tested; these are separate from client encounter simulation. See
+`restoration-mission.md`, `warmind-mission.md` and `mission-scripting.md` for
+the current implementations and their live validation limits.
+
+Both missions now launch normally in isolated live trials. Restoration's ship
+interaction is verified again, but full live mission completion remains pending.
+Remaining work is to verify each later interaction, enemy activation, bubble
+boundary and reward publication; reconstruct initializer dependencies beyond
+sensor roster coverage; and implement explicit reconnect/resume lifetimes.
+Durable script state/outbox alone does not recover the client socket handshake.
+
+Package catalogs and typed annotations can describe squad-to-AI-objective
+bindings, but names alone do not supply the members, dynamic object arguments
+or activation state. See `mission-initialization-review.md` for the scoped
+constructor/binding experiments. Capture-backed entity serializers remain
+where a typed replacement has not been verified.
 
 ## Deterministic revisits
 

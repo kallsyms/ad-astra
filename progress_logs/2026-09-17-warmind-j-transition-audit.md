@@ -44,3 +44,17 @@ parent suggested, to use existing non-pausing355d54/535ee4 transition tracing
 on K, with saved output decoded by tools/client_error_catalog.py trace. That
 can distinguish a timeout/error transition from a normal request without
 suppressing behavior or inventing a transport fix.
+
+A broader read-only search covered all22 tracked
+`captures/ps3/traffic/*/decrypted/decrypted_bap.jsonl` files. Of1406 C15 rows,
+1355 authority prefixes decoded and51 were unsupported. None of the decoded
+Current/Requested references paired index48 with hash86308fe4. Index48 appeared
+with a9276ae3 (81 observations) and f7459ab9 (6); index88/86308fe4 appeared18 times.
+This is a bounded absence claim over successfully parsed BAP authority prefixes,
+not all traffic or the unsupported rows. File list and counts are preserved in
+`mission-input-20260917-evidence/shore-slot48-hardware-search.json`.
+
+The old passive trace hooks reject PPU LLVM. Instead, the next owner trial uses
+`tools/rpcs3_transition_state.py` to poll controller and preserved error-latch
+memory through PINE without pausing, with PID and exact executable guards. See
+`2026-09-17-transition-memory-sampler.md`; no interpreter change is needed.

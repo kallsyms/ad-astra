@@ -66,6 +66,15 @@ def main():
                 .stdout.decode(errors="replace")
                 .lower()
             )
+            # A single centered card can lose its small class label in full-frame
+            # OCR. Read the roster region at higher resolution before timing out.
+            if name == "character" and "titan" not in text:
+                roster = subprocess.run(
+                    ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", args.host,
+                     "convert png:- -crop 540x370+720+180 -resize 300% png:- | tesseract stdin stdout --psm 11"],
+                    input=image.read_bytes(), capture_output=True, check=True, timeout=25,
+                ).stdout.decode(errors="replace").lower()
+                text += "\n" + roster
             normalized = re.sub(r"[^a-z0-9]", "", text)
             if (name == "character" and not signup_declined
                     and "joinandconquer" in normalized and "notnow" in normalized):

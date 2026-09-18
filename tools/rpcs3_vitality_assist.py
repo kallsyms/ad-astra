@@ -23,19 +23,19 @@ BASELINE = (82.5, 82.5, 85.0, 85.0)
 BASELINES = (BASELINE, (65.0, 65.0, 85.0, 85.0))  # Level-one Guardian intro.
 
 
-def component_candidates(data, address, owner):
+def component_candidates(data, address, owner, definition=DEFINITION, schema=SCHEMA):
     pattern = struct.pack('>I', owner)
     p = data.find(pattern)
     while p >= 0:
         start = p - 0x1C
         if start >= 0 and (address + start) % 16 == 0 and start + 0xA0 <= len(data):
-            if (struct.unpack_from('>I', data, start)[0] == DEFINITION
-                    and struct.unpack_from('>I', data, start+8)[0] == SCHEMA):
+            if (struct.unpack_from('>I', data, start)[0] == definition
+                    and struct.unpack_from('>I', data, start+8)[0] == schema):
                 yield address + start
         p = data.find(pattern, p + 4)
 
 
-def inspect(client):
+def inspect(client, definition=DEFINITION, schema=SCHEMA, offsets=OFFSETS):
     from rpcs3ctl import read_pid
     from rpcs3_memory import actor_snapshot, discover_actor_address
     if sys.platform != 'linux' or client.status()['status'] != 'running':
@@ -67,14 +67,14 @@ def inspect(client):
                 continue
             for start in range(lo, hi, 4*1024*1024):
                 data = os.pread(fd, min(4*1024*1024+0xA0, hi-start), start)
-                found.update(component_candidates(data, start-base, owner))
+                found.update(component_candidates(data, start-base, owner, definition, schema))
     finally:
         os.close(fd)
     if len(found) != 1:
         raise RuntimeError(f'expected unique live vitality component, found {sorted(found)}')
     component = found.pop()
-    words = client.read_many([('read32', component+i) for i in (0, 8, 0x1C, *OFFSETS)])
-    if words[:3] != [DEFINITION, SCHEMA, owner]:
+    words = client.read_many([('read32', component+i) for i in (0, 8, 0x1C, *offsets)])
+    if words[:3] != [definition, schema, owner]:
         raise RuntimeError('component moved while scanning')
     values = [struct.unpack('>f', struct.pack('>I', w))[0] for w in words[3:]]
     return dict(uuid=UUID, pid=pid, owner=owner, component=component, limits=values, actor=actor)

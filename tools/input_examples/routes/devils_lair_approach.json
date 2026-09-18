@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "mission": "The Devils' Lair: Rocketyard approach",
+  "selector_hex": "08d0e0f7df0f1087ba8ba80f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "rocketyard-west-storage-approach",
+      "objective": "Public Rocketyard west storage approach (not the Refinery entrance)",
+      "position": [
+        340.25897216796875,
+        -377.1722412109375,
+        4.152261734008789
+      ],
+      "angles": [
+        3.0459914207458496,
+        -0.0019143116660416126
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789748366.688475,
+      "note": "Measured during ordinary Luna controller traversal on a3950x. Guarded memory replay passed in Rocketyard on 2026-09-18; this is an exterior approach, not private Refinery admission."
+    },
+    {
+      "id": "rocketyard-west-yard",
+      "objective": "Traverse public Rocketyard toward the Refinery",
+      "position": [
+        308.6319885253906,
+        -365.8328857421875,
+        6.375753879547119
+      ],
+      "angles": [
+        3.063253402709961,
+        -0.06995299458503723
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789751772.966468,
+      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed."
+    },
+    {
+      "id": "rocketyard-hive-stairs",
+      "objective": "Traverse public Rocketyard toward the Refinery",
+      "position": [
+        276.9488220214844,
+        -344.8691711425781,
+        6.571286678314209
+      ],
+      "angles": [
+        2.371572971343994,
+        -0.0612228587269783
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789751903.3719292,
+      "note": "Measured during ordinary Luna controller traversal in trial D; this additional memory hop has not yet been replayed."
+    }
+  ],
+  "note": "Only the first hop has been replayed. Subsequent measured endpoints await guarded fresh-run replay. No private arrival is implied."
+}

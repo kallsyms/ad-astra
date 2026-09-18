@@ -1,0 +1,110 @@
+# Devils' Lair live implementation trial
+
+Scope: full original PS3/Taken King Normal strike, including combat, Refinery
+barrier waves, Walker, Sepiks, and checkpoint recovery. Completion is not yet
+verified. Static map/capture findings are in
+`progress_logs/2026-09-19-strike-authored-map.md` and its JSON companion.
+
+Root owns a3950x container `d1-tower-pair-2-20260913`; isolated run directory
+`/run/devils-lair-20260918`, local evidence `.d1/runlogs/devils-lair-20260918`.
+The existing Xvfb is shared infrastructure. Emulator config files were backed
+up before changing the task's local-server routing/RPCN selection. The Titan
+baseline is a consistent copy of the completed Warmind N3 database. No production
+database is used. PPU and SPU LLVM were confirmed in the runtime log.
+
+Custom emulator binary SHA256:
+`be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a`.
+Game executable UUID `PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a`;
+patch provenance:
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+No new game executable patches. Remote startup requires the existing Qt plugin
+path and a 64 MiB stack limit. Deterministic title/character/Orbit and strike
+selection scripts reached matchmaking; the solo timeout launched the strike.
+
+First trial stalled at fly-in. The primary sent the current-world handoff in
+121 bytes, then a separate 10-byte owner identity. Existing strike code only
+recognized the coalesced 130-byte capture shape. The secondary also coalesced
+its peer advertisement with identity data (271 bytes), which a length check
+rejected. Generalized the existing Warmind structural handoff validator to an
+explicit insertion index/hash; strike uses160/70808b57. Both reports must agree
+on a nonzero owner, after admission, on the primary stream. Peer advertisements
+are structurally validated independently of packet length. Captured combined,
+both split orders, wrong owner/world/role, pre-admission, and duplicate handoff
+are covered by focused tests. Live retest in progress.
+
+The complete authored scenario catalog is now embedded for Devils' Lair; all
+22 selected states resolve without missing tags. Focused package/named-sensor
+tests passed. This is authored structure, not evidence that constructor defaults
+alone spawn the intended encounters.
+
+Super-charge investigation currently has only a guarded read-only candidate
+scanner in the ignored run directory. No super memory address has been identified
+or written yet. Player health assistance and all combat remain to be tested.
+
+## Live insertion and navigation results
+
+Relaunch C confirmed the structural handoff fix: actual gameplay spawned at
+`[409.34885,-401.05789,6.60233]`, angles`[3.029776,0]`, private insertion160.
+Luna fast/low used one continuous conversation across supervised respawns.
+Public Fallen and Hive visibly spawned and killed the low-Light Titan twice.
+Its reported shaded "Refinery entrance" was still the exterior Rocketyard;
+no private arrival is claimed. The damage-fraction reset helper logged writes
+but did not prevent the second death, so it is insufficient for god mode.
+A bounded100x vitality-limit maintenance trial replaced that experiment.
+
+Guarded memory replay of the measured exterior approach
+`[340.25897,-377.17224,4.15226]` passed with the same executable and bubble160.
+The position/heading are stored in `tools/input_examples/routes/devils_lair_approach.json`.
+The continuous in-world driver task is
+`tools/input_examples/routes/devils_lair_survey.md`; it now explicitly requires
+a zone title or actual load boundary rather than shade as arrival evidence.
+
+The test profile had an equipped Striker but no acquired Fist of Havoc. Before
+next login, the isolated DB was backed up and its native grid132 nodes0/20 and
+ability selections were enabled (Lift/Fist of Havoc). This is explicit testing
+assistance, not earned mission progress or a change to public character defaults.
+Super memory scanning must be repeated after loading that state; earlier scans
+were not observing an available super.
+
+### Trial D preparation
+
+Integrated the independently audited Refinery effect projections (42 bodies /
+138 authority records), runtime input adapter and new captured Refinery travel
+phases. Full `go test ./v2/internal/bap ./v2/internal/game` passed before launch.
+The prior maintained 100x health-limit run remained alive while navigating the
+corridor; that is not yet proof of invincibility under sustained combat. Damage
+fraction refresh alone had failed. Trial D uses the isolated DB Striker ability
+setup recorded above; super energy is still read-only research.
+
+Read-only live PINE codec handle resolution on trial D PID610361, EBOOT UUID
+`PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a`, identified the Walker type38
+selector schemas. This let the static researcher decode dropship actor6's entire
+469-bit initial authority record, including its four route commands, without
+using a guessed record extent.
+
+### Super energy identified and repeat-cast verified
+
+Trial D acquired Striker/Fist of Havoc, showed a full yellow HUD, and cast via
+ordinary L2+R2. Absolute float diffs were noisy because components compact while
+playing. Read-only snapshots matched owned component identity/schema/handle and
+relative offsets across relocation. Definition80a73e7b/schema80802afe, owner+1c,
+energy+19c and published copy+8b0 were1 before casting, then rose from0.2256167 to
+0.3015001 over41.16 wall seconds. Current address changed; absolute addresses are
+not reusable. The original owner remained536576010 in RPCS3 PID610361.
+
+Three single-field experiments distinguished source and published values:
+
+1. Energy+19c=1 stopped charging without updating published+8b0; super stayed
+   unavailable. Published value remained0.46415496.
+2. Restored energy to that value and set published+8b0=1; the next update replaced
+   the published value with normal charging state (both0.46604371).
+3. Energy+19c=0.9999 let the normal next tick clamp energy to1 and publish
+   1.0000111. HUD turned yellow, and ordinary L2+R2 produced a second visible
+   Fist of Havoc animation. Both values afterward were0.05521648.
+
+The reusable guarded helper is `tools/rpcs3_super_assist.py`; it never writes
+published state and permits the native final charging update. Bounded live
+maintenance started after these experiments. The health-limit maintainer stopped
+on the super's camera transition (rather than writing through an ambiguous actor
+resolution); its already applied limits remained. No invincibility flag was
+identified, and 100x limits should not be described as strict god mode.

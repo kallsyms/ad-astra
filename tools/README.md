@@ -5307,3 +5307,26 @@ controller fire; the route does not shoot or complete the objective. N3 then
 cleared the array with two four-second rifle bursts and verified results52/9/0.
 Use Triangle held four seconds for Continue, then verify Orbit and durable reward
 delivery. See `progress_logs/warmind-20260917-evidence/n3-completion-receipt.json`.
+
+### Devils' Lair strike survey
+
+`input_examples/routes/devils_lair_survey.md` is the in-world task for the
+continuous Luna fast/low controller conversation. Use deterministic
+`rpcs3_tower_setup.py --stop-at-orbit`, then `rpcs3_strike_setup.py` first.
+The survey uses `--objective-survey --navigation-telemetry --camera-mode 4
+--bubble 160 --selector-hex 08d0e0f7df0f1087ba8ba80f` with the usual remote
+container/control/trace/output arguments. Preserve its thread ID and use
+`--resume` after supervised recovery; a reported landmark is not proof of a
+world transition. `input_examples/routes/devils_lair_approach.json` stores
+measured Rocketyard approach positions for guarded `rpcs3_mission_route.py`
+replays. It does not skip combat or assert mission completion.
+
+`rpcs3_super_assist.py` is an opt-in Striker super refill helper for the custom
+Linux RPCS3 container and the exact supported Destiny1.24 ELF. It resolves the
+living player's component on every observation, rejects other owners/schemas,
+and stops across respawn or an extended unsupported camera state. Run without
+flags to inspect; use `--fill --output <new.jsonl>` for one refill or
+`--maintain-seconds 600 --output <new.jsonl>` for bounded repeated refills. It
+writes owned energy just below1, allowing the game's next charging tick to
+publish full readiness; it does not cast the super or change mission state.
+See `progress_logs/2026-09-18-devils-lair.md` for the live repeat-cast evidence.

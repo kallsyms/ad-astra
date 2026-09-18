@@ -632,6 +632,7 @@ type Session struct {
 	restorationProfileBound           bool
 	restorationSocket                 int
 	restorationSent                   map[string]bool
+	warmindStartup                    warmindStartupHandoff
 	strikeGuest                       bool
 	strikeSceneReady, strikeSceneSent bool // activity mutex
 	mothyardsHandoff                  mothyardsHandoff

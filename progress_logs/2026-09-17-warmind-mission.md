@@ -208,3 +208,24 @@ loss or projection defect was found. Light2 correctly recalculates the seed's
 actual item powers after equip; the prior cached8 was stale. No shared equipment
 code change was made. The client was restarted normally for another mission
 attempt, preserving the earned Sparrow and equipped owned Khvostov.
+
+### 2026-09-18 03:58 UTC — restart packetization blocker
+
+G selected the normal Warmind Restart action but remained in flight. This was
+not a dead emulator: both activity sockets continued sending requests. The
+successful F primary frame786/context33 had a 130-byte C15 containing current
+insertion56/hash `ae62b01b`, role2 peer ownership, cleared requested reference,
+state0, and identity field4 matching that owner. G split these into frame6075 /
+context32 (121 bytes, world reference) and frame6077/context33 (10 bytes,
+identity field4). The length-only handoff classifier ignored both, withholding
+the opening scene. Screenshot: `warmind-20260917-evidence/g-split-handoff-flight.png`.
+
+The Warmind startup adapter now rendezvous-validates both components, matching
+nonzero world and identity owners, after authority5. Either packet order or a
+coalesced report is supported. Wrong world/owner, missing admission, secondary
+role, malformed input and repeated committed handoffs are rejected in tests.
+The separately observed secondary271-byte peer report is also decoded rather
+than compared by byte count; that mismatch occurred in both F and G, so it is
+not claimed as the distinguishing cause. The original strict scene reference
+and peer predicates remain required. Full BAP/game/DB Go tests pass. H is the
+next live verification run, with the same owned profile and LLVM emulator.

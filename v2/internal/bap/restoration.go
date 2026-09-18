@@ -293,6 +293,15 @@ func (s *Session) handleRestorationSelectedAccount(ctx context.Context, plain Pl
 		}
 	}
 	name := restorationFixtureForRequest(phaseReq, ordinal)
+	if s.warmindActive() && s.restorationSocket == 1 {
+		// The current-world report and its identity owner may arrive separately.
+		if name == "restoration-handoff" {
+			name = ""
+		}
+		if s.warmindStartupHandoffRequest(req) {
+			name = "restoration-handoff"
+		}
+	}
 	if s.restorationSocket == 2 {
 		name = ""
 		switch req.Kind {
@@ -372,7 +381,11 @@ func (s *Session) sendRestorationSelectedPhase(ctx context.Context, plain Plaint
 	if !ok {
 		return fmt.Errorf("restoration fixture %q unavailable", name)
 	}
-	if !mothyardsFlexibleRequest(name, req) && name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
+	flexible := mothyardsFlexibleRequest(name, req) || storyAdmissionPeerRequest(name, req)
+	if name == "restoration-handoff" && s.warmindActive() {
+		flexible = s.warmindStartup.ready()
+	}
+	if !flexible && name != "restoration-secondary-authority-18" && name != "restoration-secondary-sense-ready" && (req.Kind != fixture.RequestKind || len(req.Body) != fixture.RequestBodyLen) {
 		s.traceSelectedAccountResolution(req, ordinal, plain.Context, "restoration_request_shape_mismatch", []string{name}, nil)
 		return nil
 	}

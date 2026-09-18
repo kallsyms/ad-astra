@@ -170,6 +170,18 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 			if err != nil || c.RuntimeKeyHex != fmt.Sprintf("%016x", player) {
 				return nil
 			}
+			// Do not consume the epoch's stable trigger event ID while suspended.
+			if interrupted, _ := snapshot["interrupted"].(bool); phase == "reach_blast" && interrupted {
+				return nil
+			}
+			if event, accepted, err := devilsBlastApproachEvent(s.restorationSocket, sceneID, phase, epoch, player, in); err != nil {
+				return err
+			} else if accepted {
+				if err := a.game.Dispatch(ctx, event); err != nil {
+					return err
+				}
+				return a.drain(ctx)
+			}
 			scene, err := packageScene("devils-lair", bindings["refinery"].state)
 			if err != nil {
 				return err

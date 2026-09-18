@@ -50,6 +50,8 @@
         ctx.emit("encounter.activate", {id:"devils_lair_refinery_" + id});
     }
     function startScene(scene, epoch) {
+        var walkerPresented = scene === "blast" && ctx.state.walkerApproachEpoch === ctx.state.sceneEpoch;
+        delete ctx.state.walkerApproachEpoch;
         ctx.state.scene = scene;
         ctx.state.sceneEpoch = epoch;
         ctx.state.squads = {};
@@ -59,7 +61,8 @@
         if (scene === "refinery") objective("barrier", "devils_lair_barrier");
         if (scene === "blast") {
             ctx.state.walker = {stage:0, sequences:{}};
-            objective("walker", "devils_lair_walker");
+            if (walkerPresented) ctx.state.phase = "walker";
+            else objective("walker", "devils_lair_walker");
             ctx.emit("encounter.activate", {id:"devils_lair_walker"});
         }
         if (scene === "lair") {
@@ -80,6 +83,18 @@
         startScene(expected, event.epoch);
     });
     ctx.on("strike.sensor.signal", function(event) {
+        // Native8731 trigger47 precedes phase4/controller-map2 at8735 and
+        // Blast scene8770. Publish routing now, but retain the current scene
+        // and phase until the adapter proves the new scene is gameplay-ready.
+        if (event.name === "blast_approach") {
+            if (!ctx.state.ready || ctx.state.scene !== "refinery" ||
+                ctx.state.phase !== "reach_blast" || ctx.state.interrupted ||
+                !integer(event.epoch) || event.epoch !== ctx.state.sceneEpoch ||
+                ctx.state.walkerApproachEpoch === event.epoch) return;
+            ctx.state.walkerApproachEpoch = event.epoch;
+            ctx.emit("objective.activate", {id:"devils_lair_walker"});
+            return;
+        }
         if (ctx.state.scene !== "refinery" || event.epoch !== ctx.state.sceneEpoch ||
             ctx.state.interrupted || finished() ||
             ["refinery_trash", "refinery_playfight"].indexOf(event.name) < 0) return;

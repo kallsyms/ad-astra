@@ -1,0 +1,71 @@
+# Mission effect and startup follow-up audit — 2026-09-17
+
+Read-only native source throughout:
+`captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
+No emulator input, profile mutation, or event injection was performed.
+
+## Restoration Archon activation is already represented
+
+Native Dock3640 has field3 `[0]` and field5 `0` on Archon squads
+`b41e2f1d:1:{2,4,6,8}`. There is no later field3 change on these four squads
+through frame5200. Their activation is also carried by explicit actor records:
+
+| Selected effect row | Squad update | Actor update in the same row |
+| --- | --- | --- |
+|4103 /95 bytes|squad2 field5=1, field6=133456, fields12/13=1/2|actor `:2:3`, generation1, enabled=true|
+|4133 /64|squad4 fields12/13=4/3|actor `:2:5`, generation1, enabled=true|
+|4146 /122|squad6 fields12/13=4/3|actor `:2:7`, generation1, enabled=true|
+|4155 /64|squad8 fields12/13=4/3|actor `:2:9`, generation1, enabled=true|
+
+All four actor records have reset=false and decoded mandatory enums0/0.
+Current `restoration_archon` and `restoration_archon_wave` effects already
+include these exact rows. Therefore treating their squad routing deltas in
+isolation would incorrectly imply a missing spawn command. No missing row was
+identified for this initial Archon/support activation; do not synthesize member
+demand from a presumed need to change `[0]`.
+
+Warmind wave1 is different: its existing rows59206/44,59212/68,59228/402 already
+set squad30 field3 `[4,0]`, squad31 `[2,0]`, and squad32 `[3,0,1]`, respectively.
+These rows also carry their captured field6 values. No missing member-demand
+row was found for that wave either.
+
+## Warmind split startup handoff
+
+Successful trial F primary frame786/context33 sends a130-byte C15 containing
+identity field4, Current56/hash`ae62b01b` with role2/78-byte peer, empty Requested,
+and state0. Trial G instead sends the same reference/state in frame6075/context32
+as121 bytes, then identity field4 separately in frame6077/context33 as10 bytes.
+The length-only130-byte classifier ignored both G updates, omitting the primary
+5098-byte scene and1886-byte membership response; sense-start/player-ready never
+followed. This was reported to the Warmind owner, who implemented a typed
+identity/peer rendezvous separately in `b9d29b3`. The secondary admission mismatch
+occurred in both successful and failed trials, so it is not established as the
+cause of this divergence. No startup code was edited by this audit.
+
+## Restoration Ghost controller close is omitted
+
+Native world-stream controller `d7f68da0:4:0`, schema`808007d9`:
+
+| Native frame /body | Reset | Generation | Enabled |
+| --- | --- | --- | --- |
+|2644 /69|true|1|true|
+|2843 /69|true|2|false|
+
+The reference and sole dynamic`8080279a` argument are identical between these
+two records. Current ship completion installs2644 but omits2843.
+Live Restoration H corroborates the gap: frame224/connection2 starts this
+controller at generation0/disabled; frame745 at`1789701544.186` changes it to
+generation1/enabled, with no later authoritative controller update in the
+inspected trace. The agent observed the network Deploy Ghost prompt but no
+completed Ghost interaction report after holds.
+
+The narrow next candidate is the native world-stream row2843/69 at the
+ship→network transition, preserving normal event-driven progression. This is
+an evidence-backed missing close, not a claim that a live fix has passed.
+
+Endpoint52's omitted rows2823/84 and2873/84 are distinct: both retain
+generation1/enabled=true and filter reference`d7f68da0:33:71`. Their dynamic
+`8080279a` fields6/8 change from1/1.0 to2/0.0. Those argument semantics are not
+established, so the initial recommendation does not copy them as a guessed
+controller release. No player-pose interpretation of Ghost incident2805's
+58-byte payload was established; owner bits alone do not justify a waypoint.

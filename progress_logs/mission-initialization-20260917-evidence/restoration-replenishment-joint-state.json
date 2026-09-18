@@ -1,0 +1,116 @@
+{
+  "capture": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+  "registry": "b41e2f1d",
+  "observations": [
+    {
+      "frame": 4252,
+      "timestamp": 1781652880.033161,
+      "family": 1,
+      "index": 4,
+      "sequence": 12,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4316,
+      "timestamp": 1781652886.940539,
+      "family": 1,
+      "index": 6,
+      "sequence": 19,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4391,
+      "timestamp": 1781652896.349743,
+      "family": 1,
+      "index": 8,
+      "sequence": 16,
+      "field": 7,
+      "raw": 4
+    },
+    {
+      "frame": 4391,
+      "timestamp": 1781652896.349743,
+      "family": 1,
+      "index": 8,
+      "sequence": 17,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4514,
+      "timestamp": 1781652913.432299,
+      "family": 2,
+      "index": 3,
+      "sequence": 88,
+      "field": 8,
+      "raw": 10
+    },
+    {
+      "frame": 4561,
+      "timestamp": 1781652918.437915,
+      "family": 1,
+      "index": 4,
+      "sequence": 19,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4736,
+      "timestamp": 1781652937.524443,
+      "family": 1,
+      "index": 8,
+      "sequence": 30,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4771,
+      "timestamp": 1781652941.794425,
+      "family": 1,
+      "index": 6,
+      "sequence": 33,
+      "field": 7,
+      "raw": 2
+    },
+    {
+      "frame": 4884,
+      "timestamp": 1781652958.194887,
+      "family": 2,
+      "index": 3,
+      "sequence": 222,
+      "field": 8,
+      "raw": 6
+    }
+  ],
+  "refresh_windows": [
+    {
+      "boss_command_frame": 4518,
+      "command_timestamp": 1781652914.027082,
+      "latest_support_clear_frames": {
+        "4": 4252,
+        "6": 4316,
+        "8": 4391
+      },
+      "boss_latest_raw8_at_final_clear": 13,
+      "first_raw10_frame": 4514,
+      "seconds_after_final_clear": 17.677339,
+      "seconds_after_raw10": 0.594783
+    },
+    {
+      "boss_command_frame": 4898,
+      "command_timestamp": 1781652958.921687,
+      "latest_support_clear_frames": {
+        "4": 4561,
+        "6": 4771,
+        "8": 4736
+      },
+      "boss_latest_raw8_at_final_clear": 8,
+      "first_raw6_frame": 4884,
+      "seconds_after_final_clear": 17.127262,
+      "seconds_after_raw6": 0.7268
+    }
+  ],
+  "limit": "Observed joint ordering only. Does not identify scalar semantics or distinguish threshold, delayed clear, boss-alive, or combined authored conditions."
+}

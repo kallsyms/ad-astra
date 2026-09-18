@@ -398,3 +398,23 @@ preserved in `refinery-i-stairs.json`. Luna resumed from the upper catwalk.
 The new `tools/input_examples/routes/devils_lair_refinery_exit.json` stores
 these measured points; doorway/interior hops passed individually, full-route
 qualification is still pending. Schema validation and16route tests passed.
+
+### Trial I: corridor navigation resolved
+
+The original D1 video embedded in the guide above
+(https://www.youtube.com/watch?v=bg556iTGqo0, approximately08:53–09:05)
+shows the stairs, upper catwalk, pipe-side drop, and connecting enemy room.
+Root replayed only the measured upper-catwalk pose (twice, both passed), then
+used ordinary controls along the catwalk and down to16.20,-197.28,5.83.
+Walking south at this point is blocked by low debris; a normal Cross jump
+with forward movement clears it into15.12,-207.14,3.76. Facing east then
+visibly reveals the active Fallen patrol, crates and interior stairs. Earlier
+Luna loops treated this obstruction as a wall and circled back northeast.
+No new server transition or client code patch was needed.
+
+Measured poses are in
+`devils-lair-20260918-evidence/refinery-i-corridor-poses.json`; the exit route
+now includes the catwalk end, debris jump and enemy-room landing. Full-route
+replay remains unqualified. Luna resumed the same conversation for actual
+corridor combat with fresh bounded health/super helpers. The existing trial
+remained at79kills/0deaths before that combat.

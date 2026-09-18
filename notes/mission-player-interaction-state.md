@@ -38,25 +38,45 @@ matching `output_sha256` in
 (TLS CA bundle only). Native wire provenance:
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`.
 
-## Warmind mirrors and scan order
 
-The same player keys occur in Warmind: primary `4786c0e0:12:5` and public
-world `eaaf16e2:12:0`. Native amplifier initialization56706/56718 sets
-`[c9a2ca78,9742d95d]`; first scan57291/57303 leaves `[c9a2ca78]`; second
-scan57910/57915 clears the list. These correspond to authored coast object43
-and ship object44. The adapter now includes the previously omitted world rows.
-Its amplifier projection generates remaining tokens from owned scan state on
-both streams, alongside the count/marker, so coast-first leaves `9742d95d`.
-Object lifecycle updates remain tied to the actual scanned endpoint.
+## Warmind lifecycle and reverse-order projection
 
-Terminal activation57976/57983 sets `[9df3a02e]`. The missing primary702-byte
-row at59164 clears its primary token after interaction. There is no matching
-world clear in the inspected59140–59400 interval on connections13–16; the
-public source had already handed off to private Terrestrial state. No synthetic
-world clear is added. Token semantics still require live validation.
+Primary role1 uses `4786c0e0:12:5` for the owned player; primary rows also
+contain unassigned slots 6–20. Public world roles2/3/4 use `eaaf16e2:12:0`.
+Native player-token lifecycle (frame/body-byte count):
 
-`replacePlayerObjectTokens` locates the counted field using schema metadata;
-it preserves owner identity, preceding variable arrays, stream-specific root4,
-and every other authoritative bit. It rejects sensed-present records rather
-than guessing their additional envelope. Native primary/world byte comparisons
-and reversed-order projection tests pass. Live trials remain separate evidence.
+| Transition | Primary | World mirror | Tokens |
+| --- | --- | --- | --- |
+| Sparrow target | 55224/750 | role2 55228/51, later role3 55696/51 | `eaa339a4` |
+| Sparrow complete | 55813/1030 | role3 55821/47 | empty |
+| Both amplifiers | 56706/1139 | role4 56718/55 | `c9a2ca78,9742d95d` |
+| First native scan | 57291/1184 | role4 57303/67 | `c9a2ca78` |
+| Second native scan | 57910/1097 | role4 57915/63 | empty |
+| Terminal target | 57976/766 | role4 57983/67 | `9df3a02e` |
+| Terminal complete | 59164/702 | none in inspected post-terminal window | empty |
+
+`9df3a02e` matches terminal `85639451:4:47`, config `80cb8a87`, and mission
+alias `79d97fdd:61:49`, config `80cc3ae6`, at each descriptor+0x34.
+The terminal target's 766-byte primary row is distinct from its same-frame
+36-byte row; including one does not include the other. There is no observed
+world clear row to invent after private Terrestrial ownership. Full token
+changes through mission completion are in
+[`warmind-lifecycle.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-lifecycle.json).
+
+Coast-first completion must retain ship token `9742d95d`; replacing only the
+waypoint list while retaining native first-scan player token `c9a2ca78` would
+leave the already-scanned coast object in player state. The reusable
+`replacePlayerObjectTokens` helper changes only the counted token-list span,
+using structural metadata to account for the preceding variable array. It
+preserves owner identity and stream-specific fields. It accepts authoritative
+updates only and rejects initial records with sensed observations, whose
+separate envelope is outside this helper. Live C03 identity projection belongs
+to the shared outgoing-state path; captured owner keys are not authoritative.
+
+The adapter now publishes the amplifier and terminal rows above. Remaining
+amplifier tokens and objective markers derive from owned scan state, while
+object lifecycle updates follow the actual scanned endpoint. Tests compare
+native primary/world bodies and reverse-order replacements. Sparrow world
+mirrors remain omitted; live Sparrow completion worked without them. Its
+role3 target update belongs to later Mothyards admission, not initial mission
+startup before that stream exists. Live causality remains separate evidence.

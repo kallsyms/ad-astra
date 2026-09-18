@@ -75,3 +75,58 @@ which remained blocked. The owner preserved the full non-secret dump as
 No additional live read was performed by this audit. A follow-up read of the
 resolved `808026b9` class object's first0x40 bytes and registry `01a1d3b0`'s
 first0x50 bytes was requested only after the next matched M trial.
+
+## Concrete consumer resolved during Warmind I
+
+The owner authorized a read-only lookup on the already loaded Warmind client.
+PINE reported running, NPUB31202, UUID
+`PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a`. Runtime provenance is
+`progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`;
+static disassembly below uses the analysis ELF/hash recorded above. No guest
+functions, inputs, writes, pause, or process control were used. Metadata is in
+`progress_logs/mission-sequence-20260917-evidence/warmind-method-registry.json`.
+
+The native handle resolver uses a 14-bit pool index for handles with bit31 set,
+and a 10-bit pool index otherwise (`12acd0..12ace4`). Applying only the latter
+to class tags gives an unrelated object. The correct class registration index
+is701; method3 resolves through descriptor `01885b78` to code `00c8e164`.
+
+- `c8e1b0..c8e1b8` compares incoming authoritative byte+4 (wire field1)
+  against resource+`10c`. `c8e234..c8e248` copies all32 bytes of authority
+  into resource+`108`. `c8e250..c8e270` only considers starting when that
+  byte changed and is not255. Rewriting field0 alone does not retrigger an
+  already applied identical field1. Field1 is therefore a start/change marker;
+  this does not establish every possible byte's gameplay meaning.
+- Classifier `c8dff0`: configuration+`44` must reference a sequence. Unless
+  config byte+`54` is2 or duration float+`48` is nonpositive, it multiplies
+  duration by clock frequency (`c8e0b0..c8e0d4`), adds authoritative field0
+  (`c8e0e0..c8e0ec`), and rejects when current activity clock is strictly
+  greater (`c8e0f0..c8e100`). Additional authored-reference availability gates
+  remain at `c8e104..c8e148`; this is not a universal unconditional start.
+- Executor `c8d988` computes
+  `float(currentActivityClock - authoritativeField0) / clockFrequency`
+  at `c8dae0..c8db4c`. It places this elapsed offset in the constructed
+  sequence parameters before creation. A stale clock can seek into a sequence
+  even when its authored mode bypasses expiry rejection.
+- `20fb58` resolves the owning activity via resource+`24` and returns its
+  clock through `1da668`. `20fc00` resolves the same activity and returns
+  `trunc(1000.0 / activityFloatAt14)` (`20fc90..20fcb4`); fallback without an
+  activity is30. The activity float is a millisecond tick interval, not a
+  universal hardcoded10Hz clock. `1da668` also uses that interval in its
+  real-time interpolation of the activity clock.
+
+Restoration config tags `80cc3a3e` (sequence7) and `80cc3a40` (sequence9)
+have component base file offset`194`, sequence references `80cb9336` and
+`80cb9338`, durations approximately3.249 and1.910 seconds at component+`48`,
+and byte2 at component+`54`. Thus these two bypass the expiry rejection but
+still receive elapsed offsets. Their package roots agree with saved L resource
+configuration references. Do not claim they are discarded by the duration test.
+
+Restoration subsequently reported matched M success after timed28/30/36-second
+ship stages: a real network Square interaction advanced to find_warp_drive.
+That proves timing mattered in this trial, not that embedded-clock age is
+irrelevant. New effect starts whose native field0 equals their source outer
+clock minus1 can preserve that relationship to the final outgoing outer
+clock. Retained older active snapshots must preserve age; stop markers must
+remain unchanged. The observed duplicate-byte guard also means clock rebasing
+must not be presented as a restart mechanism for already applied starts.

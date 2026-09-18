@@ -21,6 +21,7 @@ type privateTransitionSpec struct {
 	Kind, Prefix                  string
 	SourceRole, Index, SourceSlot int
 	Hash                          uint32
+	SkipLoaded                    bool // Native admission goes directly from preload to state3.
 }
 
 func (s *Session) privateTransitionSpec() privateTransitionSpec {
@@ -30,11 +31,11 @@ func (s *Session) privateTransitionSpec() privateTransitionSpec {
 	}
 	switch kind {
 	case "dark-within":
-		return privateTransitionSpec{kind, "lunar-", 3, 64, 6, 0xf6b24ff4}
+		return privateTransitionSpec{kind, "lunar-", 3, 64, 6, 0xf6b24ff4, false}
 	case "warmind":
-		return privateTransitionSpec{kind, "warmind-terrestrial-", 4, 72, 11, 0xb610cbec}
+		return privateTransitionSpec{kind, "warmind-terrestrial-", 4, 72, 11, 0xb60fcbec, false}
 	case "restoration":
-		return privateTransitionSpec{kind, "restoration-dock-", 2, 104, 6, 0xd2fc7db9}
+		return privateTransitionSpec{kind, "restoration-dock-", 2, 104, 6, 0xd2fc7db9, true}
 	}
 	return privateTransitionSpec{}
 }
@@ -185,6 +186,10 @@ func (s *Session) handleLunarTransition(ctx context.Context, req SelectedAccount
 			// intermediate state-1 packet. Still commit each admission stage.
 			previousStage := h.stage
 			for h.stage < target {
+				if h.stage == 1 && spec.SkipLoaded && target == 3 {
+					h.stage++
+					continue
+				}
 				name := []string{"preload", "loaded", "ready"}[h.stage]
 				if err := s.lunarFixture(ctx, prefix+name, false); err != nil {
 					return true, err

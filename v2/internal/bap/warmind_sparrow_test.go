@@ -9,7 +9,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
-func TestWarmindSparrowWirePublishesEquipmentAndOnlyOwnedHistory(t *testing.T) {
+func TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sparrow.sqlite"), "tower-solo-gold")
 	if err != nil {

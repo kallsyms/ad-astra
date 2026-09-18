@@ -98,3 +98,27 @@ is preserved. Focused tests cover wrong mission, first grant, retries, existing
 vehicle and a later replay after deletion. The adapter's existing named
 `warmind_reach_shore` command publishes current inventory before objective
 projection; no arbitrary script item-grant capability was added.
+
+## Combined stored account-state control
+
+Backed up the isolated cloned Titan DB, then explicitly provisioned only its
+`local-account` account history and offers from the tracked demo JSON. Every
+character progression JSON string was compared before/after and remained
+identical. This is diagnostic trial setup, not a normal-user migration or
+mission unlock policy. The account hashes and sanitized runtime receipt are
+`progress_logs/warmind-20260917-evidence/account-state-provision.json`.
+
+The restarted custom RPCS3 used PPU and SPU LLVM. A read-only PINE byte read
+confirmed the BE32 account pointer at `0x01ab6258` and native offer bytes at
+`account+0x4f80`: slots 14, 15, 16 and 221 were all decoded true (2). Despite
+that, Earth nodes stayed dim; centering the Mothyards star and pressing Cross
+opened no activity card. Screenshot:
+`progress_logs/warmind-20260917-evidence/account-state-earth-unavailable.png`.
+This excludes missing delivery of those account offer flags as the sole
+blocker. No character prerequisites were changed in this control.
+
+The Sparrow delta builder includes the four owned history entries and current
+equipment. Central stored-progression publication may expand root 11 to full
+current persisted history, so the builder test does not assert that final
+outbound history contains exactly four entries. The shared post-enqueue tests
+verify sparse updates do not inject activity/participation initialization.

@@ -1,0 +1,77 @@
+--- a/v2/internal/bap/devils_lair_projection.go
++++ b/v2/internal/bap/devils_lair_projection.go
+@@ -211,15 +211,15 @@
+ 
+ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command) error {
+ 	if (c.Type == "results.prepare" || c.Type == "results.present") && (c.Objective == "devils_lair" || c.Objective == "devils-lair") {
+-		serial, ok := a.game.Snapshot().State["postgameControllerSerial"].(float64)
+-		if !ok || serial != 5 {
++		phase, ok := a.game.Snapshot().State["postgameControllerPhase"].(string)
++		if !ok || phase != "complete" {
+ 			return fmt.Errorf("strike postgame controller policy missing")
+ 		}
+ 		stage := "prepare"
+ 		if c.Type == "results.present" {
+ 			stage = "present"
+ 		}
+-		body, err := buildDevilsLairPostgameBody(stage, int32(serial))
++		body, err := buildDevilsLairPostgameBody(stage)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -231,7 +231,16 @@
+ 			return err
+ 		}
+ 		key := storyProjectionRow{role: 1}
+-		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil, map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
++		defs := []storyProjectionRow{key}
++		rows := map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}
++		if phaseBody, applies, err := devilsLairLatePhaseController(c.Type + "/" + c.Objective); err != nil {
++			return err
++		} else if applies {
++			phaseKey := storyProjectionRow{role: 1, size: len(phaseBody)}
++			defs = append(defs, phaseKey)
++			rows[phaseKey] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: phaseBody}
++		}
++		return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
+ 	}
+ 	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_guards" || c.Objective == "devils_lair_sepiks") {
+ 		stage := "boss"
+--- a/v2/internal/game/scripts/devils_lair.js
++++ b/v2/internal/game/scripts/devils_lair.js
+@@ -171,9 +171,9 @@
+             resetWitnesses(["sq_bossbattle_boss01"]);
+             ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
+         } else if (ctx.state.phase === "sepiks") {
+-            // Explicit reconstruction: last captured Walker controller serial4,
+-            // next postgame serial5. No retail Sepiks-ending capture exists.
+-            ctx.state.postgameControllerSerial = 5;
++            // The projector derives the reconstructed end phase index from the
++            // authored phase list. This marker is persisted with completion.
++            ctx.state.postgameControllerPhase = "complete";
+             ctx.state.phase = "mission_complete";
+             ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
+             ctx.emit("activity.complete", {id:"devils-lair"});
+--- a/v2/internal/bap/devils_lair_completion_test.go
++++ b/v2/internal/bap/devils_lair_completion_test.go
+@@ -95,7 +95,7 @@
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	g, err := game.OpenDefinition(ctx, "strike-completion", account.ID+"/"+character.ID, game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("activity.created",function(){ctx.state.postgameControllerSerial=5;});ctx.on("mission.countdown.elapsed",function(){ctx.state.phase="postgame";});})`}, store)
++	g, err := game.OpenDefinition(ctx, "strike-completion", account.ID+"/"+character.ID, game.Definition{Activity: "devils-lair", Source: `(function(ctx){ctx.on("activity.created",function(){ctx.state.postgameControllerPhase="complete";});ctx.on("mission.countdown.elapsed",function(){ctx.state.phase="postgame";});})`}, store)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+--- a/v2/internal/game/devils_lair_test.go
++++ b/v2/internal/game/devils_lair_test.go
+@@ -151,6 +151,9 @@
+ 	h.phase("sepiks")
+ 	h.clear("sq_bossbattle_boss01")
+ 	h.phase("mission_complete")
++	if h.i.Snapshot().State["postgameControllerPhase"] != "complete" {
++		t.Fatal("missing persisted postgame phase marker")
++	}
+ 	h.send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": 4})
+ 	h.phase("mission_complete")
+ 	h.send("mission.countdown.elapsed", nil)

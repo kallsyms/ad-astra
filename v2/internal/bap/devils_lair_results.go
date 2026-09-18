@@ -4,11 +4,14 @@ import "fmt"
 
 // buildDevilsLairPostgameBody reconstructs the common controller transition
 // using the strike's own admission layout. It supplies neither statistics nor
-// rewards. Caller supplies a persisted field3 value (5 follows the last native
-// Walker value4), ownership/identity rewriting, and final outgoing clock.
-// This is an experiment: no native strike ending is available. The exact
-// semantics of field3 and the preserved opaque tail remain unresolved.
-func buildDevilsLairPostgameBody(stage string, field3 int32) ([]byte, error) {
+// rewards. The end phase index is derived from the authored phase list. Caller
+// supplies ownership/identity rewriting and final outgoing clock. No native
+// strike ending is available; the preserved opaque tail remains unresolved.
+func buildDevilsLairPostgameBody(stage string) ([]byte, error) {
+	phaseIndex, err := devilsLairPostgamePhaseIndex()
+	if err != nil {
+		return nil, err
+	}
 	scene, err := packageScene("devils-lair", "9c04bad4")
 	if err != nil {
 		return nil, err
@@ -45,23 +48,27 @@ func buildDevilsLairPostgameBody(stage string, field3 int32) ([]byte, error) {
 	if matches != 1 {
 		return nil, fmt.Errorf("strike controller admission has %d matches", matches)
 	}
-	data, bits, err := rewriteDevilsLairPostgameController(baseline, stage, field3)
+	data, bits, err := rewriteDevilsLairPostgameController(baseline, stage, phaseIndex)
 	if err != nil {
 		return nil, err
 	}
 	return buildMissionRecordBody(key, data, bits)
 }
 
-func rewriteDevilsLairPostgameController(baseline initialSensorRecord, stage string, field3 int32) ([]byte, int, error) {
+func rewriteDevilsLairPostgameController(baseline initialSensorRecord, stage string, phaseIndex int32) ([]byte, int, error) {
 	// 808008a3 has no per-field presence. Its variable map is at106 (6-bit
 	// count); the final optional-index vector has a3-bit count at338. Exactly
 	//341 bits proves both empty vectors. Never transplant the story controller's
 	//407-bit layout with its foreign 6620573f bool variable.
-	if baseline.Bits != 341 || len(baseline.Data) != 43 || baseline.Data[42]&7 != 0 || bitAt(baseline.Data, 1) == 0 || readMSBUintBits(baseline.Data, 106, 6) != 0 || readMSBUintBits(baseline.Data, 338, 3) != 0 {
+	if !validDevilsLairController(baseline) {
 		return nil, 0, fmt.Errorf("unsupported strike controller authority layout")
 	}
-	if field3 < 5 {
-		return nil, 0, fmt.Errorf("strike postgame field3 precedes last known Walker value")
+	endPhase, err := devilsLairPostgamePhaseIndex()
+	if err != nil {
+		return nil, 0, err
+	}
+	if phaseIndex != endPhase {
+		return nil, 0, fmt.Errorf("strike postgame phase index does not match authored phase count")
 	}
 	var state uint64
 	switch stage {
@@ -78,11 +85,15 @@ func rewriteDevilsLairPostgameController(baseline initialSensorRecord, stage str
 	w.WriteUint(state, 4)
 	w.WriteUint(1, 3)
 	w.WriteBit(false)
-	w.WriteUint(uint64(uint32(field3)^0x80000000), 32)
+	w.WriteUint(uint64(uint32(phaseIndex)^0x80000000), 32)
 	w.WriteUint(EmptyDefinitionHash, 32)
 	w.WriteUint(0x7fffffff, 32)
 	for bit := 106; bit < baseline.Bits; bit++ {
 		w.WriteBit(bitAt(baseline.Data, bit) != 0)
 	}
 	return w.Bytes(), w.BitLen(), nil
+}
+
+func validDevilsLairController(baseline initialSensorRecord) bool {
+	return !(baseline.Bits != 341 || len(baseline.Data) != 43 || baseline.Data[42]&7 != 0 || bitAt(baseline.Data, 1) == 0 || readMSBUintBits(baseline.Data, 106, 6) != 0 || readMSBUintBits(baseline.Data, 338, 3) != 0)
 }

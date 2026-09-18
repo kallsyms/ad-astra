@@ -10,7 +10,7 @@ func TestDevilsLairPostgameUsesOnlyStrikeController(t *testing.T) {
 	native, _ := hex.DecodeString("d060000000116f04eba00000050080005e330020472771400000000ffffffff02393b8a01fffe047277140")
 	baseline := initialSensorRecord{native, 341}
 	for _, stage := range []string{"prepare", "present"} {
-		got, n, err := rewriteDevilsLairPostgameController(baseline, stage, 5)
+		got, n, err := rewriteDevilsLairPostgameController(baseline, stage, 8)
 		if err != nil || n != 341 {
 			t.Fatal(err, n)
 		}
@@ -19,7 +19,7 @@ func TestDevilsLairPostgameUsesOnlyStrikeController(t *testing.T) {
 				t.Fatalf("opaque tail changed at%d", bit)
 			}
 		}
-		body, err := buildDevilsLairPostgameBody(stage, 5)
+		body, err := buildDevilsLairPostgameBody(stage)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -32,14 +32,21 @@ func TestDevilsLairPostgameUsesOnlyStrikeController(t *testing.T) {
 			t.Fatal("wrong controller source")
 		}
 		// Warmind60774 final countdown and60901 results prove this exact prefix,
-		// except the intentional reset=false. Their foreign map/tail are not used.
+		// except reset=false and the inferred strike end phase8 (native Warmind5).
+		// Their foreign map/tail are not used.
 		wantHex := "dca0000001604727715fffffffc16620573fc040000220001922400811c9dc5000000003fffffffc08e4ee2807fff811c9dc50"
 		if stage == "present" {
 			wantHex = "e0a0000001604727715fffffffc16620573fc040000220001922400811c9dc5000000003fffffffc08e4ee2807fff811c9dc50"
 		}
 		want, _ := hex.DecodeString(wantHex)
 		want[0] &^= 0x80
+		if readMSBUintBits(got, 10, 32) != 0x80000008 {
+			t.Fatal("wrong authored end phase")
+		}
 		for bit := 0; bit < 106; bit++ {
+			if bit >= 10 && bit < 42 {
+				continue
+			}
 			if bitAt(got, bit) != bitAt(want, bit) {
 				t.Fatalf("native prefix mismatch at%d", bit)
 			}
@@ -67,21 +74,21 @@ func TestDevilsLairPostgameRejectsUnknownLayoutAndRewind(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			b := append([]byte(nil), source...)
 			tc.mutate(b)
-			if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{b, tc.bits}, "present", 5); err == nil {
+			if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{b, tc.bits}, "present", 8); err == nil {
 				t.Fatal("unsupported layout accepted")
 			}
 		})
 	}
-	for _, field3 := range []int32{-1, 0, 4} {
-		if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "present", field3); err == nil {
-			t.Fatal("rewind accepted", field3)
+	for _, phaseIndex := range []int32{-1, 0, 4, 5, 6, 7, 9} {
+		if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "present", phaseIndex); err == nil {
+			t.Fatal("wrong end phase accepted", phaseIndex)
 		}
 	}
-	if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "unknown", 5); err == nil {
+	if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "unknown", 8); err == nil {
 		t.Fatal("unknown stage accepted")
 	}
-	// Explicit later lifetimes can keep their own monotonic field3.
-	if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "present", 6); err != nil {
+	// The catalog-derived end phase is accepted.
+	if _, _, err := rewriteDevilsLairPostgameController(initialSensorRecord{source, 341}, "present", 8); err != nil {
 		t.Fatal(err)
 	}
 }

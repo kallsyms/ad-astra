@@ -5294,8 +5294,7 @@ identity comparison.
 Warmind defense combat checkpoints: `input_examples/routes/warmind_defense_terminal_side.json`
 and `warmind_defense_far_stairs.json` contain exact controller-measured N2
 poses. Require owned private72 and actual terminal deployment before use; they
-do not activate waves or clear enemies. Initial validation passes, with guarded
-replay pending. Use ordinary purposeful stick movement between combat targets,
+do not activate waves or clear enemies. Fresh N3 guarded replay passed for both routes during active wave1. Use ordinary purposeful stick movement between combat targets,
 plus real controller damage; camera memory writes do not refresh the native
 analog inactivity timer. Exact pose evidence is
 `progress_logs/warmind-20260917-evidence/n2-defense-poses.json`.

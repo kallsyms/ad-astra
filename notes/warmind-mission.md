@@ -7,6 +7,12 @@ connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
+Current captured-baseline N3 has repeated the approach and cleared all wave1
+squads with28kills/25primary/7precision/0deaths. Both measured defense routes
+passed fresh guarded replay. Wave2 combat is ongoing; final completion is not
+yet claimed for this baseline. The separate generated objects comparison is
+owned by the Restoration trial agent.
+
 Live proof covers normal Director launch, Steppes → Mothyards → Forgotten Shore
 handoffs, the actual Sparrow interaction, both amplifier scans and release
 stages, private Terrestrial admission, all lower encounters, upper guards,

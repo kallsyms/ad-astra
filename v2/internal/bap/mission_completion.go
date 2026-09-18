@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -124,7 +125,13 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	// Quest credit requires the durable mission receipt. Run it even after item
 	// delivery so an interrupted completion can recover without restaging loot.
 	if err = a.advanceMissionQuests(ctx, main); err != nil {
-		return fmt.Errorf("mission quest progression: %w", err)
+		if !errors.Is(err, db.ErrMissionQuestBaseline) {
+			return fmt.Errorf("mission quest progression: %w", err)
+		}
+		// An unknown quest baseline cannot invalidate the completed
+		// mission. Leave quest counters/claims untouched and allow results.
+		// An explicit retry can reconcile after trusted baseline initialization.
+		slog.Warn("mission quest progression deferred; objective baseline required", "instance_id", a.id, "error", err)
 	}
 
 	if found && receipt.DeferItemsUntilReturn {

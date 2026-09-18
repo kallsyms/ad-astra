@@ -205,3 +205,21 @@ The server now projects this captured control transition and filters captured
 family15 statistics and family17 clocks so live values remain authoritative.
 The initial Y implementation sent timer0 alone, leaving the client in-world;
 this correction was verified with the countdown and results pages in AC/AD.
+
+
+### Unresolved quest counters at mission completion
+
+An owned multi-objective quest without persisted starting counters remains
+unresolved. In particular, Warmind cannot infer the other Dark Within objective
+of step98b7. `ErrMissionQuestBaseline` now logs that prerequisite and permits the
+already committed mission reward/countdown/results to proceed. It does not
+create quest counters, a quest decision receipt, a successor or the separate
+500XP claim. Other quest ownership, definition, database and transport errors
+still fail completion delivery.
+
+After a trusted full baseline is explicitly established, an explicit retry of
+that same mission completion can credit the quest once, including after Continue
+has delivered the mission's items. Reconnect currently recovers pending loot,
+not abandoned quest advancement: a new launch receives a new instance ID, and
+0068 does not scan old mission receipts for unprocessed quest credit. This is
+not automatic reconnect recovery or permission to infer historical counters.

@@ -16,11 +16,15 @@ import (
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
 	for _, kind := range []string{"dark-within", "guardian-intro", "restoration", "warmind"} {
-		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind) })
+		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind, false) })
 	}
 }
 
-func testMissionCompletion(t *testing.T, kind string) {
+func TestMissionCompletionWithUnresolvedQuestBaseline(t *testing.T) {
+	testMissionCompletion(t, "warmind", true)
+}
+
+func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 	seed, script, rewardCount, xp := "tower-solo-gold", game.DarkWithinScript, 2, int32(3500)
 	if kind == "guardian-intro" {
 		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
@@ -47,6 +51,16 @@ func testMissionCompletion(t *testing.T, kind string) {
 	}
 	for _, slot := range []int{3, 5} {
 		if err := store.InitializeRewardProgression(ctx, character.ID, db.RewardProgression{EntryCount: 37, Slot: slot, Values: [3]int32{0, 6150, 6150}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const questKey = "60000019f90098b7"
+	if unresolvedQuest {
+		definition, ok := investment.APIItemByRawKind(0x98b7)
+		if !ok {
+			t.Fatal("missing Secrets quest")
+		}
+		if _, err = store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: questKey, RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.Hash), Bucket: "quest", Container: "inventory"}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -99,6 +113,9 @@ func testMissionCompletion(t *testing.T, kind string) {
 	}
 	if err = a.completeMission(ctx); err != nil {
 		t.Fatal(err)
+	}
+	if unresolvedQuest && !a.resultsScheduled {
+		t.Fatal("unknown quest baseline prevented mission countdown/results")
 	}
 	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
 	if err != nil || !found || len(receipt.Items) != rewardCount || receipt.CompletedAtUnixMilli <= 0 {
@@ -282,6 +299,55 @@ func testMissionCompletion(t *testing.T, kind string) {
 	}
 	if err = a.completeMission(ctx); err != nil {
 		t.Fatal("late completion retry", err)
+	}
+	if unresolvedQuest {
+		// Even after results and Continue, no unknown counter, claim or quest
+		// receipt was invented. The mission reward was still delivered once.
+		progress, err := store.ListQuestProgress(ctx, character.ID)
+		if err != nil || len(progress) != 0 {
+			t.Fatal("inferred unknown quest progress", progress, err)
+		}
+		claims, err := store.ListQuestRewardClaims(ctx, character.ID)
+		if err != nil || len(claims) != 0 {
+			t.Fatal("claimed unresolved quest", claims, err)
+		}
+		if _, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-quest-progress", character.ID); err != nil || found {
+			t.Fatal("unresolved quest was marked processed", found, err)
+		}
+		if item, err := store.ItemByRuntimeKey(ctx, questKey); err != nil || item.RawBAPKind != 0x98b7 {
+			t.Fatal("unresolved quest was replaced", item, err)
+		}
+		// Explicit, trusted full baseline: Dark Within complete, Warmind not.
+		// A completion retry must reconcile before its already-delivered guard.
+		_, _, err = store.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: character.ID, RuntimeKeyHex: questKey, EventID: "trusted-baseline", Mode: "set", Objectives: []db.QuestObjectiveChange{{Hash: 2024917207, Value: 1}, {Hash: 2024917204, Value: 0}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			if err = a.completeMission(ctx); err != nil {
+				t.Fatal("retry with trusted baseline", err)
+			}
+		}
+		claims, err = store.ListQuestRewardClaims(ctx, character.ID)
+		if err != nil || len(claims) != 1 {
+			t.Fatal("quest retry lost or duplicated claim", claims, err)
+		}
+		if item, err := store.ItemByRuntimeKey(ctx, claims[0].SuccessorKey); err != nil || item.RawBAPKind != 0x98b8 {
+			t.Fatal("quest successor", item, err)
+		}
+		xpRows, err := store.ListRewardProgressions(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, p := range xpRows {
+			if p.Values != [3]int32{xp + 500, 6150 + xp + 500, 6150 + xp + 500} {
+				t.Fatal("quest XP missing/duplicated or mission XP replayed", p)
+			}
+		}
+		pending, err := store.PendingActivityAwards(ctx, character.ID)
+		if err != nil || len(pending) != 0 {
+			t.Fatal("quest retry restaged mission rewards", pending, err)
+		}
 	}
 }
 

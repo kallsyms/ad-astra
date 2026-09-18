@@ -36,8 +36,7 @@ The opt-in `-restoration-local-initialization` comparison replaces only the
 33 local Dock sensors, preserving the complete native ownership header,
 record order and 67 remaining records. Modes are `constructor`, `triggers`,
 `bindings` and `members`; the latter adds named north/south member-demand
-annotations to the typed AI-objective bindings. These modes remain pending
-live comparison. The older complete-roster builder is a separate codec
+annotations to the typed AI-objective bindings. Fresh R verified `members` through actual13-kill completion, results and four-second Continue delivery into ordinary inventory. Constructor/triggers/bindings alone remain untested. The older complete-roster builder is a separate codec
 experiment, not the admission implementation. See
 `notes/mission-initialization-review.md` for field provenance and limits.
 
@@ -68,7 +67,7 @@ The capture-backed initial encounter baseline is proven. P then cleared both
 ambient groups through actual kills, activated Riksis and three supporting
 squads, and observed all four groups progress from3 to4. Riksis took normal
 weapon damage, but the activity streams closed before his death; ten kills and
-zero deaths were persisted. The initial disconnect followed20.659seconds without a primary reply during dense C06 traffic; the shared private-scene liveness handler now includes Restoration. Fresh Q completed all13 actual encounter kills, displayed13kills/5precision/0deaths, and returned to Orbit after the established4second Triangle hold. The same Scoutmail and Calcutta-LR1 reward identities moved from pending slots163/164 to ordinary slots55/103, with no pending awards. XP increased by2865:565combat+1800mission+500owned quest. Generated initializer comparison remains pending.
+zero deaths were persisted. The initial disconnect followed20.659seconds without a primary reply during dense C06 traffic; the shared private-scene liveness handler now includes Restoration. Fresh Q completed all13 actual encounter kills, displayed13kills/5precision/0deaths, and returned to Orbit after the established4second Triangle hold. The same Scoutmail and Calcutta-LR1 reward identities moved from pending slots163/164 to ordinary slots55/103, with no pending awards. XP increased by2865:565combat+1800mission+500owned quest. Fresh R `members` also cleared the same encounter scope with13kills/4precision/0deaths and identical565combat XP. All96 scene sensors had initial_pending=false, the owned entry trigger fired, and all9 ambient actors spawned. Both ambient and all4Archon groups supplied active4 then clear2; no admission or encounter gate was relaxed.
 Guardian interior poses are unsafe before Restoration admission: two scoped
 probes canceled the pending reference and ended in Misadventure.
 

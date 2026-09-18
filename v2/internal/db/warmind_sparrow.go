@@ -16,7 +16,7 @@ import (
 // ownership/equipment is preserved; a first vehicle is equipped only if empty.
 func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, characterID string) (bool, error) {
 	if s.accountID != "" && s.accountID != accountID {
-		return false, fmt.Errorf("Sparrow account scope mismatch")
+		return false, fmt.Errorf("sparrow account scope mismatch")
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -29,7 +29,7 @@ func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, 
 	}
 	n, err := result.RowsAffected()
 	if err != nil || n != 1 {
-		return false, fmt.Errorf("Sparrow character ownership mismatch")
+		return false, fmt.Errorf("sparrow character ownership mismatch")
 	}
 	var encoded string
 	if err = tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, instanceID).Scan(&encoded); err != nil {
@@ -40,7 +40,7 @@ func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, 
 		Activity string `json:"activity"`
 	}
 	if err = json.Unmarshal([]byte(encoded), &instance); err != nil || instance.Owner != accountID+"/"+characterID || instance.Activity != "warmind" {
-		return false, fmt.Errorf("Sparrow requires owned Warmind instance")
+		return false, fmt.Errorf("sparrow requires owned Warmind instance")
 	}
 	var raw string
 	if err = tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, characterID).Scan(&raw); err != nil {
@@ -64,7 +64,7 @@ func (s *Store) GrantWarmindSparrow(ctx context.Context, instanceID, accountID, 
 	}
 	def, ok := investment.APIItemByRawKind(0x8dc9)
 	if !ok {
-		return false, fmt.Errorf("Sparrow definition unavailable")
+		return false, fmt.Errorf("sparrow definition unavailable")
 	}
 	bucket := investment.BucketName(def.BucketHash)
 	var owned, equipped int

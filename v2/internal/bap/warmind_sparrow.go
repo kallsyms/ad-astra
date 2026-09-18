@@ -10,7 +10,7 @@ import (
 func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 	primary := a.sockets[0]
 	if a.kind != "warmind" || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
-		return fmt.Errorf("Warmind Sparrow services unavailable")
+		return fmt.Errorf("warmind Sparrow services unavailable")
 	}
 	owner := strings.SplitN(a.owner, "/", 2)
 	if len(owner) != 2 {
@@ -26,7 +26,7 @@ func (a *activityInstance) awardWarmindSparrow(ctx context.Context) error {
 		}
 	}
 	if main == nil {
-		return fmt.Errorf("Warmind investment stream unavailable")
+		return fmt.Errorf("warmind investment stream unavailable")
 	}
 	if _, err := primary.server.Store.GrantWarmindSparrow(ctx, a.id, owner[0], owner[1]); err != nil {
 		return err

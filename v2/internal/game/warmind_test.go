@@ -52,6 +52,19 @@ func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
 	interact("skywatch_terminal")
 	phase("defend_wave_1")
 	for wave, indices := range [][]int{{30, 31, 32}, {33, 35, 37, 38, 39}, {40, 42}} {
+		if wave == 0 {
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 4, "sequence": 1})
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 2})
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 4, "sequence": 3})
+			for _, index := range []int{31, 32} {
+				send("warmind.squad.state", map[string]any{"index": index, "state": 4, "sequence": 1})
+				send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 2})
+			}
+			phase("defend_wave_1") // Reactivated squad30 must clear again.
+			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 4})
+			phase("defend_wave_2")
+			continue
+		}
 		for _, index := range indices {
 			send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 1})
 			phase(fmt.Sprintf("defend_wave_%d", wave+1))

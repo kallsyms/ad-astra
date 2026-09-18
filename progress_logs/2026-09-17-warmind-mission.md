@@ -337,3 +337,21 @@ helper points at the terminal area and was not identified hostile; no firing
 was authorized against it. Only camera angles changed during the zero-fire
 review. The helper's hardcoded /run/tools path was parameterized with --control
 because the isolated owned emulator registry is under this run's tools path.
+
+### I second amplifier audit and persisted closure candidate
+
+The full primary/world trace audit found 553 C06 batches and 843 decoded records,
+including 35 family-4 records. Four family-28 decoding failures occurred before
+the second room; none followed the actual prompt probe. Object 43 had only its
+initial report; there was no hidden second interaction in a batched message.
+The real Square holds therefore did not produce a second server interaction.
+I was stopped with one amplifier completed and no mission award.
+
+Native object/cage lifecycle updates omitted by the initial implementation are
+now registered as six named, endpoint-specific projections. Their 9/10/11-second
+deadlines persist with the accepted scan and rearm after durable outbox draining.
+Ship timing is +8.989/+9.989/+10.990 seconds; coast +9.007/+9.811/+10.803 seconds.
+Only native interaction evidence creates the timer. Tests cover both endpoint
+orders, reopening, early/out-of-order ticks, duplicate stages, and unavailable
+or retired streams. This is a capture-grounded candidate for releasing Ghost;
+causality remains unverified until J. Both LLVM engines remain required.

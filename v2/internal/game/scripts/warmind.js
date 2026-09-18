@@ -43,6 +43,9 @@
             if (!ctx.state.amplifiers) ctx.state.amplifiers = {};
             if (!ctx.state.amplifiers[evidence.sensor]) {
                 ctx.state.amplifiers[evidence.sensor] = true;
+                if (!ctx.state.amplifierScans) ctx.state.amplifierScans = {};
+                var started = event.atUnixMilli || 0;
+                ctx.state.amplifierScans[evidence.sensor] = {startedAt:started, stage:9, deadline:started + 9000};
                 ctx.emit("objective.activate", {id:"warmind_" + evidence.sensor});
             }
             ctx.state.interaction = {};
@@ -54,6 +57,16 @@
             ctx.state.squads = {};
             ctx.emit("encounter.activate", {id:"warmind_wave_1"});
         }
+    });
+    // An accepted scan owns its endpoint's release sequence, even after the
+    // second scan activates the next objective. Deadlines persist with state.
+    ctx.on("warmind.scan.elapsed", function(event) {
+        if (["amplifier_ship", "amplifier_coast"].indexOf(event.endpoint) < 0) return;
+        var scan = ctx.state.amplifierScans && ctx.state.amplifierScans[event.endpoint];
+        if (!scan || !scan.stage || event.stage !== scan.stage || event.atUnixMilli < scan.deadline) return;
+        ctx.emit("objective.activate", {id:"warmind_" + event.endpoint + "_release_" + scan.stage});
+        if (scan.stage === 11) { scan.stage = null; scan.deadline = null; }
+        else { scan.stage++; scan.deadline = scan.startedAt + scan.stage * 1000; }
     });
     ctx.on("warmind.squad.state", function(event) {
         var waves = {defend_wave_1:[30,31,32], defend_wave_2:[33,35,37,38,39], defend_wave_3:[40,42]};

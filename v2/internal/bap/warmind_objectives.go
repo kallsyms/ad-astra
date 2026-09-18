@@ -3,8 +3,10 @@ package bap
 import (
 	"context"
 	"fmt"
-	"github.com/kallsyms/ad-astra/v2/internal/game"
 	"strings"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 type warmindInteraction struct {
@@ -20,6 +22,7 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 	}
 	phase, _ := a.game.Snapshot().State["phase"].(string)
 	dispatch := func(id, kind string, data map[string]any) error {
+		data["atUnixMilli"] = time.Now().UnixMilli()
 		return a.game.Dispatch(ctx, game.Event{ID: phase + "/" + id, Type: kind, Data: data})
 	}
 	switch req.Kind {
@@ -89,6 +92,9 @@ func (a *activityInstance) warmindObjectiveInput(ctx context.Context, s *Session
 }
 
 func init() {
+	for name, rows := range warmindScanProjectionRows() {
+		storyObjectiveRows[name] = rows
+	}
 	for name, rows := range warmindDefenseProjectionRows() {
 		storyObjectiveRows[name] = rows
 	}

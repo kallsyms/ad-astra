@@ -93,3 +93,11 @@ placements near its candidate transform are not safe route evidence. Missing
 captured player interaction-token mirrors were identified independently and
 added for the next fresh trial. Their causal effect on the second interaction
 has not yet been established.
+
+Amplifier scan closure now follows endpoint-specific persisted stages at 9, 10,
+and 11 seconds after an accepted native interaction. Hardware role 4 rows are
+ship 57344/147, 57349/69, 57357/147 and coast 57973/147, 57981/69, 57991/147.
+The adapter retains the timer after the second scan activates Skywatch; it never
+manufactures the next interaction. Native timing supports this bounded policy,
+but does not establish that the retail implementation itself uses a timer.
+Live causal verification is pending the next run.

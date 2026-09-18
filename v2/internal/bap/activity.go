@@ -29,6 +29,8 @@ type activityInstance struct {
 	sockets                 [4]*Session
 	streams                 [4]towerBubbleState     // accessed with the corresponding Session.mu held
 	strikeAdmission         [2]strikeAdmissionState // activity mutex; separate private/public generations
+	warmindScanTimer        *time.Timer
+	warmindScanTimerID      string
 	retired                 bool
 
 	restorationScanTimer      *time.Timer
@@ -251,6 +253,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	})
 	if err == nil {
 		a.scheduleRestorationScan(ctx)
+		a.scheduleWarmindScan(ctx)
 	}
 	return err
 }

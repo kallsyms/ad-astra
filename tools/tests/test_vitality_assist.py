@@ -111,3 +111,28 @@ class LimitMaintenanceTests(unittest.TestCase):
     def test_already_boosted_does_not_write(self):
         self.probe(next_state=dict(pid=7,owner=123,component=0x60001000,limits=[6500,6500,8500,8500]))
         self.client.write_many.assert_not_called()
+
+    def test_read_only_compaction_retries_same_owner_before_writing(self):
+        import tempfile,json
+        from unittest.mock import Mock,patch
+        from rpcs3_vitality_assist import maintain_limits
+        first=dict(pid=7,owner=123,component=0x60001000,limits=[65,65,85,85])
+        moved=dict(first,component=0x60002000)
+        c=Mock();desired=[struct.unpack('>I',struct.pack('>f',v))[0] for v in [6500,6500,8500,8500]]
+        c.read_many.side_effect=[[DEFINITION,SCHEMA,123],desired]
+        with tempfile.TemporaryDirectory() as d,patch('rpcs3_vitality_assist.inspect',side_effect=[first,RuntimeError('component moved while scanning'),moved]),patch('rpcs3_vitality_assist.time.monotonic',side_effect=[0,0,.2,2]),patch('rpcs3_vitality_assist.time.sleep'):
+            p=Path(d)/'receipt.jsonl';maintain_limits(c,1,p)
+            self.assertEqual([json.loads(x)['status'] for x in p.read_text().splitlines()],['started','scan_moved','planned','applied'])
+        self.assertEqual(c.write_many.call_args.args[0][0][1],0x60002020)
+        self.assertEqual(c.write_many.call_count,1)
+
+    def test_repeated_compaction_and_changed_owner_after_retry_never_write(self):
+        import tempfile
+        from unittest.mock import Mock,patch
+        from rpcs3_vitality_assist import maintain_limits
+        first=dict(pid=7,owner=123,component=0x60001000,limits=[65,65,85,85])
+        for states in ([first]+[RuntimeError('component moved while scanning')]*9,[first,RuntimeError('component moved while scanning'),dict(first,owner=456)]):
+            c=Mock()
+            with tempfile.TemporaryDirectory() as d,patch('rpcs3_vitality_assist.inspect',side_effect=states),patch('rpcs3_vitality_assist.time.monotonic',return_value=0),patch('rpcs3_vitality_assist.time.sleep'):
+                with self.assertRaises(RuntimeError):maintain_limits(c,1,Path(d)/'receipt.jsonl')
+            c.write_many.assert_not_called()

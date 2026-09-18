@@ -4468,7 +4468,10 @@ For an assisted mission whose normal progression updates reset those limits,
 reapplies a fixed100x value only from either recognized player baseline. Already
 boosted values are left unchanged; values are never compounded. This mode checks
 every0.2seconds for at most600seconds, records planned/applied writes and verifies
-them. It stops on an invalid playable camera, changed player or emulator, unknown
+them. An exact pre-write component-compaction scan failure permits up to eight
+read-only retries with the original player and emulator identity; no write or
+post-write failure is retried. It stops on an invalid playable camera, changed
+player or emulator, unknown
 limits, or failed write verification. Start a new explicit invocation after a
 real respawn. It changes only the current player's four limit fields and can be
 paired with the separately bounded damage-fraction probe above; neither mode is

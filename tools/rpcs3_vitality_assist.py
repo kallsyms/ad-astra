@@ -158,12 +158,24 @@ def maintain_limits(client, seconds, output):
     first = inspect(client)  # Requires the current playable player before starting.
     owner, pid = first['owner'], first['pid']
     deadline = time.monotonic()+seconds
+    moved_reads = 0
     with output.open('x') as log:
         log.write(json.dumps(dict(status='started', time=time.time(), pid=pid,
                                   owner=owner, seconds=seconds))+'\n')
         log.flush()
         while time.monotonic() < deadline:
-            state = inspect(client)  # Invalid camera, UUID or component stops immediately.
+            try:
+                state = inspect(client)
+            except RuntimeError as exc:
+                # A read-only scan can race component compaction. Re-resolve,
+                # retaining the original player; never retry a write failure.
+                if str(exc) != 'component moved while scanning' or moved_reads >= 8:
+                    raise
+                moved_reads += 1
+                log.write(json.dumps(dict(status='scan_moved',time=time.time(),owner=owner))+'\n')
+                log.flush();time.sleep(.2)
+                continue
+            moved_reads = 0
             if state['pid'] != pid:
                 raise RuntimeError('emulator changed; limit maintenance stopped')
             values = maintained_values(state, owner)

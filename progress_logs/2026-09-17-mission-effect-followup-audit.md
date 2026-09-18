@@ -143,3 +143,30 @@ updates target the respective objective-placement objects. It does not name
 their client-side property semantics. The Restoration owner received these
 invariants for a scoped capture-row closure-chain trial; no live result is
 asserted here.
+
+
+## 2026-09-17 addendum: missing mirrored world player object token
+
+Full `808022a5` decoding shows native primary 2646→2840 and world 2654→2851
+make the same sole state change: `root.2.3`, a counted u32 array, changes from
+empty to `[de0933db]`. Primary `root.4` is 0; world `root.4` is -1, so the
+primary payload must not be substituted verbatim. Native world 2851/51 bytes
+contains only `eaaf16e2:12:0`. In this exact 276-bit record, owner key begins
+at bit 112, array count at 190 (4 bits), its value at 194 (32 bits), and
+sensed-present=false at 275. Owner identities require the normal live rewrite.
+
+Package descriptor matching resolves the value to the network interaction
+object: `de0933db` is descriptor+0x34 in `80ccab42`, the `d7f68da0:4:53`
+object named `obj_placement_m0_5_o2._object`, and in `80cc3a33`, its mission
+slot-reference alias `1200a031:61:41`. Earlier primary value `6607d3fa`
+similarly matches ship object52 and alias61:40. Exact tags, hashes and offsets:
+`progress_logs/mission-player-state-20260917-evidence/restoration-object-tokens.json`.
+These are interaction-object identity tokens; the list's exact client-side
+consumer semantics have not been established.
+
+Read-only trial J inspection corroborated the stream mismatch: primary frame
+364 carried `[6607d3fa]`, frame710 cleared it, and frame714 carried
+`[de0933db]`. All inspected role2 world player updates retained the empty list.
+This establishes a missing mirrored state update, not a passed live fix.
+The scoped candidate is native world2851 under the owned ship→network command;
+no unrelated player flags or rows are recommended by this finding.

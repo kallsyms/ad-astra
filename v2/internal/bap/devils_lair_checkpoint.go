@@ -21,6 +21,7 @@ type devilsLairCheckpoint struct {
 	stamp                                              int32
 	extraCounter, goalCounter                          uint32
 	haveExtra, haveGoal, released, purged, goalPending bool
+	extraReady                                         bool
 	generation                                         byte
 }
 
@@ -169,13 +170,16 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			p.Next.haveGoal, p.Next.goalCounter = true, counter
 		}
 	}
-	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && c.step < 2 || goal == 2 {
-		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase")
-	}
-	if c.step == 1 && goal == 1 && extra == 2 && p.Next.haveExtra {
+	// Goal1 and Extra2 are independent sparse fields: retail coalesced them,
+	// but live Refinery L sent Goal1 with Extra1, then Extra2 with Goal3.
+	// Retain each witnessed phase within the already counter-validated operation.
+	if c.step == 1 && goal == 1 {
 		p.Next.goalPending = true
 	}
-	if p.Next.step == 1 && p.Next.goalPending && p.Next.released {
+	if c.step == 1 && extra == 2 {
+		p.Next.extraReady = true
+	}
+	if p.Next.step == 1 && p.Next.goalPending && p.Next.extraReady && p.Next.released {
 		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "withdraw", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
 		current := c.current
 		current.Ordinal = -1
@@ -185,6 +189,12 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		}
 		p.Next.step = 2
 	}
+	// A coalesced rejoin may now follow the withdrawal in this same plan.
+	// No actions are delivered if any remaining rejoin/phase guard fails.
+	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || goal == 2 {
+		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
+	}
+
 	if d != nil && goal == 3 && p.Next.step == 2 {
 		if !p.Next.purged || d.State == nil || *d.State != 2 || d.Flags == nil || !checkpointReference(d.Requested, c.current) || d.Current == nil || d.Current.Index != -1 || d.Current.Ordinal != -1 {
 			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint rejoin lacks purge or matching request")

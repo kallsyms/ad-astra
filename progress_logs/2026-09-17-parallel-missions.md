@@ -94,3 +94,19 @@ character-source records at0x51d0. The first array maps account378 to public
 inference from the table scopes; restoring account history still needs a live
 A/B before attributing the Director failure to it. Durable storage/projection
 is being implemented separately from the mission adapters.
+
+### Sparse mission publication correction
+
+Review found that quest advancement sent a full login inventory projection into
+an active mission. It now sends sparse current inventory/equipment plus persisted
+XP counters. An actual outbound-batch test then caught a second shared issue:
+ProjectStoredProgression treated any membership field3 as a full snapshot and
+injected initial participation at field7, including into otherwise sparse API
+updates. Requiring the identity field0 as well preserves the existing full-init
+sanitization without resetting membership-only updates. The retry/publication
+test now checks post-enqueue wire fields6/7 remain absent and XP is present.
+Focused mission, API inventory and participation tests pass.
+
+The full Go suite passed at392451d. Staticcheck subsequently found two obsolete
+single-mission wrappers; they were removed, and staticcheck passed atf51d7d9.
+Further account-state and Sparrow changes require the final combined rerun.

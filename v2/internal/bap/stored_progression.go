@@ -142,10 +142,12 @@ func ProjectStoredProgression(ctx context.Context, store *db.Store, cid string, 
 					continue
 				}
 				switch {
-				case field == 7 && spans[3].Present:
+				case field == 7 && spans[0].Present && spans[3].Present:
 					// Full investment snapshots must not install a previous
 					// activity's session. Sparse admission/retirement deltas
 					// belong to the activity adapter and its live join projection.
+					// Membership-only updates also carry field3; they must not
+					// initialize participation while the player is in a mission.
 					writeInitialParticipation(&w)
 				case field == 8 && span.Present:
 					copySchemaBits(&w, xp.Bytes(), 0, xp.BitLen())

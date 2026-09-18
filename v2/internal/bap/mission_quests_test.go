@@ -56,6 +56,25 @@ func TestMissionQuestPublishesRetirementAgainAfterTransportFailure(t *testing.T)
 		if err != nil || len(list.Parents) == 0 {
 			t.Fatal("invalid current inventory projection", err)
 		}
+		progressionUpdate := false
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token != selectedCharacterSummaryChildToken {
+					continue
+				}
+				spans, err := selectedFieldSpans(child.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if spans[6].Present || spans[7].Present {
+					t.Fatal("quest advancement reinitialized the running activity")
+				}
+				progressionUpdate = progressionUpdate || spans[8].Present
+			}
+		}
+		if !progressionUpdate {
+			t.Fatal("quest XP was not published")
+		}
 		batch.done <- deliveryError
 		if err := <-result; !errors.Is(err, deliveryError) {
 			t.Fatal("delivery failure not propagated", err)

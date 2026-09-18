@@ -29,7 +29,28 @@ func (a *activityInstance) advanceMissionQuests(ctx context.Context, main *Sessi
 	if result.Progress == nil {
 		return nil
 	}
-	payload, err := ProjectCharacterInventory(ctx, main.server.Store, cid, main.nextResourceSeq(ctx))
+	// A quest can advance while its activity is still active. Send inventory
+	// membership and counters, not login participation/Director initialization.
+	payload, err := BuildAPIInventoryUpdate(ctx, main.server.Store, cid, main.nextResourceSeq(ctx))
+	if err != nil {
+		return err
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return err
+	}
+	progressions, err := main.server.Store.ListRewardProgressions(ctx, cid)
+	if err != nil {
+		return err
+	}
+	if len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentInvestment {
+		return fmt.Errorf("invalid mission quest inventory parent")
+	}
+	list.Parents[0].Children = append(list.Parents[0].Children, ResourceChild{
+		Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey,
+		Body: buildBountyProgressionDelta(progressions, nil),
+	})
+	payload, err = list.MarshalPayload()
 	if err != nil {
 		return err
 	}

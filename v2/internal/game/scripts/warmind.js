@@ -1,4 +1,5 @@
 (function(ctx) {
+    var defenseWaves = {defend_wave_1:[30,31,32], defend_wave_2:[33,35,37,38,39], defend_wave_3:[40,42]};
     function objective(phase, name) {
         ctx.state.phase = phase;
         ctx.state.interaction = {};
@@ -14,10 +15,38 @@
             ctx.state.stats.kills++;
             if (event.primary === true) ctx.state.stats.primary = (ctx.state.stats.primary || 0) + 1;
             if (event.precision) ctx.state.stats.precision++;
-        } else if (event.kind === "death") ctx.state.stats.deaths++;
-        else return;
+        } else if (event.kind === "death") {
+            ctx.state.stats.deaths++;
+            var wave = defenseWaves[ctx.state.phase];
+            if (wave) {
+                ctx.state.defenseInterrupted = true;
+                wave.forEach(function(index) {
+                    var squad = ctx.state.squads && ctx.state.squads[index];
+                    if (!squad) return;
+                    squad.completedBeforeInterruption = !!squad.completedBeforeInterruption ||
+                        (squad.active && squad.cleared);
+                    // Older persisted squads have cleared but no numeric state.
+                    if (squad.cleared) squad.state = 2;
+                    squad.active = false;
+                    squad.cleared = false;
+                });
+            }
+        } else return;
         ctx.emit("activity.stats", {id:"current"});
         if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id:"combat", amount:event.xp});
+    });
+    // Go admits only the owned primary respawn incident. This resumes observation,
+    // not NPC spawning or a retail checkpoint rollback.
+    ctx.on("player.respawned", function() {
+        var wave = defenseWaves[ctx.state.phase];
+        if (!wave || !ctx.state.defenseInterrupted) return;
+        ctx.state.defenseInterrupted = false;
+        wave.forEach(function(index) {
+            var squad = ctx.state.squads && ctx.state.squads[index];
+            if (!squad) return;
+            squad.active = !!squad.completedBeforeInterruption;
+            squad.cleared = squad.active && squad.state === 2;
+        });
     });
     ctx.on("sensor.signal", function(event) {
         if (ctx.state.phase === "reach_shore" && event.sensor === "shore_arrival") {
@@ -125,14 +154,27 @@
         }
     });
     ctx.on("warmind.squad.state", function(event) {
-        var waves = {defend_wave_1:[30,31,32], defend_wave_2:[33,35,37,38,39], defend_wave_3:[40,42]};
-        var active = waves[ctx.state.phase];
-        if (!active || active.indexOf(event.index) < 0 || event.sequence <= 0) return;
+        var active = defenseWaves[ctx.state.phase];
+        if (!active || active.indexOf(event.index) < 0 ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
         if (!ctx.state.squads) ctx.state.squads = {};
         var squad = ctx.state.squads[event.index] || {sequence:0, active:false, cleared:false};
         if (event.sequence <= squad.sequence) return;
         squad.sequence = event.sequence;
-        if (event.state === 4) squad.active = true;
+        squad.state = event.state;
+        if (ctx.state.defenseInterrupted) {
+            // Teardown can report both active and clear after death. Preserve
+            // watermarks and already earned clears, but no fresh witnesses.
+            squad.active = false;
+            squad.cleared = false;
+            ctx.state.squads[event.index] = squad;
+            return;
+        }
+        if (event.state === 4) {
+            squad.active = true;
+            squad.completedBeforeInterruption = false;
+        }
         squad.cleared = event.state === 2 && squad.active;
         ctx.state.squads[event.index] = squad;
         if (!active.every(function(index) { return ctx.state.squads[index] && ctx.state.squads[index].cleared; })) return;

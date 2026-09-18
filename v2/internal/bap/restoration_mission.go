@@ -129,8 +129,8 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 
 func init() {
 	for command, rows := range map[string][]storyProjectionRow{
-		"objective.complete/restoration_network":     {{1, 3265, 1070}, {2, 3268, 84}, {2, 3311, 84}},
-		"objective.activate/restoration_warp_drive":  {{1, 3317, 207}, {1, 3317, 58}, {1, 3325, 350}},
+		"objective.complete/restoration_network":     {{1, 3265, 1070}, {2, 3268, 84}, {2, 3273, 63}, {2, 3311, 84}},
+		"objective.activate/restoration_warp_drive":  {{1, 3317, 207}, {1, 3317, 58}, {1, 3325, 350}, {2, 3403, 107}},
 		"encounter.activate/restoration_dock_entry":  {{1, 3670, 80}},
 		"encounter.activate/restoration_archon":      {{1, 4098, 45}, {1, 4103, 95}, {1, 4103, 350}, {1, 4118, 73}},
 		"objective.activate/restoration_archon":      {{1, 4133, 36}, {1, 4158, 1116}},

@@ -38,7 +38,8 @@ func TestRestorationNativeNetworkFinalObjectState(t *testing.T) {
 	}
 	for _, row := range rows.Records {
 		r := newBubbleReader(row.Data)
-		if !r.bit() || !r.bit() {
+		reset, authority := r.bit(), r.bit()
+		if !reset || !authority {
 			t.Fatal("missing native reset/authority")
 		}
 		generation, enabled := r.u(32), r.bit()

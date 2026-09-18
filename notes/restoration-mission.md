@@ -21,6 +21,8 @@ subsequently clear before Riksis and the first three supporting Vandal groups
 activate. All four Archon groups must clear before the mission award. Input
 sequence and phase checks reject stale or out-of-phase group reports.
 
+The [mission walkthrough](https://portforward.com/games/walkthroughs/Destiny/Restoration.htm) and [recorded transcript](https://www.ishtar-collective.net/transcripts/restoration) corroborate the authored order: wreck scan, underground map scan, Dock encounter, Riksis and surviving enemies, then the drive. They orient navigation and the high-level flow; hardware records establish exact owned inputs and wire effects.
+
 Hardware evidence is
 `captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl`:
 ship interaction frame 2637, network interaction 3262, Dock trigger 3664,
@@ -66,8 +68,7 @@ The capture-backed initial encounter baseline is proven. P then cleared both
 ambient groups through actual kills, activated Riksis and three supporting
 squads, and observed all four groups progress from3 to4. Riksis took normal
 weapon damage, but the activity streams closed before his death; ten kills and
-zero deaths were persisted. The initial disconnect remains under investigation.
-Generated initializer comparisons and full combat/results/Continue remain pending.
+zero deaths were persisted. The initial disconnect followed20.659seconds without a primary reply during dense C06 traffic; the shared private-scene liveness handler now includes Restoration. Fresh Q completed all13 actual encounter kills, displayed13kills/5precision/0deaths, and returned to Orbit after the established4second Triangle hold. The same Scoutmail and Calcutta-LR1 reward identities moved from pending slots163/164 to ordinary slots55/103, with no pending awards. XP increased by2865:565combat+1800mission+500owned quest. Generated initializer comparison remains pending.
 Guardian interior poses are unsafe before Restoration admission: two scoped
 probes canceled the pending reference and ended in Misadventure.
 
@@ -79,7 +80,16 @@ Unresolved: later Archon support replenishment conditions. Sparse boss auth
 updates at 4518/4898 change fields 12/13 while client group state stays active;
 those changes are not proof of a squad-clear signal. The named boss actor
 reports a separate normalized four-bit field8, falling through10 before4518
-and6 before4898. Its producer and the retail threshold rule remain unrecovered;
-see `progress_logs/2026-09-18-restoration-actor-threshold-candidate.md`. The adapter currently
-activates the first supporting wave only. End-to-end live completion has not
-yet been verified.
+and6 before4898. Its runtime vitality meaning and the retail threshold rule
+remain unrecovered; see
+`progress_logs/2026-09-18-restoration-actor-threshold-candidate.md` and
+`progress_logs/2026-09-18-restoration-actor-producer.md`.
+The adapter currently activates the first supporting wave only. Q proves
+completion of that scope; native22kills comprise9ambient,9support,1boss and
+3incidental public kills, so22 is not a required total. Q also exposes two
+display gaps: the secondary summary reports1primary weapon kill instead of13,
+and Orbit/character level remains14 after the actual level15toast and persisted
+level15. These do not invalidate reward delivery, but full display accuracy
+remains pending. Evidence:
+`progress_logs/restoration-20260917-evidence/live-q-completion.json`
+and associated Q screenshots.

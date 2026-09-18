@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rpcs3_assist_probe import AssistSuspended, OwnedComponentProbe
+from rpcs3_assist_probe import AssistReadRace, AssistSuspended, OwnedComponentProbe
 from rpcs3_vitality_assist import UUID, DEFINITION, SCHEMA, OFFSETS, combined_assistance
 
 
@@ -30,8 +30,9 @@ class ProbeTests(unittest.TestCase):
         self.client.status.return_value = dict(status='running')
         self.client.query_string.side_effect = {'uuid':UUID, 'id':'NPUB31202', 'game-version':'01.24'}.__getitem__
         self.actor = dict(uuid=UUID, camera=dict(camera_mode=4))
+        self.camera = patch('rpcs3_assist_probe.camera_mode',side_effect=lambda c:self.actor['camera']['camera_mode']).start()
         self.process = patch('rpcs3_assist_probe.process_identity', return_value=(7, 1234)).start()
-        self.player = patch('rpcs3_assist_probe.player_snapshot', side_effect=lambda c:(self.actor, 123)).start()
+        self.player = patch('rpcs3_assist_probe.player_snapshot', side_effect=lambda c,owner:(self.actor, 123)).start()
         self.addCleanup(patch.stopall)
         self.initial = dict(uuid=UUID, pid=7, owner=123, component=self.component)
         self.probe = OwnedComponentProbe(self.client, self.initial, DEFINITION, SCHEMA, OFFSETS)
@@ -61,6 +62,17 @@ class ProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'emulator lifetime'):self.probe.read()
         self.client.write_many.assert_not_called()
 
+    def test_camera_zero_does_not_require_actor_caches_and_resume_never_adopts_owner(self):
+        self.actor['camera']['camera_mode']=0
+        self.player.side_effect=RuntimeError('player entity references do not agree')
+        self.player.reset_mock()
+        with self.assertRaises(AssistSuspended):self.probe.read()
+        self.player.assert_not_called()
+        self.actor['camera']['camera_mode']=4
+        self.player.side_effect=None;self.player.return_value=(self.actor,456)
+        with self.assertRaisesRegex(RuntimeError,'player lifetime'):self.probe.read()
+        self.client.write_many.assert_not_called()
+
     def test_player_generation_executable_and_camera_guards(self):
         self.player.side_effect=None; self.player.return_value=(self.actor,456)
         with self.assertRaisesRegex(RuntimeError,'player lifetime'):self.probe.read()
@@ -72,6 +84,10 @@ class ProbeTests(unittest.TestCase):
         self.actor['camera']['camera_mode']=0
         with self.assertRaises(AssistSuspended):self.probe.read()
         self.memory[self.component+8]=0
+        self.player.reset_mock()
+        with self.assertRaises(AssistSuspended):self.probe.read()
+        self.player.assert_not_called()
+        self.actor['camera']['camera_mode']=4
         with self.assertRaisesRegex(RuntimeError,'schema'):self.probe.read()
         self.memory[self.component+8]=SCHEMA
         self.actor['camera']['camera_mode']=5
@@ -81,6 +97,37 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(AssistSuspended):self.probe.read()
         self.process.return_value=(8,1234)
         with self.assertRaisesRegex(RuntimeError,'emulator lifetime'):self.probe.read()
+
+    def test_same_owner_torn_read_retries_without_any_write(self):
+        self.player.side_effect=[AssistReadRace('torn'),(self.actor,123)]
+        with patch('rpcs3_assist_probe.time.sleep') as sleep:
+            self.assertEqual(self.probe.read()['read_attempts'],2)
+            sleep.assert_called_once_with(.05)
+        self.client.write_many.assert_not_called()
+
+    def test_torn_read_retry_is_bounded_and_revalidates_pid(self):
+        self.player.side_effect=AssistReadRace('torn')
+        self.player.reset_mock()
+        with patch('rpcs3_assist_probe.time.sleep') as sleep:
+            with self.assertRaises(AssistReadRace):self.probe.read()
+            self.assertEqual(self.player.call_count,4)
+            self.assertEqual(sleep.call_count,3)
+        self.player.reset_mock()
+        self.process.side_effect=[(7,1234),(8,1234)]
+        with patch('rpcs3_assist_probe.time.sleep'):
+            with self.assertRaisesRegex(RuntimeError,'emulator lifetime'):self.probe.read()
+        self.assertEqual(self.player.call_count,1)
+        self.client.write_many.assert_not_called()
+
+    def test_retry_does_not_adopt_new_owner_or_ignore_bad_schema(self):
+        self.player.side_effect=[AssistReadRace('torn'),(self.actor,456)]
+        with patch('rpcs3_assist_probe.time.sleep'):
+            with self.assertRaisesRegex(RuntimeError,'player lifetime'):self.probe.read()
+        self.player.side_effect=None;self.player.return_value=(self.actor,123)
+        self.memory[self.component+8]=0
+        with patch('rpcs3_assist_probe.time.sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError,'schema'):self.probe.read()
+            sleep.assert_not_called()
 
 
 class PlayerReferenceTests(unittest.TestCase):
@@ -101,6 +148,25 @@ class PlayerReferenceTests(unittest.TestCase):
             memory[row+0xc]=handle+0x2000
             with self.assertRaisesRegex(RuntimeError,'generation'):player_snapshot(client)
 
+    def test_only_exact_root_mismatch_with_same_generation_is_retryable(self):
+        from rpcs3_assist_probe import player_snapshot
+        client=Mock(); client.read.side_effect=lambda op,a:123 if a==0x6000000c else 0x60100000
+        with patch('rpcs3_memory.pose_snapshot',return_value=dict(player_index=0,camera_mode=4)), patch('rpcs3_memory.referenced_player_transform',return_value=0x60000090), patch('rpcs3_memory.actor_snapshot') as snapshot:
+            snapshot.side_effect=RuntimeError("transform does not match the local player's root")
+            with self.assertRaises(AssistReadRace):player_snapshot(client,123)
+            with self.assertRaisesRegex(RuntimeError,'player lifetime') as caught:player_snapshot(client,456)
+            self.assertNotIsInstance(caught.exception,AssistReadRace)
+            snapshot.side_effect=RuntimeError('actor transform signature mismatch')
+            with self.assertRaisesRegex(RuntimeError,'signature') as caught:player_snapshot(client,123)
+            self.assertNotIsInstance(caught.exception,AssistReadRace)
+
+    def test_changed_generation_during_root_mismatch_is_not_retryable(self):
+        from rpcs3_assist_probe import player_snapshot
+        client=Mock(); client.read.side_effect=lambda op,a:123 if a==0x6000000c else 0x60100000
+        with patch('rpcs3_memory.pose_snapshot',return_value=dict(player_index=0,camera_mode=4)), patch('rpcs3_memory.referenced_player_transform',side_effect=[0x60000090,RuntimeError('player entity generation changed')]), patch('rpcs3_memory.actor_snapshot',side_effect=RuntimeError("transform does not match the local player's root")):
+            with self.assertRaisesRegex(RuntimeError,'generation changed') as caught:player_snapshot(client,123)
+            self.assertNotIsInstance(caught.exception,AssistReadRace)
+
 
 class Clock:
     def __init__(self):self.now=0
@@ -109,7 +175,7 @@ class Clock:
 
 
 class CombinedTests(unittest.TestCase):
-    def run_assist(self, *, limits=None, damage=None, observations=None, guard_error=None):
+    def run_assist(self, *, limits=None, damage=None, observations=None, guard_error=None, write_error=None):
         self.clock=Clock()
         self.state=dict(uuid=UUID,pid=7,owner=123,component=0x60300000,
                         limits=limits or [65,65,85,85])
@@ -123,7 +189,7 @@ class CombinedTests(unittest.TestCase):
         memory.update({self.state['component']+0x4d0:4,self.state['component']+0x4d4:0x80802c31})
         memory.update({self.state['component']+o:word(v) for o,v in zip((0x4e0,0x4ec,0x508,0x514),damage or [0,0,.1,.1])})
         self.client.read_many.side_effect=lambda ops:[memory[a] for _,a in ops]
-        self.client.write_many.side_effect=lambda ops:memory.update({a:w for _,a,w in ops})
+        self.client.write_many.side_effect=write_error or (lambda ops:memory.update({a:w for _,a,w in ops}))
         with tempfile.TemporaryDirectory() as d, patch('rpcs3_vitality_assist.inspect',return_value=self.state), patch('rpcs3_assist_probe.OwnedComponentProbe',return_value=self.probe), patch('rpcs3_vitality_assist.time.monotonic',side_effect=self.clock.read), patch('rpcs3_vitality_assist.time.sleep',side_effect=self.clock.sleep):
             path=Path(d)/'receipt.jsonl'
             try:combined_assistance(self.client,.5,path)
@@ -159,6 +225,12 @@ class CombinedTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'nonbaseline'):
             self.run_assist(limits=[650000,650000,850000,850000])
         self.client.write_many.assert_not_called()
+
+    def test_failed_write_is_never_retried(self):
+        with self.assertRaisesRegex(RuntimeError,'write failed'):
+            self.run_assist(write_error=RuntimeError('write failed'))
+        self.assertEqual(self.client.write_many.call_count,1)
+        self.assertEqual(self.rows[-1]['status'],'failed')
 
     def test_bad_damage_no_write_and_no_postwrite_retry(self):
         with self.assertRaisesRegex(RuntimeError,'damage fraction'):

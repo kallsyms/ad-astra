@@ -251,6 +251,7 @@ def combined_assistance(client, seconds, output):
                     raise RuntimeError('unexpected damage fraction')
                 record(status='observed', pid=state['pid'], owner=state['owner'],
                        component=base, limits=state['limits'], damage=damage,
+                       read_attempts=state.get('read_attempts', 1),
                        inspection_seconds=time.monotonic()-started)
                 limit_writes = [] if values is None else [
                     ('write32', base+off, struct.unpack('>I', struct.pack('>f', v))[0])

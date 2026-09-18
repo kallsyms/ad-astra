@@ -5410,3 +5410,13 @@ their files. Tests: `test_assist_probe.py`, `test_vitality_assist.py`, and
 `test_super_assist.py` under `tools/tests`. See
 `progress_logs/2026-09-18-assisted-combat-cadence.md` for the H death evidence and
 remaining causality limits.
+
+
+Assist read-race handling is deliberately narrow: the exact head/root mismatch
+seen during trial I may re-resolve up to four times with three50ms waits. Every
+attempt rechecks the original PID/starttime, executable and owner generation;
+other first-person guard failures and all write failures remain fatal. Camera0
+is checked before actor references, because a super can temporarily disagree in
+those caches. That mode suspends all writes without inspecting/adopting another
+owner; returning to camera4 requires the original complete identity checks.
+Combined receipts include `read_attempts`. No write is retried by this mechanism.

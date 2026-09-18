@@ -7,10 +7,15 @@ No memory writes or emulator controls live in this module.
 from pathlib import Path
 import struct
 import sys
+import time
 
 
 class AssistSuspended(RuntimeError):
     """Paused or following camera: retain the deadline, perform no writes."""
+
+
+class AssistReadRace(RuntimeError):
+    """The same guarded owner had a torn transform observation; no write made."""
 
 
 def process_identity():
@@ -50,16 +55,48 @@ def resolve_component(client, handle):
     return component
 
 
-def player_snapshot(client):
+def camera_mode(client):
+    from rpcs3_memory import pose_snapshot
+    camera = pose_snapshot(client)
+    if camera['player_index'] != 0:
+        raise RuntimeError('only local player slot zero has been validated')
+    return camera['camera_mode']
+
+
+def player_snapshot(client, expected_owner=None):
     from rpcs3_memory import actor_snapshot, pose_snapshot, referenced_player_transform
     camera = pose_snapshot(client)
-    if camera['player_index'] != 0 or camera['camera_mode'] not in (0, 4):
+    if camera['player_index'] == 0 and camera['camera_mode'] == 0:
+        raise AssistSuspended('following camera; writes suspended')
+    if camera['player_index'] != 0 or camera['camera_mode'] != 4:
         raise RuntimeError('unsupported player camera/lifetime')
     player = client.read('read32', 0x01B28210)
     # No social-camera fallback: both full owner handles must agree.
     address = referenced_player_transform(client, player)
-    actor = actor_snapshot(client, address)
     owner = client.read('read32', address-0x90+0xC)
+    if expected_owner is not None and owner != expected_owner:
+        raise RuntimeError('player lifetime changed')
+
+    def recheck():
+        if client.read('read32', 0x01B28210) != player:
+            raise RuntimeError('player table changed')
+        current = referenced_player_transform(client, player)
+        if client.read('read32', current-0x90+0xC) != owner:
+            raise RuntimeError('player lifetime changed')
+        return current
+
+    try:
+        actor = actor_snapshot(client, address)
+    except RuntimeError as exc:
+        # I's measured approach hit this exact read-only head/root mismatch.
+        # It can be a torn snapshot or temporarily unsettled pose; neither
+        # permits a write. Do not retry other transform/schema/camera failures.
+        if str(exc) != "transform does not match the local player's root":
+            raise
+        recheck()  # Both caches and the entity generation must still agree.
+        raise AssistReadRace(str(exc)) from exc
+    if recheck() != address:
+        raise AssistReadRace('same-owner entity table moved during observation')
     return actor, owner
 
 
@@ -79,6 +116,19 @@ class OwnedComponentProbe:
         self.read()
 
     def read(self):
+        # At most three50ms waits. Every attempt repeats process/executable,
+        # owner, generation, camera and resource validation. No write is retried.
+        for attempt in range(4):
+            try:
+                state = self._read_once()
+                state['read_attempts'] = attempt+1
+                return state
+            except AssistReadRace:
+                if attempt == 3:
+                    raise
+                time.sleep(.05)
+
+    def _read_once(self):
         client = self.client
         if process_identity() != self.identity:
             raise RuntimeError('emulator lifetime changed')
@@ -91,7 +141,14 @@ class OwnedComponentProbe:
             raise AssistSuspended('emulator paused')
         if status != 'running':
             raise RuntimeError('emulator not running')
-        actor, owner = player_snapshot(client)
+        mode = camera_mode(client)
+        if mode == 0:
+            # Super can transiently disagree in its two actor caches. Keep the
+            # original owner/handle, and validate them only when mode4 returns.
+            raise AssistSuspended('following camera; writes suspended')
+        if mode != 4:
+            raise RuntimeError('unsupported player camera/lifetime')
+        actor, owner = player_snapshot(client, self.owner)
         if owner != self.owner or actor['uuid'] != self.uuid:
             raise RuntimeError('player lifetime changed')
         component = resolve_component(client, self.handle)
@@ -99,8 +156,8 @@ class OwnedComponentProbe:
         words = client.read_many([('read32', component+i) for i in offsets])
         if words[:4] != [self.definition, self.schema, self.handle, self.owner]:
             raise RuntimeError('component ownership/schema changed')
-        # Camera0 includes observed super animations. It is not permission to
-        # write: suspend only after checking identity and resource generations.
+        # Recheck the sampled actor camera too: a transition may race the
+        # initial mode observation. It never permits a write.
         if actor['camera']['camera_mode'] == 0:
             raise AssistSuspended('following camera; writes suspended')
         if actor['camera']['camera_mode'] != 4:

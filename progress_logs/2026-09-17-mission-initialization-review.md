@@ -24,3 +24,26 @@ vector, and the Warmind terminal's named global object-filter argument.
 Sent exact candidate values directly to both owners. Constructor differences
 and minimal gameplay requirements remain subject to scoped A/B, especially
 opaque squad field6; no captured value was installed in runtime code.
+
+## Inline ownership preservation helper
+
+Added a separate ordered sensor-initialization parser and replacement helper.
+It retains the raw header bit extent, including an optional inline ownership
+map, and validates record extents, duplicate/invalid keys, framing-derived
+count bounds and final padding. The optional ownership count is preserved as
+a schema scalar; it never controls iteration/allocation (the map has65 slots).
+The older readInitialSensorRecords API still rejects inline ownership.
+
+generateLocalSceneInitial now uses this parsed header and ordered records.
+Native Restoration3640 replaces exactly33 locals while preserving67 other
+records and the full ownership header. Warmind58400 replaces53 locals and
+preserves71 others. Tests check every header bit, record order, nonlocal bits,
+constructor replacement and repeated replacement; Shore56603 partial local
+ownership remains rejected. Malformed/truncated/duplicate/extent/padding cases
+and replacement of an unknown resource are rejected.
+
+Validation: focused parser/replacement tests and full
+`go test ./v2/internal/bap` passed. Only the generic helper and Warmind wrapper
+changed; typed encoders and Restoration mission files remain owned by root.
+Private baseline4ce18f2 imports already-integrated prerequisites and is not a
+new integration commit.

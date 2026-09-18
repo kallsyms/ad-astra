@@ -6,9 +6,13 @@ import "fmt"
 // Public-area primary snapshots do not own all local sensors. Require complete
 // local coverage before replacing anything, preserving every other record.
 func generateLocalSceneInitial(scene packageSceneDefinition, source []byte, annotations []namedSensorInitialState) ([]byte, int, error) {
-	original, err := readInitialSensorRecords(source)
+	original, err := parseSensorInitializationRecords(source)
 	if err != nil {
 		return nil, 0, err
+	}
+	owned := make(map[StorySensorKey]bool, len(original.Records))
+	for _, record := range original.Records {
+		owned[record.Key] = true
 	}
 	local := scene
 	local.Sensors = nil
@@ -20,7 +24,7 @@ func generateLocalSceneInitial(scene packageSceneDefinition, source []byte, anno
 		if err != nil {
 			return nil, 0, err
 		}
-		if _, ok := original[key]; !ok {
+		if !owned[key] {
 			return nil, 0, fmt.Errorf("scene %s local sensor %+v is not owned by this snapshot", scene.StateHash, key)
 		}
 		local.Sensors = append(local.Sensors, def)
@@ -36,27 +40,8 @@ func generateLocalSceneInitial(scene packageSceneDefinition, source []byte, anno
 	if err != nil {
 		return nil, 0, err
 	}
-	r := newBubbleReader(source)
-	var w SchemaBitWriter
-	// readInitialSensorRecords already validated the ownership-free header.
-	copySchemaBits(&w, source, 0, 42)
-	r.nbit = 42
-	for r.bit() {
-		key := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
-		n := int(r.u(32))
-		data := readOpaqueBits(r, n)
-		if replacement, ok := replacements[key]; ok {
-			data, n = replacement.Data, replacement.Bits
-		}
-		w.WriteBit(true)
-		w.WriteUint(uint64(key.Key), 32)
-		w.WriteUint(uint64(key.Variant+1), 7)
-		w.WriteUint(uint64(key.Index+32768), 16)
-		w.WriteUint(uint64(n), 32)
-		writeOpaqueBits(&w, data, n)
-	}
-	w.WriteBit(false)
-	return w.Bytes(), len(local.Sensors), nil
+	body, err := replaceInitialSensorRecords(source, original, replacements)
+	return body, len(local.Sensors), err
 }
 
 func generatedWarmindTerrestrialInitial(source []byte, mode string) ([]byte, int, error) {

@@ -11,10 +11,11 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
-	for _, kind := range []string{"dark-within", "guardian-intro"} {
+	for _, kind := range []string{"dark-within", "guardian-intro", "restoration", "warmind"} {
 		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind) })
 	}
 }
@@ -23,6 +24,14 @@ func testMissionCompletion(t *testing.T, kind string) {
 	seed, script, rewardCount, xp := "tower-solo-gold", game.DarkWithinScript, 2, int32(3500)
 	if kind == "guardian-intro" {
 		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
+	}
+
+	if kind == "restoration" || kind == "warmind" {
+		policy, ok := investment.MissionRewardByKind(kind)
+		if !ok {
+			t.Fatal("missing mission reward policy")
+		}
+		xp = policy.XP
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -47,7 +56,13 @@ func testMissionCompletion(t *testing.T, kind string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g, err := game.Open(ctx, "completion-test", account.ID+"/"+character.ID, kind, script, store)
+	var g *game.Instance
+	if kind == "restoration" || kind == "warmind" {
+		// Isolate the award/Continue lifecycle from adapter objective logic.
+		g, err = game.OpenDefinition(ctx, "completion-test", account.ID+"/"+character.ID, game.Definition{Activity: kind, Source: `(function(ctx) { ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`}, store)
+	} else {
+		g, err = game.Open(ctx, "completion-test", account.ID+"/"+character.ID, kind, script, store)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,6 +103,16 @@ func testMissionCompletion(t *testing.T, kind string) {
 	receipt, found, err := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
 	if err != nil || !found || len(receipt.Items) != rewardCount || receipt.CompletedAtUnixMilli <= 0 {
 		t.Fatalf("receipt %+v %v", receipt, err)
+	}
+	wantBuckets := map[string][]string{"restoration": {"gauntlets", "special"}, "warmind": {"gauntlets", "primary"}}
+	for i, bucket := range wantBuckets[kind] {
+		if receipt.Items[i].Bucket != bucket {
+			t.Fatalf("reward bucket %d: %s want %s", i, receipt.Items[i].Bucket, bucket)
+		}
+	}
+	policy, _ := completionPolicy(kind)
+	if len(receipt.CompletedHistory) != 1 || receipt.CompletedHistory[0] != policy.history {
+		t.Fatalf("wrong completion history: %+v", receipt.CompletedHistory)
 	}
 	if kind == "guardian-intro" && (receipt.Items[0].Bucket != "ship" || receipt.Items[0].PublicHash != 2390487994 || receipt.Items[0].Name != "Arcadia Class Jumpship") {
 		t.Fatalf("intro must award the native jumpship: %+v", receipt.Items[0])
@@ -189,6 +214,9 @@ func testMissionCompletion(t *testing.T, kind string) {
 		}
 		events = append(events, game.Event{Type: "guardian.cinematic.retired"})
 	}
+	if kind == "restoration" || kind == "warmind" {
+		events = []game.Event{{Type: "mission.countdown.elapsed"}}
+	}
 	for i, event := range events {
 		event.ID = fmt.Sprintf("return-test-%d", i)
 		if err = g.Dispatch(ctx, event); err != nil {
@@ -225,6 +253,10 @@ func testMissionCompletion(t *testing.T, kind string) {
 			t.Fatalf("reward still pending: %+v %v", item, err)
 		}
 		ref, err := store.SelectedItemReference(ctx, character.ID, reward.RuntimeKeyHex)
+		layout, ok := investment.InventoryLayout(investment.BucketHash(reward.Bucket))
+		if !ok || ref.Slot < layout.Start || ref.Slot >= layout.Start+layout.Capacity {
+			t.Fatalf("reward delivered outside its inventory bucket: %+v", ref)
+		}
 		if err != nil || ref.Slot == reward.SelectedRef.Slot {
 			t.Fatalf("reference not transferred: %+v %v", ref, err)
 		}

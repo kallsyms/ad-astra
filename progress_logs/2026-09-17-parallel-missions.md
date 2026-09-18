@@ -36,3 +36,26 @@ real Guardian trigger names and state boundaries, constructor defaults, retained
 values, schema mismatch and new activity catalog discovery.
 
 Live mission outcomes will be appended after the agents complete their trials.
+
+### Shared completion policies
+
+Restoration and Warmind now use the same receipt/publication/Continue delivery
+path as Dark Within and Guardian. Item metadata and destination buckets are
+resolved through the package-backed inventory catalog. The observed Titan
+pairs are explicitly preservation policies; this does not infer retail RNG.
+Restoration: Scoutmail + Calcutta-LR1, history42, activity status163/value2.
+Warmind: Gatewatch Type3 + Marshal-A1, history44, activity status167/value4.
+Unrelated captured history flags are not copied.
+
+June16 retail Restoration main5332 advances the quest with500XP; main5341
+separately awards1800XP. Warmind main60760 advances the quest with500XP after
+the last combat update; main60772 separately awards3700XP. The Warmind policy
+now uses that observed completion amount instead of the1800 guide fallback.
+The exact retail bonus/scaling formula remains unresolved. Quest advancement
+is separate work from the mission completion receipt.
+
+Focused BAP completion/reward and DB activity-award tests pass. Both new
+missions are tested for receipt idempotence, pending results membership,
+correct inventory buckets after Continue, and refusal to deliver on a summary
+request or during active gameplay. These tests exercise the shared delivery
+lifecycle, not proof of live mission completion.

@@ -14,12 +14,37 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// This preservation demo uses the two observed starter rewards. It does not
-// claim to reproduce retail RNG. The XP policy matches this mission capture. The generic
-// receipt transaction persists the decision before either transport sees it.
+// The item decisions are preservation policies backed by the observed Titan
+// rewards, not a reconstruction of retail loot RNG. Names, hashes and inventory
+// buckets come from the item catalog; XP comes from the shared reward policy.
+type missionCompletionPolicy struct {
+	items       []uint16
+	history     int
+	activity    uint16
+	statusValue uint32 // Selected-character activity field 3, as captured.
+}
+
+func completionPolicy(kind string) (missionCompletionPolicy, bool) {
+	switch kind {
+	case "guardian-intro":
+		return missionCompletionPolicy{[]uint16{0x8dbd}, 40, 161, 1}, true
+	case "restoration":
+		// June16 main5341: Scoutmail and Calcutta-LR1; history42.
+		return missionCompletionPolicy{[]uint16{0x80cf, 0x87e7}, 42, 163, 2}, true
+	case "dark-within":
+		return missionCompletionPolicy{[]uint16{0x87ee, 0x80e5}, 43, 165, 3}, true
+	case "warmind":
+		// June16 main60772: Gatewatch Type3 and Marshal-A1; history44.
+		return missionCompletionPolicy{[]uint16{0x80e2, 0x87ea}, 44, 167, 4}, true
+	default:
+		return missionCompletionPolicy{}, false
+	}
+}
+
 func (a *activityInstance) completeMission(ctx context.Context) error {
 	primary := a.sockets[0]
-	if (a.kind != "dark-within" && a.kind != "guardian-intro") || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
+	policy, ok := completionPolicy(a.kind)
+	if !ok || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
 		return fmt.Errorf("mission reward services unavailable")
 	}
 	var main *Session
@@ -70,28 +95,21 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		type rewardItem struct {
-			kind         int
-			hash         uint32
-			name, bucket string
-		}
-		rewardItems := []rewardItem{{0x87ee, 0x592fb552, "Duke Mk. 21", "primary"}, {0x80e5, 0xddeb93f1, "Gatewatch Type 2", "chest"}}
-		if a.kind == "guardian-intro" {
-			// May28 main3369 reserves Arcadia Class Jumpship in results
-			// slot163; main3482 moves it to ordinary ship slot123.
-			d, ok := investment.APIItemByRawKind(0x8dbd)
+		var rewardItems []investment.APIItemDefinition
+		for _, kind := range policy.items {
+			d, ok := investment.APIItemByRawKind(kind)
 			if !ok {
-				return fmt.Errorf("guardian reward definition unavailable")
+				return fmt.Errorf("mission reward definition unavailable: %04x", kind)
 			}
-			rewardItems = []rewardItem{{int(d.RawKind), d.Hash, d.Name, investment.BucketName(d.BucketHash)}}
+			rewardItems = append(rewardItems, d)
 		}
 		slots, count, err := missionRewardReferenceSlotsInRange(baseList, refs, len(rewardItems), 163, 165)
 		if err != nil {
 			return err
 		}
-		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true, ActivityHash: 3120351938}
-		// June 16 completion frame 51408 sets native history entry 43.
-		award.CompletedHistory = []int{43}
+		award := db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: owner[0], CharacterID: owner[1], CompletedAtUnixMilli: time.Now().UnixMilli(), DeferItemsUntilReturn: true}
+		// Persist only this mission's completion, never unrelated captured flags.
+		award.CompletedHistory = []int{policy.history}
 		if a.kind == "guardian-intro" {
 			award.ActivityHash = 0
 			// May28 main3369 completes the playable activity at slot40.
@@ -108,8 +126,8 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 			hash := sha256.Sum256([]byte(fmt.Sprintf("%s/reward/%d", a.id, i)))
 			key := fmt.Sprintf("%016x", binary.BigEndian.Uint64(hash[:8])&0x0fffffffffffffff|0x6000000000000000)
 			meta0, meta1 := 1, count+i
-			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: reward.kind, PublicHash: int64(reward.hash), Name: reward.name, Bucket: reward.bucket, Container: "inventory", StackCount: 1,
-				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: reward.kind, Slot: slots[i], SelectedCount: count + len(rewardItems), Meta0: &meta0, Meta1: &meta1, Source: a.kind + "-mission-reward"}})
+			award.Items = append(award.Items, db.GrantItemInput{OwnerAccountID: owner[0], CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), PublicHash: int64(reward.Hash), Name: reward.Name, Bucket: investment.BucketName(reward.BucketHash), Container: "inventory", StackCount: 1,
+				SelectedRef: &db.SelectedItemReferenceInput{CharacterID: owner[1], RuntimeKeyHex: key, RawBAPKind: int(reward.RawKind), Slot: slots[i], SelectedCount: count + len(rewardItems), Meta0: &meta0, Meta1: &meta1, Source: a.kind + "-mission-reward"}})
 		}
 		receipt, applied, err = store.ApplyActivityAward(ctx, award)
 		if err != nil {
@@ -225,10 +243,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	primary.mu.Lock()
 	token := primary.serviceToken
 	primary.mu.Unlock()
-	statusBody := buildMissionCompletedStatus(token)
-	if a.kind == "guardian-intro" {
-		statusBody = buildMissionCompletedStatusFor(token, 161, 1)
-	}
+	statusBody := buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)
 	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: defaultAccountParentKey, Sequence: main.nextResourceSeq(ctx), Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: selectedCharacterResourceKey, Body: statusBody}}}}}
 	statusPayload, err := status.MarshalPayload()
 	if err != nil {
@@ -270,7 +285,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 			}
 		})
 	}
-	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", "observed-starter-pair")
+	slog.Info("mission completion rewards", "instance_id", a.id, "applied", applied, "items", len(receipt.Items), "policy", "observed-"+a.kind)
 	return nil
 }
 

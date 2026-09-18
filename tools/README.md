@@ -5170,6 +5170,12 @@ Use only after full private72 admission, then inspect actual enemies and fire
 normally. The position was observed during genuine combat; relocation replay
 is still pending. Neither route writes enemies or mission state.
 
+`warmind_upper_guard.json` is a candidate settled upper-floor checkpoint from
+M’s geometry-derived diagnostic placement. The initial post-write posture check
+failed during falling; independent later readings found stable camera4/floor.
+Fresh replay is pending. Before use, verify owned private72, persisted door-open
+state and no active lower-room encounter left to clear; never bypass a gate.
+
 
 
 `rpcs3_interaction_target.py --key 96268dc5 --index 43` reads a loaded

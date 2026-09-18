@@ -534,3 +534,22 @@ actor was behind a wall, so no firing followed that aim-only inspection. Physica
 door traversal is still pending at this checkpoint. Exact assistance receipts,
 state and screenshot are `warmind-20260917-evidence/m-first-room-combat.json`
 and `m-first-room-dreg.png`.
+
+M’s third initial Dreg then died from real controller firing, yielding3kills and
+0deaths. Native squad12 cleared at frame5947/sequence50. Full C06 decoding also
+found the exact room02 monitor49 report at frame6103/sequence1,08:39:42.548Z;
+M’s old decoder lacks this handler, while prepared N includes it. Normal walking
+passed the live door entity vicinity from(-593.29,-285.64,61.40) to
+(-589.22,-282.15,61.17). This is physical landmark traversal, not a filmed
+door-panel animation claim. Lower-room clutter navigation then stalled.
+
+After the legitimately earned door event, one authorized geometry-derived upper
+probe wrote(-609,-286,74). Immediate post-write posture validation failed while
+the player fell; the write had occurred, and it was not retried. Independent
+reads later showed camera4 and floor z71.403. Both native upper guard triggers
+fired08:47:29.254/.258Z; a real level4 Stealth Vandal appeared and attacked.
+`m-upper-diagnostic.json` preserves the failed check and later settled state
+separately; `m-upper-stealth-vandal.png` shows the actor. This is assisted
+placement, not continuous staircase traversal or a passed route replay. The
+measured settled candidate is recorded for a fresh guarded N replay only after
+owned private admission, door-open state and any active lower encounters clear.

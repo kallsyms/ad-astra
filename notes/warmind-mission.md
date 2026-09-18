@@ -13,7 +13,10 @@ normal Terrestrial Complex boundary and received both private scene streams at
 08:21:37Z on September18. Its private72 and retained public88 ready membership
 records both carry live generation5; L had incorrectly retained captured10 and
 stalled at the same boundary. The first admitted player pose is
-(-606.402,-242.188,61.125). Private combat, defense, rewards and Continue remain
+(-606.402,-242.188,61.125). M then recorded three genuine initial Dreg kills and the once-only pipe-room
+door effect. A later diagnostic upper placement, after that earned door event,
+produced both native guard triggers and a visible Stealth Vandal. Continuous
+stair traversal, terminal interaction, defense, rewards and Continue remain
 unverified. The trial uses captured initialization and assisted owned weapons
 capped335. No fully generated scene or completed mission is claimed.
 Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological

@@ -67,10 +67,12 @@ func (c *devilsCheckpointSession) arm(ctx context.Context, a *activityInstance, 
 	}
 	s.mu.Lock()
 	b := s.restorationWire()
-	var ref worldReference
-	if b.current != nil {
-		ref.bubbleReference = *b.current
+	if b.current == nil {
+		sensorEpoch := b.sensorEpoch
+		s.mu.Unlock()
+		return fmt.Errorf("checkpoint current world reference unavailable: scene=%q sceneEpoch=%.0f sensorEpoch=%d", scene, epoch, sensorEpoch)
 	}
+	ref := worldReference{bubbleReference: *b.current}
 	sensorEpoch := b.sensorEpoch
 	owner := uint64(0)
 	if slot, valid := sensorSlotForBubble(ref.Index); valid && b.sensorOwners[slot].enabled {

@@ -266,50 +266,39 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 			b.epoch = byte(readMSBUintBits(resp.Body, 3, 8))
 		}
 	case SAReplicateMembership:
-		r := newBubbleReader(resp.Body)
-		if !r.bit() {
+		// Admission references can carry identity and peer optionals, even
+		// for a solo player. The legacy bubble delta subset rejects those.
+		// Decode the complete row before updating this group0-only cache.
+		m, ok := decodeTowerMembership(resp.Body)
+		if !ok {
 			return
 		}
-		rev, groups := uint32(r.u(32)), uint32(r.u(32))
-		if rev > b.revision {
-			b.revision = rev
+		if m.Revision > b.revision {
+			b.revision = m.Revision
 		}
-		if groups != 1 {
+		if m.Groups != 1 {
 			return
 		}
-		var d bubbleDelta
-		for i := 0; i < 20 && r.err == nil; i++ {
-			r.absent()
-			if r.bit() {
-				v := readBubbleDelta(r)
-				if i != 0 {
-					return
-				}
-				d = v
+		for _, g := range m.Slots[1:] {
+			if g.Identity != nil || g.Authority != nil || g.DisconnectReason != nil {
+				return
 			}
-			r.absent()
 		}
-		if r.err != nil {
-			return
+		if d := m.Slots[0].Authority; d != nil {
+			if d.Current != nil {
+				v := d.Current.bubbleReference
+				b.current = &v
+			}
+			if d.Requested != nil {
+				v := d.Requested.bubbleReference
+				b.requested = &v
+			}
 		}
-		if d.Current != nil {
-			b.current = d.Current
-		}
-		if d.Requested != nil {
-			b.requested = d.Requested
-		}
-		if !r.bit() {
-			return
-		}
-		members := make([]bubbleMember, 40)
-		for i := range members {
-			members[i] = readBubbleMember(r)
-		}
-		if r.err == nil {
-			b.members = members
-			for _, m := range members {
-				if m.Index >= 0 {
-					b.memberVersion = m.GroupStates[0]
+		if m.Members != nil {
+			b.members = m.Members
+			for _, member := range m.Members {
+				if member.Index >= 0 {
+					b.memberVersion = member.GroupStates[0]
 					break
 				}
 			}

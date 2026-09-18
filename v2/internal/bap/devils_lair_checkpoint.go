@@ -57,7 +57,7 @@ type devilsCheckpointSceneBuilder func(scene string, sensorEpoch byte) ([]byte, 
 func armDevilsLairCheckpoint(scene string, sceneEpoch uint64, sensorEpoch byte, current worldReference, ownedDeathID string) (devilsLairCheckpoint, error) {
 	policy, supported := devilsCheckpointPolicy(scene)
 	if !supported || sceneEpoch == 0 || sceneEpoch >= 1<<53 || sensorEpoch == 255 || ownedDeathID == "" || current.Ordinal != policy.Index || current.Index != policy.Index || current.Hash != policy.Hash {
-		return devilsLairCheckpoint{}, fmt.Errorf("unsupported Devils Lair checkpoint context")
+		return devilsLairCheckpoint{}, fmt.Errorf("unsupported Devils Lair checkpoint context: scene=%q sceneEpoch=%d sensorEpoch=%d deathPresent=%t current={ordinal:%d index:%d hash:%08x kind:%d mode:%d}", scene, sceneEpoch, sensorEpoch, ownedDeathID != "", current.Ordinal, current.Index, current.Hash, current.Kind, current.Mode)
 	}
 	return devilsLairCheckpoint{scene: scene, sceneEpoch: sceneEpoch, oldEpoch: sensorEpoch, epoch: sensorEpoch + 1, current: current, deathID: ownedDeathID}, nil
 }

@@ -5113,10 +5113,23 @@ the flag for the normal baseline. See `notes/mission-initialization-review.md`.
 Warmind live navigation preparation uses
 `input_examples/routes/warmind_mothyards_entry.json` and
 `input_examples/routes/warmind_shore_entry.json`. Their coordinates come from
-measured Cosmodrome travel; the Warmind variants are not yet live-verified.
+measured Cosmodrome travel; both Warmind variants passed live trials H and I.
+Objective interactions and arrival triggers still require their real controller inputs.
 Run `rpcs3_mission_route.py validate <route>` before replay. Stop after Mothyards
 entry for the actual Sparrow interaction; use Shore travel only after that
 objective advances. `warmind_objective_survey.md` describes the single persistent
 in-world controller conversation and distinguishes native markers from player
 poses. Use `--control` for the isolated run's `rpcs3ctl.py`, and a continuously
 updated private trace file for the live selector and bubble guards.
+
+
+`rpcs3_interaction_target.py --key 96268dc5 --index 43` reads a loaded
+interaction object's entity position. Run it beside `rpcs3ctl.py` and
+`rpcs3_sensor_catalog.py` inside the owned custom RPCS3 container. It checks the
+known 1.24 executable, sensor/component layout and stable live owner references;
+unsupported layouts fail closed. It does not pause, drive, or write memory.
+The result explicitly is **not a safe player landing coordinate**. Use it to
+resolve an authored endpoint before ordinary navigation, then record the actual
+player prompt pose with `rpcs3_mission_route.py`. Warmind I verified both
+amplifiers against their live entities; see `notes/mission-objective-markers.md`.
+Offline guards: `python3 -m unittest discover -s tools/tests -p test_interaction_target.py`.

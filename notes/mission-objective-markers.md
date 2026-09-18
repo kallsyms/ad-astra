@@ -88,3 +88,15 @@ Do not infer “antenna1/2” → “ship/coast” correspondence from naming al
 Exact source hashes, structural offsets, alias tokens and the separately
 attributed live observation are in
 [`amplifier-placements.json`](../progress_logs/mission-markers-20260917-evidence/amplifier-placements.json).
+
+Warmind trial I resolved that ambiguity with read-only live memory. Object43
+(`80ccaf24`) owns the entity at `(-249.091415,5.798523,6.668775)`; object44
+(`80ccaf25`) owns `(-353.453094,-112.964790,-0.757266)`. For the validated
+`808007dd` runtime component, resource+0x2e4 holds an entity handle; the current
+0xc0-stride entity row has that same owner at+0x0c and its position at+0x90.
+`tools/rpcs3_interaction_target.py` checks the component, sensor identity,
+entity owner and references again after reading. It never moves the player.
+Both actual positions exactly match the package candidates. This establishes
+the endpoint association, not the correct side of a wall or a safe player pose.
+See [`amplifier-live-positions.json`](../progress_logs/mission-markers-20260917-evidence/amplifier-live-positions.json)
+for normalized observations and executable provenance.

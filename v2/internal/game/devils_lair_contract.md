@@ -171,5 +171,8 @@ its explicit tank→squad18/19 references and desired counts[2]/[2].
 Scene initial8770 contains all23 authored `634863c2` local sensors. Two other
 scene-specific records belong to other registries/family33 and are not missing
 Walker locals. No defaults are synthesized to reach a supposed25-local count.
-Walker defeat/route-to-Sepiks and full Sepiks authority remain separate work;
-unknown projection commands fail explicitly rather than fabricate completion.
+Walker defeat, the pre-admission route-to-Sepiks objective, guard/boss
+activation and results have explicit adapter policies, but still require live
+end-to-end qualification. Lair door26's activation and Lair checkpoint recovery
+remain unsupported. Unknown projection commands fail explicitly rather than
+fabricate completion.

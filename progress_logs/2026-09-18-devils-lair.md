@@ -519,3 +519,32 @@ activity stream. The five-second screenshot showed the black transition screen.
 Stopped only this run's RPCS3 and trace follower after preserving the complete
 trace and fall receipt. This advances the diagnosed boundary, not a successful
 checkpoint reload.
+
+### Trial M preparation
+
+Installed17f5828 for independently coalesced checkpoint phases. Full BAP
+tests passed in17.7s and the Linux server build passed sequentially. No
+checkpoint success claim yet. Three measured J west-floor combat poses are
+now preserved in`devils-lair-20260918-evidence/refinery-j-west-poses.json`;
+they have not yet been replay-qualified.
+
+Local disk constrained concurrent Go links.915older ignored drive-c through
+drive-h files were copied to a3950x's owned test container under
+`/run/devils-lair-20260918/mac-drive-c-h-archive`, all SHA256 values verified,
+and only then removed locally. Local ignored`archived-drive-c-h.json` retains
+the inventory. Current trials and all tracked compact evidence remain local.
+
+### Trial M live boundary
+
+Normal title/orbit/strike matchmaking launched with17f5828. The approach
+memory write at the Refinery boundary returned an ownership-verification failure
+after writing; fresh actor/camera reads confirmed the intended stable landing.
+No write was repeated. Ordinary forward input crossed into Refinery152, then
+the console-only route passed in60.4seconds and real Ghost deployment entered1a.
+
+A deliberate console-X/Y fall toZ-100 produced one owned death, suspended
+progress, and started the checkpoint. At23:39:33.573 UTC the first checkpoint
+report was rejected with`checkpoint extra did not start at phase1`, causing
+Anteater. This is another live sparse-phase boundary, not a successful checkpoint.
+Stopped only owned RPCS3 PID887497 after preserving the receipt/trace. M uses the
+same signed-manifest EBOOT provenance cited at the start of this log.

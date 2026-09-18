@@ -1,0 +1,58 @@
+{
+  "scope": "Bounded static follow-up only; no concrete health implementation or retail reinforcement predicate resolved. No live reads/controls/writes.",
+  "elf": {
+    "local_path": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "new_anchors": [
+    {
+      "address": "0021edf0",
+      "instruction": "addic r3,r3,0x20",
+      "meaning": "Wrapper21ede4 adjusts its component argument before initialization."
+    },
+    {
+      "address": "0021edf4",
+      "instruction": "bl0x21f284",
+      "meaning": "Only direct caller of initializer21f284 in executable sections."
+    },
+    {
+      "address": "0184fa00",
+      "value": "0021ede4",
+      "meaning": "Function descriptor contains wrapper entrypoint."
+    },
+    {
+      "address": "0135b3d0",
+      "words": [
+        "0184fa00",
+        "00000000",
+        "67774671",
+        "02000000"
+      ],
+      "meaning": "Allocated static metadata contains the descriptor pointer; adjacent words retain numeric identities without assigning semantics."
+    }
+  ],
+  "accessor_references": {
+    "target": "0095ec50",
+    "direct_calls": [
+      "00258164"
+    ],
+    "allocated_be32_address_matches": 0,
+    "limitation": "Does not exclude indirect or inlined equivalents; no independent direct HUD call establishes health semantics."
+  },
+  "unresolved_dispatch": {
+    "resolved_argument": "Two words T (interface table resource) and O (object pointer), supplied to95ec50.",
+    "table_base": "B = uint32(T + U32(T+0x10))",
+    "member_pair": "P=U32(B+0x3a8), adjustment=U32(B+0x3ac)",
+    "object": "A=uint32(O+adjustment)",
+    "descriptor": "If P&1, D=U32(uint32(U32(A)+P-1)); otherwise D=P.",
+    "entrypoint": "U32(D), invoked at0095eca8",
+    "required_next_edge": "Establish concrete T/O or prove the exact registration/installation for actor component+840. Matching an unrelated store or generic callback table is insufficient."
+  },
+  "bounded_checks": [
+    "Initializer21f284 and wrapper21ede4; surrounding21edb0..21fb58.",
+    "Executable addic/addi/stw/std references to+840 and adjusted+860..874; inspected candidates did not establish this interface installation.",
+    "Read-only/no-analysis Ghidra materialization search for135b3c0,135b3d0,135b4b0 found no exact hits."
+  ],
+  "policy": "Do not name field8 health, add mandatory support waves, or implement raw10/raw6 thresholds or17second timers from this result."
+}

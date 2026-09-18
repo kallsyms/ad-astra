@@ -122,3 +122,32 @@ equipment. Central stored-progression publication may expand root 11 to full
 current persisted history, so the builder test does not assert that final
 outbound history contains exactly four entries. The shared post-enqueue tests
 verify sparse updates do not inject activity/participation initialization.
+
+## Live Director admission and opening
+
+After the account-state control, explicitly matched the isolated account display
+name to its assigned RPCN identity and made the displayed level40 consistent
+with the package-defined character-level progression: hash1716568313, slot5,
+value0=346000 (sum of the first40 package steps). The previous total was101696.
+The initial slot5 baseline was updated to the same total. Existing value1/2,
+native history and unlock flags were preserved. The pre-change SQLite backup
+remains private; sanitized receipt is
+`progress_logs/warmind-20260917-evidence/level-identity-provision.json`.
+No mission prerequisites, owned quest or scalar native_values were added.
+
+The restarted trial showed active Earth nodes and the actual **The Warmind**
+Level4/Easy card at the northern Forgotten Shore star. Screenshot:
+`progress_logs/warmind-20260917-evidence/warmind-director-selectable.png`.
+The previous control tested the Mothyards star, not a positively identified
+Warmind node; it must not be treated as conclusive Warmind-specific gating.
+Identity and coherent XP changed together, so this trial does not isolate which
+resolved the all-dim map appearance.
+
+Normal Cross selection and Launch created a Warmind instance, rendered native
+fly-in dialogue and delivered `warmind_link_sparrow` on opening readiness.
+First-person Steppes spawn was measured at (50.4009,-734.6390,9.6408).
+The existing player-only vitality helper applied its bounded100x assistance;
+no NPC or mission state was changed. The measured western boundary route then
+passed the primary56→48 transition into Mothyards. A single Luna-low controller
+conversation began in-world and observed **FIND THE VEHICLE GRID**, with the
+visible objective marker. Mission completion and rewards remain unverified.

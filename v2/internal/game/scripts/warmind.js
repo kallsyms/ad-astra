@@ -114,8 +114,9 @@
         if (event.sequence <= squad.sequence) return;
         squad.sequence = event.sequence;
         // Native room02b reaches3 then2 without a4 report in this encounter.
-        if (event.state === 3 || event.state === 4) { squad.present = true; squad.cleared = false; }
-        if (event.state === 2 && squad.present) squad.cleared = true;
+        if (event.state === 3 || event.state === 4) squad.present = true;
+        // Clear must describe the latest observation, not a historical latch.
+        squad.cleared = event.state === 2 && squad.present;
         room.squads[event.sensor] = squad;
         if (["pipe_room02a", "pipe_room02b"].every(function(name) { return room.squads[name] && room.squads[name].cleared; })) {
             room.reinforced = true;
@@ -130,8 +131,8 @@
         var squad = ctx.state.squads[event.index] || {sequence:0, active:false, cleared:false};
         if (event.sequence <= squad.sequence) return;
         squad.sequence = event.sequence;
-        if (event.state === 4) { squad.active = true; squad.cleared = false; }
-        if (event.state === 2 && squad.active) squad.cleared = true;
+        if (event.state === 4) squad.active = true;
+        squad.cleared = event.state === 2 && squad.active;
         ctx.state.squads[event.index] = squad;
         if (!active.every(function(index) { return ctx.state.squads[index] && ctx.state.squads[index].cleared; })) return;
         if (ctx.state.phase === "defend_wave_1") {

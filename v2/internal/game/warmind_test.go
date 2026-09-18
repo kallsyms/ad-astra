@@ -8,6 +8,12 @@ import (
 )
 
 func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
+	for _, state := range []int{0, 1, 3, 4, 5, 6, 7} {
+		t.Run(fmt.Sprintf("newer-state-%d", state), func(t *testing.T) { testWarmindRequiresInteractionsWavesAndNativeArray(t, state) })
+	}
+}
+
+func testWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T, nonclear int) {
 	ctx := context.Background()
 	i, err := game.OpenDefinition(ctx, "warmind-test", "titan", game.WarmindDefinition(), nil)
 	if err != nil {
@@ -55,12 +61,12 @@ func TestWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T) {
 		if wave == 0 {
 			send("warmind.squad.state", map[string]any{"index": 30, "state": 4, "sequence": 1})
 			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 2})
-			send("warmind.squad.state", map[string]any{"index": 30, "state": 4, "sequence": 3})
+			send("warmind.squad.state", map[string]any{"index": 30, "state": nonclear, "sequence": 3})
 			for _, index := range []int{31, 32} {
 				send("warmind.squad.state", map[string]any{"index": index, "state": 4, "sequence": 1})
 				send("warmind.squad.state", map[string]any{"index": index, "state": 2, "sequence": 2})
 			}
-			phase("defend_wave_1") // Reactivated squad30 must clear again.
+			phase("defend_wave_1") // A newer nonclear report supersedes the old clear witness.
 			send("warmind.squad.state", map[string]any{"index": 30, "state": 3, "sequence": 5})
 			send("warmind.squad.state", map[string]any{"index": 30, "state": 2, "sequence": 4})
 			phase("defend_wave_1") // Clear predates the latest nonaction state.

@@ -83,3 +83,14 @@ activation/presence/clear stages and verify stale, duplicate, wrong-phase,
 missing-presence and reappearance behavior. Full
 `go test ./v2/internal/bap ./v2/internal/game -count=1` passed (BAP16.9s).
 The next live trial remains owned by the Warmind agent; this is not spawn proof.
+
+September 18 integration review found a separate historical-clear hazard in
+both the pipe reinforcement gate and the defense waves: after a group reported
+clear2, some newer nonclear reports advanced the sequence watermark but left
+its `cleared` boolean true. Another group's clear could then advance the wave
+using that stale result. Clear now derives from the latest accepted state2 and
+its prior presence/active witness. Each other raw state0/1/3/4/5/6/7 invalidates
+the old clear without discarding the historical witness. Existing stale/equal
+sequence rejection remains. Expanded SQLite reopen and full mission tests fail
+before this correction and pass afterward; full BAP and game suites passed.
+This is a reducer correctness fix, not a new interpretation of the raw enums.

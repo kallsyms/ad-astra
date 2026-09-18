@@ -10,6 +10,12 @@ import (
 )
 
 func TestWarmindPipeEncountersPersistGuardedProgress(t *testing.T) {
+	for _, state := range []int{0, 1, 3, 4, 5, 6, 7} {
+		t.Run(fmt.Sprintf("newer-state-%d", state), func(t *testing.T) { testWarmindPipeEncountersPersistGuardedProgress(t, state) })
+	}
+}
+
+func testWarmindPipeEncountersPersistGuardedProgress(t *testing.T, nonclear int) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "pipe-encounters.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -100,10 +106,10 @@ func TestWarmindPipeEncountersPersistGuardedProgress(t *testing.T) {
 	if count("warmind_pipe_reinforcement") != 0 {
 		t.Fatal("stale clear passed newer nonaction report")
 	}
-	squad("pipe_room02b", 6, 3)
+	squad("pipe_room02b", 6, nonclear)
 	squad("pipe_room02a", 8, 2)
 	if count("warmind_pipe_reinforcement") != 0 {
-		t.Fatal("reappeared squad remained cleared")
+		t.Fatal("newer nonclear report left squad cleared")
 	}
 	i = open()
 	squad("pipe_room02b", 7, 2)

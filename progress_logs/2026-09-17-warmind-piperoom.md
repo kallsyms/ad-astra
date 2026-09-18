@@ -1,0 +1,27 @@
+# Warmind pipe-room annotation and terminal audit
+
+Read-only native audit used June16 primary connection13, frames57910..60910,
+with existing full-schema decoder. Analysis ELF was
+`.d1/ps3-capture/EBOOT.1.24.elf`, SHA256
+`c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8`;
+its TLS CA patch provenance is
+`progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json`.
+No live emulator inputs, writes or process changes were performed.
+
+The source table and limits are preserved in
+`progress_logs/mission-player-state-20260917-evidence/warmind-piperoom-terminal.json`
+and `notes/mission-player-interaction-state.md`. Parent approved the narrow
+squad11 active-to-clear door policy explicitly as an intelligent mission
+annotation for empirical validation, not as recovered retail script logic.
+Warmind owner temporarily delegated the input/script files during this work.
+
+Added a package-name binding, role/phase/key admission before event dedup,
+persisted monotonic-sequence active witness and one-time door command, and
+native58520 projection. Tests cover native58476/58514 sensed reports, the exact
+door dynamic argument, premature clear, wrong role/key/phase, stale/equal
+sequence, duplicate/repeated activation, and reopening before and after clear.
+No music, extra array authority, squad12 prerequisite or field3 population
+interpretation was added. Live validation remains with the Warmind owner.
+
+Validation: focused `TestWarmindPipeRoom` tests and full
+`go test ./v2/internal/bap ./v2/internal/game` passed; `git diff --check` passed.

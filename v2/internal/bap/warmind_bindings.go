@@ -14,6 +14,7 @@ var warmindBindings = sync.OnceValues(func() (map[string]warmindInteraction, err
 		{"amplifier_ship", "cdc222ab", "96268dc5", "obj_m2_o2b_placement._objects[1]", 4, 4},
 		{"amplifier_coast", "cdc222ab", "96268dc5", "obj_m2_o2b_placement._objects[0]", 4, 4},
 		{"skywatch_terminal", "bec55037", "85639451", "obj_placement_m2_o3a._object", 1, 4},
+		{"pipe_room", "bec55037", "85639451", "sq_fallen_piperoom01a", 1, 1},
 		{"array", "bec55037", "85639451", "obj_placement_m2_o4b._object", 1, 4},
 		{"shore_arrival", "cdc222ab", "79d97fdd", "cosmo_m2_phase01_dry_sea.obj_m2_o2a._player_trigger", 4, 29},
 		{"guards_entrance", "bec55037", "85639451", "pt_fallen_guards_spawn01", 1, 29},

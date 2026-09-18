@@ -176,3 +176,35 @@ a universal duration or exclude a client-dependent prerequisite. No live
 causality is claimed before that trial, and no state enum names are inferred
 from the opaque triplet values. Evidence and exact timestamps:
 [`warmind-amplifier-closure.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-amplifier-closure.json).
+
+
+## Warmind pipe-room door and terminal
+
+The private scene binds `sq_fallen_piperoom01a` to `85639451:1:11`.
+Native primary C06 frame58476 reports raw sensed field7=4 (sequence13),
+then frame58514 reports2 (sequence18). Door `85639451:4:0`
+(`o_basement_door01`) changes in primary58520/85, 0.478s after that clear:
+generation1/enabled remains unchanged; dynamic `8080279a` fields6/7/8
+change `[0,0,0] → [1,0,1]`. Squad12 is still state3 at58519 and reports2
+only at58541, after the door update.
+
+The implemented mission annotation opens this door once after the named
+squad11's witnessed4→2 transition during `infiltrate_skywatch`, on the owned
+primary role and with increasing sequence numbers. Its witness and emitted
+command persist across reopening. This is a capture-supported mission policy,
+not a recovered native script predicate. No squad12 condition, kill counter,
+or meaning for optional squad field3 is inferred. The effect filters out the
+captured scoreboard and retains only the door record.
+
+The next terminal47 has no omitted amplifier-like cage closure at deployment:
+its generation1/enabled `[0,0,0]` initial state persists until60661/100 changes
+it to `[1,0,1]`, already selected by destroy-array. Array48 has an omitted
+preparatory row58434/94 (`[1,0,0] → [2,1,0]`); whether that matters before
+the selected final `[3,1,1]` at60654/114 is unresolved. No extra array row is
+added on that evidence alone. Primary59104/73 stops dialog15 and starts
+music23 with argument1 before the terminal interaction; selected59228/402
+later retains that activation clock and changes argument to3. This missing
+music start is not interpreted as a door or combat prerequisite.
+
+Exact source rows and observed ordering are in
+[`warmind-piperoom-terminal.json`](../progress_logs/mission-player-state-20260917-evidence/warmind-piperoom-terminal.json).

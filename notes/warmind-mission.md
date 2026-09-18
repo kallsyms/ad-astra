@@ -6,6 +6,19 @@ connections 13–16. Director selector `08c195f3cf0b10f4b3a6a406`, activity
 hash3120351937. Its final captured63kills/6precision/2deaths belong to this
 mission, not The Dark Within.
 
+Live proof now covers normal Director launch, Steppes→Mothyards→Forgotten Shore
+handoffs, the real Sparrow Ghost interaction and its once-only equipped S-10
+award. The next amplifier/private-area/defense/results stages remain unverified.
+Evidence is under `progress_logs/warmind-20260917-evidence/`; the chronological
+account is `progress_logs/2026-09-17-warmind-mission.md`.
+
+The isolated trial uses PPU and SPU LLVM. Its cloned Titan needed coherent
+level40 XP (native progression slot5 total346000), matching account display name,
+and an existing backpack Khvostov equipped through normal UI. The successful
+launch did not require modifying mission prerequisite history or adding quests.
+The combined identity/XP change was not isolated further, so neither alone is
+claimed as the Director fix.
+
 The authored mission has a vehicle-grid interaction in the Mothyards, two
 amplifier scans at Forgotten Shore, a terminal interaction in the Terrestrial
 Complex, Fallen defense waves, and a destructible Fallen tap. This ordering
@@ -28,7 +41,8 @@ Current prototype preserves the existing capture-backed admission/encounter
 serializers while binding mission events separately. This is not a timed replay
 and not yet evidence of a fully generated scene or completed playable mission.
 Authored-name binding is implemented against the full22-scene package catalog.
-Generated scene initialization and live objective/defense/reward validation remain open.
+Generated scene initialization and the remaining objective/defense/results
+validation remain open.
 
 ## Local initialization experiment
 
@@ -45,15 +59,6 @@ there would cross ownership boundaries. Private Terrestrial frame58400 contains
 all53 local sensors, with71 other global/resident records. The helper rejects
 partial local coverage and tests preserve those other records byte-for-byte.
 Live results are still pending.
-
-The optional `-warmind-local-initialization constructor|triggers` experiment
-rebuilds only the53 package-local records owned by the primary Terrestrial
-entry. It retains all71 other records byte-for-byte. `triggers` additionally
-enables the two authored guard-spawn triggers; `constructor` leaves local
-constructor defaults. The public Shore primary snapshot owns only2 local
-records, so full-local replacement is rejected there. This is a first-entry
-probe; neither revisit preservation nor playable generated initialization has
-been established. The default server path retains the baseline serializers.
 
 The defense currently waits for all normal-tier squads of each wave to become
 active and then clear. Retail wave2 overlaps the last wave1 squad; the exact
@@ -73,3 +78,10 @@ and equips vehicle slot 10; the adjacent history changes are 530, 613, 617 and
 708. The adapter commits an owned-instance receipt, inventory and history in one
 transaction, preserves existing vehicles, and publishes generated inventory.
 Retries and later mission replays do not resurrect a dismantled reward.
+
+The previously measured `broken-boat-overlook` point from another Cosmodrome
+trial is **not Warmind-verified travel**. Reusing it after a complete Shore
+admission produced a black view and a null Current reference; the prior coastal
+road point remained playable. Initial host, source and primary sensor rosters
+matched their native captures. The cause of the later recovery failure remains
+unresolved; retain this as negative evidence rather than a safe route endpoint.

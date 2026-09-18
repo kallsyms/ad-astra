@@ -124,13 +124,18 @@ reference85639451:33:54, integer0 and false. The target is the package-global
 Its second argument8080279a is0,0,1.0,0,0,0.0,0,0,0.0. A typed object annotation
 must preserve this named binding/argument structure rather than only its enable
 bit. `ObjectInitialState` now supports a source reference and up to three typed
-dynamic arguments: the filter-reference schema80802140 and the nine-field
-schema8080279a. Tests match the complete native authoritative prefixes for the
+dynamic arguments: filter-reference schema80802140, nine-field schema8080279a,
+and the array's numeric schema808014e4. Tests match native authority for the
 Warmind terminal, its pipe-room door update, and Restoration network closure.
 The terminal test explicitly discards the captured sensed suffix. Field names
-remain numeric where their meaning is unresolved. These encoders are not yet
-enabled by the local-initialization modes; their existence does not establish
-which object state a fresh encounter needs or prove a working interaction.
+remain numeric where their meaning is unresolved. These encoders are now
+enabled by Warmind's opt-in `objects` mode, layered on `members`. That candidate
+restores the terminal/filter, door and array authority without sensed suffixes;
+its existence does not prove a working interaction. Later wave activations
+already supply positive member vectors. Remaining initial-only AI list routing
+differences are bounded in
+`progress_logs/2026-09-18-warmind-initial-squad-dependencies.md`; no additional
+mandatory spawn annotation has been established by that audit.
 
 `SensorInitialState` now supports typed squad AI-objective references and
 schema808004fa's fixed24 signed-byte vector plus its31-bit second field. The

@@ -60,6 +60,8 @@ initialization. `triggers` additionally enables the two authored guard triggers.
 zero AI vectors. `members` adds only pipe-room squads 11/12 desired counts
 [2]/[1] and Field5=1; seed and routing retain constructor values. These are
 capture-derived named annotations, not relationships inferred from names.
+`objects` additionally initializes the named terminal/filter, door and Fallen
+tap using typed authoritative arguments, without captured sensed state.
 The default remains the captured initialization. This is an opt-in diagnostic,
 not a claim of reconstructed encounter or revisit state; use a fresh launch.
 All global/common/resident records and the original header remain unchanged.
@@ -71,8 +73,13 @@ all53 local sensors, with71 other global/resident records. The helper rejects
 partial local coverage and tests preserve those other records byte-for-byte.
 Live results are still pending. Measure initial pipe-room actors and their
 native active reports separately from door traversal or terminal use. The
-experiment does not restore later guard vector arities, initial wave routing,
-or persistent interaction object state; it is not a full-defense test.
+`objects` mode is a plausible full-mission experiment: later effects already
+provide the positive wave populations, and guard-room effects also activate
+individual actor authorities. Some initial-only AI routing values still differ
+from constructor defaults, but no mandatory missing spawn field is established.
+Observe terminal, each wave and the array separately; do not assume a failed
+encounter requires copying every native difference. See
+`progress_logs/2026-09-18-warmind-initial-squad-dependencies.md`.
 
 The defense currently waits for all normal-tier squads of each wave to become
 active and then clear. Retail wave2 overlaps the last wave1 squad; the exact
@@ -111,4 +118,3 @@ but does not establish that the retail implementation itself uses a timer.
 J verified delivery at the intended deadlines and successful second interaction.
 The comparison combines closure, sequence-clock and stale-evidence fixes, so it
 does not isolate their individual causal effects.
-

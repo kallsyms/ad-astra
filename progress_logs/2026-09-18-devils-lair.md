@@ -564,3 +564,41 @@ lacks purge or matching request`. Anteater followed. Saved complete N trace
 and compact`devils-lair-20260918-evidence/refinery-n-checkpoint.json`; stopped
 owned emulator896939 and its exact trace follower. Broader sparse-authority
 review is underway. No checkpoint or mission-completion claim.
+
+While the checkpoint accumulator fix was prepared, booted O's custom emulator
+PID905874 to title only, without controller login. The N server remains until
+the replacement binary is ready; no game session was started against it.
+Offloaded613completed I/J combat/driver files in23directories to the owned
+container's`/run/devils-lair-20260918/mac-combat-i-j-archive`, verified every
+SHA256 before local removal, and retained the local ignored manifest
+`archived-combat-i-j.json`. Current traces and tracked evidence remain local.
+
+### Trial O: transport survives, player initialization remains incomplete
+
+Installed `ce6a754`; normal strike launch and the measured approach reached
+Refinery and real Ghost deployment. The first travel write succeeded but its
+readback saw a relocated physics component. A fresh read verified the same
+owner, body and intended position; the write was not repeated. The guarded
+readback fix is documented separately and now installed for subsequent runs.
+
+A deliberate fall counted one death. Checkpoint release, re-admission and
+Extra phases 1–4 proceeded without server errors or disconnect, and persisted
+state became Refinery epoch 2 / barrier. However, the screen remained
+“Restarting From Last Checkpoint,” camera mode 5, and the client never sent
+Extra 0. Ordinary State 0 at frame 1791 is a different field, not completion.
+Stopped owned RPCS3 PID 905874 after preserving evidence. Booted the next
+emulator PID 925262 to title only while preparing the replacement server.
+
+Native initial resets 9799/9839 include all sixteen global player resources,
+common player state and an inactive timer. Our O reset 1772 omitted those
+families. Native fresh player C06 at 9860 precedes resumed player authorities
+at 9866; O has no post-reset player C06 at all (147/147 batches decoded). Its
+last player core at 1723 was the pre-reset death state. The missing resources
+are therefore the next evidence-backed hypothesis; pending-resource flags
+have not yet been directly measured. Compact comparison:
+`devils-lair-20260918-evidence/refinery-o-checkpoint.json`.
+
+The subsequent barrier projection also contains a captured fractional player
+level (9.842 versus the live DB level 40). The checkpoint fix must keep actual
+interaction tokens while replacing core/level from the current client/account.
+No successful checkpoint or end-of-strike claim is made from O.

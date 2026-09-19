@@ -1,0 +1,22 @@
+--- a/v2/internal/bap/devils_lair_bubble.go
++++ b/v2/internal/bap/devils_lair_bubble.go
+@@ -33,7 +33,7 @@
+ 		return nil, fmt.Errorf("private scene is not sensor state")
+ 	}
+ 	// Keep the newly entered encounter, not recorded player progress or earlier waves.
+-	return guardianBubbleSnapshot(row.Body, 0x634863c2)
++	return devilsBlastInitial(row.Body)
+ })
+ 
+ func (s *Session) handleDevilsPrivateBubble(ctx context.Context, req SelectedAccountRequest) (bool, error) {
+--- a/v2/internal/bap/devils_lair_travel_test.go
++++ b/v2/internal/bap/devils_lair_travel_test.go
+@@ -42,7 +42,7 @@
+ 		if r.Key.Key == 0x634863c2 {
+ 			locals++
+ 		}
+-		if r.Key.Key == 0x4c63792c || r.Key.Key == 0x3c3ec728 || r.Key.Key == 0x4786c0e0 && (r.Key.Variant == 12 || r.Key.Variant == 15 || r.Key.Variant == 17) {
++		if r.Key.Key == 0x4c63792c || r.Key.Key == 0x3c3ec728 && r.Key != (StorySensorKey{0x3c3ec728, 4, 22}) && r.Key != (StorySensorKey{0x3c3ec728, 29, 48}) || r.Key.Key == 0x4786c0e0 && (r.Key.Variant == 12 || r.Key.Variant == 15 || r.Key.Variant == 17) {
+ 			t.Fatalf("stale earlier mission/player state: %+v", r.Key)
+ 		}
+ 	}

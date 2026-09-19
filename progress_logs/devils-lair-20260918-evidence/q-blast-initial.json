@@ -1,0 +1,81 @@
+{
+  "trial": "Q",
+  "server_commit": "00ad3cf",
+  "client_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "scope": "primary conn1, all S05 records and C06 tail read only",
+  "live": {
+    "controller": {
+      "frame": 8116,
+      "ts": 1789783127.914308,
+      "phase": 4,
+      "map": 2,
+      "native_controller_equality": true
+    },
+    "current_blast": {
+      "frame": 8278,
+      "ts": 1789783214.970098,
+      "index": 16,
+      "hash": "f70c9918"
+    },
+    "purge": {
+      "frame": 8284,
+      "ts": 1789783215.109652
+    },
+    "initial": {
+      "frame": 8287,
+      "ts": 1789783215.116239,
+      "encounter_registry_records": 23,
+      "total_records": 26
+    },
+    "local_sensed_records_after_initial": 0,
+    "decode_failures_in_audited_C06_tail": 0
+  },
+  "native": {
+    "source": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+    "initial_frame": 8770,
+    "initial_ts": 1785176588.979608,
+    "first_local_sense_frame": 8790,
+    "first_local_sense_ts": 1785176589.301973,
+    "first_local_sense_squads": [
+      3,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "first_local_sense_state": 1,
+    "first_local_sense_sequence": 1,
+    "walker_activation_frame": 8813
+  },
+  "native_initial_keys_never_sent_live": [
+    {
+      "key": "3c3ec728",
+      "variant": 4,
+      "index": 22,
+      "name": "phase04.o_cosmo_strike01_door01",
+      "bits": 580
+    },
+    {
+      "key": "3c3ec728",
+      "variant": 29,
+      "index": 48,
+      "name": "phase04.pt_play_s01_x100_s01_x110",
+      "bits": 35
+    }
+  ],
+  "authored_map_local_descriptors": 25,
+  "encounter_registry_local_descriptors": 23,
+  "shared_scenario_registry_local_descriptors": 2,
+  "claim": "missing initial records are established; causal initial_pending/live recovery not yet measured"
+}

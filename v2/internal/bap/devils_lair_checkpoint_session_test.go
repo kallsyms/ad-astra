@@ -33,15 +33,16 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: "devils-lair", Source: fmt.Sprintf(`(function(ctx){ctx.on("seed",function(){ctx.state.scene=%q;ctx.state.sceneEpoch=3;ctx.state.phase=%q;ctx.state.interrupted=true;ctx.state.retries=0;});ctx.on("strike.checkpoint.retry",function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.retries++;});})`, scene, phase)}, nil)
+	g, err := game.OpenDefinition(ctx, "checkpoint", "owner", game.Definition{Activity: "devils-lair", Source: fmt.Sprintf(`(function(ctx){ctx.on("seed",function(){ctx.state.scene=%q;ctx.state.sceneEpoch=3;ctx.state.phase=%q;ctx.state.interrupted=true;ctx.state.retries=0;ctx.state.stats={kills:7,primary:4,precision:2,deaths:1};});ctx.on("strike.checkpoint.retry",function(e){ctx.state.sceneEpoch=e.epoch;ctx.state.interrupted=false;ctx.state.retries++;});})`, scene, phase)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err = g.Dispatch(ctx, game.Event{ID: "seed", Type: "seed"}); err != nil {
 		t.Fatal(err)
 	}
-	a := &activityInstance{kind: "devils-lair", game: g}
-	s := &Session{server: &Server{}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
+	store, account, character := checkpointPlayerTestStore(t, ctx)
+	a := &activityInstance{kind: "devils-lair", game: g, owner: account.ID + "/" + character.ID}
+	s := &Session{server: &Server{Store: store}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = s
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
@@ -127,9 +128,19 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		copy(trailer[:], envelope[len(envelope)-4:])
 		req := NewSelectedAccountRequest(s.serviceToken, kind, envelope[:len(envelope)-4], trailer)
 		handled, e := c.handle(ctx, a, s, req)
-		if e != nil || !handled {
+		if e != nil || !handled && kind != SAKind06 {
 			t.Fatalf("kind%x handled%v: %v", kind, handled, e)
 		}
+	}
+	// A pre-unload death core is not the new player admission, even when its
+	// ordinal matches the next load. Actual O C11 unload must invalidate it.
+	deathCore, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
+	setBit(deathCore, 133, 1) // c9 -> e9 in the sensed player metadata
+	request(SAKind06, deathCore)
+	unload, _ := hex.DecodeString("000000347fffffff")
+	request(SAActivityClientRequestRefresh, unload)
+	if c.player.core != nil || c.player.ordinal != nil {
+		t.Fatal("unload retained death metadata")
 	}
 	x := checkpointFixture(t)
 	for _, r := range x.Authority {
@@ -138,6 +149,41 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			raw = checkpointAuthorityForScene(t, raw, policy)
 		}
 		request(SAClientAuthoritativeDataUpdate, raw)
+		if r.Frame == 9826 {
+			// Even a ready core observed before the reacquired scene reset
+			// must not satisfy the new lifetime's first-player requirement.
+			preReset, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
+			content, _ := hex.DecodeString("0000003780000002")
+			request(SAActivityClientRequestRefresh, content)
+			request(SAKind06, preReset)
+		}
+		if r.Frame == 9837 && c.state.step == 4 {
+			if c.player.core != nil {
+				t.Fatal("reacquired reset retained earlier core")
+			}
+			request(SAActivityClientRequestRefresh, unload)
+		}
+		if r.Frame == 9855 {
+			if c.state.step != 4 || c.waitingPlayer == nil || g.Snapshot().State["retries"] != float64(0) {
+				t.Fatal("Extra3 resumed without player admission")
+			}
+			// A duplicate Extra3 remains pending and cannot dispatch twice.
+			request(SAClientAuthoritativeDataUpdate, raw)
+			core, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
+			content, _ := hex.DecodeString("0000003780000002")
+			firstKind, first, secondKind, second := SAActivityClientRequestRefresh, content, SAKind06, core
+			if scene == "refinery" {
+				firstKind, first, secondKind, second = secondKind, second, firstKind, first
+			}
+			request(firstKind, first)
+			if c.state.step != 4 || c.waitingPlayer == nil {
+				t.Fatal("one admission input resumed")
+			}
+			request(secondKind, second)
+			if c.state.step != 5 || c.waitingPlayer != nil {
+				t.Fatal("fresh matching admission did not resume")
+			}
+		}
 		d, _ := decodeWorldAuthority(raw)
 		if r.Frame == 9818 && len(d.GoalState) > 0 {
 			for _, v := range x.Release {
@@ -177,12 +223,48 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	}
 	mu.Lock()
 	purges := 0
+	initials := 0
 	for _, batch := range batches {
 		for _, msg := range batch {
 			row, e := ParseSelectedAccountResponse(msg.payload)
 			if e != nil {
 				mu.Unlock()
 				t.Fatal(e)
+			}
+			if row.RowKind == SASensorAuthUpdate {
+				framed, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				parsed := map[StorySensorKey]initialSensorRecord{}
+				local := false
+				for _, record := range framed.Records {
+					parsed[record.Key] = record.initialSensorRecord
+					local = local || record.Key.Key == policy.Registry
+				}
+				if local {
+					initials++
+					key, _ := parseHexUint64(character.RuntimeKeyHex)
+					want, err := devilsCheckpointPlayerRecords(key, missionStats{Kills: 7, Primary: 4, Precision: 2, Deaths: 1}, nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, record := range want {
+						if !reflect.DeepEqual(parsed[record.Key], record.initialSensorRecord) {
+							t.Fatalf("checkpoint initialization missing/wrong %+v", record.Key)
+						}
+					}
+				} else if active, ok := parsed[StorySensorKey{0x4786c0e0, 12, 5}]; ok {
+					if active.Bits != 244 || readMSBUintBits(active.Data, 2, 32) != 0x80000002 || readMSBUintBits(active.Data, 176, 8) != 1 {
+						t.Fatal("bad generated resume")
+					}
+					for index := 6; index <= 20; index++ {
+						r, ok := parsed[StorySensorKey{0x4786c0e0, 12, index}]
+						if !ok || r.Bits != 244 || readMSBUintBits(r.Data, 176, 8) != 1 {
+							t.Fatal("resume missing empty player")
+						}
+					}
+				}
 			}
 			if row.RowKind != 0x18 {
 				continue
@@ -206,6 +288,9 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 		}
 	}
 	mu.Unlock()
+	if initials != 3 {
+		t.Fatalf("initial batches = %d, want initial failed+retry and reacquired", initials)
+	}
 	if purges != 1 {
 		t.Fatalf("purges=%d", purges)
 	}

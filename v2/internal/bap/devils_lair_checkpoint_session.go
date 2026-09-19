@@ -13,19 +13,22 @@ import (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type devilsCheckpointSession struct {
-	state       *devilsLairCheckpoint
-	sourceOwner uint64 // Validated current slot owner, retained across withdrawal.
-	timer       *time.Timer
-	serial      uint64
-	release     devilsCheckpointRelease
-	generate    devilsCheckpointSceneBuilder
-	verifySolo  func() bool // Called under a.mu, including countdown expiry.
-	pending     *devilsCheckpointDelivery
+	state         *devilsLairCheckpoint
+	sourceOwner   uint64 // Validated current slot owner, retained across withdrawal.
+	timer         *time.Timer
+	serial        uint64
+	release       devilsCheckpointRelease
+	generate      devilsCheckpointSceneBuilder
+	verifySolo    func() bool // Called under a.mu, including countdown expiry.
+	pending       *devilsCheckpointDelivery
+	player        devilsCheckpointPlayerAdmission
+	waitingPlayer *devilsCheckpointPlan
 }
 type devilsCheckpointDelivery struct {
-	plan     devilsCheckpointPlan
-	rows     []SelectedAccountResponse
-	wireDone bool
+	plan         devilsCheckpointPlan
+	rows         []SelectedAccountResponse
+	wireDone     bool
+	resumePlayer *initialSensorRecord // Immutable owned admission used by this retry batch.
 }
 
 // cancel must be called for an owned respawn, launch retirement or close while
@@ -38,6 +41,8 @@ func (c *devilsCheckpointSession) cancel() {
 	c.state = nil
 	c.sourceOwner = 0
 	c.pending = nil
+	c.waitingPlayer = nil
+	c.player = devilsCheckpointPlayerAdmission{}
 	c.release = devilsCheckpointRelease{}
 	c.serial++
 }
@@ -290,6 +295,17 @@ func (c *devilsCheckpointSession) handle(ctx context.Context, a *activityInstanc
 	if !ok || selector != 0 {
 		return false, nil
 	}
+	if req.Kind == SAActivityClientRequestRefresh || req.Kind == SAKind06 {
+		c.player.observe(req.Kind, body)
+		if c.waitingPlayer != nil && c.player.ready() {
+			plan := *c.waitingPlayer
+			if err := c.deliver(ctx, a, s, plan); err != nil {
+				return true, err
+			}
+		}
+		// Preserve ordinary encounter handling for C06 after this observation.
+		return req.Kind == SAActivityClientRequestRefresh, nil
+	}
 	var report devilsCheckpointReport
 	switch req.Kind {
 	case SAClientAuthoritativeDataUpdate:
@@ -317,12 +333,47 @@ func (c *devilsCheckpointSession) handle(ctx context.Context, a *activityInstanc
 	if err != nil {
 		return true, err
 	}
+	if c.waitingPlayer != nil {
+		for _, action := range plan.Actions {
+			if action.Retry != nil {
+				return true, c.deliver(ctx, a, s, plan)
+			}
+		}
+		// No Load3 has been sent yet. Validate intermediate authority, but
+		// retain the atomic ready/resume plan until independent player input.
+		return true, nil
+	}
 	return true, c.deliver(ctx, a, s, plan)
 }
 
 func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstance, s *Session, plan devilsCheckpointPlan) error {
 	if c.pending != nil {
 		return fmt.Errorf("checkpoint delivery already pending")
+	}
+	for _, action := range plan.Actions {
+		if action.Retry != nil && !c.player.ready() {
+			// Extra3 may precede the independently delivered C11/C06 admission.
+			// Do not publish Load3 or dispatch retry until its player can resume.
+			copyPlan := plan
+			c.waitingPlayer = &copyPlan
+			return nil
+		}
+	}
+	// Regenerate owned initial players at each reset. Filtering captured state
+	// alone leaves eighteen mandatory global sensors uninitialized.
+	var resetPlayers []orderedInitialSensorRecord
+	for _, action := range plan.Actions {
+		if action.Kind == "scene" {
+			key, stats, err := devilsCheckpointOwnedPlayerState(ctx, a, s)
+			if err != nil {
+				return err
+			}
+			resetPlayers, err = devilsCheckpointPlayerRecords(key, stats, nil)
+			if err != nil {
+				return err
+			}
+			break
+		}
 	}
 	// Rebind any admitted scene fields before consuming transport clocks.
 	for i := range plan.Actions {
@@ -331,9 +382,14 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 			continue
 		}
 		rows := s.rewriteRestorationSharedState(s.rewriteSelectedAccountResponsesWithSetup([]SelectedAccountResponse{{RowKind: SASensorAuthUpdate, Body: action.Scene}}))
-		action.Scene = rows[0].Body
+		var err error
+		action.Scene, err = devilsCheckpointAppendPlayers(rows[0].Body, resetPlayers)
+		if err != nil {
+			return err
+		}
 	}
 	var resume []byte
+	var resumePlayer *initialSensorRecord
 	for _, action := range plan.Actions {
 		if action.Retry != nil {
 			body, err := c.ownedGenerator(c.state.scene, plan.Next.epoch)
@@ -341,6 +397,23 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 				return err
 			}
 			resume, err = checkpointSceneLifecycle(body, c.state.scene, true)
+			if err != nil {
+				return err
+			}
+			key, stats, err := devilsCheckpointOwnedPlayerState(ctx, a, s)
+			if err != nil {
+				return err
+			}
+			active, err := devilsCheckpointResumePlayer(ctx, s, c.player, key)
+			if err != nil {
+				return err
+			}
+			resumePlayer = &active
+			players, err := devilsCheckpointPlayerRecords(key, stats, &active)
+			if err != nil {
+				return err
+			}
+			resume, err = devilsCheckpointAppendPlayers(resume, players)
 			if err != nil {
 				return err
 			}
@@ -422,7 +495,10 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 	}
 	*b = copyWire
 	s.mu.Unlock()
-	c.pending = &devilsCheckpointDelivery{plan: plan, rows: rows}
+	c.pending = &devilsCheckpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer}
+	if resume != nil {
+		c.waitingPlayer = nil
+	}
 	return c.flush(ctx, a, s)
 }
 
@@ -436,6 +512,14 @@ func (c *devilsCheckpointSession) flush(ctx context.Context, a *activityInstance
 			return err
 		}
 		p.wireDone = true
+		for _, action := range p.plan.Actions {
+			if action.Kind == "scene" {
+				// Each successfully emitted reset establishes a fresh sensed
+				// lifetime. Keep independent C11, never its old/dead C06 core.
+				c.player.core = nil
+				c.player.sequence = 0
+			}
+		}
 	}
 	for _, action := range p.plan.Actions {
 		if action.Retry == nil {

@@ -51,8 +51,9 @@ func TestDevilsCheckpointKObservedAdmissionArms(t *testing.T) {
 	if err = g.Dispatch(ctx, game.Event{ID: "seed", Type: "seed"}); err != nil {
 		t.Fatal(err)
 	}
-	a := &activityInstance{kind: "devils-lair", game: g}
-	s := &Session{server: &Server{}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
+	store, account, character := checkpointPlayerTestStore(t, ctx)
+	a := &activityInstance{kind: "devils-lair", game: g, owner: account.ID + "/" + character.ID}
+	s := &Session{server: &Server{Store: store}, activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 4)}
 	a.sockets[0] = s
 	b := s.restorationWire()
 	for _, row := range checkpointKRows(t) {

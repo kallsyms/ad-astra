@@ -5380,8 +5380,8 @@ assertions; target movement can still require ordinary walking or aimed fire.
 
 `input_examples/routes/devils_lair_refinery_exit.json` records the post-clear
 red-sign doorway, interior turn, southwest stair approach, and upper catwalk.
-It requires an already cleared Refinery and currently awaits a full guarded
-replay; the doorway/interior hops passed individually. It checks bubble
+It requires an already cleared Refinery. All ten hops passed a full guarded
+replay in trial Q; it ends before the final hallway trigger. It checks bubble
 continuity only and does not grant encounter completion or skip a load zone.
 
 

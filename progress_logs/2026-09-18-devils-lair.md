@@ -679,3 +679,37 @@ focused checkpoint tests passed2.833seconds; it is not yet the Q runtime.
 Full BAP suite with Lair checkpoint wiring passed19.938seconds; Linux build
 passed. Staging f96b207 for the subsequent recovery trial, leaving active Q
 unchanged. No live checkpoint success is inferred from these tests.
+
+Q full ten-hop Refinery exit passed153.99seconds. Subsequent real controller
+movement crossed the phase03 trigger and reached the outdoor courtyard; stored
+walkerApproachEpoch became1. At this point the mission still reports
+reach_blast/refinery; no Walker/admission claim yet. The compact persisted
+clear state is `devils-lair-20260918-evidence/refinery-q-clear.json`.
+Persistent Luna thread resumes in luna-q-blast to explore the safe courtyard
+path while the actual pre-admission packets are audited. Helpers985938/985939
+(q6) run bounded600seconds. Next binary f96b207 SHA256
+220f65705bb4d81dffb0fac78ba2228e2d87bdfe41a41c75651139856daea9fa
+is staged remotely and verified; the duplicate local generated binary was
+removed to recover57MiB.
+
+Q transitioned successfully at the wire level: phase4/map2 projection8116
+matches native8735, C15commits16/f70c9918 at8278, purge8284 and local scene8287.
+The arena was empty and no634863c2 C06 arrived, so strict readiness correctly
+withheld Walker activation. Native8770 includes two new global dependencies
+never sent in Q: phase04 door22 and trigger48. The local-only snapshot filter
+removed both. This is the next evidence-backed initialization fix, not evidence
+for weakening the local-squad arrival condition (native8790 reports squads
+before Walker activation8813).
+
+Luna exploration stopped at66.45,-225.30,10.37 after confirming the empty yard;
+no enemies, boss or mission-complete claim. Stopped owned Q emulator939085 and
+trace follower939254. Booted R emulator991098 to title while building the next
+server. Q's failed Walker entry and clear Refinery evidence remain preserved.
+
+Integrated Blast dependency helper86f0a30 and wiring151ff40. Focused Blast/
+checkpoint tests passed2.692seconds; full BAP suite passed19.635seconds and
+Linux build passed. R server992686 now runs this implementation; emulator991098
+was already at title. Started fresh trace mirror and deterministic menu flow.
+Removed370,300,480bytes of old task-owned BAP build-cache archives only (older
+than15minutes, recorded in ignored obsolete-bap-cache-cleanup-q.json) to allow
+serial linking; sources and evidence were preserved.

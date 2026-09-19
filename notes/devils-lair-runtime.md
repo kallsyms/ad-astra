@@ -27,12 +27,15 @@ report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.
 
-The checkpoint adapter currently is restricted to isolated solo Blast and Refinery
-recovery in the same session. Native countdown, membership load stages,
+The checkpoint adapter implements isolated solo Blast, Refinery and reconstructed
+Lair guard-entry recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
-Refinery resets to its console entry; mid-wave recovery is not established.
-Shared-party wipes, process-restart recovery and other checkpoint scenes remain
-unsupported. It does not reset an instance merely because one party member dies.
+Refinery resets to its console entry; Lair resets guards and retires the boss
+objective. Retail Lair checkpoint placement and live recovery remain unverified.
+Shared-party wipes and process-restart recovery remain unsupported. It does not
+reset an instance merely because one party member dies. Player reset must clear
+both authoritative and sensed state: native's520-bit reset carries independent
+reset flags. An authority-only reset leaves the previous sensed death core intact.
 
 G reached the visible first mesh counter after23actual kills/0deaths, but
 its early first-subwave gate was premature. H validated the corrected gate: it stayed in1a during startup, advanced at

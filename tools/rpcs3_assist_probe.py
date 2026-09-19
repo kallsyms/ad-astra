@@ -80,7 +80,22 @@ def player_snapshot(client, expected_owner=None):
     def recheck():
         if client.read('read32', 0x01B28210) != player:
             raise RuntimeError('player table changed')
-        current = referenced_player_transform(client, player)
+        try:
+            current = referenced_player_transform(client, player)
+        except RuntimeError as exc:
+            # Q: a previously validated owner can compact between the actor
+            # read and this recheck. One strict read-only resolution may prove
+            # the same owner again; never accept the failed observation itself.
+            if str(exc) != 'player entity references do not agree':
+                raise
+            current = referenced_player_transform(client, player)
+            if client.read('read32', 0x01B28210) != player:
+                raise RuntimeError('player table changed') from exc
+            if client.read('read32', current-0x90+0xC) != owner:
+                raise RuntimeError('player lifetime changed') from exc
+            # Restart the entire observation, including PID/start/UUID,
+            # camera, full owner and component guards in OwnedComponentProbe.
+            raise AssistReadRace('same-owner player reference recheck raced') from exc
         if client.read('read32', current-0x90+0xC) != owner:
             raise RuntimeError('player lifetime changed')
         return current

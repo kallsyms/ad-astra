@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rpcs3_assist_probe import AssistReadRace, AssistSuspended, OwnedComponentProbe
+from rpcs3_assist_probe import AssistReadRace, AssistSuspended, OwnedComponentProbe, player_snapshot
 from rpcs3_vitality_assist import UUID, DEFINITION, SCHEMA, OFFSETS, combined_assistance
 
 
@@ -105,6 +105,36 @@ class ProbeTests(unittest.TestCase):
             sleep.assert_called_once_with(.05)
         self.client.write_many.assert_not_called()
 
+    def test_recheck_relocation_restarts_full_probe_before_returning(self):
+        self.player.side_effect = player_snapshot
+        old, moved, player = 0x60000090, 0x60001090, 0x60110000
+        self.memory.update({0x01b28210:player, old-0x90+0xc:123, moved-0x90+0xc:123})
+        with patch('rpcs3_memory.pose_snapshot', return_value=dict(player_index=0, camera_mode=4)), \
+             patch('rpcs3_memory.actor_snapshot', return_value=self.actor), \
+             patch('rpcs3_memory.referenced_player_transform', side_effect=[old, RuntimeError('player entity references do not agree'), moved, moved, moved]), \
+             patch('rpcs3_assist_probe.time.sleep') as sleep:
+            self.assertEqual(self.probe.read()['read_attempts'], 2)
+            sleep.assert_called_once_with(.05)
+        self.client.write_many.assert_not_called()
+
+    def test_retry_revalidates_uuid_and_pid_start_before_rediscovery(self):
+        for changed in ('uuid', 'pid-start'):
+            with self.subTest(changed=changed):
+                self.player.side_effect = AssistReadRace('same-owner recheck raced')
+                self.player.reset_mock()
+                self.process.return_value = (7, 1234)
+                self.client.query_string.side_effect = {'uuid':UUID, 'id':'NPUB31202', 'game-version':'01.24'}.__getitem__
+                def change(_):
+                    if changed == 'uuid':
+                        self.client.query_string.side_effect = lambda key:'changed'
+                    else:
+                        self.process.return_value = (7, 5678)
+                with patch('rpcs3_assist_probe.time.sleep', side_effect=change):
+                    with self.assertRaisesRegex(RuntimeError, 'executable|emulator lifetime'):
+                        self.probe.read()
+                self.assertEqual(self.player.call_count, 1)
+                self.client.write_many.assert_not_called()
+
     def test_torn_read_retry_is_bounded_and_revalidates_pid(self):
         self.player.side_effect=AssistReadRace('torn')
         self.player.reset_mock()
@@ -159,6 +189,40 @@ class PlayerReferenceTests(unittest.TestCase):
             snapshot.side_effect=RuntimeError('actor transform signature mismatch')
             with self.assertRaisesRegex(RuntimeError,'signature') as caught:player_snapshot(client,123)
             self.assertNotIsInstance(caught.exception,AssistReadRace)
+
+    def test_reference_recheck_retry_requires_strict_same_owner_resolution(self):
+        from rpcs3_assist_probe import player_snapshot
+        for changed in ('none', 'owner', 'table', 'generation', 'persistent'):
+            with self.subTest(changed=changed):
+                client = Mock()
+                old, moved, player = 0x60000090, 0x60001090, 0x60100000
+                reads = iter([player, player, player+4 if changed == 'table' else player])
+                def read(op, address):
+                    if address == 0x01b28210:
+                        return next(reads)
+                    return 456 if changed == 'owner' and address == moved-0x90+0xc else 123
+                client.read.side_effect = read
+                last = (RuntimeError('player entity generation changed') if changed == 'generation'
+                        else RuntimeError('player entity references do not agree') if changed == 'persistent'
+                        else moved)
+                with patch('rpcs3_memory.pose_snapshot', return_value=dict(player_index=0, camera_mode=4)), \
+                     patch('rpcs3_memory.actor_snapshot', return_value={'uuid':UUID}), \
+                     patch('rpcs3_memory.referenced_player_transform', side_effect=[old, RuntimeError('player entity references do not agree'), last]) as resolve:
+                    with self.assertRaises(RuntimeError) as caught:
+                        player_snapshot(client, 123)
+                    self.assertEqual(isinstance(caught.exception, AssistReadRace), changed == 'none')
+                    self.assertEqual(resolve.call_count, 3)
+                client.write_many.assert_not_called()
+
+    def test_initial_reference_mismatch_is_not_retryable(self):
+        from rpcs3_assist_probe import player_snapshot
+        client = Mock()
+        with patch('rpcs3_memory.pose_snapshot', return_value=dict(player_index=0, camera_mode=4)), \
+             patch('rpcs3_memory.referenced_player_transform', side_effect=RuntimeError('player entity references do not agree')) as resolve:
+            with self.assertRaises(RuntimeError) as caught:
+                player_snapshot(client, 123)
+            self.assertNotIsInstance(caught.exception, AssistReadRace)
+            self.assertEqual(resolve.call_count, 1)
 
     def test_changed_generation_during_root_mismatch_is_not_retryable(self):
         from rpcs3_assist_probe import player_snapshot

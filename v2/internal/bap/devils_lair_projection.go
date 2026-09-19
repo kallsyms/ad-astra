@@ -283,5 +283,7 @@ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command
 		rows[key] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: body}
 		defs = append([]storyProjectionRow{key}, defs...)
 	}
-	return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
+	return a.projectPreparedStoryRows(ctx, c, defs, func(_ storyProjectionRow, body []byte) ([]byte, error) {
+		return a.devilsCheckpoint.projectRetryPlayer(body)
+	}, rows, nil)
 }

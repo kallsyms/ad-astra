@@ -54,6 +54,15 @@ to16.20,-197.28,5.83. A normal forward jump south clears low debris into the
 connecting Fallen room at15.12,-207.14,3.76; walking alone is blocked there.
 The corridor squads visibly spawn and fight without further authority changes.
 
+Q cleared all three layers at82kills/0deaths and admitted Blast16, but its
+empty courtyard exposed two omitted map-local dependencies: scenario-registry
+door22 and trigger48. `devilsBlastInitial` now retains those alongside the23
+Blast-registry locals. This initializer change still needs live validation.
+R checkpoint recovery stalled with90 shared records missing from the reset;
+read-only memory showed pending initialization. Native9799/9839 explicitly
+include the shared scenario/sequence roster. See the R checkpoint audit in
+`progress_logs/2026-09-18-devils-lair-r-checkpoint-global-roster.md`.
+
 **Still awaiting live completion:** Walker/Sepiks
 victory, checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in

@@ -602,3 +602,80 @@ The subsequent barrier projection also contains a captured fractional player
 level (9.842 versus the live DB level 40). The checkpoint fix must keep actual
 interaction tokens while replacing core/level from the current client/account.
 No successful checkpoint or end-of-strike claim is made from O.
+
+### Trial P preparation
+
+Integrated owned checkpoint initialization and fresh player admission, plus the
+native Load2-before-player ordering (`00ad3cf`). Full BAP tests passed in20.075s;
+Linux build passed sequentially. The retry projection now retains live core/level
+while preserving the captured console interaction token. Installed the new
+server as owned PID931001, using the existing P emulator PID925262 at title.
+Normal deterministic menus reached Titan orbit and requested the strike. No
+checkpoint success is inferred from these unit tests or launch steps.
+
+P's full seven-hop approach passed in124.8seconds and real Ghost deployment
+started1a with populated Fallen squads. The first attempted fall command lacked
+an expected position and was rejected before writing. A subsequent physics read
+raced compaction; a fresh read passed, then one guarded Z-100 write caused an
+actual death. Its post-write playable-camera check correctly failed as the
+player died; that write was not repeated.
+
+The client entered a black reload screen, but00:53:39.681 UTC the primary
+rejected Extra4 while the planner was at step4 waiting for fresh player C06.
+The earlier Extra3/Load2 acknowledgment had already been acknowledged. Repeated
+Mothyards-peer errors on replacement streams are downstream reconnect symptoms.
+The new global initial records are present, but no fresh player C06 arrived.
+P is another failed checkpoint, not a recovery success. Stopped owned emulator
+925262 and its exact trace follower931090. Started Q with the same00ad3cf build
+(server939074, emulator939085) to investigate later strike encounters without
+an intentional wipe while checkpoint research continues independently.
+
+Q character-selection OCR timed out even though the Titan card was visibly
+present. After the script exited, a bounded right/up stick move selected the
+card; Cross logged in and the orbit checkpoint passed. This was menu control
+only, not a character/server-state change. The seven-hop approach passed in
+124.0seconds; real deployment started1a with positive squad counts. Bounded
+health/super helpers945542/945543 were started for600seconds each. Q continues
+using00ad3cf to exercise later combat without an intentional wipe.
+
+Static inspection identified the separate sensed reset branch omitted from P's
+player reset. Integrated218404e with full neutral520-bit player records and the
+early-Extra4 buffer/wire ordering correction. Full BAP tests passed19.785seconds;
+Linux build passed. That binary is staged remotely as`d1-v2-server.next` for the
+next trial, not installed into the running Q server. No checkpoint success is
+yet claimed for it.
+
+Q combat reached layer3/stage3b with50kills,2precision,4primary,0deaths.
+Actual camera-guided rifle fire killed the last Wizard after a normal right
+sidestep from the console cleared the tank obstruction. Earlier fixed sweeps
+missed mobile/occluded enemies; route completion alone is not encounter success.
+Q7 also qualified guarded landings at J5/J6 west-floor poses. The measured
+north spawn pose(42.6673,-89.9182,4.0742) was reached by controller walking and
+three actual supers cleared the remaining second-layer squad; it has not yet
+been qualified as a replay landing.
+
+The third super-helper run stopped on a transient player-reference recheck
+race. Integrated6416414: one strict read-only re-resolution must retain the
+same full owner and player table, then the existing bounded loop revalidates
+process/UUID/schema/camera. No write retry or owner adoption.45 focused helper
+tests passed. Q currently uses the older already-running q4 helpers; the new
+helper is not installed into their running processes. Q9/Q10 route pre-alignment
+failed under enemy flinch; both stopped before relocation. A fresh screenshot
+showed the player alive, full health and super charged. Continuing with view
+preservation avoids needless camera alignment while retaining relocation guards.
+
+Q completed all three Refinery layers via real combat:82kills,4precision,
+9primary,0deaths; persisted phase became reach_blast. Q11 cleared3b;
+Q12/Q13 plus three targeted Shank rifle kills cleared3c; two actual supers
+cleared3d; Q17 sweep and aimed Vandal/Dreg kills cleared required squad44 in3e.
+One non-gating supporting enemy remained. Q15 stopped after only pre-write
+posture/movement rejections; Q16 then successfully qualified the north spawn
+landing in26.75seconds. The supplemental route records the three individually
+qualified west/north poses. Q9/Q10/Q14/Q15 failures are not successful replays.
+Renewed helpers as976795/976796 (q5,600seconds), installing6416414 first.
+Lair guard-entry checkpoint reconstruction c9422db/f96b207 is integrated and
+focused checkpoint tests passed2.833seconds; it is not yet the Q runtime.
+
+Full BAP suite with Lair checkpoint wiring passed19.938seconds; Linux build
+passed. Staging f96b207 for the subsequent recovery trial, leaving active Q
+unchanged. No live checkpoint success is inferred from these tests.

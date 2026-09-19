@@ -5372,6 +5372,12 @@ never declares a wave finished; inspect live squad reports/objective counters.
 Entity-position hints from `rpcs3_squad_targets.py` must not be substituted
 for measured player landing coordinates.
 
+`input_examples/routes/devils_lair_refinery_supplemental.json` adds two west
+floor positions and the north spawn approach, measured and individually replayed
+in trial Q. It preserves the current view to avoid unnecessary camera writes
+under flinch. These are optional combat positions, not automatic enemy-clear
+assertions; target movement can still require ordinary walking or aimed fire.
+
 `input_examples/routes/devils_lair_refinery_exit.json` records the post-clear
 red-sign doorway, interior turn, southwest stair approach, and upper catwalk.
 It requires an already cleared Refinery and currently awaits a full guarded

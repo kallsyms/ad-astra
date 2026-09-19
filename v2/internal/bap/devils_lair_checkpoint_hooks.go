@@ -50,6 +50,8 @@ func (a *activityInstance) armDevilsCheckpoint(ctx context.Context, s *Session, 
 				return devilsBlastScene()
 			case "refinery":
 				return devilsRefineryCheckpointScene()
+			case "lair":
+				return devilsLairCheckpointScene()
 			default:
 				return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
 			}

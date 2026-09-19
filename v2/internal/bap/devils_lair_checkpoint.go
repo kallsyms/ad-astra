@@ -22,16 +22,18 @@ type devilsLairCheckpoint struct {
 	extraCounter, goalCounter                          uint32
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
+	playerReadyAck                                     bool // Extra3 Load2/phase0 delivered; fresh player may still be pending.
 	generation                                         byte
 	observed                                           worldAuthority // Present fields from this begun operation only; never admission state.
 }
 
 type devilsCheckpointLive struct {
-	Membership  towerMembership // Current live members, group identities and masks.
-	Group       int
-	SceneEpoch  uint64
-	SensorEpoch byte
-	Clock       int32 // Final outgoing S05 clock domain, not Unix time.
+	WaitForPlayer bool            // Adapter must initialize/readmit its owned player before Load3.
+	Membership    towerMembership // Current live members, group identities and masks.
+	Group         int
+	SceneEpoch    uint64
+	SensorEpoch   byte
+	Clock         int32 // Final outgoing S05 clock domain, not Unix time.
 }
 
 type devilsCheckpointReport struct {
@@ -261,9 +263,14 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		p.Next.step = 4
 	}
 	if extra == 3 && p.Next.step == 4 {
-		if err := p.membership(live, &observed, 2, 0, false, nil); err != nil {
-			return devilsCheckpointPlan{}, err
+		if !p.Next.playerReadyAck {
+			if err := p.membership(live, &observed, 2, 0, false, nil); err != nil {
+				return devilsCheckpointPlan{}, err
+			}
+			p.Next.playerReadyAck = true
 		}
+	}
+	if extra == 3 && p.Next.step == 4 && !live.WaitForPlayer {
 		if err := p.membership(live, nil, 3, 0, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
@@ -289,6 +296,9 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		state, phase := int8(2), int8(2)
 		if p.Next.step >= 3 {
 			phase = 3
+		}
+		if p.Next.step == 4 && p.Next.playerReadyAck {
+			phase = 0
 		}
 		if p.Next.step >= 5 {
 			state, phase = 3, 0

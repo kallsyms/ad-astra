@@ -156,6 +156,10 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			content, _ := hex.DecodeString("0000003780000002")
 			request(SAActivityClientRequestRefresh, content)
 			request(SAKind06, preReset)
+			live, err := c.live(a, s)
+			if err != nil || !c.player.ready() || !live.WaitForPlayer {
+				t.Fatal("pre-reset ready core bypassed new scene lifetime", err)
+			}
 		}
 		if r.Frame == 9837 && c.state.step == 4 {
 			if c.player.core != nil {
@@ -164,7 +168,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			request(SAActivityClientRequestRefresh, unload)
 		}
 		if r.Frame == 9855 {
-			if c.state.step != 4 || c.waitingPlayer == nil || g.Snapshot().State["retries"] != float64(0) {
+			if c.state.step != 4 || !c.state.playerReadyAck || g.Snapshot().State["retries"] != float64(0) {
 				t.Fatal("Extra3 resumed without player admission")
 			}
 			// A duplicate Extra3 remains pending and cannot dispatch twice.
@@ -176,11 +180,11 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 				firstKind, first, secondKind, second = secondKind, second, firstKind, first
 			}
 			request(firstKind, first)
-			if c.state.step != 4 || c.waitingPlayer == nil {
+			if c.state.step != 4 || !c.state.playerReadyAck {
 				t.Fatal("one admission input resumed")
 			}
 			request(secondKind, second)
-			if c.state.step != 5 || c.waitingPlayer != nil {
+			if c.state.step != 5 || !c.state.playerReadyAck {
 				t.Fatal("fresh matching admission did not resume")
 			}
 		}

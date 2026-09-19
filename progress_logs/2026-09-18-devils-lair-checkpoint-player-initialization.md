@@ -58,3 +58,15 @@ current owned common counters, all18 reset/all16 resume resources, unchanged
 scene headers, source rejection, failed-delivery retry, both C11/C06 orders,
 Extra3-before-player deferral, stale/dead pre-reset invalidation, duplicate/sparse
 lifecycle behavior, and bitwise preservation of the native barrier token record.
+
+## Same-day ordering correction before live deployment
+
+Preserve the native prefix before waiting: Extra3 at9855 is acknowledged by
+Load2/phase0 at9857, then first-player C06 arrives9860, followed by Load3 at9861.
+The pure planner now commits that acknowledgement while remaining at step4,
+retaining its validated Extra3 and operation counters. Independent player input
+then plans only Load3/resume/retry from the current wire revision. There is no
+held obsolete membership plan, duplicate scene, or repeated ready acknowledgement.
+The session requires fresh player data whenever its pre-plan step is below4,
+so coalesced Goal0+Extra3 cannot use an old ready core while emitting a new reset.
+Ordinary sparse updates during this wait retain Load2/phase0.

@@ -13,16 +13,15 @@ import (
 // This is same-session recovery; it does not reconstruct an interrupted load
 // from a database after process restart.
 type devilsCheckpointSession struct {
-	state         *devilsLairCheckpoint
-	sourceOwner   uint64 // Validated current slot owner, retained across withdrawal.
-	timer         *time.Timer
-	serial        uint64
-	release       devilsCheckpointRelease
-	generate      devilsCheckpointSceneBuilder
-	verifySolo    func() bool // Called under a.mu, including countdown expiry.
-	pending       *devilsCheckpointDelivery
-	player        devilsCheckpointPlayerAdmission
-	waitingPlayer *devilsCheckpointPlan
+	state       *devilsLairCheckpoint
+	sourceOwner uint64 // Validated current slot owner, retained across withdrawal.
+	timer       *time.Timer
+	serial      uint64
+	release     devilsCheckpointRelease
+	generate    devilsCheckpointSceneBuilder
+	verifySolo  func() bool // Called under a.mu, including countdown expiry.
+	pending     *devilsCheckpointDelivery
+	player      devilsCheckpointPlayerAdmission
 }
 type devilsCheckpointDelivery struct {
 	plan         devilsCheckpointPlan
@@ -41,7 +40,6 @@ func (c *devilsCheckpointSession) cancel() {
 	c.state = nil
 	c.sourceOwner = 0
 	c.pending = nil
-	c.waitingPlayer = nil
 	c.player = devilsCheckpointPlayerAdmission{}
 	c.release = devilsCheckpointRelease{}
 	c.serial++
@@ -269,7 +267,7 @@ func (c *devilsCheckpointSession) live(a *activityInstance, s *Session) (devilsC
 	// sparse "retain" operations, never zeros; member records come from the live
 	// wire tracker. No fixture account, peer, owner or recipient mask is inserted.
 	m := towerMembership{Revision: b.revision, Groups: 1, Members: append([]bubbleMember(nil), b.members...), Load: make([]byte, 12)}
-	return devilsCheckpointLive{Membership: m, Group: 0, SceneEpoch: uint64(epoch), SensorEpoch: b.sensorEpoch, Clock: int32(b.sensorSequence)}, nil
+	return devilsCheckpointLive{Membership: m, Group: 0, SceneEpoch: uint64(epoch), SensorEpoch: b.sensorEpoch, Clock: int32(b.sensorSequence), WaitForPlayer: c.state.step < 4 || !c.player.ready()}, nil
 }
 
 // handle must run before the generic private-bubble handler, with a.mu held.
@@ -297,8 +295,15 @@ func (c *devilsCheckpointSession) handle(ctx context.Context, a *activityInstanc
 	}
 	if req.Kind == SAActivityClientRequestRefresh || req.Kind == SAKind06 {
 		c.player.observe(req.Kind, body)
-		if c.waitingPlayer != nil && c.player.ready() {
-			plan := *c.waitingPlayer
+		if c.state.step == 4 && c.state.playerReadyAck && c.player.ready() {
+			live, err := c.live(a, s)
+			if err != nil {
+				return true, err
+			}
+			plan, err := c.state.advance(live, devilsCheckpointReport{}, c.ownedGenerator)
+			if err != nil {
+				return true, err
+			}
 			if err := c.deliver(ctx, a, s, plan); err != nil {
 				return true, err
 			}
@@ -333,16 +338,7 @@ func (c *devilsCheckpointSession) handle(ctx context.Context, a *activityInstanc
 	if err != nil {
 		return true, err
 	}
-	if c.waitingPlayer != nil {
-		for _, action := range plan.Actions {
-			if action.Retry != nil {
-				return true, c.deliver(ctx, a, s, plan)
-			}
-		}
-		// No Load3 has been sent yet. Validate intermediate authority, but
-		// retain the atomic ready/resume plan until independent player input.
-		return true, nil
-	}
+
 	return true, c.deliver(ctx, a, s, plan)
 }
 
@@ -352,11 +348,7 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 	}
 	for _, action := range plan.Actions {
 		if action.Retry != nil && !c.player.ready() {
-			// Extra3 may precede the independently delivered C11/C06 admission.
-			// Do not publish Load3 or dispatch retry until its player can resume.
-			copyPlan := plan
-			c.waitingPlayer = &copyPlan
-			return nil
+			return fmt.Errorf("checkpoint resume planned before fresh player admission")
 		}
 	}
 	// Regenerate owned initial players at each reset. Filtering captured state
@@ -496,9 +488,6 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 	*b = copyWire
 	s.mu.Unlock()
 	c.pending = &devilsCheckpointDelivery{plan: plan, rows: rows, resumePlayer: resumePlayer}
-	if resume != nil {
-		c.waitingPlayer = nil
-	}
 	return c.flush(ctx, a, s)
 }
 

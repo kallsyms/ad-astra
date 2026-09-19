@@ -77,7 +77,8 @@ func guardianCommonPlayerRecord(key uint64, stats missionStats) ([]byte, int, er
 	for range 4 {
 		w.WriteBit(false) // remaining optional common fields
 	}
-	w.WriteBit(false) // no sensed state
+	// 808008d0 has no sensed schema. A trailing zero here would terminate
+	// a batched sensor stream before the following record.
 	return w.Bytes(), w.BitLen(), nil
 }
 

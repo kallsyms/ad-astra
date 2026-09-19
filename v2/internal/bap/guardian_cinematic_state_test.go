@@ -85,7 +85,7 @@ func TestGuardianCinematicCommonStateUsesLiveIdentityAndCounters(t *testing.T) {
 	if !r.bit() || r.u(3) != 0 || !r.bit() || r.u(4) != 1 || !r.bit() || r.u(6) != 3 {
 		t.Fatal("wrong reward/team initialization")
 	}
-	for range 6 {
+	for range 5 {
 		r.absent()
 	}
 	if r.BitOffset() != n || !r.padding() {

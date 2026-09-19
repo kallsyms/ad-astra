@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "live_server": "938e55e",
+  "live_frames": [
+    1004,
+    1026
+  ],
+  "live_common": {
+    "key": "4786c0e0:15:0",
+    "declared_bits": 863,
+    "native_schema_consumed_bits": 862,
+    "unused_declared_bits": "0",
+    "next_record": "4786c0e0:17:2"
+  },
+  "live_timer": {
+    "declared_bits": 228,
+    "native_schema_consumed_bits": 228
+  },
+  "native_capture": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+  "native_frame": 9799,
+  "native_common_declared_bits": 1662,
+  "schema": {
+    "auth": "808008d0",
+    "root": "011fe8b8",
+    "root_fields": 6,
+    "sense": null
+  },
+  "consumer": {
+    "entry": "001df644",
+    "auth_decoder_call": "001df850",
+    "sense_schema_absent_branch": "001df880/001df884",
+    "next_record_presence": "001df6a8"
+  },
+  "clean_elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "native_capture_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "live_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "fix": "omit nonexistent sensed-presence bit from generated common scoreboard, not from timer; sequential decoder reaches following timer",
+  "native_full_record_decoder_limit": "Python static decoder stops at899 of1662 bits in the richer native team-stat shape; not used as a full native extent proof."
+}

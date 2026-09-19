@@ -1,9 +1,6 @@
 package bap
 
-import (
-	"context"
-	"fmt"
-)
+import "context"
 
 // Until shared strike wipe semantics are implemented, only the isolated solo
 // admission mode may start this lifecycle. Unknown matchmaking is not solo.
@@ -45,16 +42,7 @@ func (a *activityInstance) armDevilsCheckpoint(ctx context.Context, s *Session, 
 	}
 	return a.devilsCheckpoint.arm(ctx, a, s, deathID, func() bool { return a.devilsCheckpointSolo(s) },
 		func(scene string, _ byte) ([]byte, error) {
-			switch scene {
-			case "blast":
-				return devilsBlastScene()
-			case "refinery":
-				return devilsRefineryCheckpointScene()
-			case "lair":
-				return devilsLairCheckpointScene()
-			default:
-				return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
-			}
+			return devilsCheckpointCompleteScene(scene)
 		})
 }
 

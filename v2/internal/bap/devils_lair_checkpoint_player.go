@@ -10,13 +10,36 @@ import (
 // and the timer. Scene filtering must be followed by owned replacements: even
 // unassigned player slots participate in the client's initial-sensor barrier.
 func devilsCheckpointResetPlayer(key uint64) initialSensorRecord {
-	data, bits := guardianEmptyPlayerRecord()
+	data, _ := guardianEmptyPlayerRecord()
 	writeMSBUintBits(data, 112, 64, key)
 	writeMSBUintBits(data, 176, 8, 0) // initial member byte, not resume's one
 	if key != 0 {
 		writeMSBUintBits(data, 211, 32, 0x80000000) // owned root4 value zero
 	}
-	return initialSensorRecord{Data: data, Bits: bits}
+	// Authority reset does not reset the sensed buffer: native 1df88c skips
+	// that independent branch when absent. Same-session reloads need the
+	// neutral 80802c30 sensed value and sequence zero (July27 9799/9839).
+	var w SchemaBitWriter
+	copySchemaBits(&w, data, 0, 243)
+	w.WriteBit(true)            // sensed state present
+	w.WriteBit(false)           // separate sensor+0x16 flag; meaning unresolved
+	w.WriteBit(true)            // reset sensed buffer
+	w.WriteBit(true)            // full sensed schema follows
+	w.WriteUint(0x7fffffff, 32) // root0: invalid content ordinal
+	w.WriteUint(EmptyDefinitionHash, 32)
+	w.WriteUint(5, 8)           // root0 default flags/enums
+	w.WriteUint(0, 3)           // root1 adjustment count
+	w.WriteUint(0, 32)          // root1 level
+	w.WriteUint(0, 3)           // root1 flags
+	w.WriteUint(0, 64)          // root2 has no sensed character identity
+	w.WriteUint(0, 8)           // root2 member byte
+	w.WriteUint(3, 6)           // root2 team zero
+	w.WriteUint(0, 4)           // root2 object-token count
+	w.WriteBit(false)           // root3 flag
+	w.WriteUint(0, 16)          // root3 scalar (distinct from authority's 0xbc00)
+	w.WriteUint(0x7fffffff, 32) // root4 invalid value
+	w.WriteUint(0, 32)          // new sensed sequence
+	return initialSensorRecord{Data: w.Bytes(), Bits: w.BitLen()}
 }
 
 func devilsCheckpointPlayerRecords(key uint64, stats missionStats, resume *initialSensorRecord) ([]orderedInitialSensorRecord, error) {

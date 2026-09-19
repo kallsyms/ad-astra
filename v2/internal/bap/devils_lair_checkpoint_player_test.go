@@ -14,8 +14,8 @@ import (
 )
 
 func TestDevilsCheckpointPlayerAuthorityMatchesNative(t *testing.T) {
-	// July27 primary9799/9839. Keep the exact 244-bit authority prefix and
-	// remove only the presence bit plus tail of the captured sensed state.
+	// July27 primary9799/9839: complete reset, including neutral sensed state.
+	// Neither active nor empty sensed state contains captured identity.
 	for _, tc := range []struct {
 		name string
 		key  uint64
@@ -26,12 +26,9 @@ func TestDevilsCheckpointPlayerAuthorityMatchesNative(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			native, _ := hex.DecodeString(tc.raw)
-			want := append([]byte(nil), native[:31]...)
-			for bit := 243; bit < 248; bit++ {
-				setBit(want, bit, 0)
-			}
+			want := native
 			got := devilsCheckpointResetPlayer(tc.key)
-			if got.Bits != 244 || !bytes.Equal(got.Data, want) {
+			if got.Bits != 520 || !bytes.Equal(got.Data, want) {
 				t.Fatalf("reset %d %x want%x", got.Bits, got.Data, want)
 			}
 		})
@@ -100,8 +97,11 @@ func TestDevilsCheckpointGeneratedPlayersCompleteWithoutCapturedState(t *testing
 			if record.Key.Index == 5 {
 				expected = key
 			}
-			if record.Bits != 244 || readMSBUintBits(record.Data, 112, 64) != expected || readMSBUintBits(record.Data, 176, 8) != 0 || bitAt(record.Data, 243) != 0 {
+			if record.Bits != 520 || readMSBUintBits(record.Data, 112, 64) != expected || readMSBUintBits(record.Data, 176, 8) != 0 || bitAt(record.Data, 243) != 1 {
 				t.Fatalf("bad generated player %+v", record)
+			}
+			if readMSBUintBits(record.Data, 243, 4) != 0xb || readMSBUintBits(record.Data, 357, 64) != 0 || readMSBUintBits(record.Data, 488, 32) != 0 {
+				t.Fatal("sensed reset retained identity/sequence or omitted independent reset")
 			}
 		case 15:
 			want, bits, e := guardianCommonPlayerRecord(key, stats)

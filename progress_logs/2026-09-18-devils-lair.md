@@ -695,7 +695,7 @@ removed to recover57MiB.
 Q transitioned successfully at the wire level: phase4/map2 projection8116
 matches native8735, C15commits16/f70c9918 at8278, purge8284 and local scene8287.
 The arena was empty and no634863c2 C06 arrived, so strict readiness correctly
-withheld Walker activation. Native8770 includes two new global dependencies
+withheld Walker activation. Native8770 includes two new map-local dependencies
 never sent in Q: phase04 door22 and trigger48. The local-only snapshot filter
 removed both. This is the next evidence-backed initialization fix, not evidence
 for weakening the local-squad arrival condition (native8790 reports squads
@@ -713,3 +713,24 @@ was already at title. Started fresh trace mirror and deterministic menu flow.
 Removed370,300,480bytes of old task-owned BAP build-cache archives only (older
 than15minutes, recorded in ignored obsolete-bap-cache-cleanup-q.json) to allow
 serial linking; sources and evidence were preserved.
+
+R approach passed124.83seconds and real Ghost deployment started1a. One guarded
+Z-100 relocation caused an actual fall/death. Its post-write camera check failed
+as expected when gameplay ended; the write was not repeated. The server counted
+one death and held interrupted=true/epoch1. The30-poll recovery watch
+last observed123.4seconds after its start and failed on Restarting From Last
+Checkpoint, without a protocol error.
+
+Read-only `rpcs3_sensor_catalog.py` measured170resolved/144unresolved resources:
+all43loaded3c3ec728 scenario sensors and38c65adeef sensors remainedinitial_pending;
+common4786c0e0 timer17:2 also pending despite being sent. Other20common resources
+and68Refinery resources had initial_pending=false/update_pending=true. This
+confirms a remaining initialization barrier, not proof that a fresh player
+core should be accepted without readiness. Compact evidence:
+`devils-lair-20260918-evidence/refinery-r-pending.json`. The broader roster and
+timer reset-bit semantics are being compared with native9799/9839.
+
+R emulator991098 stopped after preserving pending-sensor evidence. S emulator1006141
+booted to title while the complete checkpoint roster fix is prepared. Reclaimed
+200,952,654bytes from six obsolete task-owned BAP Go cache archives; exact list
+is ignored obsolete-bap-cache-cleanup-s.json.

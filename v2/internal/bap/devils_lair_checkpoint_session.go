@@ -452,6 +452,10 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 				releaseAck = false
 				copyWire.purgeReceived = true
 			}
+		case "retry":
+			if resume != nil {
+				rows = append(rows, copyWire.sensorResponse(s.serviceToken, resume))
+			}
 		case "scene":
 			rows = append(rows, copyWire.sensorResponse(s.serviceToken, action.Scene))
 		case "withdraw":
@@ -481,9 +485,6 @@ func (c *devilsCheckpointSession) deliver(ctx context.Context, a *activityInstan
 			rows = append(rows, copyWire.sensorMapResponse(s.serviceToken, action.SensorSlot, true))
 			copyWire.sensorReleased = 0
 		}
-	}
-	if resume != nil {
-		rows = append(rows, copyWire.sensorResponse(s.serviceToken, resume))
 	}
 	*b = copyWire
 	s.mu.Unlock()

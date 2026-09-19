@@ -236,7 +236,7 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	}
 	// A coalesced rejoin may now follow the withdrawal in this same plan.
 	// No actions are delivered if any remaining rejoin/phase guard fails.
-	if extra == 3 && c.step < 4 && !(c.step == 3 && goal == 0) || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || incomingGoal == 2 && !intermediate {
+	if extra == 3 && c.step < 4 && !(c.step == 3 && goal == 0) || extra == 4 && c.step < 5 && !(c.step == 4 && c.playerReadyAck) || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || incomingGoal == 2 && !intermediate {
 		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
 	}
 
@@ -270,13 +270,21 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			p.Next.playerReadyAck = true
 		}
 	}
-	if extra == 3 && p.Next.step == 4 && !live.WaitForPlayer {
+	if p.Next.playerReadyAck && p.Next.step == 4 && !live.WaitForPlayer {
 		if err := p.membership(live, nil, 3, 0, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		event := game.Event{ID: fmt.Sprintf("checkpoint/%s/%d", c.deathID, c.sceneEpoch+1), Type: "strike.checkpoint.retry", Data: map[string]any{"scene": c.scene, "epoch": c.sceneEpoch + 1}}
 		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "retry", SensorEpoch: c.epoch, Retry: &event})
 		p.Next.step = 5
+	}
+	if incomingExtra == 4 && p.Next.step == 4 && p.Next.playerReadyAck {
+		// P advances Extra4 after receiving Load2/phase0, before a fresh
+		// player core exists. Retain/ack the validated same-operation phase,
+		// but do not release Load3 or resume gameplay without that player.
+		if err := p.membership(live, &observed, 2, 0, false, nil); err != nil {
+			return devilsCheckpointPlan{}, err
+		}
 	}
 	if extra == 4 && p.Next.step == 5 {
 		if err := p.membership(live, &observed, 4, 0, false, nil); err != nil {

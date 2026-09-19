@@ -173,6 +173,17 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			}
 			// A duplicate Extra3 remains pending and cannot dispatch twice.
 			request(SAClientAuthoritativeDataUpdate, raw)
+			wantStep := 5
+			if scene == "refinery" {
+				var w SchemaBitWriter
+				w.WriteBit(true)
+				writeWorldDelta(&w, worldAuthority{ExtraState: devilsCheckpointExtra(4, c.state.extraCounter)})
+				request(SAClientAuthoritativeDataUpdate, w.Bytes())
+				if c.state.step != 4 || g.Snapshot().State["retries"] != float64(0) {
+					t.Fatal("early Extra4 resumed without player")
+				}
+				wantStep = 6
+			}
 			core, _ := hex.DecodeString("80a8f0d81c03600170000000502393b8b921048c114c000000000000000000060000080000000000000010")
 			content, _ := hex.DecodeString("0000003780000002")
 			firstKind, first, secondKind, second := SAActivityClientRequestRefresh, content, SAKind06, core
@@ -184,7 +195,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 				t.Fatal("one admission input resumed")
 			}
 			request(secondKind, second)
-			if c.state.step != 5 || !c.state.playerReadyAck {
+			if c.state.step != wantStep || !c.state.playerReadyAck {
 				t.Fatal("fresh matching admission did not resume")
 			}
 		}
@@ -229,11 +240,27 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	purges := 0
 	initials := 0
 	for _, batch := range batches {
+		var resumeOrder []string
+		hasResume := false
 		for _, msg := range batch {
 			row, e := ParseSelectedAccountResponse(msg.payload)
 			if e != nil {
 				mu.Unlock()
 				t.Fatal(e)
+			}
+			if row.RowKind == SAReplicateMembership {
+				m, ok := decodeTowerMembership(row.Body)
+				if !ok {
+					t.Fatal("bad membership")
+				}
+				if len(m.Load) == 12 {
+					r := newBubbleReader(m.Load)
+					r.u(8)
+					state := int(r.u(3)) - 1
+					if state == 3 || state == 4 {
+						resumeOrder = append(resumeOrder, fmt.Sprintf("load%d", state))
+					}
+				}
 			}
 			if row.RowKind == SASensorAuthUpdate {
 				framed, err := parseSensorInitializationRecords(row.Body)
@@ -259,6 +286,8 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 						}
 					}
 				} else if active, ok := parsed[StorySensorKey{0x4786c0e0, 12, 5}]; ok {
+					resumeOrder = append(resumeOrder, "player")
+					hasResume = true
 					if active.Bits != 244 || readMSBUintBits(active.Data, 2, 32) != 0x80000002 || readMSBUintBits(active.Data, 176, 8) != 1 {
 						t.Fatal("bad generated resume")
 					}
@@ -288,6 +317,15 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 			if !r.padding() {
 				mu.Unlock()
 				t.Fatal("purge padding")
+			}
+		}
+		if hasResume {
+			want := []string{"load3", "player"}
+			if scene == "refinery" {
+				want = append(want, "load4")
+			}
+			if !reflect.DeepEqual(resumeOrder, want) {
+				t.Fatalf("serialized resume order%v want%v", resumeOrder, want)
 			}
 		}
 	}

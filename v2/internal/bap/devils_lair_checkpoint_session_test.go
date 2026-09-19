@@ -14,7 +14,7 @@ import (
 )
 
 func TestDevilsCheckpointSessionNativeFlowAndDeliveryRetry(t *testing.T) {
-	for _, scene := range []string{"blast", "refinery"} {
+	for _, scene := range []string{"blast", "refinery", "lair"} {
 		t.Run(scene, func(t *testing.T) { testDevilsCheckpointSessionFlow(t, scene) })
 	}
 }
@@ -26,9 +26,16 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	if scene == "refinery" {
 		phase = "refinery_wave_2"
 	}
+	if scene == "lair" {
+		phase = "sepiks"
+	}
 	generate := checkpointTestScene
 	if scene == "refinery" {
 		generate = func(string, byte) ([]byte, error) { return devilsRefineryCheckpointScene() }
+	}
+
+	if scene == "lair" {
+		generate = func(string, byte) ([]byte, error) { return devilsLairCheckpointScene() }
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -47,6 +54,12 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	_, live := checkpointTestContext(t)
 	wire := s.restorationWire()
 	wire.members = live.Membership.Members
+	// Swap the target with Blast rather than duplicate a preexisting Lair member.
+	for i := range wire.members {
+		if i != 2 && wire.members[i].Index == policy.Index {
+			wire.members[i].Index = wire.members[2].Index
+		}
+	}
 	wire.members[2].Index = policy.Index
 	wire.revision = 50
 	wire.current = &bubbleReference{Ordinal: policy.Index, Index: policy.Index, Hash: policy.Hash}
@@ -110,7 +123,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	solo = true
 	fail.Store(true)
 	if err = c.beginNow(ctx, a, s); err == nil || c.pending == nil || c.state.step != 0 {
-		t.Fatal("failed delivery advanced state")
+		t.Fatalf("failed delivery state: error=%v pending=%t step=%d", err, c.pending != nil, c.state.step)
 	}
 	if err = c.beginNow(ctx, a, s); err != nil || c.pending != nil || c.state.step != 1 {
 		t.Fatal("delivery retry failed", err)
@@ -145,7 +158,7 @@ func testDevilsCheckpointSessionFlow(t *testing.T, scene string) {
 	x := checkpointFixture(t)
 	for _, r := range x.Authority {
 		raw, _ := hex.DecodeString(r.Hex)
-		if scene == "refinery" {
+		if scene != "blast" {
 			raw = checkpointAuthorityForScene(t, raw, policy)
 		}
 		request(SAClientAuthoritativeDataUpdate, raw)

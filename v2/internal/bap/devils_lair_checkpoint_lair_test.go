@@ -1,0 +1,166 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"testing"
+)
+
+func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
+	body, err := devilsLairCheckpointScene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := readInitialSensorRecords(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	local, err := devilsSepiksScene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := readInitialSensorRecords(local)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != len(want)+3 {
+		t.Fatal("unexpected reset scope", len(records), len(want))
+	}
+	for key, r := range want {
+		got := records[key]
+		if got.Bits != r.Bits || !bytes.Equal(got.Data, r.Data) {
+			t.Fatal("changed constructor", key)
+		}
+	}
+	controller := StorySensorKey{0x4786c0e0, 16, 3}
+	r := records[controller]
+	if r.Bits != 341 || readMSBUintBits(r.Data, 2, 4) != 1 || readMSBUintBits(r.Data, 10, 32) != 0x80000005 || readMSBUintBits(r.Data, 42, 32) != 0x45bc13ab || readMSBUintBits(r.Data, 74, 32) != 0x80000015 {
+		t.Fatal("wrong Lair reset phase/map")
+	}
+	baseline, err := devilsLairWalkerController()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for bit := 106; bit < 341; bit++ {
+		if bitAt(r.Data, bit) != bitAt(baseline.Data, bit) {
+			t.Fatal("changed opaque controller field", bit)
+		}
+	}
+	objective := records[StorySensorKey{0x3c3ec728, 32, 34}]
+	if objective.Bits != 21 || readMSBUintBits(objective.Data, 0, 6) != 0x19 {
+		t.Fatal("boss objective not retired", objective)
+	}
+	if records[StorySensorKey{0x4786c0e0, 34, 1}].Bits != 199 {
+		t.Fatal("missing wipe")
+	}
+	for key := range records {
+		if key.Variant == 12 || key.Variant == 15 || key.Variant == 17 {
+			t.Fatal("player state bypasses owned supplement", key)
+		}
+	}
+	resume, err := checkpointSceneLifecycle(body, "lair", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := readInitialSensorRecords(resume)
+	if err != nil || len(resumed) != 2 {
+		t.Fatal("resume replays local population", err)
+	}
+	if readMSBUintBits(resumed[controller].Data, 2, 4) != 4 || readMSBUintBits(resumed[controller].Data, 10, 32) != 0x80000005 {
+		t.Fatal("resume wrong phase")
+	}
+	bad := append([]byte(nil), r.Data...)
+	writeMSBUintBits(bad, 10, 32, 0x80000006)
+	parsed, _ := parseSensorInitializationRecords(body)
+	wrong, _ := replaceInitialSensorRecords(body, parsed, map[StorySensorKey]initialSensorRecord{controller: {bad, r.Bits}})
+	if _, err = checkpointSceneLifecycle(wrong, "lair", false); err == nil {
+		t.Fatal("boss-phase baseline accepted for guard reset")
+	}
+	body[0] ^= 0xff
+	fresh, err := devilsLairCheckpointScene()
+	if err != nil || bytes.Equal(body, fresh) {
+		t.Fatal("shared mutable scene")
+	}
+}
+
+func TestDevilsCheckpointLairPolicyScope(t *testing.T) {
+	p, ok := devilsCheckpointPolicy("lair")
+	if !ok || p.Index != 168 || p.Hash != 0x37565730 || p.Registry != 0xfe8501fa || p.ControllerField3 != 5 {
+		t.Fatal("Lair binding")
+	}
+	for _, phase := range []string{"sepiks_guards", "sepiks"} {
+		if !devilsCheckpointPhase("lair", phase) {
+			t.Fatal("missing encounter", phase)
+		}
+	}
+	for _, phase := range []string{"reach_lair", "walker", "mission_complete", "postgame", "barrier"} {
+		if devilsCheckpointPhase("lair", phase) {
+			t.Fatal("wrong phase admitted", phase)
+		}
+	}
+	ref := worldReference{bubbleReference: bubbleReference{Ordinal: 168, Index: 168, Hash: p.Hash}}
+	if _, err := armDevilsLairCheckpoint("lair", 3, 4, ref, "owned-death"); err != nil {
+		t.Fatal(err)
+	}
+	ref.Hash++
+	if _, err := armDevilsLairCheckpoint("lair", 3, 4, ref, "owned-death"); err == nil {
+		t.Fatal("foreign portal admitted")
+	}
+}
+
+func TestDevilsCheckpointLairRetryRestartsGuardsPreservingStats(t *testing.T) {
+	ctx := context.Background()
+	def := game.DevilsLairDefinition()
+	// Seed an actual boss-stage snapshot; execute the unchanged production handlers.
+	def.Source = strings.Replace(def.Source, "(function(ctx) {", `(function(ctx) {
+ ctx.on("test.seed",function(){ctx.state.ready=true;ctx.state.scene="lair";ctx.state.sceneEpoch=7;ctx.state.phase="sepiks";ctx.state.stats={kills:81,primary:3,precision:2,deaths:0};ctx.state.squads={sq_bossbattle_boss01:{sequence:10,active:true,cleared:false,state:4}};});`, 1)
+	inst, err := game.OpenDefinition(ctx, "lair-checkpoint", "owner", def, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	serial := 0
+	send := func(kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if err := inst.Dispatch(ctx, game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	send("test.seed", nil)
+	send("combat.report", map[string]any{"kind": "death"})
+	send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 7, "name": "sq_bossbattle_boss01", "state": 2, "sequence": 11})
+	if inst.Snapshot().State["phase"] != "sepiks" {
+		t.Fatal("death cleanup completed boss")
+	}
+	send("strike.checkpoint.retry", map[string]any{"scene": "lair", "epoch": 8})
+	state := inst.Snapshot().State
+	if state["phase"] != "sepiks_guards" || state["sceneEpoch"] != float64(8) || state["interrupted"] != false {
+		t.Fatal("wrong retry state", state)
+	}
+	stats := state["stats"].(map[string]any)
+	if stats["kills"] != float64(81) || stats["primary"] != float64(3) || stats["precision"] != float64(2) || stats["deaths"] != float64(1) {
+		t.Fatal("checkpoint rewrote stats", stats)
+	}
+	for _, guard := range devilsLairSepiksGuardCounts {
+		send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 7, "name": guard.Name, "state": 4, "sequence": 900})
+		send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 8, "name": guard.Name, "state": 2, "sequence": 1})
+	}
+	if inst.Snapshot().State["phase"] != "sepiks_guards" {
+		t.Fatal("old lifetime or initial clear bypassed guards")
+	}
+	for _, guard := range devilsLairSepiksGuardCounts {
+		send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 8, "name": guard.Name, "state": 4, "sequence": 2})
+		send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 8, "name": guard.Name, "state": 2, "sequence": 3})
+	}
+	if inst.Snapshot().State["phase"] != "sepiks" {
+		t.Fatal("fresh guards did not permit boss")
+	}
+	send("strike.squad.state", map[string]any{"scene": "lair", "epoch": 8, "name": "sq_bossbattle_boss01", "state": 2, "sequence": 1})
+	if inst.Snapshot().State["phase"] != "sepiks" {
+		t.Fatal("initial boss clear completed mission")
+	}
+}

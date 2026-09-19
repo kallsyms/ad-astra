@@ -5378,6 +5378,16 @@ in trial Q. It preserves the current view to avoid unnecessary camera writes
 under flinch. These are optional combat positions, not automatic enemy-clear
 assertions; target movement can still require ordinary walking or aimed fire.
 
+`rpcs3_refinery_combat.py` supervises these measured sweeps one hop at a time.
+Pass the isolated remote `--db`, exact `--instance`, emulator `--pid` and full
+`--player-owner`, the current decrypted `--trace`, and `--execute`; see `--help`
+for a complete invocation. Enable bounded vitality/super assistance separately.
+It reads persisted progress, retains identity and relocation guards, and stops
+on death, disconnect, a failed hop, timeout, or a sweep without progress.
+`--in-place-fallback` allows two real super inputs before stopping for manual
+aim. It never writes NPC health or mission counters; its success status only
+means the Refinery cleared, not that the strike finished.
+
 `input_examples/routes/devils_lair_refinery_exit.json` records the post-clear
 red-sign doorway, interior turn, southwest stair approach, and upper catwalk.
 It requires an already cleared Refinery. All ten hops passed a full guarded

@@ -23,6 +23,7 @@ type devilsLairCheckpoint struct {
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
 	generation                                         byte
+	observed                                           worldAuthority // Present fields from this begun operation only; never admission state.
 }
 
 type devilsCheckpointLive struct {
@@ -164,15 +165,32 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			p.Next.haveGoal, p.Next.goalCounter = true, counter
 		}
 	}
+	// Build a private accumulated view only after the operation has supplied
+	// Extra/Goal evidence. Unrelated in-flight authority before that cannot
+	// seed a generation or satisfy a later sparse phase.
+	observed := c.observed
+	if d != nil && (p.Next.haveExtra || p.Next.haveGoal) {
+		if observed.Flags != nil && d.Flags != nil && *observed.Flags != *d.Flags {
+			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint member generation changed")
+		}
+		var err error
+		observed, err = mergeDevilsCheckpointAuthority(observed, *d)
+		if err != nil {
+			return devilsCheckpointPlan{}, err
+		}
+	}
 	// M's first report was Extra2+Goal2 after both actual release masks.
 	// Phase1 is transient and need not be emitted. Admit only this observed
 	// complete, scene-bound snapshot; do not accept arbitrary future phases.
-	intermediate := extra == 2 && goal == 2 && c.step <= 3 &&
-		p.Next.released && p.Next.purged && d != nil &&
-		d.State != nil && *d.State == 2 && d.Flags != nil &&
-		checkpointReference(d.Requested, c.current) &&
-		(d.Current == nil || d.Current.Index == -1 && d.Current.Ordinal == -1) &&
-		p.Next.extraCounter == p.Next.goalCounter
+	phaseTwo := func() bool {
+		return extra == 2 && goal == 2 && c.step <= 3 &&
+			p.Next.released && p.Next.purged && d != nil &&
+			observed.State != nil && *observed.State == 2 && observed.Flags != nil &&
+			checkpointReference(observed.Requested, c.current) &&
+			(observed.Current == nil || observed.Current.Index == -1 && observed.Current.Ordinal == -1) &&
+			p.Next.extraCounter == p.Next.goalCounter
+	}
+	intermediate := phaseTwo()
 	observedStart := c.step == 1 && intermediate
 	if !c.haveExtra && extra >= 0 && extra != 1 && !observedStart {
 		return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra did not start at phase1: step=%d extra=%d goal=%d released=%t purged=%t", c.step, extra, goal, p.Next.released, p.Next.purged)
@@ -180,6 +198,17 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	if !c.haveGoal && goal >= 0 && goal != 1 && !observedStart {
 		return devilsCheckpointPlan{}, fmt.Errorf("checkpoint goal did not start at phase1: step=%d extra=%d goal=%d released=%t purged=%t", c.step, extra, goal, p.Next.released, p.Next.purged)
 	}
+	p.Next.observed = observed
+	incomingExtra, incomingGoal := extra, goal
+	// Retain absent phase fields as well as the reference/state fields. This
+	// lets independently split ready reports converge without replaying a stage.
+	if len(observed.ExtraState) > 0 {
+		extra, _, _ = decodeDevilsCheckpointExtra(observed.ExtraState)
+	}
+	if len(observed.GoalState) > 0 {
+		goal, _, _ = decodeDevilsCheckpointGoal(observed.GoalState, c.current)
+	}
+	intermediate = phaseTwo()
 	// Goal1 and Extra2 are independent sparse fields: retail coalesced them,
 	// but live Refinery L sent Goal1 with Extra1, then Extra2 with Goal3.
 	// Retain each witnessed phase within the already counter-validated operation.
@@ -205,35 +234,34 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 	}
 	// A coalesced rejoin may now follow the withdrawal in this same plan.
 	// No actions are delivered if any remaining rejoin/phase guard fails.
-	if extra == 3 && c.step < 4 || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || goal == 2 && !intermediate {
+	if extra == 3 && c.step < 4 && !(c.step == 3 && goal == 0) || extra == 4 && c.step < 5 || extra == 0 && c.step < 6 || goal == 0 && c.step < 3 || goal == 3 && p.Next.step < 2 || incomingGoal == 2 && !intermediate {
 		return devilsCheckpointPlan{}, fmt.Errorf("out-of-order checkpoint phase: step=%d extra=%d goal=%d extraReady=%t goalPending=%t released=%t purged=%t", c.step, extra, goal, p.Next.extraReady, p.Next.goalPending, p.Next.released, p.Next.purged)
 	}
 
-	if d != nil && goal == 3 && p.Next.step == 2 {
-		if !p.Next.purged || d.State == nil || *d.State != 2 || d.Flags == nil || !checkpointReference(d.Requested, c.current) || d.Current == nil || d.Current.Index != -1 || d.Current.Ordinal != -1 {
-			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint rejoin lacks purge or matching request")
-		}
-		p.Next.generation = *d.Flags
+	if goal == 3 && p.Next.step == 2 && !p.Next.purged {
+		return devilsCheckpointPlan{}, fmt.Errorf("checkpoint rejoin lacks purge")
+	}
+	if goal == 3 && p.Next.step == 2 && observed.State != nil && *observed.State == 2 && observed.Flags != nil && checkpointReference(observed.Requested, c.current) && observed.Current != nil && observed.Current.Index == -1 && observed.Current.Ordinal == -1 {
+		p.Next.generation = *observed.Flags
 		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "acquire", SensorEpoch: c.epoch, SensorSlot: int(c.current.Index >> 3)})
 		ready := false
-		if err := p.membership(live, d, 2, 3, true, &ready); err != nil {
+		if err := p.membership(live, &observed, 2, 3, true, &ready); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		p.Next.step = 3
-	} else if d != nil && goal == 0 && p.Next.step == 3 {
-		if d.State == nil || *d.State != 5 || !checkpointReference(d.Current, c.current) || d.Requested == nil || d.Requested.Index != -1 || d.Requested.Ordinal != -1 {
-			return devilsCheckpointPlan{}, fmt.Errorf("checkpoint ready lacks matching current reference")
-		}
+	}
+	if goal == 0 && p.Next.step == 3 && observed.State != nil && *observed.State == 5 && checkpointReference(observed.Current, c.current) && observed.Requested != nil && observed.Requested.Index == -1 && observed.Requested.Ordinal == -1 {
 		if err := p.scene(generate); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		ready := true
-		if err := p.membership(live, d, 2, 3, true, &ready); err != nil {
+		if err := p.membership(live, &observed, 2, 3, true, &ready); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		p.Next.step = 4
-	} else if extra == 3 && p.Next.step == 4 {
-		if err := p.membership(live, d, 2, 0, false, nil); err != nil {
+	}
+	if extra == 3 && p.Next.step == 4 {
+		if err := p.membership(live, &observed, 2, 0, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		if err := p.membership(live, nil, 3, 0, false, nil); err != nil {
@@ -242,17 +270,20 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		event := game.Event{ID: fmt.Sprintf("checkpoint/%s/%d", c.deathID, c.sceneEpoch+1), Type: "strike.checkpoint.retry", Data: map[string]any{"scene": c.scene, "epoch": c.sceneEpoch + 1}}
 		p.Actions = append(p.Actions, devilsCheckpointAction{Kind: "retry", SensorEpoch: c.epoch, Retry: &event})
 		p.Next.step = 5
-	} else if extra == 4 && p.Next.step == 5 {
-		if err := p.membership(live, d, 4, 0, false, nil); err != nil {
+	}
+	if extra == 4 && p.Next.step == 5 {
+		if err := p.membership(live, &observed, 4, 0, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		p.Next.step = 6
-	} else if extra == 0 && p.Next.step == 6 {
-		if err := p.membership(live, d, 0, 0, false, nil); err != nil {
+	}
+	if extra == 0 && p.Next.step == 6 {
+		if err := p.membership(live, &observed, 0, 0, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
 		p.Next.step = 7
-	} else if d != nil && len(p.Actions) == 0 && extra == -1 && goal == -1 {
+	}
+	if d != nil && len(p.Actions) == 0 && incomingExtra == -1 && incomingGoal == -1 {
 		// Ordinary sparse State4/OtherFlags reports and duplicate phase reports
 		// need no reset. Echo only during an established operation.
 		state, phase := int8(2), int8(2)
@@ -270,6 +301,44 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		}
 	}
 	return p, nil
+}
+
+// Merge only authority fields consumed by the checkpoint. Roundtrip cloning
+// prevents a pure plan from aliasing input pointers/slices or prior state.
+func mergeDevilsCheckpointAuthority(old, delta worldAuthority) (worldAuthority, error) {
+	next := old
+	next.Identity = nil
+	next.IdentityArrays = nil
+	next.WorldPresent = old.WorldPresent || delta.WorldPresent
+	if delta.Current != nil {
+		next.Current = delta.Current
+	}
+	if delta.Requested != nil {
+		next.Requested = delta.Requested
+	}
+	if delta.Flags != nil {
+		next.Flags = delta.Flags
+	}
+	if delta.OtherFlags != nil {
+		next.OtherFlags = delta.OtherFlags
+	}
+	if delta.State != nil {
+		next.State = delta.State
+	}
+	if delta.ExtraState != nil {
+		next.ExtraState = delta.ExtraState
+	}
+	if delta.GoalState != nil {
+		next.GoalState = delta.GoalState
+	}
+	var w SchemaBitWriter
+	w.WriteBit(true)
+	writeWorldDelta(&w, next)
+	copy, ok := decodeWorldAuthority(w.Bytes())
+	if !ok {
+		return worldAuthority{}, fmt.Errorf("invalid accumulated checkpoint authority")
+	}
+	return copy, nil
 }
 
 func checkpointReference(ref *worldReference, want worldReference) bool {

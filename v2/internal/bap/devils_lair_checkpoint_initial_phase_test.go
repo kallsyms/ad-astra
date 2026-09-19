@@ -70,6 +70,12 @@ func TestDevilsCheckpointMInitialPhaseTwo(t *testing.T) {
 		}
 		raw, _ := hex.DecodeString(row.Hex)
 		d, _ := decodeWorldAuthority(checkpointAuthorityForScene(t, raw, policy))
+		// The synthetic continuation also belongs to M's member generation,
+		// not the hardware capture's generation18.
+		if d.Flags != nil {
+			v := *m.Flags
+			d.Flags = &v
+		}
 		if len(d.ExtraState) > 0 {
 			phase, _, _ := decodeDevilsCheckpointExtra(d.ExtraState)
 			d.ExtraState = devilsCheckpointExtra(phase, c.extraCounter)

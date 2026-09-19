@@ -33,7 +33,7 @@ var devilsBlastScene = sync.OnceValues(func() ([]byte, error) {
 		return nil, fmt.Errorf("private scene is not sensor state")
 	}
 	// Keep the newly entered encounter, not recorded player progress or earlier waves.
-	return guardianBubbleSnapshot(row.Body, 0x634863c2)
+	return devilsBlastInitial(row.Body)
 })
 
 func (s *Session) handleDevilsPrivateBubble(ctx context.Context, req SelectedAccountRequest) (bool, error) {

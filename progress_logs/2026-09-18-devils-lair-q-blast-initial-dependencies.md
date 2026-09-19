@@ -37,3 +37,21 @@ Integration patch for root-owned bubble/travel files:
 `devils-lair-20260918-evidence/q-blast-initial-integration.patch`.
 The focused native test compares all25 authored locals byte-for-byte, rejects
 each missing dependency, confirms28total and excludes prior/player state.
+
+## Lair forward check
+
+Map21/state9c04bad4 has four map-local descriptors in3c3ec728:
+`4:26 phase05.o_cosmo_strike01_hangar_door01`,
+`29:49 phase05.pt_play_s01_x120`,
+`29:50 phase05.obj_s1_phase05_m1._player_trigger`, and
+`4:33 phase06.o_sepix_stim`. The current generated Lair initializer iterates
+ALL non-global descriptors, independent of registry, so these are included in
+its35locals. `devilsSepiksScene` adds filterfe8501fa:33:38, yielding36records.
+Existing complete-roster tests assert each non-global descriptor is present.
+There is no analogous missing-registry initialization defect in this builder.
+
+These four remain constructor-default authorities, which establishes initial
+coverage only. It does not prove door activation, cinematic triggering or boss
+stim semantics. Phase05 objectives27/30 and phase06 objective34 are separately
+placed global resources. The new Blast finding does not justify inventing
+activation values for Lair's existing constructor records.

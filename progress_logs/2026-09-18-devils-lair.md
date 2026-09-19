@@ -734,3 +734,26 @@ R emulator991098 stopped after preserving pending-sensor evidence. S emulator100
 booted to title while the complete checkpoint roster fix is prepared. Reclaimed
 200,952,654bytes from six obsolete task-owned BAP Go cache archives; exact list
 is ignored obsolete-bap-cache-cleanup-s.json.
+
+Complete checkpoint roster integrated467c36f/938e55e. Full BAP suite passed20.089s;
+Linux build passed. S server1009502 runs SHA256
+48c5e72fa8ed1cbc97681cdd8a8add8ac472be9ab5a136b9d44dad920ab54146.
+The neutral checkpoint-globals fixture was deployed and its hash verified too.
+R trace follower992781 stopped before rotation; S uses its own live-s mirror.
+S emulator1006141 reached title and deterministic selection began.
+
+Static Walker re-audit found no additional initial-spawn blocker afterdoor22/
+trigger48. All seven passenger/dropship/tank report gates agree withnative
+8817..9051 and responses through9054. Tankstate4 appears onlyat9211/seq26,
+68.5seconds afteractivation8813; do not expect immediate ready witness.
+Native9772 clear2 followsplayerdeath9769 and is teardown, not victory. Later
+cleanup/support rows9042/9192/9278/9515 remain omitted, not initial prerequisites.
+
+S approach passed124.270s. One guardedfall atconsole(owner486245110) caused
+oneactualdeath. Full179-recordreset didnotrecover duringboundedwatch. However
+readonlycatalog nowshows all43scenario/38sequence/68Refinery resources and20
+common sensors initial_pending=false/update_pending=true. Onlycommon17:2timer
+remainsinitial_pending, isolating the blocker. See refinery-s-pending.json.
+Wire1004/1026 contain thetimer228bits, identical toentry740. Investigation
+identified an extra scoreboard trailer bit immediately beforethatlastrecord;
+schema/nativeconsumer validation is inprogress.

@@ -39,3 +39,28 @@ The pending timer is a distinct unresolved observation. Live1609/1630 timer
 2396/9799/9839. Changing its reset bit is not supported. Missing shared initial
 resources are a concrete defect; a complete roster still needs a live test to
 establish whether it is sufficient for fresh player C06/admission.
+
+## Complete-roster implementation
+
+`devilsCheckpointCompleteScene` now provides the checkpoint-only generator.
+The shared union is scoped to the three authored strike states, not the other
+Cosmodrome activities also present in the catalog. It loads88 neutral native
+global records from `captures/ps3/analysis/20260918-devils-lair/checkpoint-globals.json`,
+adds only the current scene's authored locals, preserves owned controller/wipe
+and populated filters, and leaves18 player/stat/timer records to the existing
+owned generator. Complete wire counts are179 Refinery,131 Blast and141 Lair.
+The latter remains a reconstructed guard-entry checkpoint, not a captured run.
+
+The Lair phase controller is a complete341-bit update with reset=false. The
+checkpoint helper validates that layout and sets reset=true for initialization;
+ordinary late-phase updates are unchanged. Sparse objective retirements are
+replaced by the complete neutral objective initialization. Fresh player C06,
+operation counters, scene epochs and solo ownership guards are unchanged.
+
+Focused tests passed for all three complete rosters, exact neutral global bytes,
+owned supplements, generated Lair filter retention, missing/foreign local and
+player-source rejection, cache isolation, and the existing native session and
+player generation regressions. Root will run full BAP/build and the live test.
+The small integration patch in
+`devils-lair-20260918-evidence/checkpoint-r-roster-hook.patch` changes only the
+checkpoint hook's scene callback; ordinary admission/travel is untouched.

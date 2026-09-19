@@ -1,0 +1,28 @@
+--- a/v2/internal/bap/devils_lair_checkpoint_hooks.go
++++ b/v2/internal/bap/devils_lair_checkpoint_hooks.go
+@@ -2,7 +2,6 @@
+ 
+ import (
+ 	"context"
+-	"fmt"
+ )
+ 
+ // Until shared strike wipe semantics are implemented, only the isolated solo
+@@ -45,16 +44,7 @@
+ 	}
+ 	return a.devilsCheckpoint.arm(ctx, a, s, deathID, func() bool { return a.devilsCheckpointSolo(s) },
+ 		func(scene string, _ byte) ([]byte, error) {
+-			switch scene {
+-			case "blast":
+-				return devilsBlastScene()
+-			case "refinery":
+-				return devilsRefineryCheckpointScene()
+-			case "lair":
+-				return devilsLairCheckpointScene()
+-			default:
+-				return nil, fmt.Errorf("unsupported checkpoint scene %q", scene)
+-			}
++			return devilsCheckpointCompleteScene(scene)
+ 		})
+ }
+ 

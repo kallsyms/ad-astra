@@ -3594,6 +3594,16 @@ A failed write call can still have partial effects. Neither case is safe to
 retry automatically. Route replays retry only known guard rejections with no
 write journal.
 
+Auto post-write verification can make up to three **read-only** observations
+when a selected physics component moves between discovery and validation, or
+when the actor root demonstrably moves while its full owner generation stays
+unchanged. The original PID/start time, executable UUID and full player owner
+are checked around every attempt. Explicit addresses remain strict; camera,
+posture, position and orientation settling failures are not retried. Journals
+record `verification_lifetime` and any `verification_retries`. This never repeats
+a write, changes its target, or adopts a respawned player. A final verification
+failure still means the original write may already have taken effect.
+
 Without `--physics-component`, position writes remain disabled unless
 `--allow-unverified-position` is explicitly used for an isolated RE probe.
 Render-cache-only writes produce `idle_only_unverified`; normal movement

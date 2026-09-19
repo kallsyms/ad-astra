@@ -16,6 +16,14 @@ import sys
 import time
 
 
+class PhysicsOwnerMismatch(RuntimeError):
+    """An inspected component no longer maps to the selected actor slot."""
+
+
+class ActorRootMismatch(RuntimeError):
+    """Actor snapshot disagrees with the independently referenced local root."""
+
+
 def pose_snapshot(client):
     """Read the camera subsystem's per-player pose cache (not a write target)."""
     director, players = client.read_many(
@@ -114,11 +122,11 @@ def actor_snapshot(client, address):
     if camera['camera_mode'] == 0:
         if (math.dist(position, camera['position']) > 4
                 or referenced_player_transform(client, player, social=True) != address):
-            raise RuntimeError('transform does not match the following camera owner')
+            raise ActorRootMismatch('transform does not match the following camera owner')
     elif max(abs(a - b) for a, b in zip(position, expected_root)) > 0.05:
         if (max(abs(a - b) for a, b in zip(position, expected_root)) > 3
                 or referenced_player_transform(client, player) != address):
-            raise RuntimeError("transform does not match the local player's root")
+            raise ActorRootMismatch("transform does not match the local player's root")
     if camera["player_index"] != 0:
         raise RuntimeError("only local player slot zero has been validated")
     inputs = client.read("read32", 0x01B294C4)
@@ -285,7 +293,8 @@ def physics_snapshot(client, observed, component):
         stride != 0xC0
         or table + (owner & 0x1FFF) * stride + 0x90 != observed["address"]
     ):
-        raise RuntimeError("physics component belongs to another entity")
+        error = PhysicsOwnerMismatch if stride == 0xC0 else RuntimeError
+        raise error("physics component belongs to another entity")
     if index >= 256 or not 0x30000000 <= bodies < 0x40000000:
         raise RuntimeError("invalid rigid-body table")
     body = client.read("read32", bodies + index * 0x40 + 0x20)
@@ -333,16 +342,99 @@ def physics_snapshot(client, observed, component):
     }
 
 
+def relocation_lifetime(client, *, observed=None, expected=None):
+    """Read-only process and full owner-generation guard for auto verification."""
+    from rpcs3_assist_probe import process_identity
+
+    process = process_identity()
+    uuid = client.query_string("uuid")
+    if expected is not None and (process != expected["process"] or uuid != expected["uuid"]):
+        raise RuntimeError("game process identity changed during relocation")
+    if (client.query_string("id") != "NPUB31202"
+            or client.query_string("game-version") != "01.24"
+            or client.status()["status"] not in ("running", "paused")):
+        raise RuntimeError("expected running or paused Destiny NPUB31202 01.24")
+    camera = pose_snapshot(client)
+    if camera["player_index"] != 0 or camera["camera_mode"] not in (0, 4):
+        raise RuntimeError("playable local camera required during relocation")
+    players = client.read("read32", 0x01B28210)
+    address = referenced_player_transform(client, players, social=camera["camera_mode"] == 0)
+    owner = client.read("read32", address - 0x90 + 0xC)
+    if owner in (0, 0xffffffff):
+        raise RuntimeError("invalid player generation during relocation")
+    if expected is not None and owner != expected["owner"]:
+        raise RuntimeError("player lifetime changed during relocation")
+    if observed is not None:
+        if observed["uuid"] != uuid or observed["address"] != address:
+            raise RuntimeError("player identity changed before relocation")
+        if "physics" in observed and observed["physics"]["owner"] != owner:
+            raise RuntimeError("physics owner generation changed before relocation")
+    if process_identity() != process or client.query_string("uuid") != uuid:
+        raise RuntimeError("game process identity changed during relocation")
+    return {"process": process, "uuid": uuid, "owner": owner}, address
+
+
+def relocation_readback(client, address, component, *, auto_address,
+                        auto_component, lifetime, evidence):
+    """At most three read-only observations; this function never writes.
+
+    Only auto-selected component ownership races or a proven same-owner root
+    relocation qualify. Position/posture/camera failures are not retried.
+    """
+    for attempt in range(1, 4):
+        _, root = relocation_lifetime(client, expected=lifetime)
+        if not auto_address and root != address:
+            raise RuntimeError("explicit actor address changed during relocation")
+        after_address = discover_actor_address(client) if auto_address else address
+        after_component = component
+        try:
+            after = actor_snapshot(client, after_address)
+            evidence["after"] = after
+            if component is not None:
+                after_component = discover_physics_component(client, after) if auto_component else component
+                after["physics"] = physics_snapshot(client, after, after_component)
+                if after["physics"]["owner"] != lifetime["owner"]:
+                    raise RuntimeError("physics owner generation changed during relocation")
+            _, current_root = relocation_lifetime(client, expected=lifetime)
+            if current_root != after_address:
+                raise ActorRootMismatch("player root relocated during verification")
+            if after["uuid"] != lifetime["uuid"]:
+                raise RuntimeError("game identity changed during relocation")
+            if component is not None:
+                evidence["reacquired"] = {"actor_address": after_address,
+                                           "physics_component": after_component}
+            return after
+        except (PhysicsOwnerMismatch, ActorRootMismatch) as exc:
+            # Recheck the original lifetime even on a failed observation. A
+            # respawn/new process is never adopted by the retry loop.
+            _, current_root = relocation_lifetime(client, expected=lifetime)
+            if isinstance(exc, PhysicsOwnerMismatch):
+                eligible = auto_component
+            else:
+                eligible = auto_address and current_root != after_address
+            if not eligible or attempt == 3:
+                raise
+            evidence.setdefault("verification_retries", []).append({
+                "attempt": attempt, "error": str(exc),
+                "actor_address": after_address, "physics_component": after_component,
+                "referenced_actor": current_root,
+            })
+    raise AssertionError("unreachable readback loop")
+
+
 def actor(args):
     from rpcs3ctl import PineClient
 
     client = PineClient(args.ipc_port)
     auto_address = args.address == "auto"
+    component = getattr(args, "physics_component", None)
+    auto_component = component == "auto"
+    lifetime = None
+    if (auto_address or auto_component) and (args.position is not None or args.angles is not None):
+        lifetime, _ = relocation_lifetime(client)
     if auto_address:
         args.address = discover_actor_address(client)
     before = actor_snapshot(client, args.address)
-    component = getattr(args, "physics_component", None)
-    auto_component = component == "auto"
     if auto_component:
         component = discover_physics_component(client, before)
     if component is not None:
@@ -404,6 +496,8 @@ def actor(args):
         )
         for address, value in values
     ]
+    if lifetime is not None:
+        lifetime, _ = relocation_lifetime(client, observed=before, expected=lifetime)
     evidence = {
         "before": before,
         "requested": args.position,
@@ -413,6 +507,8 @@ def actor(args):
         "write_call_returned": False,
         "time": time.time(),
     }
+    if lifetime is not None:
+        evidence["verification_lifetime"] = lifetime
     output = Path(args.output)
     with output.open("x") as f:
         json.dump(evidence, f, indent=2)
@@ -425,14 +521,15 @@ def actor(args):
         # released frame. Re-resolve auto-selected objects, then apply the same
         # ownership, uniqueness and stationary-pose checks to the live objects.
         # Explicit addresses retain their original strict lifetime check.
-        after_address = discover_actor_address(client) if auto_address else args.address
-        evidence["after"] = actor_snapshot(client, after_address)
-        if component is not None:
-            after_component = discover_physics_component(client, evidence["after"]) if auto_component else component
-            evidence["after"]["physics"] = physics_snapshot(
-                client, evidence["after"], after_component
-            )
-            evidence["reacquired"] = {"actor_address": after_address, "physics_component": after_component}
+        if lifetime is not None:
+            evidence["after"] = relocation_readback(
+                client, args.address, component, auto_address=auto_address,
+                auto_component=auto_component, lifetime=lifetime, evidence=evidence)
+        else:
+            evidence["after"] = actor_snapshot(client, args.address)
+            if component is not None:
+                evidence["after"]["physics"] = physics_snapshot(client, evidence["after"], component)
+                evidence["reacquired"] = {"actor_address": args.address, "physics_component": component}
         if evidence["after"]["uuid"] != before["uuid"]:
             raise RuntimeError("game identity changed during relocation")
         if (

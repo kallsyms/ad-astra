@@ -18,7 +18,7 @@ class ActorControlTests(unittest.TestCase):
     def test_auto_relocation_revalidates_components_after_compaction(self):
         before = {"address": 0x602AE390, "position": [1, 2, 3], "uuid": "test"}
         after = {"address": 0x602AE450, "position": [2, 3, 4], "uuid": "test"}
-        physics = {"component": 0x60522470, "body": 0x3265A000,
+        physics = {"component": 0x60522470, "body": 0x3265A000, "owner": 7,
                    "positions": [[1, 2, 3, 0], [1, 2, 4.11, 0], [1, 2, 4.11, 0]]}
         with (
             tempfile.TemporaryDirectory() as folder,
@@ -26,8 +26,10 @@ class ActorControlTests(unittest.TestCase):
             patch("rpcs3_memory.actor_snapshot", side_effect=[before, after]),
             patch("rpcs3_memory.discover_actor_address", side_effect=[before["address"], after["address"]]),
             patch("rpcs3_memory.discover_physics_component", side_effect=[0x60522470, 0x60522570]),
-            patch("rpcs3_memory.physics_snapshot", side_effect=[physics, {"component": 0x60522570}]) as snapshot,
+            patch("rpcs3_memory.physics_snapshot", side_effect=[physics, {"component": 0x60522570, "owner": 7}]) as snapshot,
             patch("rpcs3_memory.time.sleep"),
+            patch("rpcs3_memory.relocation_lifetime", side_effect=lambda client, observed=None, expected=None:
+                  ({"process": (123, 10), "owner": 7, "uuid": "test"}, before["address"] if observed else after["address"])),
             contextlib.redirect_stdout(io.StringIO()),
         ):
             client.return_value.status.return_value = {"status": "running"}

@@ -117,7 +117,7 @@ func TestDevilsLairDrainCompletionAndResults(t *testing.T) {
 			}
 			if stage == "completion" {
 				receipt, found, e := store.ActivityAwardReceipt(ctx, a.id, "mission-complete", character.ID)
-				if e != nil || !found || len(receipt.Items) != 0 || !a.resultsScheduled {
+				if e != nil || !found || len(receipt.Items) != 2 || !receipt.DeferItemsUntilReturn || !a.resultsScheduled {
 					t.Fatal("completion not committed/scheduled", receipt, found, e)
 				}
 				if err = g.Dispatch(ctx, game.Event{ID: "results-countdown", Type: "mission.countdown.elapsed"}); err != nil {

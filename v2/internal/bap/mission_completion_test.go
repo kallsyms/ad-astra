@@ -15,7 +15,7 @@ import (
 )
 
 func TestMissionCompletionPublishesCommittedRewardIdentities(t *testing.T) {
-	for _, kind := range []string{"dark-within", "guardian-intro", "restoration", "warmind"} {
+	for _, kind := range []string{"dark-within", "guardian-intro", "restoration", "warmind", "devils-lair"} {
 		t.Run(kind, func(t *testing.T) { testMissionCompletion(t, kind, false) })
 	}
 }
@@ -30,7 +30,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		seed, script, rewardCount, xp = "guardian-intro", game.GuardianScript, 1, 500
 	}
 
-	if kind == "restoration" || kind == "warmind" {
+	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
 		policy, ok := investment.MissionRewardByKind(kind)
 		if !ok {
 			t.Fatal("missing mission reward policy")
@@ -71,9 +71,9 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		t.Fatal(err)
 	}
 	var g *game.Instance
-	if kind == "restoration" || kind == "warmind" {
+	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
 		// Isolate the award/Continue lifecycle from adapter objective logic.
-		g, err = game.OpenDefinition(ctx, "completion-test", account.ID+"/"+character.ID, game.Definition{Activity: kind, Source: `(function(ctx) { ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`}, store)
+		g, err = game.OpenDefinition(ctx, "completion-test", account.ID+"/"+character.ID, game.Definition{Activity: kind, Source: `(function(ctx) { ctx.on("activity.created", function() { ctx.state.postgameControllerPhase = "complete"; }); ctx.on("mission.countdown.elapsed", function() { ctx.state.phase = "postgame"; }); })`}, store)
 	} else {
 		g, err = game.Open(ctx, "completion-test", account.ID+"/"+character.ID, kind, script, store)
 	}
@@ -232,7 +232,7 @@ func testMissionCompletion(t *testing.T, kind string, unresolvedQuest bool) {
 		}
 		events = append(events, game.Event{Type: "guardian.cinematic.retired"})
 	}
-	if kind == "restoration" || kind == "warmind" {
+	if kind == "restoration" || kind == "warmind" || kind == "devils-lair" {
 		events = []game.Event{{Type: "mission.countdown.elapsed"}}
 	}
 	for i, event := range events {

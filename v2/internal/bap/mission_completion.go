@@ -15,9 +15,9 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// The item decisions are preservation policies backed by the observed Titan
-// rewards, not a reconstruction of retail loot RNG. Names, hashes and inventory
-// buckets come from the item catalog; XP comes from the shared reward policy.
+// Fixed story-item decisions preserve observed Titan rewards. Strike loot uses
+// a separately documented reconstruction policy, not recovered retail RNG.
+// Names, hashes and buckets come from the catalog; XP uses the shared policy.
 type missionCompletionPolicy struct {
 	items       []uint16
 	history     int
@@ -36,8 +36,8 @@ func completionPolicy(kind string) (missionCompletionPolicy, bool) {
 		return missionCompletionPolicy{[]uint16{0x87ee, 0x80e5}, 43, 165, 3}, true
 	case "devils-lair":
 		// July27 main1064 selects native activity299/value8. The static
-		// activity completion mapping owns the history slot; no final strike
-		// reward capture is available, so this policy grants no invented gear.
+		// activity completion mapping owns the history slot. Ordinary random
+		// gear is selected per character only when creating a new receipt.
 		flag, ok := investment.ActivityCompletionFlag(devilsLairHash)
 		if !ok {
 			return missionCompletionPolicy{}, false
@@ -98,8 +98,19 @@ func (a *activityInstance) completeMissionWithProject(ctx context.Context, proje
 		if err != nil {
 			return err
 		}
+		itemKinds := policy.items
+		if a.kind == "devils-lair" {
+			character, e := store.Character(ctx, owner[1])
+			if e != nil {
+				return e
+			}
+			itemKinds, err = investment.DevilsLairRewards(a.id, owner[1], character.Class, character.Level)
+			if err != nil {
+				return err
+			}
+		}
 		var rewardItems []investment.APIItemDefinition
-		for _, kind := range policy.items {
+		for _, kind := range itemKinds {
 			d, ok := investment.APIItemByRawKind(kind)
 			if !ok {
 				return fmt.Errorf("mission reward definition unavailable: %04x", kind)

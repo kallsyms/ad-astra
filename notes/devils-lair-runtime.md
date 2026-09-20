@@ -117,8 +117,9 @@ brought the tally to 101 kills/10 primary/1 precision/0 deaths. The client displ
 MISSION END, then Activity Rewards and Mission Summary with matching counters.
 Holding Triangle for 4 seconds returned cleanly to the populated Orbit screen.
 The idempotent completion receipt records history slot 71 and 2,200 XP in each
-configured progression slot3/5. No item roll is configured for this strike;
-the empty reward slots are intentional, not evidence of a retail loot policy.
+configured progression slot3/5. AC predates the new random gear policy and therefore showed empty item slots.
+The later policy and its focused (non-live) validation are documented in
+`devils-lair-rewards.md`.
 
 Evidence: `progress_logs/2026-09-20-devils-lair-ac-live.md`,
 `progress_logs/devils-lair-20260918-evidence/sepiks-ac-completion.json`, and
@@ -129,7 +130,7 @@ The measured upper combat landing is
 This establishes the reconstructed solo completion path, not exact retail
 Sepiks scripting or multiplayer checkpoint behavior. The reinforcement timing,
 counts and late controller phases remain explicit reconstruction. Authored boss
-area routing is active; teleport cadence, dropship/sweeper/Shank and anti-cheese
+area routing is active. **Sepiks does not teleport right now.** Teleport cadence, dropship/sweeper/Shank and anti-cheese
 sequences remain unimplemented. See
 `progress_logs/2026-09-20-sepiks-health-reinforcements.md` and
 `progress_logs/2026-09-20-sepiks-remaining-combat-policy.md`.

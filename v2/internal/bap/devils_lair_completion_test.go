@@ -65,7 +65,7 @@ func TestDevilsLairCompletionIdentityAndPolicy(t *testing.T) {
 	}
 }
 
-func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
+func TestDevilsLairLegacyXPOnlyRetryPreservesMembership(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "strike.sqlite"), "tower-solo-gold")
@@ -143,6 +143,11 @@ func TestDevilsLairCompletionXPOnlyRetryPreservesMembership(t *testing.T) {
 				}
 			}
 		}(s)
+	}
+	// A pre-reward-policy receipt must remain XP-only on retry, not acquire
+	// retroactive gear after a server upgrade.
+	if _, _, err = store.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: a.id, EventID: "mission-complete", AccountID: account.ID, CharacterID: character.ID, ActivityHash: devilsLairHash, CompletedHistory: []int{71}, CompletedAtUnixMilli: time.Now().UnixMilli()}); err != nil {
+		t.Fatal(err)
 	}
 	if err = a.completeMission(ctx); !errors.Is(err, failure) {
 		t.Fatal("publication failure missing", err)

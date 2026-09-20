@@ -1,0 +1,321 @@
+{
+  "source_scenario": "80cb80a8",
+  "host": "a7950x",
+  "source_packages": "/dev/shm/restoration-packages-20260917",
+  "extract_command": "cd /dev/shm/d1-collection-pkg && ./target/debug/examples/tag_meta /dev/shm/restoration-packages-20260917 80cc3b33 80cc3b34 80cc3b82 80cc3b83 80cb93c4 80cc3b67 -v d1_ttk -p ps3 --extract-dir /dev/shm/devils-u-lair-navigation",
+  "sources": [
+    {
+      "file": "80cb93c4_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "1b186814cf708823262bfa41f3073ef0f2153ec076119e19b5ff0d0b658be4fe"
+    },
+    {
+      "file": "80cc3b33_ref-808003f6_type-10_subtype-00.bin",
+      "sha256": "be523f5066537d845e5ac3af0fd8cc1d319ee157b8479c4d2a5d695a7b8ffb04"
+    },
+    {
+      "file": "80cc3b34_ref-808003f6_type-10_subtype-00.bin",
+      "sha256": "07ad8810503d3116f9d76930c75fbfad60fa19ba61cfa31bdb66d7880643cd84"
+    },
+    {
+      "file": "80cc3b67_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "0ea3d785af01c425dc54698e7fbad2594905794faf918c4708f490722cddeb7a"
+    },
+    {
+      "file": "80cc3b82_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "944b69be5dc2ab0babb0630e9da8d13cb2f4a4a9f8486472842cb2a392c20d07"
+    },
+    {
+      "file": "80cc3b83_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "f9e05361749477ad846a9bae603cde2756817665ee898c5a115d1fde5824317a"
+    }
+  ],
+  "waypoints": [
+    {
+      "name": "phase05.ap_kill_guards01",
+      "key": "3c3ec728:44:57",
+      "map_bubble": 21,
+      "name_row_offset": 432,
+      "transform_row_offset": 736,
+      "position": [
+        -20.311582565307617,
+        -383.3960266113281,
+        24.35576820373535
+      ],
+      "position_bits": [
+        "c1a27e1f",
+        "c3bfb2b1",
+        "41c2d89d"
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "name": "phase05.obj_s1_phase05_m1._nav_point",
+      "key": "3c3ec728:44:63",
+      "map_bubble": 21,
+      "name_row_offset": 448,
+      "transform_row_offset": 784,
+      "position": [
+        -2.8700859546661377,
+        -375.455810546875,
+        25.09902572631836
+      ],
+      "position_bits": [
+        "c037af7d",
+        "c3bbba58",
+        "41c8cace"
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": 1.0
+    },
+    {
+      "name": "phase06.ap_kill_boss01",
+      "key": "3c3ec728:44:71",
+      "map_bubble": 21,
+      "name_row_offset": 480,
+      "transform_row_offset": 880,
+      "position": [
+        -35.627098083496094,
+        -398.54638671875,
+        24.48088264465332
+      ],
+      "position_bits": [
+        "c20e8226",
+        "c3c745f0",
+        "41c3d8d9"
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "scale": 1.0
+    }
+  ],
+  "trigger50": {
+    "config": "80cb9392",
+    "reference_offset": 448,
+    "volume_key": "3c3ec728:58:60"
+  },
+  "volumes": [
+    {
+      "name": "phase05.tv_play_s01_x120",
+      "key": "3c3ec728:58:56",
+      "map_bubble": 21,
+      "offset": 1904,
+      "minimum": [
+        -21.957536697387695,
+        -385.4439697265625,
+        14.100000381469727
+      ],
+      "maximum": [
+        25.299999237060547,
+        -338.89996337890625,
+        30.10000228881836
+      ],
+      "vertices": [
+        [
+          -3.4475831985473633,
+          -344.3113098144531,
+          14.100000381469727
+        ],
+        [
+          -6.699999809265137,
+          -340.6999816894531,
+          14.100000381469727
+        ],
+        [
+          -21.957536697387695,
+          -356.6748962402344,
+          14.10000228881836
+        ],
+        [
+          1.2498279809951782,
+          -385.4439697265625,
+          14.100000381469727
+        ],
+        [
+          25.299999237060547,
+          -359.8999938964844,
+          14.100000381469727
+        ],
+        [
+          1.7999998331069946,
+          -338.89996337890625,
+          14.100000381469727
+        ]
+      ],
+      "transform": {
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      }
+    },
+    {
+      "name": "phase05.obj_s1_phase05_m1._trigger_volume",
+      "key": "3c3ec728:58:60",
+      "map_bubble": 21,
+      "offset": 2144,
+      "minimum": [
+        -120.13475036621094,
+        -481.9255065917969,
+        17.11345100402832
+      ],
+      "maximum": [
+        15.50714111328125,
+        -352.9990234375,
+        38.11345672607422
+      ],
+      "vertices": [
+        [
+          -5.8674211502075195,
+          -375.3188171386719,
+          17.11345100402832
+        ],
+        [
+          -25.593994140625,
+          -354.1499938964844,
+          17.113452911376953
+        ],
+        [
+          -36.484779357910156,
+          -364.3158264160156,
+          17.11345100402832
+        ],
+        [
+          -46.68690872192383,
+          -352.9990234375,
+          17.11345100402832
+        ],
+        [
+          -62.99956130981445,
+          -368.15240478515625,
+          17.11345100402832
+        ],
+        [
+          -52.923912048339844,
+          -379.7101135253906,
+          17.11345100402832
+        ],
+        [
+          -120.13475036621094,
+          -444.3908996582031,
+          17.11345100402832
+        ],
+        [
+          -77.81658935546875,
+          -481.9255065917969,
+          17.11345100402832
+        ],
+        [
+          15.50714111328125,
+          -388.44879150390625,
+          17.113452911376953
+        ],
+        [
+          8.983110427856445,
+          -382.18603515625,
+          17.11345100402832
+        ],
+        [
+          5.937710762023926,
+          -385.7322998046875,
+          17.11345100402832
+        ],
+        [
+          -0.6071176528930664,
+          -379.8775939941406,
+          17.11345100402832
+        ],
+        [
+          3.8444252014160156,
+          -375.1363220214844,
+          17.113452911376953
+        ],
+        [
+          -1.119600772857666,
+          -370.2329406738281,
+          17.11345672607422
+        ]
+      ],
+      "transform": {
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      }
+    }
+  ],
+  "door26": {
+    "config": "80cb93c4",
+    "descriptor_offset": 820,
+    "attachment_class": "80800906",
+    "position_offset": 992,
+    "position": [
+      -5.032233715057373,
+      -372.5660400390625,
+      24.500001907348633
+    ],
+    "quaternion": [
+      0,
+      0,
+      -0.3826833963394165,
+      0.9238795042037964
+    ],
+    "scale": 1,
+    "entity": "80aad73d",
+    "attachment": "80ccb1dc",
+    "name": "dg_cosmo_strike01_shipdoors01"
+  },
+  "live_u": {
+    "server": "fdd2ff8",
+    "connection": 4,
+    "initial_objective27_frames": [
+      4942,
+      5044,
+      5535,
+      5793,
+      5815
+    ],
+    "initial_field8": "all ten neutral",
+    "activation_frame": 16462,
+    "activation_bits": 21,
+    "activation_hex": "6c0000"
+  },
+  "native_wire": {
+    "source": "captures/ps3/traffic/20260727-105633/traffic.pcap",
+    "connection": 1,
+    "route_marker_frame": 8420,
+    "area_marker_frame": 4142,
+    "retirement_frame": 8735
+  },
+  "scope": "Authored marker/volume/object geometry, not a safe landing or recovered door-open policy. Late waypoint policy reconstructed from native route/area format."
+}

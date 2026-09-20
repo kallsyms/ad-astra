@@ -90,7 +90,9 @@ func devilsSepiksScene() ([]byte, error) {
 	w.WriteUint(0, 8)
 	w.WriteBit(false)
 	w.WriteUint(0, 32)
-	w.WriteBit(false)
+	// New scene streams must open the native manager gate (+0x614).
+	// With false, 0x1df690 returns before reading any constructor record.
+	w.WriteBit(true)
 	seen := map[StorySensorKey]bool{}
 	for _, body := range [][]byte{global, local} {
 		parsed, err := parseSensorInitializationRecords(body)

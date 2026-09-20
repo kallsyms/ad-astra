@@ -52,6 +52,12 @@ func completionPolicy(kind string) (missionCompletionPolicy, bool) {
 }
 
 func (a *activityInstance) completeMission(ctx context.Context) error {
+	return a.completeMissionWithProject(ctx, a.project)
+}
+
+// The drain caller supplies a projection bound to its pre-drain snapshot.
+// No projection may reacquire the game mutex while Drain holds it.
+func (a *activityInstance) completeMissionWithProject(ctx context.Context, project func(context.Context, game.Command) error) error {
 	primary := a.sockets[0]
 	policy, ok := completionPolicy(a.kind)
 	if !ok || primary == nil || primary.server == nil || primary.server.Store == nil || primary.server.Registry == nil {
@@ -267,7 +273,7 @@ func (a *activityInstance) completeMission(ctx context.Context) error {
 	// the ship cinematic's retirement instead of an immediate controller change.
 	resultsName := strings.ReplaceAll(a.kind, "-", "_")
 	if _, ok := storyObjectiveRows["results.prepare/"+resultsName]; ok || a.kind == "devils-lair" {
-		if err = a.project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
+		if err = project(ctx, game.Command{ID: "results-preparation", Type: "results.prepare", Objective: resultsName}); err != nil {
 			return err
 		}
 	}

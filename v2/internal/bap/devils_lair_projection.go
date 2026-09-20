@@ -210,8 +210,18 @@ func validateDevilsLairProjection(body []byte, audit devilsLairProjectionAudit) 
 }
 
 func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command) error {
+	var state map[string]any
+	if c.Type == "results.prepare" || c.Type == "results.present" {
+		state = a.game.Snapshot().State
+	}
+	return a.projectDevilsLairState(ctx, c, state)
+}
+
+// Drain supplies its immutable snapshot: calling game.Snapshot here would
+// deadlock on the mutex held by game.Drain during outbox delivery.
+func (a *activityInstance) projectDevilsLairState(ctx context.Context, c game.Command, state map[string]any) error {
 	if (c.Type == "results.prepare" || c.Type == "results.present") && (c.Objective == "devils_lair" || c.Objective == "devils-lair") {
-		phase, ok := a.game.Snapshot().State["postgameControllerPhase"].(string)
+		phase, ok := state["postgameControllerPhase"].(string)
 		if !ok || phase != "complete" {
 			return fmt.Errorf("strike postgame controller policy missing")
 		}

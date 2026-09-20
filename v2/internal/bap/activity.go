@@ -214,6 +214,12 @@ func (a *activityInstance) drain(ctx context.Context) error {
 	// Drain holds the runtime mutex while delivering its outbox. Read the
 	// projection state first; the caller's activity lock prevents new input.
 	snapshot := a.game.Snapshot()
+	project := a.project
+	if a.kind == "devils-lair" {
+		project = func(ctx context.Context, c game.Command) error {
+			return a.projectDevilsLairState(ctx, c, snapshot.State)
+		}
+	}
 	err := a.game.Drain(ctx, func(c game.Command) error {
 		if c.Type == "guardian.effect" {
 			s := a.sockets[0]
@@ -231,13 +237,13 @@ func (a *activityInstance) drain(ctx context.Context) error {
 			return s.sendGuardianEffect(ctx, SelectedAccountRequest{ServiceToken: token}, c.Objective)
 		}
 		if c.Type == "activity.complete" {
-			return a.completeMission(ctx)
+			return a.completeMissionWithProject(ctx, project)
 		}
 		if c.Type == "activity.results" {
 			if err := a.sendMissionCountdown(ctx, 0); err != nil {
 				return err
 			}
-			return a.project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
+			return project(ctx, game.Command{ID: c.ID, Type: "results.present", Objective: c.Objective})
 		}
 		if c.Type == "activity.xp" {
 			return a.awardMissionXP(ctx, c)
@@ -253,7 +259,7 @@ func (a *activityInstance) drain(ctx context.Context) error {
 		if a.kind == "warmind" && isWarmindAmplifierCommand(c) {
 			return a.projectWarmindAmplifier(ctx, c, snapshot.State)
 		}
-		return a.project(ctx, c)
+		return project(ctx, c)
 	})
 	if err == nil {
 		a.scheduleRestorationScan(ctx)

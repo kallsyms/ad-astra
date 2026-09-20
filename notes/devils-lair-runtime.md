@@ -16,14 +16,18 @@ the bounded `rpcs3_super_assist.py` native-charging refill. Health assistance
 raises player limits100x; it is not invulnerability and does not prevent falls.
 
 The authored stage script requires fresh increasing-sequence presence→clear2
-reports from named squads. Refinery state3 requires an explicitly positive sensed member count in the
-same report. State4 also accepts the latest positive count from the current
-stage; J proved the client can publish it during spawning and omit it throughout
-combat. Completion requires a later zero count and clear2.
-Counts are sparse, and reuse/death resets the witness. F proved populated
-squads can omit4; G proved3 alone permits premature startup clears.
-Walker also accepts same-report state3 with a positive member count; a cached
-state1 count cannot qualify sparse3. Sepiks still requires4. Captured Walker route/drop-ship effects remain separate
+reports from named squads. State4 supplies an independent actor-activity
+witness; a newer2 can complete it without the optional field3 count. X proved
+Hive02 can publish the complete1→3→4→2 lifecycle without field3 ever appearing.
+Static producer245640 ties4 to an actor activity threshold; field3 instead
+counts AI-reference matches, not all squad members. Field4 is quantized distance.
+See `progress_logs/2026-09-20-refinery-independent-four.md` for exact evidence.
+
+Refinery and Walker additionally accept state3 with a positive field3 in the
+same report, requiring a later observed zero before clear2 for that weaker
+witness. Cached state1 counts cannot certify sparse3. G disproved unqualified
+3→2 at startup; reuse/death resets witnesses. Sepiks still requires4.
+Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.

@@ -48,3 +48,29 @@ captured states were previously established in
 `progress_logs/2026-09-18-devils-lair-late-objectives-doors.md`.
 U uses serverfdd2ff8 and
 `progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
+
+## 2026-09-20 implementation addendum
+
+The parent authorized an explicit empirical trial. New scoped
+`devilsLairWalkerDoor` handles only `objective.complete/devils_lair_walker` and
+builds the named22 authority with generation1/enabled, null source and the
+same single typed8080279a argument. Only fields6/8 change to2/1; field7 remains0.
+Schema/name/key/local-placement checks reject foreign definitions. No sensed
+state is sent, no NPC/player state is changed, and retries repeat identical
+operation values rather than incrementing them.
+
+The small [integration patch](devils-lair-20260918-evidence/u-blast-door-integration.patch)
+appends that S05 to the same persisted Walker-completion command's normal
+clock/identity projection. Shared projection source was not edited directly.
+Checkpoint inspection establishes that Blast resets admit only phase`walker`;
+phase`reach_lair` is excluded. Thus current checkpoint recovery cannot overwrite
+a cleared exit with the native closed-door baseline. The regression makes this
+boundary explicit: future reach_lair reset support must preserve an opened exit.
+No checkpoint policy or JS gate was broadened here.
+
+Tests compare the typed closed record exactly to native9868/11424's414bits,
+allow changes only in fields6/8, check schema/identity rejection, single-key
+scope, retry stability and checkpoint phase scope. Local Go execution was not
+retried because the parent requested no more local builds after disk exhaustion;
+the parent will validate the isolated files on its test host before deployment.
+This remains an opening **candidate pending live evidence**, not a proven enum.

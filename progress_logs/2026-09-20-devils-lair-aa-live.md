@@ -34,3 +34,19 @@ remain strict.95 focused tests passed. All four dependent helper modules were
 installed together after stopping old helpers. Fresh bounded helpers bind the
 recovered player; no server restart or encounter-state mutation. Further live
 verification is ongoing; Sepiks completion is not established by this log.
+
+## Recovered Refinery and Walker clear
+
+Recovered Refinery completed all three layers at131kills/7primary/0precision/
+1death, phase reach_blast. Normal movement and aimed rifle fire cleared elevated
+Hive that escaped the fixed slam route. Both patched helpers stayed active
+through their bounded periods; replaced before expiry using fresh owner checks.
+Previously suspect west-j5 landings subsequently passed. One separate
+pre-write expected-position rejection under fire caused no write/reset.
+
+Refinery exit passed136.30s. Revised Blast-entry route passed108.28s including
+ordinary walking from the farther-back boundary landing. Blast admitted epoch3/
+walker. Blast approach passed79.62s, walker-open-floor12.65s. Twelve real Striker
+casts and three fired Gjallarhorn rockets killed the Walker. Fresh4→2 advanced
+reach_lair; regular kills remained131. Lower shutter exit replay passed12.74s.
+Lair repeated-reset and final boss verification remain in progress.

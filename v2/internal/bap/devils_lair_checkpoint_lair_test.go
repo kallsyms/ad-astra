@@ -51,8 +51,30 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 		}
 	}
 	objective := records[StorySensorKey{0x3c3ec728, 32, 34}]
-	if objective.Bits != 21 || readMSBUintBits(objective.Data, 0, 6) != 0x19 {
-		t.Fatal("boss objective not retired", objective)
+	if objective.Bits != 2481 || readMSBUintBits(objective.Data, 0, 6) != 0x19 || readMSBUintBits(objective.Data, 6, 8) != 1 {
+		t.Fatal("boss objective not retired with a waypoint replacement", objective)
+	}
+	// Retirement must clear every marker, not merely change field0. Each
+	// schema8080293c entry is 246 bits: kind/mode, source ref, map, XYZ,
+	// target ref. Assert decoded neutral values independently of the builder.
+	for i := range 10 {
+		offset := 14 + i*246
+		if readMSBUintBits(objective.Data, offset, 5) != 1 || readMSBUintBits(objective.Data, offset+5, 3) != 1 || readMSBUintBits(objective.Data, offset+63, 32) != 0x7fffffff {
+			t.Fatal("retired waypoint retains kind, mode or map", i)
+		}
+		for _, refOffset := range []int{offset + 8, offset + 191} {
+			if readMSBUintBits(objective.Data, refOffset, 32) != 0x811c9dc5 || readMSBUintBits(objective.Data, refOffset+32, 7) != 0 || readMSBUintBits(objective.Data, refOffset+39, 16) != 0x7fff {
+				t.Fatal("retired waypoint retains a source or target", i)
+			}
+		}
+		for axis := range 3 {
+			if readMSBUintBits(objective.Data, offset+95+axis*32, 32) != 0 {
+				t.Fatal("retired waypoint retains a position", i, axis)
+			}
+		}
+	}
+	if readMSBUintBits(objective.Data, 2474, 7) != 0 {
+		t.Fatal("retirement changes unrelated objective fields")
 	}
 	if records[StorySensorKey{0x4786c0e0, 34, 1}].Bits != 199 {
 		t.Fatal("missing wipe")

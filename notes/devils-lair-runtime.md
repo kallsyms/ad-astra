@@ -22,7 +22,8 @@ stage; J proved the client can publish it during spawning and omit it throughout
 combat. Completion requires a later zero count and clear2.
 Counts are sparse, and reuse/death resets the witness. F proved populated
 squads can omit4; G proved3 alone permits premature startup clears.
-Walker/Sepiks currently require4. Captured Walker route/drop-ship effects remain separate
+Walker also accepts same-report state3 with a positive member count; a cached
+state1 count cannot qualify sparse3. Sepiks still requires4. Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
 state are explicit reconstructions, not captured retail proof.
@@ -86,11 +87,17 @@ ordinary kill incident. See `progress_logs/devils-lair-20260918-evidence/walker-
 Late objective markers now use the complete native field8 shape, with authored
 scenario navpoints/areas, and retire the previous Walker marker. Blast exit22
 and Lair hangar26 have scoped opening candidates based on native Warmind door
-authority: post-Walker clear and ready Lair guard entry respectively. Their
-W verified door22 visibly opens after the real Walker clear; door26 remains
+authority: post-Walker clear and ready Lair guard entry respectively. W verified door22 visibly opens after the real Walker clear; door26 remains
 unverified. Door22 is the lower shutter behind
 the Walker, not the elevated final hangar26. Lair checkpoint initialization
 preserves the candidate open26 state; public preloads remain constructor-only.
+
+W committed client bubble168 but the Lair stayed pending: first-entry supplied
+35 local resources and filter38, omitting eight loaded global soul sequences
+(fe8501fa:5:22–29). The generated roster now includes their exact native
+99-bit neutral authorities, giving44 records. This does not start the sequences
+or bypass the fresh local-sense readiness gate. See
+`progress_logs/2026-09-20-lair-global-initialization.md`; live verification is pending.
 
 **Still awaiting live completion:** Lair hangar26 opening, Sepiks
 victory, Lair checkpoint reload, results/Continue. A passing route or initialized

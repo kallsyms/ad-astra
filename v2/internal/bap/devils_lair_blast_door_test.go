@@ -7,7 +7,7 @@ import (
 )
 
 func TestDevilsBlastDoorCandidatePreservesNativeClosedAuthority(t *testing.T) {
-	scene, err := packageScene("devils-lair", "blast")
+	scene, err := packageScene("devils-lair", "e54193d4")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestDevilsBlastDoorCommandAndCheckpointScope(t *testing.T) {
 }
 
 func TestDevilsBlastDoorRejectsForeignBinding(t *testing.T) {
-	scene, err := packageScene("devils-lair", "blast")
+	scene, err := packageScene("devils-lair", "e54193d4")
 	if err != nil {
 		t.Fatal(err)
 	}

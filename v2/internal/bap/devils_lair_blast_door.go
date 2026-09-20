@@ -12,7 +12,7 @@ func devilsLairWalkerDoor(command string) ([]byte, bool, error) {
 	if command != "objective.complete/devils_lair_walker" {
 		return nil, false, nil
 	}
-	scene, err := packageScene("devils-lair", "blast")
+	scene, err := packageScene("devils-lair", "e54193d4")
 	if err != nil {
 		return nil, true, err
 	}

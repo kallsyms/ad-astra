@@ -240,6 +240,15 @@ func (a *activityInstance) projectDevilsLair(ctx context.Context, c game.Command
 			defs = append(defs, phaseKey)
 			rows[phaseKey] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: phaseBody}
 		}
+		if doorBody, applies, err := devilsLairWalkerDoor(c.Type + "/" + c.Objective); err != nil {
+			return err
+		} else if applies {
+			// Empirical Blast exit-opening candidate after the owned Walker clear.
+			// Keep it in the same persisted command projection and clock pipeline.
+			doorKey := storyProjectionRow{role: 1, frame: -22}
+			defs = append(defs, doorKey)
+			rows[doorKey] = SelectedAccountResponse{RowKind: SASensorAuthUpdate, Body: doorBody}
+		}
 		return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
 	}
 	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_guards" || c.Objective == "devils_lair_sepiks") {

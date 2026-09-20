@@ -81,23 +81,15 @@ func generatedDevilsLairSepiksInitial(retained map[StorySensorKey]initialSensorR
 	return buildNamedPackageSceneInitial(local, annotations, retained)
 }
 
-// devilsLairSepiksGlobalInitial supplies the one named global dependency for
-// the inferred holder target. Merge only if not already owned/retained; never
-// reset this global on a scene revisit. No global sequence is activated here.
+// devilsLairSepiksGlobalInitial initializes the named Lair-global dependencies.
+// Merge only on a new lifetime, not over retained live state. The eight soul
+// sequences are neutral, matching the native checkpoint; none is activated.
 func devilsLairSepiksGlobalInitial() ([]byte, error) {
 	scene, err := devilsLairSepiksSceneDefinition()
 	if err != nil {
 		return nil, err
 	}
-	def, err := scene.sensorNamed(devilsLairSepiksRegistry, "of_ultra_servitor", 33)
-	if err != nil {
-		return nil, err
-	}
-	if !def.Global {
-		return nil, fmt.Errorf("sepiks filter is not global")
-	}
-	scene.Sensors = []SensorInitialDefinition{def}
-	return buildNamedPackageSceneInitial(scene, nil, nil)
+	return devilsLairSepiksGlobalRecords(scene)
 }
 
 func devilsLairSepiksNamedKey(scene packageSceneDefinition, name string, family int) (StorySensorKey, error) {

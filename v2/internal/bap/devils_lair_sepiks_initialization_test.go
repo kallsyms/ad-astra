@@ -132,7 +132,7 @@ func TestDevilsLairSepiksInitialRosterAndRetainedState(t *testing.T) {
 		t.Fatal(err)
 	}
 	globals, err := readInitialSensorRecords(global)
-	if err != nil || len(globals) != 1 {
+	if err != nil || len(globals) != 9 {
 		t.Fatal("global dependency", err)
 	}
 	if _, ok := globals[StorySensorKey{Key: 0xfe8501fa, Variant: 33, Index: 38}]; !ok {

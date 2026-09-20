@@ -198,3 +198,17 @@ versus relative camera turn confusion; supervisor supplied explicit corrections.
 No NPC or mission state was changed. Completed W combat images/receipts were
 SHA256-verified onto a3950x mac-walker-w-archive before removing local copies
 (113files/7directories); ignored archived-walker-w.json records all hashes.
+
+W Walker victory and door22 opening: Luna navigated clear of the railing at
+(25.41,-354.91,8.06), then stopped on supervisor handoff. First renewed root
+tracked close slam genuinely cleared the boss and advanced reach_lair at
+91kills/2primary/0precision/1death. Installed server remains1136cea; no staged
+population-witness or boss-routing candidate installed. Compact proof is
+`progress_logs/devils-lair-20260918-evidence/walker-w-clear.json`.
+Measured lower-shutter hop replay passed13.52s; root looked toward(-.8,-.6)
+and visibly confirmed door22 OPEN, then ordinary forward4s approached its
+right frame at(19.2517,-359.5783,7.7134). This proves the scoped door operation
+candidate works after genuine post-checkpoint Walker victory. W screenshot
+w-door22.png and w-door22-inside.json remain ignored run evidence. Resumed
+continuous Luna low chat for the interior route, bounded to Blast16. Superw7
+expired normally after600s; healthw9 remains active.

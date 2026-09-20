@@ -5409,7 +5409,7 @@ assistance separately and verify the fresh squad-clear report afterward.
 
 `input_examples/routes/devils_lair_walker_exit.json` records one settled U
 player pose beside the lower shutter behind the defeated Walker. Run only
-after a witnessed Walker clear (`reach_lair`). Replay is not yet verified; it
+after a witnessed Walker clear (`reach_lair`). W replay passed13.52seconds; it
 ends outside the door and cannot substitute for its authoritative opening.
 
 

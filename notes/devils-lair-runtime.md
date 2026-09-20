@@ -40,9 +40,10 @@ W verified solo Blast death recovery after all seven Walker initialization
 steps: first-person play resumed at the entrance in epoch3 with a new player
 owner, preserving83kills/2primary and recording exactly one death. See
 `progress_logs/devils-lair-20260918-evidence/blast-w-recovery.json`.
-Post-recovery Walker kill progression is still under test. W initially reported
-state3 with a positive population, then state4 during later combat; this is not
-evidence of a permanent progression stall.
+W then killed the respawned Walker with actual combat and advanced to
+`reach_lair`, preserving91kills/2primary/1death. It initially reported
+state3 with a positive population, then state4 during combat; there was no
+permanent progression stall.
 Shared-party wipes and process-restart recovery remain unsupported. It does not
 reset an instance merely because one party member dies. Player reset must clear
 both authoritative and sensed state: native's520-bit reset carries independent
@@ -86,11 +87,12 @@ Late objective markers now use the complete native field8 shape, with authored
 scenario navpoints/areas, and retire the previous Walker marker. Blast exit22
 and Lair hangar26 have scoped opening candidates based on native Warmind door
 authority: post-Walker clear and ready Lair guard entry respectively. Their
-live opening behavior is still unverified. Door22 is the lower shutter behind
+W verified door22 visibly opens after the real Walker clear; door26 remains
+unverified. Door22 is the lower shutter behind
 the Walker, not the elevated final hangar26. Lair checkpoint initialization
 preserves the candidate open26 state; public preloads remain constructor-only.
 
-**Still awaiting live completion:** exit-door opening, Sepiks
+**Still awaiting live completion:** Lair hangar26 opening, Sepiks
 victory, Lair checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective

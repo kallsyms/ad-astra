@@ -66,3 +66,19 @@ A second deliberate fall recorded death2; this time the client remained on
 a black loading screen and state stayed interrupted at epoch4. Server at
 14:21:47.732UTC rejected unsupported checkpoint extra state. Investigation
 is ongoing; one successful reset does not establish repeated-reset support.
+
+## Corrections and AA build
+
+Repeated reset decoded as Extra schema80800c21 phase1/opaque field1=2;
+Goal's separate reference byte remained1. Fixed in cdbd3f0 by latching and
+echoing Extra's byte alongside its counter, with within-operation stability.
+No guessed enum or monotonic increment policy. Exact Z regression and full
+BAP15.686s/game1.936s pass. See
+`progress_logs/2026-09-20-checkpoint-repeat-extra-scalar.md`.
+
+Fresh AA installs cdbd3f0 production, including guard population fixc36e9e9.
+Binary SHA256`42d65582e59d83f01cae149097d928e0b5777337643dce4b0c4ec631b2655691`
+was verified after streaming from a7950x RAM to the isolated a3950x container.
+Both PPU/SPU remain LLVM. Z emulator/helpers and trace mirror were stopped;
+DB backed up, trace losslessly compressed and verified, completed screenshots
+checksum-archived remotely. AA end-to-end verification is ongoing.

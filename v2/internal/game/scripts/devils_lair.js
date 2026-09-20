@@ -150,7 +150,7 @@
         var groups = activeGroups();
         if (groups.indexOf(event.name) < 0) return;
         if (ctx.state.interrupted) {
-            squad.active = false; squad.cleared = false; delete squad.memberCount; return;
+            squad.active = false; squad.cleared = false; delete squad.memberCount; delete squad.populationWitness; return;
         }
         if (event.scene === "refinery") {
             var presenceState = event.state === 3 || event.state === 4;
@@ -169,8 +169,20 @@
             }
             squad.cleared = event.state === 2 && squad.active && squad.memberCount === 0;
         } else {
-            if (event.state === 4) { squad.active = true; squad.savedClear = false; }
-            squad.cleared = event.state === 2 && squad.active;
+            if (event.state === 4) {
+                squad.active = true; squad.savedClear = false; squad.populationWitness = false;
+            } else if (event.scene === "blast" && event.name === "sq_tank" &&
+                       event.state === 3 && event.memberCount > 0) {
+                // W checkpoint: seq22 reports an actual positive population
+                // with state3, followed by sparse3 during visible combat.
+                // Unlike4, this witness needs same-report positive count and
+                // an observed zero population before a later2 may complete.
+                if (!squad.active) squad.populationWitness = true;
+                squad.active = true; squad.savedClear = false;
+            }
+            if (squad.populationWitness && event.memberCount !== undefined) squad.memberCount = event.memberCount;
+            squad.cleared = event.state === 2 && squad.active &&
+                (!squad.populationWitness || squad.memberCount === 0);
         }
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
         var gate = definition && definition.gate ? definition.gate : groups;
@@ -215,6 +227,7 @@
                     squad.active = false;
                     squad.cleared = false;
                     delete squad.memberCount;
+                    delete squad.populationWitness;
                 });
             }
         }

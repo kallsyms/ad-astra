@@ -151,7 +151,7 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			wantCount := 7
+			wantCount := 8
 			if stage == "boss" {
 				wantCount = 2
 			}
@@ -163,6 +163,12 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 				reset, auth := r.bit(), r.bit()
 				if reset || !auth || (key.Variant != 33 && bitAt(record.Data, record.Bits-1) != 0) {
 					t.Fatal("effect resets or carries senses", key)
+				}
+				if key == (StorySensorKey{0x3c3ec728, 4, 26}) {
+					if stage != "guards" || record.Bits != 414 || r.u(32) != 0x80000001 || !r.bit() || readMSBUintBits(record.Data, 317, 32) != 0x80000001 || readMSBUintBits(record.Data, 381, 32) != 0x3f800000 {
+						t.Fatal("hangar door candidate", stage, record)
+					}
+					continue
 				}
 				if key.Key != 0xfe8501fa {
 					t.Fatal("foreign registry", key)

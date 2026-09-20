@@ -31,6 +31,15 @@ func TestDevilsCheckpointLairGuardEntryBaseline(t *testing.T) {
 		t.Fatal("unexpected reset scope", len(records), len(want))
 	}
 	for key, r := range want {
+		if key == (StorySensorKey{0x3c3ec728, 4, 26}) {
+			// The only constructor override is the reconstructed open hangar;
+			// the separate native comparator verifies its full authority.
+			got := records[key]
+			if got.Bits != 414 || readMSBUintBits(got.Data, 0, 2) != 3 || readMSBUintBits(got.Data, 2, 32) != 0x80000001 || readMSBUintBits(got.Data, 34, 1) != 1 || readMSBUintBits(got.Data, 317, 32) != 0x80000001 || readMSBUintBits(got.Data, 381, 32) != 0x3f800000 || bitAt(got.Data, 413) != 0 {
+				t.Fatal("checkpoint reclosed hangar or copied sensed state", got)
+			}
+			continue
+		}
 		got := records[key]
 		if got.Bits != r.Bits || !bytes.Equal(got.Data, r.Data) {
 			t.Fatal("changed constructor", key)

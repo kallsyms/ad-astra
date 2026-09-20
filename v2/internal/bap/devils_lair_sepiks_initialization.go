@@ -146,6 +146,15 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 	var target *StorySensorKey
 	switch stage {
 	case "guards":
+		// Reconstructed ready-entry timing, not a new proximity-trigger policy.
+		// Repeating the guard command preserves the same door operation value.
+		doorDef, door, err := devilsLairHangarDoor(scene, false)
+		if err != nil {
+			return nil, err
+		}
+		doorKey, _ := doorDef.sensorKey()
+		records[doorKey] = door
+		selected.Sensors = append(selected.Sensors, doorDef)
 		ref, err := devilsLairSepiksNamedKey(scene, "of_ultra_servitor", 33)
 		if err != nil {
 			return nil, err

@@ -12,6 +12,25 @@ func devilsLairCheckpointScene() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// A guard-entry retry must not restore the constructor-only closed door.
+	// Replace exactly the existing local26 record, keeping the roster unchanged.
+	scene, err := devilsLairSepiksSceneDefinition()
+	if err != nil {
+		return nil, err
+	}
+	doorDef, door, err := devilsLairHangarDoor(scene, true)
+	if err != nil {
+		return nil, err
+	}
+	doorKey, _ := doorDef.sensorKey()
+	parsedLocal, err := parseSensorInitializationRecords(local)
+	if err != nil {
+		return nil, err
+	}
+	local, err = replaceInitialSensorRecords(local, parsedLocal, map[StorySensorKey]initialSensorRecord{doorKey: door})
+	if err != nil {
+		return nil, err
+	}
 	controller, ok, err := devilsLairLatePhaseController("objective.activate/devils_lair_sepiks_guards")
 	if err != nil || !ok {
 		return nil, fmt.Errorf("lair checkpoint controller unavailable: %w", err)

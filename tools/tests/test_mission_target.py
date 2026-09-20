@@ -52,3 +52,13 @@ class MissionTargetTests(unittest.TestCase):
         data, words = self.fixture([0x80ccb8eb])
         struct.pack_into('>I', data, 4, 0x9e030)
         self.assertEqual(find_targets(data, 0x60000000, lambda h: h, words), [])
+
+    def test_observed_walker_flag_keeps_identity_checks(self):
+        for stale in (False, True):
+            data, words = self.fixture([0x80ccb8ee], stale=stale)
+            struct.pack_into('>I', data, 4, 0x9d020)
+            found = find_targets(data, 0x60000000, lambda h: h, words)
+            self.assertEqual(len(found), 0 if stale else 1)
+        data, words = self.fixture([0x80ccb8ee])
+        struct.pack_into('>I', data, 4, 0x9d030)
+        self.assertEqual(find_targets(data, 0x60000000, lambda h: h, words), [])

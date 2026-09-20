@@ -21,7 +21,10 @@ DEFINITION = 0x80CD0476
 # 9c020 during combat; none of these flags establishes a living NPC or death.
 # Warmind N2 Stealth Vandal kept its validated owner/resource while changing
 # 9c020 to9e020 during approach. This does not establish the meaning of bit0x2000.
-UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020))
+# Devils Lair U: sq_tank membership resolved owner1023115550 to definition
+# 80ccb8ee with flags9d020; the same resource-owner guards held. This is an
+# observed layout variant, not an inferred alive flag or safe landing point.
+UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020, 0x9D020))
 
 
 def find_targets(data, table, resolve, words, definition=None):

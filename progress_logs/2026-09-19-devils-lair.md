@@ -55,3 +55,30 @@ inferred from that flag. Luna spent the first combat segment too far from the
 legs; Gjallarhorn ammunition was consumed without a confirmed kill. The player
 then walked to the arena floor and is approaching the platform. Renewed bounded
 600s assists as u7: health1923566/super1923567, after stopping only u6 helpers.
+
+U defeated Walker using actual supers and primary fire. The measured near-leg
+hop passed16.36s; initial slams were too distant or knocked back. Sprint approach
+and four bounded re-aim/approach/slam rounds produced visible damage and a
+collapsed wreck. Actual squad clear advanced reach_lair, with stored84kills,
+4precision,6primary,1death. The boss death itself did not add an observed
+ordinary kill incident; do not invent a statistic from its squad clear. Compact
+proof: devils-lair-20260918-evidence/walker-u-clear.json. Bounded assists u8:
+health1931123/super1931124,600s after stopping u7.
+
+Luna's first lair survey circled the Walker building and erroneously declared
+done on old supporting Fallen. NavMode and server state still proved Blast16.
+Static audit then resolved phase05 navpoint63(-2.870086,-375.455811,25.099026)
+and door26(-5.032234,-372.566040,24.500002), an elevated west/southwest entry.
+Root is navigating normally toward it. The prior sparse late-objective update
+omitted field8, while the old Walker marker remained; a scoped typed waypoint
+fix is in progress. Neither the marker nor door coordinates are landing poses.
+
+September20 continuation: authored Blastdoor22 at(19.5,-359.4,9.4) matches
+U's closed lower shutter; elevated Lairdoor26 is a separate later gate.
+Waypoint activation/retirement now projects native-shaped field8 markers with
+package-authored positions. Full BAP tests pass remotely on a7950x in15.574s
+with required capture/progress fixtures. Local link was avoided due disk pressure.
+The first remote attempt lacked fixtures; the second revealed a checkpoint test
+still expecting the obsolete21-bit sparse retirement, now replaced with decoded
+assertions on allten neutral markers. Waypoint gameplay remains untested until
+new server launch. U remains reach_lair/Blast, not a completed strike.

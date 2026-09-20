@@ -2,10 +2,10 @@ package bap
 
 import "fmt"
 
-// Native family32 field0 uses 0 for a retired objective and 2 for a newly
-// presented mission objective (July27 frames2812/3615/8412/8735). The later
-// mission bindings below are authored, but their activation policy is inferred:
-// no recording of the Walker victory or Sepiks encounter is available.
+// Late objectives use the native completed presentation shape: state3 plus
+// field8 waypoints (8420), or state0 plus neutral waypoints on retirement
+// (8735). The bindings and locations are authored; their late activation
+// policy remains reconstructed without a captured Walker victory/Sepiks end.
 func devilsLairLateObjective(command string) ([]byte, bool, error) {
 	type change struct {
 		name  string
@@ -49,20 +49,20 @@ func devilsLairLateObjective(command string) ([]byte, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		var r SchemaBitWriter
-		r.WriteBit(false)
-		r.WriteBit(true) // delta, authority
-		r.WriteBit(true)
-		r.WriteUint(c.state+1, 3)
-		for i := 1; i < 16; i++ {
-			r.WriteBit(false)
+		var point *devilsObjectiveWaypoint
+		if c.state != 0 {
+			point = devilsLateWaypoint(c.name)
+			if point == nil {
+				return nil, true, fmt.Errorf("missing authored strike waypoint: %s", c.name)
+			}
 		}
+		r := buildDevilsObjectiveWaypoint(point)
 		w.WriteBit(true)
 		w.WriteUint(uint64(key.Key), 32)
 		w.WriteUint(uint64(key.Variant+1), 7)
 		w.WriteUint(uint64(key.Index+32768), 16)
-		w.WriteUint(21, 32)
-		writeOpaqueBits(&w, r.Bytes(), 21)
+		w.WriteUint(uint64(r.Bits), 32)
+		writeOpaqueBits(&w, r.Data, r.Bits)
 	}
 	w.WriteBit(false)
 	return w.Bytes(), true, nil

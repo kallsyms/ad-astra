@@ -3,7 +3,7 @@
   "mission": "Devils Lair: measured Refinery exit and catwalk",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "All poses measured during live I after normal third-layer completion. Full ten-hop guarded replay passed Q in154seconds. This ends before the final hallway trigger and does not complete the encounter or skip bubble admission.",
+  "note": "All poses measured during live I after normal third-layer completion. Full ten-hop guarded replay passed Q and U (142\u2013154 seconds) with existing view preserved. Ends before the final hallway trigger; does not complete an encounter or skip bubble admission.",
   "hops": [
     {
       "id": "doorway",
@@ -31,8 +31,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I player pose; source luna-i-exit/001-pose.json. Not an enemy/prop/waypoint position."
+      "note": "Observed live I player pose; source luna-i-exit/001-pose.json. Not an enemy/prop/waypoint position.",
+      "preserve_view": true
     },
     {
       "id": "interior-turn",
@@ -60,8 +60,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I player pose; source luna-i-exit/008-pose.json. Not an enemy/prop/waypoint position."
+      "note": "Observed live I player pose; source luna-i-exit/008-pose.json. Not an enemy/prop/waypoint position.",
+      "preserve_view": true
     },
     {
       "id": "stair-base",
@@ -89,8 +89,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I player pose; source i32-pose.json. Not an enemy/prop/waypoint position."
+      "note": "Observed live I player pose; source i32-pose.json. Not an enemy/prop/waypoint position.",
+      "preserve_view": true
     },
     {
       "id": "stair-middle",
@@ -118,8 +118,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I player pose; source i33-pose.json. Not an enemy/prop/waypoint position."
+      "note": "Observed live I player pose; source i33-pose.json. Not an enemy/prop/waypoint position.",
+      "preserve_view": true
     },
     {
       "id": "upper-catwalk",
@@ -147,8 +147,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I player pose; source i34-pose.json. Not an enemy/prop/waypoint position."
+      "note": "Observed live I player pose; source i34-pose.json. Not an enemy/prop/waypoint position.",
+      "preserve_view": true
     },
     {
       "id": "catwalk-end",
@@ -176,8 +176,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I normal controller traversal; source i44-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Full route remains unqualified."
+      "note": "Observed live I normal controller traversal; source i44-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Complete route replay passed Q and U with view preserved.",
+      "preserve_view": true
     },
     {
       "id": "debris-before-room",
@@ -205,8 +205,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I normal controller traversal; source i49-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Full route remains unqualified."
+      "note": "Observed live I normal controller traversal; source i49-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Complete route replay passed Q and U with view preserved.",
+      "preserve_view": true
     },
     {
       "id": "corridor-enemy-room",
@@ -234,8 +234,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Observed live I normal controller traversal; source i50-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Full route remains unqualified."
+      "note": "Observed live I normal controller traversal; source i50-pose.json. At debris-before-room, jump SOUTH to clear low obstruction. Complete route replay passed Q and U with view preserved.",
+      "preserve_view": true
     },
     {
       "id": "corridor-upper-floor",
@@ -263,8 +263,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Measured settled player pose i60-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Full-route replay remains unqualified. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement."
+      "note": "Measured settled player pose i60-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Complete route replay passed Q and U with view preserved. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement.",
+      "preserve_view": true
     },
     {
       "id": "corridor-exit-door",
@@ -292,8 +292,8 @@
       "verify_bubble_only": true,
       "expect_text": "",
       "dwell_seconds": 3,
-      "prealign_view": true,
-      "note": "Measured settled player pose i62-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Full-route replay remains unqualified. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement."
+      "note": "Measured settled player pose i62-pose.json, after the documented exploratory stair recovery and subsequent normal walking. Complete route replay passed Q and U with view preserved. Exit-door is before the owned phase03 trigger; actual crossing still needs controller movement.",
+      "preserve_view": true
     }
   ]
 }

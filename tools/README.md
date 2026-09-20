@@ -5391,7 +5391,7 @@ means the Refinery cleared, not that the strike finished.
 `input_examples/routes/devils_lair_refinery_exit.json` records the post-clear
 red-sign doorway, interior turn, southwest stair approach, and upper catwalk.
 It requires an already cleared Refinery. All ten hops passed a full guarded
-replay in trial Q; it ends before the final hallway trigger. It checks bubble
+replay in trials Q and U with the existing view preserved; it ends before the final hallway trigger. It checks bubble
 continuity only and does not grant encounter completion or skip a load zone.
 
 
@@ -5399,6 +5399,12 @@ continuity only and does not grant encounter completion or skip a load zone.
 measured outdoor approach to the visible Walker in trial U. It requires an
 already admitted Blast scene and activated encounter. Its memory replay has
 not yet been verified; it neither crosses a load zone nor clears the boss.
+
+`input_examples/routes/devils_lair_walker_combat.json` reuses a measured U
+player landing beside the Walker and a real super input. The guarded hop
+passed in U, followed by controller approach and combat that cleared the boss.
+The hop alone does not certify victory. Enable bounded player health/super
+assistance separately and verify the fresh squad-clear report afterward.
 
 
 `input_examples/routes/devils_lair_walker_exit.json` records one settled U

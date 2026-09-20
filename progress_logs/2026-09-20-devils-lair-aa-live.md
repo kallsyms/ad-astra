@@ -50,3 +50,25 @@ walker. Blast approach passed79.62s, walker-open-floor12.65s. Twelve real Strike
 casts and three fired Gjallarhorn rockets killed the Walker. Fresh4→2 advanced
 reach_lair; regular kills remained131. Lower shutter exit replay passed12.74s.
 Lair repeated-reset and final boss verification remain in progress.
+
+## Lair guard clear and consecutive resets
+
+Lair approach passed172.20s. Two deliberate falls, with assistance stopped,
+returned to first-person Lair entry in epochs5 and6. Deaths advanced2 then3;
+131kills/7primary were preserved. Checkpoint Extra opaque bytes2 and3 both
+completed: see `devils-lair-20260918-evidence/checkpoint-aa-repeat-proof.json`.
+The second recovered player owner was1190887632 at
+(-6.290347,-335.114471,18.430798). Death-camera post-write relocation rejection
+was expected; neither fall was retried.
+
+All nine guard-approach hops passed106.88s. Three genuine Striker casts killed
+all10 guards, advancing Sepiks at141kills/7primary/0precision/3deaths.
+The last guard squad supplied state3 with positive population, then explicit
+zero/clear2: the conservative guard fallback is now live-verified.
+
+Boss activation exposed two living Sepiks actors, owners1207664731 and
+1979416641, both definition80cb9a2d in fe8501fa:1:3. Both were separately aimed
+at and took visible rifle damage. This trial still ran cdbd3f0. Root commits
+ff9d3d9 and490dfcc respectively remove the extra dynamic demand and assign
+separate authored routing; these are not yet live verified. Completing this
+older duplicate encounter will not establish a clean single-boss playthrough.

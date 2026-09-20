@@ -26,7 +26,7 @@ See `progress_logs/2026-09-20-refinery-independent-four.md` for exact evidence.
 Refinery and Walker additionally accept state3 with a positive field3 in the
 same report, requiring a later observed zero before clear2 for that weaker
 witness. Cached state1 counts cannot certify sparse3. G disproved unqualified
-3→2 at startup; reuse/death resets witnesses. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression verifies the change, but its new live trial is pending. Sepiks itself still requires4.
+3→2 at startup; reuse/death resets witnesses. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression and AA live recovery verify the change: three real supers killed all10 guards and advanced Sepiks at141kills/7primary/3deaths. Sepiks itself still requires4.
 Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
@@ -49,6 +49,7 @@ W then killed the respawned Walker with actual combat and advanced to
 `reach_lair`, preserving91kills/2primary/1death. It initially reported
 state3 with a positive population, then state4 during combat; there was no
 permanent progression stall.
+AA additionally verified two consecutive Lair resets with Extra opaque bytes2 and3, epochs4→5→6 and cumulative deaths1→2→3. See `progress_logs/devils-lair-20260918-evidence/checkpoint-aa-repeat-proof.json`.
 Shared-party wipes and process-restart recovery remain unsupported. It does not
 reset an instance merely because one party member dies. Player reset must clear
 both authoritative and sensed state: native's520-bit reset carries independent

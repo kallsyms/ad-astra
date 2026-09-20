@@ -40,8 +40,9 @@ W verified solo Blast death recovery after all seven Walker initialization
 steps: first-person play resumed at the entrance in epoch3 with a new player
 owner, preserving83kills/2primary and recording exactly one death. See
 `progress_logs/devils-lair-20260918-evidence/blast-w-recovery.json`.
-Post-recovery Walker kill progression is still under test: W reported squad
-state3 while the current non-Refinery gate requires state4 as its presence witness.
+Post-recovery Walker kill progression is still under test. W initially reported
+state3 with a positive population, then state4 during later combat; this is not
+evidence of a permanent progression stall.
 Shared-party wipes and process-restart recovery remain unsupported. It does not
 reset an instance merely because one party member dies. Player reset must clear
 both authoritative and sensed state: native's520-bit reset carries independent

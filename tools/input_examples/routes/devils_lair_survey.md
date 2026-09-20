@@ -8,7 +8,10 @@ route, failed approaches and objective changes in this same conversation.
 ## Navigation and combat
 
 Look before moving. Use FACE for large horizontal turns, then inspect the next
-screenshot before walking. FACE does not level the camera: after a super, tilt
+screenshot before walking. FACE uses an absolute world vector: x=1,y=0
+faces east; x=-1,y=0 faces west. It is not a relative left/right turn.
+For a small relative turn, use the right stick for at most0.4seconds.
+FACE does not level the camera: after a super, tilt
 the right stick upward briefly if the view points at the ground. A blocked move
 is not progress. After two attempts at a wall, inspect another visible opening
 or report blocked; do not repeat the same cover loop.
@@ -39,6 +42,9 @@ the supervisor can perform a longer deterministic hold at low emulator FPS.
 3. The Blast: after the barrier opens, traverse the passage to the Walker yard.
    Fight the Fallen Walker: damage legs, then its exposed neck/core. Report
    actual boss health and death; never infer victory from a missing model.
+   Its health is the yellow bar beside the Devil Walker name, visible while
+   aiming at it. The top-center white bar is the player shield, not boss health.
+   Do not shoot unless an actual leg or exposed core is under the crosshair.
    After victory, use the large lower shutter directly behind the Walker.
    Do not try to climb the surrounding buildings. If the shutter stays closed,
    report blocked: this is a server-state test, not a parkour route. The hallway

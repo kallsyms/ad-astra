@@ -183,3 +183,18 @@ be claimed. Bounded w6 health2045374/super2045375 replaced stopped w5 helpers.
 Walker field8 optional authored override is nonempty8dc9d5f7; the default body
 vitality getter formula must not be assumed for this actor. See
 `progress_logs/2026-09-20-walker-field8-binding.md`.
+
+W later naturally reported sq_tank4 at sequence29 during combat; earlier3 is
+not proof of permanent blocking. Commit271ff16 adds a separately tested narrow
+population-backed3 witness; it is NOT installed in this run. Root validation
+initially lacked the existing refinery-population-witness fixture in the RAM
+workspace; after copying that fixture all TestDevilsLair tests passed0.430s.
+Four actual rockets were consumed; Walker remained visibly alive. w6 super
+helper stopped safely on a moving component, then fresh w7 helper2049945 was
+started. w8 health2053062 replaced w6. Reused continuous Luna low session for
+visual combat. Initial screenshots exposed hallucinated health interpretation
+(top-center white player shield mistaken for boss bar) and face(world direction)
+versus relative camera turn confusion; supervisor supplied explicit corrections.
+No NPC or mission state was changed. Completed W combat images/receipts were
+SHA256-verified onto a3950x mac-walker-w-archive before removing local copies
+(113files/7directories); ignored archived-walker-w.json records all hashes.

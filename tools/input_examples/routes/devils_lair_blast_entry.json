@@ -3,7 +3,7 @@
   "mission": "The Devils Lair: measured Refinery corridor to Blast entry",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Measured actual Y after all three Refinery layers cleared (82 kills,7 primary,0 deaths). Continues devils_lair_refinery_exit.json from its [48.903228759765625,-184.1676025390625,6.966079235076904] endpoint. Nine-hop guarded memory replay UNTESTED. First eight destinations remain bubble152; final destination is still pre-boundary152 and real face/walk inputs must earn bubble16. No enemy poses, forced admission, closed-door bypass or mission completion claim. EBOOT provenance: progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json.",
+  "note": "Measured Y/Z corridor positions. Z replayed middle corridor, but old final landing was already within transition range. Revised crossing starts farther back with normal East/South input and awaits full live verification. Keep view level before starting; steep pitch can fail standing-posture validation.",
   "hops": [
     {
       "id": "corridor-y-01",
@@ -153,8 +153,8 @@
       "note": "Measured actual Y normal-controller player position from corridor-y1/6-pose.json; numeric pose preserved here. Guarded memory replay UNTESTED."
     },
     {
-      "id": "corridor-east-stretch",
-      "objective": "Approach the outdoor Blast boundary",
+      "id": "blast-boundary-south",
+      "objective": "Cross into the Blast using ordinary controller movement",
       "position": [
         88.9104232788086,
         -198.19720458984375,
@@ -165,29 +165,22 @@
         0
       ],
       "from_bubble": 152,
-      "to_bubble": 152,
-      "actions": [],
-      "expect_text": "",
-      "verify_bubble_only": true,
-      "preserve_view": true,
-      "dwell_seconds": 3,
-      "note": "Measured Y normal-controller player position reported by run owner. Angles are unused because view is preserved; memory replay UNTESTED."
-    },
-    {
-      "id": "blast-boundary-south",
-      "objective": "Cross into the Blast using ordinary controller movement",
-      "position": [
-        93.93357849121094,
-        -200.46820068359375,
-        8.463172912597656
-      ],
-      "angles": [
-        4.71238898038469,
-        0
-      ],
-      "from_bubble": 152,
       "to_bubble": 16,
       "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 1,
+          "y": 0,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        },
         {
           "kind": "face",
           "control": "right",
@@ -207,7 +200,7 @@
       "verify_bubble_only": true,
       "prealign_view": true,
       "dwell_seconds": 3,
-      "note": "Measured Y pre-boundary player position. Requested prealignment is South with level pitch, not a claim about the recorded heading. Existing actor/physics/angle/ownership guards remain required. Actual Y faceSouth6/walkForward4 reached [93.4923477,-202.6529999,9.1594048] and admitted bubble16. Replay face is bounded to4 seconds; heading verification must succeed before walking. Memory replay UNTESTED."
+      "note": "Z showed the closer93.934 landing can itself admit Blast and compact physics before verification. Start at measured88.910 east stretch and traverse the remaining East/South turn with pad input. Revised crossing awaits AA replay."
     }
   ]
 }

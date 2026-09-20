@@ -3,7 +3,7 @@
   "mission": "The Devils' Lair: measured post-Walker interior",
   "selector_hex": "08d0e0f7df0f1087ba8ba80f",
   "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
-  "note": "Requires genuine Walker clear, reach_lair and open lower shutter22. Recorded by ordinary controller navigation in W. Replay untested; no closed-door bypass or mission progress grant.",
+  "note": "Measured W/Y player landings toward Sepiks. Y passed the first nine hops, then a heading-limit stop required normal South/East inputs to admit168. Y independently passed the last four hops in44.57seconds. The revised boundary action is not yet replay-verified; this route does not imply encounter initialization or completion.",
   "hops": [
     {
       "id": "pipe-room-entry",
@@ -45,7 +45,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root controller navigation, pipe4: settled walkway pose; not the machinery-pit or raised railing samples. Replay untested."
+      "note": "W root controller navigation, pipe4: settled walkway pose; not the machinery-pit or raised railing samples. Replay passed in Y."
     },
     {
       "id": "west-corridor-turn",
@@ -66,7 +66,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root controller navigation, pipe6: settled walkway pose; not the machinery-pit or raised railing samples. Replay untested."
+      "note": "W root controller navigation, pipe6: settled walkway pose; not the machinery-pit or raised railing samples. Replay passed in Y."
     },
     {
       "id": "pipe-room-exit-turn",
@@ -87,7 +87,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root pipe7 settled position; pipe8-look screenshot verifies open westward passage. Replay untested."
+      "note": "W root pipe7 settled position; pipe8-look screenshot verifies open westward passage. Replay passed in Y."
     },
     {
       "id": "hall-west-turn",
@@ -150,7 +150,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root controller w-hall3: settled stair approach/landing. Replay untested."
+      "note": "W root controller w-hall3: settled stair approach/landing. Replay passed in Y."
     },
     {
       "id": "north-stair-landing",
@@ -171,7 +171,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root controller w-stairs2: settled stair approach/landing. Replay untested."
+      "note": "W root controller w-stairs2: settled stair approach/landing. Replay passed in Y."
     },
     {
       "id": "upper-stair-doorframe",
@@ -203,7 +203,7 @@
         18.125532150268555
       ],
       "angles": [
-        0.07487322390079498,
+        4.71238898038469,
         0.15415778756141663
       ],
       "from_bubble": 16,
@@ -222,13 +222,20 @@
           "x": 0,
           "y": -1,
           "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": -1,
+          "y": 0,
+          "seconds": 2.5
         }
       ],
       "expect_text": "",
       "verify_bubble_only": true,
-      "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W stairs4 followed by normal south turn/walk4s produced C19 bubble168 at trace frame18599/time1789901599.8535247. Script admission still under investigation. Replay untested. Replay face is bounded to4s by route validator (live survey used6s)."
+      "note": "Y reached this pose but the four-second face action stopped before travel. A settled South turn/walk4 reached -11.3214,-337.9815,19.1496; normal East travel2.5 reached -5.1261,-338.2125,18.1265 and admitted168. This revision prealigns South and adds the measured eastward strafe; combined replay remains untested.",
+      "prealign_view": true
     },
     {
       "id": "upper-stair-room-entry",
@@ -249,7 +256,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W upper1 settled first-person pose in bubble168. Same-bubble replay verified by w-upper-reset3 in13.574s. Script readiness is separate."
+      "note": "W upper1 settled first-person pose in bubble168. Same-bubble replay verified by w-upper-reset3 in13.574s. The same hop also passed in Y; script readiness is separate."
     },
     {
       "id": "upper-stair-landing",
@@ -270,7 +277,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W ordinary controller upper15; measured settled pose. Replay untested."
+      "note": "W ordinary controller upper15; measured settled pose. Replay passed in Y."
     },
     {
       "id": "upper-doorway-approach",
@@ -291,7 +298,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W ordinary controller upper17; measured settled pose. Replay untested."
+      "note": "W ordinary controller upper17; measured settled pose. Replay passed in Y."
     },
     {
       "id": "upper-doorway-side",
@@ -312,7 +319,7 @@
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W ordinary controller upper18; measured settled pose. Replay untested."
+      "note": "W ordinary controller upper18; measured settled pose. Replay passed in Y."
     }
   ]
 }

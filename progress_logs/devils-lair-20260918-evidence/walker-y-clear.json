@@ -1,0 +1,163 @@
+{
+  "source": {
+    "trial": "Y",
+    "server_source": "8e4a393",
+    "binary_sha256_prefix": "4d5117e0",
+    "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "connection": 1,
+    "trace": "live-y.jsonl"
+  },
+  "sensor": {
+    "key": "634863c2",
+    "variant": 1,
+    "index": 3,
+    "name": "sq_tank"
+  },
+  "decoded_primary_batches": 3408,
+  "decode_failures": [],
+  "reports": [
+    {
+      "frame": 6602,
+      "time": 1789907728.4621892,
+      "sequence": 14,
+      "fields": {
+        "3": 1,
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 6831,
+      "time": 1789907804.5515122,
+      "sequence": 18,
+      "fields": {
+        "6": 1,
+        "7": 3,
+        "8": 1,
+        "9": 1
+      }
+    },
+    {
+      "frame": 7861,
+      "time": 1789908198.2211668,
+      "sequence": 31,
+      "fields": {
+        "6": 1,
+        "7": 4,
+        "8": 1,
+        "9": 1
+      },
+      "c06_body_hex": "002c690c7840a000e03300000007ec690c7840a003a0330000001c6c690c7840a004a0330000000740"
+    },
+    {
+      "frame": 8338,
+      "time": 1789908405.432624,
+      "sequence": 37,
+      "fields": {
+        "3": 0,
+        "4": 127,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      },
+      "c06_body_hex": "002c690c7840a000e207f9580000004b634863c2070009014218000007bd1e1b03806c002e0000000a04727717252cc0f88ca40c9d000b2e58f1243cb6e02110000000000000000000000000c00001000000000000009f634863c2090001b82000000000000000000000000000000100"
+    }
+  ],
+  "outgoing_effects": [
+    {
+      "frame": 8339,
+      "time": 1789908405.4469068,
+      "sequence": 33871,
+      "records": [
+        {
+          "key": "3c3ec728",
+          "variant": 32,
+          "index": 23,
+          "bits": 2481,
+          "payload_hex": "6404260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+        }
+      ]
+    },
+    {
+      "frame": 8340,
+      "time": 1789908405.4470713,
+      "sequence": 33872,
+      "records": [
+        {
+          "key": "3c3ec728",
+          "variant": 4,
+          "index": 22,
+          "bits": 414,
+          "payload_hex": "e0000000702393b8a01fffdc04013cd40000000400000001fc0000040000000400000000000000040000001400000001fc000000"
+        }
+      ]
+    },
+    {
+      "frame": 8341,
+      "time": 1789908405.4549127,
+      "sequence": 33873,
+      "records": [
+        {
+          "key": "3c3ec728",
+          "variant": 32,
+          "index": 27,
+          "bits": 2481,
+          "payload_hex": "7004460472771403fffc000000ae01bd7bee1dddd2c20e465671e1f63942d803f09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+        }
+      ]
+    },
+    {
+      "frame": 8342,
+      "time": 1789908405.4550343,
+      "sequence": 33874,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 16,
+          "index": 3,
+          "bits": 341,
+          "payload_hex": "5060000001516f04eae000000540800051d20020472771400000000ffffffff02393b8a01fffe047277140"
+        }
+      ]
+    }
+  ],
+  "persisted_state": {
+    "observed_unix": 1789908452.6728308,
+    "instance": "devils-lair-39f5185c63adb74064eff8ffcb1a7daf",
+    "revision": 3472,
+    "state": {
+      "phase": "reach_lair",
+      "stage": null,
+      "stats": {
+        "deaths": 0,
+        "kills": 82,
+        "precision": 0,
+        "primary": 7
+      },
+      "scene": "blast",
+      "sceneEpoch": 2,
+      "interrupted": false,
+      "walker": {
+        "sequences": {
+          "skiff_passenger": 2,
+          "walker_dropship": 72,
+          "walker_tank": 246
+        },
+        "stage": 7
+      }
+    },
+    "tank": {
+      "active": true,
+      "cleared": true,
+      "populationWitness": false,
+      "savedClear": false,
+      "sequence": 37,
+      "state": 2
+    },
+    "pending": []
+  },
+  "scope": "Walker encounter clear only. Kill statistics remain82; no claim of ordinary Walker kill incident or Lair/Sepiks/full-strike completion."
+}

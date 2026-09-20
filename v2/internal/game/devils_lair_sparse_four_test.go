@@ -66,7 +66,7 @@ func TestDevilsLairJSparseFourPopulationFixture(t *testing.T) {
 	}
 }
 
-func TestDevilsLairSparseFourRejectsOutOfScopeCounts(t *testing.T) {
+func TestDevilsLairSparseThreeRejectsOutOfScopeCounts(t *testing.T) {
 	for _, mode := range []string{"missing", "latest-zero", "stale-positive", "before-stage", "death", "reopened-clear", "wrong-epoch"} {
 		t.Run(mode, func(t *testing.T) {
 			h := newStrike(t, nil)
@@ -102,7 +102,7 @@ func TestDevilsLairSparseFourRejectsOutOfScopeCounts(t *testing.T) {
 			case "wrong-epoch":
 				report(1, 1, 2, 2)
 			}
-			report(3, 4, nil, 1)
+			report(3, 3, nil, 1)
 			report(4, 2, 0, 1)
 			h.clear(b)
 			h.stage("1a")
@@ -115,7 +115,7 @@ func TestDevilsLairSparseFourRejectsOutOfScopeCounts(t *testing.T) {
 	}
 }
 
-func TestDevilsLairSparseFourDoesNotCarryCountAcrossCheckpoint(t *testing.T) {
+func TestDevilsLairSparseThreeDoesNotCarryCountAcrossCheckpoint(t *testing.T) {
 	h := newStrike(t, nil)
 	h.startRefinery()
 	a, b := strikeStages[0][0], strikeStages[0][1]
@@ -132,7 +132,7 @@ func TestDevilsLairSparseFourDoesNotCarryCountAcrossCheckpoint(t *testing.T) {
 	h.epoch = 2
 	h.seq = map[string]int{}
 	report(1, 99, 4, 2) // Old lifetime cannot restore its count or watermark.
-	report(2, 1, 4, nil)
+	report(2, 1, 3, nil)
 	report(2, 2, 2, 0)
 	h.clear(b)
 	h.stage("1a")

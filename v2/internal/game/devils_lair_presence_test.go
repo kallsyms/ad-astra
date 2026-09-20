@@ -137,7 +137,7 @@ func TestDevilsLairRefinerySparsePopulationAndStaleCount(t *testing.T) {
 				report(1, 3, 1)
 				report(2, 2, 1)
 			case "missing-zero":
-				report(1, 4, 1)
+				report(1, 3, 1)
 				report(2, 2, nil)
 			case "reopened-clear":
 				report(1, 3, 1)

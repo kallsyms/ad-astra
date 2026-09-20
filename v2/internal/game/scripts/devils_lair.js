@@ -157,17 +157,20 @@
             // A new presence report reopens a previously completed group. A
             // cached count from before death cannot certify its new population.
             if (presenceState && (squad.savedClear || squad.cleared)) {
-                squad.active = false; squad.savedClear = false; delete squad.memberCount;
+                squad.active = false; squad.savedClear = false; delete squad.memberCount; delete squad.populationWitness;
             }
             if (event.memberCount !== undefined) squad.memberCount = event.memberCount;
-            // G proved cached state1 counts cannot certify sparse3->2.
-            // J proved state4 may follow positive state1 counts without
-            // repeating field3. Only4 may use the latest in-stage count.
-            if (event.state === 3 && event.memberCount > 0 ||
-                event.state === 4 && squad.memberCount > 0) {
+            // G disproved sparse3->2, but X reached4->2 without any
+            // field3. That field counts AI-reference matches, not all actors.
+            // Native4 has an independent actor-activity threshold witness.
+            if (event.state === 4) {
+                squad.active = true; squad.savedClear = false; squad.populationWitness = false;
+            } else if (event.state === 3 && event.memberCount > 0) {
+                if (!squad.active) squad.populationWitness = true;
                 squad.active = true; squad.savedClear = false;
             }
-            squad.cleared = event.state === 2 && squad.active && squad.memberCount === 0;
+            squad.cleared = event.state === 2 && squad.active &&
+                (!squad.populationWitness || squad.memberCount === 0);
         } else {
             if (event.state === 4) {
                 squad.active = true; squad.savedClear = false; squad.populationWitness = false;

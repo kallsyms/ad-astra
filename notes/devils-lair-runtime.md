@@ -31,7 +31,11 @@ The checkpoint adapter implements isolated solo Blast, Refinery and reconstructe
 Lair guard-entry recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
 Refinery resets to its console entry; Lair resets guards and retires the boss
-objective. Retail Lair checkpoint placement and live recovery remain unverified.
+objective. Retail Lair checkpoint placement and Lair/Blast live recovery remain unverified.
+U verified solo Refinery death recovery: the client returned to first-person
+play at the entry hallway, phase barrier/epoch2, with one persisted death.
+The complete global reset roster and removal of the scoreboard’s unsupported
+sensed-state trailer were both necessary to initialize the full stream.
 Shared-party wipes and process-restart recovery remain unsupported. It does not
 reset an instance merely because one party member dies. Player reset must clear
 both authoritative and sensed state: native's520-bit reset carries independent
@@ -64,7 +68,7 @@ include the shared scenario/sequence roster. See the R checkpoint audit in
 `progress_logs/2026-09-18-devils-lair-r-checkpoint-global-roster.md`.
 
 **Still awaiting live completion:** Walker/Sepiks
-victory, checkpoint reload, results/Continue. A passing route or initialized
+victory, Blast/Lair checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective
 provenance is in the adjacent dated logs.

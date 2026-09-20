@@ -757,3 +757,9 @@ remainsinitial_pending, isolating the blocker. See refinery-s-pending.json.
 Wire1004/1026 contain thetimer228bits, identical toentry740. Investigation
 identified an extra scoreboard trailer bit immediately beforethatlastrecord;
 schema/nativeconsumer validation is inprogress.
+
+Shared scoreboard framing fixfdd2ff8 passed fullBAP20.184s and Linuxbuild.
+S emulator1006141 andtracefollower1009516 stopped; T emulator1018693/server1020400
+now run freshtrial with deterministic selection. The fix removes onebit which
+native808008d0 doesnotconsume, allowing thefollowing timerrecord tobe read.
+Reclaimed235,331,538bytes of7obsolete taskcachearchives (cleanup-t.json).

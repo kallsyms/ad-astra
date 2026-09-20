@@ -29,3 +29,32 @@ Live executable provenance:
 `progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json`.
 This is a binding/override-presence receipt, not a new alive predicate, damage
 formula, health threshold, or retail encounter policy.
+
+## Bounded static follow-up after the actual W kill
+
+The parent reported that this Walker genuinely cleared after a close slam and
+the game advanced to `reach_lair`. No further live reads were made; its retired
+owner was not reused for damage inspection. Baseline killability after checkpoint
+is established by that live result, not by an inferred health value here.
+
+Clean ELF inspection narrows the override source without identifying its authored
+semantic name. At `3b4678..3b4698`, the getter passes the full owner plus override
+hash to `1fe074`; successful lookup returns a 16-byte vector and the getter uses
+its first float. `1fdf14` enumerates owner-linked components through `1fbfd0`,
+using the type provider loaded from `018df104 → 01aae210`. That provider's runtime
+contents lie outside the static image. `1fde3c` looks up the hash in the selected
+component's authored table (count at definition+80, relative rows at+84,
+stride12, result index at row+8). Successful `1fe074` resolves the component and
+copies cached value `component + U32(component+34) + 44 + index*16`.
+
+These anchors show that `8dc9d5f7` selects an owner-linked cached vector value;
+they do not identify its name, expression, damage aggregation, or live value.
+The exact remaining edge is the provider/type and its matching authored hash
+row/expression. No independent Walker body-vitality sample was obtained before
+the live kill. Stop here rather than interpret the screenshot or the nonempty
+hash as evidence of a damage bug.
+
+Static source: clean update ELF SHA256
+`e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206`,
+read with `tools/disasm_ppc_elf.py`. No binary, runtime, controller or package
+state was changed.

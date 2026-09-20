@@ -5480,6 +5480,21 @@ those caches. That mode suspends all writes without inspecting/adopting another
 owner; returning to camera4 requires the original complete identity checks.
 Combined receipts include `read_attempts`. No write is retried by this mechanism.
 
+### Measured Refinery corridor to Blast entry
+
+`input_examples/routes/devils_lair_blast_entry.json` bridges the cleared
+Refinery exit route to Blast admission using nine player poses measured during
+Y's ordinary controller traversal. Run only after all three layers clear and
+`reach_blast` is active. The first eight hops preserve view in bubble152;
+the final pre-boundary hop prealigns South with the existing strict player/
+physics guards, then uses a bounded face4/walk4 controller sequence to require
+bubble16. Y's actual crossing used face6/walk4; this shorter replay is
+**untested** and must stop if heading/admission verification fails. It does not
+certify Walker activation or mission completion.
+
+Offline format validation (no emulator access):
+`python3 tools/rpcs3_mission_route.py validate tools/input_examples/routes/devils_lair_blast_entry.json`.
+
 ### Optional measured Refinery hop ranking
 
 Add `--squad-hints` to `rpcs3_refinery_combat.py` to rank the existing measured

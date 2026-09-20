@@ -86,6 +86,48 @@ class SuperAssistTests(unittest.TestCase):
         self.assertEqual(probe.read.call_count, 1)
         client.write_many.assert_not_called()
 
+    def test_cache_suspension_before_refill_keeps_deadline(self):
+        import tempfile
+        from rpcs3_assist_probe import AssistSuspended
+        from rpcs3_super_assist import run_refills
+        now=[0]
+        probe=Mock()
+        probe.read.side_effect=lambda:dict(**self.state(),limits=[.2,.2])
+        probe.guard.side_effect=AssistSuspended('player reference caches disagree')
+        client=Mock()
+        with tempfile.TemporaryDirectory() as d, patch('rpcs3_assist_probe.OwnedComponentProbe',return_value=probe), patch('rpcs3_super_assist.time.monotonic',side_effect=lambda:now[0]), patch('rpcs3_super_assist.time.sleep',side_effect=lambda seconds:now.__setitem__(0,now[0]+seconds)):
+            run_refills(client,self.state(),.5,Path(d)/'receipt.jsonl')
+        self.assertEqual(now[0],.5)
+        client.write_many.assert_not_called()
+
+    def test_cache_suspension_resumes_only_with_fresh_observation(self):
+        import tempfile
+        from rpcs3_assist_probe import AssistSuspended
+        from rpcs3_super_assist import run_refills
+        now=[0]
+        probe=Mock();probe.read.side_effect=[AssistSuspended('cache'),dict(**self.state(),limits=[.2,.2])]
+        client=Mock();client.read_many.return_value=[DEFINITION,SCHEMA,123]
+        with tempfile.TemporaryDirectory() as d, patch('rpcs3_assist_probe.OwnedComponentProbe',return_value=probe), patch('rpcs3_super_assist.time.monotonic',side_effect=lambda:now[0]), patch('rpcs3_super_assist.time.sleep',side_effect=lambda seconds:now.__setitem__(0,now[0]+seconds)):
+            run_refills(client,self.state(),.5,Path(d)/'receipt.jsonl')
+        self.assertEqual(probe.read.call_count,2)
+        self.assertEqual(probe.guard.call_count,1)
+        self.assertEqual(client.write_many.call_count,1)
+
+    def test_failure_after_refill_begins_is_never_suspended_or_retried(self):
+        import tempfile
+        from rpcs3_assist_probe import AssistSuspended
+        from rpcs3_super_assist import run_refills
+        for failure in ('write-suspended','postwrite-owner'):
+            with self.subTest(failure=failure):
+                probe=Mock();probe.read.side_effect=lambda:dict(**self.state(),limits=[.2,.2])
+                client=Mock();client.read_many.return_value=[DEFINITION,SCHEMA,123]
+                if failure=='write-suspended':client.write_many.side_effect=AssistSuspended('write entered')
+                checks=[True,True] if failure=='write-suspended' else [True,False]
+                with tempfile.TemporaryDirectory() as d, patch('rpcs3_assist_probe.OwnedComponentProbe',return_value=probe), patch('rpcs3_super_assist.component_is_current',side_effect=checks), patch('rpcs3_super_assist.time.sleep') as sleep:
+                    with self.assertRaises(RuntimeError):run_refills(client,self.state(),15,Path(d)/'receipt.jsonl')
+                    sleep.assert_not_called()
+                self.assertEqual(client.write_many.call_count,1)
+
 class ResourceHandleTests(unittest.TestCase):
     def test_compacted_resource_uses_unsigned_slot_offset_and_rejects_copy(self):
         from rpcs3_vitality_assist import component_is_current

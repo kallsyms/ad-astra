@@ -24,6 +24,14 @@ class ActorRootMismatch(RuntimeError):
     """Actor snapshot disagrees with the independently referenced local root."""
 
 
+class PlayerReferenceDisagreement(RuntimeError):
+    """Valid entity-table metadata, but two full player handles disagree."""
+
+    def __init__(self, first, second):
+        super().__init__("player entity references do not agree")
+        self.first, self.second = first, second
+
+
 def pose_snapshot(client):
     """Read the camera subsystem's per-player pose cache (not a write target)."""
     director, players = client.read_many(
@@ -88,8 +96,11 @@ def referenced_player_transform(client, player, *, social=False):
     # camera; the generation table and nearby camera are checked separately.
     if social and first == 0:
         first = second
-    if (stride != 0xC0 or not 0x60000000 <= table < 0x68000000
-            or first != second or first == 0xFFFFFFFF):
+    if stride != 0xC0 or not 0x60000000 <= table < 0x68000000:
+        raise RuntimeError("player entity references do not agree")
+    if first != second:
+        raise PlayerReferenceDisagreement(first, second)
+    if first == 0xFFFFFFFF:
         raise RuntimeError("player entity references do not agree")
     row = table + (first & 0x1FFF) * stride
     if client.read("read32", row + 0xC) != first:

@@ -265,11 +265,11 @@ def combined_assistance(client, seconds, output):
                         raise RuntimeError('damage pool changed before write')
                     # The process remains running: this PINE batch is not CPU atomic.
                     record(status='planned', owner=state['owner'], component=base, writes=writes)
-                    client.write_many(writes)
                     try:
+                        client.write_many(writes)
                         probe.guard(state)
                     except AssistSuspended as exc:
-                        raise RuntimeError('camera suspended during write; inspect receipt') from exc
+                        raise RuntimeError('guard suspended during write; inspect receipt') from exc
                     if limit_writes and client.read_many([('read32', a) for _, a, _ in limit_writes]) != [v for _, _, v in limit_writes]:
                         raise RuntimeError('post-write limit verification failed')
                     record(status='written', owner=state['owner'], component=base)

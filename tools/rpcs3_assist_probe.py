@@ -11,7 +11,7 @@ import time
 
 
 class AssistSuspended(RuntimeError):
-    """Paused or following camera: retain the deadline, perform no writes."""
+    """Pre-write observation unavailable: retain deadline and perform no writes."""
 
 
 class AssistReadRace(RuntimeError):
@@ -128,7 +128,9 @@ class OwnedComponentProbe:
         if resolve_component(client, self.handle) != initial['component']:
             raise RuntimeError('initial component moved; inspect again')
         # Bind only after a successful, fully guarded first-person observation.
+        self._bound = False
         self.read()
+        self._bound = True
 
     def read(self):
         # At most three50ms waits. Every attempt repeats process/executable,
@@ -163,7 +165,19 @@ class OwnedComponentProbe:
             raise AssistSuspended('following camera; writes suspended')
         if mode != 4:
             raise RuntimeError('unsupported player camera/lifetime')
-        actor, owner = player_snapshot(client, self.owner)
+        from rpcs3_memory import PlayerReferenceDisagreement
+        try:
+            actor, owner = player_snapshot(client, self.owner)
+        except PlayerReferenceDisagreement as exc:
+            # AA: either reference resolution can race compaction/camera
+            # transitions. This observation cannot authorize any write. Only
+            # an already-bound owner still present in one full handle may wait;
+            # initial discovery and a wholly different lifetime remain fatal.
+            if not self._bound:
+                raise
+            if self.owner not in (exc.first, exc.second):
+                raise RuntimeError('player lifetime changed') from exc
+            raise AssistSuspended('player reference caches disagree; writes suspended') from exc
         if owner != self.owner or actor['uuid'] != self.uuid:
             raise RuntimeError('player lifetime changed')
         component = resolve_component(client, self.handle)

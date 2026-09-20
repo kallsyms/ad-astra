@@ -85,11 +85,14 @@ def run_refills(client, initial, seconds, output):
             try:
                 state = inspect_energy(client, probe)
                 probe.guard(state)
-                refill(client, state, log)
             except AssistSuspended as exc:
-                # Retain the original deadline; never write in camera0/paused.
+                # Retain the original deadline; no write follows this read.
                 log.write(json.dumps(dict(time=time.time(), status='suspended', reason=str(exc)))+'\n')
                 log.flush()
+            else:
+                # Never treat an exception after entering refill as a retryable
+                # read suspension, including a failure after its write.
+                refill(client, state, log)
             if seconds is None or time.monotonic() >= deadline:
                 return
             time.sleep(.25)

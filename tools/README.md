@@ -5489,6 +5489,18 @@ those caches. That mode suspends all writes without inspecting/adopting another
 owner; returning to camera4 requires the original complete identity checks.
 Combined receipts include `read_attempts`. No write is retried by this mechanism.
 
+An already-bound helper also suspends on a typed disagreement between the two
+player-owner caches when entity-table metadata is valid and one full handle
+still equals the original owner. This covers a read racing actor relocation or
+camera transitions before a write. It does not authorize using either disagreeing
+cache: returning to writes requires a complete fresh observation with both
+handles, generation, component schema, executable and PID/starttime valid.
+Initial binding, invalid table metadata, a wholly different owner, and all
+post-write failures remain fatal. Suspension logs a reason and retains the
+original deadline. Sync `rpcs3_memory.py`, `rpcs3_assist_probe.py`,
+`rpcs3_vitality_assist.py`, and `rpcs3_super_assist.py` together, after stopping
+old helper processes; this change does not require a server restart.
+
 ### Measured Refinery corridor to Blast entry
 
 `input_examples/routes/devils_lair_blast_entry.json` bridges the cleared

@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rpcs3_assist_probe import AssistReadRace, AssistSuspended, OwnedComponentProbe, player_snapshot
 from rpcs3_vitality_assist import UUID, DEFINITION, SCHEMA, OFFSETS, combined_assistance
+from rpcs3_memory import PlayerReferenceDisagreement
 
 
 def word(value):
@@ -159,6 +160,54 @@ class ProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'schema'):self.probe.read()
             sleep.assert_not_called()
 
+    def test_bound_initial_and_actor_resolution_disagreement_suspend_without_write(self):
+        for where in ('initial','actor','persistent-recheck'):
+            with self.subTest(where=where):
+                self.player.side_effect=player_snapshot
+                address,player=0x60000090,0x60110000
+                self.memory.update({0x01b28210:player,address-0x90+0xc:123})
+                mismatch=PlayerReferenceDisagreement(123,0)
+                resolutions=([mismatch] if where=='initial' else
+                             [address,mismatch,mismatch] if where=='persistent-recheck' else [address])
+                actors=([mismatch,self.actor] if where=='actor' else [self.actor,self.actor])
+                with patch('rpcs3_memory.pose_snapshot',return_value=dict(player_index=0,camera_mode=4)), \
+                     patch('rpcs3_memory.actor_snapshot',side_effect=actors), \
+                     patch('rpcs3_memory.referenced_player_transform',side_effect=resolutions+[address,address]):
+                    with self.assertRaises(AssistSuspended):self.probe.read()
+                    self.assertEqual(self.probe.read()['owner'],123)
+                self.client.write_many.assert_not_called()
+
+    def test_suspension_never_binds_or_adopts_another_owner(self):
+        self.player.side_effect=PlayerReferenceDisagreement(123,0)
+        with self.assertRaises(PlayerReferenceDisagreement):
+            OwnedComponentProbe(self.client,self.initial,DEFINITION,SCHEMA,OFFSETS)
+        self.player.side_effect=PlayerReferenceDisagreement(456,789)
+        with self.assertRaisesRegex(RuntimeError,'player lifetime') as caught:self.probe.read()
+        self.assertNotIsInstance(caught.exception,AssistSuspended)
+        self.player.side_effect=PlayerReferenceDisagreement(123,456)
+        with self.assertRaises(AssistSuspended):self.probe.read()
+        self.player.side_effect=None;self.player.return_value=(self.actor,456)
+        with self.assertRaisesRegex(RuntimeError,'player lifetime'):self.probe.read()
+        self.client.write_many.assert_not_called()
+
+    def test_resuming_cache_suspension_rechecks_all_guards(self):
+        for changed in ('pid','start','uuid','schema','generation'):
+            with self.subTest(changed=changed):
+                self.process.return_value=(7,1234)
+                self.client.query_string.side_effect={'uuid':UUID,'id':'NPUB31202','game-version':'01.24'}.__getitem__
+                self.move(self.component)
+                self.player.side_effect=PlayerReferenceDisagreement(123,0)
+                with self.assertRaises(AssistSuspended):self.probe.read()
+                self.player.side_effect=None;self.player.return_value=(self.actor,123)
+                if changed=='pid':self.process.return_value=(8,1234)
+                elif changed=='start':self.process.return_value=(7,1235)
+                elif changed=='uuid':self.client.query_string.side_effect=lambda key:'wrong'
+                elif changed=='schema':self.memory[self.component+8]=0
+                else:self.memory[self.component+0x14]=self.handle+1
+                with self.assertRaises(RuntimeError) as caught:self.probe.read()
+                self.assertNotIsInstance(caught.exception,AssistSuspended)
+                self.client.write_many.assert_not_called()
+
 
 class PlayerReferenceTests(unittest.TestCase):
     def test_cached_player_still_requires_both_handles_and_table_generation(self):
@@ -279,6 +328,12 @@ class CombinedTests(unittest.TestCase):
         self.assertEqual([r['status'] for r in self.rows],['started']+['suspended']*3)
         self.assertGreaterEqual(self.clock.now,.5)
 
+    def test_prewrite_cache_suspension_expires_without_writes(self):
+        self.run_assist(guard_error=AssistSuspended('player reference caches disagree'))
+        self.client.write_many.assert_not_called()
+        self.assertEqual(len([r for r in self.rows if r['status']=='suspended']),3)
+        self.assertGreaterEqual(self.clock.now,.5)
+
     def test_invalid_guard_is_not_treated_as_transient(self):
         with self.assertRaisesRegex(RuntimeError,'owner changed'):
             self.run_assist(observations=[RuntimeError('owner changed')])
@@ -293,6 +348,12 @@ class CombinedTests(unittest.TestCase):
     def test_failed_write_is_never_retried(self):
         with self.assertRaisesRegex(RuntimeError,'write failed'):
             self.run_assist(write_error=RuntimeError('write failed'))
+        self.assertEqual(self.client.write_many.call_count,1)
+        self.assertEqual(self.rows[-1]['status'],'failed')
+
+    def test_suspension_from_write_cannot_repeat_batch(self):
+        with self.assertRaisesRegex(RuntimeError,'during write'):
+            self.run_assist(write_error=AssistSuspended('disagreement after write entered'))
         self.assertEqual(self.client.write_many.call_count,1)
         self.assertEqual(self.rows[-1]['status'],'failed')
 

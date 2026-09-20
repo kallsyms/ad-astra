@@ -172,10 +172,15 @@
             squad.cleared = event.state === 2 && squad.active &&
                 (!squad.populationWitness || squad.memberCount === 0);
         } else {
+            var lairGuard = event.scene === "lair" && sepiksGuards.indexOf(event.name) >= 0;
+            if (lairGuard && (event.state === 3 || event.state === 4) && (squad.savedClear || squad.cleared)) {
+                squad.active = false; squad.savedClear = false; delete squad.memberCount; delete squad.populationWitness;
+            }
             if (event.state === 4) {
                 squad.active = true; squad.savedClear = false; squad.populationWitness = false;
-            } else if (event.scene === "blast" && event.name === "sq_tank" &&
+            } else if (((event.scene === "blast" && event.name === "sq_tank") || lairGuard) &&
                        event.state === 3 && event.memberCount > 0) {
+                // Z Lair guards also report3 with positive count before clear2.
                 // W checkpoint: seq22 reports an actual positive population
                 // with state3, followed by sparse3 during visible combat.
                 // Unlike4, this witness needs same-report positive count and

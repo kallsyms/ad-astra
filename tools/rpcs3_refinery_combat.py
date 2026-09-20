@@ -11,6 +11,8 @@ Run from the workstation with a current local decrypted trace and remote DB:
 Composes rpcs3_mission_route.py, preserving its measured landing, camera,
 physics and real-pad checks. Bounded health/super assistance must be enabled
 separately by the owner. No refill or kill injection is implemented here.
+Read-only same-owner observation races retry at most four times (50ms waits);
+other errors stop with remote stderr preserved. Controller work never retries.
 After one complete sweep without credited kills/stage progress, stop for visual
 rifle/aim fallback. Squad hints may contain corpses; they never become landings
 or an alive predicate. Success means reach_blast, never mission completion.
@@ -31,10 +33,11 @@ STAGES = {'1a':1, '1b':1, '1c':1, '2a':2, '2b':2,
 
 # Executed only as a read-only inspection in the explicitly selected container.
 READ_STATE = r'''
-import json,sqlite3,sys
+import json,sqlite3,sys,time
+from contextlib import closing
 from pathlib import Path
 sys.path.insert(0,sys.argv[3])
-from rpcs3_assist_probe import process_identity, camera_mode, player_snapshot
+from rpcs3_assist_probe import AssistReadRace, process_identity, camera_mode, player_snapshot
 from rpcs3ctl import PineClient
 from rpcs3_transition_state import verify_peer
 pid,start=process_identity()
@@ -42,19 +45,39 @@ if pid!=int(sys.argv[4]):raise RuntimeError('owned PID changed')
 verify_peer(28012,pid)
 c=PineClient(28012)
 uuid=c.query_string('uuid')
-if c.status()['status']!='running':raise RuntimeError('emulator not running')
-mode=camera_mode(c)
-if mode not in (0,4):raise RuntimeError('playable camera ended')
-owner=None
-if mode==4:_,owner=player_snapshot(c,int(sys.argv[5]))
-with sqlite3.connect(Path(sys.argv[1]).absolute().as_uri()+'?mode=ro',uri=True,timeout=2) as db:
- db.execute('PRAGMA query_only=ON')
- row=db.execute('SELECT revision,state_json FROM game_instances WHERE id=?',(sys.argv[2],)).fetchone()
- if row is None:raise RuntimeError('requested game instance missing')
- snapshot=json.loads(row[1])
-if process_identity()!=(pid,start):raise RuntimeError('process changed during read')
-verify_peer(28012,pid)
-print(json.dumps(dict(snapshot=snapshot,pid=pid,start=start,uuid=uuid,owner=owner,camera=mode,revision=row[0])))
+if uuid!='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a':raise RuntimeError('executable changed')
+baseline=None
+last_revision=-1
+for attempt in range(4):
+ if process_identity()!=(pid,start):raise RuntimeError('process changed during read')
+ verify_peer(28012,pid)
+ if c.query_string('uuid')!=uuid:raise RuntimeError('executable changed')
+ if c.status()['status']!='running':raise RuntimeError('emulator not running')
+ mode=camera_mode(c)
+ if mode not in (0,4):raise RuntimeError('playable camera ended')
+ with closing(sqlite3.connect(Path(sys.argv[1]).absolute().as_uri()+'?mode=ro',uri=True,timeout=2)) as db:
+  db.execute('PRAGMA query_only=ON')
+  row=db.execute('SELECT revision,state_json FROM game_instances WHERE id=?',(sys.argv[2],)).fetchone()
+  if row is None:raise RuntimeError('requested game instance missing')
+  snapshot=json.loads(row[1])
+ state=snapshot['state']
+ identity=(snapshot['instance_id'],snapshot['activity'],snapshot['owner'],state.get('scene'),state.get('sceneEpoch'),(state.get('stats') or {}).get('deaths',0))
+ if identity[:2]!=(sys.argv[2],'devils-lair') or state.get('interrupted'):raise RuntimeError('game lifetime changed during read')
+ if baseline is None:baseline=identity
+ if identity!=baseline or row[0]<last_revision:raise RuntimeError('game lifetime/revision changed during read')
+ last_revision=row[0]
+ owner=None
+ try:
+  if mode==4:_,owner=player_snapshot(c,int(sys.argv[5]))
+ except AssistReadRace:
+  if attempt==3:raise
+  time.sleep(.05)
+  continue
+ if process_identity()!=(pid,start):raise RuntimeError('process changed during read')
+ verify_peer(28012,pid)
+ if c.query_string('uuid')!=uuid:raise RuntimeError('executable changed')
+ print(json.dumps(dict(snapshot=snapshot,pid=pid,start=start,uuid=uuid,owner=owner,camera=mode,revision=row[0],read_attempts=attempt+1)))
+ break
 '''
 
 
@@ -212,8 +235,17 @@ class Backend:
         s = sessions[connection]
         if time.time()-s['last_client'] >= 15 or any(e['client'] and e['kind']==14 for e in s['events']):
             raise Stop('activity disconnected/trace stale')
-        result = self.remote.command(['python3','-c',READ_STATE,self.args.db,self.args.instance,
-            str(Path(self.args.control).parent),str(self.args.pid),str(self.args.player_owner)],capture_output=True)
+        try:
+            result = self.remote.command(['python3','-c',READ_STATE,self.args.db,self.args.instance,
+                str(Path(self.args.control).parent),str(self.args.pid),str(self.args.player_owner)],capture_output=True)
+        except subprocess.CalledProcessError as exc:
+            stderr = exc.stderr or ''
+            if isinstance(stderr, bytes):
+                stderr = stderr.decode('utf-8', errors='replace')
+            # Preserve the actual remote guard failure, not the huge embedded
+            # python command. Never retry transport errors or controller work.
+            self.journal(dict(status='observation_failed', returncode=exc.returncode, stderr=stderr))
+            raise Stop(f'read-only observation failed (exit {exc.returncode}): {stderr.strip() or "no remote stderr"}') from exc
         sample=json.loads(result.stdout)
         self.journal(dict(status='observed', **sample))
         return sample

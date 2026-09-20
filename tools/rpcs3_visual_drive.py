@@ -200,7 +200,7 @@ class Remote:
                 shlex.join(args),
             ],
             check=True,
-            timeout=45,
+            timeout=kwargs.pop("timeout", 45),
             **kwargs,
         )
 

@@ -225,9 +225,13 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 					if n != want {
 						t.Fatal("arity", key, n, want)
 					}
+					wantDemand := 1
+					if stage == "boss" {
+						wantDemand = 0 // fixed actor4 supplies the boss
+					}
 					for range n {
-						if int(r.u(16))-32768 != 1 {
-							t.Fatal("inferred one-per-slot demand changed")
+						if int(r.u(16))-32768 != wantDemand {
+							t.Fatal("unexpected dynamic member demand", key)
 						}
 					}
 					if r.bit() || !r.bit() || r.u(31) != 1 {

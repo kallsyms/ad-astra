@@ -196,7 +196,10 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 			}
 		}
 	} else {
-		counts := []int16{1}
+		// Actor4 already supplies the fixed boss. Native Walker8813 likewise
+		// enables its fixed actor while requesting zero additional squad members.
+		// A demand of one here produced two live Sepiks in trial AA.
+		counts := []int16{0}
 		if err := add("sq_bossbattle_boss01", 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &field5}}); err != nil {
 			return nil, err
 		}

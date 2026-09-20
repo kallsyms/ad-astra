@@ -1,0 +1,205 @@
+{
+  "scope": "Single bounded read-only W Walker binding sample during parent-owned combat; no guest calls, pause, hooks, inputs or memory writes.",
+  "timestamp_utc": "2026-09-20T10:15:18.226200+00:00",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "prior_static_proof": "progress_logs/2026-09-20-actor-field8-live-binding.json",
+  "probe_source_sha256": "3c8d328b171060bda26d2a37e2da5ba62da69af116b3470a13416b3454d1bfcf",
+  "sensor": {
+    "key": "634863c2",
+    "variant": 1,
+    "index": 3,
+    "name": "sq_tank"
+  },
+  "sample": {
+    "timestamp": 1789899318.2261999,
+    "pid": 1993077,
+    "process_identity": [
+      1993077,
+      142934705
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "activity_registry": 147,
+    "results": [
+      {
+        "squad": 3,
+        "entity": 1613440448,
+        "entity_handle": 1224392822,
+        "entity_object": 1615087232,
+        "entity_header": [
+          0,
+          2160900334,
+          12,
+          2155874566,
+          892288,
+          681050240,
+          0,
+          0,
+          2157825531,
+          1752,
+          2155873434,
+          0,
+          4294443008,
+          1039843442,
+          4294967295,
+          1761312857
+        ],
+        "expected_definition": "80ccb8ee",
+        "actor": 1621001440,
+        "owner": 1761312857,
+        "actor_handle": 720732165,
+        "actor_anchor": [
+          519708691,
+          0,
+          720732165,
+          1761312857
+        ],
+        "interface_words": [
+          2157806163,
+          1100,
+          2157832391,
+          1543162408,
+          0,
+          2155882351
+        ],
+        "resources": [
+          {
+            "handle": 1224392822,
+            "table": 808314496,
+            "data": 1613997184,
+            "stride": 24,
+            "mask": 4294967295,
+            "slot": 1614000016,
+            "header": [
+              3221267096,
+              1702225297,
+              4293880080
+            ],
+            "address": 1615087232
+          },
+          {
+            "handle": 2157832391,
+            "table": 808332480,
+            "data": 1078212352,
+            "stride": 16,
+            "mask": 4294967295,
+            "slot": 1078248304,
+            "header": [
+              2155873674,
+              1053696,
+              3455276048
+            ],
+            "address": 1917939552
+          },
+          {
+            "handle": 1543162408,
+            "table": 808314496,
+            "data": 1613997184,
+            "stride": 24,
+            "mask": 4294967295,
+            "slot": 1614059584,
+            "header": [
+              3221226396,
+              1472768951,
+              4293913232
+            ],
+            "address": 1615113648
+          },
+          {
+            "handle": 2157806163,
+            "table": 808332288,
+            "data": 1076814592,
+            "stride": 16,
+            "mask": 4294967295,
+            "slot": 1076824112,
+            "header": [
+              2155874401,
+              1053696,
+              3443728480
+            ],
+            "address": 1928062928
+          }
+        ],
+        "T": 1917939552,
+        "O": 1615113648,
+        "B": 1917939568,
+        "table_offset": 16,
+        "member_pair": [
+          25521712,
+          0
+        ],
+        "A": 1615113648,
+        "vtable": null,
+        "descriptor": 25521712,
+        "code": 3884464,
+        "object_words": [
+          2157806163,
+          1004,
+          2155882041,
+          0,
+          4294180864,
+          1543162408,
+          4294967295,
+          1761312857
+        ],
+        "config": 1928063932,
+        "override_hash": 2378814967,
+        "service": 28099176,
+        "service_vtable": 20892232,
+        "service_descriptor": 25548088,
+        "service_code": 5750928,
+        "guards_after": {
+          "entity_owner": 1761312857,
+          "entity_handle": 1224392822,
+          "entity_definition": 2160900334,
+          "entity_object_owner": 1761312857,
+          "actor_anchor": [
+            519708691,
+            0,
+            720732165,
+            1761312857
+          ],
+          "interface_words": [
+            2157806163,
+            1100,
+            2157832391,
+            1543162408,
+            0,
+            2155882351
+          ],
+          "object_words": [
+            2157806163,
+            1004,
+            2155882041,
+            0,
+            4294180864,
+            1543162408,
+            4294967295,
+            1761312857
+          ],
+          "member_pair": [
+            25521712,
+            0
+          ],
+          "method_entry": 3884464,
+          "service": 28099176,
+          "service_vtable": 20892232,
+          "service_descriptor": 25548088,
+          "service_code": 5750928
+        }
+      }
+    ],
+    "errors": []
+  },
+  "interpretation": {
+    "member_descriptor": "01856e30",
+    "member_code": "003b45b0",
+    "adjustment": 0,
+    "authored_override_hash": "8dc9d5f7",
+    "override_empty": false,
+    "limits": [
+      "This proves the Walker interface target and presence of an authored override hash, not successful override resolution or its current scalar value.",
+      "Default body-vitality aggregation applies only when the getter uses its fallback; that branch is not established for this Walker.",
+      "No field8-to-health threshold or reinforcement policy follows from this sample."
+    ]
+  }
+}

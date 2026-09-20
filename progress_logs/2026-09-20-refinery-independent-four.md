@@ -89,3 +89,5 @@ Remote isolated RAM validation on current root source:
   death/late-dead, checkpoint and non-downgrade. G/F/hardware/J tests still pass.
 
 Live confirmation requires a fresh run; X was preserved/stopped by the parent.
+
+Root integration:8e4a393. Full BAP/game suites passed15.816s/1.421s. Y clean trial installed binary SHA2564d5117e0ee589328d5ba1ff3061edc29beb357f7c0af475b330df6237bd98563 built from root source8e4a393, including results-drain971899d and Lair-global78d43d4. Held Sepiks routing candidate remains excluded. X was stopped without forced progression; its DB and wire evidence remain preserved.

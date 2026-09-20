@@ -59,13 +59,18 @@ Source frames refer to July27 primaryconn1 S05 packets.
 |3e|fallen03a(42),03b(43),03c(44)|7445:42/43[4,2];7485:44[0,2,2]|major44 fresh3/4→2 only|
 
 
-Refinery presence requires an explicitly positive sensed field3 member count
-in the same state3 report, or state4 with the latest positive in-stage count,
-followed by clear2 with the latest explicitly reported count equal to0. Sparse count omissions retain the observation;
-reuse/death invalidates it. F observed populated1→3→2 without4, but G
-disproved3 alone with a transient pre-spawn3→2. See
-`progress_logs/2026-09-18-devils-lair-refinery-population.md`. The table
-shorthand assumes this population witness; boss gates remain4→2.
+Refinery, Walker and the four Lair guards accept either fresh state4, or a
+same-report state3 with an explicitly positive sensed field3 population.
+State4 is an independent activity witness and needs only a newer clear2.
+The weaker state3 witness additionally needs an explicitly reported zero
+population before clear2; sparse omissions retain the observation. Field3
+counts matching AI references, not all living squad members. Reuse/death
+invalidates the witness. G disproved unqualified3→2 at startup; X showed
+Hive02 can complete4→2 without field3, and Z Lair checkpoint guards showed
+3+positive→2+zero without4. See
+`progress_logs/2026-09-20-refinery-independent-four.md` and
+`progress_logs/2026-09-20-lair-guard-population-witness.md`.
+Sepiks itself retains the strict4→2 gate.
 
 Initial3145 groups27/32 both have[0,0,0,0]. The 1c/3c updates do not
 supply positive desired counts. Eight fixed Shank actor slots are explicitly
@@ -94,10 +99,10 @@ native8731→8735→8770. This is latched once per scene epoch; it does not chan
 the logical scene/phase or activate the Walker early. Waiting for arrival to
 publish that controller caused a live admission dependency cycle in trialI.
 Blast arrival emits objective+encounter `devils_lair_walker`, phase `walker`;
-only `634863c2:1:3` named `sq_tank` fresh4→2 completes it. Lair arrival emits
+only `634863c2:1:3` named `sq_tank` with the above fresh presence→clear witness completes it. Lair arrival emits
 guard objective `devils_lair_sepiks_guards` and its encounter, phase
-`sepiks_guards`. Each of four authored Fallen guard squads must report a fresh
-4→2 transition before the script publishes the distinct boss objective
+`sepiks_guards`. Each of four authored Fallen guard squads must report the above fresh
+presence→clear transition before the script publishes the distinct boss objective
 `devils_lair_sepiks` (global family32 index34) and activates the boss. Only
 `fe8501fa:1:3` named `sq_bossbattle_boss01` fresh4→2 completes it. Initial clear2
 cannot complete either boss. Sepiks lowering its shield, guard activation and
@@ -107,8 +112,7 @@ was present in the partial captures. There is no claim of live completion proof.
 ## Interruption, durability and limits
 
 Owned death suspends advancement immediately. Already proven clears can survive
-an ordinary respawn; unfinished groups need a new presence→clear witness (3/4→2 in Refinery,
-4→2 for bosses). New presence reopens a saved clear. While interrupted, every admitted sequence still advances its watermark,
+an ordinary respawn; unfinished groups need a new presence→clear witness under the same scoped rules. New presence reopens a saved clear. While interrupted, every admitted sequence still advances its watermark,
 but active/clear observations cannot create witnesses. Repeated event IDs are
 runtime-idempotent. Explicit checkpoint retry invalidates all old-lifetime
 observations and resets refinery to the console or a boss to its encounter.

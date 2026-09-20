@@ -20,6 +20,7 @@ type devilsLairCheckpoint struct {
 	step                                               int
 	stamp                                              int32
 	extraCounter, goalCounter                          uint32
+	extraField1                                        byte // Opaque schema80800c21 scalar; stable within this operation.
 	haveExtra, haveGoal, released, purged, goalPending bool
 	extraReady                                         bool
 	playerReadyAck                                     bool // Extra3 Load2/phase0 delivered; fresh player may still be pending.
@@ -145,15 +146,15 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 			}
 		}
 		if len(d.ExtraState) > 0 {
-			phase, counter, err := decodeDevilsCheckpointExtra(d.ExtraState)
+			phase, field1, counter, err := decodeDevilsCheckpointExtraFields(d.ExtraState)
 			if err != nil {
 				return devilsCheckpointPlan{}, err
 			}
 			extra = phase
-			if p.Next.haveExtra && counter != p.Next.extraCounter {
-				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed")
+			if p.Next.haveExtra && (counter != p.Next.extraCounter || field1 != p.Next.extraField1) {
+				return devilsCheckpointPlan{}, fmt.Errorf("checkpoint extra operation changed: field1=%d want=%d counter=%d want=%d", field1, p.Next.extraField1, counter, p.Next.extraCounter)
 			}
-			p.Next.haveExtra, p.Next.extraCounter = true, counter
+			p.Next.haveExtra, p.Next.extraField1, p.Next.extraCounter = true, field1, counter
 		}
 		if len(d.GoalState) > 0 {
 			phase, counter, err := decodeDevilsCheckpointGoal(d.GoalState, c.current)
@@ -228,7 +229,7 @@ func (c devilsLairCheckpoint) advance(live devilsCheckpointLive, report devilsCh
 		if intermediate {
 			goalPhase = 2
 		} // Echo M's observed phase, not an invented phase1.
-		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtra(2, p.Next.extraCounter), GoalState: devilsCheckpointGoal(goalPhase, c.current, p.Next.goalCounter)}
+		ack := worldAuthority{WorldPresent: true, Current: &current, ExtraState: devilsCheckpointExtraFields(2, p.Next.extraField1, p.Next.extraCounter), GoalState: devilsCheckpointGoal(goalPhase, c.current, p.Next.goalCounter)}
 		if err := p.membership(live, &ack, 2, 2, false, nil); err != nil {
 			return devilsCheckpointPlan{}, err
 		}
@@ -443,15 +444,23 @@ func devilsCheckpointLoad(epoch byte, state int8, stamp int32, phase int8, curre
 	}
 	return w.Bytes()
 }
-func decodeDevilsCheckpointExtra(b []byte) (int8, uint32, error) {
+
+// Schema80800c21 is three mandatory scalar fields (3/8/32 bits), not an
+// array. Z's second checkpoint changes field1 from1 to2 independently of the
+// Goal reference's byte. Retain it as opaque, including all valid uint8 values.
+func decodeDevilsCheckpointExtraFields(b []byte) (int8, byte, uint32, error) {
 	r := newBubbleReader(b)
 	p := int8(r.u(3)) - 1
-	k := r.u(8)
+	field1 := byte(r.u(8))
 	c := uint32(r.u(32))
-	if len(b) != 6 || !r.padding() || p < 0 || p > 4 || k != 1 {
-		return 0, 0, fmt.Errorf("unsupported checkpoint extra state")
+	if len(b) != 6 || !r.padding() || p < 0 || p > 4 {
+		return 0, 0, 0, fmt.Errorf("unsupported checkpoint extra state: bytes=%d phase=%d field1=%d", len(b), p, field1)
 	}
-	return p, c, nil
+	return p, field1, c, nil
+}
+func decodeDevilsCheckpointExtra(b []byte) (int8, uint32, error) {
+	phase, _, counter, err := decodeDevilsCheckpointExtraFields(b)
+	return phase, counter, err
 }
 func decodeDevilsCheckpointGoal(b []byte, current worldReference) (int8, uint32, error) {
 	r := newBubbleReader(b)
@@ -465,10 +474,16 @@ func decodeDevilsCheckpointGoal(b []byte, current worldReference) (int8, uint32,
 	}
 	return p, c, nil
 }
+
+// Native first-operation fixture convenience. Live acknowledgement must use
+// devilsCheckpointExtraFields with the operation's observed field1 value.
 func devilsCheckpointExtra(phase int8, counter uint32) []byte {
+	return devilsCheckpointExtraFields(phase, 1, counter)
+}
+func devilsCheckpointExtraFields(phase int8, field1 byte, counter uint32) []byte {
 	var w SchemaBitWriter
 	w.WriteUint(uint64(phase+1), 3)
-	w.WriteUint(1, 8)
+	w.WriteUint(uint64(field1), 8)
 	w.WriteUint(uint64(counter), 32)
 	return w.Bytes()
 }

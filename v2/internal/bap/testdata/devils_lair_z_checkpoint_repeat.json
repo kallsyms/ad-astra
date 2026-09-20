@@ -1,0 +1,75 @@
+{
+  "trial": "Z",
+  "source": "primary live-z.jsonl, server1a286fb",
+  "manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "first": [
+    {
+      "frame": 11504,
+      "frame_ts": 1789913713.9141355,
+      "hex": "a9526eacae6100000150a4397603000209b3602549bab2b984000826c8"
+    },
+    {
+      "frame": 11508,
+      "frame_ts": 1789913713.9315128,
+      "hex": "b00204727715fffffffd42026009526eacae61000209b2"
+    },
+    {
+      "frame": 11515,
+      "frame_ts": 1789913714.3145247,
+      "hex": "a1a9012a4dd595cc2000413640"
+    },
+    {
+      "frame": 11516,
+      "frame_ts": 1789913714.3320704,
+      "hex": "b2a4dd595cc2000002a1480102393b8afffffffea1c0"
+    },
+    {
+      "frame": 11525,
+      "frame_ts": 1789913715.3528252,
+      "hex": "9803000209b2"
+    },
+    {
+      "frame": 11547,
+      "frame_ts": 1789913717.7677667,
+      "hex": "9a03000209b2"
+    },
+    {
+      "frame": 11554,
+      "frame_ts": 1789913718.1887088,
+      "hex": "9203000209b2"
+    }
+  ],
+  "second_start": {
+    "frame": 12517,
+    "frame_ts": 1789914107.7089646,
+    "hex": "940500023de5402549bab2b9840008f790"
+  },
+  "schema": {
+    "extra_handle": "80800c21",
+    "field1": "mandatory u8 scalar, offset1, width8; not array",
+    "goal_reference_handle": "80800e0a",
+    "goal_reference_field0": "separate mandatory u8 at offset0; stays1",
+    "clean_elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "extra_root": "01179dd0",
+    "goal_reference_root": "0117d048"
+  },
+  "decoded": {
+    "first_extra": {
+      "field1": 1,
+      "counter_raw": 2147550425
+    },
+    "second_extra": {
+      "phase": 1,
+      "field1": 2,
+      "counter_raw": 2147557106,
+      "counter_decoded": 73458
+    },
+    "second_goal": {
+      "phase": 1,
+      "reference_byte": 1,
+      "index": 168,
+      "hash": "37565730",
+      "counter_raw": 2147557106
+    }
+  }
+}

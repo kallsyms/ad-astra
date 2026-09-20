@@ -92,3 +92,40 @@ Full BAP tests passed15.468s after correcting scene lookup to authored hash
 Door candidate is not live-verified yet. Seven completed U combat output dirs
 were SHA256-verified onto remote mac-combat-u-archive before local removal;
 manifest remains in ignored archived-combat-u.json. No primary evidence deleted.
+
+V2 server1955421 now uses1136cea source, binarySHA256
+415020e6d51c44e918d80f2201bbed432bcb2d3ae52ec2bcbaabd92dc462d989.
+It adds ready-entry Lairdoor26 opening and retains native reset framing;
+full BAP passed15.366s. Same emulator1950293 reconnected after the intentional
+server restart (expected weasel), normal content verification then character select.
+Both door effects remain pending gameplay proof.
+
+V2 approach passed126.13s; newinstance devils-lair-14c4ecbde1822180212799205b0e9a3f,
+playerowner922451968. Initial replay rejected a stale local trace mirror before
+movement; fresh live-v2.jsonl fixed that. Ordinary Ghost deployment started1a.
+Fixed sweep stalled at8kills; read-only member hints led back to the measured
+console and cleared1a. East/central measured hops cleared layer1 at23kills.
+Opt-in --squad-hints now ranks only existing measured poses;36offline tests pass.
+Its first live attempt failed before movement because Remote.command specified
+timeout twice; facb4fb fixes that with a wrapper regression test. Subsequent
+ranked combat reached layer3 at47kills/0deaths. Bounded v3 helpers are1976811/
+1976812, renewed after v2 helpers, no NPC health or mission-state writes.
+
+V2 reached3e at76kills/1primary/0deaths, then the retail client returned to
+Orbit with "STILL THERE? ... inactive." The measured combat sweeps' repeated
+super chord did not keep the session active; aimed rifle fire killed the final
+3c Shank and advanced3d but did not prevent the later timeout. Supervisor
+stopped on nonplayable camera. This is not a Blast/checkpoint success.
+V3 super helper had stopped safely on disagreeing player references; bounded
+v4 helpers1987184/1987185 replaced it before3d. Completed V1..V3 combat artifacts
+were SHA256-verified to remote mac-combat-v-archive before local removal.
+Actor field8 live-binding evidence is now tracked in
+2026-09-20-actor-field8-live-binding.md: default category0 body vitality, separate
+from shields; boss-specific override and retail reinforcement thresholds remain
+unverified. W uses the same server, relaunching normally from Orbit.
+After V2 idle return, Orbit cursor movement worked but Cross on centered Launch,
+Circle and Start did not. Explicit connected-neutral1s/Cross.5s/neutral3s also
+failed; no launch request appeared. Restarted only owned emulator1950293 with
+standard rpcs3ctl stop/start; W emulator1993077, same server1955421. Normal
+menu automation is being rerun. New generated combat hop recipe (52fc9e8) uses
+Square reload plus one brief forward super; inactivity prevention not yet proven.

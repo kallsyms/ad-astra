@@ -70,7 +70,20 @@ read-only memory showed pending initialization. Native9799/9839 explicitly
 include the shared scenario/sequence roster. See the R checkpoint audit in
 `progress_logs/2026-09-18-devils-lair-r-checkpoint-global-roster.md`.
 
-**Still awaiting live completion:** Walker/Sepiks
+U subsequently killed the Walker using actual supers and primary fire. Fresh
+squad clear advanced `reach_lair`; recorded totals were84kills/4precision/
+6primary/1deliberate death. The boss clear itself did not produce an observed
+ordinary kill incident. See `progress_logs/devils-lair-20260918-evidence/walker-u-clear.json`.
+
+Late objective markers now use the complete native field8 shape, with authored
+scenario navpoints/areas, and retire the previous Walker marker. Blast exit22
+and Lair hangar26 have scoped opening candidates based on native Warmind door
+authority: post-Walker clear and ready Lair guard entry respectively. Their
+live opening behavior is still unverified. Door22 is the lower shutter behind
+the Walker, not the elevated final hangar26. Lair checkpoint initialization
+preserves the candidate open26 state; public preloads remain constructor-only.
+
+**Still awaiting live completion:** exit-door opening, Sepiks
 victory, Blast/Lair checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective

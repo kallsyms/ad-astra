@@ -1,0 +1,78 @@
+{
+  "trial": "W",
+  "date": "2026-09-20",
+  "server_source": "1136cea",
+  "server_sha256": "415020e6d51c44e918d80f2201bbed432bcb2d3ae52ec2bcbaabd92dc462d989",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "instance": "devils-lair-868884bb425831f1764acc31f381a889",
+  "old_player_owner": 33259527,
+  "new_player_owner": 1677426778,
+  "before": {
+    "phase": "walker",
+    "scene": "blast",
+    "sceneEpoch": 2,
+    "walkerStage": 7,
+    "stats": {
+      "kills": 83,
+      "primary": 2,
+      "precision": 0,
+      "deaths": 0
+    }
+  },
+  "trigger": {
+    "requested": [
+      95.81278228759766,
+      -219.46090698242188,
+      -100.0
+    ],
+    "status": "unverified",
+    "write_call_returned": true,
+    "error": "playable local camera required during relocation",
+    "note": "Single guarded player relocation below map caused genuine death; post-write playable-camera check then failed as expected. No NPC or mission state written."
+  },
+  "observations": [
+    {
+      "elapsed": 0.24728316580876708,
+      "state": {
+        "phase": "walker",
+        "scene": "blast",
+        "sceneEpoch": 3,
+        "interrupted": false,
+        "stats": {
+          "deaths": 1,
+          "kills": 83,
+          "precision": 0,
+          "primary": 2
+        }
+      },
+      "camera": 0,
+      "position": [
+        99.5596694946289,
+        -210.10740661621094,
+        9.325946807861328
+      ]
+    },
+    {
+      "elapsed": 5.302277832990512,
+      "state": {
+        "phase": "walker",
+        "scene": "blast",
+        "sceneEpoch": 3,
+        "interrupted": false,
+        "stats": {
+          "deaths": 1,
+          "kills": 83,
+          "precision": 0,
+          "primary": 2
+        }
+      },
+      "camera": 4,
+      "position": [
+        99.5596694946289,
+        -210.10740661621094,
+        9.325947761535645
+      ]
+    }
+  ],
+  "result": "Playable solo Blast checkpoint recovered; later Walker victory and Lair not established by this receipt."
+}

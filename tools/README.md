@@ -5397,12 +5397,12 @@ continuity only and does not grant encounter completion or skip a load zone.
 
 `input_examples/routes/devils_lair_blast_approach.json` records the controller-
 measured outdoor approach to the visible Walker in trial U. It requires an
-already admitted Blast scene and activated encounter. Its memory replay has
-not yet been verified; it neither crosses a load zone nor clears the boss.
+already admitted Blast scene and activated encounter. Its seven-hop memory replay passed in trial W after checkpoint recovery
+(83.17 seconds); it neither crosses a load zone nor clears the boss.
 
 `input_examples/routes/devils_lair_walker_combat.json` reuses a measured U
 player landing beside the Walker and a real super input. The guarded hop
-passed in U, followed by controller approach and combat that cleared the boss.
+passed in U and W, followed in U by controller combat that cleared the boss.
 The hop alone does not certify victory. Enable bounded player health/super
 assistance separately and verify the fresh squad-clear report afterward.
 

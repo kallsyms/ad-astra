@@ -31,11 +31,17 @@ The checkpoint adapter implements isolated solo Blast, Refinery and reconstructe
 Lair guard-entry recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
 Refinery resets to its console entry; Lair resets guards and retires the boss
-objective. Retail Lair checkpoint placement and Lair/Blast live recovery remain unverified.
+objective. Retail Lair checkpoint placement and Lair live recovery remain unverified.
 U verified solo Refinery death recovery: the client returned to first-person
 play at the entry hallway, phase barrier/epoch2, with one persisted death.
 The complete global reset roster and removal of the scoreboard’s unsupported
 sensed-state trailer were both necessary to initialize the full stream.
+W verified solo Blast death recovery after all seven Walker initialization
+steps: first-person play resumed at the entrance in epoch3 with a new player
+owner, preserving83kills/2primary and recording exactly one death. See
+`progress_logs/devils-lair-20260918-evidence/blast-w-recovery.json`.
+Post-recovery Walker kill progression is still under test: W reported squad
+state3 while the current non-Refinery gate requires state4 as its presence witness.
 Shared-party wipes and process-restart recovery remain unsupported. It does not
 reset an instance merely because one party member dies. Player reset must clear
 both authoritative and sensed state: native's520-bit reset carries independent
@@ -64,7 +70,7 @@ door22 and trigger48. `devilsBlastInitial` now retains those alongside the23
 Blast-registry locals. U validated this initializer: all seven native Walker command gates completed,
 and the named Devil Walker spawned and attacked alongside Fallen. The squad
 reported state4 with one member. The measured Blast approach route records
-normal controller travel; its memory replay remains untested.
+normal controller travel; W verified all seven replay hops after recovery.
 R checkpoint recovery stalled with90 shared records missing from the reset;
 read-only memory showed pending initialization. Native9799/9839 explicitly
 include the shared scenario/sequence roster. See the R checkpoint audit in
@@ -84,7 +90,7 @@ the Walker, not the elevated final hangar26. Lair checkpoint initialization
 preserves the candidate open26 state; public preloads remain constructor-only.
 
 **Still awaiting live completion:** exit-door opening, Sepiks
-victory, Blast/Lair checkpoint reload, results/Continue. A passing route or initialized
+victory, Lair checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective
 provenance is in the adjacent dated logs.

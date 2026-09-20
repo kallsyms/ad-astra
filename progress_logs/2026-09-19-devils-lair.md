@@ -129,3 +129,57 @@ failed; no launch request appeared. Restarted only owned emulator1950293 with
 standard rpcs3ctl stop/start; W emulator1993077, same server1955421. Normal
 menu automation is being rerun. New generated combat hop recipe (52fc9e8) uses
 Square reload plus one brief forward super; inactivity prevention not yet proven.
+Static input audit found no digital-only overlay suppression. Existing gameplay
+stage36 RE selects MIN(last digital-change time,last analog-change time) at
+8b3b04..24, explaining inactivity during stationary supers/rifle and memory hops.
+This supports the revised forward-input recipe; the separate post-Orbit button
+failure has no proven cause. W deterministic character-select cursor initially
+landed left of the card; root nudged onto the visible Log In hover before Cross.
+
+W clean boot1993077 restored normal buttons/character level40 and ship after login.
+Two destination-revealed cards were dismissed. Normal strike matchmaking then
+created devils-lair-868884bb425831f1764acc31f381a889; playerowner33259527.
+Bounded w1 health1998564/super1998565 started. First approach invocation used
+plain python and failed before movement because Pillow was missing; uv replay
+then reached the Refinery console. No server changes relative to V2.
+W approach passed129.94s. Revised combat cleared opening groups and all but one
+Shank using real supers. Root stopped w1 supervisor, resolved final gate member
+1408991298/80cd0482 read-only, then aimed rifle fire killed it: layer1 cleared at
+23kills/1primary/0deaths. Aim stopped on target lifecycle change, expected after
+the kill; no retry. W2 bounded600s helpers2008238/2008239 replaced stopped w1
+helpers. Combat continues through layer2; full inactivity fix still unproven.
+W reached3e at73kills/2primary/0deaths after normal combat. Wizard cleanup used
+measured west-j6 and real super, then aimed rifle fire on fallen owner50036992;
+3a advanced3b at51kills. Bounded w3 helpers2018331/2018332 replaced w2. Current
+loop w4 targets only final stage's actual gate squad. Isolated candidate commit
+da5500f on mission-runtime worktree adds optional typed squad routing fields and
+Sepiks boss(3,6); reviewed but NOT integrated/installed pending baseline behavior.
+Its focused Go tests passed in independent a7950x /dev/shm workspace.
+W mesh encounter cleared at83kills/2primary/0precision/0deaths. Final gate enemy
+1056669729/80cd0142 moved behind central machinery; fresh-snapshot primary aim
+and an east-floor slam did not clear it. Real Triangle hold selected Gjallarhorn,
+Square loaded earned reserve ammo, then a real aimed rocket cleared the gate
+(and another enemy). State advanced reach_blast without injected counters or
+NPC writes. W4 helpers2030332/2030333 replaced w3 after guarded health stop.
+Revised reload/forward-super input survived the complete encounter without idle
+return. Started tracked ten-hop view-preserving exit-w1.
+W ten-hop exit passed137.77s. Timed ordinary corridor input needed two additional
+stair/beam adjustments due frame-rate drift; normal movement admitted Blast at
+(95.7681,-203.5585,9.4159), sceneepoch2. All seven Walker command gates completed.
+From outdoor entry(95.8128,-219.4609,9.4430), a single guarded player Z=-100 poke
+triggered a real death. Checkpoint restored Blast epoch3/first-person gameplay,
+83kills/2primary/0precision retained, deaths1, with Cut Through the Fallen HUD.
+No counter/sensor/mission-state writes used. W4 assists were already defunct;
+new ownership needs fresh bounded assists. Detailed receipts remain ignored
+blast-w-fall.json and blast-w-recovery/events.json pending compact proof.
+
+W compact checkpoint receipt is now preserved in
+`progress_logs/devils-lair-20260918-evidence/blast-w-recovery.json`.
+The seven-hop Blast approach replay passed83.17s, and the near-Walker combat
+landing passed16.21s. Subsequent real slams raised kills83→89; Walker still
+present. Post-checkpoint sq_tank reports state3, so the existing state4-only
+non-Refinery presence gate needs examination before checkpoint completion can
+be claimed. Bounded w6 health2045374/super2045375 replaced stopped w5 helpers.
+Walker field8 optional authored override is nonempty8dc9d5f7; the default body
+vitality getter formula must not be assumed for this actor. See
+`progress_logs/2026-09-20-walker-field8-binding.md`.

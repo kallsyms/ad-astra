@@ -48,7 +48,7 @@ func TestDevilsSepiksSceneOnlyAuthoredNewResources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(p.Records) != 36 {
+	if len(p.Records) != 44 {
 		t.Fatal(len(p.Records))
 	}
 	scene, err := devilsLairSepiksSceneDefinition()
@@ -56,6 +56,9 @@ func TestDevilsSepiksSceneOnlyAuthoredNewResources(t *testing.T) {
 		t.Fatal(err)
 	}
 	allowed := map[StorySensorKey]bool{{0xfe8501fa, 33, 38}: true}
+	for index := 22; index <= 29; index++ {
+		allowed[StorySensorKey{0xfe8501fa, 5, index}] = true
+	}
 	for _, def := range scene.Sensors {
 		if !def.Global {
 			key, err := def.sensorKey()

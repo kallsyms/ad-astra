@@ -207,13 +207,28 @@
         0.15415778756141663
       ],
       "from_bubble": 16,
-      "to_bubble": 16,
-      "actions": [],
+      "to_bubble": 168,
+      "actions": [
+        {
+          "kind": "face",
+          "control": "right",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        },
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 4
+        }
+      ],
       "expect_text": "",
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W root controller stairs4, settled position; replay untested."
+      "note": "W stairs4 followed by normal south turn/walk4s produced C19 bubble168 at trace frame18599/time1789901599.8535247. Script admission still under investigation. Replay untested. Replay face is bounded to4s by route validator (live survey used6s)."
     },
     {
       "id": "upper-stair-room-entry",
@@ -227,14 +242,77 @@
         4.783559799194336,
         0.15415778756141663
       ],
-      "from_bubble": 16,
-      "to_bubble": 16,
+      "from_bubble": 168,
+      "to_bubble": 168,
       "actions": [],
       "expect_text": "",
       "verify_bubble_only": true,
       "preserve_view": true,
       "dwell_seconds": 3,
-      "note": "W upper1 screenshot confirms open upper stair room; settled threshold. Replay untested."
+      "note": "W upper1 settled first-person pose in bubble168. Same-bubble replay verified by w-upper-reset3 in13.574s. Script readiness is separate."
+    },
+    {
+      "id": "upper-stair-landing",
+      "objective": "Traverse the industrial hallway toward Sepiks",
+      "position": [
+        -12.208671569824219,
+        -351.2366638183594,
+        23.07257843017578
+      ],
+      "angles": [
+        3.9390006065368652,
+        0.15415780246257782
+      ],
+      "from_bubble": 168,
+      "to_bubble": 168,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "preserve_view": true,
+      "dwell_seconds": 3,
+      "note": "W ordinary controller upper15; measured settled pose. Replay untested."
+    },
+    {
+      "id": "upper-doorway-approach",
+      "objective": "Traverse the industrial hallway toward Sepiks",
+      "position": [
+        -6.4526686668396,
+        -356.4572448730469,
+        23.122026443481445
+      ],
+      "angles": [
+        5.546431541442871,
+        0.15415780246257782
+      ],
+      "from_bubble": 168,
+      "to_bubble": 168,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "preserve_view": true,
+      "dwell_seconds": 3,
+      "note": "W ordinary controller upper17; measured settled pose. Replay untested."
+    },
+    {
+      "id": "upper-doorway-side",
+      "objective": "Traverse the industrial hallway toward Sepiks",
+      "position": [
+        -6.271200656890869,
+        -367.8935241699219,
+        23.357194900512695
+      ],
+      "angles": [
+        4.727519989013672,
+        0.15415780246257782
+      ],
+      "from_bubble": 168,
+      "to_bubble": 168,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "preserve_view": true,
+      "dwell_seconds": 3,
+      "note": "W ordinary controller upper18; measured settled pose. Replay untested."
     }
   ]
 }

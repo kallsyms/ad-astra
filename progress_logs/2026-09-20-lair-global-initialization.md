@@ -55,3 +55,7 @@ through `tools/decode_bap_schema_bits.py`. Live validation awaits a fresh run.
 
 Focused Go validation passed in the separate a7950x RAM workspace (0.176s):
 `go test -p 2 -ldflags=-s ./v2/internal/bap -run 'Test(DevilsLairSepiks|DevilsCheckpointLair|DevilsCheckpointCompleteRoster)' -count=1`.
+
+## Root integration and W route
+
+Integrated as78d43d4. Full BAP suite identified an older36-record roster assertion; updated its exact allowlist to include only the eight newly initialized globals. W normal controller navigation ascended the upper skull-room stairs and reached(-3.343452,-374.605164,23.128714) through an already-passable upper opening while script remained reach_lair/scene blast. Thus a visually passable doorway alone does not prove initialization or guard activation. Saved upper stair landing and doorway-side positions in the measured route; do not infer guards or Sepiks from these. The upper-stair-room-entry same-bubble hop passed in13.574s; full route replay remains unverified.

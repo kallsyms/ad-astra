@@ -75,8 +75,8 @@ func (s *Session) handleDevilsPrivateBubble(ctx context.Context, req SelectedAcc
 	})
 }
 
-// Local constructors are generated from the authored roster. The only global
-// dependency is the named boss object filter; no earlier encounter is replayed.
+// Local constructors and named global dependencies come from the authored
+// roster. Global sequences are initialized without starting them.
 func devilsSepiksScene() ([]byte, error) {
 	local, err := generatedDevilsLairSepiksInitial(nil)
 	if err != nil {

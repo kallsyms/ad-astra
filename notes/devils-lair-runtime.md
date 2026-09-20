@@ -101,7 +101,7 @@ W committed client bubble168 but the Lair stayed pending: first-entry supplied
 (fe8501fa:5:22–29). The generated roster now includes their exact native
 99-bit neutral authorities, giving44 records. This does not start the sequences
 or bypass the fresh local-sense readiness gate. See
-`progress_logs/2026-09-20-lair-global-initialization.md`; live verification is pending.
+`progress_logs/2026-09-20-lair-global-initialization.md`. Y delivered all44 but they still remained pending: its generated packet omitted the stream-start bit. Native consumer001df644 exits before all records when this bit is false and the new stream is inactive. The initializer now starts the stream, matching native Blast; the44 constructors and readiness gates are unchanged. Full BAP/game tests pass, but live validation of this header fix remains pending. See `progress_logs/2026-09-20-lair-initial-stream-start.md`.
 
 **Still awaiting live completion:** Lair hangar26 opening, Sepiks
 victory, Lair checkpoint reload, results/Continue. A passing route or initialized

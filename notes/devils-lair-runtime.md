@@ -101,9 +101,9 @@ W committed client bubble168 but the Lair stayed pending: first-entry supplied
 (fe8501fa:5:22–29). The generated roster now includes their exact native
 99-bit neutral authorities, giving44 records. This does not start the sequences
 or bypass the fresh local-sense readiness gate. See
-`progress_logs/2026-09-20-lair-global-initialization.md`. Y delivered all44 but they still remained pending: its generated packet omitted the stream-start bit. Native consumer001df644 exits before all records when this bit is false and the new stream is inactive. The initializer now starts the stream, matching native Blast; the44 constructors and readiness gates are unchanged. Full BAP/game tests pass, but live validation of this header fix remains pending. See `progress_logs/2026-09-20-lair-initial-stream-start.md`.
+`progress_logs/2026-09-20-lair-global-initialization.md`. Y delivered all44 but they still remained pending: its generated packet omitted the stream-start bit. Native consumer001df644 exits before all records when this bit is false and the new stream is inactive. The initializer now starts the stream, matching native Blast; the44 constructors and readiness gates are unchanged. Full BAP/game tests pass. Z live validation consumed all44 records, admitted Lair epoch3, advanced sepiks_guards and spawned the guard actors. The full revised Lair approach passed in167.68s; normal controller movement traversed the upper doorway. See `progress_logs/devils-lair-20260918-evidence/lair-z-initial-consumed.json`. See `progress_logs/2026-09-20-lair-initial-stream-start.md`.
 
-**Still awaiting live completion:** Lair hangar26 opening, Sepiks
+**Still awaiting live completion:** clearing the Lair guards, Sepiks
 victory, Lair checkpoint reload, results/Continue. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective

@@ -1,0 +1,296 @@
+{
+  "trial": "AA",
+  "source": "live-aa.jsonl, primary conn_index1; local read-only snapshot",
+  "source_snapshot_sha256": "963c70633efa12f756ac96599d01c205120ad54f702139238def2ebd6ffbddba",
+  "source_snapshot_bytes": 12937516,
+  "server_source": "cdbd3f0",
+  "manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "schema": {
+    "extra": "80800c21: mandatory 3-bit biased phase, 8-bit opaque field1, 32-bit counter",
+    "goal": "80800d9e / reference80800e0a: 3-bit biased phase, 8-bit reference field0, 10-bit biased index, 32-bit hash, 32-bit counter",
+    "common_goal_reference": {
+      "field0": 1,
+      "index": 168,
+      "hash": "37565730"
+    },
+    "server": "S0b typed membership; slot0 Authority.ExtraState/GoalState"
+  },
+  "row_columns": [
+    "frame_order",
+    "frame_ts",
+    "packet",
+    "membership_revision_or_null",
+    "extra_phase_or_null",
+    "goal_phase_or_null"
+  ],
+  "operations": [
+    {
+      "opaque_field1": 2,
+      "raw_counter": 2147555651,
+      "extra_phase_sequence_client": [
+        2,
+        3,
+        4,
+        0
+      ],
+      "extra_phase_sequence_server": [
+        2,
+        2,
+        2,
+        3,
+        4,
+        0
+      ],
+      "operator_reported_scene_epochs": [
+        4,
+        5
+      ],
+      "rows": [
+        [
+          12386,
+          1789919721.074584,
+          "C15",
+          null,
+          2,
+          2
+        ],
+        [
+          12388,
+          1789919721.0951324,
+          "S0b",
+          49,
+          2,
+          2
+        ],
+        [
+          12390,
+          1789919721.095226,
+          "C15",
+          null,
+          null,
+          3
+        ],
+        [
+          12394,
+          1789919721.115154,
+          "S0b",
+          50,
+          2,
+          3
+        ],
+        [
+          12398,
+          1789919721.524354,
+          "C15",
+          null,
+          null,
+          0
+        ],
+        [
+          12400,
+          1789919721.5570323,
+          "S0b",
+          51,
+          2,
+          0
+        ],
+        [
+          12406,
+          1789919722.3589904,
+          "C15",
+          null,
+          3,
+          null
+        ],
+        [
+          12407,
+          1789919722.3886092,
+          "S0b",
+          52,
+          3,
+          0
+        ],
+        [
+          12431,
+          1789919724.915076,
+          "C15",
+          null,
+          4,
+          null
+        ],
+        [
+          12432,
+          1789919724.935777,
+          "S0b",
+          54,
+          4,
+          0
+        ],
+        [
+          12438,
+          1789919725.3077085,
+          "C15",
+          null,
+          0,
+          null
+        ],
+        [
+          12439,
+          1789919725.3278987,
+          "S0b",
+          55,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "opaque_field1": 3,
+      "raw_counter": 2147556422,
+      "extra_phase_sequence_client": [
+        1,
+        2,
+        3,
+        4,
+        0
+      ],
+      "extra_phase_sequence_server": [
+        2,
+        2,
+        2,
+        3,
+        4,
+        0
+      ],
+      "operator_reported_scene_epochs": [
+        5,
+        6
+      ],
+      "rows": [
+        [
+          12654,
+          1789919765.850057,
+          "C15",
+          null,
+          1,
+          1
+        ],
+        [
+          12658,
+          1789919766.1476521,
+          "C15",
+          null,
+          2,
+          3
+        ],
+        [
+          12660,
+          1789919766.1724703,
+          "S0b",
+          60,
+          2,
+          1
+        ],
+        [
+          12665,
+          1789919766.172579,
+          "S0b",
+          61,
+          2,
+          3
+        ],
+        [
+          12670,
+          1789919766.5461555,
+          "C15",
+          null,
+          null,
+          0
+        ],
+        [
+          12672,
+          1789919766.5838096,
+          "S0b",
+          62,
+          2,
+          0
+        ],
+        [
+          12678,
+          1789919767.1756716,
+          "C15",
+          null,
+          3,
+          null
+        ],
+        [
+          12679,
+          1789919767.207538,
+          "S0b",
+          63,
+          3,
+          0
+        ],
+        [
+          12701,
+          1789919769.7949889,
+          "C15",
+          null,
+          4,
+          null
+        ],
+        [
+          12702,
+          1789919769.8227742,
+          "S0b",
+          65,
+          4,
+          0
+        ],
+        [
+          12707,
+          1789919770.294484,
+          "C15",
+          null,
+          0,
+          null
+        ],
+        [
+          12708,
+          1789919770.3161795,
+          "S0b",
+          66,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "checks": {
+    "all_observed_extra_bytes_and_counters_echoed": true,
+    "goal_reference_byte_stays_one": true,
+    "both_cycles_end_with_client_extra0_and_server_extra0": true,
+    "checkpoint_prefix_decode_failures": 0
+  },
+  "interpretation": [
+    "Both Lair resets complete the wire phase cycle on one connection, including direct Extra2/Goal2 startup and subsequent Extra1/Goal1 startup.",
+    "Opaque values2 and3 are observations, not a required increment rule. The server latches and echoes each operation byte.",
+    "Rows retain schema scalars only; no raw payload, service token, identity, account, authentication or peer data.",
+    "Scene epochs and playable return are operator observations, not inferred from Extra phase0 alone."
+  ],
+  "operator_reported_outcome": {
+    "kills": 131,
+    "primary_kills": 7,
+    "deaths": [
+      1,
+      2,
+      3
+    ],
+    "first_person_returned": true
+  },
+  "related_evidence": [
+    "progress_logs/2026-09-20-checkpoint-repeat-extra-scalar.md",
+    "v2/internal/bap/testdata/devils_lair_z_checkpoint_repeat.json"
+  ],
+  "method": "Read-only known-layout extraction corresponding to readWorldDelta and towerMembership group prefix. Client authority consumes exact payload plus zero padding; server extraction reads the twenty group slots only. Parser cross-check against Z12517 yields Extra1/field1=2/counter2147557106. No raw trace copied into this receipt."
+}

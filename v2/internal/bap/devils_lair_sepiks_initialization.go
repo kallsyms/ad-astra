@@ -200,7 +200,11 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 		// enables its fixed actor while requesting zero additional squad members.
 		// A demand of one here produced two live Sepiks in trial AA.
 		counts := []int16{0}
-		if err := add("sq_bossbattle_boss01", 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &field5}}); err != nil {
+		// Reconstructed boss-stage routing: authored policy6/slot3 selects
+		// fa_bossbattle_boss01. Guards and teleport/reinforcement policy stay
+		// unassigned; this is not a recovered retail Sepiks command.
+		field12, field13 := int32(3), int32(6)
+		if err := add("sq_bossbattle_boss01", 1, SensorInitialState{Squad: &SquadInitialState{AIObjective: objective, DesiredMemberCounts: &counts, Field5: &field5, Field12: &field12, Field13: &field13}}); err != nil {
 			return nil, err
 		}
 	}

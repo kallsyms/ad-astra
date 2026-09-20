@@ -49,6 +49,11 @@ type SquadInitialState struct {
 	// Native field5: changing this value resets local squad state. The broader
 	// lifecycle is unresolved, so retain the field number rather than a name.
 	Field5 *uint32 `json:"field5,omitempty"`
+	// Native optional routing fields: biased signed scalars, six/five bits.
+	// Field13 selects an AI-objective policy-row attachment; field12's full
+	// behavior remains unresolved. Omission preserves constructor/live state.
+	Field12 *int32 `json:"field12,omitempty"`
+	Field13 *int32 `json:"field13,omitempty"`
 }
 
 // AIObjectiveInitialState describes schema808004fa's fixed signed-byte vector
@@ -158,6 +163,12 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			if squad.Field5 != nil && *squad.Field5 > 0x7fffffff {
 				return nil, 0, fmt.Errorf("invalid squad field5 for %s", def.Name)
 			}
+			if squad.Field12 != nil && (*squad.Field12 < -1 || *squad.Field12 > 62) {
+				return nil, 0, fmt.Errorf("invalid squad field12 for %s", def.Name)
+			}
+			if squad.Field13 != nil && (*squad.Field13 < -1 || *squad.Field13 > 30) {
+				return nil, 0, fmt.Errorf("invalid squad field13 for %s", def.Name)
+			}
 			w.WriteBit(true) // field0: authored AI-objective reference
 			w.WriteUint(uint64(ref.Key), 32)
 			w.WriteUint(uint64(ref.Variant+1), 7)
@@ -176,7 +187,16 @@ func encodeSensorInitial(def SensorInitialDefinition, state SensorInitialState) 
 			if squad.Field5 != nil {
 				w.WriteUint(uint64(*squad.Field5), 31)
 			}
-			w.WriteUint(0, 9) // optional fields6..14 retain constructor values
+			w.WriteUint(0, 6) // optional fields6..11 retain constructor values
+			w.WriteBit(squad.Field12 != nil)
+			if squad.Field12 != nil {
+				w.WriteUint(uint64(*squad.Field12+1), 6)
+			}
+			w.WriteBit(squad.Field13 != nil)
+			if squad.Field13 != nil {
+				w.WriteUint(uint64(*squad.Field13+1), 5)
+			}
+			w.WriteBit(false) // optional field14
 			w.WriteUint(1, 2) // mandatory field15: native decoded0, biased+1
 			w.WriteUint(1, 3) // mandatory field16: native decoded0, biased+1
 			w.WriteBit(false) // optional field17

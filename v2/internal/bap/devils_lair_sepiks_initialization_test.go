@@ -237,6 +237,19 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 					if r.bit() || !r.bit() || r.u(31) != 1 {
 						t.Fatal("field5", key)
 					}
+					if r.u(6) != 0 {
+						t.Fatal("unexpected fields6..11", key)
+					}
+					if stage == "boss" {
+						if !r.bit() || r.u(6) != 4 || !r.bit() || r.u(5) != 7 {
+							t.Fatal("boss routing is not authored candidate3/6", key)
+						}
+					} else if r.u(2) != 0 {
+						t.Fatal("ambiguous guard routing must remain omitted", key)
+					}
+					if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != record.Bits {
+						t.Fatal("unexpected squad tail", key)
+					}
 				default:
 					t.Fatal("unexpected effect sensor", key)
 				}

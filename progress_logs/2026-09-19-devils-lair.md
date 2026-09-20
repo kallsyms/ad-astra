@@ -224,3 +224,14 @@ Healthw9 expired normally after600s; player retains increased maximums, but
 renew bounded maintenance before further combat. W7super also expired.
 Offloaded old aim directories and completed luna-w-walker:215files/41dirs,
 verified all SHA256s at remote mac-old-aims-archive before local removal.
+
+Root ordinary controls found the actual perimeter route past the machine:
+south walkway(4.20,-376.97,7.71), west turn(-4.09,-369.70,7.71), north turn
+(-5.24,-362.17,7.90), west hall(-14.57,-359.66,8.07), north hall
+(-14.85,-351.00,8.10), staircase foot(-20.13,-350.38,8.64). North stairs
+reach(-26.43,-334.48,14.55), east stairs/doorframe(-20.28,-332.27,17.55),
+upper catwalk(-12.67,-329.15,18.13), then south and east into the skull-decorated
+upper stair room at(-4.92,-338.19,18.14). These reviewed settled poses extend
+the measured route; intervening pit/rail samples deliberately excluded. Still
+Blast16/reach_lair, no boundary yet. Heading-only/movement is not gameplay
+progress; controller Square also used to avoid the digital inactivity timer.

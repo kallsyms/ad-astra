@@ -5413,6 +5413,11 @@ after a witnessed Walker clear (`reach_lair`). W replay passed13.52seconds; it
 ends outside the door and cannot substitute for its authoritative opening.
 
 
+`input_examples/routes/devils_lair_lair_approach.json` records the confirmed
+post-Walker pipe-room landing from W. It requires the genuine Walker clear
+and open shutter22; replay and the remaining stair route are not yet verified.
+Do not use it to bypass a closed door or infer encounter completion.
+
 Combat routes may opt into `prealign_view: true` per hop. This journals an
 angle-only update to the requested view before physics discovery; repeated
 supers or flinch can pitch the camera far enough down to fail the standing

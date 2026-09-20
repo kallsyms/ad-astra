@@ -212,3 +212,15 @@ candidate works after genuine post-checkpoint Walker victory. W screenshot
 w-door22.png and w-door22-inside.json remain ignored run evidence. Resumed
 continuous Luna low chat for the interior route, bounded to Blast16. Superw7
 expired normally after600s; healthw9 remains active.
+
+W Luna post-Walker navigation reached the actual warm-lit pipe room at
+(11.622427,-368.620148,7.705145), frame007. Several earlier labels claiming
+interior entry were not visually established; retain only reviewed poses.
+Luna then reversed direction and became tangled in central machinery; root
+took controller ownership after explicit blocked handoff. A new measured
+`tools/input_examples/routes/devils_lair_lair_approach.json` records the
+confirmed entry; replay not yet tested. No bubble boundary crossed yet.
+Healthw9 expired normally after600s; player retains increased maximums, but
+renew bounded maintenance before further combat. W7super also expired.
+Offloaded old aim directories and completed luna-w-walker:215files/41dirs,
+verified all SHA256s at remote mac-old-aims-archive before local removal.

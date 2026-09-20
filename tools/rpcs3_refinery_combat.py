@@ -345,6 +345,24 @@ def single_hop_route(route, hop):
     measured = copy.deepcopy(hop)
     measured.pop('prealign_view', None)
     measured['preserve_view'] = True
+    actions = measured.get('actions', [])
+    reload = dict(kind='press', control='square', x=0, y=0, seconds=.3)
+    # V2 hit retail inactivity despite repeated super chords. Keep four actions:
+    # normal reload, existing wait, one real super with brief forward movement,
+    # existing wait. This is an inactivity trial, not a watchdog bypass/proof.
+    if (len(actions) == 4 and [a.get('kind') for a in actions] == ['press', 'wait', 'press', 'wait']
+            and actions[0].get('control') == actions[2].get('control') == 'super'):
+        actions[0] = reload
+    elif (len(actions) == 3 and actions[0].get('kind') == 'stick'
+            and actions[0].get('control') == 'left' and actions[1].get('kind') == 'press'
+            and actions[1].get('control') == 'super' and actions[2].get('kind') == 'wait'):
+        # east-step already has a measured ordinary movement before its super.
+        actions.insert(0, reload)
+    else:
+        raise Stop('unsupported measured combat template')
+    # north-spawn's source holds .8s. New forward motion remains bounded to
+    # the requested .3s, rather than extending it with that stationary hold.
+    actions[2].update(x=0, y=-1, seconds=min(.3, actions[2]['seconds']))
     return dict(route, hops=[measured])
 
 
@@ -425,6 +443,8 @@ class Backend:
         route = single_hop_route(self.route, hop)
         path = self.out/f'hop-{step:03d}.json'
         path.write_text(json.dumps(route,indent=2)+'\n')
+        self.journal(dict(status='combat_actions_planned', step=step, hop=hop['id'],
+                          actions=route['hops'][0]['actions']))
         command=[sys.executable,str(Path(__file__).with_name('rpcs3_mission_route.py')),
             'replay',str(path),'--host',self.args.host,'--container',self.args.container,
             '--control',self.args.control,'--display',self.args.display,

@@ -1,5 +1,6 @@
 from pathlib import Path
 import contextlib
+import copy
 import io
 import json
 import sqlite3
@@ -102,13 +103,59 @@ class SupervisorTests(unittest.TestCase):
         self.assertEqual(self.backend.start.call_count,1)
 
     def test_temporary_hop_preserves_view_and_measured_coordinates(self):
-        hop=dict(id='known',position=[1,2,3],angles=[1,0],prealign_view=True,actions=[])
+        actions=[dict(kind='press',control='super',x=0,y=0,seconds=.3),
+                 dict(kind='wait',control='none',x=0,y=0,seconds=3)]*2
+        hop=dict(id='known',position=[1,2,3],angles=[1,0],prealign_view=True,actions=actions)
         route=dict(hops=[hop],selector_hex='owned')
+        original=copy.deepcopy(route)
         selected=single_hop_route(route,hop)
         self.assertTrue(selected['hops'][0]['preserve_view'])
         self.assertNotIn('prealign_view',selected['hops'][0])
         self.assertEqual(selected['hops'][0]['position'],hop['position'])
         self.assertTrue(hop['prealign_view'])
+        self.assertEqual(route,original)
+        actual=selected['hops'][0]['actions']
+        self.assertEqual(len(actual),4)
+        self.assertEqual(actual[0],dict(kind='press',control='square',x=0,y=0,seconds=.3))
+        self.assertEqual(actual[2],dict(kind='press',control='super',x=0,y=-1,seconds=.3))
+        self.assertEqual(actual[1],actions[1])
+        self.assertEqual(actual[3],actions[3])
+        from rpcs3_visual_drive import validate
+        validate(dict(status='continue',actions=actual),press_limit=8,allow_face=True)
+
+    def test_unexpected_combat_template_cannot_silently_change_inputs(self):
+        for actions in [[],[dict(kind='press',control='square')],
+                        [dict(kind='wait',control='none')]*4]:
+            hop=dict(id='known',actions=actions)
+            before=copy.deepcopy(hop)
+            with self.assertRaisesRegex(Stop,'combat template'):
+                single_hop_route(dict(hops=[hop]),hop)
+            self.assertEqual(hop,before)
+
+    def test_east_step_retains_measured_stick_with_reload_and_one_super(self):
+        actions=[dict(kind='stick',control='left',x=0,y=-1,seconds=1),
+                 dict(kind='press',control='super',x=0,y=0,seconds=.3),
+                 dict(kind='wait',control='none',x=0,y=0,seconds=3)]
+        hop=dict(id='east-step',actions=actions)
+        before=copy.deepcopy(hop)
+        result=single_hop_route(dict(hops=[hop]),hop)['hops'][0]['actions']
+        self.assertEqual(len(result),4)
+        self.assertEqual(result[0]['control'],'square')
+        self.assertEqual(result[1],actions[0])
+        self.assertEqual(result[2],dict(kind='press',control='super',x=0,y=-1,seconds=.3))
+        self.assertEqual(result[3],actions[2])
+        self.assertEqual(hop,before)
+
+    def test_north_spawn_stationary_hold_does_not_extend_new_forward_motion(self):
+        actions=[dict(kind='press',control='super',x=0,y=0,seconds=.8),
+                 dict(kind='wait',control='none',x=0,y=0,seconds=4)]*2
+        hop=dict(id='north-spawn',actions=actions)
+        before=copy.deepcopy(hop)
+        result=single_hop_route(dict(hops=[hop]),hop)['hops'][0]['actions']
+        self.assertEqual(result[2]['seconds'],.3)
+        self.assertEqual(result[1]['seconds'],4)
+        self.assertEqual(result[3]['seconds'],4)
+        self.assertEqual(hop,before)
 
     def test_in_place_fallback_is_bounded_real_casts_then_stop(self):
         child=Mock();child.poll.return_value=0

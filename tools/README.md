@@ -5490,3 +5490,17 @@ behavior. Ranking does not retry controller actions or enable health/super
 assistance. `supervisor.jsonl` records samples, ranking and fallback reasons.
 
 Offline tests: `python3 -m unittest discover -s tools/tests -p 'test_refinery*.py'`.
+
+Generated Refinery combat hops now use **one normal Square reload, the existing
+three-second wait, one super with a brief forward-stick hold, and the existing
+wait**. The forward super is bounded to0.3s with x=0/y=-1. `east-step` instead prepends
+reload to its existing measured stick/super/wait sequence, also totaling four
+actions. `north-spawn` preserves its four-second waits but shortens the source
+stationary0.8s super hold to0.3s for the new forward input.
+The source measured route files remain unchanged; the generated `hop-NNN.json`
+and `combat_actions_planned` journal entry show the actual planned actions.
+The four-action validator and per-action live-context checks are unchanged.
+Trial V2 returned to Orbit with “Still there?” despite repeated super chords and
+one rifle kill, so repeated supers alone are insufficient evidence of idle
+activity. Reload plus ordinary movement is a new trial, not a proven inactivity
+fix. No separate input loop or watchdog bypass is added.

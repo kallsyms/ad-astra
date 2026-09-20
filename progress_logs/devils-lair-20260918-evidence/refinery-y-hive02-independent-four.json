@@ -1,0 +1,213 @@
+{
+  "source": {
+    "trial": "Y",
+    "server_source": "8e4a393",
+    "binary_sha256_prefix": "4d5117e0",
+    "connection": 1,
+    "client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_trace": "live-y.jsonl",
+    "scope": "Bounded local trace snapshot; one read-only SQLite query by exact instance ID. No controller or memory access."
+  },
+  "sensor": {
+    "key": "4c63792c",
+    "variant": 1,
+    "index": 47,
+    "name": "sq_objective_hive02"
+  },
+  "activation": [
+    {
+      "frame": 2606,
+      "time": 1789906042.2907481,
+      "epoch": 0,
+      "sequence": 10247,
+      "bits": 103,
+      "record_hex": "44a000600088017734d8296058"
+    }
+  ],
+  "decode": {
+    "decoded_primary_batches": 1128,
+    "failures": [],
+    "matching_records": 31,
+    "latest": 31
+  },
+  "changed_reports": [
+    {
+      "frame": 737,
+      "time": 1789905501.2197075,
+      "sequence": 1,
+      "fields": {
+        "4": 127,
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 759,
+      "time": 1789905507.4809618,
+      "sequence": 2,
+      "fields": {
+        "1": 1,
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2643,
+      "time": 1789906049.4154866,
+      "sequence": 3,
+      "fields": {
+        "4": 4,
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2644,
+      "time": 1789906049.4329274,
+      "sequence": 4,
+      "fields": {
+        "6": 1,
+        "7": 1,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2648,
+      "time": 1789906050.2830327,
+      "sequence": 5,
+      "fields": {
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2652,
+      "time": 1789906051.7485251,
+      "sequence": 8,
+      "fields": {
+        "4": 3,
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2666,
+      "time": 1789906057.7961483,
+      "sequence": 9,
+      "fields": {
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2673,
+      "time": 1789906058.6410463,
+      "sequence": 12,
+      "fields": {
+        "4": 2,
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2674,
+      "time": 1789906058.9508498,
+      "sequence": 13,
+      "fields": {
+        "4": 1,
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2677,
+      "time": 1789906059.3348966,
+      "sequence": 14,
+      "fields": {
+        "6": 1,
+        "7": 3,
+        "8": 0,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2686,
+      "time": 1789906060.9735057,
+      "sequence": 19,
+      "fields": {
+        "6": 1,
+        "7": 4,
+        "8": 0,
+        "9": 1
+      },
+      "c06_body_hex": "00298c6f2580a00ba03140082000000000145318de4b014017c062801040000000001300"
+    },
+    {
+      "frame": 2698,
+      "time": 1789906062.653465,
+      "sequence": 24,
+      "fields": {
+        "6": 1,
+        "7": 4,
+        "8": 1,
+        "9": 1
+      }
+    },
+    {
+      "frame": 2747,
+      "time": 1789906068.1035051,
+      "sequence": 31,
+      "fields": {
+        "4": 127,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      },
+      "c06_body_hex": "0028f0d81c03600170000002702393b8b9296607c4651949d0005972c7891fe0a401088000000000000000000000000600000800000000000001da631bc96048016d24924924d04000004938600000124924800000022a631bc9602802a80be500000003000000000000002ba631bc9602802e87f9580000006b4c63792c05005f0ff2b940000000c000000100000007c0"
+    }
+  ],
+  "persisted_state": {
+    "observed_unix": 1789906166.2449431,
+    "instance": "devils-lair-39f5185c63adb74064eff8ffcb1a7daf",
+    "revision": 1192,
+    "state": {
+      "phase": "refinery_wave_3",
+      "stage": "3a",
+      "stats": {
+        "deaths": 0,
+        "kills": 47,
+        "precision": 0,
+        "primary": 3
+      },
+      "scene": "refinery",
+      "sceneEpoch": 1,
+      "interrupted": false
+    },
+    "hive02": {
+      "active": true,
+      "cleared": true,
+      "populationWitness": false,
+      "savedClear": false,
+      "sequence": 31,
+      "state": 2
+    }
+  }
+}

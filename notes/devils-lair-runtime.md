@@ -104,11 +104,35 @@ W committed client bubble168 but the Lair stayed pending: first-entry supplied
 or bypass the fresh local-sense readiness gate. See
 `progress_logs/2026-09-20-lair-global-initialization.md`. Y delivered all44 but they still remained pending: its generated packet omitted the stream-start bit. Native consumer001df644 exits before all records when this bit is false and the new stream is inactive. The initializer now starts the stream, matching native Blast; the44 constructors and readiness gates are unchanged. Full BAP/game tests pass. Z live validation consumed all44 records, admitted Lair epoch3, advanced sepiks_guards and spawned the guard actors. The full revised Lair approach passed in167.68s; normal controller movement traversed the upper doorway. See `progress_logs/devils-lair-20260918-evidence/lair-z-initial-consumed.json`. See `progress_logs/2026-09-20-lair-initial-stream-start.md`.
 
-**Still awaiting live completion:** Sepiks
-victory and results/Continue; the new guard population fallback and repeated Lair resets. A second Z reset stalled on unsupported checkpoint extra state after the first reset succeeded. A passing route or initialized
-scene is not a mission-clear claim. Current runs and limits are recorded in
-`progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective
-provenance is in the adjacent dated logs.
+## End-to-end solo validation
+
+AC completed a fresh headless LLVM run through all Refinery mesh layers, real
+Walker combat, Lair admission, ten guards, two four-add reinforcement rounds,
+and the single fixed Sepiks. The boss moved and attacked; fixed actor vitality
+field 8 drove the reconstructed reinforcement thresholds (raw 10 and 6). Round 2
+waited for both round 1 squads to clear and produced new actor identities.
+Guard and reinforcement squads accept the same strict population witness.
+Sepiks clear 4→2/sequence 172 followed actual fusion-rifle damage; its kill report
+brought the tally to 101 kills/10 primary/1 precision/0 deaths. The client displayed
+MISSION END, then Activity Rewards and Mission Summary with matching counters.
+Holding Triangle for 4 seconds returned cleanly to the populated Orbit screen.
+The idempotent completion receipt records history slot 71 and 2,200 XP in each
+configured progression slot3/5. No item roll is configured for this strike;
+the empty reward slots are intentional, not evidence of a retail loot policy.
+
+Evidence: `progress_logs/2026-09-20-devils-lair-ac-live.md`,
+`progress_logs/devils-lair-20260918-evidence/sepiks-ac-completion.json`, and
+`progress_logs/devils-lair-20260918-evidence/sepiks-ac-reinforcement-reuse.json`.
+The measured upper combat landing is
+`tools/input_examples/routes/devils_lair_sepiks_combat.json`.
+
+This establishes the reconstructed solo completion path, not exact retail
+Sepiks scripting or multiplayer checkpoint behavior. The reinforcement timing,
+counts and late controller phases remain explicit reconstruction. Authored boss
+area routing is active; teleport cadence, dropship/sweeper/Shank and anti-cheese
+sequences remain unimplemented. See
+`progress_logs/2026-09-20-sepiks-health-reinforcements.md` and
+`progress_logs/2026-09-20-sepiks-remaining-combat-policy.md`.
 
 Squad→actor→entity positions can be read with `rpcs3_squad_targets.py`, but
 membership does not prove life and entity positions are not safe player landing

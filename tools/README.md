@@ -5340,6 +5340,14 @@ before continuing with controller movement; do not blindly retry. The final
 guard-floor landing is measured but not replay-verified. Guards and Sepiks
 still require actual combat.
 
+`input_examples/routes/devils_lair_sepiks_combat.json` stores the measured AC
+upper platform used for real Striker damage against Sepiks. Replay it only in
+an admitted Lair 168 after the guard objective. It does not enable assistance,
+cast supers, or complete the strike. The boss can move out of range; observe
+its position and use ordinary movement before further casts. AC replayed this
+landing twice, and used the existing arena-lane pose for reinforcement rifle
+fire. See `progress_logs/2026-09-20-devils-lair-ac-live.md`.
+
 `rpcs3_super_assist.py` is an opt-in Striker super refill helper for the custom
 Linux RPCS3 container and the exact supported Destiny1.24 ELF. It resolves the
 living player's component on every observation, rejects other owners/schemas,

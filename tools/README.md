@@ -5464,3 +5464,29 @@ is checked before actor references, because a super can temporarily disagree in
 those caches. That mode suspends all writes without inspecting/adopting another
 owner; returning to camera4 requires the original complete identity checks.
 Combined receipts include `read_attempts`. No write is retried by this mechanism.
+
+### Optional measured Refinery hop ranking
+
+Add `--squad-hints` to `rpcs3_refinery_combat.py` to rank the existing measured
+combat/supplemental hops from fresh read-only squad member positions. Existing
+`--execute`, exact instance/PID/full-player-owner arguments and bounded
+assistance setup still apply. This option needs `rpcs3_squad_targets.py` and
+`rpcs3_sensor_catalog.py` beside the remote control tool, and the repository's
+local `v2/internal/bap/content/devils-lair_sensor_catalog.json`.
+
+Current stage gate names resolve through the authored Refinery catalog;
+persisted-cleared groups are omitted, and stage3e targets only fallen03c.
+Member hints may include corpses. They never prove life, progress, or safe
+landings: all landing coordinates remain the existing measured player poses.
+Ranking favors clusters within a heuristic9m distance with double-weighted
+height differences. Unproductive choices rotate through other measured poses;
+missing, partial, stale or invalid hints use the original sweep order.
+
+Each hint read validates the same PID/start time/UUID/player owner before and
+after the member scan. A fresh persisted-state and connection observation runs
+before acting. Death, interruption, new scene epoch/owner, disconnected stream,
+failed guarded hop, duration and no-progress stops retain their existing
+behavior. Ranking does not retry controller actions or enable health/super
+assistance. `supervisor.jsonl` records samples, ranking and fallback reasons.
+
+Offline tests: `python3 -m unittest discover -s tools/tests -p 'test_refinery*.py'`.

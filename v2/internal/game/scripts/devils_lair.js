@@ -15,6 +15,7 @@
         "3e": {wave:3, groups:["sq_objective_fallen03a", "sq_objective_fallen03b", "sq_objective_fallen03c"], gate:["sq_objective_fallen03c"]}
     };
     var sepiksGuards = ["sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04"];
+    var sepiksAdds = ["sq_bossbattle_reinf01", "sq_bossbattle_reinf02"];
     function integer(n) { return Number.isSafeInteger(n) && n > 0; }
     function finished() { return ctx.state.phase === "mission_complete" || ctx.state.phase === "postgame"; }
     function activeGroups() {
@@ -23,12 +24,12 @@
         }
         if (ctx.state.phase === "walker") return ["sq_tank"];
         if (ctx.state.phase === "sepiks_guards") return sepiksGuards;
-        if (ctx.state.phase === "sepiks") return ["sq_bossbattle_boss01"];
+        if (ctx.state.phase === "sepiks") return ["sq_bossbattle_boss01"].concat(ctx.state.sepiksReinforcements && ctx.state.sepiksReinforcements.round > 0 ? sepiksAdds : []);
         return [];
     }
     function knownGroup(scene, name) {
         if (scene === "blast") return name === "sq_tank";
-        if (scene === "lair") return name === "sq_bossbattle_boss01" || sepiksGuards.indexOf(name) >= 0;
+        if (scene === "lair") return name === "sq_bossbattle_boss01" || sepiksGuards.indexOf(name) >= 0 || sepiksAdds.indexOf(name) >= 0;
         return scene === "refinery" && Object.keys(stages).some(function(key) {
             return stages[key].groups.indexOf(name) >= 0;
         });
@@ -43,6 +44,33 @@
             ctx.state.squads[name] = {sequence:old ? old.sequence : 0, active:false, cleared:false};
         });
     }
+    // Reconstruction: two four-add rounds at quantized body-vitality raw10
+    // and raw6. These are policy choices, not recovered retail thresholds.
+    function maybeSepiksReinforcements() {
+        var r = ctx.state.sepiksReinforcements;
+        if (ctx.state.phase !== "sepiks" || ctx.state.interrupted || !r ||
+            r.round >= 2 || !integer(r.healthRaw) || r.healthRaw > [10, 6][r.round]) return;
+        var boss = ctx.state.squads.sq_bossbattle_boss01;
+        if (boss && boss.cleared) return;
+        if (r.round > 0 && !sepiksAdds.every(function(name) {
+            var squad = ctx.state.squads[name]; return squad && squad.active && squad.cleared;
+        })) return;
+        r.round++;
+        resetWitnesses(sepiksAdds); // retain sequence watermarks; discard old clear evidence
+        ctx.emit("encounter.activate", {id:"devils_lair_sepiks_reinforcements_" + r.round});
+    }
+    ctx.on("strike.sepiks.vitality", function(event) {
+        if (!ctx.state.ready || ctx.state.scene !== "lair" || event.scene !== "lair" ||
+            event.epoch !== ctx.state.sceneEpoch || !integer(event.sequence) ||
+            event.sequence > 4294967295 || !Number.isInteger(event.raw) || event.raw < 0 || event.raw > 15 ||
+            event.sequence <= (ctx.state.sepiksHealthSequence || 0) || finished()) return;
+        ctx.state.sepiksHealthSequence = event.sequence;
+        var r = ctx.state.sepiksReinforcements;
+        if (ctx.state.phase !== "sepiks" || !r) return;
+        if (ctx.state.interrupted) { delete r.healthRaw; return; }
+        r.healthRaw = event.raw;
+        maybeSepiksReinforcements();
+    });
     function stage(id) {
         ctx.state.stage = id;
         ctx.state.phase = "refinery_wave_" + stages[id].wave;
@@ -55,6 +83,8 @@
         ctx.state.scene = scene;
         ctx.state.sceneEpoch = epoch;
         ctx.state.squads = {};
+        ctx.state.sepiksHealthSequence = 0;
+        ctx.state.sepiksReinforcements = null;
         ctx.state.routeEncounters = {};
         ctx.state.interrupted = false;
         ctx.state.stage = null;
@@ -172,7 +202,7 @@
             squad.cleared = event.state === 2 && squad.active &&
                 (!squad.populationWitness || squad.memberCount === 0);
         } else {
-            var lairGuard = event.scene === "lair" && sepiksGuards.indexOf(event.name) >= 0;
+            var lairGuard = event.scene === "lair" && (sepiksGuards.indexOf(event.name) >= 0 || sepiksAdds.indexOf(event.name) >= 0);
             if (lairGuard && (event.state === 3 || event.state === 4) && (squad.savedClear || squad.cleared)) {
                 squad.active = false; squad.savedClear = false; delete squad.memberCount; delete squad.populationWitness;
             }
@@ -192,8 +222,9 @@
             squad.cleared = event.state === 2 && squad.active &&
                 (!squad.populationWitness || squad.memberCount === 0);
         }
+        maybeSepiksReinforcements();
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
-        var gate = definition && definition.gate ? definition.gate : groups;
+        var gate = ctx.state.phase === "sepiks" ? ["sq_bossbattle_boss01"] : (definition && definition.gate ? definition.gate : groups);
         if (!gate.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; })) return;
         if (definition) {
             if (!definition.next || stages[definition.next].wave !== definition.wave)
@@ -206,12 +237,14 @@
         } else if (ctx.state.phase === "sepiks_guards") {
             objective("sepiks", "devils_lair_sepiks");
             resetWitnesses(["sq_bossbattle_boss01"]);
+            ctx.state.sepiksReinforcements = {round:0};
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
         } else if (ctx.state.phase === "sepiks") {
             // The projector derives the reconstructed end phase index from the
             // authored phase list. This marker is persisted with completion.
             ctx.state.postgameControllerPhase = "complete";
             ctx.state.phase = "mission_complete";
+            ctx.state.sepiksReinforcements = null;
             ctx.emit("objective.complete", {id:"devils_lair_sepiks"});
             ctx.emit("activity.complete", {id:"devils-lair"});
         }
@@ -227,6 +260,7 @@
             ctx.state.stats.deaths++;
             if (activeGroups().length || ctx.state.phase === "barrier") {
                 ctx.state.interrupted = true;
+                if (ctx.state.sepiksReinforcements) delete ctx.state.sepiksReinforcements.healthRaw;
                 activeGroups().forEach(function(name) {
                     var squad = ctx.state.squads[name];
                     if (!squad) return;

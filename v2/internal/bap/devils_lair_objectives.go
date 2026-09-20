@@ -115,6 +115,11 @@ func (a *activityInstance) devilsObjectiveInput(ctx context.Context, s *Session,
 			return a.drain(ctx)
 		}
 		for _, r := range in.Records {
+			if event, ok := devilsSepiksVitalityEvent(s.restorationSocket, sceneID, epoch, r); ok {
+				if err := a.game.Dispatch(ctx, event); err != nil {
+					return err
+				}
+			}
 			if sceneID == "blast" && r.Sequence > 0 {
 				name, field := "", 2
 				switch r.Sensor {

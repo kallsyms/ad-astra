@@ -261,6 +261,18 @@ func (a *activityInstance) projectDevilsLairState(ctx context.Context, c game.Co
 		}
 		return a.projectPreparedStoryRows(ctx, c, defs, nil, rows, nil)
 	}
+	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_reinforcements_1" || c.Objective == "devils_lair_sepiks_reinforcements_2") {
+		round := uint32(1)
+		if c.Objective == "devils_lair_sepiks_reinforcements_2" {
+			round = 2
+		}
+		body, err := devilsLairSepiksReinforcementEffect(round)
+		if err != nil {
+			return err
+		}
+		key := storyProjectionRow{role: 1}
+		return a.projectPreparedStoryRows(ctx, c, []storyProjectionRow{key}, nil, map[storyProjectionRow]SelectedAccountResponse{key: {RowKind: SASensorAuthUpdate, Body: body}}, nil)
+	}
 	if c.Type == "encounter.activate" && (c.Objective == "devils_lair_sepiks_guards" || c.Objective == "devils_lair_sepiks") {
 		stage := "boss"
 		if c.Objective == "devils_lair_sepiks_guards" {

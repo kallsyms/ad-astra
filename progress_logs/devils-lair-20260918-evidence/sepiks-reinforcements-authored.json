@@ -1,0 +1,170 @@
+{
+  "source": "AA local live-aa.jsonl, primary conn1 fixed actor fe8501fa:2:4; only known C06 bodies and normalized scalars",
+  "server_source": "cdbd3f0",
+  "manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "health_records": [
+    {
+      "frame": 13571,
+      "frame_ts": 1789920074.8789139,
+      "sequence": 152,
+      "raw8": 14,
+      "body_hex": "01bfd0a03f40e001202f100000098a3c360700d8005c000000ac08e4ee2e4a5981f119452ca000165cb1e246b9bc0042200000000000000000000000018000020000000000000018"
+    },
+    {
+      "frame": 13985,
+      "frame_ts": 1789920257.335555,
+      "sequence": 210,
+      "raw8": 13
+    },
+    {
+      "frame": 13998,
+      "frame_ts": 1789920265.7788482,
+      "sequence": 213,
+      "raw8": 12
+    },
+    {
+      "frame": 14051,
+      "frame_ts": 1789920296.7138543,
+      "sequence": 221,
+      "raw8": 11
+    },
+    {
+      "frame": 14080,
+      "frame_ts": 1789920312.3123987,
+      "sequence": 228,
+      "raw8": 10,
+      "body_hex": "01bfd0a03f40e001202d1000000e40"
+    },
+    {
+      "frame": 14371,
+      "frame_ts": 1789920477.2449458,
+      "sequence": 281,
+      "raw8": 9
+    },
+    {
+      "frame": 14769,
+      "frame_ts": 1789920701.249831,
+      "sequence": 346,
+      "raw8": 8
+    },
+    {
+      "frame": 14895,
+      "frame_ts": 1789920745.5754051,
+      "sequence": 362,
+      "raw8": 7
+    },
+    {
+      "frame": 15369,
+      "frame_ts": 1789920994.9106617,
+      "sequence": 435,
+      "raw8": 6,
+      "body_hex": "01bfd0a03f40e001202b1000001b3a3c360700d8005c000000ac08e4ee2e4a5981f1194724ee00165cb1e246b9bc00422000000000000000000000000180000200000000000002c8"
+    }
+  ],
+  "subset_decode": {
+    "batches": 1570,
+    "decoded": 1565,
+    "failed_frame_ids": [
+      12124,
+      12417,
+      12686,
+      13367,
+      15672
+    ]
+  },
+  "rosters": [
+    {
+      "tag": "80cb93b4",
+      "sha256": "665aadbfb54001181734404ce50e2576766398e0d9f024888edb40a50233eff8",
+      "members": [
+        {
+          "offset": "0x50",
+          "name_hash": "0x7c5d6b8a",
+          "candidate_entities": [
+            "0x80cd0142",
+            "0x80ccb15a",
+            "0x80ccb15a"
+          ]
+        },
+        {
+          "offset": "0x6c",
+          "name_hash": "0x74bdfeeb",
+          "candidate_entities": [
+            "0x80cd02c5",
+            "0x80cd02e4",
+            "0x80cd02e4"
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "80cb93b5",
+      "sha256": "79cb092acd363f5722e5d4950d4737448787bb222d25644511a98c1daf614c6d",
+      "members": [
+        {
+          "offset": "0x50",
+          "name_hash": "0x7c5d6b8a",
+          "candidate_entities": [
+            "0x80cd0142",
+            "0x80ccb15a",
+            "0x80ccb15a"
+          ]
+        },
+        {
+          "offset": "0x6c",
+          "name_hash": "0x74bdfeeb",
+          "candidate_entities": [
+            "0x80cd02c5",
+            "0x80cd02e4",
+            "0x80cd02e4"
+          ]
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "entity": "80cb9a2d",
+    "binding_entry": "0x55b4",
+    "class": "8080276f",
+    "config": "80cb93e2",
+    "interface_offset": "0x44c",
+    "interface_handle": "809de8c7",
+    "definition_adjustment": -96,
+    "definition_offset": "0x3ec",
+    "override_offset": "0x654",
+    "override_hash": "811c9dc5",
+    "interpretation": "Same authored interface as the proven generic getter; empty override selects normalized body-vitality fallback. No live Sepiks guest call required."
+  },
+  "source_tags": [
+    {
+      "tag": "80cb93c8",
+      "bytes": 1206,
+      "sha256": "cf4e1b1e99df6d0daed733ed823acc34a6f3af2b80f1fb8f1345a52710cf4997"
+    },
+    {
+      "tag": "80cb93c9",
+      "bytes": 1206,
+      "sha256": "503771fa87798df30fb14b83192627ac6bce19492047a3f8646912406210e593"
+    },
+    {
+      "tag": "80cb93b4",
+      "bytes": 1936,
+      "sha256": "665aadbfb54001181734404ce50e2576766398e0d9f024888edb40a50233eff8"
+    },
+    {
+      "tag": "80cb93b5",
+      "bytes": 1936,
+      "sha256": "79cb092acd363f5722e5d4950d4737448787bb222d25644511a98c1daf614c6d"
+    },
+    {
+      "tag": "80cb9a2d",
+      "bytes": 29652,
+      "sha256": "e57a0b4fb212c40161293a121ce6e8a82392c8723771f4b056cf9aa336fd089d"
+    },
+    {
+      "tag": "80cb93e2",
+      "bytes": 1756,
+      "sha256": "0fc7f9576aebcc3d46348d85da177ca718f7c1b860eb283627a24f88168d66f0"
+    }
+  ]
+}

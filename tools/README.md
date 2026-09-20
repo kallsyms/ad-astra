@@ -5403,7 +5403,9 @@ already admitted Blast scene and activated encounter. Its seven-hop memory repla
 `input_examples/routes/devils_lair_walker_combat.json` reuses a measured U
 player landing beside the Walker and a real super input. The guarded hop
 passed in U and W, followed in U by controller combat that cleared the boss.
-The hop alone does not certify victory. Enable bounded player health/super
+A second W landing, `walker-open-floor`, records the settled player pose
+before the final successful approach/slam; its memory replay is untested.
+The route alone does not certify victory. Enable bounded player health/super
 assistance separately and verify the fresh squad-clear report afterward.
 
 
@@ -5414,8 +5416,10 @@ ends outside the door and cannot substitute for its authoritative opening.
 
 
 `input_examples/routes/devils_lair_lair_approach.json` records the confirmed
-post-Walker pipe-room landing from W. It requires the genuine Walker clear
-and open shutter22; replay and the remaining stair route are not yet verified.
+post-Walker pipe-room, hallway and upper-stair positions from W (14 hops).
+It requires the genuine Walker clear and open shutter22. The upper catwalk
+step crosses bubble16→168 through ordinary stick input. The upper-stair-room
+same-bubble hop passed13.574s; full route replay is not yet verified.
 Do not use it to bypass a closed door or infer encounter completion.
 
 Combat routes may opt into `prealign_view: true` per hop. This journals an

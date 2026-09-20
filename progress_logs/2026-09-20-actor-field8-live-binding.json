@@ -1,0 +1,227 @@
+{
+  "scope": "Read-only live binding + clean static getter chain, no NPC/player writes or guest calls; no retail reinforcement predicate.",
+  "live_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "static_elf": {
+    "path": ".d1/ps3-dump-update/NPUB31202/USRDIR/EBOOT.elf",
+    "sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206"
+  },
+  "sample": {
+    "timestamp": 1789895724.0811734,
+    "pid": 1950293,
+    "process_identity": [
+      1950293,
+      142600798
+    ],
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "activity_registry": 147,
+    "results": [
+      {
+        "squad": 32,
+        "actor": 1621106080,
+        "owner": 2063302723,
+        "actor_handle": 1962246159,
+        "actor_anchor": [
+          1928995083,
+          0,
+          1962246159,
+          2063302723
+        ],
+        "interface_words": [
+          2160924749,
+          1020,
+          2157832391,
+          2113586095,
+          0,
+          2155882351
+        ],
+        "resources": [
+          {
+            "handle": 2157832391,
+            "table": 808332480,
+            "data": 1078212352,
+            "stride": 16,
+            "mask": 4294967295,
+            "slot": 1078248304,
+            "header": [
+              2155873674,
+              1053696,
+              3451666080
+            ],
+            "address": 1921549520
+          },
+          {
+            "handle": 2113586095,
+            "table": 808314496,
+            "data": 1613997184,
+            "stride": 24,
+            "mask": 4294967295,
+            "slot": 1614019816,
+            "header": [
+              3221226316,
+              2472069627,
+              4293801064
+            ],
+            "address": 1615186048
+          },
+          {
+            "handle": 2160924749,
+            "table": 808356608,
+            "data": 1076129280,
+            "stride": 16,
+            "mask": 4294967295,
+            "slot": 1076228816,
+            "header": [
+              2155874401,
+              1053696,
+              3447492992
+            ],
+            "address": 1923703120
+          }
+        ],
+        "T": 1921549520,
+        "O": 1615186048,
+        "B": 1921549536,
+        "table_offset": 16,
+        "member_pair": [
+          25521712,
+          0
+        ],
+        "A": 1615186048,
+        "vtable": null,
+        "descriptor": 25521712,
+        "code": 3884464,
+        "object_words": [
+          2160924749,
+          924,
+          2155882041,
+          0,
+          4294180864,
+          2113586095,
+          4294967295,
+          2063302723
+        ],
+        "config": 1923704044,
+        "override_hash": 2166136261,
+        "service": 28099176,
+        "service_vtable": 20892232,
+        "service_descriptor": 25548088,
+        "service_code": 5750928,
+        "guards_after": {
+          "actor_anchor": [
+            1928995083,
+            0,
+            1962246159,
+            2063302723
+          ],
+          "interface_words": [
+            2160924749,
+            1020,
+            2157832391,
+            2113586095,
+            0,
+            2155882351
+          ],
+          "object_words": [
+            2160924749,
+            924,
+            2155882041,
+            0,
+            4294180864,
+            2113586095,
+            4294967295,
+            2063302723
+          ],
+          "member_pair": [
+            25521712,
+            0
+          ],
+          "method_entry": 3884464,
+          "service": 28099176,
+          "service_vtable": 20892232,
+          "service_descriptor": 25548088,
+          "service_code": 5750928
+        }
+      }
+    ],
+    "errors": []
+  },
+  "sampling": {
+    "key": "4c63792c",
+    "family": 1,
+    "method": "rpcs3_sensor_catalog.catalog then rpcs3_squad_targets.read_squad; exact actor generation and owner; static/dynamic resource handles resolved with native signed table-index arithmetic; before/after anchors retained",
+    "read_only_script_sha256": "e4613ac0aa798befb7adb42e1e351d613b66bcd99e28abe273483850a9550b2a",
+    "process_and_pine_peer_rechecked": true,
+    "same_activity_registry_rechecked": true
+  },
+  "getter_chain": [
+    "257e88 updater",
+    "258164 calls95ec50;258168 stores resource+144 = sensed+3c/field8",
+    "actor+68 interface; table handle+70; object handle+74; object offset+78",
+    "T=resolve(actor+70); O=resolve(actor+74)+U32(actor+78)",
+    "B=T+U32(T+10); [descriptor,adjustment]=U32(B+3a8/+3ac)",
+    "live descriptor01856e30 adjustment0 -> code003b45b0",
+    "optional override: resolve(U32(O))+U32(O+4)+268",
+    "empty hash811c9dc5 selects service01897c80 vtable+0c",
+    "live descriptor0185d538 ->0057c090",
+    "57c0b8 calls431b70;57c0c4 returns output+4",
+    "431b70 resolves owner damage interface80802c0d and calls437078",
+    "437078 partitions damage sections by category byte+6c; category0 normalized fraction stored output+4 at4373ec"
+  ],
+  "formula": {
+    "normal_path": "clamp(sum(base_amount_i * pool_scalar_i) / sum(base_amount_i), 0, 1)",
+    "domain": "category0 sections across component chain (+45c), denominator > float32(0x38d1b717); otherwise zero-initialized result",
+    "base_amount": "44a614: selected runtime limit+24 or+9c according to meter flags; otherwise meter definition+4 times component+2b0; optional modifier lookup multiplier",
+    "pool_scalar": "44a78c loads float at component + U32(component+290) + 2a0 + 4*meter_definition.index",
+    "category1": "separate aggregate output+18; service virtual+10 at57c0d8 uses this (field9)",
+    "caveat": "No live getter invocation or damage value write was performed; scalar producer/storage interpretation beyond this consumption chain is not reconstructed."
+  },
+  "player_package_control": {
+    "tag": "80a6a11f",
+    "sha256": "633d700d6c54762a1a7cfebab0e0f4bb43e134a1028f588b43788f0b6252eda1",
+    "definition_offset": "0x784",
+    "section_array": {
+      "field": "0x894",
+      "element_class": "808029bc",
+      "stride": 140
+    },
+    "sections": [
+      {
+        "array_index": 0,
+        "offset": "0xac0",
+        "name_hash": "4542380a",
+        "category": 1,
+        "meter_index": 0
+      },
+      {
+        "array_index": 1,
+        "offset": "0xb4c",
+        "name_hash": "6dfe676d",
+        "category": 0,
+        "meter_index": 1
+      }
+    ],
+    "fnv1_preimages": {
+      "4542380a": "shield",
+      "6dfe676d": "body"
+    },
+    "class_property_proof": "2026-09-18-vitality-class-properties.json; damage_sections property metadata offset110 matches getter; base_vitality10c; damage_meter_definitions1cc"
+  },
+  "quantization": {
+    "schema": "808005d9",
+    "field": 8,
+    "offset": "0x3c",
+    "bits": 4,
+    "decode": "raw0 ->0; raw15 ->1; otherwise(raw-0.5)/14",
+    "raw10": 0.6785714285714286,
+    "raw6": 0.39285714285714285,
+    "raw14": 0.9642857142857143,
+    "reference": "2026-09-18-restoration-actor-threshold-candidate.md, Quantization follow-up"
+  },
+  "limits": [
+    "The sampled actors bind generic method3b45b0; other actor interface implementations require their own binding proof.",
+    "Authored nonempty override hash can supply a different value via1fe074 instead of damage aggregation.",
+    "Retired entity bit4319b8 or missing damage interface returns zero.",
+    "No exact Riksis/Walker/Sepiks override configuration was checked here.",
+    "Quantized reconstruction is not exact current health and does not recover a server threshold or support timing."
+  ]
+}

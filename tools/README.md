@@ -5331,6 +5331,15 @@ world transition. `input_examples/routes/devils_lair_approach.json` stores
 measured Rocketyard approach positions for guarded `rpcs3_mission_route.py`
 replays. It does not skip combat or assert mission completion.
 
+`input_examples/routes/devils_lair_guard_approach.json` records Z controller
+travel through the Lair upper doorway, covered passage and grated descent.
+Use it only after current-bubble168 admission. The first seven hops replayed
+after a Lair checkpoint; the arena-floor write landed but failed post-write
+posture validation under fire. Stop and inspect that receipt/current owner
+before continuing with controller movement; do not blindly retry. The final
+guard-floor landing is measured but not replay-verified. Guards and Sepiks
+still require actual combat.
+
 `rpcs3_super_assist.py` is an opt-in Striker super refill helper for the custom
 Linux RPCS3 container and the exact supported Destiny1.24 ELF. It resolves the
 living player's component on every observation, rejects other owners/schemas,

@@ -26,7 +26,7 @@ See `progress_logs/2026-09-20-refinery-independent-four.md` for exact evidence.
 Refinery and Walker additionally accept state3 with a positive field3 in the
 same report, requiring a later observed zero before clear2 for that weaker
 witness. Cached state1 counts cannot certify sparse3. G disproved unqualified
-3→2 at startup; reuse/death resets witnesses. Sepiks still requires4.
+3→2 at startup; reuse/death resets witnesses. Lair guards now accept the same strict population witness: Z checkpoint guards reported3 with positive count and later2 with explicit zero, without4. Exact Z regression verifies the change, but its new live trial is pending. Sepiks itself still requires4.
 Captured Walker route/drop-ship effects remain separate
 report-driven transitions. Package English text distinguishes guard objective30
 from boss objective34. Sepiks populations/activation and end-of-strike controller
@@ -36,7 +36,7 @@ The checkpoint adapter implements isolated solo Blast, Refinery and reconstructe
 Lair guard-entry recovery in the same session. Native countdown, membership load stages,
 C20/C19→S18 masks, ownership renewal and controller reset/resume have wire tests.
 Refinery resets to its console entry; Lair resets guards and retires the boss
-objective. Retail Lair checkpoint placement and Lair live recovery remain unverified.
+objective. Retail Lair checkpoint placement remains reconstructed. Z verified solo Lair recovery from the Sepiks phase: all four guards cleared through real combat, one deliberate fall recorded a death, and first-person play resumed at the entrance in epoch4/sepiks_guards with93kills/9primary preserved and a new player owner. See `progress_logs/devils-lair-20260918-evidence/lair-z-recovery.json`.
 U verified solo Refinery death recovery: the client returned to first-person
 play at the entry hallway, phase barrier/epoch2, with one persisted death.
 The complete global reset roster and removal of the scoreboard’s unsupported
@@ -103,8 +103,8 @@ W committed client bubble168 but the Lair stayed pending: first-entry supplied
 or bypass the fresh local-sense readiness gate. See
 `progress_logs/2026-09-20-lair-global-initialization.md`. Y delivered all44 but they still remained pending: its generated packet omitted the stream-start bit. Native consumer001df644 exits before all records when this bit is false and the new stream is inactive. The initializer now starts the stream, matching native Blast; the44 constructors and readiness gates are unchanged. Full BAP/game tests pass. Z live validation consumed all44 records, admitted Lair epoch3, advanced sepiks_guards and spawned the guard actors. The full revised Lair approach passed in167.68s; normal controller movement traversed the upper doorway. See `progress_logs/devils-lair-20260918-evidence/lair-z-initial-consumed.json`. See `progress_logs/2026-09-20-lair-initial-stream-start.md`.
 
-**Still awaiting live completion:** clearing the Lair guards, Sepiks
-victory, Lair checkpoint reload, results/Continue. A passing route or initialized
+**Still awaiting live completion:** Sepiks
+victory and results/Continue; the new guard population fallback and repeated Lair resets. A second Z reset stalled on unsupported checkpoint extra state after the first reset succeeded. A passing route or initialized
 scene is not a mission-clear claim. Current runs and limits are recorded in
 `progress_logs/2026-09-18-devils-lair.md`; exact checkpoint and late-objective
 provenance is in the adjacent dated logs.

@@ -44,7 +44,7 @@ func TestSquadRoutingMatchesNativeWarmind(t *testing.T) {
 			t.Fatal("routing binding width", bits)
 		}
 		r := newBubbleReader(data)
-		if !r.bit() || !r.bit() || !r.bit() || r.u(32) != 0x85639451 || r.u(7) != 4 || r.u(16) != 0x8001 {
+		if r.u(3) != 0b111 || r.u(32) != 0x85639451 || r.u(7) != 4 || r.u(16) != 0x8001 {
 			t.Fatal("initializer prefix changed")
 		}
 		// Remove only the explicit AI ref, and use the native delta reset bit.

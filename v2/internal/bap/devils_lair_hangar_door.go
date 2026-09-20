@@ -7,7 +7,7 @@ const devilsLairHangarDoorName = "phase05.o_cosmo_strike01_hangar_door01"
 // Empirical ready-entry candidate: the authored26 shares Blast22's prefab,
 // while the authority below is exactly native Warmind58520's opening state.
 // No complete retail Lair capture proves this timing or its local open effect.
-// Reset is used for the guard-entry checkpoint; ordinary activation is a delta.
+// Guard activation and checkpoint both preserve the captured reset bit.
 func buildDevilsLairHangarDoor(def SensorInitialDefinition, reset bool) (initialSensorRecord, error) {
 	key, err := def.sensorKey()
 	if err != nil {

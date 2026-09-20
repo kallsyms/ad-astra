@@ -121,6 +121,13 @@ func TestDevilsCheckpointCompleteRosterPreservesLairFilterAndRetiresFullObjectiv
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The checkpoint restores the candidate open door rather than its preload
+	// constructor; every other generated local resource stays unchanged.
+	nativeDoor, err := readInitialSensorRecords(nativeInitialFrameForReplacement(t, 58520, 85))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want[StorySensorKey{0x3c3ec728, 4, 26}] = nativeDoor[StorySensorKey{0x85639451, 4, 0}]
 	for key, r := range want {
 		v := got[key]
 		if v.Bits != r.Bits || !bytes.Equal(v.Data, r.Data) {

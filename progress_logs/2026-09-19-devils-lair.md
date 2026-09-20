@@ -82,3 +82,13 @@ The first remote attempt lacked fixtures; the second revealed a checkpoint test
 still expecting the obsolete21-bit sparse retirement, now replaced with decoded
 assertions on allten neutral markers. Waypoint gameplay remains untested until
 new server launch. U remains reach_lair/Blast, not a completed strike.
+
+V fresh run begins September20 using6aa3772 server(source includes waypoint and
+experimental door22 update), SHA256
+8979c228b750c3059a10e2d3d343b0e0fae0dc1d6fe66fdfa55461c974018faf.
+Server1950271/emulator1950293 on samea3950x container; bothLLVM confirmed.
+Full BAP tests passed15.468s after correcting scene lookup to authored hash
+(e54193d4, not human name blast). U DB backed up remotely before restart.
+Door candidate is not live-verified yet. Seven completed U combat output dirs
+were SHA256-verified onto remote mac-combat-u-archive before local removal;
+manifest remains in ignored archived-combat-u.json. No primary evidence deleted.

@@ -38,3 +38,8 @@ build host; no local build attempted under the disk constraint.
 Native source and unchanged EBOOT provenance remain those in
 `notes/mission-player-interaction-state.md` and
 `progress_logs/2026-09-20-devils-lair-blast-door-candidate.md`.
+
+Parent review: native Warmind58520 uses reset=true even for the opening update.
+Guard activation now preserves that bit, matching the complete native414-bit
+record just like checkpoint initialization; all other guard records retain their
+existing reset=false behavior. Clearing it had no door-specific evidence.

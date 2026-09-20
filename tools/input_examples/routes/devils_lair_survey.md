@@ -39,6 +39,10 @@ the supervisor can perform a longer deterministic hold at low emulator FPS.
 3. The Blast: after the barrier opens, traverse the passage to the Walker yard.
    Fight the Fallen Walker: damage legs, then its exposed neck/core. Report
    actual boss health and death; never infer victory from a missing model.
+   After victory, use the large lower shutter directly behind the Walker.
+   Do not try to climb the surrounding buildings. If the shutter stays closed,
+   report blocked: this is a server-state test, not a parkour route. The hallway
+   beyond leads upward toward a separate door into the Sepiks arena.
 4. Devils' Lair: first Decimate the Fallen guards, then Destroy Sepiks Prime.
    This is original D1: no brigs, champions, elemental cannons or Sepiks Perfected.
 5. Report the mission-complete HUD and results separately. Black/loading screens

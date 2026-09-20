@@ -148,7 +148,7 @@ func devilsLairSepiksEncounterEffect(stage string) ([]byte, error) {
 	case "guards":
 		// Reconstructed ready-entry timing, not a new proximity-trigger policy.
 		// Repeating the guard command preserves the same door operation value.
-		doorDef, door, err := devilsLairHangarDoor(scene, false)
+		doorDef, door, err := devilsLairHangarDoor(scene, true)
 		if err != nil {
 			return nil, err
 		}

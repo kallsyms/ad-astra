@@ -55,7 +55,7 @@ func TestDevilsLairHangarGuardAndCheckpointConsistency(t *testing.T) {
 	}
 	key := StorySensorKey{0x3c3ec728, 4, 26}
 	door, ok := guards[key]
-	if !ok || len(guards) != 8 || door.Bits != 414 {
+	if !ok || len(guards) != 8 || door.Bits != 414 || bitAt(door.Data, 0) != 1 {
 		t.Fatal("guard door scope")
 	}
 	again, err := devilsLairSepiksEncounterEffect("guards")

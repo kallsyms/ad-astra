@@ -5401,6 +5401,12 @@ already admitted Blast scene and activated encounter. Its memory replay has
 not yet been verified; it neither crosses a load zone nor clears the boss.
 
 
+`input_examples/routes/devils_lair_walker_exit.json` records one settled U
+player pose beside the lower shutter behind the defeated Walker. Run only
+after a witnessed Walker clear (`reach_lair`). Replay is not yet verified; it
+ends outside the door and cannot substitute for its authoritative opening.
+
+
 Combat routes may opt into `prealign_view: true` per hop. This journals an
 angle-only update to the requested view before physics discovery; repeated
 supers or flinch can pitch the camera far enough down to fail the standing

@@ -35,7 +35,7 @@ func (s *Server) sandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	route := strings.TrimPrefix(r.URL.Path, "/Sandbox/")
-	allowed := map[string]bool{"characters": true, "items": true, "quests": true, "quests/progress": true, "bounties": true, "character_unlock_flags": true, "unlock_flags": true, "item_received": true, "quest_progression": true, "last_destination": true, "events": true}
+	allowed := map[string]bool{"characters": true, "items": true, "quests": true, "quests/progress": true, "bounties": true, "bounties/progress": true, "character_unlock_flags": true, "unlock_flags": true, "item_received": true, "quest_progression": true, "last_destination": true, "events": true}
 	if !allowed[route] {
 		fail(w, 404, "Unknown sandbox operation")
 		return

@@ -1028,7 +1028,7 @@
     },
     "/Sandbox/bounties": {
       "get": {
-        "summary": "List bounties",
+        "summary": "List active bounty items, claims and reward progressions",
         "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
         "tags": [
           "Sandbox"
@@ -1078,6 +1078,85 @@
             }
           }
         ]
+      },
+      "post": {
+        "summary": "Remove a bounty without redeeming it",
+        "description": "Sandbox only. Deletes an owned bounty and its selected reference, without a claim or rewards. Pushes current inventory to connected sessions. A delivery_error means deletion persisted but the live update failed; reconnect restores current inventory. Missing/non-bounty items are rejected.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "character_id",
+                  "runtime_key_hex"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "remove",
+                      "delete"
+                    ]
+                  },
+                  "character_id": {
+                    "type": "string"
+                  },
+                  "runtime_key_hex": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "action": "remove",
+                "character_id": "database-character-id",
+                "runtime_key_hex": "0123456789abcdef"
+              }
+            }
+          }
+        }
       }
     },
     "/Sandbox/quests": {
@@ -1374,6 +1453,125 @@
           }
         }
       }
+    },
+    "/Sandbox/bounties/progress": {
+      "get": {
+        "summary": "Read bounty counters and objective definitions",
+        "description": "Sandbox only. Returns native server JSON, without the Destiny response envelope. Uses database IDs and hexadecimal runtime item keys.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          },
+          {
+            "name": "character_id",
+            "in": "query",
+            "required": false,
+            "description": "Database character ID from /Sandbox/characters.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Set or increment bounty counters",
+        "description": "Sandbox only. Requires an owned bounty on the requested character. Initialize with mode set and every defined objective. Further updates preserve unspecified objectives. Reuse event_id only to retry the same update; expected_revision optionally guards concurrent changes. Reaching the target makes the bounty ready for normal in-game redemption; this endpoint does not grant rewards. Returns persisted state and delivery status separately.",
+        "tags": [
+          "Sandbox"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Error. HTTP 400 invalid request, 401 missing/expired token, 403 ownership denied, 404 missing resource or disabled sandbox, 500 internal error, 503 authentication unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "query",
+            "required": false,
+            "description": "Select a linked RPCN game account; required when more than one is available.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "Decimal 64-bit ID. Keep it as a string to avoid precision loss."
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestProgress"
+              },
+              "example": {
+                "character_id": "database-character-id",
+                "runtime_key_hex": "0123456789abcdef",
+                "event_id": "my-unique-update-1",
+                "mode": "set",
+                "objectives": [
+                  {
+                    "objective_hash": 1730759188,
+                    "value": 29
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1551,7 +1749,7 @@
           },
           "runtime_key_hex": {
             "type": "string",
-            "description": "Quest item runtime key from /Sandbox/quests."
+            "description": "Quest or bounty runtime key from /Sandbox/quests or /Sandbox/bounties."
           },
           "event_id": {
             "type": "string",

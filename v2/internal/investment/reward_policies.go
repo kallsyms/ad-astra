@@ -95,6 +95,16 @@ func QuestRewardByKind(kind uint16) (QuestRewardPolicy, bool) {
 	return QuestRewardPolicy{}, false
 }
 func QuestChainStepByKind(kind uint16) (QuestChainStep, uint32, bool) {
+	for _, chain := range storyRewards.Chains {
+		for _, step := range chain.Steps {
+			if step.Item.RawKind == kind {
+				return QuestChainStep{
+					PublicHash: step.Item.Hash, Name: step.Item.Name,
+					RawKind: kind, SuccessorHash: step.SuccessorHash,
+				}, chain.Item.Hash, true
+			}
+		}
+	}
 	for _, c := range rewardPolicies.Chains {
 		for _, s := range c.Steps {
 			if s.RawKind == kind {

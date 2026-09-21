@@ -539,7 +539,7 @@ func TestDebugAPIQuestsAddByPublicHashPersistsAndDispatches(t *testing.T) {
 	}
 }
 
-func TestDebugAPIQuestsNextStepReplacesWireIDPlusOne(t *testing.T) {
+func TestDebugAPIQuestsNextStepUsesDeclaredSuccessor(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "server.sqlite"), "tower-solo-gold")
 	if err != nil {

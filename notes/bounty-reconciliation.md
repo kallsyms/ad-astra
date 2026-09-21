@@ -155,3 +155,31 @@ amounts are no longer literals in that function. Existing immutable claim
 receipts continue to retain the exact decision used when redeemed. Additional
 bounty history mappings and combat predicates remain needed before expanding
 live claim/gameplay support beyond the two verified claims.
+
+## Sandbox bounty management
+
+These routes require `-sandbox` and an Ad Astra bearer token linked to the
+owning RPCN account. Supply database character IDs, not public decimal IDs.
+
+- `GET /Sandbox/bounties?character_id=...` lists active bounty items (including
+  runtime keys), claim receipts, and reward progressions.
+- `GET /Sandbox/bounties/progress?character_id=...` returns active bounty
+  counters and supported objective definitions. The response retains the shared
+  `quests` array name used by the quest progress API.
+- `POST /Sandbox/bounties/progress` accepts the shared counter mutation:
+  `character_id`, `runtime_key_hex`, unique `event_id`, `mode` (`set` or
+  `increment`), and `objectives` with `objective_hash`/`value`. The first update
+  must set every defined objective. `expected_revision` optionally guards
+  concurrent edits; retrying an identical event does not apply it twice.
+- `POST /Sandbox/bounties` accepts `action: "remove"` (or `"delete"`),
+  `character_id`, and `runtime_key_hex`. It deletes the bounty/reference without
+  redeeming it, awarding rewards, or manufacturing a completion receipt.
+
+For Invincible!, objective hash1730759188 set to29 means29/30; setting30
+makes it ready for the ordinary in-game claim. Objective definitions and native
+claim support are still limited to the implemented catalogs/adapters.
+Progress updates dispatch persisted counters; removal dispatches the current
+inventory membership, including cleared selected slots. Responses distinguish
+DB persistence from live delivery errors. Reconnecting restores stored state.
+These endpoints have handler/persistence/auth tests, but no new live RPCS3
+trial was performed specifically for the sandbox routes.

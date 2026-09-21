@@ -232,9 +232,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleCharacters(w, r)
 	case r.Method == http.MethodGet && path == "/debug/items":
 		s.handleItems(w, r)
-	case r.Method == http.MethodGet && path == "/debug/bounties":
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/bounties":
 		s.handleBounties(w, r)
-	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests/progress":
+	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && (path == "/debug/quests/progress" || path == "/debug/bounties/progress"):
 		s.handleQuestProgress(w, r)
 	case (r.Method == http.MethodGet || r.Method == http.MethodPost) && path == "/debug/quests":
 		s.handleQuests(w, r)
@@ -783,6 +783,9 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 	}
 	if prepared.Existing != nil {
 		result["existing_quest"] = prepared.Existing
+	}
+	if prepared.Action == "next_step" {
+		result["chain_complete"] = prepared.ItemInput == nil
 	}
 	if req.DryRun {
 		slog.Info("debug quests dry-run",
@@ -1419,12 +1422,31 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 		if existing.RawBAPKind <= 0 || existing.RawBAPKind >= 0xffff {
 			return preparedQuestDebugMutation{}, fmt.Errorf("cannot advance raw BAP kind 0x%04x", existing.RawBAPKind)
 		}
-		rawKind := uint16(existing.RawBAPKind + 1)
-		def, hasDef := bap.KnownQuestKindByRawKind(rawKind)
-		publicHash := uint32(0)
-		if hasDef {
-			publicHash = def.PublicHash
+		step, chainHash, ok := investment.QuestChainStepByKind(uint16(existing.RawBAPKind))
+		if !ok {
+			return preparedQuestDebugMutation{}, fmt.Errorf("quest step 0x%04x has no declared successor definition", existing.RawBAPKind)
 		}
+		if step.SuccessorHash == 0 {
+			// Sandbox advancement removes the final step, without claiming rewards
+			// or inferring a grant from the next numerical item kind.
+			prepared.Existing = existing
+			prepared.OldRuntimeKeyHex = existing.RuntimeKeyHex
+			prepared.BundleInput = bap.QuestUpdateBundleInput{
+				ParentKeyHex: account.ParentKeyHex, Sequence: sequence,
+				OldRuntimeKeyHex: existing.RuntimeKeyHex,
+			}
+			prepared.StateMutations = []any{map[string]any{
+				"action": "delete_item", "runtime_key_hex": existing.RuntimeKeyHex,
+				"reason": "end of declared quest chain",
+			}}
+			break
+		}
+		next, ok := investment.APIItemByHash(step.SuccessorHash)
+		if !ok || next.QuestlineHash != chainHash {
+			return preparedQuestDebugMutation{}, fmt.Errorf("quest successor %d is unavailable or belongs to another chain", step.SuccessorHash)
+		}
+		rawKind, publicHash := next.RawKind, next.Hash
+		def, hasDef := bap.KnownQuestKindByRawKind(rawKind)
 		runtimeKeyHex, err := normalizeRuntimeKeyHex(req.NewRuntimeKeyHex)
 		if err != nil {
 			return preparedQuestDebugMutation{}, fmt.Errorf("new_runtime_key_hex: %w", err)

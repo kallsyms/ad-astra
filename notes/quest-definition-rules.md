@@ -63,6 +63,16 @@ manual bounty claims and vendor turn-ins remain distinct triggers. The ordered
 list also does not prove there are no additional unlock effects, branch grants,
 or follow-on questlines outside that list.
 
+Sandbox `POST /Sandbox/quests` with `action: "next_step"` now uses
+`investment.QuestChainStepByKind`, covering the three embedded story chains
+and ten reward-policy chains. It resolves the declared successor hash through
+the active item catalog and checks its parent chain, rather than incrementing
+the wire kind. An end-of-chain successor (zero) removes the item/reference,
+dispatches a tombstone, and returns `chain_complete: true`; it does not award
+rewards or record an authorized gameplay completion. `dry_run` previews that
+removal without applying it. Missing successor definitions are rejected without
+mutation. The broader 96-chain research catalog is not all embedded at runtime.
+
 ## Reward component
 
 Extracted item root field `+0x2c` is a relative pointer to `80801908`. It holds

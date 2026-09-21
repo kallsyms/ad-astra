@@ -19,7 +19,7 @@ func (failedQuestDispatcher) Sessions() []bap.SessionInfo { return nil }
 func (failedQuestDispatcher) DispatchDebugEvent(context.Context, bap.DebugEvent) (map[string]any, error) {
 	return nil, fmt.Errorf("connection closed")
 }
-func TestQuestProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
+func TestBountyProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	ctx := context.Background()
 	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "api.sqlite"), "tower-solo-gold")
 	if err != nil {
@@ -38,7 +38,7 @@ func TestQuestProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 		t.Helper()
 		raw, _ := json.Marshal(request)
 		rec := httptest.NewRecorder()
-		s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/quests/progress", bytes.NewReader(raw)))
+		s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties/progress", bytes.NewReader(raw)))
 		if rec.Code != 200 {
 			t.Fatalf("%d %s", rec.Code, rec.Body.String())
 		}
@@ -61,7 +61,7 @@ func TestQuestProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	request.EventID = "new-set-same-value"
 	send(true, true)
 	rec := httptest.NewRecorder()
-	s.ServeHTTP(rec, httptest.NewRequest("GET", "/debug/quests/progress?character_id="+c.ID, nil))
+	s.ServeHTTP(rec, httptest.NewRequest("GET", "/debug/bounties/progress?character_id="+c.ID, nil))
 	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"Eliksni Hunting"`)) {
 		t.Fatalf("GET %d %s", rec.Code, rec.Body.String())
 	}
@@ -74,8 +74,22 @@ func TestQuestProgressOfflineCommitAndFailedDeliveryRetry(t *testing.T) {
 	}
 	raw := []byte(`{"character_id":"` + c.ID + `","runtime_key_hex":"` + key + `","event_id":"typo","mode":"set","objectives":[{"objective_hash":34968766,"value":1}],"materials":9}`)
 	rec = httptest.NewRecorder()
-	s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/quests/progress", bytes.NewReader(raw)))
+	s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties/progress", bytes.NewReader(raw)))
 	if rec.Code != 400 {
 		t.Fatalf("unknown field accepted: %s", rec.Body.String())
+	}
+	// Removal must still persist if a live session stops answering. It clears
+	// the selected reference and reports the delivery failure rather than a claim.
+	raw = []byte(`{"action":"remove","character_id":"` + c.ID + `","runtime_key_hex":"` + key + `"}`)
+	rec = httptest.NewRecorder()
+	s.ServeHTTP(rec, httptest.NewRequest("POST", "/debug/bounties", bytes.NewReader(raw)))
+	if rec.Code != 200 || !bytes.Contains(rec.Body.Bytes(), []byte(`"delivery_error"`)) || !bytes.Contains(rec.Body.Bytes(), []byte(`"removed":true`)) {
+		t.Fatalf("remove %d %s", rec.Code, rec.Body.String())
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, key); err == nil {
+		t.Fatal("removed bounty retained")
+	}
+	if _, err := store.SelectedItemReference(ctx, c.ID, key); err == nil {
+		t.Fatal("removed bounty reference retained")
 	}
 }

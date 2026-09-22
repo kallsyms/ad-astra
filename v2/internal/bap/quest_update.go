@@ -76,24 +76,25 @@ func KnownQuestKindByPublicHash(publicHash uint32) (QuestKindDefinition, bool) {
 }
 
 func KnownQuestKindByName(name string) (QuestKindDefinition, bool) {
-	needle := normalizeQuestKindName(name)
+	needle := NormalizeQuestKindName(name)
 	if needle == "" {
 		return QuestKindDefinition{}, false
 	}
 	for _, def := range knownQuestKinds {
-		if normalizeQuestKindName(def.Name) == needle {
+		if NormalizeQuestKindName(def.Name) == needle {
 			return def, true
 		}
 	}
 	for _, def := range knownQuestKinds {
-		if strings.Contains(normalizeQuestKindName(def.Name), needle) {
+		if strings.Contains(NormalizeQuestKindName(def.Name), needle) {
 			return def, true
 		}
 	}
 	return QuestKindDefinition{}, false
 }
 
-func normalizeQuestKindName(name string) string {
+// NormalizeQuestKindName applies the same spelling rules to packet and sandbox lookups.
+func NormalizeQuestKindName(name string) string {
 	text := strings.ToLower(strings.TrimSpace(name))
 	text = strings.ReplaceAll(text, "_", " ")
 	text = strings.ReplaceAll(text, "-", " ")

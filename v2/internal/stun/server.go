@@ -6,22 +6,19 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/elliptic"
-	"crypto/sha256"
-
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
-	"github.com/kallsyms/ad-astra/internal/peerprofile"
-	"github.com/kallsyms/ad-astra/internal/stunwire"
-	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"log/slog"
-
 	"net"
 	"strings"
 	"sync"
 	"syscall"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/peerprofile"
+	"github.com/kallsyms/ad-astra/internal/stunwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"golang.org/x/sys/unix"
 )
@@ -467,44 +464,10 @@ func (s *Server) handlePacket(conn *net.UDPConn, remote *net.UDPAddr, packet []b
 }
 
 func (s *Server) handleWorldActivityPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) bool {
-	if !s.isWorldRole() || !looksLikeWorldActivityPacket(packet) {
+	if !s.isWorldRole() || !stunwire.LooksLikeWorldActivityPacket(packet) {
 		return false
 	}
-	sum := sha256.Sum256(packet)
-	attrs := []any{
-		"local", conn.LocalAddr().String(),
-		"remote", remote.String(),
-		"bytes", len(packet),
-		"token", hex.EncodeToString(packet[:4]),
-		"counter", packet[4],
-		"payload_sha256_8", hex.EncodeToString(sum[:8]),
-		"payload_head", hex.EncodeToString(packet[:min(len(packet), 16)]),
-		"payload_tail", hex.EncodeToString(packet[max(0, len(packet)-16):]),
-		"hex", hex.EncodeToString(packet),
-	}
-	if len(packet) >= 12 {
-		attrs = append(attrs, "stable_head", hex.EncodeToString(packet[5:12]))
-	}
-	slog.Info("world activity udp packet", attrs...)
-	return true
-}
-
-func looksLikeWorldActivityPacket(packet []byte) bool {
-	if len(packet) != 78 {
-		return false
-	}
-	if packet[0] == demonwareBDDTLSDataPacket && packet[1] == demonwareNATDiscoveryVersion {
-		return false
-	}
-	if packet[0] == demonwareNATTraversalKeepAlive && packet[1] == demonwareNATDiscoveryVersion {
-		return false
-	}
-	if packet[0] == demonwarePeerIntroRequestPacket && packet[1] == demonwareNATDiscoveryVersion {
-		return false
-	}
-	if packet[0] == demonwareBDDTLSInitPacket && packet[1] == demonwareNATDiscoveryVersion {
-		return false
-	}
+	slog.Info("world activity udp packet", stunwire.WorldActivityLogAttributes(conn.LocalAddr().String(), remote.String(), packet)...)
 	return true
 }
 
@@ -539,11 +502,11 @@ func demonwareSignonNATProbeResponse(packet []byte, remote *net.UDPAddr) ([]byte
 }
 
 func demonwareNATTraversalResponse(packet []byte) ([]byte, bool) {
-	return demonwareEchoResponse(packet, demonwareNATTraversalRequestPacket, demonwareNATTraversalResponsePacket)
+	return stunwire.EchoResponse(packet, demonwareNATTraversalRequestPacket, demonwareNATTraversalResponsePacket)
 }
 
 func demonwarePeerIntroResponse(packet []byte) ([]byte, bool) {
-	return demonwareEchoResponse(packet, demonwarePeerIntroRequestPacket, demonwarePeerIntroResponsePacket)
+	return stunwire.EchoResponse(packet, demonwarePeerIntroRequestPacket, demonwarePeerIntroResponsePacket)
 }
 
 func demonwarePeerProbeResponse(packet []byte) ([]byte, bool) {
@@ -785,42 +748,20 @@ func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []by
 }
 
 func (s *Server) demonwareBDDTLSCookieAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {
-	if len(packet) < 108 ||
-		packet[0] != demonwareBDDTLSCookieEchoPacket ||
-		packet[1] != demonwareNATDiscoveryVersion ||
-		packet[8] != demonwareBDDTLSInitAckPacket ||
-		packet[9] != demonwareNATDiscoveryVersion {
+	fields, ok := stunwire.ParseCookieEcho(packet)
+	if !ok {
 		return nil, false
 	}
-
-	clientTag := packet[10:12]
-	securityID := packet[len(packet)-108 : len(packet)-100]
-	session := s.ensureBDDTLSSession(remote, securityID)
-	session.clientTag = append(session.clientTag[:0], clientTag...)
-	clientPublicKey := packet[len(packet)-100:]
-	if err := session.deriveCandidates(clientPublicKey); err != nil {
+	session := s.ensureBDDTLSSession(remote, fields.SecurityID[:])
+	session.clientTag = append(session.clientTag[:0], fields.ClientTag[:]...)
+	if err := session.deriveCandidates(fields.PublicKey[:]); err != nil {
 		slog.Warn("demonware bddtls key derivation failed",
 			"remote", remote.String(),
-			"security_id", hex.EncodeToString(securityID),
+			"security_id", hex.EncodeToString(fields.SecurityID[:]),
 			"err", err,
 		)
 	}
-	response := make([]byte, 0, 116)
-	response = append(response, demonwareBDDTLSCookieAckPacket, demonwareNATDiscoveryVersion)
-	response = append(response, clientTag...)
-	response = append(response, 0x00, 0x00, 0x00, 0x00)
-	response = append(response, session.publicKey...)
-	response = append(response, securityID...)
-	return response, true
-}
-
-func demonwareEchoResponse(packet []byte, requestType, responseType byte) ([]byte, bool) {
-	if len(packet) < 3 || packet[0] != requestType || packet[1] != demonwareNATDiscoveryVersion || packet[2] != 0x00 {
-		return nil, false
-	}
-	response := append([]byte(nil), packet...)
-	response[0] = responseType
-	return response, true
+	return stunwire.CookieAck(fields, session.publicKey), true
 }
 
 func (s *Server) ensureBDDTLSSession(remote *net.UDPAddr, securityID []byte) *demonwareBDDTLSSession {
@@ -1040,7 +981,7 @@ func (s *demonwareBDDTLSSession) decryptData(packet []byte) ([]byte, demonwareBD
 				plainPadded := append([]byte(nil), ciphertext...)
 				cipher.NewCBCDecrypter(block, ivVariant.IV).CryptBlocks(plainPadded, plainPadded)
 				plaintext := plainPadded[:plaintextLen]
-				score := demonwareBDDTLSCandidatePacketScore(candidate, plaintext)
+				score := stunwire.CandidatePacketScore(candidate.Name, candidate.IVKind, plaintext)
 				if score == 0 {
 					if ivVariant.Kind == stunwire.IVLegacyFNV && fallbackPlaintext == nil {
 						fallbackPlaintext = append([]byte(nil), plaintext...)
@@ -1101,18 +1042,18 @@ func (s *demonwareBDDTLSSession) responsesForClientData(seq uint32, plaintext []
 		}
 		s.initial = true
 		return [][]byte{
-			demonwareBDDTLSAckPairPayload(seq-1, seq),
-			demonwareBDDTLSOpenPayload(plaintext),
+			stunwire.AckPairPayload(seq-1, seq),
+			stunwire.OpenPayload(plaintext),
 		}
 	}
 	if !s.opened {
 		s.opened = true
 		return [][]byte{
-			demonwareBDDTLSPeerReadyPayload(seq),
-			demonwareBDDTLSAckPayload(seq),
+			stunwire.PeerReadyPayload(seq),
+			stunwire.AckPayload(seq),
 		}
 	}
-	return [][]byte{demonwareBDDTLSAckPayload(seq)}
+	return [][]byte{stunwire.AckPayload(seq)}
 }
 
 func (s *demonwareBDDTLSSession) responsesForVenusClientData(seq uint32) [][]byte {
@@ -1145,52 +1086,6 @@ func (s *demonwareBDDTLSSession) encryptData(plaintext []byte) ([]byte, error) {
 	}
 	s.sendSeq = nextSequence
 	return packet, nil
-}
-
-func demonwareBDDTLSAckPayload(seq uint32) []byte {
-	out := make([]byte, 6)
-	binary.LittleEndian.PutUint16(out[:2], 0x0001)
-	binary.LittleEndian.PutUint32(out[2:6], seq)
-	return out
-}
-
-func demonwareBDDTLSAckPairPayload(firstSeq, secondSeq uint32) []byte {
-	out := make([]byte, 12)
-	copy(out[:6], demonwareBDDTLSAckPayload(firstSeq))
-	copy(out[6:], demonwareBDDTLSAckPayload(secondSeq))
-	return out
-}
-
-func demonwareBDDTLSOpenPayload(clientPlaintext []byte) []byte {
-	out := make([]byte, 48)
-	copy(out[:16], demonwareBDDTLSStableToken(clientPlaintext))
-	if len(clientPlaintext) >= 64 {
-		copy(out[16:], clientPlaintext[32:64])
-	} else if len(clientPlaintext) >= 48 {
-		copy(out[16:], clientPlaintext[16:48])
-	}
-	return out
-}
-
-func demonwareBDDTLSPeerReadyPayload(seq uint32) []byte {
-	out := make([]byte, 20)
-	copy(out[:6], demonwareBDDTLSAckPayload(seq))
-	binary.LittleEndian.PutUint16(out[6:8], 0x0003)
-	return out
-}
-
-func demonwareBDDTLSStableToken(data []byte) []byte {
-	sum := sha256.Sum256(data)
-	return sum[:16]
-}
-
-func demonwareBDDTLSCandidatePacketScore(candidate demonwareBDDTLSKeyCandidate, packet []byte) int {
-	compactScore := stunwire.DemonwareBDDTLSCompactPacketScore(packet)
-	legacyScore := stunwire.DemonwareBDDTLSLegacyChunkScore(packet)
-	if compactScore > 0 && (candidate.IVKind == stunwire.IVTigerSeqLETagBE || strings.Contains(candidate.Name, "/tiger/tiger/")) {
-		return compactScore + legacyScore
-	}
-	return legacyScore
 }
 
 func (s *Server) handleDemonwareNATPacket(conn *net.UDPConn, remote *net.UDPAddr, packet []byte) error {

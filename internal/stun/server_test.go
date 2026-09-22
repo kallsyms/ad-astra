@@ -2,9 +2,10 @@ package stun
 
 import (
 	"encoding/hex"
-	"github.com/kallsyms/ad-astra/internal/stunwire"
 	"net"
 	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/stunwire"
 )
 
 func TestDemonwareNATDiscoveryResponseUsesMappedAndServerSockAddrs(t *testing.T) {
@@ -79,7 +80,7 @@ func TestDemonwareSignonNATProbeResponse(t *testing.T) {
 
 func TestWorldRoleClassifiesActivityTokenPacket(t *testing.T) {
 	packet := mustDecodeHex(t, "bef7ded745a706413f59cdf00c1c1f2924b6d67672536856e7856a888d39859b6408e1a360c89826e3c29e1862e1a4106db7da99f4edaf2edf4caa126e5fe0a71d22200a5db6a8d04037129f240b")
-	if !looksLikeWorldActivityPacket(packet) {
+	if !stunwire.LooksLikeWorldActivityPacket(packet) {
 		t.Fatal("expected 0x12d-tokenized world activity packet")
 	}
 	if got := (&Server{Role: "world"}).listenerScheme(); got != "world/udp" {
@@ -96,7 +97,7 @@ func TestWorldRoleDoesNotClassifyKnownDemonwarePackets(t *testing.T) {
 		"bddtls-data":   mustDecodeHex(t, "0602122501000000d6a09ebee85fed9930008b442a36f1fbdc63f9129501f902afebfa38a0431d324be9fab8d22dcc55"),
 		"peer-intro":    mustDecodeHex(t, "0d02000cf5f77a8aba6faef50f63a742eac0a801c3020c422c1866020c"),
 	} {
-		if looksLikeWorldActivityPacket(packet) {
+		if stunwire.LooksLikeWorldActivityPacket(packet) {
 			t.Fatalf("%s packet classified as tokenized world activity: %x", name, packet)
 		}
 	}

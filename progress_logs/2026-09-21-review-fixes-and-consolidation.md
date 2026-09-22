@@ -172,3 +172,20 @@ Investment/API/accountservice tests, pinned staticcheck, all 11 Node model tests
 and Playwright browser integration pass. The model fixture uses arbitrary hashes
 to check definition-driven behavior; API/proxy tests cover empty grouped vaults
 and the newly used public route. No custom metadata endpoint was introduced.
+
+## Remaining shared research helpers
+
+BAP generations share deterministic local login-envelope creation and setup-
+derived bit-pattern formulas; each retains its request-validation boundary.
+Legacy replay's identical mode/poll predicates now have one implementation.
+Sandbox packet-plan sequence marking and quest-name normalization are shared.
+
+STUN listeners also share typed cookie-echo parsing/ack encoding, world-packet
+classification/diagnostic attributes, echo and ACK/open/ready payloads and
+candidate scoring. Session ownership/key derivation and the send-sequence
+wrapper remain local around the already shared encrypted packet codec.
+
+Both BAP/STUN suites, debug API/shared packages and pinned staticcheck pass.
+Cookie tests cover malformed bounds/headers and tail-relative extension layout.
+These helpers retain diagnostic semantics; they do not establish missing native
+key derivation or resolve ambiguous sandbox quest names.

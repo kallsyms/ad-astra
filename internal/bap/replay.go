@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/bitstream"
 	"github.com/kallsyms/ad-astra/internal/wire"
 )
@@ -1193,7 +1194,7 @@ func (s *captureReplaySession) rewrappedLoginResponse(frame capturedBAPFrame, ke
 		}
 		rewrapped := make([]byte, 2, 2+4+0x50)
 		binary.BigEndian.PutUint16(rewrapped, 200)
-		rewrapped = append(rewrapped, sessionRecordWithPlaintextAndKeys(plaintext, key, macKey)...)
+		rewrapped = append(rewrapped, bapwire.MustSealLocalSessionRecord(plaintext, key, macKey)...)
 		return rewrapped, newSessionCryptoFromPlaintext(plaintext), pair.source, true, nil
 	}
 	return nil, sessionCrypto{}, "", false, nil
@@ -3681,7 +3682,7 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 		if requestKind == 0x0f &&
 			lastClientKind == 0x25 &&
 			start == i &&
-			s.selectedAccountPost25PollCanConsumeNoResponse25BeforePending24(i) {
+			s.selectedAccountPost25PollPreservesPending24(i) {
 			s.eventIndex = i
 			s.syncServerIndexToEventIndex(s.eventIndex)
 			s.noteSelectedAccountFallbackConsumedRequest(requestKind, lastClientKind)
@@ -3725,7 +3726,7 @@ func (s *captureReplaySession) selectedAccountFallbackFrames(payload []byte) ([]
 		if requestKind == 0x0f &&
 			lastClientKind == 0x24 &&
 			start == i &&
-			s.selectedAccountPost25PollShouldPreservePending24ForLive25(i) {
+			s.selectedAccountPost25PollPreservesPending24(i) {
 			if s.selectedAccountPost25PollShouldReleaseDeferredNoResponse24(start) {
 				s.eventIndex = i
 				s.syncServerIndexToEventIndex(s.eventIndex)
@@ -5688,7 +5689,7 @@ func (s *captureReplaySession) selectedAccountPollFallbackAllowedAtEventIndex() 
 		if kind == 0x25 {
 			serverFrames, endIndex := capturedImmediateServerFrames(s.conn, i+1)
 			return len(serverFrames) == 0 &&
-				s.selectedAccountPost25PollCanConsumeNoResponse25BeforePending24(endIndex)
+				s.selectedAccountPost25PollPreservesPending24(endIndex)
 		}
 		return s.selectedAccountAllowPost2FPoll &&
 			s.selectedAccountPromoted2F &&
@@ -5697,16 +5698,7 @@ func (s *captureReplaySession) selectedAccountPollFallbackAllowedAtEventIndex() 
 	return true
 }
 
-func (s *captureReplaySession) selectedAccountPost25PollCanConsumeNoResponse25BeforePending24(endIndex int) bool {
-	return s.selectedAccountAllowPost25Poll &&
-		s.selectedAccountPromoted25 &&
-		s.selectedAccountPost25PollStatusOnly &&
-		!s.selectedAccountPost25PollFullContinuation &&
-		selectedAccountTerminalModeUsesPreTerminalPollStatus(s.selectedAccountTerminalMode) &&
-		s.selectedAccount25CanStepAcrossPending24(endIndex)
-}
-
-func (s *captureReplaySession) selectedAccountPost25PollShouldPreservePending24ForLive25(endIndex int) bool {
+func (s *captureReplaySession) selectedAccountPost25PollPreservesPending24(endIndex int) bool {
 	return s.selectedAccountAllowPost25Poll &&
 		s.selectedAccountPromoted25 &&
 		s.selectedAccountPost25PollStatusOnly &&
@@ -10122,7 +10114,7 @@ func (s *Server) rewriteCaptureReplaySelectedAccountPayloads(state *bapConnState
 		}
 	}
 	rewriteMode := normalizeSelectedAccountRewriteMode(s.ReplaySelectedAccountRewriteMode)
-	if selectedAccountRewriteModeUsesSetupIdentityRewrite(rewriteMode) && state != nil && state.replay != nil {
+	if selectedAccountRewriteModeUsesIdentityRewrite(rewriteMode) && state != nil && state.replay != nil {
 		rewrittenPayload, rewritten := rewriteCaptureReplaySelectedAccountSetupIdentityPayload(
 			frame.id,
 			payload,
@@ -10204,7 +10196,7 @@ func (s *Server) rewriteCaptureReplaySelectedAccountPayloads(state *bapConnState
 }
 
 func (s *Server) rewriteCaptureReplayResourcePayloads(state *bapConnState, frame capturedBAPFrame, payload []byte) ([]byte, bool) {
-	if !selectedAccountRewriteModeUsesResourceIdentityRewrite(s.ReplaySelectedAccountRewriteMode) || state == nil || state.replay == nil {
+	if !selectedAccountRewriteModeUsesIdentityRewrite(s.ReplaySelectedAccountRewriteMode) || state == nil || state.replay == nil {
 		return payload, false
 	}
 	includeAccountRoot := state.activityReplay
@@ -10890,30 +10882,17 @@ func selectedAccountSetupDerivedRewritePairs(responseKind uint32, capturedReques
 	if !ok {
 		return nil
 	}
-	switch responseKind {
-	case 0x05:
-		return []selectedAccountSetupDerivedRewrite{{
-			captured: bitstream.ShiftLeftBE(captured.serviceTokenSuffix, 2, 7, 0),
-			live:     bitstream.ShiftLeftBE(live.serviceTokenSuffix, 2, 7, 0),
-		}}
-	case 0x0b:
-		return []selectedAccountSetupDerivedRewrite{
-			{
-				captured: bitstream.ShiftLeftBE(captured.field18, 6, 9, 0x10),
-				live:     bitstream.ShiftLeftBE(live.field18, 6, 9, 0x10),
-			},
-			{
-				captured: bitstream.ShiftLeftBE(captured.field30, 6, 9, 0x39),
-				live:     bitstream.ShiftLeftBE(live.field30, 6, 9, 0x39),
-			},
-			{
-				captured: bitstream.ShiftRightBE(captured.fieldD1, 4, 9),
-				live:     bitstream.ShiftRightBE(live.fieldD1, 4, 9),
-			},
-		}
-	default:
+	pairs := bapwire.SetupDerivedRewritePairs(uint32(responseKind),
+		bapwire.SetupDerivedFields{TokenSuffix: captured.serviceTokenSuffix, Unknown18: captured.field18, Unknown30: captured.field30, UnknownD1: captured.fieldD1},
+		bapwire.SetupDerivedFields{TokenSuffix: live.serviceTokenSuffix, Unknown18: live.field18, Unknown30: live.field30, UnknownD1: live.fieldD1})
+	if pairs == nil {
 		return nil
 	}
+	out := make([]selectedAccountSetupDerivedRewrite, len(pairs))
+	for i, pair := range pairs {
+		out[i] = selectedAccountSetupDerivedRewrite{captured: pair.Captured, live: pair.Live}
+	}
+	return out
 }
 
 type selectedAccountSetupDerivedFields struct {
@@ -11048,16 +11027,7 @@ func selectedAccountRewriteModeUsesRequestSpans(mode string) bool {
 	}
 }
 
-func selectedAccountRewriteModeUsesSetupIdentityRewrite(mode string) bool {
-	switch normalizeSelectedAccountRewriteMode(mode) {
-	case selectedAccountRewriteModeRequestSpansZeroIdentity, selectedAccountRewriteModeRequestSpansZeroSetupIdentity, selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
-		return true
-	default:
-		return false
-	}
-}
-
-func selectedAccountRewriteModeUsesResourceIdentityRewrite(mode string) bool {
+func selectedAccountRewriteModeUsesIdentityRewrite(mode string) bool {
 	switch normalizeSelectedAccountRewriteMode(mode) {
 	case selectedAccountRewriteModeRequestSpansZeroIdentity, selectedAccountRewriteModeRequestSpansZeroSetupIdentity, selectedAccountRewriteModeRequestSpansPreserveSetupIdentity:
 		return true

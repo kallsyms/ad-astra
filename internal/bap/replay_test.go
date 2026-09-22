@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
@@ -11509,7 +11510,7 @@ func TestCaptureReplayRewrapsSelectedLoginResponseWithCaptureSignOnKeys(t *testi
 	capturedPayload := make([]byte, 2, 2+4+0x50)
 	capturedPayload[0] = 0
 	capturedPayload[1] = 200
-	capturedPayload = append(capturedPayload, sessionRecordWithPlaintextAndKeys(activityPlaintext, captureKey, captureMACKey)...)
+	capturedPayload = append(capturedPayload, bapwire.MustSealLocalSessionRecord(activityPlaintext, captureKey, captureMACKey)...)
 
 	replay := loadCaptureReplayForTest(t, `
 {"kind":"bap_connection","client":"192.0.2.10:2222","server":"198.51.100.21:30001"}

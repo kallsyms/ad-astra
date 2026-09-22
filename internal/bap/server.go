@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"crypto/aes"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -1767,24 +1766,7 @@ func sessionRecord() []byte {
 }
 
 func sessionRecordWithKeys(key, macKey []byte) []byte {
-	return sessionRecordWithPlaintextAndKeys(sessionPlaintext(), key, macKey)
-}
-
-func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
-	const (
-		recordLen     = 0x50
-		ciphertextLen = recordLen - 0x30
-	)
-	if len(plaintext) != ciphertextLen {
-		panic("bap: session plaintext must be exactly one login record ciphertext block")
-	}
-	iv := make([]byte, aes.BlockSize)
-	copy(iv, "d1-local-bap-iv")
-	record, err := bapwire.SealCBCRecord(plaintext, iv, key, macKey)
-	if err != nil {
-		panic(err)
-	}
-	return record
+	return bapwire.MustSealLocalSessionRecord(sessionPlaintext(), key, macKey)
 }
 
 func encryptedStatusResponse(crypto *sessionCrypto, msgID uint16, context uint32, status uint16) ([]byte, error) {

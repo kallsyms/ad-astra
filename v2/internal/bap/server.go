@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"io"
 	"log/slog"
 	"math"
@@ -1631,7 +1632,7 @@ func (s *Session) handleClear(ctx context.Context, plain Plaintext) error {
 		}
 		response := loginResponsePayload()
 		if s.server.RequireAuthentication {
-			response = append([]byte{0, 200}, sessionRecordWithPlaintextAndKeys(plaintext, retailBAPTokenKey, retailBAPTokenMACKey)...)
+			response = append([]byte{0, 200}, bapwire.MustSealLocalSessionRecord(plaintext, retailBAPTokenKey, retailBAPTokenMACKey)...)
 		}
 		s.mu.Lock()
 		s.crypto = newSessionCryptoFromPlaintext(plaintext)

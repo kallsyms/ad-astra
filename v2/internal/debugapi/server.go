@@ -763,7 +763,7 @@ func (s *Server) handleQuests(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !req.DryRun && !req.Sequence.Set {
-		markQuestUpdatePacketPlanLiveAllocated(packetPlan, prepared.Sequence)
+		markResourcePacketPlanLiveAllocated(packetPlan, prepared.Sequence)
 	}
 	dispatchSequenceValue := debugQuestResponseSequenceValue(req.DryRun, req.Sequence.Set, prepared.Sequence)
 	result := map[string]any{
@@ -974,7 +974,7 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !req.DryRun && !req.Sequence.Set {
-		markItemReceivedPacketPlanLiveAllocated(packetPlan, sequence)
+		markResourcePacketPlanLiveAllocated(packetPlan, sequence)
 	}
 	result := map[string]any{
 		"status":           "dry_run",
@@ -1293,7 +1293,7 @@ func itemReceivedKnownIncomplete() []string {
 	}
 }
 
-func markItemReceivedPacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {
+func markResourcePacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {
 	templatePayloadSHA, _ := packetPlan["payload_sha256"].(string)
 	packetPlan["sequence"] = "live_next_resource_sequence"
 	packetPlan["payload_sha256"] = "depends_on_live_resource_sequence"
@@ -1915,9 +1915,9 @@ func questDebugFindRecord(records []questDebugRecord, req questDebugRequest) (*q
 				}
 			}
 		}
-		needle := normalizeQuestDebugName(name)
+		needle := bap.NormalizeQuestKindName(name)
 		for _, record := range records {
-			if strings.Contains(normalizeQuestDebugName(record.Name), needle) {
+			if strings.Contains(bap.NormalizeQuestKindName(record.Name), needle) {
 				copyRecord := record
 				return &copyRecord, nil
 			}
@@ -1950,13 +1950,6 @@ func normalizeQuestDebugAction(action string) string {
 	default:
 		return ""
 	}
-}
-
-func normalizeQuestDebugName(name string) string {
-	text := strings.ToLower(strings.TrimSpace(name))
-	text = strings.ReplaceAll(text, "_", " ")
-	text = strings.ReplaceAll(text, "-", " ")
-	return strings.Join(strings.Fields(text), " ")
 }
 
 func questDebugDispatchRequested(dispatch *bool) bool {
@@ -2072,20 +2065,6 @@ func questUpdatePacketPlanIsCaptured98B9To98BA(input bap.QuestUpdateBundleInput,
 		len(children[1].Body) == 155 &&
 		children[2].Token == bap.BAP7BTokenSelectedActivity &&
 		len(children[2].Body) == 4368
-}
-
-func markQuestUpdatePacketPlanLiveAllocated(packetPlan map[string]any, templateSequence uint32) {
-	templatePayloadSHA, _ := packetPlan["payload_sha256"].(string)
-	packetPlan["sequence"] = "live_next_resource_sequence"
-	packetPlan["payload_sha256"] = "depends_on_live_resource_sequence"
-	packetPlan["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
-	packetPlan["template_payload_sha256"] = templatePayloadSHA
-	if parents, ok := packetPlan["parents"].([]any); ok && len(parents) > 0 {
-		if parent, ok := parents[0].(map[string]any); ok {
-			parent["sequence"] = "live_next_resource_sequence"
-			parent["template_sequence"] = fmt.Sprintf("0x%x", templateSequence)
-		}
-	}
 }
 
 func questUpdateEventPayload(input bap.QuestUpdateBundleInput, sequence uint32) map[string]any {

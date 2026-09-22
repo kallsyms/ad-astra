@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"strings"
 )
 
 // IVVariants enumerates historical candidate interpretations for diagnostics.
@@ -183,4 +184,15 @@ func (k IVKind) String() string {
 	default:
 		return "legacy-fnv"
 	}
+}
+
+// CandidatePacketScore retains the historic diagnostic preference for compact
+// control packets under the observed Tiger IV or matching candidate name.
+func CandidatePacketScore(name string, ivKind IVKind, packet []byte) int {
+	compactScore := DemonwareBDDTLSCompactPacketScore(packet)
+	legacyScore := DemonwareBDDTLSLegacyChunkScore(packet)
+	if compactScore > 0 && (ivKind == IVTigerSeqLETagBE || strings.Contains(name, "/tiger/tiger/")) {
+		return compactScore + legacyScore
+	}
+	return legacyScore
 }

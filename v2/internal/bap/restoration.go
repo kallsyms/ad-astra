@@ -615,7 +615,7 @@ func (s *Session) rewriteRestorationSharedState(responses []SelectedAccountRespo
 						// Story missions need the same packed character-key binding,
 						// while its existing membership slot mapping remains separate.
 						if responses[i].RowKind == SASensorAuthUpdate || s.strikeActive() {
-							responses[i] = projectStrikeIdentity(responses[i], data)
+							responses[i] = projectSoloSceneIdentity(responses[i], data)
 						}
 					}
 				}

@@ -31,7 +31,7 @@ func TestStrikeBootstrapUsesLiveAccountIdentity(t *testing.T) {
 			t.Fatal("membership decode")
 		}
 		original := append([]byte(nil), row.Body...)
-		out := projectStrikeIdentity(row, data)
+		out := projectSoloSceneIdentity(row, data)
 		after, ok := decodeTowerMembership(out.Body)
 		if !ok || !bytes.Equal(after.Slots[0].Identity[:32], data[12:44]) || !bytes.Equal(after.Slots[0].Identity[32:], before.Slots[0].Identity[32:]) {
 			t.Fatal("live identity/server nonce not preserved")
@@ -58,7 +58,7 @@ func TestStrikeBootstrapUsesLiveAccountIdentity(t *testing.T) {
 				continue
 			}
 			original := append([]byte(nil), row.Body...)
-			out := projectStrikeIdentity(row, data)
+			out := projectSoloSceneIdentity(row, data)
 			if !bytes.Equal(out.Body, probe) || !bytes.Equal(original, row.Body) {
 				t.Fatal("sensed character binding/fixture isolation")
 			}

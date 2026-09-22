@@ -86,23 +86,16 @@ func (s *Session) rewriteMothyardsPreparation(name string, responses []SelectedA
 		s.mu.Unlock()
 	}
 	for i, response := range responses {
-		response = rewriteSelectedAccountResponseWithSetup(response, f.CapturedRequestPayload, live)
-		// The reference's global descriptor names The Dark Within. Retain
-		// this launch's already projected Restoration descriptor and clocks.
-		if response.RowKind == SAGlobalActivityState && s.restorationSocket != 3 {
-			response.Body = append([]byte(nil), global...)
-		}
+		var capturedRevision uint32
+		var changed bool
+		response, capturedRevision, changed = rewriteTransitionPreparationResponse(response, f.CapturedRequestPayload, live, global, s.restorationSocket != 3, &revision)
 		if response.RowKind == SAGlobalActivityState && s.restorationSocket == 3 && s.patrolProfileActive() {
 			response.Body, err = patrolMothyardsGlobal(response.Body, crossed)
 			if err != nil {
 				return nil, err
 			}
 		}
-		if response.RowKind == SAReplicateMembership && len(response.Body) >= 5 && response.Body[0]&0x80 != 0 {
-			response.Body = append([]byte(nil), response.Body...)
-			capturedRevision := uint32(readMSBUintBits(response.Body, 1, 32))
-			revision++
-			writeMSBUintBits(response.Body, 1, 32, uint64(revision))
+		if changed {
 			s.mu.Lock()
 			if s.mothyardsRevisions == nil {
 				s.mothyardsRevisions = make(map[uint32]uint32)
@@ -129,12 +122,8 @@ func (s *Session) rewriteMothyardsPreparation(name string, responses []SelectedA
 			if err != nil {
 				return nil, err
 			}
-			liveRequest, err := ParseSelectedAccountRequest(liveSetup)
-			if err != nil {
+			if err := rewriteTransitionPeerToken(responses, captured.CapturedToken, liveSetup); err != nil {
 				return nil, err
-			}
-			for i := range responses {
-				responses[i].Body = rewriteSelectedAccountTokenBytes(responses[i].Body, captured.CapturedToken[:], liveRequest.ServiceToken[:])
 			}
 		}
 	}

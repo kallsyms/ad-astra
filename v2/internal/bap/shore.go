@@ -198,16 +198,11 @@ func (s *Session) rewriteShoreResponses(responses []SelectedAccountResponse) ([]
 	if len(global) == 0 && s.restorationSocket != 4 {
 		return nil, fmt.Errorf("shore response requires current activity descriptor")
 	}
-	for i, r := range responses {
-		r = rewriteSelectedAccountResponseWithSetup(r, fixture.CapturedRequestPayload, live)
-		if r.RowKind == SAGlobalActivityState && s.restorationSocket != 4 {
-			r.Body = append([]byte(nil), global...)
-		}
-		if r.RowKind == SAReplicateMembership && len(r.Body) >= 5 && r.Body[0]&0x80 != 0 {
-			r.Body = append([]byte(nil), r.Body...)
-			captured := uint32(readMSBUintBits(r.Body, 1, 32))
-			revision++
-			writeMSBUintBits(r.Body, 1, 32, uint64(revision))
+	for i, response := range responses {
+		var captured uint32
+		var changed bool
+		response, captured, changed = rewriteTransitionPreparationResponse(response, fixture.CapturedRequestPayload, live, global, s.restorationSocket != 4, &revision)
+		if changed {
 			s.mu.Lock()
 			if s.shorePreparation.revisions == nil {
 				s.shorePreparation.revisions = make(map[uint32]uint32)
@@ -215,7 +210,7 @@ func (s *Session) rewriteShoreResponses(responses []SelectedAccountResponse) ([]
 			s.shorePreparation.revisions[captured] = revision
 			s.mu.Unlock()
 		}
-		responses[i] = r
+		responses[i] = response
 	}
 	if s.activity != nil {
 		for _, other := range s.activity.sockets {
@@ -233,12 +228,8 @@ func (s *Session) rewriteShoreResponses(responses []SelectedAccountResponse) ([]
 			if !found {
 				return nil, fmt.Errorf("shore peer source unavailable")
 			}
-			request, err := ParseSelectedAccountRequest(setup)
-			if err != nil {
+			if err := rewriteTransitionPeerToken(responses, captured.CapturedToken, setup); err != nil {
 				return nil, err
-			}
-			for i := range responses {
-				responses[i].Body = rewriteSelectedAccountTokenBytes(responses[i].Body, captured.CapturedToken[:], request.ServiceToken[:])
 			}
 		}
 	}
@@ -289,15 +280,7 @@ func (s *Session) handleShorePhase(ctx context.Context, plain Plaintext, req Sel
 			responses[i].Context = b.responseContext + 1
 		}
 		b.responseContext = responses[i].Context
-		body := responses[i].Body
-		if responses[i].RowKind == SASensorAuthUpdate && len(body) >= 6 && body[1]&0x80 == 0 {
-			seq := uint32(readMSBUintBits(body, 9, 32))
-			if seq <= b.sensorSequence {
-				seq = b.sensorSequence + 1
-				writeMSBUintBits(body, 9, 32, uint64(seq))
-			}
-			b.sensorSequence = seq
-		}
+		responses[i], b.sensorSequence, _ = rebaseSensorSequence(responses[i], b.sensorSequence, advanceEqualSensorSequence)
 	}
 	s.mu.Unlock()
 	s.traceSelectedAccountResolution(req, ordinal, plain.Context, "shore_phase", []string{name}, responses)

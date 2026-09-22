@@ -112,3 +112,18 @@ reward amounts, receipts and transaction ownership. Mission quest XP now applies
 the same layout-bound check as other awards, rejecting counters outside the
 projected layout. SQLite and PostgreSQL DB suites and pinned staticcheck pass,
 including late-failure rollback and concurrent retry behavior.
+
+## Transition consolidation
+
+Shore and Mothyards share setup/global/membership rewriting and peer-token
+translation. Their socket exemptions, patrol transformation, peer selection and
+revision maps remain explicit. Solo Tower and story/strike scenes share identity
+projection. Sensor rebasing shares one primitive with named equal-sequence
+policies: Shore advances, Tower retains equality and observes newer rows during
+final send. This preserves existing behavior without claiming those lifecycle
+policies have been independently recovered from the client.
+
+The BAP suite, pinned staticcheck and diff checks pass, including focused
+sequence-boundary/input-preservation tests. Initial linking exhausted disk;
+clearing disposable Go build cache enabled the successful rerun. No capture or
+run evidence was removed. Structural identity rewriting remains separate work.

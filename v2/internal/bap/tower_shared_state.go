@@ -97,15 +97,14 @@ func (s *Session) projectSoloTowerIdentity(response SelectedAccountResponse) Sel
 	// Bootstrap fixture rows are triggered by independent client events. A
 	// slow load can deliver their sensor sequences in a different order from
 	// retail; never send an older sequence after a newer keepalive.
-	if response.RowKind == SASensorAuthUpdate && len(response.Body) >= 6 && response.Body[1]&0x80 == 0 {
-		s.mu.Lock()
-		if seq := uint32(readMSBUintBits(response.Body, 9, 32)); seq < s.towerBubble.sensorSequence {
-			response.Body = append([]byte(nil), response.Body...)
-			s.towerBubble.sensorSequence++
-			writeMSBUintBits(response.Body, 9, 32, uint64(s.towerBubble.sensorSequence))
-		}
-		s.mu.Unlock()
+	s.mu.Lock()
+	var sequence uint32
+	var changed bool
+	response, sequence, changed = rebaseSensorSequence(response, s.towerBubble.sensorSequence, retainEqualSensorSequence)
+	if changed {
+		s.towerBubble.sensorSequence = sequence
 	}
+	s.mu.Unlock()
 	a.mu.Lock()
 	soloHost := !a.retired && !a.managed && s.sharedTowerMain == a.host && len(a.streams) <= 1
 	a.mu.Unlock()
@@ -129,17 +128,7 @@ func (s *Session) projectSoloTowerIdentity(response SelectedAccountResponse) Sel
 	if bytes.Equal(key[:], data[36:44]) {
 		return response
 	}
-	if response.RowKind == SAReplicateMembership {
-		if m, ok := decodeTowerMembership(response.Body); ok && m.Slots[0].Identity != nil {
-			copy(m.Slots[0].Identity[:32], data[12:44])
-			response.Body = m.marshal()
-		}
-	}
-	if response.RowKind == SASensorAuthUpdate {
-		response.Body = append([]byte(nil), response.Body...)
-		replaceAllEqualLengthBits(response.Body, key[:], data[36:44])
-	}
-	return response
+	return projectSoloSceneIdentity(response, data)
 }
 func (s *Session) observeSharedTower(response SelectedAccountResponse) {
 	a := s.towerRoom()

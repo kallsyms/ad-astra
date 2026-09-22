@@ -10,30 +10,20 @@
     });
     ctx.on("combat.report", function(event) {
         if (ctx.state.phase === "postgame") return;
-        if (!ctx.state.stats) ctx.state.stats = {kills:0, precision:0, deaths:0};
-        if (event.kind === "kill") {
-            ctx.state.stats.kills++;
-            if (event.primary === true) ctx.state.stats.primary = (ctx.state.stats.primary || 0) + 1;
-            if (event.precision) ctx.state.stats.precision++;
-        } else if (event.kind === "death") {
-            ctx.state.stats.deaths++;
+        if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.storyCombat)) return;
+        if (event.kind === "death") {
             var wave = defenseWaves[ctx.state.phase];
             if (wave) {
                 ctx.state.defenseInterrupted = true;
                 wave.forEach(function(index) {
                     var squad = ctx.state.squads && ctx.state.squads[index];
                     if (!squad) return;
-                    squad.completedBeforeInterruption = !!squad.completedBeforeInterruption ||
-                        (squad.active && squad.cleared);
                     // Older persisted squads have cleared but no numeric state.
-                    if (squad.cleared) squad.state = 2;
-                    squad.active = false;
-                    squad.cleared = false;
+                    MissionCommon.interruptSquad(squad, "completedBeforeInterruption");
                 });
             }
-        } else return;
-        ctx.emit("activity.stats", {id:"current"});
-        if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id:"combat", amount:event.xp});
+        }
+        MissionCommon.emitCombat(ctx, event, MissionCommon.storyCombat);
     });
     // Go admits only the owned primary respawn incident. This resumes observation,
     // not NPC spawning or a retail checkpoint rollback.
@@ -44,8 +34,7 @@
         wave.forEach(function(index) {
             var squad = ctx.state.squads && ctx.state.squads[index];
             if (!squad) return;
-            squad.active = !!squad.completedBeforeInterruption;
-            squad.cleared = squad.active && squad.state === 2;
+            MissionCommon.resumeSquad(squad, "completedBeforeInterruption");
         });
     });
     ctx.on("sensor.signal", function(event) {
@@ -141,7 +130,7 @@
         var room = ctx.state.pipeEncounters;
         if (!room || !room.activated || room.reinforced) return;
         var squad = room.squads[event.sensor] || {sequence:0, present:false, cleared:false};
-        if (event.sequence <= squad.sequence) return;
+        if (!MissionCommon.newerSequence(squad, event.sequence)) return;
         squad.sequence = event.sequence;
         // Native room02b reaches3 then2 without a4 report in this encounter.
         if (event.state === 3 || event.state === 4) squad.present = true;
@@ -160,9 +149,7 @@
             !Number.isInteger(event.state) || event.state < 0 || event.state > 7) return;
         if (!ctx.state.squads) ctx.state.squads = {};
         var squad = ctx.state.squads[event.index] || {sequence:0, active:false, cleared:false};
-        if (event.sequence <= squad.sequence) return;
-        squad.sequence = event.sequence;
-        squad.state = event.state;
+        if (!MissionCommon.observeState(squad, event)) return;
         if (ctx.state.defenseInterrupted) {
             // Teardown can report both active and clear after death. Preserve
             // watermarks and already earned clears, but no fresh witnesses.
@@ -171,11 +158,7 @@
             ctx.state.squads[event.index] = squad;
             return;
         }
-        if (event.state === 4) {
-            squad.active = true;
-            squad.completedBeforeInterruption = false;
-        }
-        squad.cleared = event.state === 2 && squad.active;
+        MissionCommon.observeSimpleClear(squad, event, "completedBeforeInterruption");
         ctx.state.squads[event.index] = squad;
         if (!active.every(function(index) { return ctx.state.squads[index] && ctx.state.squads[index].cleared; })) return;
         if (ctx.state.phase === "defend_wave_1") {

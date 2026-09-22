@@ -136,3 +136,19 @@ cadences. Optional mission-clock content has its own builder. The common gate
 rejects unrelated requests and closed streams; Guardian's cadence test now
 checks those boundaries too. Focused Guardian/liveness/clock tests and pinned
 BAP staticcheck pass. Native watchdog timing remains unrecovered.
+
+## Mission mechanics consolidation
+
+Five scripts share combat accounting with named story/strike policies. Phase
+gates, death interruption ordering and reward choices remain in their callers.
+Squad sequence observation, earned-clear interruption/resume and population
+witness handling share primitives; refinery, Walker and lair policies remain
+explicit, including the independent state4 witness and population-gated state3.
+Restoration and pipe-room models retain their distinct persisted state shapes.
+
+Shared source is included in each mission's actual source/hash, so persisted
+instances cannot silently resume under changed helper behavior. Existing mission
+suites covering stale observations, lifetime ownership, death/respawn, restart,
+countdown accounting and durable outbox behavior pass, as does pinned staticcheck.
+No new implementation-mirroring tests were added. Native explanation of the
+remaining witness-policy differences is still separate RE work.

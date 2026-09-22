@@ -12,17 +12,8 @@
         // Results are a snapshot. Late world/death reports after the results
         // transition must not change the completed mission totals.
         if (ctx.state.phase === "postgame") return;
-        if (!ctx.state.stats) ctx.state.stats = {kills: 0, precision: 0, deaths: 0};
-        var stats = ctx.state.stats;
-        if (event.kind === "kill") {
-            stats.kills++;
-            if (event.primary === true) stats.primary = (stats.primary || 0) + 1;
-            if (event.precision) stats.precision++;
-        } else if (event.kind === "death") {
-            stats.deaths++;
-        } else return;
-        ctx.emit("activity.stats", {id: "current"});
-        if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id: "combat", amount: event.xp});
+        if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.storyCombat)) return;
+        MissionCommon.emitCombat(ctx, event, MissionCommon.storyCombat);
         if (ctx.state.phase === "combat" && event.kind === "kill" && event.encounter === "dark_wizard") {
             ctx.state.phase = "hive_cleared";
             ctx.emit("objective.complete", {id: "dark_hive"});

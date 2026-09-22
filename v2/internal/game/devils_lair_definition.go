@@ -3,7 +3,9 @@ package game
 import _ "embed"
 
 //go:embed scripts/devils_lair.js
-var DevilsLairScript string
+var devilsLairSource string
+
+var DevilsLairScript = missionCommonSource + "\n" + devilsLairSource
 
 // DevilsLairDefinition grants named operations only. BAP owns scope/identity
 // admission, native projection and rewards; the script cannot inject wire data.

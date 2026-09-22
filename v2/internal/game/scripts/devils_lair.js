@@ -171,9 +171,7 @@
             !integer(event.sequence) || event.sequence > 4294967295 || !Number.isInteger(event.state) || event.state < 0 || event.state > 7 ||
             (event.memberCount !== undefined && (!Number.isInteger(event.memberCount) || event.memberCount < 0 || event.memberCount > 63))) return;
         var squad = ctx.state.squads[event.name] || {sequence:0, active:false, cleared:false};
-        if (event.sequence <= squad.sequence) return;
-        squad.sequence = event.sequence;
-        squad.state = event.state;
+        if (!MissionCommon.observeState(squad, event)) return;
         ctx.state.squads[event.name] = squad;
         // Track every admitted named group's watermark, even outside its stage.
         // Reuse resets witnesses, not sequence history within this lifetime.
@@ -183,44 +181,22 @@
             squad.active = false; squad.cleared = false; delete squad.memberCount; delete squad.populationWitness; return;
         }
         if (event.scene === "refinery") {
-            var presenceState = event.state === 3 || event.state === 4;
-            // A new presence report reopens a previously completed group. A
-            // cached count from before death cannot certify its new population.
-            if (presenceState && (squad.savedClear || squad.cleared)) {
-                squad.active = false; squad.savedClear = false; delete squad.memberCount; delete squad.populationWitness;
-            }
-            if (event.memberCount !== undefined) squad.memberCount = event.memberCount;
-            // G disproved sparse3->2, but X reached4->2 without any
-            // field3. That field counts AI-reference matches, not all actors.
-            // Native4 has an independent actor-activity threshold witness.
-            if (event.state === 4) {
-                squad.active = true; squad.savedClear = false; squad.populationWitness = false;
-            } else if (event.state === 3 && event.memberCount > 0) {
-                if (!squad.active) squad.populationWitness = true;
-                squad.active = true; squad.savedClear = false;
-            }
-            squad.cleared = event.state === 2 && squad.active &&
-                (!squad.populationWitness || squad.memberCount === 0);
+            // G disproved sparse3->2, but X reached4->2 without field3.
+            // Field3 counts AI-reference matches, not all actors. Native4 has
+            // an independent actor-activity threshold witness.
+            MissionCommon.observePopulationClear(squad, event, {
+                reopenOnPresence:true, trackEveryCount:true, positiveState3:true
+            });
         } else {
             var lairGuard = event.scene === "lair" && (sepiksGuards.indexOf(event.name) >= 0 || sepiksAdds.indexOf(event.name) >= 0);
-            if (lairGuard && (event.state === 3 || event.state === 4) && (squad.savedClear || squad.cleared)) {
-                squad.active = false; squad.savedClear = false; delete squad.memberCount; delete squad.populationWitness;
-            }
-            if (event.state === 4) {
-                squad.active = true; squad.savedClear = false; squad.populationWitness = false;
-            } else if (((event.scene === "blast" && event.name === "sq_tank") || lairGuard) &&
-                       event.state === 3 && event.memberCount > 0) {
-                // Z Lair guards also report3 with positive count before clear2.
-                // W checkpoint: seq22 reports an actual positive population
-                // with state3, followed by sparse3 during visible combat.
-                // Unlike4, this witness needs same-report positive count and
-                // an observed zero population before a later2 may complete.
-                if (!squad.active) squad.populationWitness = true;
-                squad.active = true; squad.savedClear = false;
-            }
-            if (squad.populationWitness && event.memberCount !== undefined) squad.memberCount = event.memberCount;
-            squad.cleared = event.state === 2 && squad.active &&
-                (!squad.populationWitness || squad.memberCount === 0);
+            // Z lair guards and W walker report positive state3 before clear.
+            // W checkpoint seq22 is followed by sparse3 during visible combat.
+            // Unlike native4, this witness needs a same-report positive count
+            // and an observed zero population before a later state2 clears.
+            MissionCommon.observePopulationClear(squad, event, {
+                reopenOnPresence:lairGuard, trackEveryCount:false,
+                positiveState3:(event.scene === "blast" && event.name === "sq_tank") || lairGuard
+            });
         }
         maybeSepiksReinforcements();
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
@@ -251,29 +227,21 @@
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || finished() || ["kill", "death"].indexOf(event.kind) < 0) return;
-        if (!ctx.state.stats) ctx.state.stats = {kills:0, primary:0, precision:0, deaths:0};
-        if (event.kind === "kill") {
-            ctx.state.stats.kills++;
-            if (event.primary === true) ctx.state.stats.primary++;
-            if (event.precision === true) ctx.state.stats.precision++;
-        } else {
-            ctx.state.stats.deaths++;
+        if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) return;
+        if (event.kind === "death") {
             if (activeGroups().length || ctx.state.phase === "barrier") {
                 ctx.state.interrupted = true;
                 if (ctx.state.sepiksReinforcements) delete ctx.state.sepiksReinforcements.healthRaw;
                 activeGroups().forEach(function(name) {
                     var squad = ctx.state.squads[name];
                     if (!squad) return;
-                    squad.savedClear = !!squad.savedClear || (squad.active && squad.cleared);
-                    if (squad.cleared) squad.state = 2;
-                    squad.active = false;
-                    squad.cleared = false;
+                    MissionCommon.interruptSquad(squad, "savedClear");
                     delete squad.memberCount;
                     delete squad.populationWitness;
                 });
             }
         }
-        ctx.emit("activity.stats", {id:"current"});
+        MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
     // Owned respawn resumes observation only. It does not respawn NPCs or infer
     // a retail checkpoint rollback. A fresh active report reopens saved clears.
@@ -283,8 +251,7 @@
         activeGroups().forEach(function(name) {
             var squad = ctx.state.squads[name];
             if (!squad) return;
-            squad.active = !!squad.savedClear;
-            squad.cleared = squad.active && squad.state === 2;
+            MissionCommon.resumeSquad(squad, "savedClear");
             if (squad.cleared) squad.memberCount = 0; else delete squad.memberCount;
         });
     });

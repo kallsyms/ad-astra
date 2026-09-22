@@ -3,15 +3,8 @@
 (function (ctx) {
     ctx.on("combat.report", function (event) {
         if (ctx.state.phase === "postgame") return;
-        if (!ctx.state.stats) ctx.state.stats = {kills: 0, precision: 0, deaths: 0};
-        if (event.kind === "kill") {
-            ctx.state.stats.kills++;
-            if (event.primary === true) ctx.state.stats.primary = (ctx.state.stats.primary || 0) + 1;
-            if (event.precision) ctx.state.stats.precision++;
-        } else if (event.kind === "death") ctx.state.stats.deaths++;
-        else return;
-        ctx.emit("activity.stats", {id: "current"});
-        if (event.kind === "kill" && event.xp > 0) ctx.emit("activity.xp", {id: "combat", amount: event.xp});
+        if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.storyCombat)) return;
+        MissionCommon.emitCombat(ctx, event, MissionCommon.storyCombat);
     });
     ctx.on("guardian.boss.started", function () {
         if (ctx.state.phase === "loading") ctx.state.phase = "dock_combat";

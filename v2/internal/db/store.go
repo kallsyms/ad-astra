@@ -1530,30 +1530,21 @@ func nextItemRuntimeKeyTx(ctx context.Context, tx *transaction) (uint64, error) 
 }
 
 func normalizeClass(value string) string {
-	switch value {
-	case "titan", "hunter", "warlock":
-		return value
-	default:
+	class, ok := investment.ParseClass(value)
+	if !ok {
 		return ""
 	}
+	return class.String()
 }
 
 func normalizeRace(value string) string {
-	switch value {
-	case "human", "awoken", "exo":
-		return value
-	default:
-		return "human"
-	}
+	race, _ := investment.ParseRace(value)
+	return race.String()
 }
 
 func normalizeGender(value string) string {
-	switch value {
-	case "masculine", "feminine":
-		return value
-	default:
-		return "masculine"
-	}
+	gender, _ := investment.ParseGender(value)
+	return gender.String()
 }
 
 func defaultSubclass(class string) string {

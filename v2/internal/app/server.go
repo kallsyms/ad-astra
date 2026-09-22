@@ -381,7 +381,13 @@ func Run(ctx context.Context, cfg Config) error {
 		}()
 	}
 
-	if cfg.BAPMainAddr != "" {
+	for _, listener := range []struct{ role, addr string }{
+		{"main", cfg.BAPMainAddr},
+		{"activity", cfg.BAPActivityAddr},
+	} {
+		if listener.addr == "" {
+			continue
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -390,8 +396,8 @@ func Run(ctx context.Context, cfg Config) error {
 				Sandbox:                           cfg.Sandbox,
 				Metrics:                           metrics,
 				RequireAuthentication:             !cfg.InsecureLocalAuth,
-				Addr:                              cfg.BAPMainAddr,
-				Role:                              "main",
+				Addr:                              listener.addr,
+				Role:                              listener.role,
 				ActivityEndpoint:                  cfg.BAPActivityAddr,
 				WorldEndpoint:                     worldEndpoint,
 				ServiceLocator:                    cfg.ServiceLocator,
@@ -420,50 +426,7 @@ func Run(ctx context.Context, cfg Config) error {
 				ExperimentalStrikePeers:           cfg.ExperimentalStrikePeers,
 				Tracer:                            tracer,
 			}).ListenAndServe(ctx); err != nil {
-				errs <- fmt.Errorf("bap main listener %s: %w", cfg.BAPMainAddr, err)
-			}
-		}()
-	}
-	if cfg.BAPActivityAddr != "" {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			if err := (&bap.Server{
-				Changelog:                         history,
-				Sandbox:                           cfg.Sandbox,
-				Metrics:                           metrics,
-				RequireAuthentication:             !cfg.InsecureLocalAuth,
-				Addr:                              cfg.BAPActivityAddr,
-				Role:                              "activity",
-				ActivityEndpoint:                  cfg.BAPActivityAddr,
-				WorldEndpoint:                     worldEndpoint,
-				ServiceLocator:                    cfg.ServiceLocator,
-				VenusActivityPrepResourcesReady:   cfg.VenusPeerReservationSequence,
-				VenusPeerReservationSequenceReady: cfg.VenusPeerReservationSequence,
-				RemoteHostJoinSequenceReady:       cfg.RemoteHostJoinSequence,
-				ActivityKeyOverride:               uint32(cfg.ActivityKeyOverride),
-				ActivityLaunchOverride:            cfg.ActivityLaunchOverride,
-				ActivityAuthorityOverride:         cfg.ActivityAuthorityOverride,
-				RosterLevelOverride:               uint32(cfg.RosterLevelOverride),
-				CharacterInventoryFixtureOverride: cfg.CharacterInventoryFixtureOverride,
-				ActivityPrepDelay:                 cfg.ActivityPrepDelay,
-				ActivityPrepGateFile:              cfg.ActivityPrepGateFile,
-				PatrolSensorProbeFile:             cfg.PatrolSensorProbeFile,
-				TowerSensorProbeFile:              cfg.TowerSensorProbeFile,
-				WarmindLocalInitialization:        cfg.WarmindLocalInitialization,
-				RestorationLocalInitialization:    cfg.RestorationLocalInitialization,
-				ActivityPrepGateDelay:             cfg.ActivityPrepGateDelay,
-				ActivityPrepGateRowDelay:          cfg.ActivityPrepGateRowDelay,
-				ActivityPostDirectorGateFile:      cfg.ActivityPostDirectorGateFile,
-				VenusPeerDial:                     venusPeerDial,
-				Store:                             store,
-				LocalAccountBindings:              accountBindings,
-				Registry:                          registry,
-				SharedTower:                       cfg.SharedTower,
-				ExperimentalStrikePeers:           cfg.ExperimentalStrikePeers,
-				Tracer:                            tracer,
-			}).ListenAndServe(ctx); err != nil {
-				errs <- fmt.Errorf("bap activity listener %s: %w", cfg.BAPActivityAddr, err)
+				errs <- fmt.Errorf("bap %s listener %s: %w", listener.role, listener.addr, err)
 			}
 		}()
 	}

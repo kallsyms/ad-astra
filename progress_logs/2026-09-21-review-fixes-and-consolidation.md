@@ -152,3 +152,10 @@ suites covering stale observations, lifetime ownership, death/respawn, restart,
 countdown accounting and durable outbox behavior pass, as does pinned staticcheck.
 No new implementation-mirroring tests were added. Native explanation of the
 remaining witness-policy differences is still separate RE work.
+
+## Listener wiring and character normalization
+
+Main/activity listeners are constructed from one option block with per-listener
+role/address; each still owns a separate Server instance. DB normalization uses
+investment enum parsing with the same invalid-input defaults. App/DB suites and
+pinned staticcheck pass. These straightforward refactors add no mirror tests.

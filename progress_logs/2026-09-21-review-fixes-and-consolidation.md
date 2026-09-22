@@ -127,3 +127,12 @@ The BAP suite, pinned staticcheck and diff checks pass, including focused
 sequence-boundary/input-preservation tests. Initial linking exhausted disk;
 clearing disposable Go build cache enabled the successful rerun. No capture or
 run evidence was removed. Structural identity rewriting remains separate work.
+
+## Sensed-traffic liveness consolidation
+
+Guardian and admitted mission streams share scheduling and status construction.
+Lifecycle callers retain ownership/admission checks and their existing explicit
+cadences. Optional mission-clock content has its own builder. The common gate
+rejects unrelated requests and closed streams; Guardian's cadence test now
+checks those boundaries too. Focused Guardian/liveness/clock tests and pinned
+BAP staticcheck pass. Native watchdog timing remains unrecovered.

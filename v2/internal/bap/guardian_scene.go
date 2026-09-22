@@ -94,12 +94,11 @@ func guardianGhostStateAcknowledged(data []byte) bool {
 // echoed or treated as mission progress.
 func (s *Session) guardianSensedTrafficStatus(ctx context.Context, req SelectedAccountRequest, now time.Time) error {
 	s.mu.Lock()
-	if !s.restorationSent["guardian-gameplay-current"] || now.Sub(s.guardianLastStatus) < 2*time.Second {
+	if !s.claimSenseStatus(req, now, introStatusInterval, &s.lastSenseStatus, s.restorationSent["guardian-gameplay-current"]) {
 		s.mu.Unlock()
 		return nil
 	}
-	response := s.restorationWire().sensorResponse(req.ServiceToken, newSelectedAccountMinimalStatusResponse(req).Body)
-	s.guardianLastStatus = now
+	response := s.senseStatusResponse(req, nil)
 	s.mu.Unlock()
 	return s.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{response})
 }

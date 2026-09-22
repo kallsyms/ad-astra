@@ -654,7 +654,7 @@ type Session struct {
 	guardianShipGoalReady             bool
 	guardianPlayerCore                []byte
 	guardianPlayerSequence            uint32
-	guardianLastStatus                time.Time
+	lastSenseStatus                   time.Time
 	guardianParticipationStage        int
 	worldMissionSelected              bool
 	moonMissionSelected               bool

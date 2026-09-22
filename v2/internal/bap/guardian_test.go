@@ -120,6 +120,19 @@ func TestGuardianActiveTrafficAndActivationFrame(t *testing.T) {
 			t.Fatalf("invalid status: %+v %v", r, err)
 		}
 	}
+	wrongKind := req
+	wrongKind.Kind = SAIncident
+	if err := s.guardianSensedTrafficStatus(ctx, wrongKind, now.Add(4*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	s.closed.Store(true)
+	if err := s.guardianSensedTrafficStatus(ctx, req, now.Add(6*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	s.closed.Store(false)
+	if len(received) != 0 {
+		t.Fatal("status sent for unrelated request or closed stream")
+	}
 	if err := s.sendGuardianEffect(ctx, req, "pickup-armed"); err != nil {
 		t.Fatal(err)
 	}

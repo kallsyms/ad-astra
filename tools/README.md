@@ -3427,6 +3427,70 @@ All watched clients must use that same app-server process. Do not point a
 second app-server at the same active goal session; separate processes can race
 to continue one persisted goal.
 
+### Wall-clock frame-rate patch comparisons
+
+For NVIDIA performance trials, `rpcs3_headless_xorg.py` starts an isolated
+headless Xorg display with a matching NVIDIA driver and Matchbox window manager.
+It refuses existing display locks/sockets, saves configuration/logs/owned PIDs
+and stops its children if startup fails. Run it inside the disposable GPU
+container. Prerequisites are `xserver-xorg-core`, `matchbox-window-manager`,
+`x11-utils`, and the **host driver's matching** `nvidia_drv.so` and
+`libglxserver_nvidia.so`. On the tested Ubuntu host these modules were under
+`/usr/lib/x86_64-linux-gnu/nvidia/xorg/`; copy or mount them into the container
+without replacing its NVIDIA runtime libraries. This does not require a desktop
+login or physical display. Stop the owned container after stopping RPCS3 to
+clean up the display processes.
+
+```sh
+python3 tools/rpcs3_headless_xorg.py --display 100 --bus-id PCI:16:0:0 \
+  --module-dir /run/nvidia-xorg --output-dir /run/display100
+DISPLAY=:100 python3 tools/rpcs3ctl.py start --rpcs3 /run/bin/rpcs3 \
+  --boot-path /path/to/your/EBOOT.elf --wait-pine 20
+```
+
+Use the correct GPU bus ID: `nvidia-smi --query-gpu=pci.bus_id --format=csv,noheader`
+reports hexadecimal bus numbers, while this Xorg example uses decimal
+(`00000000:10:00.0` becomes `PCI:16:0:0`). Pass the same display to screenshots,
+timing trials and `rpcs3_tower_setup.py --display :100`. Xvfb can introduce a
+substantial presentation-copy bottleneck even with NVIDIA Vulkan rendering:
+an A3950X profile found `xcb_put_image`/socket copying dominated the render
+thread, and the same experimental patched title screen improved from about
+34 FPS to 66 FPS on NVIDIA Xorg. Do not equate that title result with gameplay
+validation.
+
+`rpcs3_timing_trial.py` runs a bounded controller action, screenshots and read-only
+Destiny 1.24 timing/pose telemetry against a running emulator. Run it **inside**
+the dedicated headless emulator container, with its PINE socket and `DISPLAY`.
+Both PPU and SPU must use LLVM. Complete loading/compilation and establish the
+same starting pose or menu before each trial; the helper does not launch or
+teleport the character.
+
+```sh
+uv run tools/rpcs3_timing_trial.py --action look --hold 2 --seconds 8 \
+  --interval 0.2 --output-dir /run/baseline-look
+uv run tools/rpcs3_timing_trial.py --action look --hold 2 --seconds 8 \
+  --interval 0.2 --output-dir /run/candidate-look
+uv run tools/rpcs3_timing_compare.py /run/baseline-look /run/candidate-look \
+  --output-dir /run/compare-look
+```
+
+Actions are `idle`, `walk`, `look`, `jump` and `cursor`. Input starts at two
+seconds; jump presses Cross for 0.12 seconds. Short controller leases and final
+cleanup release input on errors. All output directories must be new. Linux
+screenshots use a persistent MSS/X11 connection; the older ImageMagick capture
+path was too slow for 0.2-second intervals. The JSON records requested and actual
+capture times, input acknowledgments, simulation ticks, camera/player movement,
+buffer sequence, flip timestamps and skipped-buffer counts. Configuration
+snapshots omit RPCN credentials. Comparison produces paired images, differences
+and measurements, and reports emulator configuration changes.
+
+The buffer sequence alone is **not displayed FPS**: the presentation callback
+can skip sequence numbers. Sampled flip/camera changes are lower bounds when
+polling misses updates. Review the screenshots and actual sample gaps, and use
+a baseline that really sustains 30 FPS before claiming equivalent motion at
+60 FPS. Image differences also include lighting, animation phase and initial
+pose differences; the script deliberately does not declare a gameplay pass.
+
 ### In-world visual driving and bubble verification
 
 `rpcs3_visual_drive.py` runs a Luna controller conversation against an existing

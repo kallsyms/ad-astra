@@ -1,0 +1,35 @@
+Version: 1.2
+
+# Experimental 1.24 timing patch. Validation and limitations are documented in
+# notes/rpcs3-60fps-re.md. This entry is the local networking bootstrap image;
+# do not substitute another PPU hash without verifying the original bytes.
+PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a:
+  "Destiny - Experimental 60 FPS presentation":
+    Games:
+      "Destiny":
+        NPUB31202: [ "01.24" ]
+    Author: "Ad Astra"
+    Patch Version: 0.1
+    Notes: "Experimental: 5 ms scheduler minimum with elapsed-time ticks; preserves nominal 30 Hz simulation. Use PPU/SPU LLVM, Frame limit Infinite, Second Frame Limit 60, Vblank Rate 60. See notes/rpcs3-60fps-re.md for measured limitations. Not a validated 60 FPS gameplay mod."
+    Patch:
+      # Constructor minimum scheduling interval: 21.6833 ms -> 5 ms.
+      # Preserve nominal 1001/30 ms, simulation 1000/30 ms and phase windows.
+      - [ be32, 0x002bb3e4, 0x3c6040a0 ] # lis r3,0x40a0
+      - [ be32, 0x002bb3f0, 0x60690000 ] # ori r9,r3,0
+      # Stop overriding the elapsed-time accumulator with one tick per frame.
+      - [ byte, 0x01899a1c, 0x00 ]
+
+# Original decrypted NPUB31202 01.24. Hash and all three original byte ranges
+# verified offline; live trials used the bootstrap image above.
+PPU-ac58999f254e8d9dc817426c8c84b068ee8caaea:
+  "Destiny - Experimental 60 FPS presentation":
+    Games:
+      "Destiny":
+        NPUB31202: [ "01.24" ]
+    Author: "Ad Astra"
+    Patch Version: 0.1
+    Notes: "Experimental; retail entry verified offline only. Use PPU/SPU LLVM, Frame limit Infinite, Second Frame Limit 60, Vblank Rate 60. Preserves nominal 30 Hz simulation. See notes/rpcs3-60fps-re.md. Not a validated 60 FPS gameplay mod."
+    Patch:
+      - [ be32, 0x002bb3e4, 0x3c6040a0 ]
+      - [ be32, 0x002bb3f0, 0x60690000 ]
+      - [ byte, 0x01899a1c, 0x00 ]

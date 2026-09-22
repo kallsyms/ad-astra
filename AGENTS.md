@@ -44,8 +44,8 @@ Go implementation packages:
 - `internal/stun`: STUN handling.
 - `internal/wire`: shared wire helpers.
 
-Run `gofmt` on Go edits and prefer focused `go test ./...` verification before
-handing work back.
+Run `gofmt` on Go edits and focused tests while iterating. Before pushing,
+follow the full validation requirements under Code Quality And Pre-Push Checks.
 
 ### `tools/`
 
@@ -220,6 +220,59 @@ Use `ps` to find and terminate only the v2 server process you started. Preserve
 run evidence under `.d1/runlogs/<run-label>/`; move only small, non-secret,
 durable evidence into tracked `captures/` or `progress_logs/` paths.
 
+### In-Game Validation Inner Loop
+
+Use this workflow for mission, combat, inventory, and bubble-transition work.
+See `notes/rpcs3-world-driving.md` and the relevant sections of `tools/README.md`
+for current helper arguments and limitations; do not copy stale memory addresses
+from old logs.
+
+1. Give each trial its own server, disposable DB, ports, emulator profile, and
+   evidence directory. Record the server revision, character, activity, starting
+   progression, and enabled assists. Confirm network redirection targets that
+   trial. Use headless RPCS3 (a virtual display/container when appropriate) when
+   no desktop session is available. Use **LLVM recompilers for both PPU and SPU**
+   for normal gameplay validation, and allow compilation to finish before input.
+   Interpreter modes are for a specific diagnostic experiment, not the default.
+2. Use deterministic controller scripts for title screens, character selection,
+   orbit, and activity launch. Start visual driving only after the character is
+   in-world. Use `tools/rpcs3_visual_drive.py` with a checked-in route description
+   under `tools/input_examples/routes/`: **Luna in fast mode, low reasoning
+   effort**, with one continuous conversation for the entire game session.
+   Resume the same thread after an interruption in that session; start a new
+   thread after restarting the game. Restrict the driver to screenshots and
+   bounded RPCS3 controller actions; the supervising agent owns code, server,
+   traces, and system operations. Run only one controller at a time.
+3. Explore new routes visually first. Record measured player position and view,
+   bubble identity, objective/marker changes, interactions, and corresponding
+   sensor events at each milestone. Turn successful travel into a reusable
+   `tools/rpcs3_mission_route.py` JSON route for later deterministic trials.
+   Use guarded memory hops for known travel, then ordinary stick movement across
+   trigger volumes and bubble boundaries. Marker or enemy coordinates alone do
+   not establish safe landing points. Never bypass failed identity/physics
+   guards or blindly retry a write that may already have taken effect.
+4. For difficult solo combat, use the existing opt-in player assists:
+   `tools/rpcs3_vitality_assist.py` for bounded health/shield scaling or refresh,
+   and `tools/rpcs3_super_assist.py` for bounded super refills. Read their current
+   supported builds/classes and guards first; super assistance is currently
+   validated for Striker. These are diagnostic memory writes, not a proven
+   invincibility flag. Revalidate ownership after respawn or loading, preserve
+   write journals, and stop helpers on teardown. Do not edit enemy health,
+   completion counters, or mission sensors to claim a gameplay pass. Use actual
+   controller attacks/interactions and disclose assistance in demos and logs.
+5. Check screenshots **and** server traces/persisted state at each objective.
+   Verify enemies actually appear, real kills/interactions advance objectives,
+   transitions settle, and the client remains connected. Use purposeful digital
+   and stick input between combat bursts: teleporting and repeated supers alone
+   do not satisfy the gameplay idle watchdog. A driver's `done` response, an
+   empty room, or a successful teleport is not proof of objective completion.
+6. Validate the requested end state: checkpoints/re-entry when relevant, results
+   and rewards, and the return to orbit or automatic next destination. Preserve
+   a compact evidence summary and reusable route; state remaining gaps explicitly.
+   Stop only owned processes and restore temporary assists/configuration. Keep
+   bulk trial media ignored and remove failed disposable recordings when their
+   useful diagnostic evidence has been retained.
+
 ### `notes/`
 
 Current source-of-truth findings, techniques, and active understanding. Keep
@@ -337,6 +390,36 @@ When using a patched EBOOT/ELF:
   `progress_logs/patch_manifests/` before finishing.
 - Keep patch manifests as records. Do not edit old manifests to describe a new
   patch; add a new manifest.
+
+## Code Quality And Pre-Push Checks
+
+- Write human-reviewable code: normal formatting, descriptive names, small
+  cohesive functions, and explicit control flow. Avoid minified Go/JavaScript,
+  dense one-liners, and opaque inline tables when named definitions would make
+  behavior easier to inspect. Name understood protocol values and enums; explain
+  remaining unknown values with evidence rather than inventing meanings.
+- Keep protocol decoding, persistent state, mission policy, and test assistance
+  separate. Prefer state-derived behavior over replay constants. Document the
+  source and limits of reconstructed defaults, reward policies, and wire layouts.
+- Tests should check behavior against independent fixtures or meaningful
+  invariants. Keep test code as readable as production code; do not silence a
+  linter just to avoid clarifying an expression.
+- Before **every push**, run the applicable checks from the current
+  `.github/workflows/ci.yml` against the exact tree being pushed. Checks need not
+  run between every local commit. At minimum, check formatting of all tracked Go
+  files, run the workflow's pinned staticcheck version across `./...`, run
+  `go test ./...`, and run `git diff --check`. Include the workflow's PostgreSQL
+  test configuration and inventory UI/model/browser checks when their code or
+  dependencies are affected. Re-read the workflow rather than relying on a
+  remembered staticcheck version or test command.
+- Fix failures before pushing. If local resources are insufficient, validate an
+  exact copy on a suitable remote build host. If a required check cannot run,
+  report the blocker instead of claiming validation or silently skipping it.
+  Documentation-only changes need formatting/link/diff review, not an emulator
+  run or unchanged-code test suite.
+- After pushing, check the GitHub Actions result with `gh`. Fix any new failure;
+  do not equate a successful push with passing CI. Report checks still pending
+  accurately.
 
 ## Git Hygiene
 

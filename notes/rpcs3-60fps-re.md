@@ -1,17 +1,83 @@
 # Destiny 1.24: 60 FPS feasibility research
 
-September 15, 2026. **A native RPCS3 patch is a plausible proof-of-concept
-target, but a correct 60 FPS mod is not yet established.** There are identifiable
-presentation/scheduling controls, a real game-tick clock, and time-aware camera
-code. There is also an enabled one-tick-per-frame override and coupling between
-the scheduling and simulation clocks. Removing a presentation wait alone is
-not sufficient.
+Updated September 20, 2026. A three-write native RPCS3 prototype now uncaps
+presentation while retaining the nominal 30 Hz game clock. It is **not yet a
+validated 60 FPS gameplay mod**: the available fallback host cannot render
+the Tower at 30 FPS, so the requested 30-vs-60 movement comparison remains
+outstanding. Inventory cursor movement has a useful 30-vs-45 FPS comparison.
 
-This investigation was static, using headless Ghidra 12.0.4 in read-only mode.
-No game/emulator patch was implemented, no executable was changed, and no
-60 FPS gameplay trial was run. The free-moving UI cursor, complete physics
-integration chain, and interpolation on frames without a simulation tick
-remain open. Performance headroom is also untested.
+The September 15 static investigation used read-only headless Ghidra 12.0.4.
+September 20 added live LLVM/LLVM trials on A3950X and further assembly tracing.
+No ELF was rewritten for the frame-rate experiments. The prototype and its
+measured limits are described below; the static sections retain the original
+RE image provenance.
+
+## Native prototype and measured results
+
+Patch: [`60fps_experimental_patch.yml`](../patches/destiny/60fps_experimental_patch.yml).
+Instructions: [`patch README`](../patches/destiny/README.md).
+Evidence: [`trial summaries and cursor comparison`](../captures/rpcs3/analysis/60fps-20260920/README.md).
+
+| Guest VA | Original | Patched | Purpose |
+| --- | --- | --- | --- |
+| `0x002bb3e4` | `3c6041ad` | `3c6040a0` | High half of minimum-interval float |
+| `0x002bb3f0` | `60697777` | `60690000` | Low half: together 21.6833 ms becomes 5 ms |
+| `0x01899a1c` | `01` | `00` | Use elapsed-time accumulation instead of one tick per frame |
+
+The nominal interval remains 33366 us, simulation substep 33333 us, integer
+rate 30, scheduling mode 2, and GCM buffer-age threshold 4. This is an empirical
+prototype, not proof that 5 ms is optimal or that these are the final minimal
+patches. Do not halve the nominal interval: the accumulator also reads it.
+
+Use **PPU/SPU LLVM**, normal clock scale, Vblank Rate 60, **Frame limit Infinite**
+and **Second Frame Limit 60**. In the tested RPCS3 build, `Infinite` posts an
+additional RSX VBlank event on Display Queue (`sys_rsx.cpp`, package `0x103`);
+`Off` does not. With `Off`, the completed-buffer sequence could advance at
+60/sec while actual flip requests stayed near 30/sec. Counting that sequence
+alone gave a misleading result. Lowering buffer age or doubling VBlank rate
+did not fix it and neither is included in the patch. Runtime inspection
+confirmed the game uses firmware GCM/LLE, not the HLE GCM implementation.
+
+Headless display choice matters: under Xvfb, the Vulkan present path copied
+images through `xcb_put_image` into the X server. An isolated NVIDIA Xorg
+server removed that bottleneck. The same uncapped patched title screen rose
+from about 34 to 66 FPS. This is a title-screen result, not a gameplay claim.
+`tools/rpcs3_headless_xorg.py` reproduces the tested display setup.
+
+The final A/B uses the same A3950X container, custom RPCS3 0.0.42-19737,
+RTX 2060 SUPER, GPU-backed Xorg, 720p, server and seeded level-2 Titan.
+Core/Video configurations match exactly between each pair. Inputs begin at
+2 seconds; screenshots are scheduled every 0.2 seconds and memory telemetry
+every 0.01 seconds. All scheduled screenshots were captured. Flip-request
+counts are sampled lower bounds, also checked against the on-screen FPS.
+
+| Trial | Stock flip requests/sec | Patched flip requests/sec | Stock ticks/sec | Patched ticks/sec |
+| --- | ---: | ---: | ---: | ---: |
+| Inventory cursor | 30.26 | 45.49 | 30.06 | 29.86 |
+| Tower jump | 20.90 | 19.40 | 20.78 | 29.79 |
+| Tower turn | 21.03 | 19.52 | 21.03 | 29.91 |
+| Tower walk | 21.28 | 19.02 | 21.28 | 29.91 |
+
+The 0.6-second cursor input reaches approximately the same location at the
+same wall time; screenshot pairs show no frame-rate-proportional speedup.
+This is visual evidence, not an exact cursor-position measurement or a test
+of hover attraction/hold-to-confirm in all menus. The two-second turn changes
+yaw by 0.30678 radians stock versus 0.30903 patched (about 0.7% difference).
+Jump head-height peaks are 1.39220 versus 1.38637 world units. The patched
+jump executes faster in wall time because stock simulation itself slows
+with the sub-30 FPS renderer. Walking displacement is 7.45 versus 10.05 units;
+the patched route reaches the stairs. These are low-frame-rate diagnostics,
+**not** an equal-speed 30-vs-60 gameplay pass.
+
+Further tracing connects camera update `0x00737928` to caller `0x0032fa40`:
+`0x0032fb14..0x0032fb24` passes published tick count, actual frame elapsed,
+and substep elapsed. It is gated by the first-frame flag at update-record
+`+0x29`. This supports a time-aware camera path, but smooth interpolation
+on zero-tick render frames still needs an in-world >30 FPS measurement.
+Combat, vehicles, weapon cadence, mixed-rate multiplayer, mission timing and
+long sessions remain untested. A7950X remained unreachable after repeated
+SSH retries; A3950X had only the trial's one live RPCS3, with other entries
+being zombies rather than competing emulator workloads.
 
 ## Image and evidence
 
@@ -206,7 +272,7 @@ timing therefore remain explicit acceptance criteria, not established-safe
 subsystems. This also applies to package-driven UI animation code that may
 consume a different clock.
 
-## Native RPCS3 patch viability and proposed later experiment
+## Native RPCS3 patch design and remaining validation
 
 The inspected custom RPCS3 source is based on commit
 `8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd`. Its native patch engine supports
@@ -245,4 +311,5 @@ A future trial should compare equal wall-clock input sequences at 30 FPS,
 turn angle, cursor travel/settling, menu repeat/hold duration, weapon cadence,
 recoil, animation duration and mission timers. Count unique presented frames
 and physics/game ticks separately. Then test combat, deaths, zone transitions
-and a shared Tower with an unmodified 30 FPS peer. These tests have not been run.
+and a shared Tower with an unmodified 30 FPS peer. The complete validation
+matrix remains outstanding; the limited September 20 trials are described above.

@@ -91,6 +91,11 @@ on the updated 1.24 binary and real PS3 captures.
 
 ## TLS / CA Patch
 
+For RPCS3 with the original NPUB31202 01.24 executable, use the standalone
+[runtime certificate patch](../patches/destiny/README.md). Import it through
+Game Patches to apply the two-instruction callback bypass without modifying
+the installed EBOOT. Network redirection remains separately configured.
+
 For capture and local SignOn MITM work, either embed the test CA or disable the
 specific validation path needed for the target binary. The physical PS3 capture
 workflow uses:

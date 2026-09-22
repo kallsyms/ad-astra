@@ -1,0 +1,18 @@
+Version: 1.2
+
+# Original NPUB31202 01.24 executable. See README.md for hash provenance.
+PPU-ac58999f254e8d9dc817426c8c84b068ee8caaea:
+  "Ad Astra - Disable HTTPS certificate validation":
+    Games:
+      "Destiny":
+        NPUB31202: [ "01.24" ]
+    Author: "Ad Astra"
+    Patch Version: 1.0
+    Notes: >-
+      Accepts private-server HTTPS certificates by returning success from
+      Destiny's certificate verification callback. Disables certificate
+      validation for this game's HTTPS connections, not just Ad Astra.
+      Requires the original 01.24 executable and separate network configuration.
+    Patch:
+      - [ be32, 0x00b2b640, 0x38600000 ] # li r3, 0 (success)
+      - [ be32, 0x00b2b644, 0x4e800020 ] # blr

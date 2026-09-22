@@ -57,3 +57,17 @@ Validation: both STUN suites and the shared package pass; pinned staticcheck
 passes for all three packages. Existing framing, tampering, derivation, NAT and
 session behavior tests exercise the shared implementation. This refactor does
 not resolve the separate live heuristic-decoder RE finding.
+
+## HTTP consolidation
+
+Both generations share auth-envelope parsing and typed client/server ticket
+serialization in `internal/demonware`, plus content/fallback routing, bounded
+body reads, JSON responses and status recording in `internal/httpcommon`.
+Legacy still explicitly selects user ID 1 and its fixed/token-key behavior;
+v2 still verifies RPCN identity and issues independent random session keys.
+Their oversized-body and SignOn authentication policies remain distinct.
+
+Both HTTP suites, Demonware tests and pinned staticcheck pass. A disposable
+comparison against the pre-refactor ticket builders verified byte-identical
+serialization for fallback, explicit and overlong Unicode usernames, populated
+keys and nontrivial IDs/seeds. That comparison test was removed afterward.

@@ -3,24 +3,19 @@ package http
 import (
 	"bytes"
 	"encoding/base64"
-	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
+	"github.com/kallsyms/ad-astra/internal/demonware"
+	"github.com/kallsyms/ad-astra/internal/httpcommon"
+	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/signon"
+	"github.com/kallsyms/ad-astra/internal/wire"
 	"io"
 	"log/slog"
 	nethttp "net/http"
 	"strconv"
-	"strings"
 	"sync/atomic"
 	"time"
-
-	"github.com/kallsyms/ad-astra/internal/demonware"
-	"github.com/kallsyms/ad-astra/internal/manifest"
-	"github.com/kallsyms/ad-astra/internal/signon"
-	"github.com/kallsyms/ad-astra/internal/wire"
 )
-
-const maxLoggedBody = 4096
 
 type Config struct {
 	LogBodies       bool
@@ -42,14 +37,14 @@ func New(cfg Config) *Server {
 
 func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 	start := time.Now()
-	body, truncated, err := readBody(r)
+	body, truncated, err := httpcommon.ReadBody(r)
 	if err != nil {
 		nethttp.Error(w, "failed to read request body", nethttp.StatusBadRequest)
 		return
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 
-	host := normalizeHost(r.Host)
+	host := httpcommon.NormalizeHost(r.Host)
 	path := r.URL.EscapedPath()
 	if path == "" {
 		path = "/"
@@ -72,23 +67,23 @@ func (s *Server) ServeHTTP(w nethttp.ResponseWriter, r *nethttp.Request) {
 	}
 	slog.Info("request", attrs...)
 
-	rec := &statusRecorder{ResponseWriter: w, status: nethttp.StatusOK}
+	rec := &httpcommon.StatusRecorder{ResponseWriter: w, Status: nethttp.StatusOK}
 	switch {
-	case isContentManifestRequest(path):
-		s.handleContentManifest(rec, r, body)
-	case isSignOnRequest(host, path):
+	case httpcommon.IsContentManifestRequest(path):
+		httpcommon.ContentManifest(rec, s.cfg.ContentManifest)
+	case httpcommon.IsSignOnRequest(host, path):
 		s.handleSignOn(rec, r, body)
-	case isDemonwareAuthRequest(host, path):
+	case httpcommon.IsDemonwareAuthRequest(host, path):
 		s.handleDemonwareAuth(rec, r, body)
 	default:
-		s.handleFallback(rec, r, body)
+		httpcommon.Fallback(rec, r, s.cfg.SignOn.ContentVersion)
 	}
 
 	slog.Info("response",
 		"method", r.Method,
 		"host", host,
 		"path", path,
-		"status", rec.status,
+		"status", rec.Status,
 		"duration_ms", time.Since(start).Milliseconds(),
 	)
 }
@@ -110,32 +105,15 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	_, _ = w.Write(response)
 }
 
-func (s *Server) handleContentManifest(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
-	response, stats, err := manifest.Response(s.cfg.ContentManifest)
-	if err != nil {
-		slog.Warn("content manifest package scan failed",
-			"package_dir", stats.PackageDir,
-			"err", err,
-		)
-	}
-	slog.Info("content manifest response",
-		"package_dir", stats.PackageDir,
-		"file", stats.File,
-		"package_count", stats.Packages,
-		"bytes", len(response),
-	)
-	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("Content-Length", strconv.Itoa(len(response)))
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-D1-Private-Server", "content-manifest")
-	w.WriteHeader(nethttp.StatusOK)
-	_, _ = w.Write(response)
-}
-
 func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
-	req := parseDemonwareAuthRequest(body)
-	clientTicket := buildClientTicket(req)
-	serverTicket := buildServerTicket(req)
+	req := demonware.ParseAuthRequest(body)
+	req.UserID = 1
+	req.SessionKey = demonware.FixedSessionKey
+	if len(req.DecodedToken) >= 56 {
+		demonware.SetTokenSessionKey(req.DecodedToken[32:56])
+	}
+	clientTicket := req.ClientTicket(uint32(time.Now().Unix())).Marshal()
+	serverTicket := demonware.NewServerTicket(req.SessionKey, req.IVSeed).Marshal()
 
 	reply := map[string]any{
 		"auth_task":     19,
@@ -145,231 +123,5 @@ func (s *Server) handleDemonwareAuth(w nethttp.ResponseWriter, r *nethttp.Reques
 		"server_ticket": base64.StdEncoding.EncodeToString(serverTicket),
 	}
 
-	writeJSON(w, nethttp.StatusOK, reply)
-}
-
-type demonwareAuthRequest struct {
-	Token        string
-	AuthTask     uint64
-	IVSeed       uint64
-	TitleID      string
-	SessionKey   [24]byte
-	DecodedToken []byte
-}
-
-type demonwareAuthEnvelope struct {
-	ExtraData json.RawMessage `json:"extra_data"`
-	AuthTask  json.RawMessage `json:"auth_task"`
-	IVSeed    json.RawMessage `json:"iv_seed"`
-	TitleID   json.RawMessage `json:"title_id"`
-}
-
-type demonwareAuthExtraData struct {
-	Token   string          `json:"token"`
-	Version json.RawMessage `json:"version"`
-}
-
-func parseDemonwareAuthRequest(body []byte) demonwareAuthRequest {
-	req := demonwareAuthRequest{
-		AuthTask: 18,
-		IVSeed:   1,
-		TitleID:  "5378",
-	}
-	req.SessionKey = demonware.FixedSessionKey
-	if len(body) == 0 {
-		return req
-	}
-
-	var env demonwareAuthEnvelope
-	if err := json.Unmarshal(body, &env); err != nil {
-		slog.Warn("failed to decode demonware auth envelope", "err", err)
-		return req
-	}
-
-	if v, ok := parseJSONUint(env.AuthTask); ok {
-		req.AuthTask = v
-	}
-	if v, ok := parseJSONUint(env.IVSeed); ok {
-		req.IVSeed = v
-	}
-	if v, ok := parseJSONString(env.TitleID); ok {
-		req.TitleID = v
-	}
-
-	var extra demonwareAuthExtraData
-	if len(env.ExtraData) > 0 {
-		if extraJSON, ok := parseJSONString(env.ExtraData); ok {
-			if err := json.Unmarshal([]byte(extraJSON), &extra); err != nil {
-				slog.Warn("failed to decode demonware auth extra_data", "err", err)
-			}
-		} else if err := json.Unmarshal(env.ExtraData, &extra); err != nil {
-			slog.Warn("failed to decode demonware auth extra_data", "err", err)
-		}
-	}
-	req.Token = extra.Token
-	if token, err := base64.StdEncoding.DecodeString(req.Token); err == nil {
-		req.DecodedToken = token
-		if len(token) >= 56 {
-			demonware.SetTokenSessionKey(token[32:56])
-		}
-	}
-
-	slog.Info("decoded demonware auth request",
-		"auth_task", req.AuthTask,
-		"iv_seed", req.IVSeed,
-		"title_id", req.TitleID,
-		"token_len", len(req.Token),
-		"decoded_token_len", len(req.DecodedToken),
-	)
-	return req
-}
-
-func parseJSONUint(raw json.RawMessage) (uint64, bool) {
-	text, ok := parseJSONString(raw)
-	if !ok {
-		text = strings.TrimSpace(string(raw))
-	}
-	if text == "" {
-		return 0, false
-	}
-	value, err := strconv.ParseUint(text, 10, 64)
-	return value, err == nil
-}
-
-func parseJSONString(raw json.RawMessage) (string, bool) {
-	if len(raw) == 0 {
-		return "", false
-	}
-	var s string
-	if err := json.Unmarshal(raw, &s); err == nil {
-		return s, true
-	}
-	return "", false
-}
-
-func buildClientTicket(req demonwareAuthRequest) []byte {
-	ticket := make([]byte, 0x91)
-	binary.LittleEndian.PutUint32(ticket[0x00:0x04], 0xefbdadde)
-	ticket[0x04] = 0
-	binary.BigEndian.PutUint32(ticket[0x05:0x09], 1)
-	now := uint32(time.Now().Unix())
-	binary.BigEndian.PutUint32(ticket[0x09:0x0d], now)
-	binary.BigEndian.PutUint32(ticket[0x0d:0x11], now+30000)
-	binary.BigEndian.PutUint64(ticket[0x11:0x19], 0)
-	binary.BigEndian.PutUint64(ticket[0x19:0x21], 1)
-
-	username := "d1-local"
-	if len(req.DecodedToken) > 64 {
-		if idx := bytes.IndexByte(req.DecodedToken[64:], 0); idx > 0 {
-			username = string(req.DecodedToken[64 : 64+idx])
-		}
-	}
-	copy(ticket[0x21:0x61], []byte(username))
-	copy(ticket[0x61:0x79], req.SessionKey[:])
-	copy(ticket[0x79:0x80], []byte{1, 0, 0, 0, 1, 0, 0})
-	binary.BigEndian.PutUint32(ticket[0x80:0x84], 1)
-	binary.BigEndian.PutUint32(ticket[0x84:0x88], 1)
-	copy(ticket[0x88:0x91], []byte{1, 1, 1, 'D', '1', 'P', 'S', '3', 0})
-	return ticket
-}
-
-func buildServerTicket(req demonwareAuthRequest) []byte {
-	ticket := make([]byte, 0x80)
-	copy(ticket, []byte("d1-local-server-ticket"))
-	copy(ticket[0x20:], req.SessionKey[:])
-	binary.BigEndian.PutUint64(ticket[0x78:0x80], req.IVSeed)
-	return ticket
-}
-
-func (s *Server) handleFallback(w nethttp.ResponseWriter, r *nethttp.Request, body []byte) {
-	path := strings.ToLower(r.URL.EscapedPath())
-	if r.Method == nethttp.MethodHead {
-		w.WriteHeader(nethttp.StatusOK)
-		return
-	}
-
-	switch {
-	case strings.Contains(path, "ticket_drop") || strings.Contains(path, "upload"):
-		w.WriteHeader(nethttp.StatusNoContent)
-	case strings.Contains(path, "motd"):
-		writeJSON(w, nethttp.StatusOK, map[string]any{
-			"motd":    "Destiny private server development environment",
-			"enabled": true,
-		})
-	case strings.Contains(path, "version") || strings.Contains(path, "manifest") || strings.Contains(path, "content"):
-		writeJSON(w, nethttp.StatusOK, map[string]any{
-			"version": s.cfg.SignOn.ContentVersion,
-			"status":  "ok",
-		})
-	default:
-		writeJSON(w, nethttp.StatusOK, map[string]any{
-			"status": "ok",
-			"host":   normalizeHost(r.Host),
-			"path":   r.URL.EscapedPath(),
-		})
-	}
-}
-
-func isSignOnRequest(host, path string) bool {
-	lowerPath := strings.ToLower(path)
-	return strings.Contains(host, "signon.") || lowerPath == "/signon" || strings.HasSuffix(lowerPath, "/signon")
-}
-
-func isContentManifestRequest(path string) bool {
-	lowerPath := strings.ToLower(path)
-	return lowerPath == "/m" || strings.Contains(lowerPath, "manifest")
-}
-
-func isDemonwareAuthRequest(host, path string) bool {
-	lowerPath := strings.ToLower(path)
-	return strings.Contains(host, "demonware.net") && strings.Contains(lowerPath, "/auth")
-}
-
-func normalizeHost(host string) string {
-	host = strings.ToLower(strings.TrimSpace(host))
-	if h, _, found := strings.Cut(host, ":"); found {
-		return h
-	}
-	return host
-}
-
-func readBody(r *nethttp.Request) ([]byte, bool, error) {
-	if r.Body == nil {
-		return nil, false, nil
-	}
-	limited := io.LimitReader(r.Body, maxLoggedBody+1)
-	body, err := io.ReadAll(limited)
-	if err != nil {
-		return nil, false, err
-	}
-	if len(body) > maxLoggedBody {
-		return body[:maxLoggedBody], true, nil
-	}
-	return body, false, nil
-}
-
-func writeJSON(w nethttp.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
-	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(value); err != nil {
-		slog.Warn("failed to write json response", "err", err)
-	}
-}
-
-type statusRecorder struct {
-	nethttp.ResponseWriter
-	status int
-}
-
-func (r *statusRecorder) WriteHeader(status int) {
-	r.status = status
-	r.ResponseWriter.WriteHeader(status)
-}
-
-func (r *statusRecorder) Write(body []byte) (int, error) {
-	if r.status == 0 {
-		r.status = nethttp.StatusOK
-	}
-	return r.ResponseWriter.Write(body)
+	httpcommon.WriteJSON(w, nethttp.StatusOK, reply)
 }

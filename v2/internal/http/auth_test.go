@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/httpcommon"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 )
@@ -39,7 +40,7 @@ func TestSecureHTTPRejectsUnauthenticatedRequests(t *testing.T) {
 		{"duplicate", "https://www1.signon.deadorbit.net/SignOn", duplicate.BytesValue(), 400},
 		{"cleartext", "http://www1.signon.deadorbit.net/SignOn", nil, 403},
 		{"bdAuth", "https://panther-ps3-auth3.dev.demonware.net/auth/", []byte(`{"extra_data":{"token":"AAAA"}}`), 401},
-		{"oversized", "https://www1.signon.deadorbit.net/SignOn", bytes.Repeat([]byte{0}, maxLoggedBody+1), 413},
+		{"oversized", "https://www1.signon.deadorbit.net/SignOn", bytes.Repeat([]byte{0}, httpcommon.MaxRequestBody+1), 413},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := httptest.NewRequest(http.MethodPost, c.url, bytes.NewReader(c.body))

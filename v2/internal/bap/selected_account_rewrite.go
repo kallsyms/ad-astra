@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"math"
-	"math/big"
+
+	"github.com/kallsyms/ad-astra/internal/bitstream"
 )
 
 const selectedAccountPeerRecordLen = 60
@@ -188,10 +189,10 @@ func rewriteResourceListCharacterLevelForKey(payload []byte, level uint32, key u
 // decoded.
 func rewriteVenusRosterFirstCharacterLevel(payload []byte, level uint32) ([]byte, bool) {
 	if level == 0 || level > 40 || len(payload) != venusRosterPayloadLen ||
-		!bitRangeEqual(payload, venusRosterFirstCharacterKeyBit, venusRosterFirstCharacterKey, 64) ||
-		!bitRangeEqual(payload, venusRosterFirstCharacterLevelBit, venusRosterCapturedLevel10, 32) ||
-		!bitRangeEqual(payload, venusRosterFirstCharacterLevelFloatBit, venusRosterCapturedLevelFloat10, 32) ||
-		!bitRangeEqual(payload, venusRosterFirstCharacterLevelMaxBit, venusRosterCapturedLevelFloat10, 32) {
+		!bitstream.BitRangeEqual(payload, venusRosterFirstCharacterKeyBit, venusRosterFirstCharacterKey, 64) ||
+		!bitstream.BitRangeEqual(payload, venusRosterFirstCharacterLevelBit, venusRosterCapturedLevel10, 32) ||
+		!bitstream.BitRangeEqual(payload, venusRosterFirstCharacterLevelFloatBit, venusRosterCapturedLevelFloat10, 32) ||
+		!bitstream.BitRangeEqual(payload, venusRosterFirstCharacterLevelMaxBit, venusRosterCapturedLevelFloat10, 32) {
 		return payload, false
 	}
 	out := append([]byte(nil), payload...)
@@ -199,9 +200,9 @@ func rewriteVenusRosterFirstCharacterLevel(payload []byte, level uint32) ([]byte
 	var fractional [4]byte
 	binary.BigEndian.PutUint32(integer[:], level+0x80000000)
 	binary.BigEndian.PutUint32(fractional[:], math.Float32bits(float32(level)))
-	writeBits(out, venusRosterFirstCharacterLevelBit, integer[:], 32)
-	writeBits(out, venusRosterFirstCharacterLevelFloatBit, fractional[:], 32)
-	writeBits(out, venusRosterFirstCharacterLevelMaxBit, fractional[:], 32)
+	bitstream.WriteBits(out, venusRosterFirstCharacterLevelBit, integer[:], 32)
+	bitstream.WriteBits(out, venusRosterFirstCharacterLevelFloatBit, fractional[:], 32)
+	bitstream.WriteBits(out, venusRosterFirstCharacterLevelMaxBit, fractional[:], 32)
 	return out, true
 }
 
@@ -246,7 +247,7 @@ func rewriteVenusEyeAuthority23ActivityKey(responses []SelectedAccountResponse) 
 			continue
 		}
 		body := append([]byte(nil), out[i].Body...)
-		if replaceAllEqualLength(body, venusEyeAuthorityActivityKey, venusIshtarAuthorityActivityKey) {
+		if bitstream.ReplaceAllEqualLength(body, venusEyeAuthorityActivityKey, venusIshtarAuthorityActivityKey) {
 			out[i].Body = body
 			rewritten = true
 		}
@@ -277,10 +278,10 @@ func rewriteSelectedAccountActivityKey(responses []SelectedAccountResponse, from
 		body := append([]byte(nil), out[i].Body...)
 		bodyRewritten := false
 		for startBit := 0; startBit+32 <= len(body)*8; startBit++ {
-			if !bitRangeEqual(body, startBit, fromBytes[:], 32) {
+			if !bitstream.BitRangeEqual(body, startBit, fromBytes[:], 32) {
 				continue
 			}
-			writeBits(body, startBit, toBytes[:], 32)
+			bitstream.WriteBits(body, startBit, toBytes[:], 32)
 			rewritten++
 			bodyRewritten = true
 			startBit += 31
@@ -322,11 +323,11 @@ func rewriteVenusGlobalActivityStatePortable(responses []SelectedAccountResponse
 			continue
 		}
 		body = append([]byte(nil), body...)
-		writeBits(body, venusActivityDescriptorResolvedIndexBit, portableActivityIndex, 16)
-		writeBits(body, venusActivityDescriptorIdentifierBit, portableIdentifier, 40*8)
-		writeBits(body, venusActivityDescriptorIdentifierHashBit, portableIdentifierHash[:], 32)
-		writeBits(body, venusActiveActivityIndexBit, portableActivityIndex, 16)
-		writeBits(body, venusScenarioIdentifierBit, portableIdentifier, 40*8)
+		bitstream.WriteBits(body, venusActivityDescriptorResolvedIndexBit, portableActivityIndex, 16)
+		bitstream.WriteBits(body, venusActivityDescriptorIdentifierBit, portableIdentifier, 40*8)
+		bitstream.WriteBits(body, venusActivityDescriptorIdentifierHashBit, portableIdentifierHash[:], 32)
+		bitstream.WriteBits(body, venusActiveActivityIndexBit, portableActivityIndex, 16)
+		bitstream.WriteBits(body, venusScenarioIdentifierBit, portableIdentifier, 40*8)
 		out[i].Body = body
 		rewritten++
 	}
@@ -335,11 +336,11 @@ func rewriteVenusGlobalActivityStatePortable(responses []SelectedAccountResponse
 
 func isCapturedVenusIshtarGlobalActivityState(body []byte) bool {
 	return len(body) == venusGlobalActivityStateBodyLen &&
-		bitRangeEqual(body, venusActivityDescriptorResolvedIndexBit, venusResolvedActivityIndex184, 16) &&
-		bitRangeEqual(body, venusActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) &&
-		bitRangeEqual(body, venusActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) &&
-		bitRangeEqual(body, venusActiveActivityIndexBit, venusResolvedActivityIndex184, 16) &&
-		bitRangeEqual(body, venusScenarioIdentifierBit, venusIshtarScenarioIdentifier, 40*8)
+		bitstream.BitRangeEqual(body, venusActivityDescriptorResolvedIndexBit, venusResolvedActivityIndex184, 16) &&
+		bitstream.BitRangeEqual(body, venusActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) &&
+		bitstream.BitRangeEqual(body, venusActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) &&
+		bitstream.BitRangeEqual(body, venusActiveActivityIndexBit, venusResolvedActivityIndex184, 16) &&
+		bitstream.BitRangeEqual(body, venusScenarioIdentifierBit, venusIshtarScenarioIdentifier, 40*8)
 }
 
 // rewriteVenusGlobalActivityStateForPatrolPlainsOasis replaces the entire
@@ -483,14 +484,14 @@ func buildPatrolPlainsOasisGlobalActivityState(patrolCarrier []byte, activityInd
 	if bit != patrolPlainsDescriptorResolvedIndexBit {
 		return nil, false
 	}
-	writeBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
+	bitstream.WriteBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
 	bit += 16
 	writeMSBUintBits(projected, bit, 8, 0x7f)
 	bit += 8
 	if bit != patrolPlainsDescriptorIdentifierBit {
 		return nil, false
 	}
-	writeBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
+	bitstream.WriteBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
 	bit += 40 * 8
 	if bit != patrolPlainsDescriptorIdentifierHashBit {
 		return nil, false
@@ -500,7 +501,7 @@ func buildPatrolPlainsOasisGlobalActivityState(patrolCarrier []byte, activityInd
 	if bit != patrolPlainsActiveActivityIndexBit {
 		return nil, false
 	}
-	writeBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
+	bitstream.WriteBits(projected, bit, encodeBiasedI16(activityIndexValue), 16)
 	bit += 16
 	writeMSBUintBits(projected, bit, 16, 0x7fff)
 	bit += 16
@@ -509,7 +510,7 @@ func buildPatrolPlainsOasisGlobalActivityState(patrolCarrier []byte, activityInd
 	if bit != patrolPlainsScenarioIdentifierBit {
 		return nil, false
 	}
-	writeBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
+	bitstream.WriteBits(projected, bit, encodeBiasedU8String(patrolPlainsActivityIdentifier, 40), 40*8)
 	bit += 40 * 8
 	if bit != patrolPlainsEndBit {
 		return nil, false
@@ -524,11 +525,11 @@ func isCapturedPatrolDeltasGlobalActivityState(body []byte) bool {
 		readMSBUintBits(body, globalActivitySpawnHashBit, 32) != 0xa9276ae3 ||
 		readMSBUintBits(body, globalActivityChecksumBit, 32) != 0xe354f1ea ||
 		readMSBUintBits(body, patrolActivityVariableCountBit, 6) != 0 ||
-		!bitRangeEqual(body, patrolActivityDescriptorResolvedIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
-		!bitRangeEqual(body, patrolActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) ||
-		!bitRangeEqual(body, patrolActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) ||
-		!bitRangeEqual(body, patrolActiveActivityIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
-		!bitRangeEqual(body, patrolScenarioIdentifierBit, encodeBiasedU8String(patrolDeltasActivityIdentifier, 40), 40*8) {
+		!bitstream.BitRangeEqual(body, patrolActivityDescriptorResolvedIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
+		!bitstream.BitRangeEqual(body, patrolActivityDescriptorIdentifierBit, venusEmptyActivityIdentifier, 40*8) ||
+		!bitstream.BitRangeEqual(body, patrolActivityDescriptorIdentifierHashBit, venusEmptyActivityIdentifierHash, 32) ||
+		!bitstream.BitRangeEqual(body, patrolActiveActivityIndexBit, encodeBiasedI16(patrolDeltasActivityIndex), 16) ||
+		!bitstream.BitRangeEqual(body, patrolScenarioIdentifierBit, encodeBiasedU8String(patrolDeltasActivityIdentifier, 40), 40*8) {
 		return false
 	}
 	for i := 0; i < 64; i++ {
@@ -601,7 +602,7 @@ func selectedAccountPeerRecordSpans(payload []byte) []selectedAccountPeerRecordS
 	recordBits := selectedAccountPeerRecordLen * 8
 	maskBits := len(selectedAccountPeerNATMask) * 8
 	for maskStartBit := 14 * 8; maskStartBit+maskBits <= len(payload)*8; maskStartBit++ {
-		if !bitRangeEqual(payload, maskStartBit, selectedAccountPeerNATMask, maskBits) {
+		if !bitstream.BitRangeEqual(payload, maskStartBit, selectedAccountPeerNATMask, maskBits) {
 			continue
 		}
 		startBit := maskStartBit - 14*8
@@ -646,8 +647,8 @@ func rewriteSelectedAccountResponsePeerRecords(response SelectedAccountResponse,
 	}
 	response.Body = append([]byte(nil), response.Body...)
 	for _, span := range spans {
-		writeBits(response.Body, span.startBit, liveRecord[0:32], 32*8)
-		writeBits(response.Body, span.startBit+44*8, liveRecord[44:60], 16*8)
+		bitstream.WriteBits(response.Body, span.startBit, liveRecord[0:32], 32*8)
+		bitstream.WriteBits(response.Body, span.startBit+44*8, liveRecord[44:60], 16*8)
 	}
 	return response, true
 }
@@ -666,7 +667,7 @@ func rewriteSelectedAccountResponsePeerRecordExact(response SelectedAccountRespo
 	}
 	response.Body = append([]byte(nil), response.Body...)
 	for _, span := range spans {
-		writeBits(response.Body, span.startBit, liveRecord, selectedAccountPeerRecordLen*8)
+		bitstream.WriteBits(response.Body, span.startBit, liveRecord, selectedAccountPeerRecordLen*8)
 	}
 	return response, true
 }
@@ -683,13 +684,13 @@ func rewriteSelectedAccountMissionHostAuthority10Mirror(responses []SelectedAcco
 	rewritten := false
 	for i := range out {
 		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 26 ||
-			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
-			!bitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
+			!bitstream.BitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
+			!bitstream.BitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
 			continue
 		}
 		out[i].Body = append([]byte(nil), out[i].Body...)
-		writeBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
-		writeBits(out[i].Body, 120, live.Trailer[:], len(live.Trailer)*8)
+		bitstream.WriteBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
+		bitstream.WriteBits(out[i].Body, 120, live.Trailer[:], len(live.Trailer)*8)
 		rewritten = true
 	}
 	return out, rewritten
@@ -708,13 +709,13 @@ func rewriteSelectedAccountMissionHostStateAuthority10Mirror(responses []Selecte
 	rewritten := false
 	for i := range out {
 		if out[i].RowKind != SelectedAccountKind(0x05) || len(out[i].Body) != 538 ||
-			!bitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
-			!bitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
+			!bitstream.BitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
+			!bitstream.BitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
 			continue
 		}
 		out[i].Body = append([]byte(nil), out[i].Body...)
-		writeBits(out[i].Body, 4249, live.Body[6:], len(live.Body[6:])*8)
-		writeBits(out[i].Body, 4281, live.Trailer[:], 23)
+		bitstream.WriteBits(out[i].Body, 4249, live.Body[6:], len(live.Body[6:])*8)
+		bitstream.WriteBits(out[i].Body, 4281, live.Trailer[:], 23)
 		rewritten = true
 	}
 	return out, rewritten
@@ -726,7 +727,7 @@ func rewriteSelectedAccountMissionHostStateAuthority10Mirror(responses []Selecte
 // request. The leading 03c4 marker identifies the packed mirror.
 func rewriteSelectedAccountMissionHostStateAuthority171Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
 	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 171 ||
-		!bitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
+		!bitstream.BitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
 		return responses, false
 	}
 	mirror := extractBits(live.Body, 1140, 55)
@@ -734,12 +735,12 @@ func rewriteSelectedAccountMissionHostStateAuthority171Mirror(responses []Select
 	rewritten := false
 	for i := range out {
 		if out[i].RowKind != SelectedAccountKind(0x05) || len(out[i].Body) != 538 ||
-			!bitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
-			!bitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
+			!bitstream.BitRangeEqual(out[i].Body, 4249, towerMissionHostAuthority10Tail[2:], len(towerMissionHostAuthority10Tail[2:])*8) ||
+			!bitstream.BitRangeEqual(out[i].Body, 4281, towerMissionHostAuthority10Trailer, 23) {
 			continue
 		}
 		out[i].Body = append([]byte(nil), out[i].Body...)
-		writeBits(out[i].Body, 4249, mirror, 55)
+		bitstream.WriteBits(out[i].Body, 4249, mirror, 55)
 		rewritten = true
 	}
 	return out, rewritten
@@ -751,27 +752,27 @@ func rewriteSelectedAccountMissionHostStateAuthority171Mirror(responses []Select
 // zero trailer bits are stable in both the captured and local authority form.
 func rewriteSelectedAccountMissionHostAuthority171Mirror(responses []SelectedAccountResponse, live SelectedAccountRequest) ([]SelectedAccountResponse, bool) {
 	if live.Kind != SAClientAuthoritativeDataUpdate || len(live.Body) != 171 ||
-		!bitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
+		!bitstream.BitRangeEqual(live.Body, 1140, []byte{0x03, 0xc4}, 16) {
 		return responses, false
 	}
 	mirror := extractBits(live.Body, 1140, 55)
 	tail := make([]byte, 6)
 	copy(tail, []byte{0xc4, 0x00})
-	writeBits(tail, 16, mirror, 32)
+	bitstream.WriteBits(tail, 16, mirror, 32)
 	var trailer [4]byte
-	writeBits(trailer[:], 0, extractBits(mirror, 32, 23), 23)
+	bitstream.WriteBits(trailer[:], 0, extractBits(mirror, 32, 23), 23)
 
 	out := append([]SelectedAccountResponse(nil), responses...)
 	rewritten := false
 	for i := range out {
 		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 26 ||
-			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
-			!bitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
+			!bitstream.BitRangeEqual(out[i].Body, 72, towerMissionHostAuthority10Tail, len(towerMissionHostAuthority10Tail)*8) ||
+			!bitstream.BitRangeEqual(out[i].Body, 120, towerMissionHostAuthority10Trailer, len(towerMissionHostAuthority10Trailer)*8) {
 			continue
 		}
 		out[i].Body = append([]byte(nil), out[i].Body...)
-		writeBits(out[i].Body, 72, tail, len(tail)*8)
-		writeBits(out[i].Body, 120, trailer[:], len(trailer)*8)
+		bitstream.WriteBits(out[i].Body, 72, tail, len(tail)*8)
+		bitstream.WriteBits(out[i].Body, 120, trailer[:], len(trailer)*8)
 		rewritten = true
 	}
 	return out, rewritten
@@ -788,13 +789,13 @@ func rewriteSelectedAccountMissionHostAuthority13Mirror(responses []SelectedAcco
 	rewritten := false
 	for i := range out {
 		if out[i].RowKind != SAReplicateMembership || len(out[i].Body) != 1691 ||
-			!bitRangeEqual(out[i].Body, 72, towerMissionHostAuthority13Tail, len(towerMissionHostAuthority13Tail)*8) ||
-			!bitRangeEqual(out[i].Body, 144, towerMissionHostAuthority13Trailer, len(towerMissionHostAuthority13Trailer)*8) {
+			!bitstream.BitRangeEqual(out[i].Body, 72, towerMissionHostAuthority13Tail, len(towerMissionHostAuthority13Tail)*8) ||
+			!bitstream.BitRangeEqual(out[i].Body, 144, towerMissionHostAuthority13Trailer, len(towerMissionHostAuthority13Trailer)*8) {
 			continue
 		}
 		out[i].Body = append([]byte(nil), out[i].Body...)
-		writeBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
-		writeBits(out[i].Body, 144, live.Trailer[:], len(live.Trailer)*8)
+		bitstream.WriteBits(out[i].Body, 72, live.Body[4:], len(live.Body[4:])*8)
+		bitstream.WriteBits(out[i].Body, 144, live.Trailer[:], len(live.Trailer)*8)
 		rewritten = true
 	}
 	return out, rewritten
@@ -803,7 +804,7 @@ func rewriteSelectedAccountMissionHostAuthority13Mirror(responses []SelectedAcco
 func extractBits(payload []byte, bitOffset, bitCount int) []byte {
 	out := make([]byte, (bitCount+7)/8)
 	for bit := 0; bit < bitCount; bit++ {
-		setBit(out, bit, bitAt(payload, bitOffset+bit))
+		bitstream.SetBit(out, bit, bitstream.BitAt(payload, bitOffset+bit))
 	}
 	return out
 }
@@ -882,7 +883,7 @@ func rewriteSelectedAccountResponseWithSetup(response SelectedAccountResponse, c
 		live, lok := parseSelectedAccountSetupDerivedFields(liveSetup)
 		if cok && lok && !allZeroBytes(captured.serviceTokenSuffix) {
 			out := append([]byte(nil), payload...)
-			if replaceAllEqualLengthBits(out[17:], captured.serviceTokenSuffix, live.serviceTokenSuffix) {
+			if bitstream.ReplaceAllEqualLengthBits(out[17:], captured.serviceTokenSuffix, live.serviceTokenSuffix) {
 				payload, rewritten = out, true
 			}
 		}
@@ -918,9 +919,9 @@ func rewriteSelectedAccountTokenPayload(payload, capturedToken, liveToken []byte
 	}
 	bodyStart, bodyEnd, ok := selectedAccountResponseBodyBounds(payload)
 	if ok {
-		rewritten = replaceAllEqualLength(out[bodyStart:bodyEnd], capturedToken, liveToken) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLength(out[bodyStart:bodyEnd], capturedToken, liveToken) || rewritten
 		if capturedBodyToken, liveBodyToken, ok := selectedAccountBodyTokenVariant(capturedToken, liveToken); ok {
-			rewritten = replaceAllEqualLength(out[bodyStart:bodyEnd], capturedBodyToken, liveBodyToken) || rewritten
+			rewritten = bitstream.ReplaceAllEqualLength(out[bodyStart:bodyEnd], capturedBodyToken, liveBodyToken) || rewritten
 		}
 	}
 	if !rewritten {
@@ -931,9 +932,9 @@ func rewriteSelectedAccountTokenPayload(payload, capturedToken, liveToken []byte
 
 func rewriteSelectedAccountTokenBytes(body, capturedToken, liveToken []byte) []byte {
 	out := append([]byte(nil), body...)
-	replaceAllEqualLength(out, capturedToken, liveToken)
+	bitstream.ReplaceAllEqualLength(out, capturedToken, liveToken)
 	if capturedBodyToken, liveBodyToken, ok := selectedAccountBodyTokenVariant(capturedToken, liveToken); ok {
-		replaceAllEqualLength(out, capturedBodyToken, liveBodyToken)
+		bitstream.ReplaceAllEqualLength(out, capturedBodyToken, liveBodyToken)
 	}
 	return out
 }
@@ -1021,7 +1022,7 @@ func rewriteSelectedAccountSetupDerivedPayload(payload, capturedRequest, liveReq
 		if len(pair.captured) == 0 || len(pair.captured) != len(pair.live) || bytes.Equal(pair.captured, pair.live) {
 			continue
 		}
-		rewritten = replaceAllEqualLength(out[bodyStart:bodyEnd], pair.captured, pair.live) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLength(out[bodyStart:bodyEnd], pair.captured, pair.live) || rewritten
 	}
 	if !rewritten {
 		return payload, false
@@ -1084,7 +1085,7 @@ func rewriteSelectedAccountIdentityBitsPayload(payload, capturedRequest, liveReq
 		return payload, false
 	}
 	out := append([]byte(nil), payload...)
-	if !replaceAllEqualLengthBits(out[bodyStart:bodyEnd], capturedIdentity, liveIdentity) {
+	if !bitstream.ReplaceAllEqualLengthBits(out[bodyStart:bodyEnd], capturedIdentity, liveIdentity) {
 		return payload, false
 	}
 	return out, true
@@ -1134,7 +1135,7 @@ func rewriteSelectedAccountSetupBitMirrorsPayload(payload, capturedRequest, live
 		if allZeroBytes(newValue) && !span.allowZeroLive {
 			continue
 		}
-		rewritten = replaceAllEqualLengthBits(out[bodyStart:bodyEnd], oldValue, newValue) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLengthBits(out[bodyStart:bodyEnd], oldValue, newValue) || rewritten
 	}
 	if !rewritten {
 		return payload, false
@@ -1162,22 +1163,22 @@ func selectedAccountSetupDerivedRewritePairs(responseKind SelectedAccountKind, c
 	switch responseKind {
 	case 0x05:
 		return []selectedAccountSetupDerivedRewrite{{
-			captured: selectedAccountShiftLeftBE(captured.serviceTokenSuffix, 2, 7, 0),
-			live:     selectedAccountShiftLeftBE(live.serviceTokenSuffix, 2, 7, 0),
+			captured: bitstream.ShiftLeftBE(captured.serviceTokenSuffix, 2, 7, 0),
+			live:     bitstream.ShiftLeftBE(live.serviceTokenSuffix, 2, 7, 0),
 		}}
 	case 0x0b:
 		return []selectedAccountSetupDerivedRewrite{
 			{
-				captured: selectedAccountShiftLeftBE(captured.field18, 6, 9, 0x10),
-				live:     selectedAccountShiftLeftBE(live.field18, 6, 9, 0x10),
+				captured: bitstream.ShiftLeftBE(captured.field18, 6, 9, 0x10),
+				live:     bitstream.ShiftLeftBE(live.field18, 6, 9, 0x10),
 			},
 			{
-				captured: selectedAccountShiftLeftBE(captured.field30, 6, 9, 0x39),
-				live:     selectedAccountShiftLeftBE(live.field30, 6, 9, 0x39),
+				captured: bitstream.ShiftLeftBE(captured.field30, 6, 9, 0x39),
+				live:     bitstream.ShiftLeftBE(live.field30, 6, 9, 0x39),
 			},
 			{
-				captured: selectedAccountShiftRightBE(captured.fieldD1, 4, 9),
-				live:     selectedAccountShiftRightBE(live.fieldD1, 4, 9),
+				captured: bitstream.ShiftRightBE(captured.fieldD1, 4, 9),
+				live:     bitstream.ShiftRightBE(live.fieldD1, 4, 9),
 			},
 		}
 	default:
@@ -1236,7 +1237,7 @@ func rewriteSelectedAccountRequestSpansInRange(out, capturedRequest, liveRequest
 		if allZeroBytes(newValue) && !span.allowZeroLive {
 			continue
 		}
-		rewritten = replaceAllEqualLength(out, oldValue, newValue) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLength(out, oldValue, newValue) || rewritten
 	}
 	return rewritten
 }
@@ -1273,102 +1274,6 @@ func selectedAccountResponseBodyRange(payload []byte) (SelectedAccountKind, int,
 func selectedAccountResponseBodyBounds(payload []byte) (int, int, bool) {
 	_, start, end, ok := selectedAccountResponseBodyRange(payload)
 	return start, end, ok
-}
-
-func selectedAccountShiftLeftBE(value []byte, shift uint, outLen int, orValue uint64) []byte {
-	if outLen <= 0 {
-		return nil
-	}
-	n := new(big.Int).SetBytes(value)
-	n.Lsh(n, shift)
-	if orValue != 0 {
-		n.Or(n, new(big.Int).SetUint64(orValue))
-	}
-	return selectedAccountFixedWidthBigInt(n, outLen)
-}
-
-func selectedAccountShiftRightBE(value []byte, shift uint, outLen int) []byte {
-	if outLen <= 0 {
-		return nil
-	}
-	n := new(big.Int).SetBytes(value)
-	n.Rsh(n, shift)
-	return selectedAccountFixedWidthBigInt(n, outLen)
-}
-
-func selectedAccountFixedWidthBigInt(n *big.Int, outLen int) []byte {
-	out := make([]byte, outLen)
-	encoded := n.Bytes()
-	if len(encoded) > outLen {
-		encoded = encoded[len(encoded)-outLen:]
-	}
-	copy(out[outLen-len(encoded):], encoded)
-	return out
-}
-
-func replaceAllEqualLength(buf, oldValue, newValue []byte) bool {
-	if len(oldValue) == 0 || len(oldValue) != len(newValue) || bytes.Equal(oldValue, newValue) {
-		return false
-	}
-	replaced := false
-	for search := 0; search+len(oldValue) <= len(buf); {
-		index := bytes.Index(buf[search:], oldValue)
-		if index < 0 {
-			break
-		}
-		index += search
-		copy(buf[index:index+len(newValue)], newValue)
-		search = index + len(newValue)
-		replaced = true
-	}
-	return replaced
-}
-
-func replaceAllEqualLengthBits(buf, oldValue, newValue []byte) bool {
-	if len(oldValue) == 0 || len(oldValue) != len(newValue) || bytes.Equal(oldValue, newValue) {
-		return false
-	}
-	patternBits := len(oldValue) * 8
-	totalBits := len(buf) * 8
-	replaced := false
-	for bitOffset := 0; bitOffset+patternBits <= totalBits; {
-		if bitRangeEqual(buf, bitOffset, oldValue, patternBits) {
-			writeBits(buf, bitOffset, newValue, patternBits)
-			bitOffset += patternBits
-			replaced = true
-			continue
-		}
-		bitOffset++
-	}
-	return replaced
-}
-
-func bitRangeEqual(buf []byte, bitOffset int, pattern []byte, patternBits int) bool {
-	for i := 0; i < patternBits; i++ {
-		if bitAt(buf, bitOffset+i) != bitAt(pattern, i) {
-			return false
-		}
-	}
-	return true
-}
-
-func writeBits(buf []byte, bitOffset int, pattern []byte, patternBits int) {
-	for i := 0; i < patternBits; i++ {
-		setBit(buf, bitOffset+i, bitAt(pattern, i))
-	}
-}
-
-func bitAt(buf []byte, bitOffset int) byte {
-	return (buf[bitOffset/8] >> (7 - uint(bitOffset%8))) & 1
-}
-
-func setBit(buf []byte, bitOffset int, value byte) {
-	mask := byte(1 << (7 - uint(bitOffset%8)))
-	if value == 0 {
-		buf[bitOffset/8] &^= mask
-		return
-	}
-	buf[bitOffset/8] |= mask
 }
 
 func allZeroBytes(data []byte) bool {

@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"math/big"
 	"net"
 	"os"
 	"path/filepath"
@@ -18,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/bitstream"
 	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
@@ -4221,7 +4221,7 @@ func (s *captureReplaySession) replayPatrolPrimaryReadyGlobalStateFrames(payload
 	if capturedIdentity, identityOK := s.accountIdentity(); identityOK &&
 		len(carrier.accountIdentity) == len(capturedIdentity) &&
 		!bytes.Equal(carrier.accountIdentity, capturedIdentity) {
-		replaceAllEqualLengthBits(body, carrier.accountIdentity, capturedIdentity)
+		bitstream.ReplaceAllEqualLengthBits(body, carrier.accountIdentity, capturedIdentity)
 	}
 
 	token := capturedSelectedAccountServiceTokenFromPayload(payload)
@@ -9407,7 +9407,7 @@ func capturedAccountRootIdentityFromBitPackedPayload(payload []byte) ([]byte, bo
 		var key uint64
 		for i := 0; i < 64; i++ {
 			key <<= 1
-			if bitAt(payload, bitOffset+i) != 0 {
+			if bitstream.BitAt(payload, bitOffset+i) != 0 {
 				key |= 1
 			}
 		}
@@ -9549,76 +9549,15 @@ func rewriteCapturedTwoBToken(frame capturedBAPFrame, token []byte) capturedBAPF
 }
 
 func protoRawVarintField(payload []byte, offset int, wantTag byte) ([]byte, bool) {
-	start, end, ok := protoRawVarintFieldBounds(payload, offset, wantTag)
-	if !ok {
-		return nil, false
-	}
-	return append([]byte(nil), payload[start:end]...), true
+	return wire.RawVarintField(payload, offset, wantTag)
 }
 
 func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []byte) ([]byte, bool) {
-	start, end, ok := protoRawVarintFieldBounds(payload, offset, wantTag)
-	if !ok {
-		return nil, false
-	}
-	out := make([]byte, 0, len(payload)-(end-start)+len(raw))
-	out = append(out, payload[:start]...)
-	out = append(out, raw...)
-	out = append(out, payload[end:]...)
-	return out, true
-}
-
-func protoRawVarintFieldBounds(payload []byte, offset int, wantTag byte) (int, int, bool) {
-	for i := offset; i < len(payload); {
-		tag := payload[i]
-		i++
-		wireType := tag & 0x07
-		valueStart := i
-		switch wireType {
-		case 0:
-			for i < len(payload) {
-				b := payload[i]
-				i++
-				if b&0x80 == 0 {
-					if tag == wantTag {
-						return valueStart, i, true
-					}
-					break
-				}
-			}
-			if i > len(payload) {
-				return 0, 0, false
-			}
-		case 1:
-			i += 8
-		case 2:
-			length, next, ok := protoReadVarint(payload, i)
-			if !ok {
-				return 0, 0, false
-			}
-			i = next + int(length)
-		case 5:
-			i += 4
-		default:
-			return 0, 0, false
-		}
-		if i > len(payload) {
-			return 0, 0, false
-		}
-	}
-	return 0, 0, false
+	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
 }
 
 func protoReadVarint(payload []byte, offset int) (uint64, int, bool) {
-	var value uint64
-	for shift, i := uint(0), offset; i < len(payload) && shift < 64; shift, i = shift+7, i+1 {
-		b := payload[i]
-		value |= uint64(b&0x7f) << shift
-		if b&0x80 == 0 {
-			return value, i + 1, true
-		}
-	}
-	return 0, offset, false
+	return wire.ReadVarintAt(payload, offset)
 }
 
 func capturedServerResponseUsesClientContext(serverID uint16) bool {
@@ -10618,7 +10557,7 @@ func bitRangesEqualAt(left []byte, leftBit int, right []byte, rightBit, bitCount
 		return false
 	}
 	for bit := 0; bit < bitCount; bit++ {
-		if bitAt(left, leftBit+bit) != bitAt(right, rightBit+bit) {
+		if bitstream.BitAt(left, leftBit+bit) != bitstream.BitAt(right, rightBit+bit) {
 			return false
 		}
 	}
@@ -10632,11 +10571,11 @@ func copyBitRange(dst []byte, dstBit int, src []byte, srcBit, bitCount int) bool
 	}
 	changed := false
 	for bit := 0; bit < bitCount; bit++ {
-		value := bitAt(src, srcBit+bit)
-		if bitAt(dst, dstBit+bit) != value {
+		value := bitstream.BitAt(src, srcBit+bit)
+		if bitstream.BitAt(dst, dstBit+bit) != value {
 			changed = true
 		}
-		setBit(dst, dstBit+bit, value)
+		bitstream.SetBit(dst, dstBit+bit, value)
 	}
 	return changed
 }
@@ -10654,9 +10593,9 @@ func rewriteCaptureReplaySelectedAccountTokenPayload(id uint16, payload, capture
 	}
 	searchStart := selectedAccountResponseTokenSearchStart(payload)
 	if searchStart < len(out) {
-		rewritten = replaceAllEqualLength(out[searchStart:], capturedToken, liveToken) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLength(out[searchStart:], capturedToken, liveToken) || rewritten
 		if capturedBodyToken, liveBodyToken, ok := selectedAccountBodyTokenVariant(capturedToken, liveToken); ok {
-			rewritten = replaceAllEqualLength(out[searchStart:], capturedBodyToken, liveBodyToken) || rewritten
+			rewritten = bitstream.ReplaceAllEqualLength(out[searchStart:], capturedBodyToken, liveBodyToken) || rewritten
 		}
 	}
 	if !rewritten {
@@ -10702,7 +10641,7 @@ func rewriteCaptureReplaySelectedAccountPayload(id uint16, payload, capturedRequ
 	out := append([]byte(nil), payload...)
 	rewritten := false
 	if len(capturedRequest) >= 8 && !bytes.Equal(capturedRequest[:8], liveRequest[:8]) && !capturedAllZeroBytes(capturedRequest[:8]) {
-		rewritten = replaceAllEqualLength(out, capturedRequest[:8], liveRequest[:8]) || rewritten
+		rewritten = bitstream.ReplaceAllEqualLength(out, capturedRequest[:8], liveRequest[:8]) || rewritten
 	}
 	if mode == selectedAccountRewriteModeTokenOnly {
 		if !rewritten {
@@ -10810,7 +10749,7 @@ func rewriteCaptureReplaySelectedAccountSetupDerivedPayload(id uint16, payload, 
 		if len(pair.captured) == 0 || len(pair.captured) != len(pair.live) || bytes.Equal(pair.captured, pair.live) {
 			continue
 		}
-		if replaceAllEqualLength(out[bodyStart:bodyEnd], pair.captured, pair.live) {
+		if bitstream.ReplaceAllEqualLength(out[bodyStart:bodyEnd], pair.captured, pair.live) {
 			rewritten = true
 		}
 	}
@@ -10852,7 +10791,7 @@ func (s *captureReplaySession) rewriteCaptureReplaySelectedAccountIdentityBits(i
 		return payload, false
 	}
 	out := append([]byte(nil), payload...)
-	if !replaceAllEqualLengthBits(out[bodyStart:bodyEnd], captured, live) {
+	if !bitstream.ReplaceAllEqualLengthBits(out[bodyStart:bodyEnd], captured, live) {
 		return payload, false
 	}
 	return out, true
@@ -10870,10 +10809,10 @@ func (s *captureReplaySession) rewriteCaptureReplayResourceIdentityBits(id uint1
 		out := append([]byte(nil), payload...)
 		rewritten := false
 		for _, pair := range pairs {
-			if replaceAllEqualLength(out, pair.captured, pair.live) {
+			if bitstream.ReplaceAllEqualLength(out, pair.captured, pair.live) {
 				rewritten = true
 			}
-			if replaceAllEqualLengthBits(out, pair.captured, pair.live) {
+			if bitstream.ReplaceAllEqualLengthBits(out, pair.captured, pair.live) {
 				rewritten = true
 			}
 		}
@@ -10888,7 +10827,7 @@ func (s *captureReplaySession) rewriteCaptureReplayResourceIdentityBits(id uint1
 	out := append([]byte(nil), payload...)
 	rewritten := false
 	for _, pair := range pairs {
-		if replaceAllEqualLength(out, pair.captured, pair.live) {
+		if bitstream.ReplaceAllEqualLength(out, pair.captured, pair.live) {
 			rewritten = true
 		}
 	}
@@ -10914,7 +10853,7 @@ func (s *captureReplaySession) rewriteCaptureReplayResourceIdentityBits(id uint1
 					child.Key = key
 					rewritten = true
 				}
-				if replaceAllEqualLengthBits(child.Body, pair.captured, pair.live) {
+				if bitstream.ReplaceAllEqualLengthBits(child.Body, pair.captured, pair.live) {
 					rewritten = true
 				}
 			}
@@ -10936,7 +10875,7 @@ func rewriteResourceIdentityKey(key uint64, captured, live []byte) (uint64, bool
 	}
 	var encoded [8]byte
 	binary.BigEndian.PutUint64(encoded[:], key)
-	if !replaceAllEqualLength(encoded[:], captured, live) {
+	if !bitstream.ReplaceAllEqualLength(encoded[:], captured, live) {
 		return key, false
 	}
 	return binary.BigEndian.Uint64(encoded[:]), true
@@ -10954,22 +10893,22 @@ func selectedAccountSetupDerivedRewritePairs(responseKind uint32, capturedReques
 	switch responseKind {
 	case 0x05:
 		return []selectedAccountSetupDerivedRewrite{{
-			captured: selectedAccountShiftLeftBE(captured.serviceTokenSuffix, 2, 7, 0),
-			live:     selectedAccountShiftLeftBE(live.serviceTokenSuffix, 2, 7, 0),
+			captured: bitstream.ShiftLeftBE(captured.serviceTokenSuffix, 2, 7, 0),
+			live:     bitstream.ShiftLeftBE(live.serviceTokenSuffix, 2, 7, 0),
 		}}
 	case 0x0b:
 		return []selectedAccountSetupDerivedRewrite{
 			{
-				captured: selectedAccountShiftLeftBE(captured.field18, 6, 9, 0x10),
-				live:     selectedAccountShiftLeftBE(live.field18, 6, 9, 0x10),
+				captured: bitstream.ShiftLeftBE(captured.field18, 6, 9, 0x10),
+				live:     bitstream.ShiftLeftBE(live.field18, 6, 9, 0x10),
 			},
 			{
-				captured: selectedAccountShiftLeftBE(captured.field30, 6, 9, 0x39),
-				live:     selectedAccountShiftLeftBE(live.field30, 6, 9, 0x39),
+				captured: bitstream.ShiftLeftBE(captured.field30, 6, 9, 0x39),
+				live:     bitstream.ShiftLeftBE(live.field30, 6, 9, 0x39),
 			},
 			{
-				captured: selectedAccountShiftRightBE(captured.fieldD1, 4, 9),
-				live:     selectedAccountShiftRightBE(live.fieldD1, 4, 9),
+				captured: bitstream.ShiftRightBE(captured.fieldD1, 4, 9),
+				live:     bitstream.ShiftRightBE(live.fieldD1, 4, 9),
 			},
 		}
 	default:
@@ -11005,37 +10944,6 @@ func parseSelectedAccountSetupDerivedFields(payload []byte) (selectedAccountSetu
 	fields.field30 = append([]byte(nil), body[0x30:0x38]...)
 	fields.fieldD1 = append([]byte(nil), body[0xd1:0xda]...)
 	return fields, true
-}
-
-func selectedAccountShiftLeftBE(value []byte, shift uint, outLen int, orValue uint64) []byte {
-	if outLen <= 0 {
-		return nil
-	}
-	n := new(big.Int).SetBytes(value)
-	n.Lsh(n, shift)
-	if orValue != 0 {
-		n.Or(n, new(big.Int).SetUint64(orValue))
-	}
-	return selectedAccountFixedWidthBigInt(n, outLen)
-}
-
-func selectedAccountShiftRightBE(value []byte, shift uint, outLen int) []byte {
-	if outLen <= 0 {
-		return nil
-	}
-	n := new(big.Int).SetBytes(value)
-	n.Rsh(n, shift)
-	return selectedAccountFixedWidthBigInt(n, outLen)
-}
-
-func selectedAccountFixedWidthBigInt(n *big.Int, outLen int) []byte {
-	out := make([]byte, outLen)
-	encoded := n.Bytes()
-	if len(encoded) > outLen {
-		encoded = encoded[len(encoded)-outLen:]
-	}
-	copy(out[outLen-len(encoded):], encoded)
-	return out
 }
 
 func rewriteSelectedAccountRequestSpans(out, capturedRequest, liveRequest []byte, spans []selectedAccountDiffSpan, payload []byte) bool {
@@ -11284,71 +11192,6 @@ func selectedAccountSetupIdentityRewriteSpans(capturedRequest, liveRequest []byt
 		spans = append(spans, candidate)
 	}
 	return spans
-}
-
-func replaceAllEqualLength(buf, oldValue, newValue []byte) bool {
-	if len(oldValue) == 0 || len(oldValue) != len(newValue) || bytes.Equal(oldValue, newValue) {
-		return false
-	}
-	replaced := false
-	for search := 0; search+len(oldValue) <= len(buf); {
-		index := bytes.Index(buf[search:], oldValue)
-		if index < 0 {
-			break
-		}
-		index += search
-		copy(buf[index:index+len(newValue)], newValue)
-		search = index + len(newValue)
-		replaced = true
-	}
-	return replaced
-}
-
-func replaceAllEqualLengthBits(buf, oldValue, newValue []byte) bool {
-	if len(oldValue) == 0 || len(oldValue) != len(newValue) || bytes.Equal(oldValue, newValue) {
-		return false
-	}
-	patternBits := len(oldValue) * 8
-	totalBits := len(buf) * 8
-	replaced := false
-	for bitOffset := 0; bitOffset+patternBits <= totalBits; {
-		if bitRangeEqual(buf, bitOffset, oldValue, patternBits) {
-			writeBits(buf, bitOffset, newValue, patternBits)
-			bitOffset += patternBits
-			replaced = true
-			continue
-		}
-		bitOffset++
-	}
-	return replaced
-}
-
-func bitRangeEqual(buf []byte, bitOffset int, pattern []byte, patternBits int) bool {
-	for i := 0; i < patternBits; i++ {
-		if bitAt(buf, bitOffset+i) != bitAt(pattern, i) {
-			return false
-		}
-	}
-	return true
-}
-
-func writeBits(buf []byte, bitOffset int, pattern []byte, patternBits int) {
-	for i := 0; i < patternBits; i++ {
-		setBit(buf, bitOffset+i, bitAt(pattern, i))
-	}
-}
-
-func bitAt(buf []byte, bitOffset int) byte {
-	return (buf[bitOffset/8] >> (7 - uint(bitOffset%8))) & 1
-}
-
-func setBit(buf []byte, bitOffset int, value byte) {
-	mask := byte(1 << (7 - uint(bitOffset%8)))
-	if value == 0 {
-		buf[bitOffset/8] &^= mask
-		return
-	}
-	buf[bitOffset/8] |= mask
 }
 
 type selectedAccountDiffSpan struct {

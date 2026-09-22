@@ -1,0 +1,72 @@
+package bapwire
+
+import "encoding/binary"
+
+const (
+	GeneratedTokenEquipItem       uint16 = 0x0193
+	GeneratedTokenVaultTransfer   uint16 = 0x0195
+	GeneratedTokenChangeCharacter uint16 = 0x01f9
+	GeneratedTokenSelectCharacter uint16 = 0x01f8
+)
+
+type EquipItemRequest struct {
+	ItemKey uint64
+	Tail    byte
+}
+type VaultTransferRequest struct {
+	Operation uint16
+	ItemKey   uint64
+	Tail      []byte
+}
+type ChangeCharacterRequest struct {
+	Tail byte
+}
+type SelectCharacterRequest struct {
+	CharacterKey uint64
+	Tail         byte
+}
+
+func GeneratedRequestToken(payload []byte) (uint16, bool) {
+	if len(payload) < 2 {
+		return 0, false
+	}
+	return binary.BigEndian.Uint16(payload[:2]), true
+}
+func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenEquipItem || len(payload) != 11 {
+		return EquipItemRequest{}, false
+	}
+	return EquipItemRequest{
+		ItemKey: binary.BigEndian.Uint64(payload[2:10]),
+		Tail:    payload[10],
+	}, true
+}
+func ParseVaultTransferRequest(payload []byte) (VaultTransferRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenVaultTransfer || len(payload) != 19 {
+		return VaultTransferRequest{}, false
+	}
+	return VaultTransferRequest{
+		Operation: binary.BigEndian.Uint16(payload[2:4]),
+		ItemKey:   binary.BigEndian.Uint64(payload[4:12]),
+		Tail:      append([]byte(nil), payload[12:]...),
+	}, true
+}
+func ParseChangeCharacterRequest(payload []byte) (ChangeCharacterRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenChangeCharacter || len(payload) != 3 {
+		return ChangeCharacterRequest{}, false
+	}
+	return ChangeCharacterRequest{Tail: payload[2]}, true
+}
+func ParseSelectCharacterRequest(payload []byte) (SelectCharacterRequest, bool) {
+	token, ok := GeneratedRequestToken(payload)
+	if !ok || token != GeneratedTokenSelectCharacter || len(payload) != 11 {
+		return SelectCharacterRequest{}, false
+	}
+	return SelectCharacterRequest{
+		CharacterKey: binary.BigEndian.Uint64(payload[2:10]),
+		Tail:         payload[10],
+	}, true
+}

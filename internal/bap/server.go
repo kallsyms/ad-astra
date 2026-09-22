@@ -8,8 +8,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/kallsyms/ad-astra/internal/bapwire"
-	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"io"
 	"log/slog"
 	"net"
@@ -17,6 +15,10 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/bitstream"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 const defaultMaxLoggedRead = 4096
@@ -1332,7 +1334,7 @@ func token1f7Dir1Msg14Handle1Payload() []byte {
 }
 
 func token1f7Dir1MsgHandle1Payload(message uint32) []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	// Diagnostic candidate for BAP 0x0b / decode-direction-1. Static RE shows
 	// idx-1 completion uses schema 0x80801825. Runtime traces show the leading
@@ -1342,14 +1344,14 @@ func token1f7Dir1MsgHandle1Payload(message uint32) []byte {
 	// still unresolved; write zero presence bits plus the no-extension bit.
 	// The direction-1 decoder reads through the padded absent trailer, so keep
 	// five zero bytes of slack to avoid a parser overrun.
-	bits.writeUint(1, 4)                // field 0: encoded success status
-	bits.writeUint(1, 64)               // field 1: qword at decoded message+0x08
-	bits.writeUint(uint64(message), 32) // field 2: message selector probe
-	bits.writeUint(0, 32)               // field 3
-	bits.writeUint(0, 7)                // field 4 absent/zero probe bits plus no-extension bit
+	bits.WriteUint(1, 4)                // field 0: encoded success status
+	bits.WriteUint(1, 64)               // field 1: qword at decoded message+0x08
+	bits.WriteUint(uint64(message), 32) // field 2: message selector probe
+	bits.WriteUint(0, 32)               // field 3
+	bits.WriteUint(0, 7)                // field 4 absent/zero probe bits plus no-extension bit
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...)
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...)
 }
 
 func statusC8Payload(payload []byte) []byte {
@@ -1369,69 +1371,69 @@ func statusC8SentinelPayload(payload []byte) []byte {
 }
 
 func token1f7Dir1Msg0Handle1OptScalarsPayload() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	// Same root shape as token1f7Dir1Msg0Handle1Payload, but populate the
 	// scalar-looking optional fields of nested schema 0x80801941. This is a
 	// bounded probe for whether those optional fields fill the queued row's
 	// sidecar words or change the stage-19 route decision.
-	bits.writeUint(1, 4)  // field 0: encoded success status
-	bits.writeUint(1, 64) // field 1: qword at decoded message+0x08
-	bits.writeUint(0, 32) // field 2
-	bits.writeUint(0, 32) // field 3
+	bits.WriteUint(1, 4)  // field 0: encoded success status
+	bits.WriteUint(1, 64) // field 1: qword at decoded message+0x08
+	bits.WriteUint(0, 32) // field 2
+	bits.WriteUint(0, 32) // field 3
 
-	bits.writeBit(true) // 0x80801941 field 0 present
-	bits.writeUint(1, 64)
-	bits.writeBit(true) // 0x80801941 field 1 present
-	bits.writeUint(1, 64)
-	bits.writeBit(false) // 0x80801941 field 2 absent
-	bits.writeBit(false) // 0x80801941 field 3 absent
-	bits.writeBit(false) // 0x80801941 field 4 absent
-	bits.writeBit(true)  // 0x80801941 field 5 present
-	bits.writeUint(1, 32)
-	bits.writeBit(false) // no extension
+	bits.WriteBit(true) // 0x80801941 field 0 present
+	bits.WriteUint(1, 64)
+	bits.WriteBit(true) // 0x80801941 field 1 present
+	bits.WriteUint(1, 64)
+	bits.WriteBit(false) // 0x80801941 field 2 absent
+	bits.WriteBit(false) // 0x80801941 field 3 absent
+	bits.WriteBit(false) // 0x80801941 field 4 absent
+	bits.WriteBit(true)  // 0x80801941 field 5 present
+	bits.WriteUint(1, 32)
+	bits.WriteBit(false) // no extension
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, bits.bytes()...)
+	return append(payload, bits.Bytes()...)
 }
 
 func token1f7Dir1Msg0Handle1AlignedSentinelPayload() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
-	bits.writeUint(1, 4)  // field 0: encoded success status
-	bits.writeUint(1, 64) // field 1: qword at decoded message+0x08
-	bits.writeUint(0, 32) // field 2
-	bits.writeUint(0, 32) // field 3
+	bits.WriteUint(1, 4)  // field 0: encoded success status
+	bits.WriteUint(1, 64) // field 1: qword at decoded message+0x08
+	bits.WriteUint(0, 32) // field 2
+	bits.WriteUint(0, 32) // field 3
 
 	// Diagnostic variant: pad before the nested 0x80801941 sentinel. Runtime
 	// traces show this still reaches the missing type-5 descriptor branch.
-	bits.writeUint(0, 24)
-	bits.writeBit(true) // 0x80801941 field 0 present
-	bits.writeUint(0x7fffffffffffffff, 64)
-	bits.writeUint(0, 5) // 0x80801941 fields 1-5 absent
-	bits.writeBit(false) // no extension
+	bits.WriteUint(0, 24)
+	bits.WriteBit(true) // 0x80801941 field 0 present
+	bits.WriteUint(0x7fffffffffffffff, 64)
+	bits.WriteUint(0, 5) // 0x80801941 fields 1-5 absent
+	bits.WriteBit(false) // no extension
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...)
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...)
 }
 
 func token1f7Dir1Msg0Handle1MaskSentinelPayload() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
-	bits.writeUint(1, 4)  // field 0: encoded success status
-	bits.writeUint(1, 64) // field 1: qword at decoded message+0x08
-	bits.writeUint(0, 32) // field 2
-	bits.writeUint(0, 32) // field 3
+	bits.WriteUint(1, 4)  // field 0: encoded success status
+	bits.WriteUint(1, 64) // field 1: qword at decoded message+0x08
+	bits.WriteUint(0, 32) // field 2
+	bits.WriteUint(0, 32) // field 3
 
 	// Diagnostic variant: treat 0x80801941 as a presence flag plus five mask
 	// bits. Runtime traces show this writes fffffffff8000000 to message+0x18.
-	bits.writeBit(true) // 0x80801941 field 0 present
-	bits.writeUint(0, 5)
-	bits.writeUint(0x7fffffffffffffff, 64)
-	bits.writeBit(false) // no extension
+	bits.WriteBit(true) // 0x80801941 field 0 present
+	bits.WriteUint(0, 5)
+	bits.WriteUint(0x7fffffffffffffff, 64)
+	bits.WriteBit(false) // no extension
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...)
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...)
 }
 
 func token1f7Dir1Msg0Handle1Header3FFFFFFSentinelPayload() []byte {
@@ -1455,22 +1457,22 @@ func token1f7Dir1Msg0Handle1Header3FFFFFFKey829f401bef391fd2Payload() []byte {
 }
 
 func token1f7Dir1Msg0Handle1Header3FFFFFFKeyPayload(key uint64) []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
-	bits.writeUint(1, 4)  // field 0: encoded success status
-	bits.writeUint(1, 64) // field 1: qword at decoded message+0x08
-	bits.writeUint(0, 32) // field 2
-	bits.writeUint(0, 32) // field 3
+	bits.WriteUint(1, 4)  // field 0: encoded success status
+	bits.WriteUint(1, 64) // field 1: qword at decoded message+0x08
+	bits.WriteUint(0, 32) // field 2
+	bits.WriteUint(0, 32) // field 3
 
 	// Runtime trace-positive form: preserve the generated handler path while
 	// putting the type-5 key at decoded message+0x18.
-	bits.writeBit(true)
-	bits.writeUint(0x03ffffff, 32)
-	bits.writeUint(key, 64)
-	bits.writeBit(false) // no extension
+	bits.WriteBit(true)
+	bits.WriteUint(0x03ffffff, 32)
+	bits.WriteUint(key, 64)
+	bits.WriteBit(false) // no extension
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...)
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...)
 }
 
 func token02bdDir1ZeroPayload() []byte {
@@ -1481,21 +1483,21 @@ func token02bdDir1ZeroPayload() []byte {
 }
 
 func token1f7Dir1Entry18SelectorPayload() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	// Direction-1 schema 0x80801825 decodes field 1 at object+0x08 as a
 	// 64-bit scalar. The generated callback resolver reads object+0x08 and
 	// object+0x0c as the selector key/bias. Runtime notes identify entry 18's
 	// target type as 0x8080345b, whose field table includes the investment
 	// promotion callback 0x00bb8a40.
-	bits.writeUint(1, 4)
-	bits.writeUint(0x8080345b00000000, 64)
-	bits.writeUint(0, 32)
-	bits.writeUint(0, 32)
-	bits.writeUint(0, 7)
+	bits.WriteUint(1, 4)
+	bits.WriteUint(0x8080345b00000000, 64)
+	bits.WriteUint(0, 32)
+	bits.WriteUint(0, 32)
+	bits.WriteUint(0, 7)
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...)
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...)
 }
 
 func token1f7Dir1RequestIDPayload(requestPayload []byte) ([]byte, bool, error) {
@@ -1506,15 +1508,15 @@ func token1f7Dir1RequestIDPayload(requestPayload []byte) ([]byte, bool, error) {
 		return nil, false, errors.New("BAP 0x0a request token is not 0x01f7")
 	}
 
-	var bits msbBitWriter
-	bits.writeUint(1, 4) // field 0: encoded success status
-	bits.writeUint(binary.BigEndian.Uint64(requestPayload[2:10]), 64)
-	bits.writeUint(uint64(binary.BigEndian.Uint32(requestPayload[10:14])), 32)
-	bits.writeUint(uint64(binary.BigEndian.Uint32(requestPayload[14:18])), 32)
-	bits.writeUint(0, 7) // 0x80801941 optional fields absent plus no-extension bit
+	var bits bitstream.SchemaBitWriter
+	bits.WriteUint(1, 4) // field 0: encoded success status
+	bits.WriteUint(binary.BigEndian.Uint64(requestPayload[2:10]), 64)
+	bits.WriteUint(uint64(binary.BigEndian.Uint32(requestPayload[10:14])), 32)
+	bits.WriteUint(uint64(binary.BigEndian.Uint32(requestPayload[14:18])), 32)
+	bits.WriteUint(0, 7) // 0x80801941 optional fields absent plus no-extension bit
 
 	payload := []byte{0x01, 0xf7}
-	return append(payload, generatedDir1AbsentTrailer(bits.bytes())...), true, nil
+	return append(payload, generatedDir1AbsentTrailer(bits.Bytes())...), true, nil
 }
 
 func generatedDir1AbsentTrailer(bits []byte) []byte {
@@ -5172,17 +5174,17 @@ func parent0Class1FlagsChildRecord() childRecord {
 }
 
 func parent0Class1FlagsBody() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 
 	// Leave fields 2-4 absent in this bounded first trial. Field 3 is a large
 	// profile/list subtree, and field 4 starts with an unresolved type 11 field.
-	bits.writeBit(false)
-	bits.writeBit(false)
-	bits.writeBit(false)
+	bits.WriteBit(false)
+	bits.WriteBit(false)
+	bits.WriteBit(false)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2ChildRecord() childRecord {
@@ -5194,7 +5196,7 @@ func parent0Class1Field2ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 
@@ -5203,10 +5205,10 @@ func parent0Class1Field2Body() []byte {
 	writeParent0Class1Field2(&bits)
 
 	// Leave the large profile/list subtree and unresolved tail absent.
-	bits.writeBit(false)
-	bits.writeBit(false)
+	bits.WriteBit(false)
+	bits.WriteBit(false)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field4ChildRecord() childRecord {
@@ -5218,20 +5220,20 @@ func parent0Class1Field2Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 
 	// Leave field 3 absent; it is the large profile/list subtree.
-	bits.writeBit(false)
+	bits.WriteBit(false)
 
 	// field 4: nested 0x80801923 at row+0x7a0. The decoded schema has
 	// presence bits for a zero-width type 11 field, a biased u32, and a biased
 	// s16; encode scalar value 1 for the bounded numeric fields.
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3HeadField4ChildRecord() childRecord {
@@ -5243,7 +5245,7 @@ func parent0Class1Field2Field3HeadField4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3HeadField4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
@@ -5252,12 +5254,12 @@ func parent0Class1Field2Field3HeadField4Body() []byte {
 	// the twelve larger nested/profile/list subtrees absent for this trial.
 	writeParent0Class1Field3Head(&bits)
 	for i := 0; i < 12; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5Field4ChildRecord() childRecord {
@@ -5269,7 +5271,7 @@ func parent0Class1Field2Field3F5Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
@@ -5278,17 +5280,17 @@ func parent0Class1Field2Field3F5Field4Body() []byte {
 	// field3 fields 1-4 are nested/profile-heavy branches. Field 5 is a
 	// bounded numeric block: nested 0x808046d7 with 26 biased s16 fields.
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
-	bits.writeBit(true)
+	bits.WriteBit(true)
 	writeParent0Class1PresentS16Block(&bits, 26)
 	for i := 0; i < 7; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6Field4ChildRecord() childRecord {
@@ -5300,7 +5302,7 @@ func parent0Class1Field2Field3F5F6Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5F6Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
@@ -5309,19 +5311,19 @@ func parent0Class1Field2Field3F5F6Field4Body() []byte {
 	// Add the next bounded numeric block after field5: field6 is nested
 	// 0x808045c4 with 16 biased s16 fields.
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
-	bits.writeBit(true)
+	bits.WriteBit(true)
 	writeParent0Class1PresentS16Block(&bits, 26)
-	bits.writeBit(true)
+	bits.WriteBit(true)
 	writeParent0Class1PresentS16Block(&bits, 16)
 	for i := 0; i < 6; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6F7F8Field4ChildRecord() childRecord {
@@ -5333,7 +5335,7 @@ func parent0Class1Field2Field3F5F6F7F8Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5F6F7F8Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
@@ -5342,19 +5344,19 @@ func parent0Class1Field2Field3F5F6F7F8Field4Body() []byte {
 	// Fields 5-8 are the bounded numeric portion of field3. Field5 has 26
 	// biased s16 values; fields 6-8 each use the 16-value 0x808045c4 schema.
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9Field4ChildRecord() childRecord {
@@ -5366,28 +5368,28 @@ func parent0Class1Field2Field3F5F6F7F8F9Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
-	bits.writeBit(true)
+	bits.WriteBit(true)
 	writeParent0Class1LeafU8U32Block(&bits, 16)
 	for i := 0; i < 3; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10Field4ChildRecord() childRecord {
@@ -5399,30 +5401,30 @@ func parent0Class1Field2Field3F5F6F7F8F9F10Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 2; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 	for i := 0; i < 2; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10F11Field4ChildRecord() childRecord {
@@ -5434,28 +5436,28 @@ func parent0Class1Field2Field3F5F6F7F8F9F10F11Field4ChildRecord() childRecord {
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10F11Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 3; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
-	bits.writeBit(false)
+	bits.WriteBit(false)
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord {
@@ -5467,27 +5469,27 @@ func parent0Class1Field2Field3F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord
 }
 
 func parent0Class1Field2Field3F5F6F7F8F9F10F11F12Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 4; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F4F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord {
@@ -5499,29 +5501,29 @@ func parent0Class1Field2Field3F4F5F6F7F8F9F10F11F12Field4ChildRecord() childReco
 }
 
 func parent0Class1Field2Field3F4F5F6F7F8F9F10F11F12Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 3; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
-	bits.writeBit(true) // field3 field4: 8 no-presence nested 0x80801889 records.
+	bits.WriteBit(true) // field3 field4: 8 no-presence nested 0x80801889 records.
 	writeParent0Class1LeafU8U64Block(&bits, 8)
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F2F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord {
@@ -5533,30 +5535,30 @@ func parent0Class1Field2Field3F2F5F6F7F8F9F10F11F12Field4ChildRecord() childReco
 }
 
 func parent0Class1Field2Field3F2F5F6F7F8F9F10F11F12Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
-	bits.writeBit(false) // field3 field1: nested profile-heavy branch absent.
-	bits.writeBit(true)  // field3 field2: nested 0x808040d1, 32 no-presence u32-ish values.
+	bits.WriteBit(false) // field3 field1: nested profile-heavy branch absent.
+	bits.WriteBit(true)  // field3 field2: nested 0x808040d1, 32 no-presence u32-ish values.
 	writeParent0Class1FlatU32Block(&bits, 32)
 	for i := 0; i < 2; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F1F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord {
@@ -5568,29 +5570,29 @@ func parent0Class1Field2Field3F1F5F6F7F8F9F10F11F12Field4ChildRecord() childReco
 }
 
 func parent0Class1Field2Field3F1F5F6F7F8F9F10F11F12Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
-	bits.writeBit(true) // field3 field1: 5 no-presence nested 0x8080196c records.
+	bits.WriteBit(true) // field3 field1: 5 no-presence nested 0x8080196c records.
 	writeParent0Class1Field3Field1Block(&bits, 5)
 	for i := 0; i < 3; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
 func parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4ChildRecord() childRecord {
@@ -5602,206 +5604,206 @@ func parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4ChildRecord() childReco
 }
 
 func parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4Body() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1KeyAndFlags(&bits)
 	writeParent0Class1Field2(&bits)
 	writeParent0Class1Field3Head(&bits)
 
 	for i := 0; i < 2; i++ {
-		bits.writeBit(false)
+		bits.WriteBit(false)
 	}
-	bits.writeBit(true) // field3 field3: 20 no-presence nested 0x8080183c records.
+	bits.WriteBit(true) // field3 field3: 20 no-presence nested 0x8080183c records.
 	writeParent0Class1Field3Field3Block(&bits, 20)
-	bits.writeBit(false)
+	bits.WriteBit(false)
 	for _, count := range []int{26, 16, 16, 16} {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1PresentS16Block(&bits, count)
 	}
 	for i := 0; i < 4; i++ {
-		bits.writeBit(true)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8U32Block(&bits, 16)
 	}
 
 	writeParent0Class1Field4(&bits)
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
-func writeParent0Class1KeyAndFlags(bits *msbBitWriter) {
+func writeParent0Class1KeyAndFlags(bits *bitstream.SchemaBitWriter) {
 	// parent0/class1 field 0: u64 key at row+0x00.
-	bits.writeBit(true)
-	bits.writeUint(1, 64)
+	bits.WriteBit(true)
+	bits.WriteUint(1, 64)
 
 	// field 1: nested 0x808017fc at row+0x08; three biased u8 fields.
-	bits.writeBit(true)
-	bits.writeBit(true)
-	bits.writeUint(0x81, 8)
-	bits.writeBit(true)
-	bits.writeUint(0x81, 8)
-	bits.writeBit(true)
-	bits.writeUint(0x81, 8)
+	bits.WriteBit(true)
+	bits.WriteBit(true)
+	bits.WriteUint(0x81, 8)
+	bits.WriteBit(true)
+	bits.WriteUint(0x81, 8)
+	bits.WriteBit(true)
+	bits.WriteUint(0x81, 8)
 
 }
 
-func writeParent0Class1Field2(bits *msbBitWriter) {
-	bits.writeBit(true)
-	bits.writeUint(0x8001, 16)
-	bits.writeUint(0x81, 8)
-	bits.writeUint(0x81, 8)
-	bits.writeUint(0x81, 8)
+func writeParent0Class1Field2(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true)
+	bits.WriteUint(0x8001, 16)
+	bits.WriteUint(0x81, 8)
+	bits.WriteUint(0x81, 8)
+	bits.WriteUint(0x81, 8)
 	for i := 0; i < 3; i++ {
-		bits.writeUint(0x8001, 16)
-	}
-	for i := 0; i < 3; i++ {
-		bits.writeUint(0x8001, 16)
+		bits.WriteUint(0x8001, 16)
 	}
 	for i := 0; i < 3; i++ {
-		bits.writeUint(0x8001, 16)
+		bits.WriteUint(0x8001, 16)
 	}
-	bits.writeUint(0x8001, 16)
-	bits.writeUint(1, 32)
-	bits.writeUint(2, 2)
-}
-
-func writeParent0Class1Field3Head(bits *msbBitWriter) {
-	bits.writeBit(true)
-	bits.writeBit(true)
-	bits.writeUint(0x80000001, 32)
-}
-
-func writeParent0Class1PresentS16Block(bits *msbBitWriter, count int) {
-	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x8001, 16)
+	for i := 0; i < 3; i++ {
+		bits.WriteUint(0x8001, 16)
 	}
+	bits.WriteUint(0x8001, 16)
+	bits.WriteUint(1, 32)
+	bits.WriteUint(2, 2)
 }
 
-func writeParent0Class1FlatU32Block(bits *msbBitWriter, count int) {
+func writeParent0Class1Field3Head(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true)
+	bits.WriteBit(true)
+	bits.WriteUint(0x80000001, 32)
+}
+
+func writeParent0Class1PresentS16Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeUint(1, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(0x8001, 16)
 	}
 }
 
-func writePresentBiasedU32Block(bits *msbBitWriter, count int) {
+func writeParent0Class1FlatU32Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x80000001, 32)
+		bits.WriteUint(1, 32)
 	}
 }
 
-func writeNoPresenceBiasedS16Block(bits *msbBitWriter, count int) {
+func writePresentBiasedU32Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeUint(0x8001, 16)
+		bits.WriteBit(true)
+		bits.WriteUint(0x80000001, 32)
 	}
 }
 
-func writePresentBiasedU8Bits2Block(bits *msbBitWriter, count int) {
+func writeNoPresenceBiasedS16Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(2, 2)
+		bits.WriteUint(0x8001, 16)
 	}
 }
 
-func writeNoPresenceU64Block(bits *msbBitWriter, count int) {
+func writePresentBiasedU8Bits2Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeUint(1, 64)
+		bits.WriteBit(true)
+		bits.WriteUint(2, 2)
 	}
 }
 
-func writePresentU64Block(bits *msbBitWriter, count int) {
+func writeNoPresenceU64Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(1, 64)
+		bits.WriteUint(1, 64)
 	}
 }
 
-func writePresentZeroU64Block(bits *msbBitWriter, count int) {
+func writePresentU64Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0, 64)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 64)
 	}
 }
 
-func writeNoPresenceU32Block(bits *msbBitWriter, count int) {
+func writePresentZeroU64Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeUint(1, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(0, 64)
 	}
 }
 
-func writeNoPresenceZeroU32Block(bits *msbBitWriter, count int) {
+func writeNoPresenceU32Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeUint(0, 32)
+		bits.WriteUint(1, 32)
 	}
 }
 
-func writePresentU32PairBlock(bits *msbBitWriter, count int) {
+func writeNoPresenceZeroU32Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(1, 32)
-		bits.writeBit(true)
-		bits.writeUint(1, 32)
+		bits.WriteUint(0, 32)
 	}
 }
 
-func writeParent0Class1Field3Field1Block(bits *msbBitWriter, count int) {
+func writePresentU32PairBlock(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x81, 8)
-		bits.writeBit(true)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 32)
+	}
+}
+
+func writeParent0Class1Field3Field1Block(bits *bitstream.SchemaBitWriter, count int) {
+	for i := 0; i < count; i++ {
+		bits.WriteBit(true)
+		bits.WriteUint(0x81, 8)
+		bits.WriteBit(true)
 		writeParent0Class1FlatU32Block(bits, 8)
 	}
 }
 
-func writeParent0Class1Field3Field3Block(bits *msbBitWriter, count int) {
+func writeParent0Class1Field3Field3Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(1, 64)
-		bits.writeBit(true)
-		bits.writeUint(0x8001, 16)
-		bits.writeBit(true)
-		bits.writeUint(0x81, 8)
-		bits.writeBit(true)
-		bits.writeUint(0x8001, 16)
-		bits.writeBit(true)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 64)
+		bits.WriteBit(true)
+		bits.WriteUint(0x8001, 16)
+		bits.WriteBit(true)
+		bits.WriteUint(0x81, 8)
+		bits.WriteBit(true)
+		bits.WriteUint(0x8001, 16)
+		bits.WriteBit(true)
 		writeParent0Class1LeafU8S16Block(bits, 6)
 	}
 }
 
-func writeParent0Class1LeafU8S16Block(bits *msbBitWriter, count int) {
+func writeParent0Class1LeafU8S16Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x81, 8)
-		bits.writeBit(true)
-		bits.writeUint(0x8001, 16)
+		bits.WriteBit(true)
+		bits.WriteUint(0x81, 8)
+		bits.WriteBit(true)
+		bits.WriteUint(0x8001, 16)
 	}
 }
 
-func writeParent0Class1LeafU8U64Block(bits *msbBitWriter, count int) {
+func writeParent0Class1LeafU8U64Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x81, 8)
-		bits.writeBit(true)
-		bits.writeUint(1, 64)
+		bits.WriteBit(true)
+		bits.WriteUint(0x81, 8)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 64)
 	}
 }
 
-func writeParent0Class1LeafU8U32Block(bits *msbBitWriter, count int) {
+func writeParent0Class1LeafU8U32Block(bits *bitstream.SchemaBitWriter, count int) {
 	for i := 0; i < count; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x81, 8)
-		bits.writeBit(true)
-		bits.writeUint(0x80000001, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(0x81, 8)
+		bits.WriteBit(true)
+		bits.WriteUint(0x80000001, 32)
 	}
 }
 
-func writeParent0Class1Field4(bits *msbBitWriter) {
-	bits.writeBit(true)
-	bits.writeBit(true)
-	bits.writeBit(true)
-	bits.writeUint(0x80000001, 32)
-	bits.writeBit(true)
-	bits.writeUint(0x8001, 16)
+func writeParent0Class1Field4(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true)
+	bits.WriteBit(true)
+	bits.WriteBit(true)
+	bits.WriteUint(0x80000001, 32)
+	bits.WriteBit(true)
+	bits.WriteUint(0x8001, 16)
 }
 
 func type4Class2MinimalKeyChildRecord() childRecord {
@@ -5949,25 +5951,25 @@ func type4Class0Body(options type4Class0BodyOptions) []byte {
 }
 
 func type4Class0BodyForKey(key uint64, options type4Class0BodyOptions) []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	// parent4/class0 root wraps nested 0x808018c7 without a presence bit.
 	// Nested field 0 is the row key at row+0x00, used by task13 lookup.
-	bits.writeBit(true)
-	bits.writeUint(key, 64)
+	bits.WriteBit(true)
+	bits.WriteUint(key, 64)
 
 	// Optional fields 1-7 of 0x808018c7. Diagnostic modes enable individual
 	// nested or scalar branches while leaving the rest absent.
-	bits.writeBit(options.field1Ones)
+	bits.WriteBit(options.field1Ones)
 	if options.field1Ones {
-		bits.writeUint(1, 4)               // nested 0x80804621 field 0: 4-bit scalar.
+		bits.WriteUint(1, 4)               // nested 0x80804621 field 0: 4-bit scalar.
 		writeNoPresenceU64Block(&bits, 10) // nested field 1: 0x80804787 u64 slots.
 	}
-	bits.writeBit(options.scalarOnes)
+	bits.WriteBit(options.scalarOnes)
 	if options.scalarOnes {
-		bits.writeUint(1, 64) // field 2: u64 value 1.
+		bits.WriteUint(1, 64) // field 2: u64 value 1.
 	}
-	bits.writeBit(options.field3Ones || options.field3Stage20Req || options.field3Stage20ReqSibling || options.field3Stage20ReqSiblingValues || options.field3Stage20ReqSiblingValues01705Both || options.field3SiblingOnes)
+	bits.WriteBit(options.field3Ones || options.field3Stage20Req || options.field3Stage20ReqSibling || options.field3Stage20ReqSiblingValues || options.field3Stage20ReqSiblingValues01705Both || options.field3SiblingOnes)
 	if options.field3Ones {
 		writeClass0Field3BoundedBlock(&bits) // field 3: resolved 0x8080172c branch.
 	} else if options.field3Stage20Req {
@@ -5981,19 +5983,19 @@ func type4Class0BodyForKey(key uint64, options type4Class0BodyOptions) []byte {
 	} else if options.field3SiblingOnes {
 		writeClass0Field3SiblingBlock(&bits) // field 3: 0x808017d6 -> 0x808017f0 branch.
 	}
-	bits.writeBit(options.scalarOnes)
+	bits.WriteBit(options.scalarOnes)
 	if options.scalarOnes {
-		bits.writeUint(2, 2) // field 4: value 1 with schema bias 1.
+		bits.WriteUint(2, 2) // field 4: value 1 with schema bias 1.
 	}
-	bits.writeBit(options.field5Ones)
+	bits.WriteBit(options.field5Ones)
 	if options.field5Ones {
 		writeClass0Field5Block(&bits) // field 5: nested 0x80804662.
 	}
-	bits.writeBit(options.numericNestedOnes)
+	bits.WriteBit(options.numericNestedOnes)
 	if options.numericNestedOnes {
 		writePresentBiasedU32Block(&bits, 128) // field 6: nested 0x8080472b.
 	}
-	bits.writeBit(options.field7Ones)
+	bits.WriteBit(options.field7Ones)
 	if options.field7Ones {
 		writePresentBiasedU8Bits2Block(&bits, 1024) // field 7: nested 0x80804595.
 	}
@@ -6003,210 +6005,182 @@ func type4Class0BodyForKey(key uint64, options type4Class0BodyOptions) []byte {
 	// stage20 progress index or every entry present with scalar value 1.
 	for i := 0; i < 256; i++ {
 		present := options.field8 == type4Class0Field8AllValue1 || (options.field8 == type4Class0Field8Index24Value1 && i == 0x24)
-		bits.writeBit(present)
+		bits.WriteBit(present)
 		if present {
-			bits.writeUint(2, 2) // value 1 with schema bias 1.
+			bits.WriteUint(2, 2) // value 1 with schema bias 1.
 		}
 	}
 
 	// Optional fields 9-13 of 0x808018c7.
-	bits.writeBit(options.numericNestedOnes)
+	bits.WriteBit(options.numericNestedOnes)
 	if options.numericNestedOnes {
 		writeNoPresenceBiasedS16Block(&bits, 27) // field 9: nested 0x80805af2.
 	}
-	bits.writeBit(options.numericNestedOnes)
+	bits.WriteBit(options.numericNestedOnes)
 	if options.numericNestedOnes {
 		writeNoPresenceBiasedS16Block(&bits, 5) // field 10: nested 0x80804712.
 	}
-	bits.writeBit(options.field11Ones)
+	bits.WriteBit(options.field11Ones)
 	if options.field11Ones {
 		writePresentU32PairBlock(&bits, 256) // field 11: nested 0x80804625 -> 0x8080192e entries.
 	}
-	bits.writeBit(options.scalarOnes)
+	bits.WriteBit(options.scalarOnes)
 	if options.scalarOnes {
-		bits.writeUint(0x80000001, 32) // field 12: value 1 with signed bias.
+		bits.WriteUint(0x80000001, 32) // field 12: value 1 with signed bias.
 	}
-	bits.writeBit(options.scalarOnes)
+	bits.WriteBit(options.scalarOnes)
 	if options.scalarOnes {
-		bits.writeUint(1, 32) // field 13: u32 value 1.
+		bits.WriteUint(1, 32) // field 13: u32 value 1.
 	}
 
-	return bits.bytes()
+	return bits.Bytes()
 }
 
-func writeClass0Field3BoundedBlock(bits *msbBitWriter) {
-	bits.writeBit(true) // 0x80801716 field 0: nested 0x8080172c.
-	bits.writeBit(true) // 0x8080172c field 0: nested 0x808047c9.
+func writeClass0Field3BoundedBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true) // 0x80801716 field 0: nested 0x8080172c.
+	bits.WriteBit(true) // 0x8080172c field 0: nested 0x808047c9.
 	writePresentU64Block(bits, 128)
-	bits.writeBit(true) // 0x8080172c field 1: nested 0x808041c3.
+	bits.WriteBit(true) // 0x8080172c field 1: nested 0x808041c3.
 	writeNoPresenceU32Block(bits, 4)
-	bits.writeBit(false) // 0x80801716 field 1: unresolved branch absent.
+	bits.WriteBit(false) // 0x80801716 field 1: unresolved branch absent.
 }
 
-func writeClass0Field3Stage20RequestBlock(bits *msbBitWriter) {
-	bits.writeBit(true) // 0x80801716 field 0: nested 0x8080172c.
-	bits.writeBit(true) // 0x8080172c field 0: nested 0x808047c9.
+func writeClass0Field3Stage20RequestBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true) // 0x80801716 field 0: nested 0x8080172c.
+	bits.WriteBit(true) // 0x8080172c field 0: nested 0x808047c9.
 	writePresentZeroU64Block(bits, 128)
-	bits.writeBit(true) // 0x8080172c field 1: nested 0x808041c3.
+	bits.WriteBit(true) // 0x8080172c field 1: nested 0x808041c3.
 	writeNoPresenceZeroU32Block(bits, 4)
-	bits.writeBit(true) // 0x80801716 field 1: nested 0x808017d6.
-	bits.writeBit(true) // 0x808017d6 field 0: nested 0x80801705.
-	bits.writeBit(true) // 0x80801705 field 0: nested 0x808018c5.
+	bits.WriteBit(true) // 0x80801716 field 1: nested 0x808017d6.
+	bits.WriteBit(true) // 0x808017d6 field 0: nested 0x80801705.
+	bits.WriteBit(true) // 0x80801705 field 0: nested 0x808018c5.
 	// 0x808018c5 has two no-presence type-11 fields with zero bit width.
-	bits.writeBit(false) // 0x80801705 field 1 absent.
-	bits.writeBit(false) // 0x808017d6 field 1 absent.
+	bits.WriteBit(false) // 0x80801705 field 1 absent.
+	bits.WriteBit(false) // 0x808017d6 field 1 absent.
 }
 
-func writeClass0Field3Stage20RequestSiblingBlock(bits *msbBitWriter) {
-	bits.writeBit(true) // 0x80801716 field 0: nested 0x8080172c.
-	bits.writeBit(true) // 0x8080172c field 0: nested 0x808047c9.
+func writeClass0Field3Stage20RequestSiblingBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true) // 0x80801716 field 0: nested 0x8080172c.
+	bits.WriteBit(true) // 0x8080172c field 0: nested 0x808047c9.
 	writePresentZeroU64Block(bits, 128)
-	bits.writeBit(true) // 0x8080172c field 1: nested 0x808041c3.
+	bits.WriteBit(true) // 0x8080172c field 1: nested 0x808041c3.
 	writeNoPresenceZeroU32Block(bits, 4)
-	bits.writeBit(true) // 0x80801716 field 1: nested 0x808017d6.
-	bits.writeBit(true) // 0x808017d6 field 0: nested 0x80801705.
-	bits.writeBit(true) // 0x80801705 field 0: nested 0x808018c5.
+	bits.WriteBit(true) // 0x80801716 field 1: nested 0x808017d6.
+	bits.WriteBit(true) // 0x808017d6 field 0: nested 0x80801705.
+	bits.WriteBit(true) // 0x80801705 field 0: nested 0x808018c5.
 	// 0x808018c5 has two no-presence type-11 fields with zero bit width.
-	bits.writeBit(false) // 0x80801705 field 1 absent.
-	bits.writeBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
+	bits.WriteBit(false) // 0x80801705 field 1 absent.
+	bits.WriteBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
 	writeClass0Field3Field017f0Ones(bits)
 }
 
-func writeClass0Field3Stage20RequestSiblingValuesBlock(bits *msbBitWriter) {
-	bits.writeBit(true) // 0x80801716 field 0: nested 0x8080172c.
-	bits.writeBit(true) // 0x8080172c field 0: nested 0x808047c9.
+func writeClass0Field3Stage20RequestSiblingValuesBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true) // 0x80801716 field 0: nested 0x8080172c.
+	bits.WriteBit(true) // 0x8080172c field 0: nested 0x808047c9.
 	writePresentU64Block(bits, 128)
-	bits.writeBit(true) // 0x8080172c field 1: nested 0x808041c3.
+	bits.WriteBit(true) // 0x8080172c field 1: nested 0x808041c3.
 	writeNoPresenceU32Block(bits, 4)
-	bits.writeBit(true) // 0x80801716 field 1: nested 0x808017d6.
-	bits.writeBit(true) // 0x808017d6 field 0: nested 0x80801705.
-	bits.writeBit(true) // 0x80801705 field 0: nested 0x808018c5.
+	bits.WriteBit(true) // 0x80801716 field 1: nested 0x808017d6.
+	bits.WriteBit(true) // 0x808017d6 field 0: nested 0x80801705.
+	bits.WriteBit(true) // 0x80801705 field 0: nested 0x808018c5.
 	// 0x808018c5 has two no-presence type-11 fields with zero bit width.
-	bits.writeBit(false) // 0x80801705 field 1 absent.
-	bits.writeBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
+	bits.WriteBit(false) // 0x80801705 field 1 absent.
+	bits.WriteBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
 	writeClass0Field3Field017f0Ones(bits)
 }
 
-func writeClass0Field3Stage20RequestSiblingValues01705BothBlock(bits *msbBitWriter) {
-	bits.writeBit(true) // 0x80801716 field 0: nested 0x8080172c.
-	bits.writeBit(true) // 0x8080172c field 0: nested 0x808047c9.
+func writeClass0Field3Stage20RequestSiblingValues01705BothBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true) // 0x80801716 field 0: nested 0x8080172c.
+	bits.WriteBit(true) // 0x8080172c field 0: nested 0x808047c9.
 	writePresentU64Block(bits, 128)
-	bits.writeBit(true) // 0x8080172c field 1: nested 0x808041c3.
+	bits.WriteBit(true) // 0x8080172c field 1: nested 0x808041c3.
 	writeNoPresenceU32Block(bits, 4)
-	bits.writeBit(true) // 0x80801716 field 1: nested 0x808017d6.
-	bits.writeBit(true) // 0x808017d6 field 0: nested 0x80801705.
-	bits.writeBit(true) // 0x80801705 field 0: nested 0x808018c5.
+	bits.WriteBit(true) // 0x80801716 field 1: nested 0x808017d6.
+	bits.WriteBit(true) // 0x808017d6 field 0: nested 0x80801705.
+	bits.WriteBit(true) // 0x80801705 field 0: nested 0x808018c5.
 	// 0x808018c5 has two no-presence type-11 fields with zero bit width.
-	bits.writeBit(true) // 0x80801705 field 1: nested 0x808018c5.
+	bits.WriteBit(true) // 0x80801705 field 1: nested 0x808018c5.
 	// 0x808018c5 has two no-presence type-11 fields with zero bit width.
-	bits.writeBit(true) // 0x808017d6 field 1: nested 0x808017f0.
+	bits.WriteBit(true) // 0x808017d6 field 1: nested 0x808017f0.
 	writeClass0Field3Field017f0Ones(bits)
 }
 
-func writeClass0Field3SiblingBlock(bits *msbBitWriter) {
-	bits.writeBit(false) // 0x80801716 field 0: already tested resolved branch absent.
-	bits.writeBit(true)  // 0x80801716 field 1: nested 0x808017d6.
-	bits.writeBit(false) // 0x808017d6 field 0: unresolved 0x80801705/0x808018c5 branch absent.
-	bits.writeBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
+func writeClass0Field3SiblingBlock(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(false) // 0x80801716 field 0: already tested resolved branch absent.
+	bits.WriteBit(true)  // 0x80801716 field 1: nested 0x808017d6.
+	bits.WriteBit(false) // 0x808017d6 field 0: unresolved 0x80801705/0x808018c5 branch absent.
+	bits.WriteBit(true)  // 0x808017d6 field 1: nested 0x808017f0.
 
 	writeClass0Field3Field017f0Ones(bits)
 }
 
-func writeClass0Field3Field017f0Ones(bits *msbBitWriter) {
+func writeClass0Field3Field017f0Ones(bits *bitstream.SchemaBitWriter) {
 	// 0x808017f0 is a 12-byte presence-gated scalar/opaque block. Leave the
 	// unknown type-2 fields absent and set only the decoded biased u8-ish fields.
-	bits.writeBit(false) // field 0: type 2/opaque absent.
+	bits.WriteBit(false) // field 0: type 2/opaque absent.
 	for _, width := range []int{4, 3, 4, 2, 2, 3} {
-		bits.writeBit(true)
-		bits.writeUint(2, width)
+		bits.WriteBit(true)
+		bits.WriteUint(2, width)
 	}
 	for i := 0; i < 5; i++ {
-		bits.writeBit(false) // fields 7-11: type 2/opaque absent.
+		bits.WriteBit(false) // fields 7-11: type 2/opaque absent.
 	}
 }
 
-func writeClass0Field5Block(bits *msbBitWriter) {
-	bits.writeBit(true)            // 0x80804662 field 0: biased u32.
-	bits.writeUint(0x80000001, 32) // value 1 with signed bias.
-	bits.writeBit(true)            // 0x80804662 field 1: nested 0x80804591.
+func writeClass0Field5Block(bits *bitstream.SchemaBitWriter) {
+	bits.WriteBit(true)            // 0x80804662 field 0: biased u32.
+	bits.WriteUint(0x80000001, 32) // value 1 with signed bias.
+	bits.WriteBit(true)            // 0x80804662 field 1: nested 0x80804591.
 	for i := 0; i < 128; i++ {
-		bits.writeBit(true)
-		bits.writeUint(0x8001, 16)
-		bits.writeBit(true)
-		bits.writeUint(1, 64)
-		bits.writeBit(true)
-		bits.writeUint(0x80000001, 32)
-		bits.writeBit(true)
-		bits.writeUint(0x80000001, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(0x8001, 16)
+		bits.WriteBit(true)
+		bits.WriteUint(1, 64)
+		bits.WriteBit(true)
+		bits.WriteUint(0x80000001, 32)
+		bits.WriteBit(true)
+		bits.WriteUint(0x80000001, 32)
 	}
 }
 
 func type4Class2FullBody() []byte {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	// type4/class2 field 0: u64 key at row+0x00.
-	bits.writeBit(true)
-	bits.writeUint(1, 64)
+	bits.WriteBit(true)
+	bits.WriteUint(1, 64)
 
 	// field 1: nested 0x80801920 at row+0x08.
-	bits.writeBit(true)
-	bits.writeUint(1, 64) // nested field 0: u64
-	bits.writeUint(2, 2)  // nested field 1: stored halfword 1, bias 1, width 2
+	bits.WriteBit(true)
+	bits.WriteUint(1, 64) // nested field 0: u64
+	bits.WriteUint(2, 2)  // nested field 1: stored halfword 1, bias 1, width 2
 
 	// field 2: nested 0x80801711 at row+0x18.
-	bits.writeBit(true)
-	bits.writeBit(true)
-	bits.writeUint(0x80000001, 32)
-	bits.writeBit(true)
-	bits.writeUint(0x80000001, 32)
-	bits.writeBit(true)
-	bits.writeUint(0x8001, 16)
+	bits.WriteBit(true)
+	bits.WriteBit(true)
+	bits.WriteUint(0x80000001, 32)
+	bits.WriteBit(true)
+	bits.WriteUint(0x80000001, 32)
+	bits.WriteBit(true)
+	bits.WriteUint(0x8001, 16)
 
 	// field 3: biased 16-bit scalar at row+0x24.
-	bits.writeBit(true)
-	bits.writeUint(0x8001, 16)
+	bits.WriteBit(true)
+	bits.WriteUint(0x8001, 16)
 
 	// field 4: nested 0x80801846 at row+0x28. Most nested fields are still
 	// unknown, so only the scalar-like fields are populated for this trial.
-	bits.writeBit(true)
-	bits.writeBit(false)
-	bits.writeBit(false)
-	bits.writeBit(true)
-	bits.writeUint(0x8001, 16)
-	bits.writeBit(false)
-	bits.writeBit(false)
-	bits.writeBit(true)
-	bits.writeUint(1, 8)
+	bits.WriteBit(true)
+	bits.WriteBit(false)
+	bits.WriteBit(false)
+	bits.WriteBit(true)
+	bits.WriteUint(0x8001, 16)
+	bits.WriteBit(false)
+	bits.WriteBit(false)
+	bits.WriteBit(true)
+	bits.WriteUint(1, 8)
 
-	return bits.bytes()
-}
-
-type msbBitWriter struct {
-	data []byte
-	nbit int
-}
-
-func (w *msbBitWriter) writeBit(value bool) {
-	if w.nbit%8 == 0 {
-		w.data = append(w.data, 0)
-	}
-	if value {
-		w.data[len(w.data)-1] |= 1 << (7 - uint(w.nbit%8))
-	}
-	w.nbit++
-}
-
-func (w *msbBitWriter) writeUint(value uint64, width int) {
-	if width < 0 || width > 64 {
-		panic("bap: invalid bit width")
-	}
-	for i := width - 1; i >= 0; i-- {
-		w.writeBit(value&(uint64(1)<<uint(i)) != 0)
-	}
-}
-
-func (w *msbBitWriter) bytes() []byte {
-	return append([]byte(nil), w.data...)
+	return bits.Bytes()
 }
 
 func type4Class2NoPresenceKeyChildRecord() childRecord {
@@ -6219,29 +6193,9 @@ func type4Class2NoPresenceKeyChildRecord() childRecord {
 	}
 }
 
-func mode4ActivityPayload() []byte {
-	payload := make([]byte, 0x74)
-	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
-	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 4)
-	return payload
-}
+func mode4ActivityPayload() []byte { return bapwire.LocalActivityMode4() }
 
-func mode16ActivityPayload() []byte {
-	payload := make([]byte, 0x80)
-	copy(payload[0:0x10], []byte("d1-local-12d-key"))
-	binary.BigEndian.PutUint64(payload[0x10:0x18], 1)
-	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
-	copy(payload[0x1a:0x3e], []byte("d1-local-selected-activity-key-0001"))
-	binary.BigEndian.PutUint64(payload[0x50:0x58], 1)
-	binary.BigEndian.PutUint64(payload[0x58:0x60], 1)
-	binary.BigEndian.PutUint16(payload[0x68:0x6a], 0)
-	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 0x10)
-	binary.BigEndian.PutUint16(payload[0x6c:0x6e], 1)
-	binary.BigEndian.PutUint16(payload[0x6e:0x70], 0)
-	binary.BigEndian.PutUint32(payload[0x78:0x7c], 1)
-	binary.BigEndian.PutUint32(payload[0x7c:0x80], 1)
-	return payload
-}
+func mode16ActivityPayload() []byte { return bapwire.LocalActivityMode16() }
 
 func stage20TupleActivityPayload() []byte {
 	payload := mode16ActivityPayload()

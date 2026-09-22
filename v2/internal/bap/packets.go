@@ -8,6 +8,7 @@ import (
 	"net"
 	"strconv"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
@@ -886,29 +887,9 @@ func (s *CapturedActivityState116) RewriteWorldEndpoint(endpoint DemonwareSockAd
 	copy(s.WorldIP[:], endpoint.IP[:])
 }
 
-func BuildActivityStateMode4() []byte {
-	payload := make([]byte, 0x74)
-	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
-	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 4)
-	return payload
-}
+func BuildActivityStateMode4() []byte { return bapwire.LocalActivityMode4() }
 
-func BuildActivityStateMode16() []byte {
-	payload := make([]byte, 0x80)
-	copy(payload[0:0x10], []byte("d1-local-12d-key"))
-	binary.BigEndian.PutUint64(payload[0x10:0x18], 1)
-	binary.BigEndian.PutUint16(payload[0x18:0x1a], 0x24)
-	copy(payload[0x1a:0x3e], []byte("d1-local-selected-activity-key-0001"))
-	binary.BigEndian.PutUint64(payload[0x50:0x58], 1)
-	binary.BigEndian.PutUint64(payload[0x58:0x60], 1)
-	binary.BigEndian.PutUint16(payload[0x68:0x6a], 0)
-	binary.BigEndian.PutUint16(payload[0x6a:0x6c], 0x10)
-	binary.BigEndian.PutUint16(payload[0x6c:0x6e], 1)
-	binary.BigEndian.PutUint16(payload[0x6e:0x70], 0)
-	binary.BigEndian.PutUint32(payload[0x78:0x7c], 1)
-	binary.BigEndian.PutUint32(payload[0x7c:0x80], 1)
-	return payload
-}
+func BuildActivityStateMode16() []byte { return bapwire.LocalActivityMode16() }
 
 type ApplicationWrapper struct {
 	Variant    uint8
@@ -1341,74 +1322,9 @@ func encodeProtoVarint(value uint64) []byte {
 }
 
 func protoRawVarintField(payload []byte, offset int, wantTag byte) ([]byte, bool) {
-	start, end, ok := protoRawVarintFieldBounds(payload, offset, wantTag)
-	if !ok {
-		return nil, false
-	}
-	return append([]byte(nil), payload[start:end]...), true
+	return wire.RawVarintField(payload, offset, wantTag)
 }
 
 func replaceProtoRawVarintField(payload []byte, offset int, wantTag byte, raw []byte) ([]byte, bool) {
-	start, end, ok := protoRawVarintFieldBounds(payload, offset, wantTag)
-	if !ok {
-		return nil, false
-	}
-	out := make([]byte, 0, len(payload)-(end-start)+len(raw))
-	out = append(out, payload[:start]...)
-	out = append(out, raw...)
-	out = append(out, payload[end:]...)
-	return out, true
-}
-
-func protoRawVarintFieldBounds(payload []byte, offset int, wantTag byte) (int, int, bool) {
-	for i := offset; i < len(payload); {
-		tag := payload[i]
-		i++
-		wireType := tag & 0x07
-		valueStart := i
-		switch wireType {
-		case wire.TypeVarint:
-			for i < len(payload) {
-				b := payload[i]
-				i++
-				if b&0x80 == 0 {
-					if tag == wantTag {
-						return valueStart, i, true
-					}
-					break
-				}
-			}
-			if i > len(payload) {
-				return 0, 0, false
-			}
-		case wire.TypeFixed64:
-			i += 8
-		case wire.TypeBytes:
-			length, next, ok := protoReadVarint(payload, i)
-			if !ok {
-				return 0, 0, false
-			}
-			i = next + int(length)
-		case wire.TypeFixed32:
-			i += 4
-		default:
-			return 0, 0, false
-		}
-		if i > len(payload) {
-			return 0, 0, false
-		}
-	}
-	return 0, 0, false
-}
-
-func protoReadVarint(payload []byte, offset int) (uint64, int, bool) {
-	var value uint64
-	for shift, i := uint(0), offset; i < len(payload) && shift < 64; shift, i = shift+7, i+1 {
-		b := payload[i]
-		value |= uint64(b&0x7f) << shift
-		if b&0x80 == 0 {
-			return value, i + 1, true
-		}
-	}
-	return 0, offset, false
+	return wire.ReplaceRawVarintField(payload, offset, wantTag, raw)
 }

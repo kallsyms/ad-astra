@@ -1,6 +1,10 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bitstream"
+)
 
 const (
 	selectedReferenceArraySlotCount = 0x140
@@ -17,28 +21,6 @@ type selectedReferenceEntry struct {
 	Meta [3]*int32
 }
 
-type selectedReferenceBitWriter struct {
-	out  []byte
-	nbit int
-}
-
-func (w *selectedReferenceBitWriter) writeBit(value bool) {
-	byteIndex := w.nbit / 8
-	if byteIndex >= len(w.out) {
-		w.out = append(w.out, 0)
-	}
-	if value {
-		w.out[byteIndex] |= byte(1 << (7 - w.nbit%8))
-	}
-	w.nbit++
-}
-
-func (w *selectedReferenceBitWriter) writeUint(value uint64, width int) {
-	for i := width - 1; i >= 0; i-- {
-		w.writeBit(((value >> i) & 1) != 0)
-	}
-}
-
 func selectedReferenceDeltaBody(count uint32, entries []selectedReferenceEntry) ([]byte, error) {
 	slotEntries := make(map[int]selectedReferenceEntry, len(entries))
 	for _, entry := range entries {
@@ -51,22 +33,22 @@ func selectedReferenceDeltaBody(count uint32, entries []selectedReferenceEntry) 
 		slotEntries[entry.Slot] = entry
 	}
 
-	var w selectedReferenceBitWriter
+	var w bitstream.SchemaBitWriter
 	// 0x80801743 -> 0x80801714 starts directly at the nested selected row.
-	w.writeBit(false) // root.0.0 absent
-	w.writeBit(false) // root.0.1 absent
-	w.writeBit(false) // root.0.2 absent
-	w.writeBit(true)  // root.0.3 present
+	w.WriteBit(false) // root.0.0 absent
+	w.WriteBit(false) // root.0.1 absent
+	w.WriteBit(false) // root.0.2 absent
+	w.WriteBit(true)  // root.0.3 present
 
-	w.writeBit(true) // root.0.3.0 present
-	w.writeUint(uint64(selectedReferenceCountBias+count), 32)
-	w.writeBit(true) // root.0.3.1 array present
+	w.WriteBit(true) // root.0.3.0 present
+	w.WriteUint(uint64(selectedReferenceCountBias+count), 32)
+	w.WriteBit(true) // root.0.3.1 array present
 
 	for slot := 0; slot < selectedReferenceArraySlotCount; slot++ {
 		entry, ok := slotEntries[slot]
 		if !ok {
 			for field := 0; field < 5; field++ {
-				w.writeBit(false)
+				w.WriteBit(false)
 			}
 			continue
 		}
@@ -78,9 +60,9 @@ func selectedReferenceDeltaBody(count uint32, entries []selectedReferenceEntry) 
 	}
 
 	for field := selectedReferenceFirstTailField; field < selectedReferenceTopFieldCount; field++ {
-		w.writeBit(false)
+		w.WriteBit(false)
 	}
-	return append([]byte(nil), w.out...), nil
+	return w.Bytes(), nil
 }
 
 func selectedReferenceDeltaFrame(context uint32, sequence uint32, count uint32, entries []selectedReferenceEntry) (capturedBAPFrame, error) {
@@ -108,29 +90,29 @@ func selectedReferenceDeltaFrame(context uint32, sequence uint32, count uint32, 
 	}, nil
 }
 
-func writeOptionalUint16(w *selectedReferenceBitWriter, value *uint16) {
+func writeOptionalUint16(w *bitstream.SchemaBitWriter, value *uint16) {
 	if value == nil {
-		w.writeBit(false)
+		w.WriteBit(false)
 		return
 	}
-	w.writeBit(true)
-	w.writeUint(uint64(*value), 16)
+	w.WriteBit(true)
+	w.WriteUint(uint64(*value), 16)
 }
 
-func writeOptionalUint64(w *selectedReferenceBitWriter, value *uint64) {
+func writeOptionalUint64(w *bitstream.SchemaBitWriter, value *uint64) {
 	if value == nil {
-		w.writeBit(false)
+		w.WriteBit(false)
 		return
 	}
-	w.writeBit(true)
-	w.writeUint(*value, 64)
+	w.WriteBit(true)
+	w.WriteUint(*value, 64)
 }
 
-func writeOptionalBiasedInt32(w *selectedReferenceBitWriter, value *int32) {
+func writeOptionalBiasedInt32(w *bitstream.SchemaBitWriter, value *int32) {
 	if value == nil {
-		w.writeBit(false)
+		w.WriteBit(false)
 		return
 	}
-	w.writeBit(true)
-	w.writeUint(uint64(uint32(int64(*value)+selectedReferenceCountBias)), 32)
+	w.WriteBit(true)
+	w.WriteUint(uint64(uint32(int64(*value)+selectedReferenceCountBias)), 32)
 }

@@ -71,3 +71,22 @@ Both HTTP suites, Demonware tests and pinned staticcheck pass. A disposable
 comparison against the pre-refactor ticket builders verified byte-identical
 serialization for fallback, explicit and overlong Unicode usernames, populated
 keys and nontrivial IDs/seeds. That comparison test was removed afterward.
+
+## BAP codec and bit-operation consolidation
+
+Equip/transfer/select/change parsing and diagnostic activity records now live in
+`internal/bapwire`. Both generations use `internal/wire` for raw protobuf field
+selection/replacement, sharing its decoder and rejecting truncated/overflowing
+lengths and varints before indexing. New behavior tests preserve unrelated
+fields/noncanonical varint bytes and reject malformed prefixes.
+
+`internal/bitstream` now owns fixed-width big-endian shifts, byte/bit replacement
+and MSB field access. Legacy selected-reference/bootstrap writers reuse its
+SchemaBitWriter; small BAP adapters keep established call sites readable.
+This consolidation deliberately does not turn whole-bitstream identity searches
+into structural rewrites; that remains a separate review finding.
+
+The two BAP suites, shared wire/bit packages and pinned staticcheck pass. A
+one-off comparison against the old mode-4/mode-16 builders produced identical
+bytes; the temporary comparison was removed. Existing capture expectations
+remain, with focused boundary tests for the shared helpers.

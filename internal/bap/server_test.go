@@ -13,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bitstream"
 )
 
 func TestServerLoadCaptureReplayCached(t *testing.T) {
@@ -6851,11 +6853,11 @@ func TestBuildBootstrapParent0Class1Field2Field3F1F5F6F7F8F9F10F11F12Field4Probe
 }
 
 func TestWriteParent0Class1Field3Field1Block(t *testing.T) {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1Field3Field1Block(&bits, 1)
 
-	if got := hex.EncodeToString(bits.bytes()); got != "c0c00000004000000040000000400000004000000040000000400000004000000040" {
+	if got := hex.EncodeToString(bits.Bytes()); got != "c0c00000004000000040000000400000004000000040000000400000004000000040" {
 		t.Fatalf("field3 field1 block = %s, want present u8 0x81 plus nested eight flat u32 values", got)
 	}
 }
@@ -6908,31 +6910,31 @@ func TestBuildBootstrapParent0Class1Field2Field3F3FullWithMode16Activity(t *test
 }
 
 func TestWriteParent0Class1LeafU8S16Block(t *testing.T) {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1LeafU8S16Block(&bits, 1)
 
-	if got := hex.EncodeToString(bits.bytes()); got != "c0e00040" {
+	if got := hex.EncodeToString(bits.Bytes()); got != "c0e00040" {
 		t.Fatalf("leaf u8/s16 block = %s, want present u8 0x81 plus present s16 0x8001", got)
 	}
 }
 
 func TestWriteParent0Class1LeafU8U64Block(t *testing.T) {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1LeafU8U64Block(&bits, 1)
 
-	if got := hex.EncodeToString(bits.bytes()); got != "c0c00000000000000040" {
+	if got := hex.EncodeToString(bits.Bytes()); got != "c0c00000000000000040" {
 		t.Fatalf("leaf u8/u64 block = %s, want present u8 0x81 plus present u64 1", got)
 	}
 }
 
 func TestWriteParent0Class1FlatU32Block(t *testing.T) {
-	var bits msbBitWriter
+	var bits bitstream.SchemaBitWriter
 
 	writeParent0Class1FlatU32Block(&bits, 3)
 
-	if got := hex.EncodeToString(bits.bytes()); got != "000000010000000100000001" {
+	if got := hex.EncodeToString(bits.Bytes()); got != "000000010000000100000001" {
 		t.Fatalf("flat u32 block = %s, want three un-biased 32-bit one values", got)
 	}
 }

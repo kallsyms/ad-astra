@@ -2,8 +2,8 @@ package bap
 
 import (
 	"bytes"
-	"encoding/binary"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -15,11 +15,11 @@ const (
 	GeneratedTokenCharacterRoster       uint16 = 0x00ce
 	GeneratedTokenProfileGate           uint16 = 0x01f7
 	GeneratedTokenUseRewardPackage      uint16 = 0x0192
-	GeneratedTokenEquipItem             uint16 = 0x0193
-	GeneratedTokenVaultTransfer         uint16 = 0x0195
+	GeneratedTokenEquipItem             uint16 = bapwire.GeneratedTokenEquipItem
+	GeneratedTokenVaultTransfer         uint16 = bapwire.GeneratedTokenVaultTransfer
 	GeneratedTokenCreateCharacter       uint16 = 0x01f5
-	GeneratedTokenSelectCharacter       uint16 = 0x01f8
-	GeneratedTokenChangeCharacter       uint16 = 0x01f9
+	GeneratedTokenSelectCharacter       uint16 = bapwire.GeneratedTokenSelectCharacter
+	GeneratedTokenChangeCharacter       uint16 = bapwire.GeneratedTokenChangeCharacter
 	GeneratedTokenRahoolDecryption      uint16 = 0x0385
 	GeneratedTokenQuestProgression      uint16 = 0x0388
 )
@@ -45,10 +45,7 @@ type RahoolDecryptionRequest struct {
 	RawPayload []byte
 }
 
-type EquipItemRequest struct {
-	ItemKey uint64
-	Tail    byte
-}
+type EquipItemRequest = bapwire.EquipItemRequest
 
 type UseRewardPackageRequest struct {
 	HasKey     bool
@@ -58,37 +55,18 @@ type UseRewardPackageRequest struct {
 	Tail       []byte
 }
 
-type VaultTransferRequest struct {
-	Operation uint16
-	ItemKey   uint64
-	Tail      []byte
-}
+type VaultTransferRequest = bapwire.VaultTransferRequest
 
-type ChangeCharacterRequest struct {
-	Tail byte
-}
+type ChangeCharacterRequest = bapwire.ChangeCharacterRequest
 
-type SelectCharacterRequest struct {
-	CharacterKey uint64
-	Tail         byte
-}
+type SelectCharacterRequest = bapwire.SelectCharacterRequest
 
 func GeneratedRequestToken(payload []byte) (uint16, bool) {
-	if len(payload) < 2 {
-		return 0, false
-	}
-	return binary.BigEndian.Uint16(payload[:2]), true
+	return bapwire.GeneratedRequestToken(payload)
 }
 
 func ParseEquipItemRequest(payload []byte) (EquipItemRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenEquipItem || len(payload) != 11 {
-		return EquipItemRequest{}, false
-	}
-	return EquipItemRequest{
-		ItemKey: binary.BigEndian.Uint64(payload[2:10]),
-		Tail:    payload[10],
-	}, true
+	return bapwire.ParseEquipItemRequest(payload)
 }
 
 func ParseQuestProgressionRequest(payload []byte) (QuestProgressionRequest, bool) {
@@ -168,32 +146,13 @@ func raceFromCreateCode(code uint64) string   { return investment.Race(code).Str
 func genderFromCreateCode(code uint64) string { return investment.Gender(code).String() }
 
 func ParseVaultTransferRequest(payload []byte) (VaultTransferRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenVaultTransfer || len(payload) != 19 {
-		return VaultTransferRequest{}, false
-	}
-	return VaultTransferRequest{
-		Operation: binary.BigEndian.Uint16(payload[2:4]),
-		ItemKey:   binary.BigEndian.Uint64(payload[4:12]),
-		Tail:      append([]byte(nil), payload[12:]...),
-	}, true
+	return bapwire.ParseVaultTransferRequest(payload)
 }
 
 func ParseChangeCharacterRequest(payload []byte) (ChangeCharacterRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenChangeCharacter || len(payload) != 3 {
-		return ChangeCharacterRequest{}, false
-	}
-	return ChangeCharacterRequest{Tail: payload[2]}, true
+	return bapwire.ParseChangeCharacterRequest(payload)
 }
 
 func ParseSelectCharacterRequest(payload []byte) (SelectCharacterRequest, bool) {
-	token, ok := GeneratedRequestToken(payload)
-	if !ok || token != GeneratedTokenSelectCharacter || len(payload) != 11 {
-		return SelectCharacterRequest{}, false
-	}
-	return SelectCharacterRequest{
-		CharacterKey: binary.BigEndian.Uint64(payload[2:10]),
-		Tail:         payload[10],
-	}, true
+	return bapwire.ParseSelectCharacterRequest(payload)
 }

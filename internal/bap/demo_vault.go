@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net"
 	"sort"
+
+	"github.com/kallsyms/ad-astra/internal/bitstream"
 )
 
 const (
@@ -270,10 +272,10 @@ func rewriteResourceListPrimaryItemKind(body []byte, source uint16, override uin
 	if len(body)*8 < demoVaultItemKindValueBit+demoVaultItemKindValueWidth {
 		return false
 	}
-	if current := readMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); current != uint64(source) {
+	if current := bitstream.ReadMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth); current != uint64(source) {
 		return false
 	}
-	writeMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth, uint64(override))
+	bitstream.WriteMSBUintBits(body, demoVaultItemKindValueBit, demoVaultItemKindValueWidth, uint64(override))
 	return true
 }
 
@@ -289,17 +291,17 @@ func rewriteResourceListItemReferences(body []byte, targetKey uint64, source uin
 
 	rewrites := 0
 	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
-		if readMSBUintBits(body, keyBit, 64) != targetKey {
+		if bitstream.ReadMSBUintBits(body, keyBit, 64) != targetKey {
 			continue
 		}
 		kindBit := keyBit - demoVaultItemReferenceKindBeforeKey
 		if kindBit < 0 || kindBit+demoVaultItemKindValueWidth > bitLen {
 			continue
 		}
-		if current := readMSBUintBits(body, kindBit, demoVaultItemKindValueWidth); current != uint64(source) {
+		if current := bitstream.ReadMSBUintBits(body, kindBit, demoVaultItemKindValueWidth); current != uint64(source) {
 			continue
 		}
-		writeMSBUintBits(body, kindBit, demoVaultItemKindValueWidth, uint64(override))
+		bitstream.WriteMSBUintBits(body, kindBit, demoVaultItemKindValueWidth, uint64(override))
 		rewrites++
 	}
 	return rewrites
@@ -312,14 +314,14 @@ func findResourceListItemReferenceBits(body []byte, targetKey uint64, source uin
 	}
 	var bits []int
 	for keyBit := 0; keyBit <= bitLen-64; keyBit++ {
-		if readMSBUintBits(body, keyBit, 64) != targetKey {
+		if bitstream.ReadMSBUintBits(body, keyBit, 64) != targetKey {
 			continue
 		}
 		kindBit := keyBit - demoVaultItemReferenceKindBeforeKey
 		if kindBit < 0 || kindBit+demoVaultItemKindValueWidth > bitLen {
 			continue
 		}
-		if readMSBUintBits(body, kindBit, demoVaultItemKindValueWidth) == uint64(source) {
+		if bitstream.ReadMSBUintBits(body, kindBit, demoVaultItemKindValueWidth) == uint64(source) {
 			bits = append(bits, kindBit)
 		}
 	}
@@ -389,32 +391,4 @@ func demoVaultCapturedWeaponSelectedBody() []byte {
 		panic(err)
 	}
 	return body
-}
-
-func writeMSBUint64Bits(out []byte, startBit int, value uint64) {
-	writeMSBUintBits(out, startBit, 64, value)
-}
-
-func writeMSBUintBits(out []byte, startBit int, width int, value uint64) {
-	for i := 0; i < width; i++ {
-		bit := byte((value >> (width - 1 - i)) & 1)
-		bitIndex := startBit + i
-		byteIndex := bitIndex / 8
-		mask := byte(1 << (7 - bitIndex%8))
-		if bit == 0 {
-			out[byteIndex] &^= mask
-		} else {
-			out[byteIndex] |= mask
-		}
-	}
-}
-
-func readMSBUintBits(data []byte, startBit int, width int) uint64 {
-	var out uint64
-	for i := 0; i < width; i++ {
-		bitIndex := startBit + i
-		bit := (data[bitIndex/8] >> (7 - bitIndex%8)) & 1
-		out = (out << 1) | uint64(bit)
-	}
-	return out
 }

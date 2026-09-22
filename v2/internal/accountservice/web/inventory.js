@@ -110,10 +110,12 @@ function render() {
   const stats = el('div', '', 'character-stats'); stats.append(el('span', `${vaultItems.length} items stored`));
   for (const currency of snapshot.currencies || []) stats.append(el('span', `${currency.value.toLocaleString()} ${currency.name || 'currency'}`));
   vault.append(stats);
-  const counts = { primary: 0, helmet: 0, material: 0 };
-  for (const item of vaultItems) counts[['primary', 'special', 'heavy'].includes(item.bucket) ? 'primary' : ['helmet', 'gauntlets', 'chest', 'legs', 'class_item', 'artifact'].includes(item.bucket) ? 'helmet' : 'material']++;
   const capacity = el('div', '', 'character-stats');
-  for (const [key, label] of [['primary', 'Weapons'], ['helmet', 'Armor'], ['material', 'General']]) capacity.append(el('span', `${label} ${counts[key]}/${snapshot.vaultCapacities?.[key] ?? '—'}`));
+  const vaultLabels = { primary: 'Weapons', helmet: 'Armor', material: 'General' };
+  for (const group of snapshot.vaultGroups || []) {
+    const label = vaultLabels[group.bucket] || group.bucket;
+    capacity.append(el('span', `${label} ${group.count}/${group.capacity ?? '—'}`));
+  }
   vault.append(capacity); grid.append(vault);
   const columns = [...snapshot.characters.map(c => c.characterBase.characterId), 'vault'];
   const rows = [['postmaster', 'Postmaster'], ...slots];

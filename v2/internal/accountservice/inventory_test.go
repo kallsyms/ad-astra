@@ -107,8 +107,25 @@ func TestInventoryWebsiteUsesOwnedGameAPI(t *testing.T) {
 	if moved.Container != "vault" {
 		t.Fatal("UI transfer did not persist")
 	}
+	resp = get("/D1/Platform/Destiny/2/MyAccount/Vault/")
+	var vault struct {
+		Response struct {
+			Data struct {
+				Buckets []struct {
+					Items []map[string]any `json:"items"`
+				} `json:"buckets"`
+			} `json:"data"`
+		} `json:"Response"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&vault); err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 || len(vault.Response.Data.Buckets) != 3 {
+		t.Fatal("full public vault route unavailable", resp.StatusCode)
+	}
 	// Each call uses the same session's OAuth token, without user token vending.
-	if len(tokens) != 3 || tokens[0] == "" || tokens[0] != tokens[1] || tokens[0] != tokens[2] {
+	if len(tokens) != 4 || tokens[0] == "" || tokens[0] != tokens[1] || tokens[0] != tokens[2] || tokens[0] != tokens[3] {
 		t.Fatal("website did not reuse OAuth credential")
 	}
 	// Expiry uses the existing refresh grant, with no manual token screen or

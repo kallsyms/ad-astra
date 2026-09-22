@@ -59,20 +59,35 @@ test('ambiguous replacement equip never attempts another mutation', async () => 
   await assert.rejects(moveItem(api, { characters: [sourceCharacter], items: [equipped, spare, { ...spare, itemInstanceId: 'spare2' }] }, equipped, 'vault'), /network interrupted/);
   assert.equal(calls, 1);
 });
-test('reads compose owned memberships, public characters, inventories and authenticated vault', async () => {
+test('reads definition bucket names and vault groups from public API responses', async () => {
   const calls = [];
+  const itemBucket = 424242, vaultBucket = 989898;
   const api = async (method, path, params) => {
     calls.push(path);
     if (path === membershipsPath) return { Response: { destinyMemberships: [{ membershipId: '1', membershipType: 2, displayName: 'Alice' }] } };
     if (path.endsWith('/Account/1/')) return { Response: { data: { characters: [sourceCharacter], inventory: { currencies: [] } } } };
     assert.equal(params.definitions, 'true');
-    const vault = path.includes('/Vault/');
-    return { Response: { data: { items: [{ ...gun, itemHash: 123, location: vault ? 2 : 1, bucketHash: 1498876634 }] }, definitions: { items: { 123: { itemName: 'Public Rifle', equippable: true } } } } };
+    const definitions = { items: { 123: { itemName: 'Public Rifle', equippable: true } },
+      buckets: { [itemBucket]: { bucketName: 'primary', itemCount: 10 }, [vaultBucket]: { bucketName: 'material', itemCount: 72 } } };
+    if (path.endsWith('/Vault/')) return { Response: { data: { buckets: [
+      { bucketHash: vaultBucket, items: [] },
+      { bucketHash: 77, items: [{ ...gun, itemHash: 123, location: 2, bucketHash: itemBucket }] },
+    ] }, definitions } };
+    return { Response: { data: { items: [{ ...gun, itemHash: 123, location: 1, bucketHash: itemBucket }] }, definitions } };
   };
   const result = await loadInventory(api);
-  assert.equal(calls.length, 4); assert.equal(result.items.length, 2);
-  assert.equal(result.items[0].characterId, 'alice'); assert.equal(result.items[0].name, 'Public Rifle');
-  assert.equal(result.items[1].container, 'vault'); assert.equal(result.items[1].characterId, '');
+  assert.equal(calls.length, 4);
+  assert.ok(calls[3].endsWith('/MyAccount/Vault/'));
+  assert.equal(result.items.length, 2);
+  assert.equal(result.items[0].bucket, 'primary');
+  assert.equal(result.items[0].characterId, 'alice');
+  assert.equal(result.items[0].name, 'Public Rifle');
+  assert.equal(result.items[1].container, 'vault');
+  assert.equal(result.items[1].characterId, '');
+  assert.equal(result.vaultGroups[0].bucket, 'material');
+  assert.equal(result.vaultGroups[0].count, 0);
+  assert.equal(result.vaultGroups[0].capacity, 72);
+  assert.equal(result.vaultGroups[1].count, 1);
 });
 
 test('replacement selection uses current server eligibility', async () => {

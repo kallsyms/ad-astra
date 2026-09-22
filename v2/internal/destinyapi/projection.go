@@ -19,6 +19,7 @@ func charView(a db.Account, c db.Character) map[string]any {
 		"characterId":              id(c.RuntimeKeyHex),
 		"classType":                int(class),
 		"classHash":                class.Hash(),
+		"raceType":                 int(race),
 		"raceHash":                 race.Hash(),
 		"genderType":               int(gender),
 		"genderHash":               gender.Hash(),
@@ -53,7 +54,7 @@ func charView(a db.Account, c db.Character) map[string]any {
 					"characterId",
 					"powerLevel",
 					"dateLastPlayed",
-					"classType", "classHash", "raceHash", "genderHash", "customization",
+					"classType", "classHash", "raceType", "raceHash", "genderHash", "customization",
 					"currentActivityHash", "grimoireScore",
 					"genderType"} {
 					base[k] = current[k]
@@ -261,6 +262,11 @@ func (s *Server) inventory(w http.ResponseWriter, r *http.Request, store *db.Sto
 		Hash  uint32 `json:"bucketHash"`
 	}
 	byHash := map[uint32]*bucket{}
+	if vault {
+		for _, group := range investment.VaultBuckets {
+			byHash[group.Hash] = &bucket{Items: []any{}, Hash: group.Hash}
+		}
+	}
 	for _, i := range selected {
 		hash := investment.BucketHash(i.Bucket)
 		if vault {

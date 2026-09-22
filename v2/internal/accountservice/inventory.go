@@ -108,7 +108,7 @@ func (s *Server) inventoryToken(ctx context.Context, uid string, c Consumer) (st
 // This is a credential-holding transport, not an inventory API. Requests and
 // responses retain their public Destiny API shapes, including errors. The
 // browser orchestrates equip/transfer calls exactly as an external consumer does.
-var inventoryReadPath = regexp.MustCompile(`^/D1/Platform/(User/GetMembershipsForCurrentUser/|Destiny/2/(Account/[0-9]+/|Account/[0-9]+/Character/[0-9]+/Inventory/Summary/|MyAccount/Vault/Summary/))$`)
+var inventoryReadPath = regexp.MustCompile(`^/D1/Platform/(User/GetMembershipsForCurrentUser/|Destiny/2/(Account/[0-9]+/|Account/[0-9]+/Character/[0-9]+/Inventory/Summary/|MyAccount/Vault/(Summary/)?))$`)
 
 func (s *Server) inventoryAPI(w http.ResponseWriter, r *http.Request) {
 	if s.require(w, r) == "" {

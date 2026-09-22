@@ -10,6 +10,7 @@ import (
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 type testAuth struct{}
@@ -139,5 +140,55 @@ func TestSandboxFlagAndNestedOwnership(t *testing.T) {
 	var parsed any
 	if e := json.Unmarshal(w.Body.Bytes(), &parsed); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestVaultFullResponseIncludesEmptyDefinedGroups(t *testing.T) {
+	s, alice, _ := apiSetup(t)
+	a, err := s.Store.Account(context.Background(), alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/D1/Platform/Destiny/2/MyAccount/Vault/?membershipId=" + id(a.ParentKeyHex) + "&definitions=true"
+	w := call(s, "GET", path, "alice", "")
+	if w.Code != 200 {
+		t.Fatalf("vault status = %d: %s", w.Code, w.Body.String())
+	}
+	var result struct {
+		Response struct {
+			Data struct {
+				Buckets []struct {
+					Hash  uint32 `json:"bucketHash"`
+					Items []any  `json:"items"`
+				} `json:"buckets"`
+			} `json:"data"`
+			Definitions struct {
+				Buckets map[uint32]struct {
+					Name     string `json:"bucketName"`
+					Capacity int    `json:"itemCount"`
+				} `json:"buckets"`
+			} `json:"definitions"`
+		} `json:"Response"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Response.Data.Buckets) != len(investment.VaultBuckets) {
+		t.Fatalf("vault buckets = %d, want %d", len(result.Response.Data.Buckets), len(investment.VaultBuckets))
+	}
+	for _, group := range investment.VaultBuckets {
+		found := false
+		for _, returned := range result.Response.Data.Buckets {
+			if returned.Hash == group.Hash {
+				found = true
+				if len(returned.Items) != 0 {
+					t.Fatalf("new vault group %d has items", returned.Hash)
+				}
+			}
+		}
+		definition := result.Response.Definitions.Buckets[group.Hash]
+		if !found || definition.Name != group.Name || definition.Capacity <= 0 {
+			t.Fatalf("vault group %d: found=%v, definition=%+v", group.Hash, found, definition)
+		}
 	}
 }

@@ -159,3 +159,16 @@ Main/activity listeners are constructed from one option block with per-listener
 role/address; each still owns a separate Server instance. DB normalization uses
 investment enum parsing with the same invalid-input defaults. App/DB suites and
 pinned staticcheck pass. These straightforward refactors add no mirror tests.
+
+## Inventory metadata consolidation
+
+The browser resolves item bucket names through public definitions and loads the
+full Vault response for server-owned grouping, counts and capacities. Investment
+metadata supplies all three vault groups, including empty groups. Standard
+raceType replaces the browser's second race-hash catalog. UI presentation labels
+and slot ordering remain presentation choices, not duplicated capacity policy.
+
+Investment/API/accountservice tests, pinned staticcheck, all 11 Node model tests
+and Playwright browser integration pass. The model fixture uses arbitrary hashes
+to check definition-driven behavior; API/proxy tests cover empty grouped vaults
+and the newly used public route. No custom metadata endpoint was introduced.

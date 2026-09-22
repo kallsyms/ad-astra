@@ -2,8 +2,7 @@
 // The injected transport holds OAuth credentials; it has no inventory logic.
 export const destiny = '/D1/Platform/Destiny/';
 export const membershipsPath = '/D1/Platform/User/GetMembershipsForCurrentUser/';
-const bucketNames = new Map(Object.entries({ primary: 1498876634, special: 2465295065, heavy: 953998645, helmet: 3448274439, gauntlets: 3551918588, chest: 14239492, legs: 20886954, class_item: 1585787867, subclass: 3284755031, ghost: 4023194814, artifact: 434908299, shader: 2973005342, emblem: 4274335291, ship: 284967655, vehicle: 2025709351, horn: 3796357825, emote: 3054419239, material: 3865314626, consumable: 1469714392, quest: 1801258597, bounty: 2197472680, mission: 375726501 }).map(([name, hash]) => [hash, name]));
-const raceNames = { 3887404748: 'Human', 2803282938: 'Awoken', 898834093: 'Exo' };
+const raceNames = ['Human', 'Awoken', 'Exo'];
 
 export async function loadInventory(api, requestedMembership = '') {
   const response = await api('GET', membershipsPath);
@@ -11,18 +10,22 @@ export async function loadInventory(api, requestedMembership = '') {
   const membershipId = accounts.find(a => a.membershipId === requestedMembership)?.membershipId || accounts[0]?.membershipId || '';
   if (!membershipId) return { accounts, membershipId, characters: [], items: [], currencies: [] };
   const account = (await api('GET', `${destiny}2/Account/${membershipId}/`)).Response.data;
-  const characters = account.characters.map(c => ({ ...c, raceName: raceNames[c.characterBase.raceHash] || 'Guardian' }));
+  const characters = account.characters.map(c => ({ ...c, raceName: raceNames[c.characterBase.raceType] || 'Guardian' }));
   const inventories = await Promise.all([
     ...characters.map(c => api('GET', `${destiny}2/Account/${membershipId}/Character/${c.characterBase.characterId}/Inventory/Summary/`, { definitions: 'true' })),
-    api('GET', `${destiny}2/MyAccount/Vault/Summary/`, { membershipId, definitions: 'true' }),
+    api('GET', `${destiny}2/MyAccount/Vault/`, { membershipId, definitions: 'true' }),
   ]);
   const items = [], definitions = {}, buckets = {};
+  let vaultBuckets = [];
   for (const [index, response] of inventories.entries()) {
     const defs = response.Response.definitions || {};
     Object.assign(definitions, defs.items); Object.assign(buckets, defs.buckets);
-    for (const item of response.Response.data.items) {
+    const groups = index === characters.length ? response.Response.data.buckets || [] : [];
+    if (index === characters.length) vaultBuckets = groups;
+    const responseItems = index === characters.length ? groups.flatMap(group => group.items || []) : response.Response.data.items;
+    for (const item of responseItems) {
       const def = defs.items?.[item.itemHash];
-      const bucket = bucketNames.get(item.bucketHash) || 'other';
+      const bucket = defs.buckets?.[item.bucketHash]?.bucketName || 'other';
       const container = item.location === 2 ? 'vault' : item.location === 4 ? 'postmaster' : item.isEquipped ? 'equipped' : 'backpack';
       items.push({ ...item, name: def?.itemName || `Item ${item.itemHash}`, icon: def?.icon || '', typeName: def?.itemTypeName || '', tierType: def?.tierType || 0, classType: def?.classType ?? 3,
         equippable: Boolean(def?.equippable),
@@ -32,7 +35,12 @@ export async function loadInventory(api, requestedMembership = '') {
     }
   }
   const currencies = (account.inventory.currencies || []).map(c => ({ ...c, itemHash: c.itemHash, name: definitions[c.itemHash]?.itemName || '' }));
-  return { accounts, membershipId, characters, items, currencies, vaultCapacities: { primary: buckets[4046403665]?.itemCount, helmet: buckets[3003523923]?.itemCount, material: buckets[138197802]?.itemCount } };
+  const vaultGroups = vaultBuckets.map(group => ({
+    bucket: buckets[group.bucketHash]?.bucketName || 'other',
+    capacity: buckets[group.bucketHash]?.itemCount,
+    count: (group.items || []).length,
+  }));
+  return { accounts, membershipId, characters, items, currencies, vaultGroups };
 }
 
 export async function moveItem(api, snapshot, item, destination, equip = false) {

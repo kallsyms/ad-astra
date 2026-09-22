@@ -31,13 +31,27 @@ func InventoryLayout(hash uint32) (InventoryBucketLayout, bool) {
 	d, ok := importBuckets[hash]
 	return d, ok
 }
+
+// VaultBuckets are the three public vault categories. Their internal names are
+// carried in definitions=true metadata; presentation labels belong to clients.
+type VaultBucket struct {
+	Hash uint32
+	Name string
+}
+
+var VaultBuckets = [...]VaultBucket{
+	{Hash: 4046403665, Name: "primary"},
+	{Hash: 3003523923, Name: "helmet"},
+	{Hash: 138197802, Name: "material"},
+}
+
 func VaultBucketHash(bucket string) uint32 {
 	switch bucket {
 	case "primary", "special", "heavy":
-		return 4046403665
+		return VaultBuckets[0].Hash
 	case "helmet", "gauntlets", "chest", "legs", "class_item", "artifact":
-		return 3003523923
+		return VaultBuckets[1].Hash
 	default:
-		return 138197802
+		return VaultBuckets[2].Hash
 	}
 }

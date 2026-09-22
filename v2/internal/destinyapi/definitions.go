@@ -33,10 +33,9 @@ func inventoryData(w http.ResponseWriter, r *http.Request, value any, items []db
 			buckets[hash] = map[string]any{"hash": hash, "bucketName": name, "itemCount": layout.Capacity}
 		}
 	}
-	for _, name := range []string{"primary", "helmet", "material"} {
-		hash := investment.VaultBucketHash(name)
-		if layout, ok := investment.InventoryLayout(hash); ok {
-			buckets[hash] = map[string]any{"hash": hash, "itemCount": layout.Capacity}
+	for _, vault := range investment.VaultBuckets {
+		if layout, ok := investment.InventoryLayout(vault.Hash); ok {
+			buckets[vault.Hash] = map[string]any{"hash": vault.Hash, "bucketName": vault.Name, "itemCount": layout.Capacity}
 		}
 	}
 	reply(w, map[string]any{"data": value, "definitions": map[string]any{"items": defs, "buckets": buckets}})

@@ -15,7 +15,7 @@ func (s *Server) handleBounties(w http.ResponseWriter, r *http.Request) {
 		s.removeBounty(w, r)
 		return
 	}
-	_, c, err := s.questDebugCharacter(r.Context(), r.URL.Query().Get("character_id"))
+	_, c, err := s.debugCharacterAccount(r.Context(), r.URL.Query().Get("character_id"))
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
@@ -60,7 +60,7 @@ func (s *Server) removeBounty(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, fmt.Errorf("action must be delete or remove"))
 		return
 	}
-	_, character, err := s.questDebugCharacter(r.Context(), request.CharacterID)
+	_, character, err := s.debugCharacterAccount(r.Context(), request.CharacterID)
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return

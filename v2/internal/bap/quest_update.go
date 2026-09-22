@@ -114,10 +114,6 @@ type QuestUpdateBundleInput struct {
 }
 
 func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList, error) {
-	if payload, list, ok, err := buildCapturedQuestUpdate98B9To98BA(input); ok || err != nil {
-		return payload, list, err
-	}
-
 	parentKey := uint64(defaultAccountParentKey)
 	if strings.TrimSpace(input.ParentKeyHex) != "" {
 		parsed, err := parseQuestHexUint64(input.ParentKeyHex)
@@ -125,6 +121,10 @@ func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList,
 			return nil, ResourceList{}, fmt.Errorf("parent key: %w", err)
 		}
 		parentKey = parsed
+	}
+
+	if payload, list, ok, err := buildCapturedQuestUpdate98B9To98BA(input, parentKey); ok || err != nil {
+		return payload, list, err
 	}
 
 	children := []ResourceChild{}
@@ -192,7 +192,7 @@ func BuildQuestUpdateBundle(input QuestUpdateBundleInput) ([]byte, ResourceList,
 	return payload, list, nil
 }
 
-func buildCapturedQuestUpdate98B9To98BA(input QuestUpdateBundleInput) ([]byte, ResourceList, bool, error) {
+func buildCapturedQuestUpdate98B9To98BA(input QuestUpdateBundleInput, parentKey uint64) ([]byte, ResourceList, bool, error) {
 	if !isCapturedQuestUpdate98B9To98BAInput(input) {
 		return nil, ResourceList{}, false, nil
 	}
@@ -210,6 +210,7 @@ func buildCapturedQuestUpdate98B9To98BA(input QuestUpdateBundleInput) ([]byte, R
 		return nil, ResourceList{}, true, fmt.Errorf("captured 0x98b9 -> 0x98ba quest update shape changed")
 	}
 	parent := &list.Parents[0]
+	parent.Key = parentKey
 	parent.Sequence = input.Sequence
 	parent.Children[0].Key = oldRuntimeKey
 	parent.Children[1].Key = runtimeKey

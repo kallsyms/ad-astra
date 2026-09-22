@@ -8,7 +8,7 @@ func TestBuildQuestUpdateBundleEncodesReplacement(t *testing.T) {
 	meta1 := int32(100)
 	meta2 := int32(0)
 	payload, list, err := BuildQuestUpdateBundle(QuestUpdateBundleInput{
-		ParentKeyHex:             "4000000007bad13f",
+		ParentKeyHex:             "4000000000001234",
 		Sequence:                 0x184,
 		OldRuntimeKeyHex:         "60000019d5aaacaf",
 		RuntimeKeyHex:            "60000019d5b19243",
@@ -29,7 +29,7 @@ func TestBuildQuestUpdateBundleEncodesReplacement(t *testing.T) {
 		t.Fatalf("round-trip counts = %d/%d, want %d/%d", parsed.ParentCount(), parsed.ChildCount(), list.ParentCount(), list.ChildCount())
 	}
 	parent := parsed.Parents[0]
-	if parent.Type != 4 || parent.Key != defaultAccountParentKey || parent.Sequence != 0x184 || parent.Flags != 0 {
+	if parent.Type != 4 || parent.Key != 0x4000000000001234 || parent.Sequence != 0x184 || parent.Flags != 0 {
 		t.Fatalf("parent = type %#x key %#x seq %#x flags %#x", parent.Type, parent.Key, parent.Sequence, parent.Flags)
 	}
 	if len(parent.Children) != 3 {
@@ -84,6 +84,57 @@ func TestKnownShowcaseQuestKinds(t *testing.T) {
 		}
 		if got.RawBAPKind != want.RawBAPKind || got.TailSelector != want.TailSelector || got.SelectedSlot != want.SelectedSlot {
 			t.Fatalf("showcase public hash %#x definition = %+v, want %+v", publicHash, got, want)
+		}
+	}
+}
+
+func TestQuestUpdateParentIdentity(t *testing.T) {
+	meta1, meta2 := int32(100), int32(0)
+	for _, captured := range []bool{false, true} {
+		path := "general"
+		if captured {
+			path = "captured-step"
+		}
+		for _, tc := range []struct {
+			name    string
+			key     string
+			want    uint64
+			invalid bool
+		}{
+			{name: "default", want: defaultAccountParentKey},
+			{name: "another-account", key: "4000000000005678", want: 0x4000000000005678},
+			{name: "malformed", key: "not-a-key", invalid: true},
+			{name: "overflow", key: "14000000000005678", invalid: true},
+		} {
+			t.Run(path+"/"+tc.name, func(t *testing.T) {
+				input := QuestUpdateBundleInput{
+					ParentKeyHex:             tc.key,
+					OldRuntimeKeyHex:         "6000000000000011",
+					RuntimeKeyHex:            "6000000000000022",
+					RawBAPKind:               0x98ba,
+					SelectedReferenceCount:   101,
+					SelectedSlot:             278,
+					SelectedMeta:             [3]*int32{nil, &meta1, &meta2},
+					IncludeSelectedReference: captured,
+				}
+				payload, _, err := BuildQuestUpdateBundle(input)
+				if tc.invalid {
+					if err == nil {
+						t.Fatal("accepted invalid parent identity")
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				list, err := ParseResourceListPayload(payload)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(list.Parents) != 1 || list.Parents[0].Key != tc.want {
+					t.Fatalf("wrong account: %+v, want key %#x", list.Parents, tc.want)
+				}
+			})
 		}
 	}
 }

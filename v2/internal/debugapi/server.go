@@ -324,7 +324,7 @@ func (s *Server) handleCharacterUnlockFlags(w http.ResponseWriter, r *http.Reque
 }
 
 func (s *Server) handleGetCharacterUnlockFlags(w http.ResponseWriter, r *http.Request) {
-	_, character, err := s.questDebugCharacter(r.Context(), r.URL.Query().Get("character_id"))
+	_, character, err := s.debugCharacterAccount(r.Context(), r.URL.Query().Get("character_id"))
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
@@ -397,7 +397,7 @@ func (s *Server) handleSetCharacterUnlockFlag(w http.ResponseWriter, r *http.Req
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	_, character, err := s.questDebugCharacter(r.Context(), req.CharacterID)
+	_, character, err := s.debugCharacterAccount(r.Context(), req.CharacterID)
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
@@ -1064,17 +1064,11 @@ func (s *Server) handleItemReceived(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedRequest) (db.GrantItemInput, string, error) {
-	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
+	account, character, err := s.debugCharacterAccount(ctx, req.CharacterID)
 	if err != nil {
 		return db.GrantItemInput{}, "", err
 	}
-	character := selectedCharacter
-	if strings.TrimSpace(req.CharacterID) != "" {
-		character, err = s.Store.Character(ctx, strings.TrimSpace(req.CharacterID))
-		if err != nil {
-			return db.GrantItemInput{}, "", err
-		}
-	}
+
 	rawKind, err := req.itemKind()
 	if err != nil {
 		return db.GrantItemInput{}, "", err
@@ -1094,7 +1088,7 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 		ownerAccountID = character.AccountID
 	}
 	if ownerAccountID == "" {
-		ownerAccountID = selectedAccount.ID
+		ownerAccountID = account.ID
 	}
 	bucket := strings.TrimSpace(req.Bucket)
 	if bucket == "" {
@@ -1115,12 +1109,6 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 	if name == "" {
 		name = fmt.Sprintf("debug-item-0x%04x", rawKind)
 	}
-	parentKeyHex := selectedAccount.ParentKeyHex
-	if character.AccountID != "" && character.AccountID != selectedAccount.ID {
-		if account, err := s.Store.Account(ctx, character.AccountID); err == nil && account.ParentKeyHex != "" {
-			parentKeyHex = account.ParentKeyHex
-		}
-	}
 	return db.GrantItemInput{
 		OwnerAccountID: ownerAccountID,
 		CharacterID:    character.ID,
@@ -1134,7 +1122,7 @@ func (s *Server) prepareItemReceivedInput(ctx context.Context, req itemReceivedR
 		StackCount:     stackCount,
 		Locked:         req.Locked,
 		Plugs:          req.Plugs,
-	}, parentKeyHex, nil
+	}, account.ParentKeyHex, nil
 }
 
 func (r itemReceivedRequest) itemKind() (uint16, error) {
@@ -1327,7 +1315,7 @@ func debugItemReceivedResponseSequenceValue(dryRun bool, explicit bool, sequence
 }
 
 func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRequest, action string) (preparedQuestDebugMutation, error) {
-	account, character, err := s.questDebugCharacter(ctx, req.CharacterID)
+	account, character, err := s.debugCharacterAccount(ctx, req.CharacterID)
 	if err != nil {
 		return preparedQuestDebugMutation{}, err
 	}
@@ -1526,7 +1514,7 @@ func (s *Server) prepareQuestDebugMutation(ctx context.Context, req questDebugRe
 }
 
 func (s *Server) questDebugRecordsForRequest(ctx context.Context, characterID string) (db.Character, []questDebugRecord, error) {
-	_, character, err := s.questDebugCharacter(ctx, characterID)
+	_, character, err := s.debugCharacterAccount(ctx, characterID)
 	if err != nil {
 		return db.Character{}, nil, err
 	}
@@ -1534,7 +1522,7 @@ func (s *Server) questDebugRecordsForRequest(ctx context.Context, characterID st
 	return character, records, err
 }
 
-func (s *Server) questDebugCharacter(ctx context.Context, characterID string) (db.Account, db.Character, error) {
+func (s *Server) debugCharacterAccount(ctx context.Context, characterID string) (db.Account, db.Character, error) {
 	selectedAccount, selectedCharacter, err := s.Store.SelectedAccount(ctx)
 	if err != nil {
 		return db.Account{}, db.Character{}, err
@@ -1548,9 +1536,13 @@ func (s *Server) questDebugCharacter(ctx context.Context, characterID string) (d
 	}
 	account := selectedAccount
 	if character.AccountID != "" && character.AccountID != selectedAccount.ID {
-		if loaded, err := s.Store.Account(ctx, character.AccountID); err == nil {
-			account = loaded
+		account, err = s.Store.Account(ctx, character.AccountID)
+		if err != nil {
+			return db.Account{}, db.Character{}, fmt.Errorf("character account: %w", err)
 		}
+	}
+	if strings.TrimSpace(account.ParentKeyHex) == "" {
+		return db.Account{}, db.Character{}, fmt.Errorf("character account %q has no parent key", account.ID)
 	}
 	return account, character, nil
 }

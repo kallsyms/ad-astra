@@ -13,7 +13,7 @@ import (
 func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request) {
 	bountyOnly := r.URL.Path == "/debug/bounties/progress"
 	if r.Method == http.MethodGet {
-		_, character, err := s.questDebugCharacter(r.Context(), r.URL.Query().Get("character_id"))
+		_, character, err := s.debugCharacterAccount(r.Context(), r.URL.Query().Get("character_id"))
 		if err != nil {
 			s.writeError(w, http.StatusBadRequest, err)
 			return
@@ -63,7 +63,7 @@ func (s *Server) handleQuestProgress(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	_, character, err := s.questDebugCharacter(r.Context(), request.CharacterID)
+	_, character, err := s.debugCharacterAccount(r.Context(), request.CharacterID)
 	if err != nil {
 		s.writeError(w, http.StatusBadRequest, err)
 		return

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -18,86 +19,90 @@ func importAppearance(raw json.RawMessage) (string, []string, error) {
 		if err := json.Unmarshal(raw, &fields); err != nil {
 			return "", nil, err
 		}
-		var wire [30]byte
-		bit := 0
-		write := func(value uint64, width int) {
-			for n := width - 1; n >= 0; n-- {
-				if value>>n&1 != 0 {
-					wire[bit/8] |= 1 << (7 - bit%8)
-				}
-				bit++
-			}
-		}
 		read := func(name string) (uint32, error) {
-			var v uint32
-			if err := json.Unmarshal(fields[name], &v); err != nil {
+			var value uint32
+			if err := json.Unmarshal(fields[name], &value); err != nil {
 				return 0, fmt.Errorf("missing or invalid customization %s", name)
 			}
-			return v, nil
+			return value, nil
 		}
-		selector := func(name string, face bool) error {
+		selector := func(name string, face bool) (int16, error) {
 			hash, err := read(name)
 			if err != nil {
-				return err
+				return 0, err
 			}
-			n, ok := investment.CustomizationIndex(hash, face)
+			index, ok := investment.CustomizationIndex(hash, face)
 			if !ok {
-				return fmt.Errorf("customization %s hash %d is unavailable in PS3", name, hash)
+				return 0, fmt.Errorf("customization %s hash %d is unavailable in PS3", name, hash)
 			}
-			write(uint64(n+32768), 16)
-			return nil
+			return int16(index), nil
 		}
-		encode := func() error {
-			if err := selector("face", true); err != nil {
-				return err
-			}
-			for _, name := range []string{"hairIndex", "featureIndex", "decalIndex"} {
-				n, err := read(name)
-				if err != nil {
-					return err
-				}
-				if n > 127 {
-					return fmt.Errorf("invalid %s", name)
-				}
-				write(uint64(n+128), 8)
-			}
-			for _, name := range []string{"skinColor", "lipColor", "eyeColor"} {
-				if err := selector(name, false); err != nil {
-					return err
-				}
-			}
-			for _, name := range []string{"hairColor", "featureColor"} {
-				if err := selector(name, false); err != nil {
-					return err
-				}
-				// D1's customization API exposes one hash, whereas the PS3 schema
-				// carries three channels. Do not invent the two unexported choices.
-				write(0x7fff, 16)
-				write(0x7fff, 16)
-			}
-			if err := selector("decalColor", false); err != nil {
-				return err
-			}
-			personality, err := read("personality")
+		index := func(name string) (int8, error) {
+			value, err := read(name)
 			if err != nil {
-				return err
+				return 0, err
 			}
-			write(uint64(personality), 32)
+			if value > 127 {
+				return 0, fmt.Errorf("invalid %s", name)
+			}
+			return int8(value), nil
+		}
+		encode := func() ([]byte, error) {
+			var appearance bapwire.Appearance
+			var err error
+			if appearance.Face, err = selector("face", true); err != nil {
+				return nil, err
+			}
+			if appearance.HairIndex, err = index("hairIndex"); err != nil {
+				return nil, err
+			}
+			if appearance.FeatureIndex, err = index("featureIndex"); err != nil {
+				return nil, err
+			}
+			if appearance.DecalIndex, err = index("decalIndex"); err != nil {
+				return nil, err
+			}
+			if appearance.SkinColor, err = selector("skinColor", false); err != nil {
+				return nil, err
+			}
+			if appearance.LipColor, err = selector("lipColor", false); err != nil {
+				return nil, err
+			}
+			if appearance.EyeColor, err = selector("eyeColor", false); err != nil {
+				return nil, err
+			}
+			for channel, name := range []string{"hairColor", "featureColor"} {
+				color, colorErr := selector(name, false)
+				if colorErr != nil {
+					return nil, colorErr
+				}
+				if channel == 0 {
+					appearance.HairColor = [3]int16{color, -1, -1}
+				} else {
+					appearance.FeatureColor = [3]int16{color, -1, -1}
+				}
+			}
+			if appearance.DecalColor, err = selector("decalColor", false); err != nil {
+				return nil, err
+			}
+			if appearance.Personality, err = read("personality"); err != nil {
+				return nil, err
+			}
 			var helmet bool
 			if err := json.Unmarshal(fields["wearHelmet"], &helmet); err != nil {
-				return err
+				return nil, err
 			}
-			value := uint64(1)
+			appearance.HelmetMode = 1
 			if helmet {
-				value = 2
+				appearance.HelmetMode = 2
 			}
-			write(value, 2)
-			return nil
+			return appearance.Encode(), nil
 		}
-		if err := encode(); err != nil {
+		wire, err := encode()
+		if err != nil {
 			warnings = append(warnings, err.Error())
 		} else {
-			profile["schema_8080181a_hex"] = hex.EncodeToString(wire[:])
+			profile["schema_8080181a_hex"] = hex.EncodeToString(wire)
 			warnings = append(warnings, "D1 exports one hair/feature color channel; the two additional PS3 channels use the unset selector because Bungie does not export them.")
 		}
 	}

@@ -4,25 +4,18 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 // CharacterAppearanceBits is the fixed 8080181a schema carried by character
 // creation, roster cards, selected inventory and gameplay state. Preserve its
 // asset/palette selectors exactly; they are not interchangeable with RGB values.
-const CharacterAppearanceBits = 234
+const CharacterAppearanceBits = bapwire.AppearanceBits
 
 func appearanceFromCreateBody(body []byte) ([]byte, error) {
 	const start = 27 // 808017fc race/gender/class: three (present + biased u8).
-	if len(body)*8 < start+CharacterAppearanceBits {
-		return nil, fmt.Errorf("truncated create appearance")
-	}
-	out := make([]byte, (CharacterAppearanceBits+7)/8)
-	for i := range CharacterAppearanceBits {
-		if body[(start+i)/8]&(1<<(7-uint((start+i)%8))) != 0 {
-			out[i/8] |= 1 << (7 - uint(i%8))
-		}
-	}
-	return out, nil
+	return bapwire.ExtractAppearance(body, start)
 }
 
 // CharacterAppearance reads the stored wire appearance, including old records
@@ -42,7 +35,10 @@ func CharacterAppearance(profile string) ([]byte, error) {
 	}
 	if doc.Schema != "" {
 		body, err := hex.DecodeString(doc.Schema)
-		if err != nil || len(body) != 30 || body[29]&0x3f != 0 {
+		if err != nil {
+			return nil, fmt.Errorf("invalid 8080181a appearance")
+		}
+		if _, err := bapwire.DecodeAppearance(body); err != nil {
 			return nil, fmt.Errorf("invalid 8080181a appearance")
 		}
 		return body, nil

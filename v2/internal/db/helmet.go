@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -21,7 +22,12 @@ func appearanceWithHelmet(profile string, mode uint8) (string, error) {
 	if err != nil || body == nil {
 		return profile, err
 	}
-	body[29] = body[29]&0x3f | mode<<6
+	appearance, err := bapwire.DecodeAppearance(body)
+	if err != nil {
+		return "", err
+	}
+	appearance.HelmetMode = mode
+	body = appearance.Encode()
 	var doc map[string]any
 	if err = json.Unmarshal([]byte(profile), &doc); err != nil {
 		return "", err

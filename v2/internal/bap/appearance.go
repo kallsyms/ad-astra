@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -40,11 +41,10 @@ func projectAppearanceBody(body []byte, c db.Character, appearance []byte) ([]by
 	}
 	appearanceBit := r.BitOffset()
 	if r.bit() {
-		for i := range db.CharacterAppearanceBits {
-			at := r.BitOffset()
-			r.u(1)
-			if r.err == nil && appearance != nil {
-				writeMSBUintBits(out, at, 1, readMSBUintBits(appearance, i, 1))
+		bapwire.ReadAppearance(r.u)
+		if r.err == nil && appearance != nil {
+			if err := bapwire.WriteAppearance(out, appearanceBit+1, appearance); err != nil {
+				return nil, err
 			}
 		}
 		if appearance == nil && r.err == nil {

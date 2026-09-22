@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -101,7 +102,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 			}
 			if r.bit() {
 				var w SchemaBitWriter
-				for range 234 {
+				for range bapwire.AppearanceBits {
 					w.WriteBit(r.bit())
 				}
 				out.Appearance = hex.EncodeToString(w.Bytes())

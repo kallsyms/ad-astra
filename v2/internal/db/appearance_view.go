@@ -2,6 +2,8 @@ package db
 
 import (
 	"encoding/json"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
@@ -36,35 +38,26 @@ func CharacterCustomization(c Character) map[string]any {
 		}
 		return out
 	}
-	bit := 0
-	read := func(width int) uint32 {
-		var v uint32
-		for range width {
-			v = v<<1 | uint32(body[bit/8]>>uint(7-bit%8)&1)
-			bit++
-		}
-		return v
+	appearance, err := bapwire.DecodeAppearance(body)
+	if err != nil {
+		return out
 	}
-	selector := func(name string, face bool) {
-		n := int(read(16)) - 32768
-		if hash, ok := investment.CustomizationHash(n, face); ok {
+	selector := func(name string, value int16, face bool) {
+		if hash, ok := investment.CustomizationHash(int(value), face); ok {
 			out[name] = hash
 		}
 	}
-	selector("face", true)
-	for _, name := range []string{"hairIndex", "featureIndex", "decalIndex"} {
-		out[name] = int(read(8)) - 128
-	}
-	for _, name := range []string{"skinColor", "lipColor", "eyeColor"} {
-		selector(name, false)
-	}
-	for _, name := range []string{"hairColor", "featureColor"} {
-		selector(name, false)
-		read(16)
-		read(16)
-	}
-	selector("decalColor", false)
-	out["personality"] = read(32)
-	out["wearHelmet"] = read(2) == 2
+	selector("face", appearance.Face, true)
+	out["hairIndex"] = int(appearance.HairIndex)
+	out["featureIndex"] = int(appearance.FeatureIndex)
+	out["decalIndex"] = int(appearance.DecalIndex)
+	selector("skinColor", appearance.SkinColor, false)
+	selector("lipColor", appearance.LipColor, false)
+	selector("eyeColor", appearance.EyeColor, false)
+	selector("hairColor", appearance.HairColor[0], false)
+	selector("featureColor", appearance.FeatureColor[0], false)
+	selector("decalColor", appearance.DecalColor, false)
+	out["personality"] = appearance.Personality
+	out["wearHelmet"] = appearance.HelmetMode == 2
 	return out
 }

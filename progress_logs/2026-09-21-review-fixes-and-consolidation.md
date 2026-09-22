@@ -90,3 +90,16 @@ The two BAP suites, shared wire/bit packages and pinned staticcheck pass. A
 one-off comparison against the old mode-4/mode-16 builders produced identical
 bytes; the temporary comparison was removed. Existing capture expectations
 remain, with focused boundary tests for the shared helpers.
+
+## Appearance consolidation
+
+`internal/bapwire.Appearance` owns schema8080181a encoding, decoding, field
+consumption, extraction and bounded replacement. DB import translates asset
+hashes into its typed selectors; API view translates them back. Helmet updates
+preserve all other channels through the codec. BAP prefix walkers and appearance
+projection consume the same layout instead of maintaining another width table.
+
+SQLite DB/BAP suites, PostgreSQL DB suite and pinned staticcheck pass. Existing
+capture-based import assertions still pass. Disposable comparisons with the old
+serializer matched import-like and signed/extreme/unknown-channel inputs; only
+small padding/truncation/channel-preservation behavior tests remain permanent.

@@ -215,18 +215,10 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 		return fail(fmt.Errorf("mission quest successor unavailable"))
 	}
 	claim := QuestRewardClaim{CharacterID: cid, RuntimeKeyHex: key, StepHash: step.Item.Hash, SuccessorKey: questRewardKey(cid, step.Item.Hash, "successor"), ClaimedAt: progress.UpdatedAt, CompletedProgress: progress, CompletionRequest: string(request)}
-	// Reject an occupied successor instead of letting GrantItem's upsert adopt it.
-	var occupied int
-	if err = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE runtime_key_hex=?`, claim.SuccessorKey).Scan(&occupied); err != nil {
-		return fail(err)
-	}
-	if occupied != 0 {
-		return fail(fmt.Errorf("mission quest successor key occupied"))
-	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM items WHERE runtime_key_hex=? AND character_id=?`, key, cid); err != nil {
 		return fail(err)
 	}
-	if err = grantItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: claim.SuccessorKey, RawBAPKind: int(next.RawKind), PublicHash: int64(next.Hash), Name: next.Name, Bucket: "quest", Container: "inventory", StackCount: 1}, progress.UpdatedAt); err != nil {
+	if err = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: claim.SuccessorKey, RawBAPKind: int(next.RawKind), PublicHash: int64(next.Hash), Name: next.Name, Bucket: "quest", Container: "inventory", StackCount: 1}, progress.UpdatedAt); err != nil {
 		return fail(err)
 	}
 	definitions, _ = json.Marshal(nextDefinition)

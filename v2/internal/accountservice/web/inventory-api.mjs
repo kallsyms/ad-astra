@@ -25,6 +25,7 @@ export async function loadInventory(api, requestedMembership = '') {
       const bucket = bucketNames.get(item.bucketHash) || 'other';
       const container = item.location === 2 ? 'vault' : item.location === 4 ? 'postmaster' : item.isEquipped ? 'equipped' : 'backpack';
       items.push({ ...item, name: def?.itemName || `Item ${item.itemHash}`, icon: def?.icon || '', typeName: def?.itemTypeName || '', tierType: def?.tierType || 0, classType: def?.classType ?? 3,
+        equippable: Boolean(def?.equippable),
         characterId: characters[index]?.characterBase.characterId || '', container, bucket,
         canTransfer: Boolean(def && !def.nonTransferrable && !['quest', 'bounty'].includes(bucket) && container !== 'postmaster'),
       });

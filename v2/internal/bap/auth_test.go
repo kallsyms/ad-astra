@@ -94,7 +94,7 @@ func TestAuthenticatedTowerStreamsBehindSameNAT(t *testing.T) {
 	r.register(alice)
 	r.register(bob)
 	activity := &Session{role: "activity", remote: "192.0.2.1:3", authenticatedAccountID: "bob", server: server}
-	if activity.towerMain() != bob {
+	if activity.associatedMain() != bob {
 		t.Fatal("activity bound by source IP instead of authenticated account")
 	}
 }

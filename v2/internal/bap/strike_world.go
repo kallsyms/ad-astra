@@ -13,7 +13,7 @@ func (s *Session) bindStrikeGuest(req SelectedAccountRequest) error {
 	if s.server == nil || !s.server.ExperimentalStrikePeers || s.server.Registry == nil || s.role != "activity" || s.strikeGuest {
 		return nil
 	}
-	main := s.towerMain()
+	main := s.associatedMain()
 	if main == nil {
 		return nil
 	}

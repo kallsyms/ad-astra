@@ -106,8 +106,12 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 					return errors.New("vault full")
 				}
 			} else {
-				e = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE character_id=? AND bucket=? AND container IN ('backpack','inventory')`, in.CharacterID, item.Bucket).Scan(&count)
-				if count >= 9 {
+				layout, ok := investment.InventoryLayout(investment.BucketHash(item.Bucket))
+				if !ok {
+					return errors.New("unknown inventory bucket")
+				}
+				e = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE character_id=? AND bucket=? AND container IN ('backpack','inventory','equipped')`, in.CharacterID, item.Bucket).Scan(&count)
+				if count >= layout.Capacity {
 					return errors.New("inventory bucket full")
 				}
 			}

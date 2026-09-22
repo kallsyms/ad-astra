@@ -9,7 +9,7 @@ func (a *activityInstance) devilsCheckpointSolo(s *Session) bool {
 	if s == nil || s.server == nil || s.server.Registry == nil || s.server.ExperimentalStrikePeers || s.server.SharedTower || s.strikeGuest || a.sockets[0] != s || s.closed.Load() {
 		return false
 	}
-	main := s.towerMain()
+	main := s.associatedMain()
 	if main == nil || main.closed.Load() {
 		return false
 	}

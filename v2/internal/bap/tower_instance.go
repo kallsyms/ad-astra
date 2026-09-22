@@ -44,7 +44,10 @@ func connectionHost(address string) string {
 
 // Bind authenticated streams by account, including clients behind the same NAT.
 // Offline harnesses retain their explicit address-based binding.
-func (s *Session) towerMain() *Session {
+func (s *Session) associatedMain() *Session {
+	if s.server == nil || s.server.Registry == nil {
+		return nil
+	}
 	if s.role == "main" {
 		return s
 	}
@@ -165,7 +168,7 @@ func (s *Session) bindTowerStream() {
 	if s.sharedTowerMain != nil {
 		return
 	}
-	main := s.towerMain()
+	main := s.associatedMain()
 	if main != nil && main.sharedTower != nil {
 		s.sharedTowerMain = main
 		s.sharedTower = main.sharedTower
@@ -319,7 +322,7 @@ func (s *Session) bindTowerFireteamGuest(ctx context.Context, req SelectedAccoun
 	if s.sharedTower != nil {
 		return nil
 	}
-	main := s.towerMain()
+	main := s.associatedMain()
 	if main == nil || main.closed.Load() {
 		return nil
 	}

@@ -223,3 +223,33 @@ func TestImportedCompletedQuestCannotMintReward(t *testing.T) {
 		t.Fatal(claims, err)
 	}
 }
+
+func TestQuestSuccessorCollisionRollsBackCompletion(t *testing.T) {
+	ctx := context.Background()
+	s, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "collision.sqlite"), "tower-solo-gold")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	account, cid, original, mutation := rewardQuest(t, s, 38889)
+	policy, _ := investment.QuestRewardByKind(38889)
+	key := questRewardKey(cid, policy.StepHash, "successor")
+	material, err := s.GrantItem(ctx, GrantItemInput{OwnerAccountID: account, CharacterID: cid, RuntimeKeyHex: key, PublicHash: 1738186005, RawBAPKind: 33640, Bucket: "material", Container: "backpack", StackCount: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, applied, err := s.ApplyQuestProgress(ctx, mutation); err == nil || applied {
+		t.Fatalf("collision accepted: applied=%v err=%v", applied, err)
+	}
+	after, err := s.ItemByRuntimeKey(ctx, key)
+	if err != nil || after.RawBAPKind != material.RawBAPKind || after.Bucket != material.Bucket {
+		t.Fatalf("occupied item changed: %+v %v", after, err)
+	}
+	if _, err := s.ItemByRuntimeKey(ctx, original); err != nil {
+		t.Fatalf("original quest lost: %v", err)
+	}
+	claims, err := s.ListQuestRewardClaims(ctx, cid)
+	if err != nil || len(claims) != 0 {
+		t.Fatalf("failed completion retained receipt: %+v %v", claims, err)
+	}
+}

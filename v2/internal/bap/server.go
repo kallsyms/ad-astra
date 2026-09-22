@@ -3679,7 +3679,7 @@ func (s *Session) sendVenusMissionHeartbeatTwoInterleaved(ctx context.Context, r
 		return false, nil
 	}
 	mainSessions := make([]*Session, 0, 1)
-	for _, session := range s.server.Registry.sessionsForRole("main") {
+	if session := s.associatedMain(); session != nil {
 		if session.consumeActivityPrepResourcesPush() {
 			mainSessions = append(mainSessions, session)
 		}
@@ -3885,7 +3885,7 @@ func (s *Session) sendVenusMissionLatePrelude(
 		first  []outboundMessage
 	}
 	resourceBatches := make([]lateResourceBatches, 0, 1)
-	for _, main := range s.server.Registry.sessionsForRole("main") {
+	if main := s.associatedMain(); main != nil {
 		// Preserve the captured body/context but keep the parent contiguous with
 		// the sparse local resource history. Hardware reaches account version
 		// 0x36 here; the local path reaches a much lower live version because it
@@ -4718,13 +4718,8 @@ func (s *Session) pushMainActivityPrepResources(ctx context.Context) error {
 	if s.server == nil || s.server.Registry == nil {
 		return nil
 	}
-	for _, session := range s.server.Registry.sessionsForRole("main") {
-		if s.server.SharedTower && s.towerMain() != session {
-			continue
-		}
-		if err := session.sendActivityPrepResources(ctx); err != nil {
-			return err
-		}
+	if main := s.associatedMain(); main != nil {
+		return main.sendActivityPrepResources(ctx)
 	}
 	return nil
 }

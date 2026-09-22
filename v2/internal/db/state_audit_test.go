@@ -159,7 +159,7 @@ func TestHelmetSettingUpdatesOwnedAppearanceAndFutureCharacters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, mode := range []uint8{2, 1} {
+	for _, mode := range []uint8{1, 2} {
 		if _, err = view.UpdateAccountPreferences(ctx, func(b []byte) ([]byte, error) { return []byte{0}, nil }, mode); err != nil {
 			t.Fatal(err)
 		}
@@ -180,7 +180,7 @@ func TestHelmetSettingUpdatesOwnedAppearanceAndFutureCharacters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if CharacterCustomization(result.Character)["wearHelmet"] != false {
+	if CharacterCustomization(result.Character)["wearHelmet"] != true {
 		t.Fatal("new character ignored account helmet setting")
 	}
 }

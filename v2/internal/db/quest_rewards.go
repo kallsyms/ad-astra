@@ -162,14 +162,7 @@ func claimQuestRewardTx(ctx context.Context, tx *transaction, accountID, cid, ke
 	for n, r := range rewards {
 		d, _ := investment.APIItemByHash(r.Hash)
 		rewardKey := questRewardKey(cid, policy.StepHash, fmt.Sprintf("reward/%d", n))
-		var occupied int
-		if e = tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE runtime_key_hex=?`, rewardKey).Scan(&occupied); e != nil {
-			return fail(e)
-		}
-		if occupied != 0 {
-			return fail(fmt.Errorf("quest reward runtime key occupied"))
-		}
-		if e = grantItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: rewardKey, RawBAPKind: int(d.RawKind), PublicHash: int64(d.Hash), Name: d.Name, Bucket: investment.BucketName(d.BucketHash), Container: "backpack", StackCount: r.Quantity, PowerLevel: r.ItemLevel}, now); e != nil {
+		if e = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: rewardKey, RawBAPKind: int(d.RawKind), PublicHash: int64(d.Hash), Name: d.Name, Bucket: investment.BucketName(d.BucketHash), Container: "backpack", StackCount: r.Quantity, PowerLevel: r.ItemLevel}, now); e != nil {
 			return fail(e)
 		}
 		claim.GrantedItems = append(claim.GrantedItems, rewardKey)
@@ -184,7 +177,7 @@ func claimQuestRewardTx(ctx context.Context, tx *transaction, accountID, cid, ke
 			return fail(fmt.Errorf("inactive quest successor"))
 		}
 		claim.SuccessorKey = questRewardKey(cid, policy.StepHash, "successor")
-		if e = grantItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: claim.SuccessorKey, RawBAPKind: int(next.RawKind), PublicHash: int64(next.Hash), Name: next.Name, Bucket: "quest", Container: "inventory", StackCount: 1}, now); e != nil {
+		if e = insertItemTx(ctx, tx, GrantItemInput{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: claim.SuccessorKey, RawBAPKind: int(next.RawKind), PublicHash: int64(next.Hash), Name: next.Name, Bucket: "quest", Container: "inventory", StackCount: 1}, now); e != nil {
 			return fail(e)
 		}
 		if q, ok := investment.QuestByRawKind(next.RawKind); ok {

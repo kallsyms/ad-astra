@@ -83,3 +83,44 @@ func TestAPITransferAtomicityAndImportIdempotence(t *testing.T) {
 		t.Fatal("foreign grant")
 	}
 }
+
+func TestMaterialTransferUsesTwentySlots(t *testing.T) {
+	ctx := context.Background()
+	root, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "capacity.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	account, err := root.ResolveRPCNAccount(ctx, "capacity", "owner", "Owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := root.WithAccount(ctx, account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := store.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cid := created.Character.ID
+	for index := 0; index < 21; index++ {
+		item, err := store.GrantItem(ctx, GrantItemInput{CharacterID: cid, PublicHash: 1738186005, RawBAPKind: 33640, Bucket: "material", Container: "vault", StackCount: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = store.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: cid, ItemKey: item.RuntimeKeyHex, Amount: 1})
+		if index < 20 && err != nil {
+			t.Fatalf("slot %d rejected: %v", index+1, err)
+		}
+		if index == 20 {
+			if err == nil {
+				t.Fatal("twenty-first material accepted")
+			}
+			after, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+			if err != nil || after.Container != "vault" {
+				t.Fatalf("rejected transfer moved item: %+v %v", after, err)
+			}
+		}
+	}
+}

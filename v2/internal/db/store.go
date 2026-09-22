@@ -877,7 +877,7 @@ func (s *Store) createCharacterTx(ctx context.Context, tx *transaction, input Cr
 		return "", errors.New("appearance_json must be valid JSON")
 	}
 	var appearanceErr error
-	input.AppearanceJSON, appearanceErr = accountHelmetAppearanceTx(ctx, tx, input.AccountID, input.AppearanceJSON)
+	input.AppearanceJSON, appearanceErr = accountHelmetAppearanceTx(ctx, tx, accountID, input.AppearanceJSON)
 	if appearanceErr != nil {
 		return "", appearanceErr
 	}
@@ -1036,12 +1036,28 @@ func (s *Store) NextItemRuntimeKey(ctx context.Context) (string, error) {
 	return fmt.Sprintf("%016x", key), nil
 }
 
+// insertItemTx creates a new runtime item without adopting an existing identity.
+func insertItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
+	var occupied int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM items WHERE runtime_key_hex=?`, item.RuntimeKeyHex).Scan(&occupied); err != nil {
+		return err
+	}
+	if occupied != 0 {
+		return errors.New("runtime item key occupied")
+	}
+	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false)
+}
+
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
 	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true)
 }
 
 // Pending activity awards carry a results-page reference until Continue.
 func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool) error {
+	return grantItemWithPoliciesTx(ctx, tx, item, now, rebuild, true)
+}
+
+func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
 	var existingOwner string
 	var existingKind int
 	err := tx.QueryRowContext(ctx, "SELECT owner_account_id,raw_bap_kind FROM items WHERE runtime_key_hex=?", item.RuntimeKeyHex).Scan(&existingOwner, &existingKind)
@@ -1066,11 +1082,13 @@ func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item G
 	if item.Name == "" {
 		item.Name = fmt.Sprintf("item-%s", item.RuntimeKeyHex)
 	}
-	if _, err := tx.ExecContext(ctx, `
+	query := `
 INSERT INTO items (
 	id, owner_account_id, character_id, runtime_key_hex, public_hash, raw_bap_kind,
 	name, bucket, container, power_level, stack_count, locked, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	if replace {
+		query += `
 ON CONFLICT(id) DO UPDATE SET
 	owner_account_id = excluded.owner_account_id,
 	character_id = excluded.character_id,
@@ -1082,7 +1100,9 @@ ON CONFLICT(id) DO UPDATE SET
 	power_level = excluded.power_level,
 	stack_count = excluded.stack_count,
 	locked = excluded.locked,
-	updated_at = excluded.updated_at`,
+	updated_at = excluded.updated_at`
+	}
+	if _, err := tx.ExecContext(ctx, query,
 		id, item.OwnerAccountID, nullEmpty(item.CharacterID), item.RuntimeKeyHex, item.PublicHash, item.RawBAPKind,
 		item.Name, item.Bucket, item.Container, item.PowerLevel, item.StackCount, item.Locked, now, now,
 	); err != nil {

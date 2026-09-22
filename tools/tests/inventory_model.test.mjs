@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matches, columnItems, canDrop, bungieImage } from '../../v2/internal/accountservice/web/inventory-model.mjs';
 
-const gun = { itemInstanceId: '18446744073709550000', name: 'Test Rifle', typeName: 'Auto Rifle', bucket: 'primary', tierType: 5, container: 'backpack', characterId: 'alice', canTransfer: true, canEquip: true, primaryStat: { value: 280 } };
+const gun = { itemInstanceId: '18446744073709550000', name: 'Test Rifle', typeName: 'Auto Rifle', bucket: 'primary', tierType: 5, container: 'backpack', characterId: 'alice', canTransfer: true, equippable: true, canEquip: true, primaryStat: { value: 280 } };
 test('search dims by name, type, rarity and power without removing items', () => {
   assert.ok(matches(gun, 'LEGENDARY rifle 280')); assert.ok(!matches(gun, 'exotic'));
   assert.ok(matches(gun, '   '));
@@ -83,4 +83,13 @@ test('replacement selection uses current server eligibility', async () => {
   const allowed = { ...spare, classType: 2, equipRequiredLevel: 99 };
   await moveItem(async (...args) => calls.push(args), { characters: [sourceCharacter], items: [equipped, rejected, allowed] }, equipped, 'vault');
   assert.equal(calls[0][2].itemId, 'spare');
+});
+
+test('destination equip does not reuse source-character eligibility', () => {
+  const vault = { ...gun, container: 'vault', canEquip: false };
+  assert.ok(canDrop(vault, 'bob', 'primary', true));
+  assert.ok(canDrop({ ...gun, canEquip: false }, 'bob', 'primary', true));
+  assert.ok(!canDrop({ ...gun, canEquip: false }, 'alice', 'primary', true));
+  assert.ok(!canDrop({ ...vault, equippable: false }, 'bob', 'primary', true));
+  assert.ok(!canDrop(vault, 'vault', 'primary', true));
 });

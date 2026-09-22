@@ -19,8 +19,10 @@ export function columnItems(items, character, slot) {
 }
 export function canDrop(item, destination, slot, equip = false) {
   if (!item || slot === 'postmaster' || isPostmaster(item) || (slot !== item.bucket && slot !== 'other')) return false;
-  if (equip && (!item.canEquip || destination === 'vault')) return false;
   const sameCharacter = item.container !== 'vault' && item.characterId === destination;
+  // canEquip describes the current character. After a transfer the destination
+  // mutation checks class, level and the resulting exotic loadout.
+  if (equip && (destination === 'vault' || !(sameCharacter ? item.canEquip : item.equippable))) return false;
   return equip && sameCharacter ? true : Boolean(item.canTransfer && !sameCharacter && !(item.container === 'vault' && destination === 'vault'));
 }
 export function bungieImage(path) {

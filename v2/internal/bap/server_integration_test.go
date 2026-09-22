@@ -2288,3 +2288,33 @@ func TestServiceLocatorUsesLiveConnectionIdentityAndExplicitOverride(t *testing.
 		t.Fatal("explicit locator override ignored")
 	}
 }
+
+func TestActivityPrepRespectsAccountAndAmbiguousMainConnections(t *testing.T) {
+	for _, ambiguous := range []bool{false, true} {
+		t.Run(fmt.Sprint(ambiguous), func(t *testing.T) {
+			registry := NewRegistry()
+			server := &Server{Registry: registry, RequireAuthentication: true}
+			own := &Session{id: "main-a", role: "main", authenticatedAccountID: "a", server: server, outbound: make(chan outboundBatch, 1)}
+			other := &Session{id: "main-b", role: "main", authenticatedAccountID: "b", server: server, outbound: make(chan outboundBatch, 1)}
+			activity := &Session{id: "activity-a", role: "activity", authenticatedAccountID: "a", server: server}
+			registry.register(own)
+			registry.register(other)
+			if ambiguous {
+				registry.register(&Session{id: "main-a-2", role: "main", authenticatedAccountID: "a", server: server, outbound: make(chan outboundBatch, 1)})
+			}
+			if err := activity.pushMainActivityPrepResources(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if len(other.outbound) != 0 || other.activityPrepResourcesPushed {
+				t.Fatal("unrelated account received activity preparation")
+			}
+			want := 1
+			if ambiguous {
+				want = 0
+			}
+			if len(own.outbound) != want || own.activityPrepResourcesPushed != !ambiguous {
+				t.Fatal("preparation did not respect unique stream ownership")
+			}
+		})
+	}
+}

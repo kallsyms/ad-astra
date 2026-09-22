@@ -189,3 +189,38 @@ Both BAP/STUN suites, debug API/shared packages and pinned staticcheck pass.
 Cookie tests cover malformed bounds/headers and tail-relative extension layout.
 These helpers retain diagnostic semantics; they do not establish missing native
 key derivation or resolve ambiguous sandbox quest names.
+
+## Legacy bootstrap assembly consolidation
+
+Research bootstrap helpers own repeated profile/account and activity/gate
+prefixes, minimal-bootstrap followups and ordered multi-step composition.
+Named experiment variants and dynamic-parser precedence remain explicit. Every
+build creates fresh payloads; no captured outputs become mutable global state.
+
+A disposable before/after comparison covered all 165 known modes and 3,569
+ordered pushes, including BAP/app IDs, wrapper flags, raw payloads, errors and
+panic outcomes. Both canonical outputs had SHA-256
+`2a8e9396a720e00867c9c7bacd6a200259d2d212c5e4daadc1b56f11c5a49ff8`.
+The comparison test was removed. Focused legacy BAP tests and pinned staticcheck
+pass; this preserves the experiments without claiming their policies are native.
+
+## Final validation and remaining boundaries
+
+All tracked/new Go files are formatted. Full `staticcheck@v0.8.1 ./...`,
+`go test -p 1 ./...` with SQLite and PostgreSQL 17, all 11 inventory model tests,
+Playwright 1.63.0 browser integration and `git diff --check` pass on the final
+source tree. Package execution was serialized to limit temporary build storage.
+The owned disposable PostgreSQL cluster was stopped and removed after validation.
+
+The final exact-body scan reports four cross-generation adapters: world-packet
+logging, cookie/session handling, send-state validation/advancement, and setup-
+rewrite decoding/type conversion. Their packet codecs, cryptography, pattern
+formulas and diagnostic operations now have shared implementations. The local
+adapters keep generation-specific session types and validation policy separate.
+
+All nine consolidation areas above have been addressed. The original review's
+opaque-payload cleanup, structural replacement of remaining identity searches,
+unknown native mission/watchdog semantics and sandbox ambiguity/allocation
+findings remain outside this five-defect-plus-duplication change set. No emulator
+playthrough or new retail-fidelity claim is made. Changes are committed locally;
+no push was requested for this work.

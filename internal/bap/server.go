@@ -2967,160 +2967,12 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 		if err != nil {
 			return nil, err
 		}
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteKeyField3Stage20FollowupPushes(key)...)
-		return pushes, nil
+		return appendResearchPushes(
+			type4Class0MinBootstrapPushes(compactNinePayload(1, 0)),
+			type4Class0RouteKeyField3Stage20FollowupPushes(key),
+		), nil
 	}
-	if mode == stage20RouteBranchKeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20RouteBranchKeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20PackageRowKeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20PackageRowKeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteRow2DKeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20RouteRow2DKeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DKeysMinEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteRow2DMinSource7KeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteRow2DMinSource7KeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7KeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7KeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7MinKeysEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7MinKeysFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008KeyEarlyPushMode {
-		return stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008KeyEarlyPushes(), nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008KeyThen14BindPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008KeyEarlyPushes()
-		pushes = append(pushes, stage20BindGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008Link21KeyEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008Link21KeyFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008Link21KeyThen14BindPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinActiveRow0008Link21KeyEarlyPushes()
-		pushes = append(pushes, stage20BindGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushMode {
-		return stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes(), nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyThen14BindPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes()
-		pushes = append(pushes, stage20BindGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushMode {
-		return stage20RouteBits4C4ERouteBranchKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes(), nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushMode {
-		return stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes(), nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20ActiveRow0008ProviderListSource7ChildrenProfileCompleteThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20ActiveRow0008ProviderListSource7ChildrenFollowupPushes()...)
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20ActiveRow0008KeyProviderListSource7ChildrenProfileCompleteThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20ActiveRow0008KeyProviderListSource7ChildrenFollowupPushes()...)
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteThen12DTupleThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackageRowKeysSelectorTokensRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyProfileCompleteEarlyPushes()
-		pushes = append(pushes, stage20TupleActivityThenClearFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushMode {
-		return stage20RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes(), nil
-	}
-	if mode == stage20RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyThen14ClearPushMode {
-		pushes := stage20RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKeyEarlyPushes()
-		pushes = append(pushes, stage20ClearGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKey14InfThen14BindPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKey14InfEarlyPushes()
-		pushes = append(pushes, stage20BindGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKey14InfThen14InfPushMode {
-		pushes := stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7ActiveRow0008Link21RootSourceKey14InfEarlyPushes()
-		pushes = append(pushes, stage20InfGateFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7RootSourceEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7RootSourceFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7RootSource14InfEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(0, 0xffffffff))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DMinSource7RootSourceFollowupPushes()...)
-		return pushes, nil
-	}
-	if mode == stage20RouteBits4E4CRouteBranchKeysRouteRow2DKeysMinEarlyPushMode {
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4E4CRouteBranchKeysRouteRow2DKeysMinFollowupPushes()...)
+	if pushes, ok := researchEarlyModePushes(mode); ok {
 		return pushes, nil
 	}
 	if key, paramSuffix, ok, err := parseSplitStage20ParamKeyMode(mode); ok || err != nil {
@@ -3140,6 +2992,9 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 		followup, _ := splitStage20ParamKeysFollowupPushes(keys, paramSuffix)
 		pushes = append(pushes, followup...)
 		return pushes, nil
+	}
+	if followups, ok := researchSwitchBootstrapFollowups(mode); ok {
+		return appendMinimalResearchBootstrap(followups), nil
 	}
 	switch mode {
 	case "12d-zero":
@@ -3186,10 +3041,7 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	case "direct-7c-account":
 		return []appPush{{bapID: 0x7c, payload: compactRecordPayload(true)}}, nil
 	case "direct-profile-account":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-		}, nil
+		return researchDirectBootstrapPushes(nil), nil
 	case "direct-profile-zero-account":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
@@ -3213,30 +3065,24 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	case "direct-7b-type4-childschema-full":
 		return []appPush{{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2FullChildRecord()})}}, nil
 	case "direct-bootstrap-valid":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14-zero":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-app1d1e-14-zero":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x11, appID: 0x1d, payload: raw1DTrampolinePayload(0, 0, 0), appWrapper: true},
 			{bapID: 0x11, appID: 0x1e, payload: raw1ETrampolinePayload(0, 0, 0), appWrapper: true},
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-zero-account-app1d1e-14-zero":
 		return []appPush{
 			{bapID: 0x1b, payload: profileBufferPayload()},
@@ -3248,139 +3094,87 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 		}, nil
 	case "direct-bootstrap-valid-1b-09-7b":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14-zero-7b0c1":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1MinimalChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid16-14-zero":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14-zero-12d16":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-12d4-14-zero-12d16":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-2c4-7b4-14-zero":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x11, appID: 0x2c, payload: parentBindPayload(4, 1, 2), appWrapper: true},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childraw":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2RawChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childkey":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2MinimalKeyChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childkey-nopres":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2NoPresenceKeyChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childkey-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2MinimalKeyChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childschema":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 0, 1, []childRecord{type4Class2SchemaKeyChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childschema-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2SchemaKeyChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-childschema-full-apply":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 1, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-keyhi-childschema-full-apply":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, type4ParentDescriptorKey, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, type4ParentDescriptorKey, 1, 1, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b4-keyhi-childclass0-min-apply":
 		return type4Class0MinBootstrapPushes(compactNinePayload(0, 0)), nil
 	case "direct-bootstrap-valid-14clear-7b4-keyhi-childclass0-min-apply":
@@ -3394,117 +3188,10 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	case "direct-bootstrap-valid-14clear-7b4-keyhi-childclass0-bodykey9-min-apply":
 		return type4Class0MinBootstrapPushesWithBodyKey(compactNinePayload(1, 0), type4Row34DescriptorKey), nil
 	case "direct-bootstrap-valid-14clear-7b4-keyhi-childclass0-min-apply-12d16":
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, appPush{bapID: 0x12d, payload: mode16ActivityPayload()})
-		return pushes, nil
-	case splitStage20Mode16ActivityPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, mode16ActivityFollowupPushes()...)
-		return pushes, nil
-	case splitStage20TupleActivityPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, stage20TupleActivityFollowupPushes()...)
-		return pushes, nil
-	case splitStage20BindGatePushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, stage20BindGateFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Key9PushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Key9FollowupPushes()...)
-		return pushes, nil
-	case splitStage20BodyKey9PushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0BodyKey9FollowupPushes()...)
-		return pushes, nil
-	case splitStage20Key603bPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Key603bFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Key6c81dc24PushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Key6c81dc24FollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4EPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4EFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4E4CPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4E4CFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4D4FPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4D4FFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteRow2DKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteRow2DKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteRow2DKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4EPackageRowKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4EPackageRowKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4EPackageRowKeysRouteRow2DKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4EPackageRowKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteBranchKeysRouteRow2DKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteBranchKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinRow4SourceKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinRow4SourceKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinRow4SourceKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteAndPackageRowKeysRouteRow2DKeysMinRow4SourceKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DKeysMinPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteAndPackage0ERowKeysRouteRow2DKeysMinFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBits4C4ERouteRow2DMinSource7KeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0RouteBits4C4ERouteRow2DMinSource7KeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteBranchKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20RouteBranchKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20PackageRowKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20PackageRowKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20RouteRow2DKeysPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, splitStage20RouteRow2DKeysFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Field3PushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Field3Stage20RequestFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Field3SiblingPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Field3Stage20RequestSiblingFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Field3SiblingValuesPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Field3Stage20RequestSiblingValuesFollowupPushes()...)
-		return pushes, nil
-	case splitStage20Field3SiblingOnlyPushMode:
-		pushes := type4Class0MinBootstrapPushes(compactNinePayload(1, 0))
-		pushes = append(pushes, type4Class0Field3SiblingFollowupPushes()...)
-		return pushes, nil
+		return appendResearchPushes(
+			type4Class0MinBootstrapPushes(compactNinePayload(1, 0)),
+			[]appPush{appPush{bapID: 0x12d, payload: mode16ActivityPayload()}},
+		), nil
 	case "direct-bootstrap-valid-14clear-7b4-keyhi-childclass0-scalars-apply":
 		return type4Class0ScalarsBootstrapPushes(compactNinePayload(1, 0)), nil
 	case "direct-bootstrap-valid-14clear-7b4-keyhi-childclass0-numeric-nested-apply":
@@ -3536,166 +3223,102 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 	case "direct-bootstrap-valid-14inf-7b4-keyhi-childclass0-min-apply":
 		return type4Class0MinBootstrapPushes(compactNinePayload(0, 0xffffffff)), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-flags-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1FlagsChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3head-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3HeadField4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6f7f8-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6F7F8Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6f7f8f9-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6F7F8F9Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6f7f8f9f10-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6F7F8F9F10Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6f7f8f9f10f11-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6F7F8F9F10F11Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f4f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F4F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f2f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F2F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f1f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F1F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta-12d16":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta-12d16-counted1b":
 		return []appPush{
 			{bapID: 0x1b, payload: countedProfileBufferPayload()},
@@ -3708,17 +3331,13 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
 		}, nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta-12d16-1c5":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
-			{bapID: 0x12d, payload: mode4ActivityPayload()},
-			{bapID: 0x14, payload: compactNinePayload(0, 0)},
+		return researchDirectActivityGatePushes([]appPush{
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(0, 0, 0, 1, []childRecord{parent0Class1Field2Field3F3F5F6F7F8F9F10F11F12Field4ChildRecord()})},
 			{bapID: 0x7b, payload: parentSnapshotPayload(4, 1, 0, 1)},
 			{bapID: 0x7b, payload: parentSnapshotWithChildrenPayload(4, 1, 1, 0, []childRecord{type4Class2FullChildRecord()})},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
 			{bapID: 0x1c, payload: contentPackageType5Payload()},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14bind-7b0c1-field2-field3f3f5f6f7f8f9f10f11f12-field4-7b4-childschema-full-delta-12d16-counted1b-1c5":
 		return []appPush{
 			{bapID: 0x1b, payload: countedProfileBufferPayload()},
@@ -3732,58 +3351,44 @@ func buildPushes(mode string, rawHex string) ([]appPush, error) {
 			{bapID: 0x1c, payload: contentPackageType5Payload()},
 		}, nil
 	case "direct-bootstrap-valid16-flag7b-14-zero":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 1)},
 			{bapID: 0x12d, payload: mode16ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-valid-14-minus1":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0xffffffff)},
-		}, nil
+		}), nil
 	case "direct-raw-auth-trampoline":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x14, payload: raw1DTrampolinePayload(0, 0, 0)},
 			{bapID: 0x12d, payload: raw1ETrampolinePayload(0, 0, 0)},
-		}, nil
+		}), nil
 	case "app-raw-auth-trampoline":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x11, appID: 0x1d, payload: raw1DTrampolinePayload(0, 0, 0), appWrapper: true},
 			{bapID: 0x11, appID: 0x1e, payload: raw1ETrampolinePayload(0, 0, 0), appWrapper: true},
-		}, nil
+		}), nil
 	case "direct-raw-auth-combined14":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x14, payload: raw1DTrampolinePayload(0, 0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-extended":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x64, payload: selectedAccountPayloadWithIDs()},
 			{bapID: 0x7c, payload: compactRecordPayload(true)},
 			{bapID: 0x7b, payload: oneRecordListPayload(true, 0)},
 			{bapID: 0x12d, payload: mode4ActivityPayload()},
 			{bapID: 0x14, payload: compactNinePayload(0, 0)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-min":
-		return []appPush{
-			{bapID: 0x1b, payload: profileBufferPayload()},
-			{bapID: 0x09, payload: selectedAccountPayloadWithIDs()},
+		return researchDirectBootstrapPushes([]appPush{
 			{bapID: 0x7b, payload: emptyListPayload()},
 			{bapID: 0x12d, payload: make([]byte, 0x80)},
-		}, nil
+		}), nil
 	case "direct-bootstrap-zero":
 		return []appPush{
 			{bapID: 0x1b, payload: make([]byte, 0x100)},

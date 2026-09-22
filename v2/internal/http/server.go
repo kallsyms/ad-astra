@@ -17,11 +17,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/manifest"
+	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/observability"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
 	"github.com/kallsyms/ad-astra/v2/internal/signon"
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 const maxLoggedBody = 4096

@@ -17,10 +17,7 @@ func inventoryData(w http.ResponseWriter, r *http.Request, value any, items []db
 	}
 	defs := map[uint32]investment.APIItemDefinition{}
 	for _, item := range items {
-		d, ok := investment.APIItemByHash(uint32(item.PublicHash))
-		if item.PublicHash == 0 {
-			d, ok = investment.APIItemByRawKind(uint16(item.RawBAPKind))
-		}
+		_, d, ok := investment.ResolveAPIItem(uint32(item.PublicHash), uint16(item.RawBAPKind))
 		if ok {
 			defs[d.Hash] = d
 		}

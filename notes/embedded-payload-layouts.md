@@ -1,0 +1,140 @@
+# Embedded payload layouts
+
+The September 2026 payload audit replaced the large production Go byte/hex/base64
+templates with field-based encoders. Historical values remain in named default
+factories; understanding their layout does not establish that their gameplay
+policy is correct for arbitrary characters or activities.
+
+## Native schema records
+
+`internal/bapwire/schema.go` serializes the retail 1.24 descriptors exported by
+`tools/generate_selected_schema.py`. Numbered `SchemaFields` entries identify
+actual descriptor fields. Scalars retain the native encoded bias; they are not
+arbitrary subdivisions of the old bitstream. Optional fields, nested objects,
+fixed/counted arrays, and runtime-selected schemas are represented explicitly.
+Repeated array defaults and sparse exceptions replace repeated bit patterns.
+
+Ghidra evidence: scalar writer `00e44988`, MSB reader `00bef0dc`, dynamic type 34
+writer `00e45604`, and dynamic type 41 writer `00e458d0`. Relevant descriptor
+roots include runtime item `80801732` at `0115b300`, selected character
+`80801714` at `011d7d7c`, account `808018c7` at `011e3bd8`, and world character
+`808017fd` at `01161f3c`. The shared metadata contains structure, not player data.
+
+| Former payload | Bytes | Current representation |
+| --- | ---: | --- |
+| Initial quest progression | 5630 | Resource parents/children and native schema records |
+| Initial quest character | 87 | Same |
+| Rahool decryption | 4657 | Same |
+| Xander quest acceptance | 4573 | Same |
+| Sterling item received | 518 | Same |
+| Sterling container claim | 530 | Same |
+| Quest step `98B9` to `98BA` | 4596 | Same |
+| Legacy Black Garden runtime and cluster items | 155 each | Native runtime-item records |
+| Legacy vault item/account/selected-character | 155 / 249 / 238 | Native schema records |
+| Deltas global activity state | 195 | Schema `80800b8f`, including dynamic schema fields |
+| Xander membership | 1701 | Presence bit and schema `808009ed` |
+| Xander pre-selector sensor update | 62 | Sensor records with clocks and nested schemas |
+| Guardian admission sense update | 43 | Linked C06 sense records |
+| Patrol authority fingerprint | 33 + 4 | Account selector, presence bit, schema `80800c56` |
+
+Defaults live in `internal/bap/*_defaults.go` and
+`v2/internal/bap/*_defaults.go`. Resource envelopes use the shared resource codec.
+
+Membership materialization is visible through `00271618` → `00271494`, with
+`018ded98` → `01aab720` selecting descriptor `808009ed` at `0118983c`. The native
+object is 20536 bytes: 20 group slots with stride `0x250` and 40 member slots
+with stride `0xd8`. The serialized leading bit is retained without inventing a
+meaning for it.
+
+The 62-byte sensor message contains Eris squad state (`80800357`, clock 63),
+Eververse state (`808005d9`, clock 525), and authority state (`808008d0`, clock
+13438), under outer clock 13437. The three-bit sense prefix remains explicitly
+unknown; inspecting constructor `002785e4` did not recover its meaning. The
+43-byte C06 record uses schema `80802c30`, namespace `4786c0e0`, family 12,
+index 5, sequence 1. The authority fingerprint's historical body/trailer split
+cuts through its schema; it is generated as one stream before that split.
+
+## Peer transport
+
+`internal/worldwire` implements the native codecs; `internal/peerprofile`
+contains historical Tower, Venus, and remote-host values shared by both servers.
+
+| Former payload | Bytes | Recovered structure |
+| --- | ---: | --- |
+| Tower / Venus / remote-host QoS suffix | 88 / 85 / 82 | Length, two u32s, byte, activity probe and peer state |
+| Venus control | 48 | Bungie `connect-request`, kind 4 |
+| Venus state | 196 | Bungie `join-request`, kind 9 |
+| Venus extended state | 242 | Join request followed by connect request |
+| Legacy stage-20 key | 36 | Private/public socket addresses and two metadata fields |
+
+QoS consumer `00b47ed4` reads the outer fields. Publication follows
+`008ac710` → `0093eb5c`, then `0011cdc4` → `0012226c` → `00b3c200` →
+`00b47d24`. Native `0093eb5c` encodes the activity header and kind-2 union;
+`008ab4a8` encodes the shared peer state. `008a9f08` encodes the player-set
+summary, including three biased 11-bit values, a 19-bit difficulty code, and
+counted player entries. The peer-state arrays trim trailing zero entries; its
+final 96-bit field is explicitly raw in the native serializer.
+
+Registrations `008c8ab4` and `008cbc04` establish the names, kinds, and native
+sizes `0x2c` and `0xb28`. Encoders `008c8be8` and `008cc100` establish field
+boundaries. `009446a0` adds optional 13-bit and 20-bit fields before shared
+peer state. The player name is a native 36-byte field (`00118ec4`). Packet
+headers carry native object size, not encoded byte length. Linked-message
+framing reproduces all three original packets, including the unaligned second
+message; the framing writer itself has not been independently located.
+
+Only the observed peer-state union variants are implemented. Unknown names
+refer to native object offsets. Local endpoint projection changes address
+fields before serialization. For compatibility, the second connect request
+inside the extended packet retains its historical endpoint, matching the old
+projection's behavior. The stage-20 address is a historical synthetic trial
+value, not a newly established routing policy.
+
+## SignOn and application challenges
+
+The 544-byte SignOn content configuration is a protobuf envelope containing a
+530-byte tagged stream. Native `0028f254` reads LE32 signature `0x123456` and
+LE32 tags through terminator zero; `00126f50` → `00e12590` dispatches their
+types. Strings have varint lengths. Tags `0x33b`, `0xe8331`, `0x65`, `0x64`,
+and `0x66` carry the upload host, eight endpoints, manifest GUID, manifest path,
+and content base URL. Other tags retain their IDs as unknown field names in
+`internal/signon/content_config.go`. Configuring a URL/path now updates the
+string field; the old byte patch incorrectly treated its length as BE32.
+
+The 248-byte SignOn session ticket is the unresolved exception. Native
+`0028d9ec` copies authentication material for later C19 submission without
+decoding its internal fields. `SessionTicket` models its observed BE32 length
+and 244-byte opaque value. That unchanged value is explicitly stored in
+`internal/signon/retail_auth_ticket.bin`; moving it does **not** constitute
+reverse-engineering its server-side authentication format. There is no evidence
+for replacing it with invented scalar fields.
+
+Both application challenges use `ApplicationMemoryChallenge`: protobuf kind,
+nonce, nested parameters, and memory range. The 29-byte v2 request selects
+address `0x51e720`, length 384. The legacy 84-byte encrypted record was
+authenticated and decrypted using its historical capture context:
+`captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl`, frame 3822.
+It selects address `0x18511c`, length 11775. Typed plaintext plus shared
+PKCS#7/AES-CBC/MAC framing reproduces the encrypted record exactly; historical
+cryptographic values remain cryptographic values.
+
+## Unlock catalog and audit boundary
+
+The 9768-byte normalized unlock catalog is now 1628
+`{PublicHash, RuntimeID}` records, generated from the active investment row
+`80a5f249`. Source slots are BE32 hash, BE16 ID, and zero reserved BE16, at
+row offset `0x51d0`, count at `0x51c0`. The generator still verifies source
+identity and reserved fields. Ghidra `00c5b068` (case 3) walks the source
+mapping at eight-byte strides and uses its runtime ID to populate merged state.
+This is catalog data rather than a wire payload.
+
+The final production-Go audit checked concatenated hex literals, base64
+strings, and byte-array literals across `cmd/`, `internal/`, and `v2/`.
+All original payload candidates of at least 32 bytes were addressed, as were
+the 29-byte challenge and duplicated templates. Remaining matches are digest
+strings and cryptographic keys, not unstructured message templates. Independent
+capture fixtures in tests and durable capture files remain evidence.
+
+One-off comparisons checked every replacement against the pre-edit bytes;
+their temporary snapshot tests were removed. See
+`progress_logs/2026-09-21-embedded-payload-reconstruction.md` for validation.

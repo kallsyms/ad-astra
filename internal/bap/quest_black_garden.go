@@ -2,10 +2,11 @@ package bap
 
 import (
 	"encoding/binary"
-	"encoding/hex"
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 const (
@@ -50,12 +51,12 @@ type blackGardenQuestDiagnosticOptions struct {
 }
 
 type blackGardenQuestClusterRow struct {
-	Slot         int
-	RuntimeKey   uint64
-	RawKind      uint16
-	Tail         uint16
-	Meta         [3]int32
-	ExactBodyHex string
+	Slot        int
+	RuntimeKey  uint64
+	RawKind     uint16
+	Tail        uint16
+	Meta        [3]int32
+	ExactRecord *bapwire.SchemaRecord
 }
 
 func defaultBlackGardenQuestDiagnosticOptions() blackGardenQuestDiagnosticOptions {
@@ -136,19 +137,19 @@ func blackGardenQuestRuntimeChildrenWithOptions(options blackGardenQuestDiagnost
 			RawKind:    row.RawKind,
 			Tail:       row.Tail,
 		}
-		exactBodyHex := row.ExactBodyHex
+		exactRecord := row.ExactRecord
 		if options.Cluster == blackGardenQuestClusterReplace98F3 && row.Slot == blackGardenQuestSlot {
 			rowOptions.RuntimeKey = options.RuntimeKey
 			rowOptions.RawKind = options.RawKind
 			rowOptions.Tail = options.Tail
 			rowOptions.TailRun = options.TailRun
-			exactBodyHex = ""
+			exactRecord = nil
 		}
 
 		var body []byte
 		var err error
-		if exactBodyHex != "" {
-			body, err = blackGardenQuestRuntimeBodyFromHex(exactBodyHex, rowOptions.RuntimeKey, rowOptions.RawKind, rowOptions.Tail)
+		if exactRecord != nil {
+			body, err = blackGardenQuestRuntimeBodyFromRecord(*exactRecord, rowOptions.RuntimeKey, rowOptions.RawKind, rowOptions.Tail)
 		} else {
 			body, err = blackGardenQuestRuntimeBodyWithOptions(rowOptions)
 		}
@@ -180,9 +181,7 @@ func blackGardenQuestRuntimeBody() ([]byte, error) {
 }
 
 func blackGardenQuestRuntimeBodyWithOptions(options blackGardenQuestDiagnosticOptions) ([]byte, error) {
-	body, err := hex.DecodeString(
-		"b000000cead5616cc0000000000000001e00000003000000018000cc79f80000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fbfffc000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100c1d8bfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
-	)
+	body, err := blackGardenRuntimeTemplate().Marshal()
 	if err != nil {
 		return nil, err
 	}
@@ -205,8 +204,8 @@ func blackGardenQuestRuntimeBodyWithOptions(options blackGardenQuestDiagnosticOp
 	return body, nil
 }
 
-func blackGardenQuestRuntimeBodyFromHex(bodyHex string, key uint64, kind uint16, tail uint16) ([]byte, error) {
-	body, err := hex.DecodeString(bodyHex)
+func blackGardenQuestRuntimeBodyFromRecord(record bapwire.SchemaRecord, key uint64, kind uint16, tail uint16) ([]byte, error) {
+	body, err := record.Marshal()
 	if err != nil {
 		return nil, err
 	}
@@ -274,6 +273,7 @@ func blackGardenQuestSelectedEntriesWithOptions(options blackGardenQuestDiagnost
 }
 
 func blackGardenQuestClusterRows() []blackGardenQuestClusterRow {
+	clusterRecord := blackGardenClusterTemplate()
 	return []blackGardenQuestClusterRow{{
 		Slot:       278,
 		RuntimeKey: 0x60000019d5b19243,
@@ -311,12 +311,12 @@ func blackGardenQuestClusterRows() []blackGardenQuestClusterRow {
 		Tail:       blackGardenQuestTemplateTail,
 		Meta:       [3]int32{1, 93, 0},
 	}, {
-		Slot:         284,
-		RuntimeKey:   0x60000019d5b17f56,
-		RawKind:      0x9887,
-		Tail:         0x1974,
-		Meta:         [3]int32{1, 99, 0},
-		ExactBodyHex: "b000000cead8bfab40000000000000001e00000003000000018000cc43f80000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fbfffc000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100c1974197c1984198c1994199bfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
+		Slot:        284,
+		RuntimeKey:  0x60000019d5b17f56,
+		RawKind:     0x9887,
+		Tail:        0x1974,
+		Meta:        [3]int32{1, 99, 0},
+		ExactRecord: &clusterRecord,
 	}}
 }
 

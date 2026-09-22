@@ -16,12 +16,12 @@ func TestInitialParticipationHasNoCapturedNetworkSession(t *testing.T) {
 	if !spans[0].Present || spans[1].Present {
 		t.Fatal("invalid initial participation")
 	}
-	r.nbit = spans[0].Start + 1
+	r.Position = spans[0].Start + 1
 	fields, err := scanSelectedSchema(r, 0x8080179e, -1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	r.nbit = fields[2].Start + 1
+	r.Position = fields[2].Start + 1
 	if r.u(32) != 0x3f800000 {
 		t.Fatal("participation scale is not one")
 	}

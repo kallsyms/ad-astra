@@ -20,7 +20,31 @@ type StoryValue struct {
 	Integers []int32   `json:"integers,omitempty"`
 	Reals    []float32 `json:"reals,omitempty"`
 }
+
+// SenseSchemaField retains present scalar and nested fields, including fields
+// whose semantics are still unknown. Array fields retain their schema order.
+type SenseSchemaField struct {
+	Value    uint64                   `json:"value,omitempty"`
+	Children map[int]SenseSchemaField `json:"children,omitempty"`
+}
+
+func senseSchemaFields(spans []selectedFieldSpan) map[int]SenseSchemaField {
+	fields := make(map[int]SenseSchemaField)
+	for i, span := range spans {
+		if !span.Present {
+			continue
+		}
+		value := SenseSchemaField{Value: span.Value}
+		if span.Children != nil {
+			value.Children = senseSchemaFields(span.Children)
+		}
+		fields[i] = value
+	}
+	return fields
+}
+
 type StorySenseRecord struct {
+	SchemaFields map[int]SenseSchemaField `json:"schema_fields,omitempty"`
 	// PlayerCore is schema80800540's72-bit live content/readiness metadata.
 	PlayerCore []byte `json:"player_core,omitempty"`
 	// NativeFields retains present scalar fields for encounter schemas; keys
@@ -65,13 +89,14 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 			if handle == 0 {
 				return out, fmt.Errorf("unsupported sensed family %d", x.Sensor.Variant)
 			}
-			spans, err := scanSelectedSchema(r, handle, -1, 0)
+			spans, err := scanSelectedSchemaState(r, handle, -1, 0, true)
 			if err != nil {
 				return StorySenseUpdate{}, err
 			}
+			x.SchemaFields = senseSchemaFields(spans)
 			if x.Sensor.Variant == 12 {
-				core := newBubbleReader(r.data)
-				core.nbit = spans[0].Start
+				core := newBubbleReader(r.Data)
+				core.Position = spans[0].Start
 				x.PlayerCore = readOpaqueBits(core, 72)
 			}
 			x.NativeFields = make(map[int]uint64)
@@ -84,7 +109,7 @@ func decodeStorySenseTail(r *bubbleReader, size int, out StorySenseUpdate) (Stor
 				if field.Presence {
 					start++
 				}
-				x.NativeFields[i] = readMSBUintBits(r.data, start, field.Width)
+				x.NativeFields[i] = readMSBUintBits(r.Data, start, field.Width)
 			}
 			x.Sequence = uint32(r.u(32))
 			out.Records = append(out.Records, x)

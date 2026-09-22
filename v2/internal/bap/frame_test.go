@@ -100,35 +100,6 @@ func TestBuildApplicationChallengePayloadUsesSessionTokenEnvelope(t *testing.T) 
 	}
 }
 
-func TestResourceListRoundTrip(t *testing.T) {
-	list := ResourceList{Parents: []ResourceParent{{
-		Type:     4,
-		Key:      0x4000000007bad13f,
-		Sequence: 0x62,
-		Flags:    1,
-		Children: []ResourceChild{{
-			Token: 0x0eb6ac38,
-			Key:   0x60000019d4579372,
-			Body:  []byte{0x80},
-		}},
-	}}}
-	payload, err := list.MarshalPayload()
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsed, err := ParseResourceListPayload(payload)
-	if err != nil {
-		t.Fatal(err)
-	}
-	roundTrip, err := parsed.MarshalPayload()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(roundTrip, payload) {
-		t.Fatalf("resource roundtrip = %x, want %x", roundTrip, payload)
-	}
-}
-
 func TestGeneratedStatusBuilder(t *testing.T) {
 	got := hex.EncodeToString(NewGeneratedStatus(0x0195, 0x7b).Marshal())
 	if want := "00c80195180000007b"; got != want {

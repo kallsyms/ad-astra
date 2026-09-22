@@ -3,13 +3,13 @@ package bap
 import (
 	"context"
 	"crypto/aes"
-	"crypto/cipher"
-	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"io"
 	"log/slog"
 	"net"
@@ -1776,21 +1776,12 @@ func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
 	if len(plaintext) != ciphertextLen {
 		panic("bap: session plaintext must be exactly one login record ciphertext block")
 	}
-	record := make([]byte, 4+recordLen)
-	binary.BigEndian.PutUint32(record[0:4], recordLen)
-
-	iv := record[4:20]
-	copy(iv, []byte("d1-local-bap-iv"))
-
-	block, err := aes.NewCipher(key[:aes.BlockSize])
+	iv := make([]byte, aes.BlockSize)
+	copy(iv, "d1-local-bap-iv")
+	record, err := bapwire.SealCBCRecord(plaintext, iv, key, macKey)
 	if err != nil {
 		panic(err)
 	}
-	cipher.NewCBCEncrypter(block, iv).CryptBlocks(record[20:20+ciphertextLen], plaintext)
-
-	mac := hmac.New(sha256.New, macKey[:aes.BlockSize])
-	mac.Write(record[:20+ciphertextLen])
-	copy(record[20+ciphertextLen:], mac.Sum(nil))
 	return record
 }
 
@@ -6254,13 +6245,15 @@ func mode16ActivityPayload() []byte {
 
 func stage20TupleActivityPayload() []byte {
 	payload := mode16ActivityPayload()
-	key := []byte{
-		0x70, 0x1c, 0xfa, 0x3e, 0x7f, 0x9b, 0x89, 0xaf,
-		0xec, 0xba, 0xba, 0xe3, 0x40, 0xfb, 0x9d, 0x24,
-		0x76, 0xfa, 0xdc, 0x9a, 0x6e, 0xf5, 0x05, 0x1c,
-		0xf1, 0xc2, 0xf4, 0xc2, 0xbc, 0xc0, 0xc4, 0x46,
-		0x00, 0x00, 0x00, 0x24,
-	}
+	// This historical diagnostic record occupies the same 36-byte peer-address
+	// key as ordinary mode-16 reports. Preserve its values without attributing
+	// real routing meaning to this trial's synthetic endpoints.
+	key := (worldwire.PeerAddress{
+		Private:         worldwire.SockAddr{IP: [4]byte{0x70, 0x1c, 0xfa, 0x3e}, PortLE: 0x9b7f},
+		PrivateMetadata: [12]byte{0x89, 0xaf, 0xec, 0xba, 0xba, 0xe3, 0x40, 0xfb, 0x9d, 0x24, 0x76, 0xfa},
+		Public:          worldwire.SockAddr{IP: [4]byte{0xdc, 0x9a, 0x6e, 0xf5}, PortLE: 0x1c05},
+		PublicMetadata:  [12]byte{0xf1, 0xc2, 0xf4, 0xc2, 0xbc, 0xc0, 0xc4, 0x46, 0, 0, 0, 0x24},
+	}).Marshal()
 	copy(payload[0x1a:0x3e], key)
 	return payload
 }

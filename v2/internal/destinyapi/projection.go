@@ -87,10 +87,7 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 		if item.CharacterID != c.ID || item.Container != "equipped" {
 			continue
 		}
-		hash := uint32(item.PublicHash)
-		if d, ok := investment.APIItemByRawKind(uint16(item.RawBAPKind)); ok {
-			hash = d.Hash
-		}
+		hash, _, _ := investment.ResolveAPIItem(uint32(item.PublicHash), uint16(item.RawBAPKind))
 		equipment = append(equipment, map[string]any{"itemHash": hash, "dyes": publicDyes(item.Dyes)})
 		powers[item.Bucket] = item.PowerLevel
 		if item.Bucket == "emblem" {
@@ -113,22 +110,7 @@ func storedCharView(ctx context.Context, store *db.Store, a db.Account, c db.Cha
 	if err != nil {
 		return nil, err
 	}
-	view["percentToNextLevel"] = 0
-	for _, p := range progresses {
-		if p["progressionHash"] != float64(investment.ProgressionCharacterLevel) {
-			continue
-		}
-		// Rank is calculated from the same current counter as the native projection.
-		if d, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel); ok {
-			raw, _ := json.Marshal(p["currentProgress"])
-			var total int64
-			json.Unmarshal(raw, &total)
-			_, current, next := d.Rank(total)
-			if next > 0 {
-				view["percentToNextLevel"] = float64(current) * 100 / float64(next)
-			}
-		}
-	}
+	_, view["percentToNextLevel"] = characterLevelProgression(progresses)
 	return view, nil
 }
 
@@ -141,13 +123,8 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 	if tracked {
 		state |= investment.ItemStateTracked
 	}
-	def, _ := investment.APIItemByHash(uint32(i.PublicHash))
-	if i.PublicHash == 0 {
-		if d, ok := investment.APIItemByRawKind(uint16(i.RawBAPKind)); ok {
-			def = d
-			i.PublicHash = int64(d.Hash)
-		}
-	}
+	hash, def, _ := investment.ResolveAPIItem(uint32(i.PublicHash), uint16(i.RawBAPKind))
+	i.PublicHash = int64(hash)
 	objectives := []any{}
 	if i.Bucket == "quest" || i.Bucket == "bounty" {
 		states, _ := store.ListQuestProgress(ctx, i.CharacterID)
@@ -181,9 +158,7 @@ func itemView(ctx context.Context, store *db.Store, i db.Item) map[string]any {
 		"stackSize":          i.StackCount,
 		"qualityLevel":       0,
 		"stats":              []any{},
-		"canEquip":           def.Equippable,
 		"equipRequiredLevel": 0,
-		"cannotEquipReason":  0,
 		"damageType":         0,
 		"talentGridHash":     def.TalentGridHash,
 		"nodes":              []any{},
@@ -351,20 +326,35 @@ func (s *Server) progression(w http.ResponseWriter, r *http.Request, store *db.S
 			result[key] = value
 		}
 	}
-	for _, p := range progressions {
-		if p["progressionHash"] == float64(investment.ProgressionCharacterLevel) {
-			result["levelProgression"] = p
-			if d, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel); ok {
-				raw, _ := json.Marshal(p["currentProgress"])
-				var total int64
-				json.Unmarshal(raw, &total)
-				_, current, next := d.Rank(total)
-				result["percentToNextLevel"] = 0
-				if next > 0 {
-					result["percentToNextLevel"] = float64(current) * 100 / float64(next)
-				}
-			}
-		}
+	if level, percent := characterLevelProgression(progressions); level != nil {
+		result["levelProgression"] = level
+		result["percentToNextLevel"] = percent
 	}
+
 	data(w, result)
+}
+
+// ProgressionView replaces known progression counters with typed int32 values
+// from live storage. Both character views derive their percentage from those
+// counters, without JSON round trips or trusting provider-time percentages.
+func characterLevelProgression(progressions []map[string]any) (map[string]any, float64) {
+	definition, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if !ok {
+		return nil, 0
+	}
+	for _, progression := range progressions {
+		if progression["progressionHash"] != float64(investment.ProgressionCharacterLevel) {
+			continue
+		}
+		total, ok := progression["currentProgress"].(int32)
+		if !ok {
+			return progression, 0
+		}
+		_, current, next := definition.Rank(int64(total))
+		if next > 0 {
+			return progression, float64(current) * 100 / float64(next)
+		}
+		return progression, 0
+	}
+	return nil, 0
 }

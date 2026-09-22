@@ -247,7 +247,7 @@ func TestDevilsLairSepiksEffectsAreBoundedAuthority(t *testing.T) {
 					} else if r.u(2) != 0 {
 						t.Fatal("ambiguous guard routing must remain omitted", key)
 					}
-					if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != record.Bits {
+					if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != record.Bits {
 						t.Fatal("unexpected squad tail", key)
 					}
 				default:

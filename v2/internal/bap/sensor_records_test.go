@@ -2,56 +2,8 @@ package bap
 
 import (
 	"bytes"
-	"strings"
 	"testing"
 )
-
-func TestDarkWithinEffectsCannotReplayReferencePlayerStats(t *testing.T) {
-	rows, err := loadStoryProjection()
-	if err != nil {
-		t.Fatal(err)
-	}
-	removed := 0
-	for name, defs := range storyObjectiveRows {
-		if !strings.Contains(name, "/dark_") {
-			continue
-		}
-		for _, def := range defs {
-			original := rows[def].Body
-			filtered, _, err := filterSensorRecords(original, keepLiveMissionEffect)
-			if err != nil {
-				t.Fatalf("%s/%d: %v", name, def.frame, err)
-			}
-			_, n, err := filterSensorRecords(original, func(k StorySensorKey) bool { return !keepLiveMissionEffect(k) })
-			if err != nil {
-				t.Fatal(err)
-			}
-			removed += n
-			replayed := 0
-			_, _, err = filterSensorRecords(filtered, func(k StorySensorKey) bool {
-				if !keepLiveMissionEffect(k) {
-					replayed++
-				}
-				return true
-			})
-			if err != nil || replayed != 0 {
-				t.Fatalf("reference stats retained: %s %v", name, err)
-			}
-			// Every other resource record, including unknown payloads, retains
-			// its exact bits and its original order.
-			again, _, err := filterSensorRecords(filtered, keepLiveMissionEffect)
-			if err != nil || !bytes.Equal(filtered, again) {
-				t.Fatal("unstable opaque records")
-			}
-			if n == 0 && !bytes.Equal(original, filtered) {
-				t.Fatal("changed unrelated packet")
-			}
-		}
-	}
-	if removed == 0 {
-		t.Fatal("reference fixture no longer exercises stats removal")
-	}
-}
 
 func TestSensorFilterPreservesOpaqueRecordsAndRejectsMalformed(t *testing.T) {
 	f := loadSelectedAccountBurstFixtureForTest(t, "mothyards-primary-scene")

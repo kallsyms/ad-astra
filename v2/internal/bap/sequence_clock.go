@@ -53,7 +53,7 @@ func rebaseNewSequenceStart(record initialSensorRecord, capturedOuter, outgoingO
 	r.u(32)
 	r.u(7)
 	r.u(16)
-	if r.err != nil || r.nbit != record.Bits {
+	if r.err != nil || r.Position != record.Bits {
 		return initialSensorRecord{}, fmt.Errorf("invalid fresh sequence start schema extent")
 	}
 	var w SchemaBitWriter

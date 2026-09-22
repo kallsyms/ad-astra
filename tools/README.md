@@ -4944,8 +4944,10 @@ native addresses and evidence are in `notes/client-error-codes.md`.
   options. It is not part of login or item granting; runtime initialization reads
   the checked-in definition catalog and persists it once.
 - `python3 tools/generate_selected_schema.py --elf <retail-1.24-ELF> --output
-  v2/internal/bap/selected_schema.json` exports structural schema metadata only.
-  The server uses it to locate optional fields without fixed body-length offsets.
+  internal/bapwire/schema.json` exports structural schema metadata only.
+  The shared codec uses native field descriptors to locate optional fields and
+  serialize reconstructed records, including nested arrays and dynamic schemas.
+  It does not export captured player values.
 - `go run ./v2/cmd/d1-literal-audit -output <inventory.csv>` enumerates numeric
   literals in production Go (including the historical replay server), with
   file, line, scope and conservative classification. See

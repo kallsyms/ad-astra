@@ -1,9 +1,9 @@
 package bap
 
 import (
-	_ "embed"
-	"encoding/json"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 )
 
 const (
@@ -15,39 +15,23 @@ const (
 	SchemaCharacterBuild    uint32 = 0x80801855
 )
 
-// Structural field widths/arrays exported from the retail 1.24 schema registry.
-// This is protocol metadata, not replayed player state.
-//
-//go:embed selected_schema.json
-var selectedSchemaJSON []byte
-
-type selectedSchemaField struct {
-	Presence bool   `json:"presence"`
-	Width    int    `json:"width"`
-	Nested   uint32 `json:"nested"`
-	Counted  bool   `json:"counted"`
-}
-type selectedSchema struct {
-	Capacity int                   `json:"capacity"`
-	Fields   []selectedSchemaField `json:"fields"`
-}
-
-var selectedSchemas = func() map[uint32]selectedSchema {
-	var m map[uint32]selectedSchema
-	if err := json.Unmarshal(selectedSchemaJSON, &m); err != nil {
-		panic(err)
-	}
-	return m
-}()
+// Shared structural metadata exported from the retail 1.24 schema registry.
+var selectedSchemas = bapwire.SchemaDefinitions()
 
 type selectedFieldSpan struct {
 	Start, End int
 	Present    bool
+	Value      uint64
+	Children   []selectedFieldSpan
 }
 
 // Scan without assuming a fixture byte length or that fields before XP are
 // absent. Presence bits apply to every array element, including absent entries.
 func scanSelectedSchema(r *bubbleReader, handle uint32, count, depth int) ([]selectedFieldSpan, error) {
+	return scanSelectedSchemaState(r, handle, count, depth, false)
+}
+
+func scanSelectedSchemaState(r *bubbleReader, handle uint32, count, depth int, retainValues bool) ([]selectedFieldSpan, error) {
 	if depth > 32 {
 		return nil, fmt.Errorf("selected schema nesting limit")
 	}
@@ -69,28 +53,48 @@ func scanSelectedSchema(r *bubbleReader, handle uint32, count, depth int) ([]sel
 	for range repetitions {
 		last := -1
 		for _, f := range s.Fields {
-			span := selectedFieldSpan{Start: r.nbit, Present: true}
+			span := selectedFieldSpan{Start: r.Position, Present: true}
 			if f.Presence {
 				span.Present = r.bit()
 			}
 			if span.Present {
-				if f.Nested != 0 {
+				if f.Dynamic {
+					if r.bit() {
+						span.Value = r.u(32)
+						if r.err != nil {
+							return nil, r.err
+						}
+						children, err := scanSelectedSchemaState(r, uint32(span.Value), -1, depth+1, retainValues)
+						if err != nil {
+							return nil, err
+						}
+						if retainValues {
+							span.Children = children
+						}
+					}
+					last = -1
+				} else if f.Nested != 0 {
 					n := -1
 					if f.Counted {
 						n = last
 					}
-					if _, err := scanSelectedSchema(r, f.Nested, n, depth+1); err != nil {
+					children, err := scanSelectedSchemaState(r, f.Nested, n, depth+1, retainValues)
+					if err != nil {
 						return nil, err
+					}
+					if retainValues {
+						span.Children = children
 					}
 					last = -1
 				} else {
-					last = int(r.u(f.Width))
+					span.Value = r.u(f.Width)
+					last = int(span.Value)
 				}
 			}
 			if r.err != nil {
 				return nil, r.err
 			}
-			span.End = r.nbit
+			span.End = r.Position
 			spans = append(spans, span)
 		}
 	}
@@ -106,7 +110,7 @@ func schemaFieldSpans(body []byte, handle uint32) ([]selectedFieldSpan, error) {
 		return nil, err
 	}
 	if err := storyPadding(r, len(body)); err != nil {
-		return spans, fmt.Errorf("selected field spans %v end=%d bytes=%d: %w", spans, r.nbit, len(body), err)
+		return spans, fmt.Errorf("selected field spans %v end=%d bytes=%d: %w", spans, r.Position, len(body), err)
 	}
 	return spans, nil
 }
@@ -169,9 +173,9 @@ func rewriteSchemaPath(body, replacement []byte, handle uint32, insert bool, pat
 			if f.Nested == 0 {
 				return selectedFieldSpan{}, false, fmt.Errorf("scalar in schema path")
 			}
-			r.nbit = span.Start
+			r.Position = span.Start
 			if f.Presence {
-				r.nbit++
+				r.Position++
 			}
 			h = f.Nested
 		}

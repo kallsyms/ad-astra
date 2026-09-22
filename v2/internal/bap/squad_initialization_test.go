@@ -46,8 +46,8 @@ func TestNamedSquadAndAIObjectiveInitialFieldsMatchHardware(t *testing.T) {
 			}
 		}
 		r := newBubbleReader(data)
-		r.nbit = 58
-		if r.u(14) != 0 || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != bits {
+		r.Position = 58
+		if r.u(14) != 0 || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != bits {
 			t.Fatal("squad defaults or sensed absence malformed")
 		}
 	}

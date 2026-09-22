@@ -39,7 +39,7 @@ func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, err
 			}
 			found = true
 			r := newBubbleReader(child.Body)
-			r.nbit = spans[11].Start
+			r.Position = spans[11].Start
 			if !r.bit() {
 				return nil, fmt.Errorf("history presence mismatch")
 			}

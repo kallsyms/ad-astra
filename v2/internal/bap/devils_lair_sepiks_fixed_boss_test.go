@@ -74,7 +74,7 @@ func TestDevilsLairSepiksFixedBossNativeWalker(t *testing.T) {
 	if r.u(6) != 0 || !r.bit() || r.u(6) != 4 || !r.bit() || r.u(5) != 7 {
 		t.Fatal("boss routing is not authored slot3/policy6")
 	}
-	if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != current.Bits {
+	if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != current.Bits {
 		t.Fatal("unrelated squad state changed")
 	}
 }

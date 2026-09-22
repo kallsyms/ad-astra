@@ -49,7 +49,7 @@ func squadMemberPrefix(t *testing.T, data []byte) (*[]int16, *uint32, int) {
 	if r.err != nil {
 		t.Fatal(r.err)
 	}
-	return counts, field5, r.nbit
+	return counts, field5, r.Position
 }
 
 func TestSquadMemberDemandMatchesNativeDock(t *testing.T) {
@@ -92,8 +92,8 @@ func TestSquadMemberDemandMatchesNativeDock(t *testing.T) {
 			t.Fatalf("%v member demand differs from native", key)
 		}
 		r := newBubbleReader(data)
-		r.nbit = end
-		if r.u(9) != 0 || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != bits {
+		r.Position = end
+		if r.u(9) != 0 || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != bits {
 			t.Fatal("opaque fields or sensed state were not left absent")
 		}
 	}

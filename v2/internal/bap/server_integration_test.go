@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 type writeCountingConn struct {

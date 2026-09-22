@@ -220,9 +220,9 @@ func settingsHelmetMode(body []byte) ([]uint8, error) {
 			return nil, nil
 		}
 		f := selectedSchemas[handle].Fields[index]
-		r.nbit = span.Start
+		r.Position = span.Start
 		if f.Presence {
-			r.nbit++
+			r.Position++
 		}
 		if depth == 2 {
 			mode := uint8(r.u(f.Width))

@@ -501,24 +501,13 @@ func TestSelectedAccountSensorSenseUpdateBodyCaptureRoundTrip(t *testing.T) {
 	if got := hex.EncodeToString(request.Trailer[:]); got != "00000200" {
 		t.Fatalf("sensor/sense trailer = %s", got)
 	}
-	prefix := []byte{
-		0x00, 0x00, 0x00, 0x00, 0x00, 0x31, 0x98, 0x62,
-		0x86, 0xc0, 0xa0, 0x06, 0x20, 0x25, 0x60, 0x80,
+	update, err := decodeSelectedSense(request)
+	if err != nil || len(update.Records) != 1 {
+		t.Fatalf("sense decode: %+v %v", update, err)
 	}
-	if !body.HasPrefix(prefix) {
-		t.Fatalf("sensor/sense body does not have prefix %x", prefix)
-	}
-	tail, ok := body.TailAfter(len(prefix))
-	if !ok || !bytes.Equal(tail, []byte{0x00, 0x00, 0x00}) {
-		t.Fatalf("sensor/sense tail = %x ok=%v, want 000000/true", tail, ok)
-	}
-	prefixCopy, ok := body.Prefix(len(prefix))
-	if !ok || !bytes.Equal(prefixCopy, prefix) {
-		t.Fatalf("sensor/sense prefix copy = %x ok=%v", prefixCopy, ok)
-	}
-	prefixCopy[0] = 0xff
-	if body.Marshal()[0] == 0xff {
-		t.Fatal("sensor/sense prefix returned mutable body storage")
+	record := update.Records[0]
+	if record.Sensor != (StorySensorKey{towerSenseKey, 1, 24}) || record.Sequence != 4 || record.SchemaFields[11].Children[0].Value != 2 {
+		t.Fatalf("decoded sense fields: %+v", record)
 	}
 	if !bytes.Equal(body.Marshal(), request.Body) {
 		t.Fatal("sensor/sense body marshal did not preserve capture body")

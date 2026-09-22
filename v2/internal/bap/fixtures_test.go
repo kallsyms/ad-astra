@@ -26,7 +26,6 @@ func TestPrimaryTowerFixtureSourcesUseNoPeerGoldCapture(t *testing.T) {
 		}
 	}
 
-	assertGoldSource("tower-solo-gold", towerSoloGoldFixtureSource)
 	for name, def := range selectedAccountFixtureDefs {
 		if strings.HasPrefix(name, "strike-") {
 			if def.source != strikeFixtureSource {
@@ -1495,7 +1494,7 @@ func TestVenusActivityPrepSelectedCharacterRewritesUnixTime(t *testing.T) {
 	}
 	for root, field := range map[int]int{9: 4, 14: 0} {
 		r := newBubbleReader(child.Body)
-		r.nbit = spans[root].Start + 1
+		r.Position = spans[root].Start + 1
 		fields, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[root].Nested, -1, 0)
 		if err != nil {
 			t.Fatal(err)
@@ -1543,7 +1542,7 @@ func TestVenusActivityPrepSelectedCharacterRewritesSessionClocks(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := newBubbleReader(child.Body)
-	r.nbit = spans[9].Start + 1
+	r.Position = spans[9].Start + 1
 	fields, err := scanSelectedSchema(r, selectedSchemas[SchemaSelectedCharacter].Fields[9].Nested, -1, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -2388,13 +2387,12 @@ func TestSelectedAccountKind06FixtureLookupUsesContent(t *testing.T) {
 
 	livePayload := append([]byte(nil), fixture.CapturedRequestPayload...)
 	copy(livePayload[:8], []byte{0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x12, 0x34})
-	copy(livePayload[len(livePayload)-4:], []byte{0xde, 0xad, 0xbe, 0xef})
 	liveReq, err := ParseSelectedAccountRequest(livePayload)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
-		t.Fatalf("short kind 0x06 token/trailer-insensitive fixture = %q, want %q", got, name)
+		t.Fatalf("short kind 0x06 token-insensitive fixture = %q, want %q", got, name)
 	}
 
 	mutated := append([]byte(nil), livePayload...)
@@ -2490,7 +2488,7 @@ func TestSelectedAccountKind06C0A00620256080UsesPhaseSensitiveTrailer(t *testing
 	}
 }
 
-func TestSelectedAccountKind06A002FamilyUsesStableHeader(t *testing.T) {
+func TestSelectedAccountKind06RejectsInvalidSuffixAfterStableHeader(t *testing.T) {
 	name := SAFixtureTowerSoloKind06_5
 	fixture, ok, err := LoadSelectedAccountBurstFixture(name)
 	if err != nil {
@@ -2522,11 +2520,11 @@ func TestSelectedAccountKind06A002FamilyUsesStableHeader(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := selectedAccountFixtureNameForRequest(liveReq, 5, livePayload); got != name {
-				t.Fatalf("kind 0x06 a002/621094 family fixture = %q, want %q", got, name)
+			if got := selectedAccountFixtureNameForRequest(liveReq, 5, livePayload); got != "" {
+				t.Fatalf("invalid suffix matched fixture %q", got)
 			}
-			if selectedAccountShouldSuppressResponseForResolvedFixture(liveReq, 5, name) {
-				t.Fatal("matched kind 0x06 a002/621094 family should not suppress response")
+			if !selectedAccountShouldSuppressResponseForResolvedFixture(liveReq, 5, "") {
+				t.Fatal("invalid sensor state should suppress replay")
 			}
 		})
 	}
@@ -3426,7 +3424,7 @@ func selectedAccountKind06A002LivePayload(t *testing.T, capturedPayload []byte, 
 	return livePayload
 }
 
-func TestSelectedAccountLargeKind06FixtureLookupUsesStablePrefix(t *testing.T) {
+func TestSelectedAccountLargeKind06ChecksEveryRecord(t *testing.T) {
 	name, fixture := selectedKind06FixtureByBodyLen(t, 900, 960)
 	req, err := ParseSelectedAccountRequest(fixture.CapturedRequestPayload)
 	if err != nil {
@@ -3453,8 +3451,8 @@ func TestSelectedAccountLargeKind06FixtureLookupUsesStablePrefix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != name {
-		t.Fatalf("large kind 0x06 stable-prefix fixture = %q, want %q", got, name)
+	if got := selectedAccountFixtureNameForRequest(liveReq, 1, livePayload); got != "" {
+		t.Fatalf("changed suffix matched fixture %q", got)
 	}
 
 	mutatedPrefix := append([]byte(nil), livePayload...)
@@ -4063,55 +4061,29 @@ func TestLoadActivityStateFixture(t *testing.T) {
 	}
 }
 
-func TestVenusMissionLatePreludeReleaseMatchesObservedWorldSensors(t *testing.T) {
-	prefix := []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60}
-	for _, tc := range []struct {
-		name    string
-		bodyLen int
-		trailer [4]byte
-	}{
-		{name: "compact", bodyLen: 43, trailer: [4]byte{0x00, 0x00, 0x00, 0x20}},
-		{name: "expanded", bodyLen: 56, trailer: [4]byte{0x00, 0x00, 0x00, 0x90}},
-		{name: "expanded-epoch-2", bodyLen: 57, trailer: [4]byte{0x00, 0x00, 0x02, 0x00}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			registry := NewRegistry()
-			session := &Session{
-				server:                        &Server{Registry: registry},
-				worldMissionSecondaryActivity: true,
-			}
-			req := SelectedAccountRequest{
-				Kind:    SAKind06,
-				Body:    append(append([]byte(nil), prefix...), make([]byte, tc.bodyLen-len(prefix))...),
-				Trailer: tc.trailer,
-			}
-			if !session.shouldReleaseVenusMissionLatePrelude(req) {
-				t.Fatal("late Venus world sensor did not release the prelude")
-			}
-			if session.shouldReleaseVenusMissionLatePrelude(req) {
-				t.Fatal("late Venus world sensor released the prelude twice")
-			}
-		})
+func TestVenusMissionLatePreludeReleaseValidatesWholePlayerReport(t *testing.T) {
+	// Hardware 20260728-122404 frame14079, independent of the matcher.
+	payload, err := hex.DecodeString("0000f13707093f9401000000060000002b00000000003d55e2dc43600030000001502393b8b921048f9f84100000000779af6400060bc007fffffff000000020")
+	if err != nil {
+		t.Fatal(err)
 	}
-
-	wrongRegistry := NewRegistry()
-	wrongSession := &Session{
-		server:                        &Server{Registry: wrongRegistry},
-		worldMissionSecondaryActivity: true,
+	req, err := ParseSelectedAccountRequest(payload)
+	if err != nil {
+		t.Fatal(err)
 	}
-	wrongReq := SelectedAccountRequest{
-		Kind:    SAKind06,
-		Body:    append(append([]byte(nil), prefix...), make([]byte, 32)...),
-		Trailer: [4]byte{0x00, 0x00, 0x00, 0x20},
+	session := &Session{server: &Server{Registry: NewRegistry()}, worldMissionSecondaryActivity: true}
+	invalid := req
+	invalid.Body = append([]byte(nil), req.Body...)
+	// The former prefix/length check accepted this truncated state plus zeros.
+	clear(invalid.Body[11:])
+	if session.shouldReleaseVenusMissionLatePrelude(invalid) {
+		t.Fatal("invalid player report released prelude")
 	}
-	wrongReq.Body[5] = 0x3e
-	if wrongSession.shouldReleaseVenusMissionLatePrelude(wrongReq) {
-		t.Fatal("unrelated world sensor released the prelude")
+	if !session.shouldReleaseVenusMissionLatePrelude(req) {
+		t.Fatal("complete player report did not release prelude")
 	}
-	wrongReq.Body[5] = prefix[5]
-	wrongReq.Trailer = [4]byte{0x00, 0x00, 0x00, 0x90}
-	if wrongSession.shouldReleaseVenusMissionLatePrelude(wrongReq) {
-		t.Fatal("mismatched world sensor length/trailer released the prelude")
+	if session.shouldReleaseVenusMissionLatePrelude(req) {
+		t.Fatal("prelude released twice")
 	}
 }
 
@@ -4744,4 +4716,9 @@ func TestVenusMissionLatePreludeFixtures(t *testing.T) {
 	}
 	assertKinds("primary", primary.Responses, 0x05, 0x05)
 	assertKinds("world", world.Responses, 0x05)
+}
+
+// decodeEmbeddedHex is only needed by independent capture fixtures in tests.
+func decodeEmbeddedHex(value string) ([]byte, error) {
+	return hex.DecodeString(strings.Join(strings.Fields(value), ""))
 }

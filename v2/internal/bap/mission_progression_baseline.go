@@ -52,7 +52,7 @@ func missionWorldIntegerLevel(body []byte) (int, bool) {
 	if err != nil || !root[3].Present {
 		return 0, false
 	}
-	r.nbit = root[3].Start + 1
+	r.Position = root[3].Start + 1
 	build, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
 	if err != nil || !build[0].Present {
 		return 0, false

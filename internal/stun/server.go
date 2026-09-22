@@ -13,6 +13,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/peerprofile"
 	"log/slog"
 	"math/big"
 	"math/bits"
@@ -53,7 +54,7 @@ const (
 
 // Captured from the retail Tower peer-probe exchange. The request echo fields
 // are patched in by demonwarePeerProbeResponse.
-var demonwarePeerProbeLongResponseSuffix = mustDecodeStaticHex("4b00000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db1000000008000001005ae390621082108421089c88592f958a7a65308a3b3ae0")
+var demonwarePeerProbeLongResponseSuffix = peerprofile.TowerProbe().Marshal()
 
 var demonwareBDDTLSInitAckCookie = mustDecodeStaticHex("5efcdd918652d8009c639200fce4a03c")
 var demonwareBDDTLSServerTag = []byte{0x12, 0x25}

@@ -29,7 +29,7 @@ func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float
 			t.Fatalf("unexpected root field %d presence", field)
 		}
 	}
-	r.nbit = roots[3].Start + 1
+	r.Position = roots[3].Start + 1
 	build, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +43,7 @@ func missionWorldLevels(t *testing.T, body []byte, integer bool) (float32, float
 	if readMSBUintBits(body, build[1].Start+1, 32) != readMSBUintBits(body, build[2].Start+1, 32) {
 		t.Fatal("fractional levels disagree")
 	}
-	r.nbit = roots[4].Start + 1
+	r.Position = roots[4].Start + 1
 	display, err := scanSelectedSchema(r, 0x80801923, -1, 0)
 	if err != nil || !display[0].Present || display[1].Present || display[2].Present {
 		t.Fatal("unexpected display fields", err)

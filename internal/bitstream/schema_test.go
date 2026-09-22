@@ -1,4 +1,4 @@
-package bap
+package bitstream
 
 import (
 	"encoding/hex"

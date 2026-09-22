@@ -49,10 +49,10 @@ func (r *bubbleReader) absent() {
 	}
 }
 func (r *bubbleReader) padding() bool {
-	if r.err != nil || len(r.data)*8-r.nbit > 7 {
+	if r.err != nil || len(r.Data)*8-r.Position > 7 {
 		return false
 	}
-	for r.nbit < len(r.data)*8 {
+	for r.Position < len(r.Data)*8 {
 		if r.u(1) != 0 {
 			return false
 		}

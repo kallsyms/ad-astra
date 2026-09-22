@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 func TestStrikeCapturedStartup(t *testing.T) {

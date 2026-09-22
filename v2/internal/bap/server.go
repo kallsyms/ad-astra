@@ -3763,21 +3763,15 @@ func (s *Session) sendVenusActivityPrepResourceFixturesAndWait(ctx context.Conte
 	return target.enqueueBatchAndWait(ctx, messages)
 }
 
-// shouldReleaseVenusMissionLatePrelude matches the local world socket's late
-// 43-byte sensor request. Retail answers the paired primary/world sensor state,
-// then publishes three small main-session resources before peer prep. The
-// local client emits the same phase boundary but omits the intervening retail
-// requests when those state changes are absent.
+// A complete player sense report gates this replay phase. Match the decoded
+// sensor identity and phase sequence, including any coalesced squad report.
+// The registry owns the one-shot phase transition.
 func (s *Session) matchesVenusMissionLatePreludeSensor(req SelectedAccountRequest) bool {
-	localSensorShape := (len(req.Body) == 43 && req.Trailer == [4]byte{0x00, 0x00, 0x00, 0x20}) ||
-		(len(req.Body) == 56 && req.Trailer == [4]byte{0x00, 0x00, 0x00, 0x90}) ||
-		(len(req.Body) == 57 && req.Trailer == [4]byte{0x00, 0x00, 0x02, 0x00})
-	if !s.isWorldMissionSecondaryActivity() || req.Kind != SAKind06 || !localSensorShape ||
-		!bytes.HasPrefix(req.Body, []byte{0x00, 0x00, 0x00, 0x00, 0x00, 0x3d, 0x55, 0xe2, 0xdc, 0x43, 0x60}) ||
-		s.server == nil || s.server.Registry == nil {
+	if !s.isWorldMissionSecondaryActivity() || s.server == nil || s.server.Registry == nil {
 		return false
 	}
-	return true
+	update, err := decodeSelectedSense(req)
+	return err == nil && venusLatePreludeSense(update)
 }
 
 func (s *Session) shouldReleaseVenusMissionLatePrelude(req SelectedAccountRequest) bool {
@@ -3787,22 +3781,27 @@ func (s *Session) shouldReleaseVenusMissionLatePrelude(req SelectedAccountReques
 	return s.server.Registry.consumeWorldMissionLatePrelude(s.registryAccountID())
 }
 
-// shouldArmVenusMissionPeerPrep matches the earlier local world sensor that
-// must receive the primary 0x0b row before the late main resources. Across
-// local runs the a007e02561 selector family is stable while its live tail makes
-// the body either 19 or 20 bytes. A later a003 sensor can also be 20 bytes, but
-// it arrives after the primary socket has begun teardown and is not this phase.
-// The registry's one-shot gate makes the matching sensor idempotent.
+// Peer preparation is associated with squad31's decoded membership report.
+// Keep the two observed member states explicit until their policy is recovered;
+// the schema decoder accepts their full records, not a selector-byte prefix.
 func (s *Session) shouldArmVenusMissionPeerPrep(req SelectedAccountRequest) bool {
-	if !s.isWorldMissionSecondaryActivity() || req.Kind != SAKind06 || (len(req.Body) != 19 && len(req.Body) != 20) ||
-		!bytes.HasPrefix(req.Body, []byte{
-			0x00, 0x00, 0x00, 0x00, 0x00, 0x37, 0x3a, 0xa0, 0x63, 0x00,
-			0xa0, 0x07, 0xe0, 0x25, 0x61,
-		}) ||
-		s.server == nil || s.server.Registry == nil {
+	if !s.isWorldMissionSecondaryActivity() || s.server == nil || s.server.Registry == nil {
 		return false
 	}
-	return s.server.Registry.consumeWorldMissionPeerPrepArm(s.registryAccountID())
+	update, err := decodeSelectedSense(req)
+	if err != nil || update.Prefix != 0 {
+		return false
+	}
+	matched := false
+	for _, members := range [][]uint64{{4}, {4, 1}} {
+		expected := towerSquadMembers(31, 3, members...)
+		expected.Sensor.Key = 0xb9d50318
+		if senseRecordsMatch(update.Records, []StorySenseRecord{expected}) {
+			matched = true
+			break
+		}
+	}
+	return matched && s.server.Registry.consumeWorldMissionPeerPrepArm(s.registryAccountID())
 }
 
 func (s *Session) sendVenusMissionLatePrelude(
@@ -4281,10 +4280,7 @@ func (s *Session) sendVenusMissionPeerPrepHead(
 	ordinal int,
 	requestContext uint32,
 ) (bool, error) {
-	nativeAuthority := req.Kind == SAClientAuthoritativeDataUpdate && len(req.Body) == 13 &&
-		bytes.Equal(req.Body, []byte{
-			0x00, 0x00, 0x00, 0x00, 0xa9, 0xc2, 0x07, 0x0b, 0x7b, 0x65, 0x00, 0x00, 0x01,
-		}) && req.Trailer == [4]byte{0xc1, 0x24, 0x09, 0x60}
+	nativeAuthority := isVenusMissionPeerPrepAuthority(req)
 	nativeWorldState := s.isWorldMissionSecondaryActivity() && isVenusMissionNativeWorldStateRequest(req)
 	lateHeartbeatFallback := s.shouldUseVenusMissionHeartbeatPeerPrepFallback(req)
 	if s.isWorldMissionHostActivity() || (!nativeAuthority && !nativeWorldState && !lateHeartbeatFallback) {
@@ -5301,7 +5297,7 @@ func (s *Session) noteSelectedAccountFixtureBurst(req SelectedAccountRequest, pa
 	}
 	sentShortWorldState := selectedAccountResponsesContainShortWorldState(responses)
 	pendingAuth9 := req.Kind == SAKind06 &&
-		selectedAccountC0A006610E4AAuth9TriggerPayload(payload) &&
+		selectedAccountWorldCountersAuthTrigger(payload) &&
 		sentShortWorldState
 	if !sentAuth9 && !pendingAuth9 {
 		return
@@ -5353,7 +5349,7 @@ func (s *Session) shouldAnswerSelectedAccountLatePoll(req SelectedAccountRequest
 }
 
 func (s *Session) shouldAnswerSelectedAccountLateShortWorldState(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0A006610E4ALateShortWorldStatePayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountLateShortWorldCounters(payload) {
 		return false
 	}
 	s.mu.Lock()
@@ -5364,7 +5360,7 @@ func (s *Session) shouldAnswerSelectedAccountLateShortWorldState(req SelectedAcc
 }
 
 func (s *Session) shouldReleaseSelectedAccountDelayedAuth9(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0E009A240DelayedAuth9ReleasePayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountDelayedActorAuthRelease(payload) {
 		return false
 	}
 	s.mu.Lock()
@@ -5378,7 +5374,7 @@ func (s *Session) shouldReleaseSelectedAccountDelayedAuth9(req SelectedAccountRe
 }
 
 func (s *Session) shouldReleaseSelectedAccountLateAuth9(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0E009A240LateAuth9ReleasePayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountLateActorAuthRelease(payload) {
 		return false
 	}
 	s.mu.Lock()
@@ -5391,7 +5387,7 @@ func (s *Session) shouldReleaseSelectedAccountLateAuth9(req SelectedAccountReque
 }
 
 func (s *Session) shouldReleaseSelectedAccountPostAuthHeartbeat(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0E009A240PostAuthHeartbeatPayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountActorPostAuthHeartbeat(payload) {
 		return false
 	}
 	s.mu.Lock()
@@ -5405,7 +5401,7 @@ func (s *Session) shouldReleaseSelectedAccountPostAuthHeartbeat(req SelectedAcco
 }
 
 func (s *Session) shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0E009A240PostShortWorldStateHeartbeatPayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountActorPostWorldHeartbeat(payload) {
 		return false
 	}
 	s.mu.Lock()
@@ -5420,7 +5416,7 @@ func (s *Session) shouldReleaseSelectedAccountPostShortWorldStateHeartbeat(req S
 }
 
 func (s *Session) shouldReleaseSelectedAccountTerminalBurst(req SelectedAccountRequest, payload []byte) bool {
-	if req.Kind != SAKind06 || !selectedAccountC0E009A240LateTerminalPayload(payload) {
+	if req.Kind != SAKind06 || !selectedAccountActorTerminal(payload) {
 		return false
 	}
 	// The gold terminal burst belongs to the later 0x0e peer-leave request.
@@ -5494,7 +5490,12 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		return err
 	}
 	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
-		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && kind == 4110605575 && !bytes.Equal(req.SelectionRaw, devilsLairSelection) {
+		if len(req.SelectionRaw) != 0 {
+			if _, err := ParseDirectorSelection(req.SelectionRaw); err != nil {
+				return err
+			}
+		}
+		if hash, kind, ok := directorActivityHash(req.SelectionRaw); ok && kind == directorActivityTypeStrike && !directorSelectionMatches(req.SelectionRaw, devilsLairActivity) {
 			// Matchmaking is reusable, but a strike also needs its own world
 			// admission profile. Never silently launch the Tower fallback here.
 			return fmt.Errorf("unsupported strike activity %d: world admission profile unavailable", hash)
@@ -5536,26 +5537,26 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 	case DirectorActivitySubtypeDirectorSelection:
 		fixtureName := DirectorFixtureTowerSoloSubtype4
 		launchSelection := len(req.SelectionRaw) > 0
-		moonMission := launchSelection && bytes.Equal(req.SelectionRaw, moonDarkBeyondDirectorSelectionRaw)
+		moonMission := launchSelection && directorSelectionMatches(req.SelectionRaw, moonDarkBeyondActivity)
 		marsCarrierOverride := launchSelection &&
 			s.server != nil &&
 			s.server.ActivityLaunchOverride == ActivityLaunchOverrideMarsExclusion &&
-			bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+			directorSelectionMatches(req.SelectionRaw, towerActivity)
 		cosmodromePatrolVenusCarrierOverride := launchSelection && s.server != nil &&
 			s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrolVenusCarrier &&
-			bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
+			directorSelectionMatches(req.SelectionRaw, venusIshtarActivity)
 		cosmodromePatrolCarrierOverride := launchSelection && s.server != nil &&
-			((s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol && bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)) ||
+			((s.server.ActivityLaunchOverride == ActivityLaunchOverrideCosmodromePatrol && directorSelectionMatches(req.SelectionRaw, towerActivity)) ||
 				cosmodromePatrolVenusCarrierOverride)
-		marsMission := launchSelection && (bytes.Equal(req.SelectionRaw, marsExclusionZoneDirectorSelectionRaw) || marsCarrierOverride)
-		cosmodromePatrol := launchSelection && (bytes.Equal(req.SelectionRaw, cosmodromePatrolDirectorSelectionRaw) || cosmodromePatrolCarrierOverride)
-		darkWithin := bytes.Equal(req.SelectionRaw, darkWithinDirectorSelectionRaw)
-		warmind := bytes.Equal(req.SelectionRaw, warmindDirectorSelectionRaw)
-		strike := bytes.Equal(req.SelectionRaw, devilsLairSelection)
-		restoration := bytes.Equal(req.SelectionRaw, restorationDirectorSelectionRaw) || darkWithin || warmind || strike
+		marsMission := launchSelection && (directorSelectionMatches(req.SelectionRaw, marsExclusionZoneActivity) || marsCarrierOverride)
+		cosmodromePatrol := launchSelection && (directorSelectionMatches(req.SelectionRaw, cosmodromePatrolActivity) || cosmodromePatrolCarrierOverride)
+		darkWithin := directorSelectionMatches(req.SelectionRaw, darkWithinActivity)
+		warmind := directorSelectionMatches(req.SelectionRaw, warmindActivity)
+		strike := directorSelectionMatches(req.SelectionRaw, devilsLairActivity)
+		restoration := directorSelectionMatches(req.SelectionRaw, restorationActivity) || darkWithin || warmind || strike
 		// Ordinary launches must never implicitly opt into the Venus research
 		// carrier. Explicit carrier overrides above remain available.
-		worldMission := launchSelection && bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw)
+		worldMission := launchSelection && directorSelectionMatches(req.SelectionRaw, venusIshtarActivity)
 		s.mu.Lock()
 		s.restorationSelected = restoration
 		s.mu.Unlock()
@@ -5572,11 +5573,11 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		if cosmodromePatrol {
 			activityKind = "cosmodrome-patrol"
 		}
-		city := bytes.Equal(req.SelectionRaw, cityArrivalSelection)
+		city := directorSelectionMatches(req.SelectionRaw, cityArrivalActivity)
 		if city {
 			activityKind = "city-arrival"
 		}
-		guardian := bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx)
+		guardian := directorSelectionMatches(req.SelectionRaw, guardianActivity) && s.guardianIntro(ctx)
 		if guardian {
 			activityKind = "guardian-intro"
 		}
@@ -5593,7 +5594,7 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		}
 		if cosmodromePatrolCarrierOverride {
 			carrier := "tower"
-			if bytes.Equal(req.SelectionRaw, venusIshtarDirectorSelectionRaw) {
+			if directorSelectionMatches(req.SelectionRaw, venusIshtarActivity) {
 				carrier = "venus-ishtar"
 			}
 			slog.Info("v2 applying server-selected activity launch override",
@@ -5604,13 +5605,13 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 			)
 		}
 		s.mu.Lock()
-		s.towerSelected = bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw) && !marsCarrierOverride && !cosmodromePatrolCarrierOverride
+		s.towerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity) && !marsCarrierOverride && !cosmodromePatrolCarrierOverride
 		s.mu.Unlock()
 		s.markDirectorSelection(worldMission, launchSelection)
 		s.markMoonMissionSelection(moonMission)
 		s.markMarsMissionSelection(marsMission)
 		s.markCosmodromePatrolSelection(cosmodromePatrol)
-		if bytes.Equal(req.SelectionRaw, guardianDirectorSelectionRaw) && s.guardianIntro(ctx) {
+		if directorSelectionMatches(req.SelectionRaw, guardianActivity) && s.guardianIntro(ctx) {
 			fixtureName = "guardian-director"
 		} else if city {
 			fixtureName = "city-arrival-director"
@@ -5946,31 +5947,6 @@ func (s *Session) venusPeerReservationStatus(req DirectorActivityRequest) ([]byt
 		"endpoint", endpointText,
 	)
 	return payload, true
-}
-
-var towerDirectorSelectionRaw = []byte{
-	0x08, 0xfb, 0xf5, 0xa0, 0xf9, 0x0d,
-	0x10, 0xc8, 0xcb, 0x80, 0xf6, 0x05,
-}
-
-var moonDarkBeyondDirectorSelectionRaw = []byte{
-	0x08, 0xa4, 0xe2, 0xde, 0xe9, 0x0d,
-	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
-}
-
-var marsExclusionZoneDirectorSelectionRaw = []byte{
-	0x08, 0x84, 0x89, 0xb6, 0x9d, 0x05,
-	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
-}
-
-var venusIshtarDirectorSelectionRaw = []byte{
-	0x08, 0xcb, 0xfc, 0x95, 0xd5, 0x0c,
-	0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06,
-}
-
-var cosmodromePatrolDirectorSelectionRaw = []byte{
-	0x08, 0xf4, 0xba, 0xea, 0x4f,
-	0x10, 0xd7, 0xe5, 0xee, 0x83, 0x0d,
 }
 
 func (s *Session) handleActivityHandoff(ctx context.Context, plain Plaintext) error {

@@ -10,11 +10,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--elf', type=Path, required=True)
     p.add_argument('--root', type=lambda x: int(x, 0), action='append', help='Additional schema root to export')
-    p.add_argument('--output', type=Path, default=Path('v2/internal/bap/selected_schema.json'))
+    p.add_argument('--output', type=Path, default=Path('internal/bapwire/schema.json'))
     args = p.parse_args()
     client = ElfImageClient(args.elf, 0x10000)
     schemas, todo = {}, [0x80801714, 0x808018c7, 0x808017fd,
-                        0x80800357, 0x808005d9, 0x80800830, 0x80802c30] + (args.root or [])
+                        0x80800357, 0x808005d9, 0x80800830, 0x80802c30,
+                        0x80801732, 0x8080228d, 0x808005c3, 0x808009ed, 0x80800b8f,
+                        0x80800c56, 0x8080071e, 0x80800556, 0x808008d0, 0x80800540] + (args.root or [])
     while todo:
         handle = todo.pop()
         if str(handle) in schemas:
@@ -29,10 +31,12 @@ def main():
             width = 1 if f.type_id == 2 else (f.aux1 or 32) if f.type_id == 11 else f.bit_width
             if f.type_id == 35 and f.bit_width == 0:
                 width = 64
-            if f.type_id != 1 and not 0 < width <= 64:
+            if f.type_id not in (1, 34, 41) and not 0 < width <= 64:
                 raise ValueError(f'unsupported schema scalar: {f}')
             entry = {'presence': f.has_presence}
-            if f.type_id == 1:
+            if f.type_id in (34, 41):
+                entry['dynamic'] = True
+            elif f.type_id == 1:
                 entry['nested'] = f.nested_handle
                 todo.append(f.nested_handle)
             else:

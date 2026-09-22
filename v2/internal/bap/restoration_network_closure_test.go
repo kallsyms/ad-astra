@@ -71,7 +71,7 @@ func TestRestorationNativeNetworkFinalObjectState(t *testing.T) {
 		default:
 			t.Fatalf("unexpected closure sensor %+v", row.Key)
 		}
-		if r.bit() || r.err != nil || r.nbit != row.Bits {
+		if r.bit() || r.err != nil || r.Position != row.Bits {
 			t.Fatal("unexpected sensed state or trailing fields")
 		}
 	}
@@ -122,7 +122,7 @@ func TestRestorationNativeNetworkSequenceStart(t *testing.T) {
 		default:
 			t.Fatalf("unexpected network-start sensor %+v", row.Key)
 		}
-		if r.err != nil || r.nbit != row.Bits {
+		if r.err != nil || r.Position != row.Bits {
 			t.Fatal("unexpected network-start schema tail")
 		}
 	}

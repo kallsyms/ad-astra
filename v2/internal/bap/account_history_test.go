@@ -17,7 +17,7 @@ func decodedAccountHistory(t *testing.T, body []byte) []uint8 {
 		t.Fatal("missing account history", err)
 	}
 	r := newBubbleReader(body)
-	r.nbit = spans[10].Start + 1
+	r.Position = spans[10].Start + 1
 	history := make([]uint8, investment.AccountHistoryEntryCount)
 	for i := range history {
 		if !r.bit() {
@@ -25,7 +25,7 @@ func decodedAccountHistory(t *testing.T, body []byte) []uint8 {
 		}
 		history[i] = uint8(r.u(2))
 	}
-	if r.err != nil || r.nbit != spans[10].End {
+	if r.err != nil || r.Position != spans[10].End {
 		t.Fatal("history framing", r.err)
 	}
 	return history

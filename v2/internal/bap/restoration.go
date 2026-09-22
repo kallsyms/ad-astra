@@ -13,8 +13,6 @@ const restorationFixtureSource = "captures/ps3/traffic/20260616-161919/decrypted
 
 const directorFixtureRestoration = "restoration-director"
 
-var restorationDirectorSelectionRaw = []byte{0x08, 0xc3, 0x95, 0xf3, 0xcf, 0x0b, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
-
 var restorationResourceNames = map[string]string{
 	ResourceFixtureTowerSoloPostDirectorOne:   "restoration-post-director-1",
 	ResourceFixtureTowerSoloPostDirectorTwo:   "restoration-post-director-2",

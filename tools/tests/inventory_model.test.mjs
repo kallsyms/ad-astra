@@ -74,3 +74,13 @@ test('reads compose owned memberships, public characters, inventories and authen
   assert.equal(result.items[0].characterId, 'alice'); assert.equal(result.items[0].name, 'Public Rifle');
   assert.equal(result.items[1].container, 'vault'); assert.equal(result.items[1].characterId, '');
 });
+
+test('replacement selection uses current server eligibility', async () => {
+  const calls = [];
+  const rejected = { ...spare, itemInstanceId: 'blocked', canEquip: false, primaryStat: { value: 999 } };
+  // Provider-time metadata is deliberately stale; the API's current decision
+  // governs replacement selection, and mutation revalidates it.
+  const allowed = { ...spare, classType: 2, equipRequiredLevel: 99 };
+  await moveItem(async (...args) => calls.push(args), { characters: [sourceCharacter], items: [equipped, rejected, allowed] }, equipped, 'vault');
+  assert.equal(calls[0][2].itemId, 'spare');
+});

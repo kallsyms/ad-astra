@@ -104,7 +104,7 @@ func TestDevilsLairSepiksReinforcementAuthority(t *testing.T) {
 			if r.bit() || !r.bit() || !r.bit() || r.u(32) != 0xfe8501fa || r.u(7) != 4 || r.u(16) != 0x8001 || r.u(2) != 0 || !r.bit() || r.u(4) != 2 || r.u(16) != 0x8001 || r.u(16) != 0x8001 || r.bit() || !r.bit() || r.u(31) != uint64(round) {
 				t.Fatal("demand/reset/operation mismatch")
 			}
-			if r.u(6) != 0 || !r.bit() || r.u(6) != uint64(index+8) || !r.bit() || r.u(5) != uint64(index+4) || r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != record.Bits {
+			if r.u(6) != 0 || !r.bit() || r.u(6) != uint64(index+8) || !r.bit() || r.u(5) != uint64(index+4) || r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != record.Bits {
 				t.Fatal("routing/tail mismatch")
 			}
 		}

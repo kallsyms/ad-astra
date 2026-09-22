@@ -38,7 +38,7 @@ func TestGuardianCombinedGhostAcknowledgment(t *testing.T) {
 	// step, so its only acknowledgment is mixed with object87 and sequence1.
 	raw, _ := decodeEmbeddedHex("003f81c8b460e015e2800000018000000108400000013f81c8b46160003000000038000000000000001000000007010054e900000001000000007f00000100000001000000000000000100000003000000007f00000000000002")
 	if !guardianGhostStateAcknowledged(raw) {
-		x, err := decodeGuardianCombinedGhostState(raw)
+		x, err := DecodeStorySense(raw)
 		t.Fatalf("combined acknowledgment rejected: %+v %v", x, err)
 	}
 	// AA's additional short object77 record is independently framed and

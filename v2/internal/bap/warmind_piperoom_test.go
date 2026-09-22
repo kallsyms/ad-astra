@@ -105,8 +105,8 @@ func TestWarmindPipeRoomNativeDoorProjection(t *testing.T) {
 				t.Fatal("door raw argument differs from native")
 			}
 		}
-		if r.bit() || r.err != nil || r.nbit != row.Bits {
-			t.Fatal("unexpected door schema tail", r.nbit, row.Bits, r.err)
+		if r.bit() || r.err != nil || r.Position != row.Bits {
+			t.Fatal("unexpected door schema tail", r.Position, row.Bits, r.err)
 		}
 	}
 	if kept != 1 {

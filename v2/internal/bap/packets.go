@@ -8,7 +8,8 @@ import (
 	"net"
 	"strconv"
 
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 )
 
 const (
@@ -643,24 +644,6 @@ func (b SelectedAccountSensorSenseUpdateBody) Marshal() []byte {
 
 func (b SelectedAccountSensorSenseUpdateBody) BodyLen() int {
 	return len(b.OpaqueBody)
-}
-
-func (b SelectedAccountSensorSenseUpdateBody) HasPrefix(prefix []byte) bool {
-	return bytes.HasPrefix(b.OpaqueBody, prefix)
-}
-
-func (b SelectedAccountSensorSenseUpdateBody) Prefix(length int) ([]byte, bool) {
-	if length < 0 || length > len(b.OpaqueBody) {
-		return nil, false
-	}
-	return append([]byte(nil), b.OpaqueBody[:length]...), true
-}
-
-func (b SelectedAccountSensorSenseUpdateBody) TailAfter(prefixLen int) ([]byte, bool) {
-	if prefixLen < 0 || prefixLen > len(b.OpaqueBody) {
-		return nil, false
-	}
-	return append([]byte(nil), b.OpaqueBody[prefixLen:]...), true
 }
 
 func ParseSelectedAccountStatus05Body(body []byte) (SelectedAccountStatus05Body, error) {
@@ -1326,10 +1309,7 @@ func BuildTokenStatus13(requestPayload []byte) []byte {
 	return out
 }
 
-type DemonwareSockAddr struct {
-	IP     [4]byte
-	PortLE uint16
-}
+type DemonwareSockAddr = worldwire.SockAddr
 
 func SockAddrForEndpoint(endpoint string) (DemonwareSockAddr, error) {
 	host, portText, err := net.SplitHostPort(endpoint)
@@ -1348,13 +1328,6 @@ func SockAddrForEndpoint(endpoint string) (DemonwareSockAddr, error) {
 	copy(out.IP[:], ip)
 	out.PortLE = uint16(port)
 	return out, nil
-}
-
-func (a DemonwareSockAddr) Marshal() []byte {
-	out := make([]byte, 6)
-	copy(out[:4], a.IP[:])
-	binary.LittleEndian.PutUint16(out[4:6], a.PortLE)
-	return out
 }
 
 func encodeProtoVarint(value uint64) []byte {

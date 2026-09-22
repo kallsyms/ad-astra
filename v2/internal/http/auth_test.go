@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kallsyms/ad-astra/internal/wire"
 	"github.com/kallsyms/ad-astra/v2/internal/rpcnauth"
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
 )
 
 func TestSecureHTTPRejectsUnauthenticatedRequests(t *testing.T) {

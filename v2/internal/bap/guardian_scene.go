@@ -2,7 +2,6 @@ package bap
 
 import (
 	"context"
-	"fmt"
 	"time"
 )
 
@@ -74,9 +73,6 @@ func (s *Session) advanceGuardianScene(ctx context.Context, req SelectedAccountR
 func guardianGhostStateAcknowledged(data []byte) bool {
 	x, err := DecodeStorySense(data)
 	if err != nil {
-		x, err = decodeGuardianCombinedGhostState(data)
-	}
-	if err != nil {
 		return false
 	}
 	for _, r := range x.Records {
@@ -89,67 +85,6 @@ func guardianGhostStateAcknowledged(data []byte) bool {
 		}
 	}
 	return false
-}
-
-// Live AB921 batches a bounded family2:87 status and the family4:0 state.
-// AA883 adds family1:77; audit30 has family1 alone, and audit35 has
-// family1:86 followed by a compact family2:87. Validate those complete,
-// observed prefixes (only their sequence words vary), then
-// use the normal family4 decoder through the original message's padding.
-// This is not a byte-pattern search inside an otherwise unknown payload.
-func decodeGuardianCombinedGhostState(data []byte) (StorySenseUpdate, error) {
-	r := newBubbleReader(data)
-	out := StorySenseUpdate{Prefix: uint16(r.u(10))}
-	if out.Prefix != 0 && out.Prefix != 512 {
-		return out, fmt.Errorf("unsupported guardian combined prefix")
-	}
-	// Auxiliary records have variable-length state. Only these fully observed
-	// encodings are understood here; their trailing sequence is independent.
-	// Match at a record boundary, never scan arbitrary payload bytes for Ghost.
-	type auxiliary struct {
-		prefix string
-		bits   int
-	}
-	forms := []auxiliary{
-		{"fe0722d18380578a000000060000000421", 136}, // family2:87, AB
-		{"fe0722d182804d80bc", 72},                  // family1:77, AA
-		{"fe0722d1828056842178", 79},                // family1:86, audit35
-		{"fe0722d18380578a000000041080", 105},       // family2:87, audit35
-	}
-	consumed := 0
-	for consumed < 2 {
-		matched := false
-		for _, form := range forms {
-			if r.BitOffset()+form.bits+32 > len(data)*8 {
-				continue
-			}
-			prefix, _ := decodeEmbeddedHex(form.prefix)
-			equal := true
-			for bit := range form.bits {
-				if readMSBUintBits(data, r.BitOffset()+bit, 1) != readMSBUintBits(prefix, bit, 1) {
-					equal = false
-					break
-				}
-			}
-			if !equal {
-				continue
-			}
-			for range form.bits {
-				r.u(1)
-			}
-			r.u(32) // Independent auxiliary sequence.
-			matched = true
-			consumed++
-			break
-		}
-		if !matched {
-			break
-		}
-	}
-	if consumed == 0 {
-		return out, fmt.Errorf("unsupported guardian combined records")
-	}
-	return decodeStorySenseTail(r, len(data), out)
 }
 
 // Active C06 traffic suppresses the client's idle keepalive requests. Replying

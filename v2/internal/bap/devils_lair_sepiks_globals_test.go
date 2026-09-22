@@ -31,7 +31,7 @@ func TestDevilsLairSepiksNeutralGlobalsMatchNativeCheckpoint(t *testing.T) {
 			t.Fatal("native neutral sequence mismatch", key, r, want)
 		}
 		b := newBubbleReader(r.Data)
-		if b.u(2) != 0b11 || b.u(32) != 0x7fffffff || b.u(8) != 255 || b.u(2) != 0 || b.u(32) != 0x811c9dc5 || b.u(7) != 0 || b.u(16) != 0x7fff || b.err != nil || b.nbit != r.Bits {
+		if b.u(2) != 0b11 || b.u(32) != 0x7fffffff || b.u(8) != 255 || b.u(2) != 0 || b.u(32) != 0x811c9dc5 || b.u(7) != 0 || b.u(16) != 0x7fff || b.err != nil || b.Position != r.Bits {
 			t.Fatal("neutral sequence schema", key)
 		}
 		// Stop/default authorities must not be turned into sequence starts.

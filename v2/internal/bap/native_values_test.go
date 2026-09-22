@@ -30,12 +30,12 @@ func selectedNativeValues(t *testing.T, payload []byte) []int32 {
 				return nil
 			}
 			r := newBubbleReader(c.Body)
-			r.nbit = spans[12].Start + 1
+			r.Position = spans[12].Start + 1
 			values := make([]int32, investment.NativeValueEntryCount)
 			for i := range values {
 				values[i] = int32(uint32(r.u(32)) ^ 0x80000000)
 			}
-			if r.err != nil || r.nbit != spans[12].End {
+			if r.err != nil || r.Position != spans[12].End {
 				t.Fatal("scalar framing", r.err)
 			}
 			return values

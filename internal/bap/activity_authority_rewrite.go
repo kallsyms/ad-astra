@@ -3,7 +3,6 @@ package bap
 import (
 	"bytes"
 	"encoding/binary"
-	"encoding/hex"
 	"log/slog"
 )
 
@@ -222,8 +221,6 @@ const (
 	patrolReplayDeltasActivityIndex                                   = int16(90)
 	patrolReplayPlainsActivityIndex                                   = int16(92)
 	patrolReplayMarsActivityIndex                                     = int16(193)
-
-	replayPatrolDeltasAuthorityBodyHex = "c00000000000000010000002d01010101010101010101010101010101010101010100fefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefe18d493b571f1aa78f540811c9dc50000000035361e668060169fe02020202020202020202020202020202020202020202020202020202020202020202020202020202047277160169fffdffffffffc387d3cbbfb37f9397b3d387cf7f8fbfb6c2c6020202020202020202020202020202020202020200"
 )
 
 var (
@@ -1049,7 +1046,7 @@ func isCapturedReplayPatrolDeltasFullGlobalActivityState(body []byte) bool {
 }
 
 func capturedReplayPatrolDeltasGlobalActivityState() []byte {
-	body, err := hex.DecodeString(replayPatrolDeltasAuthorityBodyHex)
+	body, err := patrolDeltasGlobalActivity().Marshal()
 	if err != nil || len(body) != patrolReplayGlobalActivityStateBodyLen {
 		panic("invalid captured patrol_deltas_com01 global-activity fixture")
 	}

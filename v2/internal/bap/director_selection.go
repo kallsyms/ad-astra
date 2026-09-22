@@ -1,0 +1,68 @@
+package bap
+
+import (
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+// DirectorSelection identifies an activity and its category. The activity hash
+// includes difficulty. These are protobuf fields 1 and 2, not an opaque key.
+type DirectorSelection struct {
+	ActivityHash uint32
+	ActivityType uint32
+}
+
+func ParseDirectorSelection(raw []byte) (DirectorSelection, error) {
+	fields, err := wire.Parse(raw)
+	if err != nil {
+		return DirectorSelection{}, err
+	}
+	var out DirectorSelection
+	var seen [3]bool
+	for _, field := range fields {
+		if field.Number < 1 || field.Number > 2 || field.Type != wire.TypeVarint || field.Value == 0 || field.Value > 0xffffffff || seen[field.Number] {
+			return DirectorSelection{}, fmt.Errorf("unsupported or duplicate Director selection field %d", field.Number)
+		}
+		seen[field.Number] = true
+		if field.Number == 1 {
+			out.ActivityHash = uint32(field.Value)
+		} else {
+			out.ActivityType = uint32(field.Value)
+		}
+	}
+	if !seen[1] || !seen[2] {
+		return DirectorSelection{}, fmt.Errorf("incomplete Director selection")
+	}
+	return out, nil
+}
+
+func (s DirectorSelection) Marshal() []byte {
+	e := wire.NewEncoder()
+	e.Varint(1, uint64(s.ActivityHash))
+	e.Varint(2, uint64(s.ActivityType))
+	return e.BytesValue()
+}
+
+func directorSelectionMatches(raw []byte, activity DirectorSelection) bool {
+	selection, err := ParseDirectorSelection(raw)
+	return err == nil && selection == activity
+}
+
+const directorActivityTypeStrike uint32 = 4110605575
+
+// Activity/category pairs from the hardware Director selections. Keeping the
+// decoded identities here makes routing independent of protobuf field order.
+var (
+	darkWithinActivity        = DirectorSelection{ActivityHash: 3120351938, ActivityType: 1686739444}
+	devilsLairActivity        = DirectorSelection{ActivityHash: 4227723344, ActivityType: 4110605575}
+	towerActivity             = DirectorSelection{ActivityHash: 3743955707, ActivityType: 1589650888}
+	moonDarkBeyondActivity    = DirectorSelection{ActivityHash: 3711414564, ActivityType: 1686739444}
+	marsExclusionZoneActivity = DirectorSelection{ActivityHash: 1403880580, ActivityType: 1686739444}
+	venusIshtarActivity       = DirectorSelection{ActivityHash: 3399843403, ActivityType: 1686739444}
+	cosmodromePatrolActivity  = DirectorSelection{ActivityHash: 167419252, ActivityType: 3497767639}
+	cityArrivalActivity       = DirectorSelection{ActivityHash: 1856964953, ActivityType: 1299744814}
+	guardianActivity          = DirectorSelection{ActivityHash: 1846390409, ActivityType: 1686739444}
+	restorationActivity       = DirectorSelection{ActivityHash: 3120351939, ActivityType: 1686739444}
+	warmindActivity           = DirectorSelection{ActivityHash: 3120351937, ActivityType: 1686739444}
+)

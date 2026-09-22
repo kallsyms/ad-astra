@@ -22,7 +22,7 @@ func TestDevilsLairSepiksInitialStartsNativeStream(t *testing.T) {
 			t.Fatal(name, "unexpected inline ownership")
 		}
 		r.u(32)
-		if !r.bit() || r.err != nil || r.nbit != 42 {
+		if !r.bit() || r.err != nil || r.Position != 42 {
 			t.Fatal(name, "does not open native stream gate at bit41")
 		}
 	}
@@ -61,7 +61,7 @@ func TestDevilsLairSepiksInitialStartsNativeStream(t *testing.T) {
 		t.Fatal("pending-scene delivery", len(rows))
 	}
 	r := newBubbleReader(rows[0].Body)
-	if r.u(8) != 7 || r.bit() || r.u(32) != 101 || !r.bit() || r.err != nil || r.nbit != 42 {
+	if r.u(8) != 7 || r.bit() || r.u(32) != 101 || !r.bit() || r.err != nil || r.Position != 42 {
 		t.Fatal("live epoch/clock delivery lost stream start")
 	}
 	after, err := parseSensorInitializationRecords(rows[0].Body)

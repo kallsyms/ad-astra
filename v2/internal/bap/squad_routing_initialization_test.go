@@ -54,7 +54,7 @@ func TestSquadRoutingMatchesNativeWarmind(t *testing.T) {
 		projected.WriteBit(false)
 		projected.WriteBit(true)
 		projected.WriteBit(false)
-		for r.nbit < bits {
+		for r.Position < bits {
 			projected.WriteBit(r.bit())
 		}
 		if r.err != nil || projected.BitLen() != 35 || !bytes.Equal(projected.Bytes(), native) {
@@ -95,7 +95,7 @@ func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
 				t.Fatal(bits, err)
 			}
 			r := newBubbleReader(data)
-			r.nbit = 63 // reset/auth + field0 ref + absent fields1..5
+			r.Position = 63 // reset/auth + field0 ref + absent fields1..5
 			if r.u(6) != 0 {
 				t.Fatal("fields6..11 changed")
 			}
@@ -107,8 +107,8 @@ func TestSquadRoutingOptionalBoundsAndJSON(t *testing.T) {
 					t.Fatal("biased value", i)
 				}
 			}
-			if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.nbit != bits {
-				t.Fatal("tail", r.nbit, bits, r.err)
+			if r.bit() || r.u(2) != 1 || r.u(3) != 1 || r.bit() || r.bit() || r.err != nil || r.Position != bits {
+				t.Fatal("tail", r.Position, bits, r.err)
 			}
 		})
 	}

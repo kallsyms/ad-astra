@@ -38,7 +38,7 @@ func decodeFireteamTarget(body []byte, previous fireteamTarget) (fireteamTarget,
 		if !spans[index].Present {
 			return previous, nil
 		}
-		r.nbit = spans[index].Start
+		r.Position = spans[index].Start
 		r.bit()
 		handle = selectedSchemas[handle].Fields[index].Nested
 	}
@@ -161,11 +161,11 @@ func decodePublicJoinState(body, previous []byte) ([]byte, error) {
 		if !span.Present {
 			return previous, nil
 		}
-		r.nbit = span.Start + 1
+		r.Position = span.Start + 1
 		handle = selectedSchemas[handle].Fields[index].Nested
 		if handle == SchemaPublicJoinState {
 			var w SchemaBitWriter
-			copySchemaBits(&w, body, r.nbit, span.End)
+			copySchemaBits(&w, body, r.Position, span.End)
 			if len(previous) == 0 {
 				previous = []byte{0}
 			}

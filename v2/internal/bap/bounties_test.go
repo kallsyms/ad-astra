@@ -186,7 +186,7 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 		t.Fatal("invalid progression delta", err)
 	}
 	r := newBubbleReader(body)
-	r.nbit = spans[8].Start + 1
+	r.Position = spans[8].Start + 1
 	if r.u(7) != 37 {
 		t.Fatal("progression count")
 	}
@@ -204,7 +204,7 @@ func TestInvincibleThirtyNativeReportsAndProgressionCount(t *testing.T) {
 			t.Fatal("unexpected definition change")
 		}
 	}
-	if r.nbit != spans[8].End {
+	if r.Position != spans[8].End {
 		t.Fatal("wrote beyond declared count")
 	}
 

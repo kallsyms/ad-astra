@@ -2,11 +2,9 @@ package bap
 
 import (
 	"crypto/aes"
-	"crypto/cipher"
-	"crypto/hmac"
-	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"io"
 )
 
@@ -95,21 +93,12 @@ func sessionRecordWithPlaintextAndKeys(plaintext, key, macKey []byte) []byte {
 	if len(plaintext) != ciphertextLen {
 		panic("bap: session plaintext must be exactly one login record ciphertext block")
 	}
-	record := make([]byte, 4+recordLen)
-	binary.BigEndian.PutUint32(record[0:4], recordLen)
-
-	iv := record[4:20]
-	copy(iv, []byte("d1-local-bap-iv"))
-
-	block, err := aes.NewCipher(key[:aes.BlockSize])
+	iv := make([]byte, aes.BlockSize)
+	copy(iv, "d1-local-bap-iv")
+	record, err := bapwire.SealCBCRecord(plaintext, iv, key, macKey)
 	if err != nil {
 		panic(err)
 	}
-	cipher.NewCBCEncrypter(block, iv).CryptBlocks(record[20:20+ciphertextLen], plaintext)
-
-	mac := hmac.New(sha256.New, macKey[:aes.BlockSize])
-	mac.Write(record[:20+ciphertextLen])
-	copy(record[20+ciphertextLen:], mac.Sum(nil))
 	return record
 }
 

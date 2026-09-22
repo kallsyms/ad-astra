@@ -205,14 +205,7 @@ func buildCapturedQuestUpdate98B9To98BA(input QuestUpdateBundleInput) ([]byte, R
 		return nil, ResourceList{}, true, fmt.Errorf("runtime key: %w", err)
 	}
 
-	payload, err := decodeEmbeddedHex(questUpdate98B9To98BACapturedPayloadHex)
-	if err != nil {
-		return nil, ResourceList{}, true, err
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, ResourceList{}, true, err
-	}
+	list := questStep98BA()
 	if len(list.Parents) != 1 || len(list.Parents[0].Children) != 3 {
 		return nil, ResourceList{}, true, fmt.Errorf("captured 0x98b9 -> 0x98ba quest update shape changed")
 	}

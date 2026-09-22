@@ -34,8 +34,6 @@ func projectStrikeIdentity(response SelectedAccountResponse, joinData []byte) Se
 const strikeFixtureSource = "captures/ps3/analysis/20260914-strike-matchmaking/devils-lair-startup.jsonl"
 const devilsLairHash uint32 = 4227723344
 
-var devilsLairSelection = []byte{0x08, 0xd0, 0xe0, 0xf7, 0xdf, 0x0f, 0x10, 0x87, 0xba, 0x8b, 0xa8, 0x0f}
-
 func (s *Session) strikeActive() bool {
 	a := s.missionInstance()
 	return a != nil && a.kind == "devils-lair"

@@ -46,7 +46,7 @@ func TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory(t *testing.T
 		}
 	}
 	r := newBubbleReader(history)
-	r.nbit = spans[11].Start
+	r.Position = spans[11].Start
 	r.bit()
 	got := map[int]uint64{}
 	for slot := 0; slot < 2048; slot++ {

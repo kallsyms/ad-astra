@@ -4,7 +4,6 @@ import "strings"
 
 // June 16, connections 9/10: Dark Within's native startup has the same
 // admission phases as Restoration, with its own activity and sensor state.
-var darkWithinDirectorSelectionRaw = []byte{0x08, 0xc2, 0x95, 0xf3, 0xcf, 0x0b, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
 
 func (s *Session) darkWithinActive() bool {
 	if a := s.missionInstance(); a != nil {

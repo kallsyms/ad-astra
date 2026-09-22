@@ -37,7 +37,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 				return out, e
 			}
 			display := newBubbleReader(c.Body)
-			display.nbit = spans[17].Start + 1
+			display.Position = spans[17].Start + 1
 			for range 2 {
 				if display.bit() {
 					display.u(32)
@@ -52,7 +52,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 				}
 			}
 			rState := newBubbleReader(c.Body)
-			rState.nbit = spans[8].Start + 1
+			rState.Position = spans[8].Start + 1
 			count := int(rState.u(7))
 			for range count {
 				var values [3]int32
@@ -66,7 +66,7 @@ func ExportDemoInventorySeed(intro bool) (investment.DemoInventorySeed, error) {
 				}
 				out.Progressions = append(out.Progressions, values)
 			}
-			rState.nbit = spans[11].Start + 1
+			rState.Position = spans[11].Start + 1
 			for range 2048 {
 				v := uint8(0)
 				if rState.bit() {

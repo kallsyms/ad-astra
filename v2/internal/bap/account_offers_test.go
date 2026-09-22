@@ -17,7 +17,7 @@ func decodedAccountOffers(t *testing.T, body []byte, timestamp bool) []uint8 {
 		t.Fatal("missing account offers", err)
 	}
 	r := newBubbleReader(body)
-	r.nbit = spans[14].Start + 1
+	r.Position = spans[14].Start + 1
 	if present := r.bit(); present != timestamp {
 		t.Fatal("unexpected offer timestamp presence", present)
 	} else if present {
@@ -30,7 +30,7 @@ func decodedAccountOffers(t *testing.T, body []byte, timestamp bool) []uint8 {
 		}
 		offers[i] = uint8(r.u(2))
 	}
-	if r.err != nil || r.nbit != spans[14].End {
+	if r.err != nil || r.Position != spans[14].End {
 		t.Fatal("offer framing", r.err)
 	}
 	return offers

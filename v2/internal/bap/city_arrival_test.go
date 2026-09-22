@@ -216,7 +216,7 @@ func TestActivityPrepClocksPreserveVariableLengthSchemas(t *testing.T) {
 			t.Fatal(e)
 		}
 		for i, span := range spans {
-			if span != old[i] {
+			if span.Start != old[i].Start || span.End != old[i].End || span.Present != old[i].Present {
 				t.Fatalf("%s changed presence/width of field%d", name, i)
 			}
 			if i != 9 && i != 14 {

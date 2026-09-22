@@ -13,8 +13,6 @@ import (
 
 const cityArrivalSource = "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl"
 
-var cityArrivalSelection = []byte{0x08, 0xd9, 0x92, 0xbc, 0xf5, 0x06, 0x10, 0xae, 0x90, 0xe2, 0xeb, 0x04}
-
 func init() {
 	directorActivityStatusFixtureDefs["city-arrival-director"] = directorActivityStatusFixtureDef{name: "city-arrival-director", source: cityArrivalSource, frameOrder: 3489, subtype: DirectorActivitySubtypeDirectorSelection}
 	for name, frame := range map[string]int{"city-prep-1": 3540, "city-prep-2": 3541, "city-prep-3": 3543, "city-prep-4": 3544, "city-completion": 3686} {
@@ -385,7 +383,7 @@ func (s *Session) projectCitySensors(ctx context.Context, body []byte) ([]byte, 
 	r := newBubbleReader(body)
 	var w SchemaBitWriter
 	copySchemaBits(&w, body, 0, 42)
-	r.nbit = 42
+	r.Position = 42
 	for r.bit() && r.err == nil {
 		k := StorySensorKey{uint32(r.u(32)), int(r.u(7)) - 1, int(r.u(16)) - 32768}
 		n := int(r.u(32))
@@ -446,7 +444,7 @@ func rebaseCityCinematicClock(body []byte) []byte {
 	for r.bit() && r.err == nil {
 		key, family, index := r.u(32), r.u(7), r.u(16)
 		n := int(r.u(32))
-		start := r.nbit
+		start := r.Position
 		if n < 0 || n > len(out)*8-start {
 			return body
 		}

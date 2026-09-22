@@ -17,31 +17,6 @@ const (
 	itemReceivedSterling954BMeta1         = 109
 )
 
-// itemReceivedSterling954BHex is a capture-derived protocol fixture. Source:
-// captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl
-// frame_order=85773, timestamp 17:18:14.978, server-to-client BAP 0x7b.
-//
-// This is the state-coherent Sterling Treasure acquisition bundle for Yellow
-// Chroma. It contains both the selected-character reference update
-// (0xeb4b8439) and the runtime item row (0x0eb6ac38). The selected-reference
-// body is still opaque, but the runtime key and compact kind pair are rewritten
-// bitwise before dispatch.
-const itemReceivedSterling954BHex = `
-00000001000000044000000007bad13f0000018b0000000002eb4b8439200000000ef35ec8000001
-321c00000384000180000003c0000037819623600000007000000dc000000000000000002fffec00
-00000600000000000000000000000000000000000000000000000000000006552ec0000033ab6310
-0f80000001c000003680000000000000000000000000000000000000000000000000000000000000
-00000000000000000000000000000000000000000000000000000000000000000000000000000000
-00000000000000000000000000000000000000000000000000000000000000000000000000000000
-00000000000000000000000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000038009c024c000003008d8000006da3008f8000006ea300918000006f4
-00000000980001ad2c000065b400000001a8c79f187000000660000eb6ac3860000019d5b1880700
-00009bb000000cead8c403c0000000000000001e00000003000000518000caa5f80000000c000000
-060000000300117f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc21f40400000000000404000000000000000
-000000000000000000000000000000000000000032d0a02020004000100bfffbfffbfffbfffbfffb
-fffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000
-`
-
 type ItemReceivedBundleInput struct {
 	ParentKeyHex           string
 	Sequence               uint32
@@ -57,14 +32,7 @@ func BuildItemReceivedBundle(input ItemReceivedBundleInput) ([]byte, ResourceLis
 	if normalizeItemReceivedMarker(input.Marker) != ItemReceivedSterling954B {
 		return nil, ResourceList{}, fmt.Errorf("unsupported item received marker %q", input.Marker)
 	}
-	payload, err := decodeEmbeddedHex(itemReceivedSterling954BHex)
-	if err != nil {
-		return nil, ResourceList{}, err
-	}
-	list, err := ParseResourceListPayload(payload)
-	if err != nil {
-		return nil, ResourceList{}, err
-	}
+	list := sterlingItemReceived()
 	if len(list.Parents) != 1 {
 		return nil, ResourceList{}, fmt.Errorf("item received fixture parent count = %d, want 1", len(list.Parents))
 	}

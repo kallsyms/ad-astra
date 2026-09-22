@@ -18,8 +18,6 @@ import (
 // catwalk scene uses a bounded relative schedule after its live entry cue.
 const guardianSource = "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl"
 
-var guardianDirectorSelectionRaw = []byte{0x08, 0x89, 0xdd, 0xb6, 0xf0, 0x06, 0x10, 0xf4, 0xb3, 0xa6, 0xa4, 0x06}
-
 func init() {
 	directorActivityStatusFixtureDefs["guardian-director"] = directorActivityStatusFixtureDef{name: "guardian-director", source: guardianSource, frameOrder: 459, subtype: DirectorActivitySubtypeDirectorSelection}
 	for name, frame := range map[string]int{
@@ -553,7 +551,7 @@ func guardianPlayerAdmission(data []byte) (string, bool) {
 	if (state != 1 && state != 2 && state != 4) || (health != 0 && health != 0x3f800000) {
 		return "", false
 	}
-	template, _ := decodeEmbeddedHex("8028f0d81c03600170000001d02393b8b120fe000000000000000000000000060000080000000000000010")
+	template, _ := guardianAdmissionTemplate()
 	for bit := 0; bit < len(data)*8; bit++ {
 		if bit == 0 || bit == 132 || (bit >= 134 && bit < 139) || (bit >= 142 && bit < 174) || (bit >= 308 && bit < 340) {
 			continue

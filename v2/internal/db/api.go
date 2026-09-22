@@ -3,7 +3,6 @@ package db
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -55,47 +54,20 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 		if e = tx.QueryRowContext(ctx, `SELECT id,owner_account_id,COALESCE(character_id,''),public_hash,raw_bap_kind,bucket,container,stack_count,locked FROM items WHERE runtime_key_hex=?`, key).Scan(&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.PublicHash, &item.RawBAPKind, &item.Bucket, &item.Container, &item.StackCount, &locked); e != nil || item.OwnerAccountID != owner {
 			return errors.New("item not owned")
 		}
-		def, known := investment.APIItemByHash(uint32(item.PublicHash))
-		if item.PublicHash == 0 {
-			def, known = investment.APIItemByRawKind(uint16(item.RawBAPKind))
-		}
-		effectiveHash := uint32(item.PublicHash)
-		if effectiveHash == 0 && known {
-			effectiveHash = def.Hash
-		}
+		effectiveHash, def, known := investment.ResolveAPIItem(uint32(item.PublicHash), uint16(item.RawBAPKind))
 		if in.ItemHash != 0 && in.ItemHash != effectiveHash {
 			return errors.New("item hash mismatch")
 		}
 		switch in.Action {
 		case "EquipItem", "EquipItems":
-			var talentJSON string
-			var talent investment.TalentState
-			e = tx.QueryRowContext(ctx, `SELECT state_json FROM item_talent_state WHERE item_id=?`, item.ID).Scan(&talentJSON)
-			if e != nil && !errors.Is(e, sql.ErrNoRows) {
-				return e
+			eligibility, err := itemEquipEligibility(ctx, tx, item, Character{ID: in.CharacterID, AccountID: owner, Class: class, Level: level})
+			if err != nil {
+				return err
 			}
-			if e == nil {
-				if e = json.Unmarshal([]byte(talentJSON), &talent); e != nil {
-					return e
-				}
-			}
-			if level < talent.RequiredLevel {
-				return errors.New("character level is too low for this item")
+			if err = eligibility.Err(); err != nil {
+				return err
 			}
 
-			if !known || !def.Equippable || item.Container == "vault" || item.CharacterID != in.CharacterID {
-				return errors.New("item cannot be equipped by this character")
-			}
-			classType, validClass := investment.ParseClass(class)
-			if !validClass {
-				return errors.New("invalid character class")
-			}
-			if def.ClassType != int(investment.ClassAny) && def.ClassType != int(classType) {
-				return errors.New("wrong item class")
-			}
-			if item.Container != "backpack" && item.Container != "inventory" && item.Container != "equipped" {
-				return errors.New("item not in character inventory")
-			}
 			if buckets[item.Bucket] {
 				return errors.New("multiple items for one equipment slot")
 			}
@@ -184,36 +156,14 @@ func (s *Store) APIMutate(ctx context.Context, in APIMutation) error {
 	}
 
 	if in.Action == "EquipItem" || in.Action == "EquipItems" {
-		rows, e := tx.QueryContext(ctx, `SELECT public_hash,raw_bap_kind,bucket FROM items WHERE character_id=? AND container='equipped'`, in.CharacterID)
-		if e != nil {
-			return e
+		equipped, err := equippedItems(ctx, tx, in.CharacterID)
+		if err != nil {
+			return err
 		}
-		groups := map[int]int{}
-		for rows.Next() {
-			var hash uint32
-			var kind uint16
-			var bucket string
-			if e = rows.Scan(&hash, &kind, &bucket); e != nil {
-				rows.Close()
-				return e
-			}
-			d, ok := investment.APIItemByHash(hash)
-			if hash == 0 {
-				d, ok = investment.APIItemByRawKind(kind)
-			}
-			if ok && d.TierType == investment.TierExotic && bucket != "class_item" && (d.ItemType == investment.ItemTypeArmor || d.ItemType == investment.ItemTypeWeapon) {
-				groups[d.ItemType]++
-			}
+		if err = exoticEquipEligibility(equipped).Err(); err != nil {
+			return err
 		}
-		e = rows.Err()
-		rows.Close()
-		if e != nil {
-			return e
-		}
-		if groups[2] > 1 || groups[3] > 1 {
-			return errors.New("only one exotic weapon and one exotic armor item can be equipped")
-		}
-		rows, e = tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, in.CharacterID)
+		rows, e := tx.QueryContext(ctx, `SELECT bucket,power_level FROM items WHERE character_id=? AND container='equipped'`, in.CharacterID)
 		if e != nil {
 			return e
 		}

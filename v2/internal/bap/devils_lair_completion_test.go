@@ -46,7 +46,7 @@ func TestDevilsLairCompletionIdentityAndPolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := newBubbleReader(body)
-	got.nbit = spans[6].Start + 1
+	got.Position = spans[6].Start + 1
 	for bit := 0; bit < 160; bit++ {
 		if got.bit() != (bitAt(native, bit) != 0) {
 			t.Fatalf("native field6 bit%d changed", bit)

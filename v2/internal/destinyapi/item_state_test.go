@@ -86,7 +86,7 @@ func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = store.DB().ExecContext(ctx, `INSERT INTO api_imported_items(item_id,source_json,equip_required_level) VALUES(?,?,?)`, item.ID, `{"itemLevel":999,"qualityLevel":999,"equipRequiredLevel":999,"nodes":[{"nodeHash":1}],"primaryStat":{"value":999},"providerOnly":"preserved"}`, 999)
+	_, err = store.DB().ExecContext(ctx, `INSERT INTO api_imported_items(item_id,source_json,equip_required_level) VALUES(?,?,?)`, item.ID, `{"itemLevel":999,"qualityLevel":999,"equipRequiredLevel":999,"canEquip":true,"cannotEquipReason":0,"nodes":[{"nodeHash":1}],"primaryStat":{"value":999},"providerOnly":"preserved"}`, 999)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,6 +103,9 @@ func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 	view := itemView(ctx, store, item)
 	if view["itemLevel"] != 8 || view["qualityLevel"] != 23 || view["equipRequiredLevel"] != 5 || view["providerOnly"] != "preserved" {
 		t.Fatal(view)
+	}
+	if view["canEquip"] != false || view["cannotEquipReason"] != db.EquipFailedLevel {
+		t.Fatal("stale eligibility", view)
 	}
 	stat := view["primaryStat"].(map[string]any)
 	if stat["statHash"] != investment.StatAttack || stat["value"] != 19 {
@@ -121,6 +124,10 @@ func TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot(t *testing.T) {
 	raw, _ = json.Marshal(talent)
 	if _, err := store.DB().ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(raw), item.ID); err != nil {
 		t.Fatal(err)
+	}
+	view = itemView(ctx, store, item)
+	if view["canEquip"] != true || view["cannotEquipReason"] != 0 {
+		t.Fatal("eligibility did not refresh", view)
 	}
 	if err := store.APIMutate(ctx, db.APIMutation{CharacterID: c.ID, Action: "EquipItem", ItemKey: item.RuntimeKeyHex}); err != nil {
 		t.Fatal(err)

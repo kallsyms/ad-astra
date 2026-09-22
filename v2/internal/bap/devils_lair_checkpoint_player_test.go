@@ -297,7 +297,7 @@ func TestDevilsCheckpointRetryProjectionPreservesBarrierTokens(t *testing.T) {
 				t.Fatal("test lost native console token")
 			}
 			reader := newBubbleReader(r.Data)
-			reader.nbit = 74
+			reader.Position = 74
 			fields, err := scanSelectedSchema(reader, 0x80802619, -1, 0)
 			if err != nil {
 				t.Fatal(err)

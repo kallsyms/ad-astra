@@ -6506,11 +6506,10 @@ func capturedPatrolPostMembershipCombined15(frame capturedBAPFrame) bool {
 		return false
 	}
 	body, trailer, ok := exactSelectedAccountRequestBodyAndTrailer(frame.payload, 33)
-	return ok && bytes.Equal(body, []byte{
-		0x00, 0x00, 0x00, 0x00, 0xb2, 0x4a, 0x04, 0x72, 0x77, 0x16, 0x00,
-		0x00, 0x02, 0x45, 0x48, 0x01, 0x02, 0x39, 0x3b, 0x8a, 0xff, 0xff,
-		0xff, 0xfe, 0xa1, 0x29, 0x01, 0x24, 0xa0, 0x47, 0x27, 0x71, 0x60,
-	}) && trailer == 0
+	// The historical envelope split puts the final four schema bytes in trailer.
+	expected := patrolPostMembershipAuthority()
+	return ok && bytes.Equal(body, expected[:len(expected)-4]) &&
+		trailer == binary.BigEndian.Uint32(expected[len(expected)-4:])
 }
 
 func livePatrolPostMembershipFirst15Matches(capturedPayload, livePayload []byte) bool {
@@ -6836,7 +6835,7 @@ func (s *captureReplaySession) rewriteNoPeerApplicationChallengeFramesForClient(
 }
 
 func noPeerApplicationChallengeFrame20260528() (capturedBAPFrame, bool) {
-	payload, err := hex.DecodeString("00000050c51ef01c40a62b4e0054ed6d848f07d74eec3d0f5291369c1be7079c87f3d8c8aba7991b5368e40b4fdf36c5222fc8485499d2a142932449b22f5af354d5482681cab7e3c12fa6107372dbb5467dbea7")
+	payload, err := noPeerApplicationChallengePayload20260528()
 	if err != nil {
 		return capturedBAPFrame{}, false
 	}

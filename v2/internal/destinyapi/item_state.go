@@ -21,6 +21,13 @@ func publicDyes(dyes []db.ItemDye) []any {
 
 // Overlay local mutable state after retaining unmapped provider metadata.
 func storedItemView(ctx context.Context, store *db.Store, item db.Item, def investment.APIItemDefinition, view map[string]any) map[string]any {
+	eligibility, eligibilityErr := store.ItemEquipEligibility(ctx, item)
+	view["canEquip"] = eligibilityErr == nil && eligibility.Reason == 0
+	view["cannotEquipReason"] = eligibility.Reason
+	if eligibilityErr != nil {
+		view["cannotEquipReason"] = db.EquipNotLoaded
+	}
+
 	// Provider-time derived bars and talent views can become stale after a
 	// local grant/roll change. Unsupported aggregation is an empty view.
 	view["stats"] = []any{}

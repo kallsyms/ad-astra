@@ -39,9 +39,7 @@ export async function moveItem(api, snapshot, item, destination, equip = false) 
   const mutation = (action, i, characterId, extra = {}) => api('POST', `${destiny}${action}/`, { membershipType: 2, itemId: i.itemInstanceId, characterId, ...extra });
   if (!equippedHere) {
     if (item.isEquipped) {
-      const character = snapshot.characters.find(c => c.characterBase.characterId === item.characterId);
-      const candidates = snapshot.items.filter(i => i.itemInstanceId !== item.itemInstanceId && i.characterId === item.characterId && i.container === 'backpack' && i.bucket === item.bucket && i.canEquip
-        && (i.classType === 3 || i.classType === character.characterBase.classType) && (i.equipRequiredLevel || 0) <= character.characterLevel)
+      const candidates = snapshot.items.filter(i => i.itemInstanceId !== item.itemInstanceId && i.characterId === item.characterId && i.container === 'backpack' && i.bucket === item.bucket && i.canEquip)
         .sort((a, b) => (b.primaryStat?.value || 0) - (a.primaryStat?.value || 0));
       let replaced = false;
       for (const candidate of candidates) {

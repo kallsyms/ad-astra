@@ -53,8 +53,8 @@ func playerObjectTokenSpan(record initialSensorRecord) (int, int, error) {
 	if r.bit() {
 		return 0, 0, fmt.Errorf("player token replacement does not support sensed observations")
 	}
-	if r.err != nil || r.nbit != record.Bits {
-		return 0, 0, fmt.Errorf("invalid player record schema extent: got %d want %d", r.nbit, record.Bits)
+	if r.err != nil || r.Position != record.Bits {
+		return 0, 0, fmt.Errorf("invalid player record schema extent: got %d want %d", r.Position, record.Bits)
 	}
 	if !r.padding() {
 		return 0, 0, fmt.Errorf("invalid player record padding")

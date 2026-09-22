@@ -118,3 +118,15 @@ func APIItemByRawKind(kind uint16) (APIItemDefinition, bool) {
 	d, ok := apiItemsByKind[kind]
 	return d, ok
 }
+
+// ResolveAPIItem uses a stored public hash when present, even if unknown or in
+// conflict with RawBAPKind. Raw kind is a fallback only for missing public IDs.
+// Projection, definition expansion and mutations must use the same identity.
+func ResolveAPIItem(publicHash uint32, rawKind uint16) (uint32, APIItemDefinition, bool) {
+	if publicHash != 0 {
+		definition, ok := APIItemByHash(publicHash)
+		return publicHash, definition, ok
+	}
+	definition, ok := APIItemByRawKind(rawKind)
+	return definition.Hash, definition, ok
+}

@@ -209,21 +209,7 @@ func buildMissionStatsSensorState(stats missionStats, initialize bool) ([]byte, 
 	for i := 1; i < 6; i++ {
 		record.WriteBit(false)
 	}
-	var body SchemaBitWriter
-	body.WriteUint(0, 8)
-	body.WriteBit(false)
-	body.WriteUint(0, 32)
-	body.WriteBit(false)
-	body.WriteBit(true)
-	body.WriteUint(0x4786c0e0, 32)
-	body.WriteUint(16, 7)
-	body.WriteUint(32768, 16)
-	body.WriteUint(uint64(record.BitLen()), 32)
-	for i := 0; i < record.BitLen(); i++ {
-		body.WriteBit(readMSBUintBits(record.Bytes(), i, 1) != 0)
-	}
-	body.WriteBit(false)
-	return body.Bytes(), nil
+	return buildMissionRecordBody(StorySensorKey{0x4786c0e0, 15, 0}, record.Bytes(), record.BitLen())
 }
 
 func (a *activityInstance) projectMissionStats(ctx context.Context) error {

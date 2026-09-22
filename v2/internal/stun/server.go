@@ -13,6 +13,8 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"github.com/kallsyms/ad-astra/internal/peerprofile"
+	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"log/slog"
 	"math/big"
 	"math/bits"
@@ -58,9 +60,9 @@ const (
 // successful peer that proceeds into bdDTLS at frames 21083/21095 of the
 // 20260728 hardware capture; using the unrelated Tower profile at that
 // boundary makes RPCS3 abandon probing and retry the Director reservation.
-var demonwarePeerProbeLongResponseSuffix = mustDecodeStaticHex("4b00000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db1000000008000001005ae390621082108421089c88592f958a7a65308a3b3ae0")
-var demonwareVenusPeerProbeLongResponseSuffix = mustDecodeStaticHex("4800000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68006f941d7d900000000500000000017d0fa1f45b6db08000000005cf3946310821084210842fc4d3de97c527a0ba45183ee30")
-var demonwareRemoteHostPeerProbeLongResponseSuffix = mustDecodeStaticHex("4500000000000000000000000190e7330801f4d000be72b92a992a94873998400fa68004007002440000012100000000500000000017d0fa1f4533fe08010000090420842336269ef4be293d05d228c1f718")
+var demonwarePeerProbeLongResponseSuffix = peerprofile.TowerProbe().Marshal()
+var demonwareVenusPeerProbeLongResponseSuffix = peerprofile.VenusProbe().Marshal()
+var demonwareRemoteHostPeerProbeLongResponseSuffix = peerprofile.RemoteHostProbe().Marshal()
 var demonwareVenusPeerIntroToken = mustDecodeStaticHex("a5951109bd5aff96ea90df3b129f")
 var demonwareVenusPeerIntroDelay = 631 * time.Millisecond
 var demonwareVenusPeerProbeTemplates = [][]byte{
@@ -80,14 +82,6 @@ var demonwareVenusPeerProbeDelays = []time.Duration{
 var demonwareVenusBDDTLSInitiatorTag = mustDecodeStaticHex("cf4b")
 var demonwareVenusBDDTLSCookieEchoTransportTail = mustDecodeStaticHex("fc0fe61de35c02")
 var demonwareVenusBDDTLSInitialDataGap = 33 * time.Millisecond
-
-// These are live bdConnection initiator payloads recovered from the local
-// 2026-05-30 bdDTLS run. The same direction is used by the retail Venus peer:
-// it sends a 48-byte Init chunk and a 196-byte state packet immediately after
-// the CookieAck. Endpoint fields are projected from the live listener below.
-var demonwareVenusBDDTLSControlTemplate = mustDecodeStaticHex("c4002c0000000000000c45c0a801c4040c00ff00ff000000ff00ff00006b82630ad03700000000000003000000000000")
-var demonwareVenusBDDTLSStateTemplate = mustDecodeStaticHex("c90b28be720000c9530000c953b964e169ae64505b4826968097d1c93741c0a801c4040c00ff00ff000000ff00ff00006b82630ad0370000000000000300000000000000000000000000c9538036e00d6de486ad766a4a086a666be6e96869460aa92aac6aa0000000000000000000000000000000000000001fb21ce661003e9a0000000001d0137ffffe439ccc2007d340037ca0ebec0000000078000000000be87d0fa2db6d8400800005cf3946310821084210842fc4d3de97c527a0ba45183ee300")
-var demonwareVenusBDDTLSExtendedStateTemplate = mustDecodeStaticHex("c90b28be720000c9530000c953b964e169ae64505b4826968097d1c93741c0a801c4040c00ff00ff000000ff00ff00006b82630ad0370000000000000300000000000000000000000000c9538036e00d6de486ad766a4a086a666be6e96869460aa92aac6aa0000000000000000000000000000000000000001fb21ce661003e9a0000000001d0137ffffe439ccc2007d340037ca0ebec0000000078000000000be87d0fa2db6d8400800005cf3946310821084210842fc4d3de97c527a0ba45183ee3880058000000000000188b81500388081801fe01fe000001fe01fe0000d704c615a06e000000000000060000000000")
 
 var demonwareBDDTLSInitAckCookie = mustDecodeStaticHex("5efcdd918652d8009c639200fce4a03c")
 var demonwareBDDTLSServerTag = []byte{0x12, 0x25}
@@ -822,27 +816,28 @@ func (s *Server) handleDemonwareBDDTLSCookieAck(conn *net.UDPConn, remote *net.U
 	return true, nil
 }
 
+// Bungie peer messages recovered from the local 2026-05-30 bdDTLS run:
+// connect-request (native kind 4), join-request (kind 9), and both messages
+// in one packet. They are not Demonware Init chunks. Native codec evidence:
+// notes/embedded-payload-layouts.md. Endpoints are projected below.
 func demonwareVenusBDDTLSPayloads(local *net.UDPAddr) ([][]byte, error) {
 	if local == nil || local.IP.To4() == nil {
 		return nil, fmt.Errorf("build Venus bdDTLS payloads without IPv4 listener")
 	}
-	endpoint := demonwareSockAddrForUDP(local)
-	control := append([]byte(nil), demonwareVenusBDDTLSControlTemplate...)
-	state := append([]byte(nil), demonwareVenusBDDTLSStateTemplate...)
-	extended := append([]byte(nil), demonwareVenusBDDTLSExtendedStateTemplate...)
-	for _, target := range []struct {
-		payload []byte
-		offsets []int
-	}{
-		{payload: control, offsets: []int{11, 29}},
-		{payload: state, offsets: []int{30, 48}},
-		{payload: extended, offsets: []int{30, 48}},
-	} {
-		for _, offset := range target.offsets {
-			copy(target.payload[offset:offset+demonwareSockAddrWireLen], endpoint)
-		}
-	}
-	return [][]byte{control, state, extended}, nil
+	endpoint := worldwire.SockAddr{PortLE: uint16(local.Port)}
+	copy(endpoint.IP[:], local.IP.To4())
+	control := peerprofile.VenusConnectRequest()
+	control.Address.Private, control.Address.Public = endpoint, endpoint
+	join := peerprofile.VenusJoinRequest()
+	join.JoiningPeers[0].Address.Private = endpoint
+	join.JoiningPeers[0].Address.Public = endpoint
+	// Preserve the historical projection: the diagnostic second connect request
+	// inside the extended packet retains its captured address.
+	return [][]byte{
+		worldwire.MarshalPeerPacket(true, control),
+		worldwire.MarshalPeerPacket(true, join),
+		worldwire.MarshalPeerPacket(true, join, peerprofile.VenusConnectRequest()),
+	}, nil
 }
 
 func (s *Server) demonwareBDDTLSInitAckResponse(remote *net.UDPAddr, packet []byte) ([]byte, bool) {

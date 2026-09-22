@@ -1,12 +1,11 @@
 package bap
 
 import (
-	"bytes"
 	"log/slog"
 	"sync"
 	"time"
 
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 const strikeMatchmakingWait = 60 * time.Second
@@ -21,7 +20,7 @@ type strikeMatchmaker struct {
 	groups []*strikeSearchGroup
 }
 type strikeSearchGroup struct {
-	selection []byte // exact launch options: activity hash includes difficulty
+	selection DirectorSelection // activity hash includes difficulty
 	deadline  time.Time
 	members   []*strikeSearch
 }
@@ -64,11 +63,15 @@ func (m *strikeMatchmaker) findLocked(s *Session) (*strikeSearchGroup, *strikeSe
 	}
 	return nil, nil
 }
-func (m *strikeMatchmaker) enter(s *Session, selection []byte, now time.Time) {
+func (m *strikeMatchmaker) enter(s *Session, raw []byte, now time.Time) {
+	selection, err := ParseDirectorSelection(raw)
+	if err != nil {
+		return
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	// Repeated Director selection must not extend an existing search deadline.
-	if g, p := m.findLocked(s); g != nil && !p.launched && bytes.Equal(g.selection, selection) {
+	if g, p := m.findLocked(s); g != nil && !p.launched && g.selection == selection {
 		return
 	}
 	m.removeLocked(s)
@@ -85,17 +88,17 @@ func (m *strikeMatchmaker) enter(s *Session, selection []byte, now time.Time) {
 	}
 	var group *strikeSearchGroup
 	for _, g := range m.groups {
-		if len(g.members) < strikeFireteamSize && now.Before(g.deadline) && bytes.Equal(g.selection, selection) && !g.members[0].launched {
+		if len(g.members) < strikeFireteamSize && now.Before(g.deadline) && g.selection == selection && !g.members[0].launched {
 			group = g
 			break
 		}
 	}
 	if group == nil {
-		group = &strikeSearchGroup{selection: append([]byte(nil), selection...), deadline: now.Add(strikeMatchmakingWait)}
+		group = &strikeSearchGroup{selection: selection, deadline: now.Add(strikeMatchmakingWait)}
 		m.groups = append(m.groups, group)
 	}
 	group.members = append(group.members, &strikeSearch{session: s, account: account})
-	hash, _, _ := directorActivityHash(selection)
+	hash := selection.ActivityHash
 	slog.Info("strike matchmaking queued", "session_id", s.id, "activity_hash", hash, "reserved_slots", len(group.members), "capacity", strikeFireteamSize, "deadline", group.deadline)
 }
 func (m *strikeMatchmaker) publish(s *Session, record []byte, name string) {
@@ -133,23 +136,8 @@ func (m *strikeMatchmaker) candidate(s *Session, now time.Time, allowPeers bool)
 }
 
 func directorActivityHash(raw []byte) (uint32, uint32, bool) {
-	fs, err := wire.Parse(raw)
-	if err != nil {
-		return 0, 0, false
-	}
-	var hash, kind uint32
-	for _, f := range fs {
-		if f.Type != wire.TypeVarint || f.Value > 0xffffffff {
-			return 0, 0, false
-		}
-		switch f.Number {
-		case 1:
-			hash = uint32(f.Value)
-		case 2:
-			kind = uint32(f.Value)
-		}
-	}
-	return hash, kind, hash != 0 && kind != 0
+	selection, err := ParseDirectorSelection(raw)
+	return selection.ActivityHash, selection.ActivityType, err == nil
 }
 
 func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
@@ -167,7 +155,7 @@ func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {
 	switch req.Subtype {
 	case DirectorActivitySubtypeDirectorSelection:
 		_, kind, ok := directorActivityHash(req.SelectionRaw)
-		if ok && kind == 4110605575 {
+		if ok && kind == directorActivityTypeStrike {
 			m.enter(s, req.SelectionRaw, time.Now())
 		} else {
 			m.remove(s)

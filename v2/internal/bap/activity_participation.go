@@ -49,7 +49,7 @@ func participationField(body []byte, path ...int) (uint64, error) {
 			return 0, fmt.Errorf("missing participation field %v", path[:depth+1])
 		}
 		f := selectedSchemas[handle].Fields[index]
-		r.nbit = spans[index].Start
+		r.Position = spans[index].Start
 		if f.Presence {
 			r.bit()
 		}

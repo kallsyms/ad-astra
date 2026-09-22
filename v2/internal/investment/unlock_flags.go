@@ -1,9 +1,6 @@
 package investment
 
 import (
-	"crypto/sha256"
-	"encoding/binary"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -165,25 +162,20 @@ func SortedSourceSlots(values map[int]uint8) []int {
 	return slots
 }
 
+type unlockFlagRegistryEntry struct {
+	PublicHash uint32
+	RuntimeID  uint16
+}
+
 func mustDecodeUnlockFlagDefinitions() []UnlockFlagDefinition {
-	raw, err := hex.DecodeString(unlockFlagRegistryHex)
-	if err != nil {
-		panic(fmt.Sprintf("decode generated investment unlock flags: %v", err))
-	}
-	if len(raw) != UnlockFlagCount*6 {
-		panic(fmt.Sprintf("generated investment unlock flags have %d bytes, want %d", len(raw), UnlockFlagCount*6))
-	}
-	sum := sha256.Sum256(raw)
-	if hex.EncodeToString(sum[:]) != unlockFlagRegistryNormalizedSHA256 {
-		panic("generated investment unlock-flag checksum mismatch")
+	if len(unlockFlagRegistry) != UnlockFlagCount {
+		panic("generated investment unlock-flag count mismatch")
 	}
 	definitions := make([]UnlockFlagDefinition, UnlockFlagCount)
 	seenHashes := make(map[uint32]struct{}, UnlockFlagCount)
 	seenRuntimeIDs := make(map[uint16]struct{}, UnlockFlagCount)
-	for sourceSlot := 0; sourceSlot < UnlockFlagCount; sourceSlot++ {
-		offset := sourceSlot * 6
-		publicHash := binary.BigEndian.Uint32(raw[offset : offset+4])
-		runtimeID := binary.BigEndian.Uint16(raw[offset+4 : offset+6])
+	for sourceSlot, entry := range unlockFlagRegistry {
+		publicHash, runtimeID := entry.PublicHash, entry.RuntimeID
 		if _, ok := seenHashes[publicHash]; ok {
 			panic(fmt.Sprintf("duplicate investment unlock-flag public hash 0x%08x", publicHash))
 		}

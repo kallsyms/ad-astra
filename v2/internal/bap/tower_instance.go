@@ -11,7 +11,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/kallsyms/ad-astra/v2/internal/wire"
+	"github.com/kallsyms/ad-astra/internal/wire"
 )
 
 // towerInstance owns admission and the lifetime of the client's world host.
@@ -73,7 +73,7 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 	r.towerMu.Lock()
 	defer r.towerMu.Unlock()
 	if req.Subtype == DirectorActivitySubtypeDirectorSelection {
-		s.sharedTowerSelected = bytes.Equal(req.SelectionRaw, towerDirectorSelectionRaw)
+		s.sharedTowerSelected = directorSelectionMatches(req.SelectionRaw, towerActivity)
 		return nil
 	}
 	if !s.sharedTowerSelected {

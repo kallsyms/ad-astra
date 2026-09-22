@@ -39,17 +39,17 @@ func TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		r.nbit = roots[3].Start + 1
+		r.Position = roots[3].Start + 1
 		build, e := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
 		if e != nil {
 			t.Fatal(e)
 		}
-		r.nbit = build[4].Start + 1
+		r.Position = build[4].Start + 1
 		values, e := scanSelectedSchema(r, 0x80805513, -1, 0)
 		if e != nil {
 			t.Fatal(e)
 		}
-		r.nbit = values[slot].Start
+		r.Position = values[slot].Start
 		if !r.bit() {
 			t.Fatal("missing ability")
 		}
@@ -87,7 +87,7 @@ func TestOwnedWeaponStatsMatchHardwareGrant(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		r.nbit = roots[3].Start + 1
+		r.Position = roots[3].Start + 1
 		fields, e := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
 		if e != nil {
 			t.Fatal(e)
@@ -96,7 +96,7 @@ func TestOwnedWeaponStatsMatchHardwareGrant(t *testing.T) {
 		if !fields[field].Present {
 			return out
 		}
-		r.nbit = fields[field].Start + 1
+		r.Position = fields[field].Start + 1
 		for range 16 {
 			index := -1
 			if r.bit() {

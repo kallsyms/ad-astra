@@ -6907,19 +6907,6 @@ func TestBuildBootstrapParent0Class1Field2Field3F3FullWithMode16Activity(t *test
 	}
 }
 
-func TestWriteParent0Class1Field3Field3Block(t *testing.T) {
-	var bits msbBitWriter
-
-	writeParent0Class1Field3Field3Block(&bits, 1)
-
-	if got := bits.nbit; got != 265 {
-		t.Fatalf("field3 field3 record bits = %d, want 265", got)
-	}
-	if got := len(bits.bytes()); got != 34 {
-		t.Fatalf("field3 field3 record len = %d, want 34", got)
-	}
-}
-
 func TestWriteParent0Class1LeafU8S16Block(t *testing.T) {
 	var bits msbBitWriter
 

@@ -2,11 +2,11 @@ package stun
 
 import (
 	"bytes"
-	"crypto/aes"
-	"crypto/cipher"
 	"crypto/hmac"
 	"encoding/binary"
 	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/stunwire"
 )
 
 // DecodeCapturedP2P authenticates and decrypts a v1.24 bdDTLS data packet using
@@ -22,17 +22,14 @@ func DecodeCapturedP2P(packet, cipherKey, hmacKey []byte) ([]byte, error) {
 	if length < 1 || length > len(packet)-18 || len(packet)-18-length >= 16 {
 		return nil, fmt.Errorf("invalid bdDTLS encrypted length")
 	}
-	candidate := demonwareBDDTLSKeyCandidate{cipherKey: cipherKey, hmacKey: hmacKey, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut}
-	if !hmac.Equal(packet[8:16], candidate.packetHMAC(demonwareBDDTLSHMACInputWithoutTag(packet))) {
+	mac := stunwire.PacketMAC(hmacKey, stunwire.DemonwareBDDTLSHMACInputWithoutTag(packet), stunwire.HMACMurmurBEBlocksLETailBEOut)
+	if !hmac.Equal(packet[8:16], mac) {
 		return nil, fmt.Errorf("bdDTLS authentication failed")
 	}
-	block, err := aes.NewCipher(cipherKey)
+	out, err := stunwire.DecryptDataBlocks(cipherKey, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), stunwire.IVTigerSeqLETagBE, packet[18:])
 	if err != nil {
 		return nil, err
 	}
-	iv := demonwareBDDTLSIV(block, packet[2:4], binary.LittleEndian.Uint32(packet[4:8]), demonwareBDDTLSIVTigerSeqLETagBE)
-	out := append([]byte(nil), packet[18:]...)
-	cipher.NewCBCDecrypter(block, iv).CryptBlocks(out, out)
 	if !bytes.Equal(out[length:], bytes.Repeat([]byte{1}, len(out)-length)) {
 		return nil, fmt.Errorf("bdDTLS padding mismatch")
 	}

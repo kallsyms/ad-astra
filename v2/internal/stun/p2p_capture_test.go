@@ -5,6 +5,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"encoding/binary"
+	"github.com/kallsyms/ad-astra/internal/stunwire"
 	"testing"
 )
 
@@ -19,10 +20,10 @@ func TestCapturedP2PFramingAndAuthentication(t *testing.T) {
 	copy(padded, plain)
 	block, _ := aes.NewCipher(key)
 	// Direct construction follows b5a7a0: Tiger(sequenceLE || wireTag), first16.
-	iv := tigerDigest([]byte{4, 0, 0, 0, 0x42, 0xdf}, false)[:16]
+	iv := stunwire.TigerDigest([]byte{4, 0, 0, 0, 0x42, 0xdf}, false)[:16]
 	cipher.NewCBCEncrypter(block, iv).CryptBlocks(packet[18:], padded)
-	candidate := demonwareBDDTLSKeyCandidate{hmacKey: macKey, hmacKind: demonwareBDDTLSHMACMurmurBEBlocksLETailBEOut}
-	copy(packet[8:16], candidate.packetHMAC(demonwareBDDTLSHMACInputWithoutTag(packet)))
+	candidate := demonwareBDDTLSKeyCandidate{HMACKey: macKey, HMACKind: stunwire.HMACMurmurBEBlocksLETailBEOut}
+	copy(packet[8:16], candidate.PacketHMAC(stunwire.DemonwareBDDTLSHMACInputWithoutTag(packet)))
 	got, err := DecodeCapturedP2P(packet, key, macKey)
 	if err != nil || !bytes.Equal(got, plain) {
 		t.Fatal(got, err)

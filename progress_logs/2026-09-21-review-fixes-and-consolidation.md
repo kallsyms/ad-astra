@@ -1,0 +1,59 @@
+# Review fixes and consolidation — 2026-09-21
+
+Follow-up to `2026-09-21-clean-server-api-review.md`. The review and its coverage
+ledger describe the pre-fix revision; they remain historical evidence.
+
+## Five reproduced defects
+
+Commit `3218dd5` fixes activity-preparation ownership, native inventory capacity,
+destination equip actions, occupied quest successor keys, and scoped-account
+helmet preference inheritance. Quest rewards and mission advancement use an
+insert-only operation; failed completion rolls back instead of adopting an
+existing item. Duplicate authenticated main connections are treated as ambiguous
+and receive no cross-stream preparation.
+
+Destination UI actions use the definition's equippable flag when transferring;
+the destination mutation remains authoritative for class, level and exotic
+restrictions. The browser test now drops directly from vault to the equip zone.
+
+Validation: full `go test ./...` using SQLite and PostgreSQL 17;
+`staticcheck@v0.8.1 ./...`; tracked Go formatting and diff checks; inventory Node
+model tests; Playwright 1.63.0 browser integration against disposable servers.
+Behavior tests exercise account isolation/ambiguity, the twentieth and twenty-first
+material slots, collision rollback, and a helmet preference differing from the
+source appearance. No emulator trial was required for these server/API defects.
+
+## Sequential consolidation queue
+
+Each area is reviewed and verified separately. Protocol/policy differences are
+preserved unless evidence establishes they are accidental.
+
+1. STUN wire/crypto operations and shared diagnostic algorithms.
+2. HTTP tickets, auth envelope, content and fallback handling.
+3. BAP generated request/protobuf codecs, mode-16 records, shared bit operations.
+4. Character appearance codec and helmet field handling.
+5. Progression transaction operations.
+6. Transition rewriting primitives and explicit sequence policy.
+7. Mission squad observations, combat completion policy and liveness scheduling.
+8. Common listener wiring, UI bucket metadata and character enum normalization.
+9. Remaining exact research/helper duplication, with explicit evidence limits.
+
+The opaque payload and unrecovered mission-policy findings are separate from
+this consolidation request. Sharing an implementation does not establish retail
+semantics for a reconstructed policy.
+
+## STUN consolidation
+
+Both listeners now use `internal/stunwire` for binding/NAT records, P-224 DER,
+Murmur/Tiger/MAC and IV algorithms, CBC packet encryption, and diagnostic
+candidate/IV enumeration and scoring. The strict capture reader shares the
+crypto primitives while retaining strict authentication and padding validation.
+Legacy and v2 retain their different observed-hash input preparation; v2 keeps
+its preferred canonical candidate. Listener I/O, identity, response schedules
+and diagnostic acceptance policy remain local. Send sequence advancement still
+occurs only after successful encryption.
+
+Validation: both STUN suites and the shared package pass; pinned staticcheck
+passes for all three packages. Existing framing, tampering, derivation, NAT and
+session behavior tests exercise the shared implementation. This refactor does
+not resolve the separate live heuristic-decoder RE finding.

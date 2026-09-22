@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -152,20 +151,7 @@ func (s *Store) ClaimBounty(ctx context.Context, accountID, characterID, key str
 		}
 	}
 	for _, r := range def.Rewards {
-		var v [3]int64
-		if err = initializeMissingRewardProgressionTx(ctx, tx, characterID, r.ProgressionSlot); err != nil {
-			return fail(err)
-		}
-		if err = tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, characterID, r.ProgressionSlot).Scan(&v[0], &v[1], &v[2]); err != nil {
-			return fail(fmt.Errorf("reward progression %d requires a baseline: %w", r.ProgressionSlot, err))
-		}
-		for i := range v {
-			v[i] += int64(r.Amount)
-			if v[i] > math.MaxInt32 {
-				return fail(fmt.Errorf("reward progression overflow"))
-			}
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, v[0], v[1], v[2], characterID, r.ProgressionSlot); err != nil {
+		if err = addRewardProgressionTx(ctx, tx, characterID, r.ProgressionSlot, r.Amount); err != nil {
 			return fail(err)
 		}
 	}

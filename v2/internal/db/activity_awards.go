@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
@@ -120,20 +119,7 @@ func (s *Store) ApplyActivityAward(ctx context.Context, award ActivityAward) (Ac
 		if p.Slot < 0 || p.Slot >= 127 || p.Amount <= 0 {
 			return fail(fmt.Errorf("invalid activity progression award"))
 		}
-		var values [3]int64
-		if err = initializeMissingRewardProgressionTx(ctx, tx, award.CharacterID, p.Slot); err != nil {
-			return fail(err)
-		}
-		if err = tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, award.CharacterID, p.Slot).Scan(&values[0], &values[1], &values[2]); err != nil {
-			return fail(fmt.Errorf("activity progression %d requires a baseline: %w", p.Slot, err))
-		}
-		for i := range values {
-			values[i] += int64(p.Amount)
-			if values[i] > math.MaxInt32 {
-				return fail(fmt.Errorf("activity progression overflow"))
-			}
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, values[0], values[1], values[2], award.CharacterID, p.Slot); err != nil {
+		if err = addRewardProgressionTx(ctx, tx, award.CharacterID, p.Slot, p.Amount); err != nil {
 			return fail(err)
 		}
 	}

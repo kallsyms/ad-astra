@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
@@ -110,5 +111,28 @@ func completeNativeHistoryTx(ctx context.Context, tx *transaction, cid string, i
 		return err
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE characters SET progression_json=? WHERE id=?`, string(encoded), cid)
+	return err
+}
+
+// addRewardProgressionTx advances the three native accumulation windows from
+// the persisted baseline. The caller owns reward policy, receipts and commit.
+func addRewardProgressionTx(ctx context.Context, tx *transaction, cid string, slot int, amount int32) error {
+	if amount <= 0 {
+		return fmt.Errorf("invalid reward progression amount")
+	}
+	if err := initializeMissingRewardProgressionTx(ctx, tx, cid, slot); err != nil {
+		return err
+	}
+	var values [3]int64
+	if err := tx.QueryRowContext(ctx, `SELECT p.value0,p.value1,p.value2 FROM reward_progressions p JOIN reward_progression_layouts l ON l.character_id=p.character_id AND p.slot<l.entry_count WHERE p.character_id=? AND p.slot=?`, cid, slot).Scan(&values[0], &values[1], &values[2]); err != nil {
+		return fmt.Errorf("reward progression %d requires a baseline: %w", slot, err)
+	}
+	for i := range values {
+		if values[i] > math.MaxInt32-int64(amount) {
+			return fmt.Errorf("reward progression overflow")
+		}
+		values[i] += int64(amount)
+	}
+	_, err := tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, values[0], values[1], values[2], cid, slot)
 	return err
 }

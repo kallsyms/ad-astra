@@ -103,3 +103,12 @@ SQLite DB/BAP suites, PostgreSQL DB suite and pinned staticcheck pass. Existing
 capture-based import assertions still pass. Disposable comparisons with the old
 serializer matched import-like and signed/extreme/unknown-channel inputs; only
 small padding/truncation/channel-preservation behavior tests remain permanent.
+
+## Progression transaction consolidation
+
+Bounties, activity awards and mission quests share baseline initialization,
+layout-bounded counter loading, overflow checking and persistence. Callers retain
+reward amounts, receipts and transaction ownership. Mission quest XP now applies
+the same layout-bound check as other awards, rejecting counters outside the
+projected layout. SQLite and PostgreSQL DB suites and pinned staticcheck pass,
+including late-failure rollback and concurrent retry behavior.

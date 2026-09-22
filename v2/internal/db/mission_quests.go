@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"reflect"
 	"time"
 
@@ -239,20 +238,7 @@ func (s *Store) ApplyMissionQuestProgress(ctx context.Context, accountID, cid, i
 
 func awardMissionQuestXPTx(ctx context.Context, tx *transaction, cid string) error {
 	for _, slot := range []int{3, 5} {
-		if err := initializeMissingRewardProgressionTx(ctx, tx, cid, slot); err != nil {
-			return err
-		}
-		var values [3]int64
-		if err := tx.QueryRowContext(ctx, `SELECT value0,value1,value2 FROM reward_progressions WHERE character_id=? AND slot=?`, cid, slot).Scan(&values[0], &values[1], &values[2]); err != nil {
-			return err
-		}
-		for i := range values {
-			values[i] += 500
-			if values[i] > math.MaxInt32 {
-				return fmt.Errorf("mission quest XP overflow")
-			}
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE reward_progressions SET value0=?,value1=?,value2=? WHERE character_id=? AND slot=?`, values[0], values[1], values[2], cid, slot); err != nil {
+		if err := addRewardProgressionTx(ctx, tx, cid, slot, 500); err != nil {
 			return err
 		}
 	}

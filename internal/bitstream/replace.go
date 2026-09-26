@@ -106,18 +106,3 @@ func SetBit(buf []byte, bitOffset int, value byte) {
 	}
 	buf[bitOffset/8] |= mask
 }
-
-func WriteMSBUintBits(out []byte, startBit, width int, value uint64) {
-	for i := 0; i < width; i++ {
-		bit := byte((value >> (width - 1 - i)) & 1)
-		SetBit(out, startBit+i, bit)
-	}
-}
-
-func ReadMSBUintBits(data []byte, startBit, width int) uint64 {
-	var out uint64
-	for i := 0; i < width; i++ {
-		out = (out << 1) | uint64(BitAt(data, startBit+i))
-	}
-	return out
-}

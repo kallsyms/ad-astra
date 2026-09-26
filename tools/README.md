@@ -4443,19 +4443,6 @@ python3 tools/analyze_bounty_reconciliation.py \
   --output .d1/runlogs/bounty-analysis.json
 ```
 
-Seed an **offline disposable database copy**, before starting its server:
-
-```sh
-go run ./v2/cmd/d1-bounty-seed -db .d1/runlogs/bounty-trial/server.sqlite \
-  -spec tools/input_examples/bounty_invincible_trial.json
-```
-
-The specification supplies an imported Invincible runtime identity, 29/30
-progress and explicit character-XP/Vanguard-reputation baselines. It is not a
-production bounty vendor. Existing reward baselines cannot be overwritten;
-use a fresh DB copy for another trial. GET `/debug/bounties?character_id=...`
-returns persisted claim receipts and reward progressions without modifying them.
-
 `input_examples/routes/cosmodrome_bounty_last_kill.md` is a bounded in-world
 visual-driver task for the existing contiguous-chat `rpcs3_visual_drive.py`
 harness. Use deterministic menus to enter Patrol first. The successful manual
@@ -4532,14 +4519,6 @@ It still validates the selected activity and measured route before handing
 control to Luna. The experimental debug `equipment_sync` event now emits
 both gameplay(page0) and inventory(page4) equipment state using independent
 parent sequences; its full in-world launcher behavior is not yet validated.
-
-### Explicit mission-trial progression baseline
-
-Before starting a server against a disposable trial DB, seed known progression
-values with `go run ./v2/cmd/d1-activity-seed -db <trial.sqlite> -spec
-tools/input_examples/dark_within_trial.json`. The helper refuses a character
-that already has persisted reward progressions. This is an offline test setup,
-not a gameplay award; later combat/completion uses durable activity receipts.
 
 ### Diagnostic vitality assistance
 
@@ -5012,10 +4991,6 @@ native addresses and evidence are in `notes/client-error-codes.md`.
   The shared codec uses native field descriptors to locate optional fields and
   serialize reconstructed records, including nested arrays and dynamic schemas.
   It does not export captured player values.
-- `go run ./v2/cmd/d1-literal-audit -output <inventory.csv>` enumerates numeric
-  literals in production Go (including the historical replay server), with
-  file, line, scope and conservative classification. See
-  `notes/server-state-audit.md` for state owners and limitations.
 
 `tools/generate_quest_selectors.py` augments the public quest/objective catalog
 with native 1.24 objective indices from inventory component `80801a06`, array
@@ -5031,10 +5006,6 @@ python3 tools/generate_quest_selectors.py \
   --output v2/internal/investment/quest_objectives.json
 ```
 
-The state audit's `go run ./v2/cmd/d1-literal-audit -output <path.csv>` inventories
-numeric literals in non-test Go code, including named constants and historical
-replay tools. It records file/line/scope instead of assigning speculative names
-to unknown protocol offsets. See `notes/server-state-audit.md` for state owners.
 `generate_import_talent_catalog.py` also exports native ability pattern IDs,
 used with persisted node/step/roll selections to initialize gameplay abilities.
 

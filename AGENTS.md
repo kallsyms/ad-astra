@@ -25,24 +25,27 @@ behind a finding.
 
 ## Directory Roles
 
-### `cmd/`
+### `v2/cmd/`
 
-Go command entry points. `cmd/d1-server/main.go` is the local server binary.
-Keep command-line flags and wiring here; put protocol/server behavior in
-`internal/`.
+Go command entry points. `v2/cmd/d1-v2-server` is the game server and
+`v2/cmd/ad-astra-auth` is the account/OAuth service. The remaining `v2/cmd/`
+commands are offline helpers (DB copy, fixture catalog export, P2P decode,
+sensor inspection). Keep command-line flags and wiring here; put
+protocol/server behavior in `v2/internal/` or the shared `internal/` packages.
 
-### `internal/`
+### `v2/internal/` and `internal/`
 
-Go implementation packages:
+`v2/internal/` holds the server implementation (BAP, STUN, HTTP, DB, API,
+missions). `internal/` holds wire codecs shared with it:
 
-- `internal/signon`: SignOn HTTP flow.
-- `internal/http`: local HTTP/content support.
+- `internal/signon`: SignOn response codec.
+- `internal/httpcommon`: shared HTTP routing/body helpers.
 - `internal/manifest`: content manifest handling.
-- `internal/bap`: BAP crypto, server, and replay logic.
-- `internal/demonware`: Demonware byte buffers, records, crypto, and sessions.
-- `internal/lobby`: local lobby behavior.
-- `internal/stun`: STUN handling.
-- `internal/wire`: shared wire helpers.
+- `internal/bapwire`, `internal/bitstream`, `internal/wire`: BAP records,
+  MSB-first bitstreams and protobuf-style wire helpers.
+- `internal/demonware`: Demonware auth request and ticket layouts.
+- `internal/stunwire`, `internal/worldwire`, `internal/peerprofile`: STUN,
+  bdDTLS and peer bitstream layouts.
 
 Run `gofmt` on Go edits and focused tests while iterating. Before pushing,
 follow the full validation requirements under Code Quality And Pre-Push Checks.

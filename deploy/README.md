@@ -3,7 +3,6 @@
 The Go module is `github.com/kallsyms/ad-astra`. The active game service is
 `v2/cmd/d1-v2-server`; it includes the Destiny API, game protocols, STUN and
 operator metrics. `v2/cmd/ad-astra-auth` is the independent account/OAuth
-service. The older `cmd/d1-server` is research/replay tooling, not a published
 service.
 
 ## Checks

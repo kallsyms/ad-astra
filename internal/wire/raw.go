@@ -1,16 +1,5 @@
 package wire
 
-func ReadVarintAt(data []byte, offset int) (uint64, int, bool) {
-	if offset < 0 || offset > len(data) {
-		return 0, offset, false
-	}
-	value, n, err := readVarint(data[offset:])
-	if err != nil {
-		return 0, offset, false
-	}
-	return value, offset + n, true
-}
-
 func RawVarintFieldBounds(data []byte, offset int, tag byte) (int, int, bool) {
 	if offset < 0 || offset > len(data) || tag&7 != TypeVarint {
 		return 0, 0, false

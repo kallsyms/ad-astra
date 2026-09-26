@@ -385,7 +385,7 @@ python3 tools/rpcs3ctl.py network --swap-list "host1.example=127.0.0.1&&*.exampl
 
 Restart RPCS3 after changing network settings. The mapping affects DNS lookups only; direct IP connections need OS-level packet redirection or a game/client patch.
 
-Run a physical PS3 against the local custom server while capturing traffic:
+Run a physical PS3 against the local `d1-v2-server` while capturing traffic:
 
 ```sh
 sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
@@ -397,122 +397,38 @@ sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
 
 Set the PS3 DNS server to `--listen-ip`. By default, the script answers only
 SignOn `www*.signon.*` and Demonware bdAuth `panther-ps3-auth3.*.demonware.net`
-hostnames with that address, starts `tcpdump`, and starts
-`.d1/bin/d1-server-current` with PS3-facing HTTP/HTTPS/BAP/STUN/world-UDP/lobby
-listeners. STUN hostnames are deliberately left to upstream DNS so a no-peer
-Tower replay does not create local `:3074`/`:3075` NAT traffic before BAP
-activity setup. Pass repeated `--domain` flags for one-off broader DNS
-intercepts. Unless `--server-bin` or `--no-rebuild-server` is passed, it rebuilds
-`.d1/bin/d1-server-current` before capture when Go sources are newer than the
-binary; when running under `sudo`, it tries to build as `SUDO_USER` to avoid
-root-owned local artifacts. Capture metadata records the binary mtime. It signs
-the HTTPS leaf certificate with
-`.d1/ps3-capture-ca/ca.pem`, so the PS3 must be running an EBOOT patched to
-trust that capture CA. For RPCS3 runs that already trust a fixed local SignOn
-certificate, pass `--server-cert` and `--server-key` together to reuse that
-certificate directly instead of generating a new leaf from `--ca-cert`; the
-capture metadata records `server_cert_mode=fixed`. By default this now uses
-`-bap-replay-capture tower-solo-gold`, which resolves to the confirmed no-peer
-June 8 capture `captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl`.
-The aliases `tower-solo-20260608-231100` and `tower-solo-20260608-231354` are
-additional confirmed no-peer comparison captures. `20260608-231100` is not the
-active replay base because it attaches the selected-account `0x12` state
-response to the post-`0x15` large `0x25` burst, while the current hardware
-branch expects that response after `0x30`. The historical
-`20260604-192525` run is annotated as peerful because its pcap has sustained
-UDP to two public `:3074` peers; use `tower-peerful-20260604-192525` only as a
-peerful comparator. The script
-also passes
-`-bap-replay-suppress-launch-skipped-promotion` so the post-`0x11`
-`0x7b`/`0x12d` Tower launch tail is not sent before the activity BAP connection
-starts. `--endpoint-launch-tail-delay <duration>` can opt into
-`-bap-replay-endpoint-launch-tail-delay` timer probes, but the default is `0`
-because fixed-time release regressed later hardware runs by sending the deferred
-tail before the activity stream had reached the matching phase. With the default
-`0` delay, `d1-server` uses its shared BAP replay coordinator to release that
-tail when activity selected-account progress reaches the retail marker, logging
-`send_reason=activity-selected-account-ordering`. For tail-payload bisection,
-pass `--endpoint-launch-tail-frame-limit N`; `0` drops the deferred tail, while
-positive values send only the first `N` frames. Pass
-`--endpoint-launch-tail-frame-skip 1` to suppress the first deferred tail frame
-and still send the later frames. Hardware run `20260601-215237` showed that
-`skip=1` still early-porpoises, so use combined skip+limit probes to isolate
-individual later frames, or use `--endpoint-launch-tail-frame-limit 0` when
-debugging the later main `0x02be` boundary.
-The older `tower-solo-20260601` alias is a derived replay from
-`captures/ps3/traffic/20260601-195044`: it keeps login/Director setup, removes
-the first peerful Tower attempt, and makes the later launch cycle with all-zero
-BAP `0x10` the replayed activity handoff. It remains useful as a comparison
-corpus, but it is no longer the default. The raw whole-capture diagnostic alias is
-`tower-solo-whole-20260601`; use trace-diffing tools rather than server-side
-activity-connection walking when comparing those captured `:30001` branches.
+hostnames with that address, starts `tcpdump`, and runs
+`.d1/bin/d1-v2-server serve` with PS3-facing HTTP/HTTPS, main/activity BAP
+(`--bap-port`, default 10000; `--activity-port`, default 30001), STUN and
+world-UDP listeners. The world-UDP port (`--world-udp-port`, default 3074) is
+removed from `--stun-ports` when both share `--listen-ip`. STUN hostnames are
+left to upstream DNS; pass repeated `--domain` flags for broader intercepts.
 
-For the June 9 hardware regression work, `tools/ps3_custom_server_capture.py`
-has two diagnostic compatibility profiles:
+Each capture directory gets its own `server.sqlite` (seeded with `--seed`,
+default `tower-solo-gold`; override the path with `--db`), the decrypted BAP
+trace at `decrypted/decrypted_bap.jsonl`, `d1-server.log`, `dns.jsonl`,
+`traffic.pcap` and `capture_metadata.json`. A PS3 signs in through PSN rather
+than RPCN, so the default adds `-insecure-local-auth -https-accept-cleartext`;
+pass `--rpcn-public-key` only for RPCN clients. The login changelog notice is
+disabled unless `--changelog-git-dir` names a repository. Use
+`--stun-alternate-ip` for alternate-source SignOn NAT replies on a LAN address,
+and `--server-arg` for any other `d1-v2-server` flag.
 
-```sh
-sudo /opt/homebrew/bin/python3 tools/ps3_custom_server_capture.py \
-  --listen-ip 192.168.1.196 \
-  --interface en7 \
-  --ps3-ip 192.168.1.195 \
-  --dns-upstream 192.168.1.1 \
-  --activity-state-udp-endpoint none \
-  --compat-profile tower-20260605-flags
-```
+Unless `--server-bin` or `--no-rebuild-server` is passed, the script rebuilds
+`.d1/bin/d1-v2-server` when `v2/` or `internal/` Go sources are newer than the
+binary; under `sudo` it builds as `SUDO_USER` to avoid root-owned artifacts.
+It signs the HTTPS leaf certificate with `.d1/ps3-capture-ca/ca.pem`, so the
+PS3 must run an EBOOT patched to trust that capture CA. For RPCS3 runs that
+already trust a fixed local SignOn certificate, pass `--server-cert` and
+`--server-key` together; the metadata records `server_cert_mode=fixed`.
+`--print-server-command` prints the server command without starting anything.
 
-`tower-20260605-flags` keeps the current `tower-solo-gold` capture but re-enables
-the older selected-account replay flags from the hardware run that reached the
-second ship fly-in: deferred no-peer probes, post-probe `0x25`/`0x15`
-promotion, post-`0x2f` and post-`0x25` poll continuation, status-only
-post-`0x25` poll draining, and preserved pre-activity launch records. The
-example keeps `--activity-state-udp-endpoint none` so this test is comparable to
-the recent early-porpoise runs.
+Older examples below that pass `--bap-push-*`, `--compat-profile`,
+`--replay-capture`, `--demo-*` or endpoint launch-tail options to this script
+(or `-bap-*` flags to `d1-server`) record experiments against the removed v1
+replay server. Those options no longer exist.
 
-For the temporary Tower/vault demo, add `--demo-vault-gjallarhorn` to the same
-command. The wrapper passes `-bap-demo-vault-gjallarhorn` to `d1-server` and
-records it in capture metadata. The flag name is historical: the current demo
-replays the captured weapon deposit container update from
-`captures/ps3/traffic/20260609-154432` on the main BAP connection. By default
-the server injects that captured p4 update on the third activity selected-account
-kind-`0x12` interaction, which matches the observed postmaster, postmaster,
-vault order in `captures/ps3/traffic/20260609-145012`. If the client sends a
-real generated `0x0195` vault/item transfer request, the server answers in-flow
-with the captured p4 update plus the matching `0x0b` completion. Override with
-`--demo-vault-gjallarhorn-incident-ordinal N` if the interaction order changes.
-For the current item-kind probe, the wrapper also passes
-`--demo-vault-item-kind 0x8e0f` by default, causing the server to rewrite the
-captured Khvostov compact item-kind raw value from `0x8e0e` to `0x8e0f` in the
-primary runtime item row and in p4 child-body item references paired with the
-same runtime item key. Pass `--demo-vault-item-kind 0` to keep the captured
-Khvostov value.
-
-For character-load inventory probes in RPCS3, direct `d1-server` runs, or
-hardware runs through `tools/ps3_custom_server_capture.py`, use the explicit BAP
-demo character item flags. The default target is the captured backpack Khvostov
-runtime key `0x60000019d4579372`, source kind `0x8e0e`, rewrite mode
-`coherent`, and replacement kind `0`/disabled. To change the equipped primary
-slot to Khvostov in a direct `d1-server` selected-character response, pass:
-
-```sh
--bap-demo-character-item-target-key 0x60000019d4484597 \
--bap-demo-character-item-source-kind 0x8e17 \
--bap-demo-character-item-kind 0x8e0e \
--bap-demo-character-item-rewrite-mode coherent
-```
-
-The equivalent wrapper flags are:
-
-```sh
---demo-character-item-target-key 0x60000019d4484597 \
---demo-character-item-source-kind 0x8e17 \
---demo-character-item-kind 0x8e0e \
---demo-character-item-rewrite-mode coherent
-```
-
-`coherent` rewrites both the `0x0eb6ac38/<item-key>` runtime row item-kind
-field and the matching bit-packed item references in summary/container rows.
-`runtime-only` and `references-only` are diagnostic modes for proving which half
-of the state is missing. Use
+Use
 `tools/input_examples/select_titan_inventory_primary.yml` with
 `uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` to select the Titan,
 open the character inventory screen with Start, move the Destiny cursor to the

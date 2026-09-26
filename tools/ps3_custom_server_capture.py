@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Run a physical-PS3 capture while routing Destiny traffic to d1-server.
+"""Run a physical-PS3 capture while routing Destiny traffic to d1-v2-server.
 
 This is the local-private-server counterpart to tools/ps3_capture_mitm.py.  It
 does not forward SignOn to retail.  Instead it:
 
 - answers Destiny DNS names with the Mac's PS3-facing IPv4 address;
 - starts tcpdump for later packet inspection;
-- starts d1-server with PS3-facing HTTP/HTTPS/BAP/STUN/world-UDP/lobby listeners; and
+- starts d1-v2-server with PS3-facing HTTP/HTTPS/BAP/STUN/world-UDP listeners,
+  a per-capture database, and decrypted BAP traces under <capture>/decrypted;
+  and
 - signs the HTTPS server certificate with the same capture CA used by the
   patched PS3 EBOOT.
 
@@ -62,48 +64,16 @@ DEFAULT_CERT_NAMES = (
 )
 
 DEFAULT_MANIFEST = Path("captures/ps3/content/cdn-manifest-51273.pb")
-DEFAULT_SERVER_BIN = Path(".d1/bin/d1-server-current")
+DEFAULT_SERVER_BIN = Path(".d1/bin/d1-v2-server")
+SERVER_PACKAGE = "./v2/cmd/d1-v2-server"
 DEFAULT_WORLD_UDP_PORT = 3074
-DEFAULT_REPLAY_CAPTURE = "tower-solo-gold"
-DEFAULT_ENDPOINT_LAUNCH_TAIL_DELAY = "0"
-COMPAT_20260605_MAIN_CAPTURE = "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl"
-COMPAT_20260605_ACTIVITY_CAPTURE = "captures/ps3/traffic/20260604-192149/decrypted/decrypted_bap.jsonl"
-COMPAT_PROFILE_CHOICES = ("none", "tower-20260605-flags", "tower-20260605")
-COMPAT_20260605_SELECTED_ACCOUNT_ARGS = (
-    "-bap-replay-preserve-pre-activity-launch-records",
-    "-bap-replay-selected-account-probe-mode",
-    "defer",
-    "-bap-replay-selected-account-promote-post-probe-25",
-    "-bap-replay-selected-account-promote-post-probe-15",
-    "-bap-replay-selected-account-allow-post-2f-poll-continuation",
-    "-bap-replay-selected-account-allow-post-25-poll-continuation",
-    "-bap-replay-selected-account-post-25-poll-status-only",
-)
-
-
-def apply_compat_profile(args: argparse.Namespace) -> None:
-    profile = args.compat_profile
-    if profile == "none":
-        return
-    if profile not in COMPAT_PROFILE_CHOICES:
-        raise SystemExit(f"unknown compatibility profile {profile!r}")
-    if profile == "tower-20260605":
-        args.replay_capture = COMPAT_20260605_MAIN_CAPTURE
-        args.activity_capture = COMPAT_20260605_ACTIVITY_CAPTURE
-        args.activity_connection = "1"
-        args.activity_state_udp_endpoint = "drop"
-        args.defer_launch_tail = False
-
-
-def compat_profile_server_args(args: argparse.Namespace) -> list[str]:
-    if args.compat_profile in {"tower-20260605-flags", "tower-20260605"}:
-        return list(COMPAT_20260605_SELECTED_ACCOUNT_ARGS)
-    return []
+DEFAULT_SEED = "tower-solo-gold"
+SEED_CHOICES = ("none", "tower-solo-gold", "d1-showcase", "guardian-intro")
 
 
 def repo_go_source_mtime() -> float:
     newest = 0.0
-    for root in (Path("cmd"), Path("internal")):
+    for root in (Path("v2"), Path("internal")):
         if not root.exists():
             continue
         for path in root.rglob("*.go"):
@@ -122,7 +92,7 @@ def server_binary_stale(path: Path) -> bool:
 
 def build_server_binary(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    build_cmd = ["go", "build", "-o", str(path), "./cmd/d1-server"]
+    build_cmd = ["go", "build", "-o", str(path), SERVER_PACKAGE]
     sudo_user = os.environ.get("SUDO_USER", "").strip()
     if hasattr(os, "geteuid") and os.geteuid() == 0 and sudo_user and sudo_user != "root":
         build_cmd = [
@@ -134,7 +104,7 @@ def build_server_binary(path: Path) -> None:
             f"PATH={os.environ.get('PATH', '')}",
             *build_cmd,
         ]
-    print("building current d1-server:")
+    print("building current d1-v2-server:")
     print("  " + " ".join(build_cmd))
     subprocess.run(build_cmd, cwd=Path.cwd(), check=True)
 
@@ -164,162 +134,73 @@ def parse_ports(text: str) -> list[int]:
 
 def default_server_command_prefix(args: argparse.Namespace) -> list[str]:
     if args.server_bin:
-        return [args.server_bin]
+        return [args.server_bin, "serve"]
     if DEFAULT_SERVER_BIN.exists():
-        return [str(DEFAULT_SERVER_BIN)]
-    if Path("d1-server").exists():
-        return ["./d1-server"]
-    return ["go", "run", "./cmd/d1-server"]
+        return [str(DEFAULT_SERVER_BIN), "serve"]
+    return ["go", "run", SERVER_PACKAGE, "serve"]
 
 
-def resolved_activity_state_udp_endpoint(args: argparse.Namespace) -> str:
-    endpoint = (args.activity_state_udp_endpoint or "").strip()
-    if endpoint:
-        return endpoint
+def world_udp_addr(args: argparse.Namespace) -> str:
     return f"{args.listen_ip}:{args.world_udp_port}"
 
 
-def local_activity_state_udp_port(args: argparse.Namespace) -> int | None:
-    endpoint = resolved_activity_state_udp_endpoint(args)
-    try:
-        host, port_text = endpoint.rsplit(":", 1)
-        port = int(port_text, 10)
-    except ValueError:
-        return None
-    if host != args.listen_ip:
-        return None
-    return port
+def stun_addrs(args: argparse.Namespace) -> str:
+    stun_listen_ip = args.stun_listen_ip or args.listen_ip
+    ports = list(args.stun_ports)
+    if stun_listen_ip == args.listen_ip:
+        # The world listener owns this UDP port on the shared address.
+        ports = [port for port in ports if port != args.world_udp_port]
+    return ",".join(f"{stun_listen_ip}:{port}" for port in ports)
 
 
-def resolved_bap_push_mode(args: argparse.Namespace) -> str:
-    mode = (args.bap_push_mode or "").strip()
-    if args.bap_push_hex and mode in {"", "off", "none", "disabled"}:
-        return "hex"
-    return mode or "off"
-
-
-def server_command(args: argparse.Namespace, cert_path: Path, key_path: Path) -> list[str]:
+def server_command(args: argparse.Namespace, out_dir: Path, cert_path: Path, key_path: Path) -> list[str]:
     listen_ip = args.listen_ip
-    stun_listen_ip = args.stun_listen_ip or listen_ip
     content_base_url = args.content_base_url
     if not content_base_url:
         content_base_url = f"http://{listen_ip}:{args.http_port}{args.content_base_path}"
 
-    bap_endpoint = f"{listen_ip}:{args.bap_port}"
-    activity_endpoint = f"{listen_ip}:{args.activity_port}"
-    activity_state_udp_endpoint = resolved_activity_state_udp_endpoint(args)
-    peer_udp_endpoint = args.peer_udp_endpoint
-    stun_ports = list(args.stun_ports)
-    local_world_port = local_activity_state_udp_port(args)
-    world_udp_addr = ""
-    if local_world_port:
-        if stun_listen_ip == listen_ip:
-            stun_ports = [port for port in stun_ports if port != local_world_port]
-        world_udp_addr = f"{listen_ip}:{local_world_port}"
-    stun_addrs = ",".join(f"{stun_listen_ip}:{port}" for port in stun_ports)
-
     cmd = [
         *default_server_command_prefix(args),
+        "-db",
+        str(args.db or out_dir / "server.sqlite"),
+        "-seed",
+        args.seed,
+        "-trace-dir",
+        str(out_dir / "decrypted"),
+        "-metrics",
+        args.metrics,
+        "-changelog-git-dir",
+        args.changelog_git_dir,
         "-http",
         f"{listen_ip}:{args.http_port}",
         "-https",
         f"{listen_ip}:{args.https_port}",
-        "-https-accept-cleartext",
         "-cert",
         str(cert_path),
         "-key",
         str(key_path),
-        "-signon-feature-flags",
-        args.signon_feature_flags,
-        "-signon-retail-content-config",
-        "-signon-retail-content-base-url",
-        content_base_url,
         "-content-manifest-file",
         str(args.content_manifest_file),
+        "-content-base-url",
+        content_base_url,
+        "-bap-main",
+        f"{listen_ip}:{args.bap_port}",
+        "-bap-activity",
+        f"{listen_ip}:{args.activity_port}",
         "-stun",
-        stun_addrs,
+        stun_addrs(args),
         "-world-udp",
-        world_udp_addr,
-        "-lobby-tcp",
-        f"{listen_ip}:{args.lobby_port}",
-        "-bap-push-mode",
-        resolved_bap_push_mode(args),
-        "-bap-0a-response",
-        "off",
-        "-bap-tcp",
-        f"{bap_endpoint},{activity_endpoint}",
-        "-bap-advertise",
-        bap_endpoint,
-        "-bap-replay-capture",
-        args.replay_capture,
-        "-bap-replay-activity-endpoint",
-        activity_endpoint,
-        "-bap-replay-peer-udp-endpoint",
-        peer_udp_endpoint,
-        "-bap-replay-activity-state-udp-endpoint",
-        activity_state_udp_endpoint,
+        world_udp_addr(args),
     ]
-
-    if args.bap_push_hex:
-        cmd.extend(["-bap-push-hex", args.bap_push_hex])
-    if args.bap_push_trigger:
-        cmd.extend(["-bap-push-trigger", args.bap_push_trigger])
-    if args.bap_push_cadence:
-        cmd.extend(["-bap-push-cadence", args.bap_push_cadence])
-    if args.bap_push_start_delay and args.bap_push_start_delay != "0":
-        cmd.extend(["-bap-push-start-delay", args.bap_push_start_delay])
-    if args.bap_push_delay and args.bap_push_delay != "0":
-        cmd.extend(["-bap-push-delay", args.bap_push_delay])
-    if args.bap_push_delays:
-        cmd.extend(["-bap-push-delays", args.bap_push_delays])
-    if args.bap_push_rewrite_selected_account_token:
-        cmd.append("-bap-push-rewrite-selected-account-token")
-
-    if args.defer_launch_tail:
-        cmd.append("-bap-replay-suppress-launch-skipped-promotion")
-    endpoint_tail_delay = (args.endpoint_launch_tail_delay or "").strip()
-    if endpoint_tail_delay and endpoint_tail_delay != "0":
-        cmd.extend(["-bap-replay-endpoint-launch-tail-delay", endpoint_tail_delay])
-    endpoint_tail_skip = args.endpoint_launch_tail_frame_skip
-    if endpoint_tail_skip > 0:
-        cmd.extend(["-bap-replay-endpoint-launch-tail-frame-skip", str(endpoint_tail_skip)])
-    endpoint_tail_limit = args.endpoint_launch_tail_frame_limit
-    if endpoint_tail_limit >= 0:
-        cmd.extend(["-bap-replay-endpoint-launch-tail-frame-limit", str(endpoint_tail_limit)])
-    if args.activity_capture:
-        cmd.extend(["-bap-replay-activity-capture", args.activity_capture])
-    if args.activity_connection:
-        cmd.extend(["-bap-replay-activity-connection", args.activity_connection])
-    if args.activity_selected_account_terminal:
-        cmd.extend(
-            [
-                "-bap-replay-activity-selected-account-terminal",
-                args.activity_selected_account_terminal,
-            ]
-        )
-    if args.demo_vault_gjallarhorn:
-        cmd.append("-bap-demo-vault-gjallarhorn")
-        cmd.extend(
-            [
-                "-bap-demo-vault-gjallarhorn-incident-ordinal",
-                str(args.demo_vault_gjallarhorn_incident_ordinal),
-            ]
-        )
-        if args.demo_vault_item_kind:
-            cmd.extend(["-bap-demo-vault-item-kind", args.demo_vault_item_kind])
-    cmd.extend(
-        [
-            "-bap-demo-character-item-target-key",
-            args.demo_character_item_target_key,
-            "-bap-demo-character-item-source-kind",
-            args.demo_character_item_source_kind,
-            "-bap-demo-character-item-kind",
-            args.demo_character_item_kind,
-            "-bap-demo-character-item-rewrite-mode",
-            args.demo_character_item_rewrite_mode,
-        ]
-    )
-    cmd.extend(compat_profile_server_args(args))
+    if args.stun_alternate_ip:
+        cmd.extend(["-stun-alternate-ip", args.stun_alternate_ip])
+    if args.rpcn_public_key:
+        cmd.extend(["-rpcn-public-key", str(args.rpcn_public_key)])
+    else:
+        # A physical PS3 signs in through PSN, not RPCN, so it has no ticket
+        # the server can verify. Cleartext on the HTTPS port is only permitted
+        # together with unauthenticated local logins.
+        cmd.extend(["-insecure-local-auth", "-https-accept-cleartext"])
     for extra in args.server_arg or []:
         cmd.append(extra)
     return cmd
@@ -349,39 +230,24 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
     metadata: dict[str, Any] = {
         "started_at": utc_ts(),
         "mode": "custom-server",
+        "server": "d1-v2-server",
         "listen_ip": args.listen_ip,
         "interface": args.interface,
         "ps3_ip": args.ps3_ip,
         "stun_listen_ip": args.stun_listen_ip,
+        "stun_alternate_ip": args.stun_alternate_ip,
         "dns_port": args.dns_port,
         "dns_patterns": list(args.domain),
         "dns_log": str(out_dir / "dns.jsonl"),
         "pcap": str(out_dir / "traffic.pcap"),
         "server_log": str(out_dir / "d1-server.log"),
         "server_command": command,
-        "compat_profile": args.compat_profile,
-        "compat_profile_server_args": compat_profile_server_args(args),
-        "replay_capture": args.replay_capture,
-        "activity_capture": args.activity_capture,
-        "activity_connection": args.activity_connection,
-        "peer_udp_endpoint": args.peer_udp_endpoint,
-        "activity_state_udp_endpoint": resolved_activity_state_udp_endpoint(args),
-        "bap_push_mode": resolved_bap_push_mode(args),
-        "bap_push_hex": args.bap_push_hex,
-        "bap_push_trigger": args.bap_push_trigger,
-        "bap_push_cadence": args.bap_push_cadence,
-        "bap_push_start_delay": args.bap_push_start_delay,
-        "bap_push_delay": args.bap_push_delay,
-        "bap_push_rewrite_selected_account_token": args.bap_push_rewrite_selected_account_token,
-        "defer_launch_tail": args.defer_launch_tail,
-        "endpoint_launch_tail_delay": args.endpoint_launch_tail_delay,
-        "endpoint_launch_tail_frame_skip": args.endpoint_launch_tail_frame_skip,
-        "endpoint_launch_tail_frame_limit": args.endpoint_launch_tail_frame_limit,
-        "demo_vault_gjallarhorn": args.demo_vault_gjallarhorn,
-        "demo_vault_gjallarhorn_incident_ordinal": args.demo_vault_gjallarhorn_incident_ordinal,
-        "demo_vault_item_kind": args.demo_vault_item_kind,
-        "world_udp_listener": f"{args.listen_ip}:{local_activity_state_udp_port(args)}" if local_activity_state_udp_port(args) else "",
-        "world_udp_port": args.world_udp_port,
+        "seed": args.seed,
+        "changelog_git_dir": args.changelog_git_dir,
+        "database": str(args.db or out_dir / "server.sqlite"),
+        "bap_trace": str(out_dir / "decrypted" / "decrypted_bap.jsonl"),
+        "auth": "rpcn" if args.rpcn_public_key else "insecure-local",
+        "world_udp_listener": world_udp_addr(args),
         "server_cert_mode": "fixed" if args.server_cert else "generated-ca",
         "ca_cert": str(args.ca_cert),
         "server_cert": str(cert_path),
@@ -392,8 +258,6 @@ def write_metadata(out_dir: Path, args: argparse.Namespace, cert_path: Path, com
 
 
 async def run(args: argparse.Namespace) -> int:
-    apply_compat_profile(args)
-
     out_dir = args.out_dir.expanduser()
     if args.timestamped_out_dir:
         out_dir = out_dir / datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -403,6 +267,8 @@ async def run(args: argparse.Namespace) -> int:
     ipaddress.IPv4Address(args.listen_ip)
     if args.stun_listen_ip:
         ipaddress.IPv4Address(args.stun_listen_ip)
+    if args.stun_alternate_ip:
+        ipaddress.IPv4Address(args.stun_alternate_ip)
     if args.world_udp_port <= 0 or args.world_udp_port > 65535:
         raise SystemExit("--world-udp-port must be in 1..65535")
     if not args.interface and not args.no_tcpdump:
@@ -417,13 +283,15 @@ async def run(args: argparse.Namespace) -> int:
         raise SystemExit(f"server cert does not exist: {fixed_cert_path}")
     if fixed_key_path is not None and not fixed_key_path.exists():
         raise SystemExit(f"server key does not exist: {fixed_key_path}")
+    if args.rpcn_public_key and not args.rpcn_public_key.exists():
+        raise SystemExit(f"RPCN public key does not exist: {args.rpcn_public_key}")
 
     ensure_default_server_binary(args)
 
     if args.print_server_command:
         cert_path = fixed_cert_path or out_dir / "leaf-certs" / "d1-custom-server.crt"
         key_path = fixed_key_path or out_dir / "leaf-certs" / "d1-custom-server.key"
-        command = [] if args.no_server else server_command(args, cert_path, key_path)
+        command = [] if args.no_server else server_command(args, out_dir, cert_path, key_path)
         print(" ".join(command))
         return 0
 
@@ -439,7 +307,7 @@ async def run(args: argparse.Namespace) -> int:
         )
         ca.ensure()
         cert_path, key_path = ca.ensure_leaf("d1-custom-server", list(args.cert_name))
-    command = [] if args.no_server else server_command(args, cert_path, key_path)
+    command = [] if args.no_server else server_command(args, out_dir, cert_path, key_path)
 
     write_metadata(out_dir, args, cert_path, command)
     dns_log = JsonlWriter(out_dir / "dns.jsonl")
@@ -473,7 +341,7 @@ async def run(args: argparse.Namespace) -> int:
         print(f"DNS listening on {args.listen_ip}:{args.dns_port}")
 
         if not args.no_server:
-            print("starting d1-server:")
+            print("starting d1-v2-server:")
             print("  " + " ".join(command))
             server_proc = subprocess.Popen(
                 command,
@@ -488,13 +356,12 @@ async def run(args: argparse.Namespace) -> int:
             server_exit_task = asyncio.create_task(wait_for_process_exit(server_proc, stop))
             await asyncio.sleep(args.server_start_grace)
             if server_proc.poll() is not None:
-                raise RuntimeError(f"d1-server exited early with code {server_proc.returncode}; see {out_dir / 'd1-server.log'}")
+                raise RuntimeError(f"d1-v2-server exited early with code {server_proc.returncode}; see {out_dir / 'd1-server.log'}")
 
         print(f"custom-server capture dir: {out_dir}")
         print(f"PS3 DNS should be set to: {args.listen_ip}")
-        print(f"compatibility profile: {args.compat_profile}")
-        print(f"0x2b peer UDP endpoint policy: {args.peer_udp_endpoint}")
-        print(f"0x12d activity/world UDP endpoint: {resolved_activity_state_udp_endpoint(args)}")
+        print(f"world UDP listener: {world_udp_addr(args)}")
+        print(f"decrypted BAP trace: {out_dir / 'decrypted' / 'decrypted_bap.jsonl'}")
         if ca is not None:
             print(f"server TLS cert signed by capture CA: {ca.cert_path}")
         else:
@@ -531,7 +398,7 @@ def main() -> int:
         "--stun-listen-ip",
         default="",
         help=(
-            "IPv4 address used only for d1-server STUN/NAT UDP listeners; "
+            "IPv4 address used only for d1-v2-server STUN/NAT UDP listeners; "
             "defaults to --listen-ip. Useful when RPCS3 rewrites STUN traffic "
             "to a different loopback address such as 127.0.0.2."
         ),
@@ -547,13 +414,13 @@ def main() -> int:
         "--server-cert",
         type=Path,
         default=None,
-        help="fixed TLS certificate passed directly to d1-server instead of generating a leaf from --ca-cert",
+        help="fixed TLS certificate passed directly to d1-v2-server instead of generating a leaf from --ca-cert",
     )
     parser.add_argument(
         "--server-key",
         type=Path,
         default=None,
-        help="fixed TLS private key passed directly to d1-server with --server-cert",
+        help="fixed TLS private key passed directly to d1-v2-server with --server-cert",
     )
     parser.add_argument("--dns-port", type=int, default=53)
     parser.add_argument("--dns-upstream", default="8.8.8.8")
@@ -571,173 +438,57 @@ def main() -> int:
         "--cert-name",
         action="append",
         default=list(DEFAULT_CERT_NAMES),
-        help="DNS SAN to include in the d1-server TLS certificate; may be repeated",
+        help="DNS SAN to include in the d1-v2-server TLS certificate; may be repeated",
     )
 
-    parser.add_argument("--no-server", action="store_true", help="only run DNS/tcpdump, leaving d1-server management manual")
-    parser.add_argument("--server-bin", help="d1-server binary to run; defaults to .d1/bin/d1-server-current when present")
+    parser.add_argument("--no-server", action="store_true", help="only run DNS/tcpdump, leaving server management manual")
+    parser.add_argument("--server-bin", help=f"d1-v2-server binary to run; defaults to {DEFAULT_SERVER_BIN} when present")
     parser.add_argument(
         "--no-rebuild-server",
         action="store_true",
-        help="do not auto-build .d1/bin/d1-server-current when repo Go sources are newer",
+        help=f"do not auto-build {DEFAULT_SERVER_BIN} when repo Go sources are newer",
     )
-    parser.add_argument("--server-arg", action="append", help="extra argument appended to the d1-server command; may be repeated")
-    parser.add_argument("--server-start-grace", type=float, default=1.0, help="seconds to wait for early d1-server failure")
-    parser.add_argument("--print-server-command", action="store_true", help="print the d1-server command and exit")
+    parser.add_argument("--server-arg", action="append", help="extra argument appended to the d1-v2-server command; may be repeated")
+    parser.add_argument("--server-start-grace", type=float, default=1.0, help="seconds to wait for early server failure")
+    parser.add_argument("--print-server-command", action="store_true", help="print the d1-v2-server command and exit")
+    parser.add_argument(
+        "--seed",
+        choices=SEED_CHOICES,
+        default=DEFAULT_SEED,
+        help="initial seed for a new per-capture database",
+    )
+    parser.add_argument("--db", type=Path, default=None, help="database path; defaults to <capture>/server.sqlite")
+    parser.add_argument(
+        "--rpcn-public-key",
+        type=Path,
+        default=None,
+        help="verify RPCN tickets with this key instead of using -insecure-local-auth (RPCS3/RPCN clients only)",
+    )
+    parser.add_argument(
+        "--stun-alternate-ip",
+        default="",
+        help="second local IPv4 address for alternate-source SignOn NAT probe replies",
+    )
+    parser.add_argument("--metrics", default="", help="Prometheus listen address; empty disables")
+    parser.add_argument(
+        "--changelog-git-dir",
+        default="",
+        help="Git repository for the login changelog notice; empty (default) disables it",
+    )
     parser.add_argument("--http-port", type=int, default=80)
     parser.add_argument("--https-port", type=int, default=443)
-    parser.add_argument("--bap-port", type=int, default=7501)
+    parser.add_argument("--bap-port", type=int, default=10000)
     parser.add_argument("--activity-port", type=int, default=30001)
-    parser.add_argument("--lobby-port", type=int, default=3074)
     parser.add_argument("--stun-ports", type=parse_ports, default=parse_ports("3478,3074,3075"))
     parser.add_argument(
         "--world-udp-port",
         type=int,
         default=DEFAULT_WORLD_UDP_PORT,
-        help="UDP port used when deriving the default 0x12d activity/world endpoint from --listen-ip",
+        help="world/activity UDP port on --listen-ip; removed from the STUN ports when they share an address",
     )
-    parser.add_argument("--signon-feature-flags", default="0")
     parser.add_argument("--content-manifest-file", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--content-base-url", default="", help="override full retail content base URL advertised by SignOn")
     parser.add_argument("--content-base-path", default="/retail/v1", help="path used when deriving content base URL from --listen-ip")
-    parser.add_argument("--replay-capture", default=DEFAULT_REPLAY_CAPTURE)
-    parser.add_argument("--activity-capture", default="", help="optional BAP JSONL replay used only for the activity listener")
-    parser.add_argument("--activity-connection", default="", help="optional 0-based captured activity connection index")
-    parser.add_argument(
-        "--demo-vault-gjallarhorn",
-        action="store_true",
-        help="enable d1-server's opt-in demo vault Gjallarhorn resource-row push",
-    )
-    parser.add_argument(
-        "--demo-vault-gjallarhorn-incident-ordinal",
-        type=int,
-        default=3,
-        help="activity selected-account kind-0x12 ordinal that triggers the demo vault item push",
-    )
-    parser.add_argument(
-        "--demo-vault-item-kind",
-        default="0x8e0f",
-        help="with --demo-vault-gjallarhorn, rewrite the captured Khvostov compact item-kind references to this raw 16-bit value; use 0 to keep 0x8e0e",
-    )
-    parser.add_argument(
-        "--demo-character-item-target-key",
-        default="0x60000019d4579372",
-        help="runtime item key to rewrite in selected-character resource-list payloads",
-    )
-    parser.add_argument(
-        "--demo-character-item-source-kind",
-        default="0x8e0e",
-        help="expected captured compact item kind before selected-character rewrite",
-    )
-    parser.add_argument(
-        "--demo-character-item-kind",
-        default="0",
-        help="rewrite selected-character compact item-kind references to this raw 16-bit value; 0 disables",
-    )
-    parser.add_argument(
-        "--demo-character-item-rewrite-mode",
-        choices=["coherent", "runtime-only", "references-only"],
-        default="coherent",
-        help="selected-character item rewrite scope",
-    )
-    parser.add_argument(
-        "--compat-profile",
-        choices=COMPAT_PROFILE_CHOICES,
-        default="none",
-        help=(
-            "diagnostic replay compatibility bundle. "
-            "tower-20260605-flags keeps the current capture but enables the older selected-account flags; "
-            "tower-20260605 recreates the older mixed June 4 capture profile that reached the second fly-in."
-        ),
-    )
-    parser.add_argument(
-        "--peer-udp-endpoint",
-        default="none",
-        help="0x2b Demonware player peer UDP endpoint policy; defaults to 'none' to remove player P2P peers",
-    )
-    parser.add_argument(
-        "--activity-state-udp-endpoint",
-        default="",
-        help="0x12d activity/world UDP endpoint to advertise; defaults to --listen-ip:--world-udp-port",
-    )
-    parser.add_argument(
-        "--bap-push-mode",
-        default="off",
-        help="d1-server -bap-push-mode value; --bap-push-hex implies hex when left off",
-    )
-    parser.add_argument(
-        "--bap-push-hex",
-        default="",
-        help="comma-separated d1-server -bap-push-hex entries, for example 0x9:<hex>",
-    )
-    parser.add_argument(
-        "--bap-push-trigger",
-        default="post-nat",
-        help="d1-server -bap-push-trigger value, including post-id-<bap-id>[-N|-from-N]",
-    )
-    parser.add_argument(
-        "--bap-push-cadence",
-        default="burst",
-        help="d1-server -bap-push-cadence value: burst, per-trigger, chunk:<n>, or repeat-burst",
-    )
-    parser.add_argument(
-        "--bap-push-start-delay",
-        default="0",
-        help="Go duration for d1-server -bap-push-start-delay",
-    )
-    parser.add_argument(
-        "--bap-push-delay",
-        default="0",
-        help="Go duration for d1-server -bap-push-delay",
-    )
-    parser.add_argument(
-        "--bap-push-delays",
-        default="",
-        help="comma-separated Go durations for d1-server -bap-push-delays",
-    )
-    parser.add_argument(
-        "--bap-push-rewrite-selected-account-token",
-        action="store_true",
-        help="rewrite BAP 0x09 push selected-account service tokens to the current live activity token",
-    )
-    parser.add_argument(
-        "--no-defer-launch-tail",
-        dest="defer_launch_tail",
-        action="store_false",
-        help=(
-            "do not pass -bap-replay-suppress-launch-skipped-promotion; "
-            "by default the post-0x11 0x7b/0x12d Tower launch tail is held until "
-            "the later launch poll/status boundary"
-        ),
-    )
-    parser.add_argument(
-        "--endpoint-launch-tail-delay",
-        default=DEFAULT_ENDPOINT_LAUNCH_TAIL_DELAY,
-        help=(
-            "Go duration passed to -bap-replay-endpoint-launch-tail-delay. "
-            "Default 0 keeps the deferred tail tied to the next launch poll/status request; "
-            "non-zero values are experimental fixed-timer probes."
-        ),
-    )
-    parser.add_argument(
-        "--endpoint-launch-tail-frame-limit",
-        type=int,
-        default=-1,
-        help=(
-            "Diagnostic cap passed to -bap-replay-endpoint-launch-tail-frame-limit. "
-            "-1 sends all deferred post-0x11 tail frames; 0 drops the tail."
-        ),
-    )
-    parser.add_argument(
-        "--endpoint-launch-tail-frame-skip",
-        type=int,
-        default=0,
-        help=(
-            "Diagnostic skip passed to -bap-replay-endpoint-launch-tail-frame-skip. "
-            "Use 1 to suppress the first deferred post-0x11 tail frame while sending later frames."
-        ),
-    )
-    parser.add_argument("--activity-selected-account-terminal", default="minimal-poll-post15-state")
     return asyncio.run(run(parser.parse_args()))
 
 
